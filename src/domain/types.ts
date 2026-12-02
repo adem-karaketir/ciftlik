@@ -9,7 +9,7 @@ export type UremeKaydi =
   | { d: 'genc' };
 
 export interface Hayvan {
-  id: number;
+  id: string;
   kupe: string;
   isim: string;
   cins: Cinsiyet;
@@ -21,7 +21,7 @@ export interface Hayvan {
   sonDogum?: Date;
   saglik: 'Sağlıklı' | 'Tedavide' | 'Bekleme';
   bekleme?: { sut: Date; et: Date; ilac: string };
-  anne?: number;
+  anne?: string;
   amac?: 'Süt' | 'Besi' | 'Damızlık';
   kupeGecici?: boolean;
   sutKesildi?: Date;
@@ -47,7 +47,7 @@ export type FiyatKod = 'sut' | 'sutyem' | 'besiyem' | 'buzyem' | 'dana';
 export interface FiyatKaydi { d: Date; p: number; not?: string }
 
 export interface Yem {
-  id: number;
+  id: string;
   ad: string;
   grup: string;
   kg: number;
@@ -56,3 +56,10 @@ export interface Yem {
   fiyatKod?: FiyatKod;
   ortKgFiyat: number;
 }
+
+/** Bir günün süt kaydı (litre) */
+export interface SutGun { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number }
+
+/** Üreme olayı (veritabanındaki breeding_events) */
+export type UremeOlayTuru = 'kizginlik' | 'tohumlama' | 'gebelik_kontrol' | 'dogum' | 'yavru_atma' | 'kuruya_cikarma' | 'sutten_kesme' | 'veteriner_muayene';
+export interface UremeOlay { olay: UremeOlayTuru; tarih: Date; sonuc?: string | null; boga?: string | null }

@@ -5,7 +5,7 @@ import { addDays } from '../lib/format';
 
 const ref = new Date(2026, 11, 2);
 const h = (gun: number, cins: 'D' | 'E', ek: Partial<Hayvan> = {}): Hayvan =>
-  ({ id: 1, kupe: 'T', isim: 'T', cins, dob: addDays(ref, -gun), irk: 'Holstein', yasam: 'Aktif', saglik: 'Sağlıklı', foto: '', isDemo: true, ...ek });
+  ({ id: '1', kupe: 'T', isim: 'T', cins, dob: addDays(ref, -gun), irk: 'Holstein', yasam: 'Aktif', saglik: 'Sağlıklı', foto: '', isDemo: true, ...ek });
 
 describe('kategori (Bölüm 7.2, test 6)', () => {
   it('5 ay buzağı, 8 ay dana, 14 ay düve/tosun', () => {

@@ -25,11 +25,11 @@ L.push(`delete from public.coop_ledger where farm_id = ${q(FARM)} and is_demo; -
 const sirali = [...DEMO_HAYVANLAR].sort((a, b) => (a.anne ? 1 : 0) - (b.anne ? 1 : 0));
 for (const a of sirali) {
   const saglik = a.saglik;
-  L.push(`insert into public.animals (id, farm_id, kupe, kupe_gecici, isim, cinsiyet, dogum_tarihi, irk, yasam, laktasyon, saglik, anne_id, amac, is_demo) values (${q(hayvanId(a.id))}, ${q(FARM)}, ${q(a.kupe)}, ${a.kupeGecici ? 'true' : 'false'}, ${q(a.isim)}, ${q(a.cins)}, ${d(a.dob)}, ${q(a.irk)}, ${q(a.yasam)}, ${q(a.lakt ?? null)}, ${q(saglik)}, ${a.anne ? q(hayvanId(a.anne)) : 'null'}, ${q(a.amac ?? null)}, true) on conflict (farm_id, kupe) do nothing;`);
+  L.push(`insert into public.animals (id, farm_id, kupe, kupe_gecici, isim, cinsiyet, dogum_tarihi, irk, yasam, laktasyon, saglik, anne_id, amac, is_demo) values (${q(hayvanId(Number(a.id)))}, ${q(FARM)}, ${q(a.kupe)}, ${a.kupeGecici ? 'true' : 'false'}, ${q(a.isim)}, ${q(a.cins)}, ${d(a.dob)}, ${q(a.irk)}, ${q(a.yasam)}, ${q(a.lakt ?? null)}, ${q(saglik)}, ${a.anne ? q(hayvanId(Number(a.anne))) : 'null'}, ${q(a.amac ?? null)}, true) on conflict (farm_id, kupe) do nothing;`);
 }
 // Üreme olayları: durum olaylardan türetilir
-const ev = (aid: number, olay: string, t: Date, sonuc: string | null = null, boga: string | null = null) =>
-  L.push(`insert into public.breeding_events (farm_id, animal_id, olay, tarih, sonuc, boga, yontem, is_demo) values (${q(FARM)}, ${q(hayvanId(aid))}, ${q(olay)}, ${d(t)}, ${q(sonuc)}, ${q(boga)}, ${olay === 'tohumlama' ? "'suni'" : 'null'}, true);`);
+const ev = (aid: string, olay: string, t: Date, sonuc: string | null = null, boga: string | null = null) =>
+  L.push(`insert into public.breeding_events (farm_id, animal_id, olay, tarih, sonuc, boga, yontem, is_demo) values (${q(FARM)}, ${q(hayvanId(Number(aid)))}, ${q(olay)}, ${d(t)}, ${q(sonuc)}, ${q(boga)}, ${olay === 'tohumlama' ? "'suni'" : 'null'}, true);`);
 for (const a of DEMO_HAYVANLAR) {
   if (a.sonDogum) ev(a.id, 'dogum', a.sonDogum);
   const u = a.ureme;
@@ -42,8 +42,8 @@ for (const a of DEMO_HAYVANLAR) {
 }
 // Tedaviler ve bekleme süreleri
 for (const a of DEMO_HAYVANLAR) {
-  if (a.bekleme) L.push(`insert into public.treatments (farm_id, animal_id, ilac, baslangic, sut_bekleme_bitis, et_bekleme_bitis, is_demo) values (${q(FARM)}, ${q(hayvanId(a.id))}, ${q(a.bekleme.ilac)}, ${d(addDays(T, -3))}, ${d(a.bekleme.sut)}, ${d(a.bekleme.et)}, true);`);
-  else if (a.saglik === 'Tedavide') L.push(`insert into public.treatments (farm_id, animal_id, ilac, baslangic, bitis, is_demo) values (${q(FARM)}, ${q(hayvanId(a.id))}, 'Antibiyotik (enjeksiyon)', ${d(addDays(T, -2))}, ${d(addDays(T, 2))}, true);`);
+  if (a.bekleme) L.push(`insert into public.treatments (farm_id, animal_id, ilac, baslangic, sut_bekleme_bitis, et_bekleme_bitis, is_demo) values (${q(FARM)}, ${q(hayvanId(Number(a.id)))}, ${q(a.bekleme.ilac)}, ${d(addDays(T, -3))}, ${d(a.bekleme.sut)}, ${d(a.bekleme.et)}, true);`);
+  else if (a.saglik === 'Tedavide') L.push(`insert into public.treatments (farm_id, animal_id, ilac, baslangic, bitis, is_demo) values (${q(FARM)}, ${q(hayvanId(Number(a.id)))}, 'Antibiyotik (enjeksiyon)', ${d(addDays(T, -2))}, ${d(addDays(T, 2))}, true);`);
 }
 // Günlük süt
 const sut = Object.entries(DEMO_SUT).filter(([, v]) => v).map(([k, v]) => `(${q(FARM)}, ${q(k)}, ${v!.total}, ${v!.calf}, ${v!.ext}, ${v!.dokulen}, ${v!.ilacli}, ${v!.ilacli > 0}, true)`);
@@ -58,8 +58,8 @@ for (let i = 0; i < koop.length; i += 100)
   L.push(`insert into public.coop_ledger (farm_id, tarih, tur, aciklama, miktar, birim, birim_fiyat, tutar, yem_urunu, is_demo) values\n${koop.slice(i, i + 100).join(',\n')};`);
 // Yemler, açılış stokları, rasyonlar
 for (const y of DEMO_YEMLER) {
-  L.push(`insert into public.feeds (id, farm_id, ad, grup, torba_kg, balya_kg, fiyat_urunu, is_demo) values (${q(yemId(y.id))}, ${q(FARM)}, ${q(y.ad)}, ${q(y.grup)}, ${y.torbaKg ?? 'null'}, ${y.balyaKg ?? 'null'}, ${y.fiyatKod ? q(URUN[y.fiyatKod]) : 'null'}, true) on conflict (farm_id, ad) do nothing;`);
-  L.push(`insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg, birim_fiyat_kg, kaynak, is_demo) values (${q(FARM)}, ${q(yemId(y.id))}, ${d(T)}, 'duzeltme', ${y.kg}, ${y.ortKgFiyat}, 'acilis_stoku', true);`);
+  L.push(`insert into public.feeds (id, farm_id, ad, grup, torba_kg, balya_kg, fiyat_urunu, is_demo) values (${q(yemId(Number(y.id)))}, ${q(FARM)}, ${q(y.ad)}, ${q(y.grup)}, ${y.torbaKg ?? 'null'}, ${y.balyaKg ?? 'null'}, ${y.fiyatKod ? q(URUN[y.fiyatKod]) : 'null'}, true) on conflict (farm_id, ad) do nothing;`);
+  L.push(`insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg, birim_fiyat_kg, kaynak, is_demo) values (${q(FARM)}, ${q(yemId(Number(y.id)))}, ${d(T)}, 'duzeltme', ${y.kg}, ${y.ortKgFiyat}, 'acilis_stoku', true);`);
 }
 for (const [grup, kalemler] of Object.entries(DEMO_RASYON)) {
   L.push(`with r as (insert into public.rations (farm_id, hedef, grup_adi, baslangic, is_demo) values (${q(FARM)}, 'grup', ${q(grup)}, ${d(addDays(T, -30))}, true) returning id)

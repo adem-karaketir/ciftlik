@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Info, Search, SearchX } from 'lucide-react';
-import { repo } from '../data/repo';
+import { useVeri } from '../data/VeriContext';
 import { kategori, uremeBilgi } from '../domain/hayvan';
 import { fmtD, yasStr } from '../lib/format';
 import { HayvanRozetleri } from '../components/HayvanRozetleri';
@@ -25,7 +25,7 @@ export function Hayvanlar() {
   const f = sp.get('f') ?? 'Tümü';
   const [q, setQ] = useState('');
   const [arsiv, setArsiv] = useState<'aktif' | 'arsiv'>('aktif');
-  const tum = repo.hayvanlar();
+  const tum = useVeri().veri.hayvanlar;
   const L = useMemo(() => {
     const k = q.trim().toLocaleLowerCase('tr-TR');
     return filtre(tum.filter((a) => (arsiv === 'aktif') === (a.yasam === 'Aktif')), f)
@@ -62,9 +62,11 @@ export function Hayvanlar() {
 export function HayvanDetay() {
   const { id } = useParams();
   const nav = useNavigate();
-  const a = repo.hayvan(Number(id));
+  const { veri } = useVeri();
+  const bul = (x?: string) => veri.hayvanlar.find((h) => h.id === x);
+  const a = bul(id);
   if (!a) return <EmptyState icon={SearchX} title="Hayvan bulunamadı" action={<button className="btn" onClick={() => nav('/hayvanlar')}>Listeye dön</button>} />;
-  const anne = a.anne ? repo.hayvan(a.anne) : undefined;
+  const anne = a.anne ? bul(a.anne) : undefined;
   const u = uremeBilgi(a);
   return (
     <>

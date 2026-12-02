@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Activity, ChartPie, FileText, Handshake, Heart, Milk, Scale, Tag, Wheat, ChevronRight } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { repo } from '../data/repo';
+import { useVeri } from '../data/VeriContext';
+import type { SutGun } from '../domain/types';
 import { addDays, ayAd, cap, fmtD, fmtDs, isoD, nf, today, tlSigned } from '../lib/format';
 import { bakiye, koopAy } from '../domain/koop';
 import { FIYAT_KALEMLERI, fiyatOzet } from '../domain/fiyat';
@@ -15,8 +16,8 @@ import { store } from '../lib/storage';
 type Donem = 'Haftalık' | 'Aylık' | 'Yıllık';
 const KAT_RENK: Record<string, string> = { İnek: '--c-inek', Düve: '--c-duve', Tosun: '--c-tosun', Dana: '--c-dana', Buzağı: '--c-buzagi' };
 
-function sutSerisi(p: Donem) {
-  const S = repo.sutGunleri(), T = today();
+function sutSerisi(S: Record<string, SutGun | null>, p: Donem) {
+  const T = today();
   const lab: string[] = [], tot: (number | null)[] = [], sold: (number | null)[] = [], calf: (number | null)[] = [];
   let cur = 0, gun = 0, onceki = 0;
   const ekle = (l: string, x: { total: number; sold: number; calf: number } | null) => { lab.push(l); tot.push(x?.total ?? null); sold.push(x?.sold ?? null); calf.push(x?.calf ?? null); };
@@ -47,11 +48,13 @@ export function Panel() {
   const T = today();
   const [donem, setDonem] = useState<Donem>(() => store.get('sutDonem', 'Haftalık'));
   const [gizli, setGizli] = useState<Record<string, boolean>>({});
-  const koop = repo.koopHareketleri();
+  const { veri } = useVeri();
+  const finansGorur = veri.isletme.rol !== 'personel';
+  const koop = veri.koop;
   const bal = bakiye(koop), buAy = koopAy(koop, T), gecen = koopAy(koop, new Date(T.getFullYear(), T.getMonth() - 1, 1));
-  const dun = repo.sutGunleri()[isoD(addDays(T, -1))];
-  const aktif = repo.hayvanlar().filter((a) => a.yasam === 'Aktif');
-  const s = useMemo(() => sutSerisi(donem), [donem]);
+  const dun = veri.sut[isoD(addDays(T, -1))];
+  const aktif = veri.hayvanlar.filter((a) => a.yasam === 'Aktif');
+  const s = useMemo(() => sutSerisi(veri.sut, donem), [veri.sut, donem]);
   const sonrakiAy = cap(new Date(gecen.s.getFullYear(), gecen.s.getMonth() + 1, 1).toLocaleDateString('tr-TR', { month: 'long' }));
   const kats = ['İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'].map((c) => ({ ad: c, deger: aktif.filter((a) => kategori(a) === c).length, renk: KAT_RENK[c] }));
   const inekler = aktif.map((a) => uremeBilgi(a)).filter(Boolean);
@@ -66,13 +69,15 @@ export function Panel() {
       <section className="hero">
         <div className="hero-top"><div><div className="hero-gr">{h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'}</div><div className="hero-date">{fmtD(T)}</div></div><span className="hero-pill"><Handshake aria-hidden />Kooperatif</span></div>
         <div>
+          {finansGorur ? <>
           <div className="hero-lbl">Kooperatif cari bakiye</div>
           <div className="hero-bal num">{bal >= 0 ? '+' : '−'}₺{nf(Math.abs(bal), 2)}</div>
           <div className="hero-lbl">{bal >= 0 ? 'Kooperatiften alacaklısınız' : 'Kooperatife borçlusunuz'} • {cap(T.toLocaleDateString('tr-TR', { month: 'long' }))} devreden ₺{nf(buAy.dev)}</div>
+          </> : <div className="hero-lbl">{veri.isletme.ad}</div>}
         </div>
         <div className="hero-stats">
           <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className="num">{nf(dun?.total ?? 0)} L</b></button>
-          <button onClick={() => nav('/sut')}><span>Tank</span><b className="num">{nf(repo.tank().litre)} L</b></button>
+          <button onClick={() => nav('/sut')}><span>Tank</span><b className="num">{nf(veri.tank.litre)} L</b></button>
           <button onClick={() => nav('/hayvanlar')}><span>Aktif hayvan</span><b className="num">{aktif.length}</b></button>
         </div>
       </section>
@@ -87,7 +92,7 @@ export function Panel() {
       <Card title="Güncel rakamlar" icon={Activity}>
         <div className="ticker">
           {FIYAT_KALEMLERI.map((k) => {
-            const o = fiyatOzet(repo.fiyatlar()[k.kod], T);
+            const o = fiyatOzet(veri.fiyatlar[k.kod], T);
             if (!o) return null;
             const iyi = k.satis ? o.degisim > 0 : o.degisim < 0;
             return (
@@ -101,7 +106,7 @@ export function Panel() {
             );
           })}
         </div>
-        <div className="parite"><Scale aria-hidden /><span>1 torba süt yemi = <b className="num">{nf(fiyatOzet(repo.fiyatlar().sutyem, T)!.fiyat / fiyatOzet(repo.fiyatlar().sut, T)!.fiyat, 1)} kg</b> süt • 1 kg dana karkas = <b className="num">{nf(fiyatOzet(repo.fiyatlar().dana, T)!.fiyat / fiyatOzet(repo.fiyatlar().sut, T)!.fiyat, 1)} kg</b> süt</span></div>
+        <div className="parite"><Scale aria-hidden /><span>1 torba süt yemi = <b className="num">{nf(fiyatOzet(veri.fiyatlar.sutyem, T)!.fiyat / fiyatOzet(veri.fiyatlar.sut, T)!.fiyat, 1)} kg</b> süt • 1 kg dana karkas = <b className="num">{nf(fiyatOzet(veri.fiyatlar.dana, T)!.fiyat / fiyatOzet(veri.fiyatlar.sut, T)!.fiyat, 1)} kg</b> süt</span></div>
       </Card>
 
       <Card title="Süt" icon={Milk} right={<Segmented label="Süt grafiği dönemi" value={donem} onChange={(v) => { setDonem(v); store.set('sutDonem', v); }} options={[{ v: 'Haftalık', l: 'Haftalık' }, { v: 'Aylık', l: 'Aylık' }, { v: 'Yıllık', l: 'Yıllık' }]} />}>
@@ -121,7 +126,7 @@ export function Panel() {
         </div>
       </Card>
 
-      <Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
+      {finansGorur && <Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
         {satir('Önceki aydan devreden', gecen.dev + gecen.acilis)}
         {satir('Teslim edilen süt', gecen.sut, nf(gecen.sutKg) + ' kg')}
         {satir('Alınan yem', gecen.yem, nf(gecen.yemTorba) + ' torba')}
@@ -129,7 +134,7 @@ export function Panel() {
         {satir('Ayın net sonucu', gecen.ayNet, 'süt − yem − kesinti')}
         {satir('Tahsilat ve ödemeler', gecen.para)}
         <div className="krow total"><span>{sonrakiAy} ayına devreden</span><b className="num" style={{ color: gecen.son >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{tlSigned(gecen.son)}</b></div>
-      </Card>
+      </Card>}
 
       <div className="dash-grid">
         <Card title="Hayvan dağılımı" icon={ChartPie}>

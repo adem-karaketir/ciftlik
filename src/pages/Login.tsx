@@ -7,7 +7,9 @@ import { demoMode } from '../lib/supabase';
 
 /** Giriş ekranı (Bölüm 39.2). Dışarıdan kayıt yoktur. */
 export function Login() {
-  const { uygulamaAdi, slogan, isletmeAdi, girisYap, demoGiris } = useApp();
+  const { uygulamaAdi, slogan, isletmeAdi, girisYap, demoGiris, sifreSifirla } = useApp();
+  const [sEposta, setSEposta] = useState('');
+  const [sDurum, setSDurum] = useState<'' | 'gonderiliyor' | 'gonderildi' | string>('');
   const nav = useNavigate();
   const [eposta, setE] = useState('');
   const [sifre, setS] = useState('');
@@ -21,7 +23,7 @@ export function Login() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(eposta.trim())) return setHata('Geçerli bir e-posta adresi yazın.');
     if (sifre.length < 8) return setHata('Şifre en az 8 karakter olmalı.');
     setBekle(true);
-    const h = await girisYap(eposta.trim(), sifre);
+    const h = await girisYap(eposta.trim(), sifre, acik);
     setBekle(false);
     setS('');
     if (h) return setHata(h);
@@ -49,8 +51,20 @@ export function Login() {
         </>}
       </div>
       <BottomSheet open={unuttum} title="Şifremi unuttum" onClose={() => setUnuttum(false)}>
-        <p style={{ marginTop: 0 }}>E-posta adresinize tek kullanımlık şifre yenileme bağlantısı gönderilir; bağlantı 1 saat geçerlidir. {demoMode ? 'Deneme modunda e-posta gönderilmez.' : ''}</p>
-        <button className="btn block primary" onClick={() => setUnuttum(false)}>Anladım</button>
+        {demoMode ? (
+          <><p style={{ marginTop: 0 }}>Gerçek sitede e-postanıza tek kullanımlık şifre yenileme bağlantısı gönderilir. Deneme modunda e-posta gönderilmez.</p>
+          <button className="btn block primary" onClick={() => setUnuttum(false)}>Anladım</button></>
+        ) : sDurum === 'gonderildi' ? (
+          <><p style={{ marginTop: 0 }}>Bu adres kayıtlıysa şifre yenileme bağlantısı gönderildi. E-postanızı (gerekirse gereksiz klasörünü) kontrol edin; bağlantı sınırlı süre geçerlidir.</p>
+          <button className="btn block primary" onClick={() => { setUnuttum(false); setSDurum(''); }}>Tamam</button></>
+        ) : (
+          <form className="form" noValidate onSubmit={async (e) => { e.preventDefault(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(sEposta.trim())) return setSDurum('Geçerli bir e-posta adresi yazın.'); setSDurum('gonderiliyor'); const h = await sifreSifirla(sEposta.trim()); setSDurum(h ?? 'gonderildi'); }}>
+            <p style={{ margin: 0 }}>E-posta adresinizi yazın; şifre yenileme bağlantısı gönderelim.</p>
+            <div className="field"><label htmlFor="s_mail">E-posta</label><input className="inp" id="s_mail" type="email" inputMode="email" autoComplete="username" value={sEposta} onChange={(e) => { setSEposta(e.target.value); setSDurum(''); }} />
+              {sDurum && sDurum !== 'gonderiliyor' && <span className="err" role="alert">{sDurum}</span>}</div>
+            <button className="btn block primary" type="submit" disabled={sDurum === 'gonderiliyor'}>{sDurum === 'gonderiliyor' ? 'Gönderiliyor…' : 'Bağlantı gönder'}</button>
+          </form>
+        )}
       </BottomSheet>
     </main>
   );

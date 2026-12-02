@@ -4,7 +4,7 @@
  */
 import { addDays, isoD, today } from '../lib/format';
 import { cowArt, IRK_DESEN } from './cowArt';
-import type { FiyatKaydi, FiyatKod, Hayvan, KoopHareket, Yem } from '../domain/types';
+import type { FiyatKaydi, FiyatKod, Hayvan, KoopHareket, SutGun, Yem } from '../domain/types';
 import { fiyatTarihte } from '../domain/fiyat';
 
 const T = today();
@@ -12,10 +12,10 @@ const ago = (n: number) => addDays(T, -n);
 let seed = 7;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-type HG = Omit<Hayvan, 'foto' | 'isDemo' | 'yasam' | 'saglik'> & Partial<Pick<Hayvan, 'yasam' | 'saglik'>> & { calf?: boolean };
+type HG = Omit<Hayvan, 'foto' | 'isDemo' | 'yasam' | 'saglik' | 'id' | 'anne'> & Partial<Pick<Hayvan, 'yasam' | 'saglik'>> & { id: number; anne?: number; calf?: boolean };
 const H = (o: HG): Hayvan => {
-  const { calf, ...r } = o;
-  return { yasam: 'Aktif', saglik: 'Sağlıklı', ...r, isDemo: true, foto: cowArt(IRK_DESEN[o.irk] ?? 'melez', o.id, !!calf) };
+  const { calf, id, anne, ...r } = o;
+  return { yasam: 'Aktif', saglik: 'Sağlıklı', ...r, id: String(id), anne: anne != null ? String(anne) : undefined, isDemo: true, foto: cowArt(IRK_DESEN[o.irk] ?? 'melez', id, !!calf) };
 };
 
 export const DEMO_HAYVANLAR: Hayvan[] = [
@@ -47,7 +47,7 @@ export const DEMO_HAYVANLAR: Hayvan[] = [
 ];
 
 /** Günlük süt (litre) — son 400 gün; bazı günler kayıtsız */
-export interface SutGun { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number }
+export type { SutGun };
 export const DEMO_SUT: Record<string, SutGun | null> = {};
 (() => {
   seed = 42;
@@ -80,14 +80,14 @@ export const DEMO_FIYAT: Record<FiyatKod, FiyatKaydi[]> = { sut: [], sutyem: [],
 
 /** Yem kartları ve örnek grup rasyonları (kg/baş/gün; tavsiye değildir) */
 export const DEMO_YEMLER: Yem[] = [
-  { id: 1, ad: 'Süt yemi 19 HP', grup: 'Süt yemi', kg: 1200, torbaKg: 50, fiyatKod: 'sutyem', ortKgFiyat: 13.7 },
-  { id: 2, ad: 'Besi yemi', grup: 'Besi yemi', kg: 120, torbaKg: 50, fiyatKod: 'besiyem', ortKgFiyat: 12.4 },
-  { id: 3, ad: 'Buzağı başlangıç yemi', grup: 'Buzağı yemi', kg: 225, torbaKg: 50, fiyatKod: 'buzyem', ortKgFiyat: 17.8 },
-  { id: 4, ad: 'Mısır silajı', grup: 'Kaba yem', kg: 8400, ortKgFiyat: 3.1 },
-  { id: 5, ad: 'Yonca', grup: 'Kaba yem', kg: 1250, balyaKg: 25, ortKgFiyat: 7.5 },
-  { id: 6, ad: 'Buğday samanı', grup: 'Kaba yem', kg: 1900, ortKgFiyat: 3.8 },
+  { id: '1', ad: 'Süt yemi 19 HP', grup: 'Süt yemi', kg: 1200, torbaKg: 50, fiyatKod: 'sutyem', ortKgFiyat: 13.7 },
+  { id: '2', ad: 'Besi yemi', grup: 'Besi yemi', kg: 120, torbaKg: 50, fiyatKod: 'besiyem', ortKgFiyat: 12.4 },
+  { id: '3', ad: 'Buzağı başlangıç yemi', grup: 'Buzağı yemi', kg: 225, torbaKg: 50, fiyatKod: 'buzyem', ortKgFiyat: 17.8 },
+  { id: '4', ad: 'Mısır silajı', grup: 'Kaba yem', kg: 8400, ortKgFiyat: 3.1 },
+  { id: '5', ad: 'Yonca', grup: 'Kaba yem', kg: 1250, balyaKg: 25, ortKgFiyat: 7.5 },
+  { id: '6', ad: 'Buğday samanı', grup: 'Kaba yem', kg: 1900, ortKgFiyat: 3.8 },
 ];
-export const DEMO_RASYON: Record<string, Record<number, number>> = {
+export const DEMO_RASYON: Record<string, Record<string, number>> = {
   'Sağmal İnek': { 1: 8, 4: 15, 5: 3, 6: 2 }, 'Kuru İnek': { 1: 2, 4: 10, 6: 4 }, Düve: { 1: 2, 4: 8, 6: 3 },
   Tosun: { 2: 6, 4: 12, 6: 3 }, Dana: { 2: 3, 4: 5, 5: 1, 6: 1 }, Buzağı: { 3: 1.5, 5: 0.5 },
 };

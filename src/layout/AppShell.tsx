@@ -4,7 +4,7 @@ import { Baby, Bell, Beef, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Searc
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
-import { repo } from '../data/repo';
+import { useVeri } from '../data/VeriContext';
 import { kategori } from '../domain/hayvan';
 import { demoMode } from '../lib/supabase';
 
@@ -23,8 +23,9 @@ export function AppShell() {
   const [hizli, setHizli] = useState(false);
   const [ara, setAra] = useState(false);
   const [q, setQ] = useState('');
+  const { veri } = useVeri();
   const fab = ['/', '/sut', '/hayvanlar'].includes(loc.pathname);
-  const sonuc = repo.hayvanlar().filter((a) => (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, 30);
+  const sonuc = veri.hayvanlar.filter((a) => (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, 30);
   const yakinda = (ne: string, asama: string) => { setHizli(false); toast(`${ne}: ${asama}'de eklenecek`); };
 
   return (
@@ -34,7 +35,7 @@ export function AppShell() {
           <div className="farm-logo brand"><img src={MARKA.amblem} alt={MARKA.ad} width={40} height={40} /></div>
           <div style={{ minWidth: 0 }}>
             <div className="farm-name">{isletmeAdi}</div>
-            <div className="farm-sub"><span className="dot-online" aria-hidden />Çevrimiçi{demoMode && <> • <span className="demo-tag">Deneme modu</span></>}</div>
+            <div className="farm-sub"><span className="dot-online" aria-hidden />Çevrimiçi{(demoMode || veri.hayvanlar.some((a) => a.isDemo)) && <> • <span className="demo-tag">{demoMode ? 'Deneme modu' : 'Örnek veriler'}</span></>}</div>
           </div>
         </div>
         <button className="icon-btn" aria-label="Hayvan ara" onClick={() => { setQ(''); setAra(true); }}><Search aria-hidden /></button>

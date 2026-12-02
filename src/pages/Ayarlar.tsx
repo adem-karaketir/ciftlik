@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, History, IdCard, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type } from 'lucide-react';
 import { useApp, type Skin } from '../state/AppContext';
+import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
 
@@ -22,6 +23,8 @@ const MOD = {
 export function Ayarlar() {
   const nav = useNavigate();
   const app = useApp();
+  const { veri, isletmeAdiDegistir } = useVeri();
+  const sahip = veri.isletme.rol === 'sahip';
   const [adAcik, setAdAcik] = useState(false);
   const [a2, setA2] = useState(app.isletmeAdi);
   const [hata, setHata] = useState('');
@@ -32,8 +35,8 @@ export function Ayarlar() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>Ayarlar</h1></div>
 
-      <Card title="Uygulama ve işletme" icon={IdCard} right={<button className="btn sm" onClick={() => { setA2(app.isletmeAdi); setHata(''); setAdAcik(true); }}><Pencil aria-hidden />Düzenle</button>}>
-        <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} <Badge>örnek</Badge></>]]} />
+      <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => { setA2(app.isletmeAdi); setHata(''); setAdAcik(true); }}><Pencil aria-hidden />Düzenle</button>}>
+        <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>], ['Hesap', <>{app.oturum?.eposta}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>]]} />
       </Card>
 
       <Card title="Görünüm ve tema" icon={Palette}>
@@ -58,7 +61,7 @@ export function Ayarlar() {
             <span className="lbl">{MOD[alan].ad}</span>
             <div className="modes">
               {Object.entries(MOD[alan].sec).map(([v, [t, d]]) => (
-                <button key={v} className="modecard" aria-pressed={mevcut(alan) === v} onClick={() => mevcut(alan) !== v && setOnay({ alan, v })}>
+                <button key={v} className="modecard" aria-pressed={mevcut(alan) === v} onClick={() => { if (veri.isletme.rol === 'personel') return app.toast('Bu ayarı yalnız işletme sahibi veya yönetici değiştirebilir'); if (mevcut(alan) !== v) setOnay({ alan, v }); }}>
                   <span className="rd" /><span><b>{t}</b><small>{d}</small></span>
                 </button>
               ))}
@@ -76,7 +79,7 @@ export function Ayarlar() {
       <BottomSheet open={adAcik} title="İşletme adı" onClose={() => setAdAcik(false)}>
         <div className="form">
           <div className="field"><label htmlFor="nm_farm">İşletme adı</label><input className="inp" id="nm_farm" value={a2} onChange={(e) => setA2(e.target.value)} /><span className="hint">Üst çubukta, giriş ekranında, karnede ve raporlarda görünür. Şimdilik örnek addır.</span>{hata && <span className="err">{hata}</span>}</div>
-          <button className="btn block primary" onClick={() => { if (!a2.trim()) return setHata('İşletme adı boş bırakılamaz.'); app.setIsletmeAdi(a2.trim()); setAdAcik(false); app.toast('İşletme adı kaydedildi'); }}><Check aria-hidden />Kaydet</button>
+          <button className="btn block primary" onClick={() => { if (!a2.trim()) return setHata('İşletme adı boş bırakılamaz.'); void isletmeAdiDegistir(a2.trim()).then((h) => { if (h) return setHata(h); setAdAcik(false); app.toast('İşletme adı kaydedildi'); }); }}><Check aria-hidden />Kaydet</button>
         </div>
       </BottomSheet>
 

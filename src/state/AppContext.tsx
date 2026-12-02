@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
-import { supabase } from '../lib/supabase';
+import { oturumKaliciAyarla, supabase } from '../lib/supabase';
 
 export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
@@ -8,26 +8,37 @@ export type SutMod = 'tank' | 'hayvan';
 export type YemMod = 'grup' | 'hayvan';
 export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: string }
 
+/** Ürün (platform) markası — Bölüm 40.1: platform düzeyinde, işletme sahibi değiştirmez. */
+export const MARKA = { ad: 'Agrovia', slogan: 'Akıllı Çiftlik Yönetim Platformu', logo: '/brand/agrovia-logo.webp', amblem: '/brand/agrovia-amblem.webp' };
+
 interface Toast { msg: string; undo?: () => void; id: number }
+export interface Oturum { eposta: string; demo: boolean }
 interface AppState {
-  uygulamaAdi: string; slogan: string; isletmeAdi: string; setIsletmeAdi: (b: string) => void;
+  uygulamaAdi: string; slogan: string; isletmeAdi: string;
+  setIsletmeAdi: (b: string) => void; isletmeAdiniYukle: (b: string) => void;
   skin: Skin; setSkin: (s: Skin) => void;
   yazi: YaziBoyutu; setYazi: (y: YaziBoyutu) => void;
   sutMod: SutMod; yemMod: YemMod; setMod: (alan: 'sut' | 'yem', v: string) => void;
   gecmis: AyarDegisikligi[];
-  oturum: { eposta: string; demo: boolean } | null;
-  girisYap: (eposta: string, sifre: string) => Promise<string | null>;
+  /** Kayıtlı oturum kontrol edildi mi (sayfa ilk açılırken) */
+  oturumHazir: boolean;
+  oturum: Oturum | null;
+  /** Davet veya şifre sıfırlama bağlantısıyla gelindiyse yeni şifre belirlenmeli */
+  sifreGerekli: boolean;
+  girisYap: (eposta: string, sifre: string, kalici: boolean) => Promise<string | null>;
+  sifreSifirla: (eposta: string) => Promise<string | null>;
+  sifreBelirle: (sifre: string) => Promise<string | null>;
   demoGiris: () => void; cikisYap: () => void;
   toast: (msg: string, undo?: () => void) => void; aktifToast: Toast | null; toastKapat: () => void;
 }
 const Ctx = createContext<AppState | null>(null);
 export const useApp = () => { const c = useContext(Ctx); if (!c) throw new Error('AppProvider eksik'); return c; };
 
-/** Ürün (platform) markası — Bölüm 40.1: platform düzeyinde, işletme sahibi değiştirmez. */
-export const MARKA = { ad: 'Agrovia', slogan: 'Akıllı Çiftlik Yönetim Platformu', logo: '/brand/agrovia-logo.webp', amblem: '/brand/agrovia-amblem.webp' };
-const OTURUM_KEY = 'agrovia_oturum';
+const DEMO_OTURUM = 'agrovia_demo_oturum';
 const SUT_AD = { tank: 'Tank bazlı', hayvan: 'Hayvan bazlı' } as Record<string, string>;
 const YEM_AD = { grup: 'Grup bazlı', hayvan: 'Hayvan bazlı' } as Record<string, string>;
+// Davet / şifre sıfırlama bağlantısı adres çubuğunda "type=invite" veya "type=recovery" taşır; Supabase istemcisi okumadan önce yakalanır.
+const GELIS = typeof window !== 'undefined' && /type=(invite|recovery)/.test(window.location.hash + window.location.search);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [isletmeAdi, setI] = useState(() => store.get('farmName', 'Yeşilova Çiftliği'));
@@ -36,11 +47,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [sutMod, setSut] = useState<SutMod>(() => store.get('sutMod', 'tank'));
   const [yemMod, setYem] = useState<YemMod>(() => store.get('yemMod', 'grup'));
   const [gecmis, setGecmis] = useState<AyarDegisikligi[]>([]);
-  const [oturum, setOturum] = useState<AppState['oturum']>(() => {
-    try { const v = sessionStorage.getItem(OTURUM_KEY) ?? localStorage.getItem(OTURUM_KEY); return v ? JSON.parse(v) : null; } catch { return null; }
+  const [oturumHazir, setHazir] = useState(!supabase);
+  const [sifreGerekli, setSifreGerekli] = useState(GELIS);
+  const [oturum, setOturum] = useState<Oturum | null>(() => {
+    if (supabase) return null;
+    try { const v = sessionStorage.getItem(DEMO_OTURUM); return v ? JSON.parse(v) : null; } catch { return null; }
   });
   const [aktifToast, setToast] = useState<Toast | null>(null);
   const timer = useRef<number>();
+
+  // Gerçek oturum: kayıtlı oturumu yükle ve değişiklikleri izle
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const e = data.session?.user.email;
+      setOturum(e ? { eposta: e, demo: false } : null);
+      setHazir(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((olay, s) => {
+      if (olay === 'PASSWORD_RECOVERY') setSifreGerekli(true);
+      setOturum(s?.user.email ? { eposta: s.user.email, demo: false } : null);
+      setHazir(true);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     const r = document.documentElement;
@@ -61,6 +91,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppState>(() => ({
     uygulamaAdi: MARKA.ad, slogan: MARKA.slogan, isletmeAdi,
     setIsletmeAdi: (b) => { kayit('İşletme adı', isletmeAdi, b); setI(b); store.set('farmName', b); },
+    isletmeAdiniYukle: (b) => { setI(b); store.set('farmName', b); },
     skin, setSkin: (s) => { setSkinS(s); store.set('skin', s); },
     yazi, setYazi: (y) => { setYaziS(y); store.set('yazi', y); },
     sutMod, yemMod,
@@ -68,21 +99,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (alan === 'sut') { kayit('Süt takip yöntemi', SUT_AD[sutMod], SUT_AD[v]); setSut(v as SutMod); store.set('sutMod', v); }
       else { kayit('Yem takip yöntemi', YEM_AD[yemMod], YEM_AD[v]); setYem(v as YemMod); store.set('yemMod', v); }
     },
-    gecmis, oturum,
-    girisYap: async (eposta, sifre) => {
-      if (supabase) {
-        const { error } = await supabase.auth.signInWithPassword({ email: eposta, password: sifre });
-        // Hata mesajı e-postanın kayıtlı olup olmadığını belli etmez (Bölüm 39.2)
-        if (error) return 'E-posta veya şifre hatalı. Tekrar deneyin ya da "Şifremi unuttum"u kullanın.';
+    gecmis, oturumHazir, oturum, sifreGerekli,
+    girisYap: async (eposta, sifre, kalici) => {
+      if (!supabase) {
+        const o = { eposta, demo: true };
+        setOturum(o);
+        try { sessionStorage.setItem(DEMO_OTURUM, JSON.stringify(o)); } catch { /* yok say */ }
+        return null;
       }
-      const o = { eposta, demo: !supabase };
-      setOturum(o);
-      try { sessionStorage.setItem(OTURUM_KEY, JSON.stringify(o)); } catch { /* yok say */ }
+      oturumKaliciAyarla(kalici);
+      const { error } = await supabase.auth.signInWithPassword({ email: eposta, password: sifre });
+      // Hata mesajı e-postanın kayıtlı olup olmadığını belli etmez (Bölüm 39.2)
+      if (error) return /rate|too many/i.test(error.message)
+        ? 'Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar deneyin.'
+        : 'E-posta veya şifre hatalı. Tekrar deneyin ya da "Şifremi unuttum"u kullanın.';
       return null;
     },
-    demoGiris: () => { const o = { eposta: 'ornek@agrovia', demo: true }; setOturum(o); try { sessionStorage.setItem(OTURUM_KEY, JSON.stringify(o)); } catch { /* yok say */ } },
-    cikisYap: () => { void supabase?.auth.signOut(); setOturum(null); try { sessionStorage.removeItem(OTURUM_KEY); localStorage.removeItem(OTURUM_KEY); } catch { /* yok say */ } },
+    sifreSifirla: async (eposta) => {
+      if (!supabase) return null;
+      const { error } = await supabase.auth.resetPasswordForEmail(eposta, { redirectTo: window.location.origin + '/sifre-belirle' });
+      if (error && /rate|too many/i.test(error.message)) return 'Çok sık istek gönderildi. Birkaç dakika sonra tekrar deneyin.';
+      return null; // kayıtlı olup olmadığı belli edilmez
+    },
+    sifreBelirle: async (sifre) => {
+      if (!supabase) return null;
+      const { error } = await supabase.auth.updateUser({ password: sifre });
+      if (error) return /weak|short|length/i.test(error.message) ? 'Şifre çok zayıf. En az 8 karakter, harf ve rakam kullanın.' : 'Şifre kaydedilemedi: ' + error.message;
+      setSifreGerekli(false);
+      window.history.replaceState(null, '', '/');
+      return null;
+    },
+    demoGiris: () => { const o = { eposta: 'ornek@agrovia', demo: true }; setOturum(o); try { sessionStorage.setItem(DEMO_OTURUM, JSON.stringify(o)); } catch { /* yok say */ } },
+    cikisYap: () => { void supabase?.auth.signOut(); setOturum(null); try { sessionStorage.removeItem(DEMO_OTURUM); } catch { /* yok say */ } },
     toast, aktifToast, toastKapat: () => setToast(null),
-  }), [isletmeAdi, skin, yazi, sutMod, yemMod, gecmis, oturum, aktifToast, kayit, toast]);
+  }), [isletmeAdi, skin, yazi, sutMod, yemMod, gecmis, oturumHazir, oturum, sifreGerekli, aktifToast, kayit, toast]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
