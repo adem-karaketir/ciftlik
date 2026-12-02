@@ -1,5 +1,5 @@
 /** Yalnızca kullanıcı kolaylıkları (tema, son seçilen dönem) için yerel saklama. Gerçek veriler sunucudadır. */
-const P = 'ahir_';
+const P = 'agrovia_';
 export const store = {
   get<T>(k: string, d: T): T {
     try {

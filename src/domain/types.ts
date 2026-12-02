@@ -43,7 +43,7 @@ export interface KoopHareket {
   yemKod?: FiyatKod;
 }
 
-export type FiyatKod = 'sut' | 'sutyem' | 'besiyem' | 'buzyem' | 'dana' | 'kuzu';
+export type FiyatKod = 'sut' | 'sutyem' | 'besiyem' | 'buzyem' | 'dana';
 export interface FiyatKaydi { d: Date; p: number; not?: string }
 
 export interface Yem {

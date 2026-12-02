@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, Info, LogIn, Warehouse } from 'lucide-react';
-import { useApp } from '../state/AppContext';
+import { Eye, Info, LogIn } from 'lucide-react';
+import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { demoMode } from '../lib/supabase';
 
 /** Giriş ekranı (Bölüm 39.2). Dışarıdan kayıt yoktur. */
 export function Login() {
-  const { uygulamaAdi, isletmeAdi, girisYap, demoGiris } = useApp();
+  const { uygulamaAdi, slogan, isletmeAdi, girisYap, demoGiris } = useApp();
   const nav = useNavigate();
   const [eposta, setE] = useState('');
   const [sifre, setS] = useState('');
@@ -31,9 +31,9 @@ export function Login() {
   return (
     <main className="login">
       <div className="login-card">
-        <div className="login-logo"><Warehouse aria-hidden /></div>
-        <h1>{uygulamaAdi}</h1>
-        <p className="muted" style={{ margin: '0 0 6px' }}>{isletmeAdi} • Büyükbaş çiftlik yönetimi</p>
+        <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
+        <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>
+        <p className="muted" style={{ margin: '0 0 6px', textAlign: 'center' }}>{isletmeAdi}</p>
         <form className="form" onSubmit={gonder} noValidate>
           <div className="field"><label htmlFor="lg_mail">E-posta</label><input className="inp" id="lg_mail" type="email" autoComplete="username" inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
           <div className="field"><label htmlFor="lg_pass">Şifre</label><input className="inp" id="lg_pass" type="password" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />

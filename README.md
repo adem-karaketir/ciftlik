@@ -1,4 +1,4 @@
-# Ahır Defteri (geçici ad)
+# Agrovia – Akıllı Çiftlik Yönetim Platformu
 
 Büyükbaş çiftlik yönetimi web uygulaması. Gereksinimler: `Buyukbas_Ciftlik_Yonetim_Platformu_Gelistirme_Promptu_v3.6` (Bölüm 1–40).
 
@@ -7,7 +7,8 @@ Büyükbaş çiftlik yönetimi web uygulaması. Gereksinimler: `Buyukbas_Ciftlik
 - React + TypeScript + Vite; dış sunucuya bağımlılık yok (yazı tipleri ve ikonlar pakette)
 - 4 tema + Sistem, yazı boyutu, tasarım belirteçleri (`src/styles/app.css`)
 - Giriş ekranı (Supabase bağlanana kadar deneme modu), korumalı sayfalar
-- Ana panel, hayvan listesi/kartı, ayarlar (adlar, tema, takip modları)
+- Agrovia marka logosu ve uygulama simgeleri (`public/brand`)
+- Ana panel, hayvan listesi/kartı, ayarlar (işletme adı, tema, takip modları)
 - Hesaplama çekirdeği ve birim testleri (`src/domain`): kategori, üreme, kooperatif devri, stok tahmini, fiyatlar
 - Süt, Finans ve diğer modüller ilgili aşamalarda geliştirilecek ("yakında" ekranları dürüsttür, çalışıyormuş gibi davranmaz)
 

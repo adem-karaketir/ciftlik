@@ -101,7 +101,7 @@ export function Panel() {
             );
           })}
         </div>
-        <div className="parite"><Scale aria-hidden /><span>1 torba süt yemi = <b className="num">{nf(fiyatOzet(repo.fiyatlar().sutyem, T)!.fiyat / fiyatOzet(repo.fiyatlar().sut, T)!.fiyat, 1)} kg</b> süt</span></div>
+        <div className="parite"><Scale aria-hidden /><span>1 torba süt yemi = <b className="num">{nf(fiyatOzet(repo.fiyatlar().sutyem, T)!.fiyat / fiyatOzet(repo.fiyatlar().sut, T)!.fiyat, 1)} kg</b> süt • 1 kg dana karkas = <b className="num">{nf(fiyatOzet(repo.fiyatlar().dana, T)!.fiyat / fiyatOzet(repo.fiyatlar().sut, T)!.fiyat, 1)} kg</b> süt</span></div>
       </Card>
 
       <Card title="Süt" icon={Milk} right={<Segmented label="Süt grafiği dönemi" value={donem} onChange={(v) => { setDonem(v); store.set('sutDonem', v); }} options={[{ v: 'Haftalık', l: 'Haftalık' }, { v: 'Aylık', l: 'Aylık' }, { v: 'Yıllık', l: 'Yıllık' }]} />}>

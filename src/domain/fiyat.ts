@@ -7,7 +7,6 @@ export const FIYAT_KALEMLERI: FiyatKalemi[] = [
   { kod: 'besiyem', ad: 'Besi yemi', birim: '₺/torba', torbaKg: 50, satis: false },
   { kod: 'buzyem', ad: 'Buzağı yemi', birim: '₺/torba', torbaKg: 50, satis: false },
   { kod: 'dana', ad: 'Dana bıçak', birim: '₺/kg', satis: true, kaynak: 'UKON • İç Anadolu • karkas' },
-  { kod: 'kuzu', ad: 'Kuzu bıçak', birim: '₺/kg', satis: true, kaynak: 'UKON • İç Anadolu • karkas' },
 ];
 
 /** Bir tarihte geçerli fiyat: gecerlilik ≤ tarih olan en son kayıt (Bölüm 23.2) */

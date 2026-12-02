@@ -23,7 +23,6 @@ export function Ayarlar() {
   const nav = useNavigate();
   const app = useApp();
   const [adAcik, setAdAcik] = useState(false);
-  const [a1, setA1] = useState(app.uygulamaAdi);
   const [a2, setA2] = useState(app.isletmeAdi);
   const [hata, setHata] = useState('');
   const [onay, setOnay] = useState<{ alan: 'sut' | 'yem'; v: string } | null>(null);
@@ -33,8 +32,8 @@ export function Ayarlar() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>Ayarlar</h1></div>
 
-      <Card title="Uygulama ve işletme" icon={IdCard} right={<button className="btn sm" onClick={() => { setA1(app.uygulamaAdi); setA2(app.isletmeAdi); setHata(''); setAdAcik(true); }}><Pencil aria-hidden />Düzenle</button>}>
-        <KV rows={[['Uygulama adı', <>{app.uygulamaAdi} <Badge>örnek</Badge></>], ['İşletme adı', <>{app.isletmeAdi} <Badge>örnek</Badge></>]]} />
+      <Card title="Uygulama ve işletme" icon={IdCard} right={<button className="btn sm" onClick={() => { setA2(app.isletmeAdi); setHata(''); setAdAcik(true); }}><Pencil aria-hidden />Düzenle</button>}>
+        <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} <Badge>örnek</Badge></>]]} />
       </Card>
 
       <Card title="Görünüm ve tema" icon={Palette}>
@@ -74,11 +73,10 @@ export function Ayarlar() {
 
       <button className="btn block" onClick={() => { app.cikisYap(); nav('/giris', { replace: true }); }}><LogOut aria-hidden />Çıkış yap</button>
 
-      <BottomSheet open={adAcik} title="Uygulama ve işletme adı" onClose={() => setAdAcik(false)}>
+      <BottomSheet open={adAcik} title="İşletme adı" onClose={() => setAdAcik(false)}>
         <div className="form">
-          <div className="field"><label htmlFor="nm_app">Uygulama adı</label><input className="inp" id="nm_app" value={a1} onChange={(e) => setA1(e.target.value)} /><span className="hint">Giriş ekranında ve telefon ana ekranında görünür.</span></div>
-          <div className="field"><label htmlFor="nm_farm">İşletme adı</label><input className="inp" id="nm_farm" value={a2} onChange={(e) => setA2(e.target.value)} /><span className="hint">Üst çubukta, karnede ve raporlarda görünür.</span>{hata && <span className="err">{hata}</span>}</div>
-          <button className="btn block primary" onClick={() => { if (!a1.trim() || !a2.trim()) return setHata('İki ad da boş bırakılamaz.'); app.setAdlar(a1.trim(), a2.trim()); setAdAcik(false); app.toast('Adlar kaydedildi'); }}><Check aria-hidden />Kaydet</button>
+          <div className="field"><label htmlFor="nm_farm">İşletme adı</label><input className="inp" id="nm_farm" value={a2} onChange={(e) => setA2(e.target.value)} /><span className="hint">Üst çubukta, giriş ekranında, karnede ve raporlarda görünür. Şimdilik örnek addır.</span>{hata && <span className="err">{hata}</span>}</div>
+          <button className="btn block primary" onClick={() => { if (!a2.trim()) return setHata('İşletme adı boş bırakılamaz.'); app.setIsletmeAdi(a2.trim()); setAdAcik(false); app.toast('İşletme adı kaydedildi'); }}><Check aria-hidden />Kaydet</button>
         </div>
       </BottomSheet>
 

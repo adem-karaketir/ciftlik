@@ -62,7 +62,7 @@ export const DEMO_SUT: Record<string, SutGun | null> = {};
 })();
 
 /** Fiyat listeleri: süt ₺/kg, yemler ₺/torba (50 kg), et ₺/kg (UKON, kullanıcı belgesindeki örnek) */
-export const DEMO_FIYAT: Record<FiyatKod, FiyatKaydi[]> = { sut: [], sutyem: [], besiyem: [], buzyem: [], dana: [], kuzu: [] };
+export const DEMO_FIYAT: Record<FiyatKod, FiyatKaydi[]> = { sut: [], sutyem: [], besiyem: [], buzyem: [], dana: [] };
 (() => {
   const base: Partial<Record<FiyatKod, number[]>> = {
     sut: [17.2, 17.2, 17.8, 17.8, 18.4, 18.4, 19.1, 19.1, 19.6, 20.3, 20.3, 20.85, 21.4],
@@ -74,9 +74,8 @@ export const DEMO_FIYAT: Record<FiyatKod, FiyatKaydi[]> = { sut: [], sutyem: [],
     const L = base[k]!.map((p, i) => ({ d: new Date(T.getFullYear(), T.getMonth() - (12 - i), 1), p, not: i === 0 ? 'Başlangıç fiyatı' : 'Kooperatif duyurusu' }));
     DEMO_FIYAT[k] = L.filter((e, i) => i === 0 || e.p !== L[i - 1].p);
   });
-  const not = 'UKON haftalık tablo, İç Anadolu (kullanıcının belgesinden; peşin, %2 fire hariç)';
+  const not = 'UKON haftalık tablo, İç Anadolu Bölgesi, 26.11.2026 (doğrulandı; peşin, %2 fire hariç)';
   DEMO_FIYAT.dana = [{ d: new Date(2026, 10, 26), p: 594.5, not }];
-  DEMO_FIYAT.kuzu = [{ d: new Date(2026, 10, 26), p: 577.0, not }];
 })();
 
 /** Yem kartları ve örnek grup rasyonları (kg/baş/gün; tavsiye değildir) */

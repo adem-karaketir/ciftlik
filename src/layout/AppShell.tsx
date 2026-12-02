@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Baby, Bell, Beef, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Warehouse, Wheat } from 'lucide-react';
-import { useApp } from '../state/AppContext';
+import { Baby, Bell, Beef, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
+import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { repo } from '../data/repo';
@@ -31,7 +31,7 @@ export function AppShell() {
     <div className="shell">
       <header className="topbar">
         <div className="farm">
-          <div className="farm-logo"><Warehouse aria-hidden /></div>
+          <div className="farm-logo brand"><img src={MARKA.amblem} alt={MARKA.ad} width={40} height={40} /></div>
           <div style={{ minWidth: 0 }}>
             <div className="farm-name">{isletmeAdi}</div>
             <div className="farm-sub"><span className="dot-online" aria-hidden />Çevrimiçi{demoMode && <> • <span className="demo-tag">Deneme modu</span></>}</div>
