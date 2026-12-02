@@ -1,0 +1,51 @@
+/** Türkçe sayı, para ve tarih biçimleri (Bölüm 4.9). Tüm ekranlar buradan biçimlendirir. */
+export const DAY = 86400000;
+
+export function today(): Date {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+export const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+export const diffDays = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / DAY);
+
+export const nf = (n: number, d = 0) =>
+  Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+/** ₺1.234,50 */
+export const tl = (n: number, d = 2) => (n < 0 ? '−' : '') + '₺' + nf(Math.abs(n), d);
+/** İşaretli tutar: +₺1.234 / −₺1.234 */
+export const tlSigned = (n: number, d = 0) => (n > 0 ? '+' : n < 0 ? '−' : '') + '₺' + nf(Math.abs(n), d);
+
+export const fmtD = (d: Date) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+export const fmtDs = (d: Date) => d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
+export const isoD = (d: Date) => {
+  const z = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+};
+export const cap = (s: string) => (s ? s[0].toLocaleUpperCase('tr-TR') + s.slice(1) : s);
+export const ayAd = (d: Date) => cap(d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }));
+
+/** "1.250,50" veya "1250.5" → 1250.5; geçersizse NaN */
+export function parseTL(s: string): number {
+  const t = String(s).trim();
+  if (!t) return NaN;
+  return t.includes(',') ? parseFloat(t.replace(/\./g, '').replace(',', '.')) : parseFloat(t);
+}
+
+/** Takvime göre ay + gün farkı (gebelik çubuğu: "8 ay 5 gün") */
+export function ymd(from: Date, to: Date) {
+  let m = (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth());
+  let anchor = new Date(from.getFullYear(), from.getMonth() + m, from.getDate());
+  if (anchor > to) {
+    m--;
+    anchor = new Date(from.getFullYear(), from.getMonth() + m, from.getDate());
+  }
+  return { m, d: diffDays(anchor, to) };
+}
+export function yasStr(dob: Date, ref = today()) {
+  const { m, d } = ymd(dob, ref);
+  if (m < 1) return d + ' günlük';
+  if (m < 24) return m + ' aylık';
+  const y = Math.floor(m / 12), r = m % 12;
+  return y + ' yaş' + (r ? ' ' + r + ' ay' : '');
+}

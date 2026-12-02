@@ -1,0 +1,62 @@
+import { addDays, diffDays, today } from '../lib/format';
+import type { Hayvan, Kategori } from './types';
+
+/** Varsayılan süreler (Bölüm 15.1); Ayarlar'dan değişebilir. */
+export const UREME_AYAR = { tohumYasAy: 15, kontrolGun: 40, gebelik: 283, kuruOnce: 60, dinlenme: 60, dongu: 21, sutKesmeGun: 56 };
+
+export const yasGun = (a: Hayvan, ref = today()) => diffDays(a.dob, ref);
+
+/** Kategori elle seçilmez; yaş, cinsiyet ve doğum geçmişinden hesaplanır (Bölüm 7.2). */
+export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'>, ref = today()): Kategori {
+  const m = diffDays(a.dob, ref) / 30.44;
+  if (m < 6) return 'Buzağı';
+  if (m < 12) return 'Dana';
+  if (a.cins === 'E') return 'Tosun';
+  return a.sonDogum ? 'İnek' : 'Düve';
+}
+
+export const beklemeAktif = (a: Hayvan, ref = today()) => !!a.bekleme && a.bekleme.sut >= ref;
+
+export type UremeBilgi =
+  | { durum: 'Gebe'; gun: number; kalan: number; dogum: Date; kuru: Date }
+  | { durum: 'Tohumlandı'; gun: number; kontrol: number; tekrar: boolean }
+  | { durum: 'Dinlenmede'; kalan: number }
+  | { durum: 'Genç'; kalan: number }
+  | { durum: 'Boş'; bos: number; pencereAcik: boolean; pencereKalan: number | null; sorunlu: boolean; n: number };
+
+/** Üreme durumu (Bölüm 15.2). Yalnız düve ve inekte. */
+export function uremeBilgi(a: Hayvan, ref = today(), S = UREME_AYAR): UremeBilgi | null {
+  if (a.cins !== 'D') return null;
+  const k = kategori(a, ref);
+  if (k !== 'İnek' && k !== 'Düve') return null;
+  const u = a.ureme ?? { d: 'genc' as const };
+  if (u.d === 'gebe') {
+    const g = diffDays(u.t, ref);
+    return { durum: 'Gebe', gun: g, kalan: S.gebelik - g, dogum: addDays(u.t, S.gebelik), kuru: addDays(u.t, S.gebelik - S.kuruOnce) };
+  }
+  if (u.d === 'tohum') {
+    const g = diffDays(u.t, ref);
+    return { durum: 'Tohumlandı', gun: g, kontrol: S.kontrolGun - g, tekrar: g >= 18 && g <= 24 };
+  }
+  if (u.d === 'dinlen' && a.sonDogum) return { durum: 'Dinlenmede', kalan: S.dinlenme - diffDays(a.sonDogum, ref) };
+  if (u.d === 'genc') {
+    const kalan = Math.round(S.tohumYasAy * 30.44 - diffDays(a.dob, ref));
+    if (kalan > 0) return { durum: 'Genç', kalan };
+  }
+  const bos = a.sonDogum ? diffDays(a.sonDogum, ref) : Math.max(0, Math.round(diffDays(a.dob, ref) - S.tohumYasAy * 30.44));
+  let pencereAcik = false, pencereKalan: number | null = null;
+  if (u.d === 'bos' && u.kizginlik) {
+    const gecen = diffDays(u.kizginlik, ref), g = gecen % S.dongu;
+    pencereAcik = gecen >= 18 && (g >= 18 || g <= 3);
+    pencereKalan = g >= 18 ? 0 : S.dongu - g;
+  }
+  return { durum: 'Boş', bos, pencereAcik, pencereKalan, sorunlu: u.d === 'bos' && !!u.sorunlu, n: 'n' in u ? u.n : 0 };
+}
+
+/** Süt/yem gruplaması (Bölüm 25.5) */
+export type YemGrubu = 'Sağmal İnek' | 'Kuru İnek' | 'Düve' | 'Tosun' | 'Dana' | 'Buzağı';
+export function yemGrubu(a: Hayvan, ref = today()): YemGrubu {
+  const k = kategori(a, ref);
+  if (k === 'İnek') return a.lakt === 'Sağmal' ? 'Sağmal İnek' : 'Kuru İnek';
+  return k;
+}

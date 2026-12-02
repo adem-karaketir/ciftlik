@@ -1,0 +1,11 @@
+{
+  "name": "Ahır Defteri",
+  "short_name": "Ahır Defteri",
+  "description": "Büyükbaş çiftlik yönetimi",
+  "lang": "tr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F3EA",
+  "theme_color": "#2E6B3A",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
