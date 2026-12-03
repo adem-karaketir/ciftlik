@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Wallet } from 'lucide-react';
 import { Sut } from './pages/Sut';
+import { Yem } from './pages/Yem';
+import { Fiyat } from './pages/Fiyat';
 import { AppProvider, useApp } from './state/AppContext';
 import { VeriProvider } from './data/VeriContext';
 import { SifreBelirle } from './pages/SifreBelirle';
@@ -41,6 +43,8 @@ export default function App() {
             <Route path="hayvanlar" element={<Hayvanlar />} />
             <Route path="hayvanlar/:id" element={<HayvanDetay />} />
             <Route path="finans" element={<Yakinda baslik="Finans" icon={Wallet} asama="Aşama 1C" maddeler={FIN_MADDE} />} />
+            <Route path="yem" element={<Yem />} />
+            <Route path="fiyat" element={<Fiyat />} />
             <Route path="diger" element={<Diger />} />
             <Route path="ayarlar" element={<Ayarlar />} />
             <Route path="*" element={<Navigate to="/" replace />} />

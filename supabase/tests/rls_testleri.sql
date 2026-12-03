@@ -151,6 +151,69 @@ do $$ declare b0 numeric; b1 numeric; begin
   insert into _sonuc values (17, 'Teslimat silinince cariye ters kayıt atılır', 'geçti');
 end $$;
 
+-- 18: kooperatiften yem alımı cariye borç yazar; iptal ters kayıt düşer; personel alım giremez
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare f uuid; m uuid; b0 numeric; b1 numeric; b2 numeric; begin
+  insert into public.feeds (farm_id, ad, grup, torba_kg, fiyat_urunu) values ('10000000-0000-0000-0000-000000000001', 'Test süt yemi', 'Süt yemi', 50, 'sut_yemi') returning id into f;
+  select sum(tutar) into b0 from public.coop_ledger;
+  insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg, torba_adet, torba_fiyat, birim_fiyat_kg, tedarikci)
+    values ('10000000-0000-0000-0000-000000000001', f, public.bugun_tr(), 'alim', 500, 10, 685, 13.7, 'Kooperatif') returning id into m;
+  select sum(tutar) into b1 from public.coop_ledger;
+  if b0 - b1 <> 6850 then raise exception 'T18 alım cariye yazılmadı: % → %', b0, b1; end if;
+  if (select stok_kg from public.v_feed_stock where feed_id = f) <> 500 then raise exception 'T18 stok artmadı'; end if;
+  insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg, ters_kayit_id) values ('10000000-0000-0000-0000-000000000001', f, public.bugun_tr(), 'alim', 0, m);
+  select sum(tutar) into b2 from public.coop_ledger;
+  if b2 <> b0 then raise exception 'T18 iptal cariye yansımadı: % → %', b0, b2; end if;
+  if (select stok_kg from public.v_feed_stock where feed_id = f) <> 0 then raise exception 'T18 iptal stoğu geri almadı'; end if;
+  begin
+    insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg, ters_kayit_id) values ('10000000-0000-0000-0000-000000000001', f, public.bugun_tr(), 'alim', 0, m);
+    raise exception 'T18 aynı alım iki kez iptal edildi';
+  exception when unique_violation then null; end;
+  insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg, tedarikci) values ('10000000-0000-0000-0000-000000000001', f, public.bugun_tr(), 'alim', 100, 'Diğer');
+  if (select sum(tutar) from public.coop_ledger) <> b0 then raise exception 'T18 başka tedarikçi cariye yazıldı'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  begin
+    insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg, tedarikci)
+      select farm_id, id, public.bugun_tr(), 'alim', 50, 'Diğer' from public.feeds where ad = 'Test süt yemi';
+    raise exception 'T18 personel yem alımı girdi';
+  exception when insufficient_privilege then null; end;
+  insert into _sonuc values (18, 'Kooperatif yem alımı cariye borç yazar, iptali ters kayıt düşer; personel alım giremez', 'geçti');
+end $$;
+
+-- 19: günlük rasyon tüketimi stoktan düşer, aynı gün iki kez düşmez; rasyonu yalnız yönetici değiştirir
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare f uuid; r uuid; n int; s numeric; begin
+  insert into public.feeds (farm_id, ad, grup) values ('10000000-0000-0000-0000-000000000001', 'Test saman', 'Kaba yem') returning id into f;
+  insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg) values ('10000000-0000-0000-0000-000000000001', f, public.bugun_tr() - 3, 'duzeltme', 1000);
+  insert into public.rations (farm_id, hedef, grup_adi, baslangic) values ('10000000-0000-0000-0000-000000000001', 'grup', 'Düve', public.bugun_tr() - 10) returning id into r;
+  insert into public.ration_items values (r, f, 4);
+  perform public.yem_tuketim_isle('10000000-0000-0000-0000-000000000001');
+  select count(*), sum(kg) into n, s from public.stock_movements where feed_id = f and tur = 'tuketim';
+  if n <> 3 or s >= 0 or s % 12 <> 0 then raise exception 'T19 tüketim yanlış: % satır, % kg', n, s; end if;
+  if public.yem_tuketim_isle('10000000-0000-0000-0000-000000000001') <> 0 then raise exception 'T19 tüketim iki kez yazıldı'; end if;
+  perform public.rasyon_kaydet('10000000-0000-0000-0000-000000000001', 'Düve', jsonb_build_array(jsonb_build_object('feed_id', f, 'kg', 5)));
+  if (select bitis from public.rations where id = r) <> public.bugun_tr() then raise exception 'T19 eski rasyon kapanmadı'; end if;
+  if (select kg_bas_gun from public.ration_items i join public.rations x on x.id = i.ration_id where x.grup_adi = 'Düve' and x.bitis is null and x.farm_id = '10000000-0000-0000-0000-000000000001') <> 5 then raise exception 'T19 yeni rasyon yok'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  begin
+    perform public.rasyon_kaydet('10000000-0000-0000-0000-000000000001', 'Düve', '[]'::jsonb);
+    raise exception 'T19 personel rasyonu değiştirdi';
+  exception when insufficient_privilege then null; end;
+  perform public.yem_tuketim_isle('10000000-0000-0000-0000-000000000001');
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  begin
+    perform public.yem_tuketim_isle('10000000-0000-0000-0000-000000000001');
+    raise exception 'T19 başka işletme tüketim çalıştırdı';
+  exception when insufficient_privilege then null; end;
+  insert into _sonuc values (19, 'Rasyon tüketimi günde bir kez stoktan düşer; rasyonu yalnız yönetici değiştirir', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

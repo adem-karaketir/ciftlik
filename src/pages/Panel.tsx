@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Activity, ChartPie, FileText, Handshake, Heart, Milk, Scale, Tag, Wheat, ChevronRight } from 'lucide-react';
-import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import type { SutGun } from '../domain/types';
 import { addDays, ayAd, cap, fmtD, fmtDs, isoD, nf, today, tlSigned } from '../lib/format';
@@ -44,7 +43,7 @@ function sutSerisi(S: Record<string, SutGun | null>, p: Donem) {
 
 export function Panel() {
   const nav = useNavigate();
-  const { toast } = useApp();
+
   const T = today();
   const [donem, setDonem] = useState<Donem>(() => store.get('sutDonem', 'Haftalık'));
   const [gizli, setGizli] = useState<Record<string, boolean>>({});
@@ -86,8 +85,8 @@ export function Panel() {
 
       <nav className="qa" aria-label="Hızlı işlemler">
         <button onClick={() => nav('/sut?ekle=1')}><span className="qai g"><Milk aria-hidden /></span>Süt gir</button>
-        <button onClick={() => toast("Yem gir: Aşama 1B'de eklenecek")}><span className="qai e"><Wheat aria-hidden /></span>Yem gir</button>
-        <button onClick={() => toast('Fiyat gir: veritabanı bağlanınca (Aşama 1A) eklenecek')}><span className="qai b"><Tag aria-hidden /></span>Fiyat gir</button>
+        <button onClick={() => nav('/yem?ekle=1')}><span className="qai e"><Wheat aria-hidden /></span>Yem gir</button>
+        <button onClick={() => nav('/fiyat?ekle=')}><span className="qai b"><Tag aria-hidden /></span>Fiyat gir</button>
         <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>
       </nav>
       </div>
@@ -100,13 +99,13 @@ export function Panel() {
             if (!o) return null;
             const iyi = k.satis ? o.degisim > 0 : o.degisim < 0;
             return (
-              <div className="tick" key={k.kod}>
+              <button className="tick" key={k.kod} onClick={() => nav('/fiyat')} aria-label={`${k.ad} fiyat geçmişi`}>
                 <span className="tick-h">{k.ad}</span>
                 <span className="tick-p num">₺{nf(o.fiyat, 2)}</span>
                 <span className="tick-u">{k.birim}{k.torbaKg ? ` • ${k.torbaKg} kg` : ''}</span>
                 <span className={`tick-c num ${o.degisim === 0 ? '' : iyi ? 'up' : 'down'}`}>{o.degisim > 0 ? '▲' : o.degisim < 0 ? '▼' : '■'} %{nf(Math.abs(o.degisim), 1)}</span>
                 {k.kaynak && <span className="tick-s">{k.kaynak} • {fmtDs(o.tarih)}</span>}
-              </div>
+              </button>
             );
           })}
         </div>

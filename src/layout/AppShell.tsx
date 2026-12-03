@@ -32,7 +32,6 @@ export function AppShell() {
     .sort((x, z) => Number(secim === 'dogum' && z.ureme?.d === 'gebe') - Number(secim === 'dogum' && x.ureme?.d === 'gebe') || x.kupe.localeCompare(z.kupe, 'tr')) : veri.hayvanlar;
   const sonuc = aday.filter((a) => (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, secim ? 200 : 30);
   const uremeIcin = (s: 'tohumlama' | 'dogum') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
-  const yakinda = (ne: string, asama: string) => { setHizli(false); toast(`${ne}: ${asama}'de eklenecek`); };
 
   return (
     <div className="shell">
@@ -60,11 +59,11 @@ export function AppShell() {
       <BottomSheet open={hizli} title="Hızlı işlem" onClose={() => setHizli(false)}>
         <div className="quick">
           <button onClick={() => { setHizli(false); nav('/sut?ekle=1'); }}><span className="qi"><Milk aria-hidden /></span>Süt gir</button>
-          <button onClick={() => yakinda('Yem gir', 'sonraki adım')}><span className="qi earth"><Wheat aria-hidden /></span>Yem gir</button>
+          <button onClick={() => { setHizli(false); nav('/yem?ekle=1'); }}><span className="qi earth"><Wheat aria-hidden /></span>Yem gir</button>
           <button onClick={() => uremeIcin('tohumlama')}><span className="qi warn"><Dna aria-hidden /></span>Kızgınlık / Tohumlama</button>
           <button onClick={() => uremeIcin('dogum')}><span className="qi info"><Baby aria-hidden /></span>Doğum</button>
           <button onClick={() => { setHizli(false); nav('/hayvanlar?ekle=1'); }}><span className="qi"><InekIkon arti /></span>Hayvan ekle</button>
-          <button onClick={() => yakinda('Fiyat gir', 'sonraki adım')}><span className="qi info"><Tag aria-hidden /></span>Fiyat gir</button>
+          <button onClick={() => { setHizli(false); nav('/fiyat?ekle='); }}><span className="qi info"><Tag aria-hidden /></span>Fiyat gir</button>
         </div>
       </BottomSheet>
       <BottomSheet open={ara} title={secim === 'tohumlama' ? 'Hangi hayvan tohumlandı / kızgın?' : secim === 'dogum' ? 'Hangi inek doğurdu?' : 'Hayvan bul'} onClose={() => setAra(false)}>

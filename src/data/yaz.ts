@@ -8,7 +8,8 @@ import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type Veri } from './kaynak';
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
-import type { Cinsiyet, Hayvan, SutGun, UremeOlayTuru, YasamDurumu } from '../domain/types';
+import type { Cinsiyet, FiyatKod, Hayvan, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
+import { URUN_KOD } from './kaynak';
 
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
 export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number }
@@ -18,13 +19,20 @@ export interface HayvanGirdi {
 }
 export interface CikisGirdi { yasam: Exclude<YasamDurumu, 'Aktif'>; tarih: Date; neden?: string; not?: string }
 export interface UremeGirdi { olay: UremeOlayTuru; tarih: Date; sonuc?: string; boga?: string; yontem?: string; notlar?: string }
+export interface YemAlimGirdi { feedId: string; tarih: Date; kg: number; torba?: number; torbaFiyat?: number; kgFiyat?: number; tedarikci: string; not?: string; fiyatListesine?: boolean }
+export interface YemKartGirdi { ad: string; grup: string; torbaKg?: number; balyaKg?: number; fiyatKod?: FiyatKod; minStokKg?: number }
+export interface FiyatGirdi { kod: FiyatKod; fiyat: number; tarih: Date; not?: string }
+/** FiyatKod → veritabanındaki ürün adı */
+export const URUN_DB = Object.fromEntries(Object.entries(URUN_KOD).map(([db, k]) => [k, db])) as Record<FiyatKod, string>;
 export interface TedaviGirdi { ilac: string; baslangic: Date; bitis?: Date; sutBitis?: Date; etBitis?: Date; notlar?: string }
 
 type PgHata = { code?: string; message: string; details?: string | null };
 /** Veritabanı hatasını çiftçinin anlayacağı dile çevirir */
 export function hataMesaji(e: PgHata): string {
   const m = e.message ?? '';
-  if (e.code === '23505') return /kupe/.test(m + e.details) ? 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.' : 'Bu kayıt zaten var.';
+  if (e.code === '23505') return /kupe/.test(m + e.details) ? 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.'
+    : /feeds_farm_id_ad/.test(m) ? 'Bu adla bir yem zaten var.' : /stock_ters_tekil/.test(m) ? 'Bu kayıt zaten iptal edilmiş.' : 'Bu kayıt zaten var.';
+  if (e.code === 'PGRST202' || e.code === 'PGRST204' || /torba_adet|rasyon_kaydet|yem_tuketim_isle/.test(m)) return 'Yem eki (SQL) henüz çalıştırılmamış. Supabase\'te yem SQL dosyasını çalıştırın.';
   if (e.code === '42501' || /permission|row-level/i.test(m)) return 'Bu işlem için yetkiniz yok. İşletme sahibiyle görüşün.';
   if (e.code === 'P0001') return m;
   if (e.code === '23514') {
@@ -220,9 +228,119 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       return calistir(() => sb.from('treatments').insert({ farm_id: farm, animal_id: id, ilac: t.ilac.trim(), baslangic: isoD(t.baslangic), bitis: d(t.bitis),
         sut_bekleme_bitis: d(t.sutBitis), et_bekleme_bitis: d(t.etBitis), notlar: bos(t.notlar) }));
     },
+
+    /* ---------- Yem ---------- */
+    async yemAlim(g: YemAlimGirdi): Promise<string | null> {
+      const y = veri.yemler.find((x) => x.id === g.feedId);
+      if (!y) return 'Yem bulunamadı.';
+      const kgFiyat = g.kgFiyat ?? (g.torba && g.torbaFiyat ? (g.torba * g.torbaFiyat) / g.kg : undefined);
+      const tutar = g.torba && g.torbaFiyat ? g.torba * g.torbaFiyat : kgFiyat ? g.kg * kgFiyat : 0;
+      if (g.tedarikci === 'Kooperatif' && !(tutar > 0)) return 'Kooperatiften alınan yemin fiyatını girin (cariye borç yazılacak).';
+      const fiyatKaydi = g.fiyatListesine && y.fiyatKod && g.torbaFiyat ? { kod: y.fiyatKod, fiyat: g.torbaFiyat, tarih: g.tarih } : null;
+      if (!sb) {
+        const id = 'y' + Date.now();
+        setVeri((v) => {
+          let x: Veri = { ...v, yemler: v.yemler.map((f) => (f.id === g.feedId ? { ...f, kg: f.kg + g.kg, ortKgFiyat: kgFiyat ?? f.ortKgFiyat } : f)),
+            yemHareket: [{ id, feedId: g.feedId, d: g.tarih, tur: 'alim', kg: g.kg, torba: g.torba, torbaFiyat: g.torbaFiyat, kgFiyat, tedarikci: g.tedarikci, not: g.not, zaman: new Date() }, ...v.yemHareket] };
+          if (g.tedarikci === 'Kooperatif')
+            x = { ...x, koop: [...x.koop, { id: Date.now(), d: g.tarih, tur: 'yem', ac: `Yem alımı – ${y.ad}${g.torba ? ` (${g.torba} torba)` : ''}`, mik: g.torba ?? g.kg,
+              birim: g.torba ? 'torba' : 'kg', bf: g.torbaFiyat ?? kgFiyat, tutar: -Math.round(tutar * 100) / 100, yemKod: y.fiyatKod }] };
+          if (fiyatKaydi) x = fiyatEkleDemo(x, fiyatKaydi);
+          return x;
+        });
+        return null;
+      }
+      return calistir(async () => {
+        const r = await sb.from('stock_movements').insert({ farm_id: farm, feed_id: g.feedId, tarih: isoD(g.tarih), tur: 'alim', kg: g.kg,
+          torba_adet: g.torba ?? null, torba_fiyat: g.torbaFiyat ?? null, birim_fiyat_kg: kgFiyat == null ? null : Math.round(kgFiyat * 1000) / 1000,
+          tedarikci: g.tedarikci, aciklama: bos(g.not) });
+        if (r.error || !fiyatKaydi) return r;
+        return sb.from('price_entries').upsert({ farm_id: farm, urun: URUN_DB[fiyatKaydi.kod], torba_kg: y.torbaKg ?? null, fiyat: fiyatKaydi.fiyat,
+          gecerlilik: isoD(fiyatKaydi.tarih), kaynak: 'yem_alimi' }, { onConflict: 'farm_id,urun,gecerlilik' });
+      });
+    },
+
+    /** Stok sayımı: sayılan miktar ile kayıttaki stok arasındaki fark düzeltme olarak yazılır */
+    async yemSayim(feedId: string, sayilanKg: number, not?: string): Promise<string | null> {
+      const y = veri.yemler.find((x) => x.id === feedId);
+      if (!y) return 'Yem bulunamadı.';
+      const fark = Math.round((sayilanKg - y.kg) * 10) / 10;
+      if (fark === 0) return null;
+      if (!sb) {
+        setVeri((v) => ({ ...v, yemler: v.yemler.map((f) => (f.id === feedId ? { ...f, kg: sayilanKg } : f)),
+          yemHareket: [{ id: 'y' + Date.now(), feedId, d: today(), tur: 'duzeltme', kg: fark, not: bos(not) ?? 'Stok sayımı', zaman: new Date() }, ...v.yemHareket] }));
+        return null;
+      }
+      return calistir(() => sb.from('stock_movements').insert({ farm_id: farm, feed_id: feedId, tarih: isoD(today()), tur: 'duzeltme', kg: fark,
+        kaynak: 'sayim', aciklama: bos(not) ?? 'Stok sayımı' }));
+    },
+
+    /** Alım veya düzeltmeyi iptal eder: ters kayıt atılır (kooperatif alımında cariden de düşer) */
+    async yemIptal(h: YemHareket): Promise<string | null> {
+      if (!sb) {
+        setVeri((v) => {
+          const y = v.yemler.find((f) => f.id === h.feedId);
+          let x: Veri = { ...v, yemler: v.yemler.map((f) => (f.id === h.feedId ? { ...f, kg: f.kg - h.kg } : f)),
+            yemHareket: [{ ...h, id: 'y' + Date.now(), d: today(), kg: -h.kg, torba: h.torba == null ? undefined : -h.torba, tersId: h.id, iptal: false, zaman: new Date() },
+              ...v.yemHareket.map((m) => (m.id === h.id ? { ...m, iptal: true } : m))] };
+          if (h.tur === 'alim' && h.tedarikci === 'Kooperatif') {
+            const tutar = h.torba && h.torbaFiyat ? h.torba * h.torbaFiyat : h.kg * (h.kgFiyat ?? 0);
+            x = { ...x, koop: [...x.koop, { id: Date.now(), d: today(), tur: 'yem', ac: `İptal: Yem alımı – ${y?.ad ?? ''}`, mik: -(h.torba ?? h.kg), birim: h.torba ? 'torba' : 'kg', bf: h.torbaFiyat, tutar: Math.round(tutar * 100) / 100 }] };
+          }
+          return x;
+        });
+        return null;
+      }
+      return calistir(() => sb.from('stock_movements').insert({ farm_id: farm, feed_id: h.feedId, tarih: isoD(today()), tur: h.tur, kg: 0, ters_kayit_id: h.id }));
+    },
+
+    /** Grubun rasyonu (kg/baş/gün). Boş kalem listesi rasyonu kaldırır. Yeni rasyon bugünden geçerlidir. */
+    async rasyonKaydet(grup: string, kalemler: Record<string, number>): Promise<string | null> {
+      const temiz = Object.fromEntries(Object.entries(kalemler).filter(([, kg]) => kg > 0));
+      if (!sb) {
+        setVeri((v) => { const r = { ...v.rasyon }; if (Object.keys(temiz).length) r[grup] = temiz; else delete r[grup]; return { ...v, rasyon: r }; });
+        return null;
+      }
+      return calistir(() => sb.rpc('rasyon_kaydet', { p_farm: farm, p_grup: grup, p_kalemler: Object.entries(temiz).map(([feed_id, kg]) => ({ feed_id, kg })) }));
+    },
+
+    async yemKartKaydet(g: YemKartGirdi, id?: string): Promise<string | null> {
+      const ad = g.ad.trim().replace(/\s+/g, ' ');
+      if (veri.yemler.some((y) => y.id !== id && isimAnahtar(y.ad) === isimAnahtar(ad))) return 'Bu adla bir yem zaten var.';
+      if (!sb) {
+        setVeri((v) => {
+          const alan = { ad, grup: g.grup, torbaKg: g.torbaKg, balyaKg: g.balyaKg, fiyatKod: g.fiyatKod, minStokKg: g.minStokKg };
+          return { ...v, yemler: id ? v.yemler.map((y) => (y.id === id ? { ...y, ...alan } : y)) : [...v.yemler, { id: 'y' + Date.now(), kg: 0, ortKgFiyat: 0, ...alan }] };
+        });
+        return null;
+      }
+      const satir = { ad, grup: g.grup, torba_kg: g.torbaKg ?? null, balya_kg: g.balyaKg ?? null, fiyat_urunu: g.fiyatKod ? URUN_DB[g.fiyatKod] : null, min_stok_kg: g.minStokKg ?? null };
+      return calistir(async () => {
+        const r = id ? await sb.from('feeds').update(satir).eq('id', id).select('id') : await sb.from('feeds').insert({ farm_id: farm, ...satir }).select('id');
+        if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
+    },
+
+    /* ---------- Fiyat listesi ---------- */
+    async fiyatGir(f: FiyatGirdi): Promise<string | null> {
+      if (!sb) { setVeri((v) => fiyatEkleDemo(v, f)); return null; }
+      const torba = f.kod === 'sutyem' || f.kod === 'besiyem' || f.kod === 'buzyem'
+        ? veri.yemler.find((y) => y.fiyatKod === f.kod && y.torbaKg)?.torbaKg ?? 50 : null;
+      return calistir(() => sb.from('price_entries').upsert({ farm_id: farm, urun: URUN_DB[f.kod], torba_kg: torba, fiyat: f.fiyat, gecerlilik: isoD(f.tarih),
+        kaynak: 'elle', aciklama: bos(f.not) }, { onConflict: 'farm_id,urun,gecerlilik' }));
+    },
   };
 }
 export type Yazici = ReturnType<typeof yazici>;
+
+/** Deneme modunda fiyat listesine kayıt ekler (aynı tarihte varsa değiştirir) */
+function fiyatEkleDemo(v: Veri, f: { kod: FiyatKod; fiyat: number; tarih: Date; not?: string }): Veri {
+  const L = v.fiyatlar[f.kod].filter((x) => isoD(x.d) !== isoD(f.tarih));
+  L.push({ d: f.tarih, p: f.fiyat, not: f.not });
+  L.sort((a, b) => a.d.getTime() - b.d.getTime());
+  return { ...v, fiyatlar: { ...v.fiyatlar, [f.kod]: L } };
+}
 
 /** Son n günün ortalama toplam sütü (bugün hariç, kayıtlı günler) */
 export function sutOrtalama(sut: Veri['sut'], ref = today(), n = 7) {

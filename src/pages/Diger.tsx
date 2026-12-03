@@ -4,11 +4,11 @@ import { useApp } from '../state/AppContext';
 
 const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['koop', 'Kooperatif karnesi ve ekstre', 'Aylık karne, devir zinciri, ekstre', Handshake, '', 'Aşama 1C'],
-  ['fiyat', 'Fiyat listesi', 'Süt ₺/kg • yemler ₺/torba • dana karkas ₺/kg', Tag, 'earth', 'Aşama 1A'],
+  ['fiyat', 'Fiyat listesi', 'Süt ₺/kg • yemler ₺/torba • dana karkas ₺/kg', Tag, 'earth', null],
   ['soy', 'Soy ağacı', 'Fotoğraflı 3 nesil ağaç', Network, '', 'Aşama 1A'],
   ['ureme', 'Üreme ve doğum', 'Kızgınlık, tohumlama, gebelik, buzağı', Heart, '', 'Aşama 1B'],
   ['saglik', 'Aşı ve ilaç', 'Tedavi, bekleme süreleri', Syringe, '', 'Aşama 1B'],
-  ['yem', 'Yem ve rasyon', 'Stok, rasyon, kalan gün, sipariş', Wheat, 'earth', 'Aşama 1B'],
+  ['yem', 'Yem ve rasyon', 'Stok, rasyon, kalan gün, sipariş', Wheat, 'earth', null],
   ['besi', 'Besi', 'Tartım ve kilo artışı', Scale, 'earth', 'Aşama 2'],
   ['gorev', 'Görevler', 'Günlük iş listesi', ClipboardList, '', 'Aşama 2'],
   ['rapor', 'Raporlar', 'Süt, finans, üreme raporları', ChartColumn, '', 'Aşama 1C'],

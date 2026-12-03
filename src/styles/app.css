@@ -580,3 +580,9 @@ label.btn{cursor:pointer}
 /* İnek logosu simgesi (maske + currentColor) */
 .inek-ikon{display:inline-block;width:25px;height:25px;flex:none;background:currentColor;
   -webkit-mask:url(/brand/inek-ikon.png) center/contain no-repeat;mask:url(/brand/inek-ikon.png) center/contain no-repeat}
+.grow .eksik{color:var(--warn);font-weight:700}
+.grow.iptal{opacity:.6} .grow.iptal .g2 b{text-decoration:line-through}
+button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fiyat-izgara{display:contents}
+@media (min-width:1100px){.fiyat-izgara{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}}
+.grow .stok-kg b,.grow .stok-kg small{white-space:nowrap}

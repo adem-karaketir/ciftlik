@@ -69,6 +69,30 @@ export interface Yem {
   balyaKg?: number;
   fiyatKod?: FiyatKod;
   ortKgFiyat: number;
+  minStokKg?: number;
+}
+
+/** Elle girilen yem stok hareketi (alım, sayım düzeltmesi, fire, iade). Rasyon tüketimi listede yer almaz. */
+export type YemHareketTuru = 'alim' | 'duzeltme' | 'fire' | 'iade' | 'tuketim';
+export interface YemHareket {
+  id: string;
+  feedId: string;
+  d: Date;
+  tur: YemHareketTuru;
+  /** işaretli kg: alım +, fire/tüketim − */
+  kg: number;
+  torba?: number;
+  torbaFiyat?: number;
+  kgFiyat?: number;
+  tedarikci?: string;
+  not?: string;
+  /** bu satır başka bir hareketin iptali ise asıl hareketin kimliği */
+  tersId?: string;
+  /** bu hareket sonradan iptal edildi */
+  iptal?: boolean;
+  isDemo?: boolean;
+  /** kaydın girildiği an (aynı gün içindeki sıralama için) */
+  zaman?: Date;
 }
 
 /** Bir günün süt kaydı (litre) */
