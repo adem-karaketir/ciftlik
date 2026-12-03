@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Check, CircleAlert, Info, LogOut } from 'lucide-react';
+import { Camera, Check, CircleAlert, Info, LogOut } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { kategori, UREME_AYAR } from '../domain/hayvan';
@@ -27,6 +27,9 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     irk: a?.irk ?? on?.irk ?? '', giris: a?.giris ?? on?.giris ?? ('İşletmede doğdu' as HayvanGirdi['giris']),
     anne: a?.anne ?? on?.anne ?? '', amac: a?.amac ?? on?.amac ?? '', lakt: a?.lakt ?? '', notlar: a?.notlar ?? '', gerekce: '',
   }));
+  const [dosya, setDosya] = useState<File | null>(null);
+  const [onizleme, setOnizleme] = useState('');
+  useEffect(() => { if (!dosya) return; const u = URL.createObjectURL(dosya); setOnizleme(u); return () => URL.revokeObjectURL(u); }, [dosya]);
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
   const [k, setK] = useState(false);
   const set = <K extends keyof typeof f>(key: K) => (v: (typeof f)[K]) => setF({ ...f, [key]: v });
@@ -50,8 +53,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
       notlar: f.notlar, kupeGerekce: f.gerekce,
     }, a?.id);
     setK(false);
-    if (r.hata) { setHatalar({ genel: r.hata }); return; }
-    toast(a ? 'Hayvan bilgileri güncellendi' : `${f.kupe.trim()} kaydedildi`);
+    if (r.hata) { setK(false); setHatalar({ genel: r.hata }); return; }
+    let fotoHata: string | null = null;
+    if (dosya && r.id) { setK(true); fotoHata = await y.fotoYukle(r.id, dosya); setK(false); }
+    toast(fotoHata ? `Hayvan kaydedildi ama fotoğraf yüklenemedi: ${fotoHata}` : a ? 'Hayvan bilgileri güncellendi' : `${f.kupe.trim()} kaydedildi`);
     kapat();
     if (r.id) tamam?.(r.id);
   };
@@ -68,7 +73,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
         </div>
         <TarihAlani etiket="Doğum tarihi" deger={f.dob} onChange={set('dob')} hata={hatalar.dob} ipucu={`Kategori otomatik: ${kat}`} />
         <Anahtar etiket="Doğum tarihi tahmini" alt="Satın alınan hayvanda tam tarih bilinmiyorsa" acik={f.dogumTahmini} onChange={set('dogumTahmini')} />
-        <MetinAlani etiket="Irk" deger={f.irk} onChange={set('irk')} liste={IRKLAR} yerTutucu="Listeden seçin ya da yazın" ipucu="Boş bırakılırsa Melez kaydedilir." />
+        <IrkAlani deger={f.irk} onChange={set('irk')} />
         <div className="field"><span className="lbl">Nereden geldi?</span>
           <Segmented big label="Giriş" value={f.giris} onChange={set('giris')} options={[{ v: 'İşletmede doğdu', l: 'İşletmede doğdu' }, { v: 'Satın alındı', l: 'Satın alındı' }]} />
         </div>
@@ -86,6 +91,13 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
           <Segmented label="Laktasyon" value={f.lakt || '—'} onChange={(v) => set('lakt')(v === '—' ? '' : v)} options={[{ v: '—', l: 'Doğurmadı' }, { v: 'Sağmal', l: 'Sağmal' }, { v: 'Kuru', l: 'Kuru' }]} />
           <span className="hint">İnekte doğum kaydı girildiğinde otomatik "Sağmal" olur.</span>
         </div>}
+        {!a && <div className="field"><span className="lbl">Fotoğraf (isteğe bağlı)</span>
+          <div className="foto-sec">
+            {onizleme ? <img src={onizleme} alt="Seçilen fotoğraf" /> : <span className="foto-bos" aria-hidden><Camera /></span>}
+            <FotoDugmesi etiket={dosya ? 'Değiştir' : 'Fotoğraf çek / seç'} sec={setDosya} />
+          </div>
+          <span className="hint">Sonradan hayvanın sayfasından da ekleyebilir ya da değiştirebilirsiniz.</span>
+        </div>}
         <MetinAlani etiket="Not (isteğe bağlı)" deger={f.notlar} onChange={set('notlar')} cokSatir />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
@@ -95,13 +107,13 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
 }
 
 /* ---------- Üreme olayı ---------- */
-export function UremeFormu({ a, kapat, buzagiEkle }: { a: Hayvan; kapat: () => void; buzagiEkle: (dob: Date) => void }) {
+export function UremeFormu({ a, kapat, buzagiEkle, olay0 }: { a: Hayvan; kapat: () => void; buzagiEkle: (dob: Date) => void; olay0?: UremeOlayTuru }) {
   const { yaz: y } = useVeri();
   const { toast } = useApp();
   const kat = kategori(a);
   const turler: UremeOlayTuru[] = kat === 'Buzağı' || kat === 'Dana' || a.cins === 'E' ? ['sutten_kesme', 'veteriner_muayene']
     : ['kizginlik', 'tohumlama', 'gebelik_kontrol', 'dogum', 'kuruya_cikarma', 'yavru_atma', 'veteriner_muayene'];
-  const [olay, setOlay] = useState<UremeOlayTuru>(turler[0]);
+  const [olay, setOlay] = useState<UremeOlayTuru>(olay0 && turler.includes(olay0) ? olay0 : turler[0]);
   const [tarih, setTarih] = useState(today());
   const [boga, setBoga] = useState('');
   const [yontem, setYontem] = useState<'suni' | 'dogal'>('suni');
@@ -244,3 +256,32 @@ export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
 }
 
 export const tedaviOzet = (t: { sutBitis?: Date }) => (t.sutBitis && t.sutBitis >= today() ? `süt bekleme ${nf(diffDays(today(), t.sutBitis))} gün` : '');
+
+/** Irk: açılır liste; listede yoksa "Diğer" seçilip elle yazılır (bazı telefon tarayıcıları öneri listesini göstermiyor) */
+function IrkAlani({ deger, onChange }: { deger: string; onChange: (v: string) => void }) {
+  const [diger, setDiger] = useState(() => !!deger && !IRKLAR.includes(deger));
+  return (
+    <div className="field"><label htmlFor="irk">Irk</label>
+      <select id="irk" className="inp" value={diger ? '__diger' : deger} onChange={(e) => {
+        const v = e.target.value;
+        if (v === '__diger') { setDiger(true); onChange(''); } else { setDiger(false); onChange(v); }
+      }}>
+        <option value="">Seçin (boş bırakılırsa Melez)</option>
+        {IRKLAR.map((x) => <option key={x} value={x}>{x}</option>)}
+        <option value="__diger">Diğer (kendim yazacağım)</option>
+      </select>
+      {diger && <input className="inp" aria-label="Irk adı" placeholder="Irk adını yazın" value={deger} onChange={(e) => onChange(e.target.value)} autoFocus />}
+    </div>
+  );
+}
+
+/** Kamera / galeri seçimi. Telefonda "Fotoğraf çek" veya "Galeriden seç" seçeneklerini sistem sunar. */
+export function FotoDugmesi({ etiket, sec, sinif = 'btn' }: { etiket: string; sec: (f: File) => void; sinif?: string }) {
+  const id = useId();
+  return (
+    <label htmlFor={id} className={sinif} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') (document.getElementById(id) as HTMLInputElement)?.click(); }}>
+      <Camera aria-hidden />{etiket}
+      <input id={id} type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) sec(f); e.target.value = ''; }} />
+    </label>
+  );
+}

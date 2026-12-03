@@ -72,7 +72,7 @@ export async function supabaseVeri(): Promise<Veri> {
   const T = today();
 
   const [hay, olay, ted, sut, tes, fiy, koop, yem, ras, ayar, tank] = await Promise.all([
-    sb.from('animals').select('id, kupe, kupe_gecici, isim, cinsiyet, dogum_tarihi, dogum_tahmini, irk, yasam, laktasyon, saglik, anne_id, amac, giris, notlar, cikis_tarihi, cikis_nedeni, cikis_notu, is_demo').eq('farm_id', farm),
+    sb.from('animals').select('id, kupe, kupe_gecici, isim, cinsiyet, dogum_tarihi, dogum_tahmini, irk, yasam, laktasyon, saglik, anne_id, amac, giris, notlar, cikis_tarihi, cikis_nedeni, cikis_notu, foto_yolu, is_demo').eq('farm_id', farm),
     sb.from('breeding_events').select('id, animal_id, olay, tarih, sonuc, boga, yontem, notlar').eq('farm_id', farm).order('tarih'),
     sb.from('treatments').select('id, animal_id, ilac, baslangic, bitis, sut_bekleme_bitis, et_bekleme_bitis, notlar').eq('farm_id', farm).order('baslangic', { ascending: false }),
     sb.from('milk_days').select('tarih, sabah_l, aksam_l, toplam_l, satisa_ayrilan_l, buzagi_l, harici_l, ilacli_l, dokulen_l, tek_giris, ilacli_ayri_onay, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).limit(800),
@@ -96,8 +96,15 @@ export async function supabaseVeri(): Promise<Veri> {
     id: r.id, kupe: r.kupe, isim: r.isim ?? '', cins: r.cinsiyet, dob: tarih(r.dogum_tarihi), dogumTahmini: r.dogum_tahmini, irk: r.irk, yasam: r.yasam,
     lakt: r.laktasyon ?? undefined, saglikKolon: r.saglik, anne: r.anne_id ?? undefined, amac: r.amac ?? undefined, kupeGecici: r.kupe_gecici, isDemo: r.is_demo,
     giris: r.giris, notlar: r.notlar ?? undefined, cikis: r.cikis_tarihi ? { tarih: tarih(r.cikis_tarihi), neden: r.cikis_nedeni ?? undefined, not: r.cikis_notu ?? undefined } : undefined,
-    olaylar: olaylar.get(r.id) ?? [], tedaviler: tedaviler.get(r.id) ?? [],
+    olaylar: olaylar.get(r.id) ?? [], tedaviler: tedaviler.get(r.id) ?? [], fotoYolu: r.foto_yolu ?? undefined,
   }, T));
+  // Yüklenmiş fotoğraflar: herkese kapalı depodan süreli (12 saat) bağlantı alınır
+  const yollar = hayvanlar.filter((a) => a.fotoYolu).map((a) => a.fotoYolu!);
+  if (yollar.length) {
+    const { data: imzali } = await sb.storage.from('hayvan-foto').createSignedUrls(yollar, 60 * 60 * 12);
+    const bag = new Map((imzali ?? []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
+    hayvanlar.forEach((a) => { const u = a.fotoYolu && bag.get(a.fotoYolu); if (u) a.foto = u; });
+  }
   const sutGun: Record<string, SutGun | null> = {};
   (sut.data ?? []).forEach((m) => {
     sutGun[isoD(tarih(m.tarih))] = { total: num(m.toplam_l), sold: num(m.satisa_ayrilan_l), calf: num(m.buzagi_l), ext: num(m.harici_l), ilacli: num(m.ilacli_l), dokulen: num(m.dokulen_l),

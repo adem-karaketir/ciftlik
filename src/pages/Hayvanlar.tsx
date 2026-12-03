@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Heart, History, LogOut, Pencil, Plus, RotateCcw, Search, SearchX, Syringe } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Heart, History, LogOut, Pencil, Plus, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
-import { CikisFormu, HayvanFormu, OLAY_AD, TedaviFormu, UremeFormu } from './HayvanFormlar';
+import { CikisFormu, FotoDugmesi, HayvanFormu, OLAY_AD, TedaviFormu, UremeFormu } from './HayvanFormlar';
+import { useEffect as useE } from 'react';
+import type { UremeOlayTuru } from '../domain/types';
 import { useVeri } from '../data/VeriContext';
 import { kategori, uremeBilgi } from '../domain/hayvan';
 import { addDays, fmtD, fmtDs, yasStr } from '../lib/format';
@@ -32,6 +34,8 @@ export function Hayvanlar() {
   const tum = useVeri().veri.hayvanlar;
   const nav = useNavigate();
   const [ekle, setEkle] = useS(false);
+  // Hızlı menüdeki "Hayvan ekle" formu doğrudan açar
+  useE(() => { if (sp.get('ekle') === '1') { setEkle(true); setSp({}, { replace: true }); } }, [sp, setSp]);
   const L = useMemo(() => {
     const k = q.trim().toLocaleLowerCase('tr-TR');
     return filtre(tum.filter((a) => (arsiv === 'aktif') === (a.yasam === 'Aktif')), f)
@@ -66,7 +70,7 @@ export function Hayvanlar() {
   );
 }
 
-type Acik = null | 'duzenle' | 'ureme' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date };
+type Acik = null | 'duzenle' | 'ureme' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
 
 export function HayvanDetay() {
   const { id } = useParams();
@@ -74,6 +78,10 @@ export function HayvanDetay() {
   const { toast } = useApp();
   const { veri, yaz: y } = useVeri();
   const [acik, setAcik] = useS<Acik>(null);
+  const [fotoIs, setFotoIs] = useS(false);
+  const [sp, setSp] = useSearchParams();
+  // Hızlı menüden "Tohumlama" / "Doğum" ile gelindiyse üreme formu o olayla açılır
+  useE(() => { const o = sp.get('islem'); if (o === 'tohumlama' || o === 'dogum') { setAcik({ olay: o }); setSp({}, { replace: true }); } }, [sp, setSp]);
   const bul = (x?: string) => veri.hayvanlar.find((h) => h.id === x);
   const a = bul(id);
   if (!a) return <EmptyState icon={SearchX} title="Hayvan bulunamadı" action={<button className="btn" onClick={() => nav('/hayvanlar')}>Listeye dön</button>} />;
@@ -94,7 +102,14 @@ export function HayvanDetay() {
         <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button></div>
       <div className="kolonlar">
       <div className="kolon">
-      <div className="hero-photo"><img src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} /></div>
+      <div className="hero-photo"><img src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} />
+        <div className="foto-dugmeler">
+          <FotoDugmesi sinif="btn sm foto-btn" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
+            sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />
+          {a.fotoYolu && !fotoIs && <button className="btn sm foto-btn" aria-label="Fotoğrafı kaldır"
+            onClick={async () => { if (!window.confirm('Fotoğraf kaldırılsın mı?')) return; const e = await y.fotoKaldir(a.id); toast(e ?? 'Fotoğraf kaldırıldı'); }}><Trash2 aria-hidden /></button>}
+        </div>
+      </div>
       <div className="hero-info"><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi /></div>
 
       {aktif ? (
@@ -146,10 +161,11 @@ export function HayvanDetay() {
       </div>
 
       {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} />}
-      {acik === 'ureme' && <UremeFormu a={a} kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} />}
+      {(acik === 'ureme' || (acik && typeof acik === 'object' && 'olay' in acik)) && <UremeFormu a={a} olay0={acik && typeof acik === 'object' && 'olay' in acik ? acik.olay : undefined}
+        kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} />}
       {acik === 'tedavi' && <TedaviFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} />}
-      {acik && typeof acik === 'object' && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}
+      {acik && typeof acik === 'object' && 'buzagiDob' in acik && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}
         kapat={() => setAcik(null)} tamam={(yid) => nav('/hayvanlar/' + yid)} />}
       {acik === 'geri' && <GeriAl onay={async () => { const e = await y.hayvanGeriAl(a.id); if (e) return e; toast(`${a.isim || a.kupe} tekrar aktif`); setAcik(null); return null; }} kapat={() => setAcik(null)} />}
     </>

@@ -28,7 +28,7 @@ export function VeriProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [say]);
 
-  const yaz = useMemo(() => (veri ? yazici(veri, setVeri, async () => { setVeri(await supabaseVeri()); }) : null), [veri]);
+  const yaz = useMemo(() => (veri ? yazici(veri, (x) => setVeri((v) => (typeof x === "function" ? (v ? x(v) : v) : x)), async () => { setVeri(await supabaseVeri()); }) : null), [veri]);
 
   const isletmeAdiDegistir = async (ad: string) => {
     if (supabase && veri) {

@@ -4,6 +4,7 @@
 |---|---|
 | `migrations/20261202000001_temel_sema.sql` | Tablolar, işletme bazlı güvenlik kuralları (RLS), denetim kaydı, kooperatif karnesi fonksiyonu |
 | `migrations/20261203000001_sut_teslimat_tank.sql` | Teslimatın cariye otomatik işlenmesi, tank sayımı, Türkiye saatine göre tarih kontrolü |
+| `migrations/20261204000001_hayvan_foto.sql` | Hayvan fotoğrafları için kapalı depolama alanı ve işletme bazlı erişim kuralları |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
 | `tests/rls_testleri.sql` | 17 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
@@ -12,10 +13,11 @@
 ## Kurulum sırası (Supabase > SQL Editor)
 1. `migrations/20261202000001_temel_sema.sql` → Run
 2. `migrations/20261203000001_sut_teslimat_tank.sql` → Run
-3. `seed/demo.sql` → Run
-4. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
-5. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
-6. `tests/rls_testleri.sql` → Run → 17 satırın hepsi "geçti" olmalı
+3. `migrations/20261204000001_hayvan_foto.sql` → Run
+4. `seed/demo.sql` → Run
+5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
+6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
+7. `tests/rls_testleri.sql` → Run → 17 satırın hepsi "geçti" olmalı
 
 ## Giriş ayarları (Authentication)
 - **Sign In / Providers:** "Allow new users to sign up" **kapalı** (dışarıdan kayıt yok, Bölüm 39.2)

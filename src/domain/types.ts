@@ -26,6 +26,8 @@ export interface Hayvan {
   kupeGecici?: boolean;
   sutKesildi?: Date;
   foto: string;
+  /** Yüklenen fotoğrafın depodaki yolu (yoksa çizim gösterilir) */
+  fotoYolu?: string;
   isDemo: boolean;
   dogumTahmini?: boolean;
   giris?: 'İşletmede doğdu' | 'Satın alındı';

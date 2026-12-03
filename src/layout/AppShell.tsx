@@ -23,9 +23,14 @@ export function AppShell() {
   const [hizli, setHizli] = useState(false);
   const [ara, setAra] = useState(false);
   const [q, setQ] = useState('');
+  /** Hızlı menüden üreme işlemi seçildiyse arama penceresi yalnız inek ve düveleri listeler */
+  const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
   const { veri } = useVeri();
   const fab = ['/', '/sut', '/hayvanlar'].includes(loc.pathname);
-  const sonuc = veri.hayvanlar.filter((a) => (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, 30);
+  const aday = secim ? veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && a.cins === 'D' && ['İnek', 'Düve'].includes(kategori(a)))
+    .sort((x, z) => Number(secim === 'dogum' && z.ureme?.d === 'gebe') - Number(secim === 'dogum' && x.ureme?.d === 'gebe') || x.kupe.localeCompare(z.kupe, 'tr')) : veri.hayvanlar;
+  const sonuc = aday.filter((a) => (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, secim ? 200 : 30);
+  const uremeIcin = (s: 'tohumlama' | 'dogum') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
   const yakinda = (ne: string, asama: string) => { setHizli(false); toast(`${ne}: ${asama}'de eklenecek`); };
 
   return (
@@ -38,7 +43,7 @@ export function AppShell() {
             <div className="farm-sub"><span className="dot-online" aria-hidden />Çevrimiçi{(demoMode || veri.hayvanlar.some((a) => a.isDemo)) && <> • <span className="demo-tag">{demoMode ? 'Deneme modu' : 'Örnek veriler'}</span></>}</div>
           </div>
         </div>
-        <button className="icon-btn" aria-label="Hayvan ara" onClick={() => { setQ(''); setAra(true); }}><Search aria-hidden /></button>
+        <button className="icon-btn" aria-label="Hayvan ara" onClick={() => { setQ(''); setSecim(null); setAra(true); }}><Search aria-hidden /></button>
         <button className="icon-btn" aria-label="Bildirimler" onClick={() => toast('Bildirim merkezi Aşama 1B\'de eklenecek')}><Bell aria-hidden /></button>
         <button className="icon-btn" aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}><CircleUser aria-hidden /></button>
       </header>
@@ -53,19 +58,19 @@ export function AppShell() {
       {fab && <button className="fab" aria-label="Hızlı işlem ekle" onClick={() => setHizli(true)}><Plus aria-hidden /></button>}
       <BottomSheet open={hizli} title="Hızlı işlem" onClose={() => setHizli(false)}>
         <div className="quick">
-          <button onClick={() => { setHizli(false); nav('/sut'); }}><span className="qi"><Milk aria-hidden /></span>Süt gir</button>
-          <button onClick={() => yakinda('Yem gir', 'Aşama 1B')}><span className="qi earth"><Wheat aria-hidden /></span>Yem gir</button>
-          <button onClick={() => yakinda('Tohumlama', 'Aşama 1B')}><span className="qi warn"><Dna aria-hidden /></span>Kızgınlık / Tohumlama</button>
-          <button onClick={() => yakinda('Doğum kaydı', 'Aşama 1B')}><span className="qi info"><Baby aria-hidden /></span>Doğum</button>
-          <button onClick={() => yakinda('Hayvan ekle', 'Aşama 1A (veritabanı)')}><span className="qi"><Plus aria-hidden /></span>Hayvan ekle</button>
-          <button onClick={() => yakinda('Fiyat gir', 'Aşama 1A (veritabanı)')}><span className="qi info"><Tag aria-hidden /></span>Fiyat gir</button>
+          <button onClick={() => { setHizli(false); nav('/sut?ekle=1'); }}><span className="qi"><Milk aria-hidden /></span>Süt gir</button>
+          <button onClick={() => yakinda('Yem gir', 'sonraki adım')}><span className="qi earth"><Wheat aria-hidden /></span>Yem gir</button>
+          <button onClick={() => uremeIcin('tohumlama')}><span className="qi warn"><Dna aria-hidden /></span>Kızgınlık / Tohumlama</button>
+          <button onClick={() => uremeIcin('dogum')}><span className="qi info"><Baby aria-hidden /></span>Doğum</button>
+          <button onClick={() => { setHizli(false); nav('/hayvanlar?ekle=1'); }}><span className="qi"><Plus aria-hidden /></span>Hayvan ekle</button>
+          <button onClick={() => yakinda('Fiyat gir', 'sonraki adım')}><span className="qi info"><Tag aria-hidden /></span>Fiyat gir</button>
         </div>
       </BottomSheet>
-      <BottomSheet open={ara} title="Hayvan bul" onClose={() => setAra(false)}>
+      <BottomSheet open={ara} title={secim === 'tohumlama' ? 'Hangi hayvan tohumlandı / kızgın?' : secim === 'dogum' ? 'Hangi inek doğurdu?' : 'Hayvan bul'} onClose={() => setAra(false)}>
         <label className="search" htmlFor="ara-q" style={{ marginBottom: 10 }}><Search aria-hidden /><input id="ara-q" data-autofocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Küpe no veya isim" autoComplete="off" /></label>
         <div className="picker">
           {sonuc.map((a) => (
-            <button key={a.id} className="pick" onClick={() => { setAra(false); nav('/hayvanlar/' + a.id); }}>
+            <button key={a.id} className="pick" onClick={() => { setAra(false); nav('/hayvanlar/' + a.id + (secim ? '?islem=' + secim : '')); }}>
               <img src={a.foto} alt="" /><div style={{ minWidth: 0 }}><b className="num">{a.kupe}</b> • {a.isim}<div className="muted">{kategori(a)} • {a.yasam}</div></div><span />
             </button>
           ))}

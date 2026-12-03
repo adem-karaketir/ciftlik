@@ -569,3 +569,10 @@ textarea.inp.metin{min-height:76px;padding:12px 14px;resize:vertical;font-family
   .dash-grid{gap:20px}
 }
 @media (min-width:1500px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qa button{min-height:96px}}
+/* Fotoğraf seçimi */
+.foto-sec{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.foto-sec img,.foto-bos{width:96px;height:96px;border-radius:14px;object-fit:cover;background:var(--surface-2);border:var(--bw) solid var(--line);display:grid;place-items:center;color:var(--text-2);flex:none}
+.foto-bos svg{width:32px;height:32px}
+.foto-dugmeler{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.foto-btn{background:rgba(255,255,255,.92);color:#1d1b16;border-color:transparent;box-shadow:var(--shadow);cursor:pointer}
+label.btn{cursor:pointer}

@@ -3,8 +3,9 @@
  * Her işlem hata yoksa null, varsa kullanıcıya gösterilecek Türkçe mesaj döndürür.
  */
 import { supabase } from '../lib/supabase';
+import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
-import { hayvanTuret, type Veri } from './kaynak';
+import { hayvanFoto, hayvanTuret, type Veri } from './kaynak';
 import type { Cinsiyet, Hayvan, SutGun, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
@@ -37,7 +38,7 @@ export function hataMesaji(e: PgHata): string {
 const d = (x?: Date) => (x ? isoD(x) : null);
 const bos = (s?: string) => (s && s.trim() ? s.trim() : null);
 
-export function yazici(veri: Veri, setVeri: (v: Veri) => void, tazele: () => Promise<void>) {
+export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) => void, tazele: () => Promise<void>) {
   const sb = supabase;
   const farm = veri.isletme.id;
   /** Supabase işlemini çalıştırır, sonra verileri yeniler */
@@ -49,9 +50,14 @@ export function yazici(veri: Veri, setVeri: (v: Veri) => void, tazele: () => Pro
       return null;
     } catch (e) { return hataMesaji(e as PgHata); }
   };
-  const hayvanDegistir = (id: string, f: (a: Hayvan) => Hayvan) => setVeri({ ...veri, hayvanlar: veri.hayvanlar.map((a) => (a.id === id ? f(a) : a)) });
+  // Deneme modunda ardışık işlemler (ör. hayvan ekle + fotoğraf) birbirini ezmesin diye güncel veri üzerinden değiştirilir
+  const hayvanDegistir = (id: string, f: (a: Hayvan) => Hayvan) => setVeri((v) => ({ ...v, hayvanlar: v.hayvanlar.map((a) => (a.id === id ? f(a) : a)) }));
   /** Deneme modunda hayvanın türetilen alanlarını yeniden hesaplar (yalnız kendi kayıtları olan hayvanlarda) */
-  const yenidenTuret = (a: Hayvan): Hayvan => (a.isDemo && !a.olaylar?.length && !a.tedaviler?.length ? a : hayvanTuret({ ...a, saglikKolon: 'Sağlıklı' }));
+  const yenidenTuret = (a: Hayvan): Hayvan => {
+    if (a.isDemo && !a.olaylar?.length && !a.tedaviler?.length) return a;
+    const r = hayvanTuret({ ...a, saglikKolon: 'Sağlıklı' });
+    return a.fotoYolu ? { ...r, foto: a.foto } : r;
+  };
 
   return {
     async sutKaydet(g: SutGirdi): Promise<string | null> {
@@ -150,6 +156,33 @@ export function yazici(veri: Veri, setVeri: (v: Veri) => void, tazele: () => Pro
         return r;
       });
       return { hata, id: yeniId };
+    },
+
+    /** Fotoğraf yükle / değiştir: küçültülür, işletme klasörüne yüklenir, eskisi silinir */
+    async fotoYukle(id: string, dosya: File): Promise<string | null> {
+      let blob: Blob;
+      try { blob = await fotoKucult(dosya); } catch (e) { return (e as Error).message; }
+      if (!sb) { hayvanDegistir(id, (a) => ({ ...a, foto: URL.createObjectURL(blob), fotoYolu: 'yerel' })); return null; }
+      const eski = veri.hayvanlar.find((a) => a.id === id)?.fotoYolu;
+      const yol = `${farm}/${id}/${Date.now()}.jpg`;
+      return calistir(async () => {
+        const up = await sb.storage.from('hayvan-foto').upload(yol, blob, { contentType: 'image/jpeg', upsert: false });
+        if (up.error) return { error: { code: /row-level|Unauthorized|403/i.test(up.error.message) ? '42501' : undefined, message: up.error.message } };
+        const r = await sb.from('animals').update({ foto_yolu: yol }).eq('id', id);
+        if (r.error) { await sb.storage.from('hayvan-foto').remove([yol]); return r; }
+        if (eski) await sb.storage.from('hayvan-foto').remove([eski]);
+        return { error: null };
+      });
+    },
+
+    async fotoKaldir(id: string): Promise<string | null> {
+      const a = veri.hayvanlar.find((h) => h.id === id);
+      if (!sb) { hayvanDegistir(id, (h) => ({ ...h, foto: hayvanFoto(h.id, h.irk, h.dob), fotoYolu: undefined })); return null; }
+      return calistir(async () => {
+        const r = await sb.from('animals').update({ foto_yolu: null }).eq('id', id);
+        if (!r.error && a?.fotoYolu) await sb.storage.from('hayvan-foto').remove([a.fotoYolu]);
+        return r;
+      });
     },
 
     async hayvanCikis(id: string, c: CikisGirdi): Promise<string | null> {
