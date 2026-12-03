@@ -10,14 +10,12 @@ import { konumMetni } from '../pages/Kurulum';
 const SIMGE: Record<ReturnType<typeof havaAd>['tur'], LucideIcon> = { gunes: Sun, parcali: CloudSun, bulut: Cloud, sis: CloudFog, yagmur: CloudRain, kar: CloudSnow, firtina: CloudLightning };
 const simge = (kod: number, gunduz = true) => { const t = havaAd(kod).tur; return t === 'gunes' && !gunduz ? Moon : SIMGE[t]; };
 
-/** Ana paneldeki hava durumu: şu an, 7 günlük tahmin ve hayvancılık önerileri */
-export function HavaKarti() {
+/** İşletme konumunun hava durumu (30 dk önbellekli; birden çok bileşen aynı isteği paylaşır) */
+export function useHava() {
   const { veri } = useVeri();
-  const nav = useNavigate();
   const k = veri.isletme.konum;
   const [h, setH] = useState<Hava | null>(null);
   const [hata, setHata] = useState(false);
-
   useEffect(() => {
     if (k?.enlem == null || k.boylam == null) return;
     let iptal = false;
@@ -25,6 +23,15 @@ export function HavaKarti() {
     havaGetir(k.enlem, k.boylam).then((x) => { if (!iptal) setH(x); }).catch(() => { if (!iptal) setHata(true); });
     return () => { iptal = true; };
   }, [k?.enlem, k?.boylam]);
+  return { h, hata };
+}
+
+/** Ana paneldeki hava durumu: şu an, 7 günlük tahmin ve hayvancılık önerileri */
+export function HavaKarti() {
+  const { veri } = useVeri();
+  const nav = useNavigate();
+  const k = veri.isletme.konum;
+  const { h, hata } = useHava();
 
   if (k?.enlem == null) {
     if (veri.isletme.rol !== 'sahip') return null;

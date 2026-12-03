@@ -66,7 +66,15 @@ const YON = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
 export const ruzgarYonu = (der: number) => YON[Math.round(((der % 360) + 360) % 360 / 45) % 8];
 
 const ONBELLEK = 'agrovia_hava';
-export async function havaGetir(enlem: number, boylam: number): Promise<Hava> {
+const suren = new Map<string, Promise<Hava>>();
+/** Aynı anda gelen istekler tek isteği paylaşır */
+export function havaGetir(enlem: number, boylam: number): Promise<Hava> {
+  const a = `${enlem.toFixed(3)},${boylam.toFixed(3)}`;
+  let p = suren.get(a);
+  if (!p) { p = havaGetirTek(enlem, boylam).finally(() => suren.delete(a)); suren.set(a, p); }
+  return p;
+}
+async function havaGetirTek(enlem: number, boylam: number): Promise<Hava> {
   const anahtar = `${enlem.toFixed(3)},${boylam.toFixed(3)}`;
   try {
     const o = JSON.parse(sessionStorage.getItem(ONBELLEK) ?? 'null');

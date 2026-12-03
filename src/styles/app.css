@@ -640,7 +640,7 @@ button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
 [data-skin="vadi"] .navbtn{color:rgba(255,255,255,.72)}
 [data-skin="vadi"] .navbtn[aria-current="page"]{color:#fff;background:rgba(255,255,255,.13);box-shadow:inset 0 -3px 0 #7CD27E}
 [data-skin="vadi"] .fab{background:linear-gradient(140deg,#43A84F,#1F6B2D)}
-[data-skin="vadi"] .hero{background:linear-gradient(100deg,rgba(13,48,24,.86) 0%,rgba(13,48,24,.55) 55%,rgba(13,48,24,.12) 100%),url(/brand/vadi-manzara.svg) 72% bottom/cover no-repeat,#2F6B3A;
+[data-skin="vadi"] .hero{background:#2F6B3A;
   border-radius:24px;box-shadow:0 14px 34px rgba(20,60,30,.22);min-height:230px}
 [data-skin="vadi"] .hero-art{display:none}
 [data-skin="vadi"] .hero-stats button,[data-skin="vadi"] .hero-pill{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22)}
@@ -654,3 +654,29 @@ button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
   [data-skin="vadi"] .navbtn:hover{color:#fff;background:rgba(255,255,255,.07)}
   [data-skin="vadi"] .hero{min-height:260px;padding:24px}
 }
+
+/* Hava durumuna göre değişen çiftlik sahnesi (Yeşil Vadi karşılama kartının üst şeridi) */
+[data-skin="vadi"] .hero.sahneli{background:linear-gradient(180deg,#2E6B34 0%,#17452A 100%);padding-top:0}
+.sahne-bant{position:relative;margin:0 -18px;height:200px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.sahne-bant>*{position:relative;z-index:2}
+.sahne-bant::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,0) 42%,rgba(0,0,0,0) 72%,#2E6B34 100%)}
+.sahne-bant .sahne{position:absolute!important;inset:0;width:100%;height:100%;z-index:0}
+.sahne-bant .hero-gr,.sahne-bant .hero-date{text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.sahne-hava{align-self:flex-end;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;padding:5px 12px;font-size:14px;font-weight:700}
+@media (min-width:960px){.sahne-bant{margin:0 -24px;height:230px;padding:22px 24px}}
+.sh-yagmur{animation:sh-dus .55s linear infinite}
+.sh-kar{animation:sh-dus 9s linear infinite}
+.sh-kar circle{animation:sh-salin 3s ease-in-out infinite alternate}
+.sh-bulutlar{animation:sh-kay 40s ease-in-out infinite alternate}
+.sh-sis{animation:sh-kay 18s ease-in-out infinite alternate}
+.sh-simsek,.sh-flas{opacity:0;animation:sh-simsek 6s infinite}
+.sh-flas{animation-name:sh-flas}
+.sh-yildiz{animation:sh-parla 3s ease-in-out infinite alternate}
+@keyframes sh-dus{from{transform:translateY(0)}to{transform:translateY(500px)}}
+@keyframes sh-salin{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+@keyframes sh-kay{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@keyframes sh-parla{from{opacity:.3}to{opacity:1}}
+@keyframes sh-simsek{0%,88%,92%,100%{opacity:0}89%,91%{opacity:1}}
+@keyframes sh-flas{0%,88%,92%,100%{opacity:0}89%,91%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.sahne *{animation:none!important}.sh-simsek{opacity:1}}
