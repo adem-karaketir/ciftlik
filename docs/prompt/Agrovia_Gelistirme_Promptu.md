@@ -1,0 +1,2646 @@
+**AGROVIA**
+
+**AKILLI ÇİFTLİK YÖNETİM PLATFORMU**
+
+**NİHAİ GELİŞTİRME PROMPTU**
+
+Sürüm 3.8 • 3 Aralık 2026
+
+Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
+
+|                                               |                                                    |                                                        |
+|-----------------------------------------------|----------------------------------------------------|--------------------------------------------------------|
+| **İLK İŞLETME** 20 hayvan, 15 sağmal + 5 besi | **İLK KULLANIM** 3 kullanıcı, ortak işletme verisi | **HEDEF** Birden fazla çiftlik, abonelikle ticari ürün |
+
+# BU BELGE NASIL KULLANILACAK?
+
+Bu belge, Claude Code, Lovable, Bolt veya benzeri bir kod geliştirme aracına verilecek ana ürün gereksinimleri ve geliştirme talimatlarıdır. Amaç yalnızca ekran tasarlatmak değil; gerçek veritabanı, güvenli kullanıcı yönetimi ve çalışan iş akışları olan bir ürün geliştirmektir.
+
+Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarmalı; ardından aşamalı olarak çalışan ürünü oluşturmalıdır. Tamamlanmamış özellikler çalışıyormuş gibi gösterilmemeli, sahte veriler gerçek kayıtlarla karıştırılmamalıdır.
+
+## Projenin temel kararları
+
+- İlk sürüm tek işletmede, 2-3 kullanıcıyla kullanılacaktır. İlk örnek işletme 20 hayvandır: 15 sağmal, 5 besi.
+
+- Veri modeli ilk günden farm_id/işletme kimliği ile kurulacak ve erişim politikaları uygulanacaktır. Çok işletmeli SaaS'a geçişte veri mimarisi baştan yazılmamalıdır.
+
+- Abonelik, platform yöneticisi, çoklu işletme üyeliği ve ödeme altyapısı üçüncü aşamada etkinleştirilecektir.
+
+- İlk kullanımda gerçek veriler girilebilmeli; örnek/demo verileri ayrı tutulmalı ve yalnızca demo verileri temizlenebilmelidir.
+
+- Uygulama telefonla, ahır ortamında, tek elle ve hızlı kullanılabilecek şekilde tasarlanmalıdır.
+
+- Hesaplanabilen bilgiler (yaş, kategori, gebelik günü, tahmini doğum, toplam süt, kg karşılığı) elle tutulmamalı; kaynak kayıtlardan türetilmelidir. Elle müdahale gerekiyorsa gerekçe ve denetim kaydıyla yapılmalıdır.
+
+- **Uygulama adı ve marka:** Uygulamanın adı **Agrovia**, sloganı "Akıllı Çiftlik Yönetim Platformu"dur. Logo ve amblem işletme sahibi tarafından verilmiştir (inek, yaprak, ahır ve devre çizgili amblem; lacivert ve yeşil tonlar). Uygulama adı platform düzeyindedir ve kodda tek bir marka sabitinden okunur; işletme adı (şimdilik örnek: "Yeşilova Çiftliği") her işletmenin kendi alanıdır ve Ayarlar'dan değiştirilir. Uygulama adı ve logo giriş ekranında, tarayıcı sekmesinde, telefon ana ekran simgesinde ve e-postalarda; işletme adı üst çubukta, giriş ekranında, karnede, raporlarda ve dışa aktarılan dosyalarda görünür (Bölüm 40.1).
+
+- **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
+
+## Sürüm 3 – 3.8'de değişenler (özet)
+
+> Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
+
+- Bölüm 4 baştan yazıldı: tasarım belirteçleri (renk, yazı, aralık), dokunma ve kontrast ölçüleri, başparmak bölgesine göre yerleşim, form kalıpları, bileşen kütüphanesi, ekran durumları, sahada test ölçütleri.
+
+- Kızgınlık takibi 21 günlük döngüye göre kuruldu: kızgınlık kaydı, beklenen kızgınlık penceresi (18–24. gün), tohumlama sonrası tekrar kızgınlık kontrolü. "Gebe değil" sonrası sabit 40 gün yerine bir sonraki kızgınlık penceresi hatırlatılır.
+
+- Hayvan listesinde "kaç gündür boş" bilgisi; 3 tohumlamada tutmayan hayvana "Sorunlu – veterinere göster" uyarısı.
+
+- Gebelik takibi seviye çubuğu: "Dolan: 8 ay 5 gün (245 gün) • Kalan: 1 ay 8 gün (38 gün)"; toplam yaklaşık 9 ay (283 gün).
+
+- Kuruya çıkarma uyarısı doğumdan 60 gün önce, yani gebeliğin yaklaşık 223. günü (≈7,5. ay).
+
+- Buzağı sütten kesme takibi (varsayılan 8. hafta) ve küpe numarası hatırlatmaları.
+
+- Toplu tohumlama ekranı, hayvan başına kârlılık, uygulama içi eğitim ve yardım.
+
+- **Sürüm 3.1:** Doğum sonrası bekleme (dinlenme) süresi 40 günden 60 güne çıkarıldı.
+
+- **Sürüm 3.2:** Bankacılık uygulaması tarzında ana panel ve "Güncel rakamlar" şeridi; süt (₺/kg) ile süt, besi ve buzağı yemi (₺/torba) için ayrı, tarihli fiyat listeleri; torba fiyatıyla yem alımı; Süt ekranında "Süt ekle" ve "Tanktaki sütü teslim et" akışları; teslim edilen süt tutarı grafiği (Günlük/Haftalık/Aylık/Yıllık); kooperatif aylık karne ve ekstre; finansta devreden bakiyeli aylık süt–yem kâr/zarar. Ayrıntılar Bölüm 23'te.
+
+- **Sürüm 3.3:** Telefonda doğrudan açılma ve internetsiz çalışma kuralları: tüm ikon, yazı tipi ve grafik kodu uygulama paketine gömülür, çalışma anında dış sunucudan (CDN) hiçbir şey yüklenmez; grafikler hafif SVG ile çizilir; eski telefon tarayıcıları için hedef sürümler; JavaScript çalışmadığında ve hata olduğunda kullanıcıya açıklama; dar ekranda (320 px) yatay taşma yasağı ve rozet, segment düğmesi, çubuk etiketi kuralları; grafik ekseni ve dokunma ipucu kuralları. Ayrıntılar Bölüm 23.10'da.
+
+- **Sürüm 3.4:** Gelişmiş ayarlar ve birbirinden bağımsız süt/yem takip modları (hayvan bazlı veya tank/grup bazlı); yem stok yeterlilik, bitiş tarihi ve sipariş uyarıları; UKON et kesim fiyatları; hayvan yaşam boyu maliyet ve performans; gelişmiş raporlar ve toplu işlemler; veri modeli ve denetim kuralları; tema ve SVG ikon dili; tek aşama matrisi; yedekleme ve sürüm yönetimi; 24 ek kabul testi (Bölüm 25–34).
+
+- **Sürüm 3.5:** 3.4 ekindeki boş kalan iki tablo (takip modu ayarları ve aşama matrisi) dolduruldu; eski ve yeni bölümler arasındaki çelişkiler giderildi (ölçek, hız hedefi, kârlılık sekmesi, tedarikçi cari hesabı, fiyat listesi alanları, son talimat); dört temanın tüm renk belirteçleri tanımlandı; UKON İç Anadolu fiyatının sunucu tarafında haftalık okunması adım adım tarif edildi; kooperatif cari devir, açılış bakiyesi ve ay kapanışı kuralları yazıldı (Bölüm 35); kullanılabilirlik önerileri (Bölüm 36) ve Android/iOS mobil uygulama gereksinimleri (Bölüm 37) eklendi; testler 71–110 olarak numaralandı.
+
+- **Sürüm 3.6:** Uygulama ve işletme adı geçici örnek adlarla (Ahır Defteri / Yeşilova Çiftliği) ve sonradan değiştirilebilir alan olarak tanımlandı; geliştirme boyunca örnek verilerle çalışılacağı, gerçek verilerin en sonda girileceği ve bunun yöntemi yazıldı (Bölüm 40); yayın sırası netleşti: önce hesapla giriş yapılan çevrimiçi web sitesi, sistem oturunca Android/iOS uygulaması (Bölüm 39); testler 111–126 eklendi.
+
+- **Sürüm 3.7:** Uygulama adı **Agrovia** olarak kesinleşti, logo ve telefon simgeleri eklendi; et fiyatı yalnız **Dana bıçak** olarak sadeleşti (kuzu fiyatı kaldırıldı); UKON sayfası doğrulandı ve okuma kuralı gerçek tablo yapısına göre yazıldı (Bölüm 27).
+
+- **Sürüm 3.8:** Geliştirmenin gerçekleşen durumu belgeye işlendi: canlı site (ciftlik-eta.vercel.app), Supabase veritabanı ve 7 SQL dosyası; e-posta **veya kullanıcı adıyla** giriş; yem modülü (alım, sayım, rasyon, günlük tüketim, iptal, kooperatif carisine otomatik borç); fiyat listesi ekranı; Finans ekranı (cari bakiye, karne, yürüyen bakiyeli ekstre, tahsilat/ödeme/kesinti/mahsup/açılış, iptal, ay kapatma ve gerekçeli yeniden açma); ilk kurulum sihirbazı (işletme adı ve konum); ana panelde hava durumu ve hayvancılık önerileri; **Yeşil Vadi** teması ve hava durumuna göre değişen çiftlik sahnesi; inek simgesi. Ayrıntılar ilgili bölümlerin sonundaki "Sürüm 3.8" kutularında, genel durum ve sıradaki işler Bölüm 41'dedir.
+
+**Sürüm 2'de gelenler:**
+
+- Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
+
+- Hayvan kategorileri yenilendi: Buzağı, Dana, Düve, Tosun, İnek. Yaşa, cinsiyete ve doğum geçmişine göre otomatik geçiş.
+
+- Hayvan dağılım ve inek durumu pasta grafikleri; dilime dokununca o kategorinin hayvan listesi açılır.
+
+- Hayvan silme yerine çıkış: Ölüm, Kesim, Satış seçenekleri; kayıt arşive taşınır, geçmiş korunur.
+
+- Üreme döngüsü (tohumlama → 40. gün gebelik kontrolü → gebelik takibi → doğum) Aşama 1'e alındı ve adım adım tanımlandı.
+
+- Doğum kaydında "+" ile yavru ekleme, cinsiyet ve ırk seçimi; anne otomatik sağmala geçer.
+
+- Süt girişi: sabah/akşam, harici tüketim, buzağı payı; isteyen tek bir toplam da girebilir.
+
+- Soy ağacında fotoğraf, isim ve küpe no; çerçeve rengi hayvanın durumunu gösterir.
+
+- Yem girişinde çuval ve kilogram birimleri; yem grupları Süt, Besi, Buzağı.
+
+- Önceki sürümdeki tutarsızlıklar düzeltildi: numaralandırma, aşama bağımlılıkları, yem giderinin çift sayılması, mahsup tanımı, süt üretimi ile teslimatın ayrılması, kategori/durum karışıklığı.
+
+# 1. PROJENİN AMACI VE KAPSAMI
+
+Modern, profesyonel, mobil öncelikli, tamamen Türkçe bir büyükbaş hayvancılık yönetim platformu geliştir. Ürün; hayvan kayıtları, süt üretimi, kooperatif muhasebesi, gelir-gider, sağlık, üreme, yem ve stok yönetimini tek merkezde birleştirsin.
+
+- Hayvanların doğumdan işletmeden çıkışa kadar tüm yaşam döngüsünü takip etmek.
+
+- Günlük süt üretimini, kullanımını ve kooperatife teslimatını kaydetmek.
+
+- Kooperatif ile süt, yem, tahsilat, ödeme ve mahsup ilişkisini hesaplamak.
+
+- Gelir, gider, nakit akışı ve işletme kârlılığını takip etmek.
+
+- Aşı, ilaç, tedavi ve bekleme sürelerini hayvan bazında yönetmek.
+
+- Yem stoklarını (çuval ve kg), günlük tüketimi ve rasyon maliyetlerini takip etmek.
+
+- Soy ağacı, tohumlama, gebelik ve doğum süreçlerini hatırlatmalarla yönetmek.
+
+- Birden fazla kullanıcının aynı işletme verileri üzerinde güvenli şekilde çalışmasını sağlamak.
+
+- İleride farklı büyüklükteki çiftliklere abonelikle sunulabilecek ticari bir ürün oluşturmak.
+
+# 2. MİMARİ, İŞLETME VE KULLANICI YÖNETİMİ
+
+## 2.1 İlk sürüm ve çok işletmeli mimari
+
+İlk sürüm tek işletmede çalışacaktır. Buna rağmen veritabanı şeması çok işletmeli SaaS mimarisine hazır olmalıdır. İşletmeye ait tüm tablolarda farm_id bulunmalı; her sorgu ve işlem kullanıcı yetkisi ile işletme üyeliği üzerinden sınırlandırılmalıdır.
+
+- Her işletmenin hayvanları, kullanıcıları, süt kayıtları, finans kayıtları, yem stokları, sağlık ve üreme kayıtları birbirinden izole olmalıdır.
+
+- İlk sürümde tek işletme oluşturma ve 3 kullanıcı kullanımı eksiksiz çalışmalıdır.
+
+- İşletme adı, logo, adres, telefon ve temel bilgiler düzenlenebilmelidir.
+
+- Aşama 3'te bir kullanıcının birden fazla işletmede farklı rollerle çalışması, işletme oluşturma, davet gönderme ve davet kabul etme eklenecektir.
+
+> **Aşama 1'de kullanıcı ekleme:** Davet sistemi Aşama 3'te olduğu için Aşama 1'de işletme sahibi Ayarlar \> Kullanıcılar ekranından e-posta ve geçici şifreyle kullanıcı hesabı oluşturur ve rolünü atar. Kullanıcı ilk girişte şifresini değiştirmeye zorlanır. Bu işlem sunucu tarafında (Edge Function) yapılır; service-role anahtarı istemciye verilmez.
+
+## 2.2 Kullanıcı rolleri ve yetkiler
+
+- **İşletme sahibi:** tüm işletme verilerine erişir; kullanıcıları ve yetkileri yönetir; finansal raporları ve ayarları görür.
+
+- **Yönetici/personel:** kendisine izin verilen modüllerde kayıt ekler, düzenler ve işlemleri yürütür.
+
+- **Sınırlı personel:** yalnızca izin verilen günlük işlemleri (ör. süt girişi, yem tüketimi, ilaç uygulaması, tohumlama ve doğum kaydı) yapar; finansal ve yönetimsel ekranlara erişemez.
+
+- **Platform yöneticisi (Aşama 3):** işletme, abonelik ve destek süreçlerini yönetir. İşletme verilerine varsayılan erişimi olmaz. Destek erişimi işletme sahibinin açık izni, süre sınırı ve denetim kaydıyla gerçekleşir.
+
+Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/veritabanı seviyesinde de doğrulanmalıdır. Yetkiler modül ve işlem bazında (görüntüleme, ekleme, düzenleme, iptal/silme, dışa aktarma) tanımlanabilmelidir.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Roller veritabanında **sahip**, **yönetici** ve **personel** olarak uygulanır; her tabloda işletme üyeliği (uye_mi), yöneticilik (yonetici_mi) ve sahiplik (sahip_mi) kontrol fonksiyonlarıyla satır düzeyinde güvenlik (RLS) vardır.
+
+- Ay kapatma, rasyon kaydı ve yem kartı değişikliği **yönetici veya sahip**; kapanmış ayı yeniden açma ve işletme bilgileri (ad, konum) **yalnız sahip** tarafından yapılır.
+
+- Personel Finans ekranında cari ve tutarları görmez; yerine "bu bölüm yalnız yöneticilere açıktır" bilgisi gösterilir.
+
+- **Sıradaki iş:** İşletme sahibinin personel için kullanıcı adı + şifreli hesap açabilmesi (personel e-posta adresi olmadan giriş yapar); bu işlem sunucu tarafında güvenli bir fonksiyonla yapılır, gizli anahtar istemciye hiç girmez.
+
+## 2.3 Abonelik ve ticari paketler – Aşama 3
+
+- Ücretsiz deneme ve ücretli paket altyapısı.
+
+- Paket bazında kullanıcı, hayvan, dosya/depolama ve özellik limitleri.
+
+- Abonelik başlangıç/bitiş tarihleri, durum, ödeme geçmişi, paket yükseltme/düşürme ve iptal.
+
+- Gerçek ödeme entegrasyonu ilk sürümde zorunlu değildir; sonradan ödeme sağlayıcısı bağlanabilecek soyut bir ödeme katmanı tasarlansın.
+
+- Abonelik süresi dolduğunda veriler silinmesin; erişim ve salt okunur davranışları ürün kurallarıyla belirlensin.
+
+# 3. TEKNİK ALTYAPI VE GÜVENLİK
+
+## 3.1 Tercih edilen teknoloji
+
+- Frontend: React + TypeScript.
+
+- Arayüz: Tailwind CSS veya eşdeğer modern tasarım sistemi.
+
+- Backend/veritabanı: Supabase + PostgreSQL.
+
+- Kimlik doğrulama: Supabase Auth.
+
+- Dosya depolama: Supabase Storage (hayvan fotoğrafları, makbuzlar, belgeler).
+
+- Gerçek zamanlı güncelleme: Supabase Realtime.
+
+- Grafikler: Recharts veya eşdeğeri (çizgi, sütun ve pasta grafik; dokunmatik ipucu desteği).
+
+- Kaydırmalı grafik kartları: Embla Carousel veya eşdeğeri (dokunmatik kaydırma).
+
+- Zamanlanmış işler: Supabase cron (pg_cron) veya Edge Function zamanlayıcısı; kategori geçişleri, üreme hatırlatmaları ve görev üretimi için.
+
+- Dağıtım: PWA destekli responsive web uygulaması.
+
+- Mobil paketleme: Capacitor ile Android (Play Store için AAB, test dağıtımı için APK) ve iOS (TestFlight/App Store). Ayrıntılar Bölüm 37.
+
+- Grafikler: SVG tabanlı, uygulama paketine gömülü (Recharts veya hafif özel SVG bileşeni); canvas zorunlu değildir (Bölüm 23.10).
+
+Teknoloji seçimi değiştirilirse aynı güvenlik, veri bütünlüğü, erişim kontrolü ve işlevsellik gereksinimleri korunmalıdır.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Kullanılan teknoloji: **Vite + React 18 + TypeScript** (önyüz), **Supabase** (PostgreSQL veritabanı, kimlik doğrulama, dosya deposu, RLS), **Vercel** (yayın; GitHub'daki main dalına her gönderimde otomatik yayınlanır). Kod deposu: github.com/adem-karaketir/ciftlik.
+
+- Grafikler harici kütüphane olmadan, uygulamanın kendi SVG bileşenleriyle çizilir (çizgi/sütun grafiği ve halka grafik). İkonlar lucide ikon setinden ve pakete gömülüdür.
+
+- Hava durumu ve konum bulma için anahtarsız, ücretsiz **Open-Meteo** servisi kullanılır (Bölüm 6, Sürüm 3.8 kutusu).
+
+- Testler: 20 birim testi (hesaplama çekirdeği), 21 veritabanı güvenlik/iş kuralı testi (supabase/tests/rls_testleri.sql) ve tarayıcıda otomatik uçtan uca senaryolar (yem, finans, hava durumu).
+
+## 3.2 Güvenlik ve veri bütünlüğü
+
+- İşletmeye ait tablolarda farm_id ve gerekli ilişkisel yabancı anahtarlar bulunmalıdır.
+
+- PostgreSQL Row Level Security (RLS) politikaları uygulanmalı ve gerçek kullanıcı rolleriyle test edilmelidir.
+
+- Bir işletmenin verisine başka işletme veya yetkisiz kullanıcı erişememelidir.
+
+- Hassas işlemler sunucu tarafında doğrulanmalı; service-role anahtarı istemci tarafına konulmamalıdır.
+
+- Şifreler açık metin saklanmamalı; oturum ve parola sıfırlama akışları güvenli olmalıdır.
+
+- Fotoğraf, makbuz ve belgeler özel depolama alanında tutulmalı; erişim kontrollü süreli bağlantılar kullanılmalıdır. Telefonla çekilen fotoğraflar yüklenmeden önce küçültülmeli (ör. en uzun kenar 1600 px) ve liste/ağaç görünümleri için küçük önizleme üretilmelidir.
+
+- Otomatik yedekleme, geri yükleme ve felaket kurtarma planı hazırlanmalıdır. Yedekleme sıklığı ve saklama süresi kullanılan altyapının gerçek planına göre belgelenmelidir.
+
+- KVKK açısından veri minimizasyonu, aydınlatma, erişim/silme talepleri, saklama süreleri ve güvenli dosya erişimi gözetilmelidir.
+
+- Önemli değişiklikler için denetim kaydı tutulmalıdır.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Uygulanan güvenlik kuralları:
+
+- İstemcide (tarayıcı, Vercel ortam değişkenleri, GitHub) **yalnız yayınlanabilir (publishable) anahtar** bulunur. Gizli/servis anahtarı (service_role) hiçbir zaman istemciye, Vercel'e veya depoya konmaz. Şifreler ve anahtarlar sohbet veya e-postayla paylaşılmaz.
+
+- **Hiçbir kayıt silinmez.** Hatalı kayıt, ters (iptal) kaydıyla düzeltilir: iptal kaydı orijinali ters_kayit_id ile gösterir, her kayıt yalnız bir kez iptal edilebilir (kısmi benzersiz dizin), iptal kaydının tutarları veritabanında orijinalden otomatik doldurulur.
+
+- Otomatik oluşan kayıtlar (ör. yem alımından doğan cari borcu) elle iptal edilemez; kaynağı (yem alımı) iptal edilince otomatik ters kaydı oluşur.
+
+- Kapanmış bir aya kayıt eklenemez ve o aydaki kayıt değiştirilemez (veritabanı tetikleyicisi). Tarih kuralları Türkiye saatine göre hesaplanır (bugun_tr()).
+
+- Kullanıcı adıyla girişte şifre denemesi sınırı: 15 dakikada 5 hatalı denemeden sonra o kullanıcı adı geçici olarak kilitlenir; kullanıcı adı yanlışsa e-posta adresi hiçbir şekilde açığa çıkmaz.
+
+- Hava durumu servisine yalnız il/ilçe/köy adı ve koordinat gönderilir; kişisel veri (ad, e-posta, işletme adı) gönderilmez.
+
+- Veritabanı değişiklikleri numaralı SQL dosyalarıyla yapılır; her dosya tekrar çalıştırılabilir (if not exists). Önyüz, yeni SQL çalıştırılmadan önce de bozulmadan açılacak şekilde geriye uyumlu yazılır; eksik tablo/sütun durumunda kullanıcıya hangi SQL dosyasının çalıştırılacağı söylenir.
+
+## 3.3 Mobil ve çevrimdışı kullanım
+
+- Telefon ekranı birincil tasarım hedefi olmalı; uygulama ana ekrana eklenebilen PWA olmalıdır.
+
+- Bağlantı yoksa kullanıcıya belirgin durum mesajı gösterilmeli; doldurulan form taslağı cihazda saklanmalı ve kaybolmamalıdır.
+
+- Çevrimdışı kayıt kuyruğu ve otomatik senkronizasyon Aşama 2'de eklenecektir.
+
+- Tekrarlı gönderimleri engellemek için idempotency/benzersiz işlem anahtarları kullanılmalıdır.
+
+- Çakışan düzenlemeler sessizce birbirinin üzerine yazılmamalı; kullanıcıya karşılaştırma ve çözüm seçeneği sunulmalıdır.
+
+- İlk aşamada çevrimdışı mod yoksa uygulama bunu açıkça belirtmeli; başarılı kaydedilmiş gibi davranmamalıdır.
+
+# 4. TASARIM SİSTEMİ VE ARAYÜZ İLKELERİ
+
+Bu bölüm, uygulamanın ahırda, güneş altında, bazen eldivenle ve tek elle kullanılacağı gerçeğine göre yazılmıştır. Arayüz sade, büyük ve hızlı olmalı; profesyonel görünüm bu sadelikten ödün verilerek elde edilmemelidir. Aşağıdaki kurallar tüm ekranlar için bağlayıcıdır.
+
+## 4.1 Beş temel ilke
+
+1.  **Bir ekran, bir iş.** Her ekranın tek bir ana amacı ve tek bir ana butonu olur. İkincil işlemler açılır bölümlere veya "Diğer" menüsüne gider.
+
+2.  **Önce hız.** Günlük işler (süt girişi, yem girişi, tohumlama, doğum, ilaç uygulandı) en fazla 3 dokunuş ve 30 saniye içinde bitmeli. Varsayılan değerler (bugünün tarihi, son kullanılan boğa, son girilen yem) hazır gelmeli.
+
+3.  **Başparmak bölgesi.** Sık kullanılan butonlar ekranın alt üçte birinde; bilgi ve özetler üstte. Kaydet butonu her zaman ekranın altında sabit durur.
+
+4.  **Okunabilirlik güneş altında.** Yüksek kontrast, büyük yazı, renk yanında simge ve etiket. İnce gri yazı, soluk renkler ve yalnızca renkle anlatılan durum kullanılmaz.
+
+5.  **Hata yapmak kolay, geri almak daha kolay.** Kayıttan sonra alt kısımda 5 saniyelik "Kaydedildi • Geri al" bildirimi; kalıcı ve geri alınamaz işlemlerde (hayvan çıkışı, demo temizleme) fotoğraflı onay ekranı.
+
+## 4.2 Tasarım belirteçleri (design tokens)
+
+Renkler, yazı boyutları ve aralıklar kod içinde tek bir yerde (Tailwind teması veya CSS değişkenleri) tanımlanır; bileşenler bu değerleri kullanır, sabit renk kodu yazılmaz.
+
+| **Belirteç**     | **Açık tema**                                        | **Kullanım**                                         |
+|------------------|------------------------------------------------------|------------------------------------------------------|
+| Ana renk (yeşil) | \#2E6B3A                                             | Ana butonlar, seçili sekme, başlıklar                |
+| Toprak           | \#7A5230                                             | İkincil vurgular, alt başlıklar                      |
+| Zemin            | \#FFFFFF / krem \#F7F3EA                             | Sayfa ve kart zemini                                 |
+| Metin            | \#1B1B1B                                             | Gövde metni (zemine kontrast ≥ 7:1)                  |
+| İkincil metin    | \#4A4A4A                                             | Açıklamalar; daha açık gri kullanılmaz               |
+| Başarı / aktif   | \#2E7D32 + onay simgesi                              | Aktif hayvan, tamamlandı                             |
+| Uyarı            | \#B45309 + ünlem simgesi                             | Yaklaşan işlem, kritik stok                          |
+| Tehlike          | \#C62828 + çarpı simgesi                             | Ölü, bekleme süresi, gecikmiş                        |
+| Bilgi            | \#1565C0 + bilgi simgesi                             | Kesildi/satıldı, bilgilendirme                       |
+| Grafik serileri  | Toplam \#2E6B3A • Satılan \#1565C0 • Buzağı \#B45309 | Süt grafiği; yem gruplarında da aynı aileden üç renk |
+
+- **Yazı:** sistem yazı tipi veya Inter. Gövde metni 17 px, ikincil metin 15 px (altına inilmez), kart başlığı 20 px, sayfa başlığı 24 px, ana paneldeki büyük rakamlar 32–40 px. Satır yüksekliği 1,4–1,5.
+
+- **Aralık:** 8 px ızgarası (8, 16, 24, 32). Kart iç boşluğu 16 px, kartlar arası 12–16 px.
+
+- **Köşe ve gölge:** kartlarda 16 px köşe yuvarlaklığı, hafif gölge; butonlarda 12 px.
+
+- **Koyu tema:** aynı belirteçlerin koyu karşılıkları; kontrast kuralları koyu temada da geçerli.
+
+- **Güneş modu (isteğe bağlı):** Ayarlar'dan açılan, kontrastı en yükseğe çıkaran tema (beyaz zemin, siyah metin, kalın kenarlar).
+
+> **Tema notu (3.5):** Yukarıdaki değerler "Klasik Çiftlik" temasıdır. Klasik Çiftlik, Gece, Güneş ve Doğal temalarının tüm belirteçleri Bölüm 31.1'deki tabloda tanımlıdır. "Güneş modu" artık ayrı bir anahtar değil, Güneş temasıdır.
+
+## 4.3 Dokunma alanı ve erişilebilirlik ölçüleri
+
+- Erişilebilirlik standardı (WCAG 2.2 AA) en az 24×24 px dokunma alanı ister. Bu uygulamada saha koşulları nedeniyle daha yüksek ölçü kullanılır: **tüm dokunulabilir öğeler en az 48×48 px**, ana butonlar ve hızlı işlem butonları **en az 56 px yüksekliğinde ve tam genişlikte**.
+
+- Yan yana dokunulabilir öğeler arasında en az 8 px boşluk.
+
+- Metin kontrastı en az 4,5:1 (WCAG AA); ana rakamlar, uyarılar ve buton yazıları için hedef 7:1.
+
+- Odak göstergesi görünür olmalı; ekran okuyucu için butonlarda anlamlı etiketler (aria-label) bulunmalı.
+
+- Telefonun yazı büyütme ayarı açıldığında (%130) ekran bozulmamalı, yatay kaydırma oluşmamalı.
+
+## 4.4 Yerleşim ve gezinme
+
+- **Alt navigasyon (5 sekme):** Ana Panel, Süt, Hayvanlar, Finans, Diğer. Simge + yazı birlikte; seçili sekme ana renk ve kalın yazı.
+
+- **Diğer menüsü:** Kooperatif Karnesi, Soy Ağacı, Üreme ve Doğum, Aşı ve İlaç, Yem ve Rasyon, Besi, Görevler, Raporlar, Yardım, Ayarlar. Büyük satırlar, simgeli liste.
+
+- **Hızlı işlem butonu (+):** Ana Panel, Süt, Hayvanlar ekranlarında sağ altta yuvarlak "+" butonu. Dokununca alttan açılan panelde (bottom sheet) büyük seçenekler: Süt Gir, Yem Gir, Kızgınlık/Tohumlama, Doğum, Hayvan Ekle, Gider/Gelir.
+
+- **Üst çubuk:** işletme adı, bağlantı durumu (çevrimdışıysa turuncu şerit), bildirim zili (okunmamış sayısı), profil. Üst çubukta sık kullanılan işlem butonu bulunmaz.
+
+- **Detay ekranları:** üstte geri oku ve başlık; altta sabit ana buton (ör. "Kaydet", "Tohumlama gir").
+
+- **Seçimler ve onaylar:** ekranın ortasında açılan pencereler yerine alttan açılan paneller kullanılır (başparmağa yakın).
+
+- **Masaüstü:** alt navigasyon sol kenar menüsüne dönüşür; listeler tabloya, alttan açılan paneller sağ yan panele dönüşür. Mobil öncelikli tasarım bozulmadan genişler.
+
+## 4.5 Form kalıpları
+
+- Tek sütun; her alanın üstünde kalıcı etiket (yer tutucu yazı etiket yerine kullanılmaz).
+
+- **Sayı girişi:** sayısal klavye açılır (inputmode="decimal"); litre, kg ve çuval alanlarında büyük "−" / "+" düğmeleri; son girilen değer gri öneri olarak görünür.
+
+- **Seçimler:** 2–5 seçenek için açılır liste (dropdown) yerine büyük segment düğmeleri veya çipler (ör. Çuval \| Kg, Gebe \| Gebe değil, Dişi \| Erkek). Uzun listeler için arama özellikli alttan açılan panel.
+
+- **Tarih:** varsayılan bugün; "Bugün", "Dün" kısa yolları; takvim yalnızca gerekirse.
+
+- **Hayvan seçici:** arama kutusu (küpe no veya isim), altında fotoğraflı satırlar; en üstte son seçilenler ve bağlama uygun hayvanlar (ör. tohumlamada "Kızgınlıkta olanlar").
+
+- **Çoklu seçim:** büyük onay kutulu satırlar; üstte "X hayvan seçildi" ve "Tümünü seç".
+
+- İsteğe bağlı alanlar "Ayrıntı ekle" altında kapalı durur.
+
+- Doğrulama hatası alanın hemen altında, sade Türkçe ve ne yapılacağını söyleyerek gösterilir ("Akşam sütü 0'dan büyük olmalı").
+
+- Yazılan form taslağı otomatik saklanır; ekrandan çıkıp dönünce kaybolmaz.
+
+## 4.6 Bileşen kütüphanesi
+
+Geliştirme önce bu bileşenlerle başlar; ekranlar bu parçalardan kurulur. shadcn/ui veya eşdeğer bir kütüphane temel alınabilir, ancak ölçüler Bölüm 4.2–4.3'e göre ayarlanır.
+
+| **Bileşen**      | **Açıklama**                                                                                            |
+|------------------|---------------------------------------------------------------------------------------------------------|
+| HayvanKarti      | Fotoğraf, küpe no, isim, kategori, yaş ve durum rozetleri. Liste, ağaç ve seçicide aynı bileşen.        |
+| HayvanSecici     | Arama + fotoğraflı liste + son seçilenler; tekli ve çoklu seçim modu.                                   |
+| DurumRozeti      | Renk + simge + kısa yazı (Gebe 245. gün, Boş 87 gün, Tedavide, Bekleme süresinde, Sorunlu).             |
+| OzetKarti        | Büyük rakam, başlık, önceki döneme göre değişim; dokununca detay.                                       |
+| UyariKarti       | Öncelik rengi, hayvan, işlem ve doğrudan işlem butonu (ör. "Gebe / Gebe değil").                        |
+| GrafikKarti      | Başlık, sağ üstte dönem seçici (segment), grafik, lejant, özet satırı; kaydırmalı karuselde kullanılır. |
+| PastaGrafik      | Ortada toplam, yanında sayı ve yüzde listesi; dilime veya satıra dokununca filtreli liste.              |
+| SureCubugu       | Gebelik ve sütten kesme için ilerleme çubuğu; dolan/kalan süre, kilometre taşları.                      |
+| AlttanPanel      | Seçimler, hızlı işlemler ve onaylar için alttan açılan panel.                                           |
+| SayiGirdisi      | Büyük sayı alanı, −/+ düğmeleri, birim seçici.                                                          |
+| OnayEkrani       | Geri alınamaz işlemler için fotoğraflı, açık özetli onay.                                               |
+| Bildirim (toast) | Altta "Kaydedildi • Geri al"; hata ve çevrimdışı bildirimleri.                                          |
+| BosDurum         | Simge, tek cümle açıklama ve ilk işlem butonu.                                                          |
+| Iskelet          | Yüklenirken içerik şeklinde gri yer tutucular.                                                          |
+| CevrimdisiSeridi | Bağlantı yokken üstte turuncu şerit ve açıklama.                                                        |
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Alttan açılan form paneli (BottomSheet) açıldığında odak ilk yazı alanına (otomatik odak işaretli alan, yoksa ilk düğme) gider; yazarken odak hiçbir zaman "Kapat (X)" düğmesine kaymaz. Bu hata canlıda bildirildi ve düzeltildi; tüm formlar için kabul ölçütüdür.
+
+- Hayvanlar sekmesi, "Hayvan ekle" düğmesi ve hızlı işlem menüsünde işletme sahibinin verdiği **inek simgesi** kullanılır; simge temanın rengini alır (maske tekniği).
+
+## 4.7 Ekran durumları
+
+Her ekran ve bileşen şu durumların hepsi için tasarlanmalıdır: **yükleniyor** (iskelet), **boş** (açıklama ve ilk işlem butonu, ör. "Henüz hayvan yok • Hayvan ekle"), **hata** (ne olduğunu ve ne yapılacağını söyleyen mesaj, "Tekrar dene"), **başarılı** (bildirim), **çevrimdışı** (şerit, kayıt yapılamıyorsa buton pasif ve nedeni yazılı), **yetkisiz** (ekran hiç gösterilmez veya "Bu ekran için yetkiniz yok" mesajı).
+
+## 4.8 Hareketler (jestler)
+
+- Kaydırma, sürükleme ve uzun basma eldivenle güvenilir değildir. Bu yüzden **her kaydırma hareketinin bir dokunma karşılığı** olmalıdır: grafik karuselinde sayfa noktaları dokunulabilir ve kartın kenarlarında ok butonları bulunur; soy ağacında yakınlaştırma için +/− butonları vardır.
+
+- Uzun basma yalnızca kısa yol olarak kullanılır; aynı işlem her zaman bir butonla da yapılabilir.
+
+- Kaydırarak silme gibi gizli jestler kullanılmaz.
+
+## 4.9 Dil ve metin
+
+- Sade, günlük Türkçe; çiftçinin kullandığı terimler (kızgınlık, tohumlama, kuruya çıkarma, sütten kesme, düve, tosun). İngilizce veya teknik terim kullanılmaz.
+
+- Buton yazıları fiille başlar: "Süt gir", "Tohumlama kaydet", "Doğum kaydet".
+
+- Sayı biçimi: 1.250,5 L • 12 çuval (600 kg) • ₺4.350,00. Süreler: "8 ay 5 gün (245 gün)".
+
+- Yardım sözlüğü: terimlerin kısa açıklaması (Bölüm 4.12).
+
+## 4.10 Performans
+
+- Zayıf mobil bağlantıda (3G) ana panel 3 saniye içinde kullanılabilir olmalı.
+
+- Fotoğraflar küçültülerek yüklenir; listelerde küçük önizleme kullanılır.
+
+- Grafik kütüphanesi ve soy ağacı yalnızca gerektiğinde yüklenir (lazy load).
+
+- Liste ekranları sayfalama veya sanal liste kullanır; 1.000 hayvanlık işletmede de akıcı çalışır (mimari hedef 500–1.000 hayvan; Bölüm 25 eki).
+
+## 4.11 Sahada test ölçütleri
+
+Her aşamanın sonunda uygulama gerçek ortamda (ahırda, gün ışığında, tek elle ve mümkünse iş eldiveniyle), 360 px genişliğindeki bir telefonda denenir. Hedef süreler:
+
+| **Görev**                                | **Hedef süre** | **En fazla dokunuş** |
+|------------------------------------------|----------------|----------------------|
+| Günlük süt girişi (sabah ve akşam)       | 15 sn          | 4                    |
+| Kızgınlık kaydı                          | 15 sn          | 3                    |
+| Tohumlama kaydı                          | 20 sn          | 4                    |
+| Gebelik kontrolü sonucu (uyarıdan)       | 5 sn           | 2                    |
+| Doğum kaydı (tek yavru)                  | 30 sn          | 6                    |
+| Yem tüketimi girişi                      | 15 sn          | 4                    |
+| İlaç uygulandı işareti                   | 5 sn           | 2                    |
+| Bir hayvanın kartını bulma (küpe no ile) | 10 sn          | 3                    |
+
+> **Hayvan bazlı süt modunda hız hedefi (3.5):** Tablodaki 15 sn hedefi tank bazlı toplu giriş içindir. Hayvan bazlı modda (Bölüm 25.2) 15 sağmal inek için sabah veya akşam girişi en fazla 2 dakika sürmelidir: liste sağım sırasına göre dizilir, sayı yazılınca imleç bir sonraki ineğe geçer, dünkü değer gri öneri olarak görünür.
+
+## 4.12 Uygulama içi eğitim ve yardım
+
+- **İlk açılış turu:** 4–5 adımlık, atlanabilir tanıtım (ana panel, + butonu, süt girişi, hayvan listesi, uyarılar). Ayarlar'dan tekrar başlatılabilir.
+
+- **Ekran ipuçları:** bir ekran ilk kez açıldığında ilgili öğeyi gösteren tek cümlelik ipucu balonu; "Anladım" ile kapanır, bir daha çıkmaz.
+
+- **Yardım (?) simgesi:** her modül başlığında; dokununca alttan açılan panelde kısa açıklama, adım adım anlatım ve varsa kısa animasyon.
+
+- **Boş durum rehberliği:** boş ekranlar ne yapılacağını anlatır ve ilk işlemi başlatan buton içerir.
+
+- **Deneme modu:** demo verisiyle pratik yapma; ekranda "Deneme modu" etiketi.
+
+- **Sözlük:** kızgınlık, tohumlama, gebelik kontrolü, kuruya çıkarma, sütten kesme, bekleme süresi, mahsup, cari bakiye gibi terimlerin sade açıklamaları.
+
+- İlk tur, ipuçları ve boş durumlar Aşama 1A'da; yardım merkezi, animasyonlar ve sözlük Aşama 2'de.
+
+# 5. İŞLETME İLK KURULUM SİHİRBAZI
+
+Yeni bir işletme ilk kez kurulduğunda adım adım başlangıç sihirbazı gösterilsin. Bu sihirbaz hem ilk işletmede hem ileride sisteme katılan yeni çiftliklerde kullanılabilsin.
+
+1.  İşletme adı, logo (isteğe bağlı), il/ilçe, adres ve iletişim bilgileri.
+
+2.  İşletme tipi ve faaliyetleri: süt, besi veya karma.
+
+3.  Başlangıç hayvan sayıları ve kategoriler (hayvanlar sonradan tek tek veya toplu eklenebilir).
+
+4.  Sağım düzeni: sağım makinesi sayısı, kazan/tank bilgisi, süt ölçüm yöntemi.
+
+5.  Süt satış şekli: kooperatif veya başka alıcı; teslimat düzeni (her gün / birkaç günde bir); başlangıç süt fiyatı ve fiyat geçerlilik tarihi.
+
+6.  Yem tedarik şekli: kooperatif, bayi veya diğer; yem türleri, çuval ağırlıkları ve başlangıç yem stokları.
+
+7.  Üreme ayarları: tohumlama yaşı, gebelik kontrol günü, gebelik süresi, doğum sonrası bekleme süresi (varsayılanlar Bölüm 15'te).
+
+8.  İlk kullanıcılar ve rol/yetkiler.
+
+9.  İsteğe bağlı demo veri yükleme veya boş işletme ile başlama.
+
+Sihirbaz atlanabilir ve sonradan Ayarlar bölümünden tamamlanabilmelidir. Kullanıcıdan bilmediği veriler zorunlu istenmemelidir.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** İlk kurulum sihirbazı uygulandı. İşletme sahibi ilk girişte (kurulum tamamlanmadıysa) otomatik olarak sihirbaza yönlendirilir:
+
+- **1.** **İşletme adı** (ör. "Karaketir Çiftliği").
+
+- **2.** **Konum:** Ülke (Türkiye), il (81 il listesi), ilçe, köy/mahalle (isteğe bağlı). "Konumu bul" düğmesi adlardan koordinat bulur (köy/mahalle bulunamazsa ilçe, o da yoksa il merkezi kullanılır ve kullanıcıya söylenir); "Telefonun konumu" düğmesi GPS'ten koordinat alır. Bulunan koordinat "Haritada gör" bağlantısıyla kontrol edilebilir.
+
+- **3.** **Özet** ve Bitir. Koordinat bulunmadıysa kayıt sırasında il/ilçeden otomatik bulunur.
+
+- "Sonra" ile sihirbaz o oturum için ertelenebilir. Girilen bilgiler bir daha sorulmaz; **Ayarlar \> Uygulama ve işletme** bölümünde e-posta gibi satır satır görünür (İşletme adı, Konum) ve "Düzenle" ile değiştirilir. Konum girilmemişse ana panelde sahibe "Konum gir" notu çıkar.
+
+- Veritabanı: farms tablosuna ulke, mahalle, enlem, boylam, kurulum_tamam sütunları (20261208000001_kurulum.sql).
+
+- **Sıradaki iş (genişletilmiş kurulum):** Kullanıcı e-postasıyla kendi hesabını açar, şifresini belirler; ardından sihirbaz sırayla daha fazla bilgi ister: tank kapasitesi, hayvan sayısı ve grupları, süt/yem takip yöntemi, kooperatif bilgisi, açılış bakiyesi vb. Her adım atlanabilir ve sonradan Ayarlar'dan değiştirilebilir.
+
+# 6. ANA PANEL
+
+İşletmenin güncel durumunu tek ekranda özetle. Kartlara dokunulduğunda ilgili detay sayfası açılsın.
+
+## 6.1 Kaydırmalı grafik kartı: Süt ve Yem
+
+> Ana panelde, yana kaydırılabilen tek bir grafik alanı bulunsun. İlk kart Süt grafiği, sola kaydırınca ikinci kart Yem grafiği görünsün. Kartın altında hangi kartta olunduğunu gösteren, dokunulabilir sayfa noktaları ve kartın kenarlarında sol/sağ ok butonları olsun (eldivenle kaydırma zor olabileceği için geçiş dokunarak da yapılabilmeli). Seçilen dönem ve son görüntülenen kart kullanıcı bazında hatırlansın.
+
+### Kart 1 – Süt grafiği
+
+- Kartın sağ üst köşesinde üç seçenekli düğme grubu: **Haftalık \| Aylık \| Yıllık**. Seçime dokununca grafik sayfa yenilenmeden değişsin; varsayılan Haftalık.
+
+- **Haftalık:** son 7 gün, her gün bir nokta (gün adı ve tarih). **Aylık:** seçili ayın günleri, gün bazında; başlıkta ay adı ve önceki/sonraki ay okları. **Yıllık:** son 12 ay, her ay bir nokta (ay toplamı).
+
+- Grafikte üç ayrı çizgi (eğri) olsun: **Toplam süt**, **Satılan süt** (kooperatife veya alıcıya teslim edilen) ve **Buzağıya verilen süt**. Her çizginin rengi farklı olsun ve göstergede (lejant) adı yazsın.
+
+- Lejanttaki bir seriye dokununca o çizgi gizlenip gösterilebilsin.
+
+- Noktaya dokununca ipucu kutusu açılsın: tarih, toplam, satılan, buzağıya verilen litre ve varsa harici tüketim.
+
+- Grafiğin üstünde seçili dönemin özet rakamları: toplam litre, günlük ortalama ve bir önceki döneme göre değişim yüzdesi.
+
+- Kayıt girilmemiş günler sıfır gibi çizilmesin; boşluk olarak gösterilsin ve ipucunda "kayıt yok" yazsın.
+
+### Kart 2 – Yem grafiği
+
+- Sağ üst köşede iki seçenek: **Aylık \| Yıllık** (haftalık görünüm yoktur). Varsayılan Aylık.
+
+- **Aylık:** seçili ayın günlük yem tüketimi. **Yıllık:** son 12 ayın aylık yem tüketimi.
+
+- Seriler yem gruplarına göre ayrı olsun: **Süt yemi**, **Besi yemi**, **Buzağı yemi** (ve tanımlıysa Diğer/kaba yem). Yığılmış sütun veya ayrı çizgi olarak gösterilebilir.
+
+- Kartta birim seçici olsun: **kg \| çuval**. İpucunda her iki birim birlikte gösterilsin (ör. "12 çuval • 600 kg").
+
+- Grafiğin üstünde seçili dönemin toplam tüketimi, toplam yem maliyeti ve litre süt başına yem maliyeti yazsın.
+
+## 6.2 Hayvan dağılımı ve inek durumu
+
+Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsin; ayrıntıları Bölüm 7.5'te tanımlanmıştır. Satılan, kesilen ve ölen hayvanlar aktif sayılara dahil edilmez.
+
+## 6.3 Aylık finansal özet
+
+- Üretilen süt ve kooperatife teslim edilen süt.
+
+- Süt geliri, yem gideri, veteriner/ilaç gideri, diğer gelir ve giderler.
+
+- Toplam gelir, toplam gider ve net işletme sonucu.
+
+- Tahakkuk esaslı sonuç ile nakit akışı birbirinden ayrıştırılabilsin.
+
+## 6.4 Uyarılar
+
+- Kızgınlık penceresinde olanlar (bugün izlenmesi gerekenler), tohumlama yapılacak hayvanlar, gebelik kontrolü günü gelenler, doğumu yaklaşan ve doğum günü geçenler.
+
+- Kuruya çıkarma tarihi yaklaşan ve gelen inekler.
+
+- Sütten kesme zamanı gelen buzağılar ve küpe numarası eksik hayvanlar.
+
+- Sorunlu hayvanlar (3 tohumlamada tutmayan, doğumdan sonra kızgınlık görülmeyen).
+
+- Yaklaşan/geciken aşılar ve bugün uygulanacak ilaçlar.
+
+- İlaç bekleme süresi devam eden hayvanlar (kırmızı).
+
+- Kritik yem stoğu, geciken kooperatif ödemeleri ve tamamlanmamış görevler.
+
+- Uyarıya dokununca ilgili hayvan veya işlem ekranı açılsın; uyarıdan doğrudan kayıt girilebilsin (ör. "Gebelik kontrolü" uyarısından Gebe/Gebe değil seçimi).
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Ana panele **hava durumu kartı** eklendi (tüm temalarda): şu anki sıcaklık, hava, rüzgâr (km/s ve yön), nem, basınç; 7 günlük tahmin (en yüksek/en düşük, %30 ve üzeri yağış olasılığı); konum adı ve kaynak (Open-Meteo). Veri 30 dakika önbellekte tutulur; aynı anda gelen istekler tek istekte birleşir.
+
+- **Hayvancılık önerileri** (havaya göre otomatik): yağış bekleniyorsa hayvanları kapalı alana alma ve yemi ıslatmama; 30 °C ve üzeri sıcaklıkta gölge, bol su, sağımı serin saatlere alma (ısı stresi); 0 °C ve altında suluk donması ve buzağıları koruma; kuvvetli rüzgâr/fırtınada ahır kapı ve çatılarını kontrol etme; aksi hâlde "hava hayvancılık için uygun" bilgisi.
+
+- "Güncel rakamlar" kutucukları tıklanabilir ve Fiyat listesi ekranını açar. Hızlı işlemlerde "Yem gir" yem alım formunu, "Fiyat gir" fiyat formunu açar.
+
+- Hava servisine erişilemezse kart "Hava durumu şu an alınamadı" der; uygulamanın geri kalanı etkilenmez.
+
+# 7. HAYVAN KAYITLARI
+
+Her hayvanın benzersiz bir dijital kartı olmalıdır.
+
+## 7.1 Hayvan ekleme formu
+
+- **Zorunlu alanlar:** küpe numarası (işletme içinde benzersiz), cinsiyet, doğum tarihi (bilinmiyorsa tahmini yaş/tarih ve "tahmini" işareti).
+
+- **Fotoğraf:** kameradan çek veya galeriden seç; birden fazla fotoğraf eklenebilir, biri kapak fotoğrafı seçilir.
+
+- **İsim/etiket**, ırk (listeden: Holstein, Simental, Montofon (Esmer), Jersey, Yerli Kara, Melez, Diğer; liste Ayarlar'dan genişletilebilir).
+
+- **Anne:** işletmedeki dişi hayvanlar arasından küpe numarası veya isimle aranarak seçilir (arşivdekiler dahil). Listede fotoğraf, küpe no ve isim görünür. Anne işletmede kayıtlı değilse "Kayıtlı değil" seçilip küpe no/isim serbest metin girilebilir; bilinmiyorsa "Bilinmiyor".
+
+- **Baba:** üç seçenek: (a) işletmedeki erkek hayvanlardan küpe no ile seç, (b) suni tohumlama – boğa adı/sperma kodu/firma serbest metin, (c) Bilinmiyor.
+
+- **Giriş şekli:** işletmede doğdu veya satın alındı. Satın alındıysa alış tarihi, alış fiyatı, satıcı ve giriş ağırlığı.
+
+- **Amaç (isteğe bağlı):** süt, besi, damızlık. Erkek hayvanda "damızlık" işaretliyse tohumlama ekranında baba seçiminde üstte listelenir.
+
+- Serbest not.
+
+- Anne seçiminde mantık kontrolleri: anne dişi olmalı, yavrudan en az ~18 ay büyük olmalı, kendisi veya kendi yavrusu seçilemez; aksi hâlde engel veya açık uyarı.
+
+## 7.2 Kategoriler ve otomatik geçiş
+
+> Kategori elle seçilmez; doğum tarihi, cinsiyet ve doğum geçmişinden otomatik hesaplanır. Eşik yaşları Ayarlar'dan değiştirilebilir. Gerekirse yetkili kullanıcı gerekçe yazarak kategoriyi elle sabitleyebilir; bu denetim kaydına alınır.
+
+| **Kategori** | **Kural (varsayılan)**              | **Sonraki kategori**                         |
+|--------------|-------------------------------------|----------------------------------------------|
+| **Buzağı**   | 0 – 6 ay, her iki cinsiyet          | 6\. ayı geçince Dana                         |
+| **Dana**     | 6 – 12 ay, her iki cinsiyet         | 12\. ayı geçince dişiyse Düve, erkekse Tosun |
+| **Düve**     | 12 ay üstü, hiç doğum yapmamış dişi | İlk doğum kaydedilince İnek                  |
+| **Tosun**    | 12 ay üstü erkek                    | Değişmez (damızlık işareti ayrıca tutulur)   |
+| **İnek**     | En az bir doğum yapmış dişi         | Değişmez                                     |
+
+- Kategori geçişleri her gece zamanlanmış işle kontrol edilsin; geçiş olduğunda hayvanın geçmişine "Kategori değişti: Dana → Düve" kaydı düşsün.
+
+- Ana paneldeki ve raporlardaki sayılar bu kategorilerden hesaplansın.
+
+## 7.3 Yaşam durumu, laktasyon ve üreme durumu
+
+> Önceki sürümde "hasta" bir yaşam durumu gibi tanımlanmıştı. Bu sürümde birbirinden bağımsız alanlar kullanılır; böylece bir inek aynı anda hem sağmal hem gebe olabilir.
+
+| **Alan**                        | **Değerler**                                                 | **Not**                                      |
+|---------------------------------|--------------------------------------------------------------|----------------------------------------------|
+| **Yaşam durumu**                | Aktif, Satıldı, Kesildi, Öldü                                | Aktif dışındakiler arşivdedir                |
+| **Sağlık işareti**              | Sağlıklı, Tedavide, Bekleme süresinde                        | Sağlık kayıtlarından otomatik                |
+| **Laktasyon** (yalnız inek)     | Sağmal, Kuru                                                 | Doğumla Sağmal, kuruya çıkarma kaydıyla Kuru |
+| **Üreme durumu** (düve ve inek) | Genç, Dinlenmede, Kızgınlık izlemede (Boş), Tohumlandı, Gebe | Bölüm 15.2'deki akışla otomatik              |
+
+## 7.4 Hayvan detay ekranı
+
+- Üstte kapak fotoğrafı, küpe no, isim, kategori, yaş ve durum rozetleri (sağmal/kuru, gebe X. gün, boş X gün, tedavide, bekleme süresinde, sorunlu).
+
+- Sekmeler: Genel • Üreme • Sağlık • Süt • Masraf ve Kârlılık • Belgeler.
+
+- Genel bilgiler, sağlık geçmişi, üreme geçmişi, doğum geçmişi ve yavruları, varsa süt kayıtları, tartım, yem/masraf geçmişi, fotoğraf ve belgeler.
+
+- Tüm geçmiş kayıtları tarih sırasıyla görüntülensin; yaklaşan planlı işlem (gebelik kontrolü, doğum, aşı) en üstte ayrıca vurgulansın.
+
+- Anne ve baba adlarına dokununca onların kartı açılsın; "Soy ağacında göster" butonu olsun.
+
+- Arama ve filtre: küpe no, isim, kategori, cinsiyet, yaşam durumu, üreme durumu, yaş, ırk.
+
+- Hayvan kartında kritik uyarılar (aktif tedavi, süt/et bekleme süresi, yaklaşan aşı, doğum günü yaklaşıyor) görünür olsun.
+
+### Hayvan listesi
+
+> Listede her satır bir HayvanKarti'dır. Dişi hayvanlarda üreme bilgisi doğrudan satırda görünür; böylece kartı açmadan hangi hayvanın ne kadar süredir boş olduğu anlaşılır.
+
+- Satırda: fotoğraf, küpe no, isim, kategori, yaş ve tek bir öncelikli durum rozeti.
+
+- Düve ve ineklerde rozet örnekleri: **"Boş • 87 gün"**, **"Tohumlandı • kontrol 12 gün sonra"**, **"Gebe • 245. gün"**, **"Kızgınlık bekleniyor • 2 gün"**, **"Sorunlu"**.
+
+- **Boş gün sayısı:** inekte son doğumdan, düvede ilk tohumlama yaşına geldiği günden bu yana gebe kalmadan geçen gün. Gebe olunca sayaç durur ve üreme geçmişine "gebe kalana kadar geçen gün" olarak yazılır.
+
+- Sıralama seçenekleri: küpe no, yaş, boş gün (en uzun önce), doğuma kalan gün.
+
+- Hızlı filtre çipleri: Tümü • Sağmal • Gebe • Boş • Kızgınlık bekleniyor • Sorunlu • Buzağılar.
+
+## 7.5 Hayvan grafikleri
+
+> Hayvanlar ekranının üstünde (ve özet olarak ana panelde) iki pasta grafiği bulunsun.
+
+### Grafik 1 – Hayvan dağılımı
+
+- Aktif hayvanlar kategoriye göre dilimlere ayrılır: **İnek, Düve, Tosun, Dana, Buzağı**.
+
+- Grafiğin yanında (telefonda altında) her kategori için renk, ad, **sayı** ve **oran (%)** listelensin. Ortada toplam aktif hayvan sayısı yazsın.
+
+- Dilime veya listedeki satıra dokununca o kategorideki hayvanların listesi açılsın (fotoğraf, küpe no, isim, yaş). Listeden hayvan kartına geçilebilsin.
+
+- Sayısı sıfır olan kategoriler grafikte gösterilmesin ama listede "0" olarak kalsın.
+
+### Grafik 2 – İnek durumu
+
+Yalnızca inek ve tohumlama yaşına gelmiş düveler için üreme ve sağım durumunu gösterir.
+
+- Ana dilimler: **Boş**, **Tohumlandı (kontrol bekliyor)**, **Gebe**.
+
+- Bir inek aynı anda hem sağmal hem gebe olabileceği için grafiğin altında ikinci bir satır olarak laktasyon dağılımı gösterilsin: **Sağmal: X • Kuru: Y**. İsteğe bağlı olarak grafiğin sağ üstünde "Üreme \| Sağım" seçici ile iki görünüm arasında geçilebilsin.
+
+- Her dilim için sayı ve oran; dokununca o hayvanların listesi (gebe olanlarda gebelik günü ve tahmini doğum tarihi ile).
+
+- Ayrıca "Tohumlama yapılacak" sayısı küçük bir uyarı rozeti olarak gösterilsin; dokununca liste açılsın.
+
+## 7.6 Hayvanı listeden çıkarma (Sil) ve arşiv
+
+> Hayvan kartındaki "Sil" butonu hayvanı veritabanından silmez; hayvanı işletmeden çıkarır ve arşive taşır. Butona basınca çıkış nedeni sorulur.
+
+| **Seçenek** | **İstenen bilgiler**                                                                                                                | **Sonuç**                                             |
+|-------------|-------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| **Ölüm**    | Tarih, ölüm nedeni (listeden: hastalık, doğum, kaza, bilinmiyor, diğer), açıklama, isteğe bağlı fotoğraf/belge                      | Yaşam durumu: Öldü                                    |
+| **Kesim**   | Tarih, kesim yeri, karkas ağırlığı (isteğe bağlı), gelir tutarı (varsa), açıklama. Aktif et bekleme süresi varsa engelleyici uyarı. | Yaşam durumu: Kesildi; gelir varsa finansa tek kayıt  |
+| **Satış**   | Tarih, alıcı, canlı ağırlık (isteğe bağlı), satış tutarı, ödeme durumu, açıklama                                                    | Yaşam durumu: Satıldı; satış geliri finansa tek kayıt |
+
+- Çıkış onayı ekranında hayvanın fotoğrafı ve küpe numarası tekrar gösterilsin; yanlış hayvanın çıkarılması önlensin.
+
+- Arşive alınan hayvanın tüm geçmişi (sağlık, üreme, süt, masraf, fotoğraf) korunur ve okunabilir kalır. Soy ağacında ve yavrularının kartında görünmeye devam eder.
+
+- Hayvanlar ekranında **Aktif \| Arşiv** sekmesi olsun. Arşiv sekmesinde çıkış nedeni ve tarihine göre filtre olsun.
+
+- Yanlışlıkla yapılan çıkış, işletme sahibi tarafından gerekçe yazılarak "Geri al" ile aktife döndürülebilsin; bağlı finans kaydı iptal kaydıyla düzeltilsin.
+
+- **Hatalı kayıt:** Yanlış girilmiş ve hiçbir bağlı kaydı olmayan bir hayvanı yalnızca işletme sahibi kalıcı olarak silebilir. Bağlı kaydı olan hayvanlarda bu seçenek görünmez.
+
+- Tüm çıkış, geri alma ve silme işlemleri denetim kaydına alınsın.
+
+## 7.7 QR kod – Aşama 2
+
+Her hayvana benzersiz QR kod üretilebilsin. QR okutulduğunda oturum açmış ve yetkili kullanıcı ilgili hayvan kartına ulaşsın. QR kod tek başına herkese açık veri göstermesin.
+
+# 8. SOY AĞACI
+
+- Ayrı bir sekmede hayvan seçilerek kendisi, annesi, babası, ebeveynlerinin ebeveynleri olmak üzere en az üç nesil görsel ağaç olarak gösterilsin.
+
+- Seçilen hayvanın yavruları (ve yavrularının yavruları) da ağaçta aşağı doğru görülebilsin. Ağaç parmakla kaydırılıp yakınlaştırılabilsin.
+
+- Her hayvan bir kart olarak çizilsin: **fotoğraf** (yoksa cinsiyete göre sade simge), **isim** ve **küpe numarası**.
+
+- Ağaçtaki her karta dokunulduğunda hayvan detay sayfası açılsın; uzun basınca o hayvanı merkeze alan yeni ağaç çizilsin.
+
+- Anne bazlı yavru listesi: yavru fotoğrafı, küpe numarası, doğum tarihi, cinsiyet, durum ve baba bilgisi. Benzer liste baba (işletmedeki erkek) için de olsun.
+
+- Eksik soy bilgileri tahmin edilmesin; "Bilinmiyor" kartı gösterilsin. İşletme dışı anne/baba serbest metinle girildiyse gri kart olarak gösterilsin.
+
+- Anne/baba ilişkilerinde döngüsel veya biyolojik olarak tutarsız bağlantılar engellensin ya da uyarı verilsin.
+
+> **Çerçeve renkleri:** Kartın çerçevesi hayvanın yaşam durumunu gösterir. Renkle birlikte küçük bir simge de bulunur; ağacın üstünde renk açıklaması (lejant) yer alır.
+
+| **Durum**                  | **Çerçeve** | **Simge**             |
+|----------------------------|-------------|-----------------------|
+| Aktif (işletmede, yaşıyor) | Yeşil       | Onay işareti          |
+| Öldü                       | Kırmızı     | Çarpı                 |
+| Kesildi                    | Mavi        | Bıçak/kesim simgesi   |
+| Satıldı                    | Mavi        | Satış etiketi simgesi |
+| İşletme dışı / bilinmiyor  | Gri         | Soru işareti          |
+
+# 9. SÜT TAKİBİ
+
+Hayvan başına süt ölçümü zorunlu değildir. Ana sistem kazan/tank bazlı toplam süt girişi ile çalışmalıdır. İlk örnek işletmede iki sağım makinesi vardır; sağımhane yoktur, süt kazana doldurulup soğutma tankına aktarılır.
+
+> **Üç ayrı kayıt:** (1) Günlük üretim ve iç kullanım kaydı, (2) tank durumu, (3) teslimat kaydı. Kooperatif sütü her gün almayabilir; tankta kalan süt ertesi güne devreder. Teslimat düzeni Ayarlar'da seçilir: "Her gün teslim" seçiliyse günlük kayıttan teslimat önerisi otomatik oluşur ve kullanıcı onaylar; "Birkaç günde bir" seçiliyse teslimat ayrı kaydedilir.
+
+## 9.1 Günlük süt girişi
+
+- Ekran açıldığında tarih bugün olarak gelir; geçmiş tarih seçilebilir.
+
+- **Sabah sütü** ve **Akşam sütü** ayrı alanlar (litre). Biri boş bırakılabilir; sabah girişi yapılıp akşam sonradan aynı kayda eklenebilir. Toplam otomatik hesaplanır.
+
+- **Hızlı mod:** Ayrıntıyla uğraşmak istemeyen kullanıcı yalnızca tek bir alana günlük toplam (veya yalnızca sabah ya da akşam) girip kaydedebilir. Kayıt "tek giriş" olarak işaretlenir.
+
+- "Ayrıntı ekle" açılır bölümünde isteğe bağlı alanlar:
+
+  - **Buzağı için ayrılan süt** (litre).
+
+  - **Harici tüketim** (ev/işletmede tüketilen, komşuya verilen vb.; açıklama alanıyla).
+
+  - **Dökülen/bozulan süt.**
+
+  - **İlaç bekleme süresi nedeniyle ayrı tutulan süt** (aktif bekleme süresi olan hayvan varsa bu alan otomatik açılır ve hayvanlar listelenir).
+
+  - İsteğe bağlı sağım makinesi/kazan bilgisi ve not.
+
+- **Satışa ayrılan süt** = Toplam − (buzağı + harici tüketim + dökülen + ilaçlı ayrılan). Ekranda canlı hesaplanarak gösterilir.
+
+- Giren kullanıcı ve kayıt zamanı otomatik tutulur. Aynı tarih için ikinci kayıt açılmaz; mevcut kayıt düzenlenir.
+
+- Gerekirse makine bazında alt kayıt girilebilsin; ana rapor toplam işletme sütünü göstersin.
+
+## 9.2 Tank ve teslimat
+
+- Teslimat kaydı: tarih, teslim edilen litre, alıcı (varsayılan kooperatif), kooperatifin kabul ettiği litre, isteğe bağlı kalite değerleri (yağ %, protein %, somatik hücre, bakteri), not.
+
+- Tank bakiyesi = önceki tank bakiyesi + satışa ayrılan süt − teslim edilen süt. Negatif tank bakiyesine izin verilmez; uyarı gösterilir.
+
+- Grafiklerdeki **Satılan süt** serisi teslimat kayıtlarından gelir.
+
+- Negatif miktarlar ve toplamı aşan dağılımlar engellensin veya açık uyarı ile düzeltilsin.
+
+## 9.3 İlaç bekleme süresiyle süt ilişkisinin doğru yönetilmesi
+
+İlk işletmede hayvan başına süt ölçüm sistemi bulunmadığından uygulama, ilaçlı hayvanın bireysel süt miktarını kendiliğinden bilemez. Bu nedenle sistem hayvan bazında bekleme süresi uyarısı ve teslimatta engelleyici kontrol sağlamalı; bekleme nedeniyle ayrı alınan toplam süt miktarı kullanıcı tarafından girilmelidir. Sistem hayvanın süt miktarını tahmin etmemeli veya otomatik uydurmamalıdır.
+
+- Bekleme süresi devam eden hayvan kırmızı uyarıyla gösterilsin.
+
+- Günlük süt girişinde ve teslimat kaydında aktif bekleme uyarısı bulunan hayvanlar listelensin; kullanıcı "Bu hayvanların sütü ayrı tutuldu" onayını vermeden teslimat kaydı tamamlanamasın.
+
+- Kullanıcı ilaçlı sütün tanka karıştığını bildirirse "Tank kullanılamaz" kaydı açılabilsin; tank bakiyesi sıfırlanıp miktar dökülen süt olarak işlensin.
+
+- Hayvan bazında süt ölçümü etkinleştirilirse o hayvana ait kayıtlar ayrıca takip edilebilsin.
+
+## 9.4 İsteğe bağlı hayvan bazlı ölçüm
+
+- Ölçüm günü (ör. haftada bir) tanımlanabilsin.
+
+- Hayvan seçilerek litre girilebilsin; hayvan performansları karşılaştırılabilsin.
+
+- Bu modül ana süt girişini zorunlu kılmasın.
+
+> **3.5 notu:** İsteğe bağlı hayvan bazlı ölçüm, Bölüm 25.2'deki "Hayvan bazlı süt takibi" moduyla birleştirilmiştir. Haftalık ölçüm günü bu modun bir alt seçeneği olarak kalır.
+
+## 9.5 Süt fiyat dönemleri
+
+- Başlangıç tarihi, litre fiyatı, açıklama ve oluşturan kullanıcı.
+
+- Fiyat değiştiğinde yalnızca geçerlilik tarihine göre yeni kayıtlar yeni fiyatı kullansın.
+
+- Geçmiş süt teslimatlarının uygulanan fiyatı ve tutarı sabit kalsın.
+
+- Geçmiş fiyat düzeltmesi yalnızca yetkili kullanıcı tarafından, gerekçe ve denetim kaydıyla yapılabilsin.
+
+## 9.6 Süt ekranı grafikleri
+
+- Süt ekranında ana paneldeki Süt grafiğinin (Bölüm 6.1) büyük hâli yer alsın: Haftalık/Aylık/Yıllık seçici, Toplam / Satılan / Buzağıya verilen çizgileri.
+
+- Altında kullanım dağılımı (pasta veya yatay çubuk): satılan, buzağı, harici tüketim, dökülen, ilaçlı ayrılan.
+
+- Ortalama günlük üretim, en yüksek ve en düşük gün.
+
+# 10. KOOPERATİF KARNESİ
+
+Kooperatif karnesi, süt ve yem hareketlerinden beslenen ancak ödeme/tahsilat hareketlerini ayrı izleyen bağımsız bir cari hesap ekranı olmalıdır.
+
+## 10.1 Kooperatife verilen süt
+
+- Teslimat kayıtlarından otomatik aktarılsın: tarih, litre, uygulanan fiyat ve tutar.
+
+- Aynı teslimat ikinci kez gelir veya cari alacak olarak oluşturulmasın.
+
+- Teslimat ve kooperatifin kabul ettiği miktar farklıysa mutabakat farkı kaydedilebilsin.
+
+## 10.2 Kooperatiften alınan yem
+
+- Tarih, yem türü, yem grubu, miktar ve birim (çuval veya kg), birim fiyat, toplam tutar, fatura/makbuz ve not.
+
+- Yem alımı yem stoklarını otomatik artırsın.
+
+- Kooperatif cari borcuna otomatik yansısın; gelir-gider ekranında da tek kaynaklı gider kaydı oluşsun.
+
+## 10.3 Ödeme, tahsilat, kesinti ve mahsup
+
+- Kooperatife yapılan ödeme ve kooperatiften tahsil edilen ödeme ayrı işlem türleri olsun.
+
+- Tarih, tutar, açıklama, ödeme yöntemi ve belge alanları bulunsun.
+
+- **Kesinti:** kooperatifin süt ödemesinden düştüğü kalemler (ör. aidat, stopaj, diğer kesintiler) ayrı işlem türü olarak, türü seçilerek girilebilsin; alacağı azaltır ve gider olarak da işlenir.
+
+> **Mahsup tanımı:** Süt alacağı ile yem borcu zaten aynı formülde birbirinden düşülür; bunlar ayrıca mahsup olarak girilmez. Mahsup yalnızca formülde yer almayan, karşılıklı borç-alacak kapatma işlemleri için kullanılır ve yönü (alacağı azaltan / artıran) zorunlu seçilir. Kullanıcı süt veya yem tutarını mahsup olarak girmeye çalışırsa mükerrer kayıt uyarısı gösterilir.
+
+## 10.4 Aylık bakiye formülü
+
+Bakiye "kooperatiften net alacak" bakış açısıyla hesaplanmalıdır:
+
+| **Kalem**                              | **Etki**            |
+|----------------------------------------|---------------------|
+| Önceki aydan devreden bakiye           | \+                  |
+| Kooperatife teslim edilen sütün tutarı | \+                  |
+| Kooperatiften alınan yemin tutarı      | −                   |
+| Kooperatiften tahsil edilen ödeme      | −                   |
+| Kooperatife yapılan ödeme              | \+                  |
+| Kesintiler                             | −                   |
+| Mahsuplar                              | İşlem yönüne göre ± |
+
+Pozitif bakiye: Kooperatiften alacak. Negatif bakiye: Kooperatife borç. Sıfır bakiye: Hesap kapalı. Formülün her satırı ve önceki aydan devreden tutar kullanıcı tarafından görülebilmelidir.
+
+Ödeme ve mahsuplar süt/yem hareketlerinden ayrı tutulmalı; aynı hareket iki kez cari hesaba yazılmamalıdır. Ay seçiciyle geçmiş aylar görüntülenmeli; aylık/yıllık ekstre CSV ve Excel olarak dışa aktarılmalıdır.
+
+## 10.5 Kooperatif ekstresiyle mutabakat
+
+- Kooperatiften gelen ekstre veya dönem toplamları manuel girilebilsin; ileride dosya içe aktarma eklenebilsin.
+
+- Sistemdeki süt, yem, ödeme, kesinti ve mahsup kayıtlarıyla karşılaştırma yapılsın.
+
+- Tarih, tutar veya miktar farkları ayrı listelensin; kullanıcı farkı açıklayıp mutabakat durumunu işaretleyebilsin.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Kooperatif carisi **Finans** ekranında uygulandı (alt menüde "Finans"):
+
+- Üstte güncel **cari bakiye** (alacaklı/borçlu), ay seçici, ayın karnesi (devreden, teslim edilen süt, alınan yem, ödeme/tahsilat, kesinti, mahsup, ay sonu bakiye) ve son 6 ayın grafiği.
+
+- **Ekstre**: ayın tüm hareketleri tarih sırasıyla, her satırda **yürüyen bakiye**; iptal edilen kayıtlar üstü çizili ve "İptal" etiketiyle görünür.
+
+- Hareket ekleme türleri: **Tahsilat** (kooperatiften alınan para), **Ödeme** (kooperatife yapılan ödeme), **Kesinti**, **Mahsup**, **Açılış bakiyesi**. Süt teslimatı ve kooperatiften yem alımı cariye **otomatik** işlenir.
+
+- Her elle girilen hareket gerekçeyle iptal edilebilir (ters kayıt). Ay kapatma: yönetici, yalnız geçmiş aylar için; kapanan ayın bakiyesi sabitlenir. Yeniden açma: yalnız sahip, gerekçe zorunlu. (20261207000001_finans.sql)
+
+# 11. GELİR-GİDER VE FİNANS
+
+## 11.1 Kategoriler
+
+**Gelirler:** süt, hayvan satışı, kesim geliri, gübre, destek/prim, diğer.
+
+**Giderler:** yem, veteriner/ilaç, tohumlama, işçilik, elektrik/su, yakıt, bakım-onarım, sağım makinesi bakımı, nakliye, kooperatif kesintileri, diğer.
+
+## 11.2 İşlem alanları
+
+- Tarih, gelir/gider türü, kategori, tutar, açıklama.
+
+- İlgili hayvan ve tedarikçi (isteğe bağlı).
+
+- Makbuz/fatura fotoğrafı veya belge.
+
+- Ödeme durumu, ödeme tarihi ve ödeme yöntemi (gerektiğinde).
+
+- Oluşturan kullanıcı, kayıt zamanı ve son değiştiren bilgisi.
+
+## 11.3 Otomatik finans kayıtları
+
+- Kooperatife teslim edilen süt, tahakkuk esaslı süt geliri oluşturur.
+
+- Yem alımı (kooperatif veya bayi), yem gideri oluşturur ve stok girişini artırır.
+
+- Veteriner/ilaç ve tohumlama masrafı ilgili kayıttan gider oluşturabilir.
+
+- Hayvan satışı ve kesim geliri, tutar kadar gelir oluşturur.
+
+- Otomatik kayıtlar kaynak kaydına bağlı olmalı; kaynak işlem değişirse bağlantılı kayıt kontrollü biçimde güncellenmelidir.
+
+- Aynı kaynağın iki kez finans kaydı oluşturması engellenmelidir. Otomatik oluşturulan kayıt ayrıca elle girilirse mükerrer kayıt uyarısı verilmelidir.
+
+> **Yem gideri bir kez sayılır:** Yem gideri yalnızca satın alma anında oluşur. Rasyon veya günlük tüketim kayıtları stoktan düşer ve maliyet analizi (hayvan başı, litre süt başı yem maliyeti) için kullanılır; ikinci kez gider olarak yazılmaz. Raporlarda "satın alınan yem tutarı" ile "tüketilen yem maliyeti" ayrı başlıklarla gösterilir.
+
+## 11.4 Finansal raporlama
+
+- Aylık/yıllık gelir-gider ve kategori bazlı grafikler.
+
+- Net kâr/zarar, hayvan bazlı masraf, süt litre başına toplam gider ve yem maliyeti.
+
+- Nakit akışı ve tahakkuk esaslı gelir-gider ayrı raporlanmalıdır.
+
+- Kooperatif cari bakiyesi işletme kârıyla karıştırılmamalıdır: cari bakiye bir alacak/borç takibidir; gelir-gider raporu ekonomik faaliyetleri gösterir.
+
+- Hayvan satışında satış geliri, varsa hayvanın edinim maliyeti ve ilgili giderler ayrı gösterilebilmelidir.
+
+## 11.5 Hayvan başına kârlılık
+
+> Hayvan kartındaki "Masraf ve Kârlılık" sekmesi, o hayvanın işletmeye ne kazandırdığını tahmini olarak gösterir. Hayvan başı süt ölçümü olmadığı için bazı tutarlar paylaştırılarak hesaplanır; ekranda her kalemin yanında "doğrudan" veya "paylaştırılmış" etiketi ve kullanılan yöntem yazar.
+
+| **Kalem**                     | **Nasıl hesaplanır**                                                                                                     | **Tür**        |
+|-------------------------------|--------------------------------------------------------------------------------------------------------------------------|----------------|
+| Süt geliri                    | Günlük süt gelirinin o gün sağmal olan ineklere eşit bölünmesi. Hayvan bazlı ölçüm varsa ölçülen litre oranında bölünür. | Paylaştırılmış |
+| Satış / kesim geliri          | Çıkış kaydındaki tutar                                                                                                   | Doğrudan       |
+| Doğan yavruların değeri       | İsteğe bağlı: yavru satıldığında satış tutarı anneye bilgi olarak bağlanır                                               | Bilgi          |
+| Alış maliyeti                 | Satın alınan hayvanda alış fiyatı                                                                                        | Doğrudan       |
+| Veteriner, ilaç, tohumlama    | Hayvana bağlı sağlık ve üreme kayıtlarındaki maliyetler                                                                  | Doğrudan       |
+| Yem maliyeti                  | Hayvanın bulunduğu grubun günlük rasyon maliyeti × o grupta geçirdiği gün                                                | Paylaştırılmış |
+| Genel giderler (isteğe bağlı) | Elektrik, işçilik gibi giderlerin aktif hayvan sayısına bölünmesi; Ayarlar'dan açılıp kapatılır                          | Paylaştırılmış |
+
+- Sekmenin üstünde dönem seçici: **Bu ay \| Bu yıl \| Tüm zamanlar**. Sonuç büyük rakamla: "Net: +₺12.450" (yeşil) veya "Net: −₺3.200" (kırmızı).
+
+- Hayvanlar ekranında "Kârlılığa göre sırala" seçeneği ve Raporlar'da en çok ve en az kazandıran 10 hayvan listesi.
+
+- Bu sekmedeki rakamlar finans kayıtlarını değiştirmez; yalnızca mevcut kayıtlardan hesaplanan bir analizdir. Paylaştırılmış tutarların toplamı işletme toplamıyla tutarlı olmalıdır.
+
+- Sınırlı personel bu sekmeyi göremez.
+
+> **3.5 notu:** Bu sekme Bölüm 28 ile birleştirilir. Hayvan kartında tek sekme bulunur: "Maliyet ve Performans". Bu bölümdeki kalemler ve Bölüm 28'deki yaşam boyu analiz aynı sekmenin iki görünümüdür (dönem seçici: Bu ay \| Bu yıl \| Yaşam boyu).
+
+# 12. AŞI, İLAÇ VE SAĞLIK TAKVİMİ
+
+## 12.1 Aşı türleri ve aşı kayıtları
+
+- Düzenlenebilir aşı listesi: şap, brucella, solunum yolu, buzağı aşıları ve diğer.
+
+- Aşı tanımında tekrar aralığı gün/ay olarak, yaş koşulu ve varsayılan hatırlatma süresi tutulabilsin.
+
+- Hayvan bazlı kayıt: aşı adı, uygulama tarihi, doz, seri/lot no (isteğe bağlı), uygulayan kişi/veteriner, sonraki aşı tarihi.
+
+- Sonraki tarih tekrar aralığından otomatik hesaplanabilsin; yetkili kullanıcı gerekçeyle değiştirebilsin.
+
+- Toplu aşıda birden fazla hayvan (veya bir kategorinin tamamı) seçilip tek işlemle kaydedilsin; her hayvan için ayrı sağlık geçmişi kaydı oluşsun.
+
+- Yaş koşullu aşılar doğum tarihine göre uygunluk kontrolünden geçsin.
+
+- Durumlar: yapıldı, yaklaşıyor (7 gün içinde), gecikti.
+
+Aşı takvimi ve tekrar aralıkları işletme tarafından tanımlanabilir olmalıdır. Uygulama veterinerin belirlediği programın yerine geçmemeli; yalnızca kayıt ve hatırlatma sağlamalıdır.
+
+## 12.2 İlaç ve tedavi kayıtları
+
+- Hayvan, başlangıç tarihi, şikâyet/hastalık, ilaç adı, doz, uygulama yolu, tedavi süresi, veteriner, maliyet ve açıklama.
+
+- Çok günlük tedavide her gün için ayrı uygulama kaydı (yapılacak iş) oluşturulsun. Bu kayıtlar Aşama 1'de sağlık modülünün içinde çalışır; Aşama 2'deki genel Görev sistemi geldiğinde ona bağlanır.
+
+- Bugün ilaç verilecek hayvanlar ana panelde ve sağlık ekranında listelensin.
+
+- Uygulama yapıldığında yapıldı işareti, uygulayan kullanıcı, saat, doz ve not kaydedilsin.
+
+- Parazit ilaçlaması ve tırnak bakımı da sağlık takviminde, tekrar aralığı tanımlanarak takip edilsin.
+
+## 12.3 Süt ve et bekleme süresi
+
+- İlaç/tedavi kaydında süt bekleme günü ve et bekleme günü ayrı alanlar olsun.
+
+- Bekleme bitişi ürün etiketi/veteriner talimatı ve son uygulama tarihine göre hesaplanabilsin; gerekiyorsa manuel düzeltme yalnızca yetkili kullanıcı tarafından gerekçeyle yapılsın.
+
+- Bekleme süresi devam eden hayvan hayvan kartında ve sağlık ekranında kırmızı uyarıyla gösterilsin.
+
+- Süt girişi ve teslimat ekranında aktif süt bekleme süresi olan hayvanlar uyarı ve engelleyici kontrol oluştursun.
+
+- Kesim ve satış (çıkış) kaydında aktif et bekleme süresi kontrol edilsin.
+
+- Aynı hayvanda birden fazla tedavi varsa geçerli bekleme süreleri ayrı izlenmeli; en geç bitecek aktif süre dikkate alınmalıdır.
+
+- Sistem veteriner onayı veya ürün etiketinin yerine geçmemeli; hesaplanan tarih bilgilendirme ve kontrol amaçlı olmalıdır.
+
+## 12.4 Sağlık takvimi ve filtreler
+
+- Ay/hafta takvimi; bugün ve bu hafta yapılacaklar listesi.
+
+- Hayvan sağlık geçmişinde aşı ve ilaçlar tarih sırasıyla gösterilsin; yaklaşan planlı işlem ayrıca vurgulansın.
+
+- Filtreler: şap aşısı olmayanlar, aşısı gecikenler, bugün ilaç verilecekler, şu an tedavi görenler, bekleme süresi devam edenler.
+
+- İlaç ve veteriner maliyetleri finans modülüne tek sefer yansısın.
+
+# 13. YEM STOKU VE RASYON
+
+## 13.1 Yem türleri, gruplar ve birimler
+
+> Her yem iki birimle izlenir: **çuval** ve **kilogram**. Veritabanında miktar her zaman kg olarak saklanır; çuval karşılığı ekranda hesaplanır. Böylece birim değişse de geçmiş kayıtlar bozulmaz.
+>
+> **3.5 notu:** Yem stok, rasyon, tüketim tahmini ve sipariş kuralları Bölüm 26'da genişletilmiştir; grup ve hayvan bazlı rasyon seçimi Bölüm 25.4–25.5'tedir.
+
+- Yem tanımı: yem adı, **yem grubu** (Süt yemi, Besi yemi, Buzağı yemi, Diğer/kaba yem), **çuval ağırlığı** (varsayılan 50 kg, yem bazında değiştirilebilir), minimum stok, tedarikçi.
+
+- Her girişte (alım, tüketim, fire, düzeltme, iade) birim seçici bulunur: **Çuval \| Kg**. Çuval seçilirse kg karşılığı anında gösterilir (ör. "8 çuval = 400 kg"). Yarım çuval gibi kesirli değerler kabul edilir.
+
+- Stok listesinde her yem için mevcut miktar iki birimle birlikte gösterilir: "24 çuval • 1.200 kg". Kullanıcı varsayılan gösterim birimini seçebilir.
+
+- Çuvalla satılmayan kaba yemler (silaj, saman, yonca) için birim yalnız kg olabilir; isteğe bağlı olarak "balya" gibi özel birim ve kg karşılığı tanımlanabilir.
+
+- Bir yem tanımının çuval ağırlığı değiştirilirse geçmiş kayıtların kg değeri değişmez; değişiklik denetim kaydına alınır.
+
+## 13.2 Yem stok yönetimi
+
+- Yem adı/türü, grubu, mevcut miktar (çuval ve kg), günlük tüketim, minimum stok, ortalama alış fiyatı (kg ve çuval başına) ve tedarikçi.
+
+- Stok hareketleri: alım, tüketim, fire, düzeltme, iade.
+
+- Kooperatiften yem alımı otomatik stok artışı ve cari borç kaydı oluştursun.
+
+- Günlük tüketim iki yolla girilebilsin: (a) aktif rasyondan otomatik, (b) elle "Yem Gir" ile grup ve miktar seçerek.
+
+- Kalan gün hesabı: kullanılabilir stok / tahmini günlük tüketim.
+
+- Stok eksiye düşmeden önce uyarı verilsin; yetkili düzeltmesi denetim kaydına alınsın.
+
+## 13.3 Rasyon planlayıcı
+
+Gruplar: sağmal (gerekirse süt verim grubuna göre), kuru, besi (tosun), düve, dana ve buzağı.
+
+- Yem bileşenleri: yonca, silaj, saman, kesif yem (süt/besi/buzağı yemi), vitamin-mineral ve işletmenin tanımlayacağı diğer yemler.
+
+- Her grup için kg/baş/gün miktarı girilebilsin.
+
+- Hayvan sayısı ve rasyon miktarından günlük/aylık grup tüketimi hesaplansın.
+
+- Hayvan başı günlük maliyet, grup maliyeti, aylık yem maliyeti ve litre süt başına yem maliyeti gösterilsin.
+
+- Aktif rasyonun stok tüketimi günlük hareket olarak oluşturulsun; aynı gün için mükerrer tüketim oluşmasın.
+
+- Rasyon değişiklikleri tarihçeli olsun; geçmiş dönem maliyetleri eski rasyonla hesaplanabilsin.
+
+Ekranda görünür uyarı: "Bu değerler örnektir; gerçek rasyon için veteriner veya zootekni/kooperatif teknik personeline danışın." Yazılım örnek rasyonları besleme tavsiyesi olarak sunmamalıdır.
+
+## 13.4 Yem grafiği
+
+Yem ekranında ana paneldeki Yem grafiğinin (Bölüm 6.1) büyük hâli yer alsın: Aylık/Yıllık seçici, yem grubuna göre seriler, kg/çuval birim seçici. Altında yem türüne göre tüketim ve maliyet listesi bulunsun.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Yem modülü (alt menü \> Diğer \> Yem) uygulandı:
+
+- **Stok listesi**: her yem kartı için kg stok, tahmini bitiş günü ve renkli uyarı (yeterli / azalıyor / kritik), en düşük stok (min_stok_kg) ayarı.
+
+- **Yem alımı**: tedarikçi, torba adedi, torba kg'ı ve torba fiyatı (veya kg fiyatı), tarih, açıklama. Tedarikçi **Kooperatif** ise tutar kooperatif carisine otomatik **borç** olarak işlenir; alım iptal edilince cari kaydı da otomatik iptal olur.
+
+- **Sayım**: gerçek stok girilir, fark sayım düzeltmesi olarak kaydedilir.
+
+- **Rasyon**: gruplara (sağmal, kuru, düve, tosun, dana, buzağı) kg/baş/gün; grup hayvan sayıları otomatik hesaplanır. Yalnız yönetici/sahip kaydeder.
+
+- **Günlük tüketim** her açılışta veritabanında otomatik hesaplanır: rasyon × o günkü grup hayvan sayısı, düne kadar, en fazla 90 gün geriye; tüketim kayıtları elle iptal edilemez.
+
+- Ortalama kg fiyatı son alımdan, yoksa fiyat listesinden alınır. (20261205000001_yem.sql)
+
+# 14. GÖREV VE HATIRLATMA SİSTEMİ
+
+- Aşı, ilaç, tohumlama, gebelik kontrolü, doğum, kuruya çıkarma, yem siparişi ve kooperatif ödeme hatırlatmaları otomatik görev olarak oluşsun.
+
+- Elle görev: başlık, açıklama, sorumlu kullanıcı, başlangıç/son tarih, öncelik ve tekrar sıklığı.
+
+- Görev tamamlanınca kim tarafından ve ne zaman tamamlandığı kaydedilsin.
+
+- Tekrarlayan görevlerde sonraki görev otomatik oluşturulsun.
+
+- Görevler bugün, bu hafta, geciken ve tamamlanan filtreleriyle listelensin.
+
+Aşama 1'de üreme ve sağlık hatırlatmaları kendi modüllerinde ve ana panel uyarılarında çalışır. Bu bölümdeki genel görev ekranı, elle görev ve sorumlu atama Aşama 2'de eklenir; o zaman mevcut hatırlatmalar görev listesine de bağlanır.
+
+# 15. ÜREME, DOĞUM VE BUZAĞI
+
+> Bu modül Aşama 1'dedir. Aşağıdaki gün sayıları varsayılandır ve Ayarlar \> Üreme bölümünden işletme bazında değiştirilebilir. Uygulama veteriner muayenesinin ve tohumlama teknisyeninin değerlendirmesinin yerine geçmez; yalnızca kayıt, hesaplama ve hatırlatma sağlar.
+
+## 15.1 Varsayılan süreler
+
+| **Ayar**                    | **Varsayılan**                              | **Açıklama**                                                                                                                                                                                    |
+|-----------------------------|---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Düve ilk tohumlama yaşı     | 15 ay                                       | Bu yaşa gelen düve "Kızgınlık izlemede" durumuna geçer; ırka göre farklı değer tanımlanabilir                                                                                                   |
+| Kızgınlık döngüsü           | 21 gün (pencere 18–24. gün)                 | Bir sonraki kızgınlık = son kızgınlık veya son tohumlama + 21 gün                                                                                                                               |
+| Kızgınlık hatırlatması      | Pencere açılmadan 1 gün önce                | "Yarından itibaren kızgınlık bekleniyor" uyarısı                                                                                                                                                |
+| Gebelik kontrol günü        | 40 gün                                      | Tohumlamadan 40 gün sonra gebelik kontrolü hatırlatması                                                                                                                                         |
+| Gebelik süresi              | 283 gün (yaklaşık 9 ay)                     | Tahmini doğum = tohumlama tarihi + 283 gün                                                                                                                                                      |
+| Kuruya çıkarma              | Doğumdan 60 gün önce (gebeliğin ~223. günü) | Sağmal ve gebe inekler için; 45–65 gün arasında ayarlanabilir                                                                                                                                   |
+| Kuruya çıkarma ön uyarısı   | 7 gün önce                                  | "Kuruya çıkarma yaklaşıyor" uyarısı                                                                                                                                                             |
+| Doğuma hazırlık uyarısı     | Doğumdan 14 gün önce                        | Yaklaşan doğum uyarısı                                                                                                                                                                          |
+| Doğum sonrası bekleme       | 60 gün                                      | Doğum, ölü doğum veya yavru atmadan sonra kızgınlık izlemeye geçmeden önceki dinlenme süresi. Rahmin toparlanması 30–40 gün sürer; 60 gün yaygın uygulamadır. 40–90 gün arasında ayarlanabilir. |
+| Kızgınlık görülmedi uyarısı | Bekleme bittikten 21 gün sonra              | Bu sürede kızgınlık veya tohumlama kaydı yoksa "Kızgınlık görülmeyen inek" uyarısı                                                                                                              |
+| Sorunlu hayvan eşiği        | 3 tohumlama                                 | Aynı dönemde 3 tohumlamada gebe kalmayan hayvana "Sorunlu – veterinere göster"                                                                                                                  |
+
+## 15.2 Üreme durumları ve geçişler
+
+Dişi hayvanın (düve ve inek) üreme durumu her zaman aşağıdakilerden biridir. Geçişler kayıtlarla otomatik olur; elle değiştirilmez.
+
+| **Durum**                    | **Ne zaman**                          | **Ekranda görünen**                                    | **Sonraki durum**                      |
+|------------------------------|---------------------------------------|--------------------------------------------------------|----------------------------------------|
+| **Genç**                     | Düve tohumlama yaşına gelmedi         | Yaş                                                    | Yaşa gelince Kızgınlık izlemede        |
+| **Dinlenmede**               | Doğumdan sonraki 60 gün               | "Dinlenmede • 12 gün kaldı"                            | Süre dolunca Kızgınlık izlemede        |
+| **Kızgınlık izlemede (Boş)** | Tohumlamaya hazır, gebe değil         | "Boş • 87 gün" ve varsa "Kızgınlık bekleniyor • 2 gün" | Tohumlama kaydıyla Tohumlandı          |
+| **Tohumlandı**               | Tohumlama yapıldı, kontrol bekleniyor | "Tohumlandı • kontrol 12 gün sonra"                    | Kontrolde Gebe veya Kızgınlık izlemede |
+| **Gebe**                     | Kontrol olumlu                        | "Gebe • 245. gün" ve süre çubuğu                       | Doğum, yavru atma veya ölüm kaydıyla   |
+
+Pasta grafiğinde (Bölüm 7.5) Genç ve Dinlenmede hayvanlar "Boş" dilimine dahil edilmez; grafiğin altında ayrıca sayıları yazılır.
+
+## 15.3 Kızgınlık takibi
+
+- **Kızgınlık kaydı:** hayvan, tarih ve saat (varsayılan şimdi), gözlenen belirtiler (çoklu çip: diğer hayvanların binmesine izin verme, diğerlerine binme, berrak akıntı, huzursuzluk, böğürme, süt düşüşü, diğer), not. Kayıt kaynağı: gözlem veya ileride sensör/tasma.
+
+- Kayıttan sonra ekranda **"Tohumlama gir"** butonu çıkar; tohumlama aynı akışta 1 dokunuşla başlatılabilir.
+
+- **Beklenen kızgınlık:** son kızgınlık veya son tohumlama tarihine 21 gün eklenerek hesaplanır; 18–24. günler pencere olarak gösterilir. Kayıt yoksa ve hayvan Kızgınlık izlemede ise, izlemeye başladığı günden itibaren her 21 günde bir hatırlatma yapılır.
+
+- **Kızgınlık izleme listesi:** Üreme ekranında "Bugün izlenecekler" başlığıyla, penceresi açık olan hayvanlar (fotoğraf, küpe no, pencerenin kaçıncı günü).
+
+- **Tohumlamadan sonra tekrar kızgınlık:** Tohumlanan hayvan için 18–24. günlerde "Tekrar kızgınlık kontrolü – kızgınlık görürseniz tohumlama tutmamış olabilir" uyarısı. Bu pencerede kızgınlık kaydı girilirse sistem "Önceki tohumlama tutmamış olabilir. Hayvanı yeniden tohumlamak ister misiniz?" diye sorar; tohumlama girilirse önceki tohumlama "tutmadı (kızgınlık)" olarak işaretlenir.
+
+- **"Gebe değil" sonucu:** Gebelik kontrolü olumsuzsa hayvan Kızgınlık izlemede durumuna döner. Bir sonraki beklenen kızgınlık penceresi son tohumlama tarihinden 21'er gün sayılarak hesaplanır (ör. 40. gündeki kontrolden sonra 42. gün civarı) ve hemen hatırlatılır. Sabit 40 gün beklenmez.
+
+- **Toplu kızgınlık kaydı:** aynı gün birden fazla hayvanda kızgınlık görülürse çoklu seçimle tek seferde girilebilir.
+
+## 15.4 Tohumlama kaydı
+
+- Tarih ve saat (varsayılan şimdi).
+
+- **Yöntem:** Suni tohumlama \| Doğal aşım (segment düğmesi).
+
+- **Suni tohumlamada:** boğa adı, sperma kodu, firma (önceden girilenler öneri olarak gelir), uygulayan kişi/teknisyen, maliyet (finansa tek gider kaydı).
+
+- **Doğal aşımda:** işletmedeki erkek hayvanlardan küpe no ile baba seçilir (damızlık işaretliler önce); işletme dışı boğa ise ad serbest metin girilir.
+
+- Aynı dönemdeki kaçıncı tohumlama olduğu otomatik sayılır ve ekranda gösterilir ("2. tohumlama").
+
+- Kayıttan sonra: durum Tohumlandı; 18–24. gün tekrar kızgınlık kontrolü ve 40. gün gebelik kontrolü hatırlatmaları kurulur.
+
+- **Sorunlu hayvan:** Aynı dönemde 3. tohumlama da tutmazsa (kontrol olumsuz veya tekrar kızgınlık) hayvana kırmızı "Sorunlu – veterinere göster" rozeti eklenir, ana panelde uyarı çıkar. Rozet, veteriner muayenesi kaydedilince veya hayvan gebe kalınca kalkar.
+
+### Toplu tohumlama ekranı
+
+1.  **Hayvanları seç:** Liste varsayılan olarak "Kızgınlıkta / kızgınlık penceresinde" ve "Tohumlamaya hazır" hayvanlarla açılır. Büyük onay kutulu, fotoğraflı satırlar; üstte "3 hayvan seçildi". Diğer hayvanlar arama ile eklenebilir.
+
+2.  **Ortak bilgiler:** tarih, yöntem, boğa/sperma, uygulayan, birim maliyet. Gerekirse belirli bir hayvan için satıra dokunup farklı boğa seçilebilir.
+
+3.  **Özet ve kaydet:** seçilen hayvanların listesi ve toplam maliyet; "3 tohumlama kaydet". Her hayvan için ayrı tohumlama kaydı ve ayrı hatırlatmalar oluşur.
+
+## 15.5 Gebelik kontrolü
+
+- 40\. günde "Gebelik kontrolü" uyarısı çıkar. Uyarı kartında iki büyük buton: **Gebe** ve **Gebe değil**. İsteğe bağlı: kontrol yöntemi (veteriner muayenesi, ultrason, test), kontrol eden kişi, not.
+
+- Gebe → durum Gebe, gebelik takibi başlar.
+
+- Gebe değil → durum Kızgınlık izlemede, bir sonraki kızgınlık penceresi hatırlatılır (Bölüm 15.3), tohumlama sayacı devam eder.
+
+## 15.6 Gebelik takip ekranı
+
+> Gebelik süreci bir seviye çubuğu olarak gösterilir. Kullanıcı ne kadar sürenin dolduğunu ve ne kadar kaldığını hem ay-gün hem toplam gün olarak görür.
+
+- Kartın üstünde: fotoğraf, küpe no, isim, tohumlama tarihi, baba bilgisi, tahmini doğum tarihi.
+
+- **Seviye çubuğu:** soldan sağa dolan çubuk, toplam süre "≈ 9 ay (283 gün)". Çubuğun altında iki satır:
+
+  - **Dolan:** "8 ay 5 gün (245 gün)"
+
+  - **Kalan:** "1 ay 8 gün (38 gün)"
+
+- Ay ve gün hesabı takvime göre yapılır: dolan süre tohumlama tarihinden bugüne, kalan süre bugünden tahmini doğum tarihine. Toplam gün her zaman parantez içinde yazılır.
+
+- Çubuk üzerinde kilometre taşları işaretli: **40. gün gebelik kontrolü**, **~223. gün kuruya çıkarma**, **269. gün doğuma hazırlık**, **283. gün tahmini doğum**.
+
+- Renkler: normal süreçte yeşil; doğuma 14 günden az kaldığında turuncu; tahmini tarih geçtiğinde kırmızı ve "Doğum 3 gün gecikti" yazısı.
+
+- Gebe hayvanlar listesi tahmini doğum tarihine göre sıralanır; her satırda küçük seviye çubuğu bulunur.
+
+- Gebelik sırasında yapılabilecek kayıtlar: **Kuruya çıkar**, **Yavru attı / gebelik sona erdi** (tarih ve not; hayvan Dinlenmede durumuna geçer ve 60 günlük süre başlar), **Anne öldü** (hayvan çıkış akışına yönlendirilir).
+
+## 15.7 Kuruya çıkarma
+
+- Sağmal ve gebe inekte tahmini doğumdan 60 gün önceki tarih (gebeliğin yaklaşık 223. günü, ≈7,5. ay) "Kuruya çıkarma tarihi" olarak hesaplanır.
+
+- 7 gün önce "Kuruya çıkarma yaklaşıyor", günü gelince "Bugün kuruya çıkar" uyarısı. Uyarı kartında **"Kuruya çıkardım"** butonu.
+
+- Kayıt yapılınca inek Kuru laktasyon durumuna geçer; Süt ekranındaki sağmal sayısından düşer. Doğumla tekrar Sağmal olur.
+
+- Gün sayısı Ayarlar'dan 45–65 gün arasında değiştirilebilir; ilk doğumunu yapacak düvelerde uyarı oluşmaz (sağılmadıkları için).
+
+- Kuruya çıkarma sırasında yapılan ilaç uygulamaları (veteriner önerirse) sağlık modülünden girilir; bekleme süreleri normal şekilde izlenir.
+
+## 15.8 Doğum kaydı
+
+Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kaydedilene kadar her gün tekrarlar. Uyarıdan veya hayvan kartından doğum ekranı açılır ve sonuç seçilir:
+
+| **Seçenek**                | **Kayıt**                                                                                                     | **Anneye etkisi**                                                      |
+|----------------------------|---------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
+| **Doğum yaptı**            | Doğum tarihi, doğum notu (kolay / güç / müdahale), yavru bilgileri                                            | Düveyse İnek kategorisine; laktasyon Sağmal; üreme Dinlenmede (60 gün) |
+| **Ölü doğum / yavru öldü** | Doğum tarihi, yavru cinsiyeti (biliniyorsa), not; yavru kısa kayıt olarak "öldü" durumunda arşive eklenebilir | Doğum yaptı ile aynı                                                   |
+| **Anne öldü**              | Hayvan çıkış akışı (Ölüm) açılır; yavru kurtarıldıysa yavru eklenebilir                                       | Anne arşive alınır                                                     |
+| **Henüz doğmadı**          | Uyarı 1, 2 veya 3 gün ertelenir (üç büyük buton)                                                              | Gebe kalır; çubuk kırmızı, "X gün gecikti"                             |
+
+### Yavru ekleme
+
+- Doğum ekranında ilk yavru formu açık gelir; **"+ Yavru ekle"** butonuyla ikiz veya üçüz için yeni form açılır.
+
+- Her yavru için: **cinsiyet** (Dişi \| Erkek), **ırk** (Simental, Holstein, Montofon, Jersey, Yerli Kara, Melez, Diğer), canlı/ölü, isim, doğum ağırlığı ve fotoğraf (son üçü isteğe bağlı).
+
+- **Küpe numarası:** yeni doğan buzağının küpesi genelde henüz yoktur. Alan boş bırakılabilir; sistem "GEÇİCİ-0012" gibi geçici numara verir. Geçici numaralı hayvanlar listede turuncu "Küpe eksik" rozetiyle görünür.
+
+- Irk varsayılan olarak anne ve baba ırkından önerilir (ikisi aynıysa o ırk, farklıysa "Melez").
+
+- Kaydedilince yavru Buzağı kategorisinde listeye eklenir; anne bağlantısı ve tohumlama kaydındaki baba bilgisi otomatik kurulur; soy ağacında hemen görünür; sütten kesme takibi başlar (Bölüm 15.9).
+
+## 15.9 Buzağı sütten kesme ve küpe takibi
+
+> Literatürde sütten kesme kararının yaştan çok buzağının katı yem (buzağı başlangıç yemi) tüketimine göre verilmesi önerilir: buzağı en az 6 haftalık olmalı ve 3 gün üst üste günde yaklaşık 1 kg başlangıç yemi yiyor olmalıdır. Uygulama bu ölçütleri hatırlatır; kararı kullanıcı verir.
+
+| **Ayar**              | **Varsayılan**                           | **Açıklama**                                                                                       |
+|-----------------------|------------------------------------------|----------------------------------------------------------------------------------------------------|
+| Besleme şekli         | Kova/biberonla süt                       | Alternatif: anasının altında emerek (etçi işletmeler); bu durumda süreler ayrıca ayarlanır         |
+| En erken sütten kesme | 42\. gün (6 hafta)                       | Bu günden önce sütten kesme kaydında uyarı verilir                                                 |
+| Hedef sütten kesme    | 56\. gün (8 hafta)                       | "Sütten kesme zamanı" uyarısı                                                                      |
+| Süt azaltmaya başlama | Hedeften 10 gün önce (46. gün)           | "Sütü azaltmaya başla" uyarısı; kademeli azaltma 7–14 gün                                          |
+| Geç kalma uyarısı     | 70\. gün (10 hafta)                      | Hâlâ sütten kesilmemiş buzağılar için                                                              |
+| Yem ölçütü            | 3 gün üst üste ≥ 1 kg/gün başlangıç yemi | İsteğe bağlı günlük buzağı yemi kaydı girilirse ölçüt sağlanınca "Sütten kesilebilir" rozeti çıkar |
+
+- **Buzağı kartında süre çubuğu:** "Doğumdan 38 gün • Hedef sütten kesmeye 18 gün". Kilometre taşları: 42. gün en erken, 46. gün azaltmaya başla, 56. gün hedef.
+
+- **Sütten kesme kaydı:** tarih, isteğe bağlı ağırlık ve not. Kayıtla buzağının süt payı sona erer: günlük süt girişinde "Buzağıya verilen" alanında artık bu buzağı sayılmaz ve buzağıya giden süt önerisi buna göre azalır.
+
+- **Küpe numarası adımı:** Sütten kesme kaydı açıldığında hayvanın küpe numarası geçiciyse formun en üstünde "Küpe numarası eklenecek" alanı çıkar ve doldurulması istenir. Kullanıcı "Sonra" diyebilir; bu durumda "Küpe eksik" uyarısı devam eder.
+
+- **Yasal küpeleme süresi:** Küpe eksik uyarısı ayrıca doğumdan itibaren ayarlanabilir bir sürede (varsayılan 20 gün) verilir. Bu süre mevzuata bağlıdır; işletme yürürlükteki süreyi il/ilçe tarım müdürlüğünden teyit edip Ayarlar'a girmelidir.
+
+- Üreme ekranında "Buzağılar" sekmesi: doğum tarihine göre sıralı liste, her satırda gün sayısı, sütten kesme durumu ve küpe durumu.
+
+# 16. BESİ VE TARTIM
+
+- Hayvanın giriş ağırlığı, tarihli tartım kayıtları ve güncel ağırlığı tutulmalı.
+
+- Günlük canlı ağırlık artışı (GCAA), iki tartım arasındaki kilo farkı / geçen gün olarak hesaplanmalı; tarih aralığı ve ölçüm doğruluğu gösterilmeli.
+
+- Hayvan başı yem, veteriner ve diğer masraflar izlenmeli.
+
+- Tahmini satış fiyatı ve tahmini kâr hesaplanmalı; tahmin olduğu açıkça belirtilmeli.
+
+- Satış ve kesim kayıtları Bölüm 7.6'daki çıkış akışını kullanır; satış geliri finans modülüne otomatik, tekil kaynak bağlantısıyla işlenir ve hayvanın geçmişi korunur.
+
+# 17. RAPORLAR VE ANALİZ MERKEZİ
+
+- Hayvan envanteri, kategori dağılımı ve çıkış (ölüm/kesim/satış) raporu.
+
+- Günlük/aylık/yıllık süt üretim, kullanım ve teslimat raporu.
+
+- Süt fiyat geçmişi ve kullanım dağılımı.
+
+- Kooperatif cari ekstresi ve mutabakat farkları.
+
+- Aylık/yıllık gelir-gider, nakit akışı ve net işletme sonucu.
+
+- Yem stok, tüketim (çuval ve kg), fire ve rasyon maliyet raporu.
+
+- Hayvan bazlı sağlık, aşı eksikliği ve tedavi raporu.
+
+- Üreme raporu: kızgınlık kayıtları, tohumlama sayısı, gebelik oranı, gebe kalana kadar geçen tohumlama sayısı ve boş gün, sorunlu hayvanlar, doğumlar ve yaklaşan doğumlar.
+
+- Buzağı raporu: doğumlar, sütten kesme yaşları, küpe eksikleri, buzağı kayıpları.
+
+- Hayvan başına kârlılık: en çok ve en az kazandıran hayvanlar, paylaştırma yöntemleriyle birlikte.
+
+- Besi performansı, kilo artışı ve hayvan başı maliyet.
+
+- Süt litre başına yem maliyeti ve toplam işletme gideri.
+
+Raporlarda tarih aralığı, kategori, hayvan ve kullanıcı filtreleri bulunsun. CSV ve Excel dışa aktarma desteklensin. Dışa aktarılan dosyada Türkçe karakterler ve tarih/sayı biçimleri doğru olmalıdır.
+
+# 18. BİLDİRİMLER
+
+- Uygulama içi bildirim merkezi bulunsun.
+
+- Kızgınlık penceresi, tekrar kızgınlık kontrolü, sorunlu hayvan, sütten kesme, küpe eksik, tohumlama zamanı, gebelik kontrolü, yaklaşan ve geciken doğum, kuruya çıkarma, yaklaşan/geciken aşı, ilaç uygulama saati, azalan yem stoğu, kooperatif ödeme tarihi ve geciken görevler bildirilsin.
+
+- PWA push bildirimleri kullanıcı izniyle çalışsın; izin verilmezse uygulama içi bildirimler devam etsin.
+
+- Kullanıcı bildirim tercihlerini ve sessiz saatleri ayarlayabilsin.
+
+- E-posta/SMS entegrasyonuna ileride uygun mimari hazırlansın; ilk sürümde entegrasyon zorunlu değildir.
+
+# 19. İŞLETME AYARLARI VE DEMO VERİLERİ
+
+## 19.1 Ayarlar
+
+- İşletme bilgileri, kullanıcı/rol yönetimi ve yetkiler.
+
+- Kategori yaş eşikleri (buzağı, dana, düve/tosun) ve ırk listesi.
+
+- Üreme ayarları (Bölüm 15.1 tablosundaki tüm süreler) ve buzağı ayarları (Bölüm 15.9: besleme şekli, sütten kesme günleri, yasal küpeleme süresi).
+
+- Kârlılık hesabında genel giderlerin paylaştırılıp paylaştırılmayacağı.
+
+- Güneş modu, yazı boyutu, ilk açılış turunu ve ipuçlarını yeniden başlatma.
+
+- Aşı türleri, ilaç listeleri.
+
+- Yem türleri, yem grupları, çuval ağırlıkları ve varsayılan gösterim birimi.
+
+- Süt teslimat düzeni, gelir-gider kategorileri, kooperatif kesinti türleri, süt fiyat dönemleri ve bildirim tercihleri.
+
+- Açık/koyu tema, tarih/para biçimi, dışa aktarma ve arşivleme.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Ayarlar'da: **Hesap** kartı (e-posta ve kullanıcı adı; "Kullanıcı adı belirle"), **Uygulama ve işletme** kartı (İşletme adı, Konum – Düzenle), **Görünüm ve tema** (6 seçenek: Sistem, Klasik Çiftlik, Gece, Güneş, Doğal, Yeşil Vadi), süt/yem takip yöntemi seçicileri. Tema seçimi o cihazda saklanır.
+
+## 19.2 Demo ve ilk örnek veriler
+
+Demo işletme şu örnek yapıyla gelebilsin: 20 hayvan (15 sağmal inek, 5 besi tosunu), birkaç buzağı/düve ile en az üç nesillik soy bağlantısı, 2 sağım makinesi, kazan/tank bazlı süt girişi, hayvan başına zorunlu süt ölçümü olmaması, kooperatife süt satışı ve yemlerin büyük kısmının kooperatiften çuvalla alınması. Üç örnek kullanıcı ve örnek hayvan, soy, tohumlama/gebelik/doğum, süt, fiyat, yem, cari, gelir-gider, sağlık ve görev kayıtları oluşturulabilsin.
+
+- Demo veriler gerçek işletme verilerinden açıkça ayrılmalı (her kayıtta demo işareti) ve ekranda demo etiketi bulunmalı.
+
+- Kullanıcı boş işletme ile başlayabilmeli veya demo verileri yükleyebilmeli.
+
+- Tek tuşla demo verileri temizlenebilmeli; bu işlem yalnızca demo veri kümesini silmeli, gerçek işletme kayıtlarına dokunmamalı.
+
+- Demo temizleme öncesi güçlü onay ve etkilenecek kayıt sayısı gösterilmeli.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Giriş ekranında "Örnek verilerle incele" (deneme modu) düğmesi vardır; deneme modundaki değişiklikler yalnız tarayıcı belleğinde tutulur, veritabanına yazılmaz. Giriş ekranından örnek işletme adı (Yeşilova Çiftliği) kaldırıldı.
+
+- **Sıradaki iş:** Gerçek veritabanındaki örnek (is_demo) kayıtlar ve işletme sahibinin deneme amaçlı girdiği kayıtlar için "örnek verileri temizle" işlemi.
+
+# 20. KAYIT GEÇMİŞİ, DÜZELTME VE SİLME
+
+- Her kayıtta oluşturan kullanıcı, oluşturulma zamanı, son değiştiren kullanıcı ve son değişiklik zamanı tutulmalı.
+
+- Kullanıcıya göre işlem geçmişi filtrelenebilmeli.
+
+- Silmeden önce onay alınmalı. Hayvanlar için silme yerine çıkış/arşiv (Bölüm 7.6) kullanılır. Finansal, sağlık, üreme ve stok hareketlerinde mümkünse doğrudan silme yerine iptal/düzeltme kaydı kullanılmalı.
+
+- Düzeltme kaydı orijinal kaydı, değişiklik gerekçesini ve yapan kullanıcıyı göstermeli.
+
+- Fiyat değişikliği, ödeme, mahsup, kesinti, stok düzeltmesi, çuval ağırlığı değişikliği, hayvan çıkışı ve geri alma, kategori elle sabitleme, üreme kaydı düzeltmesi, ilaç bekleme süresi değişikliği ve geçmiş tarihli finans düzeltmeleri denetim kaydına alınmalı.
+
+- Zorunlu alanlar, sayı aralıkları, tarih kontrolleri, mükerrer kayıt ve ilişkili kayıt kontrolleri yapılmalı.
+
+- Geçmiş tarihli kayıt girişi desteklenmeli; geleceğe tarihli işlemler yalnızca ilgili modül izin veriyorsa kabul edilmeli.
+
+- Yetkisiz kullanıcı denetim kayıtlarını değiştirememelidir.
+
+# 21. GELİŞTİRME AŞAMALARI
+
+> Aşama 1 üç alt parçaya bölünmüştür. Her alt parça bitip test edildikten sonra bir sonrakine geçilir; böylece ilk hafta içinde sahada kullanılabilir bir sürüm ortaya çıkar.
+
+## AŞAMA 1A – TEMEL VE GÜNLÜK KULLANIM
+
+1.  Proje kurulumu, veritabanı şeması, farm_id mimarisi, RLS ve güvenli kullanıcı girişi.
+
+2.  Tek işletme kurulumu, 3 kullanıcı (sahip tarafından oluşturulan hesaplar) ve rol/yetki sistemi.
+
+3.  Tasarım sistemi önce: belirteçler ve Bölüm 4.6 bileşenleri (her bileşen tek başına, 360 px genişlikte denenerek). Ardından alt navigasyon, + hızlı işlem paneli ve ana panel iskeleti.
+
+4.  İlk açılış turu, ekran ipuçları ve boş durum rehberliği.
+
+5.  Hayvan kayıtları: ekleme formu (fotoğraf, anne/baba seçimi), otomatik kategori, liste (boş gün rozetleri dahil), detay ekranı, çıkış (ölüm/kesim/satış) ve arşiv.
+
+6.  Hayvan dağılımı ve inek durumu pasta grafikleri.
+
+7.  Soy ağacı (fotoğraflı kartlar, durum renkleri).
+
+8.  Günlük süt girişi (sabah/akşam, ayrıntılar, hızlı mod), tank ve teslimat, fiyat dönemleri, Süt grafiği.
+
+## AŞAMA 1B – ÜREME, SAĞLIK VE YEM
+
+1.  Üreme ve doğum döngüsü: kızgınlık kaydı ve 21 günlük pencere, tohumlama (tekli ve toplu), tekrar kızgınlık kontrolü, 40. gün gebelik kontrolü, gebelik seviye çubuğu, kuruya çıkarma, doğum ve yavru ekleme, sorunlu hayvan uyarısı.
+
+2.  Buzağı sütten kesme takibi ve küpe eksik hatırlatmaları.
+
+3.  Aşı/ilaç takvimi, bekleme süreleri ve sağlık geçmişi.
+
+4.  Yem türleri ve grupları, çuval/kg birimleri, stok hareketleri, rasyon planlayıcı ve Yem grafiği.
+
+5.  Ana panel uyarıları.
+
+## AŞAMA 1C – KOOPERATİF, FİNANS VE RAPOR
+
+1.  Kooperatif karnesi, cari bakiye, ödeme/tahsilat/kesinti/mahsup ve mutabakat.
+
+2.  Gelir-gider, otomatik kaynak bağlantıları ve temel raporlar.
+
+3.  Hayvan başına kârlılık sekmesi.
+
+4.  Demo veri yükleme/temizleme ve CSV/Excel dışa aktarma.
+
+## AŞAMA 2 – GELİŞMİŞ İŞLETME YÖNETİMİ
+
+- Besi, tartım ve performans.
+
+- Genel görev sistemi ve gelişmiş hatırlatmalar.
+
+- PWA push bildirimleri.
+
+- QR kodlu hayvan kartları.
+
+- Çevrimdışı kayıt kuyruğu ve güvenli senkronizasyon.
+
+- Gelişmiş raporlar ve mutabakat dosyası içe aktarma.
+
+- Yardım merkezi, kısa animasyonlu anlatımlar ve terim sözlüğü.
+
+- Sensör/boyun tasması verisi için veri tablosu ve içe aktarma arayüzü (kızgınlık ve hareket verisi).
+
+## AŞAMA 3 – TİCARİLEŞTİRME
+
+- Çoklu işletme oluşturma ve işletme davetleri.
+
+- Platform yöneticisi paneli ve destek erişim onayı.
+
+- Abonelik, deneme süresi, paket ve limit yönetimi.
+
+- Ödeme sağlayıcısı entegrasyonu.
+
+- İşletme kullanım istatistikleri ve destek sistemi.
+
+- SaaS operasyon, faturalama ve ticari yönetim araçları.
+
+# 22. TEST SENARYOLARI VE KABUL KRİTERLERİ
+
+Her modül tamamlandı sayılmadan önce aşağıdaki senaryolar gerçek veritabanı ve gerçek kullanıcı oturumlarıyla test edilmelidir:
+
+1.  İşletme sahibi giriş yapabilmeli ve işletme bilgilerini kaydedebilmelidir.
+
+2.  İşletme sahibinin oluşturduğu ikinci ve üçüncü kullanıcı aynı işletme verilerini yetkileri ölçüsünde görebilmelidir.
+
+3.  Sınırlı personel finans ekranına doğrudan URL veya API üzerinden de erişememelidir.
+
+4.  Başka bir farm_id altındaki kayıtlar hiçbir şekilde görüntülenememelidir.
+
+5.  Hayvan ekleme (fotoğraf, anne ve baba seçimi dahil), düzenleme ve arama doğru çalışmalıdır.
+
+6.  Doğum tarihi 5, 8 ve 14 aylık olan dişi ve erkek test hayvanları sırasıyla Buzağı, Dana, Düve/Tosun olarak görünmeli; ilk doğum kaydıyla düve İnek olmalıdır.
+
+7.  Pasta grafiğindeki sayılar ve oranlar aktif hayvan listesiyle birebir tutmalı; dilime dokununca yalnızca o kategorinin hayvanları listelenmelidir.
+
+8.  Sil butonu Ölüm, Kesim ve Satış seçeneklerini sunmalı; çıkarılan hayvan aktif listeden ve grafiklerden düşmeli, arşivde tüm geçmişiyle görünmeli, soy ağacında doğru renkte kalmalıdır.
+
+9.  Satış ve kesim geliri finansa tek kez yansımalı; çıkış geri alındığında finans kaydı iptal kaydıyla düzeltilmelidir.
+
+10. Soy ağacı en az üç nesli fotoğraf, isim ve küpe no ile göstermeli; eksik ebeveyn bilgisi uydurulmamalı; çerçeve renkleri yaşam durumuyla eşleşmelidir.
+
+11. Tohumlama yaşına gelen düve Kızgınlık izlemede durumuna geçmeli; tohumlama kaydından 18–24. günlerde tekrar kızgınlık kontrolü, tam 40 gün sonra gebelik kontrolü uyarısı gelmelidir.
+
+12. 1 Mart'ta kızgınlık kaydı girilen hayvanın beklenen bir sonraki kızgınlığı 22 Mart olmalı ve 19–25 Mart penceresi gösterilmelidir.
+
+13. Tohumlamadan 20 gün sonra kızgınlık kaydı girildiğinde "önceki tohumlama tutmamış olabilir" sorusu çıkmalı; yeni tohumlama girilince önceki tohumlama "tutmadı" olarak işaretlenmeli ve tohumlama sayacı 2 olmalıdır.
+
+14. Aynı dönemde 3. tohumlaması da tutmayan hayvanda "Sorunlu – veterinere göster" rozeti ve ana panel uyarısı oluşmalıdır.
+
+15. Doğumdan 100 gün sonra gebe olmayan inekte listede "Boş • 100 gün" görünmeli; gebe kalınca sayaç durmalıdır.
+
+16. Toplu tohumlamada 3 hayvan seçilip kaydedildiğinde 3 ayrı tohumlama kaydı ve her biri için ayrı hatırlatmalar oluşmalıdır.
+
+17. "Gebe değil" seçilince hayvan Kızgınlık izlemede olmalı ve son tohumlamadan 21'er gün sayılarak bulunan bir sonraki kızgınlık penceresi hemen hatırlatılmalıdır (sabit 40 gün beklenmemeli).
+
+18. "Gebe" seçilince seviye çubuğunda dolan ve kalan süre hem ay-gün hem toplam gün olarak doğru görünmeli (ör. 245. günde "Dolan: 8 ay … (245 gün) • Kalan: … (38 gün)"); tahmini doğum = tohumlama + 283 gün olmalıdır.
+
+19. Sağmal ve gebe inekte kuruya çıkarma tarihi tahmini doğumdan 60 gün önce (223. gün) olmalı; 7 gün önce ön uyarı, günü gelince uyarı oluşmalı; "Kuruya çıkardım" ile inek Kuru olmalıdır.
+
+20. Tahmini doğum günü geldiğinde uyarı oluşmalı ve doğum kaydı yapılana kadar her gün tekrarlamalıdır.
+
+21. Doğum kaydında "+ Yavru ekle" ile ikiz kaydedilebilmeli; yavrular Buzağı olarak anne ve baba bağlantılarıyla eklenmeli; anne Sağmal ve Dinlenmede olmalı, 60 günlük süre başlamalı ve 60. günün sonunda hayvan Kızgınlık izlemede durumuna geçmeli; geçici küpe numaralı yavruda "Küpe eksik" rozeti görünmelidir.
+
+22. Gebelik sırasında yavru atma kaydı hayvanı Dinlenmede yapmalı ve 60 günlük süreyi başlatmalıdır.
+
+23. Doğum günü gelen hayvanda "Henüz doğmadı" ile uyarı 1, 2 veya 3 gün ertelenebilmelidir.
+
+24. Buzağıya 46. günde "Sütü azaltmaya başla", 56. günde "Sütten kesme zamanı" uyarısı gelmeli; 42. günden önce sütten kesme kaydında uyarı verilmelidir.
+
+25. Sütten kesme kaydında küpe numarası geçiciyse "Küpe numarası eklenecek" alanı çıkmalı; sütten kesilen buzağı süt girişindeki buzağı hesabından çıkmalıdır.
+
+26. Sabah/akşam süt girişleri, hızlı mod ve toplamlar doğru hesaplanmalı; satışa ayrılan süt ayrıntı alanlarından doğru çıkmalıdır.
+
+27. Süt grafiğinde Haftalık, Aylık ve Yıllık seçimi grafiği değiştirmeli; Toplam, Satılan ve Buzağıya verilen çizgileri kayıtlarla aynı değerleri göstermelidir.
+
+28. Grafik kartı yana kaydırılınca Yem grafiği görünmeli; yalnızca Aylık ve Yıllık seçenekleri olmalı; kg/çuval seçimi değerleri doğru çevirmelidir.
+
+29. Süt dağılımı toplam üretimi aşmamalı; tank bakiyesi doğru hesaplanmalıdır.
+
+30. İlaç bekleme süresi olan hayvan süt girişinde ve teslimatta uyarı/engelleme üretmelidir; sistem bireysel süt miktarı tahmin etmemelidir.
+
+31. Süt fiyatı değiştiğinde geçmiş teslimat tutarları değişmemelidir.
+
+32. Kooperatif süt teslimatı tek kez alacak/gelir oluşturmalıdır.
+
+33. Kooperatif yem alımı stok, gider ve cari bakiyeyi doğru etkilemelidir.
+
+34. Tahsilat, kooperatife ödeme, kesinti ve mahsuplar bakiye formülünü doğru değiştirmelidir.
+
+35. Kooperatif ekstresiyle sistem kayıtları karşılaştırılabilmelidir.
+
+36. Otomatik finans kayıtları çift oluşmamalı; yem gideri tüketimde ikinci kez yazılmamalıdır.
+
+37. 10 çuval (çuval ağırlığı 50 kg) alım girildiğinde stokta "10 çuval • 500 kg" görünmeli; 120 kg tüketimden sonra "7,6 çuval • 380 kg" görünmelidir.
+
+38. Aşı tekrar tarihi ve yaş koşulu doğru hesaplanmalıdır.
+
+39. Çok günlük tedavide her günün uygulaması ayrı işaretlenebilmelidir.
+
+40. Süt ve et bekleme süreleri ayrı izlenmeli; kesim kaydında aktif et bekleme süresi engel oluşturmalıdır.
+
+41. İlaç/veteriner ve tohumlama maliyeti finans ekranına yalnızca bir kez yansımalıdır.
+
+42. Aktif rasyonun günlük tüketimi stoktan bir kez düşmeli; stok kritik seviyeye geldiğinde uyarı oluşmalıdır.
+
+43. CSV/Excel dosyaları doğru Türkçe karakter, tarih ve tutarlarla açılmalıdır.
+
+44. Sayfa yenilendiğinde ve başka cihazdan giriş yapıldığında kaydedilmiş veriler korunmalıdır.
+
+45. Demo verisi temizliği gerçek işletme kayıtlarını etkilememelidir.
+
+46. İşlem geçmişinde kullanıcı ve zaman bilgileri doğru görünmelidir.
+
+47. Hayvan başına kârlılık sekmesinde doğrudan ve paylaştırılmış kalemler ayrı etiketli görünmeli; tüm hayvanların paylaştırılmış süt geliri toplamı işletmenin aynı dönemdeki süt gelirine eşit olmalıdır.
+
+48. Mobil ekranda ana işlemler taşma veya yatay kaydırma (grafik kartı hariç) olmadan kullanılabilmeli; tüm dokunulabilir öğeler en az 48×48 px, ana butonlar en az 56 px yüksekliğinde olmalıdır.
+
+49. Grafik karuselinde kartlar arası geçiş kaydırmadan, yalnızca dokunarak (ok veya nokta) da yapılabilmelidir.
+
+50. Metin kontrastı otomatik araçla (ör. axe, Lighthouse) ölçülmeli ve en az 4,5:1 olmalıdır; telefonda yazı boyutu %130 yapıldığında ekranlar bozulmamalıdır.
+
+51. Bölüm 4.11'deki görevler sahada, 360 px telefonda hedef sürelerde tamamlanabilmelidir.
+
+52. İlk açılış turu atlanabilmeli ve Ayarlar'dan yeniden başlatılabilmelidir.
+
+53. Yeni süt veya yem fiyatı girildiğinde ana paneldeki Güncel rakamlar şeridi ve ilgili fiyat listesi hemen güncellenmeli; önceki teslimat ve yem alımlarının birim fiyatı ve tutarı değişmemelidir.
+
+54. Gelecek tarihli fiyat "Planlı" olarak listelenmeli ve geçerlilik tarihine kadar hiçbir hesapta kullanılmamalıdır. Aynı ürün ve aynı tarih için ikinci fiyat açılmamalı, mevcut kayıt güncellenmelidir.
+
+55. Kooperatiften 10 torba × ₺685 süt yemi alımı: stok 500 kg artmalı, ₺6.850 yem gideri tek kez oluşmalı, kooperatif karnesine ₺6.850 yem borcu yazılmalı. "Geri al" üç kaydı birlikte geri almalıdır. Bayiden alım karneye yansımamalıdır.
+
+56. Yem alımında listedekinden farklı torba fiyatı yazılıp "fiyat listesine de kaydet" açık bırakılırsa o tarihli yeni fiyat kaydı oluşmalı; kapalıysa yalnızca alım kaydında kalmalıdır.
+
+57. Süt ekranında günlük süt formu kapalı gelmeli ve yalnızca "Süt ekle" (veya ana paneldeki "Süt gir") ile açılmalı. Kayıttan sonra tank bakiyesi satışa ayrılan süt kadar artmalı; aynı günün kaydı düzenlenirse yalnızca fark kadar değişmelidir.
+
+58. "Tanktaki sütü teslim et": tankta olandan fazla teslim engellenmeli; kabul edilen kg teslim edilenden büyük olamamalı; ilaç bekleme onayı verilmeden kayıt yapılmamalı. Kaydedilince kabul kg × fiyat tutarı kooperatif karnesine bir kez alacak olarak yazılmalı ve tank bakiyesi teslim edilen miktar kadar düşmelidir.
+
+59. Teslim edilen süt tutarı grafiğinde Günlük, Haftalık, Aylık ve Yıllık seçimleri sayfa yenilenmeden değişmeli; bir ayın sütun toplamı aynı ayın karnesindeki süt tutarına eşit olmalıdır.
+
+60. Kooperatif ekstresinde devreden + ay içindeki hareketler = ay sonu bakiye olmalı; her ayın devredeni bir önceki ayın ay sonu bakiyesine eşit olmalıdır. Hareket satırlarındaki yürüyen bakiye son satırda ay sonu bakiyeyi vermelidir.
+
+61. Ekstre CSV/Excel çıktısı Türkçe ondalık biçimiyle (1.250,50) Excel'de doğru sütunlara ayrılmalıdır.
+
+62. Finanstaki süt–yem kâr/zarar kartında net sonuç = teslim edilen süt tutarı − alınan yem tutarı olmalı; ay değiştirildiğinde geçen aydan devreden bakiye ve tüm satırlar o aya göre yeniden hesaplanmalıdır.
+
+63. Uygulama uçak modunda (internet kapalı) açıldığında tüm ikonlar, grafikler ve yazı tipleri görünmeli; ağ isteği listesinde dış alan adlarına (CDN) giden hiçbir istek olmamalıdır.
+
+64. 320, 360, 375 ve 390 px genişlikli telefonlarda ve %130 yazı büyütmede hiçbir ekranda yatay kaydırma oluşmamalı; document.scrollWidth ekran genişliğini aşmamalıdır. Kontrol en az şu ekranlarda yapılır: Ana panel, Süt, Hayvanlar (liste ve detay), Finans, Kooperatif ekstresi, Fiyat listesi, Soy ağacı, Hayvan ekle.
+
+65. Her grafik veriyle dolu çizilmeli (boş tuval kalmamalı); dönem/birim seçici değiştirildiğinde yeniden çizilmeli; telefon yan çevrildiğinde grafik yeni genişliğe uymalıdır.
+
+66. Grafiğe parmakla dokunulduğunda bilgi kutusu açılmalı ve parmak kalkınca kapanmamalı; pasta dilimine dokununca ilgili liste açılmalı; lejanttaki seriye dokununca seri gizlenip gösterilmelidir.
+
+67. Tüm değerleri pozitif olan grafiklerde eksen 0'ın altına inmemelidir (ör. "−100 L" görünmemeli).
+
+68. JavaScript kapalı veya çalıştırmayan bir önizleyicide açıldığında boş sayfa yerine "Dosyayı Chrome veya Safari ile açın" açıklaması görünmeli; çalışma sırasında beklenmeyen bir hata olduğunda ekranda anlaşılır bir hata kutusu çıkmalı ve hata kaydı tutulmalıdır.
+
+69. Uygulama Android Chrome 64+ ve iOS Safari 12+ üzerinde açılıp temel akışlar (süt girişi, yem alımı, tank teslimatı, ekstre) çalışmalıdır; testler en az bir gerçek iPhone ve bir gerçek Android telefonda yapılmalıdır.
+
+70. Koyu temada ve güneş modunda grafik çizgileri, eksen yazıları ve bilgi kutusu okunabilir kalmalıdır.
+
+# 23. SÜRÜM 3.2–3.3: ANA PANEL, FİYATLAR, YEM ALIMI, TANK TESLİMATI, KOOPERATİF KARNESİ VE TELEFON UYUMU
+
+> **Bu bölümün amacı:** Çiftçinin kooperatifle olan para ilişkisini banka uygulaması kadar kolay izlemesi. Süt fiyatı (₺/kg), yem torba fiyatları, teslim edilen süt, alınan yem ve devreden bakiye tek bakışta görülmeli; her rakam kaynak kaydına bağlı olmalı ve geçmiş tutarlar fiyat değişikliğinden etkilenmemelidir.
+
+## 23.1 Ana panel (banka uygulaması düzeni)
+
+Ana panel yukarıdan aşağıya şu sırayla kurulur. Bölüm 6'daki içerik korunur; yalnızca düzen ve yeni kartlar eklenir.
+
+- **Bakiye kartı (en üstte):** Ana renk zeminli büyük kart. Selamlama ve tarih; büyük rakamla kooperatif cari bakiyesi ("+₺93.258,50"), altında "Kooperatiften alacaklısınız / Kooperatife borçlusunuz" ve bu ayın devreden tutarı. Kartın altında üç dokunulabilir mini kutu: Dünkü süt (L), Tank (L), Aktif hayvan. Bakiye cooperative_ledger toplamından hesaplanır, elle girilmez.
+
+- **Hızlı işlemler:** Bakiye kartının hemen altında 4 büyük yuvarlak düğme: Süt gir, Yem gir, Fiyat gir, Ekstre. Simge 56–60 px, etiket altta. "Süt gir" Süt ekranını giriş formu açık olarak getirir.
+
+- **Güncel rakamlar şeridi:** Döviz kuru kartlarına benzer kartlar: Süt (₺/kg), Süt yemi (₺/torba • 50 kg), Besi yemi (₺/torba), Buzağı yemi (₺/torba). Her kartta simge, ad, büyük fiyat, birim ve bir önceki fiyat kaydına göre değişim yüzdesi ile ok (▲/▼). Renk anlamı ürüne göre: süt fiyatı artışı yeşil (lehte), yem fiyatı artışı kırmızı (aleyhte). Karta dokununca o ürünün fiyat listesi açılır. Telefonda yatay kaydırma (scroll-snap) ve dokunulabilir kartlar; 700 px üstünde 4 sütun ızgara.
+
+- **Parite satırı:** Şeridin altında "1 torba süt yemi = 32,0 kg süt parası" (torba fiyatı ÷ süt ₺/kg) ve son fiyat değişikliğinin tarihi. Çiftçinin yem–süt dengesini tek rakamla görmesini sağlar.
+
+- **Gelir – gider grafiği:** Son 6 tamamlanmış ay; gelir ve gider sütun, net sonuç çizgi. Üstte son ayın gelir, gider ve net rakamları. Kaynak Bölüm 11 finans kayıtları ve kooperatif hareketleridir.
+
+- **Aylık fiyatlar grafiği:** Sağ üstte seçici: Yem ₺/torba \| Süt ₺/kg. Son 12 ay, her ay için o ay geçerli olan fiyat. Yem görünümünde süt, besi ve buzağı yemi üç ayrı çizgi ve lejant. Noktaya dokununca ay ve fiyat ipucu.
+
+- **Önceki ayın karnesi:** Devreden, teslim edilen süt (kg ve ₺), alınan yem (torba ve ₺), tahsilat, kesintiler ve ay sonu bakiye; "Ekstre" düğmesi Bölüm 23.6 ekranını açar.
+
+- Ardından Süt/Yem kaydırmalı grafik kartı (Bölüm 6.1), ilk 4 uyarı ve "Tümü" bağlantısı, hayvan pasta grafikleri. Masaüstünde grafik ve pasta kartları iki sütunlu ızgaraya yerleşir.
+
+## 23.2 Fiyat listeleri
+
+Bölüm 9.5'teki süt fiyat dönemleri genelleştirilir. Her ürün için ayrı, tarihli fiyat listesi tutulur: **Süt (₺/kg), Süt yemi (₺/torba), Besi yemi (₺/torba), Buzağı yemi (₺/torba).** Torba ağırlığı yem tanımından gelir (varsayılan 50 kg) ve ₺/kg karşılığı ekranda hesaplanır.
+
+| **Alan**                         | **Tür / kural**                             | **Açıklama**                                 |
+|----------------------------------|---------------------------------------------|----------------------------------------------|
+| farm_id                          | uuid, zorunlu                               | RLS ile işletmeye bağlı                      |
+| urun                             | enum: sut, sut_yemi, besi_yemi, buzagi_yemi | Ayarlar'dan ek yem türü eklenebilir          |
+| birim                            | enum: TRY_kg, TRY_torba                     | Süt her zaman kg                             |
+| torba_kg                         | numeric, varsayılan 50                      | Kayıt anındaki değer saklanır                |
+| fiyat                            | numeric(12,2) \> 0                          |                                              |
+| gecerlilik_tarihi                | date                                        | (farm_id, urun, gecerlilik_tarihi) benzersiz |
+| kaynak                           | enum: elle, yem_alimi, kooperatif_duyurusu  |                                              |
+| aciklama, created_by, created_at |                                             | Denetim kaydı ile birlikte                   |
+
+- **Geçerli fiyat kuralı:** Bir işlem tarihindeki fiyat, gecerlilik_tarihi ≤ işlem tarihi olan en son kayıttır. Bunun için tek bir sunucu fonksiyonu yazılır: price_at(farm_id, urun, tarih). İstemci kendi başına fiyat seçmez.
+
+- **Geçmiş korunur:** Teslimat ve yem alımı kayıtları kullandıkları birim fiyatı ve fiyat kaydının kimliğini kendi satırlarında saklar. Yeni fiyat geçmiş tutarları değiştirmez. Geçmiş tarihli fiyat düzeltmesi yalnızca yetkili kullanıcı tarafından, gerekçe ve denetim kaydıyla yapılır.
+
+- **Litre – kilogram:** Üretim ve tank litre, kooperatif teslimatı ve süt fiyatı kilogram üzerinden tutulur. Dönüşüm katsayısı Ayarlar'da tanımlanır (varsayılan 1 L = 1,03 kg) ve teslimat kaydına o anki değeriyle yazılır.
+
+- **Fiyat gir formu (alttan açılan panel):** Ürün çipleri; şu anki fiyat ve geçerlilik başlangıcı; yeni fiyat alanı −/+ düğmeleriyle (süt 0,25 ₺, yem 5 ₺ adım); canlı değişim ("▲ %2,2 değişim (₺15,00)"); geçerlilik tarihi segmenti: Bugün \| Ayın 1'i \| Gelecek ayın 1'i (gerekirse takvim). Kayıttan sonra "Kaydedildi • Geri al" bildirimi.
+
+- **Fiyat listesi ekranı:** Üstte 4 ürün sekmesi (çip). Geçerli fiyat büyük rakamla, birim, ₺/kg karşılığı, 1 yıllık değişim rozeti. Son 13 ayın basamaklı (step) fiyat grafiği. Altında fiyat geçmişi: tarih, fiyat, önceki kayda göre değişim, kaynak; "Geçerli" ve gelecek tarihliler için "Planlı" rozeti. Altta sabit "Yeni fiyat gir" butonu. Diğer menüsünde "Fiyat listesi" satırı ve finans ekranında kısa yol bulunur.
+
+- **Yetki:** Fiyat girişi işletme sahibi ve yönetici; sınırlı personel yalnızca görüntüler.
+
+> **3.5 eki – fiyat listesi alanları:** urun listesine dana_bicak (birim TRY_kg, karkas) eklenir; kuzu fiyatı kullanılmaz. Tabloya şu alanlar eklenir: kaynak (elle, yem_alimi, kooperatif_duyurusu, ukon), bolge (UKON için, ör. "İç Anadolu Bölgesi"), rapor_tarihi (kaynağın tarihi; gecerlilik_tarihinden ayrı), ham_veri_izi (UKON kaydında okunan satırın metni). Et fiyatları tüm işletmeler için ortak market_prices tablosunda tutulur, işletme yalnızca bölge seçer (Bölüm 27).
+>
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** **Fiyat listesi** ekranı (Diğer \> Fiyat listesi) uygulandı: süt (₺/kg), süt yemi, besi yemi, buzağı yemi (₺/torba) ve dana bıçak (₺/kg) için güncel fiyat, önceki fiyata göre değişim yüzdesi ve geçmiş. "Fiyat gir" formu: ürün, fiyat, geçerlilik tarihi; aynı ürün ve aynı tarih için ikinci giriş öncekini günceller.
+
+## 23.3 Yem girişi: torba fiyatıyla alım ve tüketim
+
+"Yem gir" formu iki moddan oluşur: **Alım (torba fiyatı)** varsayılan, **Tüketim** ikinci seçenek.
+
+- **Alım alanları:** yem türü (Süt yemi, Besi yemi, Buzağı yemi; kaba yem kg ile), nereden (Kooperatif \| Bayi), torba sayısı (−/+ 1, yarım torba kabul), torba fiyatı (fiyat listesindeki geçerli fiyatla dolu gelir, değiştirilebilir; altında "Listedeki güncel fiyat ₺685,00 (01.12'den beri)" ipucu), kg karşılığı ("10 torba = 500 kg") ve canlı toplam (torba × torba fiyatı).
+
+- Yazılan torba fiyatı listedekinden farklıysa "Bu fiyatı fiyat listesine de kaydet" anahtarı görünür (varsayılan açık). Açıksa o tarihli, kaynağı yem_alimi olan fiyat kaydı oluşur.
+
+- **Kaydetme tek veritabanı işlemidir (transaction) ve idempotency anahtarı taşır:** (1) feed_purchases kaydı; (2) stok hareketi: +kg; (3) yem gideri, kaynağa bağlı ve yalnız bir kez (Bölüm 11.3); (4) Kooperatif seçiliyse cooperative_ledger'a yem borcu: miktar (torba), birim fiyat, tutar. Bayi seçiliyse cari hesaba yazılmaz. "Geri al" bağlı tüm kayıtları birlikte iptal eder.
+
+- **Tüketim:** Grup, birim (torba \| kg) ve miktar. Yalnızca stoktan düşer; gider oluşturmaz (yem gideri bir kez, satın almada sayılır).
+
+## 23.4 Süt ekranı: "Süt ekle" ve "Tanktaki sütü teslim et"
+
+- **Tank kartı (ekranın üstünde):** tanktaki süt (L), yaklaşık kg, güncel fiyatla yaklaşık değer, doluluk göstergesi (% ve tank görseli; kapasite Ayarlar'dan), son teslimat tarihi ve kabul edilen kg.
+
+- **İki ana buton:** "Süt ekle" (ana renk) ve "Tanktaki sütü teslim et" (toprak rengi). Tank boşsa teslim butonu pasif ve nedeni yazılı.
+
+- **Süt ekle:** Günlük süt giriş formu (Bölüm 9.1) ekranda kapalı durur; butona basınca açılır, kaydedince veya kapatınca kapanır. Formda "Tanka eklenecek (satışa ayrılan)" miktar, güncel süt fiyatı ve tahmini değer ile "Fiyatı değiştir" kısa yolu bulunur. Kayıttan sonra tank bakiyesi satışa ayrılan süt kadar artar; aynı günün kaydı düzenlenirse yalnızca fark kadar değişir.
+
+- **Tanktaki sütü teslim et (alttan açılan panel):** tanktaki L ve kg; teslim edilen kg (varsayılan tank × katsayı, −/+ 10 kg); kooperatifin kabul ettiği kg (fişteki miktar; boşsa teslim edilen); süt fiyatı ₺/kg (geçerli fiyat, teslimata sabitlenir); canlı tutar = kabul kg × fiyat. Aktif süt bekleme süresi olan hayvan varsa "Bu hayvanların sütü ayrı tutuldu" onayı zorunludur (Bölüm 9.3).
+
+- **Doğrulama:** teslim edilen \> tanktaki süt → engel ve açıklama; kabul \> teslim → engel; fiyat ≤ 0 → engel. Hata mesajı alanın altında, sade Türkçe.
+
+- **Kaydetme:** milk_deliveries kaydı (teslim_kg, kabul_kg, birim_fiyat, fiyat kaydı kimliği, katsayı, tutar); cooperative_ledger'a süt alacağı (kabul kg × fiyat) ve tahakkuk süt geliri, her ikisi kaynak kimliğiyle tek kez; tank bakiyesi teslim edilen kg ÷ katsayı kadar düşer; teslim ile kabul arasındaki fark mutabakat farkı olarak saklanır (Bölüm 10.1). "Geri al" hepsini geri alır.
+
+## 23.5 Teslim edilen süt tutarı grafiği
+
+- Süt ekranında "Teslim edilen süt tutarı" kartı. Sağ üst köşede aralık seçici: **Günlük \| Haftalık \| Aylık \| Yıllık.** Seçim sayfa yenilenmeden uygulanır ve kullanıcı bazında hatırlanır.
+
+- Günlük: son 14 gün; Haftalık: son 12 hafta (hafta pazartesi başlar); Aylık: son 12 ay; Yıllık: kayıtlı yıllar. Sütun yüksekliği teslimat tutarı (₺); ipucunda tutar ve kg birlikte.
+
+- Grafiğin üstünde seçili aralığın toplam tutarı, toplam kg ve ortalama ₺/kg. Kaynak cooperative_ledger süt hareketleridir; böylece grafik ile karne her zaman aynı sonucu verir.
+
+## 23.6 Kooperatif aylık karnesi ve ekstresi
+
+- **Ay seçici:** başlıkta ay adı ve tarih aralığı, önceki/sonraki ay okları; içinde bulunulan aydan sonrası kapalı.
+
+- **Ay sonu bakiye:** büyük rakam ve "Kooperatiften alacak / Kooperatife borç" rozeti.
+
+- **Aylık karne tablosu (Bölüm 10.4 formülü):** önceki aydan devreden; teslim edilen süt (kg, ortalama ₺/kg, tutar); kooperatiften alınan yem (torba, tutar); tahsilat; kooperatife ödeme; kesintiler (aidat, stopaj); ay sonu bakiye.
+
+- **Yem alımları tablosu:** yem türüne göre torba sayısı, ağırlıklı ortalama torba fiyatı, tutar ve toplam.
+
+- **Hareketler:** yeniden eskiye; her satırda simge, açıklama, tarih, "miktar × birim fiyat", işaretli tutar (yeşil +, kırmızı −) ve o hareket sonrası yürüyen bakiye. Filtre çipleri: Tümü, Süt, Yem, Ödeme, Kesinti. Listenin sonunda "Önceki aydan devreden" satırı.
+
+- **İşlemler:** "Ödeme" (tahsilat, kooperatife ödeme, kesinti girişi) ve "Yem alımı gir" butonları altta sabit. Üst çubukta ekstre dışa aktarma: CSV (noktalı virgül ayraç, Türkçe ondalık) ve Excel; aylık ve yıllık. PDF ekstre Aşama 2.
+
+- **Devreden hesabı:** ayın ilk gününden önceki tüm hareketlerin toplamı. İsteğe bağlı ay kapatma yapılırsa kapanış tutarı cooperative_month_close tablosuna yazılır; kapanmış ayda değişiklik yalnızca yetkili kullanıcı, gerekçe ve denetim kaydıyla yapılır ve sonraki ayların devredeni yeniden hesaplanır.
+
+> **3.5 eki:** Devir, açılış bakiyesi, ay kapanışı ve karnenin A/B/C düzeni Bölüm 35'te ayrıntılandırılmıştır ve bu bölümdeki karne tablosunun yerine geçer.
+
+## 23.7 Finans: aylık süt – yem kâr/zarar
+
+- Finans ekranının en üstünde **"Süt – yem kâr/zarar"** kartı; kendi ay seçicisi vardır (varsayılan son tamamlanmış ay).
+
+- Satırlar: geçen aydan devreden bakiye (kooperatif cari); teslim edilen süt (kg, ortalama ₺/kg, tutar); alınan yem (toplam torba ve türlere göre dağılım, tutar); **Süt − yem net sonuç** ve "Kâr / Zarar" rozeti; süt gelirinin yüzde kaçının yeme gittiğini gösteren çubuk (%55 üstü turuncu, %70 üstü kırmızı; eşikler Ayarlar'dan); tahsilat, ödeme ve kesintiler toplamı; ay sonu bakiye (sonraki aya devreden).
+
+- Kartın altında "Bu ayın ekstresini aç" butonu. Ekranda bir cümleyle şu ayrım yazılır: bu kart kooperatif cari hesabı ve süt–yem dengesini gösterir; işletmenin tüm giderleri dahil net kârı aylık dökümdedir (Bölüm 11.4).
+
+- Finans ekranında ayrıca son 6 ay gelir/gider grafiği ve son ayın dökümü bulunur: süt geliri (kg ile), diğer gelirler, yem gideri, kooperatif kesintileri, veteriner/ilaç, diğer giderler, net sonuç.
+
+## 23.8 Veri modeli ekleri
+
+| **Tablo**                                | **Önemli alanlar**                                                                                                             | **Kural**                                             |
+|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| price_entries                            | urun, birim, torba_kg, fiyat, gecerlilik_tarihi, kaynak                                                                        | price_at() fonksiyonu; geçmiş kayıtlar değişmez       |
+| feed_purchases                           | yem_id, tedarikci_tipi, torba, torba_kg, torba_fiyati, tutar, belge, price_entry_id                                            | Stok + gider + (kooperatifse) cari tek işlemde        |
+| milk_deliveries (Bölüm 9.2 genişletilir) | teslim_kg, kabul_kg, kg_l_katsayi, birim_fiyat, price_entry_id, tutar, kalite değerleri                                        | Tutar kayıt anında sabitlenir                         |
+| milk_tank_movements / görünüm            | tarih, giris_l, teslim_l, dokulen_l, bakiye_l                                                                                  | Bakiye negatif olamaz                                 |
+| cooperative_ledger                       | tarih, tur (süt, yem, tahsilat, ödeme, kesinti, mahsup), kaynak_tablo, kaynak_id, miktar, birim, birim_fiyat, tutar (işaretli) | (kaynak_tablo, kaynak_id) benzersiz: çift kayıt olmaz |
+| cooperative_month_close                  | ay, devreden, kapanis, kapatan, kapatma_zamani                                                                                 | İsteğe bağlı ay kapatma                               |
+
+- Ayarlar'a eklenecekler: süt kg/L katsayısı, tank kapasitesi, varsayılan torba ağırlığı, yem/süt oranı uyarı eşikleri, ekstre dışa aktarma biçimi.
+
+- Tüm yeni tablolarda farm_id, RLS, created_by, created_at ve denetim kaydı zorunludur (Bölüm 3.2).
+
+> **3.5 eki:** Bayiden alınan yem için tedarikçi cari hesabı (suppliers, supplier_ledger), et fiyatları (market_prices), rasyonlar, hayvan bazlı süt kayıtları, açılış bakiyesi ve ay kapanışı tabloları Bölüm 30.1'de tanımlıdır. Aşama yerleşiminin bağlayıcı hâli Bölüm 32'dedir.
+
+## 23.9 Aşama yerleşimi
+
+- **Aşama 1B:** fiyat listeleri ve fiyat gir formu, torba fiyatıyla yem alımı, Süt ekranında "Süt ekle" ve tank teslimatı akışı.
+
+- **Aşama 1C:** kooperatif aylık karne ve ekstre (CSV/Excel), teslim edilen süt tutarı grafiği, finanstaki süt–yem kâr/zarar kartı, ana paneldeki bakiye kartı, Güncel rakamlar şeridi, gelir–gider ve aylık fiyat grafikleri.
+
+## 23.10 Telefonda açılma, internetsiz çalışma ve tarayıcı uyumluluğu
+
+> **Neden:** Arayüz prototipi telefonda doğrudan açıldığında ikonlar ve grafikler görünmedi. Sebepler: ikon ve grafik kütüphanelerinin çalışma anında internetten (CDN) yüklenmesi, ekran ayarı (viewport) ve karakter kodlaması etiketlerinin eksik olması, dar ekranda taşan öğeler yüzünden tarayıcının sayfayı uzaklaştırması. Aşağıdaki kurallar bu sorunların ürünün hiçbir sürümünde tekrar etmemesi içindir.
+
+**A. Dış bağımlılık yasağı**
+
+- Çalışma anında hiçbir dosya üçüncü taraf sunucudan (unpkg, jsDelivr, cdnjs, Google Fonts vb.) yüklenmez. İkonlar (lucide-react), grafik bileşenleri ve yazı tipi (Inter, yerel woff2) derleme aracıyla (Vite) uygulama paketine dahil edilir; yalnızca kullanılan ikonlar pakete girer (tree-shaking).
+
+- Yazı tipi yüklenemezse sistem yazı tipine düşülür (font-display: swap ve tam yedek yazı tipi listesi); metin hiçbir zaman görünmez kalmaz.
+
+- PWA service worker'ı uygulama kabuğunu, ikonları, yazı tipini ve grafik kodunu ilk açılışta önbelleğe alır; sonraki açılışlar internetsiz de ekranı çizer (veri senkronizasyonu Bölüm 3.3 kurallarına tabidir).
+
+**B. Grafikler**
+
+- Grafikler SVG ile çizilir (Recharts veya eşdeğeri, pakete gömülü; ya da hafif özel SVG bileşeni). Canvas tabanlı ve ağır kütüphanelerden kaçınılır; grafik kodu yalnızca grafik gösteren ekranda yüklenir (lazy load).
+
+- Renkler tema belirteçlerinden (CSS değişkenleri) alınır; böylece açık, koyu ve güneş modunda kendiliğinden doğru görünür.
+
+- Grafik kabın gerçek genişliğine göre çizilir ve ekran boyutu değiştiğinde (telefon yan çevrilince) yeniden çizilir. Yükseklik sabittir: ana grafikler 220 px, pasta grafikleri 150 px.
+
+- Eksen: tüm değerler pozitifse alt sınır 0'dır; sütun grafikler her zaman 0'dan başlar. Eksen etiketleri birimlidir (L, ₺, ₺b = bin). X ekseni etiketleri sığmıyorsa aralıklı gösterilir, üst üste binmez.
+
+- Dokunma: grafiğe dokununca en yakın noktanın/sütunun bilgi kutusu açılır ve parmak kalkınca kapanmaz; kutu grafiğin içinde kalacak şekilde sağa/sola yerleşir. Masaüstünde fare üzerindeyken gösterilir. Kayıt olmayan günde "Kayıt yok" yazar.
+
+- Pasta dilimlerine ve lejant satırlarına dokunulabilir; her dokunmatik hedef Bölüm 4.3 ölçülerine uyar.
+
+**C. Sayfa iskeleti ve uyumluluk**
+
+- index.html'de mutlaka: \<!doctype html\>, lang="tr", \<meta charset="utf-8"\>, \<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"\> ve theme-color. Güvenli alan boşlukları env(safe-area-inset-\*) ile verilir.
+
+- Tarayıcı hedefi (browserslist): Android Chrome/WebView 64+, iOS Safari 12+, güncel Firefox ve Edge. Derleme bu hedeflere göre kodu dönüştürür (?? ve ?. gibi yeni sözdizimi otomatik çevrilir). Eski tarayıcıda olmayan API'ler kullanılmadan önce varlığı kontrol edilir (ör. matchMedia için addEventListener yoksa addListener).
+
+- JavaScript çalışmazsa: sayfada önceden yazılmış "Yükleniyor…" kutusu ve \<noscript\> mesajı, kullanıcıya dosyayı/uygulamayı Chrome veya Safari ile açmasını söyler. WhatsApp, Dosyalar ve Drive önizlemeleri JavaScript çalıştırmaz; bu durum yardım metninde de anlatılır.
+
+- Hata sınırı (React Error Boundary) ve genel hata yakalayıcı: beklenmeyen hata olduğunda boş ekran yerine "Bir sorun oluştu • Yeniden yükle" kutusu gösterilir ve hata ayrıntısı (ekran, tarayıcı, sürüm) kayda alınır.
+
+**D. Dar ekranda taşma yasağı (320 px'e kadar)**
+
+- Sayfa hiçbir ekranda yatay kaymaz; yalnızca kaydırmalı grafik kartı, fiyat şeridi ve tablolar kendi kapları içinde yatay kayabilir. Mobil tarayıcı taşma olduğunda sayfayı uzaklaştırdığı için bu kural tüm düzeni korur.
+
+- Durum rozetleri satıra sığmazsa alt satıra geçer (white-space: normal; max-width: 100%); metin kesilmez, ekrandan taşmaz.
+
+- Segment düğme grupları (Günlük \| Haftalık \| Aylık \| Yıllık gibi) kart genişliğini aşamaz; 400 px altında düğme iç boşluğu ve yazı boyutu küçülür, gerekirse grup iki satıra kırılır.
+
+- Süre çubuğu kilometre taşı etiketleri (ör. "Hazırlık 269. gün") çubuğun kenarında ise içe hizalanır; ilk etiket sola, son etiket sağa yaslanır.
+
+- Liste satırlarında ve esnek düzenlerde metin içeren her öğeye min-width: 0 verilir; uzun isim ve küpe numaraları satır içinde kırılır.
+
+- Üst kart (bakiye kartı) 360 px altında yazı boyutlarını küçültür (başlık 20 px, bakiye 30 px); işletme adı tek satırda üç nokta ile kısalır.
+
+**E. Kabul**
+
+- Her sürüm yayınından önce otomatik test (Playwright) internet kapalıyken 320, 375 ve 390 px telefon boyutlarında tüm sekmeleri ve alt ekranları açar; her ekranda yatay taşma olmadığını, tüm ikonların ve grafiklerin çizildiğini, sayfa hatası oluşmadığını doğrular. Ayrıca koyu tema ve yatay ekran denenir. Test listesi Bölüm 22'dedir.
+
+- Otomatik teste ek olarak en az bir gerçek iPhone (Safari) ve bir gerçek Android telefon (Chrome) ile Bölüm 4.11 saha testi yapılır.
+
+# 24. GELİŞTİRME ARACINA SON TALİMAT
+
+> **Güncellendi:** Bu talimat Bölüm 38 "Güncellenmiş son talimat" ile genişletilmiştir. Çelişki hâlinde Bölüm 38 geçerlidir; bu bölümdeki çıktı listesi Bölüm 38'deki listeye dahildir.
+
+Önce bu belgeyi analiz et ve aşağıdaki çıktıları hazırla:
+
+1.  Sistem mimarisi ve modül bağımlılıkları.
+
+2.  Veritabanı ER diyagramı ve tablo/alan ilişkileri (hayvan, ebeveyn bağlantıları, üreme olayları, doğum ve yavrular, süt günlük kaydı, tank, teslimat, yem tanımı ve hareketleri dahil).
+
+3.  Üreme durumu için durum makinesi (Genç / Dinlenmede → Kızgınlık izlemede → Tohumlandı → Gebe → Doğum → Dinlenmede) ve her geçişte oluşan hatırlatmalar; tarih hesaplarının (21 gün, 40 gün, 60 gün, 223 gün, 283 gün) tek bir yardımcı modülde ve birim testleriyle yazılması.
+
+4.  farm_id temelli erişim modeli ve RLS politika planı.
+
+5.  Kullanıcı rolleri ve işlem bazlı yetki matrisi.
+
+6.  Tasarım sistemi dosyası (design-system.md): belirteçler, Bölüm 4.6 bileşen listesi ve her bileşenin durumları.
+
+7.  Aşama 1A, 1B ve 1C ekran akışları ve mobil wireframe planı (grafik kartı, pasta grafikleri, gebelik seviye çubuğu, doğum ve toplu tohumlama ekranları dahil).
+
+8.  Aşama 1 geliştirme görev listesi ve test planı.
+
+**Arayüz çalışma yöntemi:** Sayfa sayfa değil, bileşen bileşen ilerle. Önce belirteçleri ve bileşenleri kur, her birini boş, yükleniyor, hata ve dolu durumlarıyla göster; sonra ekranları yalnızca bu bileşenlerle oluştur. Yeni bir görsel karar gerektiğinde bileşene ekle, ekranda tek seferlik stil yazma. Her ekranı 360 px genişlikte, koyu temada ve yazı büyütülmüş hâlde kontrol et. Örnek metin (lorem ipsum) kullanma; gerçek Türkçe etiketler yaz.
+
+Bu plan onaylandıktan sonra Aşama 1A'dan başlayarak geliştir. Önce veritabanı ve güvenlik temellerini kur; ardından modülleri sırayla tamamla. Her modül için çalışan ekleme, görüntüleme, düzenleme, iptal/düzeltme, filtreleme ve raporlama akışlarını test et. Tamamlanmayan özellikleri sahte buton veya statik ekran olarak bırakma; eksik olduğunu açıkça belirt.
+
+Kod, veritabanı migration dosyaları, RLS politikaları, örnek/demo veri seed dosyaları, kurulum talimatları ve test sonuçları proje içinde düzenli tutulmalıdır. Gizli anahtarlar kaynak koda yazılmamalı; ortam değişkenleri kullanılmalıdır.
+
+Son ürün basit bir kayıt defteri gibi değil, profesyonel bir tarım teknolojisi şirketinin geliştirdiği modern bir SaaS platformu gibi görünmelidir. Bununla birlikte çiftçinin ahırda telefonu tek elle kullanırken birkaç saniyede temel işlemleri yapabilmesi en önemli tasarım ölçütüdür.
+
+# SÜRÜM 3.4–3.5 – KAPSAM GENİŞLETME VE TUTARLILIK EKİ
+
+Bu ek, Sürüm 3.3'ün hiçbir mevcut gereksinimini kaldırmaz veya daraltmaz. Sürüm 3.3'teki tüm modüller, alanlar, iş akışları, güvenlik hükümleri, aşamalar ve 70 kabul testi korunur. Bu ek hükümler ilgili eski bölümlere ilave edilir; ilgili eski bölümlerin sonuna çapraz referans notları (yeşil kutular) konmuştur. Çelişki hâlinde yalnızca aynı konuyu doğrudan düzenleyen daha yeni ve daha açık hüküm uygulanır; diğer tüm eski hükümler yürürlükte kalır.
+
+**Uygulama adı ve marka:** Uygulamanın adı **Agrovia**, sloganı "Akıllı Çiftlik Yönetim Platformu"dur. Logo ve amblem işletme sahibi tarafından verilmiştir (inek, yaprak, ahır ve devre çizgili amblem; lacivert ve yeşil tonlar). Uygulama adı platform düzeyindedir ve kodda tek bir marka sabitinden okunur; işletme adı (şimdilik örnek: "Yeşilova Çiftliği") her işletmenin kendi alanıdır ve Ayarlar'dan değiştirilir. Uygulama adı ve logo giriş ekranında, tarayıcı sekmesinde, telefon ana ekran simgesinde ve e-postalarda; işletme adı üst çubukta, giriş ekranında, karnede, raporlarda ve dışa aktarılan dosyalarda görünür (Bölüm 40.1).
+
+Arayüz, veri modeli açıklamaları ve kullanıcıya görünen tüm metinler Türkçedir. İlk işletme senaryosu 20 hayvan (15 sağmal + 5 besi), 3 kullanıcı ve mobil öncelikli kullanım olarak korunur; mimari 500–1.000 hayvan ve çok işletmeli SaaS ölçeğine hazırlanır.
+
+> **Sürüm 3.5'te giderilen çelişkiler:** (1) 4.10'daki 500 hayvan hedefi 1.000'e çıkarıldı. (2) 4.11'deki 15 sn süt girişi hedefi yalnız tank bazlı mod içindir; hayvan bazlı mod için ayrı hedef konuldu. (3) 11.5 "Masraf ve Kârlılık" ile 28 "Yaşam Boyu Maliyet" tek sekmede birleşti. (4) Bayiden yem alımı için tedarikçi cari hesabı veri modeline eklendi. (5) Fiyat listesine et fiyatı alanları eklendi. (6) 3.4'te boş kalan takip modu ve aşama tabloları dolduruldu. (7) "Güneş modu" anahtarı Güneş temasına dönüştü. (8) Son talimat tekleştirildi (Bölüm 38). (9) Kooperatif devri ve açılış bakiyesi kuralları netleştirildi (Bölüm 35).
+
+# 25. GELİŞMİŞ AYARLAR VE İŞLETME ÇALIŞMA MODLARI
+
+Ayarlar ekranı iki seviyeli düzenlenir: Temel Ayarlar ve Gelişmiş Ayarlar. Gelişmiş Ayarlar; işletmenin fiilî ekipmanına, kayıt alışkanlığına ve takip ayrıntısına göre modül davranışını belirler. İlk kurulumda sihirbaz (Bölüm 5) bu seçimleri sorar; sonradan değiştirilebilir. Ayar değişiklikleri tarih, kullanıcı, önceki değer ve yeni değerle denetim kaydına (configuration_history) alınır. Gelişmiş Ayarlar'ı yalnızca işletme sahibi ve yetkili yönetici değiştirebilir.
+
+## 25.1 Bağımsız takip modu seçicileri ve gelişmiş ayarlar
+
+Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı sütü toplu takip ederken yemi hayvan bazında; sütü hayvan bazında takip ederken yemi grup bazında takip edebilir. Bir modun seçilmesi diğerini otomatik değiştirmez. Seçim ekranında her seçenek büyük bir kart (radyo düğmesi + başlık + bir cümlelik açıklama) olarak gösterilir; değişiklik öncesinde etkilerini listeleyen onay paneli açılır (Bölüm 25.6).
+
+| **Ayar**                      | **Seçenekler**                                     | **Varsayılan**     | **Etkilediği ekran ve hesaplar**                                                                               |
+|-------------------------------|----------------------------------------------------|--------------------|----------------------------------------------------------------------------------------------------------------|
+| Süt takip yöntemi             | Tank bazlı toplu takip \| Hayvan bazlı takip       | Tank bazlı         | Süt ekle formu, tank girişi, ilaçlı süt ayrımı, hayvan kartı Süt sekmesi, hayvan başı verim ve gelir raporları |
+| Yem takip yöntemi             | Grup bazlı \| Hayvan bazlı                         | Grup bazlı         | Rasyon ekranı, günlük tüketim, stok düşümü, stok tahmini, hayvan başı yem maliyeti                             |
+| Hayvan bazlı ölçüm sıklığı    | Her sağım \| Haftada bir ölçüm günü                | Her sağım          | Yalnız hayvan bazlı süt modunda; ölçüm günü dışında toplu giriş                                                |
+| Süt kg/L katsayısı            | 0,98 – 1,06                                        | 1,03               | Teslimat kg hesabı, tank değeri, kooperatif tutarı                                                             |
+| Tank kapasitesi               | litre                                              | 1.500 L            | Tank doluluk göstergesi ve uyarısı                                                                             |
+| Kooperatif açılış bakiyesi    | tutar + yön (alacak/borç) + tarih                  | 0 ₺                | İlk ayın devredeni (Bölüm 35)                                                                                  |
+| Stok uyarı eşikleri           | gün (3 kademe)                                     | 14 / 7 / 3 gün     | Sipariş planla / Kritik / Acil uyarıları                                                                       |
+| Hedef stok günü               | gün                                                | 30 gün             | Sipariş önerisi miktarı                                                                                        |
+| Tahmin yöntemi                | Aktif rasyon \| Son 7 gün \| Son 30 gün            | Aktif rasyon       | Kalan gün ve bitiş tarihi                                                                                      |
+| Et fiyatı bölgesi             | UKON bölgeleri                                     | İç Anadolu Bölgesi | Güncel rakamlar şeridindeki dana bıçak fiyatı                                                                  |
+| Tema (kullanıcı ayarı)        | Sistem \| Klasik Çiftlik \| Gece \| Güneş \| Doğal | Sistem             | Tüm arayüz renkleri (Bölüm 31)                                                                                 |
+| Yazı boyutu (kullanıcı ayarı) | Normal \| Büyük \| Çok büyük                       | Normal             | Tüm metinler (Bölüm 31.4)                                                                                      |
+
+## 25.2 Süt takip yöntemi – Hayvan bazlı süt takibi
+
+- Her sağmal hayvan için sabah ve akşam süt miktarı ayrı ayrı litre olarak kaydedilebilir; tek sağım veya günlük toplam girişi de desteklenir.
+
+- **Giriş ekranı:** Sağmal ineklerin listesi; her satırda fotoğraf, küpe no, isim ve iki sayı alanı (Sabah L, Akşam L). Liste işletmenin sağım sırasına göre dizilebilir (sıra Ayarlar'dan sürükleyerek veya numara vererek belirlenir). Sayı yazılıp "İleri"ye basılınca imleç sıradaki ineğin alanına geçer. Dünkü değer alanın içinde gri öneri olarak görünür. Ekranın altında canlı özet: "Ölçülen 13/13 inek • Toplam 262,5 L • ilaçlı 12 L • Tanka eklenecek 250,5 L".
+
+- **Hız hedefi:** 15 sağmal inek için bir sağımın girişi en fazla 2 dakika sürmelidir (Bölüm 4.11'e ek).
+
+- Hayvan seçimi küpe numarası, isim ve fotoğrafla yapılır. Birden fazla hayvan için toplu giriş yapılabilir; her hayvan için ayrı kaynak kayıt (cow_milk_records) oluşur.
+
+- **İlaçlı süt:** Bu modda süt hayvan başına ölçüldüğü için ilaç bekleme süresindeki ineğin satırı kırmızı zeminli gösterilir ve ölçülen sütü tanka eklenmez; otomatik olarak "ilaç bekleme nedeniyle ayrı tutulan" miktara yazılır. Kullanıcı yine "Bu hayvanların sütü ayrı tutuldu" onayını verir.
+
+- Hayvan bazlı ölçüm açıkken sistem hayvan başına günlük, haftalık, aylık ve laktasyon toplamı; ortalama günlük verim; en yüksek/en düşük gün; laktasyon eğrisi ve sağım geçmişi raporlarını üretir.
+
+- Toplam hayvan sütü ile tankta ölçülen toplam süt arasında fark varsa "ölçüm/tank farkı" olarak gösterilir. Fark otomatik olarak herhangi bir hayvana dağıtılmaz.
+
+- Bu modda da tank takibi, süt kullanım ayrımı (buzağı, harici, dökülen), ilaç bekleme süresi, teslimat, kabul miktarı, litre-kg dönüşümü ve kooperatif cari bağlantısı korunur.
+
+- Bir hayvanın sütü ölçülmemişse sıfır üretim varsayılmaz; "ölçülmedi" olarak işaretlenir. Eksik veri tahminle doldurulmaz.
+
+## 25.3 Süt takip yöntemi – Tank bazlı toplu süt takibi
+
+- İşletmenin sabah/akşam veya günlük toplam sütü hayvanlara dağıtılmadan doğrudan toplu olarak kaydedilir. Tank girişinin kaynağı günlük üretim kaydıdır.
+
+- Bu mod, hayvan başına litre takibi bulunmayan işletmeler için varsayılandır ve Sürüm 3.3'teki davranıştır (Bölüm 9.1, 23.4).
+
+- Hayvan bazlı süt verimi, hayvan başına süt geliri veya bireysel laktasyon grafiği üretilmez. Hayvan kartının Süt sekmesinde "Hayvan bazlı ölçüm kapalı" açıklaması ve Ayarlar'a kısa yol gösterilir.
+
+- İlaç bekleme süresindeki hayvanlar listelenir; ayrılan süt miktarı kullanıcı tarafından toplam olarak girilir. Sistem hangi hayvanın kaç litre süt verdiğini tahmin etmez.
+
+- Tank bakiyesi, teslimat, süt kullanım dağılımı ve kooperatif hareketleri 3.3'teki kaynak kayıtlarıyla çalışmaya devam eder.
+
+## 25.4 Yem takip yöntemi – Hayvan bazlı yem takibi
+
+- Her hayvan için yem türü ve günlük miktar ayrı tanımlanabilir. Kesif yem, saman, silaj, yonca ve işletmenin tanımladığı diğer yemler ayrı stok kalemleri olarak izlenir.
+
+- Moda geçildiğinde her hayvana başlangıç olarak bağlı olduğu grubun rasyonu kopyalanır ("grup varsayılanı" etiketiyle); kullanıcı istediği hayvanı düzenler.
+
+- Hayvanın rasyonunda her yem kalemi için kg/baş/gün miktarı, geçerlilik başlangıç tarihi ve isteğe bağlı bitiş tarihi tutulur.
+
+- Hayvan bazlı günlük tüketim; hayvanın o tarihteki aktif rasyonu ve işletmede bulunduğu gün sayısı üzerinden hesaplanır. Rasyon değiştiğinde değişiklik tarihinden itibaren yeni rasyon uygulanır; geçmiş tüketim eski rasyonla korunur.
+
+- Bir hayvanın tüketimi elle düzeltildiğinde miktar, tarih, gerekçe ve kullanıcı kaydedilir; stok farkı aynı işlemde düzeltme hareketiyle işlenir.
+
+- Hayvan bazında yem maliyeti; günlük/aylık tüketim, yaşam boyu yem maliyeti ve süt/et performans analizlerine (Bölüm 28) veri sağlar.
+
+## 25.5 Yem takip yöntemi – Grup bazlı yem takibi
+
+- Hayvan başına ayrı tüketim girişi yapılmaz. Kullanıcı hayvan grubuna göre günlük yem planı tanımlar.
+
+- Varsayılan gruplar: Sağmal İnek, Kuru İnek, Düve, Tosun, Dana ve Buzağı. Hayvanın grubu kategorisinden ve laktasyon durumundan otomatik gelir; işletme kendi gruplarını ekleyebilir ve hayvanları gruplar arasında tarihçeli taşıyabilir. Aynı hayvan aynı tarihte birden fazla aktif yem grubunda bulunamaz.
+
+- Her grup için her yem kaleminin kg/baş/gün miktarı ayrı girilir. Örnek: Sağmal İnek – süt yemi 8 kg, saman 2 kg, silaj 15 kg; Tosun – besi yemi 6 kg, saman 3 kg, silaj 12 kg. Bu rakamlar yalnızca kullanıcının girdiği örnek değerlerdir; yazılım otomatik besleme tavsiyesi vermez.
+
+- Günlük grup tüketimi = o gün grupta bulunan aktif hayvan sayısı × grup rasyonundaki kg/baş/gün. Her yem türü için ayrı hesaplanır ve ilgili stoktan düşülür.
+
+- Grup mevcudu gün içinde değişirse hesaplama tarih aralığına göre yapılır. Geçmiş günlerin hayvan sayısı ve rasyon anlık görüntüsü (snapshot) korunur.
+
+- Grup bazlı modda hayvan kartında bireysel tüketim varmış gibi değer gösterilmez; yalnızca hayvanın bağlı olduğu grubun rasyonuna ve paylaştırılmış maliyetine atıf yapılır.
+
+## 25.6 Mod değişikliği ve geçmiş kayıtların korunması
+
+- Takip modu değiştirildiğinde geçmiş kayıtlar silinmez, dönüştürülmez veya otomatik dağıtılmaz. Yeni mod yalnızca değişiklik tarihinden sonraki kayıtların giriş yöntemini belirler.
+
+- Mod değişikliği öncesinde alttan açılan onay panelinde "Şu an → Yeni" ve "Bugünden itibaren şunlar değişir" listesi gösterilir; kullanıcı onaylamadan değişiklik yapılmaz.
+
+- Hayvan bazlıdan grup bazlıya geçişte mevcut bireysel kayıtlar geçmişte bireysel kalır. Yeni grup rasyonları geçiş tarihinden itibaren başlar.
+
+- Grup bazlıdan hayvan bazlıya geçişte eski grup tüketimleri hayvanlara geriye dönük paylaştırılmaz. Yeni bireysel rasyonlar grup varsayılanından kopyalanır ve kullanıcı tarafından düzenlenir.
+
+- Mod değişiklikleri denetim kaydında ve configuration_history tablosunda saklanır ve Ayarlar ekranında "Değişiklik geçmişi" olarak listelenir. Raporlar, kapsadıkları tarihte geçerli takip modunu başlıkta belirtir.
+
+# 26. YEM STOK, RASYON, TÜKETİM TAHMİNİ VE SİPARİŞ ZAMANI
+
+Bu bölüm 13. bölümdeki yem stok ve rasyon kurallarını genişletir; 13. bölümdeki çuval/kg dönüşümü, satın alma, iade, fire ve stok hareketleri ile 23.3'teki torba fiyatıyla alım korunur.
+
+## 26.1 Yem kartı ve stok kalemleri
+
+- Yem stokları ayrı ürün kartlarıdır: süt yemi, besi yemi, buzağı yemi, saman, silaj, yonca ve işletmenin eklediği diğer kaba/kesif yemler. İlk kurulumda süt yemi, besi yemi ve buzağı yemi (fiyat listeleriyle eşleşmeleri için) ile silaj, saman ve yonca hazır tanım olarak gelir; diğerleri eklenebilir.
+
+- Her stok kartında mevcut miktar, birim, kg karşılığı, kullanılabilir miktar, siparişte bekleyen miktar, minimum stok, son alım, son alış fiyatı, ağırlıklı ortalama maliyet ve tedarikçi geçmişi gösterilir.
+
+- Silaj ve saman gibi ürünlerde kg, ton, balya veya m³ gibi özel birim tanımlanabilir; her özel birim için kg karşılığı tanımlanmadıkça farklı birime otomatik çevrim yapılmaz.
+
+- Stok hareketleri değiştirilemez geçmiş olarak tutulur. Düzeltme, iade, fire ve iptal işlemleri ters hareket oluşturarak yapılır (Bölüm 30).
+
+## 26.2 Günlük tüketim ve stoktan otomatik düşüm
+
+- Hayvan bazlı veya grup bazlı aktif rasyon, günlük tüketim hareketlerini her gece zamanlanmış işle otomatik üretir. Her gün ve yem kalemi için tekil (idempotent) tüketim kaydı bulunur; aynı gün iki kez düşüm olmaz.
+
+- Stoktan düşüm yalnızca tüketim kaydı oluştuğunda yapılır. Rasyon planını kaydetmek tek başına stok düşmez.
+
+- Geçmiş tarihli rasyon düzeltmesi yapıldığında etkilenen günlerin tüketimleri yeniden hesaplanır; stok farkı denetim kaydıyla düzeltme hareketi olarak işlenir.
+
+- Rasyonun etkin olmadığı gün, hayvanın işletmede bulunmadığı gün veya tüketimin durdurulduğu dönem için otomatik tüketim oluşturulmaz.
+
+## 26.3 Stok yeterlilik ve bitiş tahmini
+
+- Her yem için tahmini günlük tüketim = Σ (aktif hayvan veya grup sayısı × kg/baş/gün). Son 7/30 günlük gerçekleşen tüketim de ayrıca hesaplanır.
+
+- Varsayılan tahmin yöntemi aktif rasyon planıdır. Kullanıcı tercihiyle son 7 veya 30 günlük ortalama gerçekleşen tüketim kullanılabilir. Ekran hangi yöntemin kullanıldığını açıkça yazar.
+
+- Kalan gün = kullanılabilir stok ÷ tahmini günlük tüketim. Tahmini bitiş tarihi = bugün + kalan gün (aşağı yuvarlanır). Günlük tüketim sıfırsa "Tüketim planı yok" yazılır; sonsuz gün gibi yanıltıcı değer gösterilmez.
+
+- Her yem kartında: Mevcut stok (torba ve kg), Günlük tahmini tüketim, Aylık (×30) ve Yıllık (×365) tahmini tüketim, Yaklaşık kaç gün yeter, Tahmini bitiş tarihi, Seviye rozeti ve Sipariş önerisi gösterilir. Stok çubuğu hedef stok gününe göre dolar.
+
+- Yıllık tahmin, geçerli rasyon ve hayvan sayısının sabit kalacağı varsayımına dayanır; ekranda "tahmin" olarak belirtilir.
+
+- Yeterlilik her yem türü için ayrı hesaplanır; tüm yemler tek toplam kg altında birleştirilmez.
+
+## 26.4 Kritik stok ve sipariş uyarıları
+
+| **Seviye**     | **Koşul (varsayılan)** | **Renk ve simge** | **Davranış**                                |
+|----------------|------------------------|-------------------|---------------------------------------------|
+| Yeterli        | kalan gün \> 14        | Yeşil, onay       | Uyarı yok                                   |
+| Sipariş planla | kalan gün ≤ 14         | Turuncu, ünlem    | Ana panel ve Yem ekranında uyarı            |
+| Kritik         | kalan gün ≤ 7          | Kırmızı, ünlem    | Uyarı + bildirim                            |
+| Acil           | kalan gün ≤ 3          | Kırmızı, ünlem    | Uyarı + bildirim + uyarı listesinin en üstü |
+
+- Kullanıcı her yem için minimum stok miktarı veya kalan gün eşiği tanımlayabilir; eşikler Ayarlar'dan değiştirilir.
+
+- Uyarı; yem adı, mevcut stok, günlük tüketim, kalan gün, tahmini bitiş tarihi ve önerilen sipariş miktarını (torba ve kg) gösterir; dokununca Yem gir (alım) formu ilgili yemle açılır.
+
+- Önerilen sipariş = hedef stok günü × günlük tüketim − kullanılabilir stok − siparişte bekleyen miktar. Sonuç sıfırın altındaysa "Gerek yok" yazılır; torba birimli yemlerde yukarı yuvarlanmış torba sayısı da verilir.
+
+- Uyarılar okundu, ertelendi, sipariş verildi veya tamamlandı olarak yönetilir. Sipariş verildiğinde tedarik bekleyen miktar ayrı gösterilir; mal kabul edilmeden fiziksel stok artmaz.
+
+## 26.5 Yem maliyeti ve stok değerleme
+
+- İlk sürüm stok maliyetlemesinde ağırlıklı ortalama maliyet yöntemini kullanır. İleride FIFO seçeneği eklenebilir.
+
+- Alım anındaki fiyat ve miktar değiştirilemez kaynak kayıt olarak saklanır. Geçmiş tüketim maliyeti sonradan gelen yeni fiyatlardan etkilenmez.
+
+- İade, fire ve stok düzeltmesi hem miktarı hem stok değerini tutarlı biçimde günceller. Kooperatiften alınan yem kooperatif cari hesabına (Bölüm 10, 35); bayiden alınan yem tedarikçi cari hesabına (supplier_ledger, Bölüm 30.1) bağlanır.
+
+- Satın alınan yem gideri finans kayıtlarında bir kez oluşur. Günlük tüketim stoktan düşer ve maliyet analizine katılır; ikinci bir gider kaydı üretmez.
+
+# 27. ET KESİM FİYATLARI VE UKON ENTEGRASYONU (İÇ ANADOLU)
+
+Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **Dana bıçak (₺/kg, karkas)** fiyatı eklenir. İşletme büyükbaş olduğu için kuzu fiyatı alınmaz ve gösterilmez. Kaynak: Ulusal Kırmızı Et Konseyi (UKON) haftalık fiyat sayfası https://www.ukon.org.tr/fiyatlar. Varsayılan bölge **İç Anadolu Bölgesi**'dir; işletme Ayarlar \> Piyasa fiyatları bölümünden başka bir bölge seçebilir.
+
+> **Doğrulandı (2 Aralık 2026):** Sayfa sunucudan okunabildi. Veri sayfada tek bir HTML tablosu olarak yayınlanır (PDF veya görsel değildir). Tablo başlığı: "Kombinalar ve Kesimhanelerden Alınan Dana ve Kuzu Fiyatları (TL/KG) - 26.11.2026" — rapor tarihi başlığın sonundadır. Sütunlar: "Bölge \| Dana Bıçak TL / KG \| Kuzu Bıçak TL / KG". İç Anadolu satırı: "İç Anadolu Bölgesi \| 594,50 \| 577,00"; uygulama yalnız Dana Bıçak değerini (594,50) okur. Sitede robots.txt dosyası yoktur. Sayfanın altında yıllara göre geçmiş haftalık rapor bağlantıları bulunur; geçmiş veri gerekirse buradan alınabilir. Bu rakamlar yalnız örnek test verisidir; kodda sabit tutulmaz.
+
+## 27.1 Verinin alınması (sunucu tarafı)
+
+- Fiyat sayfası **sunucu tarafında** okunur: Supabase Edge Function + pg_cron zamanlanmış işi. Telefon veya tarayıcı UKON sitesine doğrudan bağlanmaz (tarayıcı güvenlik kuralları buna izin vermez, ayrıca her kullanıcının siteye yük bindirmesi önlenir).
+
+- Zamanlama: UKON fiyatları haftalıktır. İş her gün 10:00'da (Türkiye saati) bir kez çalışır; yeni rapor tarihi bulursa kaydeder, bulamazsa hiçbir şey yazmaz. Başarısız denemeden sonra 1 saat arayla en fazla 3 yeniden deneme yapılır.
+
+- İstek kuralları: tanımlı bir kullanıcı aracısı (User-Agent) ile, robots.txt ve kullanım koşullarına uygun, günde en fazla birkaç istek. Resmî bir veri servisi veya indirilebilir rapor (Excel/PDF) sunulursa o tercih edilir. Veri yalnızca bilgi amaçlı gösterilir ve kaynağı her zaman yazılır.
+
+- Ağ erişimi: sunucu ortamının ukon.org.tr adresine çıkış izni olmalıdır.
+
+## 27.2 Okuma (ayrıştırma) kuralı
+
+- **1. Tabloyu bul:** Başlığı "Kombinalar ve Kesimhanelerden Alınan Dana ve Kuzu Fiyatları" ile başlayan tablo aranır (büyük/küçük harf ve Türkçe karakter normalize edilerek; ı/i, ş/s, ğ/g eşleştirilir). Bulunamazsa ilk satırında "Bölge" ve "Dana Bıçak" başlıkları birlikte bulunan tablo aranır.
+
+- **2. Rapor tarihini bul:** Rapor tarihi tablo başlığının sonundaki " - gg.aa.yyyy" kısmından alınır (ör. 26.11.2026). Başlıkta yoksa tablonun hemen üstündeki tarih ifadesine bakılır. Tarih bulunamazsa kayıt yapılmaz ve hata kaydı açılır; tarihsiz fiyat güncelmiş gibi gösterilmez.
+
+- **3. Satırı bul:** Seçili bölge adını (varsayılan "İç Anadolu Bölgesi"; "İç Anadolu" ile başlayan satır da kabul) içeren satır alınır. Birden fazla eşleşme varsa (ör. Et ve Süt Kurumu dahil/hariç ayrı satırlar) varsayılan seçim açıkça etiketlenir ve kullanıcıya seçenek olarak sunulur.
+
+- **4. Değeri oku:** Başlık satırında "Dana Bıçak" geçen sütunun sırası bulunur ve seçili bölge satırındaki o hücre okunur (sütun sırası sabit varsayılmaz). Metin Türkçe sayı biçiminden çevrilir ("594,50" → 594.50; binlik nokta kaldırılır). Boş, "-" veya sayı olmayan hücre "veri yok" sayılır; sıfır yazılmaz. Kuzu Bıçak sütunu okunmaz.
+
+- **5. Doğrula:** Değer 50–5.000 TL/kg aralığında olmalı; rapor tarihi son kayıttan yeni olmalı; önceki haftaya göre %25'ten büyük değişim varsa kayıt "onay bekliyor" durumunda tutulur ve platform yöneticisine bildirilir.
+
+- **6. Kaydet:** market_prices tablosuna kaynak='ukon', bolge, urun (dana_bicak), fiyat, birim TRY_kg, rapor_tarihi, alinma_zamani ve ham_veri_izi (okunan satırın metni) yazılır. Aynı (kaynak, bölge, ürün, rapor_tarihi) için ikinci kayıt açılmaz.
+
+- **7. Hata:** Sayfa düzeni değişir veya veri okunamazsa entegrasyon hatası kayda alınır, yöneticiye bildirilir ve son başarılı fiyat korunur. Sayfa veriyi PDF veya görsel olarak yayımlarsa otomatik okuma yerine "elle giriş" moduna geçilir.
+
+## 27.3 Gösterim ve kullanım
+
+- Fiyat kartında: ürün adı, ₺/kg, "karkas" etiketi, kaynak (UKON), bölge, rapor tarihi ve önceki haftaya göre değişim. Et fiyatı artışı satıcı açısından lehte olduğu için yeşil gösterilir (süt fiyatı gibi); yem fiyatı artışı kırmızıdır.
+
+- Veri 10 günden eskiyse kartta "Son alınan veri: gg.aa" uyarısı gösterilir; eski veri güncelmiş gibi sunulmaz. Manuel fiyat girişi her zaman mümkündür ve "elle girildi" etiketi taşır.
+
+- Fiyat listesi ekranında dana bıçak için ayrı sekme; haftalık fiyat grafiği (rapor tarihlerine göre, basamaklı çizgi) ve geçmiş tablosu bulunur.
+
+- Açıklama metni her zaman görünür: "Kombina ve kesimhane bıçak (karkas) fiyatıdır; peşin fiyattır ve %2 fire hariçtir. Canlı hayvan kg fiyatı değildir." Canlı kg fiyatı ile karkas kesim fiyatı hiçbir ekranda karıştırılmaz.
+
+- UKON fiyatı piyasa referansıdır; gerçek kesim teklifi, fire, kalite, ödeme ve nakliye şartlarının yerine geçmez. Hayvan satışı/kesim kaydında kullanıcı gerçek anlaşma fiyatını ayrıca girer; referans fiyat yanında bilgi olarak gösterilir.
+
+- Parite satırı: "1 kg dana karkas = X kg süt" (dana bıçak ÷ süt ₺/kg) ana paneldeki parite satırına eklenir.
+
+- Fiyatlar tarihçeli saklanır. Geçmiş hayvan kârlılık ve kesim analizleri, işlem tarihinde geçerli fiyatın anlık görüntüsünü kullanır.
+
+# 28. HAYVAN MALİYET VE PERFORMANS ANALİZİ (YAŞAM BOYU)
+
+> **Birleştirme:** Bu bölüm ile Bölüm 11.5 tek sekmedir: hayvan kartında "Maliyet ve Performans". Dönem seçici: Bu ay \| Bu yıl \| Yaşam boyu. Sınırlı personel bu sekmeyi göremez.
+
+- Satın alma bedeli, veteriner/ilaç, tohumlama, doğrudan yem maliyeti, paylaştırılmış yem maliyeti, diğer doğrudan giderler, süt geliri, satış/kesim geliri ve mevcut tahmini değer ayrı satırlarda gösterilir.
+
+- Doğrudan ve paylaştırılmış maliyetler farklı etiketlenir ("doğrudan" / "paylaştırılmış"). Grup bazlı yem takibinde yem maliyeti grup rasyonundan hayvanın o grupta bulunduğu günlere göre paylaştırılır; hayvan bazlı takipte hayvanın kendi tüketimi kullanılır.
+
+- Hayvan başına süt ölçümü kapalıysa süt geliri hayvan bazında doğrudan gelir gibi gösterilmez. İşletme toplamı o gün sağmal olan hayvanlara eşit paylaştırılarak "tahmini/paylaştırılmış" olarak gösterilir. Hayvan bazlı ölçüm açıksa ölçülen litre oranında paylaştırılır.
+
+- Mevcut tahmini değer, besi ve kesime uygun hayvanlarda UKON karkas fiyatı × tahmini karkas ağırlığı olarak hesaplanabilir; "tahmin" etiketi ve kullanılan varsayımlar (karkas randımanı vb.) gösterilir.
+
+- Yavru değeri annenin gerçek geliri gibi yazılmaz. Yavru satılırsa satış kaydı yavruya ait olur; anne kartında yalnızca üreme performansı göstergesi olarak referans verilir.
+
+- Hayvanın doğum, büyüme, tohumlama, gebelik, laktasyon, hastalık, tedavi, tartım, satış ve kesim geçmişi tek zaman çizelgesinde görüntülenir.
+
+- Besideki hayvanların canlı ağırlık ölçümleri tarihçeli tutulur; günlük canlı ağırlık artışı yalnızca iki gerçek tartım arasından hesaplanır. Tahmini ağırlık gerçek tartımdan görsel olarak ayrılır.
+
+# 29. GELİŞMİŞ RAPORLAR, GRUPLAR VE TOPLU İŞLEMLER
+
+- Hayvan grupları kullanıcı tarafından tanımlanabilir; gruba giriş/çıkış tarihçesi tutulur. Aynı hayvan aynı tarihte birden fazla aktif yem grubunda bulunamaz.
+
+- Toplu işlemler: aşı, ilaç uygulaması, tartım, yem rasyonu, görev atama ve hayvan grubu değiştirme. Toplu işlemde her hayvan için ayrı kaynak kayıt oluşur; işlem özeti ve kısmi başarısızlıklar gösterilir.
+
+- Raporlar en az şu göstergeleri içerir: hayvan başına ortalama süt (yalnız hayvan bazlı ölçüm açıkken), litre/kg süt başına yem maliyeti, sağmal başına günlük yem maliyeti, gebelik oranı, tohumlama başına gebelik oranı, buzağı yaşama oranı, günlük canlı ağırlık artışı, stok yeterlilik günü, hayvan başına net maliyet, süt gelirinin yeme giden yüzdesi ve kooperatif cari bakiye eğilimi.
+
+- Her gösterge için formül, tarih aralığı, veri kaynağı, hariç tutulan kayıtlar ve eksik veri oranı görüntülenebilir. Eksik veri bulunan gösterge kesin ölçüm gibi sunulmaz.
+
+- Personel görevleri; sorumlu, başlangıç/bitiş, öncelik, tekrar, tamamlanma zamanı, not ve fotoğraf eki ile yönetilir. Otomatik sağlık/üreme hatırlatmaları genel görevlerle bağlantılı çalışır.
+
+# 30. VERİ MODELİ, HESAPLAMA MOTORU VE DENETİM
+
+- Yeni tablolarda standart alanlar: id, farm_id, created_at, created_by, updated_at, updated_by, status, version ve gerektiğinde deleted_at. İşletme içi ilişkiler farm_id tutarlılığıyla yabancı anahtarlar üzerinden korunur.
+
+- Hayvan küpe numarası işletme içinde benzersizdir. Küpe değişikliği eski küpeyi silmez; ear_tag_history tablosunda eski/yeni numara, tarih ve gerekçe tutulur.
+
+- Merkezi hesaplama servisi tek kaynaktır: hayvan yaşı/kategorisi, üreme günleri, tahmini doğum, kuruya çıkarma, süt tankı, litre-kg dönüşümü, kooperatif cari bakiye ve devir, yem stok miktarı, günlük tüketim, kalan gün, sipariş önerisi ve maliyet.
+
+- İş kuralları hem istemcide kullanıcı deneyimi için hem sunucu/veritabanında güvenlik ve tutarlılık için doğrulanır. Kritik hesaplar yalnızca arayüz koduna bırakılmaz.
+
+- Finans, stok ve süt hareketlerinde silme yerine ters kayıt/iptal kaydı kullanılır. "Geri al" bildirimi de ters kayıt üretir. Kaynak hareket, ters hareket ve düzeltme ilişkisi korunur. (Bağlı kaydı olmayan hatalı hayvan kaydının sahip tarafından kalıcı silinmesi, Bölüm 7.6'daki istisna olarak kalır.)
+
+- Birden fazla kullanıcının aynı kaydı eşzamanlı değiştirmesi durumunda sürüm (version) alanıyla iyimser eşzamanlılık denetimi kullanılır; sessiz veri kaybı yaşanmaz, çakışma kullanıcıya gösterilir.
+
+- Ödeme ve tahsilatlar kısmi olabilir; hangi borç/alacak kalemine ne kadar kapama yapıldığı eşleştirme (allocation) kayıtlarıyla izlenir.
+
+- Hayvan transferi, çiftlikler arası hareket ve arşiv geçmişi desteklenir. Hayvan başka işletmeye taşındığında eski işletmedeki geçmiş silinmez; yetki ve veri sahipliği kuralları uygulanır.
+
+- Doğum kaydı ikiz/üçüz yavru, ölü doğum, yavru kaybı ve anne kaybını destekler. İlaç bekleme süreleri ilaç/uygulama bazında ayrı tutulur; en geç bitecek aktif süre uyarı verir.
+
+- Raporlarda her toplamdan kaynak kayıtlarına ulaşılabilir. CSV/Excel dışa aktarma ile tüm işletme verisinin yedeklenebilir biçimde dışa aktarımı sağlanır.
+
+## 30.1 Sürüm 3.4–3.5 tablo ekleri
+
+| **Tablo**                        | **Önemli alanlar**                                                                  | **Kural**                                          |
+|----------------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------|
+| configuration_history            | ayar_anahtari, eski_deger, yeni_deger, gecerlilik_tarihi, degistiren                | Mod ve gelişmiş ayar değişiklikleri; silinemez     |
+| cow_milk_records                 | hayvan_id, tarih, sagim (sabah/akşam/tek), litre, olculmedi, ilacli                 | Hayvan bazlı süt; (hayvan, tarih, sağım) benzersiz |
+| feed_groups / feed_group_members | grup_adi, hayvan_id, baslangic, bitis                                               | Bir hayvan aynı tarihte tek grupta                 |
+| rations / ration_items           | hedef (grup veya hayvan), yem_id, kg_bas_gun, baslangic, bitis                      | Tarihçeli; geçmiş değişmez                         |
+| feed_consumption                 | tarih, yem_id, kg, kaynak (rasyon/elle), hesap_snapshot                             | (tarih, yem, kaynak) benzersiz; idempotent         |
+| feed_orders                      | yem_id, miktar, siparis_tarihi, durum, teslim_tarihi                                | Teslim alınmadan stok artmaz                       |
+| suppliers / supplier_ledger      | tedarikci, tarih, tur (alım/ödeme/iade), tutar, kaynak_id                           | Bayi borç/alacak; çift kayıt yok                   |
+| market_prices                    | kaynak, bolge, urun, fiyat, birim, rapor_tarihi, alinma_zamani, ham_veri_izi, durum | Tüm işletmelere ortak; UKON ve elle                |
+| cooperative_opening_balance      | tarih, tutar, yon, aciklama                                                         | İşletme başına tek kayıt; Bölüm 35                 |
+| cooperative_month_close          | ay, devreden, ay_net, para_hareketleri, kapanis, kapatan, kapatma_zamani, durum     | Kapalı ay düzeltmesi gerekçeyle; Bölüm 35          |
+| allocations                      | odeme_id, kalem_id, tutar                                                           | Kısmi ödeme eşleştirmesi                           |
+| ear_tag_history                  | hayvan_id, eski, yeni, tarih, gerekce                                               | Küpe geçmişi                                       |
+| user_preferences                 | kullanici_id, tema, yazi_boyutu, son_secilen_donemler                               | Kullanıcı bazlı görünüm                            |
+
+# 31. TEMA, GÖRSEL DİL, SVG İKON SİSTEMİ VE ERİŞİLEBİLİRLİK
+
+## 31.1 Dört tema ve Sistem seçeneği
+
+Ayarlar \> Görünüm ve tema bölümünde kullanıcı beş seçenekten birini seçer: **Sistem** (telefonun açık/koyu ayarını izler: açıkta Klasik Çiftlik, koyuda Gece), **Klasik Çiftlik** (açık), **Gece** (koyu), **Güneş** (yüksek kontrast) ve **Doğal** (toprak ve zeytin yeşili). Seçim ekranı 2 sütunlu (geniş ekranda 5 sütunlu) kartlardan oluşur; her kartta temanın küçük önizlemesi (zemin, kart, ana renk, ikincil renk), adı ve bir cümlelik açıklaması bulunur; seçili kartta onay işareti görünür. Seçim dokunur dokunmaz, sayfa yenilenmeden uygulanır.
+
+| **Belirteç**                      | **Klasik Çiftlik**             | **Gece**                       | **Güneş**                      | **Doğal**                      |
+|-----------------------------------|--------------------------------|--------------------------------|--------------------------------|--------------------------------|
+| Ana renk (primary)                | \#2E6B3A                       | \#74C083                       | \#145A1E                       | \#4E6B2E                       |
+| Ana renk üstü yazı                | \#FFFFFF                       | \#0E1A10                       | \#FFFFFF                       | \#FFFFFF                       |
+| Toprak (earth)                    | \#7A5230                       | \#D6A97E                       | \#5A3612                       | \#8B5A2B                       |
+| Sayfa zemini (bg)                 | \#F7F3EA                       | \#13120E                       | \#FFFFFF                       | \#EFE8DA                       |
+| Kart (surface)                    | \#FFFFFF                       | \#1D1B16                       | \#FFFFFF                       | \#FBF7EE                       |
+| İkincil zemin (surface-2)         | \#FBF8F2                       | \#24211A                       | \#F3F3F3                       | \#F4EDE0                       |
+| Çizgi (line / line-strong)        | \#E2D9C7 / \#CDBFA6            | \#37322A / \#4C463B            | \#1B1B1B / \#000000            | \#DCCFB6 / \#BFAE8D            |
+| Metin / ikincil metin             | \#1B1B1B / \#4A4A4A            | \#F3F0E9 / \#CBC5B8            | \#000000 / \#1A1A1A            | \#2A2118 / \#54473A            |
+| Başarı (ok)                       | \#2E7D32                       | \#73C477                       | \#145A1E                       | \#3E7B2F                       |
+| Uyarı (warn)                      | \#B45309                       | \#F2A54F                       | \#8A3B00                       | \#A35408                       |
+| Tehlike (danger)                  | \#C62828                       | \#F27979                       | \#A3001B                       | \#B23A2E                       |
+| Bilgi (info)                      | \#1565C0                       | \#72AEF2                       | \#0B3F91                       | \#2F5F8A                       |
+| Grafik: toplam / satılan / buzağı | \#2E6B3A / \#1565C0 / \#B45309 | \#74C083 / \#72AEF2 / \#F2A54F | \#145A1E / \#0B3F91 / \#8A3B00 | \#4E6B2E / \#2F5F8A / \#A35408 |
+| Kenarlık kalınlığı                | 1 px                           | 1 px                           | 2 px                           | 1 px                           |
+| Gölge                             | hafif                          | koyu, hafif                    | yok                            | hafif, sıcak                   |
+
+- Her durum renginin bir de açık zemin tonu (ok-soft, warn-soft, danger-soft, info-soft, primary-soft) vardır; rozet ve uyarı kartı zeminlerinde kullanılır. Değerler tasarım belirteçleri dosyasında (tokens) tek yerde tutulur.
+
+- Kategori renkleri (pasta grafik): İnek, Düve, Tosun, Dana, Buzağı için her temada ayrı ve birbirinden ayırt edilebilir beş renk tanımlanır; renk körlüğü için yanında sayı, yüzde ve etiket her zaman bulunur.
+
+- Tema seçimi kullanıcı bazında saklanır (user_preferences); aynı işletmedeki her kullanıcı kendi temasını seçebilir. İşletme sahibi varsayılan tema önerebilir ancak kullanıcı tercihinin üzerine yazmaz.
+
+- Tüm renkler tek bir belirteç (CSS değişkeni / tasarım token) setinden yönetilir. Bileşenlerde sabit renk kodu kullanılmaz. Grafik, ikon, rozet, form, tablo ve alttan açılan panel renkleri aktif temadan türetilir.
+
+- Her tema WCAG 2.2 AA kontrast hedefini karşılar (gövde metni ≥ 4,5:1; ana rakamlar ve buton yazıları için hedef 7:1). Güneş teması tüm metinlerde 7:1'i hedefler. Durumlar yalnızca renkle anlatılmaz; simge ve metinle desteklenir.
+
+- Mobil uygulamada durum çubuğu ve sistem gezinme çubuğu rengi temaya uyar (theme-color ve Capacitor StatusBar).
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Beşinci tema **Yeşil Vadi** eklendi (işletme sahibinin gönderdiği tasarım örneğinden): koyu yeşil yan menü (bilgisayarda solda, üstünde Agrovia logosu; telefonda alt menü koyu yeşil), açık yeşil zemin, gölgesi yumuşak ve köşeleri yuvarlak beyaz kartlar, yeşil vurgular.
+
+- Yeşil Vadi'de ana paneldeki karşılama kartının üstünde **çiftlik manzarası** (tepeler, kırmızı ahır, silolar, ağaçlar, çit, inekler) vardır ve **hava durumuna göre değişir**: güneşli (güneş, inekler dışarıda), parçalı/kapalı (bulutlar), yağmurlu (koyu gökyüzü, yağmur damlaları, su birikintileri; inekler içeride), karlı (beyaz tepeler, karlı çatı ve ağaçlar, yağan kar), fırtınalı (çok koyu gök, şimşek ve çakma ışığı), sisli (sis bantları), gece (lacivert gök, ay ve yıldızlar, ahır pencerelerinde ışık). Hava bilgisi alınamazsa saate göre güneşli gündüz veya gece gösterilir. Manzaranın sağ altında "Yağmurlu • 12°C" gibi etiket bulunur.
+
+- Hareketler (yağmur, kar, bulut kayması, şimşek) "hareketi azalt" ayarı açık cihazlarda durdurulur. Manzara çizimdir (SVG); ileride gerçek bir çiftlik fotoğrafı eklenebilir.
+
+## 31.2 Profesyonel SVG ikon dili
+
+- Arayüzde emoji, rastgele Unicode karakter veya farklı çizim stillerinden ikon kullanılmaz. Tek bir tutarlı ikon ailesi kullanılır; tüm ikonlar SVG tabanlı ve uygulama paketine gömülüdür.
+
+- Tercih edilen ikon ailesi Lucide çizgi dili veya aynı kalite ve tutarlılıkta özgün SVG ikon setidir. İkonlar stroke tabanlı, tutarlı çizgi kalınlığında (2 px), yuvarlatılmış uçlu ve aynı 24 px ızgarada tasarlanır.
+
+- İkonlar derleme zamanında paketlenmiş yerel SVG bileşenleri olarak kullanılır. Harici CDN, çalışma anında ikon indirme veya internet bağımlılığı yoktur (Bölüm 23.10).
+
+- Her ikonun anlamlı erişilebilir adı bulunur; dekoratif ikonlar ekran okuyucudan gizlenir. İkon tek başına anlam taşıyorsa yanında metin etiketi de bulunur.
+
+- Menü, süt, yem, hayvan, sağlık, üreme, finans, kesim, stok, uyarı ve raporlar için aynı görsel dilde ikon eşleştirme tablosu (ikon kataloğu) hazırlanır. Boyutlar 16/20/24/32/48 px ölçeğinde tutarlıdır.
+
+- SVG'ler optimize edilir; gereksiz üst veri ve gömülü raster görseller çıkarılır. İkon çizgileri currentColor kullanır ve tüm temalarda otomatik uyum sağlar.
+
+## 31.3 Profesyonel ürün kalitesi
+
+- Arayüz görsel dili modern bankacılık uygulaması kadar düzenli; tarım teknolojisi ürünü kadar profesyonel olmalıdır. Gösterişli çok renkli gradyan, aşırı gölge, gereksiz animasyon ve kalabalık kartlardan kaçınılır. Ana paneldeki bakiye kartında yalnızca ana rengin iki yakın tonu arasında hafif geçiş kullanılabilir.
+
+- İşletme adı ve logo alanı ana panelde güçlü ama sade bir kimlik oluşturur. Kart hiyerarşisi, tipografi, boşluk ve sayısal değerler tüm modüllerde aynı kurala uyar.
+
+- Yükleniyor, boş veri, hata, çevrimdışı, kaydedildi, senkron bekliyor, kritik uyarı ve yetkisiz durumları için tasarlanmış bileşenler bulunur (Bölüm 4.7).
+
+- Animasyonlar kısa (≤ 250 ms), işlevsel ve "azaltılmış hareket" tercihiyle uyumludur. Ahır ortamında düşük ışık (Gece teması) ve güneş altında okunabilirlik (Güneş teması) önceliklidir.
+
+## 31.4 Yazı boyutu
+
+- Ayarlar'da Normal (%100), Büyük (%115) ve Çok büyük (%130) seçenekleri bulunur; telefonun sistem yazı büyütmesi de ayrıca dikkate alınır. %130'da hiçbir ekranda yatay taşma olmaz (Bölüm 4.3, 23.10).
+
+- Büyük rakamlar (bakiye, süt litre) ve buton yazıları yazı boyutu ayarıyla birlikte büyür; ikonlar ve dokunma alanları en az 48 px kalır.
+
+# 32. AŞAMALARIN TEKLEŞTİRİLMESİ VE ÖZELLİK MATRİSİ
+
+Bölüm 21 ve 23.9'da bazı özellikler farklı alt bölümlerde farklı aşamalara atanmıştır. Aşağıdaki tablo tek ve bağlayıcı yol haritasıdır; aynı özelliğin birden fazla aşamada tekrarlanmasını önler. Ayrıntılı gereksinimler ilgili bölümlerde kalır; burada yalnızca aşama ataması birleştirilir. Bölüm 21 ve 23.9 ile çelişki hâlinde bu tablo geçerlidir.
+
+| **Aşama**                   | **Kapsam**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | **İlgili bölümler**                        |
+|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
+| 1A – Çekirdek               | Proje kurulumu, veritabanı şeması, farm_id ve RLS, kimlik doğrulama, 3 kullanıcı ve roller; tasarım belirteçleri ve 4 tema + Sistem; SVG ikon kataloğu; bileşen kütüphanesi; telefon uyumu ve internetsiz açılış kuralları; ilk kurulum sihirbazı; Gelişmiş ayarlar ve süt/yem takip modu seçicileri; hayvan kayıtları, fotoğraf, kategoriler, çıkış/arşiv; pasta grafikleri; soy ağacı; süt girişi (tank bazlı ve hayvan bazlı), tank ve teslimat; fiyat listeleri (süt, süt/besi/buzağı yemi); ana panel iskeleti ve Güncel rakamlar şeridi (süt ve yem); ilk açılış turu ve boş durumlar | 3, 4, 5, 7, 8, 9, 23.1–23.5, 23.10, 25, 31 |
+| 1B – Günlük işletme         | Üreme, kızgınlık, tohumlama (toplu dahil), gebelik, kuruya çıkarma, doğum, buzağı ve küpe; aşı, ilaç, bekleme süreleri; yem kartları, torba fiyatıyla alım, grup/hayvan bazlı rasyon, günlük otomatik tüketim, stok yeterlilik ve sipariş uyarıları; ana panel uyarıları; teslim edilen süt tutarı grafiği                                                                                                                                                                                                                                                                                  | 12, 13, 15, 23.3, 23.5, 26, 6.4            |
+| 1C – Finans ve karar destek | Kooperatif karnesi, ekstre, açılış bakiyesi, devir zinciri ve ay kapanışı; gelir–gider, otomatik kaynak bağlantıları; süt–yem kâr/zarar; hayvan maliyet ve performans sekmesi; UKON et fiyatları ve parite; tedarikçi cari hesabı; temel raporlar; demo veri; CSV/Excel; çevrimiçi web sitesi olarak canlıya alma, gerçek veri içe aktarma ve 4 haftalık gerçek kullanım (Bölüm 39–40)                                                                                                                                                                                                      | 10, 11, 23.6–23.8, 27, 28, 30.1, 35, 37    |
+| 2 – Gelişmiş işletme        | Besi tartım ve performans; genel görev sistemi; push bildirimleri; QR ve küpe okuma; çevrimdışı kayıt kuyruğu; gelişmiş raporlar ve göstergeler; mutabakat dosyası içe aktarma; yardım merkezi ve sözlük; sensör verisi; Android (APK/AAB) ve iOS mobil uygulaması ve mağaza yayını (web sürümü oturduktan sonra; Bölüm 37, 39); ana ekran widget'ı                                                                                                                                                                                                                                         | 14, 16, 17, 18, 29, 33, 36, 37             |
+| 3 – Ticari (SaaS)           | Çoklu işletme ve davetler; platform yöneticisi; abonelik, deneme, paket ve limitler; ödeme sağlayıcısı; kullanım istatistikleri ve destek                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 2.3, 21                                    |
+
+> **Önemli:** Tema ve SVG ikon altyapısı ilk çalışan arayüzden itibaren kurulur; 1C'ye ertelenemez. Süt ve yem takip modu seçicileri 1A'da bulunur; kullanıcı yanlış takip modeline göre veri biriktirmeye zorlanmaz. Ürün önce çevrimiçi web sitesi (PWA) olarak yayınlanır; kod ilk günden Capacitor'a uygun yazılır (kamera, dosya, bildirim erişimi soyut bir katmandan yapılır), ancak mobil derleme web sürümü gerçek kullanımda oturduktan sonra yapılır (Bölüm 39).
+
+# 33. HATA DÜZELTME, YEDEKLEME, GÜNCELLEME VE SÜRÜM YÖNETİMİ
+
+- Her veritabanı değişikliği sürümlü migration ile yapılır. Migration öncesi yedek alınır; başarısız migration için geri dönüş planı hazırlanır.
+
+- Geliştirme, test ve canlı ortamlar ayrılır. Gerçek işletme verisi test ortamına izinsiz kopyalanmaz; demo verisi gerçek veriden ayrı tutulur.
+
+- Yedekleme yalnızca "yedek alınıyor" yazısından ibaret değildir. Geri yükleme testi düzenli yapılır; test tarihi ve sonucu raporlanır.
+
+- Uygulama güncellemesi mevcut kayıtları silmez ve kullanıcının ayarlarını (tema, takip modları, eşikler) varsayılanla ezmez. Yeni özellikler özellik bayrağı (feature flag) ile kontrollü açılabilir.
+
+- Mobil sürümler anlamsal sürüm numarası taşır (ör. 1.4.0); her sürümün değişiklik notu Türkçe yazılır ve uygulama içinde "Yenilikler" olarak gösterilir. Sunucu, desteklemediği eski uygulama sürümünde kullanıcıya güncelleme ister.
+
+- Veri dışa aktarma, işletme sahibinin tüm önemli kayıtları taşınabilir biçimde almasını sağlar. Fotoğraf ve belgeler de dışa aktarma planına dahildir.
+
+- İşlem hatalarında kullanıcıya Türkçe ve ne yapacağını söyleyen hata mesajı verilir; teknik ayrıntılar güvenli loglarda tutulur. Hassas bilgiler loglara yazılmaz.
+
+# 34. SÜRÜM 3.4–3.5 EK KABUL VE TEST SENARYOLARI
+
+Numaralandırma Bölüm 22'deki 1–70 numaralı testlerin devamıdır.
+
+71. Süt modu Hayvan bazlı seçildiğinde sabah/akşam hayvan kayıtları girilebilmeli; hayvan ve işletme toplamları tutarlı hesaplanmalı; ölçüm girilmeyen hayvanlara sıfır veya tahmin yazılmamalıdır.
+
+72. Süt modu Tank bazlı seçildiğinde günlük toplam süt kaydı hayvan seçimi zorunlu olmadan çalışmalı; hayvan başına verim raporları kapalı olmalı ve tank/teslimat/cari hesapları 3.3 kurallarına uymalıdır.
+
+73. Süt takip modu değiştirildiğinde geçmiş hayvan bazlı veya tank bazlı kayıtlar silinmemeli ve geriye dönük otomatik dağıtım yapılmamalıdır.
+
+74. Yem modu Hayvan bazlı seçildiğinde her hayvana farklı süt yemi, besi yemi, saman ve silaj miktarı atanabilmeli; günlük tüketim ve stok düşümü doğru olmalıdır.
+
+75. Yem modu Grup bazlı seçildiğinde Sağmal İnek, Kuru İnek, Düve, Tosun, Dana ve Buzağı gruplarına farklı kg/baş/gün rasyonları girilebilmeli; hayvan sayısı × rasyon hesabı her yem kalemi için ayrı yapılmalıdır.
+
+76. Grup mevcudu veya rasyon tarihi değiştiğinde geçmiş gün tüketimleri korunmalı; değişiklik yalnızca geçerlilik tarihinden itibaren uygulanmalıdır.
+
+77. Hayvan bazlı yem modundan grup bazlı moda veya tersine geçişte geçmiş kayıtlar otomatik paylaştırılmamalı; mod değişikliği onay ve denetim kaydı oluşturmalıdır.
+
+78. Stok 1.000 kg, günlük tüketim 50 kg ise sistem 20 gün kaldığını ve tahmini bitiş tarihini doğru göstermeli; sıfır tüketimde "Tüketim planı yok" yazmalıdır.
+
+79. Bir yem için aktif rasyon ve grup sayısına göre günlük, aylık ve yıllık tüketim tahmini doğru hesaplanmalı; rasyon değiştiğinde gelecek tahminleri yenilenmeli, geçmiş tüketim maliyetleri değişmemelidir.
+
+80. Stok 14/7/3 gün eşiğine geldiğinde ilgili seviyede uyarı oluşmalı; sipariş önerisi hedef stok gününe göre doğru hesaplanmalı; sipariş verilmiş ancak teslim alınmamış ürün fiziksel stoğa eklenmemelidir.
+
+81. Yem alımı, tüketim, fire, iade ve düzeltme işlemleri stok ve finansla tutarlı çalışmalı; yem gideri satın alma anında yalnızca bir kez sayılmalıdır.
+
+82. UKON entegrasyonu İç Anadolu Bölgesi Dana Bıçak fiyatını rapor tarihi ve kaynak bilgisiyle göstermeli; sayfa erişilemezse son başarılı veri tarih etiketiyle korunmalı ve hata kaydı oluşmalıdır.
+
+83. UKON karkas TL/kg fiyatı canlı hayvan TL/kg fiyatı olarak etiketlenmemeli; %2 fire hariç ve peşin fiyat açıklaması kullanıcıya gösterilmelidir.
+
+84. Et kesim fiyatı değiştiğinde eski kesim/satış kayıtlarının fiyatı değişmemeli; işlem tarihindeki fiyatın anlık görüntüsü korunmalıdır.
+
+85. Sistem, Klasik Çiftlik, Gece, Güneş ve Doğal temaları arasında geçiş sayfa yenilenmeden çalışmalı; tercih kullanıcı bazında kalıcı olmalıdır.
+
+86. Tüm ikonlar yerel SVG olarak yüklenmeli; uçak modunda ikonlar görünmeli ve ikon/grafik için dış sunucuya istek oluşmamalıdır.
+
+87. SVG ikonlar farklı temalarda kontrastını korumalı; ekran okuyucu etiketleri bulunmalı; emoji veya rastgele ikon stilleri kullanılmamalıdır.
+
+88. Hayvan maliyet ve performans raporunda doğrudan ve paylaştırılmış maliyetler ayrılmalı; yavru satışı annenin geliri olarak yazılmamalıdır.
+
+89. İki kullanıcının aynı kaydı eşzamanlı değiştirmesi sessiz veri kaybına yol açmamalı; çakışma kullanıcıya gösterilmelidir.
+
+90. Finans/stok/süt kayıtlarında geri alma işlemi kaynak kaydı silmek yerine ters hareket üretmeli; denetim geçmişi korunmalıdır.
+
+91. Kısmi tahsilat ve ödeme doğru cari kalemlere dağıtılmalı; kalan bakiye doğru hesaplanmalıdır.
+
+92. İkiz/üçüz doğum, ölü doğum, yavru kaybı ve anne kaybı senaryoları doğru kaydedilmeli; soy ağacı ve üreme durumları tutarlı kalmalıdır.
+
+93. İlaç bekleme süresi birden fazla ilaçta ayrı izlenmeli; süt ve et için en geç bitecek aktif süre doğru uyarılmalıdır.
+
+94. 320, 360, 375 ve 390 px ekranlarda tema seçimi, SVG ikonlar, yem tabloları, rasyon girişleri ve fiyat kartlarında yatay sayfa taşması olmamalıdır.
+
+95. Her ay için: önceki aydan devreden + açılış (varsa) + süt − yem − kesinti − tahsilat + ödeme = ay sonu bakiye olmalı; her ayın ay sonu bakiyesi bir sonraki ayın devredenine kuruşu kuruşuna eşit olmalıdır (12 ay boyunca kontrol edilir).
+
+96. Açılış bakiyesi kurulumda girildiğinde ilk ayın karnesinde ayrı satır olarak görünmeli ve tüm sonraki ayların devredenine yansımalıdır; açılış bakiyesi değiştirilirse tüm devir zinciri yeniden hesaplanmalı ve değişiklik denetim kaydına yazılmalıdır.
+
+97. Kapatılmış bir aya hareket eklenmek istendiğinde işlem engellenmeli; yetkili kullanıcı gerekçe yazarak ayı yeniden açtığında sonraki ayların devredenleri otomatik yeniden hesaplanmalıdır.
+
+98. Kooperatiften tahsilat karnede gider/zarar gibi kırmızı değil, para hareketi olarak (nötr renkte) gösterilmeli; "Ayın net sonucu" yalnızca süt, yem ve kesintiden oluşmalıdır.
+
+99. Hayvan bazlı süt modunda ilaç bekleme süresindeki ineğin ölçülen sütü tanka eklenmemeli ve "ilaçlı ayrılan" miktara otomatik yazılmalıdır.
+
+100. Hayvan bazlı süt modunda 15 ineğin bir sağımı gerçek telefonda 2 dakika içinde girilebilmelidir.
+
+101. Grup bazlı yem modunda bir grubun rasyonu değiştirildiğinde Yem ekranındaki günlük tüketim, kalan gün, bitiş tarihi ve sipariş önerisi anında güncellenmelidir.
+
+102. UKON okuyucusu gerçek sayfa yapısındaki örnek bir HTML tablosundan (başlık "… Dana ve Kuzu Fiyatları (TL/KG) - 26.11.2026", satır "İç Anadolu Bölgesi \| 594,50 \| 577,00") Dana Bıçak için 594.50 değerini ve 26.11.2026 rapor tarihini doğru çıkarmalı; Kuzu sütununu okumamalı; aynı rapor tarihini ikinci kez kaydetmemeli; %25'ten büyük haftalık değişimi onaya düşürmelidir.
+
+103. UKON sayfası düzeni değiştiğinde (tablo bulunamadığında) yanlış veri kaydedilmemeli, hata kaydı açılmalı ve son başarılı fiyat "Son alınan veri" etiketiyle gösterilmeye devam etmelidir.
+
+104. Güneş temasında gövde metni kontrastı en az 7:1, diğer temalarda en az 4,5:1 olmalı (otomatik araçla ölçülür).
+
+105. Üst çubuktaki arama ile küpe numarasının son 3–4 hanesi yazılarak hayvan kartı en fazla 3 dokunuşta açılabilmelidir.
+
+106. Android APK gerçek bir Android 8+ telefonda, iOS sürümü gerçek bir iPhone'da (iOS 15+) kurulup açılmalı; kamera ile hayvan fotoğrafı çekme, internet yokken uygulamayı açma, bildirim izni isteme ve Türkçe izin metinleri çalışmalıdır.
+
+107. Uygulama içinden hesap ve veri silme talebi başlatılabilmeli (App Store kuralı); talep işletme sahibine ve platform yöneticisine iletilmeli ve denetim kaydına yazılmalıdır.
+
+108. Mobil uygulamada CSV/Excel ekstresi paylaş menüsü ile WhatsApp, e-posta veya Dosyalar'a gönderilebilmelidir.
+
+109. Uygulama güncellemesi sonrasında tema, takip modları, eşikler ve taslak formlar korunmalıdır.
+
+110. Ekstre ve devir zinciri 1.000 hareketli bir ayda 3G bağlantıda 3 saniye içinde açılmalıdır.
+
+# 35. KOOPERATİF CARİ DEVİR, AÇILIŞ BAKİYESİ VE AY KAPANIŞI
+
+Amaç: Kooperatif karnesinde her ayın gelir ve giderleri toplandığında ortaya çıkan sonucun bir sonraki aya doğru ve görünür biçimde devretmesi. Bu bölüm Bölüm 10.4 ve 23.6'yı tamamlar ve karne tablosunun düzenini belirler.
+
+## 35.1 Formül
+
+| **Satır**                | **İşaret** | **Açıklama**                                                           |
+|--------------------------|------------|------------------------------------------------------------------------|
+| A. Önceki aydan devreden | ±          | Bir önceki ayın ay sonu bakiyesi (ilk ayda 0)                          |
+| Açılış bakiyesi          | ±          | Yalnız sistemin ilk ayında; kurulumda girilen başlangıç alacak/borç    |
+| Teslim edilen süt        | \+         | Kabul edilen kg × teslimat anındaki fiyat (Bölüm 23.4)                 |
+| Kooperatiften alınan yem | −          | Torba × alım anındaki torba fiyatı (Bölüm 23.3)                        |
+| Kesintiler               | −          | Aidat, stopaj ve diğer kooperatif kesintileri                          |
+| B. Ayın net sonucu       | =          | Süt − yem − kesinti (ayın ekonomik sonucu)                             |
+| Kooperatiften tahsilat   | −          | Kooperatifin işletmeye ödediği para; alacağı azaltır                   |
+| Kooperatife ödeme        | \+         | İşletmenin kooperatife ödediği para; borcu azaltır                     |
+| Mahsup                   | ±          | Formül dışı karşılıklı kapatmalar (Bölüm 10.3)                         |
+| C. Para hareketleri      | =          | Tahsilat ve ödemeler (ve mahsuplar) toplamı                            |
+| Ay sonu bakiye           | =          | A + açılış + B + C; bir sonraki ayın "önceki aydan devreden" satırıdır |
+
+- Pozitif bakiye: kooperatiften alacak. Negatif bakiye: kooperatife borç. Sıfır: hesap kapalı.
+
+- Devreden hesabı: ayın ilk gününden önceki tüm cari hareketlerin (açılış dahil) toplamıdır. Kapanmış aylarda kapanış kaydındaki tutar kullanılır ve hareket toplamıyla eşitliği her gece kontrol edilir; fark varsa yöneticiye uyarı açılır.
+
+- Hareket tarihi: cari hareketin ayı, belge (fiş/fatura/dekont) tarihine göre belirlenir. Ör. 31 Ocak akşam sütü 1 Şubat'ta teslim edilirse teslimat Şubat hareketidir.
+
+- Yuvarlama: tutarlar kuruş hassasiyetinde (2 ondalık) saklanır; satır toplamları yuvarlanmış değerlerden değil saklanan değerlerden hesaplanır.
+
+## 35.2 Karne ekranı düzeni
+
+- Karne tablosu üç blok hâlinde gösterilir: **A. Önceki aydan devreden**, **B. Ayın net sonucu (süt − yem − kesinti)** ve **C. Para hareketleri (tahsilat ve ödemeler)**; en altta "Ay sonu bakiye (A + B + C)".
+
+- Tablonun altında yeşil zeminli bir kutu: "\[Sonraki ay\] ayına devreden: +₺106.237,85". Ana paneldeki karne özetinde de son satır "Aralık ayına devreden" biçimindedir.
+
+- Renkler: süt yeşil (+), yem ve kesinti kırmızı (−); tahsilat ve ödeme nötr/bilgi renginde gösterilir, çünkü bunlar zarar değil para hareketidir. Tahsilat satırının altında "hesabınıza yatan para; alacağı azaltır" açıklaması bulunur.
+
+- **Devir zinciri kartı:** Son 12 ayın tablosu: Ay \| Devreden \| Ay içi (B + C) \| Ay sonu \| ✓. Her satırda ay sonunun bir sonraki ayın devredenine eşit olduğu onay işaretiyle gösterilir; eşitsizlikte kırmızı ünlem ve açıklama çıkar. Ay adına dokununca o ayın karnesi açılır. Dar ekranda tablo kendi kabı içinde kayar; en önemli sütun olan "Ay sonu" görünür kalacak şekilde sütun sayısı 4'ü geçmez.
+
+- **Yıllık özet:** Karne ekranında Aylık \| Yıllık seçici; yıllık görünümde 12 ayın süt, yem, kesinti, tahsilat, ödeme toplamları ve yıl başı devreden / yıl sonu bakiye.
+
+## 35.3 Açılış bakiyesi
+
+- İlk kurulum sihirbazında (Bölüm 5, adım 5) kooperatifle mevcut alacak/borç sorulur: tutar, yön (alacak/borç), tarih ve açıklama. Bilinmiyorsa 0 girilir ve sonradan Ayarlar'dan düzeltilebilir.
+
+- Açılış bakiyesi bir cari hareket olarak (tür: açılış) ilk ayın başına yazılır, karnede ayrı satırda görünür ve sonraki tüm devredenlere yansır.
+
+- Açılış bakiyesinin değiştirilmesi yalnız işletme sahibine açıktır, gerekçe ister, denetim kaydına yazılır ve kapanmış aylar varsa onların yeniden açılmasını gerektirir.
+
+## 35.4 Ay kapanışı
+
+- Geçmiş bir ay, işletme sahibi veya yönetici tarafından "Ayı kapat" düğmesiyle kapatılabilir. Kapanışta devreden, ay net, para hareketleri ve ay sonu tutarları cooperative_month_close tablosuna anlık görüntü olarak yazılır; karnede "Kapalı ay" rozeti görünür.
+
+- Kapalı aya yeni hareket eklenemez ve mevcut hareket değiştirilemez. Düzeltme gerekiyorsa yetkili kullanıcı gerekçe yazarak ayı yeniden açar; düzeltme yapılır, ay yeniden kapatılır ve sonraki ayların devredenleri otomatik yeniden hesaplanır. Tüm adımlar denetim kaydına yazılır.
+
+- Kooperatif ekstresiyle mutabakat (Bölüm 10.5) ayı kapatmadan önce önerilir; mutabakat farkı varsa kapanış ekranı farkı gösterir ve onay ister.
+
+- Ay kapanışı isteğe bağlıdır; kapanmamış aylar da doğru devreder. Kapanış, geçmişin yanlışlıkla değişmesini önlemek içindir.
+
+## 35.5 Dışa aktarma
+
+- Aylık ekstre ve yıllık karne CSV (noktalı virgül ayraçlı, Türkçe ondalık) ve Excel olarak alınır; her dosyanın ilk satırı devreden, son satırı ay sonu bakiyedir. Mobil uygulamada dosya paylaş menüsüyle gönderilir (Bölüm 37).
+
+# 36. KULLANILABİLİRLİK İLKELERİ VE ÖNERİLER
+
+Uygulama ahırda, tek elle, eldivenle ve güneş altında kullanılacağı için Bölüm 4'teki kurallara ek olarak aşağıdaki özellikler benimsenmiştir. "Aşama" sütunu Bölüm 32 ile uyumludur.
+
+| **Özellik**                                  | **Ne işe yarar**                                                                | **Aşama** |
+|----------------------------------------------|---------------------------------------------------------------------------------|-----------|
+| Üst çubukta hayvan arama                     | Küpe numarasının son haneleri veya isimle her ekrandan 3 dokunuşta hayvan kartı | 1A        |
+| Hızlı işlemler (+) ve ana panel kısa yolları | Süt gir, Yem gir, Fiyat gir, Ekstre, Tohumlama, Doğum tek dokunuşla             | 1A        |
+| Son değer önerisi ve varsayılanlar           | Dünkü süt, son kullanılan boğa, son yem ve torba fiyatı hazır gelir             | 1A        |
+| Geri al bildirimi (5 sn)                     | Yanlış kaydı ters kayıtla anında geri alma                                      | 1A        |
+| Tema seçimi ve yazı boyutu                   | Gece sağımında Gece, güneş altında Güneş teması; büyük yazı                     | 1A        |
+| Uyarıdan doğrudan işlem                      | Gebelik kontrolü, ilaç uygulandı, kuruya çıkar, sipariş ver uyarı kartında      | 1B        |
+| Sağım sırasına göre süt listesi              | Hayvan bazlı modda sırayla hızlı giriş, otomatik sonraki alan                   | 1A        |
+| Mod değişikliği öncesi etki paneli           | Kullanıcı neyin değişeceğini görerek onaylar                                    | 1A        |
+| Haptik geri bildirim                         | Kaydet ve hata durumunda kısa titreşim (mobil uygulama)                         | 1C        |
+| Paylaş menüsüyle ekstre                      | Karneyi WhatsApp veya e-postayla gönderme                                       | 1C        |
+| Bildirimden doğrudan işlem                   | "Gebelik kontrolü" bildiriminde Gebe / Gebe değil düğmeleri                     | 2         |
+| Küpe barkod/QR ve RFID okuma                 | Kamerayla veya RFID okuyucuyla hayvanı bulma                                    | 2         |
+| Ana ekran widget'ı                           | Bugünkü süt, tank ve kritik uyarılar telefon ana ekranında                      | 2         |
+| Sesli sayı girişi (isteğe bağlı)             | "Sabah on iki buçuk" gibi sesli giriş; her zaman ekranda onay                   | 2         |
+| Tablet yatay düzen                           | Sol menü + iki sütunlu içerik; sağım odasında tablet kullanımı                  | 2         |
+
+- Her yeni ekran için Bölüm 4.11'deki gibi hedef süre ve en fazla dokunuş sayısı belirlenir ve sahada test edilir.
+
+- Kullanıcıya bilmediği veri zorla sorulmaz; isteğe bağlı alanlar "Ayrıntı ekle" altında durur.
+
+- Önemli rakamlar (bakiye, süt litre, kalan gün) her zaman büyük, birimli ve tarihlidir; tahmin olan her değer "tahmin" etiketi taşır.
+
+# 37. MOBİL UYGULAMA: ANDROID (APK/AAB) VE iOS
+
+> **Zamanlama (3.6):** Bu bölüm, Bölüm 39'daki web sürümü canlıya alındıktan ve geçiş ölçütleri sağlandıktan sonra uygulanır. Web sürümü geliştirilirken bu bölümdeki kurallar (eklentiye uygun soyut katman, izin metinleri, sürüm numarası) şimdiden dikkate alınır.
+
+Nihai ürün Android ve iOS mağaza uygulamasıdır. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden yapılmaya devam eder; uygulama ekranları prototiple aynı yerleşim, metin ve davranışta olmalıdır. Prototip sunucuya bağlanmaz ve örnek veri kullanır; gerçek uygulama Bölüm 3'teki altyapıya bağlıdır.
+
+## 37.1 Teknoloji kararı
+
+- **Capacitor** kullanılır: React + TypeScript web uygulaması aynı kod tabanıyla Android ve iOS yerel kabuğuna paketlenir. Gerekçe: HTML prototipten uygulamaya geçiş en kısa yoldur, tek kod tabanı web/PWA ve iki mobil platformu birlikte sürdürür, yerel özelliklere (kamera, dosya, bildirim) eklentilerle erişilir.
+
+- Alternatif React Native/Expo yalnızca performans ölçümleri Capacitor ile hedeflere (Bölüm 4.10) ulaşılamadığını gösterirse ve işletme sahibi onaylarsa değerlendirilir.
+
+- Desteklenen en düşük sürümler: Android 8.0 (API 26) ve güncel Android System WebView; iOS 15. Daha eski cihazlarda uygulama açılışta güncelleme gerektiğini Türkçe olarak bildirir. Web/PWA için tarayıcı hedefi Bölüm 23.10'daki gibidir.
+
+## 37.2 Yerel özellikler (Capacitor eklentileri)
+
+| **İhtiyaç**                   | **Eklenti / yöntem**                                  | **Not**                                                          |
+|-------------------------------|-------------------------------------------------------|------------------------------------------------------------------|
+| Hayvan fotoğrafı, makbuz      | Camera + Filesystem                                   | Yükleme öncesi 1600 px'e küçültme (Bölüm 3.2)                    |
+| Ekstre ve rapor paylaşma      | Share + Filesystem                                    | CSV/Excel/PDF dosyası paylaş menüsüyle                           |
+| Bildirimler                   | Push Notifications (FCM / APNs) + Local Notifications | İzin metni Türkçe; izin verilmezse uygulama içi bildirim merkezi |
+| İnternetsiz çalışma           | Network + SQLite veya IndexedDB kuyruğu               | Bölüm 3.3; çakışma çözümü ve idempotent gönderim                 |
+| Ayarlar ve tema               | Preferences                                           | Tema, yazı boyutu, son seçimler                                  |
+| Durum çubuğu ve açılış ekranı | StatusBar + SplashScreen                              | Tema rengine uyum                                                |
+| Haptik                        | Haptics                                               | Kaydet/hata titreşimi                                            |
+| Küpe/QR okuma (Aşama 2)       | Barcode scanning eklentisi                            | Kamera izni                                                      |
+| Uygulama içi bağlantılar      | App (deep link)                                       | Bildirimden ilgili hayvan/işlem ekranına                         |
+
+## 37.3 Derleme, imzalama ve dağıtım
+
+- Android: test için imzalı APK (dosya olarak telefona kurulur), Play Store için imzalı AAB. İmza anahtarı (keystore) güvenli kasada saklanır, kaybı uygulamanın güncellenememesi demektir.
+
+- iOS: Apple Developer hesabı gerekir; derleme Xcode (macOS) veya bulut derleme hizmetiyle yapılır; test TestFlight ile, yayın App Store ile.
+
+- Ortamlar: geliştirme, test ve canlı için ayrı sunucu adresleri; mobil derlemede hangi ortama bağlanıldığı ayarlar ekranında küçük yazıyla görünür (canlı dışında).
+
+- Sürüm numarası ve değişiklik notu her derlemede güncellenir (Bölüm 33). Web katmanı güncellemesi mağaza kurallarına uygun olduğu sürece yeniden yayın gerektirmeyen yöntemle de dağıtılabilir; veritabanı şeması değiştiren sürümler mağaza sürümüyle birlikte yayınlanır.
+
+## 37.4 Mağaza ve yasal gereksinimler
+
+- Gizlilik politikası ve KVKK aydınlatma metni uygulama içinden ve mağaza sayfasından erişilebilir olmalıdır.
+
+- Play Store "Veri güvenliği" formu ve App Store "Gizlilik etiketleri" toplanan verilere (konum toplanmıyorsa belirtilerek, fotoğraf, ad, e-posta) göre doldurulur.
+
+- Uygulama içinden hesap silme talebi başlatılabilmelidir (Apple zorunluluğu); silme talebi işletme verisinin sahipliği kurallarına göre işlenir (işletme sahibi hesabı silinirken işletme verisinin dışa aktarılması önerilir).
+
+- Kamera, bildirim ve dosya izinlerinin her biri için Türkçe, ne için istendiğini açıklayan izin metinleri bulunur; izin reddedilirse uygulama çalışmaya devam eder ve ilgili özelliği nasıl açacağını anlatır.
+
+- UKON gibi dış kaynak verileri kaynak adıyla gösterilir; uygulama bu kurumlarla bağlantılıymış gibi sunulmaz.
+
+## 37.5 HTML prototip ile uyum
+
+- HTML prototip, ekran yerleşimi, metinler, renkler (4 tema), ikonlar ve iş akışları için onaylı görsel referanstır. Her uygulama ekranı geliştirildiğinde prototiple yan yana karşılaştırılır; fark varsa ya uygulama düzeltilir ya da prototip güncellenip işletme sahibine onaylatılır.
+
+- Prototipteki örnek veriler ve hesap kuralları (devir zinciri, stok tahmini, hayvan bazlı süt özeti) birim testlerinde örnek giriş/çıkış olarak kullanılabilir.
+
+# 38. GELİŞTİRME ARACINA GÜNCELLENMİŞ SON TALİMAT
+
+Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yalnızca son eklenen bölümleri uygulayıp eski modülleri atlama. Önce 1–40. bölümleri analiz et; aynı konudaki hükümleri ilgili modül altında grupla ve çapraz referansları (yeşil kutular) koru. Eski gereksinimlerden hiçbir alanı, ekranı, raporu, hesaplamayı, iş akışını veya kabul testini izinsiz kaldırma.
+
+- **İlk çıktı:** çelişki ve bağımlılık matrisi; veri modeli/ER diyagramı (Bölüm 30.1 dahil); yetki matrisi; merkezi hesaplama kataloğu (formüller ve örnek giriş/çıkış); Bölüm 32'ye göre aşama planı; ekran akışları; test stratejisi (1–126 numaralı testlerin otomatik/manuel ayrımı).
+
+- **İkinci çıktı:** Süt takip yöntemi ve Yem takip yöntemi için birbirinden bağımsız kurulum ekranları, her iki modun ekran taslakları ve veri modeli farkları.
+
+- **Üçüncü çıktı:** tasarım sistemi; 4 tema + Sistem belirteç dosyası (Bölüm 31.1); SVG ikon kataloğu; tema önizlemeleri; 320–430 px telefon, tablet ve masaüstü düzenleri.
+
+- **Dördüncü çıktı:** Web sitesi canlıya alma planı (alan adı, barındırma, HTTPS, giriş ve şifre sıfırlama, yedekleme, izleme; Bölüm 39) ve gerçek veri içe aktarma şablonları (Bölüm 40). Capacitor iskeleti ve Android/iOS derleme adımları web sürümü oturduktan sonra (Bölüm 37).
+
+- **Beşinci çıktı:** modülleri gerçek veritabanına bağlı, çalışan şekilde aşamalı geliştir. Statik demo ekranı, çalışmayan buton, sahte grafik veya sabit fiyat kullanma. UKON okuyucusunu sayfanın güncel yapısını doğruladıktan sonra yaz (Bölüm 27).
+
+- Her aşama sonunda tamamlananlar, eksikler, bilinen hatalar, çalıştırılan ve başarısız testler, migration değişiklikleri, güvenlik kontrolleri, gerçek telefonda deneme sonuçları ve sonraki aşama onayını raporla.
+
+- İşletme sahibinin onayı olmadan kapsam daraltma, modül silme, veri alanı kaldırma, varsayılan takip modunu değiştirme veya eski kayıtları dönüştürme.
+
+- Ürün; profesyonel bir tarım teknolojisi şirketinin yıllardır geliştirdiği ticari yazılım kalitesinde, ancak çiftçinin günlük kullanımında son derece hızlı ve anlaşılır olmalıdır.
+
+# 39. YAYIN SIRASI: ÖNCE ÇEVRİMİÇİ WEB SİTESİ, SONRA MOBİL UYGULAMA
+
+Ürün ilk olarak internet tarayıcısından açılan, kullanıcı hesabıyla giriş yapılan bir web sitesi olarak yayınlanır. Aynı site telefonda "Ana ekrana ekle" ile uygulama gibi açılır (PWA). Gerçek veriler yüklenip sistem günlük kullanımda oturduktan sonra aynı koddan Android ve iOS uygulaması üretilir (Bölüm 37).
+
+> **Gerekçe:** Web sürümünde güncellemeler anında herkese ulaşır, mağaza onayı beklenmez; hatalar gerçek veriyle hızlı düzeltilir; telefon, tablet ve bilgisayardan aynı hesapla girilir. Mobil uygulama ancak web sürümü doğrulandıktan sonra yapılırsa mağaza süreci tek seferde ve sorunsuz geçer. Kod tabanı aynı olduğu için iş tekrarlanmaz.
+
+## 39.1 Altyapı ve barındırma
+
+- Ön yüz (React + TypeScript, Vite ile derlenmiş statik dosyalar) bir statik barındırma hizmetinde (ör. Vercel, Netlify veya Cloudflare Pages) yayınlanır; arka uç Supabase'dir (veritabanı, kimlik doğrulama, dosya depolama, zamanlanmış işler).
+
+- Supabase projesi KVKK açısından Türkiye'ye yakın bir veri merkezi bölgesinde (ör. AB/Frankfurt) açılır; bölge seçimi ve yurt dışına veri aktarımı aydınlatma metninde belirtilir.
+
+- İşletmeye ait bir alan adı (ör. sonradan seçilecek marka adıyla .com.tr veya .com) alınır; tüm trafik HTTPS üzerindendir; HTTP isteği HTTPS'e yönlendirilir.
+
+- Üç ortam ayrılır: geliştirme, test (örnek verili) ve canlı. Canlı ortama yalnızca test ortamında denenmiş sürüm çıkar (Bölüm 33).
+
+- Başlangıçta sağlayıcıların ücretsiz veya giriş seviyesi planları yeterli olabilir; günlük otomatik yedekleme ve geri yükleme gerektiği için canlı veride yedeklemeyi içeren plan seçilir. Güncel fiyat ve limitler sağlayıcıların kendi sayfalarından kontrol edilir.
+
+- Hata ve performans izleme (ör. hata kayıt servisi ve basit çalışma süresi izleme) canlıya almadan önce kurulur; hassas veriler izleme kayıtlarına yazılmaz.
+
+## 39.2 Hesap ve giriş
+
+- **Kayıt yoktur:** Siteye dışarıdan kayıt olunmaz. İlk hesabı (işletme sahibi) platform kurulumunda geliştirici açar; diğer kullanıcıları işletme sahibi Ayarlar \> Kullanıcılar'dan e-posta ve geçici şifreyle açar (Bölüm 2.1). Kullanıcı ilk girişte şifresini değiştirir.
+
+- **Giriş ekranı:** uygulama adı ve işletme adı, e-posta ve şifre alanları, "Bu cihazda oturumum açık kalsın" seçeneği, "Giriş yap" ve "Şifremi unuttum". Hata mesajları Türkçe ve ne yapılacağını söyler; e-postanın kayıtlı olup olmadığı hata mesajından anlaşılmaz.
+
+- **Şifre kuralları:** en az 8 karakter; sık kullanılan şifreler reddedilir; şifre açık metin saklanmaz (Supabase Auth). Art arda 5 hatalı denemeden sonra kısa süreli bekletme uygulanır.
+
+- **Şifremi unuttum:** e-postaya tek kullanımlık, 1 saat geçerli yenileme bağlantısı gönderilir. E-posta gönderimi için alan adına bağlı gönderici adresi ve SPF/DKIM ayarları yapılır.
+
+- **Oturum:** "açık kalsın" seçiliyse oturum 30 gün, seçili değilse tarayıcı kapanınca biter. Kullanıcı Ayarlar'dan açık oturumlarını (cihaz ve son kullanım) görür ve kapatabilir; işletme sahibi bir kullanıcının tüm oturumlarını kapatabilir ve hesabını pasifleştirebilir.
+
+- İsteğe bağlı iki adımlı doğrulama (e-posta kodu veya doğrulama uygulaması) işletme sahibi hesabı için önerilir; Aşama 2'de zorunlu hâle getirilebilir.
+
+- Yetkiler yalnız menü gizleyerek değil, veritabanı (RLS) düzeyinde uygulanır; giriş yapmamış kullanıcı hiçbir veriye erişemez (Bölüm 2.2, 3.2).
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Giriş: **"E-posta veya kullanıcı adı"** + şifre. Kayıt her zaman e-postayla yapılır; kullanıcı adı sonradan Ayarlar \> Hesap'tan belirlenir (3–30 karakter; küçük harf, rakam, nokta, alt çizgi; benzersiz). Kullanıcı adıyla girişte veritabanındaki güvenli fonksiyon (kullanici_eposta) şifre doğruysa e-postayı döndürür, sonra normal giriş yapılır. "Şifremi unuttum" e-postaya sıfırlama bağlantısı gönderir. (20261206000001_kullanici_adi.sql)
+
+- **Sıradaki iş:** Kullanıcının kendi kendine e-postayla kayıt olması ve ardından genişletilmiş kurulum sihirbazı (Bölüm 5, Sürüm 3.8 kutusu).
+
+## 39.3 Telefonda kullanım (PWA)
+
+- Site, telefonda tarayıcı menüsünden "Ana ekrana ekle" ile uygulama gibi açılır: kendi simgesi (uygulama adıyla), tam ekran görünüm, tema rengine uygun durum çubuğu.
+
+- Uygulama kabuğu, ikonlar, yazı tipi ve grafik kodu önbelleğe alınır; internet yokken ekran açılır ve "Çevrimdışı" şeridi gösterilir (Bölüm 3.3, 23.10). Çevrimdışı kayıt kuyruğu Aşama 2'dedir.
+
+- Yeni sürüm yayınlandığında kullanıcıya "Yeni sürüm hazır • Yenile" bildirimi gösterilir; yarım kalmış form taslakları yenilemede kaybolmaz.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Canlı adres: **https://ciftlik-eta.vercel.app** (ileride özel alan adı). Telefonda tarayıcıdan açılıp ana ekrana eklenebilir.
+
+## 39.4 Canlıya alma kontrol listesi
+
+- Alan adı, HTTPS ve e-posta gönderimi çalışıyor; şifre sıfırlama e-postası gerçek adrese ulaşıyor.
+
+- RLS politikaları gerçek rollerle test edildi (sahip, yönetici, sınırlı personel); başka işletmenin verisine erişim denemesi reddediliyor.
+
+- Günlük yedekleme açık ve bir geri yükleme denemesi yapıldı (Bölüm 33).
+
+- Gizlilik politikası, KVKK aydınlatma metni ve kullanım koşulları sitede yayınlandı.
+
+- Gerçek veriler içe aktarıldı ve işletme sahibi tarafından kontrol edildi (Bölüm 40); örnek veriler temizlendi.
+
+- Bölüm 22 ve 34'teki testlerin otomatik olanları geçti; Bölüm 4.11 saha testi telefonda yapıldı.
+
+> **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Veritabanı değişikliği yayın yöntemi: SQL dosyası GitHub'daki supabase/migrations klasöründen açılır, içeriği Supabase \> SQL Editor'e yapıştırılıp çalıştırılır ("Success" görülmeli). Önyüz bu SQL'den önce de çalışacak şekilde yazılır.
+
+## 39.5 Mobil uygulamaya geçiş ölçütleri
+
+- Web sürümü gerçek verilerle en az 4 hafta günlük kullanıldı; son 2 haftada veri kaybı veya yanlış hesap hatası çıkmadı.
+
+- Kooperatif karnesi en az bir ay için kooperatifin ekstresiyle karşılaştırıldı ve tuttu (Bölüm 10.5, 35).
+
+- İşletme sahibi web sürümünü onayladı ve mobilde gerekli yerel özellikleri (bildirim, kamera, küpe okuma vb.) önceliklendirdi.
+
+- Bu ölçütler sağlandığında Bölüm 37 uygulanır: önce Android APK ile iç test, sonra Play Store ve App Store yayını.
+
+# 40. ÖRNEK VERİLER, GEÇİCİ ADLAR VE GERÇEK VERİ GİRİŞİ
+
+Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalışır. İşletme sahibi gerçek verilerini en sonda, canlıya almadan önce girecektir. Bu bölüm geçiş kurallarını tanımlar ve Bölüm 19.2'yi tamamlar.
+
+## 40.1 Geçici adlar
+
+- Uygulama adı **Agrovia** sabittir (platform markası; yalnız platform yöneticisi değiştirebilir). İşletme adı (örnek: "Yeşilova Çiftliği") Ayarlar \> Uygulama ve işletme bölümünden değiştirilir ve "örnek" rozetiyle gösterilir.
+
+- **Logo kullanımı:** Tam logo (amblem + "Agrovia" yazısı + slogan) giriş ekranında; kare amblem (inek, yaprak, ahır) üst çubukta, tarayıcı sekmesinde ve telefon simgesinde kullanılır. Simge boyutları: 48, 180, 192 ve 512 px ile kenar boşluklu "maskable" 512 px. Logo beyaz zemin için tasarlandığından koyu temalarda beyaz bir plaka üzerinde gösterilir. Logo dosyaları uygulama paketindedir; internetten indirilmez.
+
+- Uygulama adı platform düzeyindedir (tüm işletmeler için marka adı; platform yöneticisi değiştirir); işletme adı her işletmenin kendi alanıdır (işletme sahibi değiştirir). İlk sürümde tek işletme olduğu için ikisi de işletme sahibinin Ayarlar ekranında görünür.
+
+- Hiçbir ekran, e-posta şablonu, dosya adı veya kod parçası bu adları sabit yazmaz; tümü ayarlardan okunur. Ad değişikliği denetim kaydına yazılır ve PWA simge adı bir sonraki yüklemede güncellenir.
+
+## 40.2 Örnek veriler
+
+- Örnek veri seti, ilk işletme senaryosunu yansıtır: 20+ hayvan (inek, düve, tosun, dana, buzağı), 13 aylık süt ve kooperatif hareketleri, yem stokları ve fiyat geçmişi, örnek rasyonlar ve örnek kooperatif açılış bakiyesi. Her örnek kayıt is_demo işaretlidir ve ekranda "Deneme modu" etiketi görünür.
+
+- Örnek değerler (rasyon miktarları, fiyatlar, açılış bakiyesi, stok eşikleri) yalnızca görünümü ve hesapları denemek içindir; tavsiye niteliği taşımaz ve gerçek veriyle karıştırılmaz.
+
+- Örnek veriler test ortamında her zaman bulunur; canlı ortamda yalnızca işletme sahibi isterse yüklenir ve tek düğmeyle temizlenir (Bölüm 19.2).
+
+## 40.3 Gerçek veri girişi (en son)
+
+- **Sıra:** (1) Ayarlar: işletme adı, kullanıcılar, takip modları, kg/L katsayısı, tank kapasitesi, stok eşikleri; (2) kooperatif açılış bakiyesi ve güncel süt/yem fiyatları; (3) yem kartları ve mevcut stoklar; (4) hayvanlar (anne-baba bağlarıyla); (5) devam eden gebelik, tedavi ve bekleme süreleri; (6) rasyonlar; (7) isteğe bağlı geçmiş süt ve kooperatif hareketleri.
+
+- **Toplu içe aktarma:** Her adım için indirilebilir Excel/CSV şablonu bulunur (hayvanlar, yem stokları, fiyatlar, geçmiş süt, kooperatif hareketleri). Şablonda zorunlu sütunlar, örnek satır ve açıklama vardır; Türkçe ondalık ve tarih biçimi kabul edilir.
+
+- **Ön izleme ve doğrulama:** Dosya yüklenince kayıtlar önce ön izleme tablosunda gösterilir; hatalı satırlar (eksik küpe no, tekrar eden küpe, geçersiz tarih, anne yaş tutarsızlığı) satır numarası ve sade Türkçe açıklamayla listelenir. Kullanıcı hataları düzeltmeden veya o satırları hariç tutmadan içe aktarma yapılmaz.
+
+- İçe aktarma tek işlemde (transaction) yapılır; yarıda kalırsa hiçbir kayıt yazılmaz. Her içe aktarma bir toplu iş kimliği taşır ve gerekirse bütünüyle geri alınabilir (ters kayıtla).
+
+- Gerçek veri girildikten sonra örnek veriler "Demo verilerini temizle" ile silinir; temizleme yalnızca is_demo işaretli kayıtları etkiler ve öncesinde etkilenecek kayıt sayıları gösterilip onay alınır.
+
+- Elle giriş her zaman mümkündür; içe aktarma zorunlu değildir.
+
+## 40.4 Sürüm 3.6 ek testleri
+
+111. İşletme adı Ayarlar'dan değiştirildiğinde giriş ekranı, üst çubuk, sekme başlığı, karne başlığı, dışa aktarılan dosya adları ve e-posta şablonları yeni adı göstermeli; uygulama adı (Agrovia) ve logo her yerde tek marka sabitinden gelmeli, hiçbir yerde eski bir ad sabit kalmamalıdır.
+
+112. Dışarıdan kayıt olma sayfası bulunmamalı; yalnızca işletme sahibinin açtığı hesapla giriş yapılabilmelidir.
+
+113. Yanlış şifreyle 5 denemeden sonra kısa süreli bekletme uygulanmalı; hata mesajı e-postanın kayıtlı olup olmadığını belli etmemelidir.
+
+114. Şifremi unuttum bağlantısı 1 saat sonra ve bir kez kullanıldıktan sonra geçersiz olmalıdır.
+
+115. "Oturumum açık kalsın" seçilmediğinde tarayıcı kapatılınca oturum bitmeli; seçildiğinde 30 gün sürmeli; işletme sahibi bir kullanıcının oturumlarını kapatabilmelidir.
+
+116. Giriş yapmamış bir istek doğrudan veritabanı veya API üzerinden hiçbir işletme verisine erişememelidir.
+
+117. Site HTTP ile açılmaya çalışıldığında HTTPS'e yönlenmeli; telefonda "Ana ekrana ekle" ile uygulama adıyla simge oluşmalıdır.
+
+118. Yeni sürüm yayınlandığında açık oturumlarda "Yeni sürüm hazır" bildirimi çıkmalı ve yenilemede form taslakları korunmalıdır.
+
+119. Hayvan içe aktarma şablonunda tekrar eden küpe numarası, geçersiz tarih ve yavrudan küçük anne satırları ön izlemede hata olarak gösterilmeli ve içe aktarılmamalıdır.
+
+120. İçe aktarma ortasında hata oluşursa hiçbir kayıt yazılmamalı; tamamlanan bir içe aktarma toplu iş kimliğiyle bütünüyle geri alınabilmelidir.
+
+121. Demo verilerini temizle yalnızca is_demo işaretli kayıtları silmeli; gerçek kayıtlar ve bunlara bağlı hesaplar (devir zinciri, stok) değişmemelidir.
+
+122. Gerçek veri içe aktarıldıktan sonra kooperatif açılış bakiyesi ve devir zinciri yeniden hesaplanmalı ve 95 numaralı test koşulunu sağlamalıdır.
+
+123. Canlı ortamda günlük yedekten test ortamına geri yükleme denemesi başarılı olmalı ve sonuç raporlanmalıdır.
+
+124. Test ortamı ile canlı ortamın verileri birbirine karışmamalı; ekranda hangi ortamda olunduğu (canlı dışı) görünmelidir.
+
+125. Gizlilik politikası, KVKK aydınlatma metni ve kullanım koşulları giriş ekranından erişilebilir olmalıdır.
+
+126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
+
+# 41. SÜRÜM 3.8 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+
+Bu bölüm, 3 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
+
+## 41.1 Çalışan modüller
+
+| **Modül**                     | **Durum** | **Nerede / not**                                                                                              |
+|-------------------------------|-----------|---------------------------------------------------------------------------------------------------------------|
+| Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; kayıt e-postayla                                                         |
+| İlk kurulum sihirbazı         | Çalışıyor | İşletme adı + konum; Ayarlar'dan düzenlenir                                                                   |
+| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti |
+| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam), tank, tankı teslim et, grafik                                                  |
+| Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                       |
+| Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                          |
+| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                            |
+| Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                           |
+| Hava durumu                   | Çalışıyor | Open-Meteo; 7 gün; hayvancılık önerileri                                                                      |
+| Temalar                       | Çalışıyor | Sistem, Klasik Çiftlik, Gece, Güneş, Doğal, Yeşil Vadi (havaya göre değişen sahne)                            |
+| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                 |
+
+## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
+
+- **1.** 20261202000001_temel_sema.sql – işletme, üyelik, roller, hayvan, süt, kooperatif, fiyat, stok tabloları ve RLS
+
+- **2.** 20261203000001_sut_teslimat_tank.sql – tank ve teslimat
+
+- **3.** 20261204000001_hayvan_foto.sql – hayvan fotoğrafı deposu
+
+- **4.** 20261205000001_yem.sql – yem alımı/sayım/iptal, kooperatif carisine otomatik borç, günlük tüketim (yem_tuketim_isle), rasyon (rasyon_kaydet)
+
+- **5.** 20261206000001_kullanici_adi.sql – kullanıcı adları, giriş denemesi sınırı, kullanici_eposta
+
+- **6.** 20261207000001_finans.sql – cari iptal kuralları, ay kapatma (koop_ay_kapat) ve yeniden açma (koop_ay_ac)
+
+- **7.** 20261208000001_kurulum.sql – işletme konumu ve kurulum durumu
+
+Hepsi canlı veritabanında çalıştırıldı. Test dosyası supabase/tests/rls_testleri.sql: 21 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans).
+
+## 41.3 Sıradaki işler (öncelik sırasıyla)
+
+- **1.** Kendi kendine e-postayla kayıt + genişletilmiş kurulum sihirbazı (tank kapasitesi, hayvan sayısı/grupları, takip yöntemleri, kooperatif, açılış bakiyesi).
+
+- **2.** İşletme sahibinin personel için kullanıcı adı + şifreli hesap açması.
+
+- **3.** UKON dana bıçak fiyatının otomatik çekilmesi (Bölüm 27; sunucu tarafında haftalık).
+
+- **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
+
+- **5.** Hayvan bazlı süt girişi (Bölüm 25.2).
+
+- **6.** Özel alan adı.
+
+- **7.** Gerçek verilerle en az 4 hafta kullanımın ardından Android/iOS uygulaması (Capacitor, Bölüm 37).
+
+## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
+
+- İşletme sahibiyle her zaman sade Türkçe ve adım adım konuşulur.
+
+- Gizli anahtar ve şifreler hiçbir zaman istenmez, yazılmaz, depoya konmaz.
+
+- Her değişiklik test edilir (birim, veritabanı, tarayıcı) ve GitHub'a gönderilir; Vercel otomatik yayınlar.
+
+- Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
+
+# SÜRÜM 3.8 KAPSAM KORUMA KURALI
+
+Sürüm 3.8, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5, 3.6, 3.7 ve 3.8 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+
+# ÜRÜNÜN BAŞARI TANIMI
+
+Bu proje başarılı sayılabilmesi için yalnızca güzel görünen ekranlar üretmemelidir. İlk işletmede üç kullanıcının aynı verileri güvenle kullanabildiği; süt, kooperatif, finans, hayvan, üreme, sağlık ve yem kayıtlarının birbirine doğru bağlandığı; hesaplamaların denetlenebildiği ve verilerin kalıcı olduğu çalışan bir sistem ortaya çıkmalıdır.
+
+İlk sürümün odağı: 20 hayvanlık gerçek işletmede günlük kullanıma hazır, sade ve güvenilir bir ürün. Uzun vadeli hedef: farklı çiftliklerin kendi verileriyle kullanabileceği, abonelikle sunulan ticari hayvancılık yönetim platformu.
