@@ -42,7 +42,7 @@ const GELIS = typeof window !== 'undefined' && /type=(invite|recovery)/.test(win
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [isletmeAdi, setI] = useState(() => store.get('farmName', 'Yeşilova Çiftliği'));
-  const [skin, setSkinS] = useState<Skin>(() => store.get('skin', 'sistem'));
+  const [skin, setSkinS] = useState<Skin>(() => store.get('skin', 'klasik'));
   const [yazi, setYaziS] = useState<YaziBoyutu>(() => store.get('yazi', 'normal'));
   const [sutMod, setSut] = useState<SutMod>(() => store.get('sutMod', 'tank'));
   const [yemMod, setYem] = useState<YemMod>(() => store.get('yemMod', 'grup'));

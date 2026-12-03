@@ -9,6 +9,11 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Agrovia</title>
     <meta name="description" content="Agrovia – Akıllı Çiftlik Yönetim Platformu" />
+    <script>
+      // Tema ilk çizimden önce uygulanır (açılışta renk sıçraması olmasın). Varsayılan: Klasik Çiftlik; "Sistem" seçilirse cihaz ayarı izlenir.
+      try { var t = JSON.parse(localStorage.getItem('agrovia_skin') || '"klasik"'); if (t !== 'sistem') document.documentElement.setAttribute('data-skin', t); }
+      catch (e) { document.documentElement.setAttribute('data-skin', 'klasik'); }
+    </script>
   </head>
   <body>
     <noscript><div style="padding:16px;font:16px/1.5 system-ui,sans-serif">Bu site JavaScript ile çalışır. Lütfen Chrome veya Safari ile açın.</div></noscript>
