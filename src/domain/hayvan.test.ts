@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kategori, uremeBilgi } from './hayvan';
+import { isimAnahtar, kategori, kupeAnahtar, uremeBilgi } from './hayvan';
 import type { Hayvan } from './types';
 import { addDays } from '../lib/format';
 
@@ -29,5 +29,18 @@ describe('üreme (Bölüm 15)', () => {
   it('tohumlamadan 20 gün sonra tekrar kızgınlık penceresi', () => {
     const u = uremeBilgi(h(1500, 'D', { sonDogum: addDays(ref, -150), ureme: { d: 'tohum', t: addDays(ref, -20), n: 1 } }), ref);
     expect(u?.durum === 'Tohumlandı' && u.tekrar).toBe(true);
+  });
+});
+
+describe('aynı isim / küpe kontrolü', () => {
+  it('Türkçe harf ve büyük-küçük farkı aynı isim sayılır', () => {
+    expect(isimAnahtar(' SARIKIZ ')).toBe(isimAnahtar('Sarıkız'));
+    expect(isimAnahtar('Sarikiz')).toBe(isimAnahtar('Sarıkız'));
+    expect(isimAnahtar('Şimşek')).toBe(isimAnahtar('simsek'));
+    expect(isimAnahtar('Duman')).not.toBe(isimAnahtar('Dumanlı'));
+  });
+  it('küpede boşluk, tire ve harf büyüklüğü farkı aynı küpe sayılır', () => {
+    expect(kupeAnahtar('tr34-0001')).toBe(kupeAnahtar('TR34 0001'));
+    expect(kupeAnahtar('TR34 0002')).not.toBe(kupeAnahtar('TR34 002'));
   });
 });

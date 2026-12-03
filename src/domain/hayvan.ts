@@ -6,8 +6,9 @@ export const UREME_AYAR = { tohumYasAy: 15, kontrolGun: 40, gebelik: 283, kuruOn
 
 /** Küpe karşılaştırması: boşluk, tire, nokta ve büyük/küçük harf farkı yok sayılır ("TR34 0001" = "tr34-0001") */
 export const kupeAnahtar = (s: string) => s.replace(/[ıiİ]/g, 'I').toUpperCase().replace(/[\s\-_./]/g, '');
-/** İsim karşılaştırması: baştaki/sondaki ve çift boşluklar, büyük/küçük harf yok sayılır */
-export const isimAnahtar = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+/** İsim karşılaştırması: boşluklar, büyük/küçük harf ve Türkçe harf farkı (ı/i, ş/s, ğ/g, ü/u, ö/o, ç/c) yok sayılır: "Sarikiz" = "Sarıkız" */
+export const isimAnahtar = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR')
+  .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
 
 export const yasGun = (a: Hayvan, ref = today()) => diffDays(a.dob, ref);
 
