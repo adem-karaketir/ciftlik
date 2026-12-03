@@ -1,0 +1,180 @@
+/**
+ * Yazma işlemleri (Aşama 3a). Supabase bağlıysa veritabanına yazar; deneme modunda bellekteki veriyi günceller.
+ * Her işlem hata yoksa null, varsa kullanıcıya gösterilecek Türkçe mesaj döndürür.
+ */
+import { supabase } from '../lib/supabase';
+import { isoD, today, addDays } from '../lib/format';
+import { hayvanTuret, type Veri } from './kaynak';
+import type { Cinsiyet, Hayvan, SutGun, UremeOlayTuru, YasamDurumu } from '../domain/types';
+
+export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
+export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number }
+export interface HayvanGirdi {
+  kupe: string; kupeGecici: boolean; isim: string; cins: Cinsiyet; dob: Date; dogumTahmini: boolean; irk: string;
+  giris: 'İşletmede doğdu' | 'Satın alındı'; anne?: string; amac?: 'Süt' | 'Besi' | 'Damızlık'; lakt?: 'Sağmal' | 'Kuru'; notlar?: string; kupeGerekce?: string;
+}
+export interface CikisGirdi { yasam: Exclude<YasamDurumu, 'Aktif'>; tarih: Date; neden?: string; not?: string }
+export interface UremeGirdi { olay: UremeOlayTuru; tarih: Date; sonuc?: string; boga?: string; yontem?: string; notlar?: string }
+export interface TedaviGirdi { ilac: string; baslangic: Date; bitis?: Date; sutBitis?: Date; etBitis?: Date; notlar?: string }
+
+type PgHata = { code?: string; message: string; details?: string | null };
+/** Veritabanı hatasını çiftçinin anlayacağı dile çevirir */
+export function hataMesaji(e: PgHata): string {
+  const m = e.message ?? '';
+  if (e.code === '23505') return /kupe/.test(m + e.details) ? 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.' : 'Bu kayıt zaten var.';
+  if (e.code === '42501' || /permission|row-level/i.test(m)) return 'Bu işlem için yetkiniz yok. İşletme sahibiyle görüşün.';
+  if (e.code === 'P0001') return m;
+  if (e.code === '23514') {
+    if (/tarih/.test(m)) return 'Tarih ileri bir gün olamaz.';
+    if (/milk_days_check|toplam/.test(m)) return 'Ayrılan süt toplamı, günün toplam sütünden fazla olamaz.';
+    if (/kabul/.test(m)) return 'Kabul edilen miktar teslim edilenden fazla olamaz.';
+    return 'Girilen değerlerden biri geçersiz. Kontrol edip tekrar deneyin.';
+  }
+  if (/fetch|network|Failed/i.test(m)) return 'İnternet bağlantısı yok gibi görünüyor. Bağlantıyı kontrol edip tekrar deneyin.';
+  return 'Kaydedilemedi: ' + m;
+}
+
+const d = (x?: Date) => (x ? isoD(x) : null);
+const bos = (s?: string) => (s && s.trim() ? s.trim() : null);
+
+export function yazici(veri: Veri, setVeri: (v: Veri) => void, tazele: () => Promise<void>) {
+  const sb = supabase;
+  const farm = veri.isletme.id;
+  /** Supabase işlemini çalıştırır, sonra verileri yeniler */
+  const calistir = async (fn: () => PromiseLike<{ error: PgHata | null }>) => {
+    try {
+      const { error } = await fn();
+      if (error) return hataMesaji(error);
+      await tazele();
+      return null;
+    } catch (e) { return hataMesaji(e as PgHata); }
+  };
+  const hayvanDegistir = (id: string, f: (a: Hayvan) => Hayvan) => setVeri({ ...veri, hayvanlar: veri.hayvanlar.map((a) => (a.id === id ? f(a) : a)) });
+  /** Deneme modunda hayvanın türetilen alanlarını yeniden hesaplar (yalnız kendi kayıtları olan hayvanlarda) */
+  const yenidenTuret = (a: Hayvan): Hayvan => (a.isDemo && !a.olaylar?.length && !a.tedaviler?.length ? a : hayvanTuret({ ...a, saglikKolon: 'Sağlıklı' }));
+
+  return {
+    async sutKaydet(g: SutGirdi): Promise<string | null> {
+      const sold = g.toplam - g.buzagi - g.harici - g.dokulen - g.ilacli;
+      if (!sb) {
+        const eski = veri.sut[isoD(g.tarih)];
+        const yeni: SutGun = { total: g.toplam, sold, calf: g.buzagi, ext: g.harici, dokulen: g.dokulen, ilacli: g.ilacli, sabah: g.sabah, aksam: g.aksam, tek: g.tek, ilacliOnay: g.ilacliOnay, not: g.not };
+        setVeri({ ...veri, sut: { ...veri.sut, [isoD(g.tarih)]: yeni }, tank: { ...veri.tank, litre: veri.tank.litre + sold - (eski?.sold ?? 0) } });
+        return null;
+      }
+      return calistir(() => sb.from('milk_days').upsert({
+        farm_id: farm, tarih: isoD(g.tarih), sabah_l: g.sabah, aksam_l: g.aksam, toplam_l: g.toplam, buzagi_l: g.buzagi, harici_l: g.harici,
+        dokulen_l: g.dokulen, ilacli_l: g.ilacli, tek_giris: g.tek, ilacli_ayri_onay: g.ilacliOnay, notlar: bos(g.not),
+      }, { onConflict: 'farm_id,tarih' }));
+    },
+
+    async teslimEt(t: TeslimGirdi): Promise<string | null> {
+      if (!sb) {
+        const tutar = Math.round(t.kabulKg * t.bf * 100) / 100;
+        setVeri({ ...veri, teslimatlar: [{ id: 'y' + Date.now(), d: t.tarih, teslimKg: t.teslimKg, kabulKg: t.kabulKg, bf: t.bf, tutar, kgL: veri.kgL }, ...veri.teslimatlar],
+          koop: [...veri.koop, { id: Date.now(), d: t.tarih, tur: 'sut', ac: 'Süt teslimatı (Kooperatif)', mik: t.kabulKg, birim: 'kg', bf: t.bf, tutar }],
+          tank: { ...veri.tank, litre: veri.tank.litre - t.teslimKg / veri.kgL } });
+        return null;
+      }
+      return calistir(() => sb.from('milk_deliveries').insert({ farm_id: farm, tarih: isoD(t.tarih), teslim_kg: t.teslimKg, kabul_kg: t.kabulKg, kg_l: veri.kgL, birim_fiyat: t.bf }));
+    },
+
+    async teslimatSil(id: string): Promise<string | null> {
+      if (!sb) {
+        const t = veri.teslimatlar.find((x) => x.id === id);
+        if (!t) return null;
+        setVeri({ ...veri, teslimatlar: veri.teslimatlar.filter((x) => x.id !== id),
+          koop: [...veri.koop, { id: Date.now(), d: t.d, tur: 'sut', ac: 'Süt teslimatı iptali', mik: -t.kabulKg, birim: 'kg', bf: t.bf, tutar: -t.tutar }],
+          tank: { ...veri.tank, litre: veri.tank.litre + t.teslimKg / t.kgL } });
+        return null;
+      }
+      return calistir(async () => {
+        const r = await sb.from('milk_deliveries').delete().eq('id', id).select('id');
+        if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
+    },
+
+    async tankSay(litre: number): Promise<string | null> {
+      if (!sb) { setVeri({ ...veri, tank: { ...veri.tank, litre, sayim: new Date() } }); return null; }
+      return calistir(async () => {
+        const r = await sb.from('farm_settings').update({ tank_sayim_zamani: new Date().toISOString(), tank_sayim_l: litre }).eq('farm_id', farm).select('farm_id');
+        if (r.error) return r;
+        if (!r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        await sb.from('configuration_history').insert({ farm_id: farm, ayar: 'Tank sayımı', eski_deger: String(veri.tank.litre), yeni_deger: String(litre) });
+        return { error: null };
+      });
+    },
+
+    /** Yeni hayvan (id yoksa) veya düzenleme. Başarılıysa yeni/var olan id döner. */
+    async hayvanKaydet(g: HayvanGirdi, id?: string): Promise<{ hata: string | null; id?: string }> {
+      const satir = {
+        kupe: g.kupe.trim(), kupe_gecici: g.kupeGecici, isim: bos(g.isim), cinsiyet: g.cins, dogum_tarihi: isoD(g.dob), dogum_tahmini: g.dogumTahmini,
+        irk: g.irk.trim() || 'Melez', giris: g.giris, anne_id: g.anne ?? null, amac: g.amac ?? null, laktasyon: g.cins === 'D' ? g.lakt ?? null : null, notlar: bos(g.notlar),
+      };
+      const kupeVar = veri.hayvanlar.some((a) => a.id !== id && a.kupe.trim().toLocaleUpperCase('tr-TR') === satir.kupe.toLocaleUpperCase('tr-TR'));
+      if (kupeVar) return { hata: 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.' };
+      const eski = id ? veri.hayvanlar.find((a) => a.id === id) : undefined;
+      if (!sb) {
+        const yeniId = id ?? 'y' + Date.now();
+        const ortak = { kupe: satir.kupe, kupeGecici: g.kupeGecici, isim: g.isim.trim(), cins: g.cins, dob: g.dob, dogumTahmini: g.dogumTahmini, irk: satir.irk, giris: g.giris, anne: g.anne, amac: g.amac, lakt: satir.laktasyon ?? undefined, notlar: bos(g.notlar) ?? undefined };
+        if (eski) hayvanDegistir(eski.id, (a) => yenidenTuret({ ...a, ...ortak }));
+        else setVeri({ ...veri, hayvanlar: [...veri.hayvanlar, hayvanTuret({ id: yeniId, yasam: 'Aktif', saglikKolon: 'Sağlıklı', isDemo: false, olaylar: [], tedaviler: [], ...ortak })] });
+        return { hata: null, id: yeniId };
+      }
+      let yeniId = id;
+      const hata = await calistir(async () => {
+        if (eski) {
+          const r = await sb.from('animals').update(satir).eq('id', eski.id);
+          if (r.error) return r;
+          if (eski.kupe !== satir.kupe) await sb.from('ear_tag_history').insert({ farm_id: farm, animal_id: eski.id, eski: eski.kupe, yeni: satir.kupe, gerekce: bos(g.kupeGerekce) });
+          return { error: null };
+        }
+        const r = await sb.from('animals').insert({ farm_id: farm, ...satir }).select('id').single();
+        if (!r.error) yeniId = r.data.id as string;
+        return r;
+      });
+      return { hata, id: yeniId };
+    },
+
+    async hayvanCikis(id: string, c: CikisGirdi): Promise<string | null> {
+      if (!sb) { hayvanDegistir(id, (a) => ({ ...a, yasam: c.yasam, cikis: { tarih: c.tarih, neden: c.neden, not: c.not } })); return null; }
+      return calistir(() => sb.from('animals').update({ yasam: c.yasam, cikis_tarihi: isoD(c.tarih), cikis_nedeni: bos(c.neden), cikis_notu: bos(c.not) }).eq('id', id));
+    },
+
+    async hayvanGeriAl(id: string): Promise<string | null> {
+      if (!sb) { hayvanDegistir(id, (a) => ({ ...a, yasam: 'Aktif', cikis: undefined })); return null; }
+      return calistir(() => sb.from('animals').update({ yasam: 'Aktif', cikis_tarihi: null, cikis_nedeni: null, cikis_notu: null }).eq('id', id));
+    },
+
+    async uremeEkle(id: string, o: UremeGirdi): Promise<string | null> {
+      const lakt = o.olay === 'dogum' ? 'Sağmal' : o.olay === 'kuruya_cikarma' ? 'Kuru' : undefined;
+      if (!sb) {
+        hayvanDegistir(id, (a) => yenidenTuret({ ...a, lakt: lakt ?? a.lakt, isDemo: false, olaylar: [...(a.olaylar ?? []), { id: 'y' + Date.now(), olay: o.olay, tarih: o.tarih, sonuc: o.sonuc, boga: o.boga, yontem: o.yontem, notlar: o.notlar }] }));
+        return null;
+      }
+      return calistir(async () => {
+        const r = await sb.from('breeding_events').insert({ farm_id: farm, animal_id: id, olay: o.olay, tarih: isoD(o.tarih), sonuc: o.sonuc ?? null, boga: bos(o.boga), yontem: o.yontem ?? null, notlar: bos(o.notlar) });
+        if (r.error || !lakt) return r;
+        return sb.from('animals').update({ laktasyon: lakt }).eq('id', id);
+      });
+    },
+
+    async tedaviEkle(id: string, t: TedaviGirdi): Promise<string | null> {
+      if (!sb) {
+        hayvanDegistir(id, (a) => yenidenTuret({ ...a, isDemo: false, tedaviler: [{ id: 'y' + Date.now(), ...t }, ...(a.tedaviler ?? [])] }));
+        return null;
+      }
+      return calistir(() => sb.from('treatments').insert({ farm_id: farm, animal_id: id, ilac: t.ilac.trim(), baslangic: isoD(t.baslangic), bitis: d(t.bitis),
+        sut_bekleme_bitis: d(t.sutBitis), et_bekleme_bitis: d(t.etBitis), notlar: bos(t.notlar) }));
+    },
+  };
+}
+export type Yazici = ReturnType<typeof yazici>;
+
+/** Son n günün ortalama toplam sütü (bugün hariç, kayıtlı günler) */
+export function sutOrtalama(sut: Veri['sut'], ref = today(), n = 7) {
+  let t = 0, k = 0;
+  for (let i = 1; i <= n; i++) { const g = sut[isoD(addDays(ref, -i))]; if (g) { t += g.total; k++; } }
+  return k ? t / k : 0;
+}

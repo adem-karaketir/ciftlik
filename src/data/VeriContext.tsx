@@ -1,10 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { RefreshCw, TriangleAlert, UserX } from 'lucide-react';
 import { demoVeri, supabaseVeri, YetkiHatasi, type Veri } from './kaynak';
 import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
+import { yazici, type Yazici } from './yaz';
 
-interface VeriDurumu { veri: Veri; yenile: () => void; isletmeAdiDegistir: (ad: string) => Promise<string | null> }
+interface VeriDurumu { veri: Veri; yenile: () => void; isletmeAdiDegistir: (ad: string) => Promise<string | null>; yaz: Yazici }
 const Ctx = createContext<VeriDurumu | null>(null);
 export const useVeri = () => { const c = useContext(Ctx); if (!c) throw new Error('VeriProvider eksik'); return c; };
 
@@ -27,6 +28,8 @@ export function VeriProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [say]);
 
+  const yaz = useMemo(() => (veri ? yazici(veri, setVeri, async () => { setVeri(await supabaseVeri()); }) : null), [veri]);
+
   const isletmeAdiDegistir = async (ad: string) => {
     if (supabase && veri) {
       const { error } = await supabase.from('farms').update({ ad }).eq('id', veri.isletme.id);
@@ -47,10 +50,10 @@ export function VeriProvider({ children }: { children: ReactNode }) {
         : <button className="btn primary" onClick={yenile}><RefreshCw aria-hidden />Tekrar dene</button>}
     </div>
   );
-  if (!veri) return (
+  if (!veri || !yaz) return (
     <div className="iskelet" aria-busy="true" aria-label="Yükleniyor">
       <div className="isk isk-hero" /><div className="isk isk-row" /><div className="isk isk-card" /><div className="isk isk-card" />
     </div>
   );
-  return <Ctx.Provider value={{ veri, yenile, isletmeAdiDegistir }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ veri, yenile, isletmeAdiDegistir, yaz }}>{children}</Ctx.Provider>;
 }

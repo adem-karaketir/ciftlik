@@ -120,6 +120,37 @@ do $$ begin
   insert into _sonuc values (12, 'Başka işletmenin sahibi birinci işletmeye veri yazamaz', 'geçti');
 end $$;
 
+-- 16: personel süt teslim eder → cariye otomatik süt alacağı düşer, tank azalır; teslimatı değiştiremez/silemez
+reset role;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare t0 numeric; t1 numeric; n int; begin
+  select tank_l into t0 from public.v_tank where farm_id = '10000000-0000-0000-0000-000000000001';
+  insert into public.milk_deliveries (farm_id, tarih, teslim_kg, kabul_kg, kg_l, birim_fiyat) values ('10000000-0000-0000-0000-000000000001', '2026-02-20', 206, 200, 1.03, 20);
+  select tank_l into t1 from public.v_tank where farm_id = '10000000-0000-0000-0000-000000000001';
+  if round(t0 - t1, 1) <> 200 then raise exception 'T16 tank teslimat kadar azalmadı: % → %', t0, t1; end if;
+  begin update public.milk_deliveries set kabul_kg = 1 where farm_id = '10000000-0000-0000-0000-000000000001';
+    raise exception 'T16 personel teslimatı değiştirdi'; exception when insufficient_privilege then null; end;
+  delete from public.milk_deliveries where farm_id = '10000000-0000-0000-0000-000000000001'; get diagnostics n = row_count;
+  if n <> 0 then raise exception 'T16 personel teslimat sildi'; end if;
+end $$;
+reset role;
+do $$ begin
+  if not exists (select 1 from public.coop_ledger where farm_id = '10000000-0000-0000-0000-000000000001' and tur = 'sut' and tutar = 4000 and miktar = 200 and kaynak_tablo = 'milk_deliveries')
+    then raise exception 'T16 teslimat cariye işlenmedi'; end if;
+  insert into _sonuc values (16, 'Süt teslimatı cariye otomatik işlenir, tank azalır; personel teslimatı değiştiremez', 'geçti');
+end $$;
+
+-- 17: sahip teslimatı silerse cariye ters kayıt atılır (cari satırı silinmez), bakiye eski hâline döner
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare b0 numeric; b1 numeric; begin
+  select sum(tutar) into b0 from public.coop_ledger;
+  delete from public.milk_deliveries where farm_id = '10000000-0000-0000-0000-000000000001';
+  select sum(tutar) into b1 from public.coop_ledger;
+  if b0 - b1 <> 4000 then raise exception 'T17 iptal bakiyeye yansımadı: % → %', b0, b1; end if;
+  if not exists (select 1 from public.coop_ledger where kaynak_tablo = 'milk_deliveries_iptal' and ters_kayit_id is not null) then raise exception 'T17 ters kayıt yok'; end if;
+  insert into _sonuc values (17, 'Teslimat silinince cariye ters kayıt atılır', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

@@ -83,7 +83,7 @@ export function Panel() {
       </section>
 
       <nav className="qa" aria-label="Hızlı işlemler">
-        <button onClick={() => nav('/sut')}><span className="qai g"><Milk aria-hidden /></span>Süt gir</button>
+        <button onClick={() => nav('/sut?ekle=1')}><span className="qai g"><Milk aria-hidden /></span>Süt gir</button>
         <button onClick={() => toast("Yem gir: Aşama 1B'de eklenecek")}><span className="qai e"><Wheat aria-hidden /></span>Yem gir</button>
         <button onClick={() => toast('Fiyat gir: veritabanı bağlanınca (Aşama 1A) eklenecek')}><span className="qai b"><Tag aria-hidden /></span>Fiyat gir</button>
         <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>

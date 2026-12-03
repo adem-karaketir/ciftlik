@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Milk, Wallet } from 'lucide-react';
+import { Wallet } from 'lucide-react';
+import { Sut } from './pages/Sut';
 import { AppProvider, useApp } from './state/AppContext';
 import { VeriProvider } from './data/VeriContext';
 import { SifreBelirle } from './pages/SifreBelirle';
@@ -25,7 +26,6 @@ function GirisSayfasi() {
   return <Login />;
 }
 
-const SUT_MADDE = ['Tank kartı: tanktaki süt, doluluk, son teslimat', 'Süt ekle: sabah/akşam veya toplam; hayvan bazlı modda inek listesi', 'Tanktaki sütü teslim et: kg, kabul kg, ₺/kg, kooperatif alacağı', 'Teslim edilen süt tutarı grafiği (Günlük/Haftalık/Aylık/Yıllık)', 'Süt grafiği ve son 30 gün kullanım dağılımı'];
 const FIN_MADDE = ['Süt – yem kâr/zarar (devreden bakiyeyle)', 'Kooperatif karnesi, devir zinciri, ay kapatma, ekstre', 'Son 6 ay gelir–gider grafiği ve aylık döküm', 'Gelir/gider ekleme ve son işlemler'];
 
 export default function App() {
@@ -37,7 +37,7 @@ export default function App() {
           <Route path="/sifre-belirle" element={<SifreBelirle />} />
           <Route element={<Korumali><AppShell /></Korumali>}>
             <Route index element={<Panel />} />
-            <Route path="sut" element={<Yakinda baslik="Süt" icon={Milk} asama="Aşama 1A" maddeler={SUT_MADDE} />} />
+            <Route path="sut" element={<Sut />} />
             <Route path="hayvanlar" element={<Hayvanlar />} />
             <Route path="hayvanlar/:id" element={<HayvanDetay />} />
             <Route path="finans" element={<Yakinda baslik="Finans" icon={Wallet} asama="Aşama 1C" maddeler={FIN_MADDE} />} />

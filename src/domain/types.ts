@@ -27,7 +27,19 @@ export interface Hayvan {
   sutKesildi?: Date;
   foto: string;
   isDemo: boolean;
+  dogumTahmini?: boolean;
+  giris?: 'İşletmede doğdu' | 'Satın alındı';
+  notlar?: string;
+  cikis?: { tarih: Date; neden?: string; not?: string };
+  /** Veritabanından gelen geçmiş (örnek modda boş olabilir) */
+  olaylar?: UremeOlay[];
+  tedaviler?: Tedavi[];
 }
+
+export interface Tedavi { id: string; ilac: string; baslangic: Date; bitis?: Date; sutBitis?: Date; etBitis?: Date; notlar?: string }
+
+/** Süt teslimatı (kooperatife) */
+export interface Teslimat { id: string; d: Date; teslimKg: number; kabulKg: number; bf: number; tutar: number; kgL: number; isDemo?: boolean }
 
 export type KoopTur = 'acilis' | 'sut' | 'yem' | 'tahsil' | 'odeme' | 'kesinti' | 'mahsup';
 export interface KoopHareket {
@@ -58,8 +70,8 @@ export interface Yem {
 }
 
 /** Bir günün süt kaydı (litre) */
-export interface SutGun { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number }
+export interface SutGun { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number; sabah?: number | null; aksam?: number | null; tek?: boolean; ilacliOnay?: boolean; not?: string }
 
 /** Üreme olayı (veritabanındaki breeding_events) */
 export type UremeOlayTuru = 'kizginlik' | 'tohumlama' | 'gebelik_kontrol' | 'dogum' | 'yavru_atma' | 'kuruya_cikarma' | 'sutten_kesme' | 'veteriner_muayene';
-export interface UremeOlay { olay: UremeOlayTuru; tarih: Date; sonuc?: string | null; boga?: string | null }
+export interface UremeOlay { id?: string; olay: UremeOlayTuru; tarih: Date; sonuc?: string | null; boga?: string | null; yontem?: string | null; notlar?: string | null }

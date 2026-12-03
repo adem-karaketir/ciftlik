@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Info, Search, SearchX } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Heart, History, LogOut, Pencil, Plus, RotateCcw, Search, SearchX, Syringe } from 'lucide-react';
+import { useState as useS } from 'react';
+import { useApp } from '../state/AppContext';
+import { CikisFormu, HayvanFormu, OLAY_AD, TedaviFormu, UremeFormu } from './HayvanFormlar';
 import { useVeri } from '../data/VeriContext';
 import { kategori, uremeBilgi } from '../domain/hayvan';
-import { fmtD, yasStr } from '../lib/format';
+import { addDays, fmtD, fmtDs, yasStr } from '../lib/format';
 import { HayvanRozetleri } from '../components/HayvanRozetleri';
-import { Card, EmptyState, KV, Note, Segmented } from '../components/ui';
+import { BottomSheet } from '../components/BottomSheet';
+import { Card, EmptyState, KV, Segmented } from '../components/ui';
 import type { Hayvan } from '../domain/types';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
@@ -26,6 +30,8 @@ export function Hayvanlar() {
   const [q, setQ] = useState('');
   const [arsiv, setArsiv] = useState<'aktif' | 'arsiv'>('aktif');
   const tum = useVeri().veri.hayvanlar;
+  const nav = useNavigate();
+  const [ekle, setEkle] = useS(false);
   const L = useMemo(() => {
     const k = q.trim().toLocaleLowerCase('tr-TR');
     return filtre(tum.filter((a) => (arsiv === 'aktif') === (a.yasam === 'Aktif')), f)
@@ -35,7 +41,8 @@ export function Hayvanlar() {
   const aktifSay = tum.filter((a) => a.yasam === 'Aktif').length;
   return (
     <>
-      <div className="page-title"><h1>Hayvanlar</h1></div>
+      <div className="page-title"><h1>Hayvanlar</h1><button className="btn primary sm" onClick={() => setEkle(true)}><Plus aria-hidden />Hayvan ekle</button></div>
+      {ekle && <HayvanFormu kapat={() => setEkle(false)} tamam={(id) => nav('/hayvanlar/' + id)} />}
       <Segmented big label="Aktif veya arşiv" value={arsiv} onChange={setArsiv} options={[{ v: 'aktif', l: `Aktif (${aktifSay})` }, { v: 'arsiv', l: `Arşiv (${tum.length - aktifSay})` }]} />
       <label className="search" htmlFor="hq"><Search aria-hidden /><input id="hq" type="search" placeholder="Küpe no veya isim ile ara" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
       <div className="chips" role="group" aria-label="Hızlı filtre">
@@ -59,29 +66,98 @@ export function Hayvanlar() {
   );
 }
 
+type Acik = null | 'duzenle' | 'ureme' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date };
+
 export function HayvanDetay() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { veri } = useVeri();
+  const { toast } = useApp();
+  const { veri, yaz: y } = useVeri();
+  const [acik, setAcik] = useS<Acik>(null);
   const bul = (x?: string) => veri.hayvanlar.find((h) => h.id === x);
   const a = bul(id);
   if (!a) return <EmptyState icon={SearchX} title="Hayvan bulunamadı" action={<button className="btn" onClick={() => nav('/hayvanlar')}>Listeye dön</button>} />;
   const anne = a.anne ? bul(a.anne) : undefined;
+  const yavrular = veri.hayvanlar.filter((h) => h.anne === a.id);
   const u = uremeBilgi(a);
+  const aktif = a.yasam === 'Aktif';
+  const k = kategori(a);
+  const uremeVar = a.cins === 'D' && (k === 'İnek' || k === 'Düve') || k === 'Buzağı' || k === 'Dana';
+  const olaylar = [...(a.olaylar ?? [])].sort((x, z) => z.tarih.getTime() - x.tarih.getTime());
+  const olayDetay = (o: (typeof olaylar)[number]) => [
+    o.olay === 'tohumlama' ? (o.yontem === 'dogal' ? 'Boğa' : 'Suni') + (o.boga ? ' • ' + o.boga : '') : '',
+    o.olay === 'gebelik_kontrol' ? (o.sonuc === 'gebe' ? 'Gebe' : 'Gebe değil') : '', o.sonuc === 'tutmadi' ? 'Tutmadı' : '', o.notlar ?? '',
+  ].filter(Boolean).join(' • ');
   return (
     <>
-      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe} • {a.isim}</h1></div>
-      <div className="hero-photo"><img src={a.foto} alt={a.isim + ' fotoğrafı'} /></div>
-      <div className="hero-info"><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{kategori(a)} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi /></div>
+      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</h1>
+        <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button></div>
+      <div className="hero-photo"><img src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} /></div>
+      <div className="hero-info"><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi /></div>
+
+      {aktif ? (
+        <div className="islemler">
+          {uremeVar && <button className="btn" onClick={() => setAcik('ureme')}><Heart aria-hidden />{a.cins === 'D' && (k === 'İnek' || k === 'Düve') ? 'Üreme kaydı' : 'Sütten kesme'}</button>}
+          <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
+          <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
+          <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Çıkış</button>
+        </div>
+      ) : (
+        <Card title="Arşivde" icon={LogOut}>
+          <KV rows={[['Durum', a.yasam], ...(a.cikis ? [['Tarih', fmtD(a.cikis.tarih)] as [string, string]] : []), ...(a.cikis?.neden ? [['Neden', a.cikis.neden] as [string, string]] : []), ...(a.cikis?.not ? [['Not', a.cikis.not] as [string, string]] : [])]} />
+          <button className="btn" style={{ marginTop: 12 }} onClick={() => setAcik('geri')}><RotateCcw aria-hidden />Arşivden geri al</button>
+        </Card>
+      )}
+
       <Card title="Genel bilgiler">
         <KV rows={[
-          ['Küpe no', a.kupe], ['İsim', a.isim], ['Kategori', <>{kategori(a)} <span className="muted">(otomatik)</span></>],
-          ['Cinsiyet', a.cins === 'D' ? 'Dişi' : 'Erkek'], ['Doğum tarihi', fmtD(a.dob)], ['Irk', a.irk],
-          ['Anne', anne ? <Link to={'/hayvanlar/' + anne.id}>{anne.isim} • {anne.kupe}</Link> : 'Bilinmiyor'],
-          ['Yaşam durumu', a.yasam], ...(u?.durum === 'Gebe' ? [['Tahmini doğum', fmtD(u.dogum)] as [string, string]] : []),
+          ['Küpe no', <>{a.kupe}{a.kupeGecici ? <span className="muted"> (geçici)</span> : null}</>], ['İsim', a.isim || '—'], ['Kategori', <>{k} <span className="muted">(otomatik)</span></>],
+          ['Cinsiyet', a.cins === 'D' ? 'Dişi' : 'Erkek'], ['Doğum tarihi', <>{fmtD(a.dob)}{a.dogumTahmini ? <span className="muted"> (tahmini)</span> : null}</>], ['Irk', a.irk],
+          ['Anne', anne ? <Link to={'/hayvanlar/' + anne.id}>{anne.isim || anne.kupe} • {anne.kupe}</Link> : 'Bilinmiyor'],
+          ...(a.giris ? [['Giriş', a.giris] as [string, string]] : []), ...(a.amac ? [['Amaç', a.amac] as [string, string]] : []),
+          ...(a.lakt ? [['Süt durumu', a.lakt] as [string, string]] : []),
+          ['Yaşam durumu', a.yasam], ...(u?.durum === 'Gebe' ? [['Tahmini doğum', fmtD(u.dogum)] as [string, string], ['Kuruya çıkarma', fmtD(u.kuru)] as [string, string]] : []),
+          ...(a.notlar ? [['Not', a.notlar] as [string, string]] : []),
         ]} />
       </Card>
-      <Note icon={Info}>Üreme, sağlık, süt ve maliyet sekmeleri ile düzenleme/çıkış işlemleri veritabanı bağlandıktan sonra (Aşama 1A–1B) eklenecek.</Note>
+
+      {yavrular.length > 0 && <Card title="Yavruları">
+        <div className="glist">{yavrular.map((h) => <Link key={h.id} className="grow" to={'/hayvanlar/' + h.id}><span className="g1"><b>{h.kupe}</b><small>{h.isim}</small></span><span className="g2"><small>{kategori(h)} • {yasStr(h.dob)}</small></span><ChevronRight aria-hidden className="chev" /></Link>)}</div>
+      </Card>}
+
+      {(uremeVar || olaylar.length > 0) && <Card title="Üreme geçmişi" icon={History}>
+        {olaylar.length ? <div className="glist">{olaylar.map((o, i) => (
+          <div key={o.id ?? i} className="grow statik"><span className="g1"><b>{OLAY_AD[o.olay]}</b><small className="num">{fmtD(o.tarih)}</small></span><span className="g2"><small>{olayDetay(o)}</small></span></div>
+        ))}</div> : <p className="muted">{a.isDemo && a.ureme ? 'Örnek hayvan: üreme durumu özet olarak tutuluyor.' : 'Henüz üreme kaydı yok.'}</p>}
+      </Card>}
+
+      <Card title="Tedaviler" icon={Syringe}>
+        {a.tedaviler?.length ? <div className="glist">{a.tedaviler.map((t) => (
+          <div key={t.id} className="grow statik"><span className="g1"><b>{t.ilac}</b><small className="num">{fmtDs(t.baslangic)}{t.bitis && t.bitis > t.baslangic ? ' – ' + fmtDs(t.bitis) : ''}</small></span>
+            <span className="g2"><small>{t.sutBitis ? `Süt: ${fmtDs(addDays(t.sutBitis, 1))}'den itibaren` : ''}{t.etBitis ? ` • Et: ${fmtDs(addDays(t.etBitis, 1))}` : ''}{t.notlar ? ' • ' + t.notlar : ''}</small></span></div>
+        ))}</div> : <p className="muted">{a.bekleme ? `${a.bekleme.ilac} • süt bekleme ${fmtD(a.bekleme.sut)} tarihine kadar` : 'Tedavi kaydı yok.'}</p>}
+      </Card>
+
+      {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} />}
+      {acik === 'ureme' && <UremeFormu a={a} kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} />}
+      {acik === 'tedavi' && <TedaviFormu a={a} kapat={() => setAcik(null)} />}
+      {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} />}
+      {acik && typeof acik === 'object' && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}
+        kapat={() => setAcik(null)} tamam={(yid) => nav('/hayvanlar/' + yid)} />}
+      {acik === 'geri' && <GeriAl onay={async () => { const e = await y.hayvanGeriAl(a.id); if (e) return e; toast(`${a.isim || a.kupe} tekrar aktif`); setAcik(null); return null; }} kapat={() => setAcik(null)} />}
     </>
+  );
+}
+
+function GeriAl({ onay, kapat }: { onay: () => Promise<string | null>; kapat: () => void }) {
+  const [hata, setHata] = useS('');
+  return (
+    <BottomSheet open title="Arşivden geri al" onClose={kapat}>
+      <div className="form">
+        <p>Hayvan tekrar aktif listeye döner; çıkış bilgisi silinir.</p>
+        {hata && <p className="err">{hata}</p>}
+        <div className="grid2"><button className="btn" onClick={kapat}>Vazgeç</button><button className="btn primary" onClick={async () => { const e = await onay(); if (e) setHata(e); }}><RotateCcw aria-hidden />Geri al</button></div>
+      </div>
+    </BottomSheet>
   );
 }

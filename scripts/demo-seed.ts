@@ -19,6 +19,7 @@ const L: string[] = [];
 L.push('-- Agrovia örnek veri seti (otomatik üretildi: ' + new Date().toISOString() + ')', 'begin;');
 L.push(`insert into public.farms (id, ad) values (${q(FARM)}, 'Yeşilova Çiftliği') on conflict (id) do nothing;`);
 L.push(`update public.farm_settings set kg_l = ${KG_L} where farm_id = ${q(FARM)};`);
+L.push(`delete from public.milk_deliveries where farm_id = ${q(FARM)} and is_demo; -- yeniden yükleme için`);
 L.push(`delete from public.coop_ledger where farm_id = ${q(FARM)} and is_demo; -- yeniden yükleme için (kapalı ay yoksa)`);
 
 // Hayvanlar: önce annesi olmayanlar, sonra yavrular (anne_id yabancı anahtarı)
@@ -52,8 +53,14 @@ for (let i = 0; i < sut.length; i += 100)
 // Fiyat listeleri
 for (const [k, liste] of Object.entries(DEMO_FIYAT) as [FiyatKod, { d: Date; p: number; not?: string }[]][])
   for (const e of liste) L.push(`insert into public.price_entries (farm_id, urun, torba_kg, fiyat, gecerlilik, kaynak, aciklama, is_demo) values (${q(FARM)}, ${q(URUN[k])}, ${k.endsWith('yem') ? 50 : 'null'}, ${e.p}, ${d(e.d)}, ${k === 'dana' ? "'ukon'" : "'kooperatif_duyurusu'"}, ${q(e.not ?? null)}, true) on conflict do nothing;`);
-// Kooperatif cari
-const koop = DEMO_KOOP.map((h) => `(${q(FARM)}, ${d(h.d)}, ${q(h.tur)}, ${q(h.ac)}, ${h.mik ?? 'null'}, ${q(h.birim ?? null)}, ${h.bf ?? 'null'}, ${h.tutar}, ${h.yemKod ? q(URUN[h.yemKod]) : 'null'}, true)`);
+// Süt teslimatları: cariye "süt alacağı" satırını veritabanı tetikleyicisi yazar (migrations/20261203000001)
+const teslim = DEMO_KOOP.filter((h) => h.tur === 'sut').map((h) => `(${q(FARM)}, ${d(h.d)}, ${h.mik}, ${h.mik}, ${KG_L}, ${h.bf}, true)`);
+for (let i = 0; i < teslim.length; i += 100)
+  L.push(`insert into public.milk_deliveries (farm_id, tarih, teslim_kg, kabul_kg, kg_l, birim_fiyat, is_demo) values\n${teslim.slice(i, i + 100).join(',\n')};`);
+// Tank: son teslimattan sonra satışa ayrılan süt kadar
+L.push(`update public.farm_settings s set tank_sayim_zamani = now(), tank_sayim_l = coalesce((select sum(m.satisa_ayrilan_l) from public.milk_days m where m.farm_id = s.farm_id and m.tarih > (select max(x.tarih) from public.milk_deliveries x where x.farm_id = s.farm_id)), 0) where s.farm_id = ${q(FARM)};`);
+// Kooperatif cari (süt satırları hariç: teslimatlardan gelir)
+const koop = DEMO_KOOP.filter((h) => h.tur !== 'sut').map((h) => `(${q(FARM)}, ${d(h.d)}, ${q(h.tur)}, ${q(h.ac)}, ${h.mik ?? 'null'}, ${q(h.birim ?? null)}, ${h.bf ?? 'null'}, ${h.tutar}, ${h.yemKod ? q(URUN[h.yemKod]) : 'null'}, true)`);
 for (let i = 0; i < koop.length; i += 100)
   L.push(`insert into public.coop_ledger (farm_id, tarih, tur, aciklama, miktar, birim, birim_fiyat, tutar, yem_urunu, is_demo) values\n${koop.slice(i, i + 100).join(',\n')};`);
 // Yemler, açılış stokları, rasyonlar
@@ -68,4 +75,4 @@ insert into public.ration_items (ration_id, feed_id, kg_bas_gun) select r.id, v.
 L.push('commit;');
 mkdirSync('supabase/seed', { recursive: true });
 writeFileSync('supabase/seed/demo.sql', L.join('\n') + '\n');
-console.log(`supabase/seed/demo.sql yazıldı: ${DEMO_HAYVANLAR.length} hayvan, ${sut.length} süt günü, ${koop.length} cari hareket`);
+console.log(`supabase/seed/demo.sql yazıldı: ${DEMO_HAYVANLAR.length} hayvan, ${sut.length} süt günü, ${teslim.length} teslimat, ${koop.length} diğer cari hareket`);

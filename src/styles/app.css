@@ -513,3 +513,35 @@ a.btn,a.linkbtn{text-decoration:none}
 .isk-hero{height:200px}.isk-row{height:84px}.isk-card{height:220px}
 @keyframes isk{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.isk{animation:none}}
+/* ===== Aşama 3a: formlar ve listeler ===== */
+.inp-birim{position:relative;display:flex;align-items:center}
+.inp-birim .inp{padding-right:64px}
+.inp-birim .birim{position:absolute;right:14px;color:var(--text-2);font-weight:700;font-size:15px;pointer-events:none}
+select.inp{appearance:auto}
+textarea.inp.metin{min-height:76px;padding:12px 14px;resize:vertical;font-family:inherit}
+.lbl-ara{font-weight:700;font-size:16px;margin-bottom:-8px;color:var(--text-2)}
+.ozet{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border:var(--bw) solid var(--line);border-radius:14px;padding:12px 14px}
+.ozet div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ozet span{color:var(--text-2);font-size:15px}
+.ozet b{font-family:var(--font-head);font-size:20px}
+.ozet b.neg{color:var(--danger)} .ozet b.pos{color:var(--ok)}
+.field .err svg{width:18px;height:18px;flex:none}
+.err{color:var(--danger);font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center}
+.tank-buyuk{font-family:var(--font-head);font-size:34px;font-weight:700;line-height:1.1}
+.glist{display:flex;flex-direction:column}
+.grow{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 2px;border:0;border-bottom:var(--bw) solid var(--line);background:none;text-align:left;width:100%;color:inherit;text-decoration:none;min-height:56px;font-size:16px}
+.grow:last-child{border-bottom:0}
+.grow .g1{display:flex;flex-direction:column}
+.grow .g1 small,.grow .g2 small{color:var(--text-2);font-size:14px}
+.grow .g2{display:flex;flex-direction:column;min-width:0}
+.grow .g2.eksik{color:var(--warn);font-weight:700}
+.grow .g3{font-weight:700;color:var(--ok);white-space:nowrap}
+.grow .chev{color:var(--text-2);width:20px;height:20px}
+.grow.statik{cursor:default}
+.icon-btn.kucuk{width:40px;height:40px;border-radius:12px}
+.icon-btn.kucuk svg{width:18px;height:18px}
+.islemler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.islemler .btn{padding:0 10px}
+.legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2);min-height:32px}
+.legend .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+@media (min-width:700px){.islemler{grid-template-columns:repeat(4,minmax(0,1fr))}}

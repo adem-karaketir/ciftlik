@@ -1,0 +1,246 @@
+import { useState } from 'react';
+import { Check, CircleAlert, Info, LogOut } from 'lucide-react';
+import { useApp } from '../state/AppContext';
+import { useVeri } from '../data/VeriContext';
+import { kategori, UREME_AYAR } from '../domain/hayvan';
+import { addDays, diffDays, fmtD, nf, today } from '../lib/format';
+import { BottomSheet } from '../components/BottomSheet';
+import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
+import { Note, Segmented } from '../components/ui';
+import type { HayvanGirdi } from '../data/yaz';
+import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
+
+export const IRKLAR = ['Holstein', 'Simental', 'Montofon (Esmer)', 'Jersey', 'Yerli Kara', 'Melez', 'Angus', 'Şarole', 'Limuzin', 'Boz Irk', 'Doğu Anadolu Kırmızısı', 'Güney Anadolu Kırmızısı'];
+export const OLAY_AD: Record<UremeOlayTuru, string> = {
+  kizginlik: 'Kızgınlık', tohumlama: 'Tohumlama', gebelik_kontrol: 'Gebelik kontrolü', dogum: 'Doğum', yavru_atma: 'Yavru atma',
+  kuruya_cikarma: 'Kuruya çıkarma', sutten_kesme: 'Sütten kesme', veteriner_muayene: 'Veteriner muayenesi',
+};
+
+/* ---------- Hayvan ekle / düzenle ---------- */
+export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<HayvanGirdi>; kapat: () => void; tamam?: (id: string) => void }) {
+  const { veri, yaz: y } = useVeri();
+  const { toast } = useApp();
+  const T = today();
+  const [f, setF] = useState(() => ({
+    kupe: a?.kupe ?? on?.kupe ?? '', kupeGecici: a?.kupeGecici ?? on?.kupeGecici ?? false, isim: a?.isim ?? on?.isim ?? '',
+    cins: a?.cins ?? on?.cins ?? ('D' as 'D' | 'E'), dob: a?.dob ?? on?.dob ?? T, dogumTahmini: a?.dogumTahmini ?? false,
+    irk: a?.irk ?? on?.irk ?? '', giris: a?.giris ?? on?.giris ?? ('İşletmede doğdu' as HayvanGirdi['giris']),
+    anne: a?.anne ?? on?.anne ?? '', amac: a?.amac ?? on?.amac ?? '', lakt: a?.lakt ?? '', notlar: a?.notlar ?? '', gerekce: '',
+  }));
+  const [hatalar, setHatalar] = useState<Record<string, string>>({});
+  const [k, setK] = useState(false);
+  const set = <K extends keyof typeof f>(key: K) => (v: (typeof f)[K]) => setF({ ...f, [key]: v });
+  const yasAy = diffDays(f.dob, T) / 30.44;
+  const kat = kategori({ dob: f.dob, cins: f.cins, sonDogum: a?.sonDogum ?? (f.lakt ? f.dob : undefined) }, T);
+  const anneler = veri.hayvanlar.filter((h) => h.cins === 'D' && h.id !== a?.id && diffDays(h.dob, f.dob) > 300).sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'));
+  const kupeDegisti = a && f.kupe.trim() !== a.kupe;
+
+  const kaydet = async () => {
+    const h: Record<string, string> = {};
+    if (!f.kupe.trim()) h.kupe = 'Küpe numarasını girin. Küpe yoksa "Geçici numara" seçip bir numara verin.';
+    else if (f.kupe.trim().length > 40) h.kupe = 'Küpe numarası çok uzun.';
+    if (f.dob > T) h.dob = 'Doğum tarihi ileri bir gün olamaz.';
+    else if (diffDays(f.dob, T) > 25 * 365) h.dob = 'Doğum tarihi çok eski görünüyor; kontrol edin.';
+    setHatalar(h);
+    if (Object.keys(h).length) return;
+    setK(true);
+    const r = await y.hayvanKaydet({
+      kupe: f.kupe, kupeGecici: f.kupeGecici, isim: f.isim, cins: f.cins, dob: f.dob, dogumTahmini: f.dogumTahmini, irk: f.irk, giris: f.giris,
+      anne: f.anne || undefined, amac: (f.amac || undefined) as HayvanGirdi['amac'], lakt: (f.cins === 'D' && f.lakt ? f.lakt : undefined) as HayvanGirdi['lakt'],
+      notlar: f.notlar, kupeGerekce: f.gerekce,
+    }, a?.id);
+    setK(false);
+    if (r.hata) { setHatalar({ genel: r.hata }); return; }
+    toast(a ? 'Hayvan bilgileri güncellendi' : `${f.kupe.trim()} kaydedildi`);
+    kapat();
+    if (r.id) tamam?.(r.id);
+  };
+
+  return (
+    <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
+      <div className="form">
+        <MetinAlani etiket="Küpe no" deger={f.kupe} onChange={set('kupe')} hata={hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
+        <Anahtar etiket="Geçici numara (küpe henüz takılmadı)" acik={f.kupeGecici} onChange={set('kupeGecici')} />
+        {kupeDegisti && <MetinAlani etiket="Küpe değişikliğinin nedeni" deger={f.gerekce} onChange={set('gerekce')} yerTutucu="Küpe düştü, yenisi takıldı" ipucu="Eski numara küpe geçmişinde saklanır." />}
+        <MetinAlani etiket="İsim (isteğe bağlı)" deger={f.isim} onChange={set('isim')} yerTutucu="Sarıkız" />
+        <div className="field"><span className="lbl">Cinsiyet</span>
+          <Segmented big label="Cinsiyet" value={f.cins} onChange={(v) => setF({ ...f, cins: v, lakt: v === 'E' ? '' : f.lakt, amac: '' })} options={[{ v: 'D', l: 'Dişi' }, { v: 'E', l: 'Erkek' }]} />
+        </div>
+        <TarihAlani etiket="Doğum tarihi" deger={f.dob} onChange={set('dob')} hata={hatalar.dob} ipucu={`Kategori otomatik: ${kat}`} />
+        <Anahtar etiket="Doğum tarihi tahmini" alt="Satın alınan hayvanda tam tarih bilinmiyorsa" acik={f.dogumTahmini} onChange={set('dogumTahmini')} />
+        <MetinAlani etiket="Irk" deger={f.irk} onChange={set('irk')} liste={IRKLAR} yerTutucu="Listeden seçin ya da yazın" ipucu="Boş bırakılırsa Melez kaydedilir." />
+        <div className="field"><span className="lbl">Nereden geldi?</span>
+          <Segmented big label="Giriş" value={f.giris} onChange={set('giris')} options={[{ v: 'İşletmede doğdu', l: 'İşletmede doğdu' }, { v: 'Satın alındı', l: 'Satın alındı' }]} />
+        </div>
+        <div className="field"><label htmlFor="anne">Anne (isteğe bağlı)</label>
+          <select id="anne" className="inp" value={f.anne} onChange={(e) => set('anne')(e.target.value)}>
+            <option value="">Bilinmiyor / işletme dışı</option>
+            {anneler.map((h) => <option key={h.id} value={h.id}>{h.kupe}{h.isim ? ' • ' + h.isim : ''}{h.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
+          </select>
+        </div>
+        <div className="field"><span className="lbl">Amaç</span>
+          <Segmented label="Amaç" value={f.amac || '—'} onChange={(v) => set('amac')(v === '—' ? '' : v)}
+            options={(f.cins === 'D' ? ['—', 'Süt', 'Damızlık'] : ['—', 'Besi', 'Damızlık']).map((v) => ({ v, l: v === '—' ? 'Belirtilmedi' : v }))} />
+        </div>
+        {f.cins === 'D' && yasAy >= 18 && <div className="field"><span className="lbl">Süt durumu</span>
+          <Segmented label="Laktasyon" value={f.lakt || '—'} onChange={(v) => set('lakt')(v === '—' ? '' : v)} options={[{ v: '—', l: 'Doğurmadı' }, { v: 'Sağmal', l: 'Sağmal' }, { v: 'Kuru', l: 'Kuru' }]} />
+          <span className="hint">İnekte doğum kaydı girildiğinde otomatik "Sağmal" olur.</span>
+        </div>}
+        <MetinAlani etiket="Not (isteğe bağlı)" deger={f.notlar} onChange={set('notlar')} cokSatir />
+        {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
+        <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+      </div>
+    </BottomSheet>
+  );
+}
+
+/* ---------- Üreme olayı ---------- */
+export function UremeFormu({ a, kapat, buzagiEkle }: { a: Hayvan; kapat: () => void; buzagiEkle: (dob: Date) => void }) {
+  const { yaz: y } = useVeri();
+  const { toast } = useApp();
+  const kat = kategori(a);
+  const turler: UremeOlayTuru[] = kat === 'Buzağı' || kat === 'Dana' || a.cins === 'E' ? ['sutten_kesme', 'veteriner_muayene']
+    : ['kizginlik', 'tohumlama', 'gebelik_kontrol', 'dogum', 'kuruya_cikarma', 'yavru_atma', 'veteriner_muayene'];
+  const [olay, setOlay] = useState<UremeOlayTuru>(turler[0]);
+  const [tarih, setTarih] = useState(today());
+  const [boga, setBoga] = useState('');
+  const [yontem, setYontem] = useState<'suni' | 'dogal'>('suni');
+  const [sonuc, setSonuc] = useState<'gebe' | 'gebe_degil'>('gebe');
+  const [not, setNot] = useState('');
+  const [buzagi, setBuzagi] = useState(true);
+  const [hata, setHata] = useState('');
+  const [k, setK] = useState(false);
+  const kaydet = async () => {
+    setK(true);
+    const e = await y.uremeEkle(a.id, { olay, tarih, boga: olay === 'tohumlama' ? boga : undefined, yontem: olay === 'tohumlama' ? yontem : undefined,
+      sonuc: olay === 'gebelik_kontrol' ? sonuc : undefined, notlar: not });
+    setK(false);
+    if (e) { setHata(e); return; }
+    toast(`${OLAY_AD[olay]} kaydedildi`);
+    kapat();
+    if (olay === 'dogum' && buzagi) buzagiEkle(tarih);
+  };
+  const S = UREME_AYAR;
+  return (
+    <BottomSheet open title={`${a.isim || a.kupe} • Üreme kaydı`} onClose={kapat}>
+      <div className="form">
+        <div className="field"><label htmlFor="olay">Olay</label>
+          <select id="olay" className="inp" value={olay} onChange={(e) => { setOlay(e.target.value as UremeOlayTuru); setHata(''); }} data-autofocus>
+            {turler.map((t) => <option key={t} value={t}>{OLAY_AD[t]}</option>)}
+          </select>
+        </div>
+        <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} />
+        {olay === 'tohumlama' && <>
+          <div className="field"><span className="lbl">Yöntem</span><Segmented big label="Tohumlama yöntemi" value={yontem} onChange={setYontem} options={[{ v: 'suni', l: 'Suni tohumlama' }, { v: 'dogal', l: 'Boğa (doğal)' }]} /></div>
+          <MetinAlani etiket={yontem === 'suni' ? 'Sperma / boğa adı (isteğe bağlı)' : 'Boğa (isteğe bağlı)'} deger={boga} onChange={setBoga} yerTutucu="Mogul (7HO2211)" />
+          <Note icon={Info}>Gebelik kontrolü yaklaşık {S.kontrolGun} gün sonra ({fmtD(addDays(tarih, S.kontrolGun))}). Tutmazsa {S.dongu} gün sonra kızgınlık beklenir.</Note>
+        </>}
+        {olay === 'gebelik_kontrol' && <div className="field"><span className="lbl">Sonuç</span>
+          <Segmented big label="Gebelik kontrol sonucu" value={sonuc} onChange={setSonuc} options={[{ v: 'gebe', l: 'Gebe' }, { v: 'gebe_degil', l: 'Gebe değil' }]} /></div>}
+        {olay === 'dogum' && <>
+          <Note icon={Info}>Doğumla birlikte inek "Sağmal" olur ve yeni laktasyon başlar.</Note>
+          <Anahtar etiket="Ardından buzağıyı kaydet" acik={buzagi} onChange={setBuzagi} />
+        </>}
+        {olay === 'kuruya_cikarma' && <Note icon={Info}>İnek "Kuru" olarak işaretlenir; süt hesabından çıkar.</Note>}
+        <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir />
+        {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
+        <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+      </div>
+    </BottomSheet>
+  );
+}
+
+/* ---------- Tedavi / ilaç ---------- */
+export function TedaviFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
+  const { yaz: y } = useVeri();
+  const { toast } = useApp();
+  const [ilac, setIlac] = useState('');
+  const [bas, setBas] = useState(today());
+  const [gun, setGun] = useState('1');
+  const [sutG, setSutG] = useState('');
+  const [etG, setEtG] = useState('');
+  const [not, setNot] = useState('');
+  const [hatalar, setHatalar] = useState<Record<string, string>>({});
+  const [k, setK] = useState(false);
+  const g = Math.max(1, Math.round(sayi(gun, 1))), sg = Math.round(sayi(sutG)), eg = Math.round(sayi(etG));
+  const bitis = addDays(bas, g - 1);
+  const sutBitis = sg > 0 ? addDays(bitis, sg) : undefined, etBitis = eg > 0 ? addDays(bitis, eg) : undefined;
+  const kaydet = async () => {
+    const h: Record<string, string> = {};
+    if (!ilac.trim()) h.ilac = 'İlaç veya tedavi adını girin.';
+    if (Number.isNaN(sayi(gun, 1)) || g > 120) h.gun = 'Gün sayısını kontrol edin.';
+    if (Number.isNaN(sg) || sg > 120) h.sut = 'Bekleme süresini gün olarak girin.';
+    if (Number.isNaN(eg) || eg > 400) h.et = 'Bekleme süresini gün olarak girin.';
+    setHatalar(h);
+    if (Object.keys(h).length) return;
+    setK(true);
+    const e = await y.tedaviEkle(a.id, { ilac, baslangic: bas, bitis, sutBitis, etBitis, notlar: not });
+    setK(false);
+    if (e) { setHatalar({ genel: e }); return; }
+    toast('Tedavi kaydedildi');
+    kapat();
+  };
+  return (
+    <BottomSheet open title={`${a.isim || a.kupe} • Tedavi / ilaç`} onClose={kapat}>
+      <div className="form">
+        <MetinAlani etiket="İlaç / tedavi" deger={ilac} onChange={setIlac} hata={hatalar.ilac} yerTutucu="Mastitis tüpü" otomatikOdak
+          liste={['Mastitis tüpü', 'Antibiyotik (enjeksiyon)', 'Ağrı kesici', 'Parazit ilacı', 'Vitamin', 'Aşı', 'Kuru dönem tüpü']} />
+        <div className="grid2">
+          <TarihAlani etiket="Başlangıç" deger={bas} onChange={setBas} />
+          <SayiAlani etiket="Kaç gün sürecek" birim="gün" deger={gun} onChange={setGun} hata={hatalar.gun} />
+        </div>
+        <div className="grid2">
+          <SayiAlani etiket="Süt bekleme" birim="gün" deger={sutG} onChange={setSutG} hata={hatalar.sut} ipucu="İlacın prospektüsünde yazar" />
+          <SayiAlani etiket="Et bekleme" birim="gün" deger={etG} onChange={setEtG} hata={hatalar.et} />
+        </div>
+        <div className="ozet">
+          <div><span>Tedavi bitişi</span><b>{fmtD(bitis)}</b></div>
+          <div><span>Süt tanka katılabilir</span><b>{sutBitis ? fmtD(addDays(sutBitis, 1)) : 'Bekleme yok'}</b></div>
+          {etBitis && <div><span>Kesime uygun</span><b>{fmtD(addDays(etBitis, 1))}</b></div>}
+        </div>
+        {sutBitis && <Note ton="warn" icon={Info}>{fmtD(sutBitis)} tarihine kadar bu ineğin sütü tanka katılmaz; süt ekranında uyarı çıkar.</Note>}
+        <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir />
+        {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
+        <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+      </div>
+    </BottomSheet>
+  );
+}
+
+/* ---------- Çıkış (satış / kesim / ölüm) ---------- */
+export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
+  const { yaz: y } = useVeri();
+  const { toast } = useApp();
+  const [yasam, setYasam] = useState<Exclude<YasamDurumu, 'Aktif'>>('Satıldı');
+  const [tarih, setTarih] = useState(today());
+  const [neden, setNeden] = useState('');
+  const [not, setNot] = useState('');
+  const [hata, setHata] = useState('');
+  const [k, setK] = useState(false);
+  const etBekleme = a.bekleme && a.bekleme.et >= tarih && yasam !== 'Öldü';
+  const nedenler = yasam === 'Satıldı' ? ['Verim düşüklüğü', 'Besi sonu', 'Damızlık satışı', 'Yaşlılık'] : yasam === 'Kesildi' ? ['Besi sonu', 'Verim düşüklüğü', 'Hastalık', 'Kısırlık'] : ['Hastalık', 'Doğum komplikasyonu', 'Kaza', 'Bilinmiyor'];
+  const kaydet = async () => {
+    setK(true);
+    const e = await y.hayvanCikis(a.id, { yasam, tarih, neden, not });
+    setK(false);
+    if (e) { setHata(e); return; }
+    toast(`${a.isim || a.kupe} arşive alındı (${yasam.toLocaleLowerCase('tr-TR')})`);
+    kapat();
+  };
+  return (
+    <BottomSheet open title={`${a.isim || a.kupe} • Çıkış`} onClose={kapat}>
+      <div className="form">
+        <Segmented big label="Çıkış türü" value={yasam} onChange={setYasam} options={[{ v: 'Satıldı', l: 'Satıldı' }, { v: 'Kesildi', l: 'Kesildi' }, { v: 'Öldü', l: 'Öldü' }]} />
+        <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} min={a.dob} />
+        <MetinAlani etiket="Neden (isteğe bağlı)" deger={neden} onChange={setNeden} liste={nedenler} />
+        <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir yerTutucu={yasam === 'Satıldı' ? 'Alıcı, fiyat…' : undefined} />
+        {etBekleme && <Note ton="danger" icon={CircleAlert}>Bu hayvan {fmtD(a.bekleme!.et)} tarihine kadar et bekleme süresinde ({a.bekleme!.ilac}). Kesim veya satış için uygun değil.</Note>}
+        <Note icon={Info}>Hayvan silinmez, arşive taşınır; geçmiş kayıtları ve raporlardaki yeri korunur. Yanlışlıkla yaptıysanız arşivden geri alabilirsiniz.</Note>
+        {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
+        <button className="btn danger block" onClick={kaydet} disabled={k}><LogOut aria-hidden />{k ? 'Kaydediliyor…' : `${yasam} olarak kaydet`}</button>
+      </div>
+    </BottomSheet>
+  );
+}
+
+export const tedaviOzet = (t: { sutBitis?: Date }) => (t.sutBitis && t.sutBitis >= today() ? `süt bekleme ${nf(diffDays(today(), t.sutBitis))} gün` : '');

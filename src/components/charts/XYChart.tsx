@@ -46,7 +46,7 @@ export function XYChart({ etiket, xEtiketleri, seriler, yBicim, ipucu, yigilmis,
 
   const goster = (clientX: number, rect: DOMRect) => {
     const px = ((clientX - rect.left) * W) / rect.width;
-    let i = band ? Math.floor((px - padL) / (pw / n)) : Math.round((px - padL) / (pw / Math.max(1, n - 1)));
+    const i = band ? Math.floor((px - padL) / (pw / n)) : Math.round((px - padL) / (pw / Math.max(1, n - 1)));
     setSec(Math.max(0, Math.min(n - 1, i)));
   };
   const slot = (pw / n) * 0.72, w = yigilmis ? slot : slot / Math.max(1, sutunlar.length);
