@@ -7,7 +7,7 @@ import { demoMode } from '../lib/supabase';
 
 /** Giriş ekranı (Bölüm 39.2). Dışarıdan kayıt yoktur. */
 export function Login() {
-  const { uygulamaAdi, slogan, isletmeAdi, girisYap, demoGiris, sifreSifirla } = useApp();
+  const { uygulamaAdi, slogan, girisYap, demoGiris, sifreSifirla } = useApp();
   const [sEposta, setSEposta] = useState('');
   const [sDurum, setSDurum] = useState<'' | 'gonderiliyor' | 'gonderildi' | string>('');
   const nav = useNavigate();
@@ -35,7 +35,6 @@ export function Login() {
       <div className="login-card">
         <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
         <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>
-        <p className="muted" style={{ margin: '0 0 6px', textAlign: 'center' }}>{isletmeAdi}</p>
         <form className="form" onSubmit={gonder} noValidate>
           <div className="field"><label htmlFor="lg_mail">E-posta</label><input className="inp" id="lg_mail" type="email" autoComplete="username" inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
           <div className="field"><label htmlFor="lg_pass">Şifre</label><input className="inp" id="lg_pass" type="password" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
