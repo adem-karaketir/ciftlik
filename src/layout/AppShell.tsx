@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Baby, Bell, Beef, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
+import { Baby, Bell, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
+import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
@@ -11,7 +12,7 @@ import { demoMode } from '../lib/supabase';
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
   { to: '/sut', ad: 'Süt', I: Milk },
-  { to: '/hayvanlar', ad: 'Hayvanlar', I: Beef },
+  { to: '/hayvanlar', ad: 'Hayvanlar', I: InekIkon },
   { to: '/finans', ad: 'Finans', I: Wallet },
   { to: '/diger', ad: 'Diğer', I: LayoutGrid },
 ];
@@ -62,7 +63,7 @@ export function AppShell() {
           <button onClick={() => yakinda('Yem gir', 'sonraki adım')}><span className="qi earth"><Wheat aria-hidden /></span>Yem gir</button>
           <button onClick={() => uremeIcin('tohumlama')}><span className="qi warn"><Dna aria-hidden /></span>Kızgınlık / Tohumlama</button>
           <button onClick={() => uremeIcin('dogum')}><span className="qi info"><Baby aria-hidden /></span>Doğum</button>
-          <button onClick={() => { setHizli(false); nav('/hayvanlar?ekle=1'); }}><span className="qi"><Plus aria-hidden /></span>Hayvan ekle</button>
+          <button onClick={() => { setHizli(false); nav('/hayvanlar?ekle=1'); }}><span className="qi"><InekIkon arti /></span>Hayvan ekle</button>
           <button onClick={() => yakinda('Fiyat gir', 'sonraki adım')}><span className="qi info"><Tag aria-hidden /></span>Fiyat gir</button>
         </div>
       </BottomSheet>

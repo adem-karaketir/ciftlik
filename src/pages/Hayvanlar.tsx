@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Heart, History, LogOut, Pencil, Plus, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Heart, History, LogOut, Pencil, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
 import { CikisFormu, FotoDugmesi, HayvanFormu, OLAY_AD, TedaviFormu, UremeFormu } from './HayvanFormlar';
@@ -45,7 +46,7 @@ export function Hayvanlar() {
   const aktifSay = tum.filter((a) => a.yasam === 'Aktif').length;
   return (
     <>
-      <div className="page-title"><h1>Hayvanlar</h1><button className="btn primary sm" onClick={() => setEkle(true)}><Plus aria-hidden />Hayvan ekle</button></div>
+      <div className="page-title"><h1>Hayvanlar</h1><button className="btn primary sm" onClick={() => setEkle(true)}><InekIkon arti />Hayvan ekle</button></div>
       {ekle && <HayvanFormu kapat={() => setEkle(false)} tamam={(id) => nav('/hayvanlar/' + id)} />}
       <Segmented big label="Aktif veya arşiv" value={arsiv} onChange={setArsiv} options={[{ v: 'aktif', l: `Aktif (${aktifSay})` }, { v: 'arsiv', l: `Arşiv (${tum.length - aktifSay})` }]} />
       <label className="search" htmlFor="hq"><Search aria-hidden /><input id="hq" type="search" placeholder="Küpe no veya isim ile ara" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>

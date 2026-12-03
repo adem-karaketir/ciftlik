@@ -576,3 +576,7 @@ textarea.inp.metin{min-height:76px;padding:12px 14px;resize:vertical;font-family
 .foto-dugmeler{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
 .foto-btn{background:rgba(255,255,255,.92);color:#1d1b16;border-color:transparent;box-shadow:var(--shadow);cursor:pointer}
 label.btn{cursor:pointer}
+
+/* İnek logosu simgesi (maske + currentColor) */
+.inek-ikon{display:inline-block;width:25px;height:25px;flex:none;background:currentColor;
+  -webkit-mask:url(/brand/inek-ikon.png) center/contain no-repeat;mask:url(/brand/inek-ikon.png) center/contain no-repeat}
