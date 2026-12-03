@@ -449,8 +449,15 @@ main{overflow-x:clip}
   --ok:#3E7B2F; --ok-soft:#E1EDD8; --warn:#A35408; --warn-soft:#F6E5CF; --danger:#B23A2E; --danger-soft:#F6DEDA; --info:#2F5F8A; --info-soft:#DDE7F0;
   --s-total:#4E6B2E; --s-sold:#2F5F8A; --s-calf:#A35408; --s-other:#8C7B62; --c-inek:#4E6B2E; --c-duve:#94A85A; --c-tosun:#8B5A2B; --c-dana:#C28A4A; --c-buzagi:#D3A73E;
   --shadow:0 1px 2px rgba(80,55,20,.07),0 6px 18px rgba(80,55,20,.08); --hero-2:#34491E; --bw:1px; color-scheme:light}
+:root[data-skin="vadi"]{
+  --primary:#2F8A3E; --primary-ink:#FFFFFF; --primary-soft:#E3F2E2; --earth:#8A5A2E; --earth-soft:#F3E7D6;
+  --bg:#EEF4EC; --surface:#FFFFFF; --surface-2:#F5F9F3; --line:#DCE8D8; --line-strong:#BFD3B9; --text:#17251A; --text-2:#46564A;
+  --ok:#2E7D32; --ok-soft:#E3F1E4; --warn:#B45309; --warn-soft:#FCEEDC; --danger:#C62828; --danger-soft:#FBE4E4; --info:#1565C0; --info-soft:#E2ECF8;
+  --s-total:#2F8A3E; --s-sold:#1565C0; --s-calf:#B45309; --s-other:#7D8C78; --c-inek:#2F8A3E; --c-duve:#8BC34A; --c-tosun:#8A5A2E; --c-dana:#D39B52; --c-buzagi:#E8B931;
+  --shadow:0 2px 6px rgba(20,60,30,.05),0 12px 28px rgba(20,60,30,.08); --hero-2:#1B5A2A; --r-card:20px; --bw:1px;
+  --side:#123A22; --side-2:#0C2B18; color-scheme:light}
 .skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (min-width:640px){.skins{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:640px){.skins{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .skin{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:48px;position:relative}
 .skin[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 .skin .pv{border-radius:10px;height:70px;padding:8px;display:flex;flex-direction:column;gap:5px;border:1px solid rgba(0,0,0,.12)}
@@ -623,3 +630,27 @@ button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .hava-oneri li{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.35}
 .hava-oneri li svg{width:19px !important;height:19px !important;flex:none;margin-top:1px}
 .hava-oneri li.ok svg{color:var(--ok)} .hava-oneri li.warn svg{color:var(--warn)} .hava-oneri li.danger svg{color:var(--danger)}
+
+/* ===== Yeşil Vadi teması: koyu yeşil menü, manzaralı karşılama, yumuşak gölgeli beyaz kartlar ===== */
+.nav-marka{display:none}
+[data-skin="vadi"] body{background:linear-gradient(180deg,#E6F0E3 0,var(--bg) 420px)}
+[data-skin="vadi"] .topbar{background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+[data-skin="vadi"] .card{border-color:transparent}
+[data-skin="vadi"] .bottomnav{background:var(--side);border-color:var(--side)}
+[data-skin="vadi"] .navbtn{color:rgba(255,255,255,.72)}
+[data-skin="vadi"] .navbtn[aria-current="page"]{color:#fff;background:rgba(255,255,255,.13);box-shadow:inset 0 -3px 0 #7CD27E}
+[data-skin="vadi"] .fab{background:linear-gradient(140deg,#43A84F,#1F6B2D)}
+[data-skin="vadi"] .hero{background:linear-gradient(100deg,rgba(13,48,24,.86) 0%,rgba(13,48,24,.55) 55%,rgba(13,48,24,.12) 100%),url(/brand/vadi-manzara.svg) 72% bottom/cover no-repeat,#2F6B3A;
+  border-radius:24px;box-shadow:0 14px 34px rgba(20,60,30,.22);min-height:230px}
+[data-skin="vadi"] .hero-art{display:none}
+[data-skin="vadi"] .hero-stats button,[data-skin="vadi"] .hero-pill{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22)}
+[data-skin="vadi"] .hero-gr,[data-skin="vadi"] .hero-bal{text-shadow:0 1px 8px rgba(0,0,0,.25)}
+@media (min-width:960px){
+  [data-skin="vadi"] .bottomnav{background:linear-gradient(180deg,var(--side) 0%,var(--side-2) 100%);padding-top:calc(20px + env(safe-area-inset-top,0px));padding-inline:12px;gap:6px}
+  [data-skin="vadi"] .nav-marka{display:flex;align-items:center;gap:10px;padding:6px 8px 22px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12);color:#fff;font-family:var(--font-head);font-size:22px}
+  [data-skin="vadi"] .nav-marka img{width:36px;height:36px;border-radius:10px;background:#fff;padding:3px}
+  [data-skin="vadi"] .navbtn{min-height:50px;border-radius:12px}
+  [data-skin="vadi"] .navbtn[aria-current="page"]{box-shadow:inset 4px 0 0 #7CD27E}
+  [data-skin="vadi"] .navbtn:hover{color:#fff;background:rgba(255,255,255,.07)}
+  [data-skin="vadi"] .hero{min-height:260px;padding:24px}
+}

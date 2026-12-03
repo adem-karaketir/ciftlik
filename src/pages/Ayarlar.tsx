@@ -17,6 +17,7 @@ const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, stri
   { k: 'gece', ad: 'Gece', d: 'Koyu, gözü yormaz; sabah/akşam sağımı', pv: ['#13120E', '#1D1B16', '#74C083', '#D6A97E'] },
   { k: 'gunes', ad: 'Güneş', d: 'En yüksek kontrast; güneş altında', pv: ['#FFFFFF', '#FFFFFF', '#145A1E', '#000000'] },
   { k: 'dogal', ad: 'Doğal', d: 'Toprak ve zeytin yeşili tonları', pv: ['#EFE8DA', '#FBF7EE', '#4E6B2E', '#8B5A2B'] },
+  { k: 'vadi', ad: 'Yeşil Vadi', d: 'Koyu yeşil menü, çayır manzarası', pv: ['#EEF4EC', '#FFFFFF', '#2F8A3E', '#123A22'] },
 ];
 const MOD = {
   sut: { ad: 'Süt takip yöntemi', sec: { tank: ['Tank bazlı toplu takip (varsayılan)', 'Sabah/akşam veya günlük toplam süt girilir; hayvan başı verim tutulmaz.'], hayvan: ['Hayvan bazlı takip', 'Her sağmal inek için sabah ve akşam litre girilir; hayvan başı verim raporları açılır.'] },

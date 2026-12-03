@@ -54,6 +54,7 @@ export function AppShell() {
       </header>
       <main id="main"><Outlet /></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
+        <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
         {SEKMELER.map(({ to, ad, I }) => (
           <NavLink key={to} to={to} end={to === '/'} className="navbtn">
             <I aria-hidden /><span>{ad}</span>

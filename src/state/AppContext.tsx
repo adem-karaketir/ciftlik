@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { store } from '../lib/storage';
 import { oturumKaliciAyarla, supabase } from '../lib/supabase';
 
-export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal';
+export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
 export type SutMod = 'tank' | 'hayvan';
 export type YemMod = 'grup' | 'hayvan';

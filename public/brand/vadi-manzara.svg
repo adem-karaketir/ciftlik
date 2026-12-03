@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="gok" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8EC5EC"/><stop offset=".55" stop-color="#CFE8F5"/><stop offset="1" stop-color="#F3F1DC"/>
+    </linearGradient>
+    <radialGradient id="gunes" cx="1180" cy="210" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6C9" stop-opacity=".95"/><stop offset=".25" stop-color="#FFE9A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DBF8A"/><stop offset="1" stop-color="#7FA86E"/></linearGradient>
+    <linearGradient id="t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FA858"/><stop offset="1" stop-color="#4E8C3C"/></linearGradient>
+    <linearGradient id="t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FA043"/><stop offset="1" stop-color="#3F7F2E"/></linearGradient>
+    <linearGradient id="sis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF4EC" stop-opacity="0"/><stop offset="1" stop-color="#EEF4EC"/></linearGradient>
+  </defs>
+  <rect width="1600" height="420" fill="url(#gok)"/>
+  <rect width="1600" height="420" fill="url(#gunes)"/>
+  <circle cx="1180" cy="200" r="34" fill="#FFF3B8"/>
+  <!-- bulutlar -->
+  <g fill="#FFFFFF" opacity=".85">
+    <path d="M180 92c10-22 44-26 58-8 14-14 44-10 50 12 22-2 34 18 20 30H170c-18-6-12-30 10-34z"/>
+    <path d="M760 62c8-18 36-22 48-6 12-12 36-8 42 10 18-2 28 15 16 25H752c-15-5-10-25 8-29z" opacity=".8"/>
+    <path d="M1380 110c9-20 40-24 53-7 13-13 40-9 46 11 20-2 31 16 18 28h-127c-16-6-11-28 10-32z" opacity=".75"/>
+  </g>
+  <!-- uzak tepeler -->
+  <path d="M0 250 C160 200 300 215 430 232 C560 250 640 196 800 200 C960 204 1050 240 1180 226 C1320 210 1440 190 1600 214 V420 H0Z" fill="url(#t1)"/>
+  <!-- orta tepe -->
+  <path d="M0 292 C200 262 360 280 520 290 C700 302 820 262 1000 268 C1180 274 1300 300 1600 276 V420 H0Z" fill="url(#t2)"/>
+  <!-- ağaçlar -->
+  <g fill="#3B6E2C">
+    <circle cx="140" cy="268" r="18"/><circle cx="162" cy="272" r="14"/><circle cx="1490" cy="262" r="17"/><circle cx="1512" cy="268" r="12"/><circle cx="880" cy="262" r="12"/>
+  </g>
+  <!-- ahır ve silo -->
+  <g transform="translate(1030 196)">
+    <rect x="96" y="-24" width="26" height="88" rx="4" fill="#C9CED3"/><path d="M96 -24 Q109 -44 122 -24Z" fill="#AEB4BA"/>
+    <rect x="126" y="-8" width="22" height="72" rx="4" fill="#D5DADF"/><path d="M126 -8 Q137 -25 148 -8Z" fill="#B7BDC3"/>
+    <path d="M0 22 L46 -8 L92 22 V68 H0Z" fill="#A8322B"/>
+    <path d="M-6 24 L46 -12 L98 24" fill="none" stroke="#6E1E1A" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="32" y="34" width="28" height="34" fill="#7E231E"/><path d="M32 34 L60 68 M60 34 L32 68" stroke="#F2E6D8" stroke-width="3"/>
+    <rect x="12" y="28" width="12" height="10" fill="#F2E6D8"/><rect x="68" y="28" width="12" height="10" fill="#F2E6D8"/>
+  </g>
+  <!-- ön çayır -->
+  <path d="M0 330 C240 306 470 318 700 326 C930 334 1150 310 1360 314 C1470 316 1540 322 1600 318 V420 H0Z" fill="url(#t3)"/>
+  <!-- çit -->
+  <g stroke="#7A5A36" stroke-width="4" stroke-linecap="round">
+    <path d="M40 352 L520 340" /><path d="M40 366 L520 354" />
+    <path d="M60 372 V342 M140 370 V340 M220 368 V338 M300 366 V336 M380 364 V334 M460 362 V332"/>
+  </g>
+  <!-- inekler (siluet) -->
+  <g transform="translate(640 312)">
+    <path d="M0 18 C0 6 10 0 24 0 H58 C68 0 74 4 78 -4 L84 -10 L90 -6 L86 4 C92 8 94 14 90 18 C86 22 80 20 78 18 L76 30 H70 L68 22 H22 L20 30 H14 L12 22 C4 22 0 20 0 18Z" fill="#2B2B2B"/>
+    <path d="M16 4 C22 2 26 8 22 12 C18 16 12 12 16 4Z M44 2 C52 2 54 10 48 14 C42 16 38 8 44 2Z" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(1260 300) scale(.8)">
+    <path d="M0 18 C0 6 10 0 24 0 H58 C68 0 74 4 78 -4 L84 -10 L90 -6 L86 4 C92 8 94 14 90 18 C86 22 80 20 78 18 L76 30 H70 L68 22 H22 L20 30 H14 L12 22 C4 22 0 20 0 18Z" fill="#2B2B2B"/>
+    <path d="M30 4 C38 2 42 10 36 14 C30 16 24 10 30 4Z" fill="#FFFFFF"/>
+  </g>
+  <rect y="330" width="1600" height="90" fill="url(#sis)"/>
+</svg>
