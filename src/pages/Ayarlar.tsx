@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, History, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, History, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
 import { useApp, type Skin } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
 import { TankAyarFormu } from './Sut';
 import { nf } from '../lib/format';
+import { supabase } from '../lib/supabase';
+import { MetinAlani } from '../components/form';
 
 const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
   { k: 'sistem', ad: 'Sistem', d: 'Telefonun açık/koyu ayarını izler', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#13120E'] },
@@ -41,8 +43,9 @@ export function Ayarlar() {
       <div className="kolonlar">
       <div className="kolon">
       <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => { setA2(app.isletmeAdi); setHata(''); setAdAcik(true); }}><Pencil aria-hidden />Düzenle</button>}>
-        <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>], ['Hesap', <>{app.oturum?.eposta}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>]]} />
+        <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>]]} />
       </Card>
+      <HesapKarti />
 
       <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L'], ['Süt yoğunluğu', nf(veri.kgL, 3) + ' kg/L']]} />
@@ -113,5 +116,58 @@ export function Ayarlar() {
         })()}
       </BottomSheet>
     </>
+  );
+}
+
+/** Hesap: e-posta (değişmez) ve girişte e-posta yerine kullanılabilecek kullanıcı adı */
+const KADI = /^[a-z0-9][a-z0-9._]{2,29}$/;
+function HesapKarti() {
+  const app = useApp();
+  const { veri } = useVeri();
+  const [kadi, setKadi] = useState<string | null | undefined>(undefined); // undefined = yükleniyor, null = yok
+  const [acik, setAcik] = useState(false);
+  const [v, setV] = useState('');
+  const [hata, setHata] = useState('');
+  const [k, setK] = useState(false);
+  const yukle = async () => {
+    if (!supabase || veri.kaynak === 'demo') { setKadi(null); return; }
+    const { data: u } = await supabase.auth.getUser();
+    const { data, error } = await supabase.from('user_profiles').select('kullanici_adi').eq('user_id', u.user?.id ?? '').maybeSingle();
+    setKadi(error ? null : (data?.kullanici_adi ?? null));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void yukle(); }, []);
+  const kaydet = async () => {
+    const x = v.trim().toLocaleLowerCase('tr-TR');
+    if (!KADI.test(x)) { setHata('3–30 karakter; yalnız küçük İngilizce harf (ç, ğ, ı, ö, ş, ü olmadan), rakam, nokta ve alt çizgi. Harf veya rakamla başlamalı.'); return; }
+    if (!supabase || veri.kaynak === 'demo') { setKadi(x); setAcik(false); app.toast('Kullanıcı adı kaydedildi (deneme modu)'); return; }
+    setK(true);
+    const { data: u } = await supabase.auth.getUser();
+    const { error } = await supabase.from('user_profiles').upsert({ user_id: u.user!.id, kullanici_adi: x, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    setK(false);
+    if (error) {
+      setHata(error.code === '23505' ? 'Bu kullanıcı adı başkası tarafından alınmış. Başka bir ad deneyin.'
+        : /user_profiles|PGRST/.test(error.message + error.code) ? 'Kullanıcı adı özelliği için Supabase\'te SQL eki henüz çalıştırılmamış.'
+        : 'Kaydedilemedi: ' + error.message);
+      return;
+    }
+    setKadi(x); setAcik(false);
+    app.toast(`Kullanıcı adınız "${x}" oldu. Girişte e-posta yerine bunu yazabilirsiniz.`);
+  };
+  return (
+    <Card title="Hesap" icon={UserRound} right={kadi !== undefined && <button className="btn sm" onClick={() => { setV(kadi ?? ''); setHata(''); setAcik(true); }}><Pencil aria-hidden />{kadi ? 'Değiştir' : 'Kullanıcı adı al'}</button>}>
+      <KV rows={[
+        ['E-posta', <>{app.oturum?.eposta}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>],
+        ['Kullanıcı adı', kadi === undefined ? '…' : kadi ? <b>{kadi}</b> : <span className="muted">Yok (girişte yalnız e-posta)</span>],
+      ]} />
+      <BottomSheet open={acik} title="Kullanıcı adı belirle" onClose={() => setAcik(false)}>
+        <div className="form">
+          <MetinAlani etiket="Kullanıcı adı" deger={v} onChange={(x) => { setV(x.toLocaleLowerCase('tr-TR').replace(/\s/g, '')); setHata(''); }} hata={hata} otomatikOdak yerTutucu="ör. ciftlik.sahibi"
+            ipucu="Girişte e-posta yerine bunu yazabilirsiniz. Şifre aynı kalır. Küçük harf, rakam, nokta, alt çizgi." />
+          {hata && hata.startsWith('Kaydedilemedi') && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
+          <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        </div>
+      </BottomSheet>
+    </Card>
   );
 }

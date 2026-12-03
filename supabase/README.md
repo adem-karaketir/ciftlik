@@ -6,9 +6,10 @@
 | `migrations/20261203000001_sut_teslimat_tank.sql` | Teslimatın cariye otomatik işlenmesi, tank sayımı, Türkiye saatine göre tarih kontrolü |
 | `migrations/20261204000001_hayvan_foto.sql` | Hayvan fotoğrafları için kapalı depolama alanı ve işletme bazlı erişim kuralları |
 | `migrations/20261205000001_yem.sql` | Kooperatif yem alımının cariye borç yazılması, alım iptali, günlük rasyon tüketimi, rasyon kaydı |
+| `migrations/20261206000001_kullanici_adi.sql` | Kullanıcı adıyla giriş (e-posta yalnız şifre doğruysa bulunur; 5 hatalı denemede 15 dk kilit) |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
-| `tests/rls_testleri.sql` | 19 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
+| `tests/rls_testleri.sql` | 20 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 
 ## Kurulum sırası (Supabase > SQL Editor)
@@ -16,10 +17,11 @@
 2. `migrations/20261203000001_sut_teslimat_tank.sql` → Run
 3. `migrations/20261204000001_hayvan_foto.sql` → Run
 3b. `migrations/20261205000001_yem.sql` → Run
+3c. `migrations/20261206000001_kullanici_adi.sql` → Run
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
-7. `tests/rls_testleri.sql` → Run → 19 satırın hepsi "geçti" olmalı
+7. `tests/rls_testleri.sql` → Run → 20 satırın hepsi "geçti" olmalı
 
 ## Giriş ayarları (Authentication)
 - **Sign In / Providers:** "Allow new users to sign up" **kapalı** (dışarıdan kayıt yok, Bölüm 39.2)

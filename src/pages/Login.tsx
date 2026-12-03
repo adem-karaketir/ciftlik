@@ -16,11 +16,14 @@ export function Login() {
   const [acik, setAcik] = useState(true);
   const [hata, setHata] = useState('');
   const [unuttum, setUnuttum] = useState(false);
+  const sifirlamaAc = () => { if (eposta.includes('@')) setSEposta(eposta.trim()); setUnuttum(true); };
   const [bekle, setBekle] = useState(false);
 
   const gonder = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(eposta.trim())) return setHata('Geçerli bir e-posta adresi yazın.');
+    const k = eposta.trim();
+    if (!k) return setHata('E-posta adresinizi veya kullanıcı adınızı yazın.');
+    if (k.includes('@') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(k)) return setHata('Geçerli bir e-posta adresi yazın.');
     if (sifre.length < 8) return setHata('Şifre en az 8 karakter olmalı.');
     setBekle(true);
     const h = await girisYap(eposta.trim(), sifre, acik);
@@ -36,12 +39,12 @@ export function Login() {
         <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
         <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>
         <form className="form" onSubmit={gonder} noValidate>
-          <div className="field"><label htmlFor="lg_mail">E-posta</label><input className="inp" id="lg_mail" type="email" autoComplete="username" inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
+          <div className="field"><label htmlFor="lg_mail">E-posta veya kullanıcı adı</label><input className="inp" id="lg_mail" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
           <div className="field"><label htmlFor="lg_pass">Şifre</label><input className="inp" id="lg_pass" type="password" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
             {hata && <span className="err" role="alert">{hata}</span>}</div>
           <label className="toggle" style={{ minHeight: 44 }}><span>Bu cihazda oturumum açık kalsın</span><button type="button" className="switch" role="switch" aria-checked={acik} onClick={() => setAcik(!acik)} /></label>
           <button className="btn block primary" type="submit" disabled={bekle}><LogIn aria-hidden />{bekle ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
-          <button className="linkbtn" type="button" style={{ alignSelf: 'center' }} onClick={() => setUnuttum(true)}>Şifremi unuttum</button>
+          <button className="linkbtn" type="button" style={{ alignSelf: 'center' }} onClick={sifirlamaAc}>Şifremi unuttum</button>
         </form>
         {demoMode && <>
           <div className="login-or"><span>veya</span></div>
@@ -58,7 +61,7 @@ export function Login() {
           <button className="btn block primary" onClick={() => { setUnuttum(false); setSDurum(''); }}>Tamam</button></>
         ) : (
           <form className="form" noValidate onSubmit={async (e) => { e.preventDefault(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(sEposta.trim())) return setSDurum('Geçerli bir e-posta adresi yazın.'); setSDurum('gonderiliyor'); const h = await sifreSifirla(sEposta.trim()); setSDurum(h ?? 'gonderildi'); }}>
-            <p style={{ margin: 0 }}>E-posta adresinizi yazın; şifre yenileme bağlantısı gönderelim.</p>
+            <p style={{ margin: 0 }}>Hesabınızın e-posta adresini yazın (kullanıcı adı değil); şifre yenileme bağlantısı gönderelim.</p>
             <div className="field"><label htmlFor="s_mail">E-posta</label><input className="inp" id="s_mail" type="email" inputMode="email" autoComplete="username" value={sEposta} onChange={(e) => { setSEposta(e.target.value); setSDurum(''); }} />
               {sDurum && sDurum !== 'gonderiliyor' && <span className="err" role="alert">{sDurum}</span>}</div>
             <button className="btn block primary" type="submit" disabled={sDurum === 'gonderiliyor'}>{sDurum === 'gonderiliyor' ? 'Gönderiliyor…' : 'Bağlantı gönder'}</button>

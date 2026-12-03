@@ -214,6 +214,33 @@ do $$ begin
   insert into _sonuc values (19, 'Rasyon tüketimi günde bir kez stoktan düşer; rasyonu yalnız yönetici değiştirir', 'geçti');
 end $$;
 
+-- 20: kullanıcı adıyla giriş: e-posta yalnız şifre doğruysa döner; 5 hatalı denemede kilitlenir; profil yalnız sahibine görünür
+reset role;
+update auth.users set encrypted_password = extensions.crypt('Dogru-Sifre-1', extensions.gen_salt('bf')) where id = '00000000-0000-0000-0000-0000000000a1';
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+insert into public.user_profiles (kullanici_adi) values ('test.sahip');
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  if exists (select 1 from public.user_profiles) then raise exception 'T20 başkasının profili göründü'; end if;
+  begin insert into public.user_profiles (kullanici_adi) values ('test.sahip'); raise exception 'T20 aynı kullanıcı adı alındı';
+  exception when unique_violation then null; end;
+  begin insert into public.user_profiles (kullanici_adi) values ('Büyük Harf'); raise exception 'T20 geçersiz kullanıcı adı alındı';
+  exception when check_violation then null; end;
+end $$;
+reset role;
+select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);
+do $$ declare i int; begin
+  if public.kullanici_eposta(' Test.Sahip ', 'Dogru-Sifre-1') is distinct from 'test-sahip@agrovia.test' then raise exception 'T20 doğru şifreyle e-posta dönmedi'; end if;
+  if public.kullanici_eposta('test.sahip', 'yanlis') is not null then raise exception 'T20 yanlış şifreyle e-posta döndü'; end if;
+  if public.kullanici_eposta('olmayan.kisi', 'x') is not null then raise exception 'T20 olmayan kullanıcı'; end if;
+  for i in 1..4 loop perform public.kullanici_eposta('test.sahip', 'yanlis'); end loop;
+  begin perform public.kullanici_eposta('test.sahip', 'Dogru-Sifre-1'); raise exception 'T20 kilit çalışmadı';
+  exception when raise_exception then if sqlerrm like 'T20%' then raise; end if; end;
+  begin perform count(*) from public.giris_denemeleri; raise exception 'T20 anon deneme tablosunu okudu';
+  exception when insufficient_privilege then null; end;
+  insert into _sonuc values (20, 'Kullanıcı adıyla giriş: e-posta yalnız doğru şifreyle döner, 5 hatada kilit', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

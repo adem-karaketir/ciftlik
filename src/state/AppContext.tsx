@@ -108,11 +108,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return null;
       }
       oturumKaliciAyarla(kalici);
+      // "@" yoksa kullanıcı adıdır: e-posta, şifre doğruysa veritabanından alınır
+      if (!eposta.includes('@')) {
+        const { data, error: e1 } = await supabase.rpc('kullanici_eposta', { p_kullanici: eposta, p_sifre: sifre });
+        if (e1) return /Çok fazla/.test(e1.message) ? e1.message
+          : /fetch|network|Failed/i.test(e1.message) ? 'İnternet bağlantısı yok gibi görünüyor.'
+          : 'Kullanıcı adıyla giriş henüz açılmadı. Şimdilik e-posta adresinizle girin.';
+        if (!data) return 'Kullanıcı adı veya şifre hatalı. Tekrar deneyin ya da e-postanızla girin.';
+        eposta = data as string;
+      }
       const { error } = await supabase.auth.signInWithPassword({ email: eposta, password: sifre });
       // Hata mesajı e-postanın kayıtlı olup olmadığını belli etmez (Bölüm 39.2)
       if (error) return /rate|too many/i.test(error.message)
         ? 'Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar deneyin.'
-        : 'E-posta veya şifre hatalı. Tekrar deneyin ya da "Şifremi unuttum"u kullanın.';
+        : 'E-posta / kullanıcı adı veya şifre hatalı. Tekrar deneyin ya da "Şifremi unuttum"u kullanın.';
       return null;
     },
     sifreSifirla: async (eposta) => {
