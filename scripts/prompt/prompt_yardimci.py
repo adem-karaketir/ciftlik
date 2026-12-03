@@ -1,4 +1,4 @@
-"""Agrovia geliştirme prompt'unu (docs/prompt/Agrovia_Gelistirme_Promptu.docx) güncellemek için yardımcılar.
+r"""Agrovia geliştirme prompt'unu (docs/prompt/Agrovia_Gelistirme_Promptu.docx) güncellemek için yardımcılar.
 
 Kullanım (örnek):
     mkdir -p /tmp/p && cd /tmp/p && unzip -oq <depo>/docs/prompt/Agrovia_Gelistirme_Promptu.docx -d u
