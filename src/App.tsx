@@ -3,6 +3,7 @@ import { Sut } from './pages/Sut';
 import { Yem } from './pages/Yem';
 import { Fiyat } from './pages/Fiyat';
 import { Finans } from './pages/Finans';
+import { Kurulum } from './pages/Kurulum';
 import { AppProvider, useApp } from './state/AppContext';
 import { VeriProvider } from './data/VeriContext';
 import { SifreBelirle } from './pages/SifreBelirle';
@@ -35,6 +36,7 @@ export default function App() {
         <Routes>
           <Route path="/giris" element={<GirisSayfasi />} />
           <Route path="/sifre-belirle" element={<SifreBelirle />} />
+          <Route path="/kurulum" element={<Korumali><Kurulum /></Korumali>} />
           <Route element={<Korumali><AppShell /></Korumali>}>
             <Route index element={<Panel />} />
             <Route path="sut" element={<Sut />} />

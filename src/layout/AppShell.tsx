@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { KURULUM_ERTELE } from '../pages/Kurulum';
 import { Baby, Bell, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
@@ -28,11 +29,15 @@ export function AppShell() {
   const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
   const { veri } = useVeri();
   const fab = ['/', '/sut', '/hayvanlar'].includes(loc.pathname);
+  // İşletme sahibi ilk girişte bir kez kurulum sihirbazına yönlendirilir ("Sonra" derse bu oturumda sorulmaz)
+  const ertelendi = (() => { try { return sessionStorage.getItem(KURULUM_ERTELE) === '1'; } catch { return false; } })();
+  const kurulumGerekli = veri.kaynak === 'supabase' && veri.isletme.rol === 'sahip' && !veri.isletme.kurulumTamam && !ertelendi;
   const aday = secim ? veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && a.cins === 'D' && ['İnek', 'Düve'].includes(kategori(a)))
     .sort((x, z) => Number(secim === 'dogum' && z.ureme?.d === 'gebe') - Number(secim === 'dogum' && x.ureme?.d === 'gebe') || x.kupe.localeCompare(z.kupe, 'tr')) : veri.hayvanlar;
   const sonuc = aday.filter((a) => (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, secim ? 200 : 30);
   const uremeIcin = (s: 'tohumlama' | 'dogum') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
 
+  if (kurulumGerekli) return <Navigate to="/kurulum" replace />;
   return (
     <div className="shell">
       <header className="topbar">

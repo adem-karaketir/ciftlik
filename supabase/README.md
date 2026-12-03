@@ -8,6 +8,7 @@
 | `migrations/20261205000001_yem.sql` | Kooperatif yem alımının cariye borç yazılması, alım iptali, günlük rasyon tüketimi, rasyon kaydı |
 | `migrations/20261206000001_kullanici_adi.sql` | Kullanıcı adıyla giriş (e-posta yalnız şifre doğruysa bulunur; 5 hatalı denemede 15 dk kilit) |
 | `migrations/20261207000001_finans.sql` | Elle cari hareketin iptali (ters kayıt), ay kapatma ve gerekçeyle yeniden açma |
+| `migrations/20261208000001_kurulum.sql` | İşletme konumu (ülke, il, ilçe, köy/mahalle, koordinat) ve ilk kurulum durumu |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
 | `tests/rls_testleri.sql` | 21 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
@@ -20,6 +21,7 @@
 3b. `migrations/20261205000001_yem.sql` → Run
 3c. `migrations/20261206000001_kullanici_adi.sql` → Run
 3d. `migrations/20261207000001_finans.sql` → Run
+3e. `migrations/20261208000001_kurulum.sql` → Run
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run

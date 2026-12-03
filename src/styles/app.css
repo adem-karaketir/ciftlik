@@ -598,3 +598,28 @@ button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ekstre .g2 b{font-weight:600}
 .ekstre .grow{grid-template-columns:50px minmax(0,1fr) auto auto}
 .grow .g2.num b,.grow .g3.num{white-space:nowrap}
+/* Kurulum sihirbazı */
+.kurulum .login-card{max-width:520px}
+.kurulum-baslik{font-size:24px;margin:4px 0 0}
+.adimlar{list-style:none;display:flex;gap:6px;padding:0;margin:6px 0 14px;justify-content:center;flex-wrap:wrap}
+.adimlar li{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-2);padding:4px 10px 4px 4px;border-radius:999px;background:var(--surface-2)}
+.adimlar li span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--text);font-weight:700;font-size:13px}
+.adimlar li span svg{width:15px;height:15px}
+.adimlar li.aktif{color:var(--text);font-weight:700;background:var(--ok-soft)}
+.adimlar li.aktif span,.adimlar li.bitti span{background:var(--primary);color:var(--primary-ink)}
+/* Hava durumu */
+.hava-ust{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hava-simdi{display:flex;align-items:center;gap:12px}
+.hava-buyuk-simge{width:56px !important;height:56px !important;color:var(--warn)}
+.hava-derece{font-size:38px;font-weight:800;line-height:1}
+.hava-olcum{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--text-2)}
+.hava-olcum span{display:flex;align-items:center;gap:6px}
+.hava-olcum svg{width:17px !important;height:17px !important;color:var(--info)}
+.hava-gunler{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(64px,1fr);gap:6px;overflow-x:auto;margin:12px 0 8px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.hava-gun{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;background:var(--surface-2);border:var(--bw) solid var(--line);font-size:14px;scroll-snap-align:start}
+.hava-gun svg{width:26px !important;height:26px !important;color:var(--warn)}
+.hava-gun small{color:var(--info);font-weight:700}
+.hava-oneri{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:6px}
+.hava-oneri li{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.35}
+.hava-oneri li svg{width:19px !important;height:19px !important;flex:none;margin-top:1px}
+.hava-oneri li.ok svg{color:var(--ok)} .hava-oneri li.warn svg{color:var(--warn)} .hava-oneri li.danger svg{color:var(--danger)}

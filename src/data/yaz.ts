@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { kupeBuyuk } from '../components/form';
 import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
-import { hayvanFoto, hayvanTuret, type Veri } from './kaynak';
+import { hayvanFoto, hayvanTuret, type Konum, type Veri } from './kaynak';
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
 import type { Cinsiyet, FiyatKod, Hayvan, KoopHareket, KoopTur, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
 import { URUN_KOD } from './kaynak';
@@ -35,6 +35,7 @@ export function hataMesaji(e: PgHata): string {
     : /feeds_farm_id_ad/.test(m) ? 'Bu adla bir yem zaten var.' : /stock_ters_tekil/.test(m) ? 'Bu kayıt zaten iptal edilmiş.' : 'Bu kayıt zaten var.';
   if (/koop_ay_kapat|koop_ay_ac/.test(m) || (e.code === 'PGRST202' && /koop/.test(m))) return 'Finans eki (SQL) henüz çalıştırılmamış. Supabase\'te finans SQL dosyasını çalıştırın.';
   if (e.code === 'PGRST202' || e.code === 'PGRST204' || /torba_adet|rasyon_kaydet|yem_tuketim_isle/.test(m)) return 'Yem eki (SQL) henüz çalıştırılmamış. Supabase\'te yem SQL dosyasını çalıştırın.';
+  if (e.code === 'X') return m;
   if (e.code === '42501' || /permission|row-level/i.test(m)) return 'Bu işlem için yetkiniz yok. İşletme sahibiyle görüşün.';
   if (e.code === 'P0001') return m;
   if (e.code === '23514') {
@@ -365,6 +366,23 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         return null;
       }
       return calistir(() => sb.rpc('koop_ay_ac', { p_farm: farm, p_ay: isoD(ay), p_gerekce: gerekce }));
+    },
+
+
+    /* ---------- İşletme kurulumu ---------- */
+    async kurulumKaydet(ad: string, konum: Konum): Promise<string | null> {
+      const temizAd = ad.trim().replace(/\s+/g, ' ');
+      if (!sb) {
+        setVeri((v) => ({ ...v, isletme: { ...v.isletme, ad: temizAd, konum, kurulumTamam: true } }));
+        return null;
+      }
+      return calistir(async () => {
+        const r = await sb.from('farms').update({ ad: temizAd, ulke: konum.ulke, il: konum.il ?? null, ilce: bos(konum.ilce), mahalle: bos(konum.mahalle),
+          enlem: konum.enlem ?? null, boylam: konum.boylam ?? null, kurulum_tamam: true }).eq('id', farm).select('id');
+        if (r.error) return /ulke|mahalle|enlem|kurulum_tamam/.test(r.error.message) ? { error: { code: 'X', message: 'Kurulum eki (SQL) henüz çalıştırılmamış. Supabase\'te kurulum SQL dosyasını çalıştırın.' } } : r;
+        if (!r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
     },
 
     /* ---------- Fiyat listesi ---------- */

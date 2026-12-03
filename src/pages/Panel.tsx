@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { HavaKarti } from '../components/HavaKarti';
 import { Activity, ChartPie, FileText, Handshake, Heart, Milk, Scale, Tag, Wheat, ChevronRight } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import type { SutGun } from '../domain/types';
@@ -82,6 +83,7 @@ export function Panel() {
           <button onClick={() => nav('/hayvanlar')}><span>Aktif hayvan</span><b className="num">{aktif.length}</b></button>
         </div>
       </section>
+      <HavaKarti />
 
       <nav className="qa" aria-label="Hızlı işlemler">
         <button onClick={() => nav('/sut?ekle=1')}><span className="qai g"><Milk aria-hidden /></span>Süt gir</button>

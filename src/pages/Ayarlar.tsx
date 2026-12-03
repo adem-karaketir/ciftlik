@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, History, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
 import { useApp, type Skin } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
@@ -9,6 +9,7 @@ import { TankAyarFormu } from './Sut';
 import { nf } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { MetinAlani } from '../components/form';
+import { IsletmeBilgiFormu, konumMetni } from './Kurulum';
 
 const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
   { k: 'sistem', ad: 'Sistem', d: 'Telefonun açık/koyu ayarını izler', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#13120E'] },
@@ -27,11 +28,15 @@ const MOD = {
 export function Ayarlar() {
   const nav = useNavigate();
   const app = useApp();
-  const { veri, isletmeAdiDegistir } = useVeri();
+  const { veri } = useVeri();
+  const [sp, setSp] = useSearchParams();
   const sahip = veri.isletme.rol === 'sahip';
   const [adAcik, setAdAcik] = useState(false);
-  const [a2, setA2] = useState(app.isletmeAdi);
-  const [hata, setHata] = useState('');
+  // Ana paneldeki "Konum gir" bağlantısı işletme bilgileri formunu açar
+  useEffect(() => {
+    if (sp.get('isletme') === '1') { if (sahip) setAdAcik(true); setSp({}, { replace: true }); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sp]);
   const [tankAcik, setTankAcik] = useState(false);
   const [onay, setOnay] = useState<{ alan: 'sut' | 'yem'; v: string } | null>(null);
   const mevcut = (alan: 'sut' | 'yem') => (alan === 'sut' ? app.sutMod : app.yemMod);
@@ -42,8 +47,9 @@ export function Ayarlar() {
 
       <div className="kolonlar">
       <div className="kolon">
-      <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => { setA2(app.isletmeAdi); setHata(''); setAdAcik(true); }}><Pencil aria-hidden />Düzenle</button>}>
-        <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>]]} />
+      <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => setAdAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
+        <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>],
+          ['Konum', veri.isletme.konum && konumMetni(veri.isletme.konum) ? <>{konumMetni(veri.isletme.konum)}{veri.isletme.konum.enlem == null && <><br /><span className="muted">Koordinat yok; hava durumu kapalı</span></>}</> : <span className="muted">Girilmedi</span>]]} />
       </Card>
       <HesapKarti />
 
@@ -94,12 +100,7 @@ export function Ayarlar() {
 
       <button className="btn block cikis-btn" onClick={() => { app.cikisYap(); nav('/giris', { replace: true }); }}><LogOut aria-hidden />Çıkış yap</button>
 
-      <BottomSheet open={adAcik} title="İşletme adı" onClose={() => setAdAcik(false)}>
-        <div className="form">
-          <div className="field"><label htmlFor="nm_farm">İşletme adı</label><input className="inp" id="nm_farm" value={a2} onChange={(e) => setA2(e.target.value)} /><span className="hint">Üst çubukta, giriş ekranında, karnede ve raporlarda görünür. Şimdilik örnek addır.</span>{hata && <span className="err">{hata}</span>}</div>
-          <button className="btn block primary" onClick={() => { if (!a2.trim()) return setHata('İşletme adı boş bırakılamaz.'); void isletmeAdiDegistir(a2.trim()).then((h) => { if (h) return setHata(h); setAdAcik(false); app.toast('İşletme adı kaydedildi'); }); }}><Check aria-hidden />Kaydet</button>
-        </div>
-      </BottomSheet>
+      {adAcik && <IsletmeBilgiFormu kapat={() => setAdAcik(false)} />}
 
       <BottomSheet open={!!onay} title={onay ? MOD[onay.alan].ad + ' değişikliği' : ''} onClose={() => setOnay(null)}>
         {onay && (() => {
