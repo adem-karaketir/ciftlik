@@ -72,7 +72,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   return (
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
       <div className="form">
-        <MetinAlani etiket="Küpe no" deger={f.kupe} onChange={set('kupe')} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
+        <MetinAlani etiket="Küpe no" buyukHarf deger={f.kupe} onChange={set('kupe')} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
         <Anahtar etiket="Geçici numara (küpe henüz takılmadı)" acik={f.kupeGecici} onChange={set('kupeGecici')} />
         {kupeDegisti && <MetinAlani etiket="Küpe değişikliğinin nedeni" deger={f.gerekce} onChange={set('gerekce')} yerTutucu="Küpe düştü, yenisi takıldı" ipucu="Eski numara küpe geçmişinde saklanır." />}
         <MetinAlani etiket="İsim (isteğe bağlı)" deger={f.isim} onChange={set('isim')} hata={isimUyari} yerTutucu="Sarıkız" />

@@ -3,6 +3,7 @@
  * Her işlem hata yoksa null, varsa kullanıcıya gösterilecek Türkçe mesaj döndürür.
  */
 import { supabase } from '../lib/supabase';
+import { kupeBuyuk } from '../components/form';
 import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type Veri } from './kaynak';
@@ -131,7 +132,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     /** Yeni hayvan (id yoksa) veya düzenleme. Başarılıysa yeni/var olan id döner. */
     async hayvanKaydet(g: HayvanGirdi, id?: string): Promise<{ hata: string | null; id?: string }> {
       const satir = {
-        kupe: g.kupe.trim(), kupe_gecici: g.kupeGecici, isim: bos(g.isim), cinsiyet: g.cins, dogum_tarihi: isoD(g.dob), dogum_tahmini: g.dogumTahmini,
+        kupe: kupeBuyuk(g.kupe.trim()), kupe_gecici: g.kupeGecici, isim: bos(g.isim), cinsiyet: g.cins, dogum_tarihi: isoD(g.dob), dogum_tahmini: g.dogumTahmini,
         irk: g.irk.trim() || 'Melez', giris: g.giris, anne_id: g.anne ?? null, amac: g.amac ?? null, laktasyon: g.cins === 'D' ? g.lakt ?? null : null, notlar: bos(g.notlar),
       };
       const kupeVar = veri.hayvanlar.some((a) => a.id !== id && kupeAnahtar(a.kupe) === kupeAnahtar(satir.kupe));

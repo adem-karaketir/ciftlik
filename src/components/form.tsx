@@ -40,8 +40,10 @@ export function TarihAlani({ etiket, deger, onChange, ipucu, hata, min, max = to
   );
 }
 
-export function MetinAlani({ etiket, deger, onChange, ipucu, hata, yerTutucu, liste, cokSatir, otomatikOdak }: {
+export function MetinAlani({ etiket, deger, onChange, ipucu, hata, yerTutucu, liste, cokSatir, otomatikOdak, buyukHarf }: {
   etiket: ReactNode; deger: string; onChange: (v: string) => void; ipucu?: ReactNode; hata?: string; yerTutucu?: string; liste?: string[]; cokSatir?: boolean; otomatikOdak?: boolean;
+  /** Yazılanı her zaman BÜYÜK HARF yapar (küpe no); telefonda klavye de büyük harfle açılır */
+  buyukHarf?: boolean;
 }) {
   const id = useId();
   return (
@@ -49,7 +51,8 @@ export function MetinAlani({ etiket, deger, onChange, ipucu, hata, yerTutucu, li
       {cokSatir
         ? <textarea id={id} className="inp metin" rows={2} value={deger} placeholder={yerTutucu} onChange={(e) => onChange(e.target.value)} />
         : <input id={id} className={`inp ${hata ? 'invalid' : ''}`} value={deger} placeholder={yerTutucu} list={liste ? id + 'l' : undefined} autoComplete="off"
-            onChange={(e) => onChange(e.target.value)} data-autofocus={otomatikOdak || undefined} aria-invalid={!!hata} />}
+            onChange={(e) => onChange(buyukHarf ? kupeBuyuk(e.target.value) : e.target.value)} autoCapitalize={buyukHarf ? 'characters' : undefined}
+            spellCheck={buyukHarf ? false : undefined} data-autofocus={otomatikOdak || undefined} aria-invalid={!!hata} />}
       {liste && <datalist id={id + 'l'}>{liste.map((x) => <option key={x} value={x} />)}</datalist>}
     </Alan>
   );
@@ -66,3 +69,6 @@ export function Anahtar({ etiket, acik, onChange, alt }: { etiket: ReactNode; ac
 export const sayi = (s: string, bosDeger = 0) => (s.trim() === '' ? bosDeger : parseTL(s));
 /** Sayıyı form alanına yazılacak metne çevirir (12.5 → "12,5") */
 export const yaz = (n: number | null | undefined, ondalik = 1) => (n == null || Number.isNaN(n) ? '' : nf(n, Number.isInteger(n) ? 0 : ondalik).replace(/\./g, ''));
+
+/** Küpe numarası büyük harf: Latin harfler (i/ı → I, İ → I); resmi küpeler Latin alfabesiyle basılır */
+export const kupeBuyuk = (s: string) => s.replace(/[ıi]/g, 'I').replace(/İ/g, 'I').toUpperCase();
