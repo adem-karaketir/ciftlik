@@ -6,7 +6,7 @@ import { cowArt, IRK_DESEN } from './cowArt';
 import { supabase } from '../lib/supabase';
 import { isoD, today } from '../lib/format';
 import { uremeTuret } from '../domain/ureme';
-import type { FiyatKaydi, FiyatKod, Hayvan, KoopHareket, SutGun, Tedavi, Teslimat, UremeOlay, Yem, YemHareket } from '../domain/types';
+import type { FiyatKaydi, FiyatKod, Hayvan, KoopHareket, KoopKapanis, SutGun, Tedavi, Teslimat, UremeOlay, Yem, YemHareket } from '../domain/types';
 
 export type Rol = 'sahip' | 'yonetici' | 'personel';
 export interface Veri {
@@ -17,6 +17,8 @@ export interface Veri {
   teslimatlar: Teslimat[];
   fiyatlar: Record<FiyatKod, FiyatKaydi[]>;
   koop: KoopHareket[];
+  /** kapatılmış kooperatif ayları */
+  kapanislar: KoopKapanis[];
   yemler: Yem[];
   rasyon: Record<string, Record<string, number>>;
   /** son elle girilen yem hareketleri (yeniden eskiye) */
@@ -29,7 +31,7 @@ export function demoVeri(isletmeAdi: string): Veri {
   const teslimatlar: Teslimat[] = DEMO_KOOP.filter((h) => h.tur === 'sut').reverse()
     .map((h) => ({ id: 'd' + h.id, d: h.d, teslimKg: h.mik ?? 0, kabulKg: h.mik ?? 0, bf: h.bf ?? 0, tutar: h.tutar, kgL: KG_L, isDemo: true }));
   return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip' }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, teslimatlar, fiyatlar: DEMO_FIYAT,
-    koop: DEMO_KOOP, yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L };
+    koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L };
 }
 
 /** 'YYYY-AA-GG' → yerel tarih (saat dilimi kayması olmadan) */
@@ -76,7 +78,7 @@ export async function supabaseVeri(): Promise<Veri> {
   // Dünden geriye işlenmemiş günlerin rasyon tüketimini stoktan düş (yem eki çalıştırılmadıysa sessizce geçilir)
   await sb.rpc('yem_tuketim_isle', { p_farm: farm }).then(() => undefined, () => undefined);
 
-  const [hay, olay, ted, sut, tes, fiy, koop, yem, ras, ayar, tank, hrk] = await Promise.all([
+  const [hay, olay, ted, sut, tes, fiy, koop, kap, yem, ras, ayar, tank, hrk] = await Promise.all([
     sb.from('animals').select('id, kupe, kupe_gecici, isim, cinsiyet, dogum_tarihi, dogum_tahmini, irk, yasam, laktasyon, saglik, anne_id, amac, giris, notlar, cikis_tarihi, cikis_nedeni, cikis_notu, foto_yolu, is_demo').eq('farm_id', farm),
     sb.from('breeding_events').select('id, animal_id, olay, tarih, sonuc, boga, yontem, notlar').eq('farm_id', farm).order('tarih'),
     sb.from('treatments').select('id, animal_id, ilac, baslangic, bitis, sut_bekleme_bitis, et_bekleme_bitis, notlar').eq('farm_id', farm).order('baslangic', { ascending: false }),
@@ -84,14 +86,15 @@ export async function supabaseVeri(): Promise<Veri> {
     sb.from('milk_deliveries').select('id, tarih, teslim_kg, kabul_kg, kg_l, birim_fiyat, tutar, is_demo').eq('farm_id', farm).order('tarih', { ascending: false }).order('created_at', { ascending: false }).limit(120),
     sb.from('price_entries').select('urun, fiyat, gecerlilik, aciklama').eq('farm_id', farm).order('gecerlilik'),
     // Sınırlı personel cariyi göremez (RLS boş döner); sorgu yine de güvenli
-    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_ledger').select('tarih, tur, aciklama, miktar, birim, birim_fiyat, tutar, yem_urunu').eq('farm_id', farm).order('tarih').limit(5000),
+    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_ledger').select('*').eq('farm_id', farm).order('tarih').order('created_at').limit(5000),
+    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_month_close').select('ay, durum, kapanis, gerekce, kapatma_zamani').eq('farm_id', farm),
     sb.from('v_feed_stock').select('feed_id, ad, grup, torba_kg, balya_kg, fiyat_urunu, min_stok_kg, stok_kg').eq('farm_id', farm),
     sb.from('rations').select('grup_adi, hedef, bitis, ration_items(feed_id, kg_bas_gun)').eq('farm_id', farm).eq('hedef', 'grup').is('bitis', null),
     sb.from('farm_settings').select('kg_l, tank_kapasite_l').eq('farm_id', farm).maybeSingle(),
     sb.from('v_tank').select('*').eq('farm_id', farm).maybeSingle(),
     sb.from('stock_movements').select('*').eq('farm_id', farm).neq('tur', 'tuketim').order('tarih', { ascending: false }).order('created_at', { ascending: false }).limit(200),
   ]);
-  [[hay, 'Hayvanlar'], [olay, 'Üreme olayları'], [ted, 'Tedaviler'], [sut, 'Süt kayıtları'], [tes, 'Teslimatlar'], [fiy, 'Fiyatlar'], [koop, 'Kooperatif hareketleri'],
+  [[hay, 'Hayvanlar'], [olay, 'Üreme olayları'], [ted, 'Tedaviler'], [sut, 'Süt kayıtları'], [tes, 'Teslimatlar'], [fiy, 'Fiyatlar'], [koop, 'Kooperatif hareketleri'], [kap, 'Ay kapanışları'],
     [yem, 'Yem stokları'], [ras, 'Rasyonlar'], [ayar, 'Ayarlar'], [tank, 'Tank'], [hrk, 'Yem hareketleri']].forEach(([r, ad]) => hata((r as { error: { message: string } | null }).error, ad as string));
 
   const olaylar = new Map<string, UremeOlay[]>();
@@ -120,7 +123,10 @@ export async function supabaseVeri(): Promise<Veri> {
   const fiyatlar = { sut: [], sutyem: [], besiyem: [], buzyem: [], dana: [] } as Record<FiyatKod, FiyatKaydi[]>;
   (fiy.data ?? []).forEach((p) => { const k = URUN_KOD[p.urun]; if (k) fiyatlar[k].push({ d: tarih(p.gecerlilik), p: num(p.fiyat), not: p.aciklama ?? undefined }); });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const koopL: KoopHareket[] = ((koop.data ?? []) as any[]).map((h, i) => ({ id: i + 1, d: tarih(h.tarih), tur: h.tur, ac: h.aciklama, tutar: num(h.tutar),
+  const hamK = (koop.data ?? []) as any[];
+  const iptalK = new Set(hamK.filter((h) => h.ters_kayit_id).map((h) => h.ters_kayit_id as string));
+  const koopL: KoopHareket[] = hamK.map((h, i) => ({ id: i + 1, uid: h.id, otomatik: !!h.kaynak_tablo, tersId: h.ters_kayit_id ?? undefined, iptal: iptalK.has(h.id), isDemo: h.is_demo,
+    d: tarih(h.tarih), tur: h.tur, ac: h.aciklama, tutar: num(h.tutar),
     mik: h.miktar == null ? undefined : num(h.miktar), birim: h.birim ?? undefined, bf: h.birim_fiyat == null ? undefined : num(h.birim_fiyat), yemKod: h.yem_urunu ? URUN_KOD[h.yem_urunu] : undefined }));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const hamH = (hrk.data ?? []) as any[];
@@ -142,6 +148,8 @@ export async function supabaseVeri(): Promise<Veri> {
   (ras.data ?? []).forEach((r) => { rasyon[r.grup_adi!] = Object.fromEntries(((r.ration_items as unknown as { feed_id: string; kg_bas_gun: number }[]) ?? []).map((i) => [i.feed_id, num(i.kg_bas_gun)])); });
   return {
     kaynak: 'supabase', isletme: { id: farm, ad: farmAd, rol }, hayvanlar, sut: sutGun, teslimatlar, fiyatlar, koop: koopL, yemler, rasyon, yemHareket,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    kapanislar: ((kap.data ?? []) as any[]).map((k) => ({ ay: tarih(k.ay), durum: k.durum, kapanis: num(k.kapanis), gerekce: k.gerekce ?? undefined, zaman: k.kapatma_zamani ? new Date(k.kapatma_zamani) : undefined })),
     tank: { litre: Math.round(num(tank.data?.tank_l) * 10) / 10, kapasite: num(ayar.data?.tank_kapasite_l) || 1500, sayim: tank.data?.tank_sayim_zamani ? new Date(tank.data.tank_sayim_zamani) : undefined },
     kgL: num(ayar.data?.kg_l) || 1.03,
   };

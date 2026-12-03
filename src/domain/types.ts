@@ -55,7 +55,19 @@ export interface KoopHareket {
   birim?: 'kg' | 'torba';
   bf?: number;
   yemKod?: FiyatKod;
+  /** veritabanı kimliği (iptal için) */
+  uid?: string;
+  /** teslimat veya yem alımından otomatik oluştu (Finans'tan iptal edilmez) */
+  otomatik?: boolean;
+  /** bu satır başka bir hareketin iptali ise asıl hareketin kimliği */
+  tersId?: string;
+  /** bu hareket sonradan iptal edildi */
+  iptal?: boolean;
+  isDemo?: boolean;
 }
+
+/** Kapatılmış (veya yeniden açılmış) kooperatif ayı */
+export interface KoopKapanis { ay: Date; durum: 'kapali' | 'yeniden_acik'; kapanis: number; gerekce?: string; zaman?: Date }
 
 export type FiyatKod = 'sut' | 'sutyem' | 'besiyem' | 'buzyem' | 'dana';
 export interface FiyatKaydi { d: Date; p: number; not?: string }

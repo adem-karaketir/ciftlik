@@ -241,6 +241,42 @@ do $$ declare i int; begin
   insert into _sonuc values (20, 'Kullanıcı adıyla giriş: e-posta yalnız doğru şifreyle döner, 5 hatada kilit', 'geçti');
 end $$;
 
+-- 21: elle girilen cari hareket iptal edilir (bir kez); otomatik kayıt buradan iptal edilmez; ay kapatma ve yeniden açma
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare h uuid; b0 numeric; oto uuid; begin
+  select sum(tutar) into b0 from public.coop_ledger;
+  insert into public.coop_ledger (farm_id, tarih, tur, aciklama, tutar) values ('10000000-0000-0000-0000-000000000001', public.bugun_tr(), 'kesinti', 'Aidat', -500) returning id into h;
+  insert into public.coop_ledger (farm_id, tarih, tur, aciklama, tutar, ters_kayit_id) values ('10000000-0000-0000-0000-000000000001', public.bugun_tr(), 'kesinti', '-', 0, h);
+  if (select sum(tutar) from public.coop_ledger) <> b0 then raise exception 'T21 iptal bakiyeyi geri getirmedi'; end if;
+  if not exists (select 1 from public.coop_ledger where ters_kayit_id = h and aciklama = 'İptal: Aidat' and tutar = 500) then raise exception 'T21 ters kayıt yanlış'; end if;
+  begin insert into public.coop_ledger (farm_id, tarih, tur, aciklama, tutar, ters_kayit_id) values ('10000000-0000-0000-0000-000000000001', public.bugun_tr(), 'kesinti', '-', 0, h);
+    raise exception 'T21 iki kez iptal edildi'; exception when unique_violation then null; end;
+  select id into oto from public.coop_ledger where kaynak_tablo = 'stock_movements' and ters_kayit_id is null limit 1;
+  begin insert into public.coop_ledger (farm_id, tarih, tur, aciklama, tutar, ters_kayit_id) values ('10000000-0000-0000-0000-000000000001', public.bugun_tr(), 'yem', '-', 0, oto);
+    raise exception 'T21 otomatik kayıt elle iptal edildi'; exception when raise_exception then if sqlerrm like 'T21%' then raise; end if; end;
+  -- Şubat 2026 kapatılır: rakamlar karneyle aynı, o aya hareket eklenemez
+  perform public.koop_ay_kapat('10000000-0000-0000-0000-000000000001', '2026-02-15');
+  if (select kapanis from public.coop_month_close where farm_id = '10000000-0000-0000-0000-000000000001' and ay = '2026-02-01')
+     <> (select ay_sonu from public.koop_karne('10000000-0000-0000-0000-000000000001', '2026-02-01')) then raise exception 'T21 kapanış karneyle uyuşmuyor'; end if;
+  begin insert into public.coop_ledger (farm_id, tarih, tur, aciklama, tutar) values ('10000000-0000-0000-0000-000000000001', '2026-02-20', 'kesinti', 'x', -1);
+    raise exception 'T21 kapalı aya eklendi'; exception when raise_exception then if sqlerrm like 'T21%' then raise; end if; end;
+  begin perform public.koop_ay_kapat('10000000-0000-0000-0000-000000000001', public.bugun_tr());
+    raise exception 'T21 bu ay kapatıldı'; exception when raise_exception then if sqlerrm like 'T21%' then raise; end if; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  begin perform public.koop_ay_ac('10000000-0000-0000-0000-000000000001', '2026-02-01', 'personel denemesi');
+    raise exception 'T21 personel ayı açtı'; exception when insufficient_privilege then null; end;
+  begin perform public.koop_ay_kapat('10000000-0000-0000-0000-000000000001', '2026-03-01');
+    raise exception 'T21 personel ay kapattı'; exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  perform public.koop_ay_ac('10000000-0000-0000-0000-000000000001', '2026-02-01', 'Eksik aidat girilecek');
+  insert into public.coop_ledger (farm_id, tarih, tur, aciklama, tutar) values ('10000000-0000-0000-0000-000000000001', '2026-02-20', 'kesinti', 'Eksik aidat', -100);
+  insert into _sonuc values (21, 'Cari: elle hareket bir kez iptal edilir; ay kapatılır, yalnız sahip gerekçeyle yeniden açar', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

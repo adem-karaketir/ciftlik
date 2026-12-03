@@ -3,7 +3,7 @@ import { ChartColumn, ChevronRight, CircleHelp, ClipboardList, Handshake, Heart,
 import { useApp } from '../state/AppContext';
 
 const MENU: [string, string, string, LucideIcon, string, string | null][] = [
-  ['koop', 'Kooperatif karnesi ve ekstre', 'Aylık karne, devir zinciri, ekstre', Handshake, '', 'Aşama 1C'],
+  ['koop', 'Kooperatif karnesi ve ekstre', 'Aylık karne, devir zinciri, ekstre', Handshake, '', null],
   ['fiyat', 'Fiyat listesi', 'Süt ₺/kg • yemler ₺/torba • dana karkas ₺/kg', Tag, 'earth', null],
   ['soy', 'Soy ağacı', 'Fotoğraflı 3 nesil ağaç', Network, '', 'Aşama 1A'],
   ['ureme', 'Üreme ve doğum', 'Kızgınlık, tohumlama, gebelik, buzağı', Heart, '', 'Aşama 1B'],
@@ -24,7 +24,7 @@ export function Diger() {
       <div className="page-title"><h1>Diğer</h1></div>
       <nav className="menu" aria-label="Diğer modüller">
         {MENU.map(([k, t, s, I, c, asama]) => (
-          <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav('/' + k))}>
+          <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav(k === 'koop' ? '/finans' : '/' + k))}>
             <span className={`mi ${c}`}><I aria-hidden /></span>
             <span><span className="mt">{t}</span><br /><span className="ms2">{s}{asama ? ` • ${asama}` : ''}</span></span>
             <ChevronRight aria-hidden />

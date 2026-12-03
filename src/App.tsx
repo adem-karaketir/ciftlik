@@ -1,8 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Wallet } from 'lucide-react';
 import { Sut } from './pages/Sut';
 import { Yem } from './pages/Yem';
 import { Fiyat } from './pages/Fiyat';
+import { Finans } from './pages/Finans';
 import { AppProvider, useApp } from './state/AppContext';
 import { VeriProvider } from './data/VeriContext';
 import { SifreBelirle } from './pages/SifreBelirle';
@@ -12,7 +12,6 @@ import { Panel } from './pages/Panel';
 import { Hayvanlar, HayvanDetay } from './pages/Hayvanlar';
 import { Diger } from './pages/Diger';
 import { Ayarlar } from './pages/Ayarlar';
-import { Yakinda } from './pages/Yakinda';
 import type { ReactNode } from 'react';
 
 function Korumali({ children }: { children: ReactNode }) {
@@ -28,7 +27,6 @@ function GirisSayfasi() {
   return <Login />;
 }
 
-const FIN_MADDE = ['Süt – yem kâr/zarar (devreden bakiyeyle)', 'Kooperatif karnesi, devir zinciri, ay kapatma, ekstre', 'Son 6 ay gelir–gider grafiği ve aylık döküm', 'Gelir/gider ekleme ve son işlemler'];
 
 export default function App() {
   return (
@@ -42,7 +40,7 @@ export default function App() {
             <Route path="sut" element={<Sut />} />
             <Route path="hayvanlar" element={<Hayvanlar />} />
             <Route path="hayvanlar/:id" element={<HayvanDetay />} />
-            <Route path="finans" element={<Yakinda baslik="Finans" icon={Wallet} asama="Aşama 1C" maddeler={FIN_MADDE} />} />
+            <Route path="finans" element={<Finans />} />
             <Route path="yem" element={<Yem />} />
             <Route path="fiyat" element={<Fiyat />} />
             <Route path="diger" element={<Diger />} />

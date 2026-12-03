@@ -8,7 +8,7 @@ import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type Veri } from './kaynak';
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
-import type { Cinsiyet, FiyatKod, Hayvan, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
+import type { Cinsiyet, FiyatKod, Hayvan, KoopHareket, KoopTur, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
 import { URUN_KOD } from './kaynak';
 
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
@@ -21,6 +21,7 @@ export interface CikisGirdi { yasam: Exclude<YasamDurumu, 'Aktif'>; tarih: Date;
 export interface UremeGirdi { olay: UremeOlayTuru; tarih: Date; sonuc?: string; boga?: string; yontem?: string; notlar?: string }
 export interface YemAlimGirdi { feedId: string; tarih: Date; kg: number; torba?: number; torbaFiyat?: number; kgFiyat?: number; tedarikci: string; not?: string; fiyatListesine?: boolean }
 export interface YemKartGirdi { ad: string; grup: string; torbaKg?: number; balyaKg?: number; fiyatKod?: FiyatKod; minStokKg?: number }
+export interface KoopGirdi { tur: Exclude<KoopTur, 'sut' | 'yem'>; tarih: Date; tutar: number; aciklama: string }
 export interface FiyatGirdi { kod: FiyatKod; fiyat: number; tarih: Date; not?: string }
 /** FiyatKod → veritabanındaki ürün adı */
 export const URUN_DB = Object.fromEntries(Object.entries(URUN_KOD).map(([db, k]) => [k, db])) as Record<FiyatKod, string>;
@@ -32,6 +33,7 @@ export function hataMesaji(e: PgHata): string {
   const m = e.message ?? '';
   if (e.code === '23505') return /kupe/.test(m + e.details) ? 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.'
     : /feeds_farm_id_ad/.test(m) ? 'Bu adla bir yem zaten var.' : /stock_ters_tekil/.test(m) ? 'Bu kayıt zaten iptal edilmiş.' : 'Bu kayıt zaten var.';
+  if (/koop_ay_kapat|koop_ay_ac/.test(m) || (e.code === 'PGRST202' && /koop/.test(m))) return 'Finans eki (SQL) henüz çalıştırılmamış. Supabase\'te finans SQL dosyasını çalıştırın.';
   if (e.code === 'PGRST202' || e.code === 'PGRST204' || /torba_adet|rasyon_kaydet|yem_tuketim_isle/.test(m)) return 'Yem eki (SQL) henüz çalıştırılmamış. Supabase\'te yem SQL dosyasını çalıştırın.';
   if (e.code === '42501' || /permission|row-level/i.test(m)) return 'Bu işlem için yetkiniz yok. İşletme sahibiyle görüşün.';
   if (e.code === 'P0001') return m;
@@ -322,6 +324,49 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       });
     },
 
+
+    /* ---------- Kooperatif carisi ---------- */
+    /** Elle cari hareketi. tutar işaretli gelir: + alacağı artırır, − azaltır. */
+    async koopEkle(g: KoopGirdi): Promise<string | null> {
+      const kapali = ayKapaliMi(veri, g.tarih);
+      if (kapali) return kapali;
+      if (!sb) {
+        setVeri((v) => ({ ...v, koop: [...v.koop, { id: Date.now(), uid: 'y' + Date.now(), d: g.tarih, tur: g.tur, ac: g.aciklama.trim(), tutar: Math.round(g.tutar * 100) / 100 }] }));
+        return null;
+      }
+      return calistir(() => sb.from('coop_ledger').insert({ farm_id: farm, tarih: isoD(g.tarih), tur: g.tur, aciklama: g.aciklama.trim(), tutar: Math.round(g.tutar * 100) / 100 }));
+    },
+
+    /** Elle girilmiş hareketi iptal eder (ters kayıt bugünün tarihiyle atılır) */
+    async koopIptal(h: KoopHareket): Promise<string | null> {
+      const kapali = ayKapaliMi(veri, today());
+      if (kapali) return kapali;
+      if (!sb) {
+        setVeri((v) => ({ ...v, koop: [...v.koop.map((x) => (x.uid === h.uid ? { ...x, iptal: true } : x)),
+          { id: Date.now(), uid: 'y' + Date.now(), d: today(), tur: h.tur, ac: 'İptal: ' + h.ac, tutar: -h.tutar, mik: h.mik == null ? undefined : -h.mik, birim: h.birim, tersId: h.uid }] }));
+        return null;
+      }
+      // Asıl değerler veritabanında asıl kayıttan yeniden alınır; burada gönderilenler yalnız yedektir
+      return calistir(() => sb.from('coop_ledger').insert({ farm_id: farm, tarih: isoD(today()), tur: h.tur, aciklama: 'İptal: ' + h.ac, tutar: -h.tutar,
+        miktar: h.mik == null ? null : -h.mik, birim: h.birim ?? null, ters_kayit_id: h.uid }));
+    },
+
+    async ayKapat(ay: Date, kapanis: number): Promise<string | null> {
+      if (!sb) {
+        setVeri((v) => ({ ...v, kapanislar: [...v.kapanislar.filter((k) => isoD(k.ay) !== isoD(ayBasi(ay))), { ay: ayBasi(ay), durum: 'kapali', kapanis, zaman: new Date() }] }));
+        return null;
+      }
+      return calistir(() => sb.rpc('koop_ay_kapat', { p_farm: farm, p_ay: isoD(ay) }));
+    },
+
+    async ayAc(ay: Date, gerekce: string): Promise<string | null> {
+      if (!sb) {
+        setVeri((v) => ({ ...v, kapanislar: v.kapanislar.map((k) => (isoD(k.ay) === isoD(ayBasi(ay)) ? { ...k, durum: 'yeniden_acik', gerekce } : k)) }));
+        return null;
+      }
+      return calistir(() => sb.rpc('koop_ay_ac', { p_farm: farm, p_ay: isoD(ay), p_gerekce: gerekce }));
+    },
+
     /* ---------- Fiyat listesi ---------- */
     async fiyatGir(f: FiyatGirdi): Promise<string | null> {
       if (!sb) { setVeri((v) => fiyatEkleDemo(v, f)); return null; }
@@ -333,6 +378,13 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
   };
 }
 export type Yazici = ReturnType<typeof yazici>;
+
+const ayBasi = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+/** Tarihin ayı kapatılmışsa kullanıcıya gösterilecek mesaj */
+export function ayKapaliMi(v: Veri, d: Date): string | null {
+  const k = v.kapanislar.find((x) => isoD(x.ay) === isoD(ayBasi(d)));
+  return k?.durum === 'kapali' ? `${d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })} kapatılmış. Önce ayı yeniden açın.` : null;
+}
 
 /** Deneme modunda fiyat listesine kayıt ekler (aynı tarihte varsa değiştirir) */
 function fiyatEkleDemo(v: Veri, f: { kod: FiyatKod; fiyat: number; tarih: Date; not?: string }): Veri {
