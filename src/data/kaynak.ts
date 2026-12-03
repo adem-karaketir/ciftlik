@@ -83,7 +83,7 @@ export async function supabaseVeri(): Promise<Veri> {
     sb.from('v_feed_stock').select('feed_id, ad, grup, torba_kg, balya_kg, fiyat_urunu, stok_kg').eq('farm_id', farm),
     sb.from('rations').select('grup_adi, hedef, bitis, ration_items(feed_id, kg_bas_gun)').eq('farm_id', farm).eq('hedef', 'grup').is('bitis', null),
     sb.from('farm_settings').select('kg_l, tank_kapasite_l').eq('farm_id', farm).maybeSingle(),
-    sb.from('v_tank').select('tank_l, tank_sayim_zamani').eq('farm_id', farm).maybeSingle(),
+    sb.from('v_tank').select('*').eq('farm_id', farm).maybeSingle(),
   ]);
   [[hay, 'Hayvanlar'], [olay, 'Üreme olayları'], [ted, 'Tedaviler'], [sut, 'Süt kayıtları'], [tes, 'Teslimatlar'], [fiy, 'Fiyatlar'], [koop, 'Kooperatif hareketleri'],
     [yem, 'Yem stokları'], [ras, 'Rasyonlar'], [ayar, 'Ayarlar'], [tank, 'Tank']].forEach(([r, ad]) => hata((r as { error: { message: string } | null }).error, ad as string));
