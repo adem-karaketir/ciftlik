@@ -38,6 +38,8 @@ export function Ayarlar() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>Ayarlar</h1></div>
 
+      <div className="kolonlar">
+      <div className="kolon">
       <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => { setA2(app.isletmeAdi); setHata(''); setAdAcik(true); }}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>], ['Hesap', <>{app.oturum?.eposta}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>]]} />
       </Card>
@@ -47,6 +49,8 @@ export function Ayarlar() {
       </Card>
       {tankAcik && <TankAyarFormu kapat={() => setTankAcik(false)} />}
 
+      </div>
+      <div className="kolon">
       <Card title="Görünüm ve tema" icon={Palette}>
         <div className="skins" role="group" aria-label="Tema seçimi">
           {SKINS.map((s) => (
@@ -82,7 +86,10 @@ export function Ayarlar() {
         </div>}
       </Card>
 
-      <button className="btn block" onClick={() => { app.cikisYap(); nav('/giris', { replace: true }); }}><LogOut aria-hidden />Çıkış yap</button>
+      </div>
+      </div>
+
+      <button className="btn block cikis-btn" onClick={() => { app.cikisYap(); nav('/giris', { replace: true }); }}><LogOut aria-hidden />Çıkış yap</button>
 
       <BottomSheet open={adAcik} title="İşletme adı" onClose={() => setAdAcik(false)}>
         <div className="form">

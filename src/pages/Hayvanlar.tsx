@@ -92,6 +92,8 @@ export function HayvanDetay() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</h1>
         <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button></div>
+      <div className="kolonlar">
+      <div className="kolon">
       <div className="hero-photo"><img src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} /></div>
       <div className="hero-info"><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi /></div>
 
@@ -109,6 +111,8 @@ export function HayvanDetay() {
         </Card>
       )}
 
+      </div>
+      <div className="kolon">
       <Card title="Genel bilgiler">
         <KV rows={[
           ['Küpe no', <>{a.kupe}{a.kupeGecici ? <span className="muted"> (geçici)</span> : null}</>], ['İsim', a.isim || '—'], ['Kategori', <>{k} <span className="muted">(otomatik)</span></>],
@@ -137,6 +141,9 @@ export function HayvanDetay() {
             <span className="g2"><small>{t.sutBitis ? `Süt: ${fmtDs(addDays(t.sutBitis, 1))}'den itibaren` : ''}{t.etBitis ? ` • Et: ${fmtDs(addDays(t.etBitis, 1))}` : ''}{t.notlar ? ' • ' + t.notlar : ''}</small></span></div>
         ))}</div> : <p className="muted">{a.bekleme ? `${a.bekleme.ilac} • süt bekleme ${fmtD(a.bekleme.sut)} tarihine kadar` : 'Tedavi kaydı yok.'}</p>}
       </Card>
+
+      </div>
+      </div>
 
       {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'ureme' && <UremeFormu a={a} kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} />}

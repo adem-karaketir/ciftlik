@@ -66,6 +66,8 @@ export function Panel() {
 
   return (
     <>
+      <div className="kolonlar">
+      <div className="kolon">
       <section className="hero">
         <div className="hero-top"><div><div className="hero-gr">{h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'}</div><div className="hero-date">{fmtD(T)}</div></div><span className="hero-pill"><Handshake aria-hidden />Kooperatif</span></div>
         <div>
@@ -88,7 +90,9 @@ export function Panel() {
         <button onClick={() => toast('Fiyat gir: veritabanı bağlanınca (Aşama 1A) eklenecek')}><span className="qai b"><Tag aria-hidden /></span>Fiyat gir</button>
         <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>
       </nav>
+      </div>
 
+      <div className="kolon">
       <Card title="Güncel rakamlar" icon={Activity}>
         <div className="ticker">
           {FIYAT_KALEMLERI.map((k) => {
@@ -108,7 +112,11 @@ export function Panel() {
         </div>
         <div className="parite"><Scale aria-hidden /><span>1 torba süt yemi = <b className="num">{nf(fiyatOzet(veri.fiyatlar.sutyem, T)!.fiyat / fiyatOzet(veri.fiyatlar.sut, T)!.fiyat, 1)} kg</b> süt • 1 kg dana karkas = <b className="num">{nf(fiyatOzet(veri.fiyatlar.dana, T)!.fiyat / fiyatOzet(veri.fiyatlar.sut, T)!.fiyat, 1)} kg</b> süt</span></div>
       </Card>
+      </div>
+      </div>
 
+      <div className={finansGorur ? 'kolonlar' : ''} style={finansGorur ? undefined : { display: 'contents' }}>
+      <div className="kolon">
       <Card title="Süt" icon={Milk} right={<Segmented label="Süt grafiği dönemi" value={donem} onChange={(v) => { setDonem(v); store.set('sutDonem', v); }} options={[{ v: 'Haftalık', l: 'Haftalık' }, { v: 'Aylık', l: 'Aylık' }, { v: 'Yıllık', l: 'Yıllık' }]} />}>
         <div className="muted" style={{ margin: '-4px 0 8px' }}>{s.baslik}</div>
         <div className="summary-row num">
@@ -125,8 +133,9 @@ export function Panel() {
           ))}
         </div>
       </Card>
+      </div>
 
-      {finansGorur && <Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
+      {finansGorur && <div className="kolon"><Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
         {satir('Önceki aydan devreden', gecen.dev + gecen.acilis)}
         {satir('Teslim edilen süt', gecen.sut, nf(gecen.sutKg) + ' kg')}
         {satir('Alınan yem', gecen.yem, nf(gecen.yemTorba) + ' torba')}
@@ -134,7 +143,8 @@ export function Panel() {
         {satir('Ayın net sonucu', gecen.ayNet, 'süt − yem − kesinti')}
         {satir('Tahsilat ve ödemeler', gecen.para)}
         <div className="krow total"><span>{sonrakiAy} ayına devreden</span><b className="num" style={{ color: gecen.son >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{tlSigned(gecen.son)}</b></div>
-      </Card>}
+      </Card></div>}
+      </div>
 
       <div className="dash-grid">
         <Card title="Hayvan dağılımı" icon={ChartPie}>

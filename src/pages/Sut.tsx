@@ -30,7 +30,6 @@ export function Sut() {
   const [ayarAcik, setAyarAcik] = useState(false);
   const [silinecek, setSilinecek] = useState<Teslimat | null>(null);
   const [gunSay, setGunSay] = useState(14);
-  const finans = veri.isletme.rol !== 'personel';
   const yonetici = veri.isletme.rol !== 'personel';
 
   // Ana sayfadaki "Süt gir" kısayolu formu doğrudan açar
@@ -58,6 +57,8 @@ export function Sut() {
     <>
       <div className="page-title"><h1>Süt</h1><button className="btn primary sm" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button></div>
 
+      <div className="kolonlar">
+      <div className="kolon">
       <Card title="Tank" icon={Milk}>
         <div className="tank-row">
           <div>
@@ -92,7 +93,13 @@ export function Sut() {
         <div className="legend"><span className="lg"><span className="sw" style={{ background: 'var(--s-total)' }} />Toplam süt</span><span className="lg"><span className="sw" style={{ background: 'var(--s-sold)' }} />Tanka giden (satışa ayrılan)</span></div>
       </Card>
 
-      <Card title="Günlük kayıtlar" icon={Milk}>
+      <Card title="Teslimatlar" icon={Truck} className="mob-2">
+        <TeslimatListesi setSilinecek={setSilinecek} />
+      </Card>
+      </div>
+
+      <div className="kolon">
+      <Card title="Günlük kayıtlar" icon={Milk} className="mob-1">
         <div className="glist">
           {gunler.map((d) => {
             const g = veri.sut[isoD(d)];
@@ -109,7 +116,22 @@ export function Sut() {
         {gunSay < 60 && <button className="btn block" style={{ marginTop: 10, minHeight: 48, fontSize: 16 }} onClick={() => setGunSay(gunSay + 14)}>Daha eski günler</button>}
       </Card>
 
-      <Card title="Teslimatlar" icon={Truck}>
+      </div>
+      </div>
+
+      {sutTarih && <SutFormu tarih0={sutTarih} kapat={() => setSutTarih(null)} />}
+      {teslimAcik && <TeslimFormu kapat={() => setTeslimAcik(false)} />}
+      {sayimAcik && <SayimFormu kapat={() => setSayimAcik(false)} />}
+      {ayarAcik && <TankAyarFormu kapat={() => setAyarAcik(false)} />}
+      {silinecek && <TeslimSil t={silinecek} kapat={() => setSilinecek(null)} />}
+    </>
+  );
+}
+
+function TeslimatListesi({ setSilinecek }: { setSilinecek: (t: Teslimat) => void }) {
+  const { veri } = useVeri();
+  const finans = veri.isletme.rol !== 'personel';
+  return (<>
         {veri.teslimatlar.length ? (
           <div className="glist">
             {veri.teslimatlar.slice(0, 12).map((t) => (
@@ -123,15 +145,7 @@ export function Sut() {
             ))}
           </div>
         ) : <EmptyState icon={Truck} title="Henüz teslimat yok" text="Tanktaki sütü kooperatife verdiğinizde buradan kaydedin." />}
-      </Card>
-
-      {sutTarih && <SutFormu tarih0={sutTarih} kapat={() => setSutTarih(null)} />}
-      {teslimAcik && <TeslimFormu kapat={() => setTeslimAcik(false)} />}
-      {sayimAcik && <SayimFormu kapat={() => setSayimAcik(false)} />}
-      {ayarAcik && <TankAyarFormu kapat={() => setAyarAcik(false)} />}
-      {silinecek && <TeslimSil t={silinecek} kapat={() => setSilinecek(null)} />}
-    </>
-  );
+  </>);
 }
 
 /* ---------- Süt ekle / düzenle ---------- */

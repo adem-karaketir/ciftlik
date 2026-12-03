@@ -540,8 +540,32 @@ textarea.inp.metin{min-height:76px;padding:12px 14px;resize:vertical;font-family
 .grow.statik{cursor:default}
 .icon-btn.kucuk{width:40px;height:40px;border-radius:12px}
 .icon-btn.kucuk svg{width:18px;height:18px}
-.islemler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.islemler{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .islemler .btn{padding:0 10px}
 .legend .lg{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2);min-height:32px}
 .legend .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
-@media (min-width:700px){.islemler{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ===== Geniş ekran (bilgisayar) düzeni: içerik ekrana yayılır, kartlar iki sütun =====
+   Telefonda .kolon "display:contents" olur; kartlar tek sütunda eski sırasıyla dizilir (mob-1, mob-2 sırayı korur). */
+.kolonlar{display:flex;flex-direction:column;gap:16px}
+.kolon{display:contents}
+@media (max-width:1099px){.mob-1{order:1}.mob-2{order:2}}
+@media (min-width:960px){
+  main{max-width:1560px;padding:24px 32px 48px;gap:20px}
+  .page-title h1{font-size:28px}
+  .cikis-btn{max-width:360px}
+  .alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+  .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menu button{border-bottom:var(--bw) solid var(--line)}
+  .search{max-width:640px}
+  main>.seg.big{max-width:640px}
+}
+@media (min-width:1100px){
+  .kolonlar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+  .kolon{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .kolon .ticker{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .kolon .tick{max-width:none;min-width:0}
+  .kolon .hero-photo{aspect-ratio:4/3}
+  .dash-grid{gap:20px}
+}
+@media (min-width:1500px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qa button{min-height:96px}}
