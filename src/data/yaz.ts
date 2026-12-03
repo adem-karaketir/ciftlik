@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type Veri } from './kaynak';
+import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
 import type { Cinsiyet, Hayvan, SutGun, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
@@ -133,8 +134,10 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         kupe: g.kupe.trim(), kupe_gecici: g.kupeGecici, isim: bos(g.isim), cinsiyet: g.cins, dogum_tarihi: isoD(g.dob), dogum_tahmini: g.dogumTahmini,
         irk: g.irk.trim() || 'Melez', giris: g.giris, anne_id: g.anne ?? null, amac: g.amac ?? null, laktasyon: g.cins === 'D' ? g.lakt ?? null : null, notlar: bos(g.notlar),
       };
-      const kupeVar = veri.hayvanlar.some((a) => a.id !== id && a.kupe.trim().toLocaleUpperCase('tr-TR') === satir.kupe.toLocaleUpperCase('tr-TR'));
+      const kupeVar = veri.hayvanlar.some((a) => a.id !== id && kupeAnahtar(a.kupe) === kupeAnahtar(satir.kupe));
       if (kupeVar) return { hata: 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.' };
+      const isimVar = !!satir.isim && veri.hayvanlar.some((a) => a.id !== id && a.yasam === 'Aktif' && !!a.isim && isimAnahtar(a.isim) === isimAnahtar(satir.isim!));
+      if (isimVar) return { hata: 'Bu isimde bir hayvan zaten var. Farklı bir isim verin.' };
       const eski = id ? veri.hayvanlar.find((a) => a.id === id) : undefined;
       if (!sb) {
         const yeniId = id ?? 'y' + Date.now();
@@ -167,7 +170,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       const yol = `${farm}/${id}/${Date.now()}.jpg`;
       return calistir(async () => {
         const up = await sb.storage.from('hayvan-foto').upload(yol, blob, { contentType: 'image/jpeg', upsert: false });
-        if (up.error) return { error: { code: /row-level|Unauthorized|403/i.test(up.error.message) ? '42501' : undefined, message: up.error.message } };
+        if (up.error) return { error: { code: 'P0001', message: fotoHatasi(up.error.message) } };
         const r = await sb.from('animals').update({ foto_yolu: yol }).eq('id', id);
         if (r.error) { await sb.storage.from('hayvan-foto').remove([yol]); return r; }
         if (eski) await sb.storage.from('hayvan-foto').remove([eski]);
@@ -225,4 +228,15 @@ export function sutOrtalama(sut: Veri['sut'], ref = today(), n = 7) {
   let t = 0, k = 0;
   for (let i = 1; i <= n; i++) { const g = sut[isoD(addDays(ref, -i))]; if (g) { t += g.total; k++; } }
   return k ? t / k : 0;
+}
+
+/** Depolama (fotoğraf) hatalarını anlaşılır mesaja çevirir; asıl metni de sonuna ekler (destek için) */
+function fotoHatasi(m: string) {
+  const neden = /bucket not found/i.test(m) ? 'Fotoğraf alanı henüz kurulmamış (hayvan_foto SQL eki çalıştırılmalı).'
+    : /row-level|unauthorized|403|permission/i.test(m) ? 'Fotoğraf yükleme izni yok (erişim kuralı).'
+    : /mime|type/i.test(m) ? 'Bu dosya türü kabul edilmiyor.'
+    : /size|exceed|large/i.test(m) ? 'Fotoğraf çok büyük.'
+    : /fetch|network|failed/i.test(m) ? 'İnternet bağlantısı kesildi.'
+    : 'Fotoğraf yüklenemedi.';
+  return `${neden} [${m}]`;
 }

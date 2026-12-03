@@ -4,6 +4,11 @@ import type { Hayvan, Kategori } from './types';
 /** Varsayılan süreler (Bölüm 15.1); Ayarlar'dan değişebilir. */
 export const UREME_AYAR = { tohumYasAy: 15, kontrolGun: 40, gebelik: 283, kuruOnce: 60, dinlenme: 60, dongu: 21, sutKesmeGun: 56 };
 
+/** Küpe karşılaştırması: boşluk, tire, nokta ve büyük/küçük harf farkı yok sayılır ("TR34 0001" = "tr34-0001") */
+export const kupeAnahtar = (s: string) => s.toLocaleUpperCase('tr-TR').replace(/[\s\-_.\/]/g, '');
+/** İsim karşılaştırması: baştaki/sondaki ve çift boşluklar, büyük/küçük harf yok sayılır */
+export const isimAnahtar = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+
 export const yasGun = (a: Hayvan, ref = today()) => diffDays(a.dob, ref);
 
 /** Kategori elle seçilmez; yaş, cinsiyet ve doğum geçmişinden hesaplanır (Bölüm 7.2). */

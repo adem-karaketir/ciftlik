@@ -2,7 +2,7 @@ import { Camera, Check, CircleAlert, Info, LogOut } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { kategori, UREME_AYAR } from '../domain/hayvan';
+import { isimAnahtar, kategori, kupeAnahtar, UREME_AYAR } from '../domain/hayvan';
 import { addDays, diffDays, fmtD, nf, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
@@ -37,11 +37,19 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   const kat = kategori({ dob: f.dob, cins: f.cins, sonDogum: a?.sonDogum ?? (f.lakt ? f.dob : undefined) }, T);
   const anneler = veri.hayvanlar.filter((h) => h.cins === 'D' && h.id !== a?.id && diffDays(h.dob, f.dob) > 300).sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'));
   const kupeDegisti = a && f.kupe.trim() !== a.kupe;
+  // Aynı küpe (tüm kayıtlarda, arşiv dahil) ve aynı isim (aktif hayvanlarda) engellenir; yazarken uyarı çıkar
+  const etiket = (h: Hayvan) => `${h.kupe}${h.isim ? ' • ' + h.isim : ''}${h.yasam !== 'Aktif' ? ' (arşivde)' : ''}`;
+  const ayniKupe = f.kupe.trim() ? veri.hayvanlar.find((h) => h.id !== a?.id && kupeAnahtar(h.kupe) === kupeAnahtar(f.kupe)) : undefined;
+  const ayniIsim = f.isim.trim() ? veri.hayvanlar.find((h) => h.id !== a?.id && h.yasam === 'Aktif' && h.isim && isimAnahtar(h.isim) === isimAnahtar(f.isim)) : undefined;
+  const kupeUyari = ayniKupe ? `Bu küpe numarası zaten kayıtlı: ${etiket(ayniKupe)}` : undefined;
+  const isimUyari = ayniIsim ? `Bu isimde bir hayvan zaten var: ${etiket(ayniIsim)}. Farklı bir isim verin.` : undefined;
 
   const kaydet = async () => {
     const h: Record<string, string> = {};
     if (!f.kupe.trim()) h.kupe = 'Küpe numarasını girin. Küpe yoksa "Geçici numara" seçip bir numara verin.';
     else if (f.kupe.trim().length > 40) h.kupe = 'Küpe numarası çok uzun.';
+    else if (kupeUyari) h.kupe = kupeUyari;
+    if (isimUyari) h.isim = isimUyari;
     if (f.dob > T) h.dob = 'Doğum tarihi ileri bir gün olamaz.';
     else if (diffDays(f.dob, T) > 25 * 365) h.dob = 'Doğum tarihi çok eski görünüyor; kontrol edin.';
     setHatalar(h);
@@ -64,10 +72,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   return (
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
       <div className="form">
-        <MetinAlani etiket="Küpe no" deger={f.kupe} onChange={set('kupe')} hata={hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
+        <MetinAlani etiket="Küpe no" deger={f.kupe} onChange={set('kupe')} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
         <Anahtar etiket="Geçici numara (küpe henüz takılmadı)" acik={f.kupeGecici} onChange={set('kupeGecici')} />
         {kupeDegisti && <MetinAlani etiket="Küpe değişikliğinin nedeni" deger={f.gerekce} onChange={set('gerekce')} yerTutucu="Küpe düştü, yenisi takıldı" ipucu="Eski numara küpe geçmişinde saklanır." />}
-        <MetinAlani etiket="İsim (isteğe bağlı)" deger={f.isim} onChange={set('isim')} yerTutucu="Sarıkız" />
+        <MetinAlani etiket="İsim (isteğe bağlı)" deger={f.isim} onChange={set('isim')} hata={isimUyari} yerTutucu="Sarıkız" />
         <div className="field"><span className="lbl">Cinsiyet</span>
           <Segmented big label="Cinsiyet" value={f.cins} onChange={(v) => setF({ ...f, cins: v, lakt: v === 'E' ? '' : f.lakt, amac: '' })} options={[{ v: 'D', l: 'Dişi' }, { v: 'E', l: 'Erkek' }]} />
         </div>
