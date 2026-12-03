@@ -5,13 +5,20 @@ import { X } from 'lucide-react';
 /** Alttan açılan panel (Bölüm 4.4, 4.6). Masaüstünde sağ yan panel olur. */
 export function BottomSheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Kapatma fonksiyonu her çizimde yeniden oluşabilir; odak yalnız panel AÇILIRKEN bir kez ayarlanmalı
+  // (yoksa yazarken her tuşta odak kapat düğmesine kaçar).
+  const kapatRef = useRef(onClose);
+  kapatRef.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') kapatRef.current(); };
     document.addEventListener('keydown', k);
-    const t = window.setTimeout(() => ref.current?.querySelector<HTMLElement>('[data-autofocus],button')?.focus(), 60);
+    const t = window.setTimeout(() => {
+      const kok = ref.current;
+      (kok?.querySelector<HTMLElement>('[data-autofocus]') ?? kok?.querySelector<HTMLElement>('button'))?.focus();
+    }, 60);
     return () => { document.removeEventListener('keydown', k); window.clearTimeout(t); };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return createPortal(
     <>
