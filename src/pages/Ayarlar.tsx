@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, History, IdCard, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, History, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type } from 'lucide-react';
 import { useApp, type Skin } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
+import { TankAyarFormu } from './Sut';
+import { nf } from '../lib/format';
 
 const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
   { k: 'sistem', ad: 'Sistem', d: 'Telefonun açık/koyu ayarını izler', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#13120E'] },
@@ -28,6 +30,7 @@ export function Ayarlar() {
   const [adAcik, setAdAcik] = useState(false);
   const [a2, setA2] = useState(app.isletmeAdi);
   const [hata, setHata] = useState('');
+  const [tankAcik, setTankAcik] = useState(false);
   const [onay, setOnay] = useState<{ alan: 'sut' | 'yem'; v: string } | null>(null);
   const mevcut = (alan: 'sut' | 'yem') => (alan === 'sut' ? app.sutMod : app.yemMod);
 
@@ -38,6 +41,11 @@ export function Ayarlar() {
       <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => { setA2(app.isletmeAdi); setHata(''); setAdAcik(true); }}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>], ['Hesap', <>{app.oturum?.eposta}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>]]} />
       </Card>
+
+      <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
+        <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L'], ['Süt yoğunluğu', nf(veri.kgL, 3) + ' kg/L']]} />
+      </Card>
+      {tankAcik && <TankAyarFormu kapat={() => setTankAcik(false)} />}
 
       <Card title="Görünüm ve tema" icon={Palette}>
         <div className="skins" role="group" aria-label="Tema seçimi">

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, ChevronRight, CircleAlert, Gauge, History, Info, Milk, Plus, Syringe, Trash2, Truck } from 'lucide-react';
+import { Check, ChevronRight, Settings2, CircleAlert, Gauge, History, Info, Milk, Plus, Syringe, Trash2, Truck } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { sutOrtalama } from '../data/yaz';
@@ -27,6 +27,7 @@ export function Sut() {
   const [sutTarih, setSutTarih] = useState<Date | null>(null);
   const [teslimAcik, setTeslimAcik] = useState(false);
   const [sayimAcik, setSayimAcik] = useState(false);
+  const [ayarAcik, setAyarAcik] = useState(false);
   const [silinecek, setSilinecek] = useState<Teslimat | null>(null);
   const [gunSay, setGunSay] = useState(14);
   const finans = veri.isletme.rol !== 'personel';
@@ -71,7 +72,10 @@ export function Sut() {
           <button className="btn primary" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button>
           <button className="btn earth" onClick={() => setTeslimAcik(true)} disabled={tankL <= 0 && !veri.teslimatlar.length}><Truck aria-hidden />Teslim et</button>
         </div>
-        {yonetici && <button className="linkbtn" style={{ marginTop: 4 }} onClick={() => setSayimAcik(true)}><Gauge aria-hidden />Tankı say / düzelt</button>}
+        {yonetici && <div className="row-between" style={{ marginTop: 4 }}>
+          <button className="linkbtn" onClick={() => setSayimAcik(true)}><Gauge aria-hidden />Tankı say / düzelt</button>
+          <button className="linkbtn" onClick={() => setAyarAcik(true)}><Settings2 aria-hidden />Kapasite: {nf(veri.tank.kapasite)} L</button>
+        </div>}
       </Card>
 
       {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. <button className="linkbtn" onClick={() => setSutTarih(T)}>Şimdi gir</button></Note>}
@@ -124,6 +128,7 @@ export function Sut() {
       {sutTarih && <SutFormu tarih0={sutTarih} kapat={() => setSutTarih(null)} />}
       {teslimAcik && <TeslimFormu kapat={() => setTeslimAcik(false)} />}
       {sayimAcik && <SayimFormu kapat={() => setSayimAcik(false)} />}
+      {ayarAcik && <TankAyarFormu kapat={() => setAyarAcik(false)} />}
       {silinecek && <TeslimSil t={silinecek} kapat={() => setSilinecek(null)} />}
     </>
   );
@@ -321,6 +326,39 @@ function TeslimSil({ t, kapat }: { t: Teslimat; kapat: () => void }) {
           <button className="btn" onClick={kapat}>Vazgeç</button>
           <button className="btn danger" disabled={k} onClick={async () => { setK(true); const e = await y.teslimatSil(t.id); setK(false); if (e) setHata(e); else { toast('Teslimat iptal edildi'); kapat(); } }}><Trash2 aria-hidden />İptal et</button>
         </div>
+      </div>
+    </BottomSheet>
+  );
+}
+
+/* ---------- Tank kapasitesi ve süt yoğunluğu (Ayarlar'dan da açılır) ---------- */
+export function TankAyarFormu({ kapat }: { kapat: () => void }) {
+  const { veri, yaz: y } = useVeri();
+  const { toast } = useApp();
+  const [kap, setKap] = useState(yaz(veri.tank.kapasite));
+  const [kgl, setKgl] = useState(yaz(veri.kgL, 3));
+  const [hatalar, setHatalar] = useState<Record<string, string>>({});
+  const [k, setK] = useState(false);
+  const kaydet = async () => {
+    const c = sayi(kap, NaN), g = sayi(kgl, NaN), h: Record<string, string> = {};
+    if (Number.isNaN(c) || c < 50 || c > 100000) h.kap = 'Tank kapasitesini litre olarak girin (ör. 1500).';
+    if (Number.isNaN(g) || g < 0.98 || g > 1.06) h.kgl = '0,980 ile 1,060 arasında olmalı. Bilmiyorsanız 1,030 bırakın.';
+    setHatalar(h);
+    if (Object.keys(h).length) return;
+    setK(true);
+    const e = await y.tankAyarKaydet(c, Math.round(g * 1000) / 1000);
+    setK(false);
+    if (e) { setHatalar({ genel: e }); return; }
+    toast('Tank ayarları kaydedildi');
+    kapat();
+  };
+  return (
+    <BottomSheet open title="Süt tankı" onClose={kapat}>
+      <div className="form">
+        <SayiAlani etiket="Tank kapasitesi" birim="L" deger={kap} onChange={setKap} hata={hatalar.kap} otomatikOdak ipucu="Tankın etiketinde yazan hacim. Doluluk yüzdesi buna göre hesaplanır." />
+        <SayiAlani etiket="Süt yoğunluğu" birim="kg/L" deger={kgl} onChange={setKgl} hata={hatalar.kgl} ipucu="Litreyi kilograma çevirmek için. Kooperatif farklı bir katsayı kullanmıyorsa 1,030 kalsın." />
+        {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
+        <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>
     </BottomSheet>
   );

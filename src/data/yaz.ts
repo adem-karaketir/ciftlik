@@ -106,6 +106,21 @@ export function yazici(veri: Veri, setVeri: (v: Veri) => void, tazele: () => Pro
       });
     },
 
+    /** Tank kapasitesi (L) ve süt yoğunluğu (kg/L) — yalnız sahip ve yönetici */
+    async tankAyarKaydet(kapasite: number, kgL: number): Promise<string | null> {
+      if (!sb) { setVeri({ ...veri, tank: { ...veri.tank, kapasite }, kgL }); return null; }
+      return calistir(async () => {
+        const r = await sb.from('farm_settings').update({ tank_kapasite_l: kapasite, kg_l: kgL }).eq('farm_id', farm).select('farm_id');
+        if (r.error) return r;
+        if (!r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        const gecmis = [] as { farm_id: string; ayar: string; eski_deger: string; yeni_deger: string }[];
+        if (kapasite !== veri.tank.kapasite) gecmis.push({ farm_id: farm, ayar: 'Tank kapasitesi (L)', eski_deger: String(veri.tank.kapasite), yeni_deger: String(kapasite) });
+        if (kgL !== veri.kgL) gecmis.push({ farm_id: farm, ayar: 'Süt yoğunluğu (kg/L)', eski_deger: String(veri.kgL), yeni_deger: String(kgL) });
+        if (gecmis.length) await sb.from('configuration_history').insert(gecmis);
+        return { error: null };
+      });
+    },
+
     /** Yeni hayvan (id yoksa) veya düzenleme. Başarılıysa yeni/var olan id döner. */
     async hayvanKaydet(g: HayvanGirdi, id?: string): Promise<{ hata: string | null; id?: string }> {
       const satir = {
