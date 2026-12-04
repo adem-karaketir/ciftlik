@@ -14,6 +14,10 @@ describe('işlem geçmişi metinleri', () => {
     const s = islemMetni(r('milk_days', 'UPDATE', { tarih: '2026-12-03', toplam_l: 405 }, { tarih: '2026-12-03', toplam_l: 398 }), c);
     expect(s.baslik).toBe('Süt kaydı düzeltildi: 3 Aralık');
     expect(s.detay).toBe('398 L → 405 L');
+    expect(islemMetni(r('cow_milk_records', 'INSERT', { animal_id: 'a1', tarih: '2026-12-04', sagim: 'sabah', litre: 14.5, ilacli: true }), c))
+      .toMatchObject({ baslik: 'Süt ölçümü: TR34 0001 (Sarıkız) – 14,5 L', detay: '4 Aralık sabah • ilaçlı, tanka katılmadı' });
+    expect(islemMetni(r('cow_milk_records', 'UPDATE', { animal_id: 'a1', tarih: '2026-12-04', sagim: 'aksam', litre: null }, { animal_id: 'a1', tarih: '2026-12-04', sagim: 'aksam', litre: 12 }), c).detay)
+      .toBe('4 Aralık akşam: 12 L → ölçülmedi');
   });
   it('yem, cari, görev; otomatik ve geri alma işaretleri', () => {
     expect(islemMetni(r('stock_movements', 'INSERT', { feed_id: 'y1', tur: 'tuketim', kg: -180, tarih: '2026-12-03' }), c)).toMatchObject({ baslik: 'Günlük yem tüketimi: Süt yemi', otomatik: true });

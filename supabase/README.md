@@ -16,7 +16,7 @@
 | `migrations/20261213000001_gelismis_ayar.sql` | Gelişmiş ayarlar: görev atama aç/kapa, iş bitince fotoğraf (gorev-foto alanı) |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
-| `tests/rls_testleri.sql` | 27 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
+| `tests/rls_testleri.sql` | 28 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 
 ## Kurulum sırası (Supabase > SQL Editor)
@@ -35,7 +35,7 @@
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
-7. `tests/rls_testleri.sql` → Run → 27 satırın hepsi "geçti" olmalı
+7. `tests/rls_testleri.sql` → Run → 28 satırın hepsi "geçti" olmalı
 
 ## Giriş ayarları (Authentication)
 - **Sign In / Providers:** "Allow new users to sign up" **açık** ve **"Confirm email" açık** (Sürüm 3.10: e-postayla kayıt; hesap, e-postadaki bağlantıya dokunulunca açılır, Bölüm 39.2). Kayıt olan kişi yalnız kendi yeni işletmesini kurabilir; başka işletmenin verisini göremez.

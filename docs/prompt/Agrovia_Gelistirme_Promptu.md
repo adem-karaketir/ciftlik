@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.21 • 4 Aralık 2026
+Sürüm 3.22 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.21'de değişenler (özet)
+## Sürüm 3 – 3.22'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -95,6 +95,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.20:** UKON fiyat bölgesi artık **işletmenin konumundaki ilden** otomatik bulunur (81 il → 7 bölge); konum yoksa İç Anadolu varsayılır. Ayrı bölge seçimi gerekmez (Bölüm 27).
 
 - **Sürüm 3.21:** Yeni tema **Yeşil Vadi – Geniş** (bilgisayar ekranı için): hava durumu sağ üstte, güncel rakamlar en sağda dikey sütun; hava kartının altındaki kaynak satırı bu temada gizli (kaynak Aydınlatma Metni'nde). Hava fotoğrafları tüm temalarda daha görünür (Bölüm 6, 31).
+
+- **Sürüm 3.22:** **Hayvan bazlı süt girişi** çalışıyor: Süt ekle, sağmal ineklerin listesi olur (sabah/akşam, dünkü değer gri öneri, Enter ile sıradaki inek, "boşları dünküyle doldur"); ilaçlı ineğin sütü otomatik ayrılır; günün toplamı ölçümlerden hesaplanır; hayvan kartında Süt bölümü. Veritabanı değişikliği gerekmedi (Bölüm 25.2, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -2002,6 +2004,30 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 - Bir hayvanın sütü ölçülmemişse sıfır üretim varsayılmaz; "ölçülmedi" olarak işaretlenir. Eksik veri tahminle doldurulmaz.
 
+> **Sürüm 3.22 – uygulamada yapılan (canlı sitede çalışıyor):** **Hayvan bazlı süt girişi** (Ayarlar \> Gelişmiş ayarlar'da süt takip yöntemi "Hayvan bazlı" seçiliyken).
+
+- **Süt ekle** "Süt ekle – hayvan bazlı" ekranını açar: tarih, **Sabah \| Akşam** seçimi (saat 13'ten önce sabah, sonra akşam gelir), aktif ve sağmal ineklerin listesi (fotoğraf, küpe, isim, litre alanı). Liste şimdilik küpe numarası sırasındadır; Ayarlar'dan sağım sırası belirleme sıradaki işlerdedir.
+
+- Her alanda **dünkü aynı sağımın değeri gri öneri** olarak görünür; telefon klavyesinde "İleri"ye (Enter) basınca imleç sıradaki ineğe geçer. **"Boşları dünküyle doldur"** düğmesi boş alanlara dünkü değeri yazar (2 dakika hedefi için).
+
+- Boş bırakılan inek **"ölçülmedi"** sayılır; sıfır veya tahmin yazılmaz. Daha önce ölçülmüş bir ineğin değeri silinirse kaydı silinmez, litresi boş (ölçülmedi) olarak güncellenir. Bir sağımda 60 L'den fazlası kabul edilmez.
+
+- **İlaç bekleme süresindeki inek** satırı kırmızı zeminlidir ("İlaçlı, tanka katılmaz"); ölçülen sütü otomatik olarak günün "ilaçlı süt" miktarına yazılır. Böyle inek varsa "Bu ineklerin sütünü ayrı tuttum" onayı olmadan kaydedilmez.
+
+- Canlı özet: "Ölçülen 13/13 inek • Bu sağım 170,5 L • İlaçlı (ayrı) • Tanka eklenecek"; altta günün tamamı için buzağıya / ev-harici / dökülen alanları ve "Günün toplamı, sabah/akşam, günün tanka gideni".
+
+- **Günün toplamı (milk_days):** bir sağımda hayvan ölçümü varsa o sağımın litresi ölçümlerin toplamıdır; ölçüm olmayan sağımda daha önce toplu girilen değer korunur. O gün daha önce "günlük toplam" girilmişse ekran uyarır ve kaydedince toplam ölçümlerden yeniden kurulur. Her inek için ayrı kaynak kayıt cow_milk_records tablosuna (hayvan, tarih, sağım benzersiz) yazılır; yalnız değişen ölçümler gönderilir. Tank ve kooperatif bağlantısı günün kaydı üzerinden eskisi gibi çalışır.
+
+- "Bunun yerine günün toplamını gir" bağlantısı eski toplu formu açar; o günün hayvan ölçümleri varsa "buradan girilen toplam günün toplamının yerine geçer, ineklerin ölçümleri silinmez" uyarısı görünür.
+
+- **Hayvan kartı – Süt bölümü** (inekler): günlük ortalama, en yüksek ve en düşük gün, tam ölçülen gün sayısı (son 120 gün) ve son 14 günün sabah/akşam/toplam tablosu. Bir sağımı ölçülmemiş gün "ölçülmedi" ve \* ile gösterilir, ortalamaya katılmaz. Tank bazlı modda ve ölçümü olmayan inekte "Hayvan bazlı ölçüm kapalı" açıklaması ve Ayarlar bağlantısı görünür (25.3).
+
+- İşlem geçmişinde "Süt ölçümü: TR34 0002 – 14,5 L (4 Aralık sabah)" ve "Süt ölçümü düzeltildi: 12 L → ölçülmedi" gibi görünür.
+
+- Veritabanı değişikliği gerekmedi (tablo ve yetkiler temel şemada vardı). Kalanlar: Ayarlar'dan sağım sırası, haftalık ölçüm günü alt seçeneği, tek sağım girişi, ölçüm/tank farkı gösterimi, laktasyon eğrisi ve hayvan başı süt geliri raporları (Bölüm 17, 25.2).
+
+- Testler: birim testi src/domain/inekSut.test.ts (6), veritabanı testi 28, tarayıcı testi tests/e2e/hayvansut.js (8 senaryo).
+
 ## 25.3 Süt takip yöntemi – Tank bazlı toplu süt takibi
 
 - İşletmenin sabah/akşam veya günlük toplam sütü hayvanlara dağıtılmadan doğrudan toplu olarak kaydedilir. Tank girişinin kaynağı günlük üretim kaydıdır.
@@ -2058,7 +2084,7 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 - **Görev atama** (gorev_acik) bir gelişmiş ayardır. Var olan işletmelerde açık kalır, yeni kurulan işletmelerde kapalı başlar. Açıkken altında **İş bitince fotoğraf** (gorev_foto: kapalı / isteğe bağlı / zorunlu) seçilir (Bölüm 14).
 
-- **Hayvan bazlı süt girişi** de bu bölümdeki süt takip yöntemi ayarıyla açılır (25.2). Ayar çalışıyor; giriş ekranının kendisi sıradaki işlerdendir (Bölüm 41.3); seçiliyken Süt ekle ekranı bunu bildirir.
+- **Hayvan bazlı süt girişi** de bu bölümdeki süt takip yöntemi ayarıyla açılır (25.2). Ayar ve giriş ekranı çalışıyor (Sürüm 3.22, Bölüm 25.2 kutusu).
 
 - Ayar değişiklikleri ayrı configuration_history tablosu yerine genel denetim kaydına (audit_log) yazılır ve İşlem geçmişinde "Görev atama kapatıldı", "İş bitince fotoğraf: zorunlu", "Süt takibi: hayvan bazlı" gibi görünür (Bölüm 20). Önceki sürümdeki cihaz içi değişiklik listesi kaldırıldı.
 
@@ -2807,7 +2833,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.21 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.22 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2818,7 +2844,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; e-postayla kendi kendine kayıt (onaylı, KVKK/koşul onay kutusu), kayıt olan kendi işletmesini kurar; /kvkk ve /kosullar sayfaları; sahip personele kullanıcı adı + geçici şifreyle hesap açar (Ayarlar \> Kullanıcılar) |
 | İlk kurulum sihirbazı         | Çalışıyor | İşletme, konum, faaliyet, süt/tank, yem, kooperatif açılış bakiyesi; adımlar atlanabilir; Ayarlar'dan düzenlenir                                                                                                                                             |
 | Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti                                                                                                                                                |
-| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam), tank, tankı teslim et, grafik                                                                                                                                                                                                 |
+| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam veya hayvan bazlı sağım listesi, 3.22), tank, tankı teslim et, grafik; hayvan kartında ineğin sütü                                                                                                                              |
 | Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                                                                                                                                                                      |
 | Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                                                                                                                                                                         |
 | Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                                                                                                                                                                           |
@@ -2855,19 +2881,19 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **12.** 20261213000001_gelismis_ayar.sql – gelişmiş ayarlar: görev atama aç/kapa, iş bitince fotoğraf (gorev-foto alanı), fotoğraflı görev tamamlama
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; bundan sonraki her yeni dosya işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 27 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5). Birim testleri (vitest): 46.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; bundan sonraki her yeni dosya işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 28 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8). Birim testleri (vitest): 52.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
 - **1.** KVKK metnine açık tebligat adresinin eklenmesi, destek@agrovia.com adresinin çalıştığının doğrulanması ve metinlerin hukukçuya kontrol ettirilmesi (veri sorumlusu adı ve e-postası Sürüm 3.12'de eklendi). (Kendi kendine kayıt ve sihirbaz Sürüm 3.10'da, aydınlatma metni, koşullar ve kayıt onayı Sürüm 3.11'de yapıldı.)
 
-- **2.** Personel hesapları (kullanıcı adı + şifre) – Sürüm 3.13'te yapıldı; canlı veritabanında personel SQL dosyası çalıştırılıp gerçek bir personel hesabıyla denenmeli.
+- **2.** Personel hesapları (kullanıcı adı + şifre) – Sürüm 3.13'te yapıldı; işletme sahibi gerçek bir personel hesabıyla denedi, çalışıyor (çevrimiçi durumu da görünüyor).
 
 - **3.** UKON dana bıçak fiyatının otomatik çekilmesi – Sürüm 3.19'da yapıldı (Vercel sunucu fonksiyonu); bölge Sürüm 3.20'den beri işletme konumundan gelir; kalan: haftalık fiyat grafiği (Bölüm 27).
 
 - **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
 
-- **5.** Hayvan bazlı süt girişi (Bölüm 25.2).
+- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; kalan: sağım sırası ayarı, haftalık ölçüm günü, ölçüm/tank farkı, laktasyon eğrisi ve hayvan başı süt raporları (Bölüm 25.2). Sıradaki büyük işler: aşı/ilaç sayfası, üreme ve doğum sayfası, raporlar.
 
 - **6.** Özel alan adı.
 
@@ -2883,9 +2909,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.21 KAPSAM KORUMA KURALI
+# SÜRÜM 3.22 KAPSAM KORUMA KURALI
 
-Sürüm 3.21, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.21 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.22, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.22 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

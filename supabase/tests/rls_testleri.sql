@@ -452,6 +452,30 @@ do $$ declare g uuid := (select id from public.tasks where baslik = 'Ahırı tem
   insert into _sonuc values (27, 'Gelişmiş ayar: görev/fotoğraf ayarını yalnız yönetici değiştirir; zorunlu fotoğraf ve fotoğraf klasörü denetlenir', 'geçti');
 end $$;
 
+-- 28: hayvan bazlı süt – personel ineğin sabah/akşam ölçümünü girer ve düzeltir (upsert), "ölçülmedi" boş litreyle tutulur; ileri tarih ve başka işletme reddedilir
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare a uuid := (select id from public.animals where farm_id = '10000000-0000-0000-0000-000000000001' order by kupe limit 1); begin
+  insert into public.cow_milk_records (farm_id, animal_id, tarih, sagim, litre) values ('10000000-0000-0000-0000-000000000001', a, public.bugun_tr(), 'sabah', 12.5)
+    on conflict (animal_id, tarih, sagim) do update set litre = excluded.litre;
+  insert into public.cow_milk_records (farm_id, animal_id, tarih, sagim, litre) values ('10000000-0000-0000-0000-000000000001', a, public.bugun_tr(), 'sabah', 13)
+    on conflict (animal_id, tarih, sagim) do update set litre = excluded.litre;
+  if (select count(*) from public.cow_milk_records where animal_id = a and tarih = public.bugun_tr()) <> 1 then raise exception 'T28 çift kayıt'; end if;
+  if (select litre from public.cow_milk_records where animal_id = a and tarih = public.bugun_tr() and sagim = 'sabah') <> 13 then raise exception 'T28 düzeltilmedi'; end if;
+  update public.cow_milk_records set litre = null where animal_id = a and tarih = public.bugun_tr() and sagim = 'sabah';
+  begin insert into public.cow_milk_records (farm_id, animal_id, tarih, sagim, litre) values ('10000000-0000-0000-0000-000000000001', a, public.bugun_tr() + 1, 'aksam', 10);
+    raise exception 'T28 ileri tarih kabul edildi'; exception when check_violation then null; end;
+  begin insert into public.cow_milk_records (farm_id, animal_id, tarih, sagim, litre) values ('10000000-0000-0000-0000-000000000001', a, public.bugun_tr(), 'aksam', -1);
+    raise exception 'T28 eksi litre kabul edildi'; exception when check_violation then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if (select count(*) from public.cow_milk_records) > 0 then raise exception 'T28 başka işletme ölçümleri gördü'; end if;
+  begin insert into public.cow_milk_records (farm_id, animal_id, tarih, sagim, litre)
+    select '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000'::uuid, public.bugun_tr(), 'aksam', 5;
+    raise exception 'T28 başka işletmeye yazdı'; exception when insufficient_privilege then null; end;
+  insert into _sonuc values (28, 'Hayvan bazlı süt: personel ölçüm girer/düzeltir, ölçülmedi boş tutulur; ileri tarih, eksi litre ve başka işletme reddedilir', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

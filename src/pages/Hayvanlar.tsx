@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Heart, History, LogOut, Pencil, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Heart, History, LogOut, Milk, Pencil, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
@@ -9,7 +9,9 @@ import { useEffect as useE } from 'react';
 import type { UremeOlayTuru } from '../domain/types';
 import { useVeri } from '../data/VeriContext';
 import { kategori, uremeBilgi } from '../domain/hayvan';
-import { addDays, fmtD, fmtDs, yasStr } from '../lib/format';
+import { hayvanSutGecmisi } from '../domain/inekSut';
+import type { Veri } from '../data/kaynak';
+import { addDays, fmtD, fmtDs, nf, yasStr } from '../lib/format';
 import { HayvanRozetleri } from '../components/HayvanRozetleri';
 import { BottomSheet } from '../components/BottomSheet';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
@@ -152,6 +154,8 @@ export function HayvanDetay() {
         ))}</div> : <p className="muted">{a.isDemo && a.ureme ? 'Örnek hayvan: üreme durumu özet olarak tutuluyor.' : 'Henüz üreme kaydı yok.'}</p>}
       </Card>}
 
+      {a.cins === 'D' && k === 'İnek' && <HayvanSut a={a} veri={veri} />}
+
       <Card title="Tedaviler" icon={Syringe}>
         {a.tedaviler?.length ? <div className="glist">{a.tedaviler.map((t) => (
           <div key={t.id} className="grow statik"><span className="g1"><b>{t.ilac}</b><small className="num">{fmtDs(t.baslangic)}{t.bitis && t.bitis > t.baslangic ? ' – ' + fmtDs(t.bitis) : ''}</small></span>
@@ -171,6 +175,36 @@ export function HayvanDetay() {
         kapat={() => setAcik(null)} tamam={(yid) => nav('/hayvanlar/' + yid)} />}
       {acik === 'geri' && <GeriAl onay={async () => { const e = await y.hayvanGeriAl(a.id); if (e) return e; toast(`${a.isim || a.kupe} tekrar aktif`); setAcik(null); return null; }} kapat={() => setAcik(null)} />}
     </>
+  );
+}
+
+/** Hayvan kartında süt (Bölüm 25.2–25.3): hayvan bazlı ölçümler veya "ölçüm kapalı" açıklaması */
+function HayvanSut({ a, veri }: { a: Hayvan; veri: Veri }) {
+  const g = useMemo(() => hayvanSutGecmisi(veri.inekSut, a.id), [veri.inekSut, a.id]);
+  const acik = veri.isletme.ayar.sutTakip === 'hayvan';
+  const L = (n: number | null) => (n == null ? '—' : nf(n, Number.isInteger(n) ? 0 : 1));
+  if (!acik && !g.satirlar.length) return (
+    <Card title="Süt" icon={Milk}><p className="muted" style={{ margin: 0 }}>Hayvan bazlı ölçüm kapalı; süt tank bazlı (toplu) tutuluyor. Her ineğin sütünü ayrı görmek için <Link to="/ayarlar">Ayarlar &gt; Gelişmiş ayarlar</Link>'dan süt takip yöntemini "Hayvan bazlı" yapın.</p></Card>
+  );
+  return (
+    <Card title="Süt" icon={Milk}>
+      {!g.satirlar.length ? <p className="muted" style={{ margin: 0 }}>Bu ineğin henüz süt ölçümü yok. Süt ekranından "Süt ekle" ile sağım girildiğinde burada görünür.</p> : <>
+        <KV rows={[
+          ['Günlük ortalama', g.ort == null ? '—' : `${L(g.ort)} L`],
+          ['En yüksek gün', g.enY ? `${L(g.enY.toplam)} L • ${fmtDs(new Date(g.enY.tarih + 'T00:00'))}` : '—'],
+          ['En düşük gün', g.enD ? `${L(g.enD.toplam)} L • ${fmtDs(new Date(g.enD.tarih + 'T00:00'))}` : '—'],
+          ['Tam ölçülen gün', `${g.tamGun} (son 120 gün)`],
+        ]} />
+        <table className="sut-gecmis num" style={{ marginTop: 10 }}>
+          <thead><tr><th>Tarih</th><th>Sabah</th><th>Akşam</th><th>Toplam</th></tr></thead>
+          <tbody>{g.satirlar.slice(0, 14).map((r) => (
+            <tr key={r.tarih}><td>{fmtDs(new Date(r.tarih + 'T00:00'))}</td><td className={r.sabah == null ? 'eksik' : ''}>{r.sabah == null ? 'ölçülmedi' : L(r.sabah)}</td>
+              <td className={r.aksam == null ? 'eksik' : ''}>{r.aksam == null ? 'ölçülmedi' : L(r.aksam)}</td><td><b>{L(r.toplam)}</b>{r.eksik ? '*' : ''}</td></tr>
+          ))}</tbody>
+        </table>
+        {g.satirlar.slice(0, 14).some((r) => r.eksik) && <small className="muted">* Bir sağımı ölçülmemiş gün; ortalamaya katılmaz.</small>}
+      </>}
+    </Card>
   );
 }
 

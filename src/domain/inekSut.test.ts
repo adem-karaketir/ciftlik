@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { gunToplami, hayvanSutGecmisi, kayitlariBirlestir, sagimOzeti, sagmallar, type InekSut } from './inekSut';
+import type { Hayvan, SutGun } from './types';
+import { addDays } from '../lib/format';
+
+const T = new Date(2026, 11, 4);
+let n = 0;
+const H = (o: Partial<Hayvan>): Hayvan => ({ id: 'h' + ++n, kupe: 'TR' + String(n).padStart(2, '0'), isim: '', cins: 'D', dob: new Date(2021, 0, 1), irk: 'Holstein', yasam: 'Aktif',
+  saglik: 'Sağlıklı', foto: '', isDemo: false, giris: 'Satın alındı', sonDogum: new Date(2026, 5, 1), lakt: 'Sağmal', ...o } as Hayvan);
+
+describe('hayvan bazlı süt', () => {
+  const a = H({}), b = H({}), kuru = H({ lakt: 'Kuru' }), duve = H({ sonDogum: undefined, lakt: undefined }), satildi = H({ yasam: 'Satıldı' });
+  const ilacli = H({ bekleme: { sut: addDays(T, 2), et: addDays(T, 10), ilac: 'Antibiyotik' } });
+
+  it('yalnız aktif sağmal inekler listelenir (kuru, düve, satılmış değil), küpe sırasıyla', () => {
+    expect(sagmallar([ilacli, satildi, duve, kuru, b, a], T).map((x) => x.id)).toEqual([a.id, b.id, ilacli.id]);
+  });
+
+  it('ölçülmeyen inek sayılmaz, ilaçlı ineğin sütü tanka eklenmez', () => {
+    const oz = sagimOzeti([a, b, ilacli], { [a.id]: 12.5, [b.id]: null, [ilacli.id]: 9 }, T);
+    expect(oz).toEqual({ olculen: 2, sayi: 3, toplam: 21.5, ilacli: 9, tanka: 12.5 });
+  });
+
+  it('sabah + akşam ölçümlerinden günün toplamı ve ilaçlı miktarı çıkar; boş inek için kayıt oluşmaz', () => {
+    let K: InekSut[] = [];
+    K = kayitlariBirlestir(K, T, 'sabah', [{ hayvanId: a.id, litre: 12, ilacli: false }, { hayvanId: b.id, litre: null, ilacli: false }, { hayvanId: ilacli.id, litre: 8, ilacli: true }]);
+    expect(K).toHaveLength(2);
+    K = kayitlariBirlestir(K, T, 'aksam', [{ hayvanId: a.id, litre: 10.5, ilacli: false }, { hayvanId: b.id, litre: 11, ilacli: false }, { hayvanId: ilacli.id, litre: 7, ilacli: true }]);
+    const g = gunToplami(K, T, null);
+    expect(g).toMatchObject({ sabah: 20, aksam: 28.5, toplam: 48.5, ilacli: 15 });
+  });
+
+  it('aynı sağım yeniden kaydedilince eski ölçümlerin yerine geçer (çift sayılmaz)', () => {
+    let K = kayitlariBirlestir([], T, 'sabah', [{ hayvanId: a.id, litre: 12, ilacli: false }]);
+    K = kayitlariBirlestir(K, T, 'sabah', [{ hayvanId: a.id, litre: 13, ilacli: false }]);
+    expect(gunToplami(K, T, null).toplam).toBe(13);
+  });
+
+  it('ölçülmeyen sağımda daha önce toplu girilen değer korunur; günlük toplam kaydı ölçümlerle değişir', () => {
+    const K = kayitlariBirlestir([], T, 'aksam', [{ hayvanId: a.id, litre: 10, ilacli: false }]);
+    const ikili: SutGun = { total: 250, sold: 240, calf: 10, ext: 0, ilacli: 0, dokulen: 0, sabah: 140, aksam: 110 };
+    expect(gunToplami(K, T, ikili)).toMatchObject({ sabah: 140, aksam: 10, toplam: 150, topluSiliniyor: false });
+    const tek: SutGun = { total: 250, sold: 250, calf: 0, ext: 0, ilacli: 0, dokulen: 0, sabah: null, aksam: null, tek: true };
+    expect(gunToplami(K, T, tek)).toMatchObject({ sabah: null, aksam: 10, toplam: 10, topluSiliniyor: true });
+  });
+
+  it('hayvan kartı: eksik sağımlı gün ortalamaya katılmaz', () => {
+    const K: InekSut[] = [
+      { hayvanId: a.id, tarih: '2026-12-01', sagim: 'sabah', litre: 12, ilacli: false }, { hayvanId: a.id, tarih: '2026-12-01', sagim: 'aksam', litre: 10, ilacli: false },
+      { hayvanId: a.id, tarih: '2026-12-02', sagim: 'sabah', litre: 14, ilacli: false }, { hayvanId: a.id, tarih: '2026-12-02', sagim: 'aksam', litre: 12, ilacli: false },
+      { hayvanId: a.id, tarih: '2026-12-03', sagim: 'sabah', litre: 13, ilacli: false },
+      { hayvanId: b.id, tarih: '2026-12-03', sagim: 'sabah', litre: 30, ilacli: false },
+    ];
+    const g = hayvanSutGecmisi(K, a.id);
+    expect(g.satirlar.map((s) => s.tarih)).toEqual(['2026-12-03', '2026-12-02', '2026-12-01']);
+    expect(g.satirlar[0]).toMatchObject({ sabah: 13, aksam: null, eksik: true });
+    expect(g.ort).toBe(24);
+    expect(g.enY?.tarih).toBe('2026-12-02');
+    expect(g.enD?.tarih).toBe('2026-12-01');
+  });
+});

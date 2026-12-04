@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, ChevronRight, Settings2, CircleAlert, Gauge, History, Info, Milk, Plus, Syringe, Trash2, Truck } from 'lucide-react';
+import { Check, ChevronRight, Copy, ListOrdered, Settings2, CircleAlert, Gauge, History, Info, Milk, Plus, Syringe, Trash2, Truck } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { sutOrtalama } from '../data/yaz';
 import { beklemeAktif } from '../domain/hayvan';
+import { gunToplami, ilacliMi, kayitlariBirlestir, sagimOlcumleri, sagimOzeti, sagmallar, type Sagim } from '../domain/inekSut';
 import { fiyatTarihte } from '../domain/fiyat';
 import { addDays, cap, diffDays, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
@@ -26,6 +27,9 @@ export function Sut() {
   const [sp, setSp] = useSearchParams();
   const T = today();
   const [sutTarih, setSutTarih] = useState<Date | null>(null);
+  /** hayvan bazlı modda "Günlük toplam gir" seçildi mi */
+  const [toplu, setToplu] = useState(false);
+  const hayvanModu = veri.isletme.ayar.sutTakip === 'hayvan';
   const [teslimAcik, setTeslimAcik] = useState(false);
   const [sayimAcik, setSayimAcik] = useState(false);
   const [ayarAcik, setAyarAcik] = useState(false);
@@ -120,7 +124,9 @@ export function Sut() {
       </div>
       </div>
 
-      {sutTarih && <SutFormu tarih0={sutTarih} kapat={() => setSutTarih(null)} />}
+      {sutTarih && (hayvanModu && !toplu
+        ? <HayvanSutFormu tarih0={sutTarih} kapat={() => setSutTarih(null)} topluyaGec={(d) => { setToplu(true); setSutTarih(d); }} />
+        : <SutFormu tarih0={sutTarih} kapat={() => { setSutTarih(null); setToplu(false); }} />)}
       {teslimAcik && <TeslimFormu kapat={() => setTeslimAcik(false)} />}
       {sayimAcik && <SayimFormu kapat={() => setSayimAcik(false)} />}
       {ayarAcik && <TankAyarFormu kapat={() => setAyarAcik(false)} />}
@@ -208,7 +214,7 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
     <BottomSheet open title={kayit ? 'Süt kaydını düzenle' : 'Süt ekle'} onClose={kapat}>
       <div className="form">
         <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} hata={hatalar.tarih} ipucu={kayit ? 'Bu günün kaydı var; değişiklikleri kaydedince güncellenir.' : undefined} />
-        {veri.isletme.ayar.sutTakip === 'hayvan' && <Note icon={Info}>Hayvan bazlı süt girişi bir sonraki adımda gelecek. Şimdilik günün toplamını girin.</Note>}
+        {veri.inekSut.some((k) => k.tarih === tarihKey && k.litre != null) && <Note ton="warn" icon={Info}>Bu günün hayvan bazlı ölçümleri var. Buradan girilen toplam günün toplamının yerine geçer; ineklerin ölçümleri silinmez.</Note>}
         <Segmented big label="Giriş şekli" value={f.tek ? 'tek' : 'iki'} onChange={(v) => set('tek')(v === 'tek')} options={[{ v: 'iki', l: 'Sabah + akşam' }, { v: 'tek', l: 'Günlük toplam' }]} />
         {f.tek
           ? <SayiAlani etiket="Günün toplam sütü" birim="L" deger={f.toplam} onChange={set('toplam')} hata={hatalar.toplam} otomatikOdak />
@@ -236,6 +242,128 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
         <MetinAlani etiket="Not (isteğe bağlı)" deger={f.not} onChange={set('not')} cokSatir />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={kaydediliyor}><Check aria-hidden />{kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
+      </div>
+    </BottomSheet>
+  );
+}
+
+/* ---------- Hayvan bazlı sağım girişi (Bölüm 25.2) ---------- */
+function HayvanSutFormu({ tarih0, kapat, topluyaGec }: { tarih0: Date; kapat: () => void; topluyaGec: (d: Date) => void }) {
+  const { veri, yaz: y } = useVeri();
+  const { toast } = useApp();
+  const T = today();
+  const [tarih, setTarih] = useState(tarih0);
+  const [sagim, setSagim] = useState<Sagim>(() => (new Date().getHours() < 13 ? 'sabah' : 'aksam'));
+  const tKey = isoD(tarih);
+  const inekler = useMemo(() => sagmallar(veri.hayvanlar, tarih), [veri.hayvanlar, tarih]);
+  const mevcut = veri.sut[tKey];
+  // Dünkü aynı sağım: alanın içinde gri öneri
+  const dun = useMemo(() => sagimOlcumleri(veri.inekSut, addDays(tarih, -1), sagim), [veri.inekSut, tarih, sagim]);
+  const ilk = (t: Date, sg: Sagim) => {
+    const m = sagimOlcumleri(veri.inekSut, t, sg);
+    const d: Record<string, string> = {};
+    sagmallar(veri.hayvanlar, t).forEach((a) => { d[a.id] = m.has(a.id) ? yaz(m.get(a.id)!) : ''; });
+    return d;
+  };
+  const [deg, setDeg] = useState<Record<string, string>>(() => ilk(tarih0, sagim));
+  const ayrIlk = (t: Date) => { const g = veri.sut[isoD(t)]; return { buzagi: yaz(g?.calf ?? null), harici: yaz(g?.ext ?? null), dokulen: yaz(g?.dokulen ?? null), onay: !!g?.ilacliOnay, not: g?.not ?? '' }; };
+  const [ayr, setAyr] = useState(() => ayrIlk(tarih0));
+  const [hatalar, setHatalar] = useState<Record<string, string>>({});
+  const [k, setK] = useState(false);
+  // Tarih veya sağım değişince o güne/sağıma ait kayıtlar aynı anda forma gelir (eski değer bir an bile görünmez)
+  const sec = (t: Date, sg: Sagim) => {
+    if (isoD(t) !== tKey) setAyr(ayrIlk(t));
+    setTarih(t); setSagim(sg); setDeg(ilk(t, sg)); setHatalar({});
+  };
+  const alanlar = useRef<(HTMLInputElement | null)[]>([]);
+
+  const litre: Record<string, number | null> = {};
+  inekler.forEach((a) => { const v = (deg[a.id] ?? '').trim(); litre[a.id] = v === '' ? null : sayi(v, NaN); });
+  const oz = sagimOzeti(inekler, Object.fromEntries(Object.entries(litre).map(([i, v]) => [i, v != null && Number.isNaN(v) ? null : v])), tarih);
+  const olcumler = inekler.map((a) => ({ hayvanId: a.id, litre: litre[a.id] != null && !Number.isNaN(litre[a.id]!) ? litre[a.id] : null, ilacli: ilacliMi(a, tarih) }));
+  const gt = gunToplami(kayitlariBirlestir(veri.inekSut, tarih, sagim, olcumler), tarih, mevcut);
+  const ay = { buzagi: sayi(ayr.buzagi), harici: sayi(ayr.harici), dokulen: sayi(ayr.dokulen) };
+  const tankaGun = gt.toplam - ay.buzagi - ay.harici - ay.dokulen - gt.ilacli;
+  const ilacliInekler = inekler.filter((a) => ilacliMi(a, tarih));
+  const bosDun = inekler.filter((a) => !deg[a.id] && dun.has(a.id)).length;
+
+  const ileri = (i: number) => { const n = alanlar.current[i + 1]; if (n) { n.focus(); n.select(); } else alanlar.current[i]?.blur(); };
+  const kaydet = async () => {
+    const h: Record<string, string> = {};
+    inekler.forEach((a) => { const v = litre[a.id]; if (v != null && (Number.isNaN(v) || v < 0)) h[a.id] = 'Geçerli bir sayı girin.'; else if (v != null && v > 60) h[a.id] = 'Bir sağımda 60 L\'den fazla olamaz; kontrol edin.'; });
+    (['buzagi', 'harici', 'dokulen'] as const).forEach((x) => { if (Number.isNaN(ay[x]) || ay[x] < 0) h[x] = 'Geçerli bir sayı girin.'; });
+    if (!Object.keys(h).length && oz.olculen === 0 && !veri.inekSut.some((r) => r.tarih === tKey && r.sagim === sagim)) h.genel = 'En az bir ineğin sütünü girin.';
+    if (!Object.keys(h).length && ay.buzagi + ay.harici + ay.dokulen + gt.ilacli > gt.toplam) h.buzagi = `Ayrılan süt (${nf(ay.buzagi + ay.harici + ay.dokulen + gt.ilacli)} L) günün sütünden (${nf(gt.toplam)} L) fazla olamaz.`;
+    if (!Object.keys(h).length && ilacliInekler.length && !ayr.onay) h.onay = 'İlaçlı ineklerin sütünü ayrı tuttuğunuzu onaylayın.';
+    if (tarih > T) h.tarih = 'İleri bir tarihe süt girilemez.';
+    setHatalar(h);
+    if (Object.keys(h).length) return;
+    setK(true);
+    const e = await y.inekSutKaydet({ tarih, sagim, olcumler, ...ay, ilacliOnay: ayr.onay, not: ayr.not });
+    setK(false);
+    if (e) { setHatalar({ genel: e }); return; }
+    toast(`${fmtDs(tarih)} ${sagim === 'sabah' ? 'sabah' : 'akşam'} sütü kaydedildi: ${oz.olculen} inek, ${L1(oz.toplam)} L`);
+    kapat();
+  };
+
+  return (
+    <BottomSheet open title="Süt ekle – hayvan bazlı" onClose={kapat}>
+      <div className="form">
+        <TarihAlani etiket="Tarih" deger={tarih} onChange={(t) => sec(t, sagim)} hata={hatalar.tarih} />
+        <Segmented big label="Sağım" value={sagim} onChange={(v) => sec(tarih, v)} options={[{ v: 'sabah', l: 'Sabah' }, { v: 'aksam', l: 'Akşam' }]} />
+        {gt.topluSiliniyor && <Note ton="warn" icon={Info}>Bu gün için daha önce günlük toplam ({L1(mevcut!.total)} L) girilmiş. Hayvan ölçümünü kaydedince günün toplamı ölçümlerden yeniden hesaplanır.</Note>}
+        {!inekler.length ? <EmptyState icon={Milk} title="Sağmal inek yok" text="Süt durumu Sağmal olan aktif inek bulunamadı. Günün toplamını girebilirsiniz." /> : <>
+          <div className="row-between">
+            <span className="lbl-ara" style={{ margin: 0 }}><ListOrdered aria-hidden />Sağmal inekler ({inekler.length})</span>
+            {bosDun > 0 && <button className="linkbtn" onClick={() => setDeg((d) => { const n = { ...d }; inekler.forEach((a) => { if (!n[a.id] && dun.has(a.id)) n[a.id] = yaz(dun.get(a.id)!); }); return n; })}><Copy aria-hidden />Boşları dünküyle doldur ({bosDun})</button>}
+          </div>
+          <ul className="isut" aria-label="İneklerin sütü">
+            {inekler.map((a, i) => {
+              const ilac = ilacliMi(a, tarih);
+              const id = 'isut-' + a.id;
+              return (
+                <li key={a.id} className={`isut-satir${ilac ? ' ilacli' : ''}${hatalar[a.id] ? ' hatali' : ''}`}>
+                  <img src={a.foto} alt="" className="isut-foto" />
+                  <label htmlFor={id} className="isut-ad"><b className="num">{a.kupe}</b><small>{a.isim || '—'}{ilac ? ' • İlaçlı, tanka katılmaz' : ''}</small>{hatalar[a.id] && <small className="err" role="alert">{hatalar[a.id]}</small>}</label>
+                  <div className="inp-birim isut-inp">
+                    <input id={id} ref={(el) => { alanlar.current[i] = el; }} className={`inp num ${hatalar[a.id] ? 'invalid' : ''}`} inputMode="decimal" enterKeyHint={i === inekler.length - 1 ? 'done' : 'next'} autoComplete="off"
+                      value={deg[a.id] ?? ''} placeholder={dun.has(a.id) ? nf(dun.get(a.id)!, 1) : '—'} aria-label={`${a.kupe} ${a.isim} ${sagim === 'sabah' ? 'sabah' : 'akşam'} sütü, litre${dun.has(a.id) ? `, dün ${nf(dun.get(a.id)!, 1)}` : ''}`}
+                      onChange={(e) => { const v = e.target.value.replace(/[^0-9.,]/g, ''); setDeg((d) => ({ ...d, [a.id]: v })); }}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ileri(i); } }} />
+                    <span className="birim">L</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <span className="muted">Gri sayı dünkü {sagim === 'sabah' ? 'sabah' : 'akşam'} ölçümüdür. Boş bırakılan inek "ölçülmedi" sayılır; sıfır yazılmaz.</span>
+        </>}
+        <div className="ozet num" aria-live="polite">
+          <div><span>Ölçülen</span><b>{oz.olculen}/{oz.sayi} inek</b></div>
+          <div><span>Bu sağım</span><b>{L1(oz.toplam)} L</b></div>
+          {oz.ilacli > 0 && <div><span>İlaçlı (ayrı)</span><b className="neg">{L1(oz.ilacli)} L</b></div>}
+          <div><span>Tanka eklenecek</span><b>{L1(oz.tanka)} L</b></div>
+        </div>
+        {ilacliInekler.length > 0 && <>
+          <Note ton="warn" icon={Syringe}><b>Bekleme süresindeki inekler: </b>{ilacliInekler.map((a) => a.isim || a.kupe).join(', ')}. Ölçülen sütleri otomatik olarak "ilaçlı süt" sayılır, tanka katılmaz.</Note>
+          <Anahtar etiket="Bu ineklerin sütünü ayrı tuttum" acik={ayr.onay} onChange={(v) => setAyr({ ...ayr, onay: v })} />
+          {hatalar.onay && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.onay}</span>}
+        </>}
+        <div className="lbl-ara">Tanka gitmeyen süt (günün tamamı için)</div>
+        <div className="grid2">
+          <SayiAlani etiket="Buzağılara" birim="L" deger={ayr.buzagi} onChange={(v) => setAyr({ ...ayr, buzagi: v })} hata={hatalar.buzagi} />
+          <SayiAlani etiket="Ev / harici" birim="L" deger={ayr.harici} onChange={(v) => setAyr({ ...ayr, harici: v })} hata={hatalar.harici} />
+          <SayiAlani etiket="Dökülen" birim="L" deger={ayr.dokulen} onChange={(v) => setAyr({ ...ayr, dokulen: v })} hata={hatalar.dokulen} />
+        </div>
+        <div className="ozet num">
+          <div><span>Günün toplamı</span><b>{L1(gt.toplam)} L</b></div>
+          <div><span>Sabah / akşam</span><b>{gt.sabah == null ? '—' : L1(gt.sabah)} / {gt.aksam == null ? '—' : L1(gt.aksam)}</b></div>
+          <div><span>Günün tanka gideni</span><b className={tankaGun < 0 ? 'neg' : ''}>{L1(tankaGun)} L</b></div>
+        </div>
+        <MetinAlani etiket="Not (isteğe bağlı)" deger={ayr.not} onChange={(v) => setAyr({ ...ayr, not: v })} cokSatir />
+        {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
+        <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        <button className="linkbtn" style={{ alignSelf: 'center' }} onClick={() => topluyaGec(tarih)}>Bunun yerine günün toplamını gir</button>
       </div>
     </BottomSheet>
   );

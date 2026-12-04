@@ -91,7 +91,13 @@ export function islemMetni(r: DenetimSatiri, c: IslemBaglam): IslemMetni {
       const d = degisen(e, y);
       return { tur: 'sut', baslik: `Süt kaydı düzenlendi: ${t}`, detay: alanlar(d) };
     }
-    case 'cow_milk_records': return { tur: 'sut', baslik: `Hayvan süt kaydı${sil ? ' silindi' : ''}: ${hay(v.animal_id)}`, geriAlma: sil };
+    case 'cow_milk_records': {
+      const sg = v.sagim === 'sabah' ? 'sabah' : v.sagim === 'aksam' ? 'akşam' : 'tek sağım';
+      const L = (x: unknown) => (x == null ? 'ölçülmedi' : `${sayi(n(x))} L`);
+      if (sil) return { tur: 'sut', baslik: `Hayvan süt ölçümü silindi: ${hay(v.animal_id)}`, detay: `${tarihMetni(v.tarih)} ${sg}`, geriAlma: true };
+      if (ekle) return { tur: 'sut', baslik: `Süt ölçümü: ${hay(v.animal_id)} – ${L(y.litre)}`, detay: `${tarihMetni(v.tarih)} ${sg}${y.ilacli ? ' • ilaçlı, tanka katılmadı' : ''}` };
+      return { tur: 'sut', baslik: `Süt ölçümü düzeltildi: ${hay(v.animal_id)}`, detay: `${tarihMetni(v.tarih)} ${sg}: ${L(e.litre)} → ${L(y.litre)}` };
+    }
     case 'milk_deliveries':
       if (sil) return { tur: 'sut', baslik: `Süt teslimi silindi: ${tarihMetni(v.tarih)}`, geriAlma: true };
       return { tur: 'sut', baslik: `Süt teslim edildi${ekle ? '' : ' (düzeltme)'}: ${tarihMetni(v.tarih)}`,

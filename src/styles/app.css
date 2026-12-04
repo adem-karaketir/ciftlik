@@ -806,3 +806,22 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .hava-p-derece,.hava-p-durum,.hava-p-yer{text-shadow:0 2px 12px rgba(0,0,0,.55)}
 .hava-p-olcum>div,.hava-p-gun{background:rgba(8,22,14,.30);backdrop-filter:blur(3px) saturate(1.1);-webkit-backdrop-filter:blur(3px) saturate(1.1);border-color:rgba(255,255,255,.18);text-shadow:0 1px 6px rgba(0,0,0,.45)}
 @media (min-width:960px){.hava-p-ic{gap:18px;padding:20px 22px}.hava-p-gunler{margin-top:auto}.hava-p-ic{min-height:380px}}
+
+/* ===== Sürüm 3.22: hayvan bazlı süt girişi (sağım listesi) ===== */
+.isut{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.isut-satir{display:grid;grid-template-columns:44px minmax(0,1fr) 118px;align-items:center;gap:10px;padding:6px 8px;border:var(--bw) solid var(--line);border-radius:14px;background:var(--surface)}
+.isut-satir.ilacli{background:color-mix(in srgb,var(--danger) 12%,var(--surface));border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+.isut-satir.ilacli small{color:var(--danger);font-weight:700}
+.isut-satir.hatali{border-color:var(--danger)}
+.isut-foto{width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--surface-2)}
+.isut-ad{display:flex;flex-direction:column;min-width:0;line-height:1.2;cursor:pointer}
+.isut-ad b{font-size:16px}
+.isut-ad small{font-size:13px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis}
+.isut-inp .inp{min-height:48px;font-size:19px;text-align:right;padding-right:34px}
+.isut-inp .inp::placeholder{color:var(--text-3,#9aa3a0);opacity:.8}
+.lbl-ara svg{width:17px;height:17px;vertical-align:-3px;margin-right:4px}
+.sut-gecmis{width:100%;border-collapse:collapse;font-size:15px}
+.sut-gecmis th,.sut-gecmis td{padding:7px 6px;border-bottom:var(--bw) solid var(--line);text-align:right}
+.sut-gecmis th:first-child,.sut-gecmis td:first-child{text-align:left}
+.sut-gecmis th{font-size:13px;color:var(--text-2);font-weight:700}
+.sut-gecmis td.eksik{color:var(--text-2)}
