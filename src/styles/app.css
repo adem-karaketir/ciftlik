@@ -762,3 +762,5 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .gorev-alt>span{display:inline-flex;gap:4px;align-items:center}
 .gorev-alt svg{width:15px;height:15px}
 .gorev-alt .gec{color:var(--danger);font-weight:700}
+.hat-link{display:inline-flex;gap:6px;align-items:center;margin-top:8px}.hat-link svg{width:18px;height:18px}
+.gorev.hatirlatma{align-items:center}.gorev.hatirlatma>svg{width:20px;height:20px;flex:none}

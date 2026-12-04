@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
+import { useHatirlatmalar } from '../pages/Gorevler';
 import { Baby, Bell, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
@@ -19,7 +20,7 @@ const SEKMELER = [
 ];
 
 export function AppShell() {
-  const { isletmeAdi, toast } = useApp();
+  const { isletmeAdi } = useApp();
   const nav = useNavigate();
   const loc = useLocation();
   // Sayfa değişince en üstten başla (yalnız yol değişince; ?ekle=1 gibi parametrelerde kaydırma korunur)
@@ -30,6 +31,7 @@ export function AppShell() {
   /** Hızlı menüden üreme işlemi seçildiyse arama penceresi yalnız inek ve düveleri listeler */
   const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
   const { veri } = useVeri();
+  const hat = useHatirlatmalar();
   // Çevrimiçi sinyali: uygulama ekrandayken 2 dakikada bir (Sürüm 3.14; SQL eki yoksa sessizce geçilir)
   useEffect(() => {
     if (veri.kaynak !== 'supabase' || !supabase) return;
@@ -61,7 +63,7 @@ export function AppShell() {
           </div>
         </div>
         <button className="icon-btn" aria-label="Hayvan ara" onClick={() => { setQ(''); setSecim(null); setAra(true); }}><Search aria-hidden /></button>
-        <button className="icon-btn" aria-label="Bildirimler" onClick={() => toast('Bildirim merkezi Aşama 1B\'de eklenecek')}><Bell aria-hidden /></button>
+        <button className="icon-btn" aria-label={hat.length ? `Hatırlatmalar: ${hat.length}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />{hat.length > 0 && <span className="count" aria-hidden>{hat.length > 99 ? '99+' : hat.length}</span>}</button>
         <button className="icon-btn" aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}><CircleUser aria-hidden /></button>
       </header>
       <main id="main"><Outlet /></main>

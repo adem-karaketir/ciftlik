@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.15 • 4 Aralık 2026
+Sürüm 3.16 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.15'te değişenler (özet)
+## Sürüm 3 – 3.16'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -83,6 +83,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.14:** Kullanıcılar listesinde **çevrimiçi durumu**: yeşil nokta ve "Çevrimiçi" ya da "Son görülme: 25 dk önce / bugün 12:00 / dün 15:00" (Bölüm 2.2, 41).
 
 - **Sürüm 3.15:** **Görevler (iş atama)** öne alındı: sahip/yönetici kişiye veya herkese görev verir (öncelik, son tarih, hayvan, tekrar); personel "Yapıldı" der (not ile); tekrarlayan görev kendiliğinden yenilenir; ana sayfada "Bugünkü işlerim" kartı. Sohbet yerine iş atama tercih edildi (Bölüm 14, 41).
+
+- **Sürüm 3.16:** **Otomatik hatırlatmalar**: doğuma hazırlık, kuruya çıkarma, tekrar kızgınlık ve gebelik kontrolü, kızgınlık takibi, sorunlu hayvan için veteriner, sütten kesme, ilaç bekleme süresinin bitişi ve kritik yem stoğu için kayıtlardan kendiliğinden hatırlatma; yönetici tek dokunuşla görev olarak verir; zil simgesinde sayı (Bölüm 14, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -1168,6 +1170,16 @@ Aşama 1'de üreme ve sağlık hatırlatmaları kendi modüllerinde ve ana panel
 - Veritabanı: tasks tablosu, RLS (üyeler görür; yalnız yönetici ekler/düzenler), durum yalnız gorev_tamamla / gorev_geri_al / gorev_iptal fonksiyonlarıyla değişir, denetim kaydı, uye_listesi (görev verirken kişi adları) (20261212000001_gorev.sql).
 
 - **Henüz yapılmayan (bu bölümden):** aşı, ilaç, tohumlama, gebelik kontrolü, doğum, kuruya çıkarma, yem siparişi ve kooperatif ödeme hatırlatmalarının otomatik görev olarak oluşması; tamamlarken fotoğraf eki (Bölüm 23); telefona bildirim (Aşama 2, push).
+
+> **Sürüm 3.16 – uygulamada yapılan (canlı sitede çalışıyor):** **Otomatik hatırlatmalar uygulandı** (veritabanı değişikliği gerekmez; her açılışta kayıtlardan yeniden hesaplanır, ilgili kayıt girilince kendiliğinden kalkar).
+
+- **Kurallar:** gebe hayvanda doğuma 14 gün veya daha az kala "Doğuma hazırlık" (3 gün ve altı ya da geçmişse acil); gebe sağmal inekte kuruya çıkarma tarihine 3 gün kala "Kuruya çıkar"; tohumlamanın 18–24. günü "Tekrar kızgınlık kontrolü"; gebelik kontrol gününe 3 gün kala "Gebelik kontrolü" (14 günden fazla gecikirse acil); boş ve sorunlu hayvanda "Veteriner kontrolü"; boş hayvanda beklenen kızgınlık döneminde "Kızgınlık takibi"; sütten kesme yaşına 3 gün kala (kesilmemiş buzağı/dana, 60 gün sonrasına kadar) "Sütten kes"; ilacın süt bekleme süresi bugün veya yarın bitiyorsa "İlaç bekleme süresi bitiyor"; yem stoğu Kritik/Acil seviyedeyse "Yem siparişi ver" (önerilen sipariş miktarıyla; yalnız sahip ve yönetici görür). Süreler Bölüm 15 üreme ayarlarından gelir.
+
+- **Görünüm:** Görevler sayfasında görev listesinin altında "Otomatik hatırlatmalar" kartı (acil olanlar önce, sonra tarihe göre). Hatırlatmaya dokununca ilgili hayvanın veya Yem sayfası açılır. Sahip/yönetici "Görev ver" ile hatırlatmayı görev formuna taşır (başlık, açıklama, hayvan, son tarih ve öncelik dolu gelir; kişi seçilir). Aynı başlık ve hayvanla bekleyen görev varsa hatırlatma ayrıca gösterilmez.
+
+- **Zil ve ana sayfa:** üst çubuktaki zil simgesinde hatırlatma sayısı görünür, dokununca Görevler açılır. "Bugünkü işlerim" kartında "N otomatik hatırlatma" bağlantısı (acil varsa belirtilir).
+
+- **Henüz yapılmayan:** aşı takvimi ve kooperatif ödeme hatırlatmaları (ilgili kayıtlar henüz yok), görevi tamamlarken fotoğraf eki, telefona bildirim (push).
 
 # 15. ÜREME, DOĞUM VE BUZAĞI
 
@@ -2713,7 +2725,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.15 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.16 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2732,6 +2744,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                                                                                                      |
 | Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                                                                          |
 | Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                                                                                                                |
+| Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi); zilde sayı                                                                                         |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -2757,7 +2770,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **11.** 20261212000001_gorev.sql – görevler (iş atama): görev verme, tamamlama, geri alma, iptal, tekrar, kullanıcı adları
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. dosya (Sürüm 3.14) ve 11. dosya (Sürüm 3.15) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 25 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5).
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. dosya (Sürüm 3.14) ve 11. dosya (Sürüm 3.15) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 25 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4). Birim testleri (vitest): 36.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2785,9 +2798,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.15 KAPSAM KORUMA KURALI
+# SÜRÜM 3.16 KAPSAM KORUMA KURALI
 
-Sürüm 3.15, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.15 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.16, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.16 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

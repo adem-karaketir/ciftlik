@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Ban, Check, CircleAlert, ClipboardList, Pencil, Plus, Repeat, RotateCcw, Tag, UserRound, Users } from 'lucide-react';
+import { ArrowLeft, Ban, BellRing, Check, ChevronRight, CircleAlert, ClipboardList, Pencil, Plus, Repeat, RotateCcw, Send, Tag, UserRound, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import type { GorevGirdi } from '../data/yaz';
 import type { Gorev, GorevTekrar } from '../domain/types';
 import { benim, filtrele, gecikti, TEKRAR_AD, vadeMetni, type GorevFiltre } from '../domain/gorev';
+import { gorevVerilmis, hatirlatmalar, type Hatirlatma } from '../domain/hatirlatma';
+import { yemHesap } from './Yem';
 import { addDays, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, TarihAlani } from '../components/form';
@@ -22,6 +24,41 @@ function useGorevYardim() {
   /** tamamlayabilir mi: kendisine/herkese verilmiş ya da yönetici */
   const yapabilir = (g: Gorev) => yonetici || benim(g, veri.benId);
   return { veri, ad, hayvan, yonetici, yapabilir };
+}
+
+/** Otomatik hatırlatmalar (Sürüm 3.16): role göre süzülür; görev olarak verilmiş olanlar ayrıca gösterilmez */
+export function useHatirlatmalar() {
+  const { veri } = useVeri();
+  const yonetici = veri.isletme.rol !== 'personel';
+  return useMemo(() => hatirlatmalar(veri.hayvanlar, veri.yemler, yemHesap(veri).gunluk)
+    .filter((h) => (yonetici || !h.yonetici) && !gorevVerilmis(h, veri.gorevler)), [veri, yonetici]);
+}
+
+/** Hatırlatmayı görev formuna taşır */
+const hatirlatmaGorev = (h: Hatirlatma): Partial<GorevGirdi> => ({
+  baslik: h.baslik, aciklama: h.aciklama, hayvanId: h.hayvanId, oncelik: h.oncelik,
+  sonTarih: h.vade < today() ? today() : h.vade,
+});
+
+function Hatirlatmalar({ gorevVer }: { gorevVer?: (h: Hatirlatma) => void }) {
+  const nav = useNavigate();
+  const L = useHatirlatmalar();
+  if (!L.length) return null;
+  return (
+    <Card title={`Otomatik hatırlatmalar (${L.length})`} icon={BellRing}>
+      <p className="muted" style={{ margin: '0 0 6px', fontSize: 14 }}>Kayıtlarınıza göre kendiliğinden çıkar; ilgili kayıt girilince kalkar.</p>
+      <ul className="gorev-liste">{L.map((h) => (
+        <li key={h.anahtar} className={`gorev hatirlatma${h.oncelik === 'acil' ? ' gecikti' : ''}`}>
+          <button className="gorev-govde" onClick={() => nav(h.hedef)}>
+            <span className="gorev-baslik">{h.oncelik === 'acil' && <Badge ton="danger">Acil</Badge>}{h.baslik}</span>
+            <span className="gorev-alt"><span>{h.aciklama}</span></span>
+          </button>
+          {gorevVer ? <button className="btn sm" onClick={() => gorevVer(h)} aria-label={`${h.baslik}: görev olarak ver`}><Send aria-hidden />Görev ver</button>
+            : <ChevronRight aria-hidden className="muted" />}
+        </li>))}
+      </ul>
+    </Card>
+  );
 }
 
 /** Tek görev satırı: soldaki büyük kutu "Yapıldı", satırın kendisi ayrıntıyı açar */
@@ -65,6 +102,7 @@ export function Gorevler() {
   const [f, setF] = useState<GorevFiltre>('bugun');
   const [kim, setKim] = useState<'benim' | 'herkes'>(yonetici ? 'herkes' : 'benim');
   const [form, setForm] = useState<Gorev | 'yeni' | null>(null);
+  const [on, setOn] = useState<Partial<GorevGirdi> | undefined>();
   const [secili, setSecili] = useState<Gorev | null>(null);
   const kaynak = useMemo(() => (kim === 'benim' ? veri.gorevler.filter((g) => benim(g, veri.benId)) : veri.gorevler), [veri.gorevler, veri.benId, kim]);
   const L = filtrele(kaynak, f);
@@ -79,7 +117,7 @@ export function Gorevler() {
         <h1 style={{ flex: 1 }}>Görevler</h1>
         {yonetici && veri.gorevEki && <button className="btn primary sm" onClick={() => setForm('yeni')}><Plus aria-hidden />Görev ver</button>}
       </div>
-      {!veri.gorevEki ? <Note ton="warn" icon={CircleAlert}>Görev eki (SQL) henüz çalıştırılmamış. İşletme sahibi Supabase'te görev SQL dosyasını çalıştırmalı.</Note> : <>
+      {!veri.gorevEki ? <><Note ton="warn" icon={CircleAlert}>Görev eki (SQL) henüz çalıştırılmamış. İşletme sahibi Supabase'te görev SQL dosyasını çalıştırmalı.</Note><Hatirlatmalar /></> : <>
         <div className="gorev-filtre">
           <Segmented label="Görev filtresi" value={f} onChange={setF} options={[
             { v: 'bugun', l: `Bugün (${say('bugun')})` }, { v: 'hafta', l: `Bu hafta (${say('hafta')})` },
@@ -91,9 +129,10 @@ export function Gorevler() {
             : <EmptyState icon={ClipboardList} title={f === 'tamamlanan' ? 'Tamamlanan iş yok' : f === 'geciken' ? 'Geciken iş yok' : 'Yapılacak iş yok'}
               text={yonetici && f !== 'tamamlanan' ? 'Personele iş vermek için "Görev ver"e dokunun.' : undefined} />}
         </Card>
+        {f !== 'tamamlanan' && <Hatirlatmalar gorevVer={yonetici ? (h) => { setOn(hatirlatmaGorev(h)); setForm('yeni'); } : undefined} />}
       </>}
       {acik && <GorevDetay g={acik} kapat={() => setSecili(null)} duzenle={() => { setForm(acik); setSecili(null); }} />}
-      {form && <GorevFormu g={form === 'yeni' ? undefined : form} kapat={() => setForm(null)} />}
+      {form && <GorevFormu g={form === 'yeni' ? undefined : form} on={on} kapat={() => { setForm(null); setOn(undefined); }} />}
     </>
   );
 }
@@ -156,17 +195,18 @@ function GorevDetay({ g, kapat, duzenle }: { g: Gorev; kapat: () => void; duzenl
   );
 }
 
-export function GorevFormu({ g, kapat, hayvanId }: { g?: Gorev; kapat: () => void; hayvanId?: string }) {
+/** on: yeni görevin önceden doldurulmuş alanları (ör. otomatik hatırlatmadan) */
+export function GorevFormu({ g, kapat, hayvanId, on }: { g?: Gorev; kapat: () => void; hayvanId?: string; on?: Partial<GorevGirdi> }) {
   const { veri, yaz: w } = useVeri();
   const app = useApp();
-  const [baslik, setBaslik] = useState(g?.baslik ?? '');
-  const [aciklama, setAciklama] = useState(g?.aciklama ?? '');
+  const [baslik, setBaslik] = useState(g?.baslik ?? on?.baslik ?? '');
+  const [aciklama, setAciklama] = useState(g?.aciklama ?? on?.aciklama ?? '');
   const [atanan, setAtanan] = useState(g?.atanan ?? '');
-  const [hayvan, setHayvan] = useState(g?.hayvanId ?? hayvanId ?? '');
+  const [hayvan, setHayvan] = useState(g?.hayvanId ?? hayvanId ?? on?.hayvanId ?? '');
   const [baslangic, setBaslangic] = useState(g?.baslangic ?? today());
-  const [sonVar, setSonVar] = useState(!!g?.sonTarih);
-  const [sonTarih, setSonTarih] = useState(g?.sonTarih ?? today());
-  const [oncelik, setOncelik] = useState<'normal' | 'acil'>(g?.oncelik ?? 'normal');
+  const [sonVar, setSonVar] = useState(!!(g ? g.sonTarih : on?.sonTarih));
+  const [sonTarih, setSonTarih] = useState(g?.sonTarih ?? on?.sonTarih ?? today());
+  const [oncelik, setOncelik] = useState<'normal' | 'acil'>(g?.oncelik ?? on?.oncelik ?? 'normal');
   const [tekrar, setTekrar] = useState<GorevTekrar>(g?.tekrar ?? 'yok');
   const [hata, setHata] = useState<{ alan: string; m: string } | null>(null);
   const [bekle, setBekle] = useState(false);
@@ -218,7 +258,8 @@ export function BugunkuIsler() {
   const nav = useNavigate();
   const { veri } = useVeri();
   const [secili, setSecili] = useState<Gorev | null>(null);
-  if (!veri.gorevEki) return null;
+  const H = useHatirlatmalar();
+  if (!veri.gorevEki && !H.length) return null;
   const L = filtrele(veri.gorevler.filter((g) => benim(g, veri.benId)), 'bugun');
   const acik = secili ? veri.gorevler.find((g) => g.id === secili.id) ?? secili : null;
   const gec = L.filter((g) => gecikti(g)).length;
@@ -229,6 +270,7 @@ export function BugunkuIsler() {
         <ul className="gorev-liste">{L.slice(0, 4).map((g) => <GorevSatiri key={g.id} g={g} ac={setSecili} kisa />)}</ul>
         {L.length > 4 && <button className="linkbtn" onClick={() => nav('/gorevler')}>+{L.length - 4} iş daha</button>}
       </> : <span className="muted">Bugün için bekleyen işiniz yok.</span>}
+      {H.length > 0 && <button className="linkbtn hat-link" onClick={() => nav('/gorevler')}><BellRing aria-hidden />{H.length} otomatik hatırlatma{H.some((h) => h.oncelik === 'acil') ? ' (acil var)' : ''}</button>}
       {acik && <GorevDetay g={acik} kapat={() => setSecili(null)} duzenle={() => { setSecili(null); nav('/gorevler'); }} />}
     </Card>
   );
