@@ -735,3 +735,7 @@ button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .kul-bilgi{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
 .kul-bilgi .muted{font-size:14px}
 .kul-sag{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.kul-ad{display:flex;align-items:center;gap:8px}
+.kul-nokta{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none;box-shadow:0 0 0 2px var(--surface)}
+.kul-nokta.acik{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.kul-durum.acik{color:var(--ok);font-weight:700;font-size:14px}

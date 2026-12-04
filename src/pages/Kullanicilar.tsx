@@ -3,13 +3,14 @@ import { Check, CircleAlert, Copy, KeyRound, RefreshCw, ShieldCheck, UserCheck, 
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { supabase } from '../lib/supabase';
+import { durum } from '../lib/cevrimici';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, MetinAlani } from '../components/form';
 import { Badge, Card, Note, Segmented } from '../components/ui';
 
 /** Ayarlar > Kullanıcılar: işletme sahibi personele kullanıcı adı + geçici şifreyle hesap açar (Bölüm 2.1, Sürüm 3.13) */
 type Rol = 'sahip' | 'yonetici' | 'personel';
-interface Kullanici { user_id: string; ad_soyad: string | null; rol: Rol; aktif: boolean; kullanici_adi: string | null; eposta: string | null; son_giris: string | null; ben: boolean }
+interface Kullanici { user_id: string; ad_soyad: string | null; rol: Rol; aktif: boolean; kullanici_adi: string | null; eposta: string | null; son_giris: string | null; ben: boolean; son_gorulme?: string | null }
 const ROL_AD: Record<Rol, string> = { sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' };
 const ROL_ACIKLAMA = { yonetici: 'Her şeyi görür ve girer; kullanıcı açamaz.', personel: 'Süt, hayvan ve yem girer; kooperatif carisini ve finansı göremez.' };
 const KADI = /^[a-z0-9][a-z0-9._]{2,29}$/;
@@ -22,7 +23,6 @@ export function geciciSifre() {
 }
 const kadiOner = (ad: string) => ad.toLocaleLowerCase('tr-TR').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
   .trim().replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').slice(0, 30);
-const tarih = (s: string | null) => (s ? new Date(s).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Hiç girmedi');
 
 function hata(e: { code?: string; message: string }) {
   if (e.code === 'PGRST202' || /personel_(ac|listesi|sifre|rol|durum)/.test(e.message)) return 'Personel eki (SQL) henüz çalıştırılmamış. Supabase\'te personel SQL dosyasını çalıştırın.';
@@ -46,7 +46,8 @@ export function KullanicilarKarti() {
     if (demo) {
       setListe((l) => l ?? [
         { user_id: 'd1', ad_soyad: 'Siz (örnek)', rol: 'sahip', aktif: true, kullanici_adi: null, eposta: 'ornek@agrovia', son_giris: new Date().toISOString(), ben: true },
-        { user_id: 'd2', ad_soyad: 'Mehmet Usta (örnek)', rol: 'personel', aktif: true, kullanici_adi: 'mehmet.usta', eposta: null, son_giris: null, ben: false },
+        { user_id: 'd2', ad_soyad: 'Mehmet Usta (örnek)', rol: 'personel', aktif: true, kullanici_adi: 'mehmet.usta', eposta: null, son_giris: null, ben: false, son_gorulme: new Date(Date.now() - 25 * 60000).toISOString() },
+        { user_id: 'd3', ad_soyad: 'Hasan Çoban (örnek)', rol: 'personel', aktif: true, kullanici_adi: 'hasan.coban', eposta: null, son_giris: null, ben: false, son_gorulme: new Date().toISOString() },
       ]);
       return;
     }
@@ -55,6 +56,12 @@ export function KullanicilarKarti() {
     setYukHata(''); setListe(data as Kullanici[]);
   }, [demo, farm]);
   useEffect(() => { void yukle(); }, [yukle]);
+  // Liste dakikada bir tazelenir (kim çevrimiçi)
+  const [, setSaat] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible') { setSaat((x) => x + 1); if (!demo) void yukle(); } }, 60_000);
+    return () => window.clearInterval(t);
+  }, [demo, yukle]);
 
   /** Sunucu işlemi; deneme modunda listeyi yerelde değiştirir */
   const calis = async (fn: string, arg: Record<string, unknown>, demoDegis?: (l: Kullanici[]) => Kullanici[]): Promise<string | null> => {
@@ -75,9 +82,9 @@ export function KullanicilarKarti() {
             {liste.map((k) => (
               <li key={k.user_id} className={k.aktif ? '' : 'pasif'}>
                 <div className="kul-bilgi">
-                  <b>{k.ad_soyad || k.kullanici_adi || k.eposta}{k.ben && ' (siz)'}</b>
+                  <b className="kul-ad"><span className={`kul-nokta${durum(k).cevrimici ? ' acik' : ''}`} aria-hidden />{k.ad_soyad || k.kullanici_adi || k.eposta}{k.ben && ' (siz)'}</b>
                   <span className="muted">{k.kullanici_adi ? <>Kullanıcı adı: <b>{k.kullanici_adi}</b></> : k.eposta}</span>
-                  <span className="muted">Son giriş: {tarih(k.son_giris)}</span>
+                  <span className={durum(k).cevrimici ? 'kul-durum acik' : 'muted'}>{durum(k).metin}</span>
                 </div>
                 <div className="kul-sag">
                   <Badge ton={k.rol === 'sahip' ? 'ok' : k.rol === 'yonetici' ? 'info' : 'neutral'}>{ROL_AD[k.rol]}</Badge>

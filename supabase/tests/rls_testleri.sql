@@ -350,11 +350,28 @@ do $$ declare v uuid := (select user_id from public.user_profiles where kullanic
   insert into _sonuc values (23, 'Personel: yalnız sahip kullanıcı adıyla hesap açar; şifre sıfırlar, rol değiştirir, pasifleştirir; sahip satırı korunur', 'geçti');
 end $$;
 
+-- 24: çevrimiçi durumu – kullanıcı yalnız kendi sinyalini yazar; tabloyu doğrudan kimse okuyamaz; sahip listede görür
+reset role;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  perform public.ben_buradayim();
+  begin perform count(*) from public.son_gorulme; raise exception 'T24 tablo doğrudan okundu'; exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if (select son_gorulme from public.personel_listesi('10000000-0000-0000-0000-000000000001') where user_id = '00000000-0000-0000-0000-0000000000b1') is null then
+    raise exception 'T24 son görülme listede yok'; end if;
+  if (select son_gorulme from public.personel_listesi('10000000-0000-0000-0000-000000000001') where user_id = '00000000-0000-0000-0000-0000000000a1') is not null then
+    raise exception 'T24 sinyal göndermeyen çevrimiçi göründü'; end if;
+  insert into _sonuc values (24, 'Çevrimiçi: kullanıcı yalnız kendi sinyalini yazar, tablo doğrudan okunamaz, sahip listede görür', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);
 do $$ begin
   begin perform count(*) from public.animals; raise exception 'T13 anon tabloyu okudu'; exception when insufficient_privilege then null; end;
+  begin perform public.ben_buradayim(); raise exception 'T13 anon sinyal gönderdi'; exception when insufficient_privilege then null; end;
   begin perform public.isletme_olustur('Anon Çiftliği'); raise exception 'T13 anon işletme kurdu'; exception when insufficient_privilege then null; end;
   insert into _sonuc values (13, 'Giriş yapmamış kullanıcı hiçbir tabloyu okuyamaz', 'geçti');
 end $$;

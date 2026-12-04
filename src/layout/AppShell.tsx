@@ -8,7 +8,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { useVeri } from '../data/VeriContext';
 import { kategori } from '../domain/hayvan';
-import { demoMode } from '../lib/supabase';
+import { demoMode, supabase } from '../lib/supabase';
 
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
@@ -30,6 +30,16 @@ export function AppShell() {
   /** Hızlı menüden üreme işlemi seçildiyse arama penceresi yalnız inek ve düveleri listeler */
   const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
   const { veri } = useVeri();
+  // Çevrimiçi sinyali: uygulama ekrandayken 2 dakikada bir (Sürüm 3.14; SQL eki yoksa sessizce geçilir)
+  useEffect(() => {
+    if (veri.kaynak !== 'supabase' || !supabase) return;
+    const sb = supabase;
+    const sinyal = () => { if (document.visibilityState === 'visible') void sb.rpc('ben_buradayim').then(() => undefined, () => undefined); };
+    sinyal();
+    const t = window.setInterval(sinyal, 120_000);
+    document.addEventListener('visibilitychange', sinyal);
+    return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', sinyal); };
+  }, [veri.kaynak]);
   const fab = ['/', '/sut', '/hayvanlar'].includes(loc.pathname);
   // İşletme sahibi ilk girişte bir kez kurulum sihirbazına yönlendirilir ("Sonra" derse bu oturumda sorulmaz)
   const ertelendi = (() => { try { return sessionStorage.getItem(KURULUM_ERTELE) === '1'; } catch { return false; } })();

@@ -5,7 +5,9 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(500);await p.goto('http://localhost:5199/ayarlar');
 const kart=p.locator('.card',{hasText:'Kullanıcılar'});
-await t('Kullanıcı listesi',async()=>{await kart.getByText('mehmet.usta').waitFor();await kart.getByText('Siz (örnek) (siz)').waitFor()});
+await t('Kullanıcı listesi ve çevrimiçi durumu',async()=>{await kart.getByText('mehmet.usta').waitFor();await kart.getByText('Siz (örnek) (siz)').waitFor();
+  await kart.locator('li',{hasText:'hasan.coban'}).getByText('Çevrimiçi').waitFor();await kart.locator('li',{hasText:'mehmet.usta'}).getByText('Son görülme: 25 dk önce').waitFor();
+  if(await kart.locator('.kul-nokta.acik').count()!==2)throw new Error('yeşil nokta sayısı');await kart.screenshot({path:S+'/p-cevrimici.png'})});
 await t('Personel ekle: doğrulama ve kullanıcı adı önerisi',async()=>{await kart.getByRole('button',{name:'Personel ekle'}).click();const d=p.getByRole('dialog');
   await d.getByRole('button',{name:'Hesabı aç'}).click();await d.getByText('Personelin adını soyadını yazın.').waitFor();
   await d.getByLabel('Adı soyadı').fill('Ayşe Çiğdem Öztürk');if(await d.getByLabel('Kullanıcı adı').inputValue()!=='ayse.cigdem.ozturk')throw new Error('öneri yanlış');
@@ -19,6 +21,6 @@ await t('Rol değiştir, şifre sıfırla, pasifleştir',async()=>{const li=()=>
   await p.getByRole('dialog').getByRole('button',{name:'Yönetici yap'}).click();await li().getByText('Yönetici').waitFor();
   await li().getByRole('button',{name:'Yönet'}).click();await p.getByRole('dialog').getByRole('button',{name:/Şifresini sıfırla/}).click();await p.getByRole('dialog',{name:'Yeni geçici şifre'}).getByRole('button',{name:'Tamam'}).click();
   await li().getByRole('button',{name:'Yönet'}).click();await p.getByRole('dialog').getByRole('button',{name:'Pasifleştir'}).click();await p.getByRole('dialog').getByText(/Girdiği kayıtlar silinmez/).waitFor();
-  await p.getByRole('dialog').getByRole('button',{name:'Evet, pasifleştir'}).click();await li().getByText('Pasif').waitFor();await kart.screenshot({path:S+'/p-liste.png'});
+  await p.getByRole('dialog').getByRole('button',{name:'Evet, pasifleştir'}).click();await li().getByText('Pasif',{exact:true}).waitFor();await li().getByText('Pasif hesap').waitFor();await kart.screenshot({path:S+'/p-liste.png'});
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

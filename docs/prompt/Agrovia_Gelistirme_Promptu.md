@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.13 • 4 Aralık 2026
+Sürüm 3.14 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.13'te değişenler (özet)
+## Sürüm 3 – 3.14'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -79,6 +79,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.12:** KVKK metnine veri sorumlusu bilgileri eklendi (Adem KARAKETİR – Agrovia, Nevşehir, destek@agrovia.com); "taslak" uyarısı kalktı (Bölüm 39.2, 41).
 
 - **Sürüm 3.13:** **Personel hesapları:** işletme sahibi Ayarlar \> Kullanıcılar'dan personele e-postasız, **kullanıcı adı + geçici şifre**yle hesap açar; personel ilk girişte kendi şifresini belirler; sahip şifre sıfırlar, rol değiştirir (yönetici/sınırlı personel), pasifleştirir. Edge Function yerine güvenli veritabanı fonksiyonlarıyla yapıldı (Bölüm 2.1, 2.2, 41).
+
+- **Sürüm 3.14:** Kullanıcılar listesinde **çevrimiçi durumu**: yeşil nokta ve "Çevrimiçi" ya da "Son görülme: 25 dk önce / bugün 12:00 / dün 15:00" (Bölüm 2.2, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -177,6 +179,10 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 - İşletme sahibinin kendi satırı (rolü, durumu) değiştirilemez ve silinemez; kimse sonradan sahip yapılamaz.
 
 - **Düzeltme (Bölüm 2.1'deki kutuya göre):** Hesap açma Edge Function ile değil, veritabanındaki güvenli fonksiyonlarla yapılır (personel_ac, personel_sifre, personel_rol, personel_durum, personel_listesi); gizli anahtar hiç kullanılmaz. Personel hesabı e-postayla değil kullanıcı adıyla açılır; e-postalı yönetici hesabı gerekirse kişi kendisi kayıt olur ve ileride davetle eklenir (Aşama 3) (20261210000001_personel.sql).
+
+> **Sürüm 3.14 – uygulamada yapılan (canlı sitede çalışıyor):** **Çevrimiçi durumu** (işletme sahibinin isteği): Ayarlar \> Kullanıcılar listesinde her kullanıcının adının yanında yeşil nokta ve **"Çevrimiçi"**, değilse gri nokta ve **"Son görülme: …"** (1 saatten yeniyse "25 dk önce", bugünse "bugün 12:00", dünse "dün 15:00", daha eskiyse tarih ve saat) yazar. Hiç girmemiş kullanıcı "Hiç girmedi", pasif kullanıcı "Pasif hesap" olarak görünür.
+
+- Nasıl çalışır: uygulama açık ve ekranda olduğu sürece 2 dakikada bir sunucuya "buradayım" sinyali gider (ben_buradayim); son 3 dakikada sinyal gelen kullanıcı çevrimiçi sayılır. Liste dakikada bir kendiliğinden tazelenir. Sinyal ayrı küçük bir tabloda kullanıcı başına tek satır tutulur, denetim kaydını şişirmez; tabloyu doğrudan kimse okuyamaz, yalnız işletme sahibi kendi işletmesinin kullanıcılarını listede görür (20261211000001_cevrimici.sql). SQL eki çalıştırılmadıysa liste çevrimiçi demeden son giriş zamanını gösterir.
 
 ## 2.3 Abonelik ve ticari paketler – Aşama 3
 
@@ -2687,7 +2693,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.13 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.14 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2727,7 +2733,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **9.** 20261210000001_personel.sql – personel hesabı açma (kullanıcı adı + geçici şifre), şifre sıfırlama, rol, pasifleştirme, kullanıcı listesi; sahip satırının korunması
 
-1–7 canlı veritabanında çalıştırıldı; 8. dosya (Sürüm 3.10) ve 9. dosya (Sürüm 3.13) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 23 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4).
+- **10.** 20261211000001_cevrimici.sql – kullanıcıların çevrimiçi / son görülme durumu
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. dosya (Sürüm 3.14) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 24 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4).
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2755,9 +2763,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.13 KAPSAM KORUMA KURALI
+# SÜRÜM 3.14 KAPSAM KORUMA KURALI
 
-Sürüm 3.13, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.13 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.14, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.14 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
