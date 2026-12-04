@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.14 • 4 Aralık 2026
+Sürüm 3.15 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.14'te değişenler (özet)
+## Sürüm 3 – 3.15'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -81,6 +81,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.13:** **Personel hesapları:** işletme sahibi Ayarlar \> Kullanıcılar'dan personele e-postasız, **kullanıcı adı + geçici şifre**yle hesap açar; personel ilk girişte kendi şifresini belirler; sahip şifre sıfırlar, rol değiştirir (yönetici/sınırlı personel), pasifleştirir. Edge Function yerine güvenli veritabanı fonksiyonlarıyla yapıldı (Bölüm 2.1, 2.2, 41).
 
 - **Sürüm 3.14:** Kullanıcılar listesinde **çevrimiçi durumu**: yeşil nokta ve "Çevrimiçi" ya da "Son görülme: 25 dk önce / bugün 12:00 / dün 15:00" (Bölüm 2.2, 41).
+
+- **Sürüm 3.15:** **Görevler (iş atama)** öne alındı: sahip/yönetici kişiye veya herkese görev verir (öncelik, son tarih, hayvan, tekrar); personel "Yapıldı" der (not ile); tekrarlayan görev kendiliğinden yenilenir; ana sayfada "Bugünkü işlerim" kartı. Sohbet yerine iş atama tercih edildi (Bölüm 14, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -1148,6 +1150,24 @@ Yem ekranında ana paneldeki Yem grafiğinin (Bölüm 6.1) büyük hâli yer als
 - Görevler bugün, bu hafta, geciken ve tamamlanan filtreleriyle listelensin.
 
 Aşama 1'de üreme ve sağlık hatırlatmaları kendi modüllerinde ve ana panel uyarılarında çalışır. Bu bölümdeki genel görev ekranı, elle görev ve sorumlu atama Aşama 2'de eklenir; o zaman mevcut hatırlatmalar görev listesine de bağlanır.
+
+> **Sürüm 3.15 – uygulamada yapılan (canlı sitede çalışıyor):** **Görevler (iş atama) uygulandı** – Aşama 2'den öne alındı. İşletme sahibiyle konuşulup **sohbet (mesajlaşma) yerine iş atama** tercih edildi; sohbet ileride görev içi yorum olarak düşünülebilir.
+
+- **Görev verme (yalnız sahip ve yönetici):** Görevler sayfasında "Görev ver": yapılacak iş (hazır öneriler: Buzağıları besle, Ahırı temizle, Yem karıştır, Su teknelerini kontrol et, Sağım makinesini yıka, Altlık değiştir, Veterineri ara, Yem siparişi ver), açıklama, **kime** (bir kişi veya "Herkes – ilk yapan işaretler"), isteğe bağlı **hayvan**, başlangıç tarihi, isteğe bağlı **son tarih**, **öncelik** (Normal/Acil), **tekrar** (Bir kez / Her gün / Her hafta / Her ay).
+
+- **Tamamlama:** listede her işin solunda büyük işaret kutusu; dokununca "Yapıldı" olur (alttaki bildirimde "Geri al"). İşe dokununca ayrıntı açılır: açıklama, kime, tarihler, veren, hayvan bağlantısı; isteğe bağlı not yazılarak "Yapıldı". Kimin, ne zaman tamamladığı ve not kaydedilir. Kişiye verilmiş işi yalnız o kişi veya yönetici tamamlayabilir.
+
+- **Geri al:** tamamlayan kişi aynı gün, yönetici her zaman. **İptal:** yalnız yönetici/sahip, isteğe bağlı nedenle; görevler silinmez. Bekleyen görev yönetici tarafından düzenlenebilir.
+
+- **Tekrar:** tekrarlayan iş tamamlanınca bir sonraki, bugünden sonraki ilk uygun tarihte kendiliğinden oluşur (bir kez; iki kez "Yapıldı" denmesi ikinci kopya üretmez). Tekrarı durdurmak için görev düzenlenip "Bir kez" yapılır.
+
+- **Liste ve filtreler:** Bugün (başlamış bekleyen işler, gecikenler dahil), Bu hafta (7 gün içinde başlayanlar), Geciken (son tarihi geçmiş), Tamamlanan (son 60 gün); "Benim işlerim / Tüm işler" (personelde varsayılan Benim işlerim). Sıralama: geciken → acil → vadesi yakın. Geciken iş kırmızı "N gün gecikti" ile görünür.
+
+- **Ana sayfa:** "Bugünkü işlerim" kartı – giriş yapan kişiye ve herkese verilmiş bugünkü işlerin ilk 4'ü, doğrudan işaretlenebilir; geciken sayısı kırmızı; "Tümü" ile Görevler sayfası. Diğer menüsünde Görevler açıldı.
+
+- Veritabanı: tasks tablosu, RLS (üyeler görür; yalnız yönetici ekler/düzenler), durum yalnız gorev_tamamla / gorev_geri_al / gorev_iptal fonksiyonlarıyla değişir, denetim kaydı, uye_listesi (görev verirken kişi adları) (20261212000001_gorev.sql).
+
+- **Henüz yapılmayan (bu bölümden):** aşı, ilaç, tohumlama, gebelik kontrolü, doğum, kuruya çıkarma, yem siparişi ve kooperatif ödeme hatırlatmalarının otomatik görev olarak oluşması; tamamlarken fotoğraf eki (Bölüm 23); telefona bildirim (Aşama 2, push).
 
 # 15. ÜREME, DOĞUM VE BUZAĞI
 
@@ -2693,7 +2713,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.14 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.15 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2735,7 +2755,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **10.** 20261211000001_cevrimici.sql – kullanıcıların çevrimiçi / son görülme durumu
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. dosya (Sürüm 3.14) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 24 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4).
+- **11.** 20261212000001_gorev.sql – görevler (iş atama): görev verme, tamamlama, geri alma, iptal, tekrar, kullanıcı adları
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. dosya (Sürüm 3.14) ve 11. dosya (Sürüm 3.15) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 25 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5).
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2763,9 +2785,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.14 KAPSAM KORUMA KURALI
+# SÜRÜM 3.15 KAPSAM KORUMA KURALI
 
-Sürüm 3.14, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.14 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.15, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.15 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

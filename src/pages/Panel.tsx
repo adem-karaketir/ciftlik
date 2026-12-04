@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BugunkuIsler } from './Gorevler';
 import { HavaKarti } from '../components/HavaKarti';
 import { Activity, ChartPie, FileText, Handshake, Heart, Milk, Scale, Tag, Wheat, ChevronRight } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
@@ -93,6 +94,7 @@ export function Panel() {
         <button onClick={() => nav('/fiyat?ekle=')}><span className="qai b"><Tag aria-hidden /></span>Fiyat gir</button>
         <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>
       </nav>
+      <BugunkuIsler />
       </div>
 
       <div className="kolon">

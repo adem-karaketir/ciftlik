@@ -8,7 +8,8 @@ import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
-import type { Cinsiyet, FiyatKod, Hayvan, KoopHareket, KoopTur, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
+import { sonrakiTarih } from '../domain/gorev';
+import type { Cinsiyet, FiyatKod, Gorev, GorevTekrar, Hayvan, KoopHareket, KoopTur, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
 import { URUN_KOD } from './kaynak';
 
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
@@ -24,6 +25,8 @@ export interface YemKartGirdi { ad: string; grup: string; torbaKg?: number; baly
 export interface KoopGirdi { tur: Exclude<KoopTur, 'sut' | 'yem'>; tarih: Date; tutar: number; aciklama: string }
 /** Kurulum sihirbazının topladığı bilgiler; boş olanlar değiştirilmez */
 export interface KurulumGirdi { ad: string; konum: Konum; tipi?: IsletmeTipi; tankKapasite?: number; sutTakip?: 'tank' | 'hayvan'; yemTakip?: 'grup' | 'hayvan'; sutAlici?: SutAlici; yemTedarik?: YemTedarik; sutFiyati?: number; acilisBakiye?: number }
+/** Görev verme / düzenleme (Bölüm 14) */
+export interface GorevGirdi { baslik: string; aciklama?: string; atanan?: string; hayvanId?: string; baslangic: Date; sonTarih?: Date; oncelik: 'normal' | 'acil'; tekrar: GorevTekrar }
 export interface FiyatGirdi { kod: FiyatKod; fiyat: number; tarih: Date; not?: string }
 /** FiyatKod → veritabanındaki ürün adı */
 export const URUN_DB = Object.fromEntries(Object.entries(URUN_KOD).map(([db, k]) => [k, db])) as Record<FiyatKod, string>;
@@ -36,6 +39,7 @@ export function hataMesaji(e: PgHata): string {
   if (e.code === '23505') return /kupe/.test(m + e.details) ? 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.'
     : /feeds_farm_id_ad/.test(m) ? 'Bu adla bir yem zaten var.' : /stock_ters_tekil/.test(m) ? 'Bu kayıt zaten iptal edilmiş.' : 'Bu kayıt zaten var.';
   if (/koop_ay_kapat|koop_ay_ac/.test(m) || (e.code === 'PGRST202' && /koop/.test(m))) return 'Finans eki (SQL) henüz çalıştırılmamış. Supabase\'te finans SQL dosyasını çalıştırın.';
+  if ((e.code === 'PGRST202' || e.code === 'PGRST205') && /gorev|tasks/.test(m)) return GOREV_EK;
   if (e.code === 'PGRST202' || e.code === 'PGRST204' || /torba_adet|rasyon_kaydet|yem_tuketim_isle/.test(m)) return 'Yem eki (SQL) henüz çalıştırılmamış. Supabase\'te yem SQL dosyasını çalıştırın.';
   if (e.code === 'X') return m;
   if (e.code === '42501' || /permission|row-level/i.test(m)) return 'Bu işlem için yetkiniz yok. İşletme sahibiyle görüşün.';
@@ -409,6 +413,47 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       return null;
     },
 
+    /* ---------- Görevler (Bölüm 14) ---------- */
+    async gorevKaydet(g: GorevGirdi, id?: string): Promise<string | null> {
+      const satir = { baslik: g.baslik.trim().replace(/\s+/g, ' '), aciklama: bos(g.aciklama), atanan: g.atanan ?? null, animal_id: g.hayvanId ?? null,
+        baslangic: isoD(g.baslangic), son_tarih: g.sonTarih ? isoD(g.sonTarih) : null, oncelik: g.oncelik, tekrar: g.tekrar };
+      if (!sb) {
+        const yeni: Partial<Gorev> = { baslik: satir.baslik, aciklama: satir.aciklama ?? undefined, atanan: g.atanan, hayvanId: g.hayvanId, baslangic: g.baslangic, sonTarih: g.sonTarih, oncelik: g.oncelik, tekrar: g.tekrar };
+        setVeri((v) => ({ ...v, gorevler: id ? v.gorevler.map((x) => (x.id === id ? { ...x, ...yeni } : x))
+          : [...v.gorevler, { ...(yeni as Gorev), id: 'y' + Date.now(), durum: 'bekliyor', olusturan: v.benId, olusturma: new Date() }] }));
+        return null;
+      }
+      return calistir(async () => {
+        const r = id ? await sb.from('tasks').update(satir).eq('id', id).select('id') : await sb.from('tasks').insert({ farm_id: farm, ...satir }).select('id');
+        if (r.error && (r.error.code === '42P01' || /relation .*tasks|tasks.* does not exist|schema cache/i.test(r.error.message))) return { error: { code: 'X', message: GOREV_EK } };
+        if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
+    },
+    async gorevTamamla(g: Gorev, not?: string): Promise<string | null> {
+      if (!sb) {
+        setVeri((v) => {
+          const L = v.gorevler.map((x) => (x.id === g.id ? { ...x, durum: 'yapildi' as const, yapan: v.benId, yapildiZaman: new Date(), yapildiNot: bos(not) ?? undefined } : x));
+          const s2 = sonrakiTarih(g);
+          if (s2 && !L.some((x) => x.id === g.id + '-s')) {
+            const sure = g.sonTarih ? Math.round((g.sonTarih.getTime() - g.baslangic.getTime()) / 86400000) : null;
+            L.push({ ...g, id: g.id + '-s', baslangic: s2, sonTarih: sure == null ? undefined : addDays(s2, sure), durum: 'bekliyor', yapan: undefined, yapildiZaman: undefined, yapildiNot: undefined });
+          }
+          return { ...v, gorevler: L };
+        });
+        return null;
+      }
+      return calistir(() => sb.rpc('gorev_tamamla', { p_id: g.id, p_not: bos(not) }));
+    },
+    async gorevGeriAl(g: Gorev): Promise<string | null> {
+      if (!sb) { setVeri((v) => ({ ...v, gorevler: v.gorevler.map((x) => (x.id === g.id ? { ...x, durum: 'bekliyor', yapan: undefined, yapildiZaman: undefined, yapildiNot: undefined } : x)) })); return null; }
+      return calistir(() => sb.rpc('gorev_geri_al', { p_id: g.id }));
+    },
+    async gorevIptal(g: Gorev, gerekce?: string): Promise<string | null> {
+      if (!sb) { setVeri((v) => ({ ...v, gorevler: v.gorevler.map((x) => (x.id === g.id ? { ...x, durum: 'iptal', iptalGerekce: bos(gerekce) ?? undefined } : x)) })); return null; }
+      return calistir(() => sb.rpc('gorev_iptal', { p_id: g.id, p_gerekce: bos(gerekce) }));
+    },
+
     /* ---------- Fiyat listesi ---------- */
     async fiyatGir(f: FiyatGirdi): Promise<string | null> {
       if (!sb) { setVeri((v) => fiyatEkleDemo(v, f)); return null; }
@@ -421,6 +466,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
 }
 export type Yazici = ReturnType<typeof yazici>;
 
+const GOREV_EK = 'Görev eki (SQL) henüz çalıştırılmamış. Supabase\'te görev SQL dosyasını çalıştırın.';
 const ayBasi = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 /** Tarihin ayı kapatılmışsa kullanıcıya gösterilecek mesaj */
 export function ayKapaliMi(v: Veri, d: Date): string | null {

@@ -6,7 +6,7 @@ import { cowArt, IRK_DESEN } from './cowArt';
 import { supabase } from '../lib/supabase';
 import { isoD, today } from '../lib/format';
 import { uremeTuret } from '../domain/ureme';
-import type { FiyatKaydi, FiyatKod, Hayvan, KoopHareket, KoopKapanis, SutGun, Tedavi, Teslimat, UremeOlay, Yem, YemHareket } from '../domain/types';
+import type { FiyatKaydi, FiyatKod, Gorev, Hayvan, KoopHareket, KoopKapanis, SutGun, Tedavi, Teslimat, UremeOlay, Uye, Yem, YemHareket } from '../domain/types';
 
 export type Rol = 'sahip' | 'yonetici' | 'personel';
 export interface Veri {
@@ -25,6 +25,14 @@ export interface Veri {
   yemHareket: YemHareket[];
   tank: { litre: number; kapasite: number; sayim?: Date };
   kgL: number;
+  /** iş atamaları (bekleyenler ve son 60 günün tamamlananları) */
+  gorevler: Gorev[];
+  /** işletmenin etkin kullanıcıları */
+  uyeler: Uye[];
+  /** giriş yapan kullanıcının kimliği */
+  benId?: string;
+  /** görev eki (SQL) çalıştırılmış mı */
+  gorevEki: boolean;
 }
 
 export type IsletmeTipi = 'sut' | 'besi' | 'karma';
@@ -38,7 +46,22 @@ export function demoVeri(isletmeAdi: string): Veri {
     .map((h) => ({ id: 'd' + h.id, d: h.d, teslimKg: h.mik ?? 0, kabulKg: h.mik ?? 0, bf: h.bf ?? 0, tutar: h.tutar, kgL: KG_L, isDemo: true }));
   return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip', kurulumTamam: true, tipi: 'karma', sutAlici: 'kooperatif', yemTedarik: 'kooperatif',
     konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, teslimatlar, fiyatlar: DEMO_FIYAT,
-    koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L };
+    koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
+    gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true };
+}
+
+const DEMO_UYELER: Uye[] = [{ id: 'd-ben', ad: 'Siz (örnek)', rol: 'sahip' }, { id: 'd-mehmet', ad: 'Mehmet Usta (örnek)', rol: 'personel' }, { id: 'd-hasan', ad: 'Hasan Çoban (örnek)', rol: 'personel' }];
+function demoGorevler(): Gorev[] {
+  const T = today();
+  const g = (n: number) => new Date(T.getFullYear(), T.getMonth(), T.getDate() + n);
+  const inek = DEMO_HAYVANLAR.find((a) => a.cins === 'D' && a.yasam === 'Aktif');
+  return [
+    { id: 'dg1', baslik: 'Buzağıları besle', atanan: 'd-mehmet', baslangic: T, oncelik: 'normal', tekrar: 'gunluk', durum: 'bekliyor', olusturan: 'd-ben' },
+    { id: 'dg2', baslik: 'Ahırı temizle', aciklama: 'Gübreyi çıkar, altlığı yenile.', atanan: 'd-hasan', baslangic: g(-2), sonTarih: g(-1), oncelik: 'normal', tekrar: 'yok', durum: 'bekliyor', olusturan: 'd-ben' },
+    { id: 'dg3', baslik: 'Veterineri ara', aciklama: 'Topallık için muayene randevusu al.', hayvanId: inek?.id, baslangic: T, sonTarih: T, oncelik: 'acil', tekrar: 'yok', durum: 'bekliyor', olusturan: 'd-ben' },
+    { id: 'dg4', baslik: 'Su teknelerini kontrol et', baslangic: g(2), oncelik: 'normal', tekrar: 'haftalik', durum: 'bekliyor', olusturan: 'd-ben' },
+    { id: 'dg5', baslik: 'Yem karıştır', atanan: 'd-mehmet', baslangic: g(-1), oncelik: 'normal', tekrar: 'yok', durum: 'yapildi', yapan: 'd-mehmet', yapildiZaman: new Date(Date.now() - 20 * 3600000), yapildiNot: '2 torba süt yemi kullanıldı', olusturan: 'd-ben' },
+  ].map((x) => ({ ...x, olusturma: new Date() })) as Gorev[];
 }
 
 /** 'YYYY-AA-GG' → yerel tarih (saat dilimi kayması olmadan) */
@@ -161,7 +184,21 @@ export async function supabaseVeri(): Promise<Veri> {
   }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   const rasyon: Record<string, Record<string, number>> = {};
   (ras.data ?? []).forEach((r) => { rasyon[r.grup_adi!] = Object.fromEntries(((r.ration_items as unknown as { feed_id: string; kg_bas_gun: number }[]) ?? []).map((i) => [i.feed_id, num(i.kg_bas_gun)])); });
+  // Görevler ve kullanıcı adları (görev eki çalıştırılmadıysa boş gelir; uygulama bozulmaz)
+  const [gr, uy] = await Promise.all([
+    sb.from('tasks').select('*').eq('farm_id', farm).or(`durum.eq.bekliyor,created_at.gte.${isoD(new Date(Date.now() - 60 * 86400000))}`).order('baslangic').limit(1000),
+    sb.rpc('uye_listesi', { p_farm: farm }),
+  ]);
+  const gorevEki = !gr.error;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const gorevler: Gorev[] = ((gr.data ?? []) as any[]).map((t) => ({ id: t.id, baslik: t.baslik, aciklama: t.aciklama ?? undefined, atanan: t.atanan ?? undefined,
+    hayvanId: t.animal_id ?? undefined, baslangic: tarih(t.baslangic), sonTarih: tarihV(t.son_tarih), oncelik: t.oncelik, tekrar: t.tekrar, durum: t.durum,
+    yapan: t.yapan ?? undefined, yapildiZaman: t.yapildi_zaman ? new Date(t.yapildi_zaman) : undefined, yapildiNot: t.yapildi_not ?? undefined,
+    iptalGerekce: t.iptal_gerekce ?? undefined, olusturan: t.created_by ?? undefined, olusturma: t.created_at ? new Date(t.created_at) : undefined }));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const uyeler: Uye[] = ((uy.data ?? []) as any[]).map((u) => ({ id: u.user_id, ad: u.ad, rol: u.rol }));
   return {
+    gorevler, uyeler, benId: kul.user.id, gorevEki,
     kaynak: 'supabase', isletme: { id: farm, ad: farmAd, rol, konum, kurulumTamam, tipi: fr.isletme_tipi ?? undefined, sutAlici: ayar.data?.sut_alici ?? undefined, yemTedarik: ayar.data?.yem_tedarik ?? undefined }, hayvanlar, sut: sutGun, teslimatlar, fiyatlar, koop: koopL, yemler, rasyon, yemHareket,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     kapanislar: ((kap.data ?? []) as any[]).map((k) => ({ ay: tarih(k.ay), durum: k.durum, kapanis: num(k.kapanis), gerekce: k.gerekce ?? undefined, zaman: k.kapatma_zamani ? new Date(k.kapatma_zamani) : undefined })),

@@ -366,6 +366,47 @@ do $$ begin
   insert into _sonuc values (24, 'Çevrimiçi: kullanıcı yalnız kendi sinyalini yazar, tablo doğrudan okunamaz, sahip listede görür', 'geçti');
 end $$;
 
+-- 25: görevler – yalnız yönetici/sahip görev verir; atanan tamamlar, başkası tamamlayamaz; durum doğrudan değiştirilemez; tekrar oluşur; iptal
+reset role;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare g1 uuid; g2 uuid; begin
+  insert into public.tasks (farm_id, baslik, atanan, baslangic, son_tarih, tekrar) values
+    ('10000000-0000-0000-0000-000000000001', 'Buzağıları besle', '00000000-0000-0000-0000-0000000000b1', public.bugun_tr() - 3, public.bugun_tr() - 3, 'gunluk') returning id into g1;
+  insert into public.tasks (farm_id, baslik, atanan) values ('10000000-0000-0000-0000-000000000001', 'Faturaları dosyala', '00000000-0000-0000-0000-0000000000a1') returning id into g2;
+  begin insert into public.tasks (farm_id, baslik, atanan) values ('10000000-0000-0000-0000-000000000001', 'Yanlış kişi', '00000000-0000-0000-0000-0000000000c1');
+    raise exception 'T25 başka işletmenin kullanıcısına görev verildi'; exception when raise_exception then if sqlerrm not like 'Görev yalnız%' then raise; end if; end;
+  if (select count(*) from public.uye_listesi('10000000-0000-0000-0000-000000000001')) < 2 then raise exception 'T25 üye listesi'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare g1 uuid := (select id from public.tasks where baslik = 'Buzağıları besle' and durum = 'bekliyor'); g2 uuid := (select id from public.tasks where baslik = 'Faturaları dosyala'); begin
+  begin insert into public.tasks (farm_id, baslik) values ('10000000-0000-0000-0000-000000000001', 'Personel görevi'); raise exception 'T25 personel görev verdi';
+    exception when insufficient_privilege then null; end;
+  begin update public.tasks set durum = 'yapildi' where id = g1; if found then raise exception 'T25 personel doğrudan güncelledi'; end if;
+    exception when insufficient_privilege then null; end;
+  begin perform public.gorev_tamamla(g2); raise exception 'T25 başkasının görevi tamamlandı'; exception when insufficient_privilege then null; end;
+  begin perform public.gorev_iptal(g1, 'deneme'); raise exception 'T25 personel iptal etti'; exception when insufficient_privilege then null; end;
+  perform public.gorev_tamamla(g1, 'Hepsi içti');
+  if (select durum from public.tasks where id = g1) <> 'yapildi' or (select yapan from public.tasks where id = g1) <> auth.uid() then raise exception 'T25 tamamlanmadı'; end if;
+  if (select baslangic from public.tasks where onceki_id = g1) <> public.bugun_tr() + 1 then raise exception 'T25 sonraki tekrar yarın değil'; end if;
+  begin perform public.gorev_tamamla(g1); raise exception 'T25 iki kez tamamlandı'; exception when raise_exception then if sqlerrm not like '%tamamlanmış%' then raise; end if; end;
+  perform public.gorev_geri_al(g1);
+  perform public.gorev_tamamla(g1);
+  if (select count(*) from public.tasks where onceki_id = g1) <> 1 then raise exception 'T25 tekrar iki kez oluştu'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if exists (select 1 from public.tasks where farm_id = '10000000-0000-0000-0000-000000000001') then raise exception 'T25 başka işletme görevleri gördü'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare g2 uuid := (select id from public.tasks where baslik = 'Faturaları dosyala'); begin
+  begin update public.tasks set durum = 'iptal' where id = g2; raise exception 'T25 yönetici durumu doğrudan değiştirdi'; exception when raise_exception then if sqlerrm not like 'Görevin durumu%' then raise; end if; end;
+  update public.tasks set baslik = 'Faturaları klasöre dosyala', oncelik = 'acil' where id = g2;
+  perform public.gorev_iptal(g2, 'Gerek kalmadı');
+  if (select durum from public.tasks where id = g2) <> 'iptal' then raise exception 'T25 iptal olmadı'; end if;
+  if (select count(*) from public.audit_log where tablo = 'tasks') < 4 then raise exception 'T25 denetim kaydı yok'; end if;
+  insert into _sonuc values (25, 'Görevler: yönetici verir, atanan tamamlar, durum yalnız fonksiyonla değişir, tekrar bir kez oluşur, iptal', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

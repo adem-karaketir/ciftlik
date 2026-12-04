@@ -739,3 +739,26 @@ button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .kul-nokta{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none;box-shadow:0 0 0 2px var(--surface)}
 .kul-nokta.acik{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
 .kul-durum.acik{color:var(--ok);font-weight:700;font-size:14px}
+
+/* Görevler (Sürüm 3.15) */
+.neg{color:var(--danger)}
+.chips.sar{flex-wrap:wrap;overflow:visible}
+.gorev-filtre{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.gorev-filtre .seg{overflow-x:auto;scrollbar-width:none}
+.gorev-filtre .seg button{white-space:nowrap}
+.gorev-liste{list-style:none;margin:0;padding:0}
+.gorev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.gorev:last-child{border-bottom:0}
+.gorev-kutu{width:44px;height:44px;flex:none;border-radius:12px;border:2px solid var(--line-strong);background:var(--surface);display:grid;place-items:center;color:transparent;cursor:pointer}
+.gorev-kutu svg{width:24px;height:24px}
+button.gorev-kutu:hover,button.gorev-kutu:focus-visible{border-color:var(--primary);color:var(--primary)}
+.gorev-kutu.dolu{background:var(--ok);border-color:var(--ok);color:#fff}
+span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
+.gorev.gecikti .gorev-kutu{border-color:var(--danger)}
+.gorev-govde{flex:1;min-width:0;text-align:left;background:none;border:0;padding:2px 0;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:4px}
+.gorev-baslik{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+.gorev.bitti .gorev-baslik{text-decoration:line-through;color:var(--text-2);font-weight:600}
+.gorev-alt{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--text-2)}
+.gorev-alt>span{display:inline-flex;gap:4px;align-items:center}
+.gorev-alt svg{width:15px;height:15px}
+.gorev-alt .gec{color:var(--danger);font-weight:700}

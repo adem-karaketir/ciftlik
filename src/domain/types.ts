@@ -113,3 +113,28 @@ export interface SutGun { total: number; sold: number; calf: number; ext: number
 /** Üreme olayı (veritabanındaki breeding_events) */
 export type UremeOlayTuru = 'kizginlik' | 'tohumlama' | 'gebelik_kontrol' | 'dogum' | 'yavru_atma' | 'kuruya_cikarma' | 'sutten_kesme' | 'veteriner_muayene';
 export interface UremeOlay { id?: string; olay: UremeOlayTuru; tarih: Date; sonuc?: string | null; boga?: string | null; yontem?: string | null; notlar?: string | null }
+
+/** İş ataması (Bölüm 14, Sürüm 3.15) */
+export type GorevTekrar = 'yok' | 'gunluk' | 'haftalik' | 'aylik';
+export type GorevDurum = 'bekliyor' | 'yapildi' | 'iptal';
+export interface Gorev {
+  id: string;
+  baslik: string;
+  aciklama?: string;
+  /** boşsa görev herkese verilmiştir */
+  atanan?: string;
+  hayvanId?: string;
+  baslangic: Date;
+  sonTarih?: Date;
+  oncelik: 'normal' | 'acil';
+  tekrar: GorevTekrar;
+  durum: GorevDurum;
+  yapan?: string;
+  yapildiZaman?: Date;
+  yapildiNot?: string;
+  iptalGerekce?: string;
+  olusturan?: string;
+  olusturma?: Date;
+}
+/** İşletmenin etkin kullanıcısı (görev verirken seçilir) */
+export interface Uye { id: string; ad: string; rol: 'sahip' | 'yonetici' | 'personel' }

@@ -10,5 +10,6 @@ node tests/e2e/fin.js /tmp/e2e    # finans: hareket, iptal, ay kapat/aç (7 test
 node tests/e2e/hava.js /tmp/e2e   # hava kartı, fotoğraflar, kurulum sihirbazı (6 test)
 node tests/e2e/kayit.js /tmp/e2e  # kayıt formu ve onay kutusu, KVKK/koşul sayfaları, sihirbazda adım atlama (4 test)
 node tests/e2e/personel.js /tmp/e2e # Ayarlar > Kullanıcılar: çevrimiçi durumu, personel ekle, rol, şifre, pasifleştir (4 test)
+node tests/e2e/gorev.js /tmp/e2e    # görevler: ana sayfa kartı, filtre, görev ver, yapıldı/geri al, tekrar, iptal (5 test)
 ```
 İkinci argüman ekran görüntülerinin yazılacağı klasördür. Playwright'ın kurulu olması gerekir. Proje `"type": "module"` olduğundan dosyalar CommonJS'tir: gerekirse `.cjs` uzantısıyla başka klasöre kopyalanıp çalıştırılır.
