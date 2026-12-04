@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gunToplami, hayvanSutGecmisi, kayitlariBirlestir, sagimOzeti, sagmallar, type InekSut } from './inekSut';
 import type { Hayvan, SutGun } from './types';
-import { addDays } from '../lib/format';
+import { addDays, isoD } from '../lib/format';
 
 const T = new Date(2026, 11, 4);
 let n = 0;
@@ -57,5 +57,37 @@ describe('hayvan bazlı süt', () => {
     expect(g.ort).toBe(24);
     expect(g.enY?.tarih).toBe('2026-12-02');
     expect(g.enD?.tarih).toBe('2026-12-01');
+  });
+});
+
+import { laktasyonOzeti, olcumTankFarki, siraUygula } from './inekSut';
+describe('sağım sırası, ölçüm/tank farkı, laktasyon (Sürüm 3.26)', () => {
+  it('sağım sırası: listedekiler o sırayla, yeniler sonda küpe sırasıyla', () => {
+    const L = [{ id: 'a', kupe: 'TR03' }, { id: 'b', kupe: 'TR01' }, { id: 'c', kupe: 'TR02' }, { id: 'd', kupe: 'TR10' }];
+    expect(siraUygula(L, ['d', 'a']).map((x) => x.id)).toEqual(['d', 'a', 'b', 'c']);
+    expect(siraUygula(L).map((x) => x.id)).toEqual(['b', 'c', 'a', 'd']);
+  });
+  it('ölçüm/tank farkı: işaret, oran, önemli fark', () => {
+    expect(olcumTankFarki(500, 480)).toEqual({ fark: -20, oran: -4, onemli: true });
+    expect(olcumTankFarki(500, 502)).toMatchObject({ fark: 2, onemli: false });
+    expect(olcumTankFarki(0, 10)).toMatchObject({ fark: 10, oran: null, onemli: true });
+  });
+  it('laktasyon: doğumdan bu yana toplam, haftalık ortalama (eksik gün katılmaz), tepe', () => {
+    const dogum = addDays(T, -20);
+    const K: InekSut[] = [];
+    const ekle = (gunOnce: number, sabah: number | null, aksam: number | null) => {
+      const iso = isoD(addDays(T, -gunOnce));
+      if (sabah != null) K.push({ hayvanId: 'x', tarih: iso, sagim: 'sabah', litre: sabah, ilacli: false });
+      if (aksam != null) K.push({ hayvanId: 'x', tarih: iso, sagim: 'aksam', litre: aksam, ilacli: false });
+    };
+    ekle(25, 9, 9); // önceki laktasyon: sayılmaz
+    ekle(19, 10, 8); ekle(18, 11, 9); ekle(12, 14, 12); ekle(11, 15, null); ekle(3, 12, 10);
+    const l = laktasyonOzeti(K, 'x', dogum, T);
+    expect(l.gun).toBe(20);
+    expect(l.toplam).toBe(18 + 20 + 26 + 15 + 22);
+    expect(l.olculenGun).toBe(5);
+    expect(l.haftalar).toEqual([19, 26, 22]);
+    expect(l.tepe).toEqual({ hafta: 2, ort: 26 });
+    expect(l.son7).toBe(22);
   });
 });

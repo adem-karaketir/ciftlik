@@ -5,7 +5,8 @@ import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { sutOrtalama } from '../data/yaz';
 import { beklemeAktif } from '../domain/hayvan';
-import { gunToplami, ilacliMi, kayitlariBirlestir, sagimOlcumleri, sagimOzeti, sagmallar, type Sagim } from '../domain/inekSut';
+import { SagimSirasiFormu } from '../components/SagimSirasi';
+import { olcumTankFarki, gunToplami, ilacliMi, kayitlariBirlestir, sagimOlcumleri, sagimOzeti, sagmallar, type Sagim } from '../domain/inekSut';
 import { fiyatTarihte } from '../domain/fiyat';
 import { addDays, cap, diffDays, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
@@ -32,6 +33,7 @@ export function Sut() {
   const hayvanModu = veri.isletme.ayar.sutTakip === 'hayvan';
   const [teslimAcik, setTeslimAcik] = useState(false);
   const [sayimAcik, setSayimAcik] = useState(false);
+  const [siraAcik, setSiraAcik] = useState(false);
   const [ayarAcik, setAyarAcik] = useState(false);
   const [silinecek, setSilinecek] = useState<Teslimat | null>(null);
   const [gunSay, setGunSay] = useState(14);
@@ -125,10 +127,11 @@ export function Sut() {
       </div>
 
       {sutTarih && (hayvanModu && !toplu
-        ? <HayvanSutFormu tarih0={sutTarih} kapat={() => setSutTarih(null)} topluyaGec={(d) => { setToplu(true); setSutTarih(d); }} />
+        ? <HayvanSutFormu tarih0={sutTarih} kapat={() => setSutTarih(null)} topluyaGec={(d) => { setToplu(true); setSutTarih(d); }} siraAc={veri.isletme.rol !== 'personel' ? () => { setSutTarih(null); setSiraAcik(true); } : undefined} />
         : <SutFormu tarih0={sutTarih} kapat={() => { setSutTarih(null); setToplu(false); }} />)}
       {teslimAcik && <TeslimFormu kapat={() => setTeslimAcik(false)} />}
       {sayimAcik && <SayimFormu kapat={() => setSayimAcik(false)} />}
+      {siraAcik && <SagimSirasiFormu kapat={() => setSiraAcik(false)} />}
       {ayarAcik && <TankAyarFormu kapat={() => setAyarAcik(false)} />}
       {silinecek && <TeslimSil t={silinecek} kapat={() => setSilinecek(null)} />}
     </>
@@ -248,21 +251,22 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
 }
 
 /* ---------- Hayvan bazlı sağım girişi (Bölüm 25.2) ---------- */
-function HayvanSutFormu({ tarih0, kapat, topluyaGec }: { tarih0: Date; kapat: () => void; topluyaGec: (d: Date) => void }) {
+function HayvanSutFormu({ tarih0, kapat, topluyaGec, siraAc }: { tarih0: Date; kapat: () => void; topluyaGec: (d: Date) => void; siraAc?: () => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const T = today();
   const [tarih, setTarih] = useState(tarih0);
   const [sagim, setSagim] = useState<Sagim>(() => (new Date().getHours() < 13 ? 'sabah' : 'aksam'));
   const tKey = isoD(tarih);
-  const inekler = useMemo(() => sagmallar(veri.hayvanlar, tarih), [veri.hayvanlar, tarih]);
+  const sira = veri.isletme.ayar.sagimSirasi;
+  const inekler = useMemo(() => sagmallar(veri.hayvanlar, tarih, sira), [veri.hayvanlar, tarih, sira]);
   const mevcut = veri.sut[tKey];
   // Dünkü aynı sağım: alanın içinde gri öneri
   const dun = useMemo(() => sagimOlcumleri(veri.inekSut, addDays(tarih, -1), sagim), [veri.inekSut, tarih, sagim]);
   const ilk = (t: Date, sg: Sagim) => {
     const m = sagimOlcumleri(veri.inekSut, t, sg);
     const d: Record<string, string> = {};
-    sagmallar(veri.hayvanlar, t).forEach((a) => { d[a.id] = m.has(a.id) ? yaz(m.get(a.id)!) : ''; });
+    sagmallar(veri.hayvanlar, t, sira).forEach((a) => { d[a.id] = m.has(a.id) ? yaz(m.get(a.id)!) : ''; });
     return d;
   };
   const [deg, setDeg] = useState<Record<string, string>>(() => ilk(tarih0, sagim));
@@ -314,7 +318,7 @@ function HayvanSutFormu({ tarih0, kapat, topluyaGec }: { tarih0: Date; kapat: ()
         {gt.topluSiliniyor && <Note ton="warn" icon={Info}>Bu gün için daha önce günlük toplam ({L1(mevcut!.total)} L) girilmiş. Hayvan ölçümünü kaydedince günün toplamı ölçümlerden yeniden hesaplanır.</Note>}
         {!inekler.length ? <EmptyState icon={Milk} title="Sağmal inek yok" text="Süt durumu Sağmal olan aktif inek bulunamadı. Günün toplamını girebilirsiniz." /> : <>
           <div className="row-between">
-            <span className="lbl-ara" style={{ margin: 0 }}><ListOrdered aria-hidden />Sağmal inekler ({inekler.length})</span>
+            <span className="lbl-ara" style={{ margin: 0 }}><ListOrdered aria-hidden />Sağmal inekler ({inekler.length}){siraAc && <button type="button" className="linkbtn" style={{ marginLeft: 8 }} onClick={siraAc}>Sırayı değiştir</button>}</span>
             {bosDun > 0 && <button className="linkbtn" onClick={() => setDeg((d) => { const n = { ...d }; inekler.forEach((a) => { if (!n[a.id] && dun.has(a.id)) n[a.id] = yaz(dun.get(a.id)!); }); return n; })}><Copy aria-hidden />Boşları dünküyle doldur ({bosDun})</button>}
           </div>
           <ul className="isut" aria-label="İneklerin sütü">
@@ -384,6 +388,8 @@ function TeslimFormu({ kapat }: { kapat: () => void }) {
   const tKg = sayi(teslim, NaN), kKg = kabul == null ? tKg : sayi(kabul, NaN), bf = sayi(fiyat, NaN);
   const tutar = !Number.isNaN(kKg) && !Number.isNaN(bf) ? kKg * bf : 0;
   const fazla = !Number.isNaN(tKg) && tKg > tankKg * 1.05 + 5;
+  /** teslim edilen − tankta hesaplanan (kg); hayvan bazlı modda "ölçüm/tank farkı" */
+  const tf = !Number.isNaN(tKg) && tKg > 0 && tankKg > 0 ? olcumTankFarki(tankKg, tKg) : null;
 
   const kaydet = async () => {
     const h: Record<string, string> = {};
@@ -410,6 +416,8 @@ function TeslimFormu({ kapat }: { kapat: () => void }) {
         <SayiAlani etiket="Teslim edilen" birim="kg" deger={teslim} onChange={setTeslim} hata={hatalar.teslim} ipucu="Kooperatifin tartısındaki ya da fişteki miktar" otomatikOdak />
         <SayiAlani etiket="Kooperatifin kabul ettiği" birim="kg" deger={kabul ?? teslim} onChange={setKabul} hata={hatalar.kabul} ipucu="Ret / fire yoksa teslimle aynı kalır" />
         <SayiAlani etiket="Süt fiyatı" birim="₺/kg" deger={fiyat} onChange={setFiyat} hata={hatalar.fiyat} ipucu={fiyat0 ? `Fiyat listesindeki güncel fiyat: ₺${nf(fiyat0, 2)}` : 'Fiyat listesinde süt fiyatı yok; elle girin'} />
+        {tf && <div className="ozet num" aria-live="polite"><div><span>{veri.isletme.ayar.sutTakip === 'hayvan' ? 'Ölçüm/tank farkı' : 'Tanka göre fark'}</span>
+          <b className={`fark ${tf.fark < 0 ? 'eksi' : tf.fark > 0 ? 'arti' : ''}`}>{tf.fark > 0 ? '+' : tf.fark < 0 ? '−' : ''}{nf(Math.abs(tf.fark), 1)} kg{tf.oran != null && tf.fark ? ` (%${nf(Math.abs(tf.oran), 1)})` : ''}</b></div></div>}
         {fazla && <Note ton="warn" icon={CircleAlert}>Teslim edilen miktar tanktaki hesaplanan sütten fazla. Girilmemiş süt günü olabilir; kontrol edin.</Note>}
         <div className="ozet num" aria-live="polite">
           <div><span>Kooperatif alacağı</span><b className="pos">+{tl(tutar, 2)}</b></div>
@@ -429,6 +437,8 @@ function SayimFormu({ kapat }: { kapat: () => void }) {
   const [v, setV] = useState('');
   const [hata, setHata] = useState('');
   const [k, setK] = useState(false);
+  const vn = sayi(v, NaN);
+  const fk = v.trim() && !Number.isNaN(vn) && vn >= 0 ? olcumTankFarki(veri.tank.litre, vn) : null;
   const kaydet = async () => {
     const n = sayi(v, NaN);
     if (Number.isNaN(n) || n < 0) { setHata('Tanktaki süt miktarını litre olarak girin.'); return; }
@@ -446,6 +456,11 @@ function SayimFormu({ kapat }: { kapat: () => void }) {
         <div className="ozet num"><div><span>Hesaplanan</span><b>{nf(veri.tank.litre)} L</b></div></div>
         <SayiAlani etiket="Tankta şu an kaç litre süt var?" birim="L" deger={v} onChange={(x) => { setV(x); setHata(''); }} hata={hata} otomatikOdak
           ipucu="Tank göstergesinden ya da çubukla ölçtüğünüz miktar. Bundan sonra girilen süt ve teslimatlar bu rakama eklenip çıkarılır." />
+        {fk && <div className="ozet num" aria-live="polite"><div><span>{veri.isletme.ayar.sutTakip === 'hayvan' ? 'Ölçüm/tank farkı' : 'Fark'}</span>
+          <b className={`fark ${fk.fark < 0 ? 'eksi' : fk.fark > 0 ? 'arti' : ''}`}>{fk.fark > 0 ? '+' : fk.fark < 0 ? '−' : ''}{nf(Math.abs(fk.fark), 1)} L{fk.oran != null && fk.fark ? ` (%${nf(Math.abs(fk.oran), 1)})` : ''}</b></div></div>}
+        {fk?.onemli && <Note ton="warn" icon={CircleAlert}>{veri.isletme.ayar.sutTakip === 'hayvan'
+          ? `Tanktaki süt, ineklerin ölçümlerinden ${fk.fark < 0 ? 'az' : 'fazla'}. Fark hiçbir ineğe dağıtılmaz; ölçülmeyen inek, dökülen/buzağıya verilen süt veya ölçüm hatası olabilir.`
+          : `Tanktaki süt hesaplanandan ${fk.fark < 0 ? 'az' : 'fazla'}. Girilmeyen gün, dökülen veya buzağıya verilen süt olabilir.`}</Note>}
         {veri.tank.sayim && <span className="muted">Son sayım: {fmtD(veri.tank.sayim)}</span>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>

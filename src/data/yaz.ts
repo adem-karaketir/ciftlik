@@ -19,6 +19,7 @@ import { URUN_KOD } from './kaynak';
 export interface InekSutGirdi { tarih: Date; sagim: Sagim; olcumler: { hayvanId: string; litre: number | null; ilacli: boolean }[]; buzagi: number; harici: number; dokulen: number; ilacliOnay: boolean; not?: string }
 /** Toplu aşı: seçilen her hayvana ayrı kayıt (Bölüm 12.1) */
 export interface AsiGirdi { turId?: string; ad: string; tarih: Date; hayvanIds: string[]; doz?: string; lot?: string; uygulayan?: string; sonraki?: Date; notlar?: string }
+export const SAGIM_EK = 'Sağım sırasını kaydetmek için Supabase\'de 20261216000001_sagim_sirasi.sql dosyasının çalıştırılması gerekiyor.';
 export const ASI_EK = 'Aşı kaydı için Supabase\'de 20261215000001_asi.sql dosyasının çalıştırılması gerekiyor.';
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
 export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number }
@@ -473,6 +474,18 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       return calistir(async () => {
         const r = await sb.from('farm_settings').update(satir).eq('farm_id', farm).select('farm_id');
         if (r.error && /gorev_acik|gorev_foto/.test(r.error.message)) return { error: { code: 'X', message: AYAR_EK } };
+        if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
+    },
+
+    /** Hayvan bazlı süt girişinde sağım sırası (Sürüm 3.26) – yalnız sahip/yönetici */
+    async sagimSirasiKaydet(ids: string[]): Promise<string | null> {
+      if (!sb) { setVeri((v) => ({ ...v, isletme: { ...v.isletme, ayar: { ...v.isletme.ayar, sagimSirasi: ids } } })); return null; }
+      if (!veri.isletme.ayar.sagimEki) return SAGIM_EK;
+      return calistir(async () => {
+        const r = await sb.from('farm_settings').update({ sagim_sirasi: ids }).eq('farm_id', farm).select('farm_id');
+        if (r.error && /sagim_sirasi/.test(r.error.message)) return { error: { code: 'X', message: SAGIM_EK } };
         if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
         return r;
       });

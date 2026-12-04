@@ -9,7 +9,8 @@ import { useEffect as useE } from 'react';
 import type { UremeOlayTuru } from '../domain/types';
 import { useVeri } from '../data/VeriContext';
 import { kategori, uremeBilgi } from '../domain/hayvan';
-import { hayvanSutGecmisi } from '../domain/inekSut';
+import { hayvanSutGecmisi, laktasyonOzeti } from '../domain/inekSut';
+import { XYChart } from '../components/charts/XYChart';
 import type { Veri } from '../data/kaynak';
 import { addDays, fmtD, fmtDs, nf, yasStr } from '../lib/format';
 import { HayvanRozetleri } from '../components/HayvanRozetleri';
@@ -184,6 +185,10 @@ export function HayvanDetay() {
 /** Hayvan kartında süt (Bölüm 25.2–25.3): hayvan bazlı ölçümler veya "ölçüm kapalı" açıklaması */
 function HayvanSut({ a, veri }: { a: Hayvan; veri: Veri }) {
   const g = useMemo(() => hayvanSutGecmisi(veri.inekSut, a.id), [veri.inekSut, a.id]);
+  const lak = useMemo(() => laktasyonOzeti(veri.inekSut, a.id, a.sonDogum), [veri.inekSut, a.id, a.sonDogum]);
+  const egri = lak.haftalar.some((v) => v != null);
+  // Ölçüme başlanmadan önceki haftalar grafikte gösterilmez (hafta numaraları doğumdan sayılmaya devam eder)
+  const ilkH = Math.max(0, lak.haftalar.findIndex((v) => v != null)), hft = lak.haftalar.slice(ilkH);
   const acik = veri.isletme.ayar.sutTakip === 'hayvan';
   const L = (n: number | null) => (n == null ? '—' : nf(n, Number.isInteger(n) ? 0 : 1));
   if (!acik && !g.satirlar.length) return (
@@ -197,7 +202,15 @@ function HayvanSut({ a, veri }: { a: Hayvan; veri: Veri }) {
           ['En yüksek gün', g.enY ? `${L(g.enY.toplam)} L • ${fmtDs(new Date(g.enY.tarih + 'T00:00'))}` : '—'],
           ['En düşük gün', g.enD ? `${L(g.enD.toplam)} L • ${fmtDs(new Date(g.enD.tarih + 'T00:00'))}` : '—'],
           ['Tam ölçülen gün', `${g.tamGun} (son 120 gün)`],
+          ...(a.sonDogum ? [['Bu laktasyon', `${lak.gun}. gün • ölçülen ${L(lak.toplam)} L (${lak.olculenGun} gün)`] as [string, string]] : []),
+          ['Son 7 gün / bu ay', `${L(lak.son7)} L / ${L(lak.buAy)} L`],
         ]} />
+        {egri && <div style={{ marginTop: 12 }}>
+          <span className="lbl">Laktasyon eğrisi <small className="muted">(haftalık günlük ortalama{lak.tepe ? ` • tepe ${lak.tepe.hafta}. hafta ${L(lak.tepe.ort)} L` : ''})</small></span>
+          <XYChart etiket="Laktasyon eğrisi: doğumdan bu yana haftalık günlük ortalama süt" xEtiketleri={hft.map((_, i) => `${i + ilkH + 1}. hf`)} yBicim={(v) => nf(v) + ' L'} yukseklik={180}
+            seriler={[{ ad: 'Günlük ortalama', renk: '--s-total', veri: hft }]} ipucu={(i) => <><b>{i + ilkH + 1}. hafta</b><br />{hft[i] == null ? 'ölçülmedi' : `${L(hft[i])} L/gün`}</>} />
+          <small className="muted">Ölçülmeyen haftalar boş kalır; tahmin yapılmaz.</small>
+        </div>}
         <table className="sut-gecmis num" style={{ marginTop: 10 }}>
           <thead><tr><th>Tarih</th><th>Sabah</th><th>Akşam</th><th>Toplam</th></tr></thead>
           <tbody>{g.satirlar.slice(0, 14).map((r) => (

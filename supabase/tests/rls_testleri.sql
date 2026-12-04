@@ -533,6 +533,21 @@ do $$ declare n int; begin
   insert into _sonuc values (30, 'Aşı: tür listesini yalnız sahip/yönetici değiştirir; personel aşı girer/düzeltir, silemez; tarih kuralları; başka işletme göremez', 'geçti');
 end $$;
 
+-- 31: sağım sırası – yalnız sahip/yönetici değiştirir; liste (dizi) olmalı
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare n int; begin
+  update public.farm_settings set sagim_sirasi = '["x"]' where farm_id = '10000000-0000-0000-0000-000000000001';
+  get diagnostics n = row_count; if n > 0 then raise exception 'T31 personel sağım sırasını değiştirdi'; end if;
+  if (select sagim_sirasi from public.farm_settings where farm_id = '10000000-0000-0000-0000-000000000001') is null then raise exception 'T31 personel sırayı okuyamadı'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare n int; begin
+  update public.farm_settings set sagim_sirasi = '["a","b"]' where farm_id = '10000000-0000-0000-0000-000000000001';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'T31 sahip kaydedemedi'; end if;
+  begin update public.farm_settings set sagim_sirasi = '{"a":1}' where farm_id = '10000000-0000-0000-0000-000000000001'; raise exception 'T31 nesne kabul edildi'; exception when check_violation then null; end;
+  insert into _sonuc values (31, 'Sağım sırası: yalnız sahip/yönetici değiştirir, personel okur; liste biçimi denetlenir', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

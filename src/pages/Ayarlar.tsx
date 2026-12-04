@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
+import { SagimSirasiFormu } from '../components/SagimSirasi';
+import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
@@ -45,6 +46,7 @@ export function Ayarlar() {
     return !e;
   };
   const [adAcik, setAdAcik] = useState(false);
+  const [siraAcik, setSiraAcik] = useState(false);
   // Ana paneldeki "Konum gir" bağlantısı işletme bilgileri formunu açar
   useEffect(() => {
     if (sp.get('isletme') === '1') { if (sahip) setAdAcik(true); setSp({}, { replace: true }); }
@@ -104,6 +106,8 @@ export function Ayarlar() {
                 </button>
               ))}
             </div>
+            {alan === 'sut' && ayar.sutTakip === 'hayvan' && yonetici && <button className="btn sm" style={{ marginTop: 8 }} onClick={() => setSiraAcik(true)}><ListOrdered aria-hidden />Sağım sırası</button>}
+            {alan === 'sut' && ayar.sutTakip === 'hayvan' && yonetici && !ayar.sagimEki && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>Sağım sırasının kaydedilmesi için Supabase'te 20261216000001_sagim_sirasi.sql dosyası çalıştırılmalı.</Note>}
           </div>
         ))}
         <div className="field" style={{ marginBottom: 14 }}>
@@ -128,6 +132,7 @@ export function Ayarlar() {
       <button className="btn block cikis-btn" onClick={() => { app.cikisYap(); nav('/giris', { replace: true }); }}><LogOut aria-hidden />Çıkış yap</button>
 
       {adAcik && <IsletmeBilgiFormu kapat={() => setAdAcik(false)} />}
+      {siraAcik && <SagimSirasiFormu kapat={() => setSiraAcik(false)} />}
 
       <BottomSheet open={!!onay} title={onay ? MOD[onay.alan].ad + ' değişikliği' : ''} onClose={() => setOnay(null)}>
         {onay && (() => {

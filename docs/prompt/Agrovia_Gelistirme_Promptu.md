@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.25 • 4 Aralık 2026
+Sürüm 3.26 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.25'de değişenler (özet)
+## Sürüm 3 – 3.26'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -103,6 +103,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.24:** **Aşı ve ilaç sayfası**: işletmenin aşı listesi (önerilen başlangıç listesiyle), aşı takvimi (gecikti/yaklaşıyor/yapılmadı), toplu aşı kaydı (hayvan seçici), hayvan kartında Aşılar, otomatik aşı hatırlatması, bekleme süresindekiler ve tedaviler tek sayfada (SQL: 20261215000001_asi.sql) (Bölüm 12).
 
 - **Sürüm 3.25:** **Üreme ve doğum sayfası**: bugün yapılacaklar (gebelik kontrolü tek dokunuş, kızgınlık izleme, doğum, kuruya çıkarma), toplu kızgınlık ve toplu tohumlama, gebelik seviye çubuğu (dolan/kalan ay-gün), boş/tohumlanmış/dinlenmede/genç listeleri, buzağılar; yeni SQL gerekmez (Bölüm 15).
+
+- **Sürüm 3.26:** Hayvan bazlı süt: **sağım sırası** (Ayarlar veya Süt ekle'den, ▲▼ / sıra numarası; SQL: 20261216000001_sagim_sirasi.sql), **ölçüm/tank farkı** (tank sayımı ve teslimat ekranında, ineklere dağıtılmaz), inek kartında **laktasyon eğrisi** ve laktasyon/7 gün/ay toplamları (Bölüm 25.2).
 
 **Sürüm 2'de gelenler:**
 
@@ -2086,6 +2088,18 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 - Veritabanı değişikliği gerekmedi (tablo ve yetkiler temel şemada vardı). Kalanlar: Ayarlar'dan sağım sırası, haftalık ölçüm günü alt seçeneği, tek sağım girişi, ölçüm/tank farkı gösterimi, laktasyon eğrisi ve hayvan başı süt geliri raporları (Bölüm 17, 25.2).
 
+> **Sürüm 3.26 – uygulamada yapılan (canlı sitede çalışıyor):** **Hayvan bazlı süt – sağım sırası, ölçüm/tank farkı, laktasyon eğrisi.**
+
+- **Sağım sırası:** Ayarlar \> Gelişmiş ayarlar \> "Sağım sırası" (yalnız hayvan bazlı takipte, sahip/yönetici) veya Süt ekle ekranındaki "Sırayı değiştir". Her inek ▲ ▼, en üste / en alta düğmeleriyle ya da sıra numarası yazılarak taşınır; "Küpe sırasına diz" de var. Süt ekle listesi bu sırayla gelir; listede olmayan yeni sağmal inek sona küpe sırasıyla eklenir, kuruya çıkan ineğin yeri saklanır. Personel sırayı görür, değiştiremez. Veritabanı: 15. dosya 20261216000001_sagim_sirasi.sql (farm_settings.sagim_sirasi). Dosya çalışmadan sıra küpe numarasına göre kalır.
+
+- **Ölçüm/tank farkı:** "Tankı say / düzelt" ekranında girilen miktarla hesaplanan arasındaki fark canlı gösterilir (eksi kırmızı, artı turuncu, yüzde ile). Hayvan bazlı takipte adı "Ölçüm/tank farkı"dır ve 5 L ve %2'den büyük farkta "Fark hiçbir ineğe dağıtılmaz; ölçülmeyen inek, dökülen/buzağıya verilen süt veya ölçüm hatası olabilir" uyarısı çıkar. Teslimat ekranında da teslim edilen kg ile tanktaki hesaplanan kg farkı görünür.
+
+- **Laktasyon:** inek kartındaki Süt bölümünde "Bu laktasyon: N. gün • ölçülen toplam (gün sayısı)", "Son 7 gün / bu ay" toplamları ve **laktasyon eğrisi** (doğumdan bu yana haftalık günlük ortalama; yalnız iki sağımı ölçülmüş günler; ölçülmeyen hafta boş kalır, tahmin yapılmaz; tepe haftası yazılır). Ölçüme başlamadan önceki haftalar grafikte gösterilmez.
+
+- Deneme modu: örnek ineklerin son 120 günlük sabah/akşam ölçümleri laktasyon eğrisine uygun üretilir, ara sıra bir sağım "ölçülmedi" bırakılır.
+
+- Kalanlar (gereksinim duruyor): haftalık ölçüm günü alt seçeneği, tek sağım girişi, hayvan başı süt geliri raporu (Bölüm 17).
+
 - Testler: birim testi src/domain/inekSut.test.ts (6), veritabanı testi 28, tarayıcı testi tests/e2e/hayvansut.js (8 senaryo).
 
 ## 25.3 Süt takip yöntemi – Tank bazlı toplu süt takibi
@@ -2893,7 +2907,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.25 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.26 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2947,7 +2961,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **14.** 20261215000001_asi.sql – aşı türleri (işletmenin aşı listesi) ve hayvan bazlı aşı kayıtları; RLS ve denetim kaydı (Sürüm 3.24)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) ve 14. dosya 20261215000001_asi.sql (Sürüm 3.24) işletme sahibince SQL Editor'de sırayla çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 30 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9). Birim testleri (vitest): 64.
+- **15.** 20261216000001_sagim_sirasi.sql – hayvan bazlı süt girişinde sağım sırası (farm_settings.sagim_sirasi) (Sürüm 3.26)
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) 14. dosya 20261215000001_asi.sql (Sürüm 3.24) ve 15. dosya 20261216000001_sagim_sirasi.sql (Sürüm 3.26) işletme sahibince SQL Editor'de sırayla çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 31 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6). Birim testleri (vitest): 67.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2959,7 +2975,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
 
-- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; kalan: sağım sırası ayarı, haftalık ölçüm günü, ölçüm/tank farkı, laktasyon eğrisi ve hayvan başı süt raporları (Bölüm 25.2). Aşı/ilaç sayfası Sürüm 3.24'te yapıldı. Üreme ve doğum sayfası Sürüm 3.25'te yapıldı. Sıradaki büyük iş: raporlar.
+- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; kalan: haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt raporları (Bölüm 25.2). Aşı/ilaç sayfası Sürüm 3.24'te yapıldı. Üreme ve doğum sayfası Sürüm 3.25'te yapıldı. Sıradaki büyük iş: raporlar.
 
 - **6.** Özel alan adı.
 
@@ -2975,9 +2991,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.25 KAPSAM KORUMA KURALI
+# SÜRÜM 3.26 KAPSAM KORUMA KURALI
 
-Sürüm 3.25, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.25 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.26, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.26 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

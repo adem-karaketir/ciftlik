@@ -34,7 +34,7 @@ await t('Tekrar açınca girilen değerler gelir; Akşam boştur',async()=>{awai
 await t('"Günün toplamını gir" eski forma geçer ve uyarır',async()=>{await d.getByRole('button',{name:'Bunun yerine günün toplamını gir'}).click();
   await d.getByRole('heading',{name:/Süt (ekle|kaydını düzenle)$/}).waitFor();await d.getByText('Bu günün hayvan bazlı ölçümleri var').waitFor();await p.keyboard.press('Escape')});
 await t('Hayvan kartında ineğin sütü görünür',async()=>{await p.getByRole('link',{name:'Hayvanlar'}).click();await p.getByText('Benekli').first().click();
-  const k=p.locator('.card',{has:p.getByRole('heading',{name:'Süt'})});await k.getByText('Günlük ortalama').waitFor();await k.locator('tbody tr').first().getByText('14,5').first().waitFor();
+  const k=p.locator('.card',{has:p.getByRole('heading',{name:'Süt'})});await k.getByText('Günlük ortalama',{exact:true}).waitFor();await k.locator('tbody tr').first().getByText('14,5').first().waitFor();
   await k.getByText('ölçülmedi').first().waitFor();await k.screenshot({path:S+'/hayvansut-kart.png'});
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

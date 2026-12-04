@@ -5,16 +5,22 @@
  *  - İlaç bekleme süresindeki ineğin ölçülen sütü tanka katılmaz, günün "ilaçlı" miktarına yazılır.
  *  - Günün sabah/akşam toplamı, o sağımda hayvan ölçümü varsa ölçümlerin toplamıdır; yoksa daha önce toplu girilen değer korunur.
  */
-import { isoD } from '../lib/format';
+import { addDays, diffDays, isoD, today } from '../lib/format';
 import { beklemeAktif, yemGrubu } from './hayvan';
 import type { Hayvan, SutGun } from './types';
 
 export type Sagim = 'sabah' | 'aksam';
 export interface InekSut { hayvanId: string; tarih: string; sagim: Sagim | 'tek'; litre: number | null; ilacli: boolean }
 
-/** O tarihte sağılan inekler (aktif, sağmal); küpe sırasıyla */
-export const sagmallar = (L: Hayvan[], tarih: Date) =>
-  L.filter((a) => a.yasam === 'Aktif' && yemGrubu(a, tarih) === 'Sağmal İnek').sort((a, b) => a.kupe.localeCompare(b.kupe, 'tr', { numeric: true }));
+/** Sağım sırası (Sürüm 3.26): listede olanlar o sırayla, olmayanlar (yeni inekler) sonda küpe sırasıyla */
+export function siraUygula<T extends Pick<Hayvan, 'id' | 'kupe'>>(L: T[], sira: string[] = []): T[] {
+  const yer = new Map(sira.map((id, i) => [id, i]));
+  return [...L].sort((a, b) => (yer.get(a.id) ?? 1e9) - (yer.get(b.id) ?? 1e9) || a.kupe.localeCompare(b.kupe, 'tr', { numeric: true }));
+}
+
+/** O tarihte sağılan inekler (aktif, sağmal); işletmenin sağım sırasıyla (yoksa küpe sırasıyla) */
+export const sagmallar = (L: Hayvan[], tarih: Date, sira: string[] = []) =>
+  siraUygula(L.filter((a) => a.yasam === 'Aktif' && yemGrubu(a, tarih) === 'Sağmal İnek'), sira);
 
 export const ilacliMi = (a: Hayvan, tarih: Date) => beklemeAktif(a, tarih);
 
@@ -78,4 +84,36 @@ export function hayvanSutGecmisi(K: InekSut[], hayvanId: string) {
   const enY = tam.length ? tam.reduce((m, s) => (s.toplam > m.toplam ? s : m)) : null;
   const enD = tam.length ? tam.reduce((m, s) => (s.toplam < m.toplam ? s : m)) : null;
   return { satirlar, ort, enY, enD, tamGun: tam.length };
+}
+
+/** Ölçüm/tank farkı (Bölüm 25.2): sayılan (veya teslim edilen) − hesaplanan. Fark hiçbir ineğe dağıtılmaz. */
+export function olcumTankFarki(hesaplanan: number, olculen: number) {
+  const fark = r1(olculen - hesaplanan);
+  const oran = hesaplanan > 0 ? Math.round((fark / hesaplanan) * 1000) / 10 : null;
+  return { fark, oran, onemli: Math.abs(fark) >= 5 && (oran == null || Math.abs(oran) >= 2) };
+}
+
+/**
+ * Laktasyon özeti ve eğrisi (Bölüm 25.2): son doğumdan bu yana ölçülen süt.
+ * Eğri haftalık ortalamadır (yalnız tam ölçülen günler); ölçülmeyen hafta boş kalır, tahmin yapılmaz.
+ */
+export function laktasyonOzeti(K: InekSut[], hayvanId: string, sonDogum: Date | undefined, T = today()) {
+  const g = hayvanSutGecmisi(K, hayvanId);
+  const bas = sonDogum ? isoD(sonDogum) : '0000';
+  const lak = g.satirlar.filter((s) => s.tarih >= bas);
+  const gun = sonDogum ? diffDays(sonDogum, T) : null;
+  const toplam = r1(lak.reduce((a, s) => a + s.toplam, 0));
+  const son7 = r1(lak.filter((s) => s.tarih > isoD(addDays(T, -7))).reduce((a, s) => a + s.toplam, 0));
+  const ayBas = isoD(new Date(T.getFullYear(), T.getMonth(), 1));
+  const buAy = r1(lak.filter((s) => s.tarih >= ayBas).reduce((a, s) => a + s.toplam, 0));
+  const haftaSay = sonDogum ? Math.min(52, Math.floor(diffDays(sonDogum, T) / 7) + 1) : 0;
+  const haftalar: (number | null)[] = Array.from({ length: haftaSay }, () => null);
+  if (sonDogum) {
+    const top = new Array(haftaSay).fill(0), say = new Array(haftaSay).fill(0);
+    lak.filter((s) => !s.eksik).forEach((s) => { const h = Math.floor(diffDays(sonDogum, new Date(s.tarih + 'T00:00')) / 7); if (h >= 0 && h < haftaSay) { top[h] += s.toplam; say[h]++; } });
+    for (let h = 0; h < haftaSay; h++) if (say[h]) haftalar[h] = r1(top[h] / say[h]);
+  }
+  let tepe: { hafta: number; ort: number } | null = null;
+  haftalar.forEach((v, h) => { if (v != null && (!tepe || v > tepe.ort)) tepe = { hafta: h + 1, ort: v }; });
+  return { gun, toplam, olculenGun: lak.length, son7, buAy, haftalar, tepe: tepe as { hafta: number; ort: number } | null };
 }

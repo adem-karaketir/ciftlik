@@ -927,3 +927,19 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .ur-sure{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--text-2);font-size:13px}
 @media (max-width:600px){.ur-satir:not(.ur-gebe){grid-template-columns:minmax(0,1fr)}.ur-satir:not(.ur-gebe) .ur-dug{justify-content:flex-start;padding-left:54px}}
 .ur-sekme .seg button{font-size:14px;padding:0 8px}
+
+/* ===== Sürüm 3.26: sağım sırası, laktasyon, ölçüm/tank farkı ===== */
+.ssira{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:var(--bw) solid var(--line);border-radius:12px}
+.ssira li{display:grid;grid-template-columns:52px 40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px}
+.ssira li+li{border-top:var(--bw) solid var(--line)}
+.ssira-no{text-align:center;padding:0 4px;min-height:40px}
+.ssira img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.ssira-ad{display:flex;flex-direction:column;min-width:0}
+.ssira-ad small{color:var(--text-2);font-size:13px}
+.ssira-dug{display:flex;gap:2px}
+.ssira-dug button{width:36px;height:40px;border:var(--bw) solid var(--line);background:var(--surface-2);border-radius:8px;display:grid;place-items:center;color:inherit}
+.ssira-dug button:disabled{opacity:.35}
+.ssira-dug svg{width:18px;height:18px}
+@media (max-width:420px){.ssira li{grid-template-columns:44px 32px minmax(0,1fr) auto;gap:6px;padding:6px}.ssira img{width:32px;height:32px}.ssira-dug button{width:32px}}
+.fark{font-weight:700}
+.fark.eksi{color:var(--danger)} .fark.arti{color:var(--warn)}
