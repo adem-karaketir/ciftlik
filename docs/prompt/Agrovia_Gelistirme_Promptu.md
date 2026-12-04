@@ -106,7 +106,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 3.26:** Hayvan bazlı süt: **sağım sırası** (Ayarlar veya Süt ekle'den, ▲▼ / sıra numarası; SQL: 20261216000001_sagim_sirasi.sql), **ölçüm/tank farkı** (tank sayımı ve teslimat ekranında, ineklere dağıtılmaz), inek kartında **laktasyon eğrisi** ve laktasyon/7 gün/ay toplamları (Bölüm 25.2).
 
-- **Sürüm 3.27:** **Raporlar** sayfası (süt, hayvan, üreme, sağlık, cari, yem; tarih aralığı; Türkçe Excel uyumlu CSV) ve Fiyat listesinde **fiyat geçmişi grafiği** (dana bıçak son 26 hafta, diğerleri 12 ay) (Bölüm 17, 27).
+- **Sürüm 3.27:** **Raporlar** sayfası (süt, hayvan, üreme, sağlık, cari, yem; tarih aralığı; Türkçe Excel uyumlu CSV) ve Fiyat listesinde **fiyat geçmişi grafiği** (dana bıçak son 26 hafta, diğerleri 12 ay) (Bölüm 17, 27). Belge tutarlılık kontrolünden geçirildi: 25.2'deki eski "sağım sırası sıradaki işlerde" ifadesi, 41.1 hatırlatma listesi ve 41.3 sıradaki işler güncellendi.
 
 **Sürüm 2'de gelenler:**
 
@@ -2090,7 +2090,7 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 > **Sürüm 3.22 – uygulamada yapılan (canlı sitede çalışıyor):** **Hayvan bazlı süt girişi** (Ayarlar \> Gelişmiş ayarlar'da süt takip yöntemi "Hayvan bazlı" seçiliyken).
 
-- **Süt ekle** "Süt ekle – hayvan bazlı" ekranını açar: tarih, **Sabah \| Akşam** seçimi (saat 13'ten önce sabah, sonra akşam gelir), aktif ve sağmal ineklerin listesi (fotoğraf, küpe, isim, litre alanı). Liste şimdilik küpe numarası sırasındadır; Ayarlar'dan sağım sırası belirleme sıradaki işlerdedir.
+- **Süt ekle** "Süt ekle – hayvan bazlı" ekranını açar: tarih, **Sabah \| Akşam** seçimi (saat 13'ten önce sabah, sonra akşam gelir), aktif ve sağmal ineklerin listesi (fotoğraf, küpe, isim, litre alanı). Liste küpe numarası sırasındaydı; Sürüm 3.26'dan beri işletmenin belirlediği sağım sırasıyla gelir (aşağıdaki 3.26 kutusu).
 
 - Her alanda **dünkü aynı sağımın değeri gri öneri** olarak görünür; telefon klavyesinde "İleri"ye (Enter) basınca imleç sıradaki ineğe geçer. **"Boşları dünküyle doldur"** düğmesi boş alanlara dünkü değeri yazar (2 dakika hedefi için).
 
@@ -2108,7 +2108,7 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 - İşlem geçmişinde "Süt ölçümü: TR34 0002 – 14,5 L (4 Aralık sabah)" ve "Süt ölçümü düzeltildi: 12 L → ölçülmedi" gibi görünür.
 
-- Veritabanı değişikliği gerekmedi (tablo ve yetkiler temel şemada vardı). Kalanlar: Ayarlar'dan sağım sırası, haftalık ölçüm günü alt seçeneği, tek sağım girişi, ölçüm/tank farkı gösterimi, laktasyon eğrisi ve hayvan başı süt geliri raporları (Bölüm 17, 25.2).
+- Veritabanı değişikliği gerekmedi (tablo ve yetkiler temel şemada vardı). Kalanlar: Ayarlar'dan sağım sırası, haftalık ölçüm günü alt seçeneği, tek sağım girişi, ölçüm/tank farkı gösterimi, laktasyon eğrisi ve hayvan başı süt geliri raporları (Bölüm 17, 25.2). (Sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı.)
 
 > **Sürüm 3.26 – uygulamada yapılan (canlı sitede çalışıyor):** **Hayvan bazlı süt – sağım sırası, ölçüm/tank farkı, laktasyon eğrisi.**
 
@@ -2950,7 +2950,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                                                                                                      |
 | Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Yeşil Vadi – Geniş (bilgisayarda geniş panel, 3.21), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                     |
 | Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                                                                                                                |
-| Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi); zilde sayı                                                                                         |
+| Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi, aşı zamanı – 3.24); zilde sayı                                                                      |
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                      |
 | Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                            |
 | Üreme ve doğum                | Çalışıyor | Bugün yapılacaklar, toplu kızgınlık/tohumlama, gebelik çubuğu, boş/tohum listeleri, buzağılar (3.25, Diğer menüsü)                                                                                                                                           |
@@ -3000,7 +3000,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
 
-- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; kalan: haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt raporları (Bölüm 25.2). Aşı/ilaç sayfası Sürüm 3.24'te yapıldı. Üreme ve doğum sayfası Sürüm 3.25'te, raporlar Sürüm 3.27'de yapıldı (Excel ve kârlılık raporları kaldı).
+- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; kalan: haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt raporları (Bölüm 25.2).
+
+- **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25) ve raporlar (3.27) sayfaları yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; öncelikli olanlar: Ayarlar \> Üreme süreleri, doğum ekranında ikiz/ölü doğum/"henüz doğmadı" erteleme, tohumlama ve ilaç maliyetinin finansa yansıması, gelir–gider ve hayvan başı kârlılık raporları, Excel (.xlsx) çıktısı.
 
 - **6.** Özel alan adı.
 
