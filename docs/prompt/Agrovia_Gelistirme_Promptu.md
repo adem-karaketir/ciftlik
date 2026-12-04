@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.22 • 4 Aralık 2026
+Sürüm 3.23 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.22'de değişenler (özet)
+## Sürüm 3 – 3.23'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -97,6 +97,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.21:** Yeni tema **Yeşil Vadi – Geniş** (bilgisayar ekranı için): hava durumu sağ üstte, güncel rakamlar en sağda dikey sütun; hava kartının altındaki kaynak satırı bu temada gizli (kaynak Aydınlatma Metni'nde). Hava fotoğrafları tüm temalarda daha görünür (Bölüm 6, 31).
 
 - **Sürüm 3.22:** **Hayvan bazlı süt girişi** çalışıyor: Süt ekle, sağmal ineklerin listesi olur (sabah/akşam, dünkü değer gri öneri, Enter ile sıradaki inek, "boşları dünküyle doldur"); ilaçlı ineğin sütü otomatik ayrılır; günün toplamı ölçümlerden hesaplanır; hayvan kartında Süt bölümü. Veritabanı değişikliği gerekmedi (Bölüm 25.2, 41).
+
+- **Sürüm 3.23:** **Paneli düzenle**: Ana Panel'deki kartlar (karşılama, hızlı işlemler, işler, hava, güncel rakamlar, süt, karne, dağılım, inek durumu) taşınır, bilgisayarda sol/orta/dar sağ sütuna alınır, gizlenir; telefon ve bilgisayar düzenleri ayrı; düzen kullanıcının hesabında saklanır (SQL: 20261214000001_panel_duzen.sql) (Bölüm 6).
 
 **Sürüm 2'de gelenler:**
 
@@ -659,6 +661,24 @@ Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsi
 - **Hava fotoğrafı düzeltmesi (tüm temalar):** fotoğraf ufuk çizgisine göre kadrajlanır (dikeyde %62), koyu katman yalnız üst kenarda ince ve altta (günler satırında) bulunur, ortası açıktır; ölçüm ve gün kutuları daha şeffaf ve az bulanıktır, yazılar gölgeyle okunur. Bilgisayarda fotoğraf alanı en az 380 piksel yüksekliktedir; böylece ahır, tarla, gökyüzü seçilebilir.
 
 - Test: tests/e2e/panorama.js (5 senaryo: varsayılan temada eski düzen, tema seçimi, hava sağ üstte ve rakamlar en sağda dikey, telefonda tek sütun, aydınlatma metninde kaynak).
+
+> **Sürüm 3.23 – uygulamada yapılan (canlı sitede çalışıyor):** **Paneli düzenle – kartları taşıma, sütun değiştirme, gizleme** (işletme sahibinin isteği).
+
+- Ana Panel'in sağ üstünde **"Paneli düzenle"** düğmesi. Basınca kartlar düzenleme moduna geçer; üstte sabit bir şerit çıkar: açıklama, **İlk hâline döndür**, **Vazgeç**, **Kaydet**.
+
+- Taşınabilen kartlar: Karşılama ve bakiye, Hızlı işlemler, Bugünkü işler / hatırlatmalar, Hava durumu, Güncel rakamlar, Süt grafiği, Aylık karne, Hayvan dağılımı, İnek durumu. Yetkisi olmayan kart (personelde karne) listede de görünmez.
+
+- **Bilgisayarda** (en az 1100 piksel) üç sütun vardır: Sol, Orta ve **Sağ (dar)**. Kart tutamağından tutulup sürüklenerek başka bir kartın önüne/arkasına veya boş sütuna bırakılır; ayrıca her kartta ▲ ▼ (sıra) ve ◀ ▶ (sütun) okları bulunur. Dar sağ sütun boşsa ekran iki sütundur; sağ sütunda yalnız "Güncel rakamlar" varsa sayfa kayarken yerinde kalır.
+
+- **Telefonda** tek sütun vardır; kartlar ▲ ▼ ile sıralanır (sürükleme telefonda kullanılmaz).
+
+- Her kartta **göz simgesi** kartı gizler (silinmez); gizli kart düzenleme modunda soluk görünür ve yeniden açılabilir.
+
+- Telefon, bilgisayar ve "Yeşil Vadi – Geniş" teması için **üç ayrı düzen** saklanır; birini değiştirmek diğerini bozmaz. Geniş temanın varsayılanı Sürüm 3.21'deki düzendir (hava ortada üstte, rakamlar dar sağ sütunda).
+
+- **Saklama:** düzen her kullanıcının kendisine aittir (sahip, yönetici ve personel ayrı düzen kurar). Önce cihazda saklanır; 20261214000001_panel_duzen.sql çalıştırıldıktan sonra kullanıcının hesabına (user_preferences.panel_duzen) da yazılır ve başka cihazda aynı düzen gelir. Bozuk veya eski düzen otomatik onarılır; yeni eklenen kart varsayılan yerine konur.
+
+- Testler: birim src/domain/panelDuzen.test.ts (3), veritabanı testi 29 (kullanıcı yalnız kendi düzenini okur/yazar), tarayıcı tests/e2e/paneldz.js (7).
 
 # 7. HAYVAN KAYITLARI
 
@@ -2833,7 +2853,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.22 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.23 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2843,7 +2863,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 |-------------------------------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; e-postayla kendi kendine kayıt (onaylı, KVKK/koşul onay kutusu), kayıt olan kendi işletmesini kurar; /kvkk ve /kosullar sayfaları; sahip personele kullanıcı adı + geçici şifreyle hesap açar (Ayarlar \> Kullanıcılar) |
 | İlk kurulum sihirbazı         | Çalışıyor | İşletme, konum, faaliyet, süt/tank, yem, kooperatif açılış bakiyesi; adımlar atlanabilir; Ayarlar'dan düzenlenir                                                                                                                                             |
-| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti                                                                                                                                                |
+| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti; kartlar taşınır/gizlenir (Paneli düzenle, 3.23)                                                                                               |
 | Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam veya hayvan bazlı sağım listesi, 3.22), tank, tankı teslim et, grafik; hayvan kartında ineğin sütü                                                                                                                              |
 | Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                                                                                                                                                                      |
 | Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                                                                                                                                                                         |
@@ -2881,7 +2901,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **12.** 20261213000001_gelismis_ayar.sql – gelişmiş ayarlar: görev atama aç/kapa, iş bitince fotoğraf (gorev-foto alanı), fotoğraflı görev tamamlama
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; bundan sonraki her yeni dosya işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 28 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8). Birim testleri (vitest): 52.
+- **13.** 20261214000001_panel_duzen.sql – Ana Panel düzeninin kullanıcının hesabında saklanması (user_preferences.panel_duzen) ve tema listesinin güncellenmesi (Sürüm 3.23)
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) işletme sahibince SQL Editor'de çalıştırılmalıdır (çalıştırılmadan düzen yalnız cihazda saklanır) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 29 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7). Birim testleri (vitest): 55.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2909,9 +2931,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.22 KAPSAM KORUMA KURALI
+# SÜRÜM 3.23 KAPSAM KORUMA KURALI
 
-Sürüm 3.22, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.22 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.23, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.23 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

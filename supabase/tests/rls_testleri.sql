@@ -476,6 +476,29 @@ do $$ begin
   insert into _sonuc values (28, 'Hayvan bazlı süt: personel ölçüm girer/düzeltir, ölçülmedi boş tutulur; ileri tarih, eksi litre ve başka işletme reddedilir', 'geçti');
 end $$;
 
+-- 29: panel düzeni – her kullanıcı yalnız kendi düzenini yazar/okur; düzen nesne olmalı
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  insert into public.user_preferences (user_id, panel_duzen) values (auth.uid(), '{"masa":{"kolonlar":[["hava"],[],["rakamlar"]],"gizli":["inek"]}}')
+    on conflict (user_id) do update set panel_duzen = excluded.panel_duzen;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare n int; begin
+  insert into public.user_preferences (user_id, panel_duzen) values (auth.uid(), '{"tel":{"kolonlar":[["isler"]],"gizli":[]}}')
+    on conflict (user_id) do update set panel_duzen = excluded.panel_duzen;
+  if (select count(*) from public.user_preferences) <> 1 then raise exception 'T29 başkasının düzenini gördü'; end if;
+  update public.user_preferences set panel_duzen = '{}' where user_id = '00000000-0000-0000-0000-0000000000a1';
+  get diagnostics n = row_count; if n > 0 then raise exception 'T29 başkasının düzenini değiştirdi'; end if;
+  begin insert into public.user_preferences (user_id, panel_duzen) values ('00000000-0000-0000-0000-0000000000a1', '{}');
+    raise exception 'T29 başkası adına satır ekledi'; exception when insufficient_privilege or unique_violation then null; end;
+  begin update public.user_preferences set panel_duzen = '[1,2]' where user_id = auth.uid(); raise exception 'T29 dizi kabul edildi'; exception when check_violation then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if (select panel_duzen->'masa'->'gizli'->>0 from public.user_preferences where user_id = auth.uid()) <> 'inek' then raise exception 'T29 düzen bozuldu'; end if;
+  insert into _sonuc values (29, 'Panel düzeni: kullanıcı yalnız kendi düzenini okur/yazar; geçersiz biçim reddedilir', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

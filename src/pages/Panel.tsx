@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { PanelDuzeni } from '../components/PanelDuzeni';
+import type { KartId } from '../domain/panelDuzen';
 import { useNavigate } from 'react-router-dom';
 import { BugunkuIsler } from './Gorevler';
 import { HavaKarti } from '../components/HavaKarti';
@@ -95,10 +97,8 @@ export function Panel() {
       </Card>
   );
 
-  const icerik = (
-    <>
-      <div className="kolonlar">
-      <div className="kolon">
+  const kartlar: Record<KartId, ReactNode> = {
+    karsilama: (
       <section className="hero">
         {ust}
         <div>
@@ -114,24 +114,19 @@ export function Panel() {
           <button onClick={() => nav('/hayvanlar')}><span>Aktif hayvan</span><b className="num">{aktif.length}</b></button>
         </div>
       </section>
-      {!pano && <HavaKarti />}
-
+    ),
+    hizli: (
       <nav className="qa" aria-label="Hızlı işlemler">
         <button onClick={() => nav('/sut?ekle=1')}><span className="qai g"><Milk aria-hidden /></span>Süt gir</button>
         <button onClick={() => nav('/yem?ekle=1')}><span className="qai e"><Wheat aria-hidden /></span>Yem gir</button>
         <button onClick={() => nav('/fiyat?ekle=')}><span className="qai b"><Tag aria-hidden /></span>Fiyat gir</button>
         <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>
       </nav>
-      <BugunkuIsler />
-      </div>
-
-      <div className="kolon">
-      {pano ? <HavaKarti /> : rakamlar}
-      </div>
-      </div>
-
-      <div className={finansGorur ? 'kolonlar' : ''} style={finansGorur ? undefined : { display: 'contents' }}>
-      <div className="kolon">
+    ),
+    isler: <BugunkuIsler />,
+    hava: <HavaKarti />,
+    rakamlar,
+    sut: (
       <Card title="Süt" icon={Milk} right={<Segmented label="Süt grafiği dönemi" value={donem} onChange={(v) => { setDonem(v); store.set('sutDonem', v); }} options={[{ v: 'Haftalık', l: 'Haftalık' }, { v: 'Aylık', l: 'Aylık' }, { v: 'Yıllık', l: 'Yıllık' }]} />}>
         <div className="muted" style={{ margin: '-4px 0 8px' }}>{s.baslik}</div>
         <div className="summary-row num">
@@ -148,9 +143,8 @@ export function Panel() {
           ))}
         </div>
       </Card>
-      </div>
-
-      {finansGorur && <div className="kolon"><Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
+    ),
+    karne: finansGorur ? (<Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
         {satir('Önceki aydan devreden', gecen.dev + gecen.acilis)}
         {satir('Teslim edilen süt', gecen.sut, nf(gecen.sutKg) + ' kg')}
         {satir('Alınan yem', gecen.yem, nf(gecen.yemTorba) + ' torba')}
@@ -158,10 +152,8 @@ export function Panel() {
         {satir('Ayın net sonucu', gecen.ayNet, 'süt − yem − kesinti')}
         {satir('Tahsilat ve ödemeler', gecen.para)}
         <div className="krow total"><span>{sonrakiAy} ayına devreden</span><b className="num" style={{ color: gecen.son >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{tlSigned(gecen.son)}</b></div>
-      </Card></div>}
-      </div>
-
-      <div className="dash-grid">
+      </Card>) : null,
+    dagilim: (
         <Card title="Hayvan dağılımı" icon={ChartPie}>
           <div className="pie-wrap">
             <div className="pie-box"><Donut etiket="Kategoriye göre aktif hayvan" dilimler={kats} onSec={(i) => nav('/hayvanlar?f=' + encodeURIComponent(kats[i].ad))} /><div className="pie-center"><div><b className="num">{aktif.length}</b><br /><span>aktif hayvan</span></div></div></div>
@@ -170,6 +162,8 @@ export function Panel() {
             ))}</div>
           </div>
         </Card>
+    ),
+    inek: (
         <Card title="İnek durumu" icon={Heart}>
           <div className="pie-wrap">
             <div className="pie-box"><Donut etiket="İnek ve düvelerin üreme durumu" dilimler={uremeDilim} onSec={(i) => nav('/hayvanlar?f=' + encodeURIComponent(uremeDilim[i].ad))} /><div className="pie-center"><div><b className="num">{uremeDilim.reduce((a, x) => a + x.deger, 0)}</b><br /><span>inek + düve</span></div></div></div>
@@ -178,14 +172,8 @@ export function Panel() {
             ))}</div>
           </div>
         </Card>
-      </div>
-    </>
-  );
-  if (!pano) return icerik;
-  return (
-    <div className="pano">
-      <div className="pano-ana">{icerik}</div>
-      <aside className="pano-yan" aria-label="Güncel rakamlar">{rakamlar}</aside>
-    </div>
-  );
+    ),
+  };
+
+  return <PanelDuzeni kartlar={kartlar} tur={genis ? (pano ? 'pano' : 'masa') : 'tel'} kullanici={veri.kaynak === 'supabase' ? veri.benId : undefined} />;
 }

@@ -1,0 +1,36 @@
+// Ana panel düzeni: kart taşıma (sürükle-bırak, oklar), sütun değiştirme, gizleme, kalıcılık (deneme modu). Kullanım: node tests/e2e/paneldz.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1600,height:2000},deviceScaleFactor:1});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+const kol=async(i)=>p.locator(`.pd-kol[data-kolon="${i}"] > [data-kart]`).evaluateAll(e=>e.map(x=>x.dataset.kart));
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
+await t('Varsayılan bilgisayar düzeni: iki sütun, düzenle düğmesi',async()=>{await p.locator('.pd .pd-kol').first().waitFor();if(await p.locator('.pd-kol').count()!==2)throw new Error('sütun sayısı');
+  await p.getByRole('button',{name:'Paneli düzenle'}).click();await p.getByRole('region',{name:'Panel düzenleme'}).waitFor();if(await p.locator('.pd-kol').count()!==3)throw new Error('düzenlemede 3 sütun yok')});
+await t('Sürükle-bırak: Güncel rakamlar sağ sütuna, Süt grafiği en üste',async()=>{
+  await p.locator('[data-kart="rakamlar"] .pk-arac').dragTo(p.locator('.pd-kol[data-kolon="2"]'));
+  if((await kol(2)).join()!=='rakamlar')throw new Error('sağ: '+(await kol(2)));
+  await p.locator('[data-kart="sut"] .pk-arac').dragTo(p.locator('[data-kart="karsilama"] .pk-arac'),{targetPosition:{x:20,y:5}});
+  if((await kol(0))[0]!=='sut')throw new Error('sol: '+(await kol(0)))});
+await t('Oklarla taşı ve gizle; ekran görüntüsü',async()=>{await p.getByRole('button',{name:'İnek durumu: sola taşı'}).click();
+  if(!(await kol(0)).includes('inek'))throw new Error('sola taşınmadı');
+  await p.getByRole('button',{name:'Hava durumu: gizle'}).click();await p.locator('[data-kart="hava"].pk-gizli').waitFor();
+  await p.screenshot({path:S+'/paneldz-duzenle.png'})});
+await t('Kaydet → düzen uygulanır, gizli kart görünmez, sağ sütun dar',async()=>{await p.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Panel düzeni bu cihazda kaydedildi').waitFor();
+  if(await p.getByText('Hava durumu şu an alınamadı').count())throw new Error('hava görünüyor');if(await p.locator('.pd-kol').count()!==3)throw new Error('sağ sütun yok');
+  const r=await p.locator('.pd-sag').boundingBox();if(r.width>330)throw new Error('sağ sütun geniş '+r.width);
+  await p.waitForTimeout(300);await p.screenshot({path:S+'/paneldz.png'})});
+await t('Sayfa yenilenince düzen korunur (bu cihaz)',async()=>{await p.reload();await p.getByText('Örnek verilerle incele').click().catch(()=>{});await p.waitForTimeout(800);
+  await p.locator('.pd-sag').waitFor();if((await p.locator('.pd-kol[data-kolon="0"] > *').first().innerText()).indexOf('Süt')<0)throw new Error('sıra korunmadı')});
+await t('Telefonda ayrı düzen: ▲ ile taşı, kaydet; bilgisayar düzeni bozulmaz',async()=>{await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);
+  if(await p.locator('.pd').count())throw new Error('telefonda sütun');await p.getByRole('button',{name:'Paneli düzenle'}).click();
+  await p.getByRole('button',{name:'Hızlı işlemler: yukarı taşı'}).click();await p.getByRole('button',{name:'Hızlı işlemler: yukarı taşı'}).click();
+  const ilk=await p.locator('[data-kart]').first().getAttribute('data-kart');if(ilk!=='hizli')throw new Error('ilk '+ilk);
+  await p.getByRole('button',{name:'Kaydet'}).click();await p.waitForTimeout(300);
+  const nav=await p.locator('nav.qa').boundingBox(),hero=await p.locator('.hero').boundingBox();if(!(nav.y<hero.y))throw new Error('hızlı işlemler üstte değil');
+  await p.screenshot({path:S+'/paneldz-tel.png'});
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w);
+  await p.setViewportSize({width:1600,height:1000});await p.waitForTimeout(300);if(await p.getByText('Hava durumu şu an alınamadı').count())throw new Error('masa düzeni değişti')});
+await t('İlk hâline döndür',async()=>{await p.getByRole('button',{name:'Paneli düzenle'}).click();await p.getByRole('button',{name:'İlk hâline döndür'}).click();await p.getByRole('button',{name:'Kaydet'}).click();
+  await p.getByText('Hava durumu şu an alınamadı').waitFor();if(await p.locator('.pd-kol').count()!==2)throw new Error('sütun')});
+console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();
