@@ -943,3 +943,16 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 @media (max-width:420px){.ssira li{grid-template-columns:44px 32px minmax(0,1fr) auto;gap:6px;padding:6px}.ssira img{width:32px;height:32px}.ssira-dug button{width:32px}}
 .fark{font-weight:700}
 .fark.eksi{color:var(--danger)} .fark.arti{color:var(--warn)}
+
+/* ===== Sürüm 3.27: Raporlar ===== */
+.rp-sec{display:flex;flex-direction:column;gap:10px}
+.rp-sec .seg{overflow-x:auto;max-width:100%}
+.rp-sec .seg button{white-space:nowrap;flex:1}
+.rp-kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.rp-kpi>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:var(--bw) solid var(--line);border-radius:12px;background:var(--surface-2)}
+.rp-kpi small{color:var(--text-2);font-size:13px}
+.rp-kpi b{font-size:18px}
+.rp-tablo{overflow-x:auto;margin-top:8px;max-height:440px;overflow-y:auto}
+.rp-tablo td.eksik{color:var(--text-2);font-style:italic}
+@media (max-width:420px){.rp-kpi{grid-template-columns:1fr 1fr}}
+.rp-sec .seg button{padding:0 10px;font-size:14px;min-width:max-content}

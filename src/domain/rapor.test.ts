@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { cariRaporu, hazirAralik, sutRaporu, uremeRaporu } from './rapor';
+import { csvMetni, hucre } from '../lib/csv';
+import type { Hayvan, KoopHareket, SutGun, Teslimat } from './types';
+
+const T = new Date(2026, 11, 4);
+const G = (total: number, sold: number, calf = 0): SutGun => ({ total, sold, calf, ext: 0, ilacli: 0, dokulen: total - sold - calf });
+
+describe('raporlar (Sürüm 3.27)', () => {
+  it('hazır aralıklar', () => {
+    expect(hazirAralik('gecen_ay', T)).toEqual({ bas: new Date(2026, 10, 1), bit: new Date(2026, 10, 30) });
+    expect(hazirAralik('bu_yil', T).bas).toEqual(new Date(2026, 0, 1));
+  });
+  it('süt: kısa aralık günlük, kayıtsız gün sıfır sayılmaz; teslimat aynı güne yazılır', () => {
+    const sut = { '2026-12-01': G(100, 90, 5), '2026-12-03': G(110, 100) };
+    const tes: Teslimat[] = [{ id: '1', d: new Date(2026, 11, 3), teslimKg: 300, kabulKg: 295, bf: 20, tutar: 5900, kgL: 1.03 }];
+    const r = sutRaporu(sut, tes, { bas: new Date(2026, 11, 1), bit: T });
+    expect(r.ayBazli).toBe(false);
+    expect(r.satirlar).toHaveLength(4);
+    expect(r.satirlar[1].gun).toBe(0);
+    expect(r.toplam).toMatchObject({ gun: 2, toplam: 210, satilan: 190, buzagi: 5, kabulKg: 295, tutar: 5900, gunlukOrt: 105 });
+  });
+  it('süt: uzun aralık aylık', () => {
+    const r = sutRaporu({ '2026-10-05': G(100, 100), '2026-12-01': G(50, 50) }, [], hazirAralik('son_3_ay', T));
+    expect(r.ayBazli).toBe(true);
+    expect(r.satirlar.map((s) => [s.anahtar, s.gun])).toEqual([['2026-10', 1], ['2026-12', 1]]);
+  });
+  it('cari: devreden + dönem hareketleri = dönem sonu', () => {
+    const K: KoopHareket[] = [{ id: 1, d: new Date(2026, 9, 1), tur: 'acilis', ac: '', tutar: 1000 }, { id: 2, d: new Date(2026, 11, 2), tur: 'sut', ac: '', tutar: 5900 }, { id: 3, d: new Date(2026, 11, 3), tur: 'yem', ac: '', tutar: -2000 }] as KoopHareket[];
+    expect(cariRaporu(K, hazirAralik('bu_ay', T))).toMatchObject({ devreden: 1000, alacak: 5900, borc: -2000, kapanis: 4900, turlar: { sut: 5900, yem: -2000 } });
+  });
+  it('üreme: gebelik oranı dönemdeki kontrollerden', () => {
+    const a = { id: 'a', kupe: 'K1', isim: '', cins: 'D', dob: new Date(2020, 0, 1), irk: '', yasam: 'Aktif', saglik: 'Sağlıklı', foto: '', isDemo: false, sonDogum: new Date(2026, 3, 1),
+      ureme: { d: 'gebe', t: new Date(2026, 9, 1), n: 2 },
+      olaylar: [{ olay: 'tohumlama', tarih: new Date(2026, 8, 10) }, { olay: 'gebelik_kontrol', tarih: new Date(2026, 9, 20), sonuc: 'gebe_degil' }, { olay: 'tohumlama', tarih: new Date(2026, 9, 1) }, { olay: 'gebelik_kontrol', tarih: new Date(2026, 10, 10), sonuc: 'gebe' }] } as Hayvan;
+    const r = uremeRaporu([a], hazirAralik('son_12_ay', T), T);
+    expect(r).toMatchObject({ tohumlama: 2, tohumlananHayvan: 1, gebe: 1, gebeDegil: 1, gebelikOrani: 50, gebeSayisi: 1, ortTohumlama: 2 });
+  });
+  it('CSV: BOM, noktalı virgül, ondalık virgül, GG.AA.YYYY, tırnak, formül koruması', () => {
+    expect(hucre(12.5)).toBe('12,5');
+    expect(hucre(new Date(2026, 0, 5))).toBe('05.01.2026');
+    expect(hucre('a;b')).toBe('"a;b"');
+    expect(hucre('=SUM(A1)')).toBe("'=SUM(A1)");
+    expect(hucre(null)).toBe('');
+    const m = csvMetni(['Ad', 'Litre'], [['Sarıkız', 14.5]]);
+    expect(m.startsWith('﻿Ad;Litre\r\nSarıkız;14,5')).toBe(true);
+  });
+});

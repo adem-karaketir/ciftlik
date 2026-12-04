@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.26 • 4 Aralık 2026
+Sürüm 3.27 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.26'de değişenler (özet)
+## Sürüm 3 – 3.27'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -105,6 +105,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.25:** **Üreme ve doğum sayfası**: bugün yapılacaklar (gebelik kontrolü tek dokunuş, kızgınlık izleme, doğum, kuruya çıkarma), toplu kızgınlık ve toplu tohumlama, gebelik seviye çubuğu (dolan/kalan ay-gün), boş/tohumlanmış/dinlenmede/genç listeleri, buzağılar; yeni SQL gerekmez (Bölüm 15).
 
 - **Sürüm 3.26:** Hayvan bazlı süt: **sağım sırası** (Ayarlar veya Süt ekle'den, ▲▼ / sıra numarası; SQL: 20261216000001_sagim_sirasi.sql), **ölçüm/tank farkı** (tank sayımı ve teslimat ekranında, ineklere dağıtılmaz), inek kartında **laktasyon eğrisi** ve laktasyon/7 gün/ay toplamları (Bölüm 25.2).
+
+- **Sürüm 3.27:** **Raporlar** sayfası (süt, hayvan, üreme, sağlık, cari, yem; tarih aralığı; Türkçe Excel uyumlu CSV) ve Fiyat listesinde **fiyat geçmişi grafiği** (dana bıçak son 26 hafta, diğerleri 12 ay) (Bölüm 17, 27).
 
 **Sürüm 2'de gelenler:**
 
@@ -1487,6 +1489,26 @@ Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kayde
 
 Raporlarda tarih aralığı, kategori, hayvan ve kullanıcı filtreleri bulunsun. CSV ve Excel dışa aktarma desteklensin. Dışa aktarılan dosyada Türkçe karakterler ve tarih/sayı biçimleri doğru olmalıdır.
 
+> **Sürüm 3.27 – uygulamada yapılan (canlı sitede çalışıyor):** **Raporlar sayfası** (Diğer \> Raporlar, adres /rapor). Yeni veritabanı dosyası gerekmez.
+
+- Üstte rapor seçimi (Süt, Hayvan, Üreme, Sağlık, Cari, Yem) ve tarih aralığı (Bu ay, Geçen ay, Son 3 ay, Bu yıl, Son 12 ay, Tarih seç). Her raporda özet kutuları, tablo ve **CSV indir**.
+
+- **CSV biçimi:** Türkçe Excel'in doğrudan açacağı şekilde UTF-8 (BOM), ";" ayırıcı, ondalık virgül, tarih GG.AA.YYYY; "=" ile başlayan metin formül olarak çalışmasın diye korunur. Dosya adı agrovia\_\<rapor\>\_\<başlangıç\>\_\<bitiş\>.csv.
+
+- **Süt:** 62 günden kısa aralıkta günlük, uzunda aylık; üretim, tanka/satışa, buzağıya, ev/harici, dökülen, ilaçlı, teslim ve kabul kg, teslimat tutarı (personel tutarı görmez); yığılmış sütun grafiği. Kaydı olmayan gün sıfır sayılmaz, "kayıt yok" yazılır ve ortalamaya katılmaz.
+
+- **Hayvan:** aktif sayı, sağmal/kuru, dönemde doğan, satılan/kesilen/ölen; kategori × cinsiyet tablosu; dönemdeki çıkışlar. CSV'de arşiv dahil tüm hayvanlar.
+
+- **Üreme:** dönemdeki kızgınlık, tohumlama (kaç hayvan), gebelik oranı (kontrollerde gebe çıkan oranı), doğum/yavru atma; şu an gebe/boş, gebelik başına tohumlama, ortalama boş gün, sorunlu; 30 gün içinde beklenen doğumlar. CSV: dönemdeki tüm üreme olayları.
+
+- **Sağlık:** yapılan aşı ve tedavi sayısı; her aşı türü için uygun/gecikti/hiç yapılmadı tablosu; dönemdeki aşılar ve tedaviler. CSV: aşı ve tedavi kayıtları.
+
+- **Cari** (yalnız sahip/yönetici): devreden bakiye, dönemde alacak (+) ve borç (−), dönem sonu bakiye, hareket türüne göre toplam. CSV: devreden, hareketler, dönem sonu.
+
+- **Yem:** her yem için dönemde alım, tüketim, fire ve şu anki stok (kg).
+
+- Henüz yapılmayanlar (gereksinim duruyor): Excel (.xlsx) çıktısı, hayvan ve kullanıcı filtresi, gelir-gider/nakit akışı ve net sonuç, hayvan başı kârlılık, besi performansı, litre başına yem maliyeti, buzağı kayıp raporu.
+
 # 18. BİLDİRİMLER
 
 - Uygulama içi bildirim merkezi bulunsun.
@@ -2297,6 +2319,8 @@ Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **D
 
 - Fiyat listesindeki dana kartında "Bölge: Ege Bölgesi (işletme konumunuz: İzmir)" biçiminde hangi bölgenin fiyatı olduğu yazar; kayıt notunda da bölge adı bulunur.
 
+> **Sürüm 3.27 – uygulamada yapılan (canlı sitede çalışıyor):** **Fiyat geçmişi grafiği:** Fiyat listesinde her kalemin kartında basamaklı grafik (fiyat bir sonraki değişikliğe kadar geçerli). **Dana bıçak** için son 26 hafta (UKON haftalık tablo), diğerleri için son 12 ay. Deneme modunda dana bıçak için önceki haftalar "Örnek haftalık fiyat" notuyla eklenir; son satır UKON'dan doğrulanmış değerdir.
+
 # 28. HAYVAN MALİYET VE PERFORMANS ANALİZİ (YAŞAM BOYU)
 
 > **Birleştirme:** Bu bölüm ile Bölüm 11.5 tek sekmedir: hayvan kartında "Maliyet ve Performans". Dönem seçici: Bu ay \| Bu yıl \| Yaşam boyu. Sınırlı personel bu sekmeyi göremez.
@@ -2907,7 +2931,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.26 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.27 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2921,7 +2945,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam veya hayvan bazlı sağım listesi, 3.22), tank, tankı teslim et, grafik; hayvan kartında ineğin sütü                                                                                                                              |
 | Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                                                                                                                                                                      |
 | Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                                                                                                                                                                         |
-| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                                                                                                                                                                           |
+| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir; fiyat geçmişi grafiği (dana bıçak haftalık, 3.27)                                                                                                                                                                        |
 | Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                                                                                                                                                                          |
 | Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                                                                                                      |
 | Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Yeşil Vadi – Geniş (bilgisayarda geniş panel, 3.21), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                     |
@@ -2930,6 +2954,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                      |
 | Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                            |
 | Üreme ve doğum                | Çalışıyor | Bugün yapılacaklar, toplu kızgınlık/tohumlama, gebelik çubuğu, boş/tohum listeleri, buzağılar (3.25, Diğer menüsü)                                                                                                                                           |
+| Raporlar                      | Çalışıyor | Süt, hayvan, üreme, sağlık, cari, yem raporları; tarih aralığı; CSV (3.27, Diğer menüsü)                                                                                                                                                                     |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -2963,7 +2988,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **15.** 20261216000001_sagim_sirasi.sql – hayvan bazlı süt girişinde sağım sırası (farm_settings.sagim_sirasi) (Sürüm 3.26)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) 14. dosya 20261215000001_asi.sql (Sürüm 3.24) ve 15. dosya 20261216000001_sagim_sirasi.sql (Sürüm 3.26) işletme sahibince SQL Editor'de sırayla çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 31 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6). Birim testleri (vitest): 67.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) 14. dosya 20261215000001_asi.sql (Sürüm 3.24) ve 15. dosya 20261216000001_sagim_sirasi.sql (Sürüm 3.26) işletme sahibince SQL Editor'de sırayla çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 31 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar ve fiyat grafiği (9). Birim testleri (vitest): 73.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2971,11 +2996,11 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **2.** Personel hesapları (kullanıcı adı + şifre) – Sürüm 3.13'te yapıldı; işletme sahibi gerçek bir personel hesabıyla denedi, çalışıyor (çevrimiçi durumu da görünüyor).
 
-- **3.** UKON dana bıçak fiyatının otomatik çekilmesi – Sürüm 3.19'da yapıldı (Vercel sunucu fonksiyonu); bölge Sürüm 3.20'den beri işletme konumundan gelir; kalan: haftalık fiyat grafiği (Bölüm 27).
+- **3.** UKON dana bıçak fiyatının otomatik çekilmesi – Sürüm 3.19'da yapıldı (Vercel sunucu fonksiyonu); bölge Sürüm 3.20'den beri işletme konumundan gelir; haftalık fiyat grafiği Sürüm 3.27'de yapıldı.
 
 - **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
 
-- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; kalan: haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt raporları (Bölüm 25.2). Aşı/ilaç sayfası Sürüm 3.24'te yapıldı. Üreme ve doğum sayfası Sürüm 3.25'te yapıldı. Sıradaki büyük iş: raporlar.
+- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; kalan: haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt raporları (Bölüm 25.2). Aşı/ilaç sayfası Sürüm 3.24'te yapıldı. Üreme ve doğum sayfası Sürüm 3.25'te, raporlar Sürüm 3.27'de yapıldı (Excel ve kârlılık raporları kaldı).
 
 - **6.** Özel alan adı.
 
@@ -2991,9 +3016,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.26 KAPSAM KORUMA KURALI
+# SÜRÜM 3.27 KAPSAM KORUMA KURALI
 
-Sürüm 3.26, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.26 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.27, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.27 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

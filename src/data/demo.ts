@@ -75,7 +75,9 @@ export const DEMO_FIYAT: Record<FiyatKod, FiyatKaydi[]> = { sut: [], sutyem: [],
     DEMO_FIYAT[k] = L.filter((e, i) => i === 0 || e.p !== L[i - 1].p);
   });
   const not = 'UKON haftalık tablo, İç Anadolu Bölgesi, 26.11.2026 (doğrulandı; peşin, %2 fire hariç)';
-  DEMO_FIYAT.dana = [{ d: new Date(2026, 10, 26), p: 594.5, not }];
+  // Önceki haftalar örnektir (grafik görünsün diye); son satır UKON'dan doğrulanmış değerdir
+  const once = [568, 568, 572, 575, 575, 579, 582, 586, 586, 590, 592];
+  DEMO_FIYAT.dana = [...once.map((p, i) => ({ d: new Date(2026, 10, 26 - 7 * (once.length - i)), p, not: 'Örnek haftalık fiyat' })), { d: new Date(2026, 10, 26), p: 594.5, not }];
 })();
 
 /** Yem kartları ve örnek grup rasyonları (kg/baş/gün; tavsiye değildir) */

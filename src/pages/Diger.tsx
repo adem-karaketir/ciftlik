@@ -13,7 +13,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['besi', 'Besi', 'Tartım ve kilo artışı', Scale, 'earth', 'Aşama 2'],
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],
   ['islem-gecmisi', 'İşlem geçmişi', 'Kim, ne zaman, ne yaptı (yalnız sahip)', History, 'earth', null],
-  ['rapor', 'Raporlar', 'Süt, finans, üreme raporları', ChartColumn, '', 'Aşama 1C'],
+  ['rapor', 'Raporlar', 'Süt, hayvan, üreme, sağlık, cari, yem • CSV', ChartColumn, '', null],
   ['yardim', 'Yardım', 'Kısa anlatımlar ve sözlük', CircleHelp, 'earth', 'Aşama 2'],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],
 ];

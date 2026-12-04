@@ -1,0 +1,27 @@
+// Raporlar ve fiyat grafiği (deneme modu): rapor türleri, tarih aralığı, CSV indirme, UKON haftalık grafik. Kullanım: node tests/e2e/rapor.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const fs=require('fs');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,acceptDownloads:true});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
+const kpi=(ad)=>p.locator('.rp-kpi > div',{hasText:ad}).locator('b');
+await t('Diğer > Raporlar; süt raporu son 3 ay aylık',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Raporlar'}).click();await p.waitForURL('**/rapor');
+  await p.getByRole('heading',{name:'Süt üretimi, kullanım ve teslimat'}).waitFor();if(!/L$/.test(await kpi('Toplam üretim').innerText()))throw new Error('kpi');
+  await p.locator('.rp-tablo th',{hasText:'Ay'}).first().waitFor();await p.getByRole('img',{name:'Seçilen aralıkta süt üretimi'}).waitFor();await p.screenshot({path:S+'/rapor-sut.png',fullPage:true})});
+await t('Bu ay seçilince günlük olur',async()=>{await p.getByRole('button',{name:'Bu ay',exact:true}).click();await p.locator('.rp-tablo th',{hasText:'Tarih'}).waitFor()});
+await t('Süt CSV: Türkçe Excel biçimi',async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV indir'}).click()]);
+  const f=await dl.path();const m=fs.readFileSync(f,'utf8');if(!dl.suggestedFilename().startsWith('agrovia_sut_'))throw new Error(dl.suggestedFilename());
+  if(m.charCodeAt(0)!==0xFEFF)throw new Error('BOM yok');if(!m.includes('Tarih;Kayıtlı gün;Üretim (L)'))throw new Error('başlık '+m.slice(0,80));if(!/\d{2}\.12\.\d{4};1;\d+(,\d)?;/.test(m))throw new Error('satır '+m.split('\r\n')[1])});
+await t('Hayvan raporu: kategoriler ve CSV',async()=>{await p.getByRole('button',{name:'Hayvan',exact:true}).click();await p.getByRole('heading',{name:'Hayvan envanteri ve çıkışlar'}).waitFor();
+  if(+(await kpi('Aktif hayvan').innerText())<20)throw new Error('aktif');await p.locator('.rp-tablo td',{hasText:'İnek'}).waitFor();
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV indir'}).click()]);const m=fs.readFileSync(await dl.path(),'utf8');if(!m.includes('Sarıkız'))throw new Error('Sarıkız yok')});
+await t('Üreme raporu: şu an gebe sayısı ve yaklaşan doğum',async()=>{await p.getByRole('button',{name:'Üreme',exact:true}).click();await p.getByRole('heading',{name:'Üreme raporu'}).waitFor();
+  if(+(await kpi('Şu an gebe / boş').innerText()).split(' / ')[0]<5)throw new Error('gebe');await p.locator('.grow',{hasText:'Papatya'}).waitFor()});
+await t('Sağlık raporu: aşı eksikleri tablosu',async()=>{await p.getByRole('button',{name:'Sağlık',exact:true}).click();await p.getByRole('heading',{name:/Sağlık: aşılar/}).waitFor();await p.locator('.rp-tablo td',{hasText:'Şap'}).waitFor()});
+await t('Cari raporu: dönem sonu bakiye',async()=>{await p.getByRole('button',{name:'Cari',exact:true}).click();await p.getByRole('heading',{name:'Kooperatif cari özeti'}).waitFor();await kpi('Dönem sonu bakiye').waitFor()});
+await t('Yem raporu ve özel tarih aralığı',async()=>{await p.getByRole('button',{name:'Yem',exact:true}).click();await p.getByRole('heading',{name:/Yem alım/}).waitFor();
+  await p.getByRole('button',{name:'Tarih seç'}).click();await p.getByLabel('Başlangıç').waitFor();const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
+await t('Fiyat listesinde dana bıçak haftalık grafiği',async()=>{await p.goto('http://localhost:5199/fiyat');const k=p.locator('.card',{hasText:'Dana bıçak'});
+  await k.getByRole('img',{name:'Dana bıçak fiyat geçmişi'}).waitFor();await k.getByText('Son 26 hafta (UKON haftalık tablo)').waitFor();await p.locator('.card',{hasText:'Süt'}).first().getByRole('img',{name:/fiyat geçmişi/}).waitFor();
+  await k.screenshot({path:S+'/fiyat-grafik.png'})});
+console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

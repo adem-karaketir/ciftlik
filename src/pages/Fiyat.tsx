@@ -5,10 +5,11 @@ import { Check, CircleAlert, Plus, Tag } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { FIYAT_KALEMLERI, fiyatOzet } from '../domain/fiyat';
-import { diffDays, fmtD, fmtDs, nf, today } from '../lib/format';
+import { addDays, diffDays, fmtD, fmtDs, nf, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Card, Note } from '../components/ui';
+import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
 import type { FiyatKod } from '../domain/types';
 
@@ -27,6 +28,21 @@ export function Fiyat() {
   }, [sp]);
 
   const bolge = fiyatBolgesi(veri.isletme.konum, veri.isletme.ayar.ukonBolge);
+  /** Fiyat geçmişi grafiği: dana bıçakta haftalık (son 26 hafta), diğerlerinde son 12 ay; fiyat bir sonraki değişikliğe kadar geçerli sayılır (basamak) */
+  const grafik = (kod: FiyatKod) => {
+    const L = veri.fiyatlar[kod].filter((e) => e.d <= T);
+    if (L.length < 2) return null;
+    const haftalik = kod === 'dana', n = haftalik ? 26 : 12;
+    const noktalar = Array.from({ length: n }, (_, i) => (haftalik ? addDays(T, -7 * (n - 1 - i)) : new Date(T.getFullYear(), T.getMonth() - (n - 1 - i) + 1, 0) < T ? new Date(T.getFullYear(), T.getMonth() - (n - 1 - i) + 1, 0) : T));
+    const deger = noktalar.map((d) => { let p: number | null = null; for (const e of L) if (e.d <= d) p = e.p; return p; });
+    const ilk = deger.findIndex((v) => v != null);
+    if (ilk < 0 || deger.length - ilk < 2) return null;
+    const N = noktalar.slice(ilk), D = deger.slice(ilk);
+    return <div style={{ marginTop: 8 }}><XYChart etiket={`${FIYAT_KALEMLERI.find((x) => x.kod === kod)!.ad} fiyat geçmişi`} xEtiketleri={N.map((d) => (haftalik ? fmtDs(d) : d.toLocaleDateString('tr-TR', { month: 'short' })))}
+      yBicim={(v) => '₺' + nf(v)} yukseklik={150} seriler={[{ ad: 'Fiyat', renk: kod === 'dana' ? '--earth' : '--s-total', veri: D, basamak: true }]}
+      ipucu={(i) => <><b>{haftalik ? `${fmtDs(N[i])} haftası` : N[i].toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}</b><br />₺{nf(D[i]!, 2)}</>} />
+      <small className="muted">{haftalik ? 'Son 26 hafta (UKON haftalık tablo)' : 'Son 12 ay'}</small></div>;
+  };
   return (
     <>
       <SayfaBanner foto="fiyat" baslik="Fiyat listesi" alt="Süt, yem ve dana bıçak fiyatları">
@@ -46,6 +62,7 @@ export function Fiyat() {
                   <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}><b>Bölge: {bolge.bolge}</b> {bolge.konumdan ? `(işletme konumunuz: ${veri.isletme.konum?.il})` : <>– işletme konumu girilmediği için varsayılan. {yonetici && <Link to="/ayarlar?isletme=1">Konum gir</Link>}</>}</p>
                   {diffDays(o.tarih, T) > 10 && <Note ton="warn" icon={CircleAlert}>Son alınan veri: {fmtDs(o.tarih)}. UKON'da daha yeni tablo bulunamadı.</Note>}
                 </>}
+                {grafik(k.kod)}
                 {gecmis.length > 1 && <div className="glist" style={{ marginTop: 8 }}>
                   {gecmis.map((e) => (
                     <div key={e.d.getTime()} className="grow statik"><span className="g1"><b className="num">{fmtDs(e.d)}</b><small>{e.d.getFullYear()}</small></span>
