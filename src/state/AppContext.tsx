@@ -4,8 +4,6 @@ import { oturumKaliciAyarla, supabase } from '../lib/supabase';
 
 export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
-export type SutMod = 'tank' | 'hayvan';
-export type YemMod = 'grup' | 'hayvan';
 export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: string }
 
 /** Ürün (platform) markası — Bölüm 40.1: platform düzeyinde, işletme sahibi değiştirmez. */
@@ -23,7 +21,6 @@ interface AppState {
   setIsletmeAdi: (b: string) => void; isletmeAdiniYukle: (b: string) => void;
   skin: Skin; setSkin: (s: Skin) => void;
   yazi: YaziBoyutu; setYazi: (y: YaziBoyutu) => void;
-  sutMod: SutMod; yemMod: YemMod; setMod: (alan: 'sut' | 'yem', v: string) => void;
   gecmis: AyarDegisikligi[];
   /** Kayıtlı oturum kontrol edildi mi (sayfa ilk açılırken) */
   oturumHazir: boolean;
@@ -42,8 +39,6 @@ const Ctx = createContext<AppState | null>(null);
 export const useApp = () => { const c = useContext(Ctx); if (!c) throw new Error('AppProvider eksik'); return c; };
 
 const DEMO_OTURUM = 'agrovia_demo_oturum';
-const SUT_AD = { tank: 'Tank bazlı', hayvan: 'Hayvan bazlı' } as Record<string, string>;
-const YEM_AD = { grup: 'Grup bazlı', hayvan: 'Hayvan bazlı' } as Record<string, string>;
 // Davet / şifre sıfırlama bağlantısı adres çubuğunda "type=invite" veya "type=recovery" taşır; Supabase istemcisi okumadan önce yakalanır.
 const GELIS = typeof window !== 'undefined' && /type=(invite|recovery)/.test(window.location.hash + window.location.search);
 
@@ -51,8 +46,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isletmeAdi, setI] = useState(() => store.get('farmName', 'Yeşilova Çiftliği'));
   const [skin, setSkinS] = useState<Skin>(() => store.get('skin', 'vadi'));
   const [yazi, setYaziS] = useState<YaziBoyutu>(() => store.get('yazi', 'normal'));
-  const [sutMod, setSut] = useState<SutMod>(() => store.get('sutMod', 'tank'));
-  const [yemMod, setYem] = useState<YemMod>(() => store.get('yemMod', 'grup'));
   const [gecmis, setGecmis] = useState<AyarDegisikligi[]>([]);
   const [oturumHazir, setHazir] = useState(!supabase);
   const [sifreGerekli, setSifreGerekli] = useState(GELIS);
@@ -104,11 +97,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     isletmeAdiniYukle: (b) => { setI(b); store.set('farmName', b); },
     skin, setSkin: (s) => { setSkinS(s); store.set('skin', s); },
     yazi, setYazi: (y) => { setYaziS(y); store.set('yazi', y); },
-    sutMod, yemMod,
-    setMod: (alan, v) => {
-      if (alan === 'sut') { kayit('Süt takip yöntemi', SUT_AD[sutMod], SUT_AD[v]); setSut(v as SutMod); store.set('sutMod', v); }
-      else { kayit('Yem takip yöntemi', YEM_AD[yemMod], YEM_AD[v]); setYem(v as YemMod); store.set('yemMod', v); }
-    },
     gecmis, oturumHazir, oturum, sifreGerekli,
     girisYap: async (eposta, sifre, kalici) => {
       if (!supabase) {
@@ -166,6 +154,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     demoGiris: () => { const o = { eposta: 'ornek@agrovia', demo: true }; setOturum(o); try { sessionStorage.setItem(DEMO_OTURUM, JSON.stringify(o)); } catch { /* yok say */ } },
     cikisYap: () => { void supabase?.auth.signOut(); setOturum(null); try { sessionStorage.removeItem(DEMO_OTURUM); } catch { /* yok say */ } },
     toast, aktifToast, toastKapat: () => setToast(null),
-  }), [isletmeAdi, skin, yazi, sutMod, yemMod, gecmis, oturumHazir, oturum, sifreGerekli, aktifToast, kayit, toast]);
+  }), [isletmeAdi, skin, yazi, gecmis, oturumHazir, oturum, sifreGerekli, aktifToast, kayit, toast]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

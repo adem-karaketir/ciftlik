@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.17 • 4 Aralık 2026
+Sürüm 3.18 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.17'de değişenler (özet)
+## Sürüm 3 – 3.18'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -87,6 +87,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.16:** **Otomatik hatırlatmalar**: doğuma hazırlık, kuruya çıkarma, tekrar kızgınlık ve gebelik kontrolü, kızgınlık takibi, sorunlu hayvan için veteriner, sütten kesme, ilaç bekleme süresinin bitişi ve kritik yem stoğu için kayıtlardan kendiliğinden hatırlatma; yönetici tek dokunuşla görev olarak verir; zil simgesinde sayı (Bölüm 14, 41).
 
 - **Sürüm 3.17:** **İşlem geçmişi** (yalnız sahip): kim, ne zaman, ne yaptı – mevcut denetim kaydından, kişiye göre süzülür. Telefonda açık kalan uygulamada gün değişince veriler kendiliğinden tazelenir (yaş, gebelik günü, hatırlatmalar ertesi gün ilerler); buzağı rozeti "bugün doğdu / N günlük" (Bölüm 7, 20, 41).
+
+- **Sürüm 3.18:** **Gelişmiş ayarlar işletme geneline taşındı:** görev atama aç/kapa, altında "iş bitince fotoğraf" (kapalı / isteğe bağlı / zorunlu); süt ve yem takip yöntemi artık yalnız ayarı değiştiren telefonda değil, işletmedeki herkes için veritabanında saklanır (Bölüm 14, 25, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -1189,6 +1191,16 @@ Aşama 1'de üreme ve sağlık hatırlatmaları kendi modüllerinde ve ana panel
 
 - **Henüz yapılmayan:** aşı takvimi ve kooperatif ödeme hatırlatmaları (ilgili kayıtlar henüz yok), görevi tamamlarken fotoğraf eki, telefona bildirim (push).
 
+> **Sürüm 3.18 – uygulamada yapılan (canlı sitede çalışıyor):** **İş bitince fotoğraf uygulandı** (Gelişmiş ayarlar → Görev atama → İş bitince fotoğraf: Kapalı / İsteğe bağlı / Zorunlu).
+
+- İsteğe bağlıda görev ayrıntısında "Fotoğraf ekle (isteğe bağlı)" düğmesi çıkar; telefonda kamera veya galeri açılır, fotoğraf önizlenir, "Yapıldı" ile birlikte kaydedilir. Listedeki hızlı işaret kutusu fotoğrafsız tamamlar.
+
+- Zorunluda listedeki işaret kutusu doğrudan tamamlamaz, ayrıntıyı açar; fotoğraf seçilmeden "Yapıldı" düğmesi kapalıdır. Kural veritabanında da denetlenir (gorev_tamamla fotoğrafsız çağrıyı reddeder).
+
+- Fotoğraf yüklenmeden önce küçültülür (en çok ~1280 px, JPEG), herkese kapalı "gorev-foto" alanında \<işletme\>/\<görev\>/ klasörüne konur; yalnız işletme üyeleri görür. Tamamlanan işin ayrıntısında fotoğraf görünür, dokununca büyük açılır; listede "Fotoğraf" işareti çıkar. Geri alınan işte fotoğraf bağlantısı kaldırılır.
+
+- Görev atama kapalıysa Görevler sayfası "Hatırlatmalar" adını alır ve yalnız otomatik hatırlatmaları gösterir; Diğer menüsünde ve ana sayfada da öyle görünür.
+
 # 15. ÜREME, DOĞUM VE BUZAĞI
 
 > Bu modül Aşama 1'dedir. Aşağıdaki gün sayıları varsayılandır ve Ayarlar \> Üreme bölümünden işletme bazında değiştirilebilir. Uygulama veteriner muayenesinin ve tohumlama teknisyeninin değerlendirmesinin yerine geçmez; yalnızca kayıt, hesaplama ve hatırlatma sağlar.
@@ -2022,6 +2034,16 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 - Mod değişiklikleri denetim kaydında ve configuration_history tablosunda saklanır ve Ayarlar ekranında "Değişiklik geçmişi" olarak listelenir. Raporlar, kapsadıkları tarihte geçerli takip modunu başlıkta belirtir.
 
+> **Sürüm 3.18 – uygulamada yapılan (canlı sitede çalışıyor):** **Gelişmiş ayarlar işletme geneli oldu ve yeni ayarlar eklendi.** Önceki sürümlerde süt ve yem takip yöntemi yalnız ayarı değiştiren cihazın tarayıcısında saklanıyordu (başka kullanıcı ve telefon görmüyordu); artık farm_settings tablosundaki sut_takip / yem_takip alanlarından okunur ve oraya yazılır. Değişikliği yalnız sahip ve yönetici yapar; personel görür ama değiştiremez.
+
+- **Görev atama** (gorev_acik) bir gelişmiş ayardır. Var olan işletmelerde açık kalır, yeni kurulan işletmelerde kapalı başlar. Açıkken altında **İş bitince fotoğraf** (gorev_foto: kapalı / isteğe bağlı / zorunlu) seçilir (Bölüm 14).
+
+- **Hayvan bazlı süt girişi** de bu bölümdeki süt takip yöntemi ayarıyla açılır (25.2). Ayar çalışıyor; giriş ekranının kendisi sıradaki işlerdendir (Bölüm 41.3); seçiliyken Süt ekle ekranı bunu bildirir.
+
+- Ayar değişiklikleri ayrı configuration_history tablosu yerine genel denetim kaydına (audit_log) yazılır ve İşlem geçmişinde "Görev atama kapatıldı", "İş bitince fotoğraf: zorunlu", "Süt takibi: hayvan bazlı" gibi görünür (Bölüm 20). Önceki sürümdeki cihaz içi değişiklik listesi kaldırıldı.
+
+- Veritabanı: 20261213000001_gelismis_ayar.sql (yeni alanlar, gorev-foto alanı ve izinleri, fotoğraflı gorev_tamamla). Test 27.
+
 # 26. YEM STOK, RASYON, TÜKETİM TAHMİNİ VE SİPARİŞ ZAMANI
 
 Bu bölüm 13. bölümdeki yem stok ve rasyon kurallarını genişletir; 13. bölümdeki çuval/kg dönüşümü, satın alma, iade, fire ve stok hareketleri ile 23.3'teki torba fiyatıyla alım korunur.
@@ -2743,7 +2765,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.17 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.18 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2789,7 +2811,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **11.** 20261212000001_gorev.sql – görevler (iş atama): görev verme, tamamlama, geri alma, iptal, tekrar, kullanıcı adları
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. dosya (Sürüm 3.14) ve 11. dosya (Sürüm 3.15) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 26 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4). Birim testleri (vitest): 39.
+- **12.** 20261213000001_gelismis_ayar.sql – gelişmiş ayarlar: görev atama aç/kapa, iş bitince fotoğraf (gorev-foto alanı), fotoğraflı görev tamamlama
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 27 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5). Birim testleri (vitest): 40.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2817,9 +2841,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.17 KAPSAM KORUMA KURALI
+# SÜRÜM 3.18 KAPSAM KORUMA KURALI
 
-Sürüm 3.17, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.17 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.18, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.18 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

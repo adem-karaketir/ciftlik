@@ -13,9 +13,10 @@
 | `migrations/20261210000001_personel.sql` | İşletme sahibinin personele kullanıcı adı + geçici şifreyle hesap açması, şifre sıfırlama, rol değiştirme, pasifleştirme |
 | `migrations/20261211000001_cevrimici.sql` | Kullanıcıların çevrimiçi / son görülme durumu (Ayarlar > Kullanıcılar) |
 | `migrations/20261212000001_gorev.sql` | Görevler (iş atama): görev verme, tamamlama, geri alma, iptal, tekrar |
+| `migrations/20261213000001_gelismis_ayar.sql` | Gelişmiş ayarlar: görev atama aç/kapa, iş bitince fotoğraf (gorev-foto alanı) |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
-| `tests/rls_testleri.sql` | 25 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
+| `tests/rls_testleri.sql` | 27 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 
 ## Kurulum sırası (Supabase > SQL Editor)
@@ -30,10 +31,11 @@
 3g. `migrations/20261210000001_personel.sql` → Run
 3h. `migrations/20261211000001_cevrimici.sql` → Run
 3i. `migrations/20261212000001_gorev.sql` → Run
+3j. `migrations/20261213000001_gelismis_ayar.sql` → Run
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
-7. `tests/rls_testleri.sql` → Run → 25 satırın hepsi "geçti" olmalı
+7. `tests/rls_testleri.sql` → Run → 27 satırın hepsi "geçti" olmalı
 
 ## Giriş ayarları (Authentication)
 - **Sign In / Providers:** "Allow new users to sign up" **açık** ve **"Confirm email" açık** (Sürüm 3.10: e-postayla kayıt; hesap, e-postadaki bağlantıya dokunulunca açılır, Bölüm 39.2). Kayıt olan kişi yalnız kendi yeni işletmesini kurabilir; başka işletmenin verisini göremez.

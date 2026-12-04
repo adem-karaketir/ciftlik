@@ -13,5 +13,6 @@ node tests/e2e/personel.js /tmp/e2e # Ayarlar > Kullanıcılar: çevrimiçi duru
 node tests/e2e/gorev.js /tmp/e2e    # görevler: ana sayfa kartı, filtre, görev ver, yapıldı/geri al, tekrar, iptal (5 test)
 node tests/e2e/hatirlatma.js /tmp/e2e    # otomatik hatırlatmalar: zil sayısı, liste, görev olarak verme, hayvan sayfası (4 test)
 node tests/e2e/gecmis.js /tmp/e2e    # ertesi gün yaş/gebelik günü ilerler (uygulama açık kalsa da), işlem geçmişi (4 test)
+node tests/e2e/ayar.js /tmp/e2e    # gelişmiş ayarlar: görev aç/kapa, iş bitince fotoğraf (isteğe bağlı/zorunlu), süt takip yöntemi (5 test)
 ```
 İkinci argüman ekran görüntülerinin yazılacağı klasördür. Playwright'ın kurulu olması gerekir. Proje `"type": "module"` olduğundan dosyalar CommonJS'tir: gerekirse `.cjs` uzantısıyla başka klasöre kopyalanıp çalıştırılır.

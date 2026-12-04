@@ -132,6 +132,8 @@ export interface Gorev {
   yapan?: string;
   yapildiZaman?: Date;
   yapildiNot?: string;
+  /** tamamlarken eklenen fotoğrafın depodaki yolu (deneme modunda yerel adres) */
+  yapildiFoto?: string;
   iptalGerekce?: string;
   olusturan?: string;
   olusturma?: Date;

@@ -425,6 +425,33 @@ do $$ begin
   insert into _sonuc values (26, 'İşlem geçmişi: yalnız sahip görür (kişi bilgisiyle), kayıtlar değiştirilemez/silinemez', 'geçti');
 end $$;
 
+-- 27: gelişmiş ayarlar – görev aç/kapa ve fotoğraf ayarını personel değiştiremez; zorunlu fotoğrafta fotoğrafsız tamamlanamaz; fotoğraf yolu kendi görev klasöründe olmalı
+reset role;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare g uuid; begin
+  update public.farm_settings set gorev_acik = true, gorev_foto = 'zorunlu' where farm_id = '10000000-0000-0000-0000-000000000001';
+  insert into public.tasks (farm_id, baslik, atanan) values ('10000000-0000-0000-0000-000000000001', 'Ahırı temizle (foto)', '00000000-0000-0000-0000-0000000000b1') returning id into g;
+  begin insert into public.tasks (farm_id, baslik, yapildi_foto) values ('10000000-0000-0000-0000-000000000001', 'Hileli', 'x/y.jpg'); raise exception 'T27 yeni görevde foto'; exception when raise_exception then if sqlerrm not like 'Yeni görevde%' then raise; end if; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare g uuid := (select id from public.tasks where baslik = 'Ahırı temizle (foto)'); n int; begin
+  update public.farm_settings set gorev_foto = 'kapali' where farm_id = '10000000-0000-0000-0000-000000000001';
+  get diagnostics n = row_count; if n > 0 then raise exception 'T27 personel ayarı değiştirdi'; end if;
+  begin perform public.gorev_tamamla(g); raise exception 'T27 fotoğrafsız tamamlandı'; exception when raise_exception then if sqlerrm not like '%zorunludur%' then raise; end if; end;
+  begin perform public.gorev_tamamla(g, null, '20000000-0000-0000-0000-000000000002/' || g || '/a.jpg'); raise exception 'T27 başka klasör kabul edildi'; exception when raise_exception then if sqlerrm not like 'Fotoğraf yolu%' then raise; end if; end;
+  perform public.gorev_tamamla(g, 'Temizlendi', '10000000-0000-0000-0000-000000000001/' || g || '/1.jpg');
+  if (select yapildi_foto from public.tasks where id = g) is null then raise exception 'T27 foto kaydedilmedi'; end if;
+  perform public.gorev_geri_al(g);
+  if (select yapildi_foto from public.tasks where id = g) is not null then raise exception 'T27 geri alınca foto kalmış'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare g uuid := (select id from public.tasks where baslik = 'Ahırı temizle (foto)'); begin
+  begin update public.tasks set yapildi_foto = 'x' where id = g; raise exception 'T27 foto doğrudan değişti'; exception when raise_exception then if sqlerrm not like 'Görevin durumu%' then raise; end if; end;
+  update public.farm_settings set gorev_foto = 'istege' where farm_id = '10000000-0000-0000-0000-000000000001';
+  perform public.gorev_tamamla(g);
+  insert into _sonuc values (27, 'Gelişmiş ayar: görev/fotoğraf ayarını yalnız yönetici değiştirir; zorunlu fotoğraf ve fotoğraf klasörü denetlenir', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Ban, BellRing, Check, ChevronRight, CircleAlert, ClipboardList, Pencil, Plus, Repeat, RotateCcw, Send, Tag, UserRound, Users } from 'lucide-react';
+import { ArrowLeft, Ban, BellRing, Camera, Check, ChevronRight, CircleAlert, ClipboardList, Pencil, Plus, Repeat, RotateCcw, Send, Tag, UserRound, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import type { GorevGirdi } from '../data/yaz';
@@ -11,6 +11,7 @@ import { yemHesap } from './Yem';
 import { addDays, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, TarihAlani } from '../components/form';
+import { FotoDugmesi } from './HayvanFormlar';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 
 /** Görevler (iş atama) – Bölüm 14, Sürüm 3.15 */
@@ -65,11 +66,13 @@ function Hatirlatmalar({ gorevVer }: { gorevVer?: (h: Hatirlatma) => void }) {
 export function GorevSatiri({ g, ac, kisa }: { g: Gorev; ac: (g: Gorev) => void; kisa?: boolean }) {
   const { yaz: w } = useVeri();
   const app = useApp();
-  const { ad, hayvan, yapabilir } = useGorevYardim();
+  const { veri, ad, hayvan, yapabilir } = useGorevYardim();
   const [bekle, setBekle] = useState(false);
   const h = hayvan(g.hayvanId);
   const gec = gecikti(g);
   const tamamla = async () => {
+    // Fotoğraf zorunluysa iş ayrıntıda fotoğrafla tamamlanır
+    if (veri.isletme.ayar.gorevFoto === 'zorunlu') { ac(g); return; }
     setBekle(true);
     const e = await w.gorevTamamla(g);
     setBekle(false);
@@ -88,6 +91,7 @@ export function GorevSatiri({ g, ac, kisa }: { g: Gorev; ac: (g: Gorev) => void;
           {g.durum === 'bekliyor' && <span className={gec ? 'gec' : ''}>{vadeMetni(g)}</span>}
           {g.durum === 'yapildi' && <span>{ad(g.yapan)} • {g.yapildiZaman?.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}
           {g.durum === 'iptal' && <span>İptal edildi</span>}
+          {g.yapildiFoto && g.durum === 'yapildi' && <span><Camera aria-hidden />Fotoğraf</span>}
           {!kisa && g.tekrar !== 'yok' && <span><Repeat aria-hidden />{TEKRAR_AD[g.tekrar]}</span>}
           {h && <span><Tag aria-hidden />{h.kupe}</span>}
         </span>
@@ -109,6 +113,20 @@ export function Gorevler() {
   const say = (x: GorevFiltre) => filtrele(kaynak, x).length;
   // Ayrıntı penceresi güncel görevi gösterir (tamamlanınca durum değişir)
   const acik = secili ? veri.gorevler.find((g) => g.id === secili.id) ?? secili : null;
+  const hatSay = useHatirlatmalar().length;
+
+  // Görev atama kapalıysa (Gelişmiş ayarlar) bu sayfa yalnız otomatik hatırlatmaları gösterir
+  if (!veri.isletme.ayar.gorev) return (
+    <>
+      <div className="page-title">
+        <button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button>
+        <h1 style={{ flex: 1 }}>Hatırlatmalar</h1>
+      </div>
+      {yonetici && <Note icon={ClipboardList}>Görev atama kapalı. Personele iş vermek için <Link to="/ayarlar">Ayarlar → Gelişmiş ayarlar</Link>'dan açabilirsiniz.</Note>}
+      <Hatirlatmalar />
+      {!hatSay && <Card><EmptyState icon={BellRing} title="Hatırlatma yok" text="Doğum, gebelik kontrolü, sütten kesme, yem siparişi gibi işlerin zamanı gelince burada görünür." /></Card>}
+    </>
+  );
 
   return (
     <>
@@ -142,6 +160,8 @@ function GorevDetay({ g, kapat, duzenle }: { g: Gorev; kapat: () => void; duzenl
   const app = useApp();
   const { veri, ad, hayvan, yonetici, yapabilir } = useGorevYardim();
   const [not, setNot] = useState('');
+  const [foto, setFoto] = useState<File | null>(null);
+  const fotoAyar = veri.isletme.ayar.gorevFoto;
   const [iptal, setIptal] = useState<string | null>(null);
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
@@ -172,9 +192,15 @@ function GorevDetay({ g, kapat, duzenle }: { g: Gorev; kapat: () => void; duzenl
           {g.yapildiNot && <div><span>Not</span><b>{g.yapildiNot}</b></div>}
           {g.durum === 'iptal' && <div><span>Durum</span><b>İptal edildi{g.iptalGerekce && `: ${g.iptalGerekce}`}</b></div>}
         </div>
+        {g.durum === 'yapildi' && g.yapildiFoto && <GorevFotosu g={g} />}
         {g.durum === 'bekliyor' && yapabilir(g) && iptal === null && <>
           <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} yerTutucu="Ör. 2 torba yem kullanıldı" />
-          <button className="btn primary block" disabled={bekle} onClick={() => isle(() => w.gorevTamamla(g, not), `"${g.baslik}" yapıldı`)}><Check aria-hidden />Yapıldı</button>
+          {fotoAyar !== 'kapali' && <div className="gorev-foto-sec">
+            {foto ? <><FotoOnizleme dosya={foto} /><button className="btn sm" onClick={() => setFoto(null)}>Fotoğrafı kaldır</button></>
+              : <FotoDugmesi sinif="btn block" etiket={fotoAyar === 'zorunlu' ? 'Fotoğraf çek (zorunlu)' : 'Fotoğraf ekle (isteğe bağlı)'} sec={setFoto} />}
+          </div>}
+          <button className="btn primary block" disabled={bekle || (fotoAyar === 'zorunlu' && !foto)} onClick={() => isle(() => w.gorevTamamla(g, not, foto ?? undefined), `"${g.baslik}" yapıldı`)}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Yapıldı'}</button>
+          {fotoAyar === 'zorunlu' && !foto && <p className="muted" style={{ margin: 0, fontSize: 14 }}>Bu işletmede iş bitince fotoğraf eklemek zorunlu.</p>}
         </>}
         {g.durum === 'bekliyor' && !yapabilir(g) && <Note icon={UserRound}>Bu iş {ad(g.atanan)} kişisine verilmiş.</Note>}
         {geriAlabilir && <button className="btn block" disabled={bekle} onClick={() => isle(() => w.gorevGeriAl(g), 'Görev yeniden bekliyor')}><RotateCcw aria-hidden />Geri al (yapılmadı)</button>}
@@ -193,6 +219,23 @@ function GorevDetay({ g, kapat, duzenle }: { g: Gorev; kapat: () => void; duzenl
       </div>
     </BottomSheet>
   );
+}
+
+/** Seçilen fotoğrafın önizlemesi */
+function FotoOnizleme({ dosya }: { dosya: File }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => { const u = URL.createObjectURL(dosya); setUrl(u); return () => URL.revokeObjectURL(u); }, [dosya]);
+  return url ? <img className="gorev-foto" src={url} alt="Seçilen fotoğraf" /> : null;
+}
+
+/** Tamamlanan işin fotoğrafı (geçici imzalı adresle yüklenir); dokununca büyük açılır */
+function GorevFotosu({ g }: { g: Gorev }) {
+  const { yaz: w } = useVeri();
+  const [url, setUrl] = useState<string | null | undefined>(undefined);
+  useEffect(() => { let iptal = false; void w.gorevFotoAdres(g).then((u) => { if (!iptal) setUrl(u); }); return () => { iptal = true; }; }, [g, w]);
+  if (url === undefined) return <p className="muted" aria-busy="true">Fotoğraf yükleniyor…</p>;
+  if (!url) return <p className="muted">Fotoğraf açılamadı.</p>;
+  return <a href={url} target="_blank" rel="noreferrer" aria-label="Fotoğrafı büyük aç"><img className="gorev-foto" src={url} alt={`${g.baslik} – iş bitince çekilen fotoğraf`} /></a>;
 }
 
 /** on: yeni görevin önceden doldurulmuş alanları (ör. otomatik hatırlatmadan) */
@@ -259,6 +302,10 @@ export function BugunkuIsler() {
   const { veri } = useVeri();
   const [secili, setSecili] = useState<Gorev | null>(null);
   const H = useHatirlatmalar();
+  if (!veri.isletme.ayar.gorev) return H.length ? (
+    <Card title="Hatırlatmalar" icon={BellRing}>
+      <button className="linkbtn hat-link" style={{ marginTop: 0 }} onClick={() => nav('/gorevler')}><BellRing aria-hidden />{H.length} otomatik hatırlatma{H.some((h) => h.oncelik === 'acil') ? ' (acil var)' : ''}</button>
+    </Card>) : null;
   if (!veri.gorevEki && !H.length) return null;
   const L = filtrele(veri.gorevler.filter((g) => benim(g, veri.benId)), 'bugun');
   const acik = secili ? veri.gorevler.find((g) => g.id === secili.id) ?? secili : null;

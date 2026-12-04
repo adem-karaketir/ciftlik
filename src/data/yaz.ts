@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { kupeBuyuk } from '../components/form';
 import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
-import { hayvanFoto, hayvanTuret, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
+import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
 import { sonrakiTarih } from '../domain/gorev';
 import type { Cinsiyet, FiyatKod, Gorev, GorevTekrar, Hayvan, KoopHareket, KoopTur, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
@@ -375,12 +375,29 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     },
 
 
+    /* ---------- Gelişmiş ayarlar (işletme geneli; Sürüm 3.18) ---------- */
+    async ayarKaydet(p: Partial<Omit<IsletmeAyar, 'ek'>>): Promise<string | null> {
+      if (!sb) { setVeri((v) => ({ ...v, isletme: { ...v.isletme, ayar: { ...v.isletme.ayar, ...p } } })); return null; }
+      const satir: Record<string, unknown> = {};
+      if (p.sutTakip) satir.sut_takip = p.sutTakip;
+      if (p.yemTakip) satir.yem_takip = p.yemTakip;
+      if (p.gorev !== undefined) satir.gorev_acik = p.gorev;
+      if (p.gorevFoto) satir.gorev_foto = p.gorevFoto;
+      return calistir(async () => {
+        const r = await sb.from('farm_settings').update(satir).eq('farm_id', farm).select('farm_id');
+        if (r.error && /gorev_acik|gorev_foto/.test(r.error.message)) return { error: { code: 'X', message: AYAR_EK } };
+        if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
+    },
+
     /* ---------- İşletme kurulumu ---------- */
     /** Genişletilmiş kurulum sihirbazının sonunda tek seferde kaydeder (Sürüm 3.10). Boş bırakılan adımlar varsayılanda kalır. */
     async kurulumTamamla(g: KurulumGirdi): Promise<string | null> {
       const temizAd = g.ad.trim().replace(/\s+/g, ' ');
       if (!sb) {
-        setVeri((v) => ({ ...v, isletme: { ...v.isletme, ad: temizAd, konum: g.konum, kurulumTamam: true, tipi: g.tipi ?? v.isletme.tipi, sutAlici: g.sutAlici ?? v.isletme.sutAlici, yemTedarik: g.yemTedarik ?? v.isletme.yemTedarik },
+        setVeri((v) => ({ ...v, isletme: { ...v.isletme, ad: temizAd, konum: g.konum, kurulumTamam: true, tipi: g.tipi ?? v.isletme.tipi, sutAlici: g.sutAlici ?? v.isletme.sutAlici, yemTedarik: g.yemTedarik ?? v.isletme.yemTedarik,
+          ayar: { ...v.isletme.ayar, sutTakip: g.sutTakip ?? v.isletme.ayar.sutTakip, yemTakip: g.yemTakip ?? v.isletme.ayar.yemTakip } },
           tank: g.tankKapasite ? { ...v.tank, kapasite: g.tankKapasite } : v.tank }));
       } else {
         const EK = 'Kayıt eki (SQL) henüz çalıştırılmamış. Supabase\'te kayıt SQL dosyasını çalıştırın.';
@@ -430,10 +447,14 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         return r;
       });
     },
-    async gorevTamamla(g: Gorev, not?: string): Promise<string | null> {
+    /** Görevi tamamlar; fotoğraf verilirse küçültülüp işletmenin görev klasörüne yüklenir (Sürüm 3.18) */
+    async gorevTamamla(g: Gorev, not?: string, foto?: File): Promise<string | null> {
+      let blob: Blob | undefined;
+      if (foto) { try { blob = await fotoKucult(foto); } catch (e) { return (e as Error).message; } }
       if (!sb) {
         setVeri((v) => {
-          const L = v.gorevler.map((x) => (x.id === g.id ? { ...x, durum: 'yapildi' as const, yapan: v.benId, yapildiZaman: new Date(), yapildiNot: bos(not) ?? undefined } : x));
+          const L = v.gorevler.map((x) => (x.id === g.id ? { ...x, durum: 'yapildi' as const, yapan: v.benId, yapildiZaman: new Date(), yapildiNot: bos(not) ?? undefined,
+            yapildiFoto: blob ? URL.createObjectURL(blob) : undefined } : x));
           const s2 = sonrakiTarih(g);
           if (s2 && !L.some((x) => x.id === g.id + '-s')) {
             const sure = g.sonTarih ? Math.round((g.sonTarih.getTime() - g.baslangic.getTime()) / 86400000) : null;
@@ -443,10 +464,25 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         });
         return null;
       }
-      return calistir(() => sb.rpc('gorev_tamamla', { p_id: g.id, p_not: bos(not) }));
+      if (!blob) return calistir(() => sb.rpc('gorev_tamamla', { p_id: g.id, p_not: bos(not) }));
+      const yol = `${farm}/${g.id}/${Date.now()}.jpg`;
+      return calistir(async () => {
+        const up = await sb.storage.from('gorev-foto').upload(yol, blob, { contentType: 'image/jpeg', upsert: false });
+        if (up.error) return { error: { code: 'P0001', message: /bucket not found/i.test(up.error.message) ? AYAR_EK : fotoHatasi(up.error.message) } };
+        const r = await sb.rpc('gorev_tamamla', { p_id: g.id, p_not: bos(not), p_foto: yol });
+        if (r.error) await sb.storage.from('gorev-foto').remove([yol]);
+        return r;
+      });
+    },
+    /** Tamamlanmış görevin fotoğrafını göstermek için geçici adres */
+    async gorevFotoAdres(g: Gorev): Promise<string | null> {
+      if (!g.yapildiFoto) return null;
+      if (!sb) return g.yapildiFoto;
+      const { data } = await sb.storage.from('gorev-foto').createSignedUrl(g.yapildiFoto, 3600);
+      return data?.signedUrl ?? null;
     },
     async gorevGeriAl(g: Gorev): Promise<string | null> {
-      if (!sb) { setVeri((v) => ({ ...v, gorevler: v.gorevler.map((x) => (x.id === g.id ? { ...x, durum: 'bekliyor', yapan: undefined, yapildiZaman: undefined, yapildiNot: undefined } : x)) })); return null; }
+      if (!sb) { setVeri((v) => ({ ...v, gorevler: v.gorevler.map((x) => (x.id === g.id ? { ...x, durum: 'bekliyor', yapan: undefined, yapildiZaman: undefined, yapildiNot: undefined, yapildiFoto: undefined } : x)) })); return null; }
       return calistir(() => sb.rpc('gorev_geri_al', { p_id: g.id }));
     },
     async gorevIptal(g: Gorev, gerekce?: string): Promise<string | null> {
@@ -467,6 +503,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
 export type Yazici = ReturnType<typeof yazici>;
 
 const GOREV_EK = 'Görev eki (SQL) henüz çalıştırılmamış. Supabase\'te görev SQL dosyasını çalıştırın.';
+const AYAR_EK = 'Gelişmiş ayar eki (SQL) henüz çalıştırılmamış. Supabase\'te 20261213000001_gelismis_ayar.sql dosyasını çalıştırın.';
 const ayBasi = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 /** Tarihin ayı kapatılmışsa kullanıcıya gösterilecek mesaj */
 export function ayKapaliMi(v: Veri, d: Date): string | null {

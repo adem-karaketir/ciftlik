@@ -24,6 +24,10 @@ describe('işlem geçmişi metinleri', () => {
     expect(islemMetni(r('tasks', 'INSERT', { baslik: 'Yem karıştır', onceki_id: 'x' }), c).otomatik).toBe(true);
     expect(islemMetni(r('farm_members', 'UPDATE', { ad_soyad: 'Hasan', aktif: false, rol: 'personel' }, { ad_soyad: 'Hasan', aktif: true, rol: 'personel' }), c).baslik).toBe('Kullanıcı pasifleştirildi: Hasan');
   });
+  it('ayar değişikliği adıyla yazılır', () => {
+    expect(islemMetni(r('farm_settings', 'UPDATE', { gorev_acik: true, gorev_foto: 'zorunlu', sut_takip: 'tank' }, { gorev_acik: true, gorev_foto: 'kapali', sut_takip: 'tank' }), c).baslik).toBe('İş bitince fotoğraf: zorunlu');
+    expect(islemMetni(r('farm_settings', 'UPDATE', { gorev_acik: false, sut_takip: 'hayvan' }, { gorev_acik: true, sut_takip: 'tank' }), c)).toMatchObject({ baslik: 'Görev atama kapatıldı', detay: 'Süt takibi: hayvan bazlı' });
+  });
   it('yalnız iç alanı değişen güncelleme gösterilmez', () => {
     expect(anlamli(r('animals', 'UPDATE', { kupe: 'A', updated_at: '2', version: 2 }, { kupe: 'A', updated_at: '1', version: 1 }))).toBe(false);
     expect(anlamli(r('animals', 'UPDATE', { kupe: 'B', version: 2 }, { kupe: 'A', version: 1 }))).toBe(true);

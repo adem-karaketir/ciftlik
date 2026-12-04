@@ -775,3 +775,6 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .ig-baslik{font-weight:700;overflow-wrap:anywhere}
 .ig-detay{font-size:14px;color:var(--text-2);overflow-wrap:anywhere}
 .ig-alt{font-size:14px;color:var(--text-2)}
+.gorev-foto{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.gorev-foto-sec{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ayar-alt{margin:6px 0 0 12px;padding-left:12px;border-left:3px solid var(--line)}

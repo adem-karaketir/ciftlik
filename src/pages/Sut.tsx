@@ -152,7 +152,7 @@ function TeslimatListesi({ setSilinecek }: { setSilinecek: (t: Teslimat) => void
 /* ---------- Süt ekle / düzenle ---------- */
 function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
   const { veri, yaz: y } = useVeri();
-  const { toast, sutMod } = useApp();
+  const { toast } = useApp();
   const T = today();
   const [tarih, setTarih] = useState(tarih0);
   const kayit = veri.sut[isoD(tarih)];
@@ -208,7 +208,7 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
     <BottomSheet open title={kayit ? 'Süt kaydını düzenle' : 'Süt ekle'} onClose={kapat}>
       <div className="form">
         <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} hata={hatalar.tarih} ipucu={kayit ? 'Bu günün kaydı var; değişiklikleri kaydedince güncellenir.' : undefined} />
-        {sutMod === 'hayvan' && <Note icon={Info}>Hayvan bazlı süt girişi bir sonraki adımda gelecek. Şimdilik günün toplamını girin.</Note>}
+        {veri.isletme.ayar.sutTakip === 'hayvan' && <Note icon={Info}>Hayvan bazlı süt girişi bir sonraki adımda gelecek. Şimdilik günün toplamını girin.</Note>}
         <Segmented big label="Giriş şekli" value={f.tek ? 'tek' : 'iki'} onChange={(v) => set('tek')(v === 'tek')} options={[{ v: 'iki', l: 'Sabah + akşam' }, { v: 'tek', l: 'Günlük toplam' }]} />
         {f.tek
           ? <SayiAlani etiket="Günün toplam sütü" birim="L" deger={f.toplam} onChange={set('toplam')} hata={hatalar.toplam} otomatikOdak />

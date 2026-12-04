@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Network, Scale, Settings, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
+import { BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Network, Scale, Settings, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 
@@ -21,12 +21,14 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
 export function Diger() {
   const nav = useNavigate();
   const { toast } = useApp();
-  const { veri: { isletme: { rol } } } = useVeri();
+  const { veri: { isletme: { rol, ayar: { gorev } } } } = useVeri();
   return (
     <>
       <div className="page-title"><h1>Diğer</h1></div>
       <nav className="menu" aria-label="Diğer modüller">
-        {MENU.filter(([k]) => k !== 'islem-gecmisi' || rol === 'sahip').map(([k, t, s, I, c, asama]) => (
+        {MENU.filter(([k]) => k !== 'islem-gecmisi' || rol === 'sahip')
+          .map((m): typeof m => (m[0] === 'gorevler' && !gorev ? ['gorevler', 'Hatırlatmalar', 'Doğum, gebelik kontrolü, sütten kesme, yem siparişi', BellRing, '', null] : m))
+          .map(([k, t, s, I, c, asama]) => (
           <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav(k === 'koop' ? '/finans' : '/' + k))}>
             <span className={`mi ${c}`}><I aria-hidden /></span>
             <span><span className="mt">{t}</span><br /><span className="ms2">{s}{asama ? ` • ${asama}` : ''}</span></span>

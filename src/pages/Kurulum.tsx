@@ -139,8 +139,6 @@ export function Kurulum() {
     setKay(false);
     if (e) { setHata(e); return; }
     app.setIsletmeAdi(ad.trim().replace(/\s+/g, ' '));
-    if (sutVar && sutMod && sutMod !== app.sutMod) app.setMod('sut', sutMod);
-    if (yemMod && yemMod !== app.yemMod) app.setMod('yem', yemMod);
     app.toast('Kurulum tamamlandı. Bilgileri Ayarlar\'dan değiştirebilirsiniz.');
     setBitti(true);
   };

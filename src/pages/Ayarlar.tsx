@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, History, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
@@ -8,7 +8,8 @@ import { Badge, Card, KV, Note, Segmented } from '../components/ui';
 import { TankAyarFormu } from './Sut';
 import { nf } from '../lib/format';
 import { supabase } from '../lib/supabase';
-import { MetinAlani } from '../components/form';
+import { Anahtar, MetinAlani } from '../components/form';
+import type { GorevFotoAyar } from '../data/kaynak';
 import { KullanicilarKarti } from './Kullanicilar';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
 
@@ -30,9 +31,18 @@ const MOD = {
 export function Ayarlar() {
   const nav = useNavigate();
   const app = useApp();
-  const { veri } = useVeri();
+  const { veri, yaz: w } = useVeri();
   const [sp, setSp] = useSearchParams();
   const sahip = veri.isletme.rol === 'sahip';
+  const yonetici = veri.isletme.rol !== 'personel';
+  const ayar = veri.isletme.ayar;
+  /** Gelişmiş ayarı işletme geneline kaydeder (tüm kullanıcılar için geçerli) */
+  const ayarDegistir = async (p: Parameters<typeof w.ayarKaydet>[0], mesaj: string) => {
+    if (!yonetici) { app.toast('Bu ayarı yalnız işletme sahibi veya yönetici değiştirebilir'); return false; }
+    const e = await w.ayarKaydet(p);
+    app.toast(e ?? mesaj);
+    return !e;
+  };
   const [adAcik, setAdAcik] = useState(false);
   // Ana paneldeki "Konum gir" bağlantısı işletme bilgileri formunu açar
   useEffect(() => {
@@ -41,7 +51,7 @@ export function Ayarlar() {
   }, [sp]);
   const [tankAcik, setTankAcik] = useState(false);
   const [onay, setOnay] = useState<{ alan: 'sut' | 'yem'; v: string } | null>(null);
-  const mevcut = (alan: 'sut' | 'yem') => (alan === 'sut' ? app.sutMod : app.yemMod);
+  const mevcut = (alan: 'sut' | 'yem'): string => (alan === 'sut' ? ayar.sutTakip : ayar.yemTakip);
 
   return (
     <>
@@ -88,17 +98,27 @@ export function Ayarlar() {
             <span className="lbl">{MOD[alan].ad}</span>
             <div className="modes">
               {Object.entries(MOD[alan].sec).map(([v, [t, d]]) => (
-                <button key={v} className="modecard" aria-pressed={mevcut(alan) === v} onClick={() => { if (veri.isletme.rol === 'personel') return app.toast('Bu ayarı yalnız işletme sahibi veya yönetici değiştirebilir'); if (mevcut(alan) !== v) setOnay({ alan, v }); }}>
+                <button key={v} className="modecard" aria-pressed={mevcut(alan) === v} onClick={() => { if (!yonetici) return app.toast('Bu ayarı yalnız işletme sahibi veya yönetici değiştirebilir'); if (mevcut(alan) !== v) setOnay({ alan, v }); }}>
                   <span className="rd" /><span><b>{t}</b><small>{d}</small></span>
                 </button>
               ))}
             </div>
           </div>
         ))}
-        <p className="muted" style={{ margin: 0 }}>İki seçim birbirinden bağımsızdır. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez.</p>
-        {app.gecmis.length > 0 && <div className="timeline" style={{ marginTop: 10 }}>
-          {[...app.gecmis].reverse().map((h, i) => <div className="tl" key={i}><div className="ic"><History aria-hidden /></div><div><b>{h.alan}: {h.eski} → {h.yeni}</b><div className="d">{h.d.toLocaleString('tr-TR')}</div></div></div>)}
-        </div>}
+        <div className="field" style={{ marginBottom: 14 }}>
+          <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><ClipboardList aria-hidden />Görev atama</span>
+          <Anahtar etiket="Personele iş verme" acik={ayar.gorev} onChange={(v) => void ayarDegistir({ gorev: v }, v ? 'Görev atama açıldı' : 'Görev atama kapatıldı')}
+            alt={ayar.gorev ? 'Açık: "Görevler" sayfasından kişiye veya herkese iş verilir, yapıldı olarak işaretlenir.' : 'Kapalı: yalnız otomatik hatırlatmalar görünür. Açınca personele iş verebilirsiniz.'} />
+          {ayar.gorev && <div className="ayar-alt">
+            <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Camera aria-hidden />İş bitince fotoğraf</span>
+            <Segmented label="İş bitince fotoğraf" value={ayar.gorevFoto} onChange={(v: GorevFotoAyar) => void ayarDegistir({ gorevFoto: v },
+              v === 'kapali' ? 'Görev fotoğrafı kapatıldı' : v === 'istege' ? 'İş bitince isteğe bağlı fotoğraf açıldı' : 'İş bitince fotoğraf zorunlu oldu')}
+              options={[{ v: 'kapali', l: 'Kapalı' }, { v: 'istege', l: 'İsteğe bağlı' }, { v: 'zorunlu', l: 'Zorunlu' }]} />
+            <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>{ayar.gorevFoto === 'zorunlu' ? 'Personel işi fotoğraf çekmeden "Yapıldı" diyemez.' : ayar.gorevFoto === 'istege' ? '"Yapıldı" derken isteyen fotoğraf ekler.' : 'İş bitince fotoğraf istenmez.'}</p>
+          </div>}
+          {!ayar.ek && sahip && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>Görev ve fotoğraf ayarlarının kaydedilmesi için Supabase'te 20261213000001_gelismis_ayar.sql dosyası çalıştırılmalı.</Note>}
+        </div>
+        <p className="muted" style={{ margin: 0 }}>Bu ayarlar işletmedeki herkes için geçerlidir. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez. Kim, ne zaman değiştirdi: {sahip ? <Link to="/islem-gecmisi">İşlem geçmişi</Link> : 'İşlem geçmişi'}.</p>
       </Card>
 
       </div>
@@ -116,7 +136,7 @@ export function Ayarlar() {
               <div className="calc" style={{ background: 'var(--surface-2)' }}><div><div className="muted">Şu an</div><b style={{ fontSize: 17 }}>{M.sec[mevcut(onay.alan)][0]}</b></div><ArrowRight aria-hidden /><div style={{ textAlign: 'right' }}><div className="muted">Yeni</div><b style={{ fontSize: 17 }}>{M.sec[onay.v][0]}</b></div></div>
               <div><b>Bugünden itibaren şunlar değişir:</b><ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>{M.etki[onay.v].map((x) => <li key={x}>{x}</li>)}</ul></div>
               <Note icon={ShieldCheck}>Geçmiş kayıtlar silinmez ve dönüştürülmez. Değişiklik tarih ve kullanıcıyla kayda yazılır.</Note>
-              <button className="btn block primary" onClick={() => { app.setMod(onay.alan, onay.v); app.toast(M.sec[onay.v][0] + ' seçildi'); setOnay(null); }}><Check aria-hidden />Değişikliği onayla</button>
+              <button className="btn block primary" onClick={async () => { if (await ayarDegistir(onay.alan === 'sut' ? { sutTakip: onay.v as 'tank' | 'hayvan' } : { yemTakip: onay.v as 'grup' | 'hayvan' }, M.sec[onay.v][0] + ' seçildi')) setOnay(null); }}><Check aria-hidden />Değişikliği onayla</button>
               <button className="btn block" onClick={() => setOnay(null)}>Vazgeç</button>
             </div>
           );

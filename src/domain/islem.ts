@@ -142,7 +142,14 @@ export function islemMetni(r: DenetimSatiri, c: IslemBaglam): IslemMetni {
       return { tur: 'ayar', baslik: `Kullanıcı bilgisi düzenlendi: ${ad}` };
     }
     case 'farms': return { tur: 'ayar', baslik: ekle ? `İşletme kuruldu: ${s(y.ad)}` : 'İşletme bilgileri değiştirildi', detay: ekle ? undefined : alanlar(degisen(e, y)) };
-    case 'farm_settings': return { tur: 'ayar', baslik: 'İşletme ayarları değiştirildi' };
+    case 'farm_settings': {
+      const D: string[] = [];
+      if (e.gorev_acik !== undefined && e.gorev_acik !== y.gorev_acik) D.push(`Görev atama ${y.gorev_acik ? 'açıldı' : 'kapatıldı'}`);
+      if (e.gorev_foto !== undefined && e.gorev_foto !== y.gorev_foto) D.push(`İş bitince fotoğraf: ${({ kapali: 'kapalı', istege: 'isteğe bağlı', zorunlu: 'zorunlu' } as Record<string, string>)[s(y.gorev_foto)] ?? s(y.gorev_foto)}`);
+      if (e.sut_takip !== y.sut_takip && !ekle) D.push(`Süt takibi: ${y.sut_takip === 'hayvan' ? 'hayvan bazlı' : 'tank bazlı'}`);
+      if (e.yem_takip !== y.yem_takip && !ekle) D.push(`Yem takibi: ${y.yem_takip === 'hayvan' ? 'hayvan bazlı' : 'grup bazlı'}`);
+      return D.length ? { tur: 'ayar', baslik: D[0], detay: D.slice(1).join(' • ') || undefined } : { tur: 'ayar', baslik: 'İşletme ayarları değiştirildi' };
+    }
     default: return { tur: 'ayar', baslik: `Kayıt ${ekle ? 'eklendi' : sil ? 'silindi' : 'değiştirildi'} (${r.tablo})` };
   }
 }
