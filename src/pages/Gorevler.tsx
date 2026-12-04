@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Ban, BellRing, Camera, Check, ChevronRight, CircleAlert, ClipboardList, Pencil, Plus, Repeat, RotateCcw, Send, Tag, UserRound, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
+import { asiHatirlatmalari } from '../domain/asi';
 import { useVeri } from '../data/VeriContext';
 import type { GorevGirdi } from '../data/yaz';
 import type { Gorev, GorevTekrar } from '../domain/types';
@@ -31,7 +32,7 @@ function useGorevYardim() {
 export function useHatirlatmalar() {
   const { veri } = useVeri();
   const yonetici = veri.isletme.rol !== 'personel';
-  return useMemo(() => hatirlatmalar(veri.hayvanlar, veri.yemler, yemHesap(veri).gunluk)
+  return useMemo(() => [...hatirlatmalar(veri.hayvanlar, veri.yemler, yemHesap(veri).gunluk), ...asiHatirlatmalari(veri.asiTurleri, veri.hayvanlar, veri.asilar)]
     .filter((h) => (yonetici || !h.yonetici) && !gorevVerilmis(h, veri.gorevler)), [veri, yonetici]);
 }
 

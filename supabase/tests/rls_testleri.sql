@@ -499,6 +499,40 @@ do $$ begin
   insert into _sonuc values (29, 'Panel düzeni: kullanıcı yalnız kendi düzenini okur/yazar; geçersiz biçim reddedilir', 'geçti');
 end $$;
 
+-- 30: aşı – sahip aşı türü tanımlar, personel tanımlayamaz; personel aşı kaydı girer/düzeltir ama silemez; sonraki tarih aşıdan sonra olmalı; başka işletme göremez/yazamaz
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  insert into public.vaccine_types (farm_id, ad, tekrar_gun, hatirlatma_gun, kimlere) values ('10000000-0000-0000-0000-000000000001', 'Şap', 180, 14, 'hepsi');
+  begin insert into public.vaccine_types (farm_id, ad) values ('10000000-0000-0000-0000-000000000001', 'Şap'); raise exception 'T30 aynı ad iki kez'; exception when unique_violation then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare a uuid := (select id from public.animals where farm_id = '10000000-0000-0000-0000-000000000001' order by kupe limit 1);
+  t uuid := (select id from public.vaccine_types where ad = 'Şap'); v uuid; n int; begin
+  if t is null then raise exception 'T30 personel aşı listesini göremedi'; end if;
+  begin insert into public.vaccine_types (farm_id, ad) values ('10000000-0000-0000-0000-000000000001', 'Brusella'); raise exception 'T30 personel aşı türü ekledi'; exception when insufficient_privilege then null; end;
+  update public.vaccine_types set tekrar_gun = 1 where id = t; get diagnostics n = row_count; if n > 0 then raise exception 'T30 personel aşı türünü değiştirdi'; end if;
+  insert into public.vaccinations (farm_id, animal_id, vaccine_type_id, asi_adi, tarih, sonraki_tarih, lot) values ('10000000-0000-0000-0000-000000000001', a, t, 'Şap', public.bugun_tr(), public.bugun_tr() + 180, 'L1') returning id into v;
+  update public.vaccinations set lot = 'L2' where id = v; get diagnostics n = row_count; if n <> 1 then raise exception 'T30 personel düzeltemedi'; end if;
+  delete from public.vaccinations where id = v; get diagnostics n = row_count; if n > 0 then raise exception 'T30 personel sildi'; end if;
+  begin insert into public.vaccinations (farm_id, animal_id, asi_adi, tarih, sonraki_tarih) values ('10000000-0000-0000-0000-000000000001', a, 'Şap', public.bugun_tr(), public.bugun_tr());
+    raise exception 'T30 sonraki tarih = aşı tarihi kabul edildi'; exception when check_violation then null; end;
+  begin insert into public.vaccinations (farm_id, animal_id, asi_adi, tarih) values ('10000000-0000-0000-0000-000000000001', a, 'Şap', public.bugun_tr() + 1);
+    raise exception 'T30 ileri tarih kabul edildi'; exception when check_violation then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if (select count(*) from public.vaccinations) + (select count(*) from public.vaccine_types) > 0 then raise exception 'T30 başka işletmenin aşılarını gördü'; end if;
+  begin insert into public.vaccinations (farm_id, animal_id, asi_adi, tarih) select '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000'::uuid, 'X', public.bugun_tr();
+    raise exception 'T30 başka işletmeye yazdı'; exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare n int; begin
+  if (select lot from public.vaccinations where asi_adi = 'Şap' and farm_id = '10000000-0000-0000-0000-000000000001' order by created_at desc limit 1) <> 'L2' then raise exception 'T30 kayıt yok'; end if;
+  delete from public.vaccinations where farm_id = '10000000-0000-0000-0000-000000000001'; get diagnostics n = row_count; if n < 1 then raise exception 'T30 sahip silemedi'; end if;
+  if not exists (select 1 from public.audit_log where tablo = 'vaccinations' and islem = 'DELETE') then raise exception 'T30 denetim kaydı yok'; end if;
+  insert into _sonuc values (30, 'Aşı: tür listesini yalnız sahip/yönetici değiştirir; personel aşı girer/düzeltir, silemez; tarih kuralları; başka işletme göremez', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.23 • 4 Aralık 2026
+Sürüm 3.24 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.23'de değişenler (özet)
+## Sürüm 3 – 3.24'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -99,6 +99,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.22:** **Hayvan bazlı süt girişi** çalışıyor: Süt ekle, sağmal ineklerin listesi olur (sabah/akşam, dünkü değer gri öneri, Enter ile sıradaki inek, "boşları dünküyle doldur"); ilaçlı ineğin sütü otomatik ayrılır; günün toplamı ölçümlerden hesaplanır; hayvan kartında Süt bölümü. Veritabanı değişikliği gerekmedi (Bölüm 25.2, 41).
 
 - **Sürüm 3.23:** **Paneli düzenle**: Ana Panel'deki kartlar (karşılama, hızlı işlemler, işler, hava, güncel rakamlar, süt, karne, dağılım, inek durumu) taşınır, bilgisayarda sol/orta/dar sağ sütuna alınır, gizlenir; telefon ve bilgisayar düzenleri ayrı; düzen kullanıcının hesabında saklanır (SQL: 20261214000001_panel_duzen.sql) (Bölüm 6).
+
+- **Sürüm 3.24:** **Aşı ve ilaç sayfası**: işletmenin aşı listesi (önerilen başlangıç listesiyle), aşı takvimi (gecikti/yaklaşıyor/yapılmadı), toplu aşı kaydı (hayvan seçici), hayvan kartında Aşılar, otomatik aşı hatırlatması, bekleme süresindekiler ve tedaviler tek sayfada (SQL: 20261215000001_asi.sql) (Bölüm 12).
 
 **Sürüm 2'de gelenler:**
 
@@ -1122,6 +1124,24 @@ Aşı takvimi ve tekrar aralıkları işletme tarafından tanımlanabilir olmal�
 - Filtreler: şap aşısı olmayanlar, aşısı gecikenler, bugün ilaç verilecekler, şu an tedavi görenler, bekleme süresi devam edenler.
 
 - İlaç ve veteriner maliyetleri finans modülüne tek sefer yansısın.
+
+> **Sürüm 3.24 – uygulamada yapılan (canlı sitede çalışıyor):** **Aşı ve ilaç sayfası** (Diğer \> Aşı ve ilaç, adres /saglik).
+
+- **Aşı listesi (aşı türleri):** işletme kendi listesini tutar (ad, tekrar aralığı gün olarak – boşsa tek sefer, kaç gün önce hatırlatılacağı, kimlere yapıldığı: tüm hayvanlar / inek ve düveler / buzağılar / dişi hayvanlar, not, takipte açık/kapalı). Listeyi yalnız sahip/yönetici değiştirir; aynı ad (büyük/küçük harf farkı dahil) iki kez eklenemez. Liste boşken "Önerilen aşıları ekle" başlangıç listesi sunar (Şap 6 ayda bir, Nodüler ekzantem/LSD yılda bir, Brusella dişilere tek sefer, Solunum yolu IBR-BVD-PI3 6 ayda bir, Buzağı ishali gebe inek/düvelere yılda bir, Parazit ilaçlaması 4 ayda bir); aralıklar veteriner programına göre düzenlenir.
+
+- **Aşı takvimi:** her aşı için uygun hayvan sayısı ve durum rozetleri (gecikti, yaklaşıyor, hiç yapılmadı, tamam). Satıra dokununca hayvan hayvan son aşı ve sonraki tarih görülür; "Zamanı gelen N hayvana aşı kaydet" tek dokunuşla toplu aşı formunu seçili açar.
+
+- **Toplu aşı kaydı:** aşı seçilir (listede yoksa adı yazılır), uygulama tarihi (ileri tarih olmaz), sonraki tarih tekrar aralığından otomatik gelir ve değiştirilebilir (uygulama tarihinden sonra olmalı), doz, seri/lot no, uygulayan. Hayvan seçici: kategori düğmeleri, küpe/isim arama, "Zamanı gelenler", "Uygun olanların hepsi", "Seçimi temizle", her satırda aşı durumu. Her hayvana ayrı kayıt yazılır.
+
+- **Hayvan kartında "Aşılar"** kartı: hayvanın aşıları tarih sırasıyla, zamanı gelen/geciken aşılar rozetle; "Aşı ekle". Kayıt silmeyi yalnız sahip yapar; personel aşı girer ve düzeltir.
+
+- **Otomatik hatırlatma:** her aşı türü için tek satır ("Şap aşısı: 23 hayvanın zamanı geçti/geliyor"); gecikme varsa acil. Hiç yapılmamış hayvanlar hatırlatılmaz (yeni eklenen aşı listeyi boğmasın), takvimde "yapılmadı" olarak görünür. Hatırlatmaya dokununca Aşı ve ilaç sayfası açılır.
+
+- Aynı sayfada **bekleme süresindekiler** (süt ve et için serbest kalacağı gün), **süren tedaviler**, **son aşılar** (gün ve aşıya göre gruplu) ve **tedavi geçmişi**; "Tedavi gir" hayvan seçip mevcut tedavi formunu açar. Bilgisayarda iki sütun.
+
+- Veritabanı: 14. dosya 20261215000001_asi.sql (vaccine_types, vaccinations; RLS, denetim kaydı). Çalıştırılmadan sayfa açılır, tedavi ve bekleme süreleri çalışır; aşı bölümü "SQL eki gerekli" der.
+
+- Henüz yapılmayanlar (gereksinim duruyor): yaş koşullu aşı (ör. brusella 4–12 ay) için otomatik yaş kontrolü yalnız açıklama olarak var; çok günlük tedavide günlük uygulama işaretleme; ilaç/veteriner maliyetinin finansa yansıması; tırnak bakımı takvimi; ay/hafta takvim görünümü.
 
 # 13. YEM STOKU VE RASYON
 
@@ -2853,7 +2873,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.23 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.24 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2874,6 +2894,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                                                                                                                |
 | Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi); zilde sayı                                                                                         |
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                      |
+| Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                            |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -2903,7 +2924,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **13.** 20261214000001_panel_duzen.sql – Ana Panel düzeninin kullanıcının hesabında saklanması (user_preferences.panel_duzen) ve tema listesinin güncellenmesi (Sürüm 3.23)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) işletme sahibince SQL Editor'de çalıştırılmalıdır (çalıştırılmadan düzen yalnız cihazda saklanır) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 29 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7). Birim testleri (vitest): 55.
+- **14.** 20261215000001_asi.sql – aşı türleri (işletmenin aşı listesi) ve hayvan bazlı aşı kayıtları; RLS ve denetim kaydı (Sürüm 3.24)
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) ve 14. dosya 20261215000001_asi.sql (Sürüm 3.24) işletme sahibince SQL Editor'de sırayla çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 30 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9). Birim testleri (vitest): 59.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2915,7 +2938,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
 
-- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; kalan: sağım sırası ayarı, haftalık ölçüm günü, ölçüm/tank farkı, laktasyon eğrisi ve hayvan başı süt raporları (Bölüm 25.2). Sıradaki büyük işler: aşı/ilaç sayfası, üreme ve doğum sayfası, raporlar.
+- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; kalan: sağım sırası ayarı, haftalık ölçüm günü, ölçüm/tank farkı, laktasyon eğrisi ve hayvan başı süt raporları (Bölüm 25.2). Aşı/ilaç sayfası Sürüm 3.24'te yapıldı. Sıradaki büyük işler: üreme ve doğum sayfası, raporlar.
 
 - **6.** Özel alan adı.
 
@@ -2931,9 +2954,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.23 KAPSAM KORUMA KURALI
+# SÜRÜM 3.24 KAPSAM KORUMA KURALI
 
-Sürüm 3.23, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.23 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.24, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.24 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

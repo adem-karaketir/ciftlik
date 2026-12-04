@@ -8,7 +8,7 @@ import { kategori, UREME_AYAR, uremeBilgi } from './hayvan';
 import { stokTahmini } from './stok';
 import { addDays, diffDays, nf, today } from '../lib/format';
 
-export type HatirlatmaTur = 'dogum' | 'kuru' | 'gebelik' | 'kizginlik' | 'sorunlu' | 'sutten' | 'bekleme' | 'yem';
+export type HatirlatmaTur = 'dogum' | 'kuru' | 'gebelik' | 'kizginlik' | 'sorunlu' | 'sutten' | 'bekleme' | 'yem' | 'asi';
 export interface Hatirlatma {
   anahtar: string;
   tur: HatirlatmaTur;

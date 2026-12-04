@@ -16,6 +16,7 @@ import { Aydinlatma, Kosullar } from './pages/Yasal';
 import { Panel } from './pages/Panel';
 import { Hayvanlar, HayvanDetay } from './pages/Hayvanlar';
 import { Diger } from './pages/Diger';
+import { Saglik } from './pages/Saglik';
 import { Ayarlar } from './pages/Ayarlar';
 import type { ReactNode } from 'react';
 
@@ -59,6 +60,7 @@ export default function App() {
             <Route path="fiyat" element={<Fiyat />} />
             <Route path="gorevler" element={<Gorevler />} />
             <Route path="islem-gecmisi" element={<IslemGecmisi />} />
+            <Route path="saglik" element={<Saglik />} />
             <Route path="diger" element={<Diger />} />
             <Route path="ayarlar" element={<Ayarlar />} />
             <Route path="*" element={<Navigate to="/" replace />} />

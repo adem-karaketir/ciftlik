@@ -10,11 +10,15 @@ import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
 import { sonrakiTarih } from '../domain/gorev';
 import { gunToplami, kayitlariBirlestir, type Sagim } from '../domain/inekSut';
+import type { Asi, AsiTuru } from '../domain/asi';
 import type { Cinsiyet, FiyatKod, Gorev, GorevTekrar, Hayvan, KoopHareket, KoopTur, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
 import { URUN_KOD } from './kaynak';
 
 /** Hayvan bazlı bir sağımın girişi (Bölüm 25.2). olcumler: litre = null → ölçülmedi */
 export interface InekSutGirdi { tarih: Date; sagim: Sagim; olcumler: { hayvanId: string; litre: number | null; ilacli: boolean }[]; buzagi: number; harici: number; dokulen: number; ilacliOnay: boolean; not?: string }
+/** Toplu aşı: seçilen her hayvana ayrı kayıt (Bölüm 12.1) */
+export interface AsiGirdi { turId?: string; ad: string; tarih: Date; hayvanIds: string[]; doz?: string; lot?: string; uygulayan?: string; sonraki?: Date; notlar?: string }
+export const ASI_EK = 'Aşı kaydı için Supabase\'de 20261215000001_asi.sql dosyasının çalıştırılması gerekiyor.';
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
 export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number }
 export interface HayvanGirdi {
@@ -40,14 +44,16 @@ type PgHata = { code?: string; message: string; details?: string | null };
 export function hataMesaji(e: PgHata): string {
   const m = e.message ?? '';
   if (e.code === '23505') return /kupe/.test(m + e.details) ? 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.'
-    : /feeds_farm_id_ad/.test(m) ? 'Bu adla bir yem zaten var.' : /stock_ters_tekil/.test(m) ? 'Bu kayıt zaten iptal edilmiş.' : 'Bu kayıt zaten var.';
+    : /feeds_farm_id_ad/.test(m) ? 'Bu adla bir yem zaten var.' : /vaccine_types_(farm_id_ad|ad_tekil)/.test(m) ? 'Bu adla bir aşı zaten var.' : /stock_ters_tekil/.test(m) ? 'Bu kayıt zaten iptal edilmiş.' : 'Bu kayıt zaten var.';
   if (/koop_ay_kapat|koop_ay_ac/.test(m) || (e.code === 'PGRST202' && /koop/.test(m))) return 'Finans eki (SQL) henüz çalıştırılmamış. Supabase\'te finans SQL dosyasını çalıştırın.';
   if ((e.code === 'PGRST202' || e.code === 'PGRST205') && /gorev|tasks/.test(m)) return GOREV_EK;
+  if (e.code === 'PGRST205' && /vaccin/.test(m)) return ASI_EK;
   if (e.code === 'PGRST202' || e.code === 'PGRST204' || /torba_adet|rasyon_kaydet|yem_tuketim_isle/.test(m)) return 'Yem eki (SQL) henüz çalıştırılmamış. Supabase\'te yem SQL dosyasını çalıştırın.';
   if (e.code === 'X') return m;
   if (e.code === '42501' || /permission|row-level/i.test(m)) return 'Bu işlem için yetkiniz yok. İşletme sahibiyle görüşün.';
   if (e.code === 'P0001') return m;
   if (e.code === '23514') {
+    if (/sonraki/.test(m)) return 'Sonraki aşı tarihi, uygulama tarihinden sonra olmalı.';
     if (/tarih/.test(m)) return 'Tarih ileri bir gün olamaz.';
     if (/milk_days_check|toplam/.test(m)) return 'Ayrılan süt toplamı, günün toplam sütünden fazla olamaz.';
     if (/kabul/.test(m)) return 'Kabul edilen miktar teslim edilenden fazla olamaz.';
@@ -269,6 +275,43 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       }
       return calistir(() => sb.from('treatments').insert({ farm_id: farm, animal_id: id, ilac: t.ilac.trim(), baslangic: isoD(t.baslangic), bitis: d(t.bitis),
         sut_bekleme_bitis: d(t.sutBitis), et_bekleme_bitis: d(t.etBitis), notlar: bos(t.notlar) }));
+    },
+
+    /* ---------- Aşı (Sürüm 3.24) ---------- */
+    async asiKaydet(g: AsiGirdi): Promise<string | null> {
+      if (!g.hayvanIds.length) return 'En az bir hayvan seçin.';
+      if (!sb) {
+        const yeni: Asi[] = g.hayvanIds.map((h, i) => ({ id: 'ya' + Date.now() + i, hayvanId: h, turId: g.turId, ad: g.ad.trim(), tarih: g.tarih, doz: g.doz, lot: g.lot, uygulayan: g.uygulayan, sonraki: g.sonraki, notlar: g.notlar }));
+        setVeri((v) => ({ ...v, asilar: [...yeni, ...v.asilar] }));
+        return null;
+      }
+      if (!veri.asiEki) return ASI_EK;
+      return calistir(() => sb.from('vaccinations').insert(g.hayvanIds.map((h) => ({ farm_id: farm, animal_id: h, vaccine_type_id: g.turId ?? null, asi_adi: g.ad.trim(), tarih: isoD(g.tarih),
+        doz: bos(g.doz), lot: bos(g.lot), uygulayan: bos(g.uygulayan), sonraki_tarih: d(g.sonraki), notlar: bos(g.notlar) }))));
+    },
+    async asiSil(id: string): Promise<string | null> {
+      if (!sb) { setVeri((v) => ({ ...v, asilar: v.asilar.filter((x) => x.id !== id) })); return null; }
+      return calistir(() => sb.from('vaccinations').delete().eq('id', id));
+    },
+    /** Aşı türü ekle/düzelt (yalnız yönetici/sahip) */
+    async asiTuruKaydet(t: Omit<AsiTuru, 'id'> & { id?: string }): Promise<string | null> {
+      const ad = t.ad.trim().toLocaleLowerCase('tr-TR');
+      if (veri.asiTurleri.some((x) => x.id !== t.id && x.ad.trim().toLocaleLowerCase('tr-TR') === ad)) return 'Bu adla bir aşı zaten var.';
+      if (!sb) {
+        setVeri((v) => ({ ...v, asiTurleri: t.id ? v.asiTurleri.map((x) => (x.id === t.id ? { ...x, ...t, id: x.id } : x)) : [...v.asiTurleri, { ...t, id: 'yt' + Date.now() }] }));
+        return null;
+      }
+      if (!veri.asiEki) return ASI_EK;
+      const satir = { farm_id: farm, ad: t.ad.trim(), tekrar_gun: t.tekrarGun ?? null, hatirlatma_gun: t.hatirlatmaGun, kimlere: t.kimlere, notlar: bos(t.notlar), aktif: t.aktif };
+      return calistir(() => (t.id ? sb.from('vaccine_types').update(satir).eq('id', t.id) : sb.from('vaccine_types').insert(satir)));
+    },
+    async onerilenAsilariEkle(L: Omit<AsiTuru, 'id'>[]): Promise<string | null> {
+      const var_ = new Set(veri.asiTurleri.map((t) => t.ad.toLocaleLowerCase('tr-TR')));
+      const yeni = L.filter((t) => !var_.has(t.ad.toLocaleLowerCase('tr-TR')));
+      if (!yeni.length) return null;
+      if (!sb) { setVeri((v) => ({ ...v, asiTurleri: [...v.asiTurleri, ...yeni.map((t, i) => ({ ...t, id: 'yt' + Date.now() + i }))] })); return null; }
+      if (!veri.asiEki) return ASI_EK;
+      return calistir(() => sb.from('vaccine_types').insert(yeni.map((t) => ({ farm_id: farm, ad: t.ad, tekrar_gun: t.tekrarGun ?? null, hatirlatma_gun: t.hatirlatmaGun, kimlere: t.kimlere, notlar: bos(t.notlar), aktif: t.aktif }))));
     },
 
     /* ---------- Yem ---------- */

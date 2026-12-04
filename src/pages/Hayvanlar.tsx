@@ -16,6 +16,7 @@ import { HayvanRozetleri } from '../components/HayvanRozetleri';
 import { BottomSheet } from '../components/BottomSheet';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
+import { HayvanAsilari } from './Saglik';
 import type { Hayvan } from '../domain/types';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
@@ -162,6 +163,8 @@ export function HayvanDetay() {
             <span className="g2"><small>{t.sutBitis ? `Süt: ${fmtDs(addDays(t.sutBitis, 1))}'den itibaren` : ''}{t.etBitis ? ` • Et: ${fmtDs(addDays(t.etBitis, 1))}` : ''}{t.notlar ? ' • ' + t.notlar : ''}</small></span></div>
         ))}</div> : <p className="muted">{a.bekleme ? `${a.bekleme.ilac} • süt bekleme ${fmtD(a.bekleme.sut)} tarihine kadar` : 'Tedavi kaydı yok.'}</p>}
       </Card>
+
+      {a.yasam === 'Aktif' && <HayvanAsilari a={a} />}
 
       </div>
       </div>

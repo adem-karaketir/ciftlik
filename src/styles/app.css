@@ -858,3 +858,43 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
   .pd-duzenle .pd-kol{min-height:240px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--surface-2) 60%,transparent);border:2px dashed var(--line)}
   .pd-sag .pk-arac{flex-wrap:wrap}
 }
+
+/* ===== Sürüm 3.24: Aşı ve ilaç sayfası, çoklu hayvan seçici ===== */
+.grow.bekleme .g2{gap:2px}
+.asi-liste{display:flex;flex-direction:column}
+.asi-tur{border-bottom:var(--bw) solid var(--line)}
+.asi-tur:last-child{border-bottom:0}
+.asi-tur-ust{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:10px;align-items:center;width:100%;padding:12px 2px;background:none;border:0;color:inherit;text-align:left;font-size:16px;cursor:pointer;min-height:56px}
+.asi-tur-ust .g1{display:flex;flex-direction:column;min-width:0}
+.asi-tur-ust .g1 small{color:var(--text-2);font-size:14px}
+.asi-tur-ust .chev{width:18px;height:18px;transition:transform .15s}
+.asi-tur.acik .asi-tur-ust .chev{transform:rotate(180deg)}
+.asi-rozet{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.asi-tur-ic{display:flex;flex-direction:column;gap:10px;padding:0 2px 14px}
+.asi-hayvan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.asi-hayvan li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:var(--bw) solid var(--line)}
+.asi-hayvan li small{color:var(--text-2);font-size:13px;grid-column:1}
+.asi-hayvan li>:last-child{grid-row:1 / span 2;grid-column:2}
+.asi-hayvan a{color:inherit;font-weight:600}
+.asi-oneri{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.asi-durum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.hsec{display:flex;flex-direction:column;gap:8px}
+.hsec-hizli{display:flex;flex-wrap:wrap;gap:6px}
+.hsec-kat{display:flex;flex-wrap:wrap;gap:6px}
+.hsec-kat button{border:var(--bw) solid var(--line);background:none;color:inherit;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.hsec-kat button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.hsec-ara{position:relative}
+.hsec-ara svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--text-2);pointer-events:none}
+.hsec-ara .inp{padding-left:36px;width:100%}
+.hsec-liste{list-style:none;margin:0;padding:0;max-height:min(46vh,380px);overflow:auto;border:var(--bw) solid var(--line);border-radius:12px}
+.hsec-liste li+li{border-top:var(--bw) solid var(--line)}
+.hsec-satir{display:grid;grid-template-columns:24px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;cursor:pointer;min-height:52px}
+.hsec-satir input{width:20px;height:20px;margin:0}
+.hsec-satir img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.hsec-hepsi{grid-template-columns:24px minmax(0,1fr);min-height:40px;font-weight:600}
+.hsec-ad{display:flex;flex-direction:column;min-width:0}
+.hsec-ad small{color:var(--text-2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsec-ek{font-size:13px;text-align:right}
+.grow.bekleme{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.grow.bekleme .g2{grid-column:1}
+.grow.bekleme .chev{grid-column:2;grid-row:1 / span 2}

@@ -8,7 +8,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['fiyat', 'Fiyat listesi', 'Süt ₺/kg • yemler ₺/torba • dana karkas ₺/kg', Tag, 'earth', null],
   ['soy', 'Soy ağacı', 'Fotoğraflı 3 nesil ağaç', Network, '', 'Aşama 1A'],
   ['ureme', 'Üreme ve doğum', 'Kızgınlık, tohumlama, gebelik, buzağı', Heart, '', 'Aşama 1B'],
-  ['saglik', 'Aşı ve ilaç', 'Tedavi, bekleme süreleri', Syringe, '', 'Aşama 1B'],
+  ['saglik', 'Aşı ve ilaç', 'Aşı takvimi, tedavi, bekleme süreleri', Syringe, '', null],
   ['yem', 'Yem ve rasyon', 'Stok, rasyon, kalan gün, sipariş', Wheat, 'earth', null],
   ['besi', 'Besi', 'Tartım ve kilo artışı', Scale, 'earth', 'Aşama 2'],
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],

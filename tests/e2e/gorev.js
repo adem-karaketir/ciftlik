@@ -5,7 +5,7 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 const kart=p.locator('.card',{hasText:'Bugünkü işlerim'});
-await t('Ana sayfada bugünkü işlerim',async()=>{await kart.getByText('Veterineri ara').waitFor();await kart.getByText('Acil').waitFor();await kart.screenshot({path:S+'/g-panel.png'})});
+await t('Ana sayfada bugünkü işlerim',async()=>{await kart.getByText('Veterineri ara').waitFor();await kart.getByText('Acil').first().waitFor();await kart.screenshot({path:S+'/g-panel.png'})});
 await t('Diğer → Görevler, filtre sayıları',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.getByRole('button',{name:/Görevler/}).click();await p.waitForURL('**/gorevler');
   await p.getByRole('button',{name:'Bugün (3)'}).waitFor();await p.getByRole('button',{name:'Geciken (1)'}).click();await p.locator('.gorev',{hasText:'Ahırı temizle'}).getByText('1 gün gecikti').waitFor();
   await p.getByRole('button',{name:/^Bu hafta/}).click();await p.getByText('Su teknelerini kontrol et').waitFor();
