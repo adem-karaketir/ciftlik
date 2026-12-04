@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.19 • 4 Aralık 2026
+Sürüm 3.20 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.19'da değişenler (özet)
+## Sürüm 3 – 3.20'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -91,6 +91,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.18:** **Gelişmiş ayarlar işletme geneline taşındı:** görev atama aç/kapa, altında "iş bitince fotoğraf" (kapalı / isteğe bağlı / zorunlu); süt ve yem takip yöntemi artık yalnız ayarı değiştiren telefonda değil, işletmedeki herkes için veritabanında saklanır (Bölüm 14, 25, 41).
 
 - **Sürüm 3.19:** **UKON dana bıçak fiyatı otomatik alınıyor:** sitenin kendi sunucu fonksiyonu (/api/ukon, Vercel) UKON tablosunu okur; uygulama günde bir kez kontrol edip yeni haftalık raporu işletmenin bölgesine göre fiyat listesine ekler (Bölüm 27, 41).
+
+- **Sürüm 3.20:** UKON fiyat bölgesi artık **işletmenin konumundaki ilden** otomatik bulunur (81 il → 7 bölge); konum yoksa İç Anadolu varsayılır. Ayrı bölge seçimi gerekmez (Bölüm 27).
 
 **Sürüm 2'de gelenler:**
 
@@ -2171,6 +2173,14 @@ Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **D
 
 - **Henüz yapılmayan:** bölge seçimi ekranı (ayar veritabanında var), haftalık fiyat grafiği, ortak market_prices tablosu.
 
+> **Sürüm 3.20 – uygulamada yapılan (canlı sitede çalışıyor):** **Bölge işletmenin konumundan gelir** (işletme sahibinin isteği). Bölüm 27 girişindeki "Ayarlar \> Piyasa fiyatları bölümünden bölge seçilir" kuralının yerine: UKON bölgesi, işletme bilgilerinde girilen **ilin coğrafi bölgesidir** (Marmara, Ege, Akdeniz, İç Anadolu, Karadeniz, Doğu Anadolu, Güneydoğu Anadolu; 81 ilin tamamı eşlenmiştir, birim testiyle denetlenir). Örnek: Nevşehir → İç Anadolu, İzmir → Ege.
+
+- Konum girilmemişse farm_settings.ukon_bolge (varsayılan İç Anadolu Bölgesi) kullanılır ve kartta "işletme konumu girilmediği için varsayılan" yazar, yöneticiye "Konum gir" bağlantısı çıkar.
+
+- Konum (il) değişince UKON aynı gün yeniden kontrol edilir; aynı haftanın raporu daha önce başka bölgeden otomatik alınmışsa doğru bölgenin fiyatıyla değiştirilir (elle girilen fiyata dokunulmaz).
+
+- Fiyat listesindeki dana kartında "Bölge: Ege Bölgesi (işletme konumunuz: İzmir)" biçiminde hangi bölgenin fiyatı olduğu yazar; kayıt notunda da bölge adı bulunur.
+
 # 28. HAYVAN MALİYET VE PERFORMANS ANALİZİ (YAŞAM BOYU)
 
 > **Birleştirme:** Bu bölüm ile Bölüm 11.5 tek sekmedir: hayvan kartında "Maliyet ve Performans". Dönem seçici: Bu ay \| Bu yıl \| Yaşam boyu. Sınırlı personel bu sekmeyi göremez.
@@ -2779,7 +2789,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.19 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.20 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2827,7 +2837,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **12.** 20261213000001_gelismis_ayar.sql – gelişmiş ayarlar: görev atama aç/kapa, iş bitince fotoğraf (gorev-foto alanı), fotoğraflı görev tamamlama
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 27 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON (2). Birim testleri (vitest): 44.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 27 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4). Birim testleri (vitest): 46.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2835,7 +2845,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **2.** Personel hesapları (kullanıcı adı + şifre) – Sürüm 3.13'te yapıldı; canlı veritabanında personel SQL dosyası çalıştırılıp gerçek bir personel hesabıyla denenmeli.
 
-- **3.** UKON dana bıçak fiyatının otomatik çekilmesi – Sürüm 3.19'da yapıldı (Vercel sunucu fonksiyonu); kalan: bölge seçimi ekranı ve haftalık grafik (Bölüm 27).
+- **3.** UKON dana bıçak fiyatının otomatik çekilmesi – Sürüm 3.19'da yapıldı (Vercel sunucu fonksiyonu); bölge Sürüm 3.20'den beri işletme konumundan gelir; kalan: haftalık fiyat grafiği (Bölüm 27).
 
 - **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
 
@@ -2855,9 +2865,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.19 KAPSAM KORUMA KURALI
+# SÜRÜM 3.20 KAPSAM KORUMA KURALI
 
-Sürüm 3.19, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.19 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.20, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.20 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

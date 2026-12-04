@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { fiyatBolgesi } from '../domain/bolge';
 import { Check, CircleAlert, Plus, Tag } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
@@ -25,6 +26,7 @@ export function Fiyat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
 
+  const bolge = fiyatBolgesi(veri.isletme.konum, veri.isletme.ayar.ukonBolge);
   return (
     <>
       <SayfaBanner foto="fiyat" baslik="Fiyat listesi" alt="Süt, yem ve dana bıçak fiyatları">
@@ -40,7 +42,8 @@ export function Fiyat() {
                 <div className="muted">{fmtD(o.tarih)} tarihinden beri{o.degisim ? <> • öncekine göre <b className="num">{o.degisim > 0 ? '+' : '−'}%{nf(Math.abs(o.degisim), 1)}</b></> : ''}</div>
                 {k.kaynak && <div className="muted">{k.kaynak}</div>}
                 {k.kod === 'dana' && <>
-                  <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}>Kombina ve kesimhane bıçak (karkas) fiyatıdır; peşin, %2 fire hariç. Canlı hayvan kg fiyatı değildir. UKON'un haftalık tablosundan her gün kendiliğinden kontrol edilir ({veri.isletme.ayar.ukonBolge}).</p>
+                  <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}>Kombina ve kesimhane bıçak (karkas) fiyatıdır; peşin, %2 fire hariç. Canlı hayvan kg fiyatı değildir. UKON'un haftalık tablosundan her gün kendiliğinden kontrol edilir.</p>
+                  <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}><b>Bölge: {bolge.bolge}</b> {bolge.konumdan ? `(işletme konumunuz: ${veri.isletme.konum?.il})` : <>– işletme konumu girilmediği için varsayılan. {yonetici && <Link to="/ayarlar?isletme=1">Konum gir</Link>}</>}</p>
                   {diffDays(o.tarih, T) > 10 && <Note ton="warn" icon={CircleAlert}>Son alınan veri: {fmtDs(o.tarih)}. UKON'da daha yeni tablo bulunamadı.</Note>}
                 </>}
                 {gecmis.length > 1 && <div className="glist" style={{ marginTop: 8 }}>

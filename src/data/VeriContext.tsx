@@ -59,8 +59,10 @@ export function VeriProvider({ children }: { children: ReactNode }) {
   // UKON haftalık dana bıçak fiyatı: günde bir kez kontrol edilir; yeni rapor varsa fiyat listesine eklenir (Bölüm 27)
   const ukonGun = useRef('');
   useEffect(() => {
-    if (!veri || !yaz || ukonGun.current === isoD(today())) return;
-    ukonGun.current = isoD(today());
+    // Gün veya işletmenin konumu (ili) değişince yeniden bakılır
+    const anahtar = isoD(today()) + (veri?.isletme.konum?.il ?? '');
+    if (!veri || !yaz || ukonGun.current === anahtar) return;
+    ukonGun.current = anahtar;
     void ukonGuncelle(veri, yaz, setVeri);
   }, [veri, yaz]);
 

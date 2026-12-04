@@ -7,6 +7,7 @@ import { bolgeBul, type UkonSonuc } from '../../api/ukon';
 import type { Veri } from '../data/kaynak';
 import type { Yazici } from '../data/yaz';
 import { isoD } from './format';
+import { fiyatBolgesi } from '../domain/bolge';
 
 const tarihAl = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 
@@ -19,13 +20,16 @@ export async function ukonGetir(): Promise<UkonSonuc | null> {
   } catch { return null; }
 }
 
-/** Kaydedilecek fiyat: bölge satırı bulunur, son kayıttan yeni değilse null */
+/** Kaydedilecek fiyat: işletmenin konumundaki ilin bölgesi alınır; son kayıttan yeni değilse null.
+ *  Aynı rapor başka bir bölgeden otomatik alınmışsa (konum sonradan değiştiyse) doğru bölgeninkiyle değiştirilir. */
 export function ukonYeniFiyat(veri: Veri, u: UkonSonuc) {
-  const s = bolgeBul(u.satirlar, veri.isletme.ayar.ukonBolge);
+  const { bolge } = fiyatBolgesi(veri.isletme.konum, veri.isletme.ayar.ukonBolge);
+  const s = bolgeBul(u.satirlar, bolge);
   if (!s?.dana) return null;
   const tarih = tarihAl(u.raporTarihi);
   const son = veri.fiyatlar.dana[veri.fiyatlar.dana.length - 1];
-  if (son && son.d >= tarih) return null;
+  const baskaBolgeden = son && isoD(son.d) === u.raporTarihi && son.not?.startsWith('UKON') && !son.not.includes(s.bolge);
+  if (son && son.d >= tarih && !baskaBolgeden) return null;
   return { kod: 'dana' as const, fiyat: s.dana, tarih, kaynak: 'ukon' as const,
     not: `UKON haftalık tablo, ${s.bolge}, ${tarih.toLocaleDateString('tr-TR')} (otomatik alındı; karkas, peşin, %2 fire hariç)` };
 }
