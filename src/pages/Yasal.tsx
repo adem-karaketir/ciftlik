@@ -63,7 +63,7 @@ export function Aydinlatma() {
       <ul>
         <li><b>İşletmenizin kullanıcıları:</b> kayıtlarınız, yalnız aynı işletmede yetki verdiğiniz kullanıcılara, rollerine göre gösterilir. Başka işletmeler verilerinizi göremez.</li>
         <li><b>Hizmet sağlayıcılar (veri işleyenler):</b> veritabanı, kimlik doğrulama, e-posta ve dosya saklama için <b>Supabase</b>; sitenin yayınlanması için <b>Vercel</b>. Bu sağlayıcıların sunucuları yurt dışında bulunabilir; aktarım KVKK md. 9'daki şartlara uygun olarak, yalnız hizmetin sunulması için gerekli ölçüde yapılır.</li>
-        <li><b>Hava durumu servisi (Open-Meteo):</b> yalnız il/ilçe/köy adı ve koordinat gönderilir; adınız, e-postanız veya kayıtlarınız gönderilmez.</li>
+        <li><b>Hava durumu servisi (Open-Meteo):</b> yalnız il/ilçe/köy adı ve koordinat gönderilir; adınız, e-postanız veya kayıtlarınız gönderilmez. Hava verisi: Open-Meteo.com (CC BY 4.0); hava fotoğrafları: Pexels.</li>
         <li><b>Yetkili kurumlar:</b> yalnız yasal zorunluluk hâlinde.</li>
       </ul>
       <p>Verileriniz satılmaz ve reklam amacıyla kullanılmaz.</p>

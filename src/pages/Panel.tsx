@@ -13,6 +13,8 @@ import { Card, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
 import { Donut } from '../components/charts/Donut';
 import { store } from '../lib/storage';
+import { useApp } from '../state/AppContext';
+import { useGenisEkran } from '../lib/genisEkran';
 
 type Donem = 'Haftalık' | 'Aylık' | 'Yıllık';
 const KAT_RENK: Record<string, string> = { İnek: '--c-inek', Düve: '--c-duve', Tosun: '--c-tosun', Dana: '--c-dana', Buzağı: '--c-buzagi' };
@@ -45,6 +47,10 @@ function sutSerisi(S: Record<string, SutGun | null>, p: Donem) {
 
 export function Panel() {
   const nav = useNavigate();
+  const { skin } = useApp();
+  const genis = useGenisEkran();
+  /** Geniş panel teması (yalnız bilgisayar ekranında): hava sağ üstte, güncel rakamlar en sağda dikey sütun. */
+  const pano = skin === 'panorama' && genis;
 
   const T = today();
   const [donem, setDonem] = useState<Donem>(() => store.get('sutDonem', 'Haftalık'));
@@ -67,38 +73,8 @@ export function Panel() {
 
   const ust = <div className="hero-top"><div><div className="hero-gr">{h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'}</div><div className="hero-date">{fmtD(T)}</div></div><span className="hero-pill"><Handshake aria-hidden />Kooperatif</span></div>;
 
-  return (
-    <>
-      <div className="kolonlar">
-      <div className="kolon">
-      <section className="hero">
-        {ust}
-        <div>
-          {finansGorur ? <>
-          <div className="hero-lbl">Kooperatif cari bakiye</div>
-          <div className="hero-bal num">{bal >= 0 ? '+' : '−'}₺{nf(Math.abs(bal), 2)}</div>
-          <div className="hero-lbl">{bal >= 0 ? 'Kooperatiften alacaklısınız' : 'Kooperatife borçlusunuz'} • {cap(T.toLocaleDateString('tr-TR', { month: 'long' }))} devreden ₺{nf(buAy.dev)}</div>
-          </> : <div className="hero-lbl">{veri.isletme.ad}</div>}
-        </div>
-        <div className="hero-stats">
-          <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className="num">{nf(dun?.total ?? 0)} L</b></button>
-          <button onClick={() => nav('/sut')}><span>Tank</span><b className="num">{nf(veri.tank.litre)} L</b></button>
-          <button onClick={() => nav('/hayvanlar')}><span>Aktif hayvan</span><b className="num">{aktif.length}</b></button>
-        </div>
-      </section>
-      <HavaKarti />
-
-      <nav className="qa" aria-label="Hızlı işlemler">
-        <button onClick={() => nav('/sut?ekle=1')}><span className="qai g"><Milk aria-hidden /></span>Süt gir</button>
-        <button onClick={() => nav('/yem?ekle=1')}><span className="qai e"><Wheat aria-hidden /></span>Yem gir</button>
-        <button onClick={() => nav('/fiyat?ekle=')}><span className="qai b"><Tag aria-hidden /></span>Fiyat gir</button>
-        <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>
-      </nav>
-      <BugunkuIsler />
-      </div>
-
-      <div className="kolon">
-      <Card title="Güncel rakamlar" icon={Activity}>
+  const rakamlar = (
+      <Card title="Güncel rakamlar" icon={Activity} className="rakamlar">
         <div className="ticker">
           {FIYAT_KALEMLERI.map((k) => {
             const o = fiyatOzet(veri.fiyatlar[k.kod], T);
@@ -117,6 +93,40 @@ export function Panel() {
         </div>
         <div className="parite"><Scale aria-hidden /><span>1 torba süt yemi = <b className="num">{nf(fiyatOzet(veri.fiyatlar.sutyem, T)!.fiyat / fiyatOzet(veri.fiyatlar.sut, T)!.fiyat, 1)} kg</b> süt • 1 kg dana karkas = <b className="num">{nf(fiyatOzet(veri.fiyatlar.dana, T)!.fiyat / fiyatOzet(veri.fiyatlar.sut, T)!.fiyat, 1)} kg</b> süt</span></div>
       </Card>
+  );
+
+  const icerik = (
+    <>
+      <div className="kolonlar">
+      <div className="kolon">
+      <section className="hero">
+        {ust}
+        <div>
+          {finansGorur ? <>
+          <div className="hero-lbl">Kooperatif cari bakiye</div>
+          <div className="hero-bal num">{bal >= 0 ? '+' : '−'}₺{nf(Math.abs(bal), 2)}</div>
+          <div className="hero-lbl">{bal >= 0 ? 'Kooperatiften alacaklısınız' : 'Kooperatife borçlusunuz'} • {cap(T.toLocaleDateString('tr-TR', { month: 'long' }))} devreden ₺{nf(buAy.dev)}</div>
+          </> : <div className="hero-lbl">{veri.isletme.ad}</div>}
+        </div>
+        <div className="hero-stats">
+          <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className="num">{nf(dun?.total ?? 0)} L</b></button>
+          <button onClick={() => nav('/sut')}><span>Tank</span><b className="num">{nf(veri.tank.litre)} L</b></button>
+          <button onClick={() => nav('/hayvanlar')}><span>Aktif hayvan</span><b className="num">{aktif.length}</b></button>
+        </div>
+      </section>
+      {!pano && <HavaKarti />}
+
+      <nav className="qa" aria-label="Hızlı işlemler">
+        <button onClick={() => nav('/sut?ekle=1')}><span className="qai g"><Milk aria-hidden /></span>Süt gir</button>
+        <button onClick={() => nav('/yem?ekle=1')}><span className="qai e"><Wheat aria-hidden /></span>Yem gir</button>
+        <button onClick={() => nav('/fiyat?ekle=')}><span className="qai b"><Tag aria-hidden /></span>Fiyat gir</button>
+        <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>
+      </nav>
+      <BugunkuIsler />
+      </div>
+
+      <div className="kolon">
+      {pano ? <HavaKarti /> : rakamlar}
       </div>
       </div>
 
@@ -170,5 +180,12 @@ export function Panel() {
         </Card>
       </div>
     </>
+  );
+  if (!pano) return icerik;
+  return (
+    <div className="pano">
+      <div className="pano-ana">{icerik}</div>
+      <aside className="pano-yan" aria-label="Güncel rakamlar">{rakamlar}</aside>
+    </div>
   );
 }

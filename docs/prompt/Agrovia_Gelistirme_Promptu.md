@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.20 • 4 Aralık 2026
+Sürüm 3.21 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.20'de değişenler (özet)
+## Sürüm 3 – 3.21'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -93,6 +93,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.19:** **UKON dana bıçak fiyatı otomatik alınıyor:** sitenin kendi sunucu fonksiyonu (/api/ukon, Vercel) UKON tablosunu okur; uygulama günde bir kez kontrol edip yeni haftalık raporu işletmenin bölgesine göre fiyat listesine ekler (Bölüm 27, 41).
 
 - **Sürüm 3.20:** UKON fiyat bölgesi artık **işletmenin konumundaki ilden** otomatik bulunur (81 il → 7 bölge); konum yoksa İç Anadolu varsayılır. Ayrı bölge seçimi gerekmez (Bölüm 27).
+
+- **Sürüm 3.21:** Yeni tema **Yeşil Vadi – Geniş** (bilgisayar ekranı için): hava durumu sağ üstte, güncel rakamlar en sağda dikey sütun; hava kartının altındaki kaynak satırı bu temada gizli (kaynak Aydınlatma Metni'nde). Hava fotoğrafları tüm temalarda daha görünür (Bölüm 6, 31).
 
 **Sürüm 2'de gelenler:**
 
@@ -641,6 +643,20 @@ Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsi
 - **Yağış uyarısı** şeridi: şu an yağmur/kar/fırtına veya yağış varsa (mm ile), yoksa bugün ya da yarın yağış olasılığı %50 ve üzeriyse gösterilir ("Yarın %80 olasılıkla yağış bekleniyor (≈6 mm)").
 
 - Kartın alt beyaz bölümünde "Hayvanlarınız için" önerileri ve kaynak satırı (konum • Veri: Open-Meteo • Fotoğraf: Pexels).
+
+> **Sürüm 3.21 – uygulamada yapılan (canlı sitede çalışıyor):** **Geniş panel düzeni ve görünür hava fotoğrafı** (işletme sahibinin ekran görüntüsü üzerindeki isteği).
+
+- Ayarlar \> Görünüm ve tema'da yeni seçenek **Yeşil Vadi – Geniş**. Renkleri Yeşil Vadi ile aynıdır; yalnız ana panelin **bilgisayar ekranındaki** (en az 1100 piksel genişlik) yerleşimi değişir.
+
+- Bu temada sol sütunda karşılama kartı, hızlı işlemler ve Bugünkü işlerim; **sağ üstte hava durumu kartı** (eski düzende Güncel rakamlar'ın yeri); **en sağda dar, dikey bir "Güncel rakamlar" sütunu** (her fiyat bir satır: ad ve fiyat solda-sağda, birim ve değişim altında; altta süt-yem paritesi). Sütun sayfa kaydırılınca ekranda kalır. Süt grafiği, karne ve dağılım kartları ana alanda olduğu gibi devam eder.
+
+- Telefon ve tablette (1100 pikselden dar) bu tema Yeşil Vadi ile aynı tek sütun düzenini kullanır; kartların sırası bozulmaz.
+
+- Bu temada hava kartının altındaki "konum • Veri: Open-Meteo • Fotoğraf: Pexels" satırı gösterilmez. Open-Meteo verisinin lisansı (CC BY 4.0) kaynak gösterilmesini istediği için kaynak bilgisi **Aydınlatma Metni'ne** (/kvkk, Open-Meteo maddesi) eklendi.
+
+- **Hava fotoğrafı düzeltmesi (tüm temalar):** fotoğraf ufuk çizgisine göre kadrajlanır (dikeyde %62), koyu katman yalnız üst kenarda ince ve altta (günler satırında) bulunur, ortası açıktır; ölçüm ve gün kutuları daha şeffaf ve az bulanıktır, yazılar gölgeyle okunur. Bilgisayarda fotoğraf alanı en az 380 piksel yüksekliktedir; böylece ahır, tarla, gökyüzü seçilebilir.
+
+- Test: tests/e2e/panorama.js (5 senaryo: varsayılan temada eski düzen, tema seçimi, hava sağ üstte ve rakamlar en sağda dikey, telefonda tek sütun, aydınlatma metninde kaynak).
 
 # 7. HAYVAN KAYITLARI
 
@@ -2333,6 +2349,8 @@ Ayarlar \> Görünüm ve tema bölümünde kullanıcı beş seçenekten birini s
 
 - Büyük rakamlar (bakiye, süt litre) ve buton yazıları yazı boyutu ayarıyla birlikte büyür; ikonlar ve dokunma alanları en az 48 px kalır.
 
+> **Sürüm 3.21 – uygulamada yapılan (canlı sitede çalışıyor):** Yedinci görünüm seçeneği **Yeşil Vadi – Geniş** eklendi: Yeşil Vadi renkleri + bilgisayarda geniş ana panel yerleşimi (ayrıntı Bölüm 6, Sürüm 3.21 kutusu). Teknik: tema seçimi cihazda saklanır; sayfaya data-skin="vadi" ve data-duzen="panorama" işaretleri konur, yerleşim yalnız 1100 piksel ve üzerinde değişir. Hava fotoğrafının kadrajı ve karartması tüm temalarda iyileştirildi.
+
 # 32. AŞAMALARIN TEKLEŞTİRİLMESİ VE ÖZELLİK MATRİSİ
 
 Bölüm 21 ve 23.9'da bazı özellikler farklı alt bölümlerde farklı aşamalara atanmıştır. Aşağıdaki tablo tek ve bağlayıcı yol haritasıdır; aynı özelliğin birden fazla aşamada tekrarlanmasını önler. Ayrıntılı gereksinimler ilgili bölümlerde kalır; burada yalnızca aşama ataması birleştirilir. Bölüm 21 ve 23.9 ile çelişki hâlinde bu tablo geçerlidir.
@@ -2789,7 +2807,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.20 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.21 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2806,7 +2824,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                                                                                                                                                                           |
 | Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                                                                                                                                                                          |
 | Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                                                                                                      |
-| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                                                                          |
+| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Yeşil Vadi – Geniş (bilgisayarda geniş panel, 3.21), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                     |
 | Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                                                                                                                |
 | Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi); zilde sayı                                                                                         |
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                      |
@@ -2837,7 +2855,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **12.** 20261213000001_gelismis_ayar.sql – gelişmiş ayarlar: görev atama aç/kapa, iş bitince fotoğraf (gorev-foto alanı), fotoğraflı görev tamamlama
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 27 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4). Birim testleri (vitest): 46.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; bundan sonraki her yeni dosya işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 27 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5). Birim testleri (vitest): 46.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2865,9 +2883,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.20 KAPSAM KORUMA KURALI
+# SÜRÜM 3.21 KAPSAM KORUMA KURALI
 
-Sürüm 3.20, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.20 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.21, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.21 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

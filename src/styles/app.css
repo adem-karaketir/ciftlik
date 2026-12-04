@@ -778,3 +778,31 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .gorev-foto{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
 .gorev-foto-sec{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .ayar-alt{margin:6px 0 0 12px;padding-left:12px;border-left:3px solid var(--line)}
+
+/* ===== Sürüm 3.21: "Yeşil Vadi – Geniş" teması (data-duzen="panorama"), yalnız bilgisayar ekranı =====
+   Sol: karşılama, hızlı işlemler, bugünkü işler; sağ üst: hava durumu; en sağ: dikey "Güncel rakamlar" sütunu. */
+@media (min-width:1100px){
+  [data-duzen="panorama"] main{max-width:1900px}
+  .pano{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,17vw,320px);gap:20px;align-items:start}
+  .pano-ana{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .pano-ana .kolonlar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pano-yan{position:sticky;top:88px;max-height:calc(100vh - 108px);overflow-y:auto;scrollbar-width:thin;border-radius:var(--r,20px)}
+  .pano-yan .rakamlar{margin:0}
+  .pano-yan .ticker{display:flex!important;flex-direction:column;gap:8px;overflow:visible}
+  .pano-yan .tick{flex:none;max-width:none;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h p" "u c" "s s";column-gap:8px;row-gap:1px;padding:10px 12px;align-items:baseline}
+  .pano-yan .tick-h{grid-area:h;font-size:14px;min-width:0}
+  .pano-yan .tick-p{grid-area:p;margin:0;font-size:20px;text-align:right}
+  .pano-yan .tick-u{grid-area:u;font-size:12px}
+  .pano-yan .tick-c{grid-area:c;margin:0;font-size:13px;text-align:right}
+  .pano-yan .tick-s{grid-area:s}
+  .pano-yan .parite{font-size:13.5px;flex-direction:column;align-items:flex-start}
+  [data-duzen="panorama"] .hava-kaynak{display:none}
+}
+
+/* ===== Sürüm 3.21: hava kartı fotoğrafı daha görünür (tüm temalar) =====
+   Karartma yalnız alt kısımda; cam kutular daha şeffaf ve az bulanık; manzara (ufuk) kadraja alınır. */
+.hava-p-foto{object-position:center 62%}
+.hava-p-ic{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 48%,rgba(5,20,12,.55) 100%)}
+.hava-p-derece,.hava-p-durum,.hava-p-yer{text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.hava-p-olcum>div,.hava-p-gun{background:rgba(8,22,14,.30);backdrop-filter:blur(3px) saturate(1.1);-webkit-backdrop-filter:blur(3px) saturate(1.1);border-color:rgba(255,255,255,.18);text-shadow:0 1px 6px rgba(0,0,0,.45)}
+@media (min-width:960px){.hava-p-ic{gap:18px;padding:20px 22px}.hava-p-gunler{margin-top:auto}.hava-p-ic{min-height:380px}}

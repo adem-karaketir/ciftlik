@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { store } from '../lib/storage';
 import { oturumKaliciAyarla, supabase } from '../lib/supabase';
 
-export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi';
+export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
 export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: string }
 
@@ -77,7 +77,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const r = document.documentElement;
-    if (skin === 'sistem') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', skin);
+    if (skin === 'sistem') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', skin === 'panorama' ? 'vadi' : skin);
+    if (skin === 'panorama') r.setAttribute('data-duzen', 'panorama'); else r.removeAttribute('data-duzen');
     r.setAttribute('data-yazi', yazi);
     const bg = getComputedStyle(document.body).backgroundColor;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg || '#2E6B3A');
