@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, History, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
 import { useApp, type Skin } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
@@ -164,6 +164,7 @@ function HesapKarti() {
       <KV rows={[
         ['E-posta', <>{app.oturum?.eposta}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>],
         ['Kullanıcı adı', kadi === undefined ? '…' : kadi ? <b>{kadi}</b> : <span className="muted">Yok (girişte yalnız e-posta)</span>],
+        ['Yasal', <><Link to="/kvkk">Aydınlatma Metni</Link><br /><Link to="/kosullar">Kullanım Koşulları</Link></>],
       ]} />
       <BottomSheet open={acik} title="Kullanıcı adı belirle" onClose={() => setAcik(false)}>
         <div className="form">

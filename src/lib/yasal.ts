@@ -1,0 +1,18 @@
+/**
+ * KVKK aydınlatma metni ve kullanım koşulları (Bölüm 39.2, Sürüm 3.11).
+ * Metin değiştiğinde sürüm ve tarih artırılır; kayıt olan kişinin hangi sürümü onayladığı hesabına yazılır.
+ */
+export const AYDINLATMA_SURUM = '1.0';
+export const KOSUL_SURUM = '1.0';
+export const YASAL_TARIH = '4 Aralık 2026';
+
+/**
+ * Veri sorumlusu (platformu işleten kişi veya şirket). Bilgiler işletme sahibinden alınıp buraya yazılır.
+ * Boş alan varken metinlerin başında "bilgiler eklenecek" uyarısı görünür.
+ */
+export const VERI_SORUMLUSU = {
+  ad: '',       // Ad soyad veya şirket unvanı
+  adres: '',    // Tebligat adresi
+  eposta: '',   // KVKK başvuruları için e-posta
+};
+export const sorumluEksik = () => !VERI_SORUMLUSU.ad || !VERI_SORUMLUSU.adres || !VERI_SORUMLUSU.eposta;

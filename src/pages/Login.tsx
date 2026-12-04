@@ -49,6 +49,7 @@ export function Login() {
           <button className="linkbtn" type="button" style={{ alignSelf: 'center' }} onClick={sifirlamaAc}>Şifremi unuttum</button>
         </form>
         <p className="kayit-davet">Hesabınız yok mu? <Link to="/kayit">Hesap oluşturun</Link></p>
+        <p className="yasal-bag"><Link to="/kvkk">Aydınlatma Metni</Link> • <Link to="/kosullar">Kullanım Koşulları</Link></p>
         {demoMode && <>
           <div className="login-or"><span>veya</span></div>
           <button className="btn block" onClick={() => { demoGiris(); nav('/', { replace: true }); }}><Eye aria-hidden />Örnek verilerle incele</button>

@@ -708,3 +708,21 @@ button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
 :root[data-skin="gece"] .giris-sahne>.login-card{background:rgba(29,27,22,.92);color:var(--text)}
 .kayit-davet{text-align:center;margin:10px 0 0;font-size:15px;color:var(--text-2)}
 .kayit-davet a{color:var(--primary);font-weight:800}
+
+/* Yasal metinler ve kayıt onayı (Sürüm 3.11) */
+.yasal-bag{text-align:center;margin:6px 0 0;font-size:13px;color:var(--text-2)}
+.yasal-bag a{color:var(--text-2);text-decoration:underline}
+.onay-kutu{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--text-2);cursor:pointer;padding:4px 0}
+.onay-kutu input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--primary)}
+.onay-kutu a{color:var(--primary);font-weight:700}
+.yasal{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+.yasal-ust{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.yasal-ust img{height:44px;width:auto}
+.yasal-metin{background:var(--surface);border:var(--bw) solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:var(--shadow);line-height:1.6;overflow-wrap:anywhere}
+.yasal-metin h1{font-size:22px;display:flex;gap:10px;align-items:flex-start;margin:0}
+.yasal-metin h1 svg{flex:none;color:var(--primary);margin-top:3px}
+.yasal-metin h2{font-size:17px;margin:20px 0 6px}
+.yasal-metin ul{padding-left:20px;margin:6px 0}
+.yasal-metin li{margin:4px 0}
+.yasal-metin a{color:var(--primary);font-weight:700}
+.yasal-alt{margin-top:24px;text-align:center;font-size:14px}

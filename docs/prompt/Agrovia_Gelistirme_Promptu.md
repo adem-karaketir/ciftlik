@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.10 • 4 Aralık 2026
+Sürüm 3.11 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.10'da değişenler (özet)
+## Sürüm 3 – 3.11'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -73,6 +73,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.9:** Premium görünüm: uygulamaya gömülü **gerçek fotoğraflar** (Pexels; hava durumu, sayfa başlıkları, giriş ekranı), büyük fotoğraflı hava durumu kartı (hissedilen sıcaklık, UV indeksi, yağış uyarısı), **Yeşil Vadi** varsayılan tema oldu, çizim çiftlik sahnesi yerini havaya göre değişen gerçek manzara fotoğraflarına bıraktı, sayfa değişince ekran en üstten başlar (Bölüm 4.1, 6, 31, 41).
 
 - **Sürüm 3.10:** **E-postayla kendi kendine kayıt** (onay e-postası; kayıt olan kişi kendi işletmesini kurar ve sahibi olur) ve **genişletilmiş kurulum sihirbazı** (işletme, konum, faaliyet tipi, süt ve tank, yem, kooperatif açılış bakiyesi, özet; ad dışında her adım atlanabilir, hepsi Ayarlar'dan değiştirilir). Bölüm 39.2'deki "kayıt yoktur" kuralı ve test 112 buna göre düzeltildi (Bölüm 5, 39.2, 40.4, 41).
+
+- **Sürüm 3.11:** **KVKK aydınlatma metni** (/kvkk) ve **kullanım koşulları** (/kosullar) sayfaları; kayıtta zorunlu onay kutusu; onaylanan metin sürümleri ve zamanı hesaba yazılır; giriş ekranında ve Ayarlar \> Hesap'ta bağlantılar (Bölüm 39.2, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -2541,6 +2543,18 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 
 - **Canlıya almadan önce eksik:** KVKK aydınlatma metni ve kayıt sırasında açık rıza onayı, kullanım koşulları; e-postaların alan adına bağlı göndericiyle (SPF/DKIM) gönderilmesi.
 
+> **Sürüm 3.11 – uygulamada yapılan (canlı sitede çalışıyor):** **KVKK aydınlatma metni ve kullanım koşulları** eklendi (Sürüm 3.10'da "canlıya almadan önce eksik" denen maddenin ilk kısmı):
+
+- **/kvkk – Aydınlatma Metni** (KVKK md. 10): veri sorumlusu; işlenen veriler (kimlik-iletişim, hesap güvenliği, işletme ve konum, kayıtlar ve fotoğraflar, onay kaydı; özel nitelikli veri istenmez); amaçlar; hukuki sebepler (md. 5/2 c, ç, e, f) ve toplama yöntemi; aktarım (işletmenin yetkili kullanıcıları; veri işleyen olarak Supabase ve Vercel, sunucuları yurt dışında olabilir – md. 9; Open-Meteo'ya yalnız yer adı ve koordinat; yasal zorunlulukta kurumlar; satış/reklam yok); saklama süresi; md. 11 hakları ve 30 gün içinde ücretsiz başvuru.
+
+- **/kosullar – Kullanım Koşulları:** hesap ve şifre sorumluluğu, kayıt olanın kendi işletmesinin sahibi olması, kayıtların kullanıcıya ait olması, hesaplamaların yardımcı bilgi olduğu (resmi belge ve uzman görüşü esastır), kullanım kuralları, hizmet sürekliliği, değişiklikler.
+
+- **Kayıt formunda zorunlu onay kutusu:** "Kullanım Koşulları'nı okudum ve kabul ediyorum. Kişisel verilerimin Aydınlatma Metni'nde anlatıldığı şekilde işleneceği konusunda bilgilendirildim." İşaretlenmeden kayıt gönderilmez. Onaylanan metin sürümleri ve zaman hesabın bilgilerine yazılır (aydinlatma_surum, kosul_surum, onay_zamani). Metin değişince src/lib/yasal.ts içinde sürüm ve tarih artırılır.
+
+- Bağlantılar: giriş ekranının altında, kayıt formunda (yeni sekmede açılır), Ayarlar \> Hesap \> Yasal. Sayfalar giriş yapmadan da açılır.
+
+- **Eksik:** veri sorumlusunun adı/unvanı, adresi ve başvuru e-postası (src/lib/yasal.ts – VERI_SORUMLUSU). Bunlar eklenene kadar metinlerin başında "taslak" uyarısı görünür. Metinlerin (özellikle yurt dışına aktarımın hukuki dayanağının) yayından önce bir hukukçuya kontrol ettirilmesi önerilir; açık rıza hizmet şartına bağlanmamıştır.
+
 ## 39.3 Telefonda kullanım (PWA)
 
 - Site, telefonda tarayıcı menüsünden "Ana ekrana ekle" ile uygulama gibi açılır: kendi simgesi (uygulama adıyla), tam ekran görünüm, tema rengine uygun durum çubuğu.
@@ -2647,25 +2661,25 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.10 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.11 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
 ## 41.1 Çalışan modüller
 
-| **Modül**                     | **Durum** | **Nerede / not**                                                                                                 |
-|-------------------------------|-----------|------------------------------------------------------------------------------------------------------------------|
-| Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; e-postayla kendi kendine kayıt (onaylı), kayıt olan kendi işletmesini kurar |
-| İlk kurulum sihirbazı         | Çalışıyor | İşletme, konum, faaliyet, süt/tank, yem, kooperatif açılış bakiyesi; adımlar atlanabilir; Ayarlar'dan düzenlenir |
-| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti    |
-| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam), tank, tankı teslim et, grafik                                                     |
-| Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                          |
-| Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                             |
-| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                               |
-| Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                              |
-| Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                          |
-| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                              |
-| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                    |
+| **Modül**                     | **Durum** | **Nerede / not**                                                                                                                                                       |
+|-------------------------------|-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; e-postayla kendi kendine kayıt (onaylı, KVKK/koşul onay kutusu), kayıt olan kendi işletmesini kurar; /kvkk ve /kosullar sayfaları |
+| İlk kurulum sihirbazı         | Çalışıyor | İşletme, konum, faaliyet, süt/tank, yem, kooperatif açılış bakiyesi; adımlar atlanabilir; Ayarlar'dan düzenlenir                                                       |
+| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti                                                          |
+| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam), tank, tankı teslim et, grafik                                                                                                           |
+| Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                                                                                |
+| Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                                                                                   |
+| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                                                                                     |
+| Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                                                                                    |
+| Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                |
+| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                    |
+| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                          |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -2685,11 +2699,11 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **8.** 20261209000001_kayit.sql – kendi kendine kayıt: işletme kurma (isletme_olustur), işletme tipi, süt alıcısı, yem tedariki
 
-1–7 canlı veritabanında çalıştırıldı; 8. dosya Sürüm 3.10 ile eklendi ve işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz o çalışmadan da ad/konum kaydını bozmadan çalışır). Test dosyası supabase/tests/rls_testleri.sql: 22 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt ve sihirbazda adım atlama (3).
+1–7 canlı veritabanında çalıştırıldı; 8. dosya Sürüm 3.10 ile eklendi ve işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz o çalışmadan da ad/konum kaydını bozmadan çalışır). Test dosyası supabase/tests/rls_testleri.sql: 22 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4).
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
-- **1.** KVKK aydınlatma metni, açık rıza onayı ve kullanım koşulları (kayıt herkese açıldığı için canlıya almadan önce). (Kendi kendine kayıt ve genişletilmiş sihirbaz Sürüm 3.10'da yapıldı.)
+- **1.** Veri sorumlusu bilgilerinin (ad/unvan, adres, başvuru e-postası) KVKK metnine eklenmesi ve metinlerin hukukçuya kontrol ettirilmesi. (Kendi kendine kayıt ve sihirbaz Sürüm 3.10'da, aydınlatma metni, koşullar ve kayıt onayı Sürüm 3.11'de yapıldı.)
 
 - **2.** İşletme sahibinin personel için kullanıcı adı + şifreli hesap açması.
 
@@ -2713,9 +2727,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.10 KAPSAM KORUMA KURALI
+# SÜRÜM 3.11 KAPSAM KORUMA KURALI
 
-Sürüm 3.10, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.10 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.11, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.11 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

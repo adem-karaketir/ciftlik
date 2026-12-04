@@ -9,6 +9,8 @@ export type YemMod = 'grup' | 'hayvan';
 export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: string }
 
 /** Ürün (platform) markası — Bölüm 40.1: platform düzeyinde, işletme sahibi değiştirmez. */
+import { AYDINLATMA_SURUM, KOSUL_SURUM } from '../lib/yasal';
+
 export const MARKA = { ad: 'Agrovia', slogan: 'Akıllı Çiftlik Yönetim Platformu', logo: '/brand/agrovia-logo.webp', amblem: '/brand/agrovia-amblem.webp' };
 
 interface Toast { msg: string; undo?: () => void; id: number }
@@ -129,7 +131,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     kayitOl: async (adSoyad, eposta, sifre) => {
       if (!supabase) return null;
       const { error } = await supabase.auth.signUp({ email: eposta.trim(), password: sifre,
-        options: { data: { ad_soyad: adSoyad.trim() }, emailRedirectTo: window.location.origin + '/' } });
+        options: { data: { ad_soyad: adSoyad.trim(), aydinlatma_surum: AYDINLATMA_SURUM, kosul_surum: KOSUL_SURUM, onay_zamani: new Date().toISOString() }, emailRedirectTo: window.location.origin + '/' } });
       if (!error) return null; // adres zaten kayıtlıysa da aynı yanıt verilir (kayıtlı olup olmadığı belli edilmez)
       if (/not allowed|disabled/i.test(error.message)) return 'Yeni kayıt şu an kapalı. İşletme sahibiyle görüşün.';
       if (/rate|too many|security purposes/i.test(error.message)) return 'Çok sık deneme yapıldı. Birkaç dakika sonra tekrar deneyin.';

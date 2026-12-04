@@ -15,6 +15,7 @@ export function Kayit() {
   const [hata, setHata] = useState<{ alan: string; m: string } | null>(null);
   const [bekle, setBekle] = useState(false);
   const [gonderildi, setGonderildi] = useState('');
+  const [onay, setOnay] = useState(false);
 
   const gonder = async (e: FormEvent) => {
     e.preventDefault();
@@ -24,6 +25,7 @@ export function Kayit() {
     if (s1.length < 8) return setHata({ alan: 's1', m: 'Şifre en az 8 karakter olmalı.' });
     if (!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s1) || !/\d/.test(s1)) return setHata({ alan: 's1', m: 'Şifrede en az bir harf ve bir rakam olmalı.' });
     if (s1 !== s2) return setHata({ alan: 's2', m: 'İki şifre aynı değil.' });
+    if (!onay) return setHata({ alan: 'onay', m: 'Devam etmek için kullanım koşullarını onaylayın.' });
     setBekle(true);
     const h = await kayitOl(adSoyad, ep, s1);
     setBekle(false);
@@ -54,6 +56,9 @@ export function Kayit() {
             <div className="field"><label htmlFor="ky_ep">E-posta</label><input className="inp" id="ky_ep" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="ornek@eposta.com" value={eposta} onChange={degis(setE)} />{hataGoster('eposta')}</div>
             <div className="field"><label htmlFor="ky_s1">Şifre</label><input className="inp" id="ky_s1" type="password" autoComplete="new-password" value={s1} onChange={degis(setS1)} /><span className="hint">En az 8 karakter; harf ve rakam içersin.</span>{hataGoster('s1')}</div>
             <div className="field"><label htmlFor="ky_s2">Şifre (tekrar)</label><input className="inp" id="ky_s2" type="password" autoComplete="new-password" value={s2} onChange={degis(setS2)} />{hataGoster('s2')}</div>
+            <label className="onay-kutu"><input type="checkbox" checked={onay} onChange={(e) => { setOnay(e.target.checked); setHata(null); }} />
+              <span><Link to="/kosullar" target="_blank">Kullanım Koşulları</Link>'nı okudum ve kabul ediyorum. Kişisel verilerimin <Link to="/kvkk" target="_blank">Aydınlatma Metni</Link>'nde anlatıldığı şekilde işleneceği konusunda bilgilendirildim.</span></label>
+            {hataGoster('onay')}
             {hata?.alan === 'genel' && <span className="err" role="alert">{hata.m}</span>}
             {demoMode && <div className="note"><Info aria-hidden /><div><b>Deneme modu:</b> sunucu bağlı olmadığı için hesap açılmaz; bilgileriniz hiçbir yere gönderilmez.</div></div>}
             <button className="btn block primary" type="submit" disabled={bekle}><UserPlus aria-hidden />{bekle ? 'Gönderiliyor…' : 'Hesap oluştur'}</button>

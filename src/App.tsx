@@ -10,6 +10,7 @@ import { SifreBelirle } from './pages/SifreBelirle';
 import { AppShell } from './layout/AppShell';
 import { Login } from './pages/Login';
 import { Kayit } from './pages/Kayit';
+import { Aydinlatma, Kosullar } from './pages/Yasal';
 import { Panel } from './pages/Panel';
 import { Hayvanlar, HayvanDetay } from './pages/Hayvanlar';
 import { Diger } from './pages/Diger';
@@ -42,6 +43,8 @@ export default function App() {
         <Routes>
           <Route path="/giris" element={<GirisSayfasi />} />
           <Route path="/kayit" element={<KayitSayfasi />} />
+          <Route path="/kvkk" element={<Aydinlatma />} />
+          <Route path="/kosullar" element={<Kosullar />} />
           <Route path="/sifre-belirle" element={<SifreBelirle />} />
           <Route path="/kurulum" element={<Korumali><Kurulum /></Korumali>} />
           <Route element={<Korumali><AppShell /></Korumali>}>

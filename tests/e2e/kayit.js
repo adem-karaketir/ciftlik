@@ -10,7 +10,12 @@ await t('Kayıt doğrulamaları',async()=>{const g=()=>p.getByRole('button',{nam
   await p.getByLabel('Şifre',{exact:true}).fill('kisa1');await g();await p.getByText('Şifre en az 8 karakter olmalı.').waitFor();
   await p.getByLabel('Şifre',{exact:true}).fill('sadeceharf');await g();await p.getByText(/en az bir harf ve bir rakam/).waitFor();
   await p.getByLabel('Şifre',{exact:true}).fill('guclu1234');await p.getByLabel('Şifre (tekrar)').fill('guclu12345');await g();await p.getByText('İki şifre aynı değil.').waitFor();
+  await p.getByLabel('Şifre (tekrar)').fill('guclu1234');await g();await p.getByText('Devam etmek için kullanım koşullarını onaylayın.').waitFor();await p.getByRole('checkbox').check();
   await p.getByText(/Deneme modu:/).waitFor();await p.screenshot({path:S+'/kayit.png'})});
+await t('Aydınlatma metni ve koşullar açılır',async()=>{await p.goto('http://localhost:5199/giris');await p.getByRole('link',{name:'Aydınlatma Metni'}).click();await p.waitForURL('**/kvkk');
+  await p.getByRole('heading',{name:/Aydınlatma Metni/}).waitFor();await p.getByRole('heading',{name:/Haklarınız/}).waitFor();await p.screenshot({path:S+'/kvkk.png',fullPage:true});
+  await p.getByRole('link',{name:'Kullanım Koşulları'}).last().click();await p.waitForURL('**/kosullar');await p.getByRole('heading',{name:'Kullanım Koşulları'}).waitFor();
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
 await t('Kurulumda adımlar atlanır, besi seçilince süt sorulmaz',async()=>{await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(500);
   await p.goto('http://localhost:5199/kurulum');await p.getByLabel('İşletmenizin adı').fill('');await p.getByRole('button',{name:'İleri'}).click();await p.getByText('İşletmenizin adını yazın.').waitFor();
   await p.getByLabel('İşletmenizin adı').fill('Besi Çiftliği');await p.getByRole('button',{name:'İleri'}).click();
