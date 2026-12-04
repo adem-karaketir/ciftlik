@@ -15,6 +15,9 @@ export const MARKA = { ad: 'Agrovia', slogan: 'Akıllı Çiftlik Yönetim Platfo
 
 interface Toast { msg: string; undo?: () => void; id: number }
 export interface Oturum { eposta: string; demo: boolean }
+/** Personel hesapları e-postasız açılır; arka plandaki ayrılmış adres kullanıcıya gösterilmez (Sürüm 3.13) */
+export const PERSONEL_EK = '@personel.agrovia.invalid';
+export const gorunenHesap = (e?: string) => (e?.endsWith(PERSONEL_EK) ? e.slice(0, -PERSONEL_EK.length) : e ?? '');
 interface AppState {
   uygulamaAdi: string; slogan: string; isletmeAdi: string;
   setIsletmeAdi: (b: string) => void; isletmeAdiniYukle: (b: string) => void;
@@ -65,11 +68,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
       const e = data.session?.user.email;
+      if (data.session?.user.user_metadata?.sifre_degistir) setSifreGerekli(true);
       setOturum(e ? { eposta: e, demo: false } : null);
       setHazir(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((olay, s) => {
       if (olay === 'PASSWORD_RECOVERY') setSifreGerekli(true);
+      // İşletme sahibinin açtığı personel hesabı: ilk girişte geçici şifre değiştirilir
+      if (olay === 'SIGNED_IN' && s?.user.user_metadata?.sifre_degistir) setSifreGerekli(true);
       setOturum(s?.user.email ? { eposta: s.user.email, demo: false } : null);
       setHazir(true);
     });
@@ -125,6 +131,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // Hata mesajı e-postanın kayıtlı olup olmadığını belli etmez (Bölüm 39.2)
       if (error) return /rate|too many/i.test(error.message)
         ? 'Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar deneyin.'
+        : /banned/i.test(error.message) ? 'Bu hesap pasifleştirilmiş. İşletme sahibiyle görüşün.'
         : 'E-posta / kullanıcı adı veya şifre hatalı. Tekrar deneyin ya da "Şifremi unuttum"u kullanın.';
       return null;
     },
@@ -148,7 +155,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     sifreBelirle: async (sifre) => {
       if (!supabase) return null;
-      const { error } = await supabase.auth.updateUser({ password: sifre });
+      const { data: u } = await supabase.auth.getUser();
+      const { error } = await supabase.auth.updateUser(u.user?.user_metadata?.sifre_degistir ? { password: sifre, data: { sifre_degistir: null } } : { password: sifre });
+      if (!error) await supabase.rpc('sifre_degisti').then(() => undefined, () => undefined);
       if (error) return /weak|short|length/i.test(error.message) ? 'Şifre çok zayıf. En az 8 karakter, harf ve rakam kullanın.' : 'Şifre kaydedilemedi: ' + error.message;
       setSifreGerekli(false);
       window.history.replaceState(null, '', '/');

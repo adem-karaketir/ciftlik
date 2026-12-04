@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, KeyRound } from 'lucide-react';
-import { MARKA, useApp } from '../state/AppContext';
+import { gorunenHesap, MARKA, useApp } from '../state/AppContext';
+
+const GELIS_BAG = typeof window !== 'undefined' && /type=(invite|recovery)/.test(window.location.hash + window.location.search);
 
 /** Davet veya şifre sıfırlama bağlantısından gelen kullanıcı yeni şifresini belirler (Bölüm 39.2). */
 export function SifreBelirle() {
@@ -32,7 +34,7 @@ export function SifreBelirle() {
           <p className="muted">Bağlantı doğrulanıyor… Bu yazı kaybolmazsa bağlantının süresi dolmuş olabilir; giriş ekranından "Şifremi unuttum" ile yeni bağlantı isteyin.</p>
         ) : (
           <form className="form" onSubmit={gonder} noValidate>
-            <p className="muted" style={{ margin: 0 }}>{oturum.eposta}</p>
+            <p className="muted" style={{ margin: 0 }}>{gorunenHesap(oturum.eposta)}{!GELIS_BAG && <><br />Size verilen geçici şifre yerine yalnız sizin bildiğiniz bir şifre belirleyin.</>}</p>
             <div className="field"><label htmlFor="s1">Yeni şifre</label><input className="inp" id="s1" type="password" autoComplete="new-password" value={s1} onChange={(e) => { setS1(e.target.value); setHata(''); }} /><span className="hint">En az 8 karakter; harf ve rakam içersin.</span></div>
             <div className="field"><label htmlFor="s2">Yeni şifre (tekrar)</label><input className="inp" id="s2" type="password" autoComplete="new-password" value={s2} onChange={(e) => { setS2(e.target.value); setHata(''); }} />{hata && <span className="err" role="alert">{hata}</span>}</div>
             <button className="btn block primary" type="submit" disabled={bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Şifreyi kaydet'}</button>

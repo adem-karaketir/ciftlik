@@ -301,6 +301,55 @@ do $$ begin
   insert into _sonuc values (22, 'Kayıt: yeni hesap kendi işletmesini kurup sahibi olur; bağlı hesap ikinci işletme kuramaz', 'geçti');
 end $$;
 
+-- 23: personel hesabı – yalnız sahip açar; kullanıcı adı + geçici şifreyle giriş; şifre sıfırlama, rol, pasifleştirme
+reset role;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare v uuid; begin
+  begin perform public.personel_ac('10000000-0000-0000-0000-000000000001', 'ali.sagimci', 'Ali Yılmaz', 'personel', 'kisa1'); raise exception 'T23 zayıf şifre kabul edildi';
+    exception when raise_exception then if sqlerrm not like 'Şifre en az%' then raise; end if; end;
+  v := public.personel_ac('10000000-0000-0000-0000-000000000001', ' Ali.Sagimci ', 'Ali  Yılmaz', 'personel', 'Gecici123');
+  begin perform public.personel_ac('10000000-0000-0000-0000-000000000001', 'ali.sagimci', 'Başka Ali', 'personel', 'Gecici123'); raise exception 'T23 aynı kullanıcı adı açıldı';
+    exception when raise_exception then if sqlerrm not like '%alınmış%' then raise; end if; end;
+  if (select count(*) from public.personel_listesi('10000000-0000-0000-0000-000000000001') where kullanici_adi = 'ali.sagimci' and rol = 'personel' and aktif and eposta is null) <> 1 then
+    raise exception 'T23 listede yok'; end if;
+  perform public.personel_rol('10000000-0000-0000-0000-000000000001', v, 'yonetici');
+  begin perform public.personel_rol('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000a1', 'personel'); raise exception 'T23 sahip kendini düşürdü';
+    exception when raise_exception then if sqlerrm not like '%personeli değil%' then raise; end if; end;
+  begin perform public.personel_sifre('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Yeni12345'); raise exception 'T23 başka işletmenin şifresi değişti';
+    exception when raise_exception then if sqlerrm not like '%personeli değil%' then raise; end if; end;
+  begin update public.farm_members set rol = 'personel' where user_id = '00000000-0000-0000-0000-0000000000a1'; raise exception 'T23 sahip satırı değişti';
+    exception when raise_exception then if sqlerrm not like 'İşletme sahibinin%' then raise; end if; end;
+end $$;
+-- kullanıcı adıyla giriş geçici şifreyle çalışır
+reset role;
+set role anon;
+do $$ begin
+  if public.kullanici_eposta('ali.sagimci', 'Gecici123') <> 'ali.sagimci@personel.agrovia.invalid' then raise exception 'T23 kullanıcı adıyla giriş olmadı'; end if;
+  begin perform public.personel_ac('10000000-0000-0000-0000-000000000001', 'anon.ac', 'Anon', 'personel', 'Gecici123'); raise exception 'T23 anon hesap açtı';
+    exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  begin perform public.personel_ac('10000000-0000-0000-0000-000000000001', 'gizli.hesap', 'Gizli', 'yonetici', 'Gecici123'); raise exception 'T23 personel hesap açtı';
+    exception when insufficient_privilege then null; end;
+  begin perform public.personel_listesi('10000000-0000-0000-0000-000000000001'); raise exception 'T23 personel listeyi gördü';
+    exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare v uuid := (select user_id from public.personel_listesi('10000000-0000-0000-0000-000000000001') where kullanici_adi = 'ali.sagimci'); begin
+  perform public.personel_sifre('10000000-0000-0000-0000-000000000001', v, 'Yeni12345');
+  perform public.personel_durum('10000000-0000-0000-0000-000000000001', v, false);
+end $$;
+reset role;
+do $$ declare v uuid := (select user_id from public.user_profiles where kullanici_adi = 'ali.sagimci'); begin
+  if public.kullanici_eposta('ali.sagimci', 'Yeni12345') is null then raise exception 'T23 yeni şifre çalışmadı'; end if;
+  if (select banned_until from auth.users where id = v) is null or (select aktif from public.farm_members where user_id = v) then raise exception 'T23 pasifleşmedi'; end if;
+  if not (select (raw_user_meta_data ->> 'sifre_degistir')::boolean from auth.users where id = v) then raise exception 'T23 şifre değiştirme istenmedi'; end if;
+  if (select count(*) from auth.identities where user_id = v) <> 1 then raise exception 'T23 kimlik satırı yok'; end if;
+  insert into _sonuc values (23, 'Personel: yalnız sahip kullanıcı adıyla hesap açar; şifre sıfırlar, rol değiştirir, pasifleştirir; sahip satırı korunur', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

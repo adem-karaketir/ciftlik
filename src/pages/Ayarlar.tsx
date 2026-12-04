@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, History, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
-import { useApp, type Skin } from '../state/AppContext';
+import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
@@ -9,6 +9,7 @@ import { TankAyarFormu } from './Sut';
 import { nf } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { MetinAlani } from '../components/form';
+import { KullanicilarKarti } from './Kullanicilar';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
 
 const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
@@ -56,6 +57,7 @@ export function Ayarlar() {
           ['Yem tedariki', veri.isletme.yemTedarik ? TEDARIK_AD[veri.isletme.yemTedarik] : <span className="muted">Seçilmedi</span>]]} />
       </Card>
       <HesapKarti />
+      {sahip && <KullanicilarKarti />}
 
       <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L'], ['Süt yoğunluğu', nf(veri.kgL, 3) + ' kg/L']]} />
@@ -162,7 +164,7 @@ function HesapKarti() {
   return (
     <Card title="Hesap" icon={UserRound} right={kadi !== undefined && <button className="btn sm" onClick={() => { setV(kadi ?? ''); setHata(''); setAcik(true); }}><Pencil aria-hidden />{kadi ? 'Değiştir' : 'Kullanıcı adı al'}</button>}>
       <KV rows={[
-        ['E-posta', <>{app.oturum?.eposta}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>],
+        [app.oturum?.eposta?.endsWith(PERSONEL_EK) ? 'Hesap' : 'E-posta', <>{gorunenHesap(app.oturum?.eposta)}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>],
         ['Kullanıcı adı', kadi === undefined ? '…' : kadi ? <b>{kadi}</b> : <span className="muted">Yok (girişte yalnız e-posta)</span>],
         ['Yasal', <><Link to="/kvkk">Aydınlatma Metni</Link><br /><Link to="/kosullar">Kullanım Koşulları</Link></>],
       ]} />

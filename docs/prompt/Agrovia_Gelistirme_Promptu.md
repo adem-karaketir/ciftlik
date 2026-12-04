@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.12 • 4 Aralık 2026
+Sürüm 3.13 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.12'de değişenler (özet)
+## Sürüm 3 – 3.13'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -77,6 +77,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.11:** **KVKK aydınlatma metni** (/kvkk) ve **kullanım koşulları** (/kosullar) sayfaları; kayıtta zorunlu onay kutusu; onaylanan metin sürümleri ve zamanı hesaba yazılır; giriş ekranında ve Ayarlar \> Hesap'ta bağlantılar (Bölüm 39.2, 41).
 
 - **Sürüm 3.12:** KVKK metnine veri sorumlusu bilgileri eklendi (Adem KARAKETİR – Agrovia, Nevşehir, destek@agrovia.com); "taslak" uyarısı kalktı (Bölüm 39.2, 41).
+
+- **Sürüm 3.13:** **Personel hesapları:** işletme sahibi Ayarlar \> Kullanıcılar'dan personele e-postasız, **kullanıcı adı + geçici şifre**yle hesap açar; personel ilk girişte kendi şifresini belirler; sahip şifre sıfırlar, rol değiştirir (yönetici/sınırlı personel), pasifleştirir. Edge Function yerine güvenli veritabanı fonksiyonlarıyla yapıldı (Bölüm 2.1, 2.2, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -156,7 +158,25 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 
 - Personel Finans ekranında cari ve tutarları görmez; yerine "bu bölüm yalnız yöneticilere açıktır" bilgisi gösterilir.
 
-- **Sıradaki iş:** İşletme sahibinin personel için kullanıcı adı + şifreli hesap açabilmesi (personel e-posta adresi olmadan giriş yapar); bu işlem sunucu tarafında güvenli bir fonksiyonla yapılır, gizli anahtar istemciye hiç girmez.
+- **Sıradaki iş:** İşletme sahibinin personel için kullanıcı adı + şifreli hesap açabilmesi – Sürüm 3.13'te yapıldı (Bölüm 2.2 sonundaki kutu).
+
+> **Sürüm 3.13 – uygulamada yapılan (canlı sitede çalışıyor):** **Personel hesapları (Ayarlar \> Kullanıcılar, yalnız işletme sahibi):**
+
+- Liste: ad soyad, kullanıcı adı (veya e-postalı hesaplarda e-posta), yetki rozeti (İşletme sahibi / Yönetici / Sınırlı personel), Pasif rozeti, son giriş zamanı.
+
+- **Personel ekle:** adı soyadı, kullanıcı adı (addan Türkçe harfsiz öneri üretilir, ör. "Ayşe Öztürk" → ayse.ozturk; 3–30 karakter, küçük harf/rakam/nokta/alt çizgi, benzersiz), yetki (Sınırlı personel: süt, hayvan, yem girer, kooperatif carisi ve finansı görmez; Yönetici: her şeyi görür ve girer, kullanıcı açamaz), geçici şifre (okunması kolay hazır şifre üretilir, ör. "yonca-4827"; en az 8 karakter, harf ve rakam).
+
+- Hesap açılınca giriş bilgileri (adres, kullanıcı adı, geçici şifre) **yalnız bir kez** gösterilir; "Bilgileri kopyala" ile mesaj olarak iletilebilir. Şifre hiçbir yerde açık metin saklanmaz.
+
+- Personelin e-postası gerekmez; arka planda e-posta gönderilemeyen ayrılmış bir adres (kullaniciadi@personel.agrovia.invalid) kullanılır ve kullanıcıya hiç gösterilmez. Personel girişte yalnız kullanıcı adını ve şifresini yazar.
+
+- **İlk giriş:** geçici şifreyle giren personel "Yeni şifre belirleyin" ekranına yönlendirilir; kendi şifresini belirlemeden uygulamaya giremez.
+
+- **Yönet:** şifresini sıfırla (yeni geçici şifre üretilir, açık oturumları kapanır, ilk girişteki gibi yeniden değiştirmesi istenir), yetkisini değiştir (yönetici ↔ sınırlı personel), pasifleştir (onay ister; pasif kullanıcı giriş yapamaz, hiçbir veriyi göremez, girdiği kayıtlar silinmez) ve yeniden etkinleştir. Pasif hesapla girişte "Bu hesap pasifleştirilmiş. İşletme sahibiyle görüşün." denir.
+
+- İşletme sahibinin kendi satırı (rolü, durumu) değiştirilemez ve silinemez; kimse sonradan sahip yapılamaz.
+
+- **Düzeltme (Bölüm 2.1'deki kutuya göre):** Hesap açma Edge Function ile değil, veritabanındaki güvenli fonksiyonlarla yapılır (personel_ac, personel_sifre, personel_rol, personel_durum, personel_listesi); gizli anahtar hiç kullanılmaz. Personel hesabı e-postayla değil kullanıcı adıyla açılır; e-postalı yönetici hesabı gerekirse kişi kendisi kayıt olur ve ileride davetle eklenir (Aşama 3) (20261210000001_personel.sql).
 
 ## 2.3 Abonelik ve ticari paketler – Aşama 3
 
@@ -2667,25 +2687,25 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.12 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.13 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
 ## 41.1 Çalışan modüller
 
-| **Modül**                     | **Durum** | **Nerede / not**                                                                                                                                                       |
-|-------------------------------|-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; e-postayla kendi kendine kayıt (onaylı, KVKK/koşul onay kutusu), kayıt olan kendi işletmesini kurar; /kvkk ve /kosullar sayfaları |
-| İlk kurulum sihirbazı         | Çalışıyor | İşletme, konum, faaliyet, süt/tank, yem, kooperatif açılış bakiyesi; adımlar atlanabilir; Ayarlar'dan düzenlenir                                                       |
-| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti                                                          |
-| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam), tank, tankı teslim et, grafik                                                                                                           |
-| Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                                                                                |
-| Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                                                                                   |
-| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                                                                                     |
-| Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                                                                                    |
-| Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                |
-| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                    |
-| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                          |
+| **Modül**                     | **Durum** | **Nerede / not**                                                                                                                                                                                                                                             |
+|-------------------------------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; e-postayla kendi kendine kayıt (onaylı, KVKK/koşul onay kutusu), kayıt olan kendi işletmesini kurar; /kvkk ve /kosullar sayfaları; sahip personele kullanıcı adı + geçici şifreyle hesap açar (Ayarlar \> Kullanıcılar) |
+| İlk kurulum sihirbazı         | Çalışıyor | İşletme, konum, faaliyet, süt/tank, yem, kooperatif açılış bakiyesi; adımlar atlanabilir; Ayarlar'dan düzenlenir                                                                                                                                             |
+| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti                                                                                                                                                |
+| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam), tank, tankı teslim et, grafik                                                                                                                                                                                                 |
+| Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                                                                                                                                                                      |
+| Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                                                                                                                                                                         |
+| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                                                                                                                                                                           |
+| Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                                                                                                                                                                          |
+| Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                                                                                                      |
+| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                                                                          |
+| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                                                                                                                |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -2705,13 +2725,15 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **8.** 20261209000001_kayit.sql – kendi kendine kayıt: işletme kurma (isletme_olustur), işletme tipi, süt alıcısı, yem tedariki
 
-1–7 canlı veritabanında çalıştırıldı; 8. dosya Sürüm 3.10 ile eklendi ve işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz o çalışmadan da ad/konum kaydını bozmadan çalışır). Test dosyası supabase/tests/rls_testleri.sql: 22 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4).
+- **9.** 20261210000001_personel.sql – personel hesabı açma (kullanıcı adı + geçici şifre), şifre sıfırlama, rol, pasifleştirme, kullanıcı listesi; sahip satırının korunması
+
+1–7 canlı veritabanında çalıştırıldı; 8. dosya (Sürüm 3.10) ve 9. dosya (Sürüm 3.13) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 23 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4).
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
 - **1.** KVKK metnine açık tebligat adresinin eklenmesi, destek@agrovia.com adresinin çalıştığının doğrulanması ve metinlerin hukukçuya kontrol ettirilmesi (veri sorumlusu adı ve e-postası Sürüm 3.12'de eklendi). (Kendi kendine kayıt ve sihirbaz Sürüm 3.10'da, aydınlatma metni, koşullar ve kayıt onayı Sürüm 3.11'de yapıldı.)
 
-- **2.** İşletme sahibinin personel için kullanıcı adı + şifreli hesap açması.
+- **2.** Personel hesapları (kullanıcı adı + şifre) – Sürüm 3.13'te yapıldı; canlı veritabanında personel SQL dosyası çalıştırılıp gerçek bir personel hesabıyla denenmeli.
 
 - **3.** UKON dana bıçak fiyatının otomatik çekilmesi (Bölüm 27; sunucu tarafında haftalık).
 
@@ -2733,9 +2755,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.12 KAPSAM KORUMA KURALI
+# SÜRÜM 3.13 KAPSAM KORUMA KURALI
 
-Sürüm 3.12, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.12 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.13, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.13 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

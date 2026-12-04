@@ -1,0 +1,24 @@
+// Ayarlar > Kullanıcılar: personel ekleme, giriş bilgisi, rol, pasifleştirme (deneme modu). Kullanım: node tests/e2e/personel.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(500);await p.goto('http://localhost:5199/ayarlar');
+const kart=p.locator('.card',{hasText:'Kullanıcılar'});
+await t('Kullanıcı listesi',async()=>{await kart.getByText('mehmet.usta').waitFor();await kart.getByText('Siz (örnek) (siz)').waitFor()});
+await t('Personel ekle: doğrulama ve kullanıcı adı önerisi',async()=>{await kart.getByRole('button',{name:'Personel ekle'}).click();const d=p.getByRole('dialog');
+  await d.getByRole('button',{name:'Hesabı aç'}).click();await d.getByText('Personelin adını soyadını yazın.').waitFor();
+  await d.getByLabel('Adı soyadı').fill('Ayşe Çiğdem Öztürk');if(await d.getByLabel('Kullanıcı adı').inputValue()!=='ayse.cigdem.ozturk')throw new Error('öneri yanlış');
+  const s=await d.getByLabel('Geçici şifre').inputValue();if(!/^[a-z]+-\d{4}$/.test(s))throw new Error('şifre '+s);
+  await d.getByLabel('Geçici şifre').fill('kisa');await d.getByRole('button',{name:'Hesabı aç'}).click();await d.getByText(/En az 8 karakter; harf ve rakam/).waitFor();
+  await d.getByRole('button',{name:'Yeni şifre üret'}).click();await d.getByRole('button',{name:'Yönetici'}).click();await d.getByText(/kullanıcı açamaz/).waitFor();await p.screenshot({path:S+'/p-ekle.png'});
+  await d.getByRole('button',{name:'Hesabı aç'}).click()});
+await t('Giriş bilgisi gösterilir',async()=>{const d=p.getByRole('dialog',{name:'Hesap açıldı'});await d.getByText('ayse.cigdem.ozturk').waitFor();await d.getByText(/yalnız şimdi görünür/).waitFor();await p.screenshot({path:S+'/p-bilgi.png'});
+  await d.getByRole('button',{name:'Tamam'}).click();await kart.locator('li',{hasText:'ayse.cigdem.ozturk'}).getByText('Yönetici').waitFor()});
+await t('Rol değiştir, şifre sıfırla, pasifleştir',async()=>{const li=()=>kart.locator('li',{hasText:'mehmet.usta'});await li().getByRole('button',{name:'Yönet'}).click();
+  await p.getByRole('dialog').getByRole('button',{name:'Yönetici yap'}).click();await li().getByText('Yönetici').waitFor();
+  await li().getByRole('button',{name:'Yönet'}).click();await p.getByRole('dialog').getByRole('button',{name:/Şifresini sıfırla/}).click();await p.getByRole('dialog',{name:'Yeni geçici şifre'}).getByRole('button',{name:'Tamam'}).click();
+  await li().getByRole('button',{name:'Yönet'}).click();await p.getByRole('dialog').getByRole('button',{name:'Pasifleştir'}).click();await p.getByRole('dialog').getByText(/Girdiği kayıtlar silinmez/).waitFor();
+  await p.getByRole('dialog').getByRole('button',{name:'Evet, pasifleştir'}).click();await li().getByText('Pasif').waitFor();await kart.screenshot({path:S+'/p-liste.png'});
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
+console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();
