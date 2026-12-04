@@ -6,6 +6,7 @@ import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { yazici, type Yazici } from './yaz';
 import { isoD, today } from '../lib/format';
+import { ukonGuncelle } from '../lib/ukon';
 
 /** Uygulamaya bu kadar süre sonra dönülünce veriler sessizce tazelenir (başka kullanıcıların kayıtları da gelir) */
 const TAZELE_MS = 5 * 60_000;
@@ -54,6 +55,14 @@ export function VeriProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const yaz = useMemo(() => (veri ? yazici(veri, (x) => setVeri((v) => (typeof x === "function" ? (v ? x(v) : v) : x)), async () => { setVeri(await supabaseVeri()); }) : null), [veri]);
+
+  // UKON haftalık dana bıçak fiyatı: günde bir kez kontrol edilir; yeni rapor varsa fiyat listesine eklenir (Bölüm 27)
+  const ukonGun = useRef('');
+  useEffect(() => {
+    if (!veri || !yaz || ukonGun.current === isoD(today())) return;
+    ukonGun.current = isoD(today());
+    void ukonGuncelle(veri, yaz, setVeri);
+  }, [veri, yaz]);
 
   const isletmeAdiDegistir = async (ad: string) => {
     if (supabase && veri) {

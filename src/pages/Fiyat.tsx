@@ -4,7 +4,7 @@ import { Check, CircleAlert, Plus, Tag } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { FIYAT_KALEMLERI, fiyatOzet } from '../domain/fiyat';
-import { fmtD, fmtDs, nf, today } from '../lib/format';
+import { diffDays, fmtD, fmtDs, nf, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Card, Note } from '../components/ui';
@@ -39,6 +39,10 @@ export function Fiyat() {
                 <div className="tank-buyuk num">₺{nf(o.fiyat, 2)} <small className="muted" style={{ fontSize: 16 }}>{k.birim}{k.torbaKg ? ` • ${k.torbaKg} kg torba` : ''}</small></div>
                 <div className="muted">{fmtD(o.tarih)} tarihinden beri{o.degisim ? <> • öncekine göre <b className="num">{o.degisim > 0 ? '+' : '−'}%{nf(Math.abs(o.degisim), 1)}</b></> : ''}</div>
                 {k.kaynak && <div className="muted">{k.kaynak}</div>}
+                {k.kod === 'dana' && <>
+                  <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}>Kombina ve kesimhane bıçak (karkas) fiyatıdır; peşin, %2 fire hariç. Canlı hayvan kg fiyatı değildir. UKON'un haftalık tablosundan her gün kendiliğinden kontrol edilir ({veri.isletme.ayar.ukonBolge}).</p>
+                  {diffDays(o.tarih, T) > 10 && <Note ton="warn" icon={CircleAlert}>Son alınan veri: {fmtDs(o.tarih)}. UKON'da daha yeni tablo bulunamadı.</Note>}
+                </>}
                 {gecmis.length > 1 && <div className="glist" style={{ marginTop: 8 }}>
                   {gecmis.map((e) => (
                     <div key={e.d.getTime()} className="grow statik"><span className="g1"><b className="num">{fmtDs(e.d)}</b><small>{e.d.getFullYear()}</small></span>

@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.18 • 4 Aralık 2026
+Sürüm 3.19 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.18'de değişenler (özet)
+## Sürüm 3 – 3.19'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -89,6 +89,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.17:** **İşlem geçmişi** (yalnız sahip): kim, ne zaman, ne yaptı – mevcut denetim kaydından, kişiye göre süzülür. Telefonda açık kalan uygulamada gün değişince veriler kendiliğinden tazelenir (yaş, gebelik günü, hatırlatmalar ertesi gün ilerler); buzağı rozeti "bugün doğdu / N günlük" (Bölüm 7, 20, 41).
 
 - **Sürüm 3.18:** **Gelişmiş ayarlar işletme geneline taşındı:** görev atama aç/kapa, altında "iş bitince fotoğraf" (kapalı / isteğe bağlı / zorunlu); süt ve yem takip yöntemi artık yalnız ayarı değiştiren telefonda değil, işletmedeki herkes için veritabanında saklanır (Bölüm 14, 25, 41).
+
+- **Sürüm 3.19:** **UKON dana bıçak fiyatı otomatik alınıyor:** sitenin kendi sunucu fonksiyonu (/api/ukon, Vercel) UKON tablosunu okur; uygulama günde bir kez kontrol edip yeni haftalık raporu işletmenin bölgesine göre fiyat listesine ekler (Bölüm 27, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -2157,6 +2159,18 @@ Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **D
 
 - Fiyatlar tarihçeli saklanır. Geçmiş hayvan kârlılık ve kesim analizleri, işlem tarihinde geçerli fiyatın anlık görüntüsünü kullanır.
 
+> **Sürüm 3.19 – uygulamada yapılan (canlı sitede çalışıyor):** **UKON dana bıçak fiyatı otomatik alınıyor.** İşletme sahibi uygulamadaki fiyatın güncel olmadığını bildirdi (26.11.2026'da kalmıştı; UKON'da 03.12.2026 tablosu vardı: İç Anadolu 596,80 TL/kg).
+
+- **27.1'den sapma (gerekçeli):** Supabase Edge Function + pg_cron yerine sitenin yayınlandığı **Vercel üzerinde bir sunucu fonksiyonu** (api/ukon.ts → /api/ukon) kullanıldı. Nedeni: Edge Function yayınlamak ve market_prices tablosuna sunucudan yazmak gizli anahtar (service_role / erişim jetonu) gerektirir; gizli anahtar kullanılmaması kuralı korunur. Fonksiyon depoya gönderilince Vercel kendiliğinden yayınlar. Tarayıcı UKON'a doğrudan bağlanmaz.
+
+- **Okuma:** fonksiyon UKON sayfasını okur, "Dana ve Kuzu Fiyatları (TL/KG) - gg.aa.yyyy" başlıklı tabloyu bulur, rapor tarihini başlıktan, "Dana Bıçak" sütununu başlık satırından (sıra sabit varsayılmadan) alır; tüm bölgeleri döndürür. 50–5.000 TL/kg dışı veya sayı olmayan değer "veri yok" sayılır; tablo/tarih bulunamazsa yanlış veri yerine hata döner. Yanıt Vercel önbelleğinde 6 saat tutulur; böylece UKON'a günde birkaç istekten fazlası gitmez. Kullanıcı bilgisi gönderilmez.
+
+- **Kayıt:** uygulama açılınca günde bir kez /api/ukon sorulur; işletmenin UKON bölgesi (farm_settings.ukon_bolge, varsayılan İç Anadolu Bölgesi) satırı alınır; rapor tarihi fiyat listesindeki son dana kaydından yeniyse sahip/yönetici oturumunda price_entries'e kaynak='ukon' olarak eklenir ("UKON haftalık tablo, İç Anadolu Bölgesi, 03.12.2026 (otomatik alındı; karkas, peşin, %2 fire hariç)"). Personel oturumunda yalnız ekranda gösterilir. Ortak market_prices tablosu ve %25 değişim onayı, sunucudan yazma gerektirdiği için sonraya kaldı.
+
+- **Gösterim:** Fiyat listesinde dana bıçak kartında karkas/peşin/%2 fire açıklaması ve "her gün kendiliğinden kontrol edilir" notu; son veri 10 günden eskiyse "Son alınan veri: gg.aa" uyarısı. Testler: gerçek UKON tablosu örneğiyle okuyucu birim testi, tarayıcı testi (yanıt taklit edilerek).
+
+- **Henüz yapılmayan:** bölge seçimi ekranı (ayar veritabanında var), haftalık fiyat grafiği, ortak market_prices tablosu.
+
 # 28. HAYVAN MALİYET VE PERFORMANS ANALİZİ (YAŞAM BOYU)
 
 > **Birleştirme:** Bu bölüm ile Bölüm 11.5 tek sekmedir: hayvan kartında "Maliyet ve Performans". Dönem seçici: Bu ay \| Bu yıl \| Yaşam boyu. Sınırlı personel bu sekmeyi göremez.
@@ -2765,7 +2779,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.18 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.19 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2813,7 +2827,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **12.** 20261213000001_gelismis_ayar.sql – gelişmiş ayarlar: görev atama aç/kapa, iş bitince fotoğraf (gorev-foto alanı), fotoğraflı görev tamamlama
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 27 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5). Birim testleri (vitest): 40.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 27 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON (2). Birim testleri (vitest): 44.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2821,7 +2835,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **2.** Personel hesapları (kullanıcı adı + şifre) – Sürüm 3.13'te yapıldı; canlı veritabanında personel SQL dosyası çalıştırılıp gerçek bir personel hesabıyla denenmeli.
 
-- **3.** UKON dana bıçak fiyatının otomatik çekilmesi (Bölüm 27; sunucu tarafında haftalık).
+- **3.** UKON dana bıçak fiyatının otomatik çekilmesi – Sürüm 3.19'da yapıldı (Vercel sunucu fonksiyonu); kalan: bölge seçimi ekranı ve haftalık grafik (Bölüm 27).
 
 - **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
 
@@ -2841,9 +2855,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.18 KAPSAM KORUMA KURALI
+# SÜRÜM 3.19 KAPSAM KORUMA KURALI
 
-Sürüm 3.18, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.18 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.19, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.19 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

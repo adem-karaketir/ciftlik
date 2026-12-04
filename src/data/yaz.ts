@@ -27,7 +27,7 @@ export interface KoopGirdi { tur: Exclude<KoopTur, 'sut' | 'yem'>; tarih: Date; 
 export interface KurulumGirdi { ad: string; konum: Konum; tipi?: IsletmeTipi; tankKapasite?: number; sutTakip?: 'tank' | 'hayvan'; yemTakip?: 'grup' | 'hayvan'; sutAlici?: SutAlici; yemTedarik?: YemTedarik; sutFiyati?: number; acilisBakiye?: number }
 /** Görev verme / düzenleme (Bölüm 14) */
 export interface GorevGirdi { baslik: string; aciklama?: string; atanan?: string; hayvanId?: string; baslangic: Date; sonTarih?: Date; oncelik: 'normal' | 'acil'; tekrar: GorevTekrar }
-export interface FiyatGirdi { kod: FiyatKod; fiyat: number; tarih: Date; not?: string }
+export interface FiyatGirdi { kod: FiyatKod; fiyat: number; tarih: Date; not?: string; kaynak?: 'elle' | 'ukon' }
 /** FiyatKod → veritabanındaki ürün adı */
 export const URUN_DB = Object.fromEntries(Object.entries(URUN_KOD).map(([db, k]) => [k, db])) as Record<FiyatKod, string>;
 export interface TedaviGirdi { ilac: string; baslangic: Date; bitis?: Date; sutBitis?: Date; etBitis?: Date; notlar?: string }
@@ -496,7 +496,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       const torba = f.kod === 'sutyem' || f.kod === 'besiyem' || f.kod === 'buzyem'
         ? veri.yemler.find((y) => y.fiyatKod === f.kod && y.torbaKg)?.torbaKg ?? 50 : null;
       return calistir(() => sb.from('price_entries').upsert({ farm_id: farm, urun: URUN_DB[f.kod], torba_kg: torba, fiyat: f.fiyat, gecerlilik: isoD(f.tarih),
-        kaynak: 'elle', aciklama: bos(f.not) }, { onConflict: 'farm_id,urun,gecerlilik' }));
+        kaynak: f.kaynak ?? 'elle', aciklama: bos(f.not) }, { onConflict: 'farm_id,urun,gecerlilik' }));
     },
   };
 }
