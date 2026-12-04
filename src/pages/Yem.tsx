@@ -11,6 +11,7 @@ import { fmtD, fmtDs, nf, tl, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
 import { Badge, Card, EmptyState, Note, Segmented, type Ton } from '../components/ui';
+import { SayfaBanner } from '../components/Foto';
 import type { FiyatKod, Yem as YemT, YemHareket } from '../domain/types';
 
 export const GRUPLAR: YemGrubu[] = ['Sağmal İnek', 'Kuru İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'];
@@ -62,8 +63,8 @@ export function Yem() {
 
   return (
     <>
-      <div className="page-title"><h1>Yem ve rasyon</h1>
-        {yonetici && <button className="btn primary sm" onClick={() => setAlim('')}><ShoppingCart aria-hidden />Yem alımı</button>}</div>
+      <SayfaBanner foto="yem" baslik="Yem ve rasyon" alt="Stok, alım, rasyon ve günlük tüketim">
+        {yonetici && <button className="btn primary sm" onClick={() => setAlim('')}><ShoppingCart aria-hidden />Yem alımı</button>}</SayfaBanner>
 
       {uyarilar.length > 0 && <Note ton={uyarilar.some(({ t }) => !t.yok && t.seviye === 'Acil') ? 'danger' : 'warn'} icon={CircleAlert}>
         <b>Yem azalıyor: </b>{uyarilar.map(({ y, t }) => `${y.ad} (${t.yok ? '' : nf(Math.floor(t.kalanGun))} gün)`).join(', ')}. Sipariş vermeyi unutmayın.</Note>}

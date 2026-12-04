@@ -4,6 +4,7 @@ import { Eye, Info, LogIn } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { demoMode } from '../lib/supabase';
+import { Foto } from '../components/Foto';
 
 /** Giriş ekranı (Bölüm 39.2). Dışarıdan kayıt yoktur. */
 export function Login() {
@@ -34,7 +35,8 @@ export function Login() {
   };
 
   return (
-    <main className="login">
+    <main className="login giris-sahne">
+      <Foto ad="giris" className="giris-foto" oncelikli />
       <div className="login-card">
         <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
         <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>

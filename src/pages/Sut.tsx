@@ -11,6 +11,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
 import { Card, EmptyState, Note, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
+import { SayfaBanner } from '../components/Foto';
 import type { Teslimat } from '../domain/types';
 
 /** Litre: tamsa ondalıksız, değilse 1 ondalık (242,5 L) */
@@ -55,7 +56,7 @@ export function Sut() {
 
   return (
     <>
-      <div className="page-title"><h1>Süt</h1><button className="btn primary sm" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button></div>
+      <SayfaBanner foto="sut" baslik="Süt" alt="Günlük üretim, tank ve kooperatife teslim"><button className="btn primary sm" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button></SayfaBanner>
 
       <div className="kolonlar">
       <div className="kolon">

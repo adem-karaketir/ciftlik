@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CircleAlert, CircleCheck, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, Gauge, MapPin, Moon, Sun, Wind, type LucideIcon } from 'lucide-react';
+import { CircleAlert, CircleCheck, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, Gauge, MapPin, Moon, Sun, SunMedium, Thermometer, Umbrella, Wind, type LucideIcon } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
-import { havaAd, havaGetir, havaOnerileri, ruzgarYonu, type Hava } from '../lib/hava';
+import { havaAd, havaFoto, havaGetir, havaOnerileri, ruzgarYonu, uvDuzey, yagisUyarisi, type Hava } from '../lib/hava';
 import { cap, nf } from '../lib/format';
 import { Card, Note } from './ui';
+import { Foto } from './Foto';
 import { konumMetni } from '../pages/Kurulum';
 
 const SIMGE: Record<ReturnType<typeof havaAd>['tur'], LucideIcon> = { gunes: Sun, parcali: CloudSun, bulut: Cloud, sis: CloudFog, yagmur: CloudRain, kar: CloudSnow, firtina: CloudLightning };
@@ -26,7 +27,7 @@ export function useHava() {
   return { h, hata };
 }
 
-/** Ana paneldeki hava durumu: şu an, 7 günlük tahmin ve hayvancılık önerileri */
+/** Ana paneldeki hava durumu: çiftliğin havasına göre değişen gerçek manzara fotoğrafı, ölçümler, 7 günlük tahmin, yağış uyarısı ve hayvancılık önerileri */
 export function HavaKarti() {
   const { veri } = useVeri();
   const nav = useNavigate();
@@ -38,40 +39,58 @@ export function HavaKarti() {
     return <Note icon={MapPin}>Çiftliğinizin hava durumunu görmek için konumunu girin. <button className="linkbtn" onClick={() => nav('/ayarlar?isletme=1')}>Konum gir</button></Note>;
   }
   if (hata) return <Card title="Hava durumu" icon={Cloud}><span className="muted">Hava durumu şu an alınamadı. İnternet bağlantınızı kontrol edin.</span></Card>;
-  if (!h) return <Card title="Hava durumu" icon={Cloud}><div className="isk" style={{ height: 120 }} aria-busy="true" /></Card>;
+  if (!h) return <section className="hava-p yukleniyor" aria-busy="true" aria-label="Hava durumu yükleniyor"><Foto ad="hava-parcali" className="hava-p-foto" /><div className="hava-p-ic" style={{ minHeight: 220 }} /></section>;
 
   const S = simge(h.kod, h.gunduz);
   const oneriler = havaOnerileri(h);
+  const uv = uvDuzey(h.uv);
+  const uyari = yagisUyarisi(h);
+  const olcum: [LucideIcon, string, string, string?][] = [
+    [Thermometer, 'Hissedilen', `${Math.round(h.hissedilen)}°C`],
+    [Droplets, 'Nem', `%${nf(h.nem)}`],
+    [Wind, 'Rüzgâr', `${nf(h.ruzgar)} km/s`, ruzgarYonu(h.ruzgarYon)],
+    [Gauge, 'Basınç', `${nf(h.basinc)} hPa`],
+    [SunMedium, 'UV indeksi', nf(h.uv, 1), uv.ad],
+  ];
+
   return (
-    <Card title={`Hava durumu • ${k.ilce || k.il || ''}`} icon={CloudSun} className="hava-kart">
-      <div className="hava-ust">
-        <div className="hava-simdi">
-          <S aria-hidden className="hava-buyuk-simge" />
-          <div><div className="hava-derece num">{Math.round(h.sicaklik)}°C</div><div className="muted">{havaAd(h.kod).ad}</div></div>
+    <section className="hava-p" aria-label="Hava durumu">
+      <Foto ad={havaFoto(h.kod, h.gunduz)} className="hava-p-foto" />
+      <div className="hava-p-ic">
+        <div className="hava-p-ust">
+          <div>
+            <div className="hava-p-yer"><MapPin aria-hidden />{k.ilce || k.il}</div>
+            <div className="hava-p-derece num">{Math.round(h.sicaklik)}°</div>
+            <div className="hava-p-durum"><S aria-hidden />{havaAd(h.kod).ad}</div>
+          </div>
+          <dl className="hava-p-olcum num">
+            {olcum.map(([I, ad, v, ek]) => (
+              <div key={ad}><dt><I aria-hidden />{ad}</dt><dd>{v}{ek && <small> {ek}</small>}</dd></div>
+            ))}
+          </dl>
         </div>
-        <div className="hava-olcum num">
-          <span><Wind aria-hidden />{nf(h.ruzgar)} km/s {ruzgarYonu(h.ruzgarYon)}</span>
-          <span><Droplets aria-hidden />Nem %{nf(h.nem)}</span>
-          <span><Gauge aria-hidden />{nf(h.basinc)} hPa</span>
+        {uyari && <div className="hava-p-uyari" role="status"><Umbrella aria-hidden /><span><b>Yağış uyarısı:</b> {uyari}</span></div>}
+        <div className="hava-p-gunler" role="list" aria-label="7 günlük tahmin">
+          {h.gunler.map((g, i) => {
+            const G = simge(g.kod);
+            return (
+              <div key={i} className="hava-p-gun" role="listitem" aria-label={`${g.d.toLocaleDateString('tr-TR', { weekday: 'long' })}: ${havaAd(g.kod).ad}, en yüksek ${Math.round(g.max)}, en düşük ${Math.round(g.min)} derece, yağış olasılığı yüzde ${Math.round(g.yagisOlasilik)}`}>
+                <b>{i === 0 ? 'Bugün' : cap(g.d.toLocaleDateString('tr-TR', { weekday: 'short' }))}</b>
+                <G aria-hidden />
+                <span className="num"><b>{Math.round(g.max)}°</b> <span className="min">{Math.round(g.min)}°</span></span>
+                <small className={`num${g.yagisOlasilik >= 50 ? ' yuksek' : ''}`}><Droplets aria-hidden />%{Math.round(g.yagisOlasilik)}</small>
+              </div>
+            );
+          })}
         </div>
       </div>
-      <div className="hava-gunler" role="list" aria-label="7 günlük tahmin">
-        {h.gunler.map((g, i) => {
-          const G = simge(g.kod);
-          return (
-            <div key={i} className="hava-gun" role="listitem" aria-label={`${g.d.toLocaleDateString('tr-TR', { weekday: 'long' })}: ${havaAd(g.kod).ad}, en yüksek ${Math.round(g.max)}, en düşük ${Math.round(g.min)} derece`}>
-              <b>{i === 0 ? 'Bugün' : cap(g.d.toLocaleDateString('tr-TR', { weekday: 'short' }))}</b>
-              <G aria-hidden />
-              <span className="num"><b>{Math.round(g.max)}°</b> {Math.round(g.min)}°</span>
-              {g.yagisOlasilik >= 30 && <small className="num">%{Math.round(g.yagisOlasilik)}</small>}
-            </div>
-          );
-        })}
+      <div className="hava-p-alt">
+        <h3>Hayvanlarınız için</h3>
+        <ul className="hava-oneri">
+          {oneriler.map((o, i) => <li key={i} className={o.ton}>{o.ton === 'ok' ? <CircleCheck aria-hidden /> : <CircleAlert aria-hidden />}<span>{o.metin}</span></li>)}
+        </ul>
+        <small className="muted">{konumMetni(k)} • Veri: Open-Meteo • Fotoğraf: Pexels</small>
       </div>
-      <ul className="hava-oneri">
-        {oneriler.map((o, i) => <li key={i} className={o.ton}>{o.ton === 'ok' ? <CircleCheck aria-hidden /> : <CircleAlert aria-hidden />}<span>{o.metin}</span></li>)}
-      </ul>
-      <small className="muted">{konumMetni(k)} • Open-Meteo</small>
-    </Card>
+    </section>
   );
 }

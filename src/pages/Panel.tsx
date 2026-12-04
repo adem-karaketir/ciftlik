@@ -1,9 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HavaKarti, useHava } from '../components/HavaKarti';
-import { CiftlikSahne, sahneDurumu } from '../components/CiftlikSahne';
-import { useApp } from '../state/AppContext';
-import { havaAd } from '../lib/hava';
+import { HavaKarti } from '../components/HavaKarti';
 import { Activity, ChartPie, FileText, Handshake, Heart, Milk, Scale, Tag, Wheat, ChevronRight } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import type { SutGun } from '../domain/types';
@@ -47,9 +44,6 @@ function sutSerisi(S: Record<string, SutGun | null>, p: Donem) {
 
 export function Panel() {
   const nav = useNavigate();
-  const { skin } = useApp();
-  const { h: hava } = useHava();
-  const sahne = skin === 'vadi' ? sahneDurumu(hava) : null;
 
   const T = today();
   const [donem, setDonem] = useState<Donem>(() => store.get('sutDonem', 'Haftalık'));
@@ -76,14 +70,8 @@ export function Panel() {
     <>
       <div className="kolonlar">
       <div className="kolon">
-      <section className={sahne ? 'hero sahneli' : 'hero'}>
-        {sahne ? (
-          <div className="sahne-bant">
-            <CiftlikSahne tur={sahne.tur} gunduz={sahne.gunduz} />
-            {ust}
-            {hava && <span className="sahne-hava num">{havaAd(hava.kod).ad} • {Math.round(hava.sicaklik)}°C</span>}
-          </div>
-        ) : ust}
+      <section className="hero">
+        {ust}
         <div>
           {finansGorur ? <>
           <div className="hero-lbl">Kooperatif cari bakiye</div>

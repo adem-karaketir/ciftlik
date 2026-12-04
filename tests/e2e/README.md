@@ -1,0 +1,12 @@
+# Tarayıcı (uçtan uca) testleri
+
+Deneme modunda ("Örnek verilerle incele") gerçek tarayıcıyla çalışır; veritabanına yazmaz. Hava ve konum servisleri sahte yanıtla taklit edilir.
+
+```bash
+npx vite --port 5199 &
+mkdir -p /tmp/e2e
+node tests/e2e/yem.js /tmp/e2e    # yem alımı, sayım, rasyon, iptal, fiyat (12 test)
+node tests/e2e/fin.js /tmp/e2e    # finans: hareket, iptal, ay kapat/aç (7 test)
+node tests/e2e/hava.js /tmp/e2e   # hava kartı, fotoğraflar, kurulum sihirbazı (6 test)
+```
+İkinci argüman ekran görüntülerinin yazılacağı klasördür. Playwright'ın kurulu olması gerekir.

@@ -10,6 +10,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
+import { SayfaBanner } from '../components/Foto';
 import type { KoopHareket, KoopTur } from '../domain/types';
 
 const ayBasi = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
@@ -43,7 +44,7 @@ export function Finans() {
 
   if (rol === 'personel') return (
     <>
-      <div className="page-title"><h1>Finans</h1></div>
+      <SayfaBanner foto="finans" baslik="Finans" />
       <EmptyState icon={ShieldAlert} title="Bu sayfayı göremezsiniz" text="Kooperatif carisi ve finans bilgileri yalnız işletme sahibi ve yöneticiye açıktır." />
     </>
   );
@@ -57,7 +58,7 @@ export function Finans() {
 
   return (
     <>
-      <div className="page-title"><h1>Finans</h1><button className="btn primary sm" onClick={() => setEkle(true)}><Plus aria-hidden />Tahsilat / ödeme</button></div>
+      <SayfaBanner foto="finans" baslik="Finans" alt="Kooperatif carisi, karne ve ekstre"><button className="btn primary sm" onClick={() => setEkle(true)}><Plus aria-hidden />Tahsilat / ödeme</button></SayfaBanner>
 
       <section className="hero fin-hero">
         <div className="hero-top"><div><div className="hero-gr">Kooperatif cari bakiye</div><div className="hero-date">{fmtD(T)} itibarıyla</div></div><span className="hero-pill"><Handshake aria-hidden />Kooperatif</span></div>

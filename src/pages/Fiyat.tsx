@@ -8,6 +8,7 @@ import { fmtD, fmtDs, nf, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Card, Note } from '../components/ui';
+import { SayfaBanner } from '../components/Foto';
 import type { FiyatKod } from '../domain/types';
 
 /** Fiyat listesi: süt, yemler ve dana bıçak fiyatlarının güncel değeri ve geçmişi */
@@ -26,8 +27,8 @@ export function Fiyat() {
 
   return (
     <>
-      <div className="page-title"><h1>Fiyat listesi</h1>
-        {yonetici && <button className="btn primary sm" onClick={() => setForm('')}><Plus aria-hidden />Fiyat gir</button>}</div>
+      <SayfaBanner foto="fiyat" baslik="Fiyat listesi" alt="Süt, yem ve dana bıçak fiyatları">
+        {yonetici && <button className="btn primary sm" onClick={() => setForm('')}><Plus aria-hidden />Fiyat gir</button>}</SayfaBanner>
       <div className="fiyat-izgara">
         {FIYAT_KALEMLERI.map((k) => {
           const o = fiyatOzet(veri.fiyatlar[k.kod], T);

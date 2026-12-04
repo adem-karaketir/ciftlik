@@ -13,11 +13,11 @@ import { IsletmeBilgiFormu, konumMetni } from './Kurulum';
 
 const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
   { k: 'sistem', ad: 'Sistem', d: 'Telefonun açık/koyu ayarını izler', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#13120E'] },
-  { k: 'klasik', ad: 'Klasik Çiftlik', d: 'Krem zemin, çiftlik yeşili (varsayılan)', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#7A5230'] },
+  { k: 'klasik', ad: 'Klasik Çiftlik', d: 'Krem zemin, çiftlik yeşili', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#7A5230'] },
   { k: 'gece', ad: 'Gece', d: 'Koyu, gözü yormaz; sabah/akşam sağımı', pv: ['#13120E', '#1D1B16', '#74C083', '#D6A97E'] },
   { k: 'gunes', ad: 'Güneş', d: 'En yüksek kontrast; güneş altında', pv: ['#FFFFFF', '#FFFFFF', '#145A1E', '#000000'] },
   { k: 'dogal', ad: 'Doğal', d: 'Toprak ve zeytin yeşili tonları', pv: ['#EFE8DA', '#FBF7EE', '#4E6B2E', '#8B5A2B'] },
-  { k: 'vadi', ad: 'Yeşil Vadi', d: 'Koyu yeşil menü, çayır manzarası', pv: ['#EEF4EC', '#FFFFFF', '#2F8A3E', '#123A22'] },
+  { k: 'vadi', ad: 'Yeşil Vadi', d: 'Koyu yeşil menü, fotoğraflı (varsayılan)', pv: ['#EEF4EC', '#FFFFFF', '#2F8A3E', '#123A22'] },
 ];
 const MOD = {
   sut: { ad: 'Süt takip yöntemi', sec: { tank: ['Tank bazlı toplu takip (varsayılan)', 'Sabah/akşam veya günlük toplam süt girilir; hayvan başı verim tutulmaz.'], hayvan: ['Hayvan bazlı takip', 'Her sağmal inek için sabah ve akşam litre girilir; hayvan başı verim raporları açılır.'] },

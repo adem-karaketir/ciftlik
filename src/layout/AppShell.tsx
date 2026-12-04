@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
 import { Baby, Bell, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
@@ -22,6 +22,8 @@ export function AppShell() {
   const { isletmeAdi, toast } = useApp();
   const nav = useNavigate();
   const loc = useLocation();
+  // Sayfa değişince en üstten başla (yalnız yol değişince; ?ekle=1 gibi parametrelerde kaydırma korunur)
+  useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   const [hizli, setHizli] = useState(false);
   const [ara, setAra] = useState(false);
   const [q, setQ] = useState('');

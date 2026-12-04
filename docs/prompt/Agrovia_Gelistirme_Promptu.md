@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.8 • 3 Aralık 2026
+Sürüm 3.9 • 3 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.8'de değişenler (özet)
+## Sürüm 3 – 3.9'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -69,6 +69,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.7:** Uygulama adı **Agrovia** olarak kesinleşti, logo ve telefon simgeleri eklendi; et fiyatı yalnız **Dana bıçak** olarak sadeleşti (kuzu fiyatı kaldırıldı); UKON sayfası doğrulandı ve okuma kuralı gerçek tablo yapısına göre yazıldı (Bölüm 27).
 
 - **Sürüm 3.8:** Geliştirmenin gerçekleşen durumu belgeye işlendi: canlı site (ciftlik-eta.vercel.app), Supabase veritabanı ve 7 SQL dosyası; e-posta **veya kullanıcı adıyla** giriş; yem modülü (alım, sayım, rasyon, günlük tüketim, iptal, kooperatif carisine otomatik borç); fiyat listesi ekranı; Finans ekranı (cari bakiye, karne, yürüyen bakiyeli ekstre, tahsilat/ödeme/kesinti/mahsup/açılış, iptal, ay kapatma ve gerekçeli yeniden açma); ilk kurulum sihirbazı (işletme adı ve konum); ana panelde hava durumu ve hayvancılık önerileri; **Yeşil Vadi** teması ve hava durumuna göre değişen çiftlik sahnesi; inek simgesi. Ayrıntılar ilgili bölümlerin sonundaki "Sürüm 3.8" kutularında, genel durum ve sıradaki işler Bölüm 41'dedir.
+
+- **Sürüm 3.9:** Premium görünüm: uygulamaya gömülü **gerçek fotoğraflar** (Pexels; hava durumu, sayfa başlıkları, giriş ekranı), büyük fotoğraflı hava durumu kartı (hissedilen sıcaklık, UV indeksi, yağış uyarısı), **Yeşil Vadi** varsayılan tema oldu, çizim çiftlik sahnesi yerini havaya göre değişen gerçek manzara fotoğraflarına bıraktı, sayfa değişince ekran en üstten başlar (Bölüm 4.1, 6, 31, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -265,6 +267,18 @@ Bu bölüm, uygulamanın ahırda, güneş altında, bazen eldivenle ve tek elle 
 4.  **Okunabilirlik güneş altında.** Yüksek kontrast, büyük yazı, renk yanında simge ve etiket. İnce gri yazı, soluk renkler ve yalnızca renkle anlatılan durum kullanılmaz.
 
 5.  **Hata yapmak kolay, geri almak daha kolay.** Kayıttan sonra alt kısımda 5 saniyelik "Kaydedildi • Geri al" bildirimi; kalıcı ve geri alınamaz işlemlerde (hayvan çıkışı, demo temizleme) fotoğraflı onay ekranı.
+
+> **Sürüm 3.9 – uygulamada yapılan (canlı sitede çalışıyor):** **Görsel dil – gerçek fotoğraf kuralı:** Arayüz profesyonel bir SaaS ürünü gibi görünür; görseller çizgi film, emoji veya CSS ile çizilmiş şekil değil, **gerçek, yüksek kaliteli fotoğraflardır** (büyükbaş hayvan, ahır, süt, yem/saman, tarla, hava/manzara).
+
+- Fotoğraflar telif açısından serbest kaynaklardan (Pexels Lisansı; atıf zorunlu değil) alınır veya işletme sahibinin kendi fotoğraflarıdır. Kaynak listesi public/foto/KAYNAKLAR.md dosyasında tutulur.
+
+- Fotoğraflar çalışma anında dış siteden **yüklenmez** (Sürüm 3.3 kuralı): küçültülüp WebP olarak uygulama paketine gömülür, iki boyutta (800 ve 1280 px, tanesi yaklaşık 20–250 KB) ve ekran genişliğine göre seçilir (srcset). Toplam yaklaşık 2,5 MB.
+
+- Fotoğrafın üzerindeki yazı her zaman okunur olmalı: alttan koyulaşan geçiş katmanı ve yazı gölgesi kullanılır. Fotoğraflar süs içindir; ekran okuyucudan gizlenir (alt="").
+
+- Her yayında kırık görsel kontrolü yapılır (tüm fotoğraf adresleri 200 dönmeli; tarayıcı testinde görselin gerçekten yüklendiği doğrulanır).
+
+- Hayvan kartlarında, hayvanın kendi fotoğrafı yüklenmemişse genel bir inek fotoğrafı **gösterilmez** (yanıltıcı olur); işletme sahibi hayvanın fotoğrafını ekleyince o görünür.
 
 ## 4.2 Tasarım belirteçleri (design tokens)
 
@@ -547,6 +561,14 @@ Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsi
 - "Güncel rakamlar" kutucukları tıklanabilir ve Fiyat listesi ekranını açar. Hızlı işlemlerde "Yem gir" yem alım formunu, "Fiyat gir" fiyat formunu açar.
 
 - Hava servisine erişilemezse kart "Hava durumu şu an alınamadı" der; uygulamanın geri kalanı etkilenmez.
+
+> **Sürüm 3.9 – uygulamada yapılan (canlı sitede çalışıyor):** Hava durumu kartı büyük ve fotoğraflı hâle getirildi: arka planda çiftliğin **o anki havasına göre değişen gerçek manzara fotoğrafı** (güneşli, parçalı bulutlu, kapalı, yağmurlu, fırtınalı, karlı, sisli; gece açık/bulutlu havada yıldızlı gece fotoğrafı).
+
+- Kartta: konum, büyük anlık sıcaklık, hava adı ve simgesi; **hissedilen sıcaklık**, nem, rüzgâr (km/s ve yön), basınç, **UV indeksi ve düzeyi** (Düşük \<3, Orta 3–5, Yüksek 6–7, Çok yüksek 8–10, Aşırı 11+); 7 günlük tahmin (en yüksek/en düşük, her gün yağış olasılığı, %50 ve üzeri vurgulu).
+
+- **Yağış uyarısı** şeridi: şu an yağmur/kar/fırtına veya yağış varsa (mm ile), yoksa bugün ya da yarın yağış olasılığı %50 ve üzeriyse gösterilir ("Yarın %80 olasılıkla yağış bekleniyor (≈6 mm)").
+
+- Kartın alt beyaz bölümünde "Hayvanlarınız için" önerileri ve kaynak satırı (konum • Veri: Open-Meteo • Fotoğraf: Pexels).
 
 # 7. HAYVAN KAYITLARI
 
@@ -2115,6 +2137,16 @@ Ayarlar \> Görünüm ve tema bölümünde kullanıcı beş seçenekten birini s
 
 - Hareketler (yağmur, kar, bulut kayması, şimşek) "hareketi azalt" ayarı açık cihazlarda durdurulur. Manzara çizimdir (SVG); ileride gerçek bir çiftlik fotoğrafı eklenebilir.
 
+> **Sürüm 3.9 – uygulamada yapılan (canlı sitede çalışıyor):** **Yeşil Vadi varsayılan tema oldu** (temayı hiç seçmemiş kullanıcılar ve yeni cihazlar bununla açılır; seçilmiş tema korunur). Renkler: koyu orman yeşili menü, canlı tarım yeşili vurgular, beyaz kartlar, yazılarda lacivert (#13223A). Diğer temalar (Sistem, Klasik Çiftlik, Gece, Güneş, Doğal) seçenek olarak kalır.
+
+- **Düzeltme (3.8'e göre):** Sürüm 3.8'deki çizim (SVG) çiftlik sahnesi kaldırıldı; "hava değişince çiftlik görüntüsü de değişsin" isteği artık hava durumu kartındaki gerçek fotoğraflarla karşılanır (Bölüm 6, Sürüm 3.9 kutusu). Karşılama kartı (cari bakiye) yeşil degrade olarak kalır.
+
+- Sayfa başlıkları fotoğraflı şerittir: Hayvanlar (merada sürü), Süt (ahırda sağmal inek), Yem ve rasyon (saman ahırı), Finans (balyalı tarla), Fiyat listesi (saman balyaları). Başlık, kısa açıklama ve sayfanın ana düğmesi şeridin üzerindedir.
+
+- Giriş ekranı: tam ekran çiftlik fotoğrafı (merada Holstein inekler) üzerinde yarı saydam beyaz giriş kartı; logo değişmeden.
+
+- Gezinme: başka sayfaya geçildiğinde ekran en üstten başlar (önceki sayfanın kaydırma konumu taşınmaz).
+
 ## 31.2 Profesyonel SVG ikon dili
 
 - Arayüzde emoji, rastgele Unicode karakter veya farklı çizim stillerinden ikon kullanılmaz. Tek bir tutarlı ikon ailesi kullanılır; tüm ikonlar SVG tabanlı ve uygulama paketine gömülüdür.
@@ -2571,7 +2603,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.8 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.9 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 3 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2587,8 +2619,8 @@ Bu bölüm, 3 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                          |
 | Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                            |
 | Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                           |
-| Hava durumu                   | Çalışıyor | Open-Meteo; 7 gün; hayvancılık önerileri                                                                      |
-| Temalar                       | Çalışıyor | Sistem, Klasik Çiftlik, Gece, Güneş, Doğal, Yeşil Vadi (havaya göre değişen sahne)                            |
+| Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                       |
+| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                           |
 | Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                 |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
@@ -2607,7 +2639,7 @@ Bu bölüm, 3 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **7.** 20261208000001_kurulum.sql – işletme konumu ve kurulum durumu
 
-Hepsi canlı veritabanında çalıştırıldı. Test dosyası supabase/tests/rls_testleri.sql: 21 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans).
+Hepsi canlı veritabanında çalıştırıldı. Test dosyası supabase/tests/rls_testleri.sql: 21 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6).
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2635,9 +2667,9 @@ Hepsi canlı veritabanında çalıştırıldı. Test dosyası supabase/tests/rls
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.8 KAPSAM KORUMA KURALI
+# SÜRÜM 3.9 KAPSAM KORUMA KURALI
 
-Sürüm 3.8, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5, 3.6, 3.7 ve 3.8 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.9, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.9 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

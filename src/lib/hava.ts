@@ -44,7 +44,7 @@ export async function konumBul(il: string, ilce?: string, mahalle?: string): Pro
 
 /* ---------- Hava durumu ---------- */
 export interface HavaGun { d: Date; kod: number; max: number; min: number; yagisOlasilik: number; yagisMm: number; uv: number }
-export interface Hava { sicaklik: number; nem: number; ruzgar: number; ruzgarYon: number; basinc: number; kod: number; gunduz: boolean; gunler: HavaGun[]; alinma: number }
+export interface Hava { sicaklik: number; hissedilen: number; uv: number; yagis: number; nem: number; ruzgar: number; ruzgarYon: number; basinc: number; kod: number; gunduz: boolean; gunler: HavaGun[]; alinma: number }
 
 /** WMO hava kodu → Türkçe ad ve simge türü */
 export function havaAd(kod: number): { ad: string; tur: 'gunes' | 'parcali' | 'bulut' | 'sis' | 'yagmur' | 'kar' | 'firtina' } {
@@ -65,7 +65,7 @@ export function havaAd(kod: number): { ad: string; tur: 'gunes' | 'parcali' | 'b
 const YON = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
 export const ruzgarYonu = (der: number) => YON[Math.round(((der % 360) + 360) % 360 / 45) % 8];
 
-const ONBELLEK = 'agrovia_hava';
+const ONBELLEK = 'agrovia_hava2';
 const suren = new Map<string, Promise<Hava>>();
 /** Aynı anda gelen istekler tek isteği paylaşır */
 export function havaGetir(enlem: number, boylam: number): Promise<Hava> {
@@ -81,7 +81,7 @@ async function havaGetirTek(enlem: number, boylam: number): Promise<Hava> {
     if (o && o.anahtar === anahtar && Date.now() - o.h.alinma < 30 * 60 * 1000) return { ...o.h, gunler: o.h.gunler.map((g: HavaGun & { d: string }) => ({ ...g, d: new Date(g.d) })) };
   } catch { /* yok say */ }
   const u = `https://api.open-meteo.com/v1/forecast?latitude=${enlem}&longitude=${boylam}`
-    + '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,is_day'
+    + '&current=temperature_2m,apparent_temperature,uv_index,precipitation,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,is_day'
     + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max'
     + '&timezone=Europe%2FIstanbul&forecast_days=7&wind_speed_unit=kmh';
   const r = await fetch(u);
@@ -89,7 +89,7 @@ async function havaGetirTek(enlem: number, boylam: number): Promise<Hava> {
   const j = await r.json();
   const c = j.current, dl = j.daily;
   const h: Hava = {
-    sicaklik: c.temperature_2m, nem: c.relative_humidity_2m, ruzgar: c.wind_speed_10m, ruzgarYon: c.wind_direction_10m, basinc: c.surface_pressure, kod: c.weather_code, gunduz: !!c.is_day,
+    sicaklik: c.temperature_2m, hissedilen: c.apparent_temperature ?? c.temperature_2m, uv: c.uv_index ?? 0, yagis: c.precipitation ?? 0, nem: c.relative_humidity_2m, ruzgar: c.wind_speed_10m, ruzgarYon: c.wind_direction_10m, basinc: c.surface_pressure, kod: c.weather_code, gunduz: !!c.is_day,
     gunler: (dl.time as string[]).map((t, i) => {
       const [y, m, g] = t.split('-').map(Number);
       return { d: new Date(y, m - 1, g), kod: dl.weather_code[i], max: dl.temperature_2m_max[i], min: dl.temperature_2m_min[i],
@@ -115,4 +115,29 @@ export function havaOnerileri(h: Hava): { metin: string; ton: 'ok' | 'warn' | 'd
   if (h.ruzgar >= 40 || yakin.some((g) => g.kod >= 95)) out.push({ metin: 'Kuvvetli rüzgar veya fırtına olabilir. Ahır kapı ve çatılarını kontrol edin.', ton: 'warn' });
   if (!out.length) out.push({ metin: 'Önümüzdeki günlerde hava hayvanlar için uygun görünüyor.', ton: 'ok' });
   return out;
+}
+
+/** UV indeksi düzeyi (Dünya Sağlık Örgütü ölçeği) */
+export function uvDuzey(uv: number): { ad: string; ton: 'ok' | 'warn' | 'danger' } {
+  if (uv < 3) return { ad: 'Düşük', ton: 'ok' };
+  if (uv < 6) return { ad: 'Orta', ton: 'warn' };
+  if (uv < 8) return { ad: 'Yüksek', ton: 'warn' };
+  return { ad: uv < 11 ? 'Çok yüksek' : 'Aşırı', ton: 'danger' };
+}
+
+/** Yağış uyarısı: şu an yağış varsa veya önümüzdeki 2 günde olasılık ≥ %50 ise */
+export function yagisUyarisi(h: Hava): string | null {
+  const t = havaAd(h.kod).tur;
+  if (h.yagis > 0 || t === 'yagmur' || t === 'kar' || t === 'firtina') return `Şu an ${havaAd(h.kod).ad.toLocaleLowerCase('tr-TR')}${h.yagis > 0 ? ` (${String(h.yagis).replace('.', ',')} mm)` : ''}.`;
+  const i = h.gunler.slice(0, 2).findIndex((g) => g.yagisOlasilik >= 50);
+  if (i < 0) return null;
+  const g = h.gunler[i];
+  return `${i === 0 ? 'Bugün' : 'Yarın'} %${Math.round(g.yagisOlasilik)} olasılıkla ${havaAd(g.kod).tur === 'kar' ? 'kar' : 'yağış'} bekleniyor${g.yagisMm > 0 ? ` (≈${Math.round(g.yagisMm)} mm)` : ''}.`;
+}
+
+/** Havaya uygun manzara fotoğrafı (public/foto) */
+export function havaFoto(kod: number, gunduz: boolean): string {
+  const t = havaAd(kod).tur;
+  if (!gunduz && (t === 'gunes' || t === 'parcali' || t === 'bulut')) return 'hava-gece';
+  return `hava-${t}`;
 }

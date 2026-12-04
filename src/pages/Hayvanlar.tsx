@@ -13,6 +13,7 @@ import { addDays, fmtD, fmtDs, yasStr } from '../lib/format';
 import { HayvanRozetleri } from '../components/HayvanRozetleri';
 import { BottomSheet } from '../components/BottomSheet';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
+import { SayfaBanner } from '../components/Foto';
 import type { Hayvan } from '../domain/types';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
@@ -46,7 +47,7 @@ export function Hayvanlar() {
   const aktifSay = tum.filter((a) => a.yasam === 'Aktif').length;
   return (
     <>
-      <div className="page-title"><h1>Hayvanlar</h1><button className="btn primary sm" onClick={() => setEkle(true)}><InekIkon arti />Hayvan ekle</button></div>
+      <SayfaBanner foto="hayvanlar" baslik="Hayvanlar" alt="Sürünüzün kayıtları, üreme ve sağlık durumu"><button className="btn primary sm" onClick={() => setEkle(true)}><InekIkon arti />Hayvan ekle</button></SayfaBanner>
       {ekle && <HayvanFormu kapat={() => setEkle(false)} tamam={(id) => nav('/hayvanlar/' + id)} />}
       <Segmented big label="Aktif veya arşiv" value={arsiv} onChange={setArsiv} options={[{ v: 'aktif', l: `Aktif (${aktifSay})` }, { v: 'arsiv', l: `Arşiv (${tum.length - aktifSay})` }]} />
       <label className="search" htmlFor="hq"><Search aria-hidden /><input id="hq" type="search" placeholder="Küpe no veya isim ile ara" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
