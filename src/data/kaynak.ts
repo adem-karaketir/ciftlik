@@ -6,6 +6,7 @@ import { cowArt, IRK_DESEN } from './cowArt';
 import { supabase } from '../lib/supabase';
 import { isoD, today } from '../lib/format';
 import { uremeTuret } from '../domain/ureme';
+import type { DenetimSatiri } from '../domain/islem';
 import type { FiyatKaydi, FiyatKod, Gorev, Hayvan, KoopHareket, KoopKapanis, SutGun, Tedavi, Teslimat, UremeOlay, Uye, Yem, YemHareket } from '../domain/types';
 
 export type Rol = 'sahip' | 'yonetici' | 'personel';
@@ -205,4 +206,38 @@ export async function supabaseVeri(): Promise<Veri> {
     tank: { litre: Math.round(num(tank.data?.tank_l) * 10) / 10, kapasite: num(ayar.data?.tank_kapasite_l) || 1500, sayim: tank.data?.tank_sayim_zamani ? new Date(tank.data.tank_sayim_zamani) : undefined },
     kgL: num(ayar.data?.kg_l) || 1.03,
   };
+}
+
+/** İşlem geçmişi (yalnız işletme sahibi görür; Sürüm 3.17). `once`: bu zamandan eski kayıtlar (sayfalama) */
+export async function islemleriGetir(veri: Veri, p: { once?: Date; kisi?: string; adet?: number } = {}): Promise<DenetimSatiri[]> {
+  const adet = p.adet ?? 100;
+  if (veri.kaynak === 'demo' || !supabase) return demoIslemler(veri).filter((r) => (!p.once || r.zaman < p.once) && (!p.kisi || r.kullanici === p.kisi)).slice(0, adet);
+  let q = supabase.from('audit_log').select('id, tablo, islem, eski, yeni, kullanici, zaman').eq('farm_id', veri.isletme.id)
+    .order('zaman', { ascending: false }).order('id', { ascending: false }).limit(adet);
+  if (p.once) q = q.lt('zaman', p.once.toISOString());
+  if (p.kisi) q = q.eq('kullanici', p.kisi);
+  const { data, error } = await q;
+  if (error) throw new Error('İşlem geçmişi yüklenemedi: ' + error.message);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (data ?? []).map((r: any) => ({ ...r, zaman: new Date(r.zaman) }));
+}
+
+function demoIslemler(veri: Veri): DenetimSatiri[] {
+  const h = veri.hayvanlar, y = veri.yemler[0];
+  const simdi = Date.now(), dk = 60000;
+  const g = (n: number) => isoD(new Date(simdi - n * 1440 * dk));
+  type R = [dakikaOnce: number, kullanici: string, tablo: string, islem: DenetimSatiri['islem'], yeni: Record<string, unknown>, eski?: Record<string, unknown>];
+  const L: R[] = [
+    [25, 'd-mehmet', 'milk_days', 'INSERT', { tarih: g(0), toplam_l: 412.5 }],
+    [70, 'd-hasan', 'tasks', 'UPDATE', { baslik: 'Yem karıştır', durum: 'yapildi', yapildi_not: 'Rasyon tamam' }, { baslik: 'Yem karıştır', durum: 'bekliyor' }],
+    [180, 'd-ben', 'breeding_events', 'INSERT', { animal_id: h[3]?.id, olay: 'tohumlama', tarih: g(0), boga: 'Holstein – 1234' }],
+    [600, 'd-mehmet', 'treatments', 'INSERT', { animal_id: h[1]?.id, ilac: 'Antibiyotik', sut_bekleme_bitis: g(-3) }],
+    [1470, 'd-mehmet', 'milk_days', 'UPDATE', { tarih: g(1), toplam_l: 405 }, { tarih: g(1), toplam_l: 398 }],
+    [1640, 'd-ben', 'stock_movements', 'INSERT', { feed_id: y?.id, tur: 'alim', kg: 1000, torba_adet: 20, tedarikci: 'Kooperatif', tarih: g(1) }],
+    [1641, 'd-ben', 'coop_ledger', 'INSERT', { tur: 'yem', tutar: -14500, tarih: g(1), aciklama: 'Yem alımı', kaynak_tablo: 'stock_movements' }],
+    [1840, 'd-hasan', 'animals', 'INSERT', { kupe: 'TR34 0099', isim: 'Pamuk', dogum_tarihi: g(1) }],
+    [2980, 'd-ben', 'tasks', 'INSERT', { baslik: 'Ahırı temizle', son_tarih: g(1) }],
+    [3180, 'd-ben', 'stock_movements', 'INSERT', { feed_id: y?.id, tur: 'tuketim', kg: -180, tarih: g(3) }],
+  ];
+  return L.map(([z, kullanici, tablo, islem, yeni, eski], i) => ({ id: 1000 - i, zaman: new Date(simdi - z * dk), kullanici, tablo, islem, yeni, eski: eski ?? null }));
 }

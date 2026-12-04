@@ -24,7 +24,7 @@ export function rozetler(a: Hayvan, hepsi = false): Rozet[] {
     }
   }
   if (a.lakt) out.push({ ton: a.lakt === 'Sağmal' ? 'info' : 'neutral', metin: a.lakt, ikon: 'milk' });
-  if (k === 'Buzağı') out.push(a.sutKesildi ? { ton: 'ok', metin: 'Sütten kesildi', ikon: 'check' } : { ton: 'warn', metin: `Buzağı • ${yasGun(a)}. gün`, ikon: 'baby' });
+  if (k === 'Buzağı') out.push(a.sutKesildi ? { ton: 'ok', metin: 'Sütten kesildi', ikon: 'check' } : { ton: 'warn', metin: yasGun(a) <= 0 ? 'Buzağı • bugün doğdu' : `Buzağı • ${yasGun(a)} günlük`, ikon: 'baby' });
   if (a.kupeGecici) out.push({ ton: 'danger', metin: 'Küpe eksik', ikon: 'tag' });
   if (a.cins === 'E' && k !== 'Buzağı' && a.amac) out.push({ ton: 'earth', metin: a.amac, ikon: a.amac === 'Damızlık' ? 'star' : 'scale' });
   return hepsi ? out : out.slice(0, 2);

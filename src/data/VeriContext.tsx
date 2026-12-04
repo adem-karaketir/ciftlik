@@ -1,10 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { RefreshCw, TriangleAlert, UserX } from 'lucide-react';
 import { demoVeri, supabaseVeri, UyelikYok, YetkiHatasi, type Veri } from './kaynak';
 import { IsletmeKur } from '../pages/Kurulum';
 import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { yazici, type Yazici } from './yaz';
+import { isoD, today } from '../lib/format';
+
+/** Uygulamaya bu kadar süre sonra dönülünce veriler sessizce tazelenir (başka kullanıcıların kayıtları da gelir) */
+const TAZELE_MS = 5 * 60_000;
 
 interface VeriDurumu { veri: Veri; yenile: () => void; isletmeAdiDegistir: (ad: string) => Promise<string | null>; yaz: Yazici }
 const Ctx = createContext<VeriDurumu | null>(null);
@@ -17,17 +21,37 @@ export function VeriProvider({ children }: { children: ReactNode }) {
   const [hata, setHata] = useState<{ msg: string; yetki: boolean; uyelik?: boolean } | null>(null);
   const [say, setSay] = useState(0);
   const yenile = useCallback(() => setSay((n) => n + 1), []);
+  const yuklenen = useRef({ gun: isoD(today()), zaman: Date.now() });
 
   useEffect(() => {
     let iptal = false;
     setHata(null);
     if (!supabase) { setVeri(demoVeri(app.isletmeAdi)); return; }
     supabaseVeri()
-      .then((v) => { if (!iptal) { setVeri(v); app.isletmeAdiniYukle(v.isletme.ad); } })
+      .then((v) => { if (!iptal) { setVeri(v); yuklenen.current = { gun: isoD(today()), zaman: Date.now() }; app.isletmeAdiniYukle(v.isletme.ad); } })
       .catch((e: Error) => { if (!iptal) setHata({ msg: e.message, yetki: e instanceof YetkiHatasi, uyelik: e instanceof UyelikYok }); });
     return () => { iptal = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [say]);
+
+  // Telefonda uygulama açık kalıp ertesi gün dönülünce yaşlar, gebelik günleri ve hatırlatmalar eski günde kalmasın:
+  // gün değişince (veya 5 dakikadan uzun aradan sonra dönülünce) veriler sessizce yeniden yüklenir.
+  useEffect(() => {
+    const kontrol = (donus: boolean) => {
+      if (document.visibilityState !== 'visible') return;
+      const gun = isoD(today());
+      const gunDegisti = gun !== yuklenen.current.gun;
+      if (!gunDegisti && !(donus && Date.now() - yuklenen.current.zaman > TAZELE_MS)) return;
+      yuklenen.current = { gun, zaman: Date.now() };
+      if (!supabase) { setVeri((v) => (v ? { ...v } : v)); return; }
+      supabaseVeri().then((v) => setVeri(v), () => undefined);
+    };
+    const donus = () => kontrol(true);
+    document.addEventListener('visibilitychange', donus);
+    window.addEventListener('focus', donus);
+    const t = window.setInterval(() => kontrol(false), 60_000);
+    return () => { document.removeEventListener('visibilitychange', donus); window.removeEventListener('focus', donus); window.clearInterval(t); };
+  }, []);
 
   const yaz = useMemo(() => (veri ? yazici(veri, (x) => setVeri((v) => (typeof x === "function" ? (v ? x(v) : v) : x)), async () => { setVeri(await supabaseVeri()); }) : null), [veri]);
 

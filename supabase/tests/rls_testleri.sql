@@ -407,6 +407,24 @@ do $$ declare g2 uuid := (select id from public.tasks where baslik = 'Faturalar�
   insert into _sonuc values (25, 'Görevler: yönetici verir, atanan tamamlar, durum yalnız fonksiyonla değişir, tekrar bir kez oluşur, iptal', 'geçti');
 end $$;
 
+-- 26: işlem geçmişi – sahip kendi işletmesinin denetim kaydını kim yaptı bilgisiyle görür; personel ve başka işletme göremez; kayıt değiştirilemez
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if not exists (select 1 from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001' and tablo = 'tasks' and kullanici = auth.uid()) then raise exception 'T26 sahip kendi işlemini görmedi'; end if;
+  if not exists (select 1 from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001' and kullanici = '00000000-0000-0000-0000-0000000000b1') then raise exception 'T26 personelin işlemi kişisiyle görünmedi'; end if;
+  begin update public.audit_log set islem = 'X' where farm_id = '10000000-0000-0000-0000-000000000001'; raise exception 'T26 denetim kaydı değişti'; exception when insufficient_privilege then null; end;
+  begin delete from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001'; raise exception 'T26 denetim kaydı silindi'; exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  if exists (select 1 from public.audit_log) then raise exception 'T26 personel işlem geçmişini gördü'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if exists (select 1 from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001') then raise exception 'T26 başka işletme gördü'; end if;
+  insert into _sonuc values (26, 'İşlem geçmişi: yalnız sahip görür (kişi bilgisiyle), kayıtlar değiştirilemez/silinemez', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

@@ -764,3 +764,14 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .gorev-alt .gec{color:var(--danger);font-weight:700}
 .hat-link{display:inline-flex;gap:6px;align-items:center;margin-top:8px}.hat-link svg{width:18px;height:18px}
 .gorev.hatirlatma{align-items:center}.gorev.hatirlatma>svg{width:20px;height:20px;flex:none}
+.ig-gun-baslik{font-size:15px;font-weight:700;color:var(--text-2);margin:16px 4px 6px;text-transform:none}
+.ig-liste{list-style:none;margin:0;padding:0}
+.ig{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ig:last-child{border-bottom:0}
+.ig-ikon{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--primary)}
+.ig-ikon svg{width:20px;height:20px}
+.ig.geri .ig-ikon{color:var(--danger)}
+.ig-govde{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ig-baslik{font-weight:700;overflow-wrap:anywhere}
+.ig-detay{font-size:14px;color:var(--text-2);overflow-wrap:anywhere}
+.ig-alt{font-size:14px;color:var(--text-2)}

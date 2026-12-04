@@ -1,0 +1,22 @@
+// Gün değişince yaşların ilerlemesi (uygulama açık kalsa da) ve işlem geçmişi (deneme modu). Kullanım: node tests/e2e/gecmis.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.clock.install({time:new Date(2026,11,4,10,0)});
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
+let gebe0='';
+await t('Bugün doğan buzağı "bugün doğdu" görünür',async()=>{await p.getByRole('link',{name:'Hayvanlar'}).click();await p.getByRole('button',{name:'Hayvan ekle'}).first().click();const d=p.getByRole('dialog');
+  await d.getByLabel('Küpe no').fill('TR34 0777');await d.getByRole('button',{name:'Kaydet'}).click();await p.waitForURL('**/hayvanlar/*');await p.getByText('Buzağı • bugün doğdu').first().waitFor();
+  await p.getByRole('link',{name:'Hayvanlar'}).click();gebe0=(await p.getByText(/^Gebe • \d+\. gün$/).first().innerText())});
+await t('Uygulama açıkken ertesi gün: yaş ve gebelik günü ilerler',async()=>{await p.clock.fastForward('25:00:00');await p.waitForTimeout(300);
+  await p.locator('#hq').fill('0777');await p.getByText('Buzağı • 1 günlük').first().waitFor();await p.locator('#hq').fill('');
+  const g1=await p.getByText(/^Gebe • \d+\. gün$/).first().innerText();if(+g1.match(/\d+/)[0]!==+gebe0.match(/\d+/)[0]+1)throw new Error(gebe0+' → '+g1)});
+await t('İşlem geçmişi: kişi, saat, gün başlıkları',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.getByRole('button',{name:/İşlem geçmişi/}).click();await p.waitForURL('**/islem-gecmisi');
+  await p.getByText('Süt girildi:').first().waitFor();await p.locator('.ig',{hasText:'Görev yapıldı: Yem karıştır'}).getByText('Hasan Çoban (örnek)').waitFor();
+  if(await p.locator('.ig',{hasText:'Günlük yem tüketimi'}).count())throw new Error('otomatik gizli olmalı');await p.screenshot({path:S+'/ig.png',fullPage:true})});
+await t('Kişiye göre süz, otomatikleri göster',async()=>{await p.getByLabel('Kişi').selectOption({label:'Mehmet Usta (örnek)'});await p.getByText('Süt kaydı düzeltildi').first().waitFor();
+  if(await p.getByText('Görev yapıldı').count())throw new Error('süzülmedi');await p.getByLabel('Kişi').selectOption({label:'Herkes'});
+  await p.getByRole('switch',{name:/Otomatik işlemleri/}).or(p.getByLabel(/Otomatik işlemleri/)).first().click();await p.locator('.ig',{hasText:'Günlük yem tüketimi'}).waitFor();
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
+console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

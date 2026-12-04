@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.16 • 4 Aralık 2026
+Sürüm 3.17 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.16'da değişenler (özet)
+## Sürüm 3 – 3.17'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -85,6 +85,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.15:** **Görevler (iş atama)** öne alındı: sahip/yönetici kişiye veya herkese görev verir (öncelik, son tarih, hayvan, tekrar); personel "Yapıldı" der (not ile); tekrarlayan görev kendiliğinden yenilenir; ana sayfada "Bugünkü işlerim" kartı. Sohbet yerine iş atama tercih edildi (Bölüm 14, 41).
 
 - **Sürüm 3.16:** **Otomatik hatırlatmalar**: doğuma hazırlık, kuruya çıkarma, tekrar kızgınlık ve gebelik kontrolü, kızgınlık takibi, sorunlu hayvan için veteriner, sütten kesme, ilaç bekleme süresinin bitişi ve kritik yem stoğu için kayıtlardan kendiliğinden hatırlatma; yönetici tek dokunuşla görev olarak verir; zil simgesinde sayı (Bölüm 14, 41).
+
+- **Sürüm 3.17:** **İşlem geçmişi** (yalnız sahip): kim, ne zaman, ne yaptı – mevcut denetim kaydından, kişiye göre süzülür. Telefonda açık kalan uygulamada gün değişince veriler kendiliğinden tazelenir (yaş, gebelik günü, hatırlatmalar ertesi gün ilerler); buzağı rozeti "bugün doğdu / N günlük" (Bölüm 7, 20, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -766,6 +768,12 @@ Yalnızca inek ve tohumlama yaşına gelmiş düveler için üreme ve sağım du
 ## 7.7 QR kod – Aşama 2
 
 Her hayvana benzersiz QR kod üretilebilsin. QR okutulduğunda oturum açmış ve yetkili kullanıcı ilgili hayvan kartına ulaşsın. QR kod tek başına herkese açık veri göstermesin.
+
+> **Sürüm 3.17 – uygulamada yapılan (canlı sitede çalışıyor):** **Yaş ve günlerin her gün ilerlemesi:** yaş, kategori, gebelik günü, tohumlamadan sonraki gün ve hatırlatmalar kayıtlarda tutulmaz, her gösterimde bugünün tarihinden hesaplanır. İşletme sahibi, telefonda açık bırakılan uygulamada bir gün önce kaydedilen buzağının ertesi gün hâlâ "0. gün" göründüğünü bildirdi: neden, uygulamanın arka planda açık kalıp verileri ve ekranı yenilememesiydi.
+
+- **Düzeltme:** gün değişince (uygulama açıkken dakikada bir kontrol) veya uygulamaya 5 dakikadan uzun aradan sonra dönülünce veriler sessizce yeniden yüklenir; böylece başka kullanıcıların girdiği kayıtlar da gelir.
+
+- Buzağı rozeti doğduğu gün "Buzağı • bugün doğdu", sonra "Buzağı • N günlük" yazar ("0. gün" yazmaz). Tarayıcı testi saati ileri alarak ertesi gün yaşın ve gebelik gününün birer gün arttığını doğrular.
 
 # 8. SOY AĞACI
 
@@ -1452,6 +1460,16 @@ Demo işletme şu örnek yapıyla gelebilsin: 20 hayvan (15 sağmal inek, 5 besi
 - Geçmiş tarihli kayıt girişi desteklenmeli; geleceğe tarihli işlemler yalnızca ilgili modül izin veriyorsa kabul edilmeli.
 
 - Yetkisiz kullanıcı denetim kayıtlarını değiştirememelidir.
+
+> **Sürüm 3.17 – uygulamada yapılan (canlı sitede çalışıyor):** **İşlem geçmişi uygulandı** (Diğer → İşlem geçmişi; yalnız işletme sahibi görür). Veritabanı değişikliği gerekmedi: Sürüm 3.3'ten beri her tablodaki ekleme, değişiklik ve silme, yapan kullanıcıyla birlikte denetim kaydına (audit_log) yazılıyordu; kaydı yalnız sahip okuyabilir, kimse değiştiremez veya silemez.
+
+- **Görünüm:** kayıtlar gün gün (Bugün, Dün, tarih) en yeniden eskiye; her satırda sade Türkçe cümle (ör. "Süt girildi: 5 Aralık – 412,5 L", "Tohumlama: TR34 0004 (Kara Gül)", "Görev yapıldı: Yem karıştır", "Süt kaydı düzeltildi: 398 L → 405 L", "Cari kaydı iptal edildi"), kısa ayrıntı, **yapan kişi** ve **saat**. İptal, silme ve geri almalar ayrı simgeyle görünür. Hayvan bilgisi düzenlemelerinde değişen alanlar yazılır.
+
+- **Süzme:** kişiye göre (pasifleştirilmiş kullanıcılar dahil); "Otomatik işlemleri de göster" anahtarı kapalıyken günlük yem tüketimi, yem alımının otomatik cari borcu ve tekrarlayan görevin yenisi gizlenir. 100'er kayıt yüklenir; "Daha eski kayıtlar" ile devam edilir.
+
+- Veritabanı testi 26: sahip kendi işletmesinin kaydını kişi bilgisiyle görür; personel ve başka işletme göremez; kayıt değiştirilemez ve silinemez.
+
+- **Henüz yapılmayan:** hayvan sayfasında o hayvana ait geçmiş, tarih aralığıyla süzme, dışa aktarma.
 
 # 21. GELİŞTİRME AŞAMALARI
 
@@ -2725,7 +2743,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.16 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.17 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2745,6 +2763,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                                                                          |
 | Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                                                                                                                |
 | Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi); zilde sayı                                                                                         |
+| İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                      |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -2770,7 +2789,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **11.** 20261212000001_gorev.sql – görevler (iş atama): görev verme, tamamlama, geri alma, iptal, tekrar, kullanıcı adları
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. dosya (Sürüm 3.14) ve 11. dosya (Sürüm 3.15) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 25 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4). Birim testleri (vitest): 36.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. dosya (Sürüm 3.14) ve 11. dosya (Sürüm 3.15) işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 26 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4). Birim testleri (vitest): 39.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2798,9 +2817,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.16 KAPSAM KORUMA KURALI
+# SÜRÜM 3.17 KAPSAM KORUMA KURALI
 
-Sürüm 3.16, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.16 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.17, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.17 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

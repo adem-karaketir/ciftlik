@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import { ChartColumn, ChevronRight, CircleHelp, ClipboardList, Handshake, Heart, Network, Scale, Settings, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
+import { ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Network, Scale, Settings, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
+import { useVeri } from '../data/VeriContext';
 
 const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['koop', 'Kooperatif karnesi ve ekstre', 'Aylık karne, devir zinciri, ekstre', Handshake, '', null],
@@ -11,6 +12,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['yem', 'Yem ve rasyon', 'Stok, rasyon, kalan gün, sipariş', Wheat, 'earth', null],
   ['besi', 'Besi', 'Tartım ve kilo artışı', Scale, 'earth', 'Aşama 2'],
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],
+  ['islem-gecmisi', 'İşlem geçmişi', 'Kim, ne zaman, ne yaptı (yalnız sahip)', History, 'earth', null],
   ['rapor', 'Raporlar', 'Süt, finans, üreme raporları', ChartColumn, '', 'Aşama 1C'],
   ['yardim', 'Yardım', 'Kısa anlatımlar ve sözlük', CircleHelp, 'earth', 'Aşama 2'],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],
@@ -19,11 +21,12 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
 export function Diger() {
   const nav = useNavigate();
   const { toast } = useApp();
+  const { veri: { isletme: { rol } } } = useVeri();
   return (
     <>
       <div className="page-title"><h1>Diğer</h1></div>
       <nav className="menu" aria-label="Diğer modüller">
-        {MENU.map(([k, t, s, I, c, asama]) => (
+        {MENU.filter(([k]) => k !== 'islem-gecmisi' || rol === 'sahip').map(([k, t, s, I, c, asama]) => (
           <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav(k === 'koop' ? '/finans' : '/' + k))}>
             <span className={`mi ${c}`}><I aria-hidden /></span>
             <span><span className="mt">{t}</span><br /><span className="ms2">{s}{asama ? ` • ${asama}` : ''}</span></span>

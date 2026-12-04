@@ -5,6 +5,7 @@ import { Fiyat } from './pages/Fiyat';
 import { Finans } from './pages/Finans';
 import { Kurulum } from './pages/Kurulum';
 import { Gorevler } from './pages/Gorevler';
+import { IslemGecmisi } from './pages/IslemGecmisi';
 import { AppProvider, useApp } from './state/AppContext';
 import { VeriProvider } from './data/VeriContext';
 import { SifreBelirle } from './pages/SifreBelirle';
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="yem" element={<Yem />} />
             <Route path="fiyat" element={<Fiyat />} />
             <Route path="gorevler" element={<Gorevler />} />
+            <Route path="islem-gecmisi" element={<IslemGecmisi />} />
             <Route path="diger" element={<Diger />} />
             <Route path="ayarlar" element={<Ayarlar />} />
             <Route path="*" element={<Navigate to="/" replace />} />
