@@ -9,9 +9,10 @@
 | `migrations/20261206000001_kullanici_adi.sql` | Kullanıcı adıyla giriş (e-posta yalnız şifre doğruysa bulunur; 5 hatalı denemede 15 dk kilit) |
 | `migrations/20261207000001_finans.sql` | Elle cari hareketin iptali (ters kayıt), ay kapatma ve gerekçeyle yeniden açma |
 | `migrations/20261208000001_kurulum.sql` | İşletme konumu (ülke, il, ilçe, köy/mahalle, koordinat) ve ilk kurulum durumu |
+| `migrations/20261209000001_kayit.sql` | Kendi kendine kayıt: işletmesi olmayan yeni hesap kendi işletmesini kurar (sahibi olur); işletme tipi, süt alıcısı, yem tedariki |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
-| `tests/rls_testleri.sql` | 21 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
+| `tests/rls_testleri.sql` | 22 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 
 ## Kurulum sırası (Supabase > SQL Editor)
@@ -22,13 +23,15 @@
 3c. `migrations/20261206000001_kullanici_adi.sql` → Run
 3d. `migrations/20261207000001_finans.sql` → Run
 3e. `migrations/20261208000001_kurulum.sql` → Run
+3f. `migrations/20261209000001_kayit.sql` → Run
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
-7. `tests/rls_testleri.sql` → Run → 21 satırın hepsi "geçti" olmalı
+7. `tests/rls_testleri.sql` → Run → 22 satırın hepsi "geçti" olmalı
 
 ## Giriş ayarları (Authentication)
-- **Sign In / Providers:** "Allow new users to sign up" **kapalı** (dışarıdan kayıt yok, Bölüm 39.2)
+- **Sign In / Providers:** "Allow new users to sign up" **açık** ve **"Confirm email" açık** (Sürüm 3.10: e-postayla kayıt; hesap, e-postadaki bağlantıya dokunulunca açılır, Bölüm 39.2). Kayıt olan kişi yalnız kendi yeni işletmesini kurabilir; başka işletmenin verisini göremez.
+- Kayıt kapatılmak istenirse bu ayar kapatılır; uygulamadaki kayıt formu o zaman "Yeni kayıt şu an kapalı" der.
 - **URL Configuration:** Site URL `https://ciftlik-eta.vercel.app`; Redirect URLs'e `https://ciftlik-eta.vercel.app/**`
 
 ## Yerel test

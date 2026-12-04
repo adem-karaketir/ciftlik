@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.9 • 3 Aralık 2026
+Sürüm 3.10 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.9'da değişenler (özet)
+## Sürüm 3 – 3.10'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -71,6 +71,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.8:** Geliştirmenin gerçekleşen durumu belgeye işlendi: canlı site (ciftlik-eta.vercel.app), Supabase veritabanı ve 7 SQL dosyası; e-posta **veya kullanıcı adıyla** giriş; yem modülü (alım, sayım, rasyon, günlük tüketim, iptal, kooperatif carisine otomatik borç); fiyat listesi ekranı; Finans ekranı (cari bakiye, karne, yürüyen bakiyeli ekstre, tahsilat/ödeme/kesinti/mahsup/açılış, iptal, ay kapatma ve gerekçeli yeniden açma); ilk kurulum sihirbazı (işletme adı ve konum); ana panelde hava durumu ve hayvancılık önerileri; **Yeşil Vadi** teması ve hava durumuna göre değişen çiftlik sahnesi; inek simgesi. Ayrıntılar ilgili bölümlerin sonundaki "Sürüm 3.8" kutularında, genel durum ve sıradaki işler Bölüm 41'dedir.
 
 - **Sürüm 3.9:** Premium görünüm: uygulamaya gömülü **gerçek fotoğraflar** (Pexels; hava durumu, sayfa başlıkları, giriş ekranı), büyük fotoğraflı hava durumu kartı (hissedilen sıcaklık, UV indeksi, yağış uyarısı), **Yeşil Vadi** varsayılan tema oldu, çizim çiftlik sahnesi yerini havaya göre değişen gerçek manzara fotoğraflarına bıraktı, sayfa değişince ekran en üstten başlar (Bölüm 4.1, 6, 31, 41).
+
+- **Sürüm 3.10:** **E-postayla kendi kendine kayıt** (onay e-postası; kayıt olan kişi kendi işletmesini kurar ve sahibi olur) ve **genişletilmiş kurulum sihirbazı** (işletme, konum, faaliyet tipi, süt ve tank, yem, kooperatif açılış bakiyesi, özet; ad dışında her adım atlanabilir, hepsi Ayarlar'dan değiştirilir). Bölüm 39.2'deki "kayıt yoktur" kuralı ve test 112 buna göre düzeltildi (Bölüm 5, 39.2, 40.4, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -484,7 +486,35 @@ Sihirbaz atlanabilir ve sonradan Ayarlar bölümünden tamamlanabilmelidir. Kull
 
 - Veritabanı: farms tablosuna ulke, mahalle, enlem, boylam, kurulum_tamam sütunları (20261208000001_kurulum.sql).
 
-- **Sıradaki iş (genişletilmiş kurulum):** Kullanıcı e-postasıyla kendi hesabını açar, şifresini belirler; ardından sihirbaz sırayla daha fazla bilgi ister: tank kapasitesi, hayvan sayısı ve grupları, süt/yem takip yöntemi, kooperatif bilgisi, açılış bakiyesi vb. Her adım atlanabilir ve sonradan Ayarlar'dan değiştirilebilir.
+- **Genişletilmiş kurulum (Sürüm 3.10'da yapıldı, aşağıdaki kutuya bakın):** Kullanıcı e-postasıyla kendi hesabını açar, şifresini belirler; ardından sihirbaz sırayla daha fazla bilgi ister: tank kapasitesi, hayvan sayısı ve grupları, süt/yem takip yöntemi, kooperatif bilgisi, açılış bakiyesi vb. Her adım atlanabilir ve sonradan Ayarlar'dan değiştirilebilir.
+
+> **Sürüm 3.10 – uygulamada yapılan (canlı sitede çalışıyor):** **Kendi kendine kayıt ve genişletilmiş kurulum sihirbazı** uygulandı (Bölüm 39.2'deki kayıt akışının devamıdır):
+
+- **Kayıt sonrası ilk giriş:** E-postasını onaylayıp giren ve henüz hiçbir işletmeye bağlı olmayan kişiye **"İşletmenizi kurun"** ekranı açılır: işletme adı ve ad soyad (kayıtta yazılan ad hazır gelir). "İşletmeyi kur" denince işletme oluşur, kişi o işletmenin **sahibi** olur ve sihirbaza yönlendirilir. Ekranda "Personel olarak çalışacaksanız işletme kurmayın; sahibin size hesap açmasını bekleyin" notu ve Çıkış düğmesi bulunur.
+
+- **Sihirbaz adımları (sırayla):**
+
+- **1.** **İşletme** – işletme adı (tek zorunlu bilgi).
+
+- **2.** **Konum** – Sürüm 3.8'deki gibi; atlanabilir.
+
+- **3.** **Faaliyet** – Süt hayvancılığı / Besi (et) / Süt ve besi. **Besi** seçilirse süt adımı sorulmaz.
+
+- **4.** **Süt** – süt tankı kapasitesi (50–100.000 L), süt takip yöntemi (toplam-tank / hayvan hayvan), sütü kime verdiği (kooperatif-birlik / tüccar, mandıra veya diğer), isteğe bağlı güncel süt fiyatı (TL/L; fiyat listesine bugünün tarihiyle girilir).
+
+- **5.** **Yem** – yem takip yöntemi (grup-rasyon / hayvan hayvan), yemin nereden alındığı (kooperatif / bayi / kendi üretimi-diğer).
+
+- **6.** **Kooperatif** – yalnız süt veya yem kooperatifle ise sorulur: bugünkü durum "alacağım var" veya "borcum var" ve tutar; kooperatif carisine **açılış bakiyesi** hareketi olarak yazılır (Bölüm 35.3).
+
+- **7.** **Özet** – atlanan adımlar "Atlandı" olarak görünür; Bitir ile tek seferde kaydedilir.
+
+- Ad dışındaki her adımda "Bu adımı atla" bulunur; bilinmeyen bilgi zorunlu istenmez. Bitince "İşletmeniz hazır" ekranı **İlk hayvanı ekle** (hayvan ekleme formunu açar) ve **Ana sayfaya git** seçeneklerini sunar.
+
+- İşletme tipi, süt alıcısı ve yem tedariki **Ayarlar \> Uygulama ve işletme**'de satır olarak görünür ve "Düzenle" ile değiştirilir; tank kapasitesi Süt tankı kartından, takip yöntemleri Gelişmiş ayarlardan değiştirilir.
+
+- Veritabanı: farms.isletme_tipi, farm_settings.sut_alici ve yem_tedarik sütunları; işletmeyi yalnız güvenli **isletme_olustur** fonksiyonu kurar (farms tablosuna doğrudan ekleme izni yoktur; bir hesaba ikinci işletme kurdurmaz; aynı anda iki istekte ikinci işletme oluşmaz) (20261209000001_kayit.sql).
+
+- **Henüz yapılmayan (bu bölümün listesinden):** logo, adres/iletişim, başlangıç hayvan sayıları ve grupları, sağım makinesi sayısı, teslimat düzeni, yem türleri ve başlangıç stokları, üreme ayarları, ilk kullanıcılar ve demo veri seçimi sihirbazda sorulmaz; bunlar ilgili sayfalardan girilir. Gerekirse sonraki sürümlerde sihirbaza eklenir.
 
 # 6. ANA PANEL
 
@@ -2479,7 +2509,7 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 
 ## 39.2 Hesap ve giriş
 
-- **Kayıt yoktur:** Siteye dışarıdan kayıt olunmaz. İlk hesabı (işletme sahibi) platform kurulumunda geliştirici açar; diğer kullanıcıları işletme sahibi Ayarlar \> Kullanıcılar'dan e-posta ve geçici şifreyle açar (Bölüm 2.1). Kullanıcı ilk girişte şifresini değiştirir.
+- **Kayıt yoktur (Sürüm 3.10'da değişti, aşağıdaki kutuya bakın):** Siteye dışarıdan kayıt olunmaz. İlk hesabı (işletme sahibi) platform kurulumunda geliştirici açar; diğer kullanıcıları işletme sahibi Ayarlar \> Kullanıcılar'dan e-posta ve geçici şifreyle açar (Bölüm 2.1). Kullanıcı ilk girişte şifresini değiştirir.
 
 - **Giriş ekranı:** uygulama adı ve işletme adı, e-posta ve şifre alanları, "Bu cihazda oturumum açık kalsın" seçeneği, "Giriş yap" ve "Şifremi unuttum". Hata mesajları Türkçe ve ne yapılacağını söyler; e-postanın kayıtlı olup olmadığı hata mesajından anlaşılmaz.
 
@@ -2495,7 +2525,21 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 
 > **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Giriş: **"E-posta veya kullanıcı adı"** + şifre. Kayıt her zaman e-postayla yapılır; kullanıcı adı sonradan Ayarlar \> Hesap'tan belirlenir (3–30 karakter; küçük harf, rakam, nokta, alt çizgi; benzersiz). Kullanıcı adıyla girişte veritabanındaki güvenli fonksiyon (kullanici_eposta) şifre doğruysa e-postayı döndürür, sonra normal giriş yapılır. "Şifremi unuttum" e-postaya sıfırlama bağlantısı gönderir. (20261206000001_kullanici_adi.sql)
 
-- **Sıradaki iş:** Kullanıcının kendi kendine e-postayla kayıt olması ve ardından genişletilmiş kurulum sihirbazı (Bölüm 5, Sürüm 3.8 kutusu).
+- **Sıradaki iş:** Kullanıcının kendi kendine e-postayla kayıt olması ve ardından genişletilmiş kurulum sihirbazı (Bölüm 5) – Sürüm 3.10'da yapıldı (aşağıdaki kutu).
+
+> **Sürüm 3.10 – uygulamada yapılan (canlı sitede çalışıyor):** **E-postayla kendi kendine kayıt** açıldı. Bu madde yukarıdaki "Kayıt yoktur" kuralını şöyle düzeltir: işletme **sahipleri** kendi hesabını açabilir; **personel** hesaplarını yine işletme sahibi açar.
+
+- Giriş ekranında "Hesabınız yok mu? **Hesap oluşturun**" bağlantısı → Kayıt ekranı: ad soyad, e-posta, şifre (en az 8 karakter, en az bir harf ve bir rakam), şifre tekrar. Hatalar alanın altında Türkçe gösterilir.
+
+- Gönderince **"E-postanızı onaylayın"** ekranı açılır; hesap, e-postadaki bağlantıya dokunulunca etkinleşir. Adres zaten kayıtlıysa da aynı ekran gösterilir (e-postanın kayıtlı olup olmadığı belli edilmez); kullanıcıya giriş yapması veya "Şifremi unuttum"u kullanması söylenir.
+
+- Onaydan sonraki ilk girişte "İşletmenizi kurun" ekranı ve kurulum sihirbazı açılır (Bölüm 5, Sürüm 3.10 kutusu). Yeni hesap yalnız kendi kurduğu işletmenin verisini görür (RLS).
+
+- Supabase ayarları: Authentication'da **"Allow new users to sign up" açık**, **"Confirm email" açık**; Site URL ve Redirect URLs canlı site adresi. Kayıt kapatılırsa form "Yeni kayıt şu an kapalı" der.
+
+- Deneme modunda kayıt formu çalışır görünür ama hiçbir yere bilgi göndermez (not gösterilir).
+
+- **Canlıya almadan önce eksik:** KVKK aydınlatma metni ve kayıt sırasında açık rıza onayı, kullanım koşulları; e-postaların alan adına bağlı göndericiyle (SPF/DKIM) gönderilmesi.
 
 ## 39.3 Telefonda kullanım (PWA)
 
@@ -2573,7 +2617,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 111. İşletme adı Ayarlar'dan değiştirildiğinde giriş ekranı, üst çubuk, sekme başlığı, karne başlığı, dışa aktarılan dosya adları ve e-posta şablonları yeni adı göstermeli; uygulama adı (Agrovia) ve logo her yerde tek marka sabitinden gelmeli, hiçbir yerde eski bir ad sabit kalmamalıdır.
 
-112. Dışarıdan kayıt olma sayfası bulunmamalı; yalnızca işletme sahibinin açtığı hesapla giriş yapılabilmelidir.
+112. (Sürüm 3.10'da düzeltildi) Kayıt sayfası yalnız işletme sahibi hesabı açar: kayıt olan kişi yalnız kendi kurduğu yeni işletmeyi görebilmeli, başka bir işletmeye kendini ekleyememeli, ikinci işletme kuramamalı; e-posta onaylanmadan giriş yapılamamalı; personel hesapları yalnız işletme sahibince açılabilmelidir.
 
 113. Yanlış şifreyle 5 denemeden sonra kısa süreli bekletme uygulanmalı; hata mesajı e-postanın kayıtlı olup olmadığını belli etmemelidir.
 
@@ -2603,25 +2647,25 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.9 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.10 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
-Bu bölüm, 3 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
+Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
 ## 41.1 Çalışan modüller
 
-| **Modül**                     | **Durum** | **Nerede / not**                                                                                              |
-|-------------------------------|-----------|---------------------------------------------------------------------------------------------------------------|
-| Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; kayıt e-postayla                                                         |
-| İlk kurulum sihirbazı         | Çalışıyor | İşletme adı + konum; Ayarlar'dan düzenlenir                                                                   |
-| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti |
-| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam), tank, tankı teslim et, grafik                                                  |
-| Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                       |
-| Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                          |
-| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                            |
-| Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                           |
-| Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                       |
-| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                           |
-| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                 |
+| **Modül**                     | **Durum** | **Nerede / not**                                                                                                 |
+|-------------------------------|-----------|------------------------------------------------------------------------------------------------------------------|
+| Giriş, kayıt, şifre sıfırlama | Çalışıyor | E-posta veya kullanıcı adıyla giriş; e-postayla kendi kendine kayıt (onaylı), kayıt olan kendi işletmesini kurar |
+| İlk kurulum sihirbazı         | Çalışıyor | İşletme, konum, faaliyet, süt/tank, yem, kooperatif açılış bakiyesi; adımlar atlanabilir; Ayarlar'dan düzenlenir |
+| Ana panel                     | Çalışıyor | Karşılama kartı (cari bakiye), güncel rakamlar, hava durumu, süt/yem grafikleri, hayvan dağılımı, karne özeti    |
+| Süt                           | Çalışıyor | Süt ekle (sabah/akşam/toplam), tank, tankı teslim et, grafik                                                     |
+| Hayvanlar                     | Çalışıyor | Ekle, düzenle, fotoğraf, detay, çıkış (ölüm/kesim/satış), üreme bilgisi                                          |
+| Yem                           | Çalışıyor | Stok, alım (kooperatif → cari), sayım, rasyon, günlük tüketim, iptal                                             |
+| Fiyat listesi                 | Çalışıyor | Süt, yemler, dana bıçak; fiyat gir                                                                               |
+| Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği                                              |
+| Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                          |
+| Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                              |
+| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                    |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -2639,11 +2683,13 @@ Bu bölüm, 3 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **7.** 20261208000001_kurulum.sql – işletme konumu ve kurulum durumu
 
-Hepsi canlı veritabanında çalıştırıldı. Test dosyası supabase/tests/rls_testleri.sql: 21 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6).
+- **8.** 20261209000001_kayit.sql – kendi kendine kayıt: işletme kurma (isletme_olustur), işletme tipi, süt alıcısı, yem tedariki
+
+1–7 canlı veritabanında çalıştırıldı; 8. dosya Sürüm 3.10 ile eklendi ve işletme sahibince SQL Editor'de çalıştırılmalıdır (önyüz o çalışmadan da ad/konum kaydını bozmadan çalışır). Test dosyası supabase/tests/rls_testleri.sql: 22 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt ve sihirbazda adım atlama (3).
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
-- **1.** Kendi kendine e-postayla kayıt + genişletilmiş kurulum sihirbazı (tank kapasitesi, hayvan sayısı/grupları, takip yöntemleri, kooperatif, açılış bakiyesi).
+- **1.** KVKK aydınlatma metni, açık rıza onayı ve kullanım koşulları (kayıt herkese açıldığı için canlıya almadan önce). (Kendi kendine kayıt ve genişletilmiş sihirbaz Sürüm 3.10'da yapıldı.)
 
 - **2.** İşletme sahibinin personel için kullanıcı adı + şifreli hesap açması.
 
@@ -2667,9 +2713,9 @@ Hepsi canlı veritabanında çalıştırıldı. Test dosyası supabase/tests/rls
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.9 KAPSAM KORUMA KURALI
+# SÜRÜM 3.10 KAPSAM KORUMA KURALI
 
-Sürüm 3.9, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.9 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.10, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.10 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

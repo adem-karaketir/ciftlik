@@ -706,3 +706,5 @@ button.tick{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .giris-sahne::before{content:"";position:fixed;inset:0;z-index:0;background:linear-gradient(160deg,rgba(10,40,20,.55),rgba(10,30,60,.35))}
 @media (prefers-color-scheme:dark){:root:not([data-skin]) .giris-sahne>.login-card{background:rgba(29,27,22,.92);color:var(--text)}}
 :root[data-skin="gece"] .giris-sahne>.login-card{background:rgba(29,27,22,.92);color:var(--text)}
+.kayit-davet{text-align:center;margin:10px 0 0;font-size:15px;color:var(--text-2)}
+.kayit-davet a{color:var(--primary);font-weight:800}

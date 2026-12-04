@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Eye, Info, LogIn } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { demoMode } from '../lib/supabase';
 import { Foto } from '../components/Foto';
 
-/** Giriş ekranı (Bölüm 39.2). Dışarıdan kayıt yoktur. */
+/** Giriş ekranı (Bölüm 39.2). İşletme sahibi "Hesap oluştur" ile kendi hesabını açar; personel hesaplarını sahip açar. */
 export function Login() {
   const { uygulamaAdi, slogan, girisYap, demoGiris, sifreSifirla } = useApp();
   const [sEposta, setSEposta] = useState('');
@@ -48,10 +48,11 @@ export function Login() {
           <button className="btn block primary" type="submit" disabled={bekle}><LogIn aria-hidden />{bekle ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
           <button className="linkbtn" type="button" style={{ alignSelf: 'center' }} onClick={sifirlamaAc}>Şifremi unuttum</button>
         </form>
+        <p className="kayit-davet">Hesabınız yok mu? <Link to="/kayit">Hesap oluşturun</Link></p>
         {demoMode && <>
           <div className="login-or"><span>veya</span></div>
           <button className="btn block" onClick={() => { demoGiris(); nav('/', { replace: true }); }}><Eye aria-hidden />Örnek verilerle incele</button>
-          <div className="note" style={{ marginTop: 14 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Hesapları işletme sahibi Ayarlar &gt; Kullanıcılar'dan açar; dışarıdan kayıt olunmaz.</div></div>
+          <div className="note" style={{ marginTop: 14 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Gerçek sitede işletme sahibi "Hesap oluşturun" ile kendi hesabını açar.</div></div>
         </>}
       </div>
       <BottomSheet open={unuttum} title="Şifremi unuttum" onClose={() => setUnuttum(false)}>

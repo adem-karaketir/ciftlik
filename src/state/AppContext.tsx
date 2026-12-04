@@ -27,6 +27,8 @@ interface AppState {
   sifreGerekli: boolean;
   girisYap: (eposta: string, sifre: string, kalici: boolean) => Promise<string | null>;
   sifreSifirla: (eposta: string) => Promise<string | null>;
+  /** E-postayla yeni hesap: onay e-postası gönderilir. Dönen: hata metni veya null */
+  kayitOl: (adSoyad: string, eposta: string, sifre: string) => Promise<string | null>;
   sifreBelirle: (sifre: string) => Promise<string | null>;
   demoGiris: () => void; cikisYap: () => void;
   toast: (msg: string, undo?: () => void) => void; aktifToast: Toast | null; toastKapat: () => void;
@@ -123,6 +125,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ? 'Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar deneyin.'
         : 'E-posta / kullanıcı adı veya şifre hatalı. Tekrar deneyin ya da "Şifremi unuttum"u kullanın.';
       return null;
+    },
+    kayitOl: async (adSoyad, eposta, sifre) => {
+      if (!supabase) return null;
+      const { error } = await supabase.auth.signUp({ email: eposta.trim(), password: sifre,
+        options: { data: { ad_soyad: adSoyad.trim() }, emailRedirectTo: window.location.origin + '/' } });
+      if (!error) return null; // adres zaten kayıtlıysa da aynı yanıt verilir (kayıtlı olup olmadığı belli edilmez)
+      if (/not allowed|disabled/i.test(error.message)) return 'Yeni kayıt şu an kapalı. İşletme sahibiyle görüşün.';
+      if (/rate|too many|security purposes/i.test(error.message)) return 'Çok sık deneme yapıldı. Birkaç dakika sonra tekrar deneyin.';
+      if (/weak|short|length|password/i.test(error.message)) return 'Şifre çok zayıf. En az 8 karakter; harf ve rakam kullanın.';
+      if (/invalid.*email|email.*invalid/i.test(error.message)) return 'Geçerli bir e-posta adresi yazın.';
+      if (/fetch|network|Failed/i.test(error.message)) return 'İnternet bağlantısı yok gibi görünüyor.';
+      return 'Kayıt yapılamadı: ' + error.message;
     },
     sifreSifirla: async (eposta) => {
       if (!supabase) return null;

@@ -9,6 +9,7 @@ import { VeriProvider } from './data/VeriContext';
 import { SifreBelirle } from './pages/SifreBelirle';
 import { AppShell } from './layout/AppShell';
 import { Login } from './pages/Login';
+import { Kayit } from './pages/Kayit';
 import { Panel } from './pages/Panel';
 import { Hayvanlar, HayvanDetay } from './pages/Hayvanlar';
 import { Diger } from './pages/Diger';
@@ -27,6 +28,11 @@ function GirisSayfasi() {
   if (oturumHazir && oturum) return <Navigate to="/" replace />;
   return <Login />;
 }
+function KayitSayfasi() {
+  const { oturum, oturumHazir } = useApp();
+  if (oturumHazir && oturum) return <Navigate to="/" replace />;
+  return <Kayit />;
+}
 
 
 export default function App() {
@@ -35,6 +41,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/giris" element={<GirisSayfasi />} />
+          <Route path="/kayit" element={<KayitSayfasi />} />
           <Route path="/sifre-belirle" element={<SifreBelirle />} />
           <Route path="/kurulum" element={<Korumali><Kurulum /></Korumali>} />
           <Route element={<Korumali><AppShell /></Korumali>}>

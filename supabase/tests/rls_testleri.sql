@@ -277,11 +277,36 @@ do $$ begin
   insert into _sonuc values (21, 'Cari: elle hareket bir kez iptal edilir; ay kapatılır, yalnız sahip gerekçeyle yeniden açar', 'geçti');
 end $$;
 
+-- 22: kendi kendine kayıt – işletmesi olmayan hesap kendi işletmesini kurar ve sahibi olur; bağlı hesap ikinci işletme kuramaz
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'test-yeni-kayit@agrovia.test');
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000d1');
+do $$ declare v uuid; begin
+  begin perform public.isletme_olustur(' x '); raise exception 'T22 çok kısa ad kabul edildi'; exception when raise_exception then
+    if sqlerrm not like 'İşletme adı%' then raise; end if; end;
+  v := public.isletme_olustur('  Yeni   Kayıt Çiftliği ', 'Deneme Kişi');
+  if (select ad from public.farms where id = v) <> 'Yeni Kayıt Çiftliği' then raise exception 'T22 ad temizlenmedi'; end if;
+  if not public.sahip_mi(v) then raise exception 'T22 kuran kişi sahip olmadı'; end if;
+  if not exists (select 1 from public.farm_settings where farm_id = v) then raise exception 'T22 ayarlar oluşmadı'; end if;
+  update public.farms set isletme_tipi = 'karma', kurulum_tamam = true where id = v;
+  update public.farm_settings set sut_alici = 'kooperatif', yem_tedarik = 'bayi', tank_kapasite_l = 2000 where farm_id = v;
+  begin perform public.isletme_olustur('İkinci Çiftlik'); raise exception 'T22 ikinci işletme kuruldu'; exception when raise_exception then
+    if sqlerrm not like '%zaten bir işletmeye bağlı%' then raise; end if; end;
+  if (select count(*) from public.animals) <> 0 then raise exception 'T22 yeni işletme başka işletmenin hayvanını gördü'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  begin perform public.isletme_olustur('Personelin Çiftliği'); raise exception 'T22 personel işletme kurdu'; exception when raise_exception then
+    if sqlerrm not like '%zaten bir işletmeye bağlı%' then raise; end if; end;
+  insert into _sonuc values (22, 'Kayıt: yeni hesap kendi işletmesini kurup sahibi olur; bağlı hesap ikinci işletme kuramaz', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);
 do $$ begin
   begin perform count(*) from public.animals; raise exception 'T13 anon tabloyu okudu'; exception when insufficient_privilege then null; end;
+  begin perform public.isletme_olustur('Anon Çiftliği'); raise exception 'T13 anon işletme kurdu'; exception when insufficient_privilege then null; end;
   insert into _sonuc values (13, 'Giriş yapmamış kullanıcı hiçbir tabloyu okuyamaz', 'geçti');
 end $$;
 

@@ -16,8 +16,14 @@ await t('Sayfa fotoğrafları kırık değil',async()=>{for(const [l,f] of [['Ha
 await p.locator('.hava-p').screenshot({path:S+'/h-kart.png'});
 await t('Kurulum sihirbazı',async()=>{await p.goto('http://localhost:5199/kurulum');await p.getByLabel('İşletmenizin adı').fill('Karaketir Çiftliği');await p.getByRole('button',{name:'İleri'}).click();
   await p.getByLabel('İl',{exact:true}).selectOption('Ankara');await p.getByLabel('İlçe',{exact:true}).fill('Polatlı');await p.getByLabel('Köy / mahalle (isteğe bağlı)').fill('Yenice köyü');await p.getByRole('button',{name:'Konumu bul'}).click();
-  await p.getByText('Bulundu: Yenice, Polatlı, Ankara').waitFor();await p.screenshot({path:S+'/k2.png'});await p.getByRole('button',{name:'İleri'}).click();await p.screenshot({path:S+'/k3.png'});
-  await p.getByRole('button',{name:'Bitir'}).click();await p.waitForURL(u=>u.pathname==='/');await p.getByText('Karaketir Çiftliği').first().waitFor()});
-await t('İlçe merkezine düşüş',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('nav.menu').getByRole('button',{name:/^Ayarlar/}).click();await p.getByText('Yenice köyü, Polatlı, Ankara').waitFor();await p.locator('.card',{hasText:'Uygulama ve işletme'}).getByRole('button',{name:'Düzenle'}).click();
+  await p.getByText('Bulundu: Yenice, Polatlı, Ankara').waitFor();await p.screenshot({path:S+'/k2.png'});await p.getByRole('button',{name:'İleri'}).click();
+  await p.getByRole('button',{name:'Süt ve besi'}).click();await p.getByRole('button',{name:'İleri'}).click();
+  await p.getByLabel('Süt tankı kapasitesi').fill('20');await p.getByRole('button',{name:'İleri'}).click();await p.getByText(/50 ile 100.000 litre/).waitFor();
+  await p.getByLabel('Süt tankı kapasitesi').fill('2000');await p.getByRole('button',{name:'Kooperatif / birlik'}).click();await p.getByLabel(/Şu anki süt fiyatı/).fill('18,5');await p.screenshot({path:S+'/k3.png'});await p.getByRole('button',{name:'İleri'}).click();
+  await p.getByRole('button',{name:'Yem bayisinden'}).click();await p.getByRole('button',{name:'İleri'}).click();
+  await p.getByRole('heading',{name:'Kooperatif hesabı'}).waitFor();await p.getByLabel('Tutar').fill('5000');await p.getByRole('button',{name:'İleri'}).click();
+  const oz=p.locator('.ozet');await oz.getByText('2.000 L').waitFor();await oz.getByText('Süt ve besi').waitFor();await oz.getByText(/5\.000,00 TL alacak/).waitFor();await p.screenshot({path:S+'/k3b.png'});
+  await p.getByRole('button',{name:'Bitir'}).click();await p.getByRole('heading',{name:'İşletmeniz hazır'}).waitFor();await p.getByRole('button',{name:'Ana sayfaya git'}).click();await p.waitForURL(u=>u.pathname==='/');await p.getByText('Karaketir Çiftliği').first().waitFor()});
+await t('İlçe merkezine düşüş',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('nav.menu').getByRole('button',{name:/^Ayarlar/}).click();await p.getByText('Yenice köyü, Polatlı, Ankara').waitFor();await p.getByText('Süt ve besi').waitFor();await p.getByText('Yem bayisinden').waitFor();await p.locator('.card',{hasText:'Uygulama ve işletme'}).getByRole('button',{name:'Düzenle'}).click();
   await p.getByLabel('Köy / mahalle (isteğe bağlı)').fill('Olmayan');await p.getByRole('button',{name:'Konumu bul'}).click();await p.getByText(/ilçe merkezi kullanılacak/).waitFor();await p.screenshot({path:S+'/k4.png'})});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { RefreshCw, TriangleAlert, UserX } from 'lucide-react';
-import { demoVeri, supabaseVeri, YetkiHatasi, type Veri } from './kaynak';
+import { demoVeri, supabaseVeri, UyelikYok, YetkiHatasi, type Veri } from './kaynak';
+import { IsletmeKur } from '../pages/Kurulum';
 import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { yazici, type Yazici } from './yaz';
@@ -13,7 +14,7 @@ export const useVeri = () => { const c = useContext(Ctx); if (!c) throw new Erro
 export function VeriProvider({ children }: { children: ReactNode }) {
   const app = useApp();
   const [veri, setVeri] = useState<Veri | null>(null);
-  const [hata, setHata] = useState<{ msg: string; yetki: boolean } | null>(null);
+  const [hata, setHata] = useState<{ msg: string; yetki: boolean; uyelik?: boolean } | null>(null);
   const [say, setSay] = useState(0);
   const yenile = useCallback(() => setSay((n) => n + 1), []);
 
@@ -23,7 +24,7 @@ export function VeriProvider({ children }: { children: ReactNode }) {
     if (!supabase) { setVeri(demoVeri(app.isletmeAdi)); return; }
     supabaseVeri()
       .then((v) => { if (!iptal) { setVeri(v); app.isletmeAdiniYukle(v.isletme.ad); } })
-      .catch((e: Error) => { if (!iptal) setHata({ msg: e.message, yetki: e instanceof YetkiHatasi }); });
+      .catch((e: Error) => { if (!iptal) setHata({ msg: e.message, yetki: e instanceof YetkiHatasi, uyelik: e instanceof UyelikYok }); });
     return () => { iptal = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [say]);
@@ -40,6 +41,7 @@ export function VeriProvider({ children }: { children: ReactNode }) {
     return null;
   };
 
+  if (hata?.uyelik) return <IsletmeKur kuruldu={yenile} />;
   if (hata) return (
     <div className="card empty" style={{ margin: 16 }}>
       <div className="ei">{hata.yetki ? <UserX aria-hidden /> : <TriangleAlert aria-hidden />}</div>

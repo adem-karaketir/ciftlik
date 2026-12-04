@@ -9,7 +9,7 @@ import { TankAyarFormu } from './Sut';
 import { nf } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { MetinAlani } from '../components/form';
-import { IsletmeBilgiFormu, konumMetni } from './Kurulum';
+import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
 
 const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
   { k: 'sistem', ad: 'Sistem', d: 'Telefonun açık/koyu ayarını izler', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#13120E'] },
@@ -50,7 +50,10 @@ export function Ayarlar() {
       <div className="kolon">
       <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => setAdAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>],
-          ['Konum', veri.isletme.konum && konumMetni(veri.isletme.konum) ? <>{konumMetni(veri.isletme.konum)}{veri.isletme.konum.enlem == null && <><br /><span className="muted">Koordinat yok; hava durumu kapalı</span></>}</> : <span className="muted">Girilmedi</span>]]} />
+          ['Konum', veri.isletme.konum && konumMetni(veri.isletme.konum) ? <>{konumMetni(veri.isletme.konum)}{veri.isletme.konum.enlem == null && <><br /><span className="muted">Koordinat yok; hava durumu kapalı</span></>}</> : <span className="muted">Girilmedi</span>],
+          ['İşletme tipi', veri.isletme.tipi ? TIP_AD[veri.isletme.tipi] : <span className="muted">Seçilmedi</span>],
+          ['Süt alıcısı', veri.isletme.sutAlici ? ALICI_AD[veri.isletme.sutAlici] : <span className="muted">Seçilmedi</span>],
+          ['Yem tedariki', veri.isletme.yemTedarik ? TEDARIK_AD[veri.isletme.yemTedarik] : <span className="muted">Seçilmedi</span>]]} />
       </Card>
       <HesapKarti />
 

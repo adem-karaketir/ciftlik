@@ -11,7 +11,7 @@ import type { FiyatKaydi, FiyatKod, Hayvan, KoopHareket, KoopKapanis, SutGun, Te
 export type Rol = 'sahip' | 'yonetici' | 'personel';
 export interface Veri {
   kaynak: 'demo' | 'supabase';
-  isletme: { id: string; ad: string; rol: Rol; konum?: Konum; kurulumTamam: boolean };
+  isletme: { id: string; ad: string; rol: Rol; konum?: Konum; kurulumTamam: boolean; tipi?: IsletmeTipi; sutAlici?: SutAlici; yemTedarik?: YemTedarik };
   hayvanlar: Hayvan[];
   sut: Record<string, SutGun | null>;
   teslimatlar: Teslimat[];
@@ -27,13 +27,16 @@ export interface Veri {
   kgL: number;
 }
 
+export type IsletmeTipi = 'sut' | 'besi' | 'karma';
+export type SutAlici = 'kooperatif' | 'diger';
+export type YemTedarik = 'kooperatif' | 'bayi' | 'diger';
 /** İşletmenin konumu (hava durumu için) */
 export interface Konum { ulke: string; il?: string; ilce?: string; mahalle?: string; enlem?: number; boylam?: number }
 
 export function demoVeri(isletmeAdi: string): Veri {
   const teslimatlar: Teslimat[] = DEMO_KOOP.filter((h) => h.tur === 'sut').reverse()
     .map((h) => ({ id: 'd' + h.id, d: h.d, teslimKg: h.mik ?? 0, kabulKg: h.mik ?? 0, bf: h.bf ?? 0, tutar: h.tutar, kgL: KG_L, isDemo: true }));
-  return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip', kurulumTamam: true,
+  return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip', kurulumTamam: true, tipi: 'karma', sutAlici: 'kooperatif', yemTedarik: 'kooperatif',
     konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, teslimatlar, fiyatlar: DEMO_FIYAT,
     koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L };
 }
@@ -48,6 +51,8 @@ const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.char
 export const hayvanFoto = (id: string, irk: string, dob: Date) => cowArt(IRK_DESEN[irk] ?? 'melez', hash(id), (today().getTime() - dob.getTime()) / 86400000 < 200);
 
 export class YetkiHatasi extends Error {}
+/** Hesap hiçbir işletmeye bağlı değil: kendi işletmesini kurabilir (Bölüm 5, 39.2) */
+export class UyelikYok extends Error {}
 
 /** Hayvanın üreme durumu, son doğumu ve sağlık işareti kayıtlardan türetilir (Bölüm 15.2, 12.3) */
 export function hayvanTuret(h: Omit<Hayvan, 'ureme' | 'sonDogum' | 'sutKesildi' | 'bekleme' | 'foto' | 'saglik'> & { saglikKolon: Hayvan['saglik'] }, T = today()): Hayvan {
@@ -73,7 +78,7 @@ export async function supabaseVeri(): Promise<Veri> {
   if (!kul.user) throw new YetkiHatasi('Oturum bulunamadı. Lütfen yeniden giriş yapın.');
   const { data: uye, error: e0 } = await sb.from('farm_members').select('farm_id, rol, farms(*)').eq('user_id', kul.user.id).eq('aktif', true).limit(1).maybeSingle();
   hata(e0, 'İşletme üyeliği');
-  if (!uye) throw new YetkiHatasi('Bu hesap henüz bir işletmeye bağlı değil. İşletme sahibinden sizi eklemesini isteyin.');
+  if (!uye) throw new UyelikYok('Bu hesap henüz bir işletmeye bağlı değil.');
   const farm = uye.farm_id as string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fr = (uye.farms as any) ?? {};
@@ -100,7 +105,7 @@ export async function supabaseVeri(): Promise<Veri> {
     rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_month_close').select('ay, durum, kapanis, gerekce, kapatma_zamani').eq('farm_id', farm),
     sb.from('v_feed_stock').select('feed_id, ad, grup, torba_kg, balya_kg, fiyat_urunu, min_stok_kg, stok_kg').eq('farm_id', farm),
     sb.from('rations').select('grup_adi, hedef, bitis, ration_items(feed_id, kg_bas_gun)').eq('farm_id', farm).eq('hedef', 'grup').is('bitis', null),
-    sb.from('farm_settings').select('kg_l, tank_kapasite_l').eq('farm_id', farm).maybeSingle(),
+    sb.from('farm_settings').select('*').eq('farm_id', farm).maybeSingle(),
     sb.from('v_tank').select('*').eq('farm_id', farm).maybeSingle(),
     sb.from('stock_movements').select('*').eq('farm_id', farm).neq('tur', 'tuketim').order('tarih', { ascending: false }).order('created_at', { ascending: false }).limit(200),
   ]);
@@ -157,7 +162,7 @@ export async function supabaseVeri(): Promise<Veri> {
   const rasyon: Record<string, Record<string, number>> = {};
   (ras.data ?? []).forEach((r) => { rasyon[r.grup_adi!] = Object.fromEntries(((r.ration_items as unknown as { feed_id: string; kg_bas_gun: number }[]) ?? []).map((i) => [i.feed_id, num(i.kg_bas_gun)])); });
   return {
-    kaynak: 'supabase', isletme: { id: farm, ad: farmAd, rol, konum, kurulumTamam }, hayvanlar, sut: sutGun, teslimatlar, fiyatlar, koop: koopL, yemler, rasyon, yemHareket,
+    kaynak: 'supabase', isletme: { id: farm, ad: farmAd, rol, konum, kurulumTamam, tipi: fr.isletme_tipi ?? undefined, sutAlici: ayar.data?.sut_alici ?? undefined, yemTedarik: ayar.data?.yem_tedarik ?? undefined }, hayvanlar, sut: sutGun, teslimatlar, fiyatlar, koop: koopL, yemler, rasyon, yemHareket,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     kapanislar: ((kap.data ?? []) as any[]).map((k) => ({ ay: tarih(k.ay), durum: k.durum, kapanis: num(k.kapanis), gerekce: k.gerekce ?? undefined, zaman: k.kapatma_zamani ? new Date(k.kapatma_zamani) : undefined })),
     tank: { litre: Math.round(num(tank.data?.tank_l) * 10) / 10, kapasite: num(ayar.data?.tank_kapasite_l) || 1500, sayim: tank.data?.tank_sayim_zamani ? new Date(tank.data.tank_sayim_zamani) : undefined },

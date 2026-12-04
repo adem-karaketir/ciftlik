@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { kupeBuyuk } from '../components/form';
 import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
-import { hayvanFoto, hayvanTuret, type Konum, type Veri } from './kaynak';
+import { hayvanFoto, hayvanTuret, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
 import type { Cinsiyet, FiyatKod, Hayvan, KoopHareket, KoopTur, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
 import { URUN_KOD } from './kaynak';
@@ -22,6 +22,8 @@ export interface UremeGirdi { olay: UremeOlayTuru; tarih: Date; sonuc?: string; 
 export interface YemAlimGirdi { feedId: string; tarih: Date; kg: number; torba?: number; torbaFiyat?: number; kgFiyat?: number; tedarikci: string; not?: string; fiyatListesine?: boolean }
 export interface YemKartGirdi { ad: string; grup: string; torbaKg?: number; balyaKg?: number; fiyatKod?: FiyatKod; minStokKg?: number }
 export interface KoopGirdi { tur: Exclude<KoopTur, 'sut' | 'yem'>; tarih: Date; tutar: number; aciklama: string }
+/** Kurulum sihirbazının topladığı bilgiler; boş olanlar değiştirilmez */
+export interface KurulumGirdi { ad: string; konum: Konum; tipi?: IsletmeTipi; tankKapasite?: number; sutTakip?: 'tank' | 'hayvan'; yemTakip?: 'grup' | 'hayvan'; sutAlici?: SutAlici; yemTedarik?: YemTedarik; sutFiyati?: number; acilisBakiye?: number }
 export interface FiyatGirdi { kod: FiyatKod; fiyat: number; tarih: Date; not?: string }
 /** FiyatKod → veritabanındaki ürün adı */
 export const URUN_DB = Object.fromEntries(Object.entries(URUN_KOD).map(([db, k]) => [k, db])) as Record<FiyatKod, string>;
@@ -370,19 +372,41 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
 
 
     /* ---------- İşletme kurulumu ---------- */
-    async kurulumKaydet(ad: string, konum: Konum): Promise<string | null> {
-      const temizAd = ad.trim().replace(/\s+/g, ' ');
+    /** Genişletilmiş kurulum sihirbazının sonunda tek seferde kaydeder (Sürüm 3.10). Boş bırakılan adımlar varsayılanda kalır. */
+    async kurulumTamamla(g: KurulumGirdi): Promise<string | null> {
+      const temizAd = g.ad.trim().replace(/\s+/g, ' ');
       if (!sb) {
-        setVeri((v) => ({ ...v, isletme: { ...v.isletme, ad: temizAd, konum, kurulumTamam: true } }));
-        return null;
+        setVeri((v) => ({ ...v, isletme: { ...v.isletme, ad: temizAd, konum: g.konum, kurulumTamam: true, tipi: g.tipi ?? v.isletme.tipi, sutAlici: g.sutAlici ?? v.isletme.sutAlici, yemTedarik: g.yemTedarik ?? v.isletme.yemTedarik },
+          tank: g.tankKapasite ? { ...v.tank, kapasite: g.tankKapasite } : v.tank }));
+      } else {
+        const EK = 'Kayıt eki (SQL) henüz çalıştırılmamış. Supabase\'te kayıt SQL dosyasını çalıştırın.';
+        const e1 = await calistir(async () => {
+          const r = await sb.from('farms').update({ ad: temizAd, ulke: g.konum.ulke, il: g.konum.il ?? null, ilce: bos(g.konum.ilce), mahalle: bos(g.konum.mahalle),
+            enlem: g.konum.enlem ?? null, boylam: g.konum.boylam ?? null, kurulum_tamam: true, ...(g.tipi ? { isletme_tipi: g.tipi } : {}) }).eq('id', farm).select('id');
+          if (r.error) return /isletme_tipi/.test(r.error.message) ? { error: { code: 'X', message: EK } }
+            : /ulke|mahalle|enlem|kurulum_tamam/.test(r.error.message) ? { error: { code: 'X', message: 'Kurulum eki (SQL) henüz çalıştırılmamış. Supabase\'te kurulum SQL dosyasını çalıştırın.' } } : r;
+          if (!r.data?.length) return { error: { code: '42501', message: 'permission' } };
+          return r;
+        });
+        if (e1) return e1;
+        const ayar: Record<string, unknown> = {};
+        if (g.tankKapasite) ayar.tank_kapasite_l = g.tankKapasite;
+        if (g.sutTakip) ayar.sut_takip = g.sutTakip;
+        if (g.yemTakip) ayar.yem_takip = g.yemTakip;
+        if (g.sutAlici) ayar.sut_alici = g.sutAlici;
+        if (g.yemTedarik) ayar.yem_tedarik = g.yemTedarik;
+        if (Object.keys(ayar).length) {
+          const e2 = await calistir(async () => {
+            const r = await sb.from('farm_settings').update(ayar).eq('farm_id', farm).select('farm_id');
+            if (r.error && /sut_alici|yem_tedarik/.test(r.error.message)) return { error: { code: 'X', message: EK } };
+            return r;
+          });
+          if (e2) return 'İşletme kaydedildi ama ayarlar kaydedilemedi: ' + e2;
+        }
       }
-      return calistir(async () => {
-        const r = await sb.from('farms').update({ ad: temizAd, ulke: konum.ulke, il: konum.il ?? null, ilce: bos(konum.ilce), mahalle: bos(konum.mahalle),
-          enlem: konum.enlem ?? null, boylam: konum.boylam ?? null, kurulum_tamam: true }).eq('id', farm).select('id');
-        if (r.error) return /ulke|mahalle|enlem|kurulum_tamam/.test(r.error.message) ? { error: { code: 'X', message: 'Kurulum eki (SQL) henüz çalıştırılmamış. Supabase\'te kurulum SQL dosyasını çalıştırın.' } } : r;
-        if (!r.data?.length) return { error: { code: '42501', message: 'permission' } };
-        return r;
-      });
+      if (g.sutFiyati) { const e = await this.fiyatGir({ kod: 'sut', fiyat: g.sutFiyati, tarih: today(), not: 'Kurulumda girildi' }); if (e) return 'Süt fiyatı kaydedilemedi: ' + e; }
+      if (g.acilisBakiye) { const e = await this.koopEkle({ tur: 'acilis', tarih: today(), tutar: g.acilisBakiye, aciklama: 'Açılış bakiyesi (kurulum)' }); if (e) return 'Açılış bakiyesi kaydedilemedi: ' + e; }
+      return null;
     },
 
     /* ---------- Fiyat listesi ---------- */

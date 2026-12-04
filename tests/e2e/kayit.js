@@ -1,0 +1,23 @@
+// Kayıt ekranı ve kurulumda adım atlama (deneme modu). Kullanım: node tests/e2e/kayit.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[]}}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+await t('Girişten kayda geçiş',async()=>{await p.goto('http://localhost:5199/giris');await p.getByRole('link',{name:'Hesap oluşturun'}).click();await p.waitForURL('**/kayit');await p.getByRole('heading',{name:'Hesap oluştur'}).waitFor()});
+await t('Kayıt doğrulamaları',async()=>{const g=()=>p.getByRole('button',{name:'Hesap oluştur'}).click();
+  await g();await p.getByText('Adınızı ve soyadınızı yazın.').waitFor();await p.getByLabel('Adınız soyadınız').fill('Deneme Kişi');
+  await p.getByLabel('E-posta').fill('yanlis');await g();await p.getByText('Geçerli bir e-posta adresi yazın.').waitFor();await p.getByLabel('E-posta').fill('deneme@ornek.com');
+  await p.getByLabel('Şifre',{exact:true}).fill('kisa1');await g();await p.getByText('Şifre en az 8 karakter olmalı.').waitFor();
+  await p.getByLabel('Şifre',{exact:true}).fill('sadeceharf');await g();await p.getByText(/en az bir harf ve bir rakam/).waitFor();
+  await p.getByLabel('Şifre',{exact:true}).fill('guclu1234');await p.getByLabel('Şifre (tekrar)').fill('guclu12345');await g();await p.getByText('İki şifre aynı değil.').waitFor();
+  await p.getByText(/Deneme modu:/).waitFor();await p.screenshot({path:S+'/kayit.png'})});
+await t('Kurulumda adımlar atlanır, besi seçilince süt sorulmaz',async()=>{await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(500);
+  await p.goto('http://localhost:5199/kurulum');await p.getByLabel('İşletmenizin adı').fill('');await p.getByRole('button',{name:'İleri'}).click();await p.getByText('İşletmenizin adını yazın.').waitFor();
+  await p.getByLabel('İşletmenizin adı').fill('Besi Çiftliği');await p.getByRole('button',{name:'İleri'}).click();
+  await p.getByRole('button',{name:'Bu adımı atla'}).click();
+  await p.getByRole('button',{name:'Besi (et)'}).click();
+  const adimlar=await p.locator('.adimlar li').allTextContents();if(adimlar.some(a=>/Süt/.test(a)))throw new Error('besi işletmesinde süt adımı var: '+adimlar);
+  await p.getByRole('button',{name:'İleri'}).click();await p.getByRole('heading',{name:'Yem'}).waitFor();await p.getByRole('button',{name:'Bu adımı atla'}).click();
+  await p.getByRole('heading',{name:'Her şey hazır mı?'}).waitFor();if(await p.locator('.ozet').getByText('Atlandı').count()<2)throw new Error('atlanan adımlar özette yok');
+  await p.getByRole('button',{name:'Bitir'}).click();await p.getByRole('button',{name:'İlk hayvanı ekle'}).click();await p.waitForURL('**/hayvanlar');await p.getByRole('dialog').waitFor()});
+console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();
