@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 
 const S = VERI_SORUMLUSU;
 const sorumlu = () => S.ad || `${MARKA.ad} platformunu işleten kişi`;
-const basvuru = () => S.eposta ? <b>{S.eposta}</b> : 'veri sorumlusunun iletişim adresi';
+const basvuru = () => S.eposta ? <a href={`mailto:${S.eposta}`}>{S.eposta}</a> : 'veri sorumlusunun iletişim adresi';
 
 function YasalSayfa({ baslik, ikon: I, surum, children }: { baslik: string; ikon: typeof FileText; surum: string; children: ReactNode }) {
   const nav = useNavigate();

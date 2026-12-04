@@ -11,8 +11,8 @@ export const YASAL_TARIH = '4 Aralık 2026';
  * Boş alan varken metinlerin başında "bilgiler eklenecek" uyarısı görünür.
  */
 export const VERI_SORUMLUSU = {
-  ad: '',       // Ad soyad veya şirket unvanı
-  adres: '',    // Tebligat adresi
-  eposta: '',   // KVKK başvuruları için e-posta
+  ad: 'Adem KARAKETİR – Agrovia',  // Ad soyad veya şirket unvanı
+  adres: 'Nevşehir',               // Tebligat adresi (açık adres eklenecek)
+  eposta: 'destek@agrovia.com',    // KVKK başvuruları için e-posta
 };
 export const sorumluEksik = () => !VERI_SORUMLUSU.ad || !VERI_SORUMLUSU.adres || !VERI_SORUMLUSU.eposta;

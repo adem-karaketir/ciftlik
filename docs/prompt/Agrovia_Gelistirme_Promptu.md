@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.11 • 4 Aralık 2026
+Sürüm 3.12 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.11'de değişenler (özet)
+## Sürüm 3 – 3.12'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -75,6 +75,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.10:** **E-postayla kendi kendine kayıt** (onay e-postası; kayıt olan kişi kendi işletmesini kurar ve sahibi olur) ve **genişletilmiş kurulum sihirbazı** (işletme, konum, faaliyet tipi, süt ve tank, yem, kooperatif açılış bakiyesi, özet; ad dışında her adım atlanabilir, hepsi Ayarlar'dan değiştirilir). Bölüm 39.2'deki "kayıt yoktur" kuralı ve test 112 buna göre düzeltildi (Bölüm 5, 39.2, 40.4, 41).
 
 - **Sürüm 3.11:** **KVKK aydınlatma metni** (/kvkk) ve **kullanım koşulları** (/kosullar) sayfaları; kayıtta zorunlu onay kutusu; onaylanan metin sürümleri ve zamanı hesaba yazılır; giriş ekranında ve Ayarlar \> Hesap'ta bağlantılar (Bölüm 39.2, 41).
+
+- **Sürüm 3.12:** KVKK metnine veri sorumlusu bilgileri eklendi (Adem KARAKETİR – Agrovia, Nevşehir, destek@agrovia.com); "taslak" uyarısı kalktı (Bölüm 39.2, 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -2555,6 +2557,10 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 
 - **Eksik:** veri sorumlusunun adı/unvanı, adresi ve başvuru e-postası (src/lib/yasal.ts – VERI_SORUMLUSU). Bunlar eklenene kadar metinlerin başında "taslak" uyarısı görünür. Metinlerin (özellikle yurt dışına aktarımın hukuki dayanağının) yayından önce bir hukukçuya kontrol ettirilmesi önerilir; açık rıza hizmet şartına bağlanmamıştır.
 
+> **Sürüm 3.12 – uygulamada yapılan (canlı sitede çalışıyor):** Veri sorumlusu: **Adem KARAKETİR – Agrovia**, adres **Nevşehir**, başvuru e-postası **destek@agrovia.com** (geçici olarak). Metinlerdeki "taslak" uyarısı kalktı; e-posta tıklanınca e-posta uygulaması açılır.
+
+- **Yapılacak:** açık tebligat adresinin eklenmesi; destek@agrovia.com adresinin gerçekten alınıp e-posta alabildiğinin doğrulanması (agrovia.com alan adı işletmeye ait değilse başka bir adresle değiştirilmesi); metinlerin hukukçuya kontrolü.
+
 ## 39.3 Telefonda kullanım (PWA)
 
 - Site, telefonda tarayıcı menüsünden "Ana ekrana ekle" ile uygulama gibi açılır: kendi simgesi (uygulama adıyla), tam ekran görünüm, tema rengine uygun durum çubuğu.
@@ -2661,7 +2667,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.11 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.12 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2703,7 +2709,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
-- **1.** Veri sorumlusu bilgilerinin (ad/unvan, adres, başvuru e-postası) KVKK metnine eklenmesi ve metinlerin hukukçuya kontrol ettirilmesi. (Kendi kendine kayıt ve sihirbaz Sürüm 3.10'da, aydınlatma metni, koşullar ve kayıt onayı Sürüm 3.11'de yapıldı.)
+- **1.** KVKK metnine açık tebligat adresinin eklenmesi, destek@agrovia.com adresinin çalıştığının doğrulanması ve metinlerin hukukçuya kontrol ettirilmesi (veri sorumlusu adı ve e-postası Sürüm 3.12'de eklendi). (Kendi kendine kayıt ve sihirbaz Sürüm 3.10'da, aydınlatma metni, koşullar ve kayıt onayı Sürüm 3.11'de yapıldı.)
 
 - **2.** İşletme sahibinin personel için kullanıcı adı + şifreli hesap açması.
 
@@ -2727,9 +2733,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.11 KAPSAM KORUMA KURALI
+# SÜRÜM 3.12 KAPSAM KORUMA KURALI
 
-Sürüm 3.11, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.11 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.12, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.12 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
