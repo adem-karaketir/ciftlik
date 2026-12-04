@@ -41,3 +41,48 @@ describe('üreme durumunun olaylardan türetilmesi (Bölüm 15.2)', () => {
     expect(r.kayit.d === 'tohum' && r.kayit.n).toBe(1);
   });
 });
+
+import { ayGun, buzagiDurumu, gebelikIlerleme, ozettenOlaylar, uremeListeleri } from './ureme';
+import type { Hayvan, UremeKaydi } from './types';
+
+describe('örnek özetten olaylara çeviri ve üreme ekranı (Sürüm 3.25)', () => {
+  const ozet = (ureme: UremeKaydi, sonDogum?: Date) => uremeTuret(ozettenOlaylar({ ureme, sonDogum }, ref), dob, ref);
+  it('özet olaylara çevrilip yeniden türetilince aynı durum çıkar (son doğum korunur)', () => {
+    const r = ozet({ d: 'gebe', t: g(218), n: 2, baba: 'Mogul' }, g(320));
+    expect(r.kayit).toMatchObject({ d: 'gebe', n: 2, baba: 'Mogul' });
+    expect(r.sonDogum?.getTime()).toBe(g(320).getTime());
+    expect(ozet({ d: 'tohum', t: g(12), n: 1 }, g(110)).kayit).toMatchObject({ d: 'tohum', n: 1 });
+    expect(ozet({ d: 'bos', kizginlik: g(9), n: 3, sorunlu: true }, g(130)).kayit).toMatchObject({ d: 'bos', n: 3, sorunlu: true });
+    expect(ozet({ d: 'dinlen' }, g(48)).kayit.d).toBe('dinlen');
+  });
+  it('örnek gebe ineğe "gebe değil" girilince boşa döner', () => {
+    const L = [...ozettenOlaylar({ ureme: { d: 'tohum', t: g(41), n: 1 }, sonDogum: g(150) }, ref), O('gebelik_kontrol', 0, 'gebe_degil')];
+    expect(uremeTuret(L, dob, ref).kayit).toMatchObject({ d: 'bos', n: 1 });
+  });
+  it('gebelik çubuğu: dolan/kalan ay-gün, renk', () => {
+    const p = gebelikIlerleme(new Date(2026, 3, 1), new Date(2026, 11, 6));
+    expect(p.gun).toBe(249);
+    expect(ayGun(p.dolan)).toBe('8 ay 5 gün');
+    expect(p.kalanGun).toBe(34);
+    expect(p.ton).toBe('ok');
+    expect(gebelikIlerleme(g(275), ref).ton).toBe('warn');
+    expect(gebelikIlerleme(g(290), ref)).toMatchObject({ ton: 'danger', kalanGun: -7 });
+  });
+  it('buzağı sütten kesme durumu', () => {
+    expect(buzagiDurumu({ dob: g(30) }, ref).durum).toBe('emziriliyor');
+    expect(buzagiDurumu({ dob: g(48) }, ref).durum).toBe('azalt');
+    expect(buzagiDurumu({ dob: g(60), kupeGecici: true }, ref)).toMatchObject({ durum: 'zamani', kupeEksik: true });
+    expect(buzagiDurumu({ dob: g(80) }, ref).durum).toBe('gec');
+    expect(buzagiDurumu({ dob: g(80), sutKesildi: g(5) }, ref).durum).toBe('kesildi');
+  });
+  it('listeler: gebe doğuma göre sıralı, kontrol zamanı gelen, izlenecekler', () => {
+    let i = 0;
+    const H = (ureme: UremeKaydi, o: Partial<Hayvan> = {}) => ({ id: 'h' + ++i, kupe: 'K' + i, isim: '', cins: 'D', dob, irk: 'Holstein', yasam: 'Aktif', saglik: 'Sağlıklı', foto: '', isDemo: true, sonDogum: g(300), ureme, ...o }) as Hayvan;
+    const L = uremeListeleri([H({ d: 'gebe', t: g(100), n: 1 }), H({ d: 'gebe', t: g(250), n: 1 }), H({ d: 'tohum', t: g(41), n: 1 }), H({ d: 'tohum', t: g(20), n: 1 }),
+      H({ d: 'bos', kizginlik: g(20), n: 0 }), H({ d: 'bos', n: 0 }, { yasam: 'Satıldı' }), H({ d: 'gebe', t: g(10), n: 1 }, { cins: 'E' })], ref);
+    expect(L.gebe.map((x) => x.u.durum === 'Gebe' && x.u.kalan)).toEqual([33, 183]);
+    expect(L.kontrol).toHaveLength(1);
+    expect(L.izlenecek.map((x) => x.a.kupe)).toEqual(['K5', 'K4']);
+    expect(L.bos).toHaveLength(1);
+  });
+});

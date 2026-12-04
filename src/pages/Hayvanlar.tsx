@@ -86,7 +86,7 @@ export function HayvanDetay() {
   const [fotoIs, setFotoIs] = useS(false);
   const [sp, setSp] = useSearchParams();
   // Hızlı menüden "Tohumlama" / "Doğum" ile gelindiyse üreme formu o olayla açılır
-  useE(() => { const o = sp.get('islem'); if (o === 'tohumlama' || o === 'dogum') { setAcik({ olay: o }); setSp({}, { replace: true }); } }, [sp, setSp]);
+  useE(() => { const o = sp.get('islem') as UremeOlayTuru | null; if (o && (['tohumlama', 'dogum', 'kizginlik', 'gebelik_kontrol', 'kuruya_cikarma', 'yavru_atma', 'sutten_kesme', 'veteriner_muayene'] as string[]).includes(o)) { setAcik({ olay: o }); setSp({}, { replace: true }); } }, [sp, setSp]);
   const bul = (x?: string) => veri.hayvanlar.find((h) => h.id === x);
   const a = bul(id);
   if (!a) return <EmptyState icon={SearchX} title="Hayvan bulunamadı" action={<button className="btn" onClick={() => nav('/hayvanlar')}>Listeye dön</button>} />;

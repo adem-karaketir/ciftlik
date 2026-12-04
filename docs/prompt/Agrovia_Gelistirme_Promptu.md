@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.24 • 4 Aralık 2026
+Sürüm 3.25 • 4 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.24'de değişenler (özet)
+## Sürüm 3 – 3.25'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -101,6 +101,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.23:** **Paneli düzenle**: Ana Panel'deki kartlar (karşılama, hızlı işlemler, işler, hava, güncel rakamlar, süt, karne, dağılım, inek durumu) taşınır, bilgisayarda sol/orta/dar sağ sütuna alınır, gizlenir; telefon ve bilgisayar düzenleri ayrı; düzen kullanıcının hesabında saklanır (SQL: 20261214000001_panel_duzen.sql) (Bölüm 6).
 
 - **Sürüm 3.24:** **Aşı ve ilaç sayfası**: işletmenin aşı listesi (önerilen başlangıç listesiyle), aşı takvimi (gecikti/yaklaşıyor/yapılmadı), toplu aşı kaydı (hayvan seçici), hayvan kartında Aşılar, otomatik aşı hatırlatması, bekleme süresindekiler ve tedaviler tek sayfada (SQL: 20261215000001_asi.sql) (Bölüm 12).
+
+- **Sürüm 3.25:** **Üreme ve doğum sayfası**: bugün yapılacaklar (gebelik kontrolü tek dokunuş, kızgınlık izleme, doğum, kuruya çıkarma), toplu kızgınlık ve toplu tohumlama, gebelik seviye çubuğu (dolan/kalan ay-gün), boş/tohumlanmış/dinlenmede/genç listeleri, buzağılar; yeni SQL gerekmez (Bölüm 15).
 
 **Sürüm 2'de gelenler:**
 
@@ -1424,6 +1426,24 @@ Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kayde
 - **Yasal küpeleme süresi:** Küpe eksik uyarısı ayrıca doğumdan itibaren ayarlanabilir bir sürede (varsayılan 20 gün) verilir. Bu süre mevzuata bağlıdır; işletme yürürlükteki süreyi il/ilçe tarım müdürlüğünden teyit edip Ayarlar'a girmelidir.
 
 - Üreme ekranında "Buzağılar" sekmesi: doğum tarihine göre sıralı liste, her satırda gün sayısı, sütten kesme durumu ve küpe durumu.
+
+> **Sürüm 3.25 – uygulamada yapılan (canlı sitede çalışıyor):** **Üreme ve doğum sayfası** (Diğer \> Üreme ve doğum, adres /ureme). Yeni veritabanı dosyası gerekmez (mevcut breeding_events tablosu kullanılır).
+
+- **Özet sayılar:** gebe, tohumlandı, boş, dinlenmede, genç düve, buzağı; dokununca ilgili sekme açılır. Sekmeler: **Bugün**, **Gebeler**, **Boş / tohum**, **Buzağılar**.
+
+- **Bugün:** gebelik kontrolü zamanı gelenler (her satırda **Gebe** / **Gebe değil** düğmesi, tek dokunuşla kayıt; "Gebe değil" hayvanı boşa döndürür), bugün kızgınlık izlenecekler (penceresi açık boşlar ve tohumlamanın 18–24. günündekiler; **Gördüm** ve **Tohumla** düğmeleri), veterinere gösterilecek sorunlu hayvanlar, doğumu yaklaşanlar (14 gün; **Doğum kaydet** hayvanın sayfasında doğum formunu açar), kuruya çıkarılacaklar (7 gün; **Kuruya çıkardım**), buzağı işleri (sütü azalt, sütten kesme zamanı, küpe eksik).
+
+- **Toplu kızgınlık / toplu tohumlama formu:** tarih, kızgınlıkta belirti çipleri (binmeye izin verme, diğerlerine binme, berrak akıntı, huzursuzluk, böğürme, süt düşüşü); tohumlamada yöntem (suni / doğal), boğa-sperma (önceki boğalar ve işletmedeki tosunlar öneri), uygulayan. Hayvan seçicide hızlı seçim "Kızgınlık döneminde", "Tüm boşlar"; her satırda "2. tohumlama" gibi sayaç, gebe hayvanlar listede yok. Kızgınlık kaydedilince form aynı hayvanlarla tohumlamaya geçer ("Tohumlamadım, kapat" da var). Her hayvana ayrı olay yazılır.
+
+- **Gebeler:** tahmini doğuma göre sıralı; her satırda seviye çubuğu (40. gün kontrol, ~223. gün kuruya çıkarma, 269. gün doğuma hazırlık, 283. gün doğum işaretli), **Dolan: 8 ay 5 gün (245 gün)**, **Kalan: 1 ay 8 gün (38 gün)**; doğuma 14 günden az kalınca turuncu, geçince kırmızı "Doğum X gün gecikti".
+
+- **Boş / tohum:** boşlar (kaç gündür boş, tutmayan tohumlama sayısı, kızgınlık dönemi / sorunlu / uzun boş rozeti, "Toplu tohumla"), tohumlananlar (kontrole kalan gün), dinlenmede (kalan gün), genç düveler (tohumlama yaşına kalan gün).
+
+- **Buzağılar:** doğum tarihine göre; gün sayısı, durum (süt içiyor / sütü azalt / sütten kesme zamanı / gecikti / kesildi), küpe eksik rozeti ve 42–46–56. gün işaretli süre çubuğu.
+
+- Deneme modunda örnek hayvanlara olay girildiğinde özet bilgi (son doğum, tohumlamalar) önce olaylara çevrilir; böylece ör. örnek ineğe kayıt girilince inek düveye dönmez.
+
+- Henüz yapılmayanlar (gereksinim duruyor): Ayarlar \> Üreme süreleri, doğum ekranında ikiz/üçüz ve ölü doğum seçenekleri, "Henüz doğmadı" erteleme, tohumlama maliyetinin finansa yansıması, kızgınlık penceresinde kayıtta "önceki tohumlama tutmamış olabilir" sorusu, yasal küpeleme süresi ayarı.
 
 # 16. BESİ VE TARTIM
 
@@ -2873,7 +2893,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.24 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.25 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2895,6 +2915,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi); zilde sayı                                                                                         |
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                      |
 | Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                            |
+| Üreme ve doğum                | Çalışıyor | Bugün yapılacaklar, toplu kızgınlık/tohumlama, gebelik çubuğu, boş/tohum listeleri, buzağılar (3.25, Diğer menüsü)                                                                                                                                           |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -2926,7 +2947,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **14.** 20261215000001_asi.sql – aşı türleri (işletmenin aşı listesi) ve hayvan bazlı aşı kayıtları; RLS ve denetim kaydı (Sürüm 3.24)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) ve 14. dosya 20261215000001_asi.sql (Sürüm 3.24) işletme sahibince SQL Editor'de sırayla çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 30 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9). Birim testleri (vitest): 59.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13. dosya 20261214000001_panel_duzen.sql (Sürüm 3.23) ve 14. dosya 20261215000001_asi.sql (Sürüm 3.24) işletme sahibince SQL Editor'de sırayla çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 30 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9). Birim testleri (vitest): 64.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -2938,7 +2959,7 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi.
 
-- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; kalan: sağım sırası ayarı, haftalık ölçüm günü, ölçüm/tank farkı, laktasyon eğrisi ve hayvan başı süt raporları (Bölüm 25.2). Aşı/ilaç sayfası Sürüm 3.24'te yapıldı. Sıradaki büyük işler: üreme ve doğum sayfası, raporlar.
+- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; kalan: sağım sırası ayarı, haftalık ölçüm günü, ölçüm/tank farkı, laktasyon eğrisi ve hayvan başı süt raporları (Bölüm 25.2). Aşı/ilaç sayfası Sürüm 3.24'te yapıldı. Üreme ve doğum sayfası Sürüm 3.25'te yapıldı. Sıradaki büyük iş: raporlar.
 
 - **6.** Özel alan adı.
 
@@ -2954,9 +2975,9 @@ Bu bölüm, 4 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.24 KAPSAM KORUMA KURALI
+# SÜRÜM 3.25 KAPSAM KORUMA KURALI
 
-Sürüm 3.24, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.24 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.25, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.25 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

@@ -8,6 +8,7 @@ import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
+import { ozettenOlaylar } from '../domain/ureme';
 import { sonrakiTarih } from '../domain/gorev';
 import { gunToplami, kayitlariBirlestir, type Sagim } from '../domain/inekSut';
 import type { Asi, AsiTuru } from '../domain/asi';
@@ -258,7 +259,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     async uremeEkle(id: string, o: UremeGirdi): Promise<string | null> {
       const lakt = o.olay === 'dogum' ? 'Sağmal' : o.olay === 'kuruya_cikarma' ? 'Kuru' : undefined;
       if (!sb) {
-        hayvanDegistir(id, (a) => yenidenTuret({ ...a, lakt: lakt ?? a.lakt, isDemo: false, olaylar: [...(a.olaylar ?? []), { id: 'y' + Date.now(), olay: o.olay, tarih: o.tarih, sonuc: o.sonuc, boga: o.boga, yontem: o.yontem, notlar: o.notlar }] }));
+        hayvanDegistir(id, (a) => yenidenTuret({ ...a, lakt: lakt ?? a.lakt, isDemo: false, olaylar: [...(a.olaylar?.length || !a.isDemo ? a.olaylar ?? [] : ozettenOlaylar(a)), { id: 'y' + Date.now() + id, olay: o.olay, tarih: o.tarih, sonuc: o.sonuc, boga: o.boga, yontem: o.yontem, notlar: o.notlar }] }));
         return null;
       }
       return calistir(async () => {
@@ -266,6 +267,16 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         if (r.error || !lakt) return r;
         return sb.from('animals').update({ laktasyon: lakt }).eq('id', id);
       });
+    },
+
+    /** Toplu kızgınlık / tohumlama (Bölüm 15.3–15.4): her hayvana ayrı olay */
+    async uremeTopluEkle(ids: string[], o: UremeGirdi): Promise<string | null> {
+      if (!ids.length) return 'En az bir hayvan seçin.';
+      if (!sb) {
+        for (const id of ids) hayvanDegistir(id, (a) => yenidenTuret({ ...a, isDemo: false, olaylar: [...(a.olaylar?.length || !a.isDemo ? a.olaylar ?? [] : ozettenOlaylar(a)), { id: 'y' + Date.now() + id, olay: o.olay, tarih: o.tarih, sonuc: o.sonuc, boga: o.boga, yontem: o.yontem, notlar: o.notlar }] }));
+        return null;
+      }
+      return calistir(() => sb.from('breeding_events').insert(ids.map((id) => ({ farm_id: farm, animal_id: id, olay: o.olay, tarih: isoD(o.tarih), sonuc: o.sonuc ?? null, boga: bos(o.boga), yontem: o.yontem ?? null, notlar: bos(o.notlar) }))));
     },
 
     async tedaviEkle(id: string, t: TedaviGirdi): Promise<string | null> {
