@@ -17,6 +17,7 @@ import { addDays, fmtD, fmtDs, nf, yasStr } from '../lib/format';
 import { HayvanRozetleri } from '../components/HayvanRozetleri';
 import { BottomSheet } from '../components/BottomSheet';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
+import { HayvanAnaliz } from '../components/HayvanAnaliz';
 import { SayfaBanner } from '../components/Foto';
 import { HayvanAsilari } from './Saglik';
 import { DogumFormu } from './DogumFormu';
@@ -40,7 +41,7 @@ export function Hayvanlar() {
   const [sp, setSp] = useSearchParams();
   const f = sp.get('f') ?? 'Tümü';
   const [q, setQ] = useState('');
-  const [arsiv, setArsiv] = useState<'aktif' | 'arsiv'>('aktif');
+  const [arsiv, setArsiv] = useState<'aktif' | 'arsiv' | 'analiz'>(() => (sp.get('sekme') === 'analiz' ? 'analiz' : 'aktif'));
   const tum = useVeri().veri.hayvanlar;
   const nav = useNavigate();
   const [ekle, setEkle] = useS(false);
@@ -57,7 +58,8 @@ export function Hayvanlar() {
     <>
       <SayfaBanner foto="hayvanlar" baslik="Hayvanlar" alt="Sürünüzün kayıtları, üreme ve sağlık durumu"><button className="btn primary sm" onClick={() => setEkle(true)}><InekIkon arti />Hayvan ekle</button></SayfaBanner>
       {ekle && <HayvanFormu kapat={() => setEkle(false)} tamam={(id) => nav('/hayvanlar/' + id)} />}
-      <Segmented big label="Aktif veya arşiv" value={arsiv} onChange={setArsiv} options={[{ v: 'aktif', l: `Aktif (${aktifSay})` }, { v: 'arsiv', l: `Arşiv (${tum.length - aktifSay})` }]} />
+      <Segmented big label="Aktif veya arşiv" value={arsiv} onChange={setArsiv} options={[{ v: 'aktif', l: `Aktif (${aktifSay})` }, { v: 'arsiv', l: `Arşiv (${tum.length - aktifSay})` }, { v: 'analiz', l: 'Analiz' }]} />
+      {arsiv === 'analiz' ? <HayvanAnaliz filtrele={(x) => { setArsiv('aktif'); setQ(''); setSp({ f: x }); window.scrollTo({ top: 0 }); }} /> : <>
       <label className="search" htmlFor="hq"><Search aria-hidden /><input id="hq" type="search" placeholder="Küpe no veya isim ile ara" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
       <div className="chips" role="group" aria-label="Hızlı filtre">
         {CIPLER.map((c) => <button key={c} className="chip" aria-pressed={f === c} onClick={() => setSp(c === 'Tümü' ? {} : { f: c })}>{c}</button>)}
@@ -76,6 +78,7 @@ export function Hayvanlar() {
           </Link>
         )) : <EmptyState icon={SearchX} title="Bu filtreye uyan hayvan yok" action={<button className="btn" onClick={() => { setQ(''); setSp({}); }}>Filtreyi temizle</button>} />}
       </div>
+      </>}
     </>
   );
 }

@@ -4,7 +4,7 @@ import { useWidth } from './useWidth';
 export interface Seri { ad: string; renk: string; veri: (number | null)[]; tip?: 'cizgi' | 'sutun'; gizli?: boolean; basamak?: boolean; kalinlik?: number }
 interface Props {
   etiket: string; xEtiketleri: string[]; seriler: Seri[]; yBicim: (v: number) => string;
-  ipucu: (i: number) => ReactNode; yigilmis?: boolean; sifirdan?: boolean; lejant?: boolean; yukseklik?: number;
+  ipucu: (i: number) => ReactNode; yigilmis?: boolean; sifirdan?: boolean; /** adet gibi tam sayı eksen (1, 2, 3…) */ tamSayi?: boolean; lejant?: boolean; yukseklik?: number;
 }
 
 function niceTicks(mn: number, mx: number, n: number) {
@@ -17,7 +17,7 @@ function niceTicks(mn: number, mx: number, n: number) {
 }
 
 /** Kütüphanesiz SVG çizgi/sütun grafiği. Renkler tema belirteçlerinden gelir (var(--...)). */
-export function XYChart({ etiket, xEtiketleri, seriler, yBicim, ipucu, yigilmis, sifirdan, lejant, yukseklik = 220 }: Props) {
+export function XYChart({ etiket, xEtiketleri, seriler, yBicim, ipucu, yigilmis, sifirdan, tamSayi, lejant, yukseklik = 220 }: Props) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const [sec, setSec] = useState<number | null>(null);
   const sonDokunma = useRef(0);
@@ -36,7 +36,7 @@ export function XYChart({ etiket, xEtiketleri, seriler, yBicim, ipucu, yigilmis,
   const hepsiPozitif = vals.every((v) => v >= 0);
   if (band || sifirdan) mn = Math.min(0, mn);
   else { const p = (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1; mn -= p; mx += p; if (hepsiPozitif && mn < 0) mn = 0; }
-  const ticks = niceTicks(mn, mx, 4), y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const ticks = tamSayi ? (() => { const a = Math.floor(mn), adim = Math.max(1, Math.ceil((Math.ceil(mx) - a) / 4)), b = a + adim * Math.max(1, Math.ceil((Math.ceil(mx) - a) / adim)); const L: number[] = []; for (let v = a; v <= b; v += adim) L.push(v); return L; })() : niceTicks(mn, mx, 4), y0 = ticks[0], y1 = ticks[ticks.length - 1];
   const tl = ticks.map(yBicim);
   const padL = Math.min(70, Math.max(34, Math.max(...tl.map((s) => s.length)) * 6.4 + 10)), padR = 10, padT = 10, padB = 24;
   const pw = W - padL - padR, ph = H - padT - padB;

@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 import { store } from './storage';
 
-export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string }
+export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string }
 type Anahtar = keyof Tercihler;
 
 const CIHAZ = 'tercih';
@@ -60,6 +60,9 @@ export function tercihKullanici(id: string | null) {
 
 const abone = (f: () => void) => { dinleyen.add(f); return () => dinleyen.delete(f); };
 /** Bir tercihi okuyan React kancası; geçersiz değerde varsayılan döner */
+/** Ham tercih değeri (serbest metin tercihler için) */
+export function useTercihHam(k: Anahtar): string | undefined { return useSyncExternalStore(abone, () => T[k]); }
+
 export function useTercih<V extends string>(k: Anahtar, varsayilan: V, izinli: readonly V[]): V {
   const v = useSyncExternalStore(abone, () => T[k]);
   return (izinli as readonly string[]).includes(v ?? '') ? (v as V) : varsayilan;
