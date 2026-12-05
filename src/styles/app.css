@@ -1090,3 +1090,4 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 /* Kârlılık kartı (Sürüm 3.33) */
 .kar-net{font-size:26px;font-weight:700;margin:12px 0 4px}
 .kar-satir{grid-template-columns:minmax(0,1fr) auto !important}
+.rp-indir{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}

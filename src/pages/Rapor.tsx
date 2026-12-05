@@ -1,17 +1,18 @@
 /**
  * Raporlar (Bölüm 17; Sürüm 3.27): süt, hayvan envanteri, üreme, sağlık, kooperatif cari ve yem.
- * Tarih aralığı seçilir; her rapor CSV olarak (Türkçe Excel'in açacağı biçimde) indirilebilir.
+ * Tarih aralığı seçilir; her rapor Excel (.xlsx, Sürüm 3.34) ya da CSV (Türkçe Excel'in açacağı biçimde) olarak indirilebilir.
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChartColumn, Download, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
+import { ChartColumn, Download, FileSpreadsheet, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
 import { aralikta, ggListesi, ggOzet } from '../domain/gelirGider';
 import { karlilikHesapla } from '../domain/karlilik';
 import { useVeri } from '../data/VeriContext';
 import { cariRaporu, envanterRaporu, hazirAralik, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
 import { kategori } from '../domain/hayvan';
 import { ayAd, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
-import { csvIndir } from '../lib/csv';
+import { csvIndir, type Hucre } from '../lib/csv';
+import { xlsxIndir } from '../lib/xlsx';
 import { TarihAlani } from '../components/form';
 import { Card, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
@@ -28,8 +29,15 @@ const L1 = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1);
 function Kpi({ rows }: { rows: [string, ReactNode][] }) {
   return <div className="rp-kpi">{rows.map(([a, b]) => <div key={a}><small>{a}</small><b className="num">{b}</b></div>)}</div>;
 }
-function Indir({ onClick }: { onClick: () => void }) {
-  return <button className="btn sm" onClick={onClick}><Download aria-hidden />CSV indir</button>;
+type Bicim = 'csv' | 'xlsx';
+const SAYFA: Record<string, string> = { sut: 'Süt', hayvanlar: 'Hayvanlar', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Kooperatif cari', gelir: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' };
+/** Raporu CSV ya da Excel (.xlsx) olarak indirir (Sürüm 3.34) */
+function disaAktar(b: Bicim, dosya: string, basliklar: string[], satirlar: Hucre[][]) {
+  if (b === 'csv') return csvIndir(dosya, basliklar, satirlar);
+  xlsxIndir(dosya, SAYFA[dosya.split('_')[1]] ?? 'Rapor', basliklar, satirlar);
+}
+function Indir({ onClick }: { onClick: (b: Bicim) => void }) {
+  return <span className="rp-indir"><button className="btn sm" onClick={() => onClick('xlsx')}><FileSpreadsheet aria-hidden />Excel indir</button><button className="btn sm" onClick={() => onClick('csv')}><Download aria-hidden />CSV</button></span>;
 }
 
 export function Rapor() {
@@ -78,7 +86,7 @@ function SutRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const r = useMemo(() => sutRaporu(veri.sut, veri.teslimatlar, A), [veri.sut, veri.teslimatlar, A]);
   const et = (d: Date) => (r.ayBazli ? ayAd(d) : fmtDs(d));
-  const indir = () => csvIndir(`agrovia_sut_${ad}`, [r.ayBazli ? 'Ay' : 'Tarih', 'Kayıtlı gün', 'Üretim (L)', 'Tanka/satışa (L)', 'Buzağıya (L)', 'Ev/harici (L)', 'Dökülen (L)', 'İlaçlı (L)', 'Teslim (kg)', 'Kabul (kg)', 'Tutar (TL)'],
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_sut_${ad}`, [r.ayBazli ? 'Ay' : 'Tarih', 'Kayıtlı gün', 'Üretim (L)', 'Tanka/satışa (L)', 'Buzağıya (L)', 'Ev/harici (L)', 'Dökülen (L)', 'İlaçlı (L)', 'Teslim (kg)', 'Kabul (kg)', 'Tutar (TL)'],
     r.satirlar.map((s) => [r.ayBazli ? ayAd(s.bas) : s.bas, s.gun, s.gun ? s.toplam : null, s.gun ? s.satilan : null, s.gun ? s.buzagi : null, s.gun ? s.harici : null, s.gun ? s.dokulen : null, s.gun ? s.ilacli : null, s.teslimKg || null, s.kabulKg || null, s.tutar || null]));
   return (
     <Card title="Süt üretimi, kullanım ve teslimat" icon={Milk} right={<Indir onClick={indir} />}>
@@ -102,7 +110,7 @@ function HayvanRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const T = today();
   const r = useMemo(() => envanterRaporu(veri.hayvanlar, A, T), [veri.hayvanlar, A, T]);
-  const indir = () => csvIndir(`agrovia_hayvanlar_${ad}`, ['Küpe', 'İsim', 'Cinsiyet', 'Doğum tarihi', 'Irk', 'Kategori', 'Durum', 'Süt durumu', 'Çıkış tarihi', 'Çıkış nedeni'],
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_hayvanlar_${ad}`, ['Küpe', 'İsim', 'Cinsiyet', 'Doğum tarihi', 'Irk', 'Kategori', 'Durum', 'Süt durumu', 'Çıkış tarihi', 'Çıkış nedeni'],
     veri.hayvanlar.map((a) => [a.kupe, a.isim, a.cins === 'D' ? 'Dişi' : 'Erkek', a.dob, a.irk, kategori(a, T), a.yasam, a.lakt ?? '', a.cikis?.tarih, a.cikis?.neden ?? '']));
   return (
     <Card title="Hayvan envanteri ve çıkışlar" icon={PawPrint} right={<Indir onClick={indir} />}>
@@ -122,7 +130,7 @@ function UremeRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const T = today();
   const r = useMemo(() => uremeRaporu(veri.hayvanlar, A, T), [veri.hayvanlar, A, T]);
-  const indir = () => csvIndir(`agrovia_ureme_${ad}`, ['Küpe', 'İsim', 'Olay', 'Tarih', 'Sonuç', 'Boğa', 'Not'],
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_ureme_${ad}`, ['Küpe', 'İsim', 'Olay', 'Tarih', 'Sonuç', 'Boğa', 'Not'],
     veri.hayvanlar.flatMap((a) => (a.olaylar ?? []).filter((o) => o.tarih >= A.bas && o.tarih <= A.bit).map((o) => [a.kupe, a.isim, o.olay.replace('_', ' '), o.tarih, o.sonuc ?? '', o.boga ?? '', o.notlar ?? ''])));
   return (
     <Card title="Üreme raporu" icon={Heart} right={<Indir onClick={indir} />}>
@@ -143,7 +151,7 @@ function SaglikRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const T = today();
   const r = useMemo(() => saglikRaporu(veri.hayvanlar, veri.asiTurleri, veri.asilar, A, T), [veri.hayvanlar, veri.asiTurleri, veri.asilar, A, T]);
   const kupe = (id: string) => veri.hayvanlar.find((a) => a.id === id);
-  const indir = () => csvIndir(`agrovia_saglik_${ad}`, ['Tür', 'Küpe', 'İsim', 'Ad', 'Tarih', 'Doz', 'Lot', 'Uygulayan', 'Sonraki / bekleme', 'Not'], [
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_saglik_${ad}`, ['Tür', 'Küpe', 'İsim', 'Ad', 'Tarih', 'Doz', 'Lot', 'Uygulayan', 'Sonraki / bekleme', 'Not'], [
     ...veri.asilar.filter((x) => x.tarih >= A.bas && x.tarih <= A.bit).map((x) => ['Aşı', kupe(x.hayvanId)?.kupe ?? '', kupe(x.hayvanId)?.isim ?? '', x.ad, x.tarih, x.doz ?? '', x.lot ?? '', x.uygulayan ?? '', x.sonraki, x.notlar ?? '']),
     ...r.tedaviler.map(({ a, t }) => ['Tedavi', a.kupe, a.isim, t.ilac, t.baslangic, '', '', '', t.sutBitis, t.notlar ?? '']),
   ]);
@@ -165,7 +173,7 @@ function SaglikRaporu({ A, ad }: { A: Aralik; ad: string }) {
 function CariRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const r = useMemo(() => cariRaporu(veri.koop, A), [veri.koop, A]);
-  const indir = () => csvIndir(`agrovia_cari_${ad}`, ['Tarih', 'Tür', 'Açıklama', 'Tutar (TL)'], [['', 'Devreden', '', r.devreden], ...r.hareketler.map((h) => [h.d, TUR_AD[h.tur], h.ac, h.tutar] as (string | number | Date)[]), ['', 'Dönem sonu bakiye', '', r.kapanis]]);
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_cari_${ad}`, ['Tarih', 'Tür', 'Açıklama', 'Tutar (TL)'], [['', 'Devreden', '', r.devreden], ...r.hareketler.map((h) => [h.d, TUR_AD[h.tur], h.ac, h.tutar] as (string | number | Date)[]), ['', 'Dönem sonu bakiye', '', r.kapanis]]);
   return (
     <Card title="Kooperatif cari özeti" icon={Handshake} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Devreden bakiye', tl(r.devreden, 0)], ['Dönemde alacak (+)', tl(r.alacak, 0)], ['Dönemde borç (−)', tl(r.borc, 0)], ['Dönem sonu bakiye', tl(r.kapanis, 0)]]} />
@@ -179,7 +187,7 @@ function CariRaporu({ A, ad }: { A: Aralik; ad: string }) {
 function YemRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const r = useMemo(() => yemRaporu(veri.yemHareket, veri.yemler, A), [veri.yemHareket, veri.yemler, A]);
-  const indir = () => csvIndir(`agrovia_yem_${ad}`, ['Yem', 'Grup', 'Alım (kg)', 'Tüketim (kg)', 'Fire (kg)', 'İade (kg)', 'Şu anki stok (kg)'], r.map((x) => [x.y.ad, x.y.grup, x.alim, x.tuketim, x.fire, x.iade, x.stok]));
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_yem_${ad}`, ['Yem', 'Grup', 'Alım (kg)', 'Tüketim (kg)', 'Fire (kg)', 'İade (kg)', 'Şu anki stok (kg)'], r.map((x) => [x.y.ad, x.y.grup, x.alim, x.tuketim, x.fire, x.iade, x.stok]));
   return (
     <Card title="Yem alım, tüketim ve stok" icon={Wheat} right={<Indir onClick={indir} />}>
       {r.length ? <div className="rp-tablo"><table className="sut-gecmis num"><thead><tr><th>Yem</th><th>Alım</th><th>Tüketim</th><th>Fire</th><th>Stok</th></tr></thead>
@@ -199,7 +207,7 @@ function GelirGiderRaporu({ A, ad }: { A: Aralik; ad: string }) {
   for (let m = new Date(A.bas.getFullYear(), A.bas.getMonth(), 1); m <= A.bit; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) aylar.push(m);
   const ay = aylar.map((m) => ({ m, o: ggOzet(L.filter((s) => s.d.getFullYear() === m.getFullYear() && s.d.getMonth() === m.getMonth())) }));
   const sutL = Object.entries(veri.sut).filter(([k, g]) => g && k >= isoD(A.bas) && k <= isoD(A.bit)).reduce((t, [, g]) => t + (g?.total ?? 0), 0);
-  const indir = () => csvIndir(`agrovia_gelir_gider_${ad}`, ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Hayvan', 'Alıcı / tedarikçi', 'Kaynak', 'Tutar (TL)'],
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_gelir_gider_${ad}`, ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Hayvan', 'Alıcı / tedarikçi', 'Kaynak', 'Tutar (TL)'],
     L.map((s) => { const h = s.hayvanId ? veri.hayvanlar.find((a) => a.id === s.hayvanId) : undefined;
       return [s.d, s.tur === 'gelir' ? 'Gelir' : 'Gider', s.kategori, s.ac, h ? etiket(h) : '', s.tedarikci ?? '', s.otomatik ? 'Otomatik' : 'Elle', s.tur === 'gelir' ? s.tutar : -s.tutar]; }));
   const yemGider = oz.giderK.find(([k]) => k === 'Yem')?.[1] ?? 0;
@@ -231,7 +239,7 @@ function KarlilikRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const L = veri.hayvanlar.map((a) => ({ a, k: K.get(a.id)! })).filter((x) => x.k && (x.k.gun > 0 || x.k.kalemler.length)).sort((x, y) => y.k.net - x.k.net);
   const top = (x: typeof L[number]) => x.k.kalemler;
   const kalem = (x: typeof L[number], ad: string) => top(x).filter((k) => k.ad === ad).reduce((t, k) => t + k.tutar, 0);
-  const indir = () => csvIndir(`agrovia_karlilik_${ad}`, ['Küpe', 'İsim', 'Kategori', 'Durum', 'Gün', 'Süt geliri (TL)', 'Yem maliyeti (TL)', 'Diğer doğrudan (TL)', 'Gelir (TL)', 'Gider (TL)', 'Net (TL)'],
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_karlilik_${ad}`, ['Küpe', 'İsim', 'Kategori', 'Durum', 'Gün', 'Süt geliri (TL)', 'Yem maliyeti (TL)', 'Diğer doğrudan (TL)', 'Gelir (TL)', 'Gider (TL)', 'Net (TL)'],
     L.map((x) => { const sut = kalem(x, 'Süt geliri'), yem = kalem(x, 'Yem maliyeti');
       return [x.a.kupe, x.a.isim, kategori(x.a), x.a.yasam, x.k.gun, sut, yem, x.k.net - sut - yem, x.k.gelir, x.k.gider, x.k.net]; }));
   const satir = (x: typeof L[number]) => <tr key={x.a.id}><td><Link to={`/hayvanlar/${x.a.id}`}>{etiket(x.a)}</Link></td><td>{nf(x.k.gelir)}</td><td>{nf(x.k.gider)}</td><td><b style={{ color: x.k.net >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{nf(x.k.net)}</b></td></tr>;

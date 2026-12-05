@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.33 • 5 Aralık 2026
+Sürüm 3.34 • 5 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.33'de değişenler (özet)
+## Sürüm 3 – 3.34'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -119,6 +119,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.32:** **Gelir-gider**: Finans'ta "Gelir-gider" görünümü; elle gelir/gider (11.1 kategorileri), süt/yem/kesinti kalemleri ile tohumlama, tedavi, satış/kesim ve alış tutarları kendiliğinden gelir; mükerrer uyarısı; 6 ay grafiği. Yeni veritabanı dosyası: 20261219000001_gelir_gider.sql (Bölüm 11).
 
 - **Sürüm 3.33:** **Gelir-gider raporu** (aylık gelir/gider/net, kategoriler, litre süt başına gider, CSV) ve **hayvan başı kârlılık** (Raporlar'da en çok/en az kazandıran 10 hayvan; hayvan kartında Bu ay \| Bu yıl \| Yaşam boyu "Maliyet ve kârlılık") (Bölüm 11.4, 11.5).
+
+- **Sürüm 3.34:** **Excel (.xlsx) çıktısı**: her raporda "Excel indir" (gerçek sayı ve tarih hücreleri, kalın ve dondurulmuş başlık, Türkçe harfler); CSV sürer (Bölüm 17).
 
 **Sürüm 2'de gelenler:**
 
@@ -1579,7 +1581,9 @@ Raporlarda tarih aralığı, kategori, hayvan ve kullanıcı filtreleri bulunsun
 
 - **Yem:** her yem için dönemde alım, tüketim, fire ve şu anki stok (kg).
 
-- Henüz yapılmayanlar (gereksinim duruyor): Excel (.xlsx) çıktısı, hayvan ve kullanıcı filtresi, gelir-gider/nakit akışı ve net sonuç, hayvan başı kârlılık, besi performansı, litre başına yem maliyeti, buzağı kayıp raporu.
+- Henüz yapılmayanlar (gereksinim duruyor): hayvan ve kullanıcı filtresi, nakit akışı raporu, besi performansı, buzağı kayıp raporu, Finans ekstresinin doğrudan Excel çıktısı. (Excel (.xlsx) çıktısı 3.34'te; gelir-gider, net sonuç, hayvan başı kârlılık ve litre başına yem/gider 3.33'te yapıldı.)
+
+> **Sürüm 3.34 – uygulamada yapılan (canlı sitede çalışıyor):** **Excel (.xlsx) çıktısı:** Raporlar'daki her raporda (süt, hayvan, üreme, sağlık, cari, gelir-gider, kârlılık, yem) "Excel indir" düğmesi; CSV de "CSV" düğmesiyle sürer. Dosya dış kütüphane olmadan uygulamada üretilir: tek sayfa (sayfa adı rapor adı), başlık satırı kalın ve dondurulmuş, sayılar gerçek sayı (ondalıklılar binlik ayraçlı iki haneli), tarihler GG.AA.YYYY biçimli gerçek tarih, Türkçe harfler doğru, "=" ile başlayan metin formül olarak değil metin olarak yazılır, sütun genişlikleri içeriğe göre. Excel, LibreOffice ve Google E-Tablolar açar (LibreOffice ve openpyxl ile denendi). Bu dosyada da Bölüm 17 tablosundaki gelir-gider ve kârlılık raporları (3.33) bulunur.
 
 # 18. BİLDİRİMLER
 
@@ -3003,7 +3007,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.33 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.34 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3026,7 +3030,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                      |
 | Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                            |
 | Üreme ve doğum                | Çalışıyor | Bugün yapılacaklar, toplu kızgınlık/tohumlama, gebelik çubuğu, boş/tohum listeleri, buzağılar (3.25, Diğer menüsü); doğum ekranı: ikiz/üçüz, ölü doğum, anne kaybı, "henüz doğmadı" ertelemesi (3.30); Ayarlar \> Üreme süreleri (3.31)                      |
-| Raporlar                      | Çalışıyor | Süt, hayvan, üreme, sağlık, cari, yem raporları; tarih aralığı; CSV (3.27, Diğer menüsü); gelir-gider ve hayvan başı kârlılık raporları, hayvan kartında maliyet ve kârlılık (3.33)                                                                          |
+| Raporlar                      | Çalışıyor | Süt, hayvan, üreme, sağlık, cari, yem raporları; tarih aralığı; CSV (3.27, Diğer menüsü); Excel (.xlsx) (3.34); gelir-gider ve hayvan başı kârlılık raporları, hayvan kartında maliyet ve kârlılık (3.33)                                                    |
 | Soy ağacı                     | Çalışıyor | 3 kuşak ağaç, yavrular/torunlar, durum renkleri, merkeze alma, yakınlaştırma, yavru listesi; baba bağlantısı ve soy denetimi (3.28, Diğer menüsü); bütün işletmenin aile ağacı (3.29)                                                                        |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
@@ -3067,7 +3071,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **18.** 20261219000001_gelir_gider.sql – elle gelir-gider kayıtları (finance_entries; yalnız sahip/yönetici), hayvan alış fiyatı/tarihi ve satış/kesim tutarı (Sürüm 3.32)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) işletme sahibince SQL Editor'de çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 34 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider ve kârlılık (12), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6). Birim testleri (vitest): 92.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) işletme sahibince SQL Editor'de çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 34 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6). Birim testleri (vitest): 95.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3081,7 +3085,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; kalan: haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt raporları (Bölüm 25.2).
 
-- **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; Ayarlar \> Üreme süreleri Sürüm 3.31'de yapıldı. Tohumlama ve ilaç masrafının finansa yansıması ve gelir-gider kayıtları Sürüm 3.32'de yapıldı. Gelir-gider ve hayvan başı kârlılık raporları Sürüm 3.33'te yapıldı. Öncelikli olan: Excel (.xlsx) çıktısı.
+- **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; Ayarlar \> Üreme süreleri Sürüm 3.31'de yapıldı. Tohumlama ve ilaç masrafının finansa yansıması ve gelir-gider kayıtları Sürüm 3.32'de yapıldı. Gelir-gider ve hayvan başı kârlılık raporları Sürüm 3.33'te, Excel (.xlsx) çıktısı Sürüm 3.34'te yapıldı. Sıradakiler: örnek verilerin temizlenmesi (sahip isteyince), nakit akışı, besi performansı ve buzağı kayıp raporları, Hayvanlar'da kârlılığa göre sıralama.
 
 - **6.** Özel alan adı.
 
@@ -3097,9 +3101,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.33 KAPSAM KORUMA KURALI
+# SÜRÜM 3.34 KAPSAM KORUMA KURALI
 
-Sürüm 3.33, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.33 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.34, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.34 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

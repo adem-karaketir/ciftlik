@@ -9,12 +9,12 @@ await t('Diğer > Raporlar; süt raporu son 3 ay aylık',async()=>{await p.getBy
   await p.getByRole('heading',{name:'Süt üretimi, kullanım ve teslimat'}).waitFor();if(!/L$/.test(await kpi('Toplam üretim').innerText()))throw new Error('kpi');
   await p.locator('.rp-tablo th',{hasText:'Ay'}).first().waitFor();await p.getByRole('img',{name:'Seçilen aralıkta süt üretimi'}).waitFor();await p.screenshot({path:S+'/rapor-sut.png',fullPage:true})});
 await t('Bu ay seçilince günlük olur',async()=>{await p.getByRole('button',{name:'Bu ay',exact:true}).click();await p.locator('.rp-tablo th',{hasText:'Tarih'}).waitFor()});
-await t('Süt CSV: Türkçe Excel biçimi',async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV indir'}).click()]);
+await t('Süt CSV: Türkçe Excel biçimi',async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);
   const f=await dl.path();const m=fs.readFileSync(f,'utf8');if(!dl.suggestedFilename().startsWith('agrovia_sut_'))throw new Error(dl.suggestedFilename());
   if(m.charCodeAt(0)!==0xFEFF)throw new Error('BOM yok');if(!m.includes('Tarih;Kayıtlı gün;Üretim (L)'))throw new Error('başlık '+m.slice(0,80));if(!/\d{2}\.12\.\d{4};1;\d+(,\d)?;/.test(m))throw new Error('satır '+m.split('\r\n')[1])});
 await t('Hayvan raporu: kategoriler ve CSV',async()=>{await p.getByRole('button',{name:'Hayvan',exact:true}).click();await p.getByRole('heading',{name:'Hayvan envanteri ve çıkışlar'}).waitFor();
   if(+(await kpi('Aktif hayvan').innerText())<20)throw new Error('aktif');await p.locator('.rp-tablo td',{hasText:'İnek'}).waitFor();
-  const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV indir'}).click()]);const m=fs.readFileSync(await dl.path(),'utf8');if(!m.includes('Sarıkız'))throw new Error('Sarıkız yok')});
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);const m=fs.readFileSync(await dl.path(),'utf8');if(!m.includes('Sarıkız'))throw new Error('Sarıkız yok')});
 await t('Üreme raporu: şu an gebe sayısı ve yaklaşan doğum',async()=>{await p.getByRole('button',{name:'Üreme',exact:true}).click();await p.getByRole('heading',{name:'Üreme raporu'}).waitFor();
   if(+(await kpi('Şu an gebe / boş').innerText()).split(' / ')[0]<5)throw new Error('gebe');await p.locator('.grow',{hasText:'Papatya'}).waitFor()});
 await t('Sağlık raporu: aşı eksikleri tablosu',async()=>{await p.getByRole('button',{name:'Sağlık',exact:true}).click();await p.getByRole('heading',{name:/Sağlık: aşılar/}).waitFor();await p.locator('.rp-tablo td',{hasText:'Şap'}).waitFor()});
@@ -26,8 +26,11 @@ await t('Fiyat listesinde dana bıçak haftalık grafiği',async()=>{await p.got
   await k.screenshot({path:S+'/fiyat-grafik.png'})});
 await t('Gelir-gider raporu: özet, aylar, kategoriler, CSV',async()=>{await p.goto('http://localhost:5199/rapor?r=gelirgider');await p.getByRole('button',{name:'Son 3 ay'}).click();
   await p.getByRole('heading',{name:'Gelir-gider'}).waitFor();await kpi('Net').waitFor();await p.locator('.rp-tablo td',{hasText:'İşçilik'}).waitFor();
-  const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV indir'}).click()]);const yol=await dl.path();const m=fs.readFileSync(yol,'utf8');
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);const yol=await dl.path();const m=fs.readFileSync(yol,'utf8');
   if(!m.includes('Kategori')||!m.includes('İşçilik')||!m.includes('Otomatik'))throw new Error('csv içeriği');await p.screenshot({path:S+'/rapor-gg.png',fullPage:true})});
+await t('Excel indir: .xlsx dosyası (ZIP imzası, sayfa adı)',async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Excel indir'}).click()]);
+  if(!dl.suggestedFilename().endsWith('.xlsx'))throw new Error(dl.suggestedFilename());const buf=fs.readFileSync(await dl.path());
+  if(buf[0]!==0x50||buf[1]!==0x4b)throw new Error('zip değil');if(!buf.toString('latin1').includes('xl/worksheets/sheet1.xml'))throw new Error('sayfa yok');fs.copyFileSync(await dl.path(),S+'/gelirgider.xlsx')});
 await t('Kârlılık raporu: en çok / en az kazandıran 10 hayvan',async()=>{await p.getByRole('button',{name:'Kârlılık'}).click();await p.getByRole('heading',{name:'En çok kazandıran 10 hayvan'}).waitFor();
   await p.getByRole('heading',{name:'En az kazandıran 10 hayvan'}).waitFor();if(await p.locator('.rp-tablo').first().locator('tbody tr').count()!==10)throw new Error('10 satır yok');
   await p.screenshot({path:S+'/rapor-kar.png',fullPage:true})});
