@@ -1113,3 +1113,4 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
   /* Geniş ekranda genel bilgiler iki çift yan yana */
   .hd-ust+.kolonlar .kv{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);column-gap:18px}
 }
+.hd-gebe{display:flex;flex-direction:column;gap:6px;margin-top:12px}

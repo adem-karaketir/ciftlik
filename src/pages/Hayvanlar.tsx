@@ -20,6 +20,8 @@ import { Card, EmptyState, KV, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import { HayvanAsilari } from './Saglik';
 import { DogumFormu } from './DogumFormu';
+import { GebelikCubugu } from '../components/GebelikCubugu';
+import { gebelikIlerleme } from '../domain/ureme';
 import { KarlilikKarti } from '../components/KarlilikKarti';
 import type { Hayvan } from '../domain/types';
 
@@ -121,7 +123,8 @@ export function HayvanDetay() {
         </div>
       </div>
       <div className="hd-sag">
-      <div className="hero-info"><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi /></div>
+      <div className="hero-info"><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi />
+        {!a.cikis && a.ureme?.d === 'gebe' && <div className="hd-gebe" data-test="gebelik-cubugu"><small className="muted">Gebelik • tohumlama {fmtD(a.ureme.t)}{a.ureme.baba ? ` • ${a.ureme.baba}` : ''} • tahmini doğum <b>{fmtD(gebelikIlerleme(a.ureme.t).dogum)}</b></small><GebelikCubugu tohum={a.ureme.t} /></div>}</div>
 
       {aktif ? (
         <div className="islemler">

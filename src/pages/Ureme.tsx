@@ -10,7 +10,8 @@ import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { UREME_AYAR, kategori } from '../domain/hayvan';
 import { ertelemeBitisi } from '../domain/dogum';
-import { ayGun, buzagiDurumu, gebelikIlerleme, SUTTEN, uremeListeleri } from '../domain/ureme';
+import { Cubuk, GebelikCubugu } from '../components/GebelikCubugu';
+import { buzagiDurumu, gebelikIlerleme, SUTTEN, uremeListeleri } from '../domain/ureme';
 import { addDays, diffDays, fmtD, fmtDs, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
@@ -178,16 +179,6 @@ export function Ureme() {
 const BUZ_AD = { emziriliyor: 'Süt içiyor', azalt: 'Sütü azalt', zamani: 'Sütten kesme zamanı', gec: 'Sütten kesme gecikti', kesildi: 'Sütten kesildi' } as const;
 const BUZ_TON = { emziriliyor: 'neutral', azalt: 'info', zamani: 'warn', gec: 'danger', kesildi: 'ok' } as const;
 
-/** Süre çubuğu: kilometre taşları işaretli */
-function Cubuk({ oran, ton, taslar, toplam }: { oran: number; ton: 'ok' | 'warn' | 'danger'; taslar: { gun: number; ad: string }[]; toplam: number }) {
-  return (
-    <div className={`ur-cubuk ton-${ton}`} role="img" aria-label={`%${Math.round(Math.min(1, oran) * 100)} doldu`}>
-      <span className="ur-dolan" style={{ width: `${Math.min(100, Math.max(0, oran * 100))}%` }} />
-      {taslar.map((t) => <i key={t.ad} title={`${t.gun}. gün: ${t.ad}`} style={{ left: `${(t.gun / toplam) * 100}%` }} />)}
-    </div>
-  );
-}
-
 function GebelikSatiri({ a, tohum, baba }: { a: Hayvan; tohum: Date; baba?: string }) {
   const g = gebelikIlerleme(tohum);
   return (
@@ -195,8 +186,7 @@ function GebelikSatiri({ a, tohum, baba }: { a: Hayvan; tohum: Date; baba?: stri
       <Link to={'/hayvanlar/' + a.id} className="ur-hayvan"><img src={a.foto} alt="" /><span className="g1"><b>{etiket(a)}</b>
         <small>Tohumlama {fmtDs(tohum)}{baba ? ` • ${baba}` : ''} • doğum <b>{fmtD(g.dogum)}</b></small></span></Link>
       <span className="ur-dug">{g.kalanGun < 0 ? <Badge ton="danger">Doğum {-g.kalanGun} gün gecikti</Badge> : <Badge ton={g.ton === 'warn' ? 'warn' : 'ok'}>{g.gun}. gün</Badge>}</span>
-      <Cubuk oran={g.oran} ton={g.ton} taslar={g.taslar} toplam={g.toplam} />
-      <small className="ur-sure"><span>Dolan: <b>{ayGun(g.dolan)}</b> ({g.gun} gün)</span><span>Kalan: <b>{g.kalanGun < 0 ? '—' : ayGun(g.kalan)}</b> ({Math.max(0, g.kalanGun)} gün)</span></small>
+      <GebelikCubugu tohum={tohum} />
     </div>
   );
 }

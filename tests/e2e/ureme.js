@@ -37,4 +37,7 @@ await t('Taşma yok; bilgisayarda iki sütun',async()=>{await p.goto('http://loc
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w);
   await p.setViewportSize({width:1366,height:900});await p.waitForTimeout(300);await p.screenshot({path:S+'/ureme-masa.png'});
   if(await p.locator('.kolonlar > .kolon').count()!==2)throw new Error('iki sütun yok')});
+await t('Hayvan detayında gebelik çubuğu',async()=>{await p.setViewportSize({width:390,height:844});await p.getByRole('link',{name:'Hayvanlar'}).first().click();await p.getByText('Sarıkız').first().click();
+  const c=p.locator('[data-test=gebelik-cubugu]');await c.waitFor();if(!(await c.locator('.ur-cubuk').count()))throw new Error('çubuk yok');
+  const m=await c.textContent();if(!/Dolan:/.test(m)||!/Kalan:/.test(m))throw new Error('süre yazısı yok: '+m)});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();
