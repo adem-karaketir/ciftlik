@@ -1091,3 +1091,25 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .kar-net{font-size:26px;font-weight:700;margin:12px 0 4px}
 .kar-satir{grid-template-columns:minmax(0,1fr) auto !important}
 .rp-indir{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+/* Hayvan sayfası üst şeridi: bilgisayarda küçük fotoğraf + bilgiler + işlemler yan yana; kartlar iki sütun */
+.hd-ust{display:flex;flex-direction:column;gap:16px}
+.hd-sag{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:960px){
+  .hd-ust{display:grid;grid-template-columns:clamp(220px,24vw,320px) minmax(0,1fr);gap:20px;align-items:start;background:var(--surface);border-radius:18px;padding:14px;border:var(--bw) solid var(--line)}
+  .hd-ust .hd-foto{aspect-ratio:4/3;border-radius:14px}
+  .hd-ust .hero-info .k{font-size:24px}
+  .hd-ust .islemler{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .hd-ust .card{box-shadow:none}
+}
+@media (min-width:960px) and (max-width:1099px){
+  .hd-ust+.kolonlar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+  .hd-ust+.kolonlar .kolon{display:flex;flex-direction:column;gap:20px;min-width:0}
+}
+@media (min-width:960px){
+  .hd-ust .hd-foto{aspect-ratio:16/11}
+  .hd-ust+.kolonlar .kv div{padding:8px 0}
+}
+@media (min-width:1400px){
+  /* Geniş ekranda genel bilgiler iki çift yan yana */
+  .hd-ust+.kolonlar .kv{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);column-gap:18px}
+}

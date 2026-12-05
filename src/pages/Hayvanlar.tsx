@@ -111,9 +111,8 @@ export function HayvanDetay() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</h1>
         <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button></div>
-      <div className="kolonlar">
-      <div className="kolon">
-      <div className="hero-photo"><img src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} />
+      <div className="hd-ust">
+      <div className="hero-photo hd-foto"><img src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} />
         <div className="foto-dugmeler">
           <FotoDugmesi sinif="btn sm foto-btn" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
             sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />
@@ -121,6 +120,7 @@ export function HayvanDetay() {
             onClick={async () => { if (!window.confirm('Fotoğraf kaldırılsın mı?')) return; const e = await y.fotoKaldir(a.id); toast(e ?? 'Fotoğraf kaldırıldı'); }}><Trash2 aria-hidden /></button>}
         </div>
       </div>
+      <div className="hd-sag">
       <div className="hero-info"><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi /></div>
 
       {aktif ? (
@@ -137,8 +137,10 @@ export function HayvanDetay() {
           <button className="btn" style={{ marginTop: 12 }} onClick={() => setAcik('geri')}><RotateCcw aria-hidden />Arşivden geri al</button>
         </Card>
       )}
-
       </div>
+      </div>
+
+      <div className="kolonlar">
       <div className="kolon">
       <Card title="Genel bilgiler">
         <KV rows={[
@@ -163,6 +165,8 @@ export function HayvanDetay() {
         ))}</div> : <p className="muted">{a.isDemo && a.ureme ? 'Örnek hayvan: üreme durumu özet olarak tutuluyor.' : 'Henüz üreme kaydı yok.'}</p>}
       </Card>}
 
+      </div>
+      <div className="kolon">
       {a.cins === 'D' && k === 'İnek' && <HayvanSut a={a} veri={veri} />}
 
       <Card title="Tedaviler" icon={Syringe}>
