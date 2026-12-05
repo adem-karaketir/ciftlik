@@ -4,7 +4,9 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChartColumn, Download, Handshake, Heart, Milk, PawPrint, ShieldCheck, Wheat } from 'lucide-react';
+import { ChartColumn, Download, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
+import { aralikta, ggListesi, ggOzet } from '../domain/gelirGider';
+import { karlilikHesapla } from '../domain/karlilik';
 import { useVeri } from '../data/VeriContext';
 import { cariRaporu, envanterRaporu, hazirAralik, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
 import { kategori } from '../domain/hayvan';
@@ -16,7 +18,7 @@ import { SayfaBanner } from '../components/Foto';
 import { XYChart } from '../components/charts/XYChart';
 import type { Hayvan, KoopTur } from '../domain/types';
 
-type Tur = 'sut' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'yem';
+type Tur = 'sut' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
 const TUR_AD: Record<KoopTur, string> = { acilis: 'Açılış', sut: 'Süt alacağı', yem: 'Yem borcu', tahsil: 'Tahsilat', odeme: 'Ödeme', kesinti: 'Kesinti', mahsup: 'Mahsup' };
@@ -35,7 +37,7 @@ export function Rapor() {
   const T = today();
   const [sp, setSp] = useSearchParams();
   const finans = veri.isletme.rol !== 'personel';
-  const turlar: Tur[] = ['sut', 'hayvan', 'ureme', 'saglik', ...(finans ? (['cari'] as Tur[]) : []), 'yem'];
+  const turlar: Tur[] = ['sut', 'hayvan', 'ureme', 'saglik', ...(finans ? (['cari', 'gelirgider', 'karlilik'] as Tur[]) : []), 'yem'];
   const tur = (turlar.includes(sp.get('r') as Tur) ? sp.get('r') : 'sut') as Tur;
   const [hazir, setHazir] = useState<Hazir>('son_3_ay');
   const [ozel, setOzel] = useState<Aralik>(() => hazirAralik('bu_ay', T));
@@ -45,11 +47,11 @@ export function Rapor() {
 
   return (
     <>
-      <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, sağlık, cari ve yem raporları" />
+      <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, sağlık, cari, gelir-gider, kârlılık ve yem raporları" />
       <Card title="Rapor ve tarih aralığı" icon={ChartColumn}>
         <div className="rp-sec">
           <Segmented label="Rapor" value={tur} onChange={(r) => setSp(r === 'sut' ? {} : { r }, { replace: true })}
-            options={turlar.map((v) => ({ v, l: { sut: 'Süt', hayvan: 'Hayvan', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Cari', yem: 'Yem' }[v] }))} />
+            options={turlar.map((v) => ({ v, l: { sut: 'Süt', hayvan: 'Hayvan', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
           <div className="chips sar" role="group" aria-label="Tarih aralığı">
             {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
           </div>
@@ -65,6 +67,8 @@ export function Rapor() {
       {tur === 'ureme' && <UremeRaporu A={A} ad={ad} />}
       {tur === 'saglik' && <SaglikRaporu A={A} ad={ad} />}
       {tur === 'cari' && finans && <CariRaporu A={A} ad={ad} />}
+      {tur === 'gelirgider' && finans && <GelirGiderRaporu A={A} ad={ad} />}
+      {tur === 'karlilik' && finans && <KarlilikRaporu A={A} ad={ad} />}
       {tur === 'yem' && <YemRaporu A={A} ad={ad} />}
     </>
   );
@@ -183,5 +187,66 @@ function YemRaporu({ A, ad }: { A: Aralik; ad: string }) {
         : <p className="muted" style={{ margin: 0 }}>Yem kaydı yok.</p>}
       <small className="muted">Miktarlar kg'dır. Tüketim, rasyondan günlük düşülen ve elle girilen tüketimdir; yalnız uygulamada kayıtlı hareketler sayılır.</small>
     </Card>
+  );
+}
+
+/** Gelir-gider raporu (Bölüm 11.4; Sürüm 3.33): aylık gelir/gider/net, kategoriler, tüm kalemler CSV'de */
+function GelirGiderRaporu({ A, ad }: { A: Aralik; ad: string }) {
+  const { veri } = useVeri();
+  const L = useMemo(() => aralikta(ggListesi(veri), A.bas, A.bit), [veri, A]);
+  const oz = ggOzet(L);
+  const aylar: Date[] = [];
+  for (let m = new Date(A.bas.getFullYear(), A.bas.getMonth(), 1); m <= A.bit; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) aylar.push(m);
+  const ay = aylar.map((m) => ({ m, o: ggOzet(L.filter((s) => s.d.getFullYear() === m.getFullYear() && s.d.getMonth() === m.getMonth())) }));
+  const sutL = Object.entries(veri.sut).filter(([k, g]) => g && k >= isoD(A.bas) && k <= isoD(A.bit)).reduce((t, [, g]) => t + (g?.total ?? 0), 0);
+  const indir = () => csvIndir(`agrovia_gelir_gider_${ad}`, ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Hayvan', 'Alıcı / tedarikçi', 'Kaynak', 'Tutar (TL)'],
+    L.map((s) => { const h = s.hayvanId ? veri.hayvanlar.find((a) => a.id === s.hayvanId) : undefined;
+      return [s.d, s.tur === 'gelir' ? 'Gelir' : 'Gider', s.kategori, s.ac, h ? etiket(h) : '', s.tedarikci ?? '', s.otomatik ? 'Otomatik' : 'Elle', s.tur === 'gelir' ? s.tutar : -s.tutar]; }));
+  const yemGider = oz.giderK.find(([k]) => k === 'Yem')?.[1] ?? 0;
+  return (
+    <Card title="Gelir-gider" icon={Scale} right={<Indir onClick={indir} />}>
+      <Kpi rows={[['Gelir', tl(oz.gelir, 0)], ['Gider', tl(oz.gider, 0)], [`Net ${oz.net >= 0 ? 'kâr' : 'zarar'}`, <span style={{ color: oz.net >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{tl(oz.net, 0)}</span>],
+        ['Litre süt başına gider', sutL > 0 ? tl(oz.gider / sutL, 2) : '—'], ['Litre başına yem (alım)', sutL > 0 ? tl(yemGider / sutL, 2) : '—']]} />
+      {ay.length > 1 && <>
+        <XYChart etiket="Aylık gelir, gider ve net" xEtiketleri={ay.map((x) => x.m.toLocaleDateString('tr-TR', { month: 'short' }))} yBicim={(v) => (Math.abs(v) < 0.5 ? '0' : (v < 0 ? '−' : '') + '₺' + nf(Math.abs(v) / 1000) + ' bin')}
+          seriler={[{ ad: 'Gelir', renk: '--s-total', veri: ay.map((x) => x.o.gelir), tip: 'sutun' }, { ad: 'Gider', renk: '--s-calf', veri: ay.map((x) => -x.o.gider), tip: 'sutun' }, { ad: 'Net', renk: '--s-sold', veri: ay.map((x) => x.o.net), kalinlik: 3 }]}
+          ipucu={(i) => <><b>{ayAd(ay[i].m)}</b><br />Gelir: {tl(ay[i].o.gelir, 0)}<br />Gider: {tl(ay[i].o.gider, 0)}<br />Net: {tl(ay[i].o.net, 0)}</>} />
+        <div className="rp-tablo"><table className="sut-gecmis num"><thead><tr><th>Ay</th><th>Gelir</th><th>Gider</th><th>Net</th></tr></thead>
+          <tbody>{[...ay].reverse().map((x) => <tr key={isoD(x.m)}><td>{ayAd(x.m)}</td><td>{nf(x.o.gelir)}</td><td>{nf(x.o.gider)}</td><td><b style={{ color: x.o.net >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{nf(x.o.net)}</b></td></tr>)}</tbody></table></div>
+      </>}
+      <div className="rp-tablo"><table className="sut-gecmis num"><thead><tr><th>Kategori</th><th>Tür</th><th>Tutar</th><th>Pay</th></tr></thead>
+        <tbody>
+          {oz.gelirK.map(([k, v]) => <tr key={'g' + k}><td>{k}</td><td>Gelir</td><td>{nf(v)}</td><td>%{nf(oz.gelir ? (v / oz.gelir) * 100 : 0, 0)}</td></tr>)}
+          {oz.giderK.map(([k, v]) => <tr key={'c' + k}><td>{k}</td><td>Gider</td><td>{nf(v)}</td><td>%{nf(oz.gider ? (v / oz.gider) * 100 : 0, 0)}</td></tr>)}
+        </tbody></table></div>
+      <small className="muted">Tahakkuk esasına göredir: süt geliri teslimat günü, yem gideri alım günü yazılır (tüketim ayrıca gider sayılmaz). Kooperatif cari bakiyesi kâr değildir. Kayıt eklemek için <Link to="/finans?g=gg">Finans › Gelir-gider</Link>.</small>
+    </Card>
+  );
+}
+
+/** Hayvan başı kârlılık (Bölüm 11.5; Sürüm 3.33): en çok ve en az kazandıran 10 hayvan */
+function KarlilikRaporu({ A, ad }: { A: Aralik; ad: string }) {
+  const { veri } = useVeri();
+  const K = useMemo(() => karlilikHesapla(veri, A.bas, A.bit), [veri, A]);
+  const L = veri.hayvanlar.map((a) => ({ a, k: K.get(a.id)! })).filter((x) => x.k && (x.k.gun > 0 || x.k.kalemler.length)).sort((x, y) => y.k.net - x.k.net);
+  const top = (x: typeof L[number]) => x.k.kalemler;
+  const kalem = (x: typeof L[number], ad: string) => top(x).filter((k) => k.ad === ad).reduce((t, k) => t + k.tutar, 0);
+  const indir = () => csvIndir(`agrovia_karlilik_${ad}`, ['Küpe', 'İsim', 'Kategori', 'Durum', 'Gün', 'Süt geliri (TL)', 'Yem maliyeti (TL)', 'Diğer doğrudan (TL)', 'Gelir (TL)', 'Gider (TL)', 'Net (TL)'],
+    L.map((x) => { const sut = kalem(x, 'Süt geliri'), yem = kalem(x, 'Yem maliyeti');
+      return [x.a.kupe, x.a.isim, kategori(x.a), x.a.yasam, x.k.gun, sut, yem, x.k.net - sut - yem, x.k.gelir, x.k.gider, x.k.net]; }));
+  const satir = (x: typeof L[number]) => <tr key={x.a.id}><td><Link to={`/hayvanlar/${x.a.id}`}>{etiket(x.a)}</Link></td><td>{nf(x.k.gelir)}</td><td>{nf(x.k.gider)}</td><td><b style={{ color: x.k.net >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{nf(x.k.net)}</b></td></tr>;
+  const bas = <thead><tr><th>Hayvan</th><th>Gelir</th><th>Gider</th><th>Net</th></tr></thead>;
+  const toplam = L.reduce((t, x) => t + x.k.net, 0);
+  return (
+    <>
+      <Card title="En çok kazandıran 10 hayvan" icon={TrendingUp} right={<Indir onClick={indir} />}>
+        <Kpi rows={[['Hesaplanan hayvan', String(L.length)], ['Hayvanların toplam neti', tl(toplam, 0)]]} />
+        {L.length ? <div className="rp-tablo"><table className="sut-gecmis num">{bas}<tbody>{L.slice(0, 10).map(satir)}</tbody></table></div> : <p className="muted" style={{ margin: 0 }}>Bu aralıkta hesaplanacak kayıt yok.</p>}
+      </Card>
+      {L.length > 10 && <Card title="En az kazandıran 10 hayvan" icon={TrendingDown}>
+        <div className="rp-tablo"><table className="sut-gecmis num">{bas}<tbody>{L.slice(-10).reverse().map(satir)}</tbody></table></div>
+      </Card>}
+      <Note icon={Info}>Tahminidir. Süt geliri o gün sağmal olan ineklere (hayvan bazlı ölçüm varsa litre oranında) bölünür; yem maliyeti grubun güncel rasyonu × son alım fiyatı × gün. Uygulamada kaydın başladığı günden öncesi sayılmaz. Tohumlama, tedavi, alış, satış/kesim ve hayvana bağlı elle kayıtlar doğrudan yazılır. Hayvana bağlı olmayan genel giderler (işçilik, elektrik…) dağıtılmaz.</Note>
+    </>
   );
 }

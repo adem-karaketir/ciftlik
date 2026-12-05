@@ -24,4 +24,14 @@ await t('Yem raporu ve özel tarih aralığı',async()=>{await p.getByRole('butt
 await t('Fiyat listesinde dana bıçak haftalık grafiği',async()=>{await p.goto('http://localhost:5199/fiyat');const k=p.locator('.card',{hasText:'Dana bıçak'});
   await k.getByRole('img',{name:'Dana bıçak fiyat geçmişi'}).waitFor();await k.getByText('Son 26 hafta (UKON haftalık tablo)').waitFor();await p.locator('.card',{hasText:'Süt'}).first().getByRole('img',{name:/fiyat geçmişi/}).waitFor();
   await k.screenshot({path:S+'/fiyat-grafik.png'})});
+await t('Gelir-gider raporu: özet, aylar, kategoriler, CSV',async()=>{await p.goto('http://localhost:5199/rapor?r=gelirgider');await p.getByRole('button',{name:'Son 3 ay'}).click();
+  await p.getByRole('heading',{name:'Gelir-gider'}).waitFor();await kpi('Net').waitFor();await p.locator('.rp-tablo td',{hasText:'İşçilik'}).waitFor();
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV indir'}).click()]);const yol=await dl.path();const m=fs.readFileSync(yol,'utf8');
+  if(!m.includes('Kategori')||!m.includes('İşçilik')||!m.includes('Otomatik'))throw new Error('csv içeriği');await p.screenshot({path:S+'/rapor-gg.png',fullPage:true})});
+await t('Kârlılık raporu: en çok / en az kazandıran 10 hayvan',async()=>{await p.getByRole('button',{name:'Kârlılık'}).click();await p.getByRole('heading',{name:'En çok kazandıran 10 hayvan'}).waitFor();
+  await p.getByRole('heading',{name:'En az kazandıran 10 hayvan'}).waitFor();if(await p.locator('.rp-tablo').first().locator('tbody tr').count()!==10)throw new Error('10 satır yok');
+  await p.screenshot({path:S+'/rapor-kar.png',fullPage:true})});
+await t('Hayvan kartında maliyet ve kârlılık (Bu yıl / Yaşam boyu)',async()=>{await p.locator('.rp-tablo').first().locator('tbody tr a',{hasText:'Nazlı'}).click();
+  const k=p.locator('.card',{hasText:'Maliyet ve kârlılık'});await k.getByText('Süt geliri').waitFor();await k.getByText('Yem maliyeti').waitFor();
+  await k.getByRole('button',{name:'Yaşam boyu'}).click();await k.locator('.kar-net').waitFor();await k.screenshot({path:S+'/kar-kart.png'})});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

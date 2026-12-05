@@ -1087,3 +1087,6 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .gg-oto svg{width:13px;height:13px;flex:none}
 .gg-liste .grow{grid-template-columns:54px minmax(0,1fr) auto auto;gap:8px}
 .gg-liste .grow .g3{font-size:15px;white-space:nowrap}
+/* Kârlılık kartı (Sürüm 3.33) */
+.kar-net{font-size:26px;font-weight:700;margin:12px 0 4px}
+.kar-satir{grid-template-columns:minmax(0,1fr) auto !important}

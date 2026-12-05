@@ -20,6 +20,7 @@ import { Card, EmptyState, KV, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import { HayvanAsilari } from './Saglik';
 import { DogumFormu } from './DogumFormu';
+import { KarlilikKarti } from '../components/KarlilikKarti';
 import type { Hayvan } from '../domain/types';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
@@ -172,6 +173,8 @@ export function HayvanDetay() {
       </Card>
 
       {a.yasam === 'Aktif' && <HayvanAsilari a={a} />}
+
+      <KarlilikKarti a={a} />
 
       </div>
       </div>
