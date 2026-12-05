@@ -46,10 +46,10 @@ await t('Hayvan detayında gebelik çubuğu',async()=>{await p.setViewportSize({
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
 await t('Gebelik çubuğu görünümü seçilir ve saklanır',async()=>{const c=p.locator('[data-test=gebelik-cubugu]');
   for(const [ad,sec,n] of [['Çizgi ve tarih','.gc-et span',4],['Renkli dönemler','.gc-faz > div',4],['Sıradaki işler','.gc-cip',4]]){
-    await c.getByRole('button',{name:'Çubuk görünümünü seç'}).click();await p.getByRole('menuitemradio',{name:new RegExp(ad)}).click();
+    await c.getByRole('button',{name:'Çubuk görünümü seç'}).click();await p.getByRole('menuitemradio',{name:new RegExp(ad)}).click();
     if(await c.locator(sec).count()!==n)throw new Error(ad+' görünmedi')}
   await p.getByRole('link',{name:'Hayvanlar'}).first().click();await p.getByText('Sarıkız').first().click();await c.waitFor();
   if(await c.locator('.gc').getAttribute('data-gorunum')!=='etiket')throw new Error('seçim saklanmadı');
-  await c.getByRole('button',{name:'Çubuk görünümünü seç'}).click();await p.getByRole('menuitemradio',{name:/Numaralı noktalar/}).click();
+  await c.getByRole('button',{name:'Çubuk görünümü seç'}).click();await p.getByRole('menuitemradio',{name:/Numaralı noktalar/}).click();
   if(await c.locator('.gc-n').count()!==4)throw new Error('noktalara dönmedi')});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

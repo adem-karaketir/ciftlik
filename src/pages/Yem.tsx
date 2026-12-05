@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Check, ChevronRight, CircleAlert, ClipboardCheck, History, Info, Package, Pencil, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -6,8 +6,11 @@ import { useVeri } from '../data/VeriContext';
 import type { Veri } from '../data/kaynak';
 import { yemGrubu, type YemGrubu } from '../domain/hayvan';
 import { stokTahmini, type Seviye } from '../domain/stok';
+import { hareketListesi, minStokDurumu, rasyonOzeti, SAYIM_NEDEN, tedarikciOnerileri, type HareketFiltre, type HareketSatiri, type MinDurum } from '../domain/yemOzet';
+import { tercihYaz, useTercih } from '../lib/tercih';
+import { GorunumSecici } from '../components/GorunumSecici';
 import { fiyatTarihte } from '../domain/fiyat';
-import { fmtD, fmtDs, nf, tl, today } from '../lib/format';
+import { addDays, fmtD, fmtDs, nf, tl, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
 import { Badge, Card, EmptyState, Note, Segmented, type Ton } from '../components/ui';
@@ -54,6 +57,15 @@ export function Yem() {
   const [kart, setKart] = useState<YemT | 'yeni' | null>(null);
   const [rasyon, setRasyon] = useState<YemGrubu | null>(null);
   const [iptal, setIptal] = useState<YemHareket | null>(null);
+  const [hDetay, setHDetay] = useState<HareketSatiri | null>(null);
+  const [filtre, setFiltre] = useState<HareketFiltre>('hepsi');
+  const [fYem, setFYem] = useState('');
+  const [donem, setDonem] = useState('30');
+  const [adet, setAdet] = useState(15);
+  // Rasyon görünümü seçimi gelişmiş ayardır: kullanıcı Ayarlar'da açmadıysa "Otomatik" kullanılır, seçme düğmesi görünmez
+  const rSecim = useTercih<'acik' | 'kapali'>('rasyonSecim', 'kapali', ['acik', 'kapali']) === 'acik';
+  const rGorSecilen = useTercih<'oto' | 'kutu' | 'tablo'>('rasyonGorunum', 'oto', ['oto', 'kutu', 'tablo']);
+  const rGor = rSecim ? rGorSecilen : 'oto';
 
   useEffect(() => {
     if (sp.get('ekle') === '1') { if (yonetici) setAlim(''); setSp({}, { replace: true }); }
@@ -65,7 +77,16 @@ export function Yem() {
   const uyarilar = satirlar.filter(({ t }) => !t.yok && (t.seviye === 'Acil' || t.seviye === 'Kritik'));
   const bitenler = satirlar.filter(({ y }) => y.kg < 0);
   const ad = (id: string) => veri.yemler.find((y) => y.id === id)?.ad ?? 'Silinmiş yem';
-  const gunlukMaliyet = veri.yemler.reduce((t, y) => t + (gunluk[y.id] ?? 0) * y.ortKgFiyat, 0);
+  const ras = useMemo(() => rasyonOzeti(GRUPLAR, veri.rasyon, grupSayi, veri.yemler), [veri.rasyon, grupSayi, veri.yemler]);
+  // Otomatik tüketim satırları: veritabanından son 35 gün; örnek veride rasyondan üretilir
+  const tuketim = useMemo<YemHareket[]>(() => {
+    if (veri.yemTuketim) return veri.yemTuketim;
+    const T = today(), L: YemHareket[] = [];
+    for (let i = 1; i <= 14; i++) for (const [id, kg] of Object.entries(gunluk)) if (kg > 0) L.push({ id: `t${i}-${id}`, feedId: id, d: addDays(T, -i), tur: 'tuketim', kg: -kg, isDemo: true });
+    return L;
+  }, [veri.yemTuketim, gunluk]);
+  const hareketler = useMemo(() => hareketListesi([...veri.yemHareket, ...tuketim], filtre, fYem || undefined, donem === 'hepsi' ? undefined : addDays(today(), -Number(donem))),
+    [veri.yemHareket, tuketim, filtre, fYem, donem]);
 
   return (
     <>
@@ -74,56 +95,81 @@ export function Yem() {
 
       {uyarilar.length > 0 && <Note ton={uyarilar.some(({ t }) => !t.yok && t.seviye === 'Acil') ? 'danger' : 'warn'} icon={CircleAlert}>
         <b>Yem azalıyor: </b>{uyarilar.map(({ y, t }) => `${y.ad} (${t.yok ? '' : nf(Math.floor(t.kalanGun))} gün)`).join(', ')}. Sipariş vermeyi unutmayın.</Note>}
+      {(() => { const alt = veri.yemler.filter((y) => { const m = minStokDurumu(y, gunluk[y.id] ?? 0); return m.tanimli && m.altinda; });
+        return alt.length > 0 && <Note ton="danger" icon={CircleAlert}><b>En az stoğun altında: </b>{alt.map((y) => y.ad).join(', ')}.</Note>; })()}
       {bitenler.length > 0 && <Note ton="warn" icon={Info}>{bitenler.map(({ y }) => y.ad).join(', ')} stoğu hesapta eksiye düştü. Girilmemiş alım olabilir; stoğu sayıp düzeltin.</Note>}
 
       <div className="kolonlar">
       <div className="kolon">
       <Card title="Stok" icon={Package} right={yonetici ? <button className="linkbtn" onClick={() => setKart('yeni')}><Plus aria-hidden />Yem ekle</button> : undefined}>
         {veri.yemler.length ? (
-          <div className="glist">
-            {satirlar.map(({ y, t }) => (
+          <div className="glist stok-liste">
+            {satirlar.map(({ y, t }) => { const m = minStokDurumu(y, gunluk[y.id] ?? 0); return (
               <button key={y.id} className="grow" onClick={() => setDetay(y.id)} aria-label={`${y.ad} ayrıntıları`}>
                 <span className="g1"><b>{y.ad}</b><small>{t.yok ? 'Rasyonda yok' : `Günde ${kgS(t.gunluk)} kg`}</small></span>
                 <span className="g2 num stok-kg"><b>{kgS(Math.max(0, y.kg))} kg</b><small>{y.torbaKg ? `${nf(Math.max(0, y.kg) / y.torbaKg, 1)} torba` : y.balyaKg ? `${nf(Math.max(0, y.kg) / y.balyaKg)} balya` : y.grup}</small></span>
-                <span className="g3">{t.yok ? <Badge>—</Badge> : <Badge ton={SEVIYE_TON[t.seviye]}>{nf(Math.floor(t.kalanGun))} gün</Badge>}</span>
+                <span className="g3">{t.yok ? <Badge ton={m.tanimli && m.altinda ? 'danger' : undefined}>—</Badge> : <Badge ton={m.tanimli && m.altinda ? 'danger' : SEVIYE_TON[t.seviye]}>{nf(Math.floor(t.kalanGun))} gün</Badge>}</span>
                 <ChevronRight aria-hidden className="chev" />
+                <MinSatiri m={m} />
               </button>
-            ))}
+            ); })}
           </div>
         ) : <EmptyState icon={Wheat} title="Henüz yem yok" text="Kullandığınız yemleri ekleyin; alım ve rasyonla stok kendiliğinden takip edilir."
             action={yonetici ? <button className="btn primary" onClick={() => setKart('yeni')}><Plus aria-hidden />Yem ekle</button> : undefined} />}
         <span className="muted" style={{ display: 'block', marginTop: 8 }}>Stok her gün rasyona göre kendiliğinden düşer. Kalan gün: stok ÷ günlük tüketim.</span>
       </Card>
 
-      <Card title="Son yem hareketleri" icon={History} className="mob-2">
-        {veri.yemHareket.length ? (
-          <div className="glist">
-            {veri.yemHareket.slice(0, 15).map((h) => (
-              <div key={h.id} className={`grow statik ${h.iptal ? 'iptal' : ''}`}>
-                <span className="g1"><b>{h.tersId ? 'İptal' : TUR_AD[h.tur]}</b><small className="num">{fmtDs(h.d)}</small></span>
-                <span className="g2"><b>{ad(h.feedId)}</b><small className="num">{h.kg > 0 ? '+' : '−'}{kgS(Math.abs(h.kg))} kg{h.torba ? ` • ${nf(Math.abs(h.torba), 1)} torba` : ''}{h.tedarikci ? ` • ${h.tedarikci}` : ''}{h.iptal ? ' • iptal edildi' : ''}</small></span>
-                <span className="g3 num">{yonetici && h.torba && h.torbaFiyat ? tl(h.torba * h.torbaFiyat, 0) : ''}</span>
-                {yonetici && !h.isDemo && !h.iptal && !h.tersId && h.tur !== 'tuketim'
-                  ? <button className="icon-btn kucuk" aria-label={`${fmtD(h.d)} ${ad(h.feedId)} kaydını iptal et`} onClick={() => setIptal(h)}><Undo2 aria-hidden /></button> : <span />}
-              </div>
-            ))}
+      <Card title="Yem hareketleri" icon={History} className="mob-2">
+        <div className="yh-filtre">
+          <Segmented label="Hareket türü" value={filtre} onChange={(v) => { setFiltre(v); setAdet(15); }}
+            options={[{ v: 'hepsi', l: 'Tümü' }, { v: 'alim', l: 'Alım' }, { v: 'tuketim', l: 'Tüketim' }, { v: 'sayim', l: 'Sayım' }, { v: 'fire', l: 'Fire / iade' }]} />
+          <div className="grid2">
+            <select className="inp" aria-label="Yem" value={fYem} onChange={(e) => { setFYem(e.target.value); setAdet(15); }}>
+              <option value="">Bütün yemler</option>{veri.yemler.map((y) => <option key={y.id} value={y.id}>{y.ad}</option>)}
+            </select>
+            <select className="inp" aria-label="Dönem" value={donem} onChange={(e) => { setDonem(e.target.value); setAdet(15); }}>
+              <option value="7">Son 7 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option><option value="hepsi">Hepsi</option>
+            </select>
           </div>
-        ) : <EmptyState icon={History} title="Henüz alım yok" text="Yem aldığınızda ya da stok saydığınızda burada görünür." />}
+        </div>
+        {hareketler.length ? (
+          <div className="glist yh-liste">
+            {hareketler.slice(0, adet).map((x) => x.tip === 'tuketim' ? (
+              <button key={'t' + x.d.getTime()} className="grow" onClick={() => setHDetay(x)} aria-label={`${fmtD(x.d)} tüketim ayrıntısı`}>
+                <span className="g1"><b>Tüketim</b><small className="num">{fmtDs(x.d)}</small></span>
+                <span className="g2"><b>{x.kalemler.length === 1 ? ad(x.kalemler[0].feedId) : `${x.kalemler.length} yem`} • <span className="num">{kgS(x.kg)} kg</span></b><small>Otomatik (rasyona göre)</small></span>
+                <span /><ChevronRight aria-hidden className="chev" />
+              </button>
+            ) : (() => { const h = x.h; return (
+              <div key={h.id} className={`grow yh-tek ${h.iptal ? 'iptal' : ''}`}>
+                <button className="yh-ac" onClick={() => setHDetay(x)} aria-label={`${fmtD(h.d)} ${ad(h.feedId)} ayrıntısı`}>
+                  <span className={`g1 yh-${h.tur}`}><b>{h.tersId ? 'İptal' : TUR_AD[h.tur]}</b><small className="num">{fmtDs(h.d)}</small></span>
+                  <span className="g2"><b>{ad(h.feedId)}</b><small className="num">{h.kg > 0 ? '+' : '−'}{kgS(Math.abs(h.kg))} kg{h.torba ? ` • ${nf(Math.abs(h.torba), 1)} torba` : ''}{h.tedarikci ? ` • ${h.tedarikci === 'Diğer' ? 'Başka yerden' : h.tedarikci}` : h.not && h.tur !== 'alim' ? ` • ${h.not}` : ''}</small></span>
+                  <span className="g3 num">{yonetici && h.torba && h.torbaFiyat ? tl(h.torba * h.torbaFiyat, 0) : yonetici && h.kgFiyat ? tl(Math.abs(h.kg) * h.kgFiyat, 0) : ''}</span>
+                </button>
+                {yonetici && !h.isDemo && !h.iptal && !h.tersId
+                  ? <button className="icon-btn kucuk" aria-label={`${fmtD(h.d)} ${ad(h.feedId)} kaydını iptal et`} onClick={() => setIptal(h)}><Undo2 aria-hidden /></button> : <span />}
+              </div>); })())}
+            {hareketler.length > adet && <button className="linkbtn yh-daha" onClick={() => setAdet(adet + 20)}>Daha fazla göster ({hareketler.length - adet} kayıt daha)</button>}
+          </div>
+        ) : <EmptyState icon={History} title={veri.yemHareket.length || tuketim.length ? 'Bu seçimde hareket yok' : 'Henüz alım yok'} text="Yem aldığınızda ya da stok saydığınızda burada görünür." />}
       </Card>
       </div>
 
       <div className="kolon">
-      <Card title="Rasyon (kg / baş / gün)" icon={Utensils} className="mob-1">
-        <div className="glist">
-          {GRUPLAR.map((g) => {
-            const r = veri.rasyon[g] ?? {}, kalemler = Object.entries(r).filter(([, kg]) => kg > 0);
-            const toplam = kalemler.reduce((t, [, kg]) => t + kg, 0);
+      <Card title="Rasyon (kg / baş / gün)" icon={Utensils} className={`mob-1 rg-${rGor}`} right={rSecim && <GorunumSecici etiket="Rasyon görünümü" deger={rGor} onSec={(v) => void tercihYaz('rasyonGorunum', v)}
+          secenekler={[{ id: 'oto', ad: 'Otomatik', ac: 'Bilgisayarda tablo, telefonda kutular' }, { id: 'kutu', ad: 'Kutular', ac: 'Her grup ayrı kutu, maliyet ve kaba/kesif çubuğu' }, { id: 'tablo', ad: 'Tablo', ac: 'Bütün gruplar tek tabloda (geniş ekran için)' }]} />}>
+        <div className="glist ras-kutular">
+          {ras.satirlar.map((r) => {
+            const g = r.grup as YemGrubu;
             const Kap = yonetici ? 'button' : 'div';
             return (
-              <Kap key={g} className={`grow ${yonetici ? '' : 'statik'}`} onClick={yonetici ? () => setRasyon(g) : undefined} aria-label={yonetici ? `${g} rasyonunu düzenle` : undefined}>
-                <span className="g1"><b>{g}</b><small className="num">{grupSayi[g]} baş</small></span>
-                <span className="g2">{kalemler.length
-                  ? <><b className="num">{kgS(toplam)} kg/baş</b><small>{kalemler.map(([id, kg]) => `${ad(id)} ${kgS(kg)}`).join(' • ')}</small></>
+              <Kap key={g} className={`grow ras-grow ${yonetici ? '' : 'statik'}`} onClick={yonetici ? () => setRasyon(g) : undefined} aria-label={yonetici ? `${g} rasyonunu düzenle` : undefined}>
+                <span className="g1"><b>{g}</b><small className="num">{r.bas} baş</small></span>
+                <span className="g2">{r.kalemler.length
+                  ? <><b className="num">{kgS(r.kgBas)} kg/baş</b><small>{r.kalemler.map(([id, kg]) => `${ad(id)} ${kgS(kg)}`).join(' • ')}</small>
+                    <small className="ras-mal num">Günde <b>{kgS(r.kgGun)} kg</b>{yonetici && r.tlBas > 0 && <> • baş başı <b>{tl(r.tlBas, 0)}</b> • grup <b>{tl(r.tlGun, 0)}/gün</b></>}</small>
+                    {r.kesif + r.kaba > 0 && <KabaKesif kesif={r.kesif} kaba={r.kaba} />}</>
                   : <span className="eksik">Rasyon yok{yonetici ? ' • Gir' : ''}</span>}</span>
                 <span />
                 {yonetici ? <ChevronRight aria-hidden className="chev" /> : <span />}
@@ -131,7 +177,23 @@ export function Yem() {
             );
           })}
         </div>
-        {yonetici && gunlukMaliyet > 0 && <div className="ozet num" style={{ marginTop: 10 }}><div><span>Günlük yem maliyeti (tahmini)</span><b>{tl(gunlukMaliyet, 0)}</b></div></div>}
+        <div className="ras-tablo-k">
+          <table className="ras-tablo">
+            <thead><tr><th>Grup</th><th className="r">Baş</th><th className="r">kg/baş</th><th className="r">Günde kg</th>{yonetici && <><th className="r">₺/baş</th><th className="r">₺/gün</th></>}<th>Kesif / kaba</th></tr></thead>
+            <tbody>{ras.satirlar.map((r) => <tr key={r.grup} className={yonetici ? 'tikla' : ''} onClick={yonetici ? () => setRasyon(r.grup as YemGrubu) : undefined}>
+              <td><b>{r.grup}</b>{!r.kalemler.length && <small className="eksik"> rasyon yok</small>}</td><td className="r num">{r.bas}</td><td className="r num">{r.kalemler.length ? kgS(r.kgBas) : '—'}</td><td className="r num">{kgS(r.kgGun)}</td>
+              {yonetici && <><td className="r num">{r.tlBas ? nf(r.tlBas, 0) : '—'}</td><td className="r num"><b>{r.tlGun ? nf(r.tlGun, 0) : '—'}</b></td></>}
+              <td>{r.kesif + r.kaba > 0 ? <KabaKesif kesif={r.kesif} kaba={r.kaba} kisa /> : <span className="muted">—</span>}</td></tr>)}
+              <tr className="toplam"><td><b>Toplam</b></td><td className="r num"><b>{ras.bas}</b></td><td /><td className="r num"><b>{kgS(ras.kgGun)}</b></td>{yonetici && <><td /><td className="r num"><b>{tl(ras.tlGun, 0)}</b></td></>}<td /></tr>
+            </tbody>
+          </table>
+          {yonetici && <small className="muted">Satıra tıklayınca o grubun rasyonu düzenlenir.</small>}
+        </div>
+        <div className="ozet num ras-toplam" style={{ marginTop: 10 }}>
+          <div><span>Günlük toplam yem</span><b>{kgS(ras.kgGun)} kg</b></div>
+          {yonetici && ras.tlGun > 0 && <><div><span>Günlük yem maliyeti (tahmini)</span><b>{tl(ras.tlGun, 0)}</b></div><div><span>30 günlük maliyet</span><b>{tl(ras.tl30, 0)}</b></div></>}
+        </div>
+        <small className="muted">Kesif: süt, besi ve buzağı yemi. Kaba: saman, silaj, kuru ot / yonca. Oranlar verilen kg'a (yaş ağırlık) göredir; maliyet son alım fiyatlarından hesaplanır.</small>
       </Card>
       </div>
       </div>
@@ -143,7 +205,59 @@ export function Yem() {
       {kart && <YemKartFormu y={kart === 'yeni' ? undefined : kart} kapat={() => setKart(null)} />}
       {rasyon && <RasyonFormu grup={rasyon} adet={grupSayi[rasyon]} kapat={() => setRasyon(null)} />}
       {iptal && <IptalOnay h={iptal} ad={ad(iptal.feedId)} kapat={() => setIptal(null)} />}
+      {hDetay && <HareketDetay x={hDetay} ad={ad} yonetici={yonetici} kapat={() => setHDetay(null)} iptalEt={(h) => { setHDetay(null); setIptal(h); }} />}
     </>
+  );
+}
+
+/** Stok satırında en az stok bilgisi */
+function MinSatiri({ m }: { m: MinDurum }) {
+  if (!m.tanimli) return null;
+  if (m.altinda) return <small className="min-uyari alt">En az {kgS(m.min)} kg — {kgS(m.eksik)} kg eksik</small>;
+  if (m.gunSonra != null && m.gunSonra <= 7) return <small className="min-uyari yakin">En az {kgS(m.min)} kg — {m.gunSonra === 0 ? 'bugün' : `${m.gunSonra} gün sonra`} iner</small>;
+  return null;
+}
+
+/** Kaba / kesif oran çubuğu */
+function KabaKesif({ kesif, kaba, kisa }: { kesif: number; kaba: number; kisa?: boolean }) {
+  const k = Math.round(kesif * 100), b = 100 - k;
+  return (
+    <span className={`kk ${kisa ? 'kisa' : ''}`} role="img" aria-label={`Kesif yüzde ${k}, kaba yüzde ${b}`}>
+      <span className="kk-cubuk"><span className="kk-kesif" style={{ width: `${kesif * 100}%` }} /><span className="kk-kaba" style={{ width: `${kaba * 100}%` }} /></span>
+      <small className="kk-yazi"><span>Kesif %{k}</span><span>Kaba %{b}</span></small>
+    </span>
+  );
+}
+
+/** Hareket ayrıntısı: tek kayıt ya da bir günün tüketim kalemleri */
+function HareketDetay({ x, ad, yonetici, kapat, iptalEt }: { x: HareketSatiri; ad: (id: string) => string; yonetici: boolean; kapat: () => void; iptalEt: (h: YemHareket) => void }) {
+  if (x.tip === 'tuketim') return (
+    <BottomSheet open title={`Tüketim • ${fmtD(x.d)}`} onClose={kapat}>
+      <div className="form">
+        <div className="kv">{[...x.kalemler].sort((a, b) => a.kg - b.kg).map((h) => <Fragment key={h.id}><div>{ad(h.feedId)}</div><div className="num">{kgS(Math.abs(h.kg))} kg</div></Fragment>)}
+          <div><b>Toplam</b></div><div className="num"><b>{kgS(x.kg)} kg</b></div></div>
+        <Note icon={Info}>Bu tüketim, o günkü rasyon × gruptaki hayvan sayısına göre stoktan kendiliğinden düşüldü. Gerçek stok farklıysa yemi açıp "Stok say" ile düzeltin.</Note>
+      </div>
+    </BottomSheet>
+  );
+  const h = x.h;
+  const tutar = h.torba && h.torbaFiyat ? h.torba * h.torbaFiyat : h.kgFiyat ? Math.abs(h.kg) * h.kgFiyat : 0;
+  const satir: [string, string][] = [['Yem', ad(h.feedId)], ['Miktar', `${h.kg > 0 ? '+' : '−'}${kgS(Math.abs(h.kg))} kg${h.torba ? ` (${nf(Math.abs(h.torba), 1)} torba)` : ''}`]];
+  if (yonetici && h.torbaFiyat) satir.push(['Torba fiyatı', tl(h.torbaFiyat, 0)]);
+  if (yonetici && h.kgFiyat && !h.torbaFiyat) satir.push(['Kg fiyatı', tl(h.kgFiyat, 2)]);
+  if (yonetici && tutar) satir.push(['Toplam', tl(tutar, 0)]);
+  if (h.tedarikci) satir.push(['Nereden', h.tedarikci === 'Kooperatif' ? 'Kooperatif (cariye yazıldı)' : h.tedarikci === 'Diğer' ? 'Başka yerden' : h.tedarikci]);
+  if (h.not) satir.push([h.tur === 'duzeltme' ? 'Neden / not' : 'Not', h.not]);
+  if (h.zaman) satir.push(['Girildiği an', h.zaman.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })]);
+  return (
+    <BottomSheet open title={`${h.tersId ? 'İptal' : TUR_AD[h.tur]} • ${fmtD(h.d)}`} onClose={kapat}>
+      <div className="form">
+        <div className="kv">{satir.map(([k, v]) => <Fragment key={k}><div>{k}</div><div>{v}</div></Fragment>)}</div>
+        {h.iptal && <Note icon={Info}>Bu kayıt iptal edildi; stok ve cari geri alındı.</Note>}
+        {yonetici && h.tur === 'alim' && !h.iptal && !h.tersId && <small className="muted">Bu alım Gelir-gider'de "Yem" gideri olarak görünür.</small>}
+        {yonetici && !h.isDemo && !h.iptal && !h.tersId && h.tur !== 'tuketim' && <button className="btn block" style={{ color: 'var(--danger)' }} onClick={() => iptalEt(h)}><Undo2 aria-hidden />Bu kaydı iptal et</button>}
+      </div>
+    </BottomSheet>
   );
 }
 
@@ -156,6 +270,7 @@ function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: number; ka
   const t = stokTahmini(Math.max(0, y.kg), gunluk);
   const fiyat = y.fiyatKod ? fiyatTarihte(veri.fiyatlar[y.fiyatKod], today()) : null;
   const hareket = veri.yemHareket.filter((h) => h.feedId === id).slice(0, 6);
+  const m = minStokDurumu(y, gunluk);
   return (
     <BottomSheet open title={y.ad} onClose={kapat}>
       <div className="form">
@@ -167,7 +282,12 @@ function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: number; ka
             <div><span>Kalan</span><b>{nf(Math.floor(t.kalanGun))} gün • {fmtD(t.bitis)}</b></div>
           </>}
           {yonetici && fiyat != null && <div><span>Liste fiyatı</span><b>{tl(fiyat, 0)} / torba</b></div>}
+          {m.tanimli && <div><span>En az stok</span><b className={m.altinda ? 'neg' : undefined}>{kgTorba(m.min, y)}</b></div>}
         </div>
+        {m.tanimli && <div className="min-cubuk" role="img" aria-label={`Stok ${kgS(Math.max(0, y.kg))} kg, en az ${kgS(m.min)} kg`}>
+          <span className={m.altinda ? 'alt' : ''} style={{ width: `${Math.min(100, (Math.max(0, y.kg) / (m.min * 2)) * 100)}%` }} /><i style={{ left: '50%' }} />
+          <small><span>0</span><span>en az {kgS(m.min)} kg</span><span>{kgS(m.min * 2)} kg</span></small></div>}
+        {m.tanimli && m.altinda && <Note ton="danger" icon={CircleAlert}><b>En az stoğun altında.</b> Sınıra çıkmak için en az <b className="num">{kgTorba(m.eksik, y)}</b> gerekir.</Note>}
         {t.yok ? <Note icon={Info}>Bu yem hiçbir grubun rasyonunda yok, stok kendiliğinden düşmez.</Note>
           : <Note ton={t.seviye === 'Yeterli' ? 'info' : t.seviye === 'Acil' ? 'danger' : 'warn'} icon={t.seviye === 'Yeterli' ? Check : CircleAlert}>
               <b>{t.seviye}.</b> {t.oneriKg > 0 ? <>30 günlük stok için yaklaşık <b className="num">{kgTorba(t.oneriKg, y)}</b> almanız önerilir.</> : 'Önümüzdeki 30 gün için yeterli.'}</Note>}
@@ -200,46 +320,55 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
   const [feedId, setFeedId] = useState(feedId0 || veri.yemler[0]?.id || '');
   const y = veri.yemler.find((x) => x.id === feedId);
   const [tarih, setTarih] = useState(today());
-  const torbali = !!y?.torbaKg;
-  const [birim, setBirim] = useState<'torba' | 'kg'>(torbali ? 'torba' : 'kg');
+  const torbali = !!y?.torbaKg, balyali = !y?.torbaKg && !!y?.balyaKg;
+  const ilkBirim = (yy?: YemT): 'torba' | 'balya' | 'kg' => (yy?.torbaKg ? 'torba' : yy?.balyaKg ? 'balya' : 'kg');
+  const [birim, setBirim] = useState<'torba' | 'balya' | 'kg'>(ilkBirim(y));
   const [miktar, setMiktar] = useState('');
   const listeFiyat = y?.fiyatKod ? fiyatTarihte(veri.fiyatlar[y.fiyatKod], tarih) : null;
   const fiyatOneri = (yy?: YemT, b = birim) => {
     if (!yy) return '';
     const lf = yy.fiyatKod ? fiyatTarihte(veri.fiyatlar[yy.fiyatKod], tarih) : null;
     if (b === 'torba') return lf ? yaz(lf, 2) : yy.ortKgFiyat && yy.torbaKg ? yaz(Math.round(yy.ortKgFiyat * yy.torbaKg), 2) : '';
+    if (b === 'balya') return yy.ortKgFiyat && yy.balyaKg ? yaz(Math.round(yy.ortKgFiyat * yy.balyaKg), 2) : '';
     return yy.ortKgFiyat ? yaz(yy.ortKgFiyat, 2) : '';
   };
   const [fiyat, setFiyat] = useState(() => fiyatOneri(y));
   const [tedarikci, setTedarikci] = useState<'Kooperatif' | 'Diğer'>(y?.fiyatKod ? 'Kooperatif' : 'Diğer');
   const [listeyeYaz, setListeyeYaz] = useState(true);
   const [not, setNot] = useState('');
+  const [bayi, setBayi] = useState('');
+  const [fis, setFis] = useState('');
+  const oneriler = useMemo(() => tedarikciOnerileri(veri.yemHareket), [veri.yemHareket]);
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
   const [k, setK] = useState(false);
 
   const yemSec = (id: string) => {
     const yy = veri.yemler.find((x) => x.id === id);
-    const b = yy?.torbaKg ? 'torba' : 'kg';
+    const b = ilkBirim(yy);
     setFeedId(id); setBirim(b); setFiyat(fiyatOneri(yy, b)); setTedarikci(yy?.fiyatKod ? 'Kooperatif' : 'Diğer'); setHatalar({});
   };
   const m = sayi(miktar, NaN), f = sayi(fiyat, NaN);
-  const kg = birim === 'torba' && y?.torbaKg ? m * y.torbaKg : m;
+  const kg = birim === 'torba' && y?.torbaKg ? m * y.torbaKg : birim === 'balya' && y?.balyaKg ? m * y.balyaKg : m;
   const tutar = !Number.isNaN(m) && !Number.isNaN(f) ? m * f : 0;
   const fiyatFarkli = birim === 'torba' && !!y?.fiyatKod && !Number.isNaN(f) && f > 0 && f !== listeFiyat;
 
   const kaydet = async () => {
     const h: Record<string, string> = {};
     if (!y) h.yem = 'Yem seçin.';
-    if (Number.isNaN(m) || m <= 0) h.miktar = birim === 'torba' ? 'Kaç torba aldığınızı girin.' : 'Alınan miktarı kg olarak girin.';
+    if (Number.isNaN(m) || m <= 0) h.miktar = birim === 'torba' ? 'Kaç torba aldığınızı girin.' : birim === 'balya' ? 'Kaç balya aldığınızı girin.' : 'Alınan miktarı kg olarak girin.';
     if (fiyat.trim() && (Number.isNaN(f) || f <= 0)) h.fiyat = 'Geçerli bir fiyat girin.';
     if (tedarikci === 'Kooperatif' && !(f > 0)) h.fiyat = 'Kooperatif alımında fiyat gerekli (cariye borç yazılacak).';
     if (birim === 'torba' && f > 20000) h.fiyat = 'Torba fiyatı çok yüksek görünüyor.';
     if (birim === 'kg' && f > 500) h.fiyat = 'Fiyat ₺/kg olarak girilmeli.';
+    if (birim === 'balya' && f > 20000) h.fiyat = 'Balya fiyatı çok yüksek görünüyor.';
+    if (bayi.trim().length > 120) h.bayi = 'Ad en fazla 120 karakter olabilir.';
     setHatalar(h);
     if (Object.keys(h).length || !y) return;
     setK(true);
     const e = await w.yemAlim({ feedId, tarih, kg, torba: birim === 'torba' ? m : undefined, torbaFiyat: birim === 'torba' && f > 0 ? f : undefined,
-      kgFiyat: birim === 'kg' && f > 0 ? f : undefined, tedarikci, not, fiyatListesine: fiyatFarkli && listeyeYaz });
+      kgFiyat: birim === 'kg' && f > 0 ? f : birim === 'balya' && f > 0 && y.balyaKg ? f / y.balyaKg : undefined,
+      tedarikci: tedarikci === 'Diğer' && bayi.trim() ? bayi.trim().replace(/\s+/g, ' ') : tedarikci,
+      not: [fis.trim() ? `Fiş/fatura no: ${fis.trim()}` : '', birim === 'balya' ? `${nf(m)} balya` : '', not.trim()].filter(Boolean).join(' • '), fiyatListesine: fiyatFarkli && listeyeYaz });
     setK(false);
     if (e) { setHatalar({ genel: e }); return; }
     toast(`${y.ad}: +${kgS(kg)} kg stoğa eklendi${tedarikci === 'Kooperatif' && veri.isletme.rol !== 'personel' ? `, cariye −${tl(tutar, 0)}` : ''}`);
@@ -259,12 +388,18 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
         </Alan>
         <TarihAlani etiket="Alım tarihi" deger={tarih} onChange={setTarih} />
         {torbali && <Segmented big label="Birim" value={birim} onChange={(b) => { setBirim(b); setFiyat(fiyatOneri(y, b)); }} options={[{ v: 'torba', l: `Torba (${nf(y!.torbaKg!)} kg)` }, { v: 'kg', l: 'Kilogram' }]} />}
+        {balyali && <Segmented big label="Birim" value={birim} onChange={(b) => { setBirim(b); setFiyat(fiyatOneri(y, b)); }} options={[{ v: 'balya', l: `Balya (≈${nf(y!.balyaKg!)} kg)` }, { v: 'kg', l: 'Kilogram' }]} />}
         <div className="grid2">
-          <SayiAlani etiket={birim === 'torba' ? 'Torba sayısı' : 'Miktar'} birim={birim === 'torba' ? 'torba' : 'kg'} deger={miktar} onChange={setMiktar} hata={hatalar.miktar} otomatikOdak />
-          <SayiAlani etiket={birim === 'torba' ? 'Torba fiyatı' : 'Kg fiyatı'} birim={birim === 'torba' ? '₺/torba' : '₺/kg'} deger={fiyat} onChange={setFiyat} hata={hatalar.fiyat}
+          <SayiAlani etiket={birim === 'torba' ? 'Torba sayısı' : birim === 'balya' ? 'Balya sayısı' : 'Miktar'} birim={birim === 'kg' ? 'kg' : birim} deger={miktar} onChange={setMiktar} hata={hatalar.miktar} otomatikOdak />
+          <SayiAlani etiket={birim === 'torba' ? 'Torba fiyatı' : birim === 'balya' ? 'Balya fiyatı' : 'Kg fiyatı'} birim={`₺/${birim}`} deger={fiyat} onChange={setFiyat} hata={hatalar.fiyat}
             ipucu={birim === 'torba' && listeFiyat ? `Listede ₺${nf(listeFiyat, 0)}` : undefined} />
         </div>
         <Segmented big label="Nereden alındı" value={tedarikci} onChange={setTedarikci} options={[{ v: 'Kooperatif', l: 'Kooperatiften' }, { v: 'Diğer', l: 'Başka yerden' }]} />
+        {tedarikci === 'Diğer' && <>
+          <MetinAlani etiket="Tedarikçi / bayi adı (isteğe bağlı)" deger={bayi} onChange={setBayi} hata={hatalar.bayi} yerTutucu="Ör. Yılmaz Yem" />
+          {oneriler.length > 0 && <div className="cipler" aria-label="Önceki tedarikçiler">{oneriler.map((o) => <button key={o} type="button" className={`cip ${bayi === o ? 'on' : ''}`} onClick={() => setBayi(o)}>{o}</button>)}</div>}
+        </>}
+        <MetinAlani etiket="Fiş / fatura no (isteğe bağlı)" deger={fis} onChange={setFis} yerTutucu="Ör. A-1042" />
         {fiyatFarkli && <Anahtar etiket="Fiyat listesini bu fiyatla güncelle" alt={`${y!.ad} torba fiyatı ${fmtDs(tarih)} itibarıyla ₺${nf(f, 0)} olur`} acik={listeyeYaz} onChange={setListeyeYaz} />}
         <div className="ozet num" aria-live="polite">
           <div><span>Stoğa girecek</span><b>{Number.isNaN(kg) ? '—' : `${kgS(kg)} kg`}</b></div>
@@ -287,13 +422,17 @@ function SayimFormu({ id, kapat }: { id: string; kapat: () => void }) {
   const y = veri.yemler.find((x) => x.id === id)!;
   const [birim, setBirim] = useState<'torba' | 'kg'>(y.torbaKg ? 'torba' : 'kg');
   const [v, setV] = useState('');
+  const [neden, setNeden] = useState('');
+  const [not, setNot] = useState('');
   const [hata, setHata] = useState('');
   const [k, setK] = useState(false);
   const n = sayi(v, NaN), kg = birim === 'torba' && y.torbaKg ? n * y.torbaKg : n;
+  const fark = Number.isNaN(kg) || v.trim() === '' ? null : Math.round((kg - y.kg) * 10) / 10;
   const kaydet = async () => {
     if (Number.isNaN(n) || n < 0) { setHata('Depodaki miktarı girin.'); return; }
     setK(true);
-    const e = await w.yemSayim(id, kg);
+    const ac = [neden, not.trim()].filter(Boolean).join(': ');
+    const e = await w.yemSayim(id, kg, ac || undefined);
     setK(false);
     if (e) { setHata(e); return; }
     toast(`${y.ad} stoğu ${kgS(kg)} kg olarak düzeltildi`);
@@ -306,7 +445,15 @@ function SayimFormu({ id, kapat }: { id: string; kapat: () => void }) {
         {y.torbaKg && <Segmented label="Birim" value={birim} onChange={setBirim} options={[{ v: 'torba', l: 'Torba' }, { v: 'kg', l: 'Kilogram' }]} />}
         <SayiAlani etiket="Depoda şu an ne kadar var?" birim={birim === 'torba' ? 'torba' : 'kg'} deger={v} onChange={(x) => { setV(x); setHata(''); }} hata={hata} otomatikOdak
           ipucu="Saydığınız miktar. Aradaki fark düzeltme olarak kaydedilir; bundan sonraki tüketim bu rakamdan düşer." />
-        {!Number.isNaN(kg) && v.trim() !== '' && <div className="ozet num"><div><span>Fark</span><b className={kg - y.kg < 0 ? 'neg' : 'pos'}>{kg - y.kg >= 0 ? '+' : '−'}{kgS(Math.abs(kg - y.kg))} kg</b></div></div>}
+        {fark != null && <div className="ozet num"><div><span>Fark</span><b className={fark < 0 ? 'neg' : 'pos'}>{fark >= 0 ? '+' : '−'}{kgS(Math.abs(fark))} kg{y.kg > 0 ? ` (${fark >= 0 ? '+' : '−'}%${nf(Math.abs(fark) / y.kg * 100, 1)})` : ''}</b></div></div>}
+        {fark != null && fark !== 0 && <>
+          <div className="lbl">Farkın nedeni (isteğe bağlı)</div>
+          <div className="sayim-neden" role="radiogroup" aria-label="Farkın nedeni">
+            {SAYIM_NEDEN.map((x) => <button key={x.v} type="button" role="radio" aria-checked={neden === x.v} className={neden === x.v ? 'on' : ''} onClick={() => setNeden(neden === x.v ? '' : x.v)}>
+              {x.v}{x.a && <small>{x.a}</small>}</button>)}
+          </div>
+          <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} yerTutucu="Ör. üst kısım kurumuş" />
+        </>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>
     </BottomSheet>

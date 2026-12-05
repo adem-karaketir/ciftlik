@@ -36,6 +36,15 @@ describe('otomatik hatırlatmalar', () => {
     expect(L[0]).toMatchObject({ tur: 'yem', oncelik: 'normal', yonetici: true, hedef: '/yem' });
     expect(hatirlatmalar([], [y], { y1: 10 }, T)).toEqual([]);
   });
+  it('en az stok sınırının altındaki yem için hatırlatma (Sürüm 3.40)', () => {
+    const y = { id: 'y2', ad: 'Saman', grup: 'Saman', kg: 400, minStokKg: 500 } as Yem;
+    const L = hatirlatmalar([], [y], { y2: 10 }, T);
+    expect(L).toHaveLength(1);
+    expect(L[0].baslik).toContain('en az stoğun altında');
+    expect(hatirlatmalar([], [{ ...y, kg: 600 }], { y2: 10 }, T)).toEqual([]);
+    // hem kritik hem sınır altı: tek hatırlatma (sipariş)
+    expect(hatirlatmalar([], [y], { y2: 100 }, T)).toHaveLength(1);
+  });
   it('aynı iş görev olarak verilmişse ayrıca gösterilmez', () => {
     const [h] = hatirlatmalar([H({ dob: addDays(T, -56) })], [], {}, T);
     const g = { id: 'g', baslik: h.baslik, hayvanId: h.hayvanId, durum: 'bekliyor' } as Gorev;

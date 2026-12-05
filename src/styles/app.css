@@ -1169,3 +1169,66 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .gc-cip.gc-gecti{color:var(--text-2)}.gc-cip.gc-gecti .ik{color:var(--ok)}
 .gc-cip.gc-sira{border-color:var(--warn);background:var(--warn-soft);font-weight:600}.gc-cip.gc-sira .ik{color:var(--warn)}
 .gc-cip.gc-gec{border-color:var(--danger);background:var(--danger-soft)}.gc-cip.gc-gec .ik{color:var(--danger)}
+/* ---------- Yem sayfası iyileştirmeleri (Sürüm 3.40) ---------- */
+.min-uyari{display:block;font-size:12px;font-weight:600;margin-top:2px}
+.grow .min-uyari.alt,.min-uyari.alt{color:var(--danger)}.grow .min-uyari.yakin,.min-uyari.yakin{color:var(--warn)}
+.min-cubuk{position:relative;margin:4px 0 2px}
+.min-cubuk>span{display:block;height:8px;border-radius:4px;background:var(--ok);max-width:100%}
+.min-cubuk>span.alt{background:var(--danger)}
+.min-cubuk::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:4px;background:var(--surface-2);border:var(--bw) solid var(--line);z-index:-1}
+.min-cubuk{isolation:isolate}
+.min-cubuk i{position:absolute;top:-3px;height:14px;width:2px;margin-left:-1px;background:var(--text)}
+.min-cubuk small{display:flex;justify-content:space-between;color:var(--text-2);font-size:12px;margin-top:3px}
+/* kaba / kesif */
+.kk{display:flex;flex-direction:column;gap:2px;margin-top:6px;min-width:0}
+.kk-cubuk{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--surface-2)}
+.kk-kesif{background:#C98A3B}.kk-kaba{background:#7FA35B}
+.kk-yazi{display:flex;justify-content:space-between;color:var(--text-2);font-size:11.5px}
+.kk.kisa{width:110px;margin-top:0}
+.ras-mal{display:block;margin-top:4px}.ras-mal b{color:var(--text);font-weight:600}
+.ras-grow .g2{min-width:0}
+/* rasyon görünümleri: kutular / tablo / otomatik */
+.ras-tablo-k{display:none;overflow-x:auto}
+.ras-tablo{width:100%;border-collapse:collapse;font-size:14px}
+.ras-tablo th{text-align:left;color:var(--text-2);font-weight:600;font-size:12.5px;padding:6px 6px;border-bottom:var(--bw) solid var(--line);white-space:nowrap}
+.ras-tablo td{padding:9px 6px;border-bottom:var(--bw) solid var(--line);vertical-align:middle}
+.ras-tablo .r{text-align:right}
+.ras-tablo tr.tikla{cursor:pointer}.ras-tablo tr.tikla:hover td{background:var(--surface-2)}
+.ras-tablo tr.toplam td{border-bottom:0}
+.ras-tablo + small{display:block;margin-top:6px}
+.ras-tablo .kk-yazi{font-size:11px}
+.card.rg-tablo .ras-kutular{display:none}.card.rg-tablo .ras-tablo-k{display:block}
+@media (min-width:960px){
+  .card.rg-oto .ras-kutular{display:none}.card.rg-oto .ras-tablo-k{display:block}
+}
+/* hareketler */
+.yh-filtre{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.yh-filtre .seg{overflow-x:auto}
+.yh-filtre .seg button{white-space:nowrap}
+.yh-tek{grid-template-columns:minmax(0,1fr) auto !important;padding:0 !important}
+.yh-ac{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;background:none;border:0;padding:12px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.yh-ac .g1 b{font-size:14px}
+.yh-duzeltme b{color:var(--warn)}.yh-fire b{color:var(--danger)}
+.yh-daha{display:block;margin:10px auto 0}
+/* sayım nedeni */
+.sayim-neden{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sayim-neden button{text-align:left;border:var(--bw) solid var(--line);border-radius:12px;padding:9px 10px;background:var(--surface);font:inherit;font-size:14px;color:var(--text);cursor:pointer}
+.sayim-neden button small{display:block;color:var(--text-2);font-size:12px}
+.sayim-neden button.on{border:2px solid var(--ok);background:var(--ok-soft)}
+/* tedarikçi önerileri */
+.cipler{display:flex;gap:6px;flex-wrap:wrap;margin-top:-6px}
+.cipler .cip{border:var(--bw) solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;background:var(--surface-2);color:var(--text);cursor:pointer}
+.cipler .cip.on{border-color:var(--ok);background:var(--ok-soft);font-weight:600}
+.stok-kg{min-width:0}
+.min-uyari{white-space:normal;line-height:1.3}
+/* rasyon kutuları: başlık üstte, ayrıntı tam genişlikte */
+.ras-grow{grid-template-columns:minmax(0,1fr) auto !important;row-gap:4px !important}
+.ras-grow .g1{grid-column:1;grid-row:1;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ras-grow .g2{grid-column:1 / -1;grid-row:2}
+.ras-grow>span:nth-child(3){display:none}
+.ras-grow .chev{grid-column:2;grid-row:1}
+.ras-grow .kk{max-width:360px}
+.grow .stok-kg small.min-uyari{white-space:normal}
+.stok-liste .grow{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto auto;row-gap:2px}
+.stok-liste .grow .g1 b{white-space:normal}
+.stok-liste .min-uyari{grid-column:1 / -1;margin-top:0}

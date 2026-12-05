@@ -83,7 +83,7 @@ export const DEMO_FIYAT: Record<FiyatKod, FiyatKaydi[]> = { sut: [], sutyem: [],
 
 /** Yem kartları ve örnek grup rasyonları (kg/baş/gün; tavsiye değildir) */
 export const DEMO_YEMLER: Yem[] = [
-  { id: '1', ad: 'Süt yemi 19 HP', grup: 'Süt yemi', kg: 1200, torbaKg: 50, fiyatKod: 'sutyem', ortKgFiyat: 13.7 },
+  { id: '1', ad: 'Süt yemi 19 HP', grup: 'Süt yemi', kg: 1200, torbaKg: 50, fiyatKod: 'sutyem', ortKgFiyat: 13.7, minStokKg: 1500 },
   { id: '2', ad: 'Besi yemi', grup: 'Besi yemi', kg: 120, torbaKg: 50, fiyatKod: 'besiyem', ortKgFiyat: 12.4 },
   { id: '3', ad: 'Buzağı başlangıç yemi', grup: 'Buzağı yemi', kg: 225, torbaKg: 50, fiyatKod: 'buzyem', ortKgFiyat: 17.8 },
   { id: '4', ad: 'Mısır silajı', grup: 'Silaj', kg: 8400, ortKgFiyat: 3.1 },

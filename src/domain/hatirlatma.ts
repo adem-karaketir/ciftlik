@@ -67,6 +67,12 @@ export function hatirlatmalar(hayvanlar: Hayvan[], yemler: Yem[], gunlukYem: Rec
   // Yem stoğu kritik → sipariş (Bölüm 26.3)
   for (const y of yemler) {
     const t = stokTahmini(Math.max(0, y.kg), gunlukYem[y.id] ?? 0, undefined, T);
+    // En az stok sınırının altına inildiyse (Sürüm 3.40)
+    if (y.minStokKg && y.minStokKg > 0 && Math.max(0, y.kg) < y.minStokKg && (t.yok || (t.seviye !== 'Kritik' && t.seviye !== 'Acil'))) {
+      ekle({ anahtar: `yem-min:${y.id}`, tur: 'yem', vade: T, oncelik: 'normal', hedef: '/yem', yonetici: true,
+        baslik: `Yem en az stoğun altında: ${y.ad}`, aciklama: `Stok ${nf(Math.max(0, y.kg))} kg; belirlediğiniz en az stok ${nf(y.minStokKg)} kg. Sipariş vermeyi düşünün.` });
+      continue;
+    }
     if (t.yok || (t.seviye !== 'Kritik' && t.seviye !== 'Acil')) continue;
     ekle({ anahtar: `yem:${y.id}`, tur: 'yem', vade: t.bitis, oncelik: t.seviye === 'Acil' ? 'acil' : 'normal', hedef: '/yem', yonetici: true,
       baslik: `Yem siparişi ver: ${y.ad}`, aciklama: `Stok yaklaşık ${nf(t.kalanGun)} gün yeter (${t.bitis.toLocaleDateString('tr-TR')}). Önerilen sipariş: ${nf(t.oneriKg)} kg.` });
