@@ -154,6 +154,12 @@ export function islemMetni(r: DenetimSatiri, c: IslemBaglam): IslemMetni {
       if (e.gorev_foto !== undefined && e.gorev_foto !== y.gorev_foto) D.push(`İş bitince fotoğraf: ${({ kapali: 'kapalı', istege: 'isteğe bağlı', zorunlu: 'zorunlu' } as Record<string, string>)[s(y.gorev_foto)] ?? s(y.gorev_foto)}`);
       if (e.sut_takip !== y.sut_takip && !ekle) D.push(`Süt takibi: ${y.sut_takip === 'hayvan' ? 'hayvan bazlı' : 'tank bazlı'}`);
       if (e.yem_takip !== y.yem_takip && !ekle) D.push(`Yem takibi: ${y.yem_takip === 'hayvan' ? 'hayvan bazlı' : 'grup bazlı'}`);
+      if (!ekle && e.ureme && y.ureme && JSON.stringify(e.ureme) !== JSON.stringify(y.ureme)) {
+        const ad: Record<string, string> = { tohumYasAy: 'tohumlama yaşı', dongu: 'kızgınlık döngüsü', kontrolGun: 'gebelik kontrolü', gebelik: 'gebelik süresi', kuruOnce: 'kuruya çıkarma', dinlenme: 'dinlenme', sutKesmeGun: 'sütten kesme', sorunluEsik: 'sorunlu eşiği' };
+        const eu = e.ureme as Record<string, unknown>, yu = y.ureme as Record<string, unknown>;
+        const f = Object.keys(ad).filter((k) => yu[k] !== undefined && eu[k] !== yu[k]).map((k) => `${ad[k]} ${eu[k] ?? '–'} → ${yu[k]}`);
+        D.push('Üreme süreleri değişti' + (f.length ? ': ' + f.join(', ') : ''));
+      }
       return D.length ? { tur: 'ayar', baslik: D[0], detay: D.slice(1).join(' • ') || undefined } : { tur: 'ayar', baslik: 'İşletme ayarları değiştirildi' };
     }
     default: return { tur: 'ayar', baslik: `Kayıt ${ekle ? 'eklendi' : sil ? 'silindi' : 'değiştirildi'} (${r.tablo})` };

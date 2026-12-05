@@ -6,6 +6,7 @@ import { cowArt, IRK_DESEN } from './cowArt';
 import { supabase } from '../lib/supabase';
 import { addDays, diffDays, isoD, today } from '../lib/format';
 import { uremeTuret } from '../domain/ureme';
+import { uremeAyarUygula, type UremeAyar } from '../domain/hayvan';
 import type { DenetimSatiri } from '../domain/islem';
 import { sagmallar, ilacliMi, type InekSut } from '../domain/inekSut';
 import { ONERILEN_ASILAR, type Asi, type AsiTuru } from '../domain/asi';
@@ -63,6 +64,8 @@ export interface IsletmeAyar {
   sagimSirasi: string[];
   /** sağım sırası eki (SQL) çalıştırılmış mı */
   sagimEki: boolean;
+  /** üreme süreleri (farm_settings.ureme; Sürüm 3.31) */
+  ureme: UremeAyar;
 }
 export type SutAlici = 'kooperatif' | 'diger';
 export type YemTedarik = 'kooperatif' | 'bayi' | 'diger';
@@ -73,7 +76,7 @@ export function demoVeri(isletmeAdi: string): Veri {
   const teslimatlar: Teslimat[] = DEMO_KOOP.filter((h) => h.tur === 'sut').reverse()
     .map((h) => ({ id: 'd' + h.id, d: h.d, teslimKg: h.mik ?? 0, kabulKg: h.mik ?? 0, bf: h.bf ?? 0, tutar: h.tutar, kgL: KG_L, isDemo: true }));
   return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip', kurulumTamam: true, tipi: 'karma', sutAlici: 'kooperatif', yemTedarik: 'kooperatif',
-    konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
+    konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true, ureme: uremeAyarUygula({}) } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
     koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
     gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true };
 }
@@ -199,6 +202,8 @@ export async function supabaseVeri(): Promise<Veri> {
   [[hay, 'Hayvanlar'], [olay, 'Üreme olayları'], [ted, 'Tedaviler'], [sut, 'Süt kayıtları'], [tes, 'Teslimatlar'], [fiy, 'Fiyatlar'], [koop, 'Kooperatif hareketleri'], [kap, 'Ay kapanışları'],
     [yem, 'Yem stokları'], [ras, 'Rasyonlar'], [ayar, 'Ayarlar'], [tank, 'Tank'], [hrk, 'Yem hareketleri'], [ins, 'Hayvan süt ölçümleri']].forEach(([r, ad]) => hata((r as { error: { message: string } | null }).error, ad as string));
 
+  // İşletmenin üreme süreleri, hayvanların üreme durumu türetilmeden önce uygulanır
+  const uremeAyar = uremeAyarUygula(ayar.data?.ureme);
   const olaylar = new Map<string, UremeOlay[]>();
   (olay.data ?? []).forEach((o) => { const L = olaylar.get(o.animal_id) ?? []; L.push({ id: o.id, olay: o.olay, tarih: tarih(o.tarih), sonuc: o.sonuc, boga: o.boga, yontem: o.yontem, notlar: o.notlar }); olaylar.set(o.animal_id, L); });
   const tedaviler = new Map<string, Tedavi[]>();
@@ -265,7 +270,7 @@ export async function supabaseVeri(): Promise<Veri> {
     gorevler, uyeler, benId: kul.user.id, gorevEki,
     kaynak: 'supabase', isletme: { id: farm, ad: farmAd, rol, konum, kurulumTamam, ayar: { sutTakip: ayar.data?.sut_takip === 'hayvan' ? 'hayvan' : 'tank', yemTakip: ayar.data?.yem_takip === 'hayvan' ? 'hayvan' : 'grup',
       gorev: ayar.data?.gorev_acik ?? true, gorevFoto: (ayar.data?.gorev_foto as GorevFotoAyar | undefined) ?? 'kapali', ukonBolge: ayar.data?.ukon_bolge || 'İç Anadolu Bölgesi', ek: !!ayar.data && 'gorev_foto' in ayar.data,
-      sagimSirasi: Array.isArray(ayar.data?.sagim_sirasi) ? (ayar.data.sagim_sirasi as unknown[]).filter((x): x is string => typeof x === 'string') : [], sagimEki: !!ayar.data && 'sagim_sirasi' in ayar.data }, tipi: fr.isletme_tipi ?? undefined, sutAlici: ayar.data?.sut_alici ?? undefined, yemTedarik: ayar.data?.yem_tedarik ?? undefined }, hayvanlar, sut: sutGun, teslimatlar, fiyatlar, koop: koopL,
+      sagimSirasi: Array.isArray(ayar.data?.sagim_sirasi) ? (ayar.data.sagim_sirasi as unknown[]).filter((x): x is string => typeof x === 'string') : [], sagimEki: !!ayar.data && 'sagim_sirasi' in ayar.data, ureme: uremeAyar }, tipi: fr.isletme_tipi ?? undefined, sutAlici: ayar.data?.sut_alici ?? undefined, yemTedarik: ayar.data?.yem_tedarik ?? undefined }, hayvanlar, sut: sutGun, teslimatlar, fiyatlar, koop: koopL,
     asiEki: !asiT.error && !asiK.error,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     asiTurleri: ((asiT.data ?? []) as any[]).map((t) => ({ id: t.id, ad: t.ad, tekrarGun: t.tekrar_gun ?? undefined, hatirlatmaGun: t.hatirlatma_gun ?? 7, kimlere: t.kimlere, notlar: t.notlar ?? undefined, aktif: t.aktif })),

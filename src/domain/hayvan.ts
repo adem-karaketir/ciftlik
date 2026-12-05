@@ -1,8 +1,26 @@
 import { addDays, diffDays, today } from '../lib/format';
 import type { Hayvan, Kategori } from './types';
 
-/** Varsayılan süreler (Bölüm 15.1); Ayarlar'dan değişebilir. */
-export const UREME_AYAR = { tohumYasAy: 15, kontrolGun: 40, gebelik: 283, kuruOnce: 60, dinlenme: 60, dongu: 21, sutKesmeGun: 56 };
+/** Varsayılan süreler (Bölüm 15.1); Ayarlar > Üreme süreleri'nden değişebilir (Sürüm 3.31). */
+export const UREME_VARSAYILAN = { tohumYasAy: 15, kontrolGun: 40, gebelik: 283, kuruOnce: 60, dinlenme: 60, dongu: 21, sutKesmeGun: 56, sorunluEsik: 3 };
+export type UremeAyar = typeof UREME_VARSAYILAN;
+/** İzin verilen aralıklar (yanlış girilen değer hesapları bozmasın) */
+export const UREME_ARALIK: Record<keyof UremeAyar, [number, number]> = {
+  tohumYasAy: [12, 24], dongu: [18, 24], kontrolGun: [28, 60], gebelik: [270, 295], kuruOnce: [45, 65], dinlenme: [40, 90], sutKesmeGun: [42, 90], sorunluEsik: [2, 5],
+};
+/** İşletmenin geçerli üreme süreleri. Tek nesnedir; uremeAyarUygula ile yerinde güncellenir, böylece varsayılan parametre olarak kullanan her hesap yeni değeri görür. */
+export const UREME_AYAR: UremeAyar = { ...UREME_VARSAYILAN };
+/** Kayıtlı ayarı (farm_settings.ureme) doğrular; eksik/hatalı alan varsayılana, aralık dışı değer sınıra çekilir */
+export function uremeAyarNormal(ham: unknown): UremeAyar {
+  const o = (ham && typeof ham === 'object' ? ham : {}) as Record<string, unknown>;
+  const r = { ...UREME_VARSAYILAN };
+  (Object.keys(UREME_VARSAYILAN) as (keyof UremeAyar)[]).forEach((k) => {
+    const v = Number(o[k]);
+    if (o[k] !== null && o[k] !== undefined && o[k] !== '' && Number.isFinite(v)) { const [a, b] = UREME_ARALIK[k]; r[k] = Math.min(b, Math.max(a, Math.round(v))); }
+  });
+  return r;
+}
+export function uremeAyarUygula(ham: unknown): UremeAyar { return Object.assign(UREME_AYAR, uremeAyarNormal(ham)); }
 
 /** Küpe karşılaştırması: boşluk, tire, nokta ve büyük/küçük harf farkı yok sayılır ("TR34 0001" = "tr34-0001") */
 export const kupeAnahtar = (s: string) => s.replace(/[ıiİ]/g, 'I').toUpperCase().replace(/[\s\-_./]/g, '');

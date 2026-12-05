@@ -9,7 +9,7 @@ import type { Hayvan, UremeKaydi, UremeOlay } from './types';
  *  - son olay tohumlamaysa (ardından kızgınlık/olumsuz kontrol yoksa) → Tohumlandı
  *  - doğumdan sonra dinlenme süresi dolmadıysa → Dinlenmede
  *  - hiç doğum yapmamış ve tohumlama yaşına gelmemişse → Genç
- *  - aksi hâlde → Boş (son kızgınlık tarihi ve bu dönemdeki tohumlama sayısıyla); 3+ tutmayan tohumlama → sorunlu
+ *  - aksi hâlde → Boş (son kızgınlık tarihi ve bu dönemdeki tohumlama sayısıyla); ayardaki sayıda (varsayılan 3) tutmayan tohumlama → sorunlu
  */
 export function uremeTuret(olaylar: UremeOlay[], dob: Date, ref: Date, S = UREME_AYAR): { kayit: UremeKaydi; sonDogum?: Date; sutKesildi?: Date } {
   const sirali = [...olaylar].sort((a, b) => a.tarih.getTime() - b.tarih.getTime());
@@ -33,7 +33,7 @@ export function uremeTuret(olaylar: UremeOlay[], dob: Date, ref: Date, S = UREME
   const kizginliklar = donem.filter((o) => o.olay === 'kizginlik');
   const tutmayan = tohumlar.filter((t) => t.sonuc === 'tutmadi' || donem.some((o) => o.tarih > t.tarih && (o.olay === 'kizginlik' || (o.olay === 'gebelik_kontrol' && o.sonuc === 'gebe_degil')))).length;
   const muayene = donem.some((o) => o.olay === 'veteriner_muayene' && (!sonTohum || o.tarih > sonTohum.tarih));
-  return { kayit: { d: 'bos', kizginlik: kizginliklar[kizginliklar.length - 1]?.tarih, n, sorunlu: tutmayan >= 3 && !muayene }, sonDogum, sutKesildi };
+  return { kayit: { d: 'bos', kizginlik: kizginliklar[kizginliklar.length - 1]?.tarih, n, sorunlu: tutmayan >= S.sorunluEsik && !muayene }, sonDogum, sutKesildi };
 }
 
 /**
@@ -100,8 +100,13 @@ export function uremeListeleri(hayvanlar: Hayvan[], T = today(), S = UREME_AYAR)
   return { gebe, tohum, bos, dinlen, genc, izlenecek, kontrol, sorunlu, buzagilar, tumu: L };
 }
 
-/** Buzağı sütten kesme süreci (Bölüm 15.9): en erken 42, azaltmaya başla 46, hedef 56, geç 70. gün */
-export const SUTTEN = { enErken: 42, azalt: 46, hedef: 56, gec: 70 };
+/** Buzağı sütten kesme süreci (Bölüm 15.9): en erken 42, azaltmaya başla hedeften 10 gün önce, hedef (ayardan; varsayılan 56), geç hedeften 14 gün sonra */
+export const SUTTEN = {
+  enErken: 42,
+  get hedef() { return UREME_AYAR.sutKesmeGun; },
+  get azalt() { return Math.max(42, UREME_AYAR.sutKesmeGun - 10); },
+  get gec() { return UREME_AYAR.sutKesmeGun + 14; },
+};
 export function buzagiDurumu(a: Pick<Hayvan, 'dob' | 'sutKesildi' | 'kupeGecici'>, T = today()) {
   const gun = diffDays(a.dob, T);
   const durum = a.sutKesildi ? 'kesildi' : gun >= SUTTEN.gec ? 'gec' : gun >= SUTTEN.hedef ? 'zamani' : gun >= SUTTEN.azalt ? 'azalt' : 'emziriliyor';

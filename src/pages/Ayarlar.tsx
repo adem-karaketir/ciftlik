@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, Type, UserRound, CircleAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
@@ -9,7 +9,8 @@ import { Badge, Card, KV, Note, Segmented } from '../components/ui';
 import { TankAyarFormu } from './Sut';
 import { nf } from '../lib/format';
 import { supabase } from '../lib/supabase';
-import { Anahtar, MetinAlani } from '../components/form';
+import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
+import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
 import { KullanicilarKarti } from './Kullanicilar';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
@@ -76,6 +77,8 @@ export function Ayarlar() {
         <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L'], ['Süt yoğunluğu', nf(veri.kgL, 3) + ' kg/L']]} />
       </Card>
       {tankAcik && <TankAyarFormu kapat={() => setTankAcik(false)} />}
+
+      <UremeSureleriKarti yonetici={yonetici} />
 
       </div>
       <div className="kolon">
@@ -149,6 +152,64 @@ export function Ayarlar() {
         })()}
       </BottomSheet>
     </>
+  );
+}
+
+/** Üreme süreleri (Bölüm 15.1; Sürüm 3.31): hatırlatma ve üreme durumu hesapları bu sürelerle yapılır */
+export const UREME_ALAN: { k: keyof UremeAyar; ad: string; birim: string; ipucu: string }[] = [
+  { k: 'tohumYasAy', ad: 'İlk tohumlama yaşı', birim: 'ay', ipucu: 'Düve bu yaşa gelince "tohumlanabilir" sayılır.' },
+  { k: 'dongu', ad: 'Kızgınlık döngüsü', birim: 'gün', ipucu: 'Bir sonraki kızgınlık beklenen gün sayısı.' },
+  { k: 'kontrolGun', ad: 'Gebelik kontrolü', birim: 'gün', ipucu: 'Tohumlamadan kaç gün sonra kontrol hatırlatılır.' },
+  { k: 'gebelik', ad: 'Gebelik süresi', birim: 'gün', ipucu: 'Tahmini doğum tarihi buna göre hesaplanır.' },
+  { k: 'kuruOnce', ad: 'Kuruya çıkarma', birim: 'gün önce', ipucu: 'Doğumdan kaç gün önce kuruya çıkarılır.' },
+  { k: 'dinlenme', ad: 'Doğum sonrası dinlenme', birim: 'gün', ipucu: 'Doğumdan sonra tohumlamaya kadar beklenen süre.' },
+  { k: 'sutKesmeGun', ad: 'Buzağı sütten kesme', birim: 'gün', ipucu: 'Buzağı kaç günlükken sütten kesilir.' },
+  { k: 'sorunluEsik', ad: 'Sorunlu sayılma', birim: 'tutmayan', ipucu: 'Üst üste bu kadar tohumlama tutmazsa "sorunlu – veterinere göster" uyarısı çıkar.' },
+];
+
+function UremeSureleriKarti({ yonetici }: { yonetici: boolean }) {
+  const app = useApp();
+  const { veri, yaz: w } = useVeri();
+  const u = veri.isletme.ayar.ureme;
+  const [acik, setAcik] = useState(false);
+  const [f, setF] = useState<Record<string, string>>({});
+  const [hata, setHata] = useState<Record<string, string>>({});
+  const [kayit, setKayit] = useState(false);
+  const farkli = UREME_ALAN.filter((a) => u[a.k] !== UREME_VARSAYILAN[a.k]).length;
+  const ac = () => { setF(Object.fromEntries(UREME_ALAN.map((a) => [a.k, String(u[a.k])]))); setHata({}); setAcik(true); };
+  const kaydet = async () => {
+    const h: Record<string, string> = {};
+    const yeni = { ...u };
+    for (const a of UREME_ALAN) {
+      const [min, max] = UREME_ARALIK[a.k];
+      const v = Number(String(f[a.k] ?? '').replace(',', '.'));
+      if (!String(f[a.k] ?? '').trim() || !Number.isInteger(v) || v < min || v > max) h[a.k] = `${min} ile ${max} arasında tam sayı girin.`;
+      else yeni[a.k] = v;
+    }
+    setHata(h);
+    if (Object.keys(h).length) return;
+    setKayit(true);
+    const e = await w.uremeAyarKaydet(yeni);
+    setKayit(false);
+    app.toast(e ?? 'Üreme süreleri kaydedildi; hatırlatmalar yeni sürelerle hesaplanıyor');
+    if (!e) setAcik(false);
+  };
+  return (
+    <Card title="Üreme süreleri" icon={HeartHandshake} right={yonetici && <button className="btn sm" onClick={ac}><Pencil aria-hidden />Düzenle</button>}>
+      <KV rows={UREME_ALAN.map((a) => [a.ad, <>{nf(u[a.k])} {a.birim}{u[a.k] !== UREME_VARSAYILAN[a.k] && <span className="muted"> (önerilen {UREME_VARSAYILAN[a.k]})</span>}</>] as [string, React.ReactNode])} />
+      <p className="muted" style={{ margin: '8px 0 0', fontSize: 14 }}>{farkli ? `${farkli} süre önerilen değerden farklı. ` : 'Önerilen süreler kullanılıyor. '}Üreme sayfası, hatırlatmalar ve doğum tahminleri bu sürelerle hesaplanır.</p>
+      <BottomSheet open={acik} title="Üreme süreleri" onClose={() => setAcik(false)}>
+        <div className="form">
+          <Note icon={Info}>Değişiklik bütün hayvanların hatırlatmalarını ve tahmini tarihlerini yeniden hesaplar. Kayıtlı olaylar (tohumlama, doğum…) değişmez.</Note>
+          {UREME_ALAN.map((a) => (
+            <SayiAlani key={a.k} etiket={a.ad} birim={a.birim} deger={f[a.k] ?? ''} onChange={(v) => { setF((x) => ({ ...x, [a.k]: v })); setHata((x) => ({ ...x, [a.k]: '' })); }}
+              ipucu={<>{a.ipucu} Önerilen: {UREME_VARSAYILAN[a.k]} ({UREME_ARALIK[a.k][0]}–{UREME_ARALIK[a.k][1]})</>} hata={hata[a.k] || undefined} />
+          ))}
+          <button className="btn block" onClick={() => { setF(Object.fromEntries(UREME_ALAN.map((a) => [a.k, String(UREME_VARSAYILAN[a.k])]))); setHata({}); }}><RotateCcw aria-hidden />Önerilen değerlere dön</button>
+          <button className="btn block primary" disabled={kayit} onClick={() => void kaydet()}><Check aria-hidden />{kayit ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        </div>
+      </BottomSheet>
+    </Card>
   );
 }
 

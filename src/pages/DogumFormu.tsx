@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 import { Baby, CalendarClock, Check, CircleAlert, CircleX, HeartCrack, Info, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { uremeBilgi } from '../domain/hayvan';
+import { UREME_AYAR, uremeBilgi } from '../domain/hayvan';
 import { dogumKontrol, dogumOnerisi, ertelemeBitisi, ZORLUK, type DogumSonucu, type YavruGirdi, type Zorluk } from '../domain/dogum';
 import { addDays, fmtD, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
@@ -110,7 +110,7 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
 
           <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir yerTutucu="Son attı, veteriner geldi…" />
           <Note icon={Info}>{sonuc === 'anne_oldu' ? (canli ? `${canli} yavru Buzağı olarak kaydedilir; anne bağlantısı kurulur.` : 'Yalnız annenin ölümü kaydedilir.')
-            : <>Anne {a.lakt === 'Sağmal' ? 'sağmalda kalır' : '"Sağmal" olur'}, {60} gün dinlenmeye geçer.{canli ? ` ${canli} canlı yavru Buzağı olarak eklenir` : ''}{olu ? `${canli ? ',' : ''} ${etkin.filter((x) => !x.canli && x.kaydet).length ? 'ölü yavru arşive "Öldü" olarak eklenir' : 'ölü yavru kayda eklenmez'}` : ''}{canli || olu ? '; anne ve baba bağlantısı kendiliğinden kurulur.' : ''}</>}</Note>
+            : <>Anne {a.lakt === 'Sağmal' ? 'sağmalda kalır' : '"Sağmal" olur'}, {UREME_AYAR.dinlenme} gün dinlenmeye geçer.{canli ? ` ${canli} canlı yavru Buzağı olarak eklenir` : ''}{olu ? `${canli ? ',' : ''} ${etkin.filter((x) => !x.canli && x.kaydet).length ? 'ölü yavru arşive "Öldü" olarak eklenir' : 'ölü yavru kayda eklenmez'}` : ''}{canli || olu ? '; anne ve baba bağlantısı kendiliğinden kurulur.' : ''}</>}</Note>
           {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
           <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : sonuc === 'anne_oldu' ? 'Kaydet' : 'Doğumu kaydet'}</button>
         </>}

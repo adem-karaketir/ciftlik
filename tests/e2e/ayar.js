@@ -32,4 +32,13 @@ await t('Görev atama kapatılınca yalnız hatırlatmalar',async()=>{await ayar
 await t('Süt takip yöntemi işletme ayarı olarak değişir',async()=>{await ayarlar();await p.getByRole('button',{name:/Hayvan bazlı takip/}).click();await p.getByRole('button',{name:'Değişikliği onayla'}).click();
   await p.getByText('Hayvan bazlı takip seçildi').waitFor();if(await p.getByRole('button',{name:/Hayvan bazlı takip/}).getAttribute('aria-pressed')!=='true')throw new Error('seçilmedi');
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
+await t('Üreme süreleri: aralık dışı değer reddedilir, kaydedilen süre kartta görünür',async()=>{await ayarlar();
+  const k=p.locator('.card',{hasText:'Üreme süreleri'});await k.getByRole('button',{name:'Düzenle'}).click();const d=p.getByRole('dialog');
+  const geb=d.getByLabel('Gebelik süresi');await geb.fill('300');await d.getByRole('button',{name:'Kaydet'}).click();await d.getByText('270 ile 295 arasında tam sayı girin.').waitFor();
+  await geb.fill('280');await d.getByLabel('Sorunlu sayılma').fill('2');await d.screenshot({path:S+'/a-ureme-form.png'});await d.getByRole('button',{name:'Kaydet'}).click();
+  await p.getByText('Üreme süreleri kaydedildi',{exact:false}).waitFor();await k.getByText('280 gün').waitFor();await k.getByText('(önerilen 283)').waitFor();
+  await k.getByText('2 süre önerilen değerden farklı.',{exact:false}).waitFor();await k.screenshot({path:S+'/a-ureme.png'});
+  await k.getByRole('button',{name:'Düzenle'}).click();await d.getByRole('button',{name:'Önerilen değerlere dön'}).click();
+  if(await d.getByLabel('Gebelik süresi').inputValue()!=='283')throw new Error('varsayılana dönmedi');await d.getByRole('button',{name:'Kaydet'}).click();
+  await k.getByText('Önerilen süreler kullanılıyor.',{exact:false}).waitFor()});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

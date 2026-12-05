@@ -7,7 +7,7 @@ import { kupeBuyuk } from '../components/form';
 import { fotoKucult } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
-import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
+import { isimAnahtar, kupeAnahtar, uremeAyarNormal, uremeAyarUygula, type UremeAyar } from '../domain/hayvan';
 import { ozettenOlaylar } from '../domain/ureme';
 import { soyKontrol } from '../domain/soy';
 import { dogumBabasi, dogumKontrol, dogumNotu, geciciKupeler, type DogumGirdi } from '../domain/dogum';
@@ -558,6 +558,21 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       return calistir(async () => {
         const r = await sb.from('farm_settings').update(satir).eq('farm_id', farm).select('farm_id');
         if (r.error && /gorev_acik|gorev_foto/.test(r.error.message)) return { error: { code: 'X', message: AYAR_EK } };
+        if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
+    },
+
+    /** Üreme süreleri (Bölüm 15.1; Sürüm 3.31) – yalnız sahip/yönetici. Hayvanların üreme durumu yeni sürelerle yeniden hesaplanır. */
+    async uremeAyarKaydet(u: UremeAyar): Promise<string | null> {
+      const n = uremeAyarNormal(u);
+      if (!sb) {
+        uremeAyarUygula(n);
+        setVeri((v) => ({ ...v, isletme: { ...v.isletme, ayar: { ...v.isletme.ayar, ureme: { ...n } } }, hayvanlar: v.hayvanlar.map(yenidenTuret) }));
+        return null;
+      }
+      return calistir(async () => {
+        const r = await sb.from('farm_settings').update({ ureme: n }).eq('farm_id', farm).select('farm_id');
         if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
         return r;
       });
