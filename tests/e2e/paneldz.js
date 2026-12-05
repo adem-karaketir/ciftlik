@@ -33,4 +33,11 @@ await t('Telefonda ayrı düzen: ▲ ile taşı, kaydet; bilgisayar düzeni bozu
   await p.setViewportSize({width:1600,height:1000});await p.waitForTimeout(300);if(await p.getByText('Hava durumu şu an alınamadı').count())throw new Error('masa düzeni değişti')});
 await t('İlk hâline döndür',async()=>{await p.getByRole('button',{name:'Paneli düzenle'}).click();await p.getByRole('button',{name:'İlk hâline döndür'}).click();await p.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText('Hava durumu şu an alınamadı').waitFor();if(await p.locator('.pd-kol').count()!==2)throw new Error('sütun')});
+await t('Süt grafiğinden yem grafiğine geçilir: süt/besi/buzağı yemi ve toplam; yıllık 12 ay',async()=>{const k=p.locator('.grafik-karusel');
+  await k.getByRole('button',{name:'Yem grafiği'}).click();await k.getByRole('heading',{name:'Yem alımı'}).waitFor();
+  for(const l of ['Toplam','Süt yemi','Besi yemi','Buzağı yemi'])await k.locator('.legend').getByRole('button',{name:l,exact:true}).waitFor();
+  await k.getByRole('group',{name:'Yem grafiği dönemi'}).getByRole('button',{name:'Yıllık'}).click();await k.getByText('Son 12 ay • aylık alım').waitFor();
+  if(!/kg/.test(await k.locator('.summary-row').last().innerText()))throw new Error('özet');
+  await p.reload();await p.waitForTimeout(800);if(await p.locator('.grafik-karusel .dots button[aria-current="true"]').getAttribute('aria-label')!=='Yem grafiği')throw new Error('hatırlanmadı');
+  await p.locator('.grafik-karusel').getByRole('button',{name:'Önceki grafik'}).click();await p.waitForTimeout(500)});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

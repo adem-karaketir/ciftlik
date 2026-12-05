@@ -1,10 +1,10 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PanelDuzeni } from '../components/PanelDuzeni';
 import type { KartId } from '../domain/panelDuzen';
 import { useNavigate } from 'react-router-dom';
 import { BugunkuIsler } from './Gorevler';
 import { HavaKarti } from '../components/HavaKarti';
-import { Activity, ChartPie, FileText, Handshake, Heart, Milk, Scale, Tag, Wheat, ChevronRight } from 'lucide-react';
+import { Activity, ChartPie, FileText, Handshake, Heart, Milk, Scale, Tag, Wheat, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import type { SutGun } from '../domain/types';
 import { addDays, ayAd, cap, fmtD, fmtDs, isoD, nf, today, tlSigned } from '../lib/format';
@@ -17,6 +17,33 @@ import { Donut } from '../components/charts/Donut';
 import { store } from '../lib/storage';
 import { useApp } from '../state/AppContext';
 import { useGenisEkran } from '../lib/genisEkran';
+import { ALIM_GRUPLARI, alimlar, koopAlimlari, yemAlimSerisi, type YemDonem } from '../domain/yemAlim';
+
+/** Yana kaydırılan grafik alanı (Bölüm 6.1): noktalar ve oklarla da geçilir, son bakılan grafik hatırlanır */
+function GrafikKarusel({ slaytlar }: { slaytlar: { ad: string; icerik: ReactNode }[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [i, setI] = useState(() => Math.min(Math.max(0, Number(store.get('grafikSlayt', 0)) || 0), slaytlar.length - 1));
+  useEffect(() => { const el = ref.current; if (el && i) el.scrollLeft = el.clientWidth * i; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const sec = (n: number) => { setI(n); store.set('grafikSlayt', n); };
+  const git = (n: number) => { const el = ref.current; if (el) el.scrollTo({ left: el.clientWidth * n, behavior: 'smooth' }); sec(n); };
+  const kaydi = () => {
+    const el = ref.current; if (!el || !el.clientWidth) return;
+    const n = Math.round(el.scrollLeft / el.clientWidth);
+    if (n !== i) sec(n);
+  };
+  return (
+    <div className="carousel-wrap grafik-karusel">
+      <div className="carousel" ref={ref} onScroll={kaydi}>
+        {slaytlar.map((s, k) => <div className="slide" key={s.ad} data-aktif={k === i}>{s.icerik}</div>)}
+      </div>
+      <div className="car-nav">
+        <button className="arrow" aria-label="Önceki grafik" disabled={i === 0} onClick={() => git(i - 1)}><ChevronLeft aria-hidden /></button>
+        <div className="dots">{slaytlar.map((s, k) => <button key={s.ad} aria-label={s.ad} aria-current={k === i} onClick={() => git(k)}><span /></button>)}</div>
+        <button className="arrow" aria-label="Sonraki grafik" disabled={i === slaytlar.length - 1} onClick={() => git(i + 1)}><ChevronRight aria-hidden /></button>
+      </div>
+    </div>
+  );
+}
 
 type Donem = 'Haftalık' | 'Aylık' | 'Yıllık';
 const KAT_RENK: Record<string, string> = { İnek: '--c-inek', Düve: '--c-duve', Tosun: '--c-tosun', Dana: '--c-dana', Buzağı: '--c-buzagi' };
@@ -57,7 +84,12 @@ export function Panel() {
   const T = today();
   const [donem, setDonem] = useState<Donem>(() => store.get('sutDonem', 'Haftalık'));
   const [gizli, setGizli] = useState<Record<string, boolean>>({});
+  const [yDonem, setYDonem] = useState<YemDonem>(() => store.get('yemDonem', 'Aylık'));
+  const [yGizli, setYGizli] = useState<Record<string, boolean>>({});
   const { veri } = useVeri();
+  // Örnek işletmede stok hareketi yok: yem alımları kooperatif carisinden alınır
+  const alimL = useMemo(() => (veri.kaynak === 'demo' ? koopAlimlari(veri.koop) : alimlar(veri.yemHareket, veri.yemler)), [veri.kaynak, veri.koop, veri.yemHareket, veri.yemler]);
+  const ys = useMemo(() => yemAlimSerisi(alimL, yDonem, today()), [alimL, yDonem]);
   const finansGorur = veri.isletme.rol !== 'personel';
   const koop = veri.koop;
   const bal = bakiye(koop), buAy = koopAy(koop, T), gecen = koopAy(koop, new Date(T.getFullYear(), T.getMonth() - 1, 1));
@@ -97,6 +129,46 @@ export function Panel() {
       </Card>
   );
 
+  const sutKart = (
+      <Card title="Süt" icon={Milk} right={<Segmented label="Süt grafiği dönemi" value={donem} onChange={(v) => { setDonem(v); store.set('sutDonem', v); }} options={[{ v: 'Haftalık', l: 'Haftalık' }, { v: 'Aylık', l: 'Aylık' }, { v: 'Yıllık', l: 'Yıllık' }]} />}>
+        <div className="muted" style={{ margin: '-4px 0 8px' }}>{s.baslik}</div>
+        <div className="summary-row num">
+          <div><b>{nf(s.cur)} L</b><span>Toplam</span></div>
+          <div><b>{nf(s.gun ? s.cur / s.gun : 0, 1)} L</b><span>Günlük ortalama</span></div>
+          {s.degisim != null && <div><b className={`delta ${s.degisim >= 0 ? 'up' : 'down'}`} style={{ fontSize: 20 }}>{s.degisim >= 0 ? '▲' : '▼'} %{nf(Math.abs(s.degisim), 1)}</b><span>Önceki döneme göre</span></div>}
+        </div>
+        <XYChart etiket="Süt grafiği: toplam, satılan ve buzağıya verilen" xEtiketleri={s.lab} yBicim={(v) => nf(v) + ' L'}
+          seriler={[{ ad: 'Toplam', renk: '--s-total', veri: s.tot, gizli: gizli.tot, kalinlik: 3 }, { ad: 'Satılan', renk: '--s-sold', veri: s.sold, gizli: gizli.sold }, { ad: 'Buzağıya', renk: '--s-calf', veri: s.calf, gizli: gizli.calf }]}
+          ipucu={(i) => <><b>{s.lab[i]}</b>{s.tot[i] == null ? <><br />Kayıt yok</> : <><br />Toplam: {nf(s.tot[i]!)} L<br />Satılan: {nf(s.sold[i]!)} L<br />Buzağıya: {nf(s.calf[i]!)} L</>}</>} />
+        <div className="legend">
+          {([['tot', 'Toplam süt', '--s-total'], ['sold', 'Satılan süt', '--s-sold'], ['calf', 'Buzağıya verilen', '--s-calf']] as const).map(([k, l, c]) => (
+            <button key={k} aria-pressed={!gizli[k]} onClick={() => setGizli({ ...gizli, [k]: !gizli[k] })}><span className="sw" style={{ background: `var(${c})` }} />{l}</button>
+          ))}
+        </div>
+      </Card>
+  );
+
+  const yemKart = (
+      <Card title="Yem alımı" icon={Wheat} right={<Segmented label="Yem grafiği dönemi" value={yDonem} onChange={(v) => { setYDonem(v); store.set('yemDonem', v); }} options={[{ v: 'Aylık', l: 'Aylık' }, { v: 'Yıllık', l: 'Yıllık' }]} />}>
+        <div className="muted" style={{ margin: '-4px 0 8px' }}>{ys.baslik}</div>
+        <div className="summary-row num">
+          <div><b>{nf(ys.toplam.kg.top)} kg</b><span>Toplam alım</span></div>
+          {ys.toplam.torba > 0 && <div><b>{nf(ys.toplam.torba)}</b><span>torba</span></div>}
+          {finansGorur && <div><b>₺{nf(ys.toplam.tl)}</b><span>Tutar</span></div>}
+        </div>
+        <XYChart etiket="Yem grafiği: süt yemi, besi yemi, buzağı yemi ve toplam alım" xEtiketleri={ys.lab} yBicim={(v) => nf(v) + ' kg'} sifirdan
+          seriler={[{ ad: 'Toplam', renk: '--s-total', veri: ys.noktalar.map((n) => n.kg.top), gizli: yGizli.top, kalinlik: 3 },
+            ...ALIM_GRUPLARI.map((g) => ({ ad: g.ad, renk: g.renk, veri: ys.noktalar.map((n) => n.kg[g.k]), gizli: yGizli[g.k] }))]}
+          ipucu={(i) => { const n = ys.noktalar[i]; return <><b>{ys.lab[i]}</b>{!n.kg.top ? <><br />Alım yok</> : <>{ALIM_GRUPLARI.filter((g) => n.kg[g.k]).map((g) => <span key={g.k}><br />{g.ad}: {nf(n.kg[g.k])} kg</span>)}<br />Toplam: {nf(n.kg.top)} kg{n.torba > 0 ? ` • ${nf(n.torba)} torba` : ''}{finansGorur && n.tl > 0 ? <><br />Tutar: ₺{nf(n.tl)}</> : null}</>}</>; }} />
+        <div className="legend">
+          {([['top', 'Toplam', '--s-total'], ...ALIM_GRUPLARI.map((g) => [g.k, g.ad, g.renk])] as [string, string, string][]).map(([k, l, c]) => (
+            <button key={k} aria-pressed={!yGizli[k]} onClick={() => setYGizli({ ...yGizli, [k]: !yGizli[k] })}><span className="sw" style={{ background: `var(${c})` }} />{l}</button>
+          ))}
+        </div>
+        <small className="muted">{ys.toplam.kg.top ? 'Torbalı yem alımları (süt, besi, buzağı yemi). Saman, silaj ve kuru ot bu grafikte yok.' : 'Bu dönemde süt, besi veya buzağı yemi alımı girilmemiş.'}</small>
+      </Card>
+  );
+
   const kartlar: Record<KartId, ReactNode> = {
     karsilama: (
       <section className="hero">
@@ -126,24 +198,7 @@ export function Panel() {
     isler: <BugunkuIsler />,
     hava: <HavaKarti />,
     rakamlar,
-    sut: (
-      <Card title="Süt" icon={Milk} right={<Segmented label="Süt grafiği dönemi" value={donem} onChange={(v) => { setDonem(v); store.set('sutDonem', v); }} options={[{ v: 'Haftalık', l: 'Haftalık' }, { v: 'Aylık', l: 'Aylık' }, { v: 'Yıllık', l: 'Yıllık' }]} />}>
-        <div className="muted" style={{ margin: '-4px 0 8px' }}>{s.baslik}</div>
-        <div className="summary-row num">
-          <div><b>{nf(s.cur)} L</b><span>Toplam</span></div>
-          <div><b>{nf(s.gun ? s.cur / s.gun : 0, 1)} L</b><span>Günlük ortalama</span></div>
-          {s.degisim != null && <div><b className={`delta ${s.degisim >= 0 ? 'up' : 'down'}`} style={{ fontSize: 20 }}>{s.degisim >= 0 ? '▲' : '▼'} %{nf(Math.abs(s.degisim), 1)}</b><span>Önceki döneme göre</span></div>}
-        </div>
-        <XYChart etiket="Süt grafiği: toplam, satılan ve buzağıya verilen" xEtiketleri={s.lab} yBicim={(v) => nf(v) + ' L'}
-          seriler={[{ ad: 'Toplam', renk: '--s-total', veri: s.tot, gizli: gizli.tot, kalinlik: 3 }, { ad: 'Satılan', renk: '--s-sold', veri: s.sold, gizli: gizli.sold }, { ad: 'Buzağıya', renk: '--s-calf', veri: s.calf, gizli: gizli.calf }]}
-          ipucu={(i) => <><b>{s.lab[i]}</b>{s.tot[i] == null ? <><br />Kayıt yok</> : <><br />Toplam: {nf(s.tot[i]!)} L<br />Satılan: {nf(s.sold[i]!)} L<br />Buzağıya: {nf(s.calf[i]!)} L</>}</>} />
-        <div className="legend">
-          {([['tot', 'Toplam süt', '--s-total'], ['sold', 'Satılan süt', '--s-sold'], ['calf', 'Buzağıya verilen', '--s-calf']] as const).map(([k, l, c]) => (
-            <button key={k} aria-pressed={!gizli[k]} onClick={() => setGizli({ ...gizli, [k]: !gizli[k] })}><span className="sw" style={{ background: `var(${c})` }} />{l}</button>
-          ))}
-        </div>
-      </Card>
-    ),
+    sut: <GrafikKarusel slaytlar={[{ ad: 'Süt grafiği', icerik: sutKart }, { ad: 'Yem grafiği', icerik: yemKart }]} />,
     karne: finansGorur ? (<Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
         {satir('Önceki aydan devreden', gecen.dev + gecen.acilis)}
         {satir('Teslim edilen süt', gecen.sut, nf(gecen.sutKg) + ' kg')}

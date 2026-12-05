@@ -6,7 +6,7 @@ export const KARTLAR = ['karsilama', 'hizli', 'isler', 'hava', 'rakamlar', 'sut'
 export type KartId = (typeof KARTLAR)[number];
 export const KART_AD: Record<KartId, string> = {
   karsilama: 'Karşılama ve bakiye', hizli: 'Hızlı işlemler', isler: 'Bugünkü işler / hatırlatmalar', hava: 'Hava durumu', rakamlar: 'Güncel rakamlar',
-  sut: 'Süt grafiği', karne: 'Aylık karne', dagilim: 'Hayvan dağılımı', inek: 'İnek durumu',
+  sut: 'Süt ve yem grafiği', karne: 'Aylık karne', dagilim: 'Hayvan dağılımı', inek: 'İnek durumu',
 };
 
 /** tel: telefon/tablet (tek sütun); masa: bilgisayar; pano: bilgisayar + "Yeşil Vadi – Geniş" teması */
