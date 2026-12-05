@@ -10,6 +10,7 @@ import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
 import { ozettenOlaylar } from '../domain/ureme';
 import { soyKontrol } from '../domain/soy';
+import { dogumBabasi, dogumKontrol, dogumNotu, geciciKupeler, type DogumGirdi } from '../domain/dogum';
 import { sonrakiTarih } from '../domain/gorev';
 import { gunToplami, kayitlariBirlestir, type Sagim } from '../domain/inekSut';
 import type { Asi, AsiTuru } from '../domain/asi';
@@ -20,6 +21,7 @@ import { URUN_KOD } from './kaynak';
 export interface InekSutGirdi { tarih: Date; sagim: Sagim; olcumler: { hayvanId: string; litre: number | null; ilacli: boolean }[]; buzagi: number; harici: number; dokulen: number; ilacliOnay: boolean; not?: string }
 /** Toplu aşı: seçilen her hayvana ayrı kayıt (Bölüm 12.1) */
 export interface AsiGirdi { turId?: string; ad: string; tarih: Date; hayvanIds: string[]; doz?: string; lot?: string; uygulayan?: string; sonraki?: Date; notlar?: string }
+export const DOGUM_EK = 'Doğumu ertelemek için Supabase\'de 20261218000001_dogum.sql dosyasının çalıştırılması gerekiyor.';
 export const SOY_EK = 'Babayı işletmedeki bir hayvana bağlamak için Supabase\'de 20261217000001_soy.sql dosyasının çalıştırılması gerekiyor.';
 export const SAGIM_EK = 'Sağım sırasını kaydetmek için Supabase\'de 20261216000001_sagim_sirasi.sql dosyasının çalıştırılması gerekiyor.';
 export const ASI_EK = 'Aşı kaydı için Supabase\'de 20261215000001_asi.sql dosyasının çalıştırılması gerekiyor.';
@@ -279,6 +281,76 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         const r = await sb.from('breeding_events').insert({ farm_id: farm, animal_id: id, olay: o.olay, tarih: isoD(o.tarih), sonuc: o.sonuc ?? null, boga: bos(o.boga), yontem: o.yontem ?? null, notlar: bos(o.notlar) });
         if (r.error || !lakt) return r;
         return sb.from('animals').update({ laktasyon: lakt }).eq('id', id);
+      });
+    },
+
+    /**
+     * Doğum ekranı (Bölüm 15.8): doğum olayı + yavrular (ikiz/üçüz, ölü yavru arşive) + anne güncellemesi
+     * (Sağmal) ya da anne kaybı (Öldü). Hepsi tek seferde; deneme modunda tek güncellemeyle.
+     */
+    async dogumKaydet(anneId: string, g: DogumGirdi): Promise<{ hata: string | null; yavruIds: string[] }> {
+      const anne = veri.hayvanlar.find((h) => h.id === anneId);
+      if (!anne) return { hata: 'Anne bulunamadı.', yavruIds: [] };
+      const kontrol = dogumKontrol(anne, g, veri.hayvanlar, today());
+      if (kontrol) return { hata: kontrol, yavruIds: [] };
+      const baba = dogumBabasi(anne, veri.hayvanlar);
+      const kayit = g.yavrular.filter((v) => v.canli || v.kaydet);
+      const gecici = geciciKupeler(anne, veri.hayvanlar, kayit.filter((v) => !v.kupe.trim()).length);
+      const satirlar = kayit.map((v) => {
+        const kupe = v.kupe.trim() ? kupeBuyuk(v.kupe.trim()) : gecici.shift()!;
+        return { kupe, kupe_gecici: !v.kupe.trim(), isim: bos(v.isim), cinsiyet: v.cins, dogum_tarihi: isoD(g.tarih), irk: v.irk.trim() || 'Melez', giris: 'İşletmede doğdu',
+          anne_id: anne.id, baba_metin: baba.id ? null : baba.ad ?? null, ...(baba.id ? { baba_id: baba.id } : {}),
+          notlar: v.agirlik ? `Doğum ağırlığı: ${String(v.agirlik).replace('.', ',')} kg` : null,
+          ...(v.canli ? {} : { yasam: 'Öldü' as const, cikis_tarihi: isoD(g.tarih), cikis_nedeni: 'Ölü doğum' }) };
+      });
+      const yavruVar = g.yavrular.length > 0;
+      const olay = { olay: 'dogum' as const, tarih: g.tarih, sonuc: g.sonuc === 'olu' || (yavruVar && g.yavrular.every((v) => !v.canli)) ? 'olu_dogum' : g.sonuc === 'anne_oldu' ? 'anne_oldu' : undefined,
+        notlar: dogumNotu(g) || undefined };
+      if (!sb) {
+        const ids = satirlar.map((_, i) => 'y' + Date.now() + '-' + i);
+        setVeri((v) => ({ ...v, hayvanlar: [...v.hayvanlar.map((a) => {
+          if (a.id !== anne.id) return a;
+          const olaylar = [...(a.olaylar?.length || !a.isDemo ? a.olaylar ?? [] : ozettenOlaylar(a)), ...(yavruVar || g.sonuc !== 'anne_oldu' ? [{ id: 'y' + Date.now() + a.id, ...olay }] : [])];
+          const yeni = yenidenTuret({ ...a, isDemo: false, olaylar, lakt: g.sonuc === 'anne_oldu' ? a.lakt : 'Sağmal' });
+          return g.sonuc === 'anne_oldu' ? { ...yeni, yasam: 'Öldü' as const, cikis: { tarih: g.tarih, neden: g.anneNeden?.trim() || 'Doğumda öldü' } } : yeni;
+        }), ...satirlar.map((r, i) => {
+          const h = hayvanTuret({ id: ids[i], kupe: r.kupe, kupeGecici: r.kupe_gecici, isim: r.isim ?? '', cins: r.cinsiyet, dob: g.tarih, irk: r.irk, yasam: r.yasam ?? 'Aktif', giris: 'İşletmede doğdu',
+            anne: anne.id, baba: baba.id, babaMetin: r.baba_metin ?? undefined, notlar: r.notlar ?? undefined, saglikKolon: 'Sağlıklı', isDemo: false, olaylar: [], tedaviler: [] });
+          return r.yasam ? { ...h, cikis: { tarih: g.tarih, neden: 'Ölü doğum' } } : h;
+        })] }));
+        return { hata: null, yavruIds: ids.filter((_, i) => !satirlar[i].yasam) };
+      }
+      const yavruIds: string[] = [];
+      const hata = await calistir(async () => {
+        if (yavruVar || g.sonuc !== 'anne_oldu') {
+          const e = await sb.from('breeding_events').insert({ farm_id: farm, animal_id: anne.id, olay: 'dogum', tarih: isoD(g.tarih), sonuc: olay.sonuc ?? null, notlar: olay.notlar ?? null });
+          if (e.error) return e;
+        }
+        for (const r of satirlar) {
+          let x = await sb.from('animals').insert({ farm_id: farm, ...r }).select('id').single();
+          // soy eki yoksa babayı adıyla yaz
+          if (x.error && /baba_id/.test(x.error.message)) { const { baba_id: _b, ...r2 } = r as typeof r & { baba_id?: string }; void _b; x = await sb.from('animals').insert({ farm_id: farm, ...r2, baba_metin: baba.ad ?? null }).select('id').single(); }
+          if (x.error) return x;
+          if (!r.yasam) yavruIds.push(x.data.id as string);
+        }
+        return g.sonuc === 'anne_oldu'
+          ? sb.from('animals').update({ yasam: 'Öldü', cikis_tarihi: isoD(g.tarih), cikis_nedeni: g.anneNeden?.trim() || 'Doğumda öldü' }).eq('id', anne.id)
+          : sb.from('animals').update({ laktasyon: 'Sağmal' }).eq('id', anne.id);
+      });
+      return { hata, yavruIds };
+    },
+
+    /** "Henüz doğmadı": doğum uyarısını 1–3 gün ertele (Bölüm 15.8) */
+    async dogumErtele(id: string, gun: 1 | 2 | 3): Promise<string | null> {
+      const o = { olay: 'dogum_erteleme' as const, tarih: today(), sonuc: String(gun) };
+      if (!sb) {
+        hayvanDegistir(id, (a) => yenidenTuret({ ...a, isDemo: false, olaylar: [...(a.olaylar?.length || !a.isDemo ? a.olaylar ?? [] : ozettenOlaylar(a)), { id: 'y' + Date.now() + id, ...o }] }));
+        return null;
+      }
+      return calistir(async () => {
+        const r = await sb.from('breeding_events').insert({ farm_id: farm, animal_id: id, olay: o.olay, tarih: isoD(o.tarih), sonuc: o.sonuc });
+        if (r.error && /dogum_erteleme|invalid input value for enum/.test(r.error.message)) return { error: { code: 'X', message: DOGUM_EK } };
+        return r;
       });
     },
 

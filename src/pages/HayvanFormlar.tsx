@@ -1,4 +1,4 @@
-import { Camera, Check, CircleAlert, Info, LogOut } from 'lucide-react';
+import { Baby, Camera, Check, CircleAlert, Info, LogOut } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
@@ -17,7 +17,7 @@ const DIS = '__dis';
 export const IRKLAR = ['Holstein', 'Simental', 'Montofon (Esmer)', 'Jersey', 'Yerli Kara', 'Melez', 'Angus', 'Şarole', 'Limuzin', 'Boz Irk', 'Doğu Anadolu Kırmızısı', 'Güney Anadolu Kırmızısı'];
 export const OLAY_AD: Record<UremeOlayTuru, string> = {
   kizginlik: 'Kızgınlık', tohumlama: 'Tohumlama', gebelik_kontrol: 'Gebelik kontrolü', dogum: 'Doğum', yavru_atma: 'Yavru atma',
-  kuruya_cikarma: 'Kuruya çıkarma', sutten_kesme: 'Sütten kesme', veteriner_muayene: 'Veteriner muayenesi',
+  kuruya_cikarma: 'Kuruya çıkarma', sutten_kesme: 'Sütten kesme', veteriner_muayene: 'Veteriner muayenesi', dogum_erteleme: 'Doğum ertelendi',
 };
 
 /* ---------- Hayvan ekle / düzenle ---------- */
@@ -138,7 +138,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
 }
 
 /* ---------- Üreme olayı ---------- */
-export function UremeFormu({ a, kapat, buzagiEkle, olay0 }: { a: Hayvan; kapat: () => void; buzagiEkle: (dob: Date) => void; olay0?: UremeOlayTuru }) {
+export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan; kapat: () => void; buzagiEkle: (dob: Date) => void; olay0?: UremeOlayTuru; dogumAc?: () => void }) {
   const { yaz: y } = useVeri();
   const { toast } = useApp();
   const kat = kategori(a);
@@ -180,14 +180,18 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0 }: { a: Hayvan; kapat: 
         </>}
         {olay === 'gebelik_kontrol' && <div className="field"><span className="lbl">Sonuç</span>
           <Segmented big label="Gebelik kontrol sonucu" value={sonuc} onChange={setSonuc} options={[{ v: 'gebe', l: 'Gebe' }, { v: 'gebe_degil', l: 'Gebe değil' }]} /></div>}
-        {olay === 'dogum' && <>
+        {olay === 'dogum' && dogumAc && <>
+          <Note icon={Info}>Doğum; ikiz/üçüz yavru, ölü doğum, anne kaybı ve "henüz doğmadı" ertelemesiyle birlikte doğum ekranından kaydedilir.</Note>
+          <button className="btn primary block" onClick={() => { kapat(); dogumAc(); }}><Baby aria-hidden />Doğum ekranını aç</button>
+        </>}
+        {olay === 'dogum' && !dogumAc && <>
           <Note icon={Info}>Doğumla birlikte inek "Sağmal" olur ve yeni laktasyon başlar.</Note>
           <Anahtar etiket="Ardından buzağıyı kaydet" acik={buzagi} onChange={setBuzagi} />
         </>}
         {olay === 'kuruya_cikarma' && <Note icon={Info}>İnek "Kuru" olarak işaretlenir; süt hesabından çıkar.</Note>}
         <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir />
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
-        <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        {!(olay === 'dogum' && dogumAc) && <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>}
       </div>
     </BottomSheet>
   );

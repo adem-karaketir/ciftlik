@@ -1055,3 +1055,18 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .soy-sbilgi>small{color:var(--text-2);font-size:13px}
 .soy-hedef2{width:44px;height:44px;border-radius:50%;border:var(--bw) solid var(--line);background:var(--surface-2);display:grid;place-items:center;color:var(--text-2);flex:none}
 .soy-hedef2 svg{width:20px;height:20px}
+
+/* Doğum ekranı (3.30) */
+.dg-bilgi{margin:0;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:var(--bw) solid var(--line);line-height:1.5}
+.dg-sonuc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dg-sec{min-height:64px;border-radius:14px;border:2px solid var(--line-strong);background:var(--surface);font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
+.dg-sec svg{width:24px;height:24px;color:var(--ok)}
+.dg-sec.kotu svg{color:var(--danger)}
+.dg-sec.secili{border-color:var(--ok);background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok)}
+.dg-sec.kotu.secili{border-color:var(--danger);background:var(--danger-soft);box-shadow:inset 0 0 0 1px var(--danger)}
+.dg-ertele{display:grid;gap:10px}
+.dg-ertele .btn{min-height:64px;font-size:18px;flex-direction:column;gap:0}
+.dg-ertele small{font-weight:500;font-size:13px;color:var(--text-2)}
+.dg-yavru{position:relative;border:2px solid var(--line);border-radius:14px;padding:12px;margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.dg-yavru legend{font-weight:800;padding:0 6px}
+.dg-sil{position:absolute;top:-6px;right:8px;width:40px;height:40px}

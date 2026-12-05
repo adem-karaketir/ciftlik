@@ -1,0 +1,33 @@
+// Doğum ekranı (deneme modu): henüz doğmadı ertelemesi, ikiz (biri ölü), anne öldü + kurtarılan yavru, tarih denetimi. Kullanım: node tests/e2e/dogum.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:360,height:780},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
+const d=p.getByRole('dialog');const git=async(u)=>{await p.evaluate((u)=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(300)};
+const tasma=async()=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);if(w>0)throw new Error('yatay taşma '+w)};
+await t('Üreme > Doğum kaydet: doğum ekranı beklenen tarih ve babayla açılır',async()=>{await git('/ureme');await p.getByRole('button',{name:'TR34 0003 • Papatya: doğum kaydet'}).click();await d.waitFor();
+  await d.getByText(/11 gün kaldı/).waitFor();await d.getByText('Wille (SIM-44)').waitFor();for(const s of ['Doğum yaptı','Ölü doğum','Anne öldü','Henüz doğmadı'])await d.getByRole('radio',{name:s}).waitFor();
+  await tasma();await d.screenshot({path:S+'/dogum.png'})});
+await t('Henüz doğmadı: 2 gün ertele; üreme sayfasında "ertelendi"',async()=>{await d.getByRole('radio',{name:'Henüz doğmadı'}).click();await d.getByRole('button',{name:/2 gün ertele/}).click();
+  await p.getByText(/Doğum uyarısı 2 gün ertelendi/).waitFor();await d.waitFor({state:'detached'});await git('/ureme');await p.getByText(/henüz doğmadı, .* tarihine ertelendi/).waitFor()});
+await t('İkiz doğum: biri canlı dişi (isimli), biri ölü erkek (arşive); anne dinlenmede',async()=>{await git('/hayvanlar/3');await p.getByRole('button',{name:'Doğum',exact:true}).click();await d.waitFor();
+  await d.getByRole('button',{name:'Güç'}).click();await d.getByLabel('İsim (isteğe bağlı)').fill('Pamukçuk');await d.getByLabel('Doğum ağırlığı (isteğe bağlı)').fill('36');
+  await d.getByRole('button',{name:/Yavru ekle \(ikiz\)/}).click();const y2=d.locator('fieldset',{hasText:'2. yavru'});await y2.getByRole('button',{name:'Erkek'}).click();await y2.getByRole('button',{name:'Ölü'}).click();
+  await y2.getByText('Kayda ekle').waitFor();if(await d.locator('fieldset').first().getByLabel('Irk').inputValue()!=='Simental')throw new Error('ırk önerisi');await d.screenshot({path:S+'/dogum-ikiz.png'});
+  await d.getByRole('button',{name:'Doğumu kaydet'}).click();await p.getByText('Doğum kaydedildi • 1 canlı yavru • 1 ölü').waitFor();await d.waitFor({state:'detached'});
+  const yk=p.locator('.card',{has:p.getByRole('heading',{name:'Yavruları'})});await yk.getByText('Pamukçuk').waitFor();await p.getByText(/Güç doğum • İkiz: dişi canlı, erkek ölü/).waitFor();
+  if(await p.getByRole('button',{name:'Doğum',exact:true}).count())throw new Error('doğum düğmesi hâlâ var')});
+await t('Yavru: anne/baba bağlı, geçici küpe yok (isimli değil küpe boş → geçici), ağırlık notu; soy ağacında ölü yavru kırmızı',async()=>{await p.locator('.card',{has:p.getByRole('heading',{name:'Yavruları'})}).getByText('Pamukçuk').click();
+  await p.getByText('Wille (SIM-44)').waitFor();await p.getByText('Doğum ağırlığı: 36 kg').waitFor();await p.getByText(/GEÇİCİ-0003-/).first().waitFor();
+  await git('/soy?id=3');await p.locator('.soy-kart.sd-oldu',{hasText:'GEÇİCİ'}).waitFor();await p.locator('.soy-kart.sd-aktif',{hasText:'Pamukçuk'}).waitFor()});
+await t('Tarih denetimi: son doğumdan 110 gün sonra doğum kaydedilemez',async()=>{await git('/hayvanlar/5');await p.getByRole('button',{name:'Doğum',exact:true}).click();await d.waitFor();
+  await d.getByRole('radio',{name:'Ölü doğum'}).click();await d.getByRole('button',{name:'Doğumu kaydet'}).click();await d.getByText(/son doğumu .* kontrol edin/).waitFor();await d.getByRole('button',{name:'Kapat'}).first().click().catch(()=>p.keyboard.press('Escape'));await d.waitFor({state:'detached'})});
+await t('Anne öldü + yavru kurtarıldı: anne arşivde, erkek buzağı kayıtlı',async()=>{await git('/hayvanlar/2');await p.getByRole('button',{name:'Doğum',exact:true}).click();await d.waitFor();
+  await d.getByRole('radio',{name:'Anne öldü'}).click();if(await d.locator('fieldset').count())throw new Error('yavru formu açık');await d.getByText('Yavru kurtarıldı').click();
+  await d.locator('fieldset').getByRole('button',{name:'Erkek'}).click();await d.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText(/Benekli arşive alındı \(öldü\); 1 yavru kaydedildi/).waitFor();
+  await p.getByRole('heading',{name:'Arşivde'}).waitFor();await p.locator('.card',{has:p.getByRole('heading',{name:'Yavruları'})}).getByText(/GEÇİCİ-0002/).waitFor()});
+await t('Üreme kaydında "Doğum" seçilince doğum ekranına yönlendirir',async()=>{await git('/hayvanlar/9');await p.getByRole('button',{name:'Üreme kaydı'}).click();await d.waitFor();
+  await d.getByLabel('Olay').selectOption('dogum');await d.getByRole('button',{name:'Doğum ekranını aç'}).click();await d.getByRole('radio',{name:'Doğum yaptı'}).waitFor()});
+if(er.length){fail++;console.log('✗ sayfa hataları',er)}
+console.log(`${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

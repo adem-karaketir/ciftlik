@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.29 • 5 Aralık 2026
+Sürüm 3.30 • 5 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.29'de değişenler (özet)
+## Sürüm 3 – 3.30'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -111,6 +111,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.28:** **Soy ağacı** sayfası (Diğer \> Soy ağacı): 3 kuşak yukarı, yavrular ve torunlar aşağı; fotoğraflı kartlar, yaşam durumuna göre çerçeve rengi ve simge, "Bilinmiyor" ve işletme dışı (gri) kartlar, merkeze alma, +/− yakınlaştırma, yavru listesi. Hayvan formuna **baba** seçimi ve işletme dışı anne/baba adı; baba, annenin tohumlama kaydından da gelir. Anne/baba denetimi (cinsiyet, yaş farkı, döngü). Yeni veritabanı dosyası: 20261217000001_soy.sql (Bölüm 7.4, 8).
 
 - **Sürüm 3.29:** Soy ağacında **"Tüm işletme"** görünümü: bütün inek aileleri anneden yavrulara ve torunlara girintili ağaç olarak; aile başına hayvan/aktif/kuşak sayısı, aç/kapa, bağlantısız hayvanlar listesi. Ağaç çizgileri kalınlaştırıldı ve koyulaştırıldı (Bölüm 8).
+
+- **Sürüm 3.30:** **Doğum ekranı:** Doğum yaptı / Ölü doğum / Anne öldü / Henüz doğmadı (1, 2, 3 gün ertele); "+ Yavru ekle" ile ikiz-üçüz; her yavruda cinsiyet, canlı/ölü, ırk (anne-babadan önerilir), küpe (boşsa geçici), isim, doğum ağırlığı; doğum zorluğu (kolay/güç/müdahale); ölü yavru arşive "Öldü"; baba tohumlama kaydından bağlanır; tarih denetimleri. Yeni veritabanı dosyası: 20261218000001_dogum.sql (Bölüm 15.8).
 
 **Sürüm 2'de gelenler:**
 
@@ -1446,6 +1448,26 @@ Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kayde
 
 - Kaydedilince yavru Buzağı kategorisinde listeye eklenir; anne bağlantısı ve tohumlama kaydındaki baba bilgisi otomatik kurulur; soy ağacında hemen görünür; sütten kesme takibi başlar (Bölüm 15.9).
 
+> **Sürüm 3.30 – uygulamada yapılan (canlı sitede çalışıyor):** **Doğum ekranı.** Hayvan sayfasındaki **Doğum** düğmesinden (gebe veya tohumlanmış inek/düvede), Üreme sayfasındaki "Doğum kaydet" düğmesinden, doğum hatırlatmasından ve Üreme kaydında "Doğum" seçilince açılır.
+
+- Üstte beklenen doğum tarihi, kalan veya geciken gün (gecikme kırmızı), tohumlama kaydındaki baba ve varsa erteleme bilgisi. Dört büyük seçenek: **Doğum yaptı**, **Ölü doğum**, **Anne öldü**, **Henüz doğmadı** (yalnız gebe hayvanda).
+
+- **Doğum yaptı / Ölü doğum:** doğum tarihi, doğum nasıl geçti (Kolay / Güç / Müdahale), yavru kartları. Her yavruda cinsiyet, durum (Canlı / Ölü), ırk, küpe no, isim ve doğum ağırlığı (kg). "Ölü doğum" seçilince yavrular ölü olarak gelir; ölü yavru için "Kayda ekle" açıksa yavru arşive "Öldü" (neden: Ölü doğum) olarak eklenir ve soy ağacında kırmızı çerçeveyle görünür. **"+ Yavru ekle (ikiz / üçüz)"** ile en fazla 4 yavru.
+
+- Irk önerisi: babanın (işletmedeki boğa) ırkı annenin ırkıyla aynıysa o ırk, farklıysa Melez; baba işletme dışıysa annenin ırkı. Küpe boş bırakılırsa benzersiz geçici numara verilir (GEÇİCİ-\<annenin son 4 hanesi\>-\<sıra\>) ve yavru "Küpe eksik" rozetiyle görünür. Doğum ağırlığı yavrunun notuna yazılır.
+
+- Kaydedince: annenin üreme kaydına doğum olayı eklenir (not: zorluk, "İkiz: dişi canlı, erkek ölü" özeti ve kullanıcı notu; tüm yavrular ölüyse sonuç "ölü doğum"); anne Sağmal olur, 60 gün dinlenmeye geçer, düveyse İnek olur; canlı yavrular Buzağı olarak anne bağlantısıyla eklenir; baba annenin gebe olduğu tohumlamadaki boğadan kurulur (işletmedeyse o hayvana, değilse adıyla).
+
+- **Anne öldü:** anne arşive "Öldü" alınır (neden varsayılan "Doğumda öldü", değiştirilebilir); "Yavru kurtarıldı" açılırsa yavrular eklenir ve doğum olayı da kaydedilir.
+
+- **Henüz doğmadı:** "1 gün / 2 gün / 3 gün ertele" büyük düğmeleri. Hayvan gebe kalır; doğum hatırlatması o güne kadar susar, sonra yeniden çıkar; Üreme sayfasında "henüz doğmadı, … tarihine ertelendi" yazar; gecikme kırmızı görünür. Erteleme üreme geçmişinde "Doğum ertelendi • N gün" olarak görünür.
+
+- **Denetimler:** doğum tarihi ileri olamaz; annenin yaşına göre çok erken olamaz; annenin son doğumundan 200 günden kısa süre sonra doğum kaydedilemez; iki yavruya aynı küpe verilemez; kayıtlı küpe kullanılamaz; doğum ağırlığı 0–90 kg.
+
+- **Veritabanı:** 20261218000001_dogum.sql – üreme olaylarına "dogum_erteleme" eklenir (yalnız erteleme için gerekir; dosya çalışmadan erteleme "SQL eki gerekli" der, diğer doğum seçenekleri çalışır).
+
+- **Henüz yapılmayanlar:** yavru fotoğrafı doğum ekranında değil, yavrunun sayfasından eklenir; doğum ağırlığı ayrı bir tartım kaydı olarak değil not olarak tutulur (tartım modülü Aşama 2); yavru atma (düşük) ayrı ekranı yoktur, Üreme kaydından girilir.
+
 ## 15.9 Buzağı sütten kesme ve küpe takibi
 
 > Literatürde sütten kesme kararının yaştan çok buzağının katı yem (buzağı başlangıç yemi) tüketimine göre verilmesi önerilir: buzağı en az 6 haftalık olmalı ve 3 gün üst üste günde yaklaşık 1 kg başlangıç yemi yiyor olmalıdır. Uygulama bu ölçütleri hatırlatır; kararı kullanıcı verir.
@@ -1485,7 +1507,7 @@ Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kayde
 
 - Deneme modunda örnek hayvanlara olay girildiğinde özet bilgi (son doğum, tohumlamalar) önce olaylara çevrilir; böylece ör. örnek ineğe kayıt girilince inek düveye dönmez.
 
-- Henüz yapılmayanlar (gereksinim duruyor): Ayarlar \> Üreme süreleri, doğum ekranında ikiz/üçüz ve ölü doğum seçenekleri, "Henüz doğmadı" erteleme, tohumlama maliyetinin finansa yansıması, kızgınlık penceresinde kayıtta "önceki tohumlama tutmamış olabilir" sorusu, yasal küpeleme süresi ayarı.
+- Henüz yapılmayanlar (gereksinim duruyor): Ayarlar \> Üreme süreleri, tohumlama maliyetinin finansa yansıması, kızgınlık penceresinde kayıtta "önceki tohumlama tutmamış olabilir" sorusu, yasal küpeleme süresi ayarı.
 
 # 16. BESİ VE TARTIM
 
@@ -2969,7 +2991,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.29 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.30 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2991,7 +3013,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi, aşı zamanı – 3.24); zilde sayı                                                                      |
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                      |
 | Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                            |
-| Üreme ve doğum                | Çalışıyor | Bugün yapılacaklar, toplu kızgınlık/tohumlama, gebelik çubuğu, boş/tohum listeleri, buzağılar (3.25, Diğer menüsü)                                                                                                                                           |
+| Üreme ve doğum                | Çalışıyor | Bugün yapılacaklar, toplu kızgınlık/tohumlama, gebelik çubuğu, boş/tohum listeleri, buzağılar (3.25, Diğer menüsü); doğum ekranı: ikiz/üçüz, ölü doğum, anne kaybı, "henüz doğmadı" ertelemesi (3.30)                                                        |
 | Raporlar                      | Çalışıyor | Süt, hayvan, üreme, sağlık, cari, yem raporları; tarih aralığı; CSV (3.27, Diğer menüsü)                                                                                                                                                                     |
 | Soy ağacı                     | Çalışıyor | 3 kuşak ağaç, yavrular/torunlar, durum renkleri, merkeze alma, yakınlaştırma, yavru listesi; baba bağlantısı ve soy denetimi (3.28, Diğer menüsü); bütün işletmenin aile ağacı (3.29)                                                                        |
 
@@ -3029,7 +3051,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **16.** 20261217000001_soy.sql – işletmedeki babaya bağlantı (animals.baba_id) ve anne/baba denetimi (soy_kontrol tetikleyicisi) (Sürüm 3.28)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 32 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar ve fiyat grafiği (9), soy ağacı ve tüm işletme görünümü (9). Birim testleri (vitest): 79.
+- **17.** 20261218000001_dogum.sql – doğum ertelemesi için üreme olayı türü (dogum_erteleme) (Sürüm 3.30)
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) işletme sahibince SQL Editor'de çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 33 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar ve fiyat grafiği (9), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7). Birim testleri (vitest): 84.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3043,7 +3067,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; kalan: haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt raporları (Bölüm 25.2).
 
-- **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27) ve soy ağacı (3.28) sayfaları yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; öncelikli olanlar: Ayarlar \> Üreme süreleri, doğum ekranında ikiz/ölü doğum/"henüz doğmadı" erteleme, tohumlama ve ilaç maliyetinin finansa yansıması, gelir–gider ve hayvan başı kârlılık raporları, Excel (.xlsx) çıktısı.
+- **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; öncelikli olanlar: Ayarlar \> Üreme süreleri, tohumlama ve ilaç maliyetinin finansa yansıması, gelir–gider ve hayvan başı kârlılık raporları, Excel (.xlsx) çıktısı.
 
 - **6.** Özel alan adı.
 
@@ -3059,9 +3083,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.29 KAPSAM KORUMA KURALI
+# SÜRÜM 3.30 KAPSAM KORUMA KURALI
 
-Sürüm 3.29, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.29 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.30, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.30 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

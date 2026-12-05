@@ -32,7 +32,7 @@ await t('Buzağılar: Badem sütü azalt ve küpe eksik',async()=>{await p.getBy
   await r.getByText('Sütü azalt').waitFor();await r.getByText('Küpe eksik').waitFor()});
 await t('Doğumu yaklaşan → Doğum kaydet hayvan sayfasında doğum formunu açar',async()=>{await p.getByRole('button',{name:/^Bugün/}).click();
   await p.getByRole('button',{name:'TR34 0003 • Papatya: doğum kaydet'}).click();await p.waitForURL('**/hayvanlar/**');await d.waitFor();
-  if(await d.locator('#olay').inputValue()!=='dogum')throw new Error('olay doğum değil');await p.keyboard.press('Escape')});
+  await d.getByRole('radio',{name:'Doğum yaptı'}).waitFor();await d.getByText(/Beklenen doğum/).waitFor();await p.keyboard.press('Escape')});
 await t('Taşma yok; bilgisayarda iki sütun',async()=>{await p.goto('http://localhost:5199/ureme').catch(()=>{});await p.getByRole('heading',{name:'Üreme ve doğum'}).waitFor();
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w);
   await p.setViewportSize({width:1366,height:900});await p.waitForTimeout(300);await p.screenshot({path:S+'/ureme-masa.png'});

@@ -562,6 +562,20 @@ do $$ declare anne uuid := (select id from public.animals where kupe = 'TR-T1');
   insert into _sonuc values (32, 'Soy: anne dişi, baba erkek, aynı işletmeden ve yavrudan önce doğmuş olmalı (döngü engellenir)', 'geçti');
 end $$;
 
+-- 33: doğum ertelemesi – personel "henüz doğmadı" kaydı girebilir; ikiz yavru anne bağlantısıyla eklenir
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare anne uuid := (select id from public.animals where kupe = 'TR-T1'); n int; begin
+  insert into public.breeding_events (farm_id, animal_id, olay, tarih, sonuc) values ('10000000-0000-0000-0000-000000000001', anne, 'dogum_erteleme', public.bugun_tr(), '2');
+  insert into public.breeding_events (farm_id, animal_id, olay, tarih, sonuc, notlar) values ('10000000-0000-0000-0000-000000000001', anne, 'dogum', public.bugun_tr(), null, 'İkiz');
+  insert into public.animals (farm_id, kupe, kupe_gecici, cinsiyet, dogum_tarihi, anne_id) values
+    ('10000000-0000-0000-0000-000000000001', 'GEÇİCİ-T1-1', true, 'D', public.bugun_tr(), anne),
+    ('10000000-0000-0000-0000-000000000001', 'GEÇİCİ-T1-2', true, 'E', public.bugun_tr(), anne);
+  insert into public.animals (farm_id, kupe, kupe_gecici, cinsiyet, dogum_tarihi, anne_id, yasam, cikis_tarihi, cikis_nedeni) values
+    ('10000000-0000-0000-0000-000000000001', 'GEÇİCİ-T1-3', true, 'E', public.bugun_tr(), anne, 'Öldü', public.bugun_tr(), 'Ölü doğum');
+  select count(*) into n from public.animals where anne_id = anne and kupe like 'GEÇİCİ-T1-%'; if n <> 3 then raise exception 'T33 yavrular eklenmedi (%)', n; end if;
+  insert into _sonuc values (33, 'Doğum: "henüz doğmadı" ertelemesi, ikiz ve ölü yavru kaydı (personel)', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

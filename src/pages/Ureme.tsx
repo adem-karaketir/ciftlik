@@ -9,6 +9,7 @@ import { Baby, CalendarHeart, Check, ChevronRight, CircleAlert, Eye, Heart, Hear
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { UREME_AYAR, kategori } from '../domain/hayvan';
+import { ertelemeBitisi } from '../domain/dogum';
 import { ayGun, buzagiDurumu, gebelikIlerleme, SUTTEN, uremeListeleri } from '../domain/ureme';
 import { addDays, diffDays, fmtD, fmtDs, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
@@ -104,7 +105,7 @@ export function Ureme() {
         <div className="kolon">
           <Card title="Doğumu yaklaşanlar" icon={Baby}>
             {dogumYakin.length ? <div className="ur-liste">{dogumYakin.map(({ a, u }) => satir(a,
-              <small className={u.kalan < 0 ? 'ur-kirmizi' : ''}>{u.kalan < 0 ? `Doğum ${-u.kalan} gün gecikti` : u.kalan === 0 ? 'Doğum bugün bekleniyor' : `Doğuma ${u.kalan} gün • ${fmtDs(u.dogum)}`}</small>,
+              <small className={u.kalan < 0 ? 'ur-kirmizi' : ''}>{u.kalan < 0 ? `Doğum ${-u.kalan} gün gecikti` : u.kalan === 0 ? 'Doğum bugün bekleniyor' : `Doğuma ${u.kalan} gün • ${fmtDs(u.dogum)}`}{(() => { const e = ertelemeBitisi(a, T); return e ? ` • henüz doğmadı, ${fmtDs(e)} tarihine ertelendi` : ''; })()}</small>,
               <button className="btn sm primary" onClick={() => nav(`/hayvanlar/${a.id}?islem=dogum`)} aria-label={`${etiket(a)}: doğum kaydet`}><Baby aria-hidden />Doğum kaydet</button>))}</div>
               : <p className="muted ur-bos">Önümüzdeki 14 günde beklenen doğum yok.</p>}
           </Card>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
@@ -19,6 +19,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import { HayvanAsilari } from './Saglik';
+import { DogumFormu } from './DogumFormu';
 import type { Hayvan } from '../domain/types';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
@@ -77,7 +78,7 @@ export function Hayvanlar() {
   );
 }
 
-type Acik = null | 'duzenle' | 'ureme' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
+type Acik = null | 'duzenle' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
 
 export function HayvanDetay() {
   const { id } = useParams();
@@ -88,7 +89,7 @@ export function HayvanDetay() {
   const [fotoIs, setFotoIs] = useS(false);
   const [sp, setSp] = useSearchParams();
   // Hızlı menüden "Tohumlama" / "Doğum" ile gelindiyse üreme formu o olayla açılır
-  useE(() => { const o = sp.get('islem') as UremeOlayTuru | null; if (o && (['tohumlama', 'dogum', 'kizginlik', 'gebelik_kontrol', 'kuruya_cikarma', 'yavru_atma', 'sutten_kesme', 'veteriner_muayene'] as string[]).includes(o)) { setAcik({ olay: o }); setSp({}, { replace: true }); } }, [sp, setSp]);
+  useE(() => { const o = sp.get('islem') as UremeOlayTuru | null; if (o === 'dogum') { setAcik('dogum'); setSp({}, { replace: true }); } else if (o && (['tohumlama', 'kizginlik', 'gebelik_kontrol', 'kuruya_cikarma', 'yavru_atma', 'sutten_kesme', 'veteriner_muayene'] as string[]).includes(o)) { setAcik({ olay: o }); setSp({}, { replace: true }); } }, [sp, setSp]);
   const bul = (x?: string) => veri.hayvanlar.find((h) => h.id === x);
   const a = bul(id);
   if (!a) return <EmptyState icon={SearchX} title="Hayvan bulunamadı" action={<button className="btn" onClick={() => nav('/hayvanlar')}>Listeye dön</button>} />;
@@ -103,7 +104,7 @@ export function HayvanDetay() {
   const olaylar = [...(a.olaylar ?? [])].sort((x, z) => z.tarih.getTime() - x.tarih.getTime());
   const olayDetay = (o: (typeof olaylar)[number]) => [
     o.olay === 'tohumlama' ? (o.yontem === 'dogal' ? 'Boğa' : 'Suni') + (o.boga ? ' • ' + o.boga : '') : '',
-    o.olay === 'gebelik_kontrol' ? (o.sonuc === 'gebe' ? 'Gebe' : 'Gebe değil') : '', o.sonuc === 'tutmadi' ? 'Tutmadı' : '', o.notlar ?? '',
+    o.olay === 'gebelik_kontrol' ? (o.sonuc === 'gebe' ? 'Gebe' : 'Gebe değil') : '', o.olay === 'dogum' && o.sonuc === 'olu_dogum' ? 'Ölü doğum' : '', o.olay === 'dogum_erteleme' ? `Henüz doğmadı • ${o.sonuc} gün` : '', o.sonuc === 'tutmadi' ? 'Tutmadı' : '', o.notlar ?? '',
   ].filter(Boolean).join(' • ');
   return (
     <>
@@ -123,6 +124,7 @@ export function HayvanDetay() {
 
       {aktif ? (
         <div className="islemler">
+          {a.cins === 'D' && (k === 'İnek' || k === 'Düve') && (a.ureme?.d === 'gebe' || a.ureme?.d === 'tohum') && <button className="btn" onClick={() => setAcik('dogum')}><Baby aria-hidden />Doğum</button>}
           {uremeVar && <button className="btn" onClick={() => setAcik('ureme')}><Heart aria-hidden />{a.cins === 'D' && (k === 'İnek' || k === 'Düve') ? 'Üreme kaydı' : 'Sütten kesme'}</button>}
           <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
           <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
@@ -176,7 +178,8 @@ export function HayvanDetay() {
 
       {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} />}
       {(acik === 'ureme' || (acik && typeof acik === 'object' && 'olay' in acik)) && <UremeFormu a={a} olay0={acik && typeof acik === 'object' && 'olay' in acik ? acik.olay : undefined}
-        kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} />}
+        kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} dogumAc={() => setAcik('dogum')} />}
+      {acik === 'dogum' && <DogumFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'tedavi' && <TedaviFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} />}
       {acik && typeof acik === 'object' && 'buzagiDob' in acik && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}

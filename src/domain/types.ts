@@ -116,7 +116,7 @@ export interface YemHareket {
 export interface SutGun { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number; sabah?: number | null; aksam?: number | null; tek?: boolean; ilacliOnay?: boolean; not?: string }
 
 /** Üreme olayı (veritabanındaki breeding_events) */
-export type UremeOlayTuru = 'kizginlik' | 'tohumlama' | 'gebelik_kontrol' | 'dogum' | 'yavru_atma' | 'kuruya_cikarma' | 'sutten_kesme' | 'veteriner_muayene';
+export type UremeOlayTuru = 'kizginlik' | 'tohumlama' | 'gebelik_kontrol' | 'dogum' | 'yavru_atma' | 'kuruya_cikarma' | 'sutten_kesme' | 'veteriner_muayene' | 'dogum_erteleme';
 export interface UremeOlay { id?: string; olay: UremeOlayTuru; tarih: Date; sonuc?: string | null; boga?: string | null; yontem?: string | null; notlar?: string | null }
 
 /** İş ataması (Bölüm 14, Sürüm 3.15) */
