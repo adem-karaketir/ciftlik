@@ -1,0 +1,66 @@
+/**
+ * Kişisel görünüm tercihleri (Sürüm 3.38): tema, yazı boyutu, gebelik çubuğu görünümü.
+ * Her kullanıcı kendi tercihini seçer. Önce cihazda kullanıcıya özel anahtarla tutulur; SQL eki
+ * (user_preferences.gorunum) çalıştırılmışsa hesaba da yazılır, böylece başka cihazda aynı görünüm gelir.
+ * Oturum yokken (giriş ekranı, örnek veri) cihazda son kullanılan görünüm geçerlidir.
+ */
+import { useSyncExternalStore } from 'react';
+import { supabase } from './supabase';
+import { store } from './storage';
+
+export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string }
+type Anahtar = keyof Tercihler;
+
+const CIHAZ = 'tercih';
+/** Eski sürümlerde tema ve yazı ayrı anahtarlarda tutuluyordu */
+const cihazVarsayilan = (): Tercihler => ({ skin: store.get<string | undefined>('skin', undefined), yazi: store.get<string | undefined>('yazi', undefined), gebelikGorunum: store.get<string | undefined>('gebelikGorunum', undefined), ...store.get<Tercihler>(CIHAZ, {}) });
+
+let kim = '';
+let T: Tercihler = cihazVarsayilan();
+/** hesaba yazılabiliyor mu: null bilinmiyor, false SQL eki yok */
+let hesapta: boolean | null = null;
+const dinleyen = new Set<() => void>();
+const bildir = () => dinleyen.forEach((f) => f());
+const kisiAnahtar = () => (kim ? `${CIHAZ}_${kim}` : CIHAZ);
+
+export function tercihAl<K extends Anahtar>(k: K): Tercihler[K] { return T[k]; }
+export const tercihHesapta = () => hesapta;
+
+export async function tercihYaz<K extends Anahtar>(k: K, v: Tercihler[K]): Promise<'hesap' | 'cihaz'> {
+  T = { ...T, [k]: v };
+  store.set(kisiAnahtar(), T);
+  if (kim) store.set(CIHAZ, T); // giriş ekranında son kullanılan görünüm
+  bildir();
+  const sb = supabase;
+  if (!sb || !kim || hesapta === false) return 'cihaz';
+  const { error } = await sb.from('user_preferences').upsert({ user_id: kim, gorunum: T }, { onConflict: 'user_id' });
+  if (error) { if (/gorunum/.test(error.message)) hesapta = false; return 'cihaz'; }
+  hesapta = true;
+  return 'hesap';
+}
+
+/** Oturum değişince çağrılır: o kullanıcının tercihleri yüklenir (null: oturum yok veya örnek veri) */
+export function tercihKullanici(id: string | null) {
+  if ((id ?? '') === kim) return;
+  kim = id ?? '';
+  hesapta = null;
+  T = kim ? { ...cihazVarsayilan(), ...store.get<Tercihler>(kisiAnahtar(), {}) } : cihazVarsayilan();
+  bildir();
+  const sb = supabase;
+  if (!sb || !kim) return;
+  const istenen = kim;
+  void sb.from('user_preferences').select('gorunum').eq('user_id', istenen).maybeSingle().then(({ data, error }) => {
+    if (istenen !== kim) return;
+    if (error) { hesapta = false; return; }
+    hesapta = true;
+    const g = (data as { gorunum?: Tercihler | null } | null)?.gorunum;
+    if (g && typeof g === 'object') { T = { ...T, ...g }; store.set(kisiAnahtar(), T); store.set(CIHAZ, T); bildir(); }
+  });
+}
+
+const abone = (f: () => void) => { dinleyen.add(f); return () => dinleyen.delete(f); };
+/** Bir tercihi okuyan React kancası; geçersiz değerde varsayılan döner */
+export function useTercih<V extends string>(k: Anahtar, varsayilan: V, izinli: readonly V[]): V {
+  const v = useSyncExternalStore(abone, () => T[k]);
+  return (izinli as readonly string[]).includes(v ?? '') ? (v as V) : varsayilan;
+}

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { oturumKaliciAyarla, supabase } from '../lib/supabase';
+import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
 
 export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
@@ -12,7 +13,9 @@ import { AYDINLATMA_SURUM, KOSUL_SURUM } from '../lib/yasal';
 export const MARKA = { ad: 'Agrovia', slogan: 'Akıllı Çiftlik Yönetim Platformu', logo: '/brand/agrovia-logo.webp', amblem: '/brand/agrovia-amblem.webp' };
 
 interface Toast { msg: string; undo?: () => void; id: number }
-export interface Oturum { eposta: string; demo: boolean }
+export interface Oturum { eposta: string; demo: boolean; id?: string }
+const SKIN_LISTE = ['sistem', 'klasik', 'gece', 'gunes', 'dogal', 'vadi', 'panorama'] as const;
+const YAZI_LISTE = ['normal', 'buyuk', 'cokbuyuk'] as const;
 /** Personel hesapları e-postasız açılır; arka plandaki ayrılmış adres kullanıcıya gösterilmez (Sürüm 3.13) */
 export const PERSONEL_EK = '@personel.agrovia.invalid';
 export const gorunenHesap = (e?: string) => (e?.endsWith(PERSONEL_EK) ? e.slice(0, -PERSONEL_EK.length) : e ?? '');
@@ -44,8 +47,9 @@ const GELIS = typeof window !== 'undefined' && /type=(invite|recovery)/.test(win
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [isletmeAdi, setI] = useState(() => store.get('farmName', 'Yeşilova Çiftliği'));
-  const [skin, setSkinS] = useState<Skin>(() => store.get('skin', 'vadi'));
-  const [yazi, setYaziS] = useState<YaziBoyutu>(() => store.get('yazi', 'normal'));
+  // Tema ve yazı boyutu kişiseldir: her kullanıcı kendi seçer (Sürüm 3.38)
+  const skin = useTercih<Skin>('skin', 'vadi', SKIN_LISTE);
+  const yazi = useTercih<YaziBoyutu>('yazi', 'normal', YAZI_LISTE);
   const [gecmis, setGecmis] = useState<AyarDegisikligi[]>([]);
   const [oturumHazir, setHazir] = useState(!supabase);
   const [sifreGerekli, setSifreGerekli] = useState(GELIS);
@@ -62,18 +66,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       const e = data.session?.user.email;
       if (data.session?.user.user_metadata?.sifre_degistir) setSifreGerekli(true);
-      setOturum(e ? { eposta: e, demo: false } : null);
+      setOturum(e ? { eposta: e, demo: false, id: data.session?.user.id } : null);
       setHazir(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((olay, s) => {
       if (olay === 'PASSWORD_RECOVERY') setSifreGerekli(true);
       // İşletme sahibinin açtığı personel hesabı: ilk girişte geçici şifre değiştirilir
       if (olay === 'SIGNED_IN' && s?.user.user_metadata?.sifre_degistir) setSifreGerekli(true);
-      setOturum(s?.user.email ? { eposta: s.user.email, demo: false } : null);
+      setOturum((o) => (s?.user.email ? (o && o.eposta === s.user.email && o.id === s.user.id ? o : { eposta: s.user.email, demo: false, id: s.user.id }) : null));
       setHazir(true);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => { tercihKullanici(oturum && !oturum.demo && oturum.id ? oturum.id : null); }, [oturum]);
 
   useEffect(() => {
     const r = document.documentElement;
@@ -96,8 +102,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     uygulamaAdi: MARKA.ad, slogan: MARKA.slogan, isletmeAdi,
     setIsletmeAdi: (b) => { kayit('İşletme adı', isletmeAdi, b); setI(b); store.set('farmName', b); },
     isletmeAdiniYukle: (b) => { setI(b); store.set('farmName', b); },
-    skin, setSkin: (s) => { setSkinS(s); store.set('skin', s); },
-    yazi, setYazi: (y) => { setYaziS(y); store.set('yazi', y); },
+    skin, setSkin: (s) => { void tercihYaz('skin', s); },
+    yazi, setYazi: (y) => { void tercihYaz('yazi', y); },
     gecmis, oturumHazir, oturum, sifreGerekli,
     girisYap: async (eposta, sifre, kalici) => {
       if (!supabase) {

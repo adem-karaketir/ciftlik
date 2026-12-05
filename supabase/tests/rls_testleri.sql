@@ -601,6 +601,24 @@ do $$ begin
   insert into _sonuc values (34, 'Gelir-gider: yalnız sahip/yönetici; tutar pozitif; başka işletmenin hayvanı bağlanamaz; işlem geçmişi', 'geçti');
 end $$;
 
+-- 35: kişisel görünüm – her kullanıcı kendi temasını yazar; başkasınınkini göremez/değiştiremez; panel düzeni bozulmaz; biçim nesne olmalı
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare n int; begin
+  insert into public.user_preferences (user_id, gorunum) values (auth.uid(), '{"skin":"gece","gebelikGorunum":"donem"}')
+    on conflict (user_id) do update set gorunum = excluded.gorunum;
+  if (select count(*) from public.user_preferences where gorunum is not null and user_id <> auth.uid()) <> 0 then raise exception 'T35 başkasının görünümünü gördü'; end if;
+  update public.user_preferences set gorunum = '{"skin":"klasik"}' where user_id = '00000000-0000-0000-0000-0000000000a1';
+  get diagnostics n = row_count; if n > 0 then raise exception 'T35 başkasının görünümünü değiştirdi'; end if;
+  begin update public.user_preferences set gorunum = '"gece"' where user_id = auth.uid(); raise exception 'T35 metin kabul edildi'; exception when check_violation then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  insert into public.user_preferences (user_id, gorunum) values (auth.uid(), '{"skin":"vadi"}') on conflict (user_id) do update set gorunum = excluded.gorunum;
+  if (select gorunum->>'skin' from public.user_preferences where user_id = auth.uid()) <> 'vadi' then raise exception 'T35 kendi görünümü yazılmadı'; end if;
+  if (select panel_duzen->'masa'->'gizli'->>0 from public.user_preferences where user_id = auth.uid()) <> 'inek' then raise exception 'T35 panel düzeni bozuldu'; end if;
+  insert into _sonuc values (35, 'Kişisel görünüm: kullanıcı yalnız kendi temasını okur/yazar; panel düzenine dokunmaz; geçersiz biçim reddedilir', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

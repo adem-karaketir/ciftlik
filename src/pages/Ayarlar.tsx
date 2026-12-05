@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
 import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
+import { tercihYaz, useTercih } from '../lib/tercih';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
@@ -34,6 +35,7 @@ const MOD = {
 export function Ayarlar() {
   const nav = useNavigate();
   const app = useApp();
+  const gebGor = useTercih('gebelikGorunum', 'nokta', ['nokta', 'cizgi', 'donem', 'etiket'] as const);
   const { veri, yaz: w } = useVeri();
   const [sp, setSp] = useSearchParams();
   const sahip = veri.isletme.rol === 'sahip';
@@ -96,6 +98,11 @@ export function Ayarlar() {
           <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Type aria-hidden />Yazı boyutu</span>
           <Segmented big label="Yazı boyutu" value={app.yazi} onChange={app.setYazi} options={[{ v: 'normal', l: 'Normal' }, { v: 'buyuk', l: 'Büyük' }, { v: 'cokbuyuk', l: 'Çok büyük' }]} />
         </div>
+        <div className="field" style={{ marginTop: 14 }}>
+          <span className="lbl">Gebelik çubuğu (hayvan sayfası)</span>
+          <Segmented label="Gebelik çubuğu görünümü" value={gebGor} onChange={(v) => void tercihYaz('gebelikGorunum', v)} options={[{ v: 'nokta', l: 'Noktalar' }, { v: 'cizgi', l: 'Çizgi' }, { v: 'donem', l: 'Dönemler' }, { v: 'etiket', l: 'Sıradaki işler' }]} />
+        </div>
+        <small className="muted">Tema, yazı boyutu ve gebelik çubuğu size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Seçimleriniz hesabınıza kaydedilir; başka cihazda giriş yapınca da aynı görünür.' : ''}</small>
       </Card>
 
       <Card title="Gelişmiş ayarlar" icon={SlidersHorizontal}>

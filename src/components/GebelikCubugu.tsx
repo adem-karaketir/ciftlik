@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, SlidersHorizontal } from 'lucide-react';
-import { store } from '../lib/storage';
+import { tercihYaz, useTercih } from '../lib/tercih';
 import { ayGun, gebelikIlerleme } from '../domain/ureme';
 import { UREME_AYAR } from '../domain/hayvan';
 
@@ -37,8 +37,7 @@ const GORUNUMLER: { id: GebelikGorunum; ad: string; ac: string }[] = [
   { id: 'donem', ad: 'Renkli dönemler', ac: 'Çubuk dönemlere ayrılır, bugün işaretli' },
   { id: 'etiket', ad: 'Sıradaki işler', ac: 'Sade çubuk, altında etiketler' },
 ];
-const ANAHTAR = 'gebelikGorunum';
-const gecerli = (v: unknown): GebelikGorunum => (GORUNUMLER.some((g) => g.id === v) ? (v as GebelikGorunum) : 'nokta');
+const GORUNUM_IDLER = GORUNUMLER.map((g) => g.id);
 
 type Durum = 'gecti' | 'sira' | 'gelecek' | 'gec';
 const KISA = ['Kontrol', 'Kuruya çıkış', 'Hazırlık', 'Doğum'];
@@ -46,7 +45,7 @@ const KISA = ['Kontrol', 'Kuruya çıkış', 'Hazırlık', 'Doğum'];
 /** Hayvan detayı için ayrıntılı gebelik çubuğu: 4 görünüm, sağ üstteki düğmeden seçilir */
 export function GebelikCubuguAyrintili({ tohum, kuru, baba }: { tohum: Date; kuru?: boolean; baba?: string }) {
   const g = gebelikIlerleme(tohum);
-  const [gorunum, setGorunum] = useState<GebelikGorunum>(() => gecerli(store.get(ANAHTAR, 'nokta')));
+  const gorunum = useTercih<GebelikGorunum>('gebelikGorunum', 'nokta', GORUNUM_IDLER);
   const [menu, setMenu] = useState(false);
   const [acik, setAcik] = useState(false);
   const kutu = useRef<HTMLDivElement>(null);
@@ -58,7 +57,7 @@ export function GebelikCubuguAyrintili({ tohum, kuru, baba }: { tohum: Date; kur
     document.addEventListener('mousedown', kapat); document.addEventListener('keydown', kapat);
     return () => { document.removeEventListener('mousedown', kapat); document.removeEventListener('keydown', kapat); };
   }, [menu]);
-  const sec = (v: GebelikGorunum) => { setGorunum(v); store.set(ANAHTAR, v); setMenu(false); };
+  const sec = (v: GebelikGorunum) => { void tercihYaz('gebelikGorunum', v); setMenu(false); };
 
   const S = UREME_AYAR;
   const tas = g.taslar.map((t, i) => {
@@ -143,7 +142,7 @@ export function GebelikCubuguAyrintili({ tohum, kuru, baba }: { tohum: Date; kur
           {menu && <div className="gc-menu" role="menu" aria-label="Gebelik çubuğu görünümü">
             {GORUNUMLER.map((x) => <button key={x.id} type="button" role="menuitemradio" aria-checked={gorunum === x.id} onClick={() => sec(x.id)}>
               <span className="gc-menu-ik">{gorunum === x.id ? <Check size={16} /> : null}</span><span><b>{x.ad}</b><small>{x.ac}</small></span></button>)}
-            <small className="gc-menu-not">Seçim bu cihazda saklanır.</small>
+            <small className="gc-menu-not">Seçim size özeldir; diğer kullanıcıları etkilemez.</small>
           </div>}
         </div>
       </div>
