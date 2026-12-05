@@ -978,8 +978,9 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .soy-satir.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .soy-satir.s1{grid-template-columns:minmax(0,1fr)}
 .soy-hucre{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
-.soy-cizgi{display:block;width:100%;height:20px;fill:none;stroke:var(--line-strong);stroke-width:2}
-.soy-dikey{width:2px;height:16px;background:var(--line-strong);margin:0 auto}
+.soy-kap,.soy-aile{--soy-cizgi:color-mix(in srgb,var(--text-2) 60%,transparent)}
+.soy-cizgi{display:block;width:100%;height:22px;fill:none;stroke:var(--soy-cizgi);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.soy-dikey{width:3.5px;height:18px;background:var(--soy-cizgi);margin:0 auto;border-radius:2px}
 .soy-kart{position:relative;width:100%;max-width:150px;min-width:0;border:3px solid var(--sd);background:var(--surface);border-radius:14px;text-align:center}
 .soy-kart.dis{border-style:dashed;background:var(--surface-2);padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-2)}
 .soy-kart.merkez{max-width:180px;box-shadow:0 0 0 4px var(--sd-soft)}
@@ -1008,7 +1009,7 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .soy-baslik{text-align:center;font-weight:700;font-size:14px;color:var(--text-2);margin:4px 0 10px}
 .soy-yavrular{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 12px}
 .soy-kolon{display:flex;flex-direction:column;align-items:center;gap:10px;width:110px;min-width:0}
-.soy-torun{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding-top:10px;border-top:2px dotted var(--line-strong)}
+.soy-torun{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding-top:10px;border-top:3px dotted var(--soy-cizgi)}
 .soy-ipucu{margin:0 0 16px}
 .soy-ipucu .ic-sm{width:16px;height:16px;vertical-align:-3px}
 .soy-liste{display:flex;flex-direction:column}
@@ -1021,3 +1022,36 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .soy-kart.kucuk.dis .soy-ad{font-size:11px}
 @media (max-width:420px){.soy-kap{padding-left:6px;padding-right:6px}}
 .kucuk .soy-kupe{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+
+/* Bütün işletmenin soy ağacı (3.29) */
+.soy-gorunum{margin:12px 0 4px}
+.soy-gorunum .seg{display:flex}
+.soy-gorunum .seg button{flex:1}
+.soy-ozet{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0;color:var(--text-2)}
+.soy-ozet b{color:var(--text);font-size:18px;margin-right:4px}
+.soy-aile{margin-bottom:12px;padding:12px}
+.soy-aile-bas{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.soy-aile-bas:focus-visible{outline:3px solid var(--info)}
+.soy-aile-bas span:first-child{display:flex;flex-direction:column}
+.soy-aile-bas small{color:var(--text-2)}
+.soy-ok{width:40px;height:40px;border-radius:12px;border:var(--bw) solid var(--line);display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+.soy-dal{list-style:none;margin:0;padding:0}
+.soy-dal .soy-dal{margin-left:21px}
+.soy-dal .soy-dal>li{position:relative;padding-left:16px}
+.soy-dal .soy-dal>li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:3.5px solid var(--soy-cizgi)}
+.soy-dal .soy-dal>li:last-child::before{bottom:auto;height:32px}
+.soy-dal .soy-dal>li::after{content:"";position:absolute;left:0;top:30px;width:14px;border-top:3.5px solid var(--soy-cizgi)}
+.soy-dal.kok{margin-top:8px}
+.soy-dal.duz li+li{border-top:1px solid var(--line)}
+.soy-satir2{display:flex;align-items:center;gap:6px;padding:4px 0}
+.soy-ac2{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:56px;border-radius:12px}
+.soy-ac2:focus-visible{outline:3px solid var(--info)}
+.soy-sfoto{position:relative;flex:none}
+.soy-sfoto img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--sd);display:block}
+.soy-sfoto .soy-durum{top:-5px;left:-5px;width:20px;height:20px}
+.soy-sfoto .soy-durum svg{width:18px;height:18px}
+.soy-sbilgi{display:flex;flex-direction:column;min-width:0}
+.soy-sbilgi b small{font-weight:500;color:var(--text-2);font-size:13px}
+.soy-sbilgi>small{color:var(--text-2);font-size:13px}
+.soy-hedef2{width:44px;height:44px;border-radius:50%;border:var(--bw) solid var(--line);background:var(--surface-2);display:grid;place-items:center;color:var(--text-2);flex:none}
+.soy-hedef2 svg{width:20px;height:20px}

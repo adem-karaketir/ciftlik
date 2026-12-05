@@ -34,5 +34,11 @@ await t('Düzenle: baba "işletme dışı" yazılır, ağaçta gri kart; çok ge
   await p.goto('http://localhost:5199/hayvanlar/1');await p.getByRole('button',{name:'Düzenle'}).first().click();await d.waitFor();
   await d.getByLabel('Doğum tarihi',{exact:true}).fill(new Date(Date.now()-200*864e5).toISOString().slice(0,10));await d.getByRole('button',{name:'Kaydet'}).click();
   await d.getByText(/yavrusu bu doğum tarihine göre çok erken/).waitFor();await d.screenshot({path:S+'/soy-hata.png'})});
+await t('Tüm işletme: aileler, bağlı ve bağlantısız sayıları, aç/kapa, ayrıntılı ağaca geçiş',async()=>{await p.goto('http://localhost:5199/soy');await p.getByRole('button',{name:'Tüm işletme'}).click();await p.waitForURL(/g=tum/);
+  const aile=p.locator('.soy-aile',{hasText:'Ayşe ailesi'});await aile.getByText('4 hayvan • 2 aktif • 3 kuşak').waitFor();
+  await aile.locator('.soy-satir2',{hasText:'Kiraz'}).getByText('Baba: Çakır').waitFor();await p.locator('.soy-ozet').getByText('bağlantısız').waitFor();
+  await aile.getByRole('button',{name:/Ayşe ailesi/}).click();if(await aile.locator('.soy-satir2').count())throw new Error('kapanmadı');await aile.getByRole('button',{name:/Ayşe ailesi/}).click();
+  await tasma();await p.screenshot({path:S+'/soy-tum.png',fullPage:true});
+  await p.getByRole('button',{name:'TR34 0016 • Kiraz ayrıntılı soy ağacı'}).click();await p.waitForURL(/id=16/);await agac.locator('.soy-kart.merkez',{hasText:'Kiraz'}).waitFor()});
 if(er.length){fail++;console.log('✗ sayfa hataları',er)}
 console.log(`${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

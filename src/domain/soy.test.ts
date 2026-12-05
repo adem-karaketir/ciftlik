@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anneBul, atalar, babaBul, soyDurum, soyKontrol, torunlar, varsayilanMerkez, yavrular } from './soy';
+import { aileler, anneBul, atalar, babaBul, soyDurum, soyKontrol, torunlar, varsayilanMerkez, yavrular } from './soy';
 import { addDays } from '../lib/format';
 import type { Hayvan, UremeOlay } from './types';
 
@@ -65,5 +65,16 @@ describe('soy ağacı (Bölüm 8)', () => {
     expect(soyKontrol(L, { id: 'kiz', cins: 'D', dob: kiz.dob, anne: 'kiz' })).toMatch(/kendisi/);
     expect(soyKontrol(L, { id: 'anne', cins: 'D', dob: g(700), anne: 'nine' })).toMatch(/yavrusu/);
     expect(soyKontrol(L, { id: 'boga', cins: 'D', dob: boga.dob })).toMatch(/cinsiyeti/);
+  });
+});
+
+describe('bütün işletmenin soy ağacı (Sürüm 3.29)', () => {
+  it('anne çizgisiyle aileler, büyükten küçüğe; bağlantısızlar ayrı', () => {
+    const L = [H('nine', 'D', 4000, { yasam: 'Öldü' }), H('anne', 'D', 2000, { anne: 'nine' }), H('kiz', 'D', 600, { anne: 'anne' }), H('ogul', 'E', 500, { anne: 'anne' }),
+      H('torun', 'D', 40, { anne: 'kiz' }), H('b1', 'D', 1500), H('b1y', 'D', 300, { anne: 'b1' }), H('yalniz', 'E', 900), H('dis', 'D', 100, { anne: 'yok-id' })];
+    const r = aileler(L);
+    expect(r.aileler.map((a) => [a.a.id, a.boy, a.aktif, a.kusak])).toEqual([['nine', 5, 4, 4], ['b1', 2, 2, 2]]);
+    expect(r.aileler[0].yavrular[0].yavrular.map((s) => s.a.id)).toEqual(['kiz', 'ogul']);
+    expect(r.baglantisiz.map((h) => h.id)).toEqual(['dis', 'yalniz']);
   });
 });

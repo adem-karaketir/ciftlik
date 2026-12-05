@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.28 • 5 Aralık 2026
+Sürüm 3.29 • 5 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.28'de değişenler (özet)
+## Sürüm 3 – 3.29'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -109,6 +109,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.27:** **Raporlar** sayfası (süt, hayvan, üreme, sağlık, cari, yem; tarih aralığı; Türkçe Excel uyumlu CSV) ve Fiyat listesinde **fiyat geçmişi grafiği** (dana bıçak son 26 hafta, diğerleri 12 ay) (Bölüm 17, 27). Belge tutarlılık kontrolünden geçirildi: 25.2'deki eski "sağım sırası sıradaki işlerde" ifadesi, 41.1 hatırlatma listesi ve 41.3 sıradaki işler güncellendi.
 
 - **Sürüm 3.28:** **Soy ağacı** sayfası (Diğer \> Soy ağacı): 3 kuşak yukarı, yavrular ve torunlar aşağı; fotoğraflı kartlar, yaşam durumuna göre çerçeve rengi ve simge, "Bilinmiyor" ve işletme dışı (gri) kartlar, merkeze alma, +/− yakınlaştırma, yavru listesi. Hayvan formuna **baba** seçimi ve işletme dışı anne/baba adı; baba, annenin tohumlama kaydından da gelir. Anne/baba denetimi (cinsiyet, yaş farkı, döngü). Yeni veritabanı dosyası: 20261217000001_soy.sql (Bölüm 7.4, 8).
+
+- **Sürüm 3.29:** Soy ağacında **"Tüm işletme"** görünümü: bütün inek aileleri anneden yavrulara ve torunlara girintili ağaç olarak; aile başına hayvan/aktif/kuşak sayısı, aç/kapa, bağlantısız hayvanlar listesi. Ağaç çizgileri kalınlaştırıldı ve koyulaştırıldı (Bölüm 8).
 
 **Sürüm 2'de gelenler:**
 
@@ -878,6 +880,16 @@ Her hayvana benzersiz QR kod üretilebilsin. QR okutulduğunda oturum açmış v
 - **Veritabanı:** 20261217000001_soy.sql – animals.baba_id (işletmedeki baba) ve soy_kontrol tetikleyicisi; işletme dışı adlar mevcut anne_metin / baba_metin sütunlarına yazılır. Dosya çalıştırılmadan da sayfa çalışır; yalnız babayı işletmedeki bir hayvana bağlamak "SQL eki gerekli" der.
 
 - **Henüz yapılmayanlar:** iki parmakla yakınlaştırma ağaca özel değildir (tarayıcının sayfa yakınlaştırması kullanılır); 3 kuşaktan fazlası, akrabalı yetiştirme (inbreeding) uyarısı ve soy ağacının PDF çıktısı sonraki sürümlere bırakıldı.
+
+> **Sürüm 3.29 – uygulamada yapılan (canlı sitede çalışıyor):** **Bütün işletmenin soy ağacı** (Soy ağacı sayfasının üstünde "Seçili hayvan / Tüm işletme" seçimi; adres /soy?g=tum).
+
+- Aileler **anne çizgisiyle** kurulur: aile kökü, annesi işletmede kayıtlı olmayan ve en az bir yavrusu olan hayvandır; altında yavruları, onların altında torunları girintili ve bağlantı çizgileriyle sıralanır (kuşak sınırı yok). Her satırda fotoğraf (durum renkli çerçeve ve simge), isim, küpe no, kategori ve yaş (arşivdekilerde durum ve doğum tarihi) ve **babası** yazar; erkeklerde "N yavrunun babası" görünür.
+
+- Üstte özet: aile sayısı, ailelere bağlı hayvan sayısı, en uzun kuşak ve bağlantısız hayvan sayısı. Aileler büyükten küçüğe sıralanır; her aile kartı "X ailesi • N hayvan • M aktif • K kuşak" başlığıyla açılıp kapanır.
+
+- Satıra dokununca hayvanın sayfası, hedef düğmesine dokununca o hayvanın ayrıntılı (3 kuşak) ağacı açılır. Hiç anne/yavru bağlantısı olmayan hayvanlar en altta "Bağlantısız hayvanlar" kartında listelenir.
+
+- Ağaçtaki bağlantı çizgileri kalınlaştırıldı (3,5 px) ve koyulaştırıldı; işletme sahibinin isteği üzerine.
 
 # 9. SÜT TAKİBİ
 
@@ -2957,7 +2969,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.28 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.29 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -2981,7 +2993,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                            |
 | Üreme ve doğum                | Çalışıyor | Bugün yapılacaklar, toplu kızgınlık/tohumlama, gebelik çubuğu, boş/tohum listeleri, buzağılar (3.25, Diğer menüsü)                                                                                                                                           |
 | Raporlar                      | Çalışıyor | Süt, hayvan, üreme, sağlık, cari, yem raporları; tarih aralığı; CSV (3.27, Diğer menüsü)                                                                                                                                                                     |
-| Soy ağacı                     | Çalışıyor | 3 kuşak ağaç, yavrular/torunlar, durum renkleri, merkeze alma, yakınlaştırma, yavru listesi; baba bağlantısı ve soy denetimi (3.28, Diğer menüsü)                                                                                                            |
+| Soy ağacı                     | Çalışıyor | 3 kuşak ağaç, yavrular/torunlar, durum renkleri, merkeze alma, yakınlaştırma, yavru listesi; baba bağlantısı ve soy denetimi (3.28, Diğer menüsü); bütün işletmenin aile ağacı (3.29)                                                                        |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -3017,7 +3029,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **16.** 20261217000001_soy.sql – işletmedeki babaya bağlantı (animals.baba_id) ve anne/baba denetimi (soy_kontrol tetikleyicisi) (Sürüm 3.28)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) işletme sahibince SQL Editor'de çalıştırılmalıdır (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 32 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar ve fiyat grafiği (9), soy ağacı (8). Birim testleri (vitest): 78.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 32 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi). Tarayıcı testleri tests/e2e klasöründedir: yem (12), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar ve görev fotoğrafı (5), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum (9), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar ve fiyat grafiği (9), soy ağacı ve tüm işletme görünümü (9). Birim testleri (vitest): 79.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3047,9 +3059,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.28 KAPSAM KORUMA KURALI
+# SÜRÜM 3.29 KAPSAM KORUMA KURALI
 
-Sürüm 3.28, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.28 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.29, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.29 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

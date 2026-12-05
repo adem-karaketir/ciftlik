@@ -7,10 +7,10 @@ import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CircleAlert, CircleCheck, CircleHelp, CircleX, Crosshair, Maximize2, Minus, Network, Plus, Beef, Tag, type LucideIcon } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
-import { atalar, babaBul, anneBul, soyDurum, soyKontrol, SOY_DURUM, torunlar, varsayilanMerkez, yavrular, type Soy as SoyAgaci, type SoyDugum, type SoyDurum } from '../domain/soy';
+import { aileler, atalar, babaBul, anneBul, soyDurum, soyKontrol, SOY_DURUM, torunlar, varsayilanMerkez, yavrular, type Aile, type Soy as SoyAgaci, type SoyDugum, type SoyDurum } from '../domain/soy';
 import { kategori } from '../domain/hayvan';
 import { fmtD, yasStr } from '../lib/format';
-import { Card, EmptyState, Note } from '../components/ui';
+import { Card, EmptyState, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import type { Hayvan } from '../domain/types';
 
@@ -26,6 +26,9 @@ export function Soy() {
   const [zi, setZi] = useState(2);
   const secili = H.find((h) => h.id === sp.get('id')) ?? varsayilanMerkez(H);
   const merkezAl = (id: string) => setSp({ id }, { replace: false });
+  const tum = sp.get('g') === 'tum';
+  const gorunum = <Segmented big label="Görünüm" value={tum ? 'tum' : 'tek'} onChange={(v) => setSp(v === 'tum' ? { g: 'tum' } : secili ? { id: secili.id } : {}, { replace: true })}
+    options={[{ v: 'tek', l: 'Seçili hayvan' }, { v: 'tum', l: 'Tüm işletme' }]} />;
 
   const secenekler = useMemo(() => [...H].sort((x, y) => (x.yasam === 'Aktif' ? 0 : 1) - (y.yasam === 'Aktif' ? 0 : 1) || x.kupe.localeCompare(y.kupe, 'tr')), [H]);
   const satirlar = useMemo(() => (secili ? atalar(secili, H, 3) : []), [secili, H]);
@@ -39,12 +42,20 @@ export function Soy() {
       <EmptyState icon={Network} title="Henüz hayvan yok" text="Hayvan ekledikçe anne ve baba bağlantılarıyla soy ağacı burada oluşur." />
     </>
   );
+  if (tum) return (
+    <>
+      <SayfaBanner foto="hayvanlar" baslik="Soy ağacı" alt="İşletmedeki bütün aileler: anneden yavrulara ve torunlara" />
+      <div className="soy-gorunum">{gorunum}</div>
+      <TumIsletme H={H} merkezAl={merkezAl} />
+    </>
+  );
   const [ben, ebeveyn, buyuk] = satirlar;
   const z = ZOOM[zi];
 
   return (
     <>
       <SayfaBanner foto="hayvanlar" baslik="Soy ağacı" alt="Anne, baba, büyükanne-büyükbaba ve yavrular" />
+      <div className="soy-gorunum">{gorunum}</div>
       <div className="soy-ust">
         <div className="field"><label htmlFor="soy-sec">Hayvan</label>
           <select id="soy-sec" className="inp" value={secili.id} onChange={(e) => merkezAl(e.target.value)}>
@@ -59,9 +70,7 @@ export function Soy() {
         </div>
       </div>
 
-      <ul className="soy-lejant" aria-label="Çerçeve renkleri">
-        {(Object.keys(SOY_DURUM) as SoyDurum[]).map((d) => { const I = SIMGE[d]; return <li key={d} className={'sd-' + d}><I aria-hidden />{SOY_DURUM[d]}</li>; })}
-      </ul>
+      <Lejant />
 
       {uyari && <Note ton="warn" icon={CircleAlert}>Soy bilgisinde tutarsızlık var: {uyari}</Note>}
 
@@ -90,6 +99,79 @@ export function Soy() {
           <p className="muted">{etiket(secili)} için kayıtlı yavru yok.</p>}
       </Card>
     </>
+  );
+}
+
+function Lejant() {
+  return (
+    <ul className="soy-lejant" aria-label="Çerçeve renkleri">
+      {(Object.keys(SOY_DURUM) as SoyDurum[]).map((d) => { const I = SIMGE[d]; return <li key={d} className={'sd-' + d}><I aria-hidden />{SOY_DURUM[d]}</li>; })}
+    </ul>
+  );
+}
+
+/** Bütün işletme: her aile anneden yavrulara doğru girintili ağaç (Sürüm 3.29) */
+function TumIsletme({ H, merkezAl }: { H: Hayvan[]; merkezAl: (id: string) => void }) {
+  const { aileler: L, baglantisiz } = useMemo(() => aileler(H), [H]);
+  const [kapali, setKapali] = useState<Set<string>>(new Set());
+  const bagli = L.reduce((t, a) => t + a.boy, 0);
+  const ac = (id: string) => setKapali((k) => { const n = new Set(k); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  return (
+    <>
+      <div className="soy-ozet">
+        <span><b className="num">{L.length}</b> aile</span><span><b className="num">{bagli}</b> hayvan bağlı</span>
+        <span><b className="num">{Math.max(0, ...L.map((a) => a.kusak))}</b> kuşağa kadar</span><span><b className="num">{baglantisiz.length}</b> bağlantısız</span>
+      </div>
+      <Lejant />
+      <p className="hint soy-ipucu">Aileler anne çizgisiyle gösterilir; babası her yavrunun altında yazar. Satıra dokunun: hayvanın sayfası açılır. <Crosshair aria-hidden className="ic-sm" />: o hayvanın ayrıntılı ağacı.</p>
+      {L.length === 0 && <Note ton="info" icon={Network}>Henüz anne–yavru bağlantısı yok. Hayvanı düzenleyip "Anne" seçtikçe aileler burada oluşur.</Note>}
+      {L.map((a) => {
+        const acik = !kapali.has(a.a.id);
+        return (
+          <section key={a.a.id} className="card soy-aile">
+            <button className="soy-aile-bas" aria-expanded={acik} onClick={() => ac(a.a.id)}>
+              <span><b>{a.a.isim || a.a.kupe} ailesi</b><small>{a.boy} hayvan • {a.aktif} aktif • {a.kusak} kuşak</small></span>
+              <span className="soy-ok" aria-hidden>{acik ? '−' : '+'}</span>
+            </button>
+            {acik && <ul className="soy-dal kok"><AileDugumu s={a} H={H} merkezAl={merkezAl} /></ul>}
+          </section>
+        );
+      })}
+      {baglantisiz.length > 0 && <Card title={`Bağlantısız hayvanlar (${baglantisiz.length})`} icon={CircleHelp}>
+        <p className="muted" style={{ marginTop: 0 }}>Annesi işletmede kayıtlı olmayan ve kayıtlı yavrusu bulunmayan hayvanlar.</p>
+        <ul className="soy-dal duz">{baglantisiz.map((h) => <li key={h.id}><Satir a={h} H={H} merkezAl={merkezAl} /></li>)}</ul>
+      </Card>}
+    </>
+  );
+}
+
+function AileDugumu({ s, H, merkezAl }: { s: Aile; H: Hayvan[]; merkezAl: (id: string) => void }) {
+  return (
+    <li>
+      <Satir a={s.a} H={H} merkezAl={merkezAl} />
+      {s.yavrular.length > 0 && <ul className="soy-dal">{s.yavrular.map((y) => <AileDugumu key={y.a.id} s={y} H={H} merkezAl={merkezAl} />)}</ul>}
+    </li>
+  );
+}
+
+function Satir({ a, H, merkezAl }: { a: Hayvan; H: Hayvan[]; merkezAl: (id: string) => void }) {
+  const nav = useNavigate();
+  const durum = soyDurum({ tur: 'hayvan', a });
+  const I = SIMGE[durum];
+  const b = babaBul(a, H);
+  const babaYazi = b.tur === 'hayvan' ? (b.a.isim || b.a.kupe) : b.tur === 'dis' ? b.ad : null;
+  const babalik = a.cins === 'E' ? yavrular(a.id, H).length : 0;
+  return (
+    <div className={`soy-satir2 sd-${durum}`}>
+      <button className="soy-ac2" onClick={() => nav('/hayvanlar/' + a.id)} aria-label={`${etiket(a)} – ${SOY_DURUM[durum]}. Hayvanın sayfasını aç`}>
+        <span className="soy-sfoto"><img src={a.foto} alt="" loading="lazy" /><span className="soy-durum"><I aria-hidden /></span></span>
+        <span className="soy-sbilgi">
+          <b>{a.isim || a.kupe} <small className="num">{a.kupe}</small></b>
+          <small>{a.yasam === 'Aktif' ? `${kategori(a)} • ${yasStr(a.dob)}` : `${a.yasam} • ${fmtD(a.dob)} doğumlu`}{babaYazi ? ` • Baba: ${babaYazi}` : ''}{babalik ? ` • ${babalik} yavrunun babası` : ''}</small>
+        </span>
+      </button>
+      <button className="soy-hedef2" aria-label={`${etiket(a)} ayrıntılı soy ağacı`} onClick={() => merkezAl(a.id)}><Crosshair aria-hidden /></button>
+    </div>
   );
 }
 

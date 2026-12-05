@@ -134,3 +134,27 @@ export function soyKontrol(H: Hayvan[], g: { id?: string; cins: 'D' | 'E'; dob: 
   }
   return null;
 }
+
+/**
+ * Bütün işletmenin soy ağacı (Sürüm 3.29): inek aileleri anne çizgisiyle (anne → yavru → torun …) kurulur.
+ * Kök: annesi işletmede kayıtlı olmayan ve en az bir yavrusu olan hayvan. Babalar her yavrunun yanında yazılır.
+ * Hiç anne/yavru bağlantısı olmayanlar ayrı listelenir.
+ */
+export interface Aile { a: Hayvan; yavrular: Aile[]; boy: number; aktif: number; kusak: number }
+export function aileler(H: Hayvan[]): { aileler: Aile[]; baglantisiz: Hayvan[] } {
+  const D = dizin(H);
+  const cocuk = new Map<string, Hayvan[]>();
+  for (const h of H) if (h.anne && D.has(h.anne) && h.anne !== h.id) { const L = cocuk.get(h.anne) ?? []; L.push(h); cocuk.set(h.anne, L); }
+  const kur = (a: Hayvan, yol: Set<string>): Aile => {
+    const y = (cocuk.get(a.id) ?? []).filter((c) => !yol.has(c.id)).sort((x, z) => x.dob.getTime() - z.dob.getTime())
+      .map((c) => kur(c, new Set([...yol, c.id])));
+    return { a, yavrular: y, boy: 1 + y.reduce((t, s) => t + s.boy, 0), aktif: (a.yasam === 'Aktif' ? 1 : 0) + y.reduce((t, s) => t + s.aktif, 0),
+      kusak: 1 + Math.max(0, ...y.map((s) => s.kusak)) };
+  };
+  const kokMu = (h: Hayvan) => !(h.anne && D.has(h.anne));
+  const liste = H.filter((h) => kokMu(h) && cocuk.has(h.id)).map((h) => kur(h, new Set([h.id])))
+    .sort((x, y) => y.boy - x.boy || x.a.kupe.localeCompare(y.a.kupe, 'tr'));
+  const baglantisiz = H.filter((h) => kokMu(h) && !cocuk.has(h.id))
+    .sort((x, y) => (x.yasam === 'Aktif' ? 0 : 1) - (y.yasam === 'Aktif' ? 0 : 1) || x.kupe.localeCompare(y.kupe, 'tr'));
+  return { aileler: liste, baglantisiz };
+}
