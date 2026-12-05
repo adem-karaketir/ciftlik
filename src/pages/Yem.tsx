@@ -62,10 +62,7 @@ export function Yem() {
   const [fYem, setFYem] = useState('');
   const [donem, setDonem] = useState('30');
   const [adet, setAdet] = useState(15);
-  // Rasyon görünümü seçimi gelişmiş ayardır: kullanıcı Ayarlar'da açmadıysa "Otomatik" kullanılır, seçme düğmesi görünmez
-  const rSecim = useTercih<'acik' | 'kapali'>('rasyonSecim', 'kapali', ['acik', 'kapali']) === 'acik';
-  const rGorSecilen = useTercih<'oto' | 'kutu' | 'tablo'>('rasyonGorunum', 'oto', ['oto', 'kutu', 'tablo']);
-  const rGor = rSecim ? rGorSecilen : 'oto';
+  const rGor = useTercih<'oto' | 'kutu' | 'tablo'>('rasyonGorunum', 'oto', ['oto', 'kutu', 'tablo']);
 
   useEffect(() => {
     if (sp.get('ekle') === '1') { if (yonetici) setAlim(''); setSp({}, { replace: true }); }
@@ -157,7 +154,7 @@ export function Yem() {
       </div>
 
       <div className="kolon">
-      <Card title="Rasyon (kg / baş / gün)" icon={Utensils} className={`mob-1 rg-${rGor}`} right={rSecim && <GorunumSecici etiket="Rasyon görünümü" deger={rGor} onSec={(v) => void tercihYaz('rasyonGorunum', v)}
+      <Card title="Rasyon (kg / baş / gün)" icon={Utensils} className={`mob-1 rg-${rGor}`} right={<GorunumSecici etiket="Rasyon görünümü" deger={rGor} onSec={(v) => void tercihYaz('rasyonGorunum', v)}
           secenekler={[{ id: 'oto', ad: 'Otomatik', ac: 'Bilgisayarda tablo, telefonda kutular' }, { id: 'kutu', ad: 'Kutular', ac: 'Her grup ayrı kutu, maliyet ve kaba/kesif çubuğu' }, { id: 'tablo', ad: 'Tablo', ac: 'Bütün gruplar tek tabloda (geniş ekran için)' }]} />}>
         <div className="glist ras-kutular">
           {ras.satirlar.map((r) => {

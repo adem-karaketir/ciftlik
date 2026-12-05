@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.40 • 5 Aralık 2026
+Sürüm 3.41 • 5 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.40'de değişenler (özet)
+## Sürüm 3 – 3.41'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -132,7 +132,9 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 3.39:** **Yem türlerine Saman, Silaj ve Kuru ot / yonca eklendi** (eski "Kaba yem" ayrıştırıldı; saman ve kuru otta balya, silajda dökme önerilir). İsteğe bağlı SQL: 20261221000001_yem_turleri.sql (Bölüm 13.1).
 
-- **Sürüm 3.40:** **Yem sayfası iyileştirildi:** en az stok uyarısı ve hatırlatması, rasyonda grup toplamı ve maliyet, kaba/kesif oranı, isteğe bağlı kişisel rasyon görünümü (Ayarlar \\ Gelişmiş ayarlar), hareket süzgeci ve günlük tüketim dökümü, sayım nedeni, bayi adı / fiş no / balya. SQL gerekmez (Bölüm 13.2).
+- **Sürüm 3.40:** **Yem sayfası iyileştirildi:** en az stok uyarısı ve hatırlatması, rasyonda grup toplamı ve maliyet, kaba/kesif oranı, isteğe bağlı kişisel rasyon görünümü, hareket süzgeci ve günlük tüketim dökümü, sayım nedeni, bayi adı / fiş no / balya. SQL gerekmez (Bölüm 13.2).
+
+- **Sürüm 3.41:** Rasyon görünümü seçimi Gelişmiş ayarlardan çıkarıldı, eski yerine (rasyon kartının sağ üstü ve Görünüm ve tema) döndü (Bölüm 13.2).
 
 **Sürüm 2'de gelenler:**
 
@@ -1235,7 +1237,7 @@ Aşı takvimi ve tekrar aralıkları işletme tarafından tanımlanabilir olmal�
 
 > **Sürüm 3.39 – uygulamada yapılan (canlı sitede çalışıyor):** **Kaba yem türleri ayrıldı:** Yem ekle / düzenle formundaki "Türü" listesi: Süt yemi, Besi yemi, Buzağı yemi, **Saman** (buğday, arpa…), **Silaj** (mısır, ot…), **Kuru ot / yonca**, Diğer kaba yem, Mineral / katkı, Diğer. Saman ve kuru ot seçilince alış şekli Balya (önerilen balya: saman 20 kg, kuru ot 25 kg), silaj seçilince Dökme (kg) gelir; kullanıcı değiştirebilir. Eski "Kaba yem" kayıtları "Diğer kaba yem" olarak görünür ve düzenlenebilir; listede olmayan eski bir tür varsa formda korunur. İsteğe bağlı 20261221000001_yem_turleri.sql, adında saman/silaj/yonca/kuru ot geçen eski "Kaba yem" kayıtlarını yeni türe taşır; stok, alım, rasyon ve tüketim kayıtları değişmez.
 >
-> **Sürüm 3.40 – uygulamada yapılan (canlı sitede çalışıyor):** **Yem sayfası iyileştirmeleri** (dışarıdan gelen kullanıcı yorumları üzerine): **(1) En az stok uyarısı:** yemde "En az stok" girilmişse, stok bunun altına düşünce sayfanın üstünde "En az stoğun altında" uyarısı, stok satırında eksik miktarı gösteren kırmızı çubuk ve ayrıntıda uyarı çıkar; Görevler / hatırlatmalarda (yalnız yönetici) "en az stoğun altında – sipariş verin" hatırlatması oluşur (kritik/acil sipariş hatırlatması varsa ikincisi çıkmaz). **(2) Rasyon toplamları:** her grupta baş başı kg, "Günde X kg", baş başı ve grup günlük maliyeti (₺, personele gizli), kesif/kaba oranı; kartın altında günlük toplam yem, günlük maliyet ve 30 günlük maliyet. **(3) Rasyon görünümü (kişisel, gelişmiş):** Otomatik (telefonda kutular, geniş ekranda tablo), Kutular, Tablo. Seçim varsayılan olarak kapalıdır ve rasyon ekrana göre kendiliğinden gösterilir; isteyen kullanıcı Ayarlar \\ Gelişmiş ayarlar \\ "Rasyon görünümü – Görünümü kendim seçeyim" anahtarını açar, o zaman yem sayfasındaki rasyon kartının sağ üstünde seçme düğmesi de görünür. Seçim kullanıcıya özeldir ve hesaba kaydedilir (user_preferences.gorunum, Sürüm 3.38). **(4) Yem hareketleri:** Tümü / Alım / Tüketim / Sayım / Fire-iade süzgeci, yem ve dönem (7 / 30 / 90 gün / tümü) seçimi; günlük tüketim tek satırda toplanır, dokununca o günün yem yem dökümü açılır; tek kayıtlarda "ayrıntı" ile yem, miktar, torba fiyatı, toplam, nereden, neden/not ve giriş anı görünür; "Daha fazla göster". **(5) Sayım nedeni:** stok sayımında fark (kg ve %) gösterilir, neden seçilir (Nem / kuruma, Fire / bozulma, Ölçüm hatası, Hayvan tüketimi, Diğer) ve not eklenir; hareket listesinde görünür. **(6) Başka yerden alım:** tedarikçi / bayi adı (önceki adlar öneri olarak çıkar), fiş / fatura numarası ve balya birimi (balya sayısı × balya kg) girilebilir. Yeni SQL gerekmez: mevcut stock_movements tedarikci ve aciklama alanları kullanılır. Henüz yapılmayanlar: stok değişim grafiği, KM / enerji hesabı, ton / m³ birimleri.
+> **Sürüm 3.40 – uygulamada yapılan (canlı sitede çalışıyor):** **Yem sayfası iyileştirmeleri** (dışarıdan gelen kullanıcı yorumları üzerine): **(1) En az stok uyarısı:** yemde "En az stok" girilmişse, stok bunun altına düşünce sayfanın üstünde "En az stoğun altında" uyarısı, stok satırında eksik miktarı gösteren kırmızı çubuk ve ayrıntıda uyarı çıkar; Görevler / hatırlatmalarda (yalnız yönetici) "en az stoğun altında – sipariş verin" hatırlatması oluşur (kritik/acil sipariş hatırlatması varsa ikincisi çıkmaz). **(2) Rasyon toplamları:** her grupta baş başı kg, "Günde X kg", baş başı ve grup günlük maliyeti (₺, personele gizli), kesif/kaba oranı; kartın altında günlük toplam yem, günlük maliyet ve 30 günlük maliyet. **(3) Rasyon görünümü (kişisel):** Otomatik (telefonda kutular, geniş ekranda tablo), Kutular, Tablo. Seçim, yem sayfasındaki rasyon kartının sağ üstündeki düğmeden veya Ayarlar \\ Görünüm ve tema \\ "Rasyon (yem sayfası)" bölümünden yapılır; varsayılan Otomatik. (Kısa süre Gelişmiş ayarlarda aç/kapa anahtarı olarak denendi; işletme sahibi anlaşılmaz bulduğu için Sürüm 3.41'de geri alındı.) Seçim kullanıcıya özeldir ve hesaba kaydedilir (user_preferences.gorunum, Sürüm 3.38). **(4) Yem hareketleri:** Tümü / Alım / Tüketim / Sayım / Fire-iade süzgeci, yem ve dönem (7 / 30 / 90 gün / tümü) seçimi; günlük tüketim tek satırda toplanır, dokununca o günün yem yem dökümü açılır; tek kayıtlarda "ayrıntı" ile yem, miktar, torba fiyatı, toplam, nereden, neden/not ve giriş anı görünür; "Daha fazla göster". **(5) Sayım nedeni:** stok sayımında fark (kg ve %) gösterilir, neden seçilir (Nem / kuruma, Fire / bozulma, Ölçüm hatası, Hayvan tüketimi, Diğer) ve not eklenir; hareket listesinde görünür. **(6) Başka yerden alım:** tedarikçi / bayi adı (önceki adlar öneri olarak çıkar), fiş / fatura numarası ve balya birimi (balya sayısı × balya kg) girilebilir. Yeni SQL gerekmez: mevcut stock_movements tedarikci ve aciklama alanları kullanılır. Henüz yapılmayanlar: stok değişim grafiği, KM / enerji hesabı, ton / m³ birimleri.
 
 ## 13.2 Yem stok yönetimi
 
@@ -1250,6 +1252,8 @@ Aşı takvimi ve tekrar aralıkları işletme tarafından tanımlanabilir olmal�
 - Kalan gün hesabı: kullanılabilir stok / tahmini günlük tüketim.
 
 - Stok eksiye düşmeden önce uyarı verilsin; yetkili düzeltmesi denetim kaydına alınsın.
+
+> **Sürüm 3.41 – uygulamada yapılan (canlı sitede çalışıyor):** **Rasyon görünümü seçimi eski yerine döndü** (işletme sahibinin isteği): Gelişmiş ayarlardaki "Görünümü kendim seçeyim" anahtarı kaldırıldı. Rasyon kartının sağ üstündeki görünüm düğmesi her zaman görünür; seçim ayrıca Ayarlar \\gt; Görünüm ve tema içinde yapılabilir. Seçim kişiye özeldir.
 
 ## 13.3 Rasyon planlayıcı
 
@@ -3031,7 +3035,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.40 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.41 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3099,7 +3103,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **20.** 20261221000001_yem_turleri.sql – isteğe bağlı: eski "Kaba yem" kayıtlarını adına göre Saman, Silaj veya Kuru ot / yonca türüne taşır (Sürüm 3.39)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 35 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm). Tarayıcı testleri tests/e2e klasöründedir: yem (20), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu ve görünüm seçimi (11), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6). Birim testleri (vitest): 101.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 35 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni (7), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu ve görünüm seçimi (11), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6). Birim testleri (vitest): 101.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3131,9 +3135,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.40 KAPSAM KORUMA KURALI
+# SÜRÜM 3.41 KAPSAM KORUMA KURALI
 
-Sürüm 3.40, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.40 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.41, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.41 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

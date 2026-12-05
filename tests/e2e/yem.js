@@ -33,10 +33,6 @@ await t('En az stok uyarısı (Süt yemi en az 1.500 kg)',async()=>{await p.getB
   await p.locator('.stok-liste .min-uyari',{hasText:'eksik'}).first().waitFor()});
 await t('Rasyon: grup toplamı, maliyet ve kaba/kesif',async()=>{const r=p.locator('.ras-grow',{hasText:'Sağmal İnek'}).first();const m=await r.innerText();
   if(!/Günde/.test(m)||!/baş başı/.test(m)||!/Kesif %/.test(m))throw new Error(m);await p.getByText('30 günlük maliyet').waitFor()});
-await t('Rasyon görünümü seçimi kapalıyken düğme yok; Gelişmiş ayarlarda açılır',async()=>{if(await p.getByRole('button',{name:'Rasyon görünümü seç'}).count())throw new Error('düğme var');
-  await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},'/ayarlar');const sw=p.getByRole('switch').and(p.locator('label.toggle',{hasText:'Görünümü kendim seçeyim'}).getByRole('switch'));
-  await sw.click();await p.getByRole('group',{name:'Rasyon görünümü'}).waitFor();
-  await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},'/yem');await p.getByRole('heading',{name:'Yem ve rasyon'}).waitFor()});
 await t('Rasyon görünümü: tablo seçilir ve saklanır',async()=>{await p.getByRole('button',{name:'Rasyon görünümü seç'}).click();await p.getByRole('menuitemradio',{name:/Tablo/}).click();
   await p.locator('.ras-tablo').waitFor({state:'visible'});if(await p.locator('.ras-kutular').isVisible())throw new Error('kutular hâlâ görünüyor');
   await p.locator('.ras-tablo tr',{hasText:'Sağmal İnek'}).click();await p.getByRole('button',{name:'Rasyonu kaydet'}).waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300);

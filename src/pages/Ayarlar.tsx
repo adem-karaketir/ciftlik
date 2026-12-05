@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, Utensils } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { useVeri } from '../data/VeriContext';
@@ -37,7 +37,6 @@ export function Ayarlar() {
   const app = useApp();
   const gebGor = useTercih('gebelikGorunum', 'nokta', ['nokta', 'cizgi', 'donem', 'etiket'] as const);
   const rasGor = useTercih('rasyonGorunum', 'oto', ['oto', 'kutu', 'tablo'] as const);
-  const rasSecim = useTercih('rasyonSecim', 'kapali', ['acik', 'kapali'] as const) === 'acik';
   const { veri, yaz: w } = useVeri();
   const [sp, setSp] = useSearchParams();
   const sahip = veri.isletme.rol === 'sahip';
@@ -104,7 +103,11 @@ export function Ayarlar() {
           <span className="lbl">Gebelik çubuğu (hayvan sayfası)</span>
           <Segmented label="Gebelik çubuğu görünümü" value={gebGor} onChange={(v) => void tercihYaz('gebelikGorunum', v)} options={[{ v: 'nokta', l: 'Noktalar' }, { v: 'cizgi', l: 'Çizgi' }, { v: 'donem', l: 'Dönemler' }, { v: 'etiket', l: 'Sıradaki işler' }]} />
         </div>
-        <small className="muted">Tema, yazı boyutu ve gebelik çubuğu size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Seçimleriniz hesabınıza kaydedilir; başka cihazda giriş yapınca da aynı görünür.' : ''}</small>
+        <div className="field" style={{ marginTop: 14 }}>
+          <span className="lbl">Rasyon (yem sayfası)</span>
+          <Segmented label="Rasyon görünümü" value={rasGor} onChange={(v) => void tercihYaz('rasyonGorunum', v)} options={[{ v: 'oto', l: 'Otomatik' }, { v: 'kutu', l: 'Kutular' }, { v: 'tablo', l: 'Tablo' }]} />
+        </div>
+        <small className="muted">Tema, yazı boyutu, gebelik çubuğu ve rasyon görünümü size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Seçimleriniz hesabınıza kaydedilir; başka cihazda giriş yapınca da aynı görünür.' : ''}</small>
       </Card>
 
       <Card title="Gelişmiş ayarlar" icon={SlidersHorizontal}>
@@ -135,16 +138,7 @@ export function Ayarlar() {
           </div>}
           {!ayar.ek && sahip && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>Görev ve fotoğraf ayarlarının kaydedilmesi için Supabase'te 20261213000001_gelismis_ayar.sql dosyası çalıştırılmalı.</Note>}
         </div>
-        <div className="field ayar-kisisel" style={{ marginBottom: 14 }}>
-          <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Utensils aria-hidden />Rasyon görünümü (yem sayfası) <Badge>yalnız siz</Badge></span>
-          <Anahtar etiket="Görünümü kendim seçeyim" acik={rasSecim} onChange={(v) => void tercihYaz('rasyonSecim', v ? 'acik' : 'kapali')}
-            alt={rasSecim ? 'Açık: yem sayfasında rasyon kartının sağ üstündeki düğmeden veya aşağıdan görünümü seçersiniz.' : 'Kapalı: rasyon ekrana göre kendiliğinden gösterilir (telefonda kutular, geniş ekranda tablo).'} />
-          {rasSecim && <div className="ayar-alt">
-            <Segmented label="Rasyon görünümü" value={rasGor} onChange={(v) => void tercihYaz('rasyonGorunum', v)} options={[{ v: 'oto', l: 'Otomatik' }, { v: 'kutu', l: 'Kutular' }, { v: 'tablo', l: 'Tablo' }]} />
-          </div>}
-          <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Bu seçim yalnız sizin hesabınız içindir, diğer kullanıcıları etkilemez.</p>
-        </div>
-        <p className="muted" style={{ margin: 0 }}>Yukarıdaki yem/süt takibi ve görev ayarları işletmedeki herkes için geçerlidir. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez. Kim, ne zaman değiştirdi: {sahip ? <Link to="/islem-gecmisi">İşlem geçmişi</Link> : 'İşlem geçmişi'}.</p>
+        <p className="muted" style={{ margin: 0 }}>Bu ayarlar işletmedeki herkes için geçerlidir. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez. Kim, ne zaman değiştirdi: {sahip ? <Link to="/islem-gecmisi">İşlem geçmişi</Link> : 'İşlem geçmişi'}.</p>
       </Card>
 
       </div>

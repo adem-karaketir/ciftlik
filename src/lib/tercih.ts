@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 import { store } from './storage';
 
-export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Gelişmiş: rasyon görünümünü kendisi seçmek isteyen kullanıcı açar ('acik') */ rasyonSecim?: string }
+export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string }
 type Anahtar = keyof Tercihler;
 
 const CIHAZ = 'tercih';
