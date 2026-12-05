@@ -176,7 +176,8 @@ export async function supabaseVeri(): Promise<Veri> {
   await sb.rpc('yem_tuketim_isle', { p_farm: farm }).then(() => undefined, () => undefined);
 
   const [hay, olay, ted, sut, tes, fiy, koop, kap, yem, ras, ayar, tank, hrk, ins, asiT, asiK] = await Promise.all([
-    sb.from('animals').select('id, kupe, kupe_gecici, isim, cinsiyet, dogum_tarihi, dogum_tahmini, irk, yasam, laktasyon, saglik, anne_id, amac, giris, notlar, cikis_tarihi, cikis_nedeni, cikis_notu, foto_yolu, is_demo').eq('farm_id', farm),
+    // '*': soy eki (baba_id) çalıştırılmadıysa da sorgu bozulmaz
+    sb.from('animals').select('*').eq('farm_id', farm),
     sb.from('breeding_events').select('id, animal_id, olay, tarih, sonuc, boga, yontem, notlar').eq('farm_id', farm).order('tarih'),
     sb.from('treatments').select('id, animal_id, ilac, baslangic, bitis, sut_bekleme_bitis, et_bekleme_bitis, notlar').eq('farm_id', farm).order('baslangic', { ascending: false }),
     sb.from('milk_days').select('tarih, sabah_l, aksam_l, toplam_l, satisa_ayrilan_l, buzagi_l, harici_l, ilacli_l, dokulen_l, tek_giris, ilacli_ayri_onay, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).limit(800),
@@ -204,7 +205,7 @@ export async function supabaseVeri(): Promise<Veri> {
   (ted.data ?? []).forEach((t) => { const L = tedaviler.get(t.animal_id) ?? []; L.push({ id: t.id, ilac: t.ilac, baslangic: tarih(t.baslangic), bitis: tarihV(t.bitis), sutBitis: tarihV(t.sut_bekleme_bitis), etBitis: tarihV(t.et_bekleme_bitis), notlar: t.notlar ?? undefined }); tedaviler.set(t.animal_id, L); });
   const hayvanlar: Hayvan[] = (hay.data ?? []).map((r) => hayvanTuret({
     id: r.id, kupe: r.kupe, isim: r.isim ?? '', cins: r.cinsiyet, dob: tarih(r.dogum_tarihi), dogumTahmini: r.dogum_tahmini, irk: r.irk, yasam: r.yasam,
-    lakt: r.laktasyon ?? undefined, saglikKolon: r.saglik, anne: r.anne_id ?? undefined, amac: r.amac ?? undefined, kupeGecici: r.kupe_gecici, isDemo: r.is_demo,
+    lakt: r.laktasyon ?? undefined, saglikKolon: r.saglik, anne: r.anne_id ?? undefined, baba: r.baba_id ?? undefined, anneMetin: r.anne_metin ?? undefined, babaMetin: r.baba_metin ?? undefined, amac: r.amac ?? undefined, kupeGecici: r.kupe_gecici, isDemo: r.is_demo,
     giris: r.giris, notlar: r.notlar ?? undefined, cikis: r.cikis_tarihi ? { tarih: tarih(r.cikis_tarihi), neden: r.cikis_nedeni ?? undefined, not: r.cikis_notu ?? undefined } : undefined,
     olaylar: olaylar.get(r.id) ?? [], tedaviler: tedaviler.get(r.id) ?? [], fotoYolu: r.foto_yolu ?? undefined,
   }, T));

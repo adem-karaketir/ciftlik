@@ -548,6 +548,20 @@ do $$ declare n int; begin
   insert into _sonuc values (31, 'Sağım sırası: yalnız sahip/yönetici değiştirir, personel okur; liste biçimi denetlenir', 'geçti');
 end $$;
 
+-- 32: soy bağlantıları – anne dişi, baba erkek, aynı işletmeden ve yavrudan önce doğmuş olmalı
+reset role;
+select set_config('test.baska_hayvan', (select id::text from public.animals where kupe = 'TR-T2'), true);
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare anne uuid := (select id from public.animals where kupe = 'TR-T1'); baba uuid; yavru uuid; begin
+  insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) values ('10000000-0000-0000-0000-000000000001', 'TR-BOGA', 'E', '2020-01-01') returning id into baba;
+  insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi, anne_id, baba_id) values ('10000000-0000-0000-0000-000000000001', 'TR-YAVRU', 'D', '2024-03-01', anne, baba) returning id into yavru;
+  begin update public.animals set anne_id = yavru where id = anne; raise exception 'T32 torun anne yapıldı (döngü)'; exception when check_violation then null; end;
+  begin update public.animals set baba_id = anne where id = yavru; raise exception 'T32 dişi baba yapıldı'; exception when check_violation then null; end;
+  begin update public.animals set anne_id = baba where id = yavru; raise exception 'T32 erkek anne yapıldı'; exception when check_violation then null; end;
+  begin update public.animals set baba_id = current_setting('test.baska_hayvan')::uuid where id = yavru; raise exception 'T32 başka işletmenin hayvanı baba yapıldı'; exception when check_violation then null; end;
+  insert into _sonuc values (32, 'Soy: anne dişi, baba erkek, aynı işletmeden ve yavrudan önce doğmuş olmalı (döngü engellenir)', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

@@ -22,6 +22,11 @@ export interface Hayvan {
   saglik: 'Sağlıklı' | 'Tedavide' | 'Bekleme';
   bekleme?: { sut: Date; et: Date; ilac: string };
   anne?: string;
+  /** İşletmedeki baba (erkek hayvan) */
+  baba?: string;
+  /** İşletme dışı anne/baba (serbest metin, ör. sperma adı) */
+  anneMetin?: string;
+  babaMetin?: string;
   amac?: 'Süt' | 'Besi' | 'Damızlık';
   kupeGecici?: boolean;
   sutKesildi?: Date;

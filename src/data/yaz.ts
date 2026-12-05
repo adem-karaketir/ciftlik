@@ -9,6 +9,7 @@ import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
 import { isimAnahtar, kupeAnahtar } from '../domain/hayvan';
 import { ozettenOlaylar } from '../domain/ureme';
+import { soyKontrol } from '../domain/soy';
 import { sonrakiTarih } from '../domain/gorev';
 import { gunToplami, kayitlariBirlestir, type Sagim } from '../domain/inekSut';
 import type { Asi, AsiTuru } from '../domain/asi';
@@ -19,13 +20,14 @@ import { URUN_KOD } from './kaynak';
 export interface InekSutGirdi { tarih: Date; sagim: Sagim; olcumler: { hayvanId: string; litre: number | null; ilacli: boolean }[]; buzagi: number; harici: number; dokulen: number; ilacliOnay: boolean; not?: string }
 /** Toplu aşı: seçilen her hayvana ayrı kayıt (Bölüm 12.1) */
 export interface AsiGirdi { turId?: string; ad: string; tarih: Date; hayvanIds: string[]; doz?: string; lot?: string; uygulayan?: string; sonraki?: Date; notlar?: string }
+export const SOY_EK = 'Babayı işletmedeki bir hayvana bağlamak için Supabase\'de 20261217000001_soy.sql dosyasının çalıştırılması gerekiyor.';
 export const SAGIM_EK = 'Sağım sırasını kaydetmek için Supabase\'de 20261216000001_sagim_sirasi.sql dosyasının çalıştırılması gerekiyor.';
 export const ASI_EK = 'Aşı kaydı için Supabase\'de 20261215000001_asi.sql dosyasının çalıştırılması gerekiyor.';
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
 export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number }
 export interface HayvanGirdi {
   kupe: string; kupeGecici: boolean; isim: string; cins: Cinsiyet; dob: Date; dogumTahmini: boolean; irk: string;
-  giris: 'İşletmede doğdu' | 'Satın alındı'; anne?: string; amac?: 'Süt' | 'Besi' | 'Damızlık'; lakt?: 'Sağmal' | 'Kuru'; notlar?: string; kupeGerekce?: string;
+  giris: 'İşletmede doğdu' | 'Satın alındı'; anne?: string; baba?: string; anneMetin?: string; babaMetin?: string; amac?: 'Süt' | 'Besi' | 'Damızlık'; lakt?: 'Sağmal' | 'Kuru'; notlar?: string; kupeGerekce?: string;
 }
 export interface CikisGirdi { yasam: Exclude<YasamDurumu, 'Aktif'>; tarih: Date; neden?: string; not?: string }
 export interface UremeGirdi { olay: UremeOlayTuru; tarih: Date; sonuc?: string; boga?: string; yontem?: string; notlar?: string }
@@ -55,6 +57,7 @@ export function hataMesaji(e: PgHata): string {
   if (e.code === '42501' || /permission|row-level/i.test(m)) return 'Bu işlem için yetkiniz yok. İşletme sahibiyle görüşün.';
   if (e.code === 'P0001') return m;
   if (e.code === '23514') {
+    if (/^(Anne|Baba) /.test(m)) return m;
     if (/sonraki/.test(m)) return 'Sonraki aşı tarihi, uygulama tarihinden sonra olmalı.';
     if (/tarih/.test(m)) return 'Tarih ileri bir gün olamaz.';
     if (/milk_days_check|toplam/.test(m)) return 'Ayrılan süt toplamı, günün toplam sütünden fazla olamaz.';
@@ -190,17 +193,24 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     /** Yeni hayvan (id yoksa) veya düzenleme. Başarılıysa yeni/var olan id döner. */
     async hayvanKaydet(g: HayvanGirdi, id?: string): Promise<{ hata: string | null; id?: string }> {
       const satir = {
-        kupe: kupeBuyuk(g.kupe.trim()), kupe_gecici: g.kupeGecici, isim: bos(g.isim), cinsiyet: g.cins, dogum_tarihi: isoD(g.dob), dogum_tahmini: g.dogumTahmini,
+        kupe: kupeBuyuk(g.kupe.trim()) as string, kupe_gecici: g.kupeGecici, isim: bos(g.isim), cinsiyet: g.cins, dogum_tarihi: isoD(g.dob), dogum_tahmini: g.dogumTahmini,
         irk: g.irk.trim() || 'Melez', giris: g.giris, anne_id: g.anne ?? null, amac: g.amac ?? null, laktasyon: g.cins === 'D' ? g.lakt ?? null : null, notlar: bos(g.notlar),
-      };
-      const kupeVar = veri.hayvanlar.some((a) => a.id !== id && kupeAnahtar(a.kupe) === kupeAnahtar(satir.kupe));
+        anne_metin: g.anne ? null : bos(g.anneMetin), baba_metin: g.baba ? null : bos(g.babaMetin),
+      } as Record<string, unknown>;
+      const eski0 = id ? veri.hayvanlar.find((a) => a.id === id) : undefined;
+      // baba_id yalnız gerektiğinde gönderilir: soy eki çalıştırılmadıysa diğer kayıtlar bozulmasın
+      if (g.baba || eski0?.baba) satir.baba_id = g.baba ?? null;
+      const soyHata = soyKontrol(veri.hayvanlar, { id, cins: g.cins, dob: g.dob, anne: g.anne, baba: g.baba });
+      if (soyHata) return { hata: soyHata };
+      const kupeVar = veri.hayvanlar.some((a) => a.id !== id && kupeAnahtar(a.kupe) === kupeAnahtar(satir.kupe as string));
       if (kupeVar) return { hata: 'Bu küpe numarası zaten kayıtlı. Başka bir numara girin.' };
-      const isimVar = !!satir.isim && veri.hayvanlar.some((a) => a.id !== id && a.yasam === 'Aktif' && !!a.isim && isimAnahtar(a.isim) === isimAnahtar(satir.isim!));
+      const isimVar = !!satir.isim && veri.hayvanlar.some((a) => a.id !== id && a.yasam === 'Aktif' && !!a.isim && isimAnahtar(a.isim) === isimAnahtar(satir.isim as string));
       if (isimVar) return { hata: 'Bu isimde bir hayvan zaten var. Farklı bir isim verin.' };
       const eski = id ? veri.hayvanlar.find((a) => a.id === id) : undefined;
       if (!sb) {
         const yeniId = id ?? 'y' + Date.now();
-        const ortak = { kupe: satir.kupe, kupeGecici: g.kupeGecici, isim: g.isim.trim(), cins: g.cins, dob: g.dob, dogumTahmini: g.dogumTahmini, irk: satir.irk, giris: g.giris, anne: g.anne, amac: g.amac, lakt: satir.laktasyon ?? undefined, notlar: bos(g.notlar) ?? undefined };
+        const ortak = { kupe: satir.kupe as string, kupeGecici: g.kupeGecici, isim: g.isim.trim(), cins: g.cins, dob: g.dob, dogumTahmini: g.dogumTahmini, irk: satir.irk as string, giris: g.giris, anne: g.anne, baba: g.baba,
+          anneMetin: (satir.anne_metin as string | null) ?? undefined, babaMetin: (satir.baba_metin as string | null) ?? undefined, amac: g.amac, lakt: (satir.laktasyon as Hayvan['lakt'] | null) ?? undefined, notlar: bos(g.notlar) ?? undefined };
         if (eski) hayvanDegistir(eski.id, (a) => yenidenTuret({ ...a, ...ortak }));
         else setVeri({ ...veri, hayvanlar: [...veri.hayvanlar, hayvanTuret({ id: yeniId, yasam: 'Aktif', saglikKolon: 'Sağlıklı', isDemo: false, olaylar: [], tedaviler: [], ...ortak })] });
         return { hata: null, id: yeniId };
@@ -209,11 +219,13 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       const hata = await calistir(async () => {
         if (eski) {
           const r = await sb.from('animals').update(satir).eq('id', eski.id);
+          if (r.error && /baba_id/.test(r.error.message)) return { error: { code: 'X', message: SOY_EK } };
           if (r.error) return r;
           if (eski.kupe !== satir.kupe) await sb.from('ear_tag_history').insert({ farm_id: farm, animal_id: eski.id, eski: eski.kupe, yeni: satir.kupe, gerekce: bos(g.kupeGerekce) });
           return { error: null };
         }
         const r = await sb.from('animals').insert({ farm_id: farm, ...satir }).select('id').single();
+        if (r.error && /baba_id/.test(r.error.message)) return { error: { code: 'X', message: SOY_EK } };
         if (!r.error) yeniId = r.data.id as string;
         return r;
       });

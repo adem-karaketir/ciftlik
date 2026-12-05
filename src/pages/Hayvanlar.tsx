@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Heart, History, LogOut, Milk, Pencil, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
@@ -9,6 +9,7 @@ import { useEffect as useE } from 'react';
 import type { UremeOlayTuru } from '../domain/types';
 import { useVeri } from '../data/VeriContext';
 import { kategori, uremeBilgi } from '../domain/hayvan';
+import { anneBul, babaBul, yavrular as soyYavrular, type SoyDugum } from '../domain/soy';
 import { hayvanSutGecmisi, laktasyonOzeti } from '../domain/inekSut';
 import { XYChart } from '../components/charts/XYChart';
 import type { Veri } from '../data/kaynak';
@@ -91,8 +92,10 @@ export function HayvanDetay() {
   const bul = (x?: string) => veri.hayvanlar.find((h) => h.id === x);
   const a = bul(id);
   if (!a) return <EmptyState icon={SearchX} title="Hayvan bulunamadı" action={<button className="btn" onClick={() => nav('/hayvanlar')}>Listeye dön</button>} />;
-  const anne = a.anne ? bul(a.anne) : undefined;
-  const yavrular = veri.hayvanlar.filter((h) => h.anne === a.id);
+  const anne = anneBul(a, veri.hayvanlar), baba = babaBul(a, veri.hayvanlar);
+  const ebeveyn = (d: SoyDugum) => d.tur === 'hayvan' ? <Link to={'/hayvanlar/' + d.a.id}>{d.a.isim || d.a.kupe} • {d.a.kupe}</Link>
+    : d.tur === 'dis' ? <>{d.ad} <span className="muted">({d.kaynak === 'tohumlama' ? 'tohumlama kaydından' : 'işletme dışı'})</span></> : 'Bilinmiyor';
+  const yavrular = soyYavrular(a.id, veri.hayvanlar);
   const u = uremeBilgi(a);
   const aktif = a.yasam === 'Aktif';
   const k = kategori(a);
@@ -138,12 +141,13 @@ export function HayvanDetay() {
         <KV rows={[
           ['Küpe no', <>{a.kupe}{a.kupeGecici ? <span className="muted"> (geçici)</span> : null}</>], ['İsim', a.isim || '—'], ['Kategori', <>{k} <span className="muted">(otomatik)</span></>],
           ['Cinsiyet', a.cins === 'D' ? 'Dişi' : 'Erkek'], ['Doğum tarihi', <>{fmtD(a.dob)}{a.dogumTahmini ? <span className="muted"> (tahmini)</span> : null}</>], ['Irk', a.irk],
-          ['Anne', anne ? <Link to={'/hayvanlar/' + anne.id}>{anne.isim || anne.kupe} • {anne.kupe}</Link> : 'Bilinmiyor'],
+          ['Anne', ebeveyn(anne)], ['Baba', ebeveyn(baba)],
           ...(a.giris ? [['Giriş', a.giris] as [string, string]] : []), ...(a.amac ? [['Amaç', a.amac] as [string, string]] : []),
           ...(a.lakt ? [['Süt durumu', a.lakt] as [string, string]] : []),
           ['Yaşam durumu', a.yasam], ...(u?.durum === 'Gebe' ? [['Tahmini doğum', fmtD(u.dogum)] as [string, string], ['Kuruya çıkarma', fmtD(u.kuru)] as [string, string]] : []),
           ...(a.notlar ? [['Not', a.notlar] as [string, string]] : []),
         ]} />
+        <Link className="btn" style={{ marginTop: 12 }} to={'/soy?id=' + a.id}><Network aria-hidden />Soy ağacında göster</Link>
       </Card>
 
       {yavrular.length > 0 && <Card title="Yavruları">

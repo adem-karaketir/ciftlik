@@ -956,3 +956,68 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .rp-tablo td.eksik{color:var(--text-2);font-style:italic}
 @media (max-width:420px){.rp-kpi{grid-template-columns:1fr 1fr}}
 .rp-sec .seg button{padding:0 10px;font-size:14px;min-width:max-content}
+
+/* ---------- Soy ağacı (Bölüm 8) ---------- */
+.soy-ust{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0}
+.soy-ust .field{flex:1 1 220px;min-width:0;margin:0}
+.soy-zoom{display:flex;align-items:center;gap:6px}
+.soy-zoom .num{min-width:48px;text-align:center;font-weight:700}
+.soy-zoom .icon-btn:disabled{opacity:.4}
+.soy-lejant{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--text-2)}
+.soy-lejant li{display:flex;align-items:center;gap:5px}
+.soy-lejant svg{width:18px;height:18px}
+.sd-aktif{--sd:var(--ok);--sd-soft:var(--ok-soft)}
+.sd-oldu{--sd:var(--danger);--sd-soft:var(--danger-soft)}
+.sd-kesildi,.sd-satildi{--sd:var(--info);--sd-soft:var(--info-soft)}
+.sd-dis{--sd:var(--line-strong);--sd-soft:var(--surface-2)}
+.soy-lejant li svg{color:var(--sd)}
+.soy-kap{overflow:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--r-card);padding:18px 12px 14px;margin-bottom:8px;max-width:100%}
+.soy-agac{min-width:0;margin:0 auto;max-width:760px}
+.soy-satir{display:grid;gap:12px 10px}
+.soy-satir.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.soy-satir.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.soy-satir.s1{grid-template-columns:minmax(0,1fr)}
+.soy-hucre{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.soy-cizgi{display:block;width:100%;height:20px;fill:none;stroke:var(--line-strong);stroke-width:2}
+.soy-dikey{width:2px;height:16px;background:var(--line-strong);margin:0 auto}
+.soy-kart{position:relative;width:100%;max-width:150px;min-width:0;border:3px solid var(--sd);background:var(--surface);border-radius:14px;text-align:center}
+.soy-kart.dis{border-style:dashed;background:var(--surface-2);padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-2)}
+.soy-kart.merkez{max-width:180px;box-shadow:0 0 0 4px var(--sd-soft)}
+.soy-ac{all:unset;box-sizing:border-box;cursor:pointer;width:100%;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:11px;-webkit-touch-callout:none;user-select:none}
+.soy-ac:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.soy-rol{font-size:12px;font-weight:700;text-align:center;color:var(--text-2);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soy-foto{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--surface-2);display:grid;place-items:center;flex:none}
+.soy-foto.bos svg{width:26px;height:26px;color:var(--text-2)}
+.merkez .soy-foto{width:64px;height:64px}
+.soy-ad{font-size:14px;line-height:1.2;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word}
+.soy-kupe{font-size:12px;color:var(--text-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soy-durum{position:absolute;top:-9px;left:-9px;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--sd);display:grid;place-items:center;pointer-events:none}
+.soy-durum svg{width:20px;height:20px}
+.soy-hedef{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:var(--bw) solid var(--line-strong);background:var(--surface);display:grid;place-items:center;color:var(--text-2)}
+.soy-hedef svg{width:16px;height:16px}
+.soy-hedef::after{content:"";position:absolute;inset:-6px}
+.soy-kart.kucuk{max-width:120px;border-width:2px}
+.soy-kart.kucuk.dis{padding:4px 0 6px}
+.kucuk .soy-kupe{font-size:11px}
+.kucuk .soy-ad{font-size:12px}
+.soy-satir.s4{column-gap:6px}
+.soy-kart.kucuk.dis .soy-kupe{display:none}
+.kucuk .soy-foto.bos svg{width:22px;height:22px}
+.kucuk .soy-foto{width:36px;height:36px}
+.kucuk .soy-ad{font-size:13px}
+.soy-baslik{text-align:center;font-weight:700;font-size:14px;color:var(--text-2);margin:4px 0 10px}
+.soy-yavrular{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 12px}
+.soy-kolon{display:flex;flex-direction:column;align-items:center;gap:10px;width:110px;min-width:0}
+.soy-torun{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding-top:10px;border-top:2px dotted var(--line-strong)}
+.soy-ipucu{margin:0 0 16px}
+.soy-ipucu .ic-sm{width:16px;height:16px;vertical-align:-3px}
+.soy-liste{display:flex;flex-direction:column}
+.soy-lsatir{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-height:56px}
+.soy-lsatir:last-child{border-bottom:0}
+.soy-lsatir:focus-visible{outline:3px solid var(--info)}
+.soy-lfoto{width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid var(--sd);flex:none}
+.soy-lbilgi{display:flex;flex-direction:column;min-width:0}
+.soy-lbilgi small{color:var(--text-2)}
+.soy-kart.kucuk.dis .soy-ad{font-size:11px}
+@media (max-width:420px){.soy-kap{padding-left:6px;padding-right:6px}}
+.kucuk .soy-kupe{white-space:normal;line-height:1.15;overflow-wrap:anywhere}

@@ -1,0 +1,38 @@
+// Soy ağacı (deneme modu): 3 kuşak, durum renkleri, bilinmiyor/işletme dışı kartları, merkeze alma, yakınlaştırma, yavru listesi, baba seçimi. Kullanım: node tests/e2e/soy.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:360,height:780},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
+const d=p.getByRole('dialog');const agac=p.locator('.soy-agac');const kart=(ad)=>agac.locator('.soy-kart',{hasText:ad}).first();
+const sinif=async(ad,c)=>{if(!(await kart(ad).getAttribute('class')).includes(c))throw new Error(ad+' '+c+' değil: '+await kart(ad).getAttribute('class'))};
+const tasma=async()=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);if(w>0)throw new Error('yatay taşma '+w)};
+await t('Diğer > Soy ağacı açılır; en çok akrabası olan hayvan ortada, lejant',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Soy ağacı'}).click();await p.waitForURL('**/soy');
+  await agac.waitFor();if(await p.getByLabel('Hayvan',{exact:true}).inputValue()!=='1')throw new Error('merkez Sarıkız değil');
+  for(const l of ['Aktif','Öldü','Kesildi','Satıldı','İşletme dışı / bilinmiyor'])await p.locator('.soy-lejant li',{hasText:l}).waitFor();await tasma();await p.screenshot({path:S+'/soy.png',fullPage:true})});
+await t('Sarıkız: anne Ayşe kırmızı (öldü), baba Goldwyn gri (işletme dışı); yavrular Kiraz, Karamel mavi (satıldı)',async()=>{await sinif('Ayşe','sd-oldu');await sinif('Goldwyn','sd-dis');
+  await kart('Goldwyn').getByText('İşletme dışı').waitFor();await sinif('Kiraz','sd-aktif');await sinif('Karamel','sd-satildi');await p.getByText('Yavruları (2)').waitFor()});
+await t('Hedef düğmesi Kiraz\'ı ortaya alır: 3 kuşak, Çakır mavi (kesildi), bilinmeyen dedeler',async()=>{await p.getByRole('button',{name:'TR34 0016 • Kiraz ağacın ortasına al'}).click();await p.waitForURL(/id=16/);
+  await agac.locator('.soy-kart.merkez',{hasText:'Kiraz'}).waitFor();await agac.locator('.soy-satir.s4 .soy-hucre').first().getByText('Anneanne').waitFor();await agac.locator('.soy-satir.s4 .soy-hucre').first().locator('.soy-kart',{hasText:'Ayşe'}).waitFor();await sinif('Çakır','sd-kesildi');
+  if(await agac.locator('.soy-kart',{hasText:'Bilinmiyor'}).count()!==2)throw new Error('bilinmiyor sayısı');await tasma();await p.screenshot({path:S+'/soy-kiraz.png',fullPage:true})});
+await t('Geri tuşu önceki hayvana döner; uzun basma Karamel\'i ortaya alır',async()=>{await p.goBack();await agac.locator('.soy-kart.merkez',{hasText:'Sarıkız'}).waitFor();
+  const k=kart('Karamel').locator('.soy-ac');const bx=await k.boundingBox();await p.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await p.mouse.down();await p.waitForTimeout(800);await p.mouse.up();
+  await p.waitForURL(/id=91/);await agac.locator('.soy-kart.merkez',{hasText:'Karamel'}).waitFor();if(!p.url().includes('/soy'))throw new Error('sayfa değişti')});
+await t('Yakınlaştırma düğmeleri; sayfa yana taşmaz',async()=>{await p.getByRole('button',{name:'Yakınlaştır'}).click();await p.getByText('%120').waitFor();await p.getByRole('button',{name:'Yakınlaştır'}).click();await p.getByText('%140').waitFor();await tasma();
+  await p.getByRole('button',{name:'Sığdır'}).click();await p.getByText('%100').waitFor()});
+await t('Yavru listesi (anne bazlı): Sarıkız → Kiraz, baba Çakır; Karakaş (baba bazlı) → Badem, anne Lale',async()=>{await p.getByLabel('Hayvan',{exact:true}).selectOption('1');
+  await p.locator('.soy-lsatir',{hasText:'Kiraz'}).getByText('Baba: TR34 0092 • Çakır').waitFor();await p.locator('.soy-lsatir',{hasText:'Karamel'}).getByText(/Satıldı/).waitFor();
+  await p.getByLabel('Hayvan',{exact:true}).selectOption('20');await p.locator('.soy-lsatir',{hasText:'Badem'}).getByText('Anne: TR34 0008 • Lale').waitFor()});
+await t('Karta dokununca hayvan sayfası açılır; anne/baba bağlantıları ve "Soy ağacında göster"',async()=>{await kart('Badem').locator('.soy-ac').click();await p.waitForURL('**/hayvanlar/22');
+  await p.getByRole('link',{name:'Lale • TR34 0008'}).waitFor();await p.getByRole('link',{name:'Karakaş • TR34 0020'}).waitFor();
+  await p.getByRole('link',{name:'Soy ağacında göster'}).click();await p.waitForURL(/soy\?id=22/);await agac.locator('.soy-kart.merkez',{hasText:'Badem'}).waitFor()});
+await t('Düzenle: baba "işletme dışı" yazılır, ağaçta gri kart; çok genç anne/baba engellenir',async()=>{await p.goto('http://localhost:5199/hayvanlar/16');await p.getByRole('button',{name:'Düzenle'}).first().click();await d.waitFor();
+  if(await d.getByLabel('Baba (isteğe bağlı)').inputValue()!=='92')throw new Error('baba seçili değil');
+  const ops=await d.getByLabel('Baba (isteğe bağlı)').locator('option').allInnerTexts();if(ops.some(o=>/Boncuk|Tarçın/.test(o)))throw new Error('genç erkek listede: '+ops);
+  await d.getByLabel('Baba (isteğe bağlı)').selectOption('__dis');await d.getByLabel('Babanın adı / sperma kodu').fill('Bolt (7HO9001)');await d.getByRole('button',{name:'Kaydet'}).click();await d.waitFor({state:'detached'});
+  await p.getByText('Bolt (7HO9001)').first().waitFor();await p.getByRole('link',{name:'Soy ağacında göster'}).click();await sinif('Bolt','sd-dis');
+  await p.goto('http://localhost:5199/hayvanlar/1');await p.getByRole('button',{name:'Düzenle'}).first().click();await d.waitFor();
+  await d.getByLabel('Doğum tarihi',{exact:true}).fill(new Date(Date.now()-200*864e5).toISOString().slice(0,10));await d.getByRole('button',{name:'Kaydet'}).click();
+  await d.getByText(/yavrusu bu doğum tarihine göre çok erken/).waitFor();await d.screenshot({path:S+'/soy-hata.png'})});
+if(er.length){fail++;console.log('✗ sayfa hataları',er)}
+console.log(`${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

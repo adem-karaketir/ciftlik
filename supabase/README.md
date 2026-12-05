@@ -17,9 +17,10 @@
 | `migrations/20261214000001_panel_duzen.sql` | Ana panel düzeni kullanıcının hesabında saklanır |
 | `migrations/20261215000001_asi.sql` | Aşı türleri (işletmenin aşı listesi) ve hayvan bazlı aşı kayıtları |
 | `migrations/20261216000001_sagim_sirasi.sql` | Hayvan bazlı süt girişinde ineklerin sağım sırası |
+| `migrations/20261217000001_soy.sql` | Soy ağacı: işletmedeki babaya bağlantı (baba_id) ve anne/baba denetimi |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
-| `tests/rls_testleri.sql` | 31 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
+| `tests/rls_testleri.sql` | 32 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 
 ## Kurulum sırası (Supabase > SQL Editor)
@@ -38,10 +39,11 @@
 3k. `migrations/20261214000001_panel_duzen.sql` → Run
 3l. `migrations/20261215000001_asi.sql` → Run
 3m. `migrations/20261216000001_sagim_sirasi.sql` → Run
+3n. `migrations/20261217000001_soy.sql` → Run
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
-7. `tests/rls_testleri.sql` → Run → 31 satırın hepsi "geçti" olmalı
+7. `tests/rls_testleri.sql` → Run → 32 satırın hepsi "geçti" olmalı
 
 ## Giriş ayarları (Authentication)
 - **Sign In / Providers:** "Allow new users to sign up" **açık** ve **"Confirm email" açık** (Sürüm 3.10: e-postayla kayıt; hesap, e-postadaki bağlantıya dokunulunca açılır, Bölüm 39.2). Kayıt olan kişi yalnız kendi yeni işletmesini kurabilir; başka işletmenin verisini göremez.

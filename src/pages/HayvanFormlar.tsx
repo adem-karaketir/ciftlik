@@ -8,7 +8,11 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Note, Segmented } from '../components/ui';
 import type { HayvanGirdi } from '../data/yaz';
+import { soyKontrol, tohumlamaBabasi } from '../domain/soy';
 import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
+
+/** Seçim kutusunda "işletme dışı, adını yaz" değeri */
+const DIS = '__dis';
 
 export const IRKLAR = ['Holstein', 'Simental', 'Montofon (Esmer)', 'Jersey', 'Yerli Kara', 'Melez', 'Angus', 'Şarole', 'Limuzin', 'Boz Irk', 'Doğu Anadolu Kırmızısı', 'Güney Anadolu Kırmızısı'];
 export const OLAY_AD: Record<UremeOlayTuru, string> = {
@@ -25,7 +29,8 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     kupe: a?.kupe ?? on?.kupe ?? '', kupeGecici: a?.kupeGecici ?? on?.kupeGecici ?? false, isim: a?.isim ?? on?.isim ?? '',
     cins: a?.cins ?? on?.cins ?? ('D' as 'D' | 'E'), dob: a?.dob ?? on?.dob ?? T, dogumTahmini: a?.dogumTahmini ?? false,
     irk: a?.irk ?? on?.irk ?? '', giris: a?.giris ?? on?.giris ?? ('İşletmede doğdu' as HayvanGirdi['giris']),
-    anne: a?.anne ?? on?.anne ?? '', amac: a?.amac ?? on?.amac ?? '', lakt: a?.lakt ?? '', notlar: a?.notlar ?? '', gerekce: '',
+    anne: a?.anne ?? on?.anne ?? (a?.anneMetin ? DIS : ''), anneMetin: a?.anneMetin ?? '',
+    baba: a?.baba ?? on?.baba ?? (a?.babaMetin ?? on?.babaMetin ? DIS : ''), babaMetin: a?.babaMetin ?? on?.babaMetin ?? '', amac: a?.amac ?? on?.amac ?? '', lakt: a?.lakt ?? '', notlar: a?.notlar ?? '', gerekce: '',
   }));
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState('');
@@ -36,7 +41,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   const yasAy = diffDays(f.dob, T) / 30.44;
   const kat = kategori({ dob: f.dob, cins: f.cins, sonDogum: a?.sonDogum ?? (f.lakt ? f.dob : undefined) }, T);
   const anneler = veri.hayvanlar.filter((h) => h.cins === 'D' && h.id !== a?.id && diffDays(h.dob, f.dob) > 300).sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'));
+  const babalar = veri.hayvanlar.filter((h) => h.cins === 'E' && h.id !== a?.id && diffDays(h.dob, f.dob) > 300).sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'));
   const kupeDegisti = a && f.kupe.trim() !== a.kupe;
+  const anneH = f.anne && f.anne !== DIS ? veri.hayvanlar.find((h) => h.id === f.anne) : undefined;
+  const tohumBaba = anneH ? tohumlamaBabasi(anneH, f.dob) : undefined;
   // Aynı küpe (tüm kayıtlarda, arşiv dahil) ve aynı isim (aktif hayvanlarda) engellenir; yazarken uyarı çıkar
   const etiket = (h: Hayvan) => `${h.kupe}${h.isim ? ' • ' + h.isim : ''}${h.yasam !== 'Aktif' ? ' (arşivde)' : ''}`;
   const ayniKupe = f.kupe.trim() ? veri.hayvanlar.find((h) => h.id !== a?.id && kupeAnahtar(h.kupe) === kupeAnahtar(f.kupe)) : undefined;
@@ -50,6 +58,9 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     else if (f.kupe.trim().length > 40) h.kupe = 'Küpe numarası çok uzun.';
     else if (kupeUyari) h.kupe = kupeUyari;
     if (isimUyari) h.isim = isimUyari;
+    const anneId = f.anne && f.anne !== DIS ? f.anne : undefined, babaId = f.baba && f.baba !== DIS ? f.baba : undefined;
+    const soy = soyKontrol(veri.hayvanlar, { id: a?.id, cins: f.cins, dob: f.dob, anne: anneId, baba: babaId });
+    if (soy) h.soy = soy;
     if (f.dob > T) h.dob = 'Doğum tarihi ileri bir gün olamaz.';
     else if (diffDays(f.dob, T) > 25 * 365) h.dob = 'Doğum tarihi çok eski görünüyor; kontrol edin.';
     setHatalar(h);
@@ -57,7 +68,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     setK(true);
     const r = await y.hayvanKaydet({
       kupe: f.kupe, kupeGecici: f.kupeGecici, isim: f.isim, cins: f.cins, dob: f.dob, dogumTahmini: f.dogumTahmini, irk: f.irk, giris: f.giris,
-      anne: f.anne || undefined, amac: (f.amac || undefined) as HayvanGirdi['amac'], lakt: (f.cins === 'D' && f.lakt ? f.lakt : undefined) as HayvanGirdi['lakt'],
+      anne: anneId, baba: babaId, anneMetin: f.anne === DIS ? f.anneMetin : undefined, babaMetin: f.baba === DIS ? f.babaMetin : undefined, amac: (f.amac || undefined) as HayvanGirdi['amac'], lakt: (f.cins === 'D' && f.lakt ? f.lakt : undefined) as HayvanGirdi['lakt'],
       notlar: f.notlar, kupeGerekce: f.gerekce,
     }, a?.id);
     setK(false);
@@ -87,10 +98,22 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
         </div>
         <div className="field"><label htmlFor="anne">Anne (isteğe bağlı)</label>
           <select id="anne" className="inp" value={f.anne} onChange={(e) => set('anne')(e.target.value)}>
-            <option value="">Bilinmiyor / işletme dışı</option>
+            <option value="">Bilinmiyor</option>
+            <option value={DIS}>İşletme dışı (adını yazacağım)</option>
             {anneler.map((h) => <option key={h.id} value={h.id}>{h.kupe}{h.isim ? ' • ' + h.isim : ''}{h.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
           </select>
         </div>
+        {f.anne === DIS && <MetinAlani etiket="Annenin adı / küpe no" deger={f.anneMetin} onChange={set('anneMetin')} yerTutucu="Satıcının ineği, TR06 1234" />}
+        <div className="field"><label htmlFor="baba">Baba (isteğe bağlı)</label>
+          <select id="baba" className="inp" value={f.baba} onChange={(e) => set('baba')(e.target.value)}>
+            <option value="">{tohumBaba ? `Tohumlama kaydından: ${tohumBaba}` : 'Bilinmiyor'}</option>
+            <option value={DIS}>İşletme dışı / sperma adı (yazacağım)</option>
+            {babalar.map((h) => <option key={h.id} value={h.id}>{h.kupe}{h.isim ? ' • ' + h.isim : ''}{h.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
+          </select>
+          {!f.baba && tohumBaba && <span className="hint">Annenin tohumlama kaydındaki boğa adı kullanılır.</span>}
+        </div>
+        {f.baba === DIS && <MetinAlani etiket="Babanın adı / sperma kodu" deger={f.babaMetin} onChange={set('babaMetin')} yerTutucu="Mogul (7HO2211)" />}
+        {hatalar.soy && <Note ton="warn" icon={CircleAlert}>{hatalar.soy}</Note>}
         <div className="field"><span className="lbl">Amaç</span>
           <Segmented label="Amaç" value={f.amac || '—'} onChange={(v) => set('amac')(v === '—' ? '' : v)}
             options={(f.cins === 'D' ? ['—', 'Süt', 'Damızlık'] : ['—', 'Besi', 'Damızlık']).map((v) => ({ v, l: v === '—' ? 'Belirtilmedi' : v }))} />
