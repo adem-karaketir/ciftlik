@@ -39,5 +39,17 @@ await t('Taşma yok; bilgisayarda iki sütun',async()=>{await p.goto('http://loc
   if(await p.locator('.kolonlar > .kolon').count()!==2)throw new Error('iki sütun yok')});
 await t('Hayvan detayında gebelik çubuğu',async()=>{await p.setViewportSize({width:390,height:844});await p.getByRole('link',{name:'Hayvanlar'}).first().click();await p.getByText('Sarıkız').first().click();
   const c=p.locator('[data-test=gebelik-cubugu]');await c.waitFor();if(!(await c.locator('.ur-cubuk').count()))throw new Error('çubuk yok');
-  const m=await c.textContent();if(!/Dolan:/.test(m)||!/Kalan:/.test(m))throw new Error('süre yazısı yok: '+m)});
+  const m=await c.textContent();if(!/Dolan:/.test(m)||!/Kalan:/.test(m))throw new Error('süre yazısı yok: '+m);
+  if(await c.locator('.gc-n').count()!==4||await c.locator('.gc-lej li').count()!==4)throw new Error('4 numaralı işaret yok');
+  if(!/Kuruya çıkarma/.test(m)||!/Doğuma hazırlık/.test(m))throw new Error('açıklama yok');
+  await c.getByRole('button',{name:'Bunlar ne demek?'}).click();await c.locator('.gc-acik').waitFor();
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
+await t('Gebelik çubuğu görünümü seçilir ve saklanır',async()=>{const c=p.locator('[data-test=gebelik-cubugu]');
+  for(const [ad,sec,n] of [['Çizgi ve tarih','.gc-et span',4],['Renkli dönemler','.gc-faz > div',4],['Sıradaki işler','.gc-cip',4]]){
+    await c.getByRole('button',{name:'Çubuk görünümünü seç'}).click();await p.getByRole('menuitemradio',{name:new RegExp(ad)}).click();
+    if(await c.locator(sec).count()!==n)throw new Error(ad+' görünmedi')}
+  await p.getByRole('link',{name:'Hayvanlar'}).first().click();await p.getByText('Sarıkız').first().click();await c.waitFor();
+  if(await c.locator('.gc').getAttribute('data-gorunum')!=='etiket')throw new Error('seçim saklanmadı');
+  await c.getByRole('button',{name:'Çubuk görünümünü seç'}).click();await p.getByRole('menuitemradio',{name:/Numaralı noktalar/}).click();
+  if(await c.locator('.gc-n').count()!==4)throw new Error('noktalara dönmedi')});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();
