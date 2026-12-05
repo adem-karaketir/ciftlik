@@ -1,0 +1,190 @@
+/**
+ * Başlangıç rehberi adımları, yardım konuları ve sözlük (Bölüm 4.12; Sürüm 3.44).
+ * Metinler sade Türkçe; ekrandaki düğme ve alan adlarıyla aynı yazılır.
+ */
+import type { Veri } from '../data/kaynak';
+
+export type Rol = 'sahip' | 'yonetici' | 'personel';
+
+export interface RehberAdim {
+  id: string;
+  baslik: string;
+  /** neden önemli – tek cümle */
+  ozet: string;
+  /** "Nasıl yapılır" maddeleri */
+  adimlar: string[];
+  /** "Şimdi dene" ile gidilecek yer */
+  dene?: { to: string; etiket: string };
+  /** yapıldı mı (adım başladığındaki sayıma göre) */
+  kontrol?: (v: Veri, bas: Sayim) => boolean;
+  /** yapıldığında gösterilen tebrik */
+  tamam?: string;
+  /** yalnız bu rollere */
+  roller?: Rol[];
+}
+
+export interface Sayim { hayvan: number; sutGun: number; alim: number; asi: number; tedavi: number; olay: number }
+export const say = (v: Veri): Sayim => ({
+  hayvan: v.hayvanlar.length,
+  sutGun: Object.values(v.sut).filter(Boolean).length,
+  alim: v.yemHareket.filter((h) => h.tur === 'alim').length + v.koop.filter((k) => k.tur === 'yem').length,
+  asi: v.asilar.length,
+  tedavi: v.hayvanlar.reduce((s, a) => s + (a.tedaviler?.length ?? 0), 0),
+  olay: v.hayvanlar.reduce((s, a) => s + (a.olaylar?.length ?? 0) + (a.ureme && a.ureme.d !== 'genc' ? 1 : 0), 0),
+});
+
+export const REHBER: RehberAdim[] = [
+  {
+    id: 'panel', baslik: 'Ana panel', ozet: 'Çiftliğin bugünkü durumu tek ekranda.',
+    adimlar: ['Üstteki yeşil kartta kooperatif bakiyesi, dünkü süt, tank ve hayvan sayısı var.', 'Hızlı işlemler (Süt gir, Yem gir, Fiyat gir, Ekstre) en çok yapılan işlere tek dokunuşla götürür.', 'Sağ alttaki yeşil + düğmesi her yerden hızlı kayıt açar.', 'Zil simgesi bugün yapılacak işleri (hatırlatmaları) gösterir.', 'Süt grafiğini sola kaydırınca yem alım grafiği gelir.'],
+    dene: { to: '/', etiket: 'Ana panele git' },
+  },
+  {
+    id: 'hayvan', baslik: 'Hayvan kaydı', ozet: 'Her şey hayvan kaydıyla başlar: süt, üreme, aşı hep hayvana bağlanır.',
+    adimlar: ['"Şimdi dene"ye basın; "Hayvan ekle" formu açılır.', 'Küpe numarasını yazın (küpe yoksa "Geçici numara"yı açın).', 'İsim isteğe bağlıdır; doğum tarihini, cinsiyetini ve ırkını seçin.', '"Nereden geldi?" sorusunu cevaplayın (işletmede doğdu / satın alındı).', '"Kaydet"e basın. Hayvan listede görünür; üstüne dokununca ayrıntısı açılır.'],
+    dene: { to: '/hayvanlar?ekle=1', etiket: 'Hayvan ekle formunu aç' },
+    kontrol: (v, b) => v.hayvanlar.length > b.hayvan, tamam: 'Hayvan kaydedildi.',
+  },
+  {
+    id: 'sut', baslik: 'Günlük süt girişi', ozet: 'Süt her gün girilirse grafikler, karne ve kâr hesabı doğru çıkar.',
+    adimlar: ['"Şimdi dene"ye basın; "Süt ekle" formu açılır (tarih bugündür).', 'Sabah ve akşam sağılan litreyi yazın.', 'Buzağılara içirilen ve evde kullanılan sütü ayrıca yazın; satılan süt kendiliğinden hesaplanır.', '"Kaydet"e basın. Aynı günü sonra düzeltmek için Süt sayfasında o güne dokunun.', 'İsterseniz Ayarlar > Gelişmiş ayarlar\'dan inek inek (hayvan bazlı) süt girişine geçebilirsiniz.'],
+    dene: { to: '/sut?ekle=1', etiket: 'Süt ekle formunu aç' },
+    kontrol: (v, b) => Object.values(v.sut).filter(Boolean).length > b.sutGun, tamam: 'Süt kaydedildi.',
+  },
+  {
+    id: 'yem', baslik: 'Yem alımı ve stok', ozet: 'Aldığınız yem stoğa eklenir, kooperatiften alınca cariye borç yazılır.',
+    adimlar: ['"Şimdi dene"ye basın; "Yem alımı" formu açılır.', 'Yemi seçin (listede yoksa önce Yem sayfasında "Yem ekle" ile tanımlayın).', 'Nereden aldığınızı seçin: Kooperatif seçerseniz tutar kooperatif carisine yazılır.', 'Torba sayısını ve torba fiyatını yazın, "Kaydet"e basın.', 'Yem sayfasında stok, kaç gün yeteceği ve rasyon görünür.'],
+    dene: { to: '/yem?ekle=1', etiket: 'Yem alımı formunu aç' },
+    kontrol: (v, b) => say(v).alim > b.alim, tamam: 'Yem alımı kaydedildi.',
+    roller: ['sahip', 'yonetici'],
+  },
+  {
+    id: 'ureme', baslik: 'Kızgınlık ve tohumlama', ozet: 'Kayıt girilince gebelik kontrolü, doğum ve kuruya çıkarma günleri kendiliğinden hatırlatılır.',
+    adimlar: ['Sağ alttaki + düğmesine basın, "Kızgınlık / Tohumlama"yı seçin.', 'Listeden ineği seçin.', 'Kızgınlık mı, tohumlama mı olduğunu ve tarihini seçin; tohumlamada boğa/sperma adını yazın.', '"Kaydet"e basın. 21. gün tekrar kızgınlık, 40. gün gebelik kontrolü hatırlatılır.', 'Üreme ve doğum sayfasında gebe, boş ve tohumlanmış inekleri ayrı ayrı görürsünüz.'],
+    dene: { to: '/ureme', etiket: 'Üreme sayfasını aç' },
+    kontrol: (v, b) => say(v).olay > b.olay, tamam: 'Üreme kaydı girildi.',
+  },
+  {
+    id: 'saglik', baslik: 'Aşı ve ilaç', ozet: 'İlaçlı hayvanın sütü bekleme süresi bitene kadar ayrı tutulur; uygulama bunu sizin yerinize hatırlar.',
+    adimlar: ['"Şimdi dene"ye basın; aşı formu açılır.', 'Aşıyı ve hangi hayvanlara yapıldığını seçin (hepsini birden seçebilirsiniz).', 'Tarihi kontrol edip "Kaydet"e basın; bir sonraki aşı zamanı hatırlatılır.', 'İlaç (tedavi) için hayvanın sayfasına girip "Tedavi / ilaç"a basın; süt ve et bekleme süresini yazın.'],
+    dene: { to: '/saglik?asi=1', etiket: 'Aşı formunu aç' },
+    kontrol: (v, b) => say(v).asi > b.asi || say(v).tedavi > b.tedavi, tamam: 'Sağlık kaydı girildi.',
+  },
+  {
+    id: 'finans', baslik: 'Kooperatif carisi ve gelir-gider', ozet: 'Süt teslimatı alacak, yem alımı borç olarak kendiliğinden işlenir; ay sonunda karne çıkar.',
+    adimlar: ['Finans sayfasında bakiye, aylık karne ve ekstre (tüm hareketler) var.', 'Tahsilat veya ödeme için "Tahsilat / ödeme"ye basın.', '"Gelir / gider" görünümünde veteriner, elektrik gibi diğer masrafları ve satışları girersiniz.', 'Ay bitince "Ayı kapat" ile o ayın kayıtları kilitlenir.'],
+    dene: { to: '/finans', etiket: 'Finans sayfasını aç' },
+    roller: ['sahip', 'yonetici'],
+  },
+  {
+    id: 'gorev', baslik: 'Hatırlatmalar ve görevler', ozet: 'Bugün ne yapılacağını uygulama söyler; isterseniz personele iş verirsiniz.',
+    adimlar: ['Üstteki zil simgesine basın: doğumu yaklaşanlar, gebelik kontrolü, sütten kesme, yem siparişi burada.', 'Bir işe dokununca ilgili hayvan veya sayfa açılır.', 'Görev atama açıksa "Görev ver" ile kişiye veya herkese iş verip "Yapıldı" olarak takip edersiniz.'],
+    dene: { to: '/gorevler', etiket: 'Hatırlatmaları aç' },
+  },
+  {
+    id: 'personel', baslik: 'Personel hesabı', ozet: 'Çalışanlarınız kendi kullanıcı adıyla girer; parayla ilgili ekranları görmez.',
+    adimlar: ['Ayarlar sayfasında "Kullanıcılar" kartına gidin.', '"Personel ekle"ye basın; kullanıcı adı ve geçici şifre belirleyin.', 'Kullanıcı adını ve şifreyi çalışanınıza siz verin; ilk girişte kendi şifresini belirler.', 'Kim ne zaman ne yaptı: Diğer > İşlem geçmişi.'],
+    dene: { to: '/ayarlar', etiket: 'Ayarları aç' },
+    roller: ['sahip'],
+  },
+  {
+    id: 'analiz', baslik: 'Grafikler, raporlar ve görünüm', ozet: 'Kayıtlar biriktikçe sürünüzü grafiklerle takip edersiniz.',
+    adimlar: ['Hayvanlar > Analiz sekmesinde "Grafik ekle / çıkar" ile istediğiniz grafikleri açın.', 'Diğer > Raporlar\'da süt, üreme, sağlık, yem ve kârlılık raporları ve Excel çıktısı var.', 'Ayarlar > Görünüm ve tema\'dan tema ve yazı boyutunu kendinize göre seçin.', 'Takıldığınızda üstteki ? simgesine basın: o sayfanın yardımı açılır.'],
+    dene: { to: '/hayvanlar?sekme=analiz', etiket: 'Analiz sekmesini aç' },
+  },
+];
+
+export const rehberAdimlari = (rol: Rol) => REHBER.filter((a) => !a.roller || a.roller.includes(rol));
+
+/** Tercihte saklanan rehber durumu: "adim:3;0,1,2" (sıradaki adım ve yapılanlar), "bitti", "atlandi" */
+export interface RehberDurum { durum: 'yok' | 'aktif' | 'bitti' | 'atlandi'; adim: number; yapilan: string[] }
+export function rehberOku(ham: string | undefined): RehberDurum {
+  if (!ham) return { durum: 'yok', adim: 0, yapilan: [] };
+  if (ham === 'bitti' || ham === 'atlandi') return { durum: ham, adim: 0, yapilan: [] };
+  const m = /^adim:(\d+)(?:;(.*))?$/.exec(ham);
+  if (!m) return { durum: 'yok', adim: 0, yapilan: [] };
+  return { durum: 'aktif', adim: Number(m[1]), yapilan: (m[2] ?? '').split(',').filter(Boolean) };
+}
+export const rehberYazim = (adim: number, yapilan: string[]) => `adim:${adim};${[...new Set(yapilan)].join(',')}`;
+
+/** Yardım konuları: sayfa yoluna bağlı; üstteki ? simgesi o sayfanınkini açar */
+export interface YardimKonu { id: string; yol: string; baslik: string; ozet: string; nasil: { soru: string; adimlar: string[] }[] }
+export const YARDIM: YardimKonu[] = [
+  { id: 'panel', yol: '/', baslik: 'Ana panel', ozet: 'Bakiye, süt, hava durumu, grafikler ve günün işleri.', nasil: [
+    { soru: 'Panelin düzenini nasıl değiştiririm?', adimlar: ['Bilgisayarda panelin altındaki "Paneli düzenle"ye basın.', 'Kartları sürükleyin veya oklarla taşıyın; göz simgesiyle gizleyin.', '"Kaydet"e basın. Telefonda kartlar alt alta durur.'] },
+    { soru: 'Yem grafiğini nasıl görürüm?', adimlar: ['Süt grafiğini parmağınızla sola kaydırın veya altındaki oka basın.', 'Aylık (haftalık alım) veya Yıllık (12 ay) seçin.'] },
+  ] },
+  { id: 'sut', yol: '/sut', baslik: 'Süt', ozet: 'Günlük süt, tank ve kooperatife teslimat.', nasil: [
+    { soru: 'Günlük sütü nasıl girerim?', adimlar: ['+ düğmesine basıp "Süt gir"i seçin.', 'Sabah ve akşam litreyi, buzağılara ve eve ayrılanı yazın.', '"Kaydet"e basın.'] },
+    { soru: 'Tanktaki sütü teslim ettim, ne yapmalıyım?', adimlar: ['Süt sayfasında "Teslim et"e basın.', 'Teslim edilen ve kabul edilen kg\'ı yazın; tutar kooperatif carisine alacak olarak yazılır.'] },
+    { soru: 'Yanlış girdiğim günü nasıl düzeltirim?', adimlar: ['Süt sayfasında "Günlük kayıtlar" listesinde o güne dokunun.', 'Rakamı düzeltip "Kaydet"e basın. Kapatılmış aylar düzeltilemez.'] },
+    { soru: 'İnek inek süt nasıl girilir?', adimlar: ['Ayarlar > Gelişmiş ayarlar > Süt takibi: "Hayvan bazlı"yı seçin (yalnız sahip/yönetici).', 'Süt ekle formunda inekler sağım sırasıyla listelenir; her birinin litresini yazın.'] },
+  ] },
+  { id: 'hayvanlar', yol: '/hayvanlar', baslik: 'Hayvanlar', ozet: 'Hayvan listesi, ayrıntı, üreme durumu ve analiz grafikleri.', nasil: [
+    { soru: 'Yeni hayvan nasıl eklenir?', adimlar: ['"Hayvan ekle"ye basın.', 'Küpe no, doğum tarihi, cinsiyet ve ırkı girin; "Kaydet"e basın.'] },
+    { soru: 'Hayvanı nasıl bulurum?', adimlar: ['Üstteki büyüteçle küpe no veya isim yazın.', 'Ya da Hayvanlar sayfasında hızlı filtreleri (Sağmal, Gebe, Boş…) kullanın.'] },
+    { soru: 'Satılan, kesilen veya ölen hayvan', adimlar: ['Hayvanın sayfasında "Çıkış"a basın, nedenini ve tarihini seçin.', 'Hayvan Arşiv sekmesine geçer; kayıtları silinmez. Yanlışlıkla çıkardıysanız Arşiv\'den geri alabilirsiniz.'] },
+    { soru: 'Grafikleri nasıl eklerim?', adimlar: ['Hayvanlar > Analiz sekmesine geçin.', '"Grafik ekle / çıkar"a basın, istediğiniz grafikleri açın, oklarla sıralayın.', 'Seçim yalnız sizin içindir.'] },
+  ] },
+  { id: 'ureme', yol: '/ureme', baslik: 'Üreme ve doğum', ozet: 'Kızgınlık, tohumlama, gebelik kontrolü, doğum ve sütten kesme.', nasil: [
+    { soru: 'Tohumlamayı nasıl girerim?', adimlar: ['+ düğmesi > "Kızgınlık / Tohumlama", ineği seçin.', 'Tohumlamayı seçip tarihini ve boğa/sperma adını yazın, kaydedin.'] },
+    { soru: 'Gebelik kontrolü sonucunu nasıl girerim?', adimlar: ['İneğin sayfasında "Üreme kaydı" > "Gebelik kontrolü".', 'Sonucu (gebe / boş) seçin. Gebe ise doğum ve kuruya çıkarma tarihleri hesaplanır.'] },
+    { soru: 'Doğumu nasıl kaydederim?', adimlar: ['+ düğmesi > "Doğum", ineği seçin.', 'Buzağının cinsiyetini ve küpe no\'sunu girin (ikiz veya ölü doğum da seçilebilir).'] },
+    { soru: 'Süreleri (gebelik, kuruya çıkarma…) değiştirebilir miyim?', adimlar: ['Ayarlar > Üreme süreleri > "Düzenle" (sahip/yönetici).'] },
+  ] },
+  { id: 'saglik', yol: '/saglik', baslik: 'Aşı ve ilaç', ozet: 'Aşı takvimi, tedaviler ve süt/et bekleme süreleri.', nasil: [
+    { soru: 'Toplu aşı nasıl girilir?', adimlar: ['Aşı ve ilaç sayfasında "Aşı ekle"ye basın, aşıyı seçin.', 'Aşı yapılan hayvanları işaretleyip "Aşı kaydet"e basın.'] },
+    { soru: 'İlaçlı süt nasıl takip edilir?', adimlar: ['Hayvanın sayfasında "Tedavi / ilaç"a basıp süt bekleme gününü yazın.', 'Bekleme bitene kadar hayvanın üstünde "İlaçlı" yazar; süt girişinde bu inekler ayrı gösterilir.'] },
+  ] },
+  { id: 'yem', yol: '/yem', baslik: 'Yem ve rasyon', ozet: 'Yem stoğu, alım, sayım, rasyon ve maliyet.', nasil: [
+    { soru: 'Yem alımını nasıl girerim?', adimlar: ['"Yem alımı"na basın, yemi ve nereden aldığınızı seçin.', 'Torba (veya balya, kg) sayısını ve fiyatını yazın.'] },
+    { soru: 'Depoda kalan yemi nasıl düzeltirim?', adimlar: ['Yemin satırına dokunun, "Stok say"a basın.', 'Depoda gerçekte kalanı yazın, farkın nedenini seçin.'] },
+    { soru: 'Rasyonu nasıl değiştiririm?', adimlar: ['Rasyon kartında gruba (ör. Sağmal İnek) dokunun.', 'Her yemden baş başına günlük kg\'ı yazın; günlük tüketim buna göre stoktan düşer.'] },
+    { soru: 'Rasyon maliyeti nereden hesaplanıyor?', adimlar: ['Her yemin kg fiyatı son alımınızdan gelir; alım yoksa fiyat listesinden.', 'Hiç alımı ve fiyatı olmayan yemin maliyeti 0 sayılır.'] },
+  ] },
+  { id: 'finans', yol: '/finans', baslik: 'Finans ve kooperatif', ozet: 'Cari bakiye, aylık karne, ekstre ve gelir-gider.', nasil: [
+    { soru: 'Kooperatiften aldığım parayı nasıl girerim?', adimlar: ['Finans > "Tahsilat / ödeme"ye basın.', 'Tutarı ve tarihi yazın; bakiye güncellenir.'] },
+    { soru: 'Diğer masrafları nereye yazarım?', adimlar: ['Finans > "Gelir / gider" görünümüne geçin.', 'Ekle düğmesiyle türünü (veteriner, elektrik, işçilik…) ve tutarı girin; isterseniz hayvana bağlayın.'] },
+    { soru: 'Ayı nasıl kapatırım?', adimlar: ['Karnede ay sonu kontrolünü yapın, "Ayı kapat"a basın.', 'Kapanan aya yeni kayıt giremez; gerekirse ayı tekrar açabilirsiniz (sahip).'] },
+  ] },
+  { id: 'gorevler', yol: '/gorevler', baslik: 'Görevler ve hatırlatmalar', ozet: 'Otomatik hatırlatmalar ve personele verilen işler.', nasil: [
+    { soru: 'Hatırlatmalar nereden geliyor?', adimlar: ['Üreme, sağlık ve yem kayıtlarından kendiliğinden çıkar (ör. doğuma 10 gün kaldı, yem 5 gün yetecek).', 'İşi yapınca ilgili kaydı girin; hatırlatma kendiliğinden kalkar.'] },
+    { soru: 'Personele nasıl iş veririm?', adimlar: ['Görevler > "Görev ver"e basın.', 'İşi yazın, kişiyi veya "Herkes"i seçin, tarih verin. Personel "Yapıldı" deyince size görünür.'] },
+  ] },
+  { id: 'rapor', yol: '/rapor', baslik: 'Raporlar', ozet: 'Süt, hayvan, üreme, sağlık, cari, yem ve kârlılık raporları.', nasil: [
+    { soru: 'Raporu nasıl alırım?', adimlar: ['Rapor türünü ve tarih aralığını seçin.', '"Excel" veya "CSV" ile dosyayı indirin.'] },
+  ] },
+  { id: 'ayarlar', yol: '/ayarlar', baslik: 'Ayarlar', ozet: 'İşletme bilgileri, tema, kullanıcılar ve gelişmiş ayarlar.', nasil: [
+    { soru: 'Personel nasıl eklenir?', adimlar: ['Ayarlar > Kullanıcılar > "Personel ekle" (yalnız sahip).', 'Kullanıcı adı ve geçici şifreyi çalışanınıza verin.'] },
+    { soru: 'Başlangıç rehberini tekrar nasıl açarım?', adimlar: ['Ayarlar > Yardım ve rehber > "Rehberi baştan başlat".', 'Rehberde "Tüm adımlar" ile istediğiniz adıma atlayabilirsiniz.'] },
+    { soru: 'Yazılar küçük geliyor', adimlar: ['Ayarlar > Görünüm ve tema > Yazı boyutu: "Büyük" veya "Çok büyük".'] },
+  ] },
+];
+
+export const yardimKonusu = (yol: string) => YARDIM.find((k) => (k.yol === '/' ? yol === '/' : yol === k.yol || yol.startsWith(k.yol + '/')));
+
+/** Sözlük (Bölüm 4.12) */
+export const SOZLUK: [string, string][] = [
+  ['Buzağı', '0–6 aylık yavru.'],
+  ['Buzağılama aralığı', 'Bir ineğin iki doğumu arasındaki gün sayısı. İdeali 365–400 gün.'],
+  ['Cari bakiye', 'Kooperatifle aranızdaki hesabın son durumu: artıysa kooperatiften alacaklısınız, eksiyse borçlusunuz.'],
+  ['Dana', '6–12 aylık genç hayvan.'],
+  ['Dinlenme', 'Doğumdan sonra ineğin tekrar tohumlanmadan önce beklediği süre (genelde 60 gün).'],
+  ['Düve', 'Henüz doğurmamış dişi sığır (12 aydan büyük).'],
+  ['Gebelik kontrolü', 'Tohumlamadan yaklaşık 40 gün sonra veterinerin ineğin gebe olup olmadığına bakması.'],
+  ['Gebelik oranı', 'Üreme çağındaki inek ve düvelerin yüzde kaçının gebe olduğu.'],
+  ['İlaçlı süt / bekleme süresi', 'İlaç verilen hayvanın sütünün veya etinin satılamayacağı gün sayısı. Süre bitene kadar süt ayrı tutulur.'],
+  ['Kaba yem', 'Saman, silaj, kuru ot, yonca gibi lifli yemler.'],
+  ['Karne', 'Kooperatifle bir ayın özeti: teslim edilen süt, alınan yem, kesintiler ve devreden bakiye.'],
+  ['Kesif yem', 'Süt yemi, besi yemi, buzağı yemi gibi enerjisi ve proteini yüksek torbalı yemler.'],
+  ['Kızgınlık', 'İneğin tohumlanmaya hazır olduğu dönem; yaklaşık 21 günde bir tekrarlar.'],
+  ['Kuruya çıkarma', 'Doğumdan yaklaşık 60 gün önce ineğin sağımının kesilmesi; inek doğuma dinlenerek girer.'],
+  ['Laktasyon', 'İneğin doğumdan sonra süt verdiği dönem (yaklaşık 305 gün). Süt önce artar, 40–60. günde en yükseğe çıkar, sonra yavaşça azalır.'],
+  ['Mahsup', 'Kooperatifin alacağınızı borcunuzdan düşmesi (ör. süt parasından yem borcunun kesilmesi).'],
+  ['Rasyon', 'Bir hayvan grubuna günde verilen yemlerin listesi ve miktarı (kg / baş / gün).'],
+  ['Sağmal', 'Şu an sağılan, süt veren inek.'],
+  ['Sorunlu inek', 'Üst üste birkaç tohumlamada gebe kalmayan inek; veterinere gösterilmesi önerilir.'],
+  ['Sütten kesme', 'Buzağının süt içmeyi bırakıp yalnız yemle beslenmeye geçmesi (genelde 56. gün).'],
+  ['Tohumlama', 'İneğin suni tohumlama veya boğa ile gebe bırakılması.'],
+  ['Tosun', '12 aydan büyük erkek sığır.'],
+];

@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.43 • 5 Aralık 2026
+Sürüm 3.44 • 5 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.43'de değişenler (özet)
+## Sürüm 3 – 3.44'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -139,6 +139,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.42:** Ana panelde Süt grafiği sola kaydırılınca **Yem alımı grafiği** gelir: Aylık (haftalık) / Yıllık (son 12 ay), süt yemi, besi yemi, buzağı yemi ve toplam ayrı eğri (Bölüm 6.1).
 
 - **Sürüm 3.43:** Hayvanlar sayfasına **Analiz** sekmesi: 11 grafik widget gibi kullanıcıya özel eklenir, çıkarılır, sıralanır; laktasyon ve süt sıralaması hayvan bazlı süt takibi açıkken görünür (Bölüm 7.5).
+
+- **Sürüm 3.44:** **Başlangıç rehberi** (ilk girişte bir kez; örnek yaptırarak, Önceki/Sonraki, adımlar arası atlama, Tamamlandı; Ayarlar'dan tekrar) ve **Yardım merkezi** (sayfaya göre ? yardım, arama, sözlük) (Bölüm 4.12).
 
 **Sürüm 2'de gelenler:**
 
@@ -537,6 +539,8 @@ Her aşamanın sonunda uygulama gerçek ortamda (ahırda, gün ışığında, te
 - **Sözlük:** kızgınlık, tohumlama, gebelik kontrolü, kuruya çıkarma, sütten kesme, bekleme süresi, mahsup, cari bakiye gibi terimlerin sade açıklamaları.
 
 - İlk tur, ipuçları ve boş durumlar Aşama 1A'da; yardım merkezi, animasyonlar ve sözlük Aşama 2'de.
+
+> **Sürüm 3.44 – uygulamada yapılan (canlı sitede çalışıyor):** **Başlangıç rehberi ve Yardım merkezi yapıldı** (işletme sahibinin isteği). **Başlangıç rehberi:** gerçek hesapla ilk girişte (kurulum sihirbazından sonra) **bir kez** "Rehberi başlat / Şimdi değil" diye sorulur. Rehber ekranın altında (bilgisayarda sağ altta) duran bir kutudur: adım başlığı, neden önemli olduğu, "Nasıl yapılır" maddeleri ve **"Şimdi dene"** düğmesi (ilgili formu açar, rehber küçülür). Kullanıcı kaydı gerçekten yapınca adım kendiliğinden **"Yapıldı"** olur (hayvan kaydı, süt, yem alımı, üreme kaydı, aşı/tedavi). **Önceki / Sonraki**, **"Tüm adımlar"** listesiyle istenen adıma atlama, küçültme, ilerleme çubuğu ve en sonda **"Tamamlandı"** ekranı vardır; "Rehberi bitir" deyince bir daha açılmaz. × ile kapatırken "kapat / küçült" sorulur. Adımlar: Ana panel, Hayvan kaydı, Günlük süt, Yem alımı (sahip/yönetici), Kızgınlık ve tohumlama, Aşı ve ilaç, Kooperatif carisi ve gelir-gider (sahip/yönetici), Hatırlatmalar ve görevler, Personel hesabı (yalnız sahip), Grafikler-raporlar-görünüm. Kaldığı adım ve yapılanlar **kullanıcıya özel** saklanır (user_preferences.gorunum içinde rehber; SQL gerekmez); sayfa yenilense de devam eder. **Ayarlar \\ Yardım ve rehber \\ "Rehberi baştan başlat"** ile tekrar açılır. Örnek verilerle incelemede kendiliğinden açılmaz, Ayarlar veya Yardım'dan başlatılır. **Yardım:** üst çubukta **? simgesi** o sayfanın yardımını açar (Ana panel, Süt, Hayvanlar, Üreme, Aşı-ilaç, Yem, Finans, Görevler, Raporlar, Ayarlar için soru-cevap biçiminde adım adım anlatım). **Diğer \\ Yardım ve rehber** sayfası: rehber durumu ve başlatma, arama kutusu, konulara göre "nasıl yapılır" soruları ve "Sayfaya git", **sözlük** (22 terim), destek ve güvenlik bilgileri, iletişim e-postası. Kısa animasyonlar henüz yok. Dar telefonda üst çubuk simgeleri küçültüldü.
 
 # 5. İŞLETME İLK KURULUM SİHİRBAZI
 
@@ -3043,7 +3047,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.43 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.44 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3061,7 +3065,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği; Gelir-gider görünümü: elle kayıt, otomatik süt/yem/kesinti/tohumlama/ilaç/satış/alış kalemleri, mükerrer uyarısı (3.32)                                                                                                                |
 | Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                                                                                                                                                     |
 | Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Yeşil Vadi – Geniş (bilgisayarda geniş panel, 3.21), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                                                                    |
-| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz                                                                                                                                                                                                                                                               |
+| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz. Başlangıç rehberi (ilk girişte bir kez, örnek yaptırarak) ve Yardım merkezi (? simgesi, arama, sözlük) – 3.44                                                                                                                                                |
 | Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi, aşı zamanı – 3.24); zilde sayı                                                                                                                     |
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                                                                     |
 | Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                                                                           |
@@ -3111,7 +3115,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **20.** 20261221000001_yem_turleri.sql – isteğe bağlı: eski "Kaba yem" kayıtlarını adına göre Saman, Silaj veya Kuru ot / yonca türüne taşır (Sürüm 3.39)
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 35 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu ve görünüm seçimi (11), hayvan analizi grafikleri (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6). Birim testleri (vitest): 110.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 35 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu ve görünüm seçimi (11), hayvan analizi grafikleri (7), başlangıç rehberi ve yardım (10), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6). Birim testleri (vitest): 114.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3143,9 +3147,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.43 KAPSAM KORUMA KURALI
+# SÜRÜM 3.44 KAPSAM KORUMA KURALI
 
-Sürüm 3.43, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.43 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.44, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.44 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

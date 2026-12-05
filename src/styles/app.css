@@ -1266,3 +1266,40 @@ button.ha-satir:hover{background:var(--surface-2)}
 .ha-sec .toggle{flex:1;min-width:0}
 .ha-sec.kapali{opacity:.65}
 .ha-sira{display:flex;gap:4px}
+
+/* Başlangıç rehberi ve yardım (Sürüm 3.44) */
+.rh{position:fixed;z-index:45;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-height:min(64vh,560px);display:flex;flex-direction:column;background:var(--surface);border:var(--bw) solid var(--line-strong);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.28);overflow:hidden}
+@media (min-width:960px){.rh{left:auto;right:24px;bottom:24px;width:400px;max-height:min(78vh,640px)}}
+.rh-bas{display:flex;align-items:center;gap:8px;padding:10px 8px 8px 14px}
+.rh-bas>svg{color:var(--primary);flex:none}.rh-bas b{flex:1;min-width:0}
+.rh-dug{width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:var(--text-2)}
+.rh-dug:hover{background:var(--surface-2)}
+.rh-ilerleme{height:5px;background:var(--surface-2);margin:0 14px;border-radius:3px;overflow:hidden}.rh-ilerleme span{display:block;height:100%;background:var(--primary);transition:width .3s}
+.rh-govde{padding:10px 16px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.rh-govde h2{font-size:20px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rh-govde p{margin:0}
+.rh-adimlar{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px;font-size:15.5px}
+.rh-tamam{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-soft);border-radius:20px;padding:3px 10px}.rh-tamam svg{width:15px;height:15px}
+.rh-son{align-items:center;text-align:center}.rh-son>svg{width:44px;height:44px;color:var(--primary)}
+.rh-son .btn{width:100%}
+.rh-alt{display:flex;gap:6px;justify-content:space-between;padding:10px 12px;border-top:var(--bw) solid var(--line)}
+.rh-alt .btn{flex:1;justify-content:center;padding-left:8px;padding-right:8px}
+.rh-liste{list-style:none;margin:0;padding:8px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.rh-liste button{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;border-radius:12px;padding:0 10px;font:inherit;color:inherit;text-align:left}
+.rh-liste button:hover{background:var(--surface-2)}.rh-liste button[aria-current="true"]{background:var(--surface-2);font-weight:700}
+.rh-liste svg{width:22px;height:22px;flex:none}.rh-liste .ok{color:var(--ok)}
+.rh-no{width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.rh-hap{position:fixed;z-index:45;left:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:24px;border:0;background:var(--primary);color:var(--primary-ink);font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media (min-width:960px){.rh-hap{left:auto;right:24px;bottom:24px}}
+.rh-hos .rh-ikon{width:64px;height:64px;border-radius:20px;background:var(--ok-soft);color:var(--primary);display:grid;place-items:center;margin:0 auto}.rh-hos .rh-ikon svg{width:34px;height:34px}
+.yd-sorular{display:flex;flex-direction:column;gap:6px}
+.yd-soru{border:var(--bw) solid var(--line);border-radius:14px;background:var(--surface-2)}
+.yd-soru summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:48px;display:flex;align-items:center}
+.yd-soru[open] summary{border-bottom:var(--bw) solid var(--line)}
+.yd-soru ol{margin:10px 0 12px;padding-left:34px;padding-right:12px;display:flex;flex-direction:column;gap:4px}
+.yd-sozluk{margin:0;display:grid;gap:10px}@media (min-width:900px){.yd-sozluk{grid-template-columns:1fr 1fr}}
+.yd-sozluk dt{font-weight:700}.yd-sozluk dd{margin:2px 0 0;color:var(--text-2)}
+.yd-liste{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+/* dar telefonda üst çubuk: 4 simge (yardım, ara, zil, profil) çiftlik adını ezmesin (Sürüm 3.44) */
+@media (max-width:440px){.topbar{gap:6px;padding-left:12px;padding-right:10px}.topbar .icon-btn{width:42px;height:42px;border-radius:12px}.topbar .farm{gap:8px}.topbar .farm-logo{width:34px;height:34px}.topbar .farm-logo img{width:34px;height:34px}.topbar .farm-name{font-size:16px}}
+@media (max-width:370px){.topbar .farm-logo{display:none}}

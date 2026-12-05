@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
 import { useHatirlatmalar } from '../pages/Gorevler';
-import { Baby, Bell, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
+import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
@@ -10,6 +10,8 @@ import { ToastHost } from '../components/Toast';
 import { useVeri } from '../data/VeriContext';
 import { kategori } from '../domain/hayvan';
 import { demoMode, supabase } from '../lib/supabase';
+import { Rehber } from '../components/Rehber';
+import { YardimPaneli } from '../pages/Yardim';
 
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
@@ -27,6 +29,7 @@ export function AppShell() {
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   const [hizli, setHizli] = useState(false);
   const [ara, setAra] = useState(false);
+  const [yardim, setYardim] = useState(false);
   const [q, setQ] = useState('');
   /** Hızlı menüden üreme işlemi seçildiyse arama penceresi yalnız inek ve düveleri listeler */
   const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
@@ -62,6 +65,7 @@ export function AppShell() {
             <div className="farm-sub"><span className="dot-online" aria-hidden />Çevrimiçi{(demoMode || veri.hayvanlar.some((a) => a.isDemo)) && <> • <span className="demo-tag">{demoMode ? 'Deneme modu' : 'Örnek veriler'}</span></>}</div>
           </div>
         </div>
+        <button className="icon-btn" aria-label="Bu sayfanın yardımı" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
         <button className="icon-btn" aria-label="Hayvan ara" onClick={() => { setQ(''); setSecim(null); setAra(true); }}><Search aria-hidden /></button>
         <button className="icon-btn" aria-label={hat.length ? `Hatırlatmalar: ${hat.length}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />{hat.length > 0 && <span className="count" aria-hidden>{hat.length > 99 ? '99+' : hat.length}</span>}</button>
         <button className="icon-btn" aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}><CircleUser aria-hidden /></button>
@@ -97,6 +101,8 @@ export function AppShell() {
           {!sonuc.length && <div className="empty"><b>Sonuç yok</b></div>}
         </div>
       </BottomSheet>
+      <YardimPaneli open={yardim} kapat={() => setYardim(false)} yol={loc.pathname} />
+      <Rehber />
       <ToastHost />
     </div>
   );

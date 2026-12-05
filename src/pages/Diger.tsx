@@ -14,7 +14,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],
   ['islem-gecmisi', 'İşlem geçmişi', 'Kim, ne zaman, ne yaptı (yalnız sahip)', History, 'earth', null],
   ['rapor', 'Raporlar', 'Süt, hayvan, üreme, sağlık, cari, yem • CSV', ChartColumn, '', null],
-  ['yardim', 'Yardım', 'Kısa anlatımlar ve sözlük', CircleHelp, 'earth', 'Aşama 2'],
+  ['yardim', 'Yardım ve rehber', 'Nasıl yapılır, sözlük, başlangıç rehberi', CircleHelp, 'earth', null],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],
 ];
 

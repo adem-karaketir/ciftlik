@@ -8,12 +8,14 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 import { store } from './storage';
 
-export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string }
+export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string; /** Başlangıç rehberi durumu (Sürüm 3.44): 'adim:N;yapilanlar', 'bitti', 'atlandi' */ rehber?: string }
 type Anahtar = keyof Tercihler;
 
 const CIHAZ = 'tercih';
 /** Eski sürümlerde tema ve yazı ayrı anahtarlarda tutuluyordu */
 const cihazVarsayilan = (): Tercihler => ({ skin: store.get<string | undefined>('skin', undefined), yazi: store.get<string | undefined>('yazi', undefined), gebelikGorunum: store.get<string | undefined>('gebelikGorunum', undefined), ...store.get<Tercihler>(CIHAZ, {}) });
+/** Hesaba geçerken cihazdaki görünüm devralınır; rehber ve analiz seçimi kişiye özeldir, devralınmaz */
+const cihazdanKisiye = (): Tercihler => { const c = cihazVarsayilan(); delete c.rehber; delete c.hayvanAnaliz; return c; };
 
 let kim = '';
 let T: Tercihler = cihazVarsayilan();
@@ -44,23 +46,28 @@ export function tercihKullanici(id: string | null) {
   if ((id ?? '') === kim) return;
   kim = id ?? '';
   hesapta = null;
-  T = kim ? { ...cihazVarsayilan(), ...store.get<Tercihler>(kisiAnahtar(), {}) } : cihazVarsayilan();
+  T = kim ? { ...cihazdanKisiye(), ...store.get<Tercihler>(kisiAnahtar(), {}) } : cihazVarsayilan();
   bildir();
   const sb = supabase;
   if (!sb || !kim) return;
   const istenen = kim;
   void sb.from('user_preferences').select('gorunum').eq('user_id', istenen).maybeSingle().then(({ data, error }) => {
     if (istenen !== kim) return;
-    if (error) { hesapta = false; return; }
+    if (error) { hesapta = false; bildir(); return; }
     hesapta = true;
     const g = (data as { gorunum?: Tercihler | null } | null)?.gorunum;
-    if (g && typeof g === 'object') { T = { ...T, ...g }; store.set(kisiAnahtar(), T); store.set(CIHAZ, T); bildir(); }
+    if (g && typeof g === 'object') { T = { ...T, ...g }; store.set(kisiAnahtar(), T); store.set(CIHAZ, T); }
+    bildir();
   });
 }
 
 const abone = (f: () => void) => { dinleyen.add(f); return () => dinleyen.delete(f); };
 /** Bir tercihi okuyan React kancası; geçersiz değerde varsayılan döner */
 /** Ham tercih değeri (serbest metin tercihler için) */
+/** Hesaptaki tercihler okundu mu (oturum yoksa veya Supabase yoksa hemen evet) */
+const hazirMi = () => !supabase || !kim || hesapta !== null;
+export function useTercihHazir(): boolean { return useSyncExternalStore(abone, hazirMi); }
+
 export function useTercihHam(k: Anahtar): string | undefined { return useSyncExternalStore(abone, () => T[k]); }
 
 export function useTercih<V extends string>(k: Anahtar, varsayilan: V, izinli: readonly V[]): V {

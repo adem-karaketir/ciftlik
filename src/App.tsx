@@ -20,6 +20,7 @@ import { Saglik } from './pages/Saglik';
 import { Ureme } from './pages/Ureme';
 import { Rapor } from './pages/Rapor';
 import { Ayarlar } from './pages/Ayarlar';
+import { Yardim } from './pages/Yardim';
 import { lazy, Suspense, type ReactNode } from 'react';
 // Soy ağacı yalnız açıldığında yüklenir (Bölüm 23: lazy load)
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="saglik" element={<Saglik />} />
             <Route path="diger" element={<Diger />} />
             <Route path="ayarlar" element={<Ayarlar />} />
+            <Route path="yardim" element={<Yardim />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

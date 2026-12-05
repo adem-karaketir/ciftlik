@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
+import { rehberiBaslat } from '../components/Rehber';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
@@ -108,6 +109,14 @@ export function Ayarlar() {
           <Segmented label="Rasyon görünümü" value={rasGor} onChange={(v) => void tercihYaz('rasyonGorunum', v)} options={[{ v: 'oto', l: 'Otomatik' }, { v: 'kutu', l: 'Kutular' }, { v: 'tablo', l: 'Tablo' }]} />
         </div>
         <small className="muted">Tema, yazı boyutu, gebelik çubuğu ve rasyon görünümü size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Seçimleriniz hesabınıza kaydedilir; başka cihazda giriş yapınca da aynı görünür.' : ''}</small>
+      </Card>
+
+      <Card title="Yardım ve rehber" icon={GraduationCap}>
+        <p style={{ marginTop: 0 }}>Başlangıç rehberi temel işleri adım adım, size yaptırarak anlatır. "Tüm adımlar" ile ihtiyacınız olan adıma atlayabilirsiniz.</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn primary" onClick={() => { void rehberiBaslat(); app.toast('Rehber başladı: ekranın altında'); }}><Play aria-hidden />Rehberi baştan başlat</button>
+          <button className="btn" onClick={() => nav('/yardim')}><BookOpen aria-hidden />Yardım merkezi</button>
+        </div>
       </Card>
 
       <Card title="Gelişmiş ayarlar" icon={SlidersHorizontal}>
