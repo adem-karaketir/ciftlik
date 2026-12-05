@@ -24,6 +24,9 @@ await t('Rasyon düzenle',async()=>{await p.getByRole('button',{name:'Buzağı r
 await t('Yem ekle',async()=>{await p.locator('.card').getByRole('button',{name:'Yem ekle'}).first().click();await p.getByLabel('Yemin adı').fill('Arpa ezmesi');
   await p.locator('#'+await p.getByLabel('Türü').getAttribute('id')).selectOption('Diğer');await p.getByRole('button',{name:'Dökme (kg)'}).click();await p.getByRole('button',{name:'Kaydet'}).click();await p.waitForTimeout(300);
   await p.locator('.grow',{hasText:'Arpa ezmesi'}).first().waitFor()});
+await t('Saman türü seçilir, balya önerilir',async()=>{await p.locator('.card').getByRole('button',{name:'Yem ekle'}).first().click();await p.getByLabel('Yemin adı').fill('Arpa samanı');
+  await p.locator('#yem-grup').selectOption('Saman');if(await p.getByRole('button',{name:'Balya'}).getAttribute('aria-pressed')!=='true')throw new Error('balya seçilmedi');
+  await p.getByRole('button',{name:'Kaydet'}).click();await p.waitForTimeout(300);await p.locator('.grow',{hasText:'Arpa samanı'}).first().waitFor()});
 await t('Aynı adla yem engellenir',async()=>{await p.locator('.card').getByRole('button',{name:'Yem ekle'}).first().click();await p.getByLabel('Yemin adı').fill('arpa  EZMESİ');await p.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText('Bu adla bir yem zaten var.').waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
 await t('FAB Yem gir açılır',async()=>{await p.goto('http://localhost:5199/sut');await p.click('.fab');await p.getByRole('button',{name:'Yem gir'}).click();await p.getByText('Alımı kaydet').waitFor();});

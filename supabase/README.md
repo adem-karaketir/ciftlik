@@ -20,6 +20,7 @@
 | `migrations/20261217000001_soy.sql` | Soy ağacı: işletmedeki babaya bağlantı (baba_id) ve anne/baba denetimi |
 | `migrations/20261218000001_dogum.sql` | Doğum ekranı: "Henüz doğmadı" ertelemesi |
 | `migrations/20261219000001_gelir_gider.sql` | Gelir-gider kayıtları (finance_entries), hayvan alış fiyatı/tarihi ve satış/kesim tutarı |
+| `migrations/20261221000001_yem_turleri.sql` | İsteğe bağlı: eski "Kaba yem" kayıtlarını Saman / Silaj / Kuru ot türüne taşır |
 | `migrations/20261220000001_kisisel_gorunum.sql` | Kişisel görünüm tercihleri (tema, yazı boyutu, gebelik çubuğu) kullanıcının hesabında (user_preferences.gorunum) |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
@@ -46,6 +47,7 @@
 3o. `migrations/20261218000001_dogum.sql` → Run
 3p. `migrations/20261219000001_gelir_gider.sql` → Run
 3q. `migrations/20261220000001_kisisel_gorunum.sql` → Run
+3r. `migrations/20261221000001_yem_turleri.sql` → Run (isteğe bağlı)
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run

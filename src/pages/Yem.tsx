@@ -15,7 +15,13 @@ import { SayfaBanner } from '../components/Foto';
 import type { FiyatKod, Yem as YemT, YemHareket } from '../domain/types';
 
 export const GRUPLAR: YemGrubu[] = ['Sağmal İnek', 'Kuru İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'];
-const YEM_GRUPLARI = ['Süt yemi', 'Besi yemi', 'Buzağı yemi', 'Kaba yem', 'Mineral / katkı', 'Diğer'];
+/** Yem türleri (Sürüm 3.39: kaba yem saman, silaj ve kuru ot olarak ayrıldı; eski "Kaba yem" kayıtları "Diğer kaba yem" olarak sürer) */
+const YEM_GRUPLARI: { v: string; l: string; paket?: 'torba' | 'balya' | 'dokme' }[] = [
+  { v: 'Süt yemi', l: 'Süt yemi' }, { v: 'Besi yemi', l: 'Besi yemi' }, { v: 'Buzağı yemi', l: 'Buzağı yemi' },
+  { v: 'Saman', l: 'Saman (buğday, arpa…)', paket: 'balya' }, { v: 'Silaj', l: 'Silaj (mısır, ot…)', paket: 'dokme' },
+  { v: 'Kuru ot / yonca', l: 'Kuru ot / yonca', paket: 'balya' }, { v: 'Kaba yem', l: 'Diğer kaba yem' },
+  { v: 'Mineral / katkı', l: 'Mineral / katkı' }, { v: 'Diğer', l: 'Diğer' },
+];
 const FIYAT_KALEMI: { kod: FiyatKod; ad: string }[] = [{ kod: 'sutyem', ad: 'Süt yemi' }, { kod: 'besiyem', ad: 'Besi yemi' }, { kod: 'buzyem', ad: 'Buzağı yemi' }];
 const SEVIYE_TON: Record<Seviye, Ton> = { Yeterli: 'ok', 'Sipariş planla': 'info', Kritik: 'warn', Acil: 'danger' };
 const TUR_AD: Record<YemHareket['tur'], string> = { alim: 'Alım', duzeltme: 'Sayım düzeltmesi', fire: 'Fire', iade: 'İade', tuketim: 'Tüketim' };
@@ -318,8 +324,8 @@ function YemKartFormu({ y, kapat }: { y?: YemT; kapat: () => void }) {
   const set = (key: keyof typeof f) => (v: string) => setF({ ...f, [key]: v });
   const grupSec = (g: string) => {
     const kod = g === 'Süt yemi' ? 'sutyem' : g === 'Besi yemi' ? 'besiyem' : g === 'Buzağı yemi' ? 'buzyem' : '';
-    const paket = kod ? 'torba' : f.paket;
-    setF({ ...f, grup: g, fiyatKod: kod as FiyatKod | '', paket, torba: paket === 'torba' && !f.torba ? '50' : f.torba });
+    const paket = kod ? 'torba' : YEM_GRUPLARI.find((x) => x.v === g)?.paket ?? f.paket;
+    setF({ ...f, grup: g, fiyatKod: kod as FiyatKod | '', paket, torba: paket === 'torba' && !f.torba ? '50' : f.torba, balya: paket === 'balya' && !f.balya ? (g === 'Saman' ? '20' : '25') : f.balya });
   };
   const kaydet = async () => {
     const h: Record<string, string> = {};
@@ -344,7 +350,8 @@ function YemKartFormu({ y, kapat }: { y?: YemT; kapat: () => void }) {
         <MetinAlani etiket="Yemin adı" deger={f.ad} onChange={set('ad')} hata={hatalar.ad} yerTutucu="Ör. Süt yemi 19 HP, Mısır silajı" otomatikOdak />
         <Alan etiket="Türü" id="yem-grup">
           <select id="yem-grup" className="inp" value={f.grup} onChange={(e) => grupSec(e.target.value)}>
-            {YEM_GRUPLARI.map((g) => <option key={g}>{g}</option>)}
+            {YEM_GRUPLARI.map((g) => <option key={g.v} value={g.v}>{g.l}</option>)}
+            {!YEM_GRUPLARI.some((g) => g.v === f.grup) && <option value={f.grup}>{f.grup}</option>}
           </select>
         </Alan>
         <Segmented big label="Nasıl alınıyor" value={f.paket} onChange={set('paket')} options={[{ v: 'torba', l: 'Torba' }, { v: 'balya', l: 'Balya' }, { v: 'dokme', l: 'Dökme (kg)' }]} />

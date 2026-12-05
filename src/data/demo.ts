@@ -86,9 +86,9 @@ export const DEMO_YEMLER: Yem[] = [
   { id: '1', ad: 'Süt yemi 19 HP', grup: 'Süt yemi', kg: 1200, torbaKg: 50, fiyatKod: 'sutyem', ortKgFiyat: 13.7 },
   { id: '2', ad: 'Besi yemi', grup: 'Besi yemi', kg: 120, torbaKg: 50, fiyatKod: 'besiyem', ortKgFiyat: 12.4 },
   { id: '3', ad: 'Buzağı başlangıç yemi', grup: 'Buzağı yemi', kg: 225, torbaKg: 50, fiyatKod: 'buzyem', ortKgFiyat: 17.8 },
-  { id: '4', ad: 'Mısır silajı', grup: 'Kaba yem', kg: 8400, ortKgFiyat: 3.1 },
-  { id: '5', ad: 'Yonca', grup: 'Kaba yem', kg: 1250, balyaKg: 25, ortKgFiyat: 7.5 },
-  { id: '6', ad: 'Buğday samanı', grup: 'Kaba yem', kg: 1900, ortKgFiyat: 3.8 },
+  { id: '4', ad: 'Mısır silajı', grup: 'Silaj', kg: 8400, ortKgFiyat: 3.1 },
+  { id: '5', ad: 'Yonca', grup: 'Kuru ot / yonca', kg: 1250, balyaKg: 25, ortKgFiyat: 7.5 },
+  { id: '6', ad: 'Buğday samanı', grup: 'Saman', kg: 1900, ortKgFiyat: 3.8 },
 ];
 export const DEMO_RASYON: Record<string, Record<string, number>> = {
   'Sağmal İnek': { 1: 8, 4: 15, 5: 3, 6: 2 }, 'Kuru İnek': { 1: 2, 4: 10, 6: 4 }, Düve: { 1: 2, 4: 8, 6: 3 },
