@@ -13,7 +13,7 @@ import { ertelemeBitisi } from '../domain/dogum';
 import { ayGun, buzagiDurumu, gebelikIlerleme, SUTTEN, uremeListeleri } from '../domain/ureme';
 import { addDays, diffDays, fmtD, fmtDs, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
-import { MetinAlani, TarihAlani } from '../components/form';
+import { MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { HayvanSecici } from '../components/HayvanSecici';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
@@ -217,6 +217,7 @@ function TopluUremeFormu({ olay0, ids0, kapat }: { olay0: 'kizginlik' | 'tohumla
   const [hata, setHata] = useState('');
   const [k, setK] = useState(false);
   const [kizginlikTamam, setKizginlikTamam] = useState(false);
+  const [maliyet, setMaliyet] = useState('');
   const L = useMemo(() => uremeListeleri(veri.hayvanlar, T), [veri.hayvanlar, T]);
   // Gebe hayvanlar listede yok; genç düveler tohumlanmaz
   const aday = L.tumu.filter((x) => x.u.durum !== 'Gebe' && (olay === 'kizginlik' || x.u.durum !== 'Genç')).map((x) => x.a);
@@ -232,9 +233,11 @@ function TopluUremeFormu({ olay0, ids0, kapat }: { olay0: 'kizginlik' | 'tohumla
     setHata('');
     if (!secili.length) { setHata('En az bir hayvan seçin.'); return; }
     if (tarih > T) { setHata('İleri bir tarihe kayıt girilemez.'); return; }
+    const m = olay === 'tohumlama' && maliyet.trim() ? sayi(maliyet) : undefined;
+    if (m !== undefined && (Number.isNaN(m) || m <= 0)) { setHata('Masrafı TL olarak girin (ör. 850).'); return; }
     setK(true);
     const notlar = [olay === 'kizginlik' && belirti.length ? 'Belirtiler: ' + belirti.join(', ') : '', olay === 'tohumlama' && uygulayan.trim() ? 'Uygulayan: ' + uygulayan.trim() : '', not.trim()].filter(Boolean).join(' • ');
-    const e = await y.uremeTopluEkle(secili, { olay, tarih, boga: olay === 'tohumlama' ? boga : undefined, yontem: olay === 'tohumlama' ? yontem : undefined, notlar });
+    const e = await y.uremeTopluEkle(secili, { olay, tarih, boga: olay === 'tohumlama' ? boga : undefined, yontem: olay === 'tohumlama' ? yontem : undefined, notlar, maliyet: m });
     setK(false);
     if (e) { setHata(e); return; }
     if (olay === 'kizginlik') {
@@ -258,7 +261,8 @@ function TopluUremeFormu({ olay0, ids0, kapat }: { olay0: 'kizginlik' | 'tohumla
           <div className="field"><span className="lbl">Yöntem</span><Segmented big label="Tohumlama yöntemi" value={yontem} onChange={setYontem} options={[{ v: 'suni', l: 'Suni tohumlama' }, { v: 'dogal', l: 'Boğa (doğal aşım)' }]} /></div>
           <MetinAlani etiket={yontem === 'suni' ? 'Boğa / sperma kodu (isteğe bağlı)' : 'Boğa (isteğe bağlı)'} deger={boga} onChange={setBoga} liste={bogalar} yerTutucu={yontem === 'suni' ? 'Mogul (7HO2211)' : 'Küpe no veya ad'} />
           {yontem === 'suni' && <MetinAlani etiket="Uygulayan (teknisyen / veteriner)" deger={uygulayan} onChange={setUygulayan} />}
-          <Note icon={Info}>Gebelik kontrolü {fmtD(addDays(tarih, UREME_AYAR.kontrolGun))} civarı hatırlatılır; 18–24. günlerde tekrar kızgınlık izlenir.</Note>
+          {veri.isletme.rol !== 'personel' && <SayiAlani etiket="Hayvan başına masraf (isteğe bağlı)" birim="₺" deger={maliyet} onChange={setMaliyet} yerTutucu="850" ipucu="Her seçili hayvana ayrı tohumlama gideri yazılır." />}
+          <Note icon={Info}>Gebelik kontrolü {fmtD(addDays(tarih, UREME_AYAR.kontrolGun))} civarı hatırlatılır; {UREME_AYAR.dongu - 3}–{UREME_AYAR.dongu + 3}. günlerde tekrar kızgınlık izlenir.</Note>
         </>}
         <HayvanSecici hayvanlar={aday} secili={secili} onChange={setSecili} etiket="Hayvanlar"
           hizli={[{ ad: 'Kızgınlık döneminde', ids: izlenecek }, ...(olay === 'tohumlama' ? [{ ad: 'Tüm boşlar', ids: L.bos.map((x) => x.a.id) }] : [])]}

@@ -37,13 +37,19 @@ export interface Hayvan {
   dogumTahmini?: boolean;
   giris?: 'İşletmede doğdu' | 'Satın alındı';
   notlar?: string;
-  cikis?: { tarih: Date; neden?: string; not?: string };
+  cikis?: { tarih: Date; neden?: string; not?: string; /** satış/kesim tutarı (Sürüm 3.32) */ tutar?: number };
+  /** satın alınan hayvanın alış fiyatı (Sürüm 3.32) */
+  alisFiyati?: number;
+  alisTarihi?: Date;
   /** Veritabanından gelen geçmiş (örnek modda boş olabilir) */
   olaylar?: UremeOlay[];
   tedaviler?: Tedavi[];
 }
 
-export interface Tedavi { id: string; ilac: string; baslangic: Date; bitis?: Date; sutBitis?: Date; etBitis?: Date; notlar?: string }
+export interface Tedavi { id: string; ilac: string; baslangic: Date; bitis?: Date; sutBitis?: Date; etBitis?: Date; notlar?: string; maliyet?: number }
+
+/** Elle girilen gelir/gider (finance_entries; Bölüm 11; Sürüm 3.32) */
+export interface GelirGider { id: string; d: Date; tur: 'gelir' | 'gider'; kategori: string; tutar: number; ac?: string; hayvanId?: string; tedarikci?: string; isDemo?: boolean }
 
 /** Süt teslimatı (kooperatife) */
 export interface Teslimat { id: string; d: Date; teslimKg: number; kabulKg: number; bf: number; tutar: number; kgL: number; isDemo?: boolean }
@@ -117,7 +123,7 @@ export interface SutGun { total: number; sold: number; calf: number; ext: number
 
 /** Üreme olayı (veritabanındaki breeding_events) */
 export type UremeOlayTuru = 'kizginlik' | 'tohumlama' | 'gebelik_kontrol' | 'dogum' | 'yavru_atma' | 'kuruya_cikarma' | 'sutten_kesme' | 'veteriner_muayene' | 'dogum_erteleme';
-export interface UremeOlay { id?: string; olay: UremeOlayTuru; tarih: Date; sonuc?: string | null; boga?: string | null; yontem?: string | null; notlar?: string | null }
+export interface UremeOlay { id?: string; olay: UremeOlayTuru; tarih: Date; sonuc?: string | null; boga?: string | null; yontem?: string | null; notlar?: string | null; maliyet?: number | null }
 
 /** İş ataması (Bölüm 14, Sürüm 3.15) */
 export type GorevTekrar = 'yok' | 'gunluk' | 'haftalik' | 'aylik';

@@ -31,6 +31,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     irk: a?.irk ?? on?.irk ?? '', giris: a?.giris ?? on?.giris ?? ('İşletmede doğdu' as HayvanGirdi['giris']),
     anne: a?.anne ?? on?.anne ?? (a?.anneMetin ? DIS : ''), anneMetin: a?.anneMetin ?? '',
     baba: a?.baba ?? on?.baba ?? (a?.babaMetin ?? on?.babaMetin ? DIS : ''), babaMetin: a?.babaMetin ?? on?.babaMetin ?? '', amac: a?.amac ?? on?.amac ?? '', lakt: a?.lakt ?? '', notlar: a?.notlar ?? '', gerekce: '',
+    alisFiyati: a?.alisFiyati ? String(a.alisFiyati) : '', alisTarihi: a?.alisTarihi ?? T,
   }));
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState('');
@@ -61,6 +62,9 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     const anneId = f.anne && f.anne !== DIS ? f.anne : undefined, babaId = f.baba && f.baba !== DIS ? f.baba : undefined;
     const soy = soyKontrol(veri.hayvanlar, { id: a?.id, cins: f.cins, dob: f.dob, anne: anneId, baba: babaId });
     if (soy) h.soy = soy;
+    const alis = f.giris === 'Satın alındı' && f.alisFiyati.trim() ? sayi(f.alisFiyati) : undefined;
+    if (alis !== undefined && (Number.isNaN(alis) || alis <= 0)) h.alis = 'Alış fiyatını TL olarak girin.';
+    else if (alis !== undefined && f.alisTarihi > T) h.alis = 'Alış tarihi ileri bir gün olamaz.';
     if (f.dob > T) h.dob = 'Doğum tarihi ileri bir gün olamaz.';
     else if (diffDays(f.dob, T) > 25 * 365) h.dob = 'Doğum tarihi çok eski görünüyor; kontrol edin.';
     setHatalar(h);
@@ -70,6 +74,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
       kupe: f.kupe, kupeGecici: f.kupeGecici, isim: f.isim, cins: f.cins, dob: f.dob, dogumTahmini: f.dogumTahmini, irk: f.irk, giris: f.giris,
       anne: anneId, baba: babaId, anneMetin: f.anne === DIS ? f.anneMetin : undefined, babaMetin: f.baba === DIS ? f.babaMetin : undefined, amac: (f.amac || undefined) as HayvanGirdi['amac'], lakt: (f.cins === 'D' && f.lakt ? f.lakt : undefined) as HayvanGirdi['lakt'],
       notlar: f.notlar, kupeGerekce: f.gerekce,
+      alisFiyati: f.giris === 'Satın alındı' && f.alisFiyati.trim() ? sayi(f.alisFiyati) : undefined, alisTarihi: f.alisTarihi,
     }, a?.id);
     setK(false);
     if (r.hata) { setK(false); setHatalar({ genel: r.hata }); return; }
@@ -96,6 +101,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
         <div className="field"><span className="lbl">Nereden geldi?</span>
           <Segmented big label="Giriş" value={f.giris} onChange={set('giris')} options={[{ v: 'İşletmede doğdu', l: 'İşletmede doğdu' }, { v: 'Satın alındı', l: 'Satın alındı' }]} />
         </div>
+        {f.giris === 'Satın alındı' && veri.isletme.rol !== 'personel' && <div className="grid2">
+          <SayiAlani etiket="Alış fiyatı (isteğe bağlı)" birim="₺" deger={f.alisFiyati} onChange={set('alisFiyati')} hata={hatalar.alis} yerTutucu="45000" ipucu="Gelir-gidere gider olarak yazılır." />
+          <TarihAlani etiket="Alış tarihi" deger={f.alisTarihi} onChange={set('alisTarihi')} min={f.dob} />
+        </div>}
         <div className="field"><label htmlFor="anne">Anne (isteğe bağlı)</label>
           <select id="anne" className="inp" value={f.anne} onChange={(e) => set('anne')(e.target.value)}>
             <option value="">Bilinmiyor</option>
@@ -139,7 +148,8 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
 
 /* ---------- Üreme olayı ---------- */
 export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan; kapat: () => void; buzagiEkle: (dob: Date) => void; olay0?: UremeOlayTuru; dogumAc?: () => void }) {
-  const { yaz: y } = useVeri();
+  const { veri, yaz: y } = useVeri();
+  const [maliyet, setMaliyet] = useState('');
   const { toast } = useApp();
   const kat = kategori(a);
   const turler: UremeOlayTuru[] = kat === 'Buzağı' || kat === 'Dana' || a.cins === 'E' ? ['sutten_kesme', 'veteriner_muayene']
@@ -154,9 +164,11 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan
   const [hata, setHata] = useState('');
   const [k, setK] = useState(false);
   const kaydet = async () => {
+    const m = olay === 'tohumlama' && maliyet.trim() ? sayi(maliyet) : undefined;
+    if (m !== undefined && (Number.isNaN(m) || m <= 0)) { setHata('Masrafı TL olarak girin (ör. 850).'); return; }
     setK(true);
     const e = await y.uremeEkle(a.id, { olay, tarih, boga: olay === 'tohumlama' ? boga : undefined, yontem: olay === 'tohumlama' ? yontem : undefined,
-      sonuc: olay === 'gebelik_kontrol' ? sonuc : undefined, notlar: not });
+      sonuc: olay === 'gebelik_kontrol' ? sonuc : undefined, notlar: not, maliyet: m });
     setK(false);
     if (e) { setHata(e); return; }
     toast(`${OLAY_AD[olay]} kaydedildi`);
@@ -176,6 +188,7 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan
         {olay === 'tohumlama' && <>
           <div className="field"><span className="lbl">Yöntem</span><Segmented big label="Tohumlama yöntemi" value={yontem} onChange={setYontem} options={[{ v: 'suni', l: 'Suni tohumlama' }, { v: 'dogal', l: 'Boğa (doğal)' }]} /></div>
           <MetinAlani etiket={yontem === 'suni' ? 'Sperma / boğa adı (isteğe bağlı)' : 'Boğa (isteğe bağlı)'} deger={boga} onChange={setBoga} yerTutucu="Mogul (7HO2211)" />
+          {veri.isletme.rol !== 'personel' && <SayiAlani etiket="Masraf (isteğe bağlı)" birim="₺" deger={maliyet} onChange={setMaliyet} yerTutucu="850" ipucu="Sperma ve teknisyen ücreti; gelir-gidere tohumlama gideri olarak yazılır." />}
           <Note icon={Info}>Gebelik kontrolü yaklaşık {S.kontrolGun} gün sonra ({fmtD(addDays(tarih, S.kontrolGun))}). Tutmazsa {S.dongu} gün sonra kızgınlık beklenir.</Note>
         </>}
         {olay === 'gebelik_kontrol' && <div className="field"><span className="lbl">Sonuç</span>
@@ -199,7 +212,8 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan
 
 /* ---------- Tedavi / ilaç ---------- */
 export function TedaviFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
-  const { yaz: y } = useVeri();
+  const { veri, yaz: y } = useVeri();
+  const [maliyet, setMaliyet] = useState('');
   const { toast } = useApp();
   const [ilac, setIlac] = useState('');
   const [bas, setBas] = useState(today());
@@ -218,10 +232,12 @@ export function TedaviFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
     if (Number.isNaN(sayi(gun, 1)) || g > 120) h.gun = 'Gün sayısını kontrol edin.';
     if (Number.isNaN(sg) || sg > 120) h.sut = 'Bekleme süresini gün olarak girin.';
     if (Number.isNaN(eg) || eg > 400) h.et = 'Bekleme süresini gün olarak girin.';
+    const m = maliyet.trim() ? sayi(maliyet) : undefined;
+    if (m !== undefined && (Number.isNaN(m) || m <= 0)) h.maliyet = 'Masrafı TL olarak girin.';
     setHatalar(h);
     if (Object.keys(h).length) return;
     setK(true);
-    const e = await y.tedaviEkle(a.id, { ilac, baslangic: bas, bitis, sutBitis, etBitis, notlar: not });
+    const e = await y.tedaviEkle(a.id, { ilac, baslangic: bas, bitis, sutBitis, etBitis, notlar: not, maliyet: maliyet.trim() ? sayi(maliyet) : undefined });
     setK(false);
     if (e) { setHatalar({ genel: e }); return; }
     toast('Tedavi kaydedildi');
@@ -245,6 +261,7 @@ export function TedaviFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
           <div><span>Süt tanka katılabilir</span><b>{sutBitis ? fmtD(addDays(sutBitis, 1)) : 'Bekleme yok'}</b></div>
           {etBitis && <div><span>Kesime uygun</span><b>{fmtD(addDays(etBitis, 1))}</b></div>}
         </div>
+        {veri.isletme.rol !== 'personel' && <SayiAlani etiket="Masraf (isteğe bağlı)" birim="₺" deger={maliyet} onChange={setMaliyet} hata={hatalar.maliyet} yerTutucu="650" ipucu="İlaç ve veteriner ücreti; gelir-gidere veteriner/ilaç gideri olarak yazılır." />}
         {sutBitis && <Note ton="warn" icon={Info}>{fmtD(sutBitis)} tarihine kadar bu ineğin sütü tanka katılmaz; süt ekranında uyarı çıkar.</Note>}
         <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
@@ -256,7 +273,8 @@ export function TedaviFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
 
 /* ---------- Çıkış (satış / kesim / ölüm) ---------- */
 export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
-  const { yaz: y } = useVeri();
+  const { veri, yaz: y } = useVeri();
+  const [tutar, setTutar] = useState('');
   const { toast } = useApp();
   const [yasam, setYasam] = useState<Exclude<YasamDurumu, 'Aktif'>>('Satıldı');
   const [tarih, setTarih] = useState(today());
@@ -267,8 +285,10 @@ export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
   const etBekleme = a.bekleme && a.bekleme.et >= tarih && yasam !== 'Öldü';
   const nedenler = yasam === 'Satıldı' ? ['Verim düşüklüğü', 'Besi sonu', 'Damızlık satışı', 'Yaşlılık'] : yasam === 'Kesildi' ? ['Besi sonu', 'Verim düşüklüğü', 'Hastalık', 'Kısırlık'] : ['Hastalık', 'Doğum komplikasyonu', 'Kaza', 'Bilinmiyor'];
   const kaydet = async () => {
+    const t = yasam !== 'Öldü' && tutar.trim() ? sayi(tutar) : undefined;
+    if (t !== undefined && (Number.isNaN(t) || t <= 0)) { setHata('Tutarı TL olarak girin (ör. 60000).'); return; }
     setK(true);
-    const e = await y.hayvanCikis(a.id, { yasam, tarih, neden, not });
+    const e = await y.hayvanCikis(a.id, { yasam, tarih, neden, not, tutar: t });
     setK(false);
     if (e) { setHata(e); return; }
     toast(`${a.isim || a.kupe} arşive alındı (${yasam.toLocaleLowerCase('tr-TR')})`);
@@ -279,6 +299,7 @@ export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
       <div className="form">
         <Segmented big label="Çıkış türü" value={yasam} onChange={setYasam} options={[{ v: 'Satıldı', l: 'Satıldı' }, { v: 'Kesildi', l: 'Kesildi' }, { v: 'Öldü', l: 'Öldü' }]} />
         <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} min={a.dob} />
+        {yasam !== 'Öldü' && veri.isletme.rol !== 'personel' && <SayiAlani etiket={yasam === 'Satıldı' ? 'Satış tutarı (isteğe bağlı)' : 'Kesim geliri (isteğe bağlı)'} birim="₺" deger={tutar} onChange={setTutar} yerTutucu="60000" ipucu="Gelir-gidere gelir olarak yazılır." />}
         <MetinAlani etiket="Neden (isteğe bağlı)" deger={neden} onChange={setNeden} liste={nedenler} />
         <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir yerTutucu={yasam === 'Satıldı' ? 'Alıcı, fiyat…' : undefined} />
         {etBekleme && <Note ton="danger" icon={CircleAlert}>Bu hayvan {fmtD(a.bekleme!.et)} tarihine kadar et bekleme süresinde ({a.bekleme!.ilac}). Kesim veya satış için uygun değil.</Note>}

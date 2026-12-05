@@ -21,7 +21,7 @@ const H = (o: HG): Hayvan => {
 export const DEMO_HAYVANLAR: Hayvan[] = [
   H({ id: 1, kupe: 'TR34 0001', isim: 'Sarıkız', cins: 'D', dob: ago(2190), irk: 'Holstein', anne: 90, babaMetin: 'Goldwyn (7HO1180)', lakt: 'Kuru', ureme: { d: 'gebe', t: ago(245), n: 1, baba: 'Mogul (7HO2211)' }, sonDogum: ago(395) }),
   H({ id: 2, kupe: 'TR34 0002', isim: 'Benekli', cins: 'D', dob: ago(1820), irk: 'Holstein', lakt: 'Sağmal', ureme: { d: 'gebe', t: ago(218), n: 2, baba: 'Mogul (7HO2211)' }, sonDogum: ago(320) }),
-  H({ id: 3, kupe: 'TR34 0003', isim: 'Papatya', cins: 'D', dob: ago(2500), irk: 'Simental', lakt: 'Kuru', ureme: { d: 'gebe', t: ago(272), n: 1, baba: 'Wille (SIM-44)' }, sonDogum: ago(420) }),
+  H({ id: 3, kupe: 'TR34 0003', isim: 'Papatya', cins: 'D', dob: ago(2500), irk: 'Simental', giris: 'Satın alındı', alisFiyati: 68000, lakt: 'Kuru', ureme: { d: 'gebe', t: ago(272), n: 1, baba: 'Wille (SIM-44)' }, sonDogum: ago(420) }),
   H({ id: 4, kupe: 'TR34 0004', isim: 'Kara Gül', cins: 'D', dob: ago(1600), irk: 'Yerli Kara', lakt: 'Sağmal', ureme: { d: 'tohum', t: ago(41), n: 1 }, sonDogum: ago(150) }),
   H({ id: 5, kupe: 'TR34 0005', isim: 'Menekşe', cins: 'D', dob: ago(1400), irk: 'Montofon (Esmer)', lakt: 'Sağmal', ureme: { d: 'tohum', t: ago(12), n: 1 }, sonDogum: ago(110) }),
   H({ id: 6, kupe: 'TR34 0006', isim: 'Nazlı', cins: 'D', dob: ago(1500), irk: 'Jersey', lakt: 'Sağmal', ureme: { d: 'bos', kizginlik: ago(20), n: 0 }, sonDogum: ago(87) }),
@@ -43,8 +43,8 @@ export const DEMO_HAYVANLAR: Hayvan[] = [
   H({ id: 22, kupe: 'GEÇİCİ-22', isim: 'Badem', cins: 'D', dob: ago(48), irk: 'Simental', anne: 8, baba: 20, kupeGecici: true, calf: true }),
   H({ id: 23, kupe: 'TR34 0023', isim: 'Tarçın', cins: 'E', dob: ago(87), irk: 'Jersey', anne: 6, babaMetin: 'Jersey sperma (JE-102)', calf: true, sutKesildi: ago(31) }),
   H({ id: 90, kupe: 'TR34 0090', isim: 'Ayşe', cins: 'D', dob: ago(3600), irk: 'Holstein', yasam: 'Öldü' }),
-  H({ id: 91, kupe: 'TR34 0091', isim: 'Karamel', cins: 'E', dob: ago(700), irk: 'Holstein', yasam: 'Satıldı', anne: 1 }),
-  H({ id: 92, kupe: 'TR34 0092', isim: 'Çakır', cins: 'E', dob: ago(900), irk: 'Simental', yasam: 'Kesildi' }),
+  H({ id: 91, kupe: 'TR34 0091', isim: 'Karamel', cins: 'E', dob: ago(700), irk: 'Holstein', yasam: 'Satıldı', anne: 1, cikis: { tarih: ago(40), neden: 'Canlı satış', tutar: 62000 } }),
+  H({ id: 92, kupe: 'TR34 0092', isim: 'Çakır', cins: 'E', dob: ago(900), irk: 'Simental', yasam: 'Kesildi', cikis: { tarih: ago(120), neden: 'Kesim', tutar: 85000 } }),
 ];
 
 /** Günlük süt (litre) — son 400 gün; bazı günler kayıtsız */

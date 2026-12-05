@@ -79,6 +79,11 @@ export function islemMetni(r: DenetimSatiri, c: IslemBaglam): IslemMetni {
       const sonuc = v.olay === 'gebelik_kontrol' && v.sonuc ? ` – ${s(v.sonuc)}` : '';
       return { tur: 'ureme', baslik: `${o}${ekle ? '' : ' düzeltildi'}: ${hay(v.animal_id)}${sonuc}`, detay: [tarihMetni(v.tarih), v.boga ? `Boğa: ${s(v.boga)}` : ''].filter(Boolean).join(' • ') || undefined };
     }
+    case 'finance_entries': {
+      const ne = `${v.tur === 'gelir' ? 'Gelir' : 'Gider'}: ${s(v.kategori)} ${Number(v.tutar).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+      if (sil) return { tur: 'finans', baslik: `${v.tur === 'gelir' ? 'Gelir' : 'Gider'} kaydı silindi: ${s(v.kategori)}`, detay: ne + (v.aciklama ? ` • ${s(v.aciklama)}` : ''), geriAlma: true };
+      return { tur: 'finans', baslik: ekle ? ne : `Gelir-gider düzeltildi: ${s(v.kategori)}`, detay: ekle ? (v.aciklama ? s(v.aciklama) : undefined) : alanlar(degisen(e, y)) };
+    }
     case 'treatments':
       if (sil) return { tur: 'saglik', baslik: `Tedavi kaydı silindi: ${hay(v.animal_id)}`, geriAlma: true };
       return { tur: 'saglik', baslik: `Tedavi${ekle ? '' : ' düzeltildi'}: ${hay(v.animal_id)} – ${s(v.ilac) || 'ilaç'}`,

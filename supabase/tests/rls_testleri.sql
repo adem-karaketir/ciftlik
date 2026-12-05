@@ -576,6 +576,31 @@ do $$ declare anne uuid := (select id from public.animals where kupe = 'TR-T1');
   insert into _sonuc values (33, 'Doğum: "henüz doğmadı" ertelemesi, ikiz ve ölü yavru kaydı (personel)', 'geçti');
 end $$;
 
+-- 34: gelir-gider – yalnız sahip/yönetici görür ve yazar; tutar pozitif; başka işletmenin hayvanı bağlanamaz; işlem geçmişine yazılır
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare n int; begin
+  begin insert into public.finance_entries (farm_id, tarih, tur, kategori, tutar) values ('10000000-0000-0000-0000-000000000001', public.bugun_tr(), 'gider', 'İşçilik', 100);
+    raise exception 'T34 personel gelir-gider yazdı'; exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare n int; begin
+  insert into public.finance_entries (farm_id, tarih, tur, kategori, tutar, animal_id) values ('10000000-0000-0000-0000-000000000001', public.bugun_tr(), 'gider', 'Veteriner/ilaç', 750, (select id from public.animals where kupe = 'TR-T1'));
+  begin insert into public.finance_entries (farm_id, tarih, tur, kategori, tutar) values ('10000000-0000-0000-0000-000000000001', public.bugun_tr(), 'gelir', 'Gübre', 0); raise exception 'T34 sıfır tutar kabul edildi'; exception when check_violation then null; end;
+  begin insert into public.finance_entries (farm_id, tarih, tur, kategori, tutar, animal_id) values ('10000000-0000-0000-0000-000000000001', public.bugun_tr(), 'gelir', 'Diğer', 5, current_setting('test.baska_hayvan')::uuid);
+    raise exception 'T34 başka işletmenin hayvanı bağlandı'; exception when check_violation then null; end;
+  update public.animals set alis_fiyati = 45000, cikis_tutari = 60000 where kupe = 'TR-T1';
+  begin update public.animals set alis_fiyati = -1 where kupe = 'TR-T1'; raise exception 'T34 eksi alış fiyatı'; exception when check_violation then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare n int; begin
+  select count(*) into n from public.finance_entries; if n <> 0 then raise exception 'T34 personel gelir-gideri gördü'; end if;
+end $$;
+reset role;
+do $$ begin
+  if not exists (select 1 from public.audit_log where tablo = 'finance_entries' and islem = 'INSERT') then raise exception 'T34 işlem geçmişine yazılmadı'; end if;
+  insert into _sonuc values (34, 'Gelir-gider: yalnız sahip/yönetici; tutar pozitif; başka işletmenin hayvanı bağlanamaz; işlem geçmişi', 'geçti');
+end $$;
+
 -- 13: giriş yapmamış (anon) hiçbir veriye erişemez
 reset role;
 select set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);

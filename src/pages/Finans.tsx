@@ -11,6 +11,7 @@ import { MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
+import { GelirGiderBolumu } from './GelirGider';
 import type { KoopHareket, KoopTur } from '../domain/types';
 
 const ayBasi = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
@@ -28,8 +29,11 @@ export function Finans() {
   const [ac, setAc] = useState(false);
   const rol = veri.isletme.rol;
 
+  const gorunum = sp.get('g') === 'gg' ? 'gg' : 'cari';
+  const [ggEkle, setGgEkle] = useState(false);
   useEffect(() => {
     if (sp.get('ekle') === '1') { setEkle(true); setSp({}, { replace: true }); }
+    if (sp.get('ekle') === 'gg') { setGgEkle(true); setSp({ g: 'gg' }, { replace: true }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
 
@@ -48,6 +52,15 @@ export function Finans() {
       <EmptyState icon={ShieldAlert} title="Bu sayfayı göremezsiniz" text="Kooperatif carisi ve finans bilgileri yalnız işletme sahibi ve yöneticiye açıktır." />
     </>
   );
+  const secici = <div style={{ margin: '0 0 12px' }}><Segmented big label="Finans görünümü" value={gorunum} onChange={(v) => setSp(v === 'gg' ? { g: 'gg' } : {}, { replace: true })}
+    options={[{ v: 'cari', l: 'Kooperatif carisi' }, { v: 'gg', l: 'Gelir-gider' }]} /></div>;
+  if (gorunum === 'gg') return (
+    <>
+      <SayfaBanner foto="finans" baslik="Finans" alt="Gelir, gider ve net sonuç"><button className="btn primary sm" onClick={() => setGgEkle(true)} disabled={veri.kaynak === 'supabase' && !veri.ggEki}><Plus aria-hidden />Gelir / gider</button></SayfaBanner>
+      {secici}
+      <GelirGiderBolumu ekleAcik={ggEkle} setEkleAcik={setGgEkle} />
+    </>
+  );
 
   // Ekstre: ay başındaki devredenden başlayıp her hareketten sonraki bakiye
   let yuruyen = k.dev;
@@ -59,6 +72,7 @@ export function Finans() {
   return (
     <>
       <SayfaBanner foto="finans" baslik="Finans" alt="Kooperatif carisi, karne ve ekstre"><button className="btn primary sm" onClick={() => setEkle(true)}><Plus aria-hidden />Tahsilat / ödeme</button></SayfaBanner>
+      {secici}
 
       <section className="hero fin-hero">
         <div className="hero-top"><div><div className="hero-gr">Kooperatif cari bakiye</div><div className="hero-date">{fmtD(T)} itibarıyla</div></div><span className="hero-pill"><Handshake aria-hidden />Kooperatif</span></div>

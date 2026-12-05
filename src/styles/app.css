@@ -1070,3 +1070,20 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .dg-yavru{position:relative;border:2px solid var(--line);border-radius:14px;padding:12px;margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
 .dg-yavru legend{font-weight:800;padding:0 6px}
 .dg-sil{position:absolute;top:-6px;right:8px;width:40px;height:40px}
+
+/* Gelir-gider (Sürüm 3.32) */
+.gg-ozet{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gg-ozet>div{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.gg-ozet>div span{display:flex;align-items:center;gap:6px;color:var(--text-2);font-size:14px}
+.gg-ozet>div span svg{width:16px;height:16px}
+.gg-ozet>div b{font-size:20px}
+.gg-ozet>.net{grid-column:1/-1}
+.gg-ozet>.net b{font-size:26px}
+.gg-kat{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.gg-kat-satir{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px}
+.gg-bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.gg-bar i{display:block;height:100%;border-radius:3px;opacity:.8}
+.gg-oto{display:flex !important;align-items:center;gap:4px;color:var(--info,var(--text-2)) !important}
+.gg-oto svg{width:13px;height:13px;flex:none}
+.gg-liste .grow{grid-template-columns:54px minmax(0,1fr) auto auto;gap:8px}
+.gg-liste .grow .g3{font-size:15px;white-space:nowrap}
