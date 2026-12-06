@@ -13,6 +13,8 @@ import { BogaSecici } from '../components/BogaSecici';
 import { IRKLAR_LISTE } from '../domain/irk';
 import { EdevletDoldur } from '../components/EdevletDoldur';
 import { KupeFotoDugmesi } from '../components/KupeFoto';
+import { kupeSorgula } from '../lib/kupeSorgu';
+import { kupeGecerli } from '../domain/kupeOku';
 import { asiAdi, asiTuruBul, type EdevletHayvan } from '../domain/edevlet';
 import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
@@ -46,6 +48,15 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   const [ed, setEd] = useState<EdevletHayvan | null>(null);
   const [edAsi, setEdAsi] = useState(true);
   const [irkAnahtar, setIrkAnahtar] = useState(0);
+  // Sürüm 3.56: e-Devlet sorgusu sunucudan otomatik (kopyala–yapıştır gerekmez)
+  const [sorgu, setSorgu] = useState<{ durum: 'yok' | 'sorguluyor' | 'hata'; hata?: string }>({ durum: 'yok' });
+  const edevlettenGetir = async (no: string) => {
+    setSorgu({ durum: 'sorguluyor' });
+    const r = await kupeSorgula(no);
+    if (r.hayvan) { edUygula(r.hayvan); setSorgu({ durum: 'yok' }); setEdAcik(false); return; }
+    setSorgu({ durum: 'hata', hata: r.hata });
+    if (r.elle) setEdAcik(true);
+  };
   const edUygula = (r: EdevletHayvan) => {
     setEd(r);
     setF((p) => {
@@ -132,11 +143,14 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
       <div className="form">
         <MetinAlani etiket="Küpe no" buyukHarf deger={f.kupe} onChange={(v) => setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici })} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
-        {!a && <KupeFotoDugmesi okundu={(kupe) => { setF((p) => ({ ...p, kupe, kupeGecici: false })); setEdAcik(true); }} />}
-        {!a && !edAcik && <button type="button" className="btn block" onClick={() => setEdAcik(true)}><Landmark aria-hidden />e-Devlet'ten doldur</button>}
+        {!a && <KupeFotoDugmesi okundu={(kupe) => { setF((p) => ({ ...p, kupe, kupeGecici: false })); edevlettenGetir(kupe); }} />}
+        {!a && <button type="button" className="btn block" disabled={sorgu.durum === 'sorguluyor' || !kupeGecerli(f.kupe)} onClick={() => edevlettenGetir(f.kupe)}>
+          <Landmark aria-hidden />{sorgu.durum === 'sorguluyor' ? "e-Devlet'ten sorgulanıyor…" : "e-Devlet'ten bilgileri getir"}</button>}
+        {!a && sorgu.durum === 'hata' && sorgu.hata && <Note ton="warn" icon={CircleAlert}>{sorgu.hata}</Note>}
+        {!a && !edAcik && <button type="button" className="btn ghost sm" onClick={() => setEdAcik(true)}>e-Devlet'ten elle kopyala–yapıştır</button>}
         {!a && edAcik && <EdevletDoldur kupe={f.kupe} uygula={(r) => { edUygula(r); setEdAcik(false); }} kapat={() => setEdAcik(false)} />}
         {!a && ed && <Note icon={Check}>
-          <b>e-Devlet bilgileri yazıldı:</b> {[ed.kupe, ed.dob && 'doğum ' + fmtD(ed.dob), ed.irk, ed.cins && (ed.cins === 'D' ? 'Dişi' : 'Erkek')].filter(Boolean).join(' • ')}. Lütfen kontrol edin.
+          <b>e-Devlet'ten alınan bilgiler yazıldı:</b> {[ed.kupe, ed.dob && 'doğum ' + fmtD(ed.dob), ed.irk, ed.cins && (ed.cins === 'D' ? 'Dişi' : 'Erkek')].filter(Boolean).join(' • ')}. Lütfen kontrol edin.
         </Note>}
         {!a && ed?.durum && !/^canl/i.test(ed.durum) && <Note ton="warn" icon={CircleAlert}>e-Devlet'te bu hayvanın durumu: <b>{ed.durum}</b>. Küpe numarasını kontrol edin.</Note>}
         {!a && ed?.tur && !/s[ıi][gğ][ıi]r/i.test(ed.tur) && <Note ton="warn" icon={CircleAlert}>e-Devlet'te türü: <b>{ed.tur}</b>. Agrovia şimdilik yalnız sığırları takip eder.</Note>}

@@ -17,5 +17,7 @@ node tests/e2e/ayar.js /tmp/e2e    # gelişmiş ayarlar: görev aç/kapa, iş bi
 node tests/e2e/ukon.js /tmp/e2e    # UKON dana bıçak fiyatının otomatik alınması (/api/ukon taklit edilir), bölgenin konumdan gelmesi (4 test)
 node tests/e2e/edevlet.js /tmp/e2e  # Hayvan ekle > e-Devlet'ten doldur: sorgu sayfası, yapıştırma, ırk/cinsiyet, aşıların kaydı, uyarılar (6 test)
 node tests/e2e/kupefoto.js /tmp/e2e  # Küpeyi fotoğrafla oku: çizilmiş küpe resimleri telefonda okunur (Tesseract), numarasız resimde uyarı (4 test)
+# Sahte Supabase ile (VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299):
+node tests/e2e/kupesorgu.js /tmp/e2e  # e-Devlet'ten otomatik sorgu (/api/kupe taklit edilir): oturum anahtarı, form, aşıların kaydı, kayıtsız küpe, erişim hatası (4 test)
 ```
 İkinci argüman ekran görüntülerinin yazılacağı klasördür. Playwright'ın kurulu olması gerekir. Proje `"type": "module"` olduğundan dosyalar CommonJS'tir: gerekirse `.cjs` uzantısıyla başka klasöre kopyalanıp çalıştırılır.
