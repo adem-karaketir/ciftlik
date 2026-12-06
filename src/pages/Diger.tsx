@@ -22,12 +22,12 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
 export function Diger() {
   const nav = useNavigate();
   const { toast } = useApp();
-  const { veri: { isletme: { rol, ayar: { gorev } } } } = useVeri();
+  const { veri: { isletme: { rol, ayar: { gorev, besi } } } } = useVeri();
   return (
     <>
       <div className="page-title"><h1>Diğer</h1></div>
       <nav className="menu" aria-label="Diğer modüller">
-        {MENU.filter(([k]) => k !== 'islem-gecmisi' || rol === 'sahip')
+        {MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'besi' || besi))
           .map((m): typeof m => (m[0] === 'gorevler' && !gorev ? ['gorevler', 'Hatırlatmalar', 'Doğum, gebelik kontrolü, sütten kesme, yem siparişi', BellRing, '', null] : m))
           .map(([k, t, s, I, c, asama]) => (
           <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav(k === 'koop' ? '/finans' : '/' + k))}>

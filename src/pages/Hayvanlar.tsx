@@ -134,7 +134,7 @@ export function HayvanDetay() {
           {a.cins === 'D' && (k === 'İnek' || k === 'Düve') && (a.ureme?.d === 'gebe' || a.ureme?.d === 'tohum') && <button className="btn" onClick={() => setAcik('dogum')}><Baby aria-hidden />Doğum</button>}
           {uremeVar && <button className="btn" onClick={() => setAcik('ureme')}><Heart aria-hidden />{a.cins === 'D' && (k === 'İnek' || k === 'Düve') ? 'Üreme kaydı' : 'Sütten kesme'}</button>}
           <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
-          <button className="btn" onClick={() => setAcik('tartim')}><Scale aria-hidden />Tartım</button>
+          {veri.isletme.ayar.besi && <button className="btn" onClick={() => setAcik('tartim')}><Scale aria-hidden />Tartım</button>}
           <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
           <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Çıkış</button>
         </div>
@@ -185,7 +185,7 @@ export function HayvanDetay() {
 
       {a.yasam === 'Aktif' && <HayvanAsilari a={a} />}
 
-      <TartimKarti a={a} ekle={() => setAcik('tartim')} />
+      {veri.isletme.ayar.besi && <TartimKarti a={a} ekle={() => setAcik('tartim')} />}
 
       <KarlilikKarti a={a} />
 

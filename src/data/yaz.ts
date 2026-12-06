@@ -26,6 +26,7 @@ export const DOGUM_EK = 'Doğumu ertelemek için Supabase\'de 20261218000001_dog
 export const SOY_EK = 'Babayı işletmedeki bir hayvana bağlamak için Supabase\'de 20261217000001_soy.sql dosyasının çalıştırılması gerekiyor.';
 export const SAGIM_EK = 'Sağım sırasını kaydetmek için Supabase\'de 20261216000001_sagim_sirasi.sql dosyasının çalıştırılması gerekiyor.';
 export const GG_EK = 'Gelir-gider kaydı ve tutar alanları için Supabase\'de 20261219000001_gelir_gider.sql dosyasının çalıştırılması gerekiyor.';
+export const BESI_AYAR_EK = 'Besi takibini açmak için Supabase\'de 20261225000001_besi_ayar.sql dosyasının çalıştırılması gerekiyor.';
 export const TARTIM_EK = 'Tartım kaydı için Supabase\'de 20261224000001_tartim.sql dosyasının çalıştırılması gerekiyor.';
 /** Bir günde bir veya birçok hayvanın tartımı (Sürüm 3.57) */
 export interface TartimGirdi { tarih: Date; yontem: TartimYontem; olcumler: { hayvanId: string; kg: number }[]; notlar?: string }
@@ -602,8 +603,10 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       if (p.yemTakip) satir.yem_takip = p.yemTakip;
       if (p.gorev !== undefined) satir.gorev_acik = p.gorev;
       if (p.gorevFoto) satir.gorev_foto = p.gorevFoto;
+      if (p.besi !== undefined) satir.besi_acik = p.besi;
       return calistir(async () => {
         const r = await sb.from('farm_settings').update(satir).eq('farm_id', farm).select('farm_id');
+        if (r.error && /besi_acik/.test(r.error.message)) return { error: { code: 'X', message: BESI_AYAR_EK } };
         if (r.error && /gorev_acik|gorev_foto/.test(r.error.message)) return { error: { code: 'X', message: AYAR_EK } };
         if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
         return r;

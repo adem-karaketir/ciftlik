@@ -46,6 +46,13 @@ export function Besi() {
   const ekYok = veri.kaynak === 'supabase' && !veri.tartimEki;
   const toplamDeger = fiyat ? S.liste.reduce((t, x) => t + (x.o.son ? tahminiDeger(x.o.son.kg, R, fiyat) : 0), 0) : 0;
   const tartilmayan = S.liste.filter((x) => !x.o.son);
+  if (!veri.isletme.ayar.besi) return (
+    <>
+      <div className="page-title"><h1>Besi</h1></div>
+      <EmptyState icon={Scale} title="Besi takibi kapalı" text="Tartım ve günlük kilo artışı takibini kullanmak için Ayarlar › Gelişmiş ayarlar'dan &quot;Besi takibi&quot;ni açın. Kapalıyken girilmiş tartımlar silinmez."
+        action={<Link className="btn primary" to="/ayarlar">Ayarlar'a git</Link>} />
+    </>
+  );
 
   return (
     <>

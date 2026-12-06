@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { rehberiBaslat } from '../components/Rehber';
+import { BESI_AYAR_EK } from '../data/yaz';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
@@ -147,6 +148,12 @@ export function Ayarlar() {
             <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>{ayar.gorevFoto === 'zorunlu' ? 'Personel işi fotoğraf çekmeden "Yapıldı" diyemez.' : ayar.gorevFoto === 'istege' ? '"Yapıldı" derken isteyen fotoğraf ekler.' : 'İş bitince fotoğraf istenmez.'}</p>
           </div>}
           {!ayar.ek && sahip && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>Görev ve fotoğraf ayarlarının kaydedilmesi için Supabase'te 20261213000001_gelismis_ayar.sql dosyası çalıştırılmalı.</Note>}
+        </div>
+        <div className="field" style={{ marginBottom: 14 }}>
+          <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Scale aria-hidden />Besi</span>
+          <Anahtar etiket="Besi takibi" acik={ayar.besi} onChange={(v) => void ayarDegistir({ besi: v }, v ? 'Besi takibi açıldı' : 'Besi takibi kapatıldı')}
+            alt={ayar.besi ? 'Açık: Diğer › Besi ekranı, hayvan sayfasında Tartım düğmesi ve kartı görünür.' : 'Kapalı: Besi ekranı ve tartım gizlidir. Açınca tartım, günlük kilo artışı ve tahmini değer takip edilir.'} />
+          {!ayar.besiEki && yonetici && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>{BESI_AYAR_EK}</Note>}
         </div>
         <p className="muted" style={{ margin: 0 }}>Bu ayarlar işletmedeki herkes için geçerlidir. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez. Kim, ne zaman değiştirdi: {sahip ? <Link to="/islem-gecmisi">İşlem geçmişi</Link> : 'İşlem geçmişi'}.</p>
       </Card>

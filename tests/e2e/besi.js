@@ -1,11 +1,17 @@
 // Besi ve tartım (deneme modu): Diğer > Besi, özet, toplu tartım, uyarı, hayvan kartı, randıman. Kullanım: node tests/e2e/besi.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});p.setDefaultTimeout(8000);const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
-const d=p.getByRole('dialog');const liste=p.locator('.card',{has:p.getByRole('heading',{name:'Besideki hayvanlar'})});
-await t('Diğer > Besi açılır (Aşama 2 yazmaz)',async()=>{await p.goto('http://localhost:5199/diger');const m=p.getByRole('button',{name:/^Besi/});
+const d=p.getByRole('dialog');const git=async(u)=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(300)};const liste=p.locator('.card',{has:p.getByRole('heading',{name:'Besideki hayvanlar'})});
+await t('Başlangıçta kapalı: Diğer\'de Besi yok, /besi "kapalı" der, hayvan sayfasında Tartım yok',async()=>{await p.goto('http://localhost:5199/diger');await p.getByRole('button',{name:/^Ayarlar/}).first().waitFor();
+  if(await p.getByRole('button',{name:/^Besi/}).count())throw new Error('menüde var');await p.goto('http://localhost:5199/besi');await p.getByText('Besi takibi kapalı').waitFor();
+  await p.goto('http://localhost:5199/hayvanlar/18');await p.locator('.islemler').waitFor();if(await p.locator('.islemler').getByRole('button',{name:'Tartım'}).count())throw new Error('Tartım düğmesi var');
+  if(await p.getByRole('heading',{name:'Tartım ve kilo artışı'}).count())throw new Error('kart var')});
+await t('Ayarlar > Gelişmiş ayarlar > Besi takibi açılır',async()=>{await git('/ayarlar');const s=p.getByRole('switch',{name:'Besi takibi'});
+  if(await s.getAttribute('aria-checked')!=='false')throw new Error('kapalı değil');await s.click();await p.getByText('Besi takibi açıldı').waitFor()});
+await t('Diğer > Besi açılır (Aşama 2 yazmaz)',async()=>{await git('/diger');const m=p.getByRole('button',{name:/^Besi/});
   if(/Aşama 2/.test(await m.innerText()))throw new Error('hâlâ Aşama 2');await m.click();await p.waitForURL('**/besi');await p.getByRole('heading',{name:'Besi',exact:true}).waitFor()});
 await t('Özet ve liste: Paşa, kg/gün, tahmini değer; damızlık Karakaş listede yok',async()=>{await liste.getByText(/Paşa/).waitFor();
   await liste.getByText(/kg\/gün/).first().waitFor();await liste.getByText(/Değer ~₺/).first().waitFor();
@@ -23,12 +29,12 @@ await t('Hayvan kartında Tartım ve kilo artışı: güncel ağırlık, grafik,
   await k.getByText(/Son günlük artış/).waitFor();await k.screenshot({path:S+'/besi-kart.png'});
   const n=await k.locator('.glist .grow').count();p.once('dialog',x=>x.accept());await k.getByRole('button',{name:/tartımını sil/}).first().click();
   await p.getByText('Tartım silindi').waitFor();if(await k.locator('.glist .grow').count()!==n-1)throw new Error('silinmedi')});
-await t('Hayvan sayfasından tek tartım (Düve için kart yok, düğmeyle eklenince çıkar)',async()=>{await p.goto('http://localhost:5199/hayvanlar');
+await t('Hayvan sayfasından tek tartım (Düve için kart yok, düğmeyle eklenince çıkar)',async()=>{await git('/hayvanlar');
   await p.getByRole('link',{name:/Pamuk/}).first().click();await p.waitForURL('**/hayvanlar/**');
   if(await p.getByRole('heading',{name:'Tartım ve kilo artışı'}).count())throw new Error('kart önceden var');
   await p.locator('.islemler').getByRole('button',{name:'Tartım'}).click();await d.getByLabel('Canlı ağırlık').fill('512');await d.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText(/tartım kaydedildi/).waitFor();await p.getByRole('heading',{name:'Tartım ve kilo artışı'}).waitFor();await p.getByText(/İkinci tartımdan sonra/).waitFor()});
-await t('Randıman değişince tahmini değer değişir; aralık dışı reddedilir',async()=>{await p.goto('http://localhost:5199/besi');const oz=p.locator('.besi-ozet');
+await t('Randıman değişince tahmini değer değişir; aralık dışı reddedilir',async()=>{await git('/besi');const oz=p.locator('.besi-ozet');
   const once=await oz.innerText();await p.getByRole('button',{name:'Randımanı değiştir'}).click();await d.getByLabel('Karkas randımanı').fill('90');
   await d.getByRole('button',{name:'Kaydet'}).click();await d.getByText(/%40 ile %75/).waitFor();await d.getByLabel('Karkas randımanı').fill('62');await d.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText('Karkas randımanı kaydedildi').waitFor();await p.getByText('%62').first().waitFor();if(await oz.innerText()===once)throw new Error('değer değişmedi')});

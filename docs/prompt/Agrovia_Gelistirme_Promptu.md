@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.57 • 6 Aralık 2026
+Sürüm 3.58 • 6 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.57'de değişenler (özet)
+## Sürüm 3 – 3.58'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -167,6 +167,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.56:** **e-Devlet'ten otomatik sorgu**: küpe fotoğrafı okununca (veya "e-Devlet'ten bilgileri getir") sitenin sunucusu e-Devlet küpe sorgusunu yapar, bilgiler ve aşılar forma kendiliğinden yazılır; yalnız giriş yapmış kullanıcılar; ulaşılamazsa elle kopyala–yapıştır (Bölüm 7.1).
 
 - **Sürüm 3.57:** **Besi ve tartım**: Diğer › Besi ekranı; kantar/şerit metre tartımı (toplu veya tek hayvan), günlük canlı ağırlık artışı, ağırlık grafiği, karkas randımanı ile tahmini değer ve tahmini kâr; 20261224000001_tartim.sql (Bölüm 16).
+
+- **Sürüm 3.58:** **Besi takibi Gelişmiş ayarlarda**, varsayılan kapalı; kapalıyken Besi menüsü, Tartım düğmesi ve kartı gizli; 20261225000001_besi_ayar.sql (Bölüm 25.1, 16).
 
 **Sürüm 2'de gelenler:**
 
@@ -1636,6 +1638,8 @@ Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kayde
 > \- **Veritabanı:** 20261224000001_tartim.sql: weighings tablosu (hayvan + tarih tekil, kg, yöntem tarti/serit, not), RLS (üyeler ekler/düzeltir, sahip/yönetici siler), işlem geçmişi kaydı; farm_settings.karkas_randiman. Dosya çalıştırılmadan Besi sayfası açılır, listeyi gösterir, "SQL eki gerekli" der ve tartım girişi kapalıdır. Deneme modunda besideki örnek hayvanlarda aylık örnek tartımlar vardır.
 >
 > \- **Henüz yapılmayanlar (gereksinim duruyor):** Raporlar'da besi performansı raporu (hayvan/grup bazında GCAA, kg başı yem maliyeti), toplu işlemlerde tartımın hayvan grubu seçerek yapılması (Bölüm 29), doğum ağırlığının tartım kaydı olarak yazılması, tahmini satış tarihi (hedef ağırlığa kalan gün).
+>
+> **Sürüm 3.58 – uygulamada yapılan (canlı sitede çalışıyor):** Besi ekranı artık Ayarlar › Gelişmiş ayarlar › **Besi takibi** açıkken görünür; varsayılan kapalıdır (Bölüm 25.1).
 
 # 17. RAPORLAR VE ANALİZ MERKEZİ
 
@@ -2249,6 +2253,8 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 | Et fiyatı bölgesi             | UKON bölgeleri                                     | İç Anadolu Bölgesi | Güncel rakamlar şeridindeki dana bıçak fiyatı                                                                  |
 | Tema (kullanıcı ayarı)        | Sistem \| Klasik Çiftlik \| Gece \| Güneş \| Doğal | Sistem             | Tüm arayüz renkleri (Bölüm 31)                                                                                 |
 | Yazı boyutu (kullanıcı ayarı) | Normal \| Büyük \| Çok büyük                       | Normal             | Tüm metinler (Bölüm 31.4)                                                                                      |
+
+> **Sürüm 3.58 – uygulamada yapılan (canlı sitede çalışıyor):** **Besi takibi Gelişmiş ayarlara alındı ve varsayılan kapalı** (işletme sahibinin kararı). Ayarlar › Gelişmiş ayarlar › **Besi takibi** anahtarı (yalnız sahip/yönetici değiştirir, işletmedeki herkes için geçerli). Kapalıyken Diğer menüsünde Besi görünmez, /besi adresi "Besi takibi kapalı – Ayarlar'dan açın" der, hayvan sayfasında Tartım düğmesi ve Tartım kartı gizlenir. Kapatmak tartım kayıtlarını silmez; açınca hepsi görünür. Ayar farm_settings.besi_acik sütununda (20261225000001_besi_ayar.sql); dosya çalıştırılmadan besi kapalı görünür ve Ayarlar "SQL eki gerekli" der. Deneme modunda da başta kapalıdır.
 
 ## 25.2 Süt takip yöntemi – Hayvan bazlı süt takibi
 
@@ -3115,7 +3121,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.57 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.58 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3140,7 +3146,7 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Üreme ve doğum                | Çalışıyor | Bugün yapılacaklar, toplu kızgınlık/tohumlama, gebelik çubuğu, boş/tohum listeleri, buzağılar (3.25, Diğer menüsü); doğum ekranı: ikiz/üçüz, ölü doğum, anne kaybı, "henüz doğmadı" ertelemesi (3.30); Ayarlar \> Üreme süreleri (3.31); doğum sonrası kontrol ve küpe tak hatırlatmaları, toplu tohumlamada önce boşlar, aynı gün kızgınlık+tohumlama düzeltmesi (3.51)                                                                                                                                                                                                                                        |
 | Raporlar                      | Çalışıyor | Süt, hayvan, üreme, sağlık, cari, yem raporları; tarih aralığı; CSV (3.27, Diğer menüsü); Excel (.xlsx) (3.34); gelir-gider ve hayvan başı kârlılık raporları, hayvan kartında maliyet ve kârlılık (3.33)                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Soy ağacı                     | Çalışıyor | 3 kuşak ağaç, yavrular/torunlar, durum renkleri, merkeze alma, yakınlaştırma, yavru listesi; baba bağlantısı ve soy denetimi (3.28, Diğer menüsü); bütün işletmenin aile ağacı (3.29)                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Besi ve tartım                | Çalışıyor | Besideki hayvanlar, son ağırlık, günlük canlı ağırlık artışı, toplu/tek tartım (kantar veya şerit metre), ağırlık grafiği, karkas randımanıyla tahmini değer ve kâr (3.57, Diğer menüsü); hayvan sayfasında Tartım kartı                                                                                                                                                                                                                                                                                                                                                                                        |
+| Besi ve tartım                | Çalışıyor | Besideki hayvanlar, son ağırlık, günlük canlı ağırlık artışı, toplu/tek tartım (kantar veya şerit metre), ağırlık grafiği, karkas randımanıyla tahmini değer ve kâr (3.57, Diğer menüsü); hayvan sayfasında Tartım kartı; Ayarlar › Gelişmiş ayarlar › Besi takibi ile açılır, varsayılan kapalı (3.58)                                                                                                                                                                                                                                                                                                         |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -3190,7 +3196,9 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **23.** 20261224000001_tartim.sql – besi ve tartım: weighings (hayvan + tarih tekil, kantar/şerit metre), RLS ve denetim kaydı; farm_settings.karkas_randiman (Sürüm 3.57). Önyüz bu dosya olmadan da çalışır; dosya yoksa Besi sayfası "SQL eki gerekli" der, tartım girilemez.
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (6 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) işletme sahibi tarafından çalıştırılacak (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 35 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (8), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım (8), besi veritabanı yazımı – sahte Supabase (4). Birim testleri (vitest): 154.
+- **24.** 20261225000001_besi_ayar.sql – Besi takibi aç/kapa ayarı (farm_settings.besi_acik, varsayılan kapalı) (Sürüm 3.58). Önyüz bu dosya olmadan da çalışır; dosya yoksa besi kapalı görünür ve Ayarlar "SQL eki gerekli" der.
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (6 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (6 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) işletme sahibi tarafından çalıştırılacak (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 35 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (8), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5). Birim testleri (vitest): 154.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3208,7 +3216,7 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; Ayarlar \> Üreme süreleri Sürüm 3.31'de yapıldı. Tohumlama ve ilaç masrafının finansa yansıması ve gelir-gider kayıtları Sürüm 3.32'de yapıldı. Gelir-gider ve hayvan başı kârlılık raporları Sürüm 3.33'te, Excel (.xlsx) çıktısı Sürüm 3.34'te yapıldı. Sıradakiler: örnek verilerin temizlenmesi (sahip isteyince), nakit akışı, besi performansı ve buzağı kayıp raporları, Hayvanlar'da kârlılığa göre sıralama.
 
-- **5c.** Besi ve tartım Sürüm 3.57'de yapıldı (Diğer › Besi; işletme sahibi 23. dosyayı çalıştıracak). Kalan: besi performansı raporu, grup seçerek toplu tartım, hedef ağırlığa kalan gün (Bölüm 16 "Henüz yapılmayanlar").
+- **5c.** Besi ve tartım Sürüm 3.57'de yapıldı (Diğer › Besi; 23. dosya çalıştırıldı); Sürüm 3.58'den beri Gelişmiş ayarlardan açılır, varsayılan kapalı (24. dosya çalıştırılacak). Kalan: besi performansı raporu, grup seçerek toplu tartım, hedef ağırlığa kalan gün (Bölüm 16 "Henüz yapılmayanlar").
 
 - **6.** Özel alan adı.
 
@@ -3226,9 +3234,9 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.57 KAPSAM KORUMA KURALI
+# SÜRÜM 3.58 KAPSAM KORUMA KURALI
 
-Sürüm 3.57, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.57 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.58, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.58 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
