@@ -10,7 +10,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['ureme', 'Üreme ve doğum', 'Kızgınlık, tohumlama, gebelik, buzağı', Heart, '', null],
   ['saglik', 'Aşı ve ilaç', 'Aşı takvimi, tedavi, bekleme süreleri', Syringe, '', null],
   ['yem', 'Yem ve rasyon', 'Stok, rasyon, kalan gün, sipariş', Wheat, 'earth', null],
-  ['besi', 'Besi', 'Tartım ve kilo artışı', Scale, 'earth', 'Aşama 2'],
+  ['besi', 'Besi', 'Tartım, günlük kilo artışı, tahmini değer', Scale, 'earth', null],
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],
   ['islem-gecmisi', 'İşlem geçmişi', 'Kim, ne zaman, ne yaptı (yalnız sahip)', History, 'earth', null],
   ['rapor', 'Raporlar', 'Süt, hayvan, üreme, sağlık, cari, yem • CSV', ChartColumn, '', null],

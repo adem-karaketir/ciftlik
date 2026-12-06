@@ -14,6 +14,7 @@ import { dogumBabasi, dogumKontrol, dogumNotu, geciciKupeler, type DogumGirdi } 
 import { sonrakiTarih } from '../domain/gorev';
 import { gunToplami, kayitlariBirlestir, type Sagim } from '../domain/inekSut';
 import type { Asi, AsiTuru } from '../domain/asi';
+import { tartimHatasi, type Tartim, type TartimYontem } from '../domain/besi';
 import type { Cinsiyet, FiyatKod, GelirGider, Gorev, GorevTekrar, Hayvan, KoopHareket, KoopTur, SutGun, UremeOlayTuru, YasamDurumu, YemHareket } from '../domain/types';
 import { URUN_KOD } from './kaynak';
 
@@ -25,6 +26,9 @@ export const DOGUM_EK = 'Doğumu ertelemek için Supabase\'de 20261218000001_dog
 export const SOY_EK = 'Babayı işletmedeki bir hayvana bağlamak için Supabase\'de 20261217000001_soy.sql dosyasının çalıştırılması gerekiyor.';
 export const SAGIM_EK = 'Sağım sırasını kaydetmek için Supabase\'de 20261216000001_sagim_sirasi.sql dosyasının çalıştırılması gerekiyor.';
 export const GG_EK = 'Gelir-gider kaydı ve tutar alanları için Supabase\'de 20261219000001_gelir_gider.sql dosyasının çalıştırılması gerekiyor.';
+export const TARTIM_EK = 'Tartım kaydı için Supabase\'de 20261224000001_tartim.sql dosyasının çalıştırılması gerekiyor.';
+/** Bir günde bir veya birçok hayvanın tartımı (Sürüm 3.57) */
+export interface TartimGirdi { tarih: Date; yontem: TartimYontem; olcumler: { hayvanId: string; kg: number }[]; notlar?: string }
 export const ASI_EK = 'Aşı kaydı için Supabase\'de 20261215000001_asi.sql dosyasının çalıştırılması gerekiyor.';
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
 export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number }
@@ -616,6 +620,48 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       }
       return calistir(async () => {
         const r = await sb.from('farm_settings').update({ ureme: n }).eq('farm_id', farm).select('farm_id');
+        if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
+    },
+
+    /* ---------- Besi ve tartım (Sürüm 3.57) ---------- */
+    /** Tartım kaydeder; aynı hayvana aynı gün ikinci ölçüm öncekini günceller */
+    async tartimKaydet(g: TartimGirdi): Promise<string | null> {
+      if (!g.olcumler.length) return 'En az bir hayvanın ağırlığını girin.';
+      if (g.tarih > today()) return 'İleri bir tarihe tartım girilemez.';
+      for (const o of g.olcumler) { const h = tartimHatasi(o.kg); if (h) return h; }
+      const notlar = bos(g.notlar) ?? undefined;
+      if (!sb) {
+        const t = isoD(g.tarih);
+        setVeri((v) => {
+          const ids = new Set(g.olcumler.map((o) => o.hayvanId));
+          const kalan = v.tartimlar.filter((x) => !(ids.has(x.hayvanId) && isoD(x.tarih) === t));
+          const yeni: Tartim[] = g.olcumler.map((o, i) => ({ id: 'yw' + Date.now() + i, hayvanId: o.hayvanId, tarih: g.tarih, kg: o.kg, yontem: g.yontem, notlar }));
+          return { ...v, tartimlar: [...kalan, ...yeni] };
+        });
+        return null;
+      }
+      if (!veri.tartimEki) return TARTIM_EK;
+      return calistir(() => sb.from('weighings').upsert(g.olcumler.map((o) => ({ farm_id: farm, animal_id: o.hayvanId, tarih: isoD(g.tarih), kg: o.kg, yontem: g.yontem, notlar: notlar ?? null })),
+        { onConflict: 'animal_id,tarih' }));
+    },
+    async tartimSil(id: string): Promise<string | null> {
+      if (!sb) { setVeri((v) => ({ ...v, tartimlar: v.tartimlar.filter((x) => x.id !== id) })); return null; }
+      return calistir(async () => {
+        const r = await sb.from('weighings').delete().eq('id', id).select('id');
+        if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
+        return r;
+      });
+    },
+    /** Karkas randımanı (%), yalnız sahip/yönetici */
+    async karkasRandimanKaydet(n: number): Promise<string | null> {
+      if (!Number.isFinite(n) || n < 40 || n > 75) return 'Karkas randımanı %40 ile %75 arasında olmalı.';
+      const r1 = Math.round(n * 10) / 10;
+      if (!sb) { setVeri((v) => ({ ...v, isletme: { ...v.isletme, ayar: { ...v.isletme.ayar, karkasRandiman: r1 } } })); return null; }
+      if (!veri.tartimEki) return TARTIM_EK;
+      return calistir(async () => {
+        const r = await sb.from('farm_settings').update({ karkas_randiman: r1 }).eq('farm_id', farm).select('farm_id');
         if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };
         return r;
       });

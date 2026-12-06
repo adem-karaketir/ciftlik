@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, RotateCcw, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, RotateCcw, Scale, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
@@ -23,6 +23,7 @@ import { HayvanAsilari } from './Saglik';
 import { DogumFormu } from './DogumFormu';
 import { GebelikCubuguAyrintili } from '../components/GebelikCubugu';
 import { KarlilikKarti } from '../components/KarlilikKarti';
+import { TartimFormu, TartimKarti } from './Besi';
 import type { Hayvan } from '../domain/types';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Dinlenmede', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
@@ -83,7 +84,7 @@ export function Hayvanlar() {
   );
 }
 
-type Acik = null | 'duzenle' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
+type Acik = null | 'tartim' | 'duzenle' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
 
 export function HayvanDetay() {
   const { id } = useParams();
@@ -133,6 +134,7 @@ export function HayvanDetay() {
           {a.cins === 'D' && (k === 'İnek' || k === 'Düve') && (a.ureme?.d === 'gebe' || a.ureme?.d === 'tohum') && <button className="btn" onClick={() => setAcik('dogum')}><Baby aria-hidden />Doğum</button>}
           {uremeVar && <button className="btn" onClick={() => setAcik('ureme')}><Heart aria-hidden />{a.cins === 'D' && (k === 'İnek' || k === 'Düve') ? 'Üreme kaydı' : 'Sütten kesme'}</button>}
           <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
+          <button className="btn" onClick={() => setAcik('tartim')}><Scale aria-hidden />Tartım</button>
           <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
           <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Çıkış</button>
         </div>
@@ -183,6 +185,8 @@ export function HayvanDetay() {
 
       {a.yasam === 'Aktif' && <HayvanAsilari a={a} />}
 
+      <TartimKarti a={a} ekle={() => setAcik('tartim')} />
+
       <KarlilikKarti a={a} />
 
       </div>
@@ -193,6 +197,7 @@ export function HayvanDetay() {
         kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} dogumAc={() => setAcik('dogum')} />}
       {acik === 'dogum' && <DogumFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'tedavi' && <TedaviFormu a={a} kapat={() => setAcik(null)} />}
+      {acik === 'tartim' && <TartimFormu ids={[a.id]} kapat={() => setAcik(null)} />}
       {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} />}
       {acik && typeof acik === 'object' && 'buzagiDob' in acik && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}
         kapat={() => setAcik(null)} tamam={(yid) => nav('/hayvanlar/' + yid)} />}
