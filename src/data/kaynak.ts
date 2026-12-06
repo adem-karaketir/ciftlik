@@ -12,6 +12,7 @@ import type { DenetimSatiri } from '../domain/islem';
 import { sagmallar, ilacliMi, type InekSut } from '../domain/inekSut';
 import { ONERILEN_ASILAR, type Asi, type AsiTuru } from '../domain/asi';
 import { besideMi, RANDIMAN_VARSAYILAN, type Tartim } from '../domain/besi';
+import { abonelikCevir, DENEME_GUN, paketCevir, type Abonelik, type Paket } from '../domain/abonelik';
 import type { FiyatKaydi, FiyatKod, GelirGider, Gorev, Hayvan, KoopHareket, KoopKapanis, SutGun, Tedavi, Teslimat, UremeOlay, Uye, Yem, YemHareket } from '../domain/types';
 
 export type Rol = 'sahip' | 'yonetici' | 'personel';
@@ -56,7 +57,19 @@ export interface Veri {
   tartimlar: Tartim[];
   /** tartım eki (SQL) çalıştırılmış mı */
   tartimEki: boolean;
+  /** abonelik durumu (Bölüm 2.3; Sürüm 3.59). Abonelik eki (SQL) çalıştırılmadıysa yok: sınır ve uyarı gösterilmez */
+  abonelik?: Abonelik;
+  /** satıştaki ve özel paketler */
+  paketler: Paket[];
 }
+
+/** Deneme modunun paketleri (veritabanındaki ilk kayıtlarla aynı; fiyatlar henüz belirlenmedi) */
+export const DEMO_PAKETLER: Paket[] = [
+  { kod: 'kucuk', ad: 'Küçük', hayvanLimit: 30, kullaniciLimit: 2, aciklama: '30 hayvana kadar, 2 kullanıcı, tüm özellikler', satista: true, sira: 1 },
+  { kod: 'orta', ad: 'Orta', hayvanLimit: 100, kullaniciLimit: 5, aciklama: '100 hayvana kadar, 5 kullanıcı, tüm özellikler', satista: true, sira: 2 },
+  { kod: 'buyuk', ad: 'Büyük', hayvanLimit: 300, kullaniciLimit: 10, aciklama: '300 hayvana kadar, 10 kullanıcı, tüm özellikler, öncelikli destek', satista: true, sira: 3 },
+  { kod: 'kurumsal', ad: 'Kurumsal', aciklama: '300+ hayvan, birlik ve kooperatifler; teklif ile', satista: true, sira: 4 },
+];
 
 export type IsletmeTipi = 'sut' | 'besi' | 'karma';
 export type GorevFotoAyar = 'kapali' | 'istege' | 'zorunlu';
@@ -96,7 +109,9 @@ export function demoVeri(isletmeAdi: string): Veri {
   return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip', kurulumTamam: true, tipi: 'karma', sutAlici: 'kooperatif', yemTedarik: 'kooperatif',
     konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true, ureme: uremeAyarUygula({}), karkasRandiman: RANDIMAN_VARSAYILAN, besi: false, besiEki: true } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
     koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
-    gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true, gelirGider: demoGelirGider(), ggEki: true, tartimlar: demoTartimlar(), tartimEki: true };
+    gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true, gelirGider: demoGelirGider(), ggEki: true, tartimlar: demoTartimlar(), tartimEki: true,
+    paketler: DEMO_PAKETLER, abonelik: { planKod: 'deneme', planAd: 'Deneme', durum: 'deneme', yazma: true, kayitDurum: 'deneme', baslangic: addDays(today(), -12), bitis: addDays(today(), DENEME_GUN - 12),
+      hayvan: DEMO_HAYVANLAR.filter((a) => a.yasam === 'Aktif').length, kullanici: DEMO_UYELER.length, platformYonetici: false } };
 }
 
 /** Örnek veride gün ilerleyince: her yemden rasyon × grup sayısı × gün kadar düşülür (stok 0'ın altına inmez) */
@@ -314,13 +329,16 @@ export async function supabaseVeri(): Promise<Veri> {
   const rasyon: Record<string, Record<string, number>> = {};
   (ras.data ?? []).forEach((r) => { rasyon[r.grup_adi!] = Object.fromEntries(((r.ration_items as unknown as { feed_id: string; kg_bas_gun: number }[]) ?? []).map((i) => [i.feed_id, num(i.kg_bas_gun)])); });
   // Görevler ve kullanıcı adları (görev eki çalıştırılmadıysa boş gelir; uygulama bozulmaz)
-  const [gr, uy, gg, tw] = await Promise.all([
+  const [gr, uy, gg, tw, ab, pk] = await Promise.all([
     sb.from('tasks').select('*').eq('farm_id', farm).or(`durum.eq.bekliyor,created_at.gte.${isoD(new Date(Date.now() - 60 * 86400000))}`).order('baslangic').limit(1000),
     sb.rpc('uye_listesi', { p_farm: farm }),
     // Gelir-gider (Sürüm 3.32): sınırlı personel göremez; ek çalıştırılmadıysa hata döner ve boş sayılır
     rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('finance_entries').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).limit(20000),
     // Tartımlar (Sürüm 3.57): ek çalıştırılmadıysa hata döner, Besi sayfası "SQL eki gerekli" der
     sb.from('weighings').select('id, animal_id, tarih, kg, yontem, notlar').eq('farm_id', farm).order('tarih').limit(20000),
+    // Abonelik (Sürüm 3.59): ek çalıştırılmadıysa hata döner; sınır ve uyarı gösterilmez
+    sb.rpc('abonelik_bilgisi', { p_farm: farm }),
+    sb.from('plans').select('*').order('sira'),
   ]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tartimlar: Tartim[] = tw.error ? [] : ((tw.data ?? []) as any[]).map((t) => ({ id: t.id, hayvanId: t.animal_id, tarih: tarih(t.tarih), kg: num(t.kg), yontem: t.yontem === 'serit' ? 'serit' : 'tarti', notlar: t.notlar ?? undefined }));
@@ -338,6 +356,7 @@ export async function supabaseVeri(): Promise<Veri> {
   const uyeler: Uye[] = ((uy.data ?? []) as any[]).map((u) => ({ id: u.user_id, ad: u.ad, rol: u.rol }));
   return {
     gorevler, uyeler, benId: kul.user.id, gorevEki, gelirGider, ggEki, tartimlar, tartimEki: !tw.error,
+    abonelik: ab.error ? undefined : abonelikCevir(ab.data), paketler: pk.error ? [] : (pk.data ?? []).map(paketCevir),
     kaynak: 'supabase', isletme: { id: farm, ad: farmAd, rol, konum, kurulumTamam, ayar: { sutTakip: ayar.data?.sut_takip === 'hayvan' ? 'hayvan' : 'tank', yemTakip: ayar.data?.yem_takip === 'hayvan' ? 'hayvan' : 'grup',
       gorev: ayar.data?.gorev_acik ?? true, gorevFoto: (ayar.data?.gorev_foto as GorevFotoAyar | undefined) ?? 'kapali', ukonBolge: ayar.data?.ukon_bolge || 'İç Anadolu Bölgesi', ek: !!ayar.data && 'gorev_foto' in ayar.data,
       sagimSirasi: Array.isArray(ayar.data?.sagim_sirasi) ? (ayar.data.sagim_sirasi as unknown[]).filter((x): x is string => typeof x === 'string') : [], sagimEki: !!ayar.data && 'sagim_sirasi' in ayar.data, ureme: uremeAyar,

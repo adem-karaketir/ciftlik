@@ -18,6 +18,7 @@ import type { GorevFotoAyar } from '../data/kaynak';
 import { KullanicilarKarti } from './Kullanicilar';
 import { OrnekTemizleKarti } from '../components/OrnekTemizle';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
+import { AbonelikOzetKarti } from './Abonelik';
 
 const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
   { k: 'sistem', ad: 'Sistem', d: 'Telefonun açık/koyu ayarını izler', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#13120E'] },
@@ -77,6 +78,7 @@ export function Ayarlar() {
           ['Yem tedariki', veri.isletme.yemTedarik ? TEDARIK_AD[veri.isletme.yemTedarik] : <span className="muted">Seçilmedi</span>]]} />
       </Card>
       <HesapKarti />
+      {veri.abonelik && yonetici && <AbonelikOzetKarti />}
       {sahip && <KullanicilarKarti />}
 
       <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>

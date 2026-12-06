@@ -18,6 +18,8 @@ import { Hayvanlar, HayvanDetay } from './pages/Hayvanlar';
 import { Diger } from './pages/Diger';
 import { Saglik } from './pages/Saglik';
 import { Besi } from './pages/Besi';
+import { Abonelik } from './pages/Abonelik';
+import { Platform } from './pages/Platform';
 import { Ureme } from './pages/Ureme';
 import { Rapor } from './pages/Rapor';
 import { Ayarlar } from './pages/Ayarlar';
@@ -72,6 +74,8 @@ export default function App() {
             <Route path="soy" element={<Suspense fallback={<p className="muted" style={{ padding: 16 }}>Soy ağacı yükleniyor…</p>}><Soy /></Suspense>} />
             <Route path="saglik" element={<Saglik />} />
             <Route path="besi" element={<Besi />} />
+            <Route path="abonelik" element={<Abonelik />} />
+            <Route path="platform" element={<Platform />} />
             <Route path="diger" element={<Diger />} />
             <Route path="ayarlar" element={<Ayarlar />} />
             <Route path="yardim" element={<Yardim />} />

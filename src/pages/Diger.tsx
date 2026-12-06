@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Library, Network, Scale, Settings, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Library, Network, Scale, Settings, Store, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 
@@ -17,17 +17,19 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['bilgi', 'Bilgi bankası', 'Kızgınlık, doğum, buzağı, mastitis, sağım, rasyon', Library, '', null],
   ['yardim', 'Yardım ve rehber', 'Nasıl yapılır, sözlük, başlangıç rehberi', CircleHelp, 'earth', null],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],
+  ['abonelik', 'Abonelik', 'Paketiniz, deneme süresi, paketler', BadgeCheck, '', null],
+  ['platform', 'Platform yönetimi', 'Tüm işletmeler ve abonelikleri (yalnız siz)', Store, 'info', null],
 ];
 
 export function Diger() {
   const nav = useNavigate();
   const { toast } = useApp();
-  const { veri: { isletme: { rol, ayar: { gorev, besi } } } } = useVeri();
+  const { veri: { isletme: { rol, ayar: { gorev, besi } }, abonelik } } = useVeri();
   return (
     <>
       <div className="page-title"><h1>Diğer</h1></div>
       <nav className="menu" aria-label="Diğer modüller">
-        {MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'besi' || besi))
+        {MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'platform' || !!abonelik?.platformYonetici))
           .map((m): typeof m => (m[0] === 'gorevler' && !gorev ? ['gorevler', 'Hatırlatmalar', 'Doğum, gebelik kontrolü, sütten kesme, yem siparişi', BellRing, '', null] : m))
           .map(([k, t, s, I, c, asama]) => (
           <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav(k === 'koop' ? '/finans' : '/' + k))}>

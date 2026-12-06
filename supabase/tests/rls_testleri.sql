@@ -674,5 +674,112 @@ do $$ begin
   if (select count(*) from public.animals where farm_id = '20000000-0000-0000-0000-000000000002') <> 1 then raise exception 'T38 başka işletmenin kaydı silindi'; end if;
 end $$;
 
+-- 39: tartım (Sürüm 3.57)
+reset role;
+insert into public.animals (id, farm_id, kupe, cinsiyet, dogum_tarihi, amac) values ('e0000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-000000000001', 'TR-BESI', 'E', '2025-01-01', 'Besi');
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ declare v_id uuid; begin
+  insert into public.weighings (farm_id, animal_id, tarih, kg) values ('10000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-0000000000a1', current_date - 30, 300);
+  insert into public.weighings (farm_id, animal_id, tarih, kg) values ('10000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-0000000000a1', current_date, 340)
+    on conflict (animal_id, tarih) do update set kg = excluded.kg;
+  insert into public.weighings (farm_id, animal_id, tarih, kg, yontem) values ('10000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-0000000000a1', current_date, 345, 'serit')
+    on conflict (animal_id, tarih) do update set kg = excluded.kg, yontem = excluded.yontem;
+  if (select count(*) from public.weighings) <> 2 or (select kg from public.weighings where tarih = current_date) <> 345 then raise exception 'T39 aynı gün güncellenmedi'; end if;
+  begin insert into public.weighings (farm_id, animal_id, tarih, kg) values ('10000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-0000000000a1', current_date - 1, 0); raise exception 'T39 0 kg kabul edildi'; exception when check_violation then null; end;
+  begin insert into public.weighings (farm_id, animal_id, tarih, kg) values ('10000000-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-0000000000a1', current_date + 2, 300); raise exception 'T39 ileri tarih kabul edildi'; exception when check_violation then null; end;
+  begin insert into public.weighings (farm_id, animal_id, tarih, kg) values ('20000000-0000-0000-0000-000000000002', 'e0000000-0000-0000-0000-0000000000a1', current_date - 2, 300); raise exception 'T39 başka işletmeye yazdı'; exception when insufficient_privilege or check_violation then null; end;
+  select id into v_id from public.weighings where tarih = current_date;
+  delete from public.weighings where id = v_id;
+  if not exists (select 1 from public.weighings where id = v_id) then null; end if;
+end $$;
+reset role;
+do $$ begin if (select count(*) from public.weighings) <> 2 then raise exception 'T39 personel tartım sildi'; end if; end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin if exists (select 1 from public.weighings) then raise exception 'T39 başka işletme tartımı gördü'; end if; end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  delete from public.weighings where tarih = current_date;
+  if (select count(*) from public.weighings) <> 1 then raise exception 'T39 sahip silemedi'; end if;
+  insert into _sonuc values (39, 'Tartım: personel girer/düzeltir (aynı gün tek kayıt), silemez; sahip siler; kg ve tarih denetimi; başka işletme göremez', 'geçti');
+end $$;
+
+-- 40: abonelik – yeni işletmeye 60 gün deneme; kullanıcı aboneliği değiştiremez; platform ekranları kapalı
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000e1', 'test-abone@agrovia.test');
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000e1');
+do $$ declare v_farm uuid; v jsonb; begin
+  v_farm := public.isletme_olustur('Yeni Çiftlik');
+  v := public.abonelik_bilgisi(v_farm);
+  if v->>'durum' <> 'deneme' or (v->>'yazma')::boolean is not true or (v->>'bitis')::timestamptz < now() + interval '59 days' then raise exception 'T40 deneme açılmadı: %', v; end if;
+  begin update public.subscriptions set durum = 'aktif', bitis = now() + interval '10 years' where farm_id = v_farm; exception when insufficient_privilege then null; end;
+  if (select durum from public.subscriptions where farm_id = v_farm) <> 'deneme' then raise exception 'T40 kullanıcı aboneliğini değiştirdi'; end if;
+  begin perform public.abonelik_bilgisi('10000000-0000-0000-0000-000000000001'); raise exception 'T40 başka işletmenin aboneliğini okudu'; exception when insufficient_privilege then null; end;
+  begin perform * from public.platform_isletmeler(); raise exception 'T40 platform listesi açıldı'; exception when insufficient_privilege then null; end;
+  begin perform public.platform_abonelik_guncelle(v_farm, 'kurucu', 'aktif', null); raise exception 'T40 kendini kurucu yaptı'; exception when insufficient_privilege then null; end;
+  begin perform public.platform_kurucu_ayarla('test-abone@agrovia.test'); raise exception 'T40 kurucu fonksiyonu çağrıldı'; exception when insufficient_privilege then null; end;
+  insert into _sonuc values (40, 'Abonelik: yeni işletmeye 60 gün deneme; kullanıcı aboneliğini değiştiremez; platform ekranları ve kurucu ataması kapalı', 'geçti');
+end $$;
+
+-- 41: paket sınırları ve salt okunur
+reset role;
+update public.subscriptions set plan_kod = 'kucuk', durum = 'aktif', bitis = now() + interval '1 month' where farm_id = '10000000-0000-0000-0000-000000000001';
+insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) select '10000000-0000-0000-0000-000000000001', 'TR-S' || g, 'D', '2022-01-01' from generate_series(1, 29) g;
+insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi, is_demo) values ('10000000-0000-0000-0000-000000000001', 'TR-ORNEK-X', 'D', '2022-01-01', true);
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare e record; begin
+  begin insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) values ('10000000-0000-0000-0000-000000000001', 'TR-S31', 'D', '2022-01-01'); raise exception 'T41 31. hayvan eklendi';
+  exception when raise_exception then if sqlerrm not like '%hayvan sınırı%' then raise; end if; end;
+  update public.animals set yasam = 'Satıldı', cikis_tarihi = current_date where kupe = 'TR-S1';
+  insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) values ('10000000-0000-0000-0000-000000000001', 'TR-S31', 'D', '2022-01-01');
+  begin update public.animals set yasam = 'Aktif', cikis_tarihi = null where kupe = 'TR-S1'; raise exception 'T41 arşivden geri alma sınırı aştı';
+  exception when raise_exception then if sqlerrm not like '%hayvan sınırı%' then raise; end if; end;
+end $$;
+reset role;
+do $$ begin
+  begin insert into public.farm_members (farm_id, user_id, rol) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000e1', 'personel'); raise exception 'T41 3. kullanıcı eklendi';
+  exception when raise_exception then if sqlerrm not like '%kullanıcı sınırı%' then raise; end if; end;
+end $$;
+update public.subscriptions set bitis = now() - interval '3 days' where farm_id = '10000000-0000-0000-0000-000000000001';
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if (public.abonelik_bilgisi('10000000-0000-0000-0000-000000000001'))->>'durum' <> 'gecikmede' then raise exception 'T41 ek süre yok'; end if;
+  insert into public.milk_days (farm_id, tarih, toplam_l) values ('10000000-0000-0000-0000-000000000001', current_date - 40, 100);
+end $$;
+reset role;
+update public.subscriptions set bitis = now() - interval '8 days' where farm_id = '10000000-0000-0000-0000-000000000001';
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  if (public.abonelik_bilgisi('10000000-0000-0000-0000-000000000001'))->>'yazma' <> 'false' then raise exception 'T41 salt okunur olmadı'; end if;
+  begin insert into public.milk_days (farm_id, tarih, toplam_l) values ('10000000-0000-0000-0000-000000000001', current_date - 41, 100); raise exception 'T41 salt okunurda yazdı';
+  exception when raise_exception then if sqlerrm not like '%salt okunur%' then raise; end if; end;
+  begin update public.weighings set kg = 1 where true; raise exception 'T41 salt okunurda güncelledi';
+  exception when raise_exception then if sqlerrm not like '%salt okunur%' then raise; end if; end;
+  if (select count(*) from public.animals where farm_id = '10000000-0000-0000-0000-000000000001') < 30 then raise exception 'T41 salt okunurda okunamadı'; end if;
+  insert into _sonuc values (41, 'Paket sınırı: hayvan (örnekler hariç, arşivden geri alma dahil) ve kullanıcı; bitişten sonra 7 gün ek süre, sonra salt okunur (okunur, yazılamaz)', 'geçti');
+end $$;
+
+-- 42: platform yöneticisi
+reset role;
+insert into public.platform_admins (user_id) values ('00000000-0000-0000-0000-0000000000c1');
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ declare n int; begin
+  select count(*) into n from public.platform_isletmeler() where farm_id = '10000000-0000-0000-0000-000000000001' and durum = 'sona_erdi' and hayvan = 30;
+  if n <> 1 then raise exception 'T42 platform listesi yanlış'; end if;
+  if exists (select 1 from public.animals where farm_id = '10000000-0000-0000-0000-000000000001') then raise exception 'T42 platform yöneticisi işletme verisini gördü'; end if;
+  perform public.platform_abonelik_guncelle('10000000-0000-0000-0000-000000000001', 'orta', 'aktif', now() + interval '1 year', 'yillik', 'Havale', 12000, 'Ödeme alındı');
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if (public.abonelik_bilgisi('10000000-0000-0000-0000-000000000001'))->>'durum' <> 'aktif' then raise exception 'T42 abonelik açılmadı'; end if;
+  insert into public.milk_days (farm_id, tarih, toplam_l) values ('10000000-0000-0000-0000-000000000001', current_date - 42, 100);
+  if not exists (select 1 from public.subscription_events where farm_id = '10000000-0000-0000-0000-000000000001' and tutar = 12000) then raise exception 'T42 ödeme geçmişi yok'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  if exists (select 1 from public.subscription_events) then raise exception 'T42 personel ödeme geçmişini gördü'; end if;
+  insert into _sonuc values (42, 'Platform yöneticisi: işletme listesi (işletme verisi görmez), aboneliği açar/uzatır; ödeme geçmişini yalnız sahip görür', 'geçti');
+end $$;
+reset role;
+
 select no, test, sonuc from _sonuc order by no;
 rollback;

@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.58 • 6 Aralık 2026
+Sürüm 3.59 • 6 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.58'de değişenler (özet)
+## Sürüm 3 – 3.59'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -170,6 +170,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 3.58:** **Besi takibi Gelişmiş ayarlarda**, varsayılan kapalı; kapalıyken Besi menüsü, Tartım düğmesi ve kartı gizli; 20261225000001_besi_ayar.sql (Bölüm 25.1, 16).
 
+- **Sürüm 3.59:** **Abonelik altyapısı (Faz 1):** 60 gün deneme, hayvan sayısına göre paketler, sunucuda sınırlar, 7 gün ek süre ve salt okunur (veri silinmez), abonelik şeridi, Diğer › Abonelik, Platform yönetimi; 20261226000001_abonelik.sql (Bölüm 2.3, 41).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -283,6 +285,22 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 - Gerçek ödeme entegrasyonu ilk sürümde zorunlu değildir; sonradan ödeme sağlayıcısı bağlanabilecek soyut bir ödeme katmanı tasarlansın.
 
 - Abonelik süresi dolduğunda veriler silinmesin; erişim ve salt okunur davranışları ürün kurallarıyla belirlensin.
+
+> **Sürüm 3.59 – uygulamada yapılan (canlı sitede çalışıyor):** **Abonelik altyapısı (Faz 1).** İşletme sahibinin kararları (6 Aralık 2026): deneme süresi **60 gün**; paketler **hayvan sayısına** göre; satış yalnız web sitesinden (mobil mağazaların uygulama içi ödeme kesintisinden kaçınmak için; mağaza kuralları yayın öncesi ayrıca kontrol edilecek); kartla ödeme Faz 2'de (iyzico; şahıs şirketi, vergi levhası, e-Arşiv fatura, mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları gerekir); Faz 3 mobil uygulama. Fiyatlar ve şirket durumu henüz belirlenmedi.
+
+- **Paketler:** Deneme (60 gün, sınırsız), Küçük (30 hayvan, 2 kullanıcı), Orta (100 hayvan, 5 kullanıcı), Büyük (300 hayvan, 10 kullanıcı, öncelikli destek), Kurumsal (300+ hayvan, birlik ve kooperatifler, teklif ile), Kurucu işletme (süresiz ücretsiz, satışta değil). Bütün paketlerde tüm özellikler açıktır; fark hayvan ve kullanıcı sayısıdır. Fiyatlar boştur, ekranda "Fiyat yakında" yazar; yıllık ödemede 2 ay hediye.
+
+- **Deneme:** her yeni işletme kurulunca otomatik 60 gün deneme başlar; dosya çalıştırıldığında mevcut işletmelere de o günden 60 gün deneme verilir. İşletme sahibinin kendi işletmesi platform_kurucu_ayarla('e-posta') ile kurucu yapılır ve kendisi platform yöneticisi olur (yalnız Supabase SQL Editor'den çalışır, uygulamadan çağrılamaz).
+
+- **Durumlar:** deneme, aktif, gecikmede (ödenmiş dönem bitince 7 gün ek süre; yazma açık), süresi doldu (salt okunur). İptal edilen abonelik bitiş tarihine kadar sürer. Salt okunur hesapta kayıtlar görülür ve Excel'e aktarılır; hayvan, süt, yem, cari, finans, aşı, görev, tartım gibi 18 tabloda ekleme/değiştirme/silme veritabanında engellenir (işletme ayarları, kullanıcı ve görünüm tercihleri açık kalır). **Veriler asla silinmez.**
+
+- **Sınırlar sunucuda denetlenir:** aktif ve örnek olmayan hayvan sayısı (arşivden geri almada da) ve aktif kullanıcı sayısı; aşılınca anlaşılır Türkçe mesaj çıkar.
+
+- **Ekranlar:** üstte abonelik şeridi (deneme bitimine 14 gün kala, ek sürede, salt okunurda, hayvan sınırının %90'ında; bilgi düzeyindekiler kapatılabilir; salt okunur uyarısı kapanmaz ve personele de görünür, diğerleri yalnız sahibe). Diğer › Abonelik (sahip ve yönetici): paket, bitiş ve kalan gün, hayvan/kullanıcı kullanımı, paketler ve "Size uygun" önerisi, "Bu pakete geç" (şimdilik destek adresine hazır e-posta açar; ödeme havale/EFT), abonelik geçmişi (yalnız sahip). Ayarlar'da Abonelik özeti.
+
+- **Platform yönetimi** (Diğer › Platform yönetimi; yalnız platform yöneticisi): bütün işletmeler, sahibi ve e-postası, hayvan/kullanıcı sayısı, paket, durum, bitiş, son giriş; süzgeç (Deneme, Aktif, Bitiyor, Salt okunur) ve arama; aboneliği açma/uzatma (+1 ay, +3 ay, +1 yıl; süre bitmediyse bitişten uzar), paket değiştirme, iptal, alınan tutar ve not; her değişiklik abonelik geçmişine yazılır. Platform yöneticisi işletmelerin kayıtlarını (hayvan, süt, para) göremez (Bölüm 2.1).
+
+- **Veritabanı:** 20261226000001_abonelik.sql (plans, subscriptions, subscription_events, platform_admins; abonelik_etkin, abonelik_bilgisi, platform_isletmeler, platform_abonelik_guncelle, platform_kurucu_ayarla; yazma ve sınır tetikleyicileri). Önyüz dosya olmadan da çalışır; şerit ve sınır görünmez, Abonelik sayfası "SQL eki gerekli" der. Testler: veritabanı 39–42, 8 birim, 10 tarayıcı testi.
 
 # 3. TEKNİK ALTYAPI VE GÜVENLİK
 
@@ -3121,7 +3139,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.58 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.59 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3147,6 +3165,7 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Raporlar                      | Çalışıyor | Süt, hayvan, üreme, sağlık, cari, yem raporları; tarih aralığı; CSV (3.27, Diğer menüsü); Excel (.xlsx) (3.34); gelir-gider ve hayvan başı kârlılık raporları, hayvan kartında maliyet ve kârlılık (3.33)                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Soy ağacı                     | Çalışıyor | 3 kuşak ağaç, yavrular/torunlar, durum renkleri, merkeze alma, yakınlaştırma, yavru listesi; baba bağlantısı ve soy denetimi (3.28, Diğer menüsü); bütün işletmenin aile ağacı (3.29)                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Besi ve tartım                | Çalışıyor | Besideki hayvanlar, son ağırlık, günlük canlı ağırlık artışı, toplu/tek tartım (kantar veya şerit metre), ağırlık grafiği, karkas randımanıyla tahmini değer ve kâr (3.57, Diğer menüsü); hayvan sayfasında Tartım kartı; Ayarlar › Gelişmiş ayarlar › Besi takibi ile açılır, varsayılan kapalı (3.58)                                                                                                                                                                                                                                                                                                         |
+| Abonelik ve paketler          | Çalışıyor | 60 gün deneme, hayvan sayısına göre paketler, sunucuda hayvan/kullanıcı sınırı, 7 gün ek süre sonra salt okunur (veri silinmez), üst şerit uyarıları, Diğer › Abonelik ve Ayarlar özeti; platform yöneticisi için Diğer › Platform yönetimi: işletme listesi, havale/EFT ile abonelik açma/uzatma (3.59). Kartla ödeme Faz 2                                                                                                                                                                                                                                                                                    |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -3198,7 +3217,9 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **24.** 20261225000001_besi_ayar.sql – Besi takibi aç/kapa ayarı (farm_settings.besi_acik, varsayılan kapalı) (Sürüm 3.58). Önyüz bu dosya olmadan da çalışır; dosya yoksa besi kapalı görünür ve Ayarlar "SQL eki gerekli" der.
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (6 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (6 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) işletme sahibi tarafından çalıştırılacak (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 35 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (8), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5). Birim testleri (vitest): 154.
+- **25.** 20261226000001_abonelik.sql – abonelik: paketler (plans), işletme aboneliği (subscriptions; yeni işletmeye otomatik 60 gün deneme), abonelik geçmişi, platform yöneticileri; salt okunur ve hayvan/kullanıcı sınırı tetikleyicileri; platform yönetimi fonksiyonları (Sürüm 3.59). Önyüz bu dosya olmadan da çalışır; dosya yoksa abonelik şeridi ve sınırlar görünmez. Çalıştırdıktan sonra işletme sahibi SQL Editor'de kendi e-postasıyla select public.platform_kurucu_ayarla('…'); çalıştırarak kendi işletmesini kurucu (süresiz ücretsiz) yapar ve platform yöneticisi olur.
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (6 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (6 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (6 Aralık 2026); 25. dosya 20261226000001_abonelik.sql (Sürüm 3.59) işletme sahibi tarafından çalıştırılacak (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 42 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (8), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10). Birim testleri (vitest): 162.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3216,13 +3237,15 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; Ayarlar \> Üreme süreleri Sürüm 3.31'de yapıldı. Tohumlama ve ilaç masrafının finansa yansıması ve gelir-gider kayıtları Sürüm 3.32'de yapıldı. Gelir-gider ve hayvan başı kârlılık raporları Sürüm 3.33'te, Excel (.xlsx) çıktısı Sürüm 3.34'te yapıldı. Sıradakiler: örnek verilerin temizlenmesi (sahip isteyince), nakit akışı, besi performansı ve buzağı kayıp raporları, Hayvanlar'da kârlılığa göre sıralama.
 
-- **5c.** Besi ve tartım Sürüm 3.57'de yapıldı (Diğer › Besi; 23. dosya çalıştırıldı); Sürüm 3.58'den beri Gelişmiş ayarlardan açılır, varsayılan kapalı (24. dosya çalıştırılacak). Kalan: besi performansı raporu, grup seçerek toplu tartım, hedef ağırlığa kalan gün (Bölüm 16 "Henüz yapılmayanlar").
+- **5c.** Besi ve tartım Sürüm 3.57'de yapıldı (Diğer › Besi; 23. dosya çalıştırıldı); Sürüm 3.58'den beri Gelişmiş ayarlardan açılır, varsayılan kapalı (24. dosya çalıştırıldı). Kalan: besi performansı raporu, grup seçerek toplu tartım, hedef ağırlığa kalan gün (Bölüm 16 "Henüz yapılmayanlar").
 
 - **6.** Özel alan adı.
 
 - **6b.** TÜRKVET / e-Devlet: doğrudan bağlantı şu an yok (açık API yok; e-Devlet şifresi istenmez). Sürüm 3.54'te Hayvan ekle'de yarı otomatik "e-Devlet'ten doldur", Sürüm 3.56'da işletme sahibinin kararıyla sunucudan otomatik e-Devlet sorgusu (/api/kupe) yapıldı. Kalan: e-Devlet "Üzerime kayıtlı hayvanlar" listesinden toplu aktarım ve ileride Bakanlıkla protokol başvurusu. 6 Aralık 2026: işletme sahibine "e-Devlet ile giriş yap" düğmesiyle listeyi doğrudan çekmenin şu an mümkün olmadığı anlatıldı (e-Devlet Kapısı kimlik doğrulaması özel uygulamalara kolay verilmez ve yalnız kimliği doğrular; hayvan verisi TÜRKVET'te, Bakanlık izni gerekir; e-Devlet şifresi istenmez). Önerilen yol: listenin ekran görüntüsü veya kopyala–yapıştır ile küpe numaralarının alınıp her birinin /api/kupe ile otomatik sorgulanması; işletme sahibinin kararı bekleniyor. 6 Aralık 2026'da işletme sahibi otomatik küpe sorgusunu canlı sitede denedi, çalışıyor.
 
 - **7.** Gerçek verilerle en az 4 hafta kullanımın ardından Android/iOS uygulaması (Capacitor, Bölüm 37).
+
+- **8.** Abonelik (Bölüm 2.3): Faz 1 Sürüm 3.59'da yapıldı (60 gün deneme, paketler, sınırlar, salt okunur, Abonelik ve Platform yönetimi ekranları; 25. dosya çalıştırılacak). Kalan: işletme sahibinin paket fiyatlarını ve şirket durumunu belirlemesi; web sitesinde herkese açık tanıtım ve paketler sayfası (alan adı bağlanınca); mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları; Faz 2 kartla ödeme (iyzico) ve otomatik yenileme, e-Arşiv fatura; Faz 3 mobil uygulama.
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -3234,9 +3257,9 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.58 KAPSAM KORUMA KURALI
+# SÜRÜM 3.59 KAPSAM KORUMA KURALI
 
-Sürüm 3.58, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.58 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.59, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.59 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
