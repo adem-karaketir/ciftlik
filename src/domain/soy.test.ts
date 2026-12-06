@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aileler, anneBul, atalar, babaBul, soyDurum, soyKontrol, torunlar, varsayilanMerkez, yavrular } from './soy';
+import { aileler, anneBul, atalar, babaBul, bogaHayvani, soyDurum, soyKontrol, torunlar, varsayilanMerkez, yavrular } from './soy';
 import { addDays } from '../lib/format';
 import type { Hayvan, UremeOlay } from './types';
 
@@ -76,5 +76,11 @@ describe('bütün işletmenin soy ağacı (Sürüm 3.29)', () => {
     expect(r.aileler.map((a) => [a.a.id, a.boy, a.aktif, a.kusak])).toEqual([['nine', 5, 4, 4], ['b1', 2, 2, 2]]);
     expect(r.aileler[0].yavrular[0].yavrular.map((s) => s.a.id)).toEqual(['kiz', 'ogul']);
     expect(r.baglantisiz.map((h) => h.id)).toEqual(['dis', 'yalniz']);
+  });
+  it('listeden seçilen tosun "küpe • isim" olarak yazılır ve tosuna bağlanır (Sürüm 3.47)', () => {
+    const t = H('tosun', 'E', 900, { isim: 'Karabaş' });
+    expect(bogaHayvani('TR tosun • Karabaş', [t])?.id).toBe('tosun');
+    expect(bogaHayvani('Karabaş', [t])?.id).toBe('tosun');
+    expect(bogaHayvani('Komşunun boğası', [t])).toBeUndefined();
   });
 });

@@ -15,6 +15,7 @@ import { buzagiDurumu, gebelikIlerleme, SUTTEN, uremeListeleri } from '../domain
 import { addDays, diffDays, fmtD, fmtDs, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
+import { BogaSecici } from '../components/BogaSecici';
 import { HayvanSecici } from '../components/HayvanSecici';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
@@ -215,7 +216,6 @@ function TopluUremeFormu({ olay0, ids0, kapat }: { olay0: 'kizginlik' | 'tohumla
   const bogalar = useMemo(() => {
     const S = new Set<string>();
     for (const a of veri.hayvanlar) { for (const o of a.olaylar ?? []) if (o.boga) S.add(o.boga); if (a.ureme && 'baba' in a.ureme && a.ureme.baba) S.add(a.ureme.baba); }
-    for (const a of veri.hayvanlar) if (a.cins === 'E' && a.yasam === 'Aktif' && kategori(a, T) === 'Tosun') S.add(`${a.kupe}${a.isim ? ' ' + a.isim : ''} (işletme)`);
     return [...S];
   }, [veri.hayvanlar, T]);
   const izlenecek = L.izlenecek.filter((x) => x.u.durum === 'Boş').map((x) => x.a.id);
@@ -248,8 +248,9 @@ function TopluUremeFormu({ olay0, ids0, kapat }: { olay0: 'kizginlik' | 'tohumla
           <div className="field"><span className="lbl">Görülen belirtiler (isteğe bağlı)</span>
             <div className="chips sar">{BELIRTILER.map((b) => <button key={b} type="button" className="chip" aria-pressed={belirti.includes(b)} onClick={() => setBelirti((x) => (x.includes(b) ? x.filter((z) => z !== b) : [...x, b]))}>{b}</button>)}</div></div>
         ) : <>
-          <div className="field"><span className="lbl">Yöntem</span><Segmented big label="Tohumlama yöntemi" value={yontem} onChange={setYontem} options={[{ v: 'suni', l: 'Suni tohumlama' }, { v: 'dogal', l: 'Boğa (doğal aşım)' }]} /></div>
-          <MetinAlani etiket={yontem === 'suni' ? 'Boğa / sperma kodu (isteğe bağlı)' : 'Boğa (isteğe bağlı)'} deger={boga} onChange={setBoga} liste={bogalar} yerTutucu={yontem === 'suni' ? 'Mogul (7HO2211)' : 'Küpe no veya ad'} />
+          <div className="field"><span className="lbl">Yöntem</span><Segmented big label="Tohumlama yöntemi" value={yontem} onChange={(v) => { setYontem(v); setBoga(''); }} options={[{ v: 'suni', l: 'Suni tohumlama' }, { v: 'dogal', l: 'Boğa (doğal aşım)' }]} /></div>
+          {yontem === 'suni' ? <MetinAlani etiket="Boğa / sperma kodu (isteğe bağlı)" deger={boga} onChange={setBoga} liste={bogalar} yerTutucu="Mogul (7HO2211)" />
+            : <BogaSecici deger={boga} onChange={setBoga} liste={bogalar} />}
           {yontem === 'suni' && <MetinAlani etiket="Uygulayan (teknisyen / veteriner)" deger={uygulayan} onChange={setUygulayan} />}
           {veri.isletme.rol !== 'personel' && <SayiAlani etiket="Hayvan başına masraf (isteğe bağlı)" birim="₺" deger={maliyet} onChange={setMaliyet} yerTutucu="850" ipucu="Her seçili hayvana ayrı tohumlama gideri yazılır." />}
           <Note icon={Info}>Gebelik kontrolü {fmtD(addDays(tarih, UREME_AYAR.kontrolGun))} civarı hatırlatılır; {UREME_AYAR.dongu - 3}–{UREME_AYAR.dongu + 3}. günlerde tekrar kızgınlık izlenir.</Note>

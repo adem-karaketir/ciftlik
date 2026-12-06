@@ -25,6 +25,15 @@ await t('Toplu kızgınlık: Zeytin seçilir, belirti, ardından tohumlama sorul
   await d.getByRole('button',{name:'Berrak akıntı'}).click();await d.getByRole('button',{name:'1 kızgınlık kaydet'}).click();
   await p.getByText('1 hayvana kızgınlık kaydedildi').waitFor();await d.getByText(/Kızgınlık kaydedildi\. Bu hayvanları tohumladıysanız/).waitFor();
   await d.getByRole('button',{name:'1 tohumlama kaydet'}).waitFor();await d.getByRole('button',{name:'Tohumlamadım, kapat'}).click();await d.waitFor({state:'detached'})});
+await t('Boğa (doğal): işletmedeki tosun listeden seçilir, dışarıdan gelen için Diğer → ad yazılır; kayıtta tosun görünür',async()=>{await p.getByRole('button',{name:'Kızgınlık gir'}).click();await d.waitFor();
+  await d.getByRole('button',{name:'Tohumlama',exact:true}).click();await d.getByRole('button',{name:'Boğa (doğal aşım)'}).click();
+  const sel=d.locator('#boga');const n=await sel.locator('optgroup[label="İşletmedeki tosunlar"] option').count();if(n<1)throw new Error('tosun yok');
+  await sel.selectOption({label:'Diğer (dışarıdan gelen boğa)'});await d.getByLabel(/Dışarıdan gelen boğanın adı/).fill('Komşunun boğası');
+  const ilk=await sel.locator('optgroup option').first().innerText();await sel.selectOption({label:ilk});if(await d.getByLabel(/Dışarıdan gelen boğanın adı/).count())throw new Error('metin alanı kalktı değil');
+  await d.getByText(/babası soy ağacında bu tosuna bağlanır/).waitFor();if(S)await d.screenshot({path:S+'/ureme-boga.png'});
+  const sat=d.locator('.hsec-liste .hsec-satir').first();const ad=(await sat.locator('b').first().innerText()).trim();await sat.locator('input').check();
+  await d.getByRole('button',{name:'1 tohumlama kaydet'}).click();await p.getByText(/1 tohumlama kaydedildi/).waitFor();
+  await p.getByRole('button',{name:'Boş / tohum'}).click();await kart(/^Tohumlananlar/).getByText(ad).first().waitFor()});
 await t('Gebeler: süre çubuğu, dolan/kalan; doğuma yakın turuncu',async()=>{await p.getByRole('button',{name:'Gebeler'}).click();const r=p.locator('.ur-gebe',{hasText:'Papatya'});
   await r.getByText(/Dolan: .*\(272 gün\)/).waitFor();await r.getByText(/Kalan: .*\(11 gün\)/).waitFor();if(!(await r.locator('.ur-cubuk.ton-warn').count()))throw new Error('turuncu değil');
   await p.locator('.ur-gebe',{hasText:'Kara Gül'}).waitFor();await kart(/^Gebeler/).screenshot({path:S+'/ureme-gebe.png'})});

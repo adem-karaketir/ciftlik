@@ -9,6 +9,7 @@ import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/
 import { Note, Segmented } from '../components/ui';
 import type { HayvanGirdi } from '../data/yaz';
 import { soyKontrol, tohumlamaBabasi } from '../domain/soy';
+import { BogaSecici } from '../components/BogaSecici';
 import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
 /** Seçim kutusunda "işletme dışı, adını yaz" değeri */
@@ -186,8 +187,9 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan
         </div>
         <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} />
         {olay === 'tohumlama' && <>
-          <div className="field"><span className="lbl">Yöntem</span><Segmented big label="Tohumlama yöntemi" value={yontem} onChange={setYontem} options={[{ v: 'suni', l: 'Suni tohumlama' }, { v: 'dogal', l: 'Boğa (doğal)' }]} /></div>
-          <MetinAlani etiket={yontem === 'suni' ? 'Sperma / boğa adı (isteğe bağlı)' : 'Boğa (isteğe bağlı)'} deger={boga} onChange={setBoga} yerTutucu="Mogul (7HO2211)" />
+          <div className="field"><span className="lbl">Yöntem</span><Segmented big label="Tohumlama yöntemi" value={yontem} onChange={(v) => { setYontem(v); setBoga(''); }} options={[{ v: 'suni', l: 'Suni tohumlama' }, { v: 'dogal', l: 'Boğa (doğal)' }]} /></div>
+          {yontem === 'suni' ? <MetinAlani etiket="Sperma / boğa adı (isteğe bağlı)" deger={boga} onChange={setBoga} yerTutucu="Mogul (7HO2211)" />
+            : <BogaSecici deger={boga} onChange={setBoga} />}
           {veri.isletme.rol !== 'personel' && <SayiAlani etiket="Masraf (isteğe bağlı)" birim="₺" deger={maliyet} onChange={setMaliyet} yerTutucu="850" ipucu="Sperma ve teknisyen ücreti; gelir-gidere tohumlama gideri olarak yazılır." />}
           <Note icon={Info}>Gebelik kontrolü yaklaşık {S.kontrolGun} gün sonra ({fmtD(addDays(tarih, S.kontrolGun))}). Tutmazsa {S.dongu} gün sonra kızgınlık beklenir.</Note>
         </>}

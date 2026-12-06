@@ -112,14 +112,14 @@ export const REHBER: RehberAdim[] = [
   },
   {
     id: 'ureme', baslik: 'Kızgınlık ve tohumlama', ozet: 'Kayıt girilince gebelik kontrolü, doğum ve kuruya çıkarma günleri kendiliğinden hatırlatılır.',
-    adimlar: ['Sağ alttaki + düğmesine basın, "Kızgınlık / Tohumlama"yı seçin.', 'Listeden ineği seçin.', 'Kızgınlık mı, tohumlama mı olduğunu ve tarihini seçin; tohumlamada boğa/sperma adını yazın.', '"Kaydet"e basın. 21. gün tekrar kızgınlık, 40. gün gebelik kontrolü hatırlatılır.', 'Üreme ve doğum sayfasında gebe, boş ve tohumlanmış inekleri ayrı ayrı görürsünüz.'],
+    adimlar: ['Sağ alttaki + düğmesine basın, "Kızgınlık / Tohumlama"yı seçin.', 'Listeden ineği seçin.', 'Kızgınlık mı, tohumlama mı olduğunu ve tarihini seçin; suni tohumlamada sperma adını yazın, boğa ile aşımda işletmedeki tosunu listeden seçin (dışarıdan gelen boğa için "Diğer").', '"Kaydet"e basın. 21. gün tekrar kızgınlık, 40. gün gebelik kontrolü hatırlatılır.', 'Üreme ve doğum sayfasında gebe, boş ve tohumlanmış inekleri ayrı ayrı görürsünüz.'],
     dene: { to: '/ureme', etiket: 'Üreme sayfasını aç' },
     kontrol: (v, b) => say(v).olay > b.olay, tamam: 'Üreme kaydı girildi.',
     goster: [
       { s: 'css:.fab', m: 'Sağ alttaki yeşil + düğmesine basın.', yol: '/' },
       { s: 'dugme:Kızgınlık / Tohumlama', m: '"Kızgınlık / Tohumlama"yı seçin.' },
       { s: 'css:.sheet.show .picker', m: 'Listeden ineğe dokunun (üstteki kutuya küpe no yazıp arayabilirsiniz).' },
-      { s: 'css:.sheet.show .form', m: 'Kızgınlık mı tohumlama mı, tarihini seçin; tohumlamada boğa/sperma adını yazın, sonra "Kaydet".', tikla: false },
+      { s: 'css:.sheet.show .form', m: 'Kızgınlık mı tohumlama mı, tarihini seçin; suni tohumlamada sperma adını yazın; boğa ile aşımda tosunu listeden seçin (dışarıdan geldiyse "Diğer"), sonra "Kaydet".', tikla: false },
     ]
   },
   {
@@ -212,7 +212,7 @@ export const YARDIM: YardimKonu[] = [
     { soru: 'Grafikleri nasıl eklerim?', adimlar: ['Hayvanlar > Analiz sekmesine geçin.', '"Grafik ekle / çıkar"a basın, istediğiniz grafikleri açın, oklarla sıralayın.', 'Seçim yalnız sizin içindir.'] },
   ] },
   { id: 'ureme', yol: '/ureme', baslik: 'Üreme ve doğum', ozet: 'Kızgınlık, tohumlama, gebelik kontrolü, doğum ve sütten kesme.', nasil: [
-    { soru: 'Tohumlamayı nasıl girerim?', adimlar: ['+ düğmesi > "Kızgınlık / Tohumlama", ineği seçin.', 'Tohumlamayı seçip tarihini ve boğa/sperma adını yazın, kaydedin.'] },
+    { soru: 'Tohumlamayı nasıl girerim?', adimlar: ['+ düğmesi > "Kızgınlık / Tohumlama", ineği seçin.', 'Tohumlamayı seçip tarihini girin. Suni tohumlamada sperma adını yazın; boğa ile aşımda işletmedeki tosunu listeden seçin, dışarıdan gelen boğa için "Diğer"i seçip adını yazın. Kaydedin.'] },
     { soru: 'Gebelik kontrolü sonucunu nasıl girerim?', adimlar: ['İneğin sayfasında "Üreme kaydı" > "Gebelik kontrolü".', 'Sonucu (gebe / boş) seçin. Gebe ise doğum ve kuruya çıkarma tarihleri hesaplanır.'] },
     { soru: 'Doğumu nasıl kaydederim?', adimlar: ['+ düğmesi > "Doğum", ineği seçin.', 'Buzağının cinsiyetini ve küpe no\'sunu girin (ikiz veya ölü doğum da seçilebilir).'] },
     { soru: 'Süreleri (gebelik, kuruya çıkarma…) değiştirebilir miyim?', adimlar: ['Ayarlar > Üreme süreleri > "Düzenle" (sahip/yönetici).'] },

@@ -33,7 +33,9 @@ const dizin = (H: Hayvan[]): Dizin => new Map(H.map((h) => [h.id, h]));
 export function bogaHayvani(ad: string, H: Hayvan[]): Hayvan | undefined {
   const k = kupeAnahtar(ad), i = isimAnahtar(ad);
   const erkek = H.filter((h) => h.cins === 'E');
-  return erkek.find((h) => kupeAnahtar(h.kupe) === k) ?? erkek.find((h) => !!h.isim && isimAnahtar(h.isim) === i);
+  // Tohumlama formunda listeden seçilen tosun "küpe • isim" olarak yazılır (Sürüm 3.47)
+  const k2 = kupeAnahtar(ad.split(' • ')[0]);
+  return erkek.find((h) => kupeAnahtar(h.kupe) === k) ?? erkek.find((h) => kupeAnahtar(h.kupe) === k2) ?? erkek.find((h) => !!h.isim && isimAnahtar(h.isim) === i);
 }
 
 /** Annenin, yavrunun doğumuna denk gelen (gebelik süresi ± 25 gün önce) son tohumlamasındaki boğa adı */
