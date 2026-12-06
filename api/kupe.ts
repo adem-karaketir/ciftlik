@@ -6,7 +6,7 @@
  * - Kullanıcının e-Devlet şifresi istenmez/kullanılmaz; e-Devlet'e kullanıcı bilgisi gönderilmez, yalnız küpe numarası.
  * - e-Devlet sayfası değişir veya erişim kesilirse açık hata döner; uygulama elle (kopyala–yapıştır) yönteme düşer.
  */
-import { edevletOku, type EdevletHayvan } from '../src/domain/edevlet';
+import { edevletOku, type EdevletHayvan } from '../src/domain/edevlet.js';
 
 const SORGU = 'https://www.turkiye.gov.tr/gtvh-kupe-ile-buyukbas-hayvan-sorgulama';
 const UA = 'Mozilla/5.0 (compatible; Agrovia/1.0; kupe sorgusu)';

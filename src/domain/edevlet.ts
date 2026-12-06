@@ -3,7 +3,7 @@
  * Uygulama e-Devlet'e kendisi bağlanmaz: kullanıcı sorgu sonucunu kendi telefonunda kopyalar, buraya yapıştırır.
  * Kopyalanan metin tarayıcıya göre "etiket<TAB>değer" veya "etiket<satır>değer" biçiminde gelir; ikisi de okunur.
  */
-import { IRKLAR_LISTE } from './irk';
+import { IRKLAR_LISTE } from './irk.js';
 
 export const EDEVLET_SORGU_URL = 'https://www.turkiye.gov.tr/gtvh-kupe-ile-buyukbas-hayvan-sorgulama';
 
