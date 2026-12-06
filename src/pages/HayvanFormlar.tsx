@@ -1,4 +1,4 @@
-import { Baby, Camera, Check, CircleAlert, Info, LogOut } from 'lucide-react';
+import { Baby, Camera, Check, CircleAlert, Info, Landmark, LogOut } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
@@ -10,12 +10,15 @@ import { Note, Segmented } from '../components/ui';
 import type { HayvanGirdi } from '../data/yaz';
 import { soyKontrol, tohumlamaBabasi } from '../domain/soy';
 import { BogaSecici } from '../components/BogaSecici';
+import { IRKLAR_LISTE } from '../domain/irk';
+import { EdevletDoldur } from '../components/EdevletDoldur';
+import { asiAdi, asiTuruBul, type EdevletHayvan } from '../domain/edevlet';
 import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
 /** Seçim kutusunda "işletme dışı, adını yaz" değeri */
 const DIS = '__dis';
 
-export const IRKLAR = ['Holstein', 'Simental', 'Montofon (Esmer)', 'Jersey', 'Yerli Kara', 'Melez', 'Angus', 'Şarole', 'Limuzin', 'Boz Irk', 'Doğu Anadolu Kırmızısı', 'Güney Anadolu Kırmızısı'];
+export const IRKLAR = IRKLAR_LISTE;
 export const OLAY_AD: Record<UremeOlayTuru, string> = {
   kizginlik: 'Kızgınlık', tohumlama: 'Tohumlama', gebelik_kontrol: 'Gebelik kontrolü', dogum: 'Doğum', yavru_atma: 'Yavru atma',
   kuruya_cikarma: 'Kuruya çıkarma', sutten_kesme: 'Sütten kesme', veteriner_muayene: 'Veteriner muayenesi', dogum_erteleme: 'Doğum ertelendi',
@@ -37,6 +40,20 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   // Sürüm 3.50: daha önce doğurmuş (sağmal/kuru) inek eklenirken son doğum tarihi doğum kaydı olarak yazılır; yoksa "Düve" sayılır ve boş gün bilinmez
   const [sonDogumVar, setSonDogumVar] = useState(false);
   const [sonDogum, setSonDogum] = useState<Date>(() => addDays(T, -90));
+  // Sürüm 3.54: e-Devlet küpe sorgusundan yapıştırılan bilgiler (yalnız yeni hayvan)
+  const [edAcik, setEdAcik] = useState(false);
+  const [ed, setEd] = useState<EdevletHayvan | null>(null);
+  const [edAsi, setEdAsi] = useState(true);
+  const [irkAnahtar, setIrkAnahtar] = useState(0);
+  const edUygula = (r: EdevletHayvan) => {
+    setEd(r);
+    setF((p) => {
+      const cins = r.cins ?? p.cins;
+      return { ...p, kupe: r.kupe ?? p.kupe, kupeGecici: r.kupe ? false : p.kupeGecici, dob: r.dob ?? p.dob, dogumTahmini: r.dob ? false : p.dogumTahmini,
+        irk: r.irk ?? p.irk, cins, lakt: cins === 'E' ? '' : p.lakt, amac: cins !== p.cins ? '' : p.amac };
+    });
+    setIrkAnahtar((n) => n + 1);
+  };
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState('');
   useEffect(() => { if (!dosya) return; const u = URL.createObjectURL(dosya); setOnizleme(u); return () => URL.revokeObjectURL(u); }, [dosya]);
@@ -93,7 +110,19 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
       setK(false);
       if (e1 || e2) fotoHata = 'son doğum kaydedilemedi (' + (e1 ?? e2) + '). Hayvanın sayfasından "Üreme kaydı" ile girebilirsiniz';
     }
-    toast(fotoHata ? `Hayvan kaydedildi ama ${fotoHata.startsWith('son doğum') ? fotoHata : 'fotoğraf yüklenemedi: ' + fotoHata}` : a ? 'Hayvan bilgileri güncellendi' : `${f.kupe.trim()} kaydedildi`);
+    // e-Devlet'teki aşılar hayvanın aşı geçmişine yazılır (işletmenin aşı listesindeki türe bağlanarak)
+    if (r.id && !a && ed && edAsi && ed.asilar.length) {
+      setK(true);
+      let asiHata: string | null = null;
+      for (const x of ed.asilar) {
+        const tur = asiTuruBul(x.grup, veri.asiTurleri);
+        asiHata = await y.asiKaydet({ turId: tur?.id, ad: tur?.ad ?? asiAdi(x.grup), tarih: x.tarih, hayvanIds: [r.id], notlar: 'e-Devlet kaydından' });
+        if (asiHata) break;
+      }
+      setK(false);
+      if (asiHata && !fotoHata) fotoHata = 'aşılar kaydedilemedi (' + asiHata + ')';
+    }
+    toast(fotoHata ? `Hayvan kaydedildi ama ${fotoHata.startsWith('son doğum') || fotoHata.startsWith('aşılar') ? fotoHata : 'fotoğraf yüklenemedi: ' + fotoHata}` : a ? 'Hayvan bilgileri güncellendi' : `${f.kupe.trim()} kaydedildi`);
     kapat();
     if (r.id) tamam?.(r.id);
   };
@@ -102,6 +131,17 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
       <div className="form">
         <MetinAlani etiket="Küpe no" buyukHarf deger={f.kupe} onChange={(v) => setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici })} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
+        {!a && !edAcik && <button type="button" className="btn block" onClick={() => setEdAcik(true)}><Landmark aria-hidden />e-Devlet'ten doldur</button>}
+        {!a && edAcik && <EdevletDoldur kupe={f.kupe} uygula={(r) => { edUygula(r); setEdAcik(false); }} kapat={() => setEdAcik(false)} />}
+        {!a && ed && <Note icon={Check}>
+          <b>e-Devlet bilgileri yazıldı:</b> {[ed.kupe, ed.dob && 'doğum ' + fmtD(ed.dob), ed.irk, ed.cins && (ed.cins === 'D' ? 'Dişi' : 'Erkek')].filter(Boolean).join(' • ')}. Lütfen kontrol edin.
+        </Note>}
+        {!a && ed?.durum && !/^canl/i.test(ed.durum) && <Note ton="warn" icon={CircleAlert}>e-Devlet'te bu hayvanın durumu: <b>{ed.durum}</b>. Küpe numarasını kontrol edin.</Note>}
+        {!a && ed?.tur && !/s[ıi][gğ][ıi]r/i.test(ed.tur) && <Note ton="warn" icon={CircleAlert}>e-Devlet'te türü: <b>{ed.tur}</b>. Agrovia şimdilik yalnız sığırları takip eder.</Note>}
+        {!a && ed && ed.asilar.length > 0 && <div>
+          <Anahtar etiket={`e-Devlet'teki aşıları da kaydet (${ed.asilar.length})`} alt="Hayvanın aşı geçmişine yazılır; sıradaki aşı zamanı buna göre hesaplanır." acik={edAsi} onChange={setEdAsi} />
+          {edAsi && <ul className="edevlet-asi">{ed.asilar.map((x, i) => <li key={i}><span>{asiTuruBul(x.grup, veri.asiTurleri)?.ad ?? asiAdi(x.grup)}</span><span className="num">{fmtD(x.tarih)}</span></li>)}</ul>}
+        </div>}
         <Anahtar etiket="Geçici numara (küpe henüz takılmadı)" acik={f.kupeGecici} onChange={set('kupeGecici')} />
         {kupeDegisti && <MetinAlani etiket="Küpe değişikliğinin nedeni" deger={f.gerekce} onChange={set('gerekce')} yerTutucu={a?.kupeGecici ? 'Kalıcı küpe takıldı' : 'Küpe düştü, yenisi takıldı'} ipucu="Eski numara küpe geçmişinde saklanır." />}
         <MetinAlani etiket="İsim (isteğe bağlı)" deger={f.isim} onChange={set('isim')} hata={isimUyari} yerTutucu="Sarıkız" />
@@ -110,7 +150,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
         </div>
         <TarihAlani etiket="Doğum tarihi" deger={f.dob} onChange={set('dob')} hata={hatalar.dob} ipucu={`Kategori otomatik: ${kat}`} />
         <Anahtar etiket="Doğum tarihi tahmini" alt="Satın alınan hayvanda tam tarih bilinmiyorsa" acik={f.dogumTahmini} onChange={set('dogumTahmini')} />
-        <IrkAlani deger={f.irk} onChange={set('irk')} />
+        <IrkAlani key={irkAnahtar} deger={f.irk} onChange={set('irk')} />
         <div className="field"><span className="lbl">Nereden geldi?</span>
           <Segmented big label="Giriş" value={f.giris} onChange={set('giris')} options={[{ v: 'İşletmede doğdu', l: 'İşletmede doğdu' }, { v: 'Satın alındı', l: 'Satın alındı' }]} />
         </div>

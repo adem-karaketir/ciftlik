@@ -1344,3 +1344,12 @@ button.ha-satir:hover{background:var(--surface-2)}
 .temizle-liste{list-style:none;margin:6px 0 0;padding:0}
 .temizle-liste li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .temizle-liste li:last-child{border-bottom:0}
+/* e-Devlet'ten doldur (Sürüm 3.54) */
+.edevlet-kutu{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2, var(--bg))}
+.edevlet-bas{display:flex;align-items:center;gap:8px}
+.edevlet-bas>svg{width:20px;height:20px;color:var(--primary)}
+.edevlet-bas>b{flex:1}
+.edevlet-adim{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.edevlet-asi{list-style:none;margin:4px 0 0;padding:0}
+.edevlet-asi li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.edevlet-asi li:last-child{border-bottom:0}
