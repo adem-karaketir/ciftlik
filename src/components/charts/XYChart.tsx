@@ -34,6 +34,8 @@ export function XYChart({ etiket, xEtiketleri, seriler, yBicim, ipucu, yigilmis,
   cizgiler.forEach((s) => s.veri.forEach((v) => { if (v != null) vals.push(v); }));
   let mn = vals.length ? Math.min(...vals) : 0, mx = vals.length ? Math.max(...vals) : 1;
   const hepsiPozitif = vals.every((v) => v >= 0);
+  // Hiç veri yoksa veya hepsi 0 ise eksen 0–10 olur ("1 L, 1 L, 0 L" gibi tekrarlayan yuvarlanmış etiketler çıkmasın; Sürüm 3.52)
+  if (mn === 0 && mx <= 0) { mx = 10; }
   if (band || sifirdan) mn = Math.min(0, mn);
   else { const p = (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1; mn -= p; mx += p; if (hepsiPozitif && mn < 0) mn = 0; }
   const ticks = tamSayi ? (() => { const a = Math.floor(mn), adim = Math.max(1, Math.ceil((Math.ceil(mx) - a) / 4)), b = a + adim * Math.max(1, Math.ceil((Math.ceil(mx) - a) / adim)); const L: number[] = []; for (let v = a; v <= b; v += adim) L.push(v); return L; })() : niceTicks(mn, mx, 4), y0 = ticks[0], y1 = ticks[ticks.length - 1];

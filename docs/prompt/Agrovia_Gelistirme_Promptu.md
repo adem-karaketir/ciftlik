@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.52 • 6 Aralık 2026
+Sürüm 3.53 • 6 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.52'de değişenler (özet)
+## Sürüm 3 – 3.53'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -157,6 +157,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.51:** Doğum sonrası kontrol (ağız sütü, eş, süt humması) ve buzağıya küpe tak hatırlatmaları; toplu tohumlama listesinde önce boş inekler; aynı gün kızgınlık + tohumlama girilince tohumlamanın "tutmadı" sayılması düzeltildi; örnek veride tank ve yem stoğu gün geçtikçe değişir.
 
 - **Sürüm 3.52:** Ayarlar \> Örnek verileri temizle: yalnız örnek kayıtlar veya bütün kayıtlar silinir; önce sayılar gösterilir, "SİL" yazılınca çalışır; yalnız işletme sahibi. Veritabanı dosyası 20261223000001_ornek_temizle.sql.
+
+- **Sürüm 3.53:** Hiç kaydı olmayan işletmede (yeni kayıt veya bütün kayıtlar silindikten sonra) Ana panelin beyaz ekranda kalması düzeltildi; sayfa hatalarında beyaz ekran yerine açıklayıcı mesaj.
 
 **Sürüm 2'de gelenler:**
 
@@ -1708,6 +1710,8 @@ Demo işletme şu örnek yapıyla gelebilsin: 20 hayvan (15 sağmal inek, 5 besi
 - **Sıradaki iş:** Gerçek veritabanındaki örnek (is_demo) kayıtlar ve işletme sahibinin deneme amaçlı girdiği kayıtlar için "örnek verileri temizle" işlemi.
 
 > **Sürüm 3.52 – uygulamada yapılan (canlı sitede çalışıyor):** **Örnek verileri temizle yapıldı** (işletme sahibinin isteği: "örnek verileri sil de ben gerçek verileri eklemeye başlayım"). Ayarlar \> **Örnek verileri temizle** kartı yalnız işletme sahibine ve yalnız gerçek hesapta görünür; işletmede örnek kayıt varsa uyarı yazar. İki seçenek: **Yalnız örnek veriler** (is_demo kayıtları ve örnek hayvanlara/yemlere bağlı kayıtlar; gerçek hayvanın annesi örnek hayvansa bağlantı kaldırılır) veya **Bütün kayıtlar** (denerken girilenler dahil hayvan, süt, teslimat, cari, yem, rasyon, üreme, tedavi, aşı, gelir-gider, görev; ay kapanışları ve işlem geçmişi de sıfırlanır). Her iki durumda işletme adı/konumu, kullanıcılar, ayarlar, aşı listesi ve elle/UKON'dan girilen fiyatlar kalır. Önce silinecek kayıtların türü ve sayısı gösterilir (önizleme hiçbir şey silmez), Excel yedeği almak için Raporlar'a bağlantı verilir, "SİL" yazılmadan düğme açılmaz. Silince tank, kalan son teslimattan sonraki süt olarak yeniden sayılır, sağım sırasından silinen hayvanlar çıkar, veriler yeniden yüklenir. İşlem tek veritabanı işlemiyle (hepsi ya da hiçbiri) yapılır; denetimde tek özet satırı kalır. Veritabanı dosyası: 20261223000001_ornek_temizle.sql. Testler: veritabanı 36–38 (yalnız sahip; önizleme silmez; kapalı ay engellemez; başka işletmeye dokunmaz), tarayıcı tests/e2e/temizle.js (5, sahte sunucuyla).
+>
+> **Sürüm 3.53 – uygulamada yapılan (canlı sitede çalışıyor):** **Boş işletmede beyaz ekran düzeltildi** (işletme sahibinin bildirimi: "Bütün kayıtlar" temizliğinden sonra ekran bembeyaz kaldı). Neden: Ana paneldeki "1 torba süt yemi = … kg süt" oranı fiyat listesinde süt fiyatı olmadığında çöküyordu; bu durum yeni kayıt olup kurulumda süt fiyatı girmeyen işletmeleri de etkiliyordu. Düzeltme: fiyat yoksa oran gösterilmez, yerine "Süt fiyatını girin (fiyat listesi)" düğmesi çıkar; yalnız bir fiyat varsa yalnız o oran yazılır. **Hata sınırı:** bir sayfada beklenmeyen hata olursa bütün uygulama beyaz kalmaz; "Bu sayfa açılamadı – kayıtlarınız etkilenmedi" mesajı, Ana panel ve Yeniden yükle düğmeleri gösterilir; sayfa değişince sıfırlanır. Hiç veri yokken grafik ekseni 0–10 olur (tekrarlayan "1 L, 1 L, 0 L" etiketleri çıkmaz). Test: tests/e2e/bosisletme.js (17; hiç kaydı olmayan işletmede bütün sayfalar ve formlar açılır, sahte sunucuyla).
 
 # 20. KAYIT GEÇMİŞİ, DÜZELTME VE SİLME
 
@@ -3081,7 +3085,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.52 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.53 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3185,9 +3189,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.52 KAPSAM KORUMA KURALI
+# SÜRÜM 3.53 KAPSAM KORUMA KURALI
 
-Sürüm 3.52, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.52 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.53, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.53 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

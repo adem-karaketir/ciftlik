@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PanelDuzeni } from '../components/PanelDuzeni';
 import type { KartId } from '../domain/panelDuzen';
 import { useNavigate } from 'react-router-dom';
@@ -127,7 +127,14 @@ export function Panel() {
             );
           })}
         </div>
-        <div className="parite"><Scale aria-hidden /><span>1 torba süt yemi = <b className="num">{nf(fiyatOzet(veri.fiyatlar.sutyem, T)!.fiyat / fiyatOzet(veri.fiyatlar.sut, T)!.fiyat, 1)} kg</b> süt • 1 kg dana karkas = <b className="num">{nf(fiyatOzet(veri.fiyatlar.dana, T)!.fiyat / fiyatOzet(veri.fiyatlar.sut, T)!.fiyat, 1)} kg</b> süt</span></div>
+        {(() => {
+          // Fiyat girilmemişse (yeni işletme, temizlenmiş veriler) oran gösterilmez; boş ekran yerine fiyat girişine yönlendirilir (Sürüm 3.52)
+          const f = (k: keyof typeof veri.fiyatlar) => fiyatOzet(veri.fiyatlar[k], T)?.fiyat;
+          const sut = f('sut'), yem = f('sutyem'), dana = f('dana');
+          const parca = [yem && sut ? <>1 torba süt yemi = <b className="num">{nf(yem / sut, 1)} kg</b> süt</> : null, dana && sut ? <>1 kg dana karkas = <b className="num">{nf(dana / sut, 1)} kg</b> süt</> : null].filter(Boolean);
+          if (!sut) return <button className="btn block" onClick={() => nav('/fiyat')}><Scale aria-hidden />Süt fiyatını girin (fiyat listesi)</button>;
+          return parca.length ? <div className="parite"><Scale aria-hidden /><span>{parca.map((x, n) => <Fragment key={n}>{n > 0 && ' • '}{x}</Fragment>)}</span></div> : null;
+        })()}
       </Card>
   );
 

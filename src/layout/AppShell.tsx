@@ -11,6 +11,7 @@ import { useVeri } from '../data/VeriContext';
 import { kategori } from '../domain/hayvan';
 import { demoMode, supabase } from '../lib/supabase';
 import { Rehber } from '../components/Rehber';
+import { HataSiniri } from '../components/HataSiniri';
 import { YardimPaneli } from '../pages/Yardim';
 
 const SEKMELER = [
@@ -70,7 +71,7 @@ export function AppShell() {
         <button className="icon-btn" aria-label={hat.length ? `Hatırlatmalar: ${hat.length}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />{hat.length > 0 && <span className="count" aria-hidden>{hat.length > 99 ? '99+' : hat.length}</span>}</button>
         <button className="icon-btn" aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}><CircleUser aria-hidden /></button>
       </header>
-      <main id="main"><Outlet /></main>
+      <main id="main"><HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
         <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
         {SEKMELER.map(({ to, ad, I }) => (
