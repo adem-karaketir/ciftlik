@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.48 • 6 Aralık 2026
+Sürüm 3.49 • 6 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.48'de değişenler (özet)
+## Sürüm 3 – 3.49'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -149,6 +149,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.47:** Tohumlamada **boğa ile aşımda işletmedeki tosun listeden seçilir**; dışarıdan gelen boğa için "Diğer" seçilip adı yazılır; seçilen tosun soy ağacında babaya bağlanır (Bölüm 15).
 
 - **Sürüm 3.48:** **Bilgi bankası**: kızgınlık, doğum, ağız sütü, buzağı ishali, mastitis, ilaç bekleme süresi, sağım, rasyon, silaj gibi 20 pratik yazı; arama, konu süzgeci, ilgili sayfaya geçiş; ? yardım panelinde sayfayla ilgili yazılar (Bölüm 4.12).
+
+- **Sürüm 3.49:** Hava kartındaki "Veri: Open-Meteo • Fotoğraf: Pexels" yazısı tüm temalarda kaldırıldı; kaynak bilgisi Aydınlatma Metni'nde (Bölüm 6).
 
 **Sürüm 2'de gelenler:**
 
@@ -739,6 +741,8 @@ Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsi
 - **Saklama:** düzen her kullanıcının kendisine aittir (sahip, yönetici ve personel ayrı düzen kurar). Önce cihazda saklanır; 20261214000001_panel_duzen.sql çalıştırıldıktan sonra kullanıcının hesabına (user_preferences.panel_duzen) da yazılır ve başka cihazda aynı düzen gelir. Bozuk veya eski düzen otomatik onarılır; yeni eklenen kart varsayılan yerine konur.
 
 - Testler: birim src/domain/panelDuzen.test.ts (3), veritabanı testi 29 (kullanıcı yalnız kendi düzenini okur/yazar), tarayıcı tests/e2e/paneldz.js (7).
+
+> **Sürüm 3.49 – uygulamada yapılan (canlı sitede çalışıyor):** **Hava kartının altındaki "Veri: Open-Meteo • Fotoğraf: Pexels" yazısı tüm temalarda kaldırıldı** (işletme sahibinin isteği; daha önce yalnız Panorama düzeninde gizlenmişti, Yeşil Vadi gibi varsayılan düzende görünmeye devam ediyordu). Kartın altında artık yalnız konum adı (köy, ilçe, il) yazar. Open-Meteo verisinin (CC BY 4.0) ve Pexels fotoğraflarının kaynak bilgisi Aydınlatma Metni'nde (/kvkk) durmaya devam eder.
 
 # 7. HAYVAN KAYITLARI
 
@@ -3063,7 +3067,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.48 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.49 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3163,9 +3167,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.48 KAPSAM KORUMA KURALI
+# SÜRÜM 3.49 KAPSAM KORUMA KURALI
 
-Sürüm 3.48, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.48 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.49, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.49 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

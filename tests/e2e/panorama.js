@@ -7,7 +7,7 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({json:{current:{tempe
 await p.route('**/api/ukon',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
-await t('Varsayılan temada eski düzen sürer',async()=>{if(await p.locator('.pd-sag').count())throw new Error('sağ sütun var');await p.locator('.hava-kaynak').waitFor()});
+await t('Varsayılan temada eski düzen sürer',async()=>{if(await p.locator('.pd-sag').count())throw new Error('sağ sütun var');await p.locator('.hava-kaynak').waitFor();if(/Open-Meteo|Pexels/.test(await p.locator('.hava-kaynak').innerText())||await p.locator('main').getByText(/Open-Meteo|Pexels/).count())throw new Error('kaynak yazısı kartta')});
 await t('Ayarlardan "Yeşil Vadi – Geniş" seçilir',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();
   await p.getByRole('button',{name:/Yeşil Vadi – Geniş/}).click();
   if(await p.evaluate(()=>document.documentElement.dataset.duzen)!=='panorama')throw new Error('data-duzen yok');

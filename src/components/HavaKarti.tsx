@@ -89,7 +89,7 @@ export function HavaKarti() {
         <ul className="hava-oneri">
           {oneriler.map((o, i) => <li key={i} className={o.ton}>{o.ton === 'ok' ? <CircleCheck aria-hidden /> : <CircleAlert aria-hidden />}<span>{o.metin}</span></li>)}
         </ul>
-        <small className="muted hava-kaynak">{konumMetni(k)} • Veri: Open-Meteo • Fotoğraf: Pexels</small>
+        <small className="muted hava-kaynak">{konumMetni(k)}</small>
       </div>
     </section>
   );
