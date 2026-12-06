@@ -26,7 +26,7 @@ export function isaretBul(s: string): Element | null {
         const B = [...k.querySelectorAll('button, a, [role="button"]')];
         L = [...B.filter((b) => metin(b) === deger || b.getAttribute('aria-label') === deger), ...B.filter((b) => metin(b).startsWith(deger))];
       } else if (tur === 'etiket') {
-        L = [...k.querySelectorAll('label, .lbl')].filter((l) => metin(l).startsWith(deger)).map((l) => l.closest('.field') ?? l.parentElement ?? l);
+        L = [...k.querySelectorAll('label, .lbl')].filter((l) => metin(l).startsWith(deger)).map((l) => (l.matches('.toggle') ? l : l.closest('.field') ?? l.parentElement ?? l));
       }
       const e = L.find(gorunur);
       if (e) return e;
@@ -46,7 +46,8 @@ export function Isaretci({ isaretler, baslik, bitti, kapat }: { isaretler: Isare
   const loc = useLocation();
   const I = isaretler[i];
   const son = i === isaretler.length - 1;
-  const ileri = () => (son ? bitti() : setI((x) => x + 1));
+  const yon = useRef(1);
+  const ileri = () => { yon.current = 1; if (son) bitti(); else setI((x) => x + 1); };
 
   // gerekiyorsa önce ilgili sayfaya git
   useEffect(() => { if (I?.yol && loc.pathname !== I.yol) nav(I.yol); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -59,7 +60,11 @@ export function Isaretci({ isaretler, baslik, bitti, kapat }: { isaretler: Isare
     let kaydirildi = false;
     const t = window.setInterval(() => {
       const e = el.current && document.contains(el.current) && gorunur(el.current) ? el.current : isaretBul(I.s);
-      if (!e) { if (Date.now() - bas > 3500) setYok(true); setKutu(null); return; }
+      if (!e) {
+        // yalnız bazı durumlarda çıkan alan (ör. satın alınan hayvanda alış fiyatı): yoksa sessizce atla
+        if (I.varsa && Date.now() - bas > 700) { window.clearInterval(t); if (yon.current < 0 && i > 0) setI(i - 1); else if (son) bitti(); else setI(i + 1); return; }
+        if (Date.now() - bas > 3500) setYok(true); setKutu(null); return;
+      }
       if (e !== el.current) { el.current = e; kaydirildi = false; }
       if (!kaydirildi) { kaydirildi = true; const r0 = e.getBoundingClientRect(); if (r0.top < 70 || r0.bottom > innerHeight - 90) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       const r = e.getBoundingClientRect();
@@ -98,7 +103,7 @@ export function Isaretci({ isaretler, baslik, bitti, kapat }: { isaretler: Isare
         <div className="isr-ust"><span className="muted num">{baslik} • {i + 1}/{isaretler.length}</span><button className="rh-dug" aria-label="Göstermeyi bitir" onClick={kapat}><X aria-hidden /></button></div>
         <p>{I.tikla !== false && halka && <Hand aria-hidden className="isr-el" />}{yok ? <><b>Bu düğme şu an ekranda görünmüyor.</b> {I.m}</> : I.m}</p>
         <div className="isr-alt">
-          <button className="btn sm" disabled={i === 0} onClick={() => setI(i - 1)}><ArrowLeft aria-hidden />Geri</button>
+          <button className="btn sm" disabled={i === 0} onClick={() => { yon.current = -1; setI(i - 1); }}><ArrowLeft aria-hidden />Geri</button>
           {I.tikla !== false && !yok ? <span className="muted isr-ipucu">{halka ? 'İşaretli yere basın' : 'Aranıyor…'}</span> : null}
           <button className={'btn sm' + (I.tikla === false || yok ? ' primary' : '')} onClick={ileri}>{son ? 'Bitti' : I.tikla === false || yok ? 'Sonraki' : 'Atla'}<ArrowRight aria-hidden /></button>
         </div>

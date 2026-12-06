@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.45 • 6 Aralık 2026
+Sürüm 3.46 • 6 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.45'de değişenler (özet)
+## Sürüm 3 – 3.46'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -143,6 +143,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.44:** **Başlangıç rehberi** (ilk girişte bir kez; örnek yaptırarak, Önceki/Sonraki, adımlar arası atlama, Tamamlandı; Ayarlar'dan tekrar) ve **Yardım merkezi** (sayfaya göre ? yardım, arama, sözlük) (Bölüm 4.12).
 
 - **Sürüm 3.45:** Başlangıç rehberinde **"Bana göster"**: basılacak düğme/alan ekranda parlayan halka ve açıklama balonuyla sırayla işaretlenir; basınca sıradakine geçer (Bölüm 4.12).
+
+- **Sürüm 3.46:** "Bana göster" Hayvan ekle formundaki **tüm alanları** sırayla, zorunlu/isteğe bağlı bilgisiyle gösterir; duruma göre çıkan alanlar yoksa atlanır (Bölüm 4.12).
 
 **Sürüm 2'de gelenler:**
 
@@ -545,6 +547,8 @@ Her aşamanın sonunda uygulama gerçek ortamda (ahırda, gün ışığında, te
 > **Sürüm 3.44 – uygulamada yapılan (canlı sitede çalışıyor):** **Başlangıç rehberi ve Yardım merkezi yapıldı** (işletme sahibinin isteği). **Başlangıç rehberi:** gerçek hesapla ilk girişte (kurulum sihirbazından sonra) **bir kez** "Rehberi başlat / Şimdi değil" diye sorulur. Rehber ekranın altında (bilgisayarda sağ altta) duran bir kutudur: adım başlığı, neden önemli olduğu, "Nasıl yapılır" maddeleri ve **"Şimdi dene"** düğmesi (ilgili formu açar, rehber küçülür). Kullanıcı kaydı gerçekten yapınca adım kendiliğinden **"Yapıldı"** olur (hayvan kaydı, süt, yem alımı, üreme kaydı, aşı/tedavi). **Önceki / Sonraki**, **"Tüm adımlar"** listesiyle istenen adıma atlama, küçültme, ilerleme çubuğu ve en sonda **"Tamamlandı"** ekranı vardır; "Rehberi bitir" deyince bir daha açılmaz. × ile kapatırken "kapat / küçült" sorulur. Adımlar: Ana panel, Hayvan kaydı, Günlük süt, Yem alımı (sahip/yönetici), Kızgınlık ve tohumlama, Aşı ve ilaç, Kooperatif carisi ve gelir-gider (sahip/yönetici), Hatırlatmalar ve görevler, Personel hesabı (yalnız sahip), Grafikler-raporlar-görünüm. Kaldığı adım ve yapılanlar **kullanıcıya özel** saklanır (user_preferences.gorunum içinde rehber; SQL gerekmez); sayfa yenilense de devam eder. **Ayarlar \\ Yardım ve rehber \\ "Rehberi baştan başlat"** ile tekrar açılır. Örnek verilerle incelemede kendiliğinden açılmaz, Ayarlar veya Yardım'dan başlatılır. **Yardım:** üst çubukta **? simgesi** o sayfanın yardımını açar (Ana panel, Süt, Hayvanlar, Üreme, Aşı-ilaç, Yem, Finans, Görevler, Raporlar, Ayarlar için soru-cevap biçiminde adım adım anlatım). **Diğer \\ Yardım ve rehber** sayfası: rehber durumu ve başlatma, arama kutusu, konulara göre "nasıl yapılır" soruları ve "Sayfaya git", **sözlük** (22 terim), destek ve güvenlik bilgileri, iletişim e-postası. Kısa animasyonlar henüz yok. Dar telefonda üst çubuk simgeleri küçültüldü.
 >
 > **Sürüm 3.45 – uygulamada yapılan (canlı sitede çalışıyor):** **Rehberde "Bana göster" (nereye basılacağını gösteren işaretçi) yapıldı** (işletme sahibinin isteği: "okuyor ama o ikon nerede göremeyebilir"). Rehberin her adımında en üstte **"Bana göster: nereye basılır?"** düğmesi var. Basınca rehber kutusu gizlenir; basılacak düğme veya doldurulacak alan **yeşil, nabız gibi atan bir halka** ile işaretlenir, ekranın geri kalanı karartılır ve yanında kısa bir açıklama balonu çıkar (ör. Hayvan kaydı: 1/6 "Alttaki Hayvanlar'a basın" → "Hayvan ekle"ye basın → Küpe no → Doğum tarihi → Cinsiyet → "Kaydet"). Kullanıcı işaretli yere basınca kendiliğinden sıradaki işarete geçilir; yazı yazılacak alanlarda balondaki "Sonraki" ile ilerlenir. Balonda Geri / Atla / Sonraki / Bitti ve kapatma (×, Esc) var; son işaretten sonra rehber kutusu geri gelir. Hedef ekranda değilse önce ekrana kaydırılır; 3,5 saniyede bulunamazsa "Bu düğme şu an ekranda görünmüyor" denir ve atlanabilir. Açık form varsa önce formun içine bakılır. 10 adımın hepsi için işaretler tanımlıdır ve telefon ile bilgisayar ekranında tek tek denenmiştir. Eski "Şimdi dene" düğmesi, formu doğrudan açan ikinci düğme ("Kısayol") olarak kaldı. Rehber metinlerindeki düğme adları ekrandakilerle eşlendi (Aşı ve ilaç sayfasında "Aşı kaydet", Finans'ta "Gelir-gider" sekmesi).
+>
+> **Sürüm 3.46 – uygulamada yapılan (canlı sitede çalışıyor):** **"Bana göster" Hayvan ekle formunun tüm alanlarını anlatıyor** (işletme sahibinin isteği: "Hayvan ekle kısmında eksikler var, tamamını doldurmuyor"). Sıra formdakiyle aynıdır: Küpe no (zorunlu) → Geçici numara → İsim → Cinsiyet (zorunlu) → Doğum tarihi (zorunlu) → Doğum tarihi tahmini → Irk → Nereden geldi? → Alış fiyatı → Anne → Baba → Amaç → Süt durumu → Fotoğraf → Not → Kaydet. Her balonda alanın zorunlu mu isteğe bağlı mı olduğu ve boş bırakılırsa ne olacağı yazar. Yalnız bazı durumlarda çıkan alanlar (satın alınan hayvanda Alış fiyatı, 18 aydan büyük dişide Süt durumu) ekranda yoksa sessizce atlanır; Geri ile dönerken de atlanır. Açma-kapama düğmeli alanlar (ör. Geçici numara) tek satır olarak işaretlenir.
 
 # 5. İŞLETME İLK KURULUM SİHİRBAZI
 
@@ -3051,7 +3055,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.45 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.46 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3069,7 +3073,7 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Finans / kooperatif carisi    | Çalışıyor | Bakiye, karne, ekstre, hareketler, iptal, ay kapat/aç, 6 ay grafiği; Gelir-gider görünümü: elle kayıt, otomatik süt/yem/kesinti/tohumlama/ilaç/satış/alış kalemleri, mükerrer uyarısı (3.32)                                                                                                                |
 | Hava durumu                   | Çalışıyor | Open-Meteo; havaya göre gerçek fotoğraf; hissedilen, UV, yağış uyarısı; 7 gün; öneriler                                                                                                                                                                                                                     |
 | Temalar                       | Çalışıyor | Yeşil Vadi (varsayılan), Yeşil Vadi – Geniş (bilgisayarda geniş panel, 3.21), Sistem, Klasik Çiftlik, Gece, Güneş, Doğal                                                                                                                                                                                    |
-| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz. Başlangıç rehberi (ilk girişte bir kez, örnek yaptırarak) ve Yardım merkezi (? simgesi, arama, sözlük) – 3.44; rehberde "Bana göster" ile basılacak yer ekranda işaretlenir – 3.45                                                                           |
+| Deneme modu                   | Çalışıyor | "Örnek verilerle incele"; veritabanına yazmaz. Başlangıç rehberi (ilk girişte bir kez, örnek yaptırarak) ve Yardım merkezi (? simgesi, arama, sözlük) – 3.44; rehberde "Bana göster" ile basılacak yer ekranda işaretlenir – 3.45; Hayvan ekle formunun tüm alanları anlatılır – 3.46                       |
 | Görevler ve hatırlatmalar     | Çalışıyor | Görev ver, yapıldı/geri al/iptal, tekrar; kayıtlardan otomatik hatırlatmalar (doğum, kuru, gebelik, kızgınlık, sütten kesme, ilaç bekleme, yem siparişi, aşı zamanı – 3.24); zilde sayı                                                                                                                     |
 | İşlem geçmişi                 | Çalışıyor | Yalnız sahip: kim, ne zaman, ne yaptı; kişiye göre süzme; otomatik işlemler isteğe bağlı (Diğer menüsü)                                                                                                                                                                                                     |
 | Aşı ve ilaç                   | Çalışıyor | Aşı listesi, aşı takvimi, toplu aşı, hayvan kartında aşılar, aşı hatırlatması, bekleme süreleri ve tedaviler (3.24, Diğer menüsü)                                                                                                                                                                           |
@@ -3151,9 +3155,9 @@ Bu bölüm, 5 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.45 KAPSAM KORUMA KURALI
+# SÜRÜM 3.46 KAPSAM KORUMA KURALI
 
-Sürüm 3.45, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.45 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.46, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.46 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 

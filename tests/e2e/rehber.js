@@ -21,7 +21,7 @@ await t('Bana göster: halka nereye basılacağını gösterir, hedefe basınca 
   const r1=await p.locator('.isr-halka').boundingBox();const n=await p.locator('a.navbtn[href="/hayvanlar"]').boundingBox();if(Math.abs(r1.x-n.x)>12)throw new Error('halka yanlış yerde');
   await p.locator('a.navbtn[href="/hayvanlar"]').click();await bl.getByText(/Hayvan ekle/).first().waitFor();
   await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await bl.getByText(/Küpe/).first().waitFor();if(S)await p.screenshot({path:S+'/isaret_2.png'});
-  for(let i=0;i<6&&!(await bl.getByRole('button',{name:'Bitti'}).count());i++){await bl.getByRole('button',{name:'Sonraki'}).click();await p.waitForTimeout(250)}
+  for(let i=0;i<20&&!(await bl.getByRole('button',{name:'Bitti'}).count());i++){await bl.getByRole('button',{name:'Sonraki'}).click();await p.waitForTimeout(250)}
   await p.waitForTimeout(900);if(S)await p.screenshot({path:S+'/isaret_3.png'});await bl.getByRole('button',{name:'Bitti'}).click();await rh.waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
 await t('Tüm adımlar: yapılan işaretli, istenen adıma atlanır',async()=>{await rh.getByRole('button',{name:'Tüm adımlar'}).click();
   await rh.getByRole('listitem').filter({hasText:'Hayvan kaydı'}).locator('svg.ok').waitFor();

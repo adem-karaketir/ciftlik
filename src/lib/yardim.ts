@@ -10,7 +10,8 @@ export type Rol = 'sahip' | 'yonetici' | 'personel';
  * "Bana göster" işareti: ekranda parlayan halka + balon. s: bulucu – "css:seçici", "dugme:Metin" (görünen düğme/bağlantı),
  * "etiket:Alan adı" (form alanı); "||" ile yedekler. tikla false ise kullanıcı yazar, "Sonraki"ye basar.
  */
-export interface Isaret { s: string; m: string; tikla?: boolean; yol?: string }
+/** s: bulucu, m: açıklama, tikla:false → yazı/seçim alanı (balondaki Sonraki ile geçilir), yol: önce gidilecek sayfa, varsa: alan yalnız bazı durumlarda çıkar; yoksa sessizce atlanır */
+export interface Isaret { s: string; m: string; tikla?: boolean; yol?: string; varsa?: boolean }
 
 export interface RehberAdim {
   id: string;
@@ -63,9 +64,21 @@ export const REHBER: RehberAdim[] = [
     goster: [
       { s: 'css:a.navbtn[href="/hayvanlar"]', m: 'Önce alttaki "Hayvanlar"a basın.' },
       { s: 'dugme:Hayvan ekle', m: 'Şimdi "Hayvan ekle"ye basın.' },
-      { s: 'etiket:Küpe no', m: 'Küpe numarasını buraya yazın (ör. TR34 0001).', tikla: false },
-      { s: 'etiket:Doğum tarihi', m: 'Doğum tarihini seçin; kategori (buzağı, düve…) kendiliğinden bulunur.', tikla: false },
-      { s: 'etiket:Cinsiyet', m: 'Dişi mi erkek mi, seçin.', tikla: false },
+      { s: 'etiket:Küpe no', m: 'Küpe numarasını yazın (ör. TR34 0001). Bu alan zorunludur.', tikla: false },
+      { s: 'etiket:Geçici numara', m: 'Küpe henüz takılmadıysa bunu açın; geçici bir numara yazıp sonra değiştirebilirsiniz. Küpesi varsa kapalı bırakın.', tikla: false },
+      { s: 'etiket:İsim', m: 'İsim isteğe bağlıdır (ör. Sarıkız). Boş bırakabilirsiniz.', tikla: false },
+      { s: 'etiket:Cinsiyet', m: 'Dişi mi erkek mi, seçin. Zorunludur.', tikla: false },
+      { s: 'etiket:Doğum tarihi', m: 'Doğum tarihini seçin; kategori (buzağı, düve, inek…) buna göre kendiliğinden bulunur. Zorunludur.', tikla: false },
+      { s: 'etiket:Doğum tarihi tahmini', m: 'Satın aldığınız hayvanın tam doğum tarihini bilmiyorsanız yaklaşık tarih yazıp bunu açın.', tikla: false },
+      { s: 'etiket:Irk', m: 'Irkı seçin (Holstein, Simental…). Boş bırakılırsa "Melez" sayılır.', tikla: false },
+      { s: 'etiket:Nereden geldi', m: 'İşletmede mi doğdu, satın mı alındı? Satın alındıysa fiyat ve tarih alanları açılır.', tikla: false },
+      { s: 'etiket:Alış fiyatı', m: 'Alış fiyatını yazarsanız gelir-gidere gider olarak işlenir (isteğe bağlı).', tikla: false, varsa: true },
+      { s: 'etiket:Anne', m: 'Annesi işletmedeyse listeden seçin; soy ağacı ve doğum kayıtları buna bağlanır. Bilmiyorsanız boş bırakın.', tikla: false },
+      { s: 'etiket:Baba', m: 'Babası (boğa veya sperma adı) biliniyorsa seçin ya da yazın. İsteğe bağlıdır.', tikla: false },
+      { s: 'etiket:Amaç', m: 'Hayvanı ne için tutuyorsunuz: süt, besi veya damızlık. Bilmiyorsanız "Belirtilmedi" kalabilir.', tikla: false },
+      { s: 'etiket:Süt durumu', m: 'İnek şu an sağılıyorsa "Sağmal", kuruya ayrıldıysa "Kuru" seçin.', tikla: false, varsa: true },
+      { s: 'etiket:Fotoğraf', m: 'İsterseniz fotoğraf çekin veya seçin; hayvanı tanımak kolaylaşır. Sonra da eklenebilir.', tikla: false },
+      { s: 'etiket:Not', m: 'Hayvanla ilgili hatırlatmak istediğiniz bir şey varsa buraya yazın (isteğe bağlı).', tikla: false },
       { s: 'css:.sheet.show .form button.primary', m: 'Hepsi tamamsa "Kaydet"e basın.' },
     ]
   },
