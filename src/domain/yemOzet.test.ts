@@ -41,4 +41,14 @@ describe('Yem özetleri (Sürüm 3.40)', () => {
     expect(hareketListesi(L, 'hepsi', undefined, d(4)).length).toBe(2);
     expect(tedarikciOnerileri(L)).toEqual(['Yılmaz Yem']);
   });
+  it('fiyatı bilinmeyen yem rasyonda işaretlenir; hayvanı olmayan grup genel uyarıya girmez (Sürüm 3.50)', () => {
+    const Y2 = [...Y, { id: 'sa', ad: 'Saman', grup: 'Saman', kg: 500, ortKgFiyat: 0 } as Yem];
+    const r = rasyonOzeti(['Sağmal İnek', 'Düve'], { 'Sağmal İnek': { s: 8, sa: 3 }, 'Düve': { sa: 4 } }, { 'Sağmal İnek': 10, 'Düve': 0 }, Y2);
+    expect(r.satirlar[0].fiyatsiz).toEqual(['sa']);
+    expect(r.satirlar[0].tlBas).toBe(112);
+    expect(r.fiyatsiz).toEqual(['sa']);
+    const r2 = rasyonOzeti(['Düve'], { 'Düve': { sa: 4 } }, { 'Düve': 0 }, Y2);
+    expect(r2.satirlar[0].fiyatsiz).toEqual(['sa']); expect(r2.fiyatsiz).toEqual([]);
+  });
 });
+

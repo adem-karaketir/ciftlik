@@ -39,6 +39,8 @@ export function vadeMetni(g: Gorev, T = today()): string {
   if (fark === 0) return 'Bugün';
   if (fark === 1) return 'Yarın';
   if (fark === -1) return 'Dün';
+  // son tarihi olmayan, başlayıp yapılmamış iş (ör. yapılmamış günlük iş): kaç gündür beklediği yazar (Sürüm 3.50)
+  if (fark < -1 && g.durum === 'bekliyor') return `${-fark} gündür bekliyor`;
   if (fark > 1 && fark < 7) return d.toLocaleDateString('tr-TR', { weekday: 'long' });
   return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
 }

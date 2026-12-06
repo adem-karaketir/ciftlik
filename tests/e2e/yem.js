@@ -37,6 +37,12 @@ await t('Rasyon görünümü: tablo seçilir ve saklanır',async()=>{await p.get
   await p.locator('.ras-tablo').waitFor({state:'visible'});if(await p.locator('.ras-kutular').isVisible())throw new Error('kutular hâlâ görünüyor');
   await p.locator('.ras-tablo tr',{hasText:'Sağmal İnek'}).click();await p.getByRole('button',{name:'Rasyonu kaydet'}).waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300);
   await p.getByRole('button',{name:'Rasyon görünümü seç'}).click();await p.getByRole('menuitemradio',{name:/Otomatik/}).click();await p.locator('.ras-kutular').waitFor({state:'visible'})});
+await t('Fiyatı olmayan yem rasyona girince uyarı; alımı fiyatıyla girince uyarı kalkar (Sürüm 3.50)',async()=>{await p.getByRole('button',{name:'Düve rasyonunu düzenle'}).click();
+  await p.getByLabel('Arpa samanı',{exact:true}).fill('2');await p.getByText('Fiyatı yok: maliyete katılmaz',{exact:false}).waitFor();await p.getByRole('button',{name:'Rasyonu kaydet'}).click();await p.waitForTimeout(300);
+  await p.locator('.ras-grow',{hasText:'Düve'}).locator('.ras-fiyatsiz',{hasText:'Arpa samanı'}).waitFor();await p.getByText('Fiyatı bilinmeyen yem: Arpa samanı.').waitFor();if(S)await p.locator('.note',{hasText:'Fiyatı bilinmeyen yem'}).screenshot({path:S+'/y-fiyatsiz.png'});
+  await p.getByRole('button',{name:'Alım gir: Arpa samanı'}).click();await p.getByLabel('Balya sayısı').fill('10');await p.getByLabel('Balya fiyatı').fill('120');
+  await p.locator('.sheet.show .form button.primary').click();await p.waitForTimeout(400);
+  if(await p.getByText('Fiyatı bilinmeyen yem').count())throw new Error('uyarı kalkmadı');if(await p.locator('.ras-fiyatsiz').count())throw new Error('satır uyarısı kalkmadı')});
 await t('Hareket filtresi ve tüketim ayrıntısı',async()=>{await p.getByRole('button',{name:'Tüketim',exact:true}).click();
   const n=await p.locator('.yh-liste .grow').count();if(!n)throw new Error('tüketim yok');if(await p.locator('.yh-tek').count())throw new Error('filtre çalışmadı');
   await p.locator('.yh-liste .grow').first().click();await p.getByText('rasyon × gruptaki hayvan sayısına göre',{exact:false}).waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300);

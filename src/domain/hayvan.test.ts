@@ -15,6 +15,13 @@ describe('kategori (Bölüm 7.2, test 6)', () => {
     expect(kategori(h(426, 'E'), ref)).toBe('Tosun');
     expect(kategori(h(900, 'D', { sonDogum: addDays(ref, -50) }), ref)).toBe('İnek');
   });
+  it('doğum kaydı olmadan sağmal/kuru girilen dişi İnek sayılır; boş günü bilinmez (Sürüm 3.50)', () => {
+    expect(kategori(h(1500, 'D', { lakt: 'Sağmal' }), ref)).toBe('İnek');
+    expect(kategori(h(1500, 'D', { lakt: 'Kuru' }), ref)).toBe('İnek');
+    expect(kategori(h(1500, 'D'), ref)).toBe('Düve');
+    const u = uremeBilgi(h(1500, 'D', { lakt: 'Sağmal', ureme: { d: 'bos' } as Hayvan['ureme'] }), ref);
+    expect(u?.durum).toBe('Boş'); expect(u?.durum === 'Boş' && u.bosBilinmiyor).toBe(true);
+  });
 });
 describe('üreme (Bölüm 15)', () => {
   it('gebe 245. gün: kalan 38, kuruya çıkarma 223. gün', () => {

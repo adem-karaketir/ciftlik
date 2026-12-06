@@ -77,6 +77,7 @@ export const REHBER: RehberAdim[] = [
       { s: 'etiket:Baba', m: 'Babası (boğa veya sperma adı) biliniyorsa seçin ya da yazın. İsteğe bağlıdır.', tikla: false },
       { s: 'etiket:Amaç', m: 'Hayvanı ne için tutuyorsunuz: süt, besi veya damızlık. Bilmiyorsanız "Belirtilmedi" kalabilir.', tikla: false },
       { s: 'etiket:Süt durumu', m: 'İnek şu an sağılıyorsa "Sağmal", kuruya ayrıldıysa "Kuru" seçin.', tikla: false, varsa: true },
+      { s: 'etiket:Son doğum tarihini gireyim', m: 'Daha önce doğurmuş inekse bunu açıp son doğum tarihini (yaklaşık) girin; boş gün, laktasyon ve tohumlama zamanı buna göre hesaplanır.', tikla: false, varsa: true },
       { s: 'etiket:Fotoğraf', m: 'İsterseniz fotoğraf çekin veya seçin; hayvanı tanımak kolaylaşır. Sonra da eklenebilir.', tikla: false },
       { s: 'etiket:Not', m: 'Hayvanla ilgili hatırlatmak istediğiniz bir şey varsa buraya yazın (isteğe bağlı).', tikla: false },
       { s: 'css:.sheet.show .form button.primary', m: 'Hepsi tamamsa "Kaydet"e basın.' },

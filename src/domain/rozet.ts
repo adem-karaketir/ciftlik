@@ -20,7 +20,7 @@ export function rozetler(a: Hayvan, hepsi = false): Rozet[] {
     if (u.durum === 'Boş') {
       if (u.pencereAcik) out.push({ ton: 'warn', metin: 'Kızgınlık penceresi açık', ikon: 'flame' });
       else if (u.pencereKalan != null && u.pencereKalan <= 3) out.push({ ton: 'warn', metin: `Kızgınlık bekleniyor • ${u.pencereKalan} gün`, ikon: 'flame' });
-      if (!u.sorunlu) out.push({ ton: 'earth', metin: `Boş • ${u.bos} gün`, ikon: 'dashed' });
+      if (!u.sorunlu) out.push({ ton: 'earth', metin: u.bosBilinmiyor ? 'Boş' : `Boş • ${u.bos} gün`, ikon: 'dashed' });
     }
   }
   if (a.lakt) out.push({ ton: a.lakt === 'Sağmal' ? 'info' : 'neutral', metin: a.lakt, ikon: 'milk' });

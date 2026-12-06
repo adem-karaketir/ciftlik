@@ -21,7 +21,7 @@ export function minStokDurumu(y: Pick<Yem, 'kg' | 'minStokKg'>, gunlukKg: number
   return { tanimli: true, min, altinda: false, eksik: 0, gunSonra: gunlukKg > 0 ? Math.floor((kg - min) / gunlukKg) : undefined };
 }
 
-export interface GrupRasyon { grup: string; bas: number; kgBas: number; kgGun: number; tlBas: number; tlGun: number; kesif: number; kaba: number; kalemler: [string, number][] }
+export interface GrupRasyon { grup: string; bas: number; kgBas: number; kgGun: number; tlBas: number; tlGun: number; kesif: number; kaba: number; kalemler: [string, number][]; /** rasyonda olup fiyatı bilinmeyen yemler (maliyete 0 ₺ katılır; Sürüm 3.50) */ fiyatsiz: string[] }
 /** Her grubun rasyon toplamı, maliyeti ve kaba/kesif oranı (yaş ağırlık, verilen kg) */
 export function rasyonOzeti(gruplar: string[], rasyon: Record<string, Record<string, number>>, sayi: Record<string, number>, yemler: Yem[]) {
   const Y = new Map(yemler.map((y) => [y.id, y]));
@@ -29,17 +29,21 @@ export function rasyonOzeti(gruplar: string[], rasyon: Record<string, Record<str
     const kalemler = Object.entries(rasyon[g] ?? {}).filter(([, kg]) => kg > 0);
     const bas = sayi[g] ?? 0;
     let kgBas = 0, tlBas = 0, kesif = 0, kaba = 0;
+    const fiyatsiz: string[] = [];
     for (const [id, kg] of kalemler) {
       const y = Y.get(id);
       kgBas += kg; tlBas += kg * (y?.ortKgFiyat ?? 0);
+      if (!(y?.ortKgFiyat && y.ortKgFiyat > 0)) fiyatsiz.push(id);
       const s = y ? yemSinifi(y.grup) : 'diger';
       if (s === 'kesif') kesif += kg; else if (s === 'kaba') kaba += kg;
     }
     const oranT = kesif + kaba;
-    return { grup: g, bas, kgBas, kgGun: kgBas * bas, tlBas, tlGun: tlBas * bas, kesif: oranT ? kesif / oranT : 0, kaba: oranT ? kaba / oranT : 0, kalemler };
+    return { grup: g, bas, kgBas, kgGun: kgBas * bas, tlBas, tlGun: tlBas * bas, kesif: oranT ? kesif / oranT : 0, kaba: oranT ? kaba / oranT : 0, kalemler, fiyatsiz };
   });
   const kgGun = satirlar.reduce((t, s) => t + s.kgGun, 0), tlGun = satirlar.reduce((t, s) => t + s.tlGun, 0);
-  return { satirlar, kgGun, tlGun, tl30: tlGun * 30, bas: satirlar.reduce((t, s) => t + s.bas, 0) };
+  // yalnız o rasyonu yiyen hayvan olan gruplardaki fiyatsız yemler uyarılır
+  const fiyatsiz = [...new Set(satirlar.filter((s) => s.bas > 0).flatMap((s) => s.fiyatsiz))];
+  return { satirlar, kgGun, tlGun, tl30: tlGun * 30, bas: satirlar.reduce((t, s) => t + s.bas, 0), fiyatsiz };
 }
 
 /** Hareket listesi: filtre ve günlük tüketimlerin tek satırda toplanması */

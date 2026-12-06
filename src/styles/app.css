@@ -1336,3 +1336,7 @@ button.ha-satir:hover{background:var(--surface-2)}
 .yd-bilgi b{display:flex;align-items:center;gap:6px}
 .yd-bilgi b svg{width:18px;height:18px}
 .yd-bilgi .linkbtn{text-align:left}
+/* Rasyonda fiyatı bilinmeyen yem (Sürüm 3.50) */
+.ras-fiyatsiz{color:var(--warn);font-weight:600}
+.ras-yildiz{color:var(--warn);font-weight:800;margin-left:2px}
+.ras-fiyat-dug{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}

@@ -89,7 +89,7 @@ export function Sut() {
       {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. <button className="linkbtn" onClick={() => setSutTarih(T)}>Şimdi gir</button></Note>}
       {bekleyenler.length > 0 && (
         <Note ton="warn" icon={Syringe}>
-          <b>İlaç bekleme süresinde: </b>{bekleyenler.map((a) => `${a.isim || a.kupe} (${diffDays(T, a.bekleme!.sut)} gün)`).join(', ')}. Bu ineklerin sütü tanka katılmaz; süt girerken "İlaçlı süt" alanına yazın.
+          <b>İlaç bekleme süresinde: </b>{bekleyenler.map((a) => { const n = diffDays(T, a.bekleme!.sut); return `${a.isim || a.kupe} (${n <= 0 ? 'bugün son gün' : n + ' gün daha'})`; }).join(', ')}. Bu ineklerin sütü tanka katılmaz; süt girerken "İlaçlı süt" alanına yazın.
         </Note>
       )}
 

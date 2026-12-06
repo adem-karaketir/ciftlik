@@ -99,7 +99,9 @@ export function Panel() {
   const sonrakiAy = cap(new Date(gecen.s.getFullYear(), gecen.s.getMonth() + 1, 1).toLocaleDateString('tr-TR', { month: 'long' }));
   const kats = ['İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'].map((c) => ({ ad: c, deger: aktif.filter((a) => kategori(a) === c).length, renk: KAT_RENK[c] }));
   const inekler = aktif.map((a) => uremeBilgi(a)).filter(Boolean);
-  const uremeDilim = [{ ad: 'Boş', renk: '--warn' }, { ad: 'Tohumlandı', renk: '--info' }, { ad: 'Gebe', renk: '--ok' }].map((x) => ({ ...x, deger: inekler.filter((u) => u!.durum === x.ad).length }));
+  // Sürüm 3.50: doğum sonrası dinlenmedeki ve tohumlama yaşına gelmemiş düveler de sayılır (ortadaki sayı tüm inek + düve sayısıdır)
+  const uremeDilim = [{ ad: 'Boş', renk: '--warn' }, { ad: 'Tohumlandı', renk: '--info' }, { ad: 'Gebe', renk: '--ok' }, { ad: 'Dinlenmede', renk: '--s-other' }, { ad: 'Genç', renk: '--c-duve' }]
+    .map((x) => ({ ...x, deger: inekler.filter((u) => u!.durum === x.ad).length })).filter((x, i) => i < 3 || x.deger > 0);
   const satir = (l: string, v: number, alt?: string) => (
     <div className="krow"><span>{l}{alt && <small>{alt}</small>}</span><b className="num" style={{ color: v > 0 ? 'var(--ok)' : v < 0 ? 'var(--danger)' : 'var(--text-2)' }}>{tlSigned(v)}</b></div>
   );
@@ -181,7 +183,7 @@ export function Panel() {
           </> : <div className="hero-lbl">{veri.isletme.ad}</div>}
         </div>
         <div className="hero-stats">
-          <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className="num">{nf(dun?.total ?? 0)} L</b></button>
+          <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className="num">{dun ? nf(dun.total) + ' L' : 'Girilmedi'}</b></button>
           <button onClick={() => nav('/sut')}><span>Tank</span><b className="num">{nf(veri.tank.litre)} L</b></button>
           <button onClick={() => nav('/hayvanlar')}><span>Aktif hayvan</span><b className="num">{aktif.length}</b></button>
         </div>

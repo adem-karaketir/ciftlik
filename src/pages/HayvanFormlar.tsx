@@ -34,6 +34,9 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     baba: a?.baba ?? on?.baba ?? (a?.babaMetin ?? on?.babaMetin ? DIS : ''), babaMetin: a?.babaMetin ?? on?.babaMetin ?? '', amac: a?.amac ?? on?.amac ?? '', lakt: a?.lakt ?? '', notlar: a?.notlar ?? '', gerekce: '',
     alisFiyati: a?.alisFiyati ? String(a.alisFiyati) : '', alisTarihi: a?.alisTarihi ?? T,
   }));
+  // Sürüm 3.50: daha önce doğurmuş (sağmal/kuru) inek eklenirken son doğum tarihi doğum kaydı olarak yazılır; yoksa "Düve" sayılır ve boş gün bilinmez
+  const [sonDogumVar, setSonDogumVar] = useState(false);
+  const [sonDogum, setSonDogum] = useState<Date>(() => addDays(T, -90));
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState('');
   useEffect(() => { if (!dosya) return; const u = URL.createObjectURL(dosya); setOnizleme(u); return () => URL.revokeObjectURL(u); }, [dosya]);
@@ -66,6 +69,8 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     const alis = f.giris === 'Satın alındı' && f.alisFiyati.trim() ? sayi(f.alisFiyati) : undefined;
     if (alis !== undefined && (Number.isNaN(alis) || alis <= 0)) h.alis = 'Alış fiyatını TL olarak girin.';
     else if (alis !== undefined && f.alisTarihi > T) h.alis = 'Alış tarihi ileri bir gün olamaz.';
+    const sonDogumYaz = !a && f.cins === 'D' && !!f.lakt && sonDogumVar;
+    if (sonDogumYaz && (sonDogum > T || diffDays(f.dob, sonDogum) < 600)) h.sonDogum = sonDogum > T ? 'Son doğum tarihi ileri bir gün olamaz.' : 'Son doğum, hayvanın en az 20 aylık olduğu bir tarih olmalı.';
     if (f.dob > T) h.dob = 'Doğum tarihi ileri bir gün olamaz.';
     else if (diffDays(f.dob, T) > 25 * 365) h.dob = 'Doğum tarihi çok eski görünüyor; kontrol edin.';
     setHatalar(h);
@@ -81,7 +86,14 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     if (r.hata) { setK(false); setHatalar({ genel: r.hata }); return; }
     let fotoHata: string | null = null;
     if (dosya && r.id) { setK(true); fotoHata = await y.fotoYukle(r.id, dosya); setK(false); }
-    toast(fotoHata ? `Hayvan kaydedildi ama fotoğraf yüklenemedi: ${fotoHata}` : a ? 'Hayvan bilgileri güncellendi' : `${f.kupe.trim()} kaydedildi`);
+    if (r.id && !a && f.cins === 'D' && f.lakt && sonDogumVar) {
+      setK(true);
+      const e1 = await y.uremeEkle(r.id, { olay: 'dogum', tarih: sonDogum, notlar: 'Hayvan eklenirken girilen son doğum' });
+      const e2 = !e1 && f.lakt === 'Kuru' ? await y.uremeEkle(r.id, { olay: 'kuruya_cikarma', tarih: T, notlar: 'Hayvan eklenirken kuru olarak girildi' }) : null;
+      setK(false);
+      if (e1 || e2) fotoHata = 'son doğum kaydedilemedi (' + (e1 ?? e2) + '). Hayvanın sayfasından "Üreme kaydı" ile girebilirsiniz';
+    }
+    toast(fotoHata ? `Hayvan kaydedildi ama ${fotoHata.startsWith('son doğum') ? fotoHata : 'fotoğraf yüklenemedi: ' + fotoHata}` : a ? 'Hayvan bilgileri güncellendi' : `${f.kupe.trim()} kaydedildi`);
     kapat();
     if (r.id) tamam?.(r.id);
   };
@@ -132,6 +144,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
           <Segmented label="Laktasyon" value={f.lakt || '—'} onChange={(v) => set('lakt')(v === '—' ? '' : v)} options={[{ v: '—', l: 'Doğurmadı' }, { v: 'Sağmal', l: 'Sağmal' }, { v: 'Kuru', l: 'Kuru' }]} />
           <span className="hint">İnekte doğum kaydı girildiğinde otomatik "Sağmal" olur.</span>
         </div>}
+        {!a && f.cins === 'D' && f.lakt && <>
+          <Anahtar etiket="Son doğum tarihini gireyim" alt="Laktasyon günü, boş gün ve tohumlama zamanı buna göre hesaplanır; girilmezse doğum kaydı olmadığı için düve gibi sayılabilir" acik={sonDogumVar} onChange={setSonDogumVar} />
+          {sonDogumVar && <TarihAlani etiket="Son doğum tarihi (yaklaşık)" deger={sonDogum} onChange={setSonDogum} hata={hatalar.sonDogum} min={addDays(f.dob, 600)} />}
+        </>}
         {!a && <div className="field"><span className="lbl">Fotoğraf (isteğe bağlı)</span>
           <div className="foto-sec">
             {onizleme ? <img src={onizleme} alt="Seçilen fotoğraf" /> : <span className="foto-bos" aria-hidden><Camera /></span>}

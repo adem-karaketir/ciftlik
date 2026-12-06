@@ -25,12 +25,12 @@ import { GebelikCubuguAyrintili } from '../components/GebelikCubugu';
 import { KarlilikKarti } from '../components/KarlilikKarti';
 import type { Hayvan } from '../domain/types';
 
-const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
+const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Dinlenmede', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
 
 function filtre(L: Hayvan[], f: string) {
   switch (f) {
     case 'Sağmal': return L.filter((a) => a.lakt === 'Sağmal');
-    case 'Gebe': case 'Boş': case 'Tohumlandı': return L.filter((a) => uremeBilgi(a)?.durum === f);
+    case 'Gebe': case 'Boş': case 'Tohumlandı': case 'Dinlenmede': case 'Genç': return L.filter((a) => uremeBilgi(a)?.durum === f);
     case 'Sorunlu': return L.filter((a) => { const u = uremeBilgi(a); return u?.durum === 'Boş' && u.sorunlu; });
     case 'Buzağı': case 'İnek': case 'Düve': case 'Tosun': case 'Dana': return L.filter((a) => kategori(a) === f);
     default: return L;

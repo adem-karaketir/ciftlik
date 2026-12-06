@@ -31,12 +31,13 @@ export const isimAnahtar = (s: string) => s.trim().replace(/\s+/g, ' ').toLocale
 export const yasGun = (a: Hayvan, ref = today()) => diffDays(a.dob, ref);
 
 /** Kategori elle seçilmez; yaş, cinsiyet ve doğum geçmişinden hesaplanır (Bölüm 7.2). */
-export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'>, ref = today()): Kategori {
+export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'> & { lakt?: Hayvan['lakt'] }, ref = today()): Kategori {
   const m = diffDays(a.dob, ref) / 30.44;
   if (m < 6) return 'Buzağı';
   if (m < 12) return 'Dana';
   if (a.cins === 'E') return 'Tosun';
-  return a.sonDogum ? 'İnek' : 'Düve';
+  // Sürüm 3.50: doğum kaydı olmasa da sağmal/kuru olarak girilmiş dişi inektir (önceden "Düve" sayılıyordu)
+  return a.sonDogum || a.lakt === 'Sağmal' || a.lakt === 'Kuru' ? 'İnek' : 'Düve';
 }
 
 export const beklemeAktif = (a: Hayvan, ref = today()) => !!a.bekleme && a.bekleme.sut >= ref;
@@ -46,7 +47,7 @@ export type UremeBilgi =
   | { durum: 'Tohumlandı'; gun: number; kontrol: number; tekrar: boolean }
   | { durum: 'Dinlenmede'; kalan: number }
   | { durum: 'Genç'; kalan: number }
-  | { durum: 'Boş'; bos: number; pencereAcik: boolean; pencereKalan: number | null; sorunlu: boolean; n: number };
+  | { durum: 'Boş'; bos: number; /** doğum kaydı yok ama sağmal/kuru: boş gün bilinmez */ bosBilinmiyor?: boolean; pencereAcik: boolean; pencereKalan: number | null; sorunlu: boolean; n: number };
 
 /** Üreme durumu (Bölüm 15.2). Yalnız düve ve inekte. */
 export function uremeBilgi(a: Hayvan, ref = today(), S = UREME_AYAR): UremeBilgi | null {
@@ -74,7 +75,7 @@ export function uremeBilgi(a: Hayvan, ref = today(), S = UREME_AYAR): UremeBilgi
     pencereAcik = gecen >= 18 && (g >= 18 || g <= 3);
     pencereKalan = g >= 18 ? 0 : S.dongu - g;
   }
-  return { durum: 'Boş', bos, pencereAcik, pencereKalan, sorunlu: u.d === 'bos' && !!u.sorunlu, n: 'n' in u ? u.n : 0 };
+  return { durum: 'Boş', bos, bosBilinmiyor: !a.sonDogum && !!a.lakt, pencereAcik, pencereKalan, sorunlu: u.d === 'bos' && !!u.sorunlu, n: 'n' in u ? u.n : 0 };
 }
 
 /** Süt/yem gruplaması (Bölüm 25.5) */

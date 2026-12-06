@@ -91,7 +91,7 @@ export function Yem() {
         {yonetici && <button className="btn primary sm" onClick={() => setAlim('')}><ShoppingCart aria-hidden />Yem alımı</button>}</SayfaBanner>
 
       {uyarilar.length > 0 && <Note ton={uyarilar.some(({ t }) => !t.yok && t.seviye === 'Acil') ? 'danger' : 'warn'} icon={CircleAlert}>
-        <b>Yem azalıyor: </b>{uyarilar.map(({ y, t }) => `${y.ad} (${t.yok ? '' : nf(Math.floor(t.kalanGun))} gün)`).join(', ')}. Sipariş vermeyi unutmayın.</Note>}
+        <b>Yem azalıyor: </b>{uyarilar.map(({ y, t }) => `${y.ad} (${t.yok ? 'bitti' : nf(Math.floor(t.kalanGun)) + ' gün'})`).join(', ')}. Sipariş vermeyi unutmayın.</Note>}
       {(() => { const alt = veri.yemler.filter((y) => { const m = minStokDurumu(y, gunluk[y.id] ?? 0); return m.tanimli && m.altinda; });
         return alt.length > 0 && <Note ton="danger" icon={CircleAlert}><b>En az stoğun altında: </b>{alt.map((y) => y.ad).join(', ')}.</Note>; })()}
       {bitenler.length > 0 && <Note ton="warn" icon={Info}>{bitenler.map(({ y }) => y.ad).join(', ')} stoğu hesapta eksiye düştü. Girilmemiş alım olabilir; stoğu sayıp düzeltin.</Note>}
@@ -166,6 +166,7 @@ export function Yem() {
                 <span className="g2">{r.kalemler.length
                   ? <><b className="num">{kgS(r.kgBas)} kg/baş</b><small>{r.kalemler.map(([id, kg]) => `${ad(id)} ${kgS(kg)}`).join(' • ')}</small>
                     <small className="ras-mal num">Günde <b>{kgS(r.kgGun)} kg</b>{yonetici && r.tlBas > 0 && <> • baş başı <b>{tl(r.tlBas, 0)}</b> • grup <b>{tl(r.tlGun, 0)}/gün</b></>}</small>
+                    {yonetici && r.fiyatsiz.length > 0 && <small className="ras-fiyatsiz">Fiyatı yok: {r.fiyatsiz.map(ad).join(', ')} (maliyete katılmadı)</small>}
                     {r.kesif + r.kaba > 0 && <KabaKesif kesif={r.kesif} kaba={r.kaba} />}</>
                   : <span className="eksik">Rasyon yok{yonetici ? ' • Gir' : ''}</span>}</span>
                 <span />
@@ -179,7 +180,7 @@ export function Yem() {
             <thead><tr><th>Grup</th><th className="r">Baş</th><th className="r">kg/baş</th><th className="r">Günde kg</th>{yonetici && <><th className="r">₺/baş</th><th className="r">₺/gün</th></>}<th>Kesif / kaba</th></tr></thead>
             <tbody>{ras.satirlar.map((r) => <tr key={r.grup} className={yonetici ? 'tikla' : ''} onClick={yonetici ? () => setRasyon(r.grup as YemGrubu) : undefined}>
               <td><b>{r.grup}</b>{!r.kalemler.length && <small className="eksik"> rasyon yok</small>}</td><td className="r num">{r.bas}</td><td className="r num">{r.kalemler.length ? kgS(r.kgBas) : '—'}</td><td className="r num">{kgS(r.kgGun)}</td>
-              {yonetici && <><td className="r num">{r.tlBas ? nf(r.tlBas, 0) : '—'}</td><td className="r num"><b>{r.tlGun ? nf(r.tlGun, 0) : '—'}</b></td></>}
+              {yonetici && <><td className="r num" title={r.fiyatsiz.length ? 'Fiyatı olmayan yem var: ' + r.fiyatsiz.map(ad).join(', ') : undefined}>{r.tlBas ? nf(r.tlBas, 0) : '—'}{r.fiyatsiz.length > 0 && <span className="ras-yildiz" aria-label="fiyatı eksik">*</span>}</td><td className="r num"><b>{r.tlGun ? nf(r.tlGun, 0) : '—'}</b></td></>}
               <td>{r.kesif + r.kaba > 0 ? <KabaKesif kesif={r.kesif} kaba={r.kaba} kisa /> : <span className="muted">—</span>}</td></tr>)}
               <tr className="toplam"><td><b>Toplam</b></td><td className="r num"><b>{ras.bas}</b></td><td /><td className="r num"><b>{kgS(ras.kgGun)}</b></td>{yonetici && <><td /><td className="r num"><b>{tl(ras.tlGun, 0)}</b></td></>}<td /></tr>
             </tbody>
@@ -190,6 +191,11 @@ export function Yem() {
           <div><span>Günlük toplam yem</span><b>{kgS(ras.kgGun)} kg</b></div>
           {yonetici && ras.tlGun > 0 && <><div><span>Günlük yem maliyeti (tahmini)</span><b>{tl(ras.tlGun, 0)}</b></div><div><span>30 günlük maliyet</span><b>{tl(ras.tl30, 0)}</b></div></>}
         </div>
+        {yonetici && ras.fiyatsiz.length > 0 && <Note ton="warn" icon={CircleAlert}>
+          <b>Fiyatı bilinmeyen yem: {ras.fiyatsiz.map(ad).join(', ')}.</b> Bu yemler maliyete 0 ₺ olarak katıldı; gerçek yem maliyeti gösterilenden yüksektir.
+          Fiyat, yemin son alımından alınır: alımı fiyatıyla girin.
+          <div className="ras-fiyat-dug">{ras.fiyatsiz.map((id) => <button key={id} className="btn sm" onClick={() => setAlim(id)}><Plus aria-hidden />Alım gir: {ad(id)}</button>)}</div>
+        </Note>}
         <small className="muted">Kesif: süt, besi ve buzağı yemi. Kaba: saman, silaj, kuru ot / yonca. Oranlar verilen kg'a (yaş ağırlık) göredir; maliyet son alım fiyatlarından hesaplanır.</small>
       </Card>
       </div>
@@ -541,7 +547,8 @@ function RasyonFormu({ grup, adet, kapat }: { grup: YemGrubu; adet: number; kapa
       <div className="form">
         <span className="muted">Bir hayvanın günde yediği miktarı girin (kg). Kullanılmayan yemleri boş bırakın. Bu grupta şu an <b className="num">{adet}</b> hayvan var.</span>
         {veri.yemler.map((y, i) => (
-          <SayiAlani key={y.id} etiket={y.ad} birim="kg/baş" deger={d[y.id] ?? ''} onChange={(v) => { setD({ ...d, [y.id]: v }); setHata(''); }} otomatikOdak={i === 0} yerTutucu="" />
+          <SayiAlani key={y.id} etiket={y.ad} birim="kg/baş" deger={d[y.id] ?? ''} onChange={(v) => { setD({ ...d, [y.id]: v }); setHata(''); }} otomatikOdak={i === 0} yerTutucu=""
+            ipucu={veri.isletme.rol !== 'personel' && !(y.ortKgFiyat > 0) && (kalem[y.id] || 0) > 0 ? 'Fiyatı yok: maliyete katılmaz. Alımını fiyatıyla girince hesaplanır.' : undefined} />
         ))}
         <div className="ozet num" aria-live="polite">
           <div><span>Baş başına günlük</span><b>{kgS(basToplam)} kg</b></div>

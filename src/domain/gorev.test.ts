@@ -26,6 +26,7 @@ describe('görevler', () => {
     expect(gecikti(G({ baslangic: d(-5) }), T)).toBe(false);
     expect(vadeMetni(L[0], T)).toBe('1 gün gecikti');
     expect(vadeMetni(L[1], T)).toBe('Bugün');
+    expect(vadeMetni(G({ tekrar: 'gunluk', baslangic: new Date(T.getFullYear(), T.getMonth(), T.getDate() - 3) }), T)).toBe('3 gündür bekliyor');
     expect(vadeMetni(L[3], T)).toBe('Yarın');
   });
   it('tekrarlayan görevin sonraki tarihi bugünden sonra', () => {

@@ -80,7 +80,7 @@ export function uremeRaporu(hayvanlar: Hayvan[], A: Aralik, T = today()) {
   return {
     kizginlik, tohumlama, tohumlananHayvan: tohumlanan.size, gebe, gebeDegil, gebelikOrani: gebe + gebeDegil ? Math.round((gebe / (gebe + gebeDegil)) * 100) : null, dogum, yavruAtma,
     gebeSayisi: gebeler.length, bosSayisi: boslar.length, ortTohumlama: nler.length ? r1(nler.reduce((a, n) => a + n, 0) / nler.length) : null,
-    ortBosGun: boslar.length ? Math.round(boslar.reduce((a, x) => a + (x.u!.durum === 'Boş' ? x.u!.bos : 0), 0) / boslar.length) : null,
+    ortBosGun: (() => { const B = boslar.filter((x) => x.u!.durum === 'Boş' && !x.u!.bosBilinmiyor); return B.length ? Math.round(B.reduce((a, x) => a + (x.u!.durum === 'Boş' ? x.u!.bos : 0), 0) / B.length) : null; })(),
     sorunlu: boslar.filter((x) => x.u!.durum === 'Boş' && x.u!.sorunlu).map((x) => x.a), yaklasan,
     gecmisVar: hayvanlar.some((a) => a.olaylar?.length),
   };

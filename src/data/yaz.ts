@@ -381,7 +381,8 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
 
     async tedaviEkle(id: string, t: TedaviGirdi): Promise<string | null> {
       if (!sb) {
-        hayvanDegistir(id, (a) => yenidenTuret({ ...a, isDemo: false, tedaviler: [{ id: 'y' + Date.now(), ...t }, ...(a.tedaviler ?? [])] }));
+        // örnek hayvanın üreme özeti olaylara çevrilir; yoksa yeniden türetmede son doğum kaybolur ve inek "Düve"ye döner (Sürüm 3.50)
+        hayvanDegistir(id, (a) => yenidenTuret({ ...a, isDemo: false, olaylar: a.olaylar?.length || !a.isDemo ? a.olaylar : ozettenOlaylar(a), tedaviler: [{ id: 'y' + Date.now(), ...t }, ...(a.tedaviler ?? [])] }));
         return null;
       }
       return calistir(() => sb.from('treatments').insert({ farm_id: farm, animal_id: id, ilac: t.ilac.trim(), baslangic: isoD(t.baslangic), bitis: d(t.bitis),
