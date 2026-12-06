@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Network, Scale, Settings, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
+import { BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Library, Network, Scale, Settings, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 
@@ -14,6 +14,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],
   ['islem-gecmisi', 'İşlem geçmişi', 'Kim, ne zaman, ne yaptı (yalnız sahip)', History, 'earth', null],
   ['rapor', 'Raporlar', 'Süt, hayvan, üreme, sağlık, cari, yem • CSV', ChartColumn, '', null],
+  ['bilgi', 'Bilgi bankası', 'Kızgınlık, doğum, buzağı, mastitis, sağım, rasyon', Library, '', null],
   ['yardim', 'Yardım ve rehber', 'Nasıl yapılır, sözlük, başlangıç rehberi', CircleHelp, 'earth', null],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],
 ];

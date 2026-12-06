@@ -4,11 +4,12 @@
  */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, GraduationCap, Mail, Play, Search, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, GraduationCap, Library, Mail, Play, Search, ShieldCheck } from 'lucide-react';
 import { Card, Note } from '../components/ui';
 import { BottomSheet } from '../components/BottomSheet';
 import { rehberiBaslat } from '../components/Rehber';
 import { useTercihHam } from '../lib/tercih';
+import { sayfaBilgileri } from '../lib/bilgi';
 import { rehberOku, SOZLUK, YARDIM, yardimKonusu, type YardimKonu } from '../lib/yardim';
 import { VERI_SORUMLUSU } from '../lib/yasal';
 
@@ -31,11 +32,15 @@ function KonuSorulari({ k, acik0 }: { k: YardimKonu; acik0?: boolean }) {
 export function YardimPaneli({ open, kapat, yol }: { open: boolean; kapat: () => void; yol: string }) {
   const nav = useNavigate();
   const k = yardimKonusu(yol);
+  const B = sayfaBilgileri(yol).slice(0, 4);
   return (
     <BottomSheet open={open} title={k ? `Yardım: ${k.baslik}` : 'Yardım'} onClose={kapat}>
       <div className="form">
         {k ? <><p className="muted" style={{ margin: 0 }}>{k.ozet}</p><KonuSorulari k={k} acik0 /></> : <p style={{ margin: 0 }}>Bu sayfa için kısa yardım yok. Tüm konular ve sözlük yardım merkezinde.</p>}
+        {B.length > 0 && <div className="yd-bilgi"><b><Library aria-hidden />Bilgi bankasından</b>
+          {B.map((m) => <button key={m.id} className="linkbtn" onClick={() => { kapat(); nav('/bilgi/' + m.id); }}>{m.baslik}</button>)}</div>}
         <button className="btn block" onClick={() => { kapat(); nav('/yardim'); }}><BookOpen aria-hidden />Yardım merkezi ve sözlük</button>
+        <button className="btn block" onClick={() => { kapat(); nav('/bilgi'); }}><Library aria-hidden />Bilgi bankası</button>
         <button className="btn block" onClick={() => { kapat(); void rehberiBaslat(); }}><GraduationCap aria-hidden />Başlangıç rehberini başlat</button>
       </div>
     </BottomSheet>
@@ -58,6 +63,11 @@ export function Yardim() {
         <p style={{ marginTop: 0 }}>Uygulamanın temel işlerini (hayvan kaydı, süt, yem, üreme, aşı…) adım adım, <b>size yaptırarak</b> anlatır. İstediğiniz adıma atlayabilirsiniz.</p>
         <p className="muted" style={{ marginTop: 0 }}>{r.durum === 'bitti' ? 'Rehberi tamamladınız.' : r.durum === 'aktif' ? 'Rehber açık (ekranın altında); kaldığınız yerden devam edebilirsiniz.' : r.durum === 'atlandi' ? 'Rehberi daha önce kapattınız.' : 'Rehberi henüz başlatmadınız.'}</p>
         <button className="btn primary" onClick={() => void rehberiBaslat()}><Play aria-hidden />{r.durum === 'aktif' ? 'Baştan başlat' : 'Rehberi başlat'}</button>
+      </Card>
+
+      <Card title="Bilgi bankası" icon={Library}>
+        <p style={{ marginTop: 0 }}>Kızgınlık, doğum, ağız sütü, buzağı ishali, mastitis, ilaç bekleme süresi, sağım, rasyon, silaj… İşletmede sık gereken pratik bilgiler.</p>
+        <button className="btn" onClick={() => nav('/bilgi')}><Library aria-hidden />Bilgi bankasını aç</button>
       </Card>
 
       <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz? (ör. tohumlama, ilaçlı süt)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>

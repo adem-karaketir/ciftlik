@@ -1315,3 +1315,24 @@ button.ha-satir:hover{background:var(--surface-2)}
 .isr-el{width:22px;height:22px;color:var(--primary);vertical-align:-5px;margin-right:6px}
 .isr-alt{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .isr-ipucu{font-size:13px;text-align:center;flex:1}
+/* Bilgi bankası (Sürüm 3.48) */
+.bb-liste{display:flex;flex-direction:column}
+.bb-satir{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:var(--bw) solid var(--line);padding:12px 2px;min-height:56px;color:inherit;width:100%;font-size:16px}
+.bb-liste .bb-satir:last-child{border-bottom:0}
+.bb-satir>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bb-satir small{color:var(--text-2);font-size:14px;line-height:1.35}
+.bb-satir>svg{width:20px;height:20px;color:var(--text-2);flex:none}
+.bb-yazi{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.bb-kat{margin:0;display:flex;align-items:center;gap:6px;color:var(--text-2);font-size:14px;font-weight:600}
+.bb-kat svg{width:16px;height:16px}
+.bb-ozet{margin:0;font-size:18px;line-height:1.45;font-weight:600}
+.bb-bolum{margin:0}
+.bb-bolum h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:8px}
+.bb-bolum ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+.bb-bolum.uyari{border-color:var(--danger);background:var(--danger-soft)}
+.bb-bolum.uyari h2{color:var(--danger)}
+.bb-bolum.uyari h2 svg{width:20px;height:20px}
+.yd-bilgi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border:var(--bw) solid var(--line);border-radius:14px;background:var(--surface-2)}
+.yd-bilgi b{display:flex;align-items:center;gap:6px}
+.yd-bilgi b svg{width:18px;height:18px}
+.yd-bilgi .linkbtn{text-align:left}

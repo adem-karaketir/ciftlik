@@ -1,0 +1,25 @@
+// Bilgi bankası (deneme modu): Diğer menüsünden açılır, kategori süzgeci, arama, yazı sayfası, ilgili sayfaya geçiş, ? yardım panelinden ilgili yazılar. Kullanım: node tests/e2e/bilgi.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+const go=async u=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(400)};
+const tasma=async()=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('taşma '+w)};
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
+await t('Diğer > Bilgi bankası açılır; kategoriler ve yazılar listelenir',async()=>{await go('/diger');await p.locator('.menu button',{hasText:'Bilgi bankası'}).click();
+  await p.getByRole('heading',{name:'Bilgi bankası',level:1}).waitFor();for(const k of ['Üreme ve doğum','Buzağı','Sağlık','Süt ve sağım','Yem ve besleme'])await p.getByRole('heading',{name:k}).waitFor();
+  if(S)await p.screenshot({path:S+'/bilgi.png'});await tasma()});
+await t('Kategori süzgeci: yalnız Buzağı yazıları kalır',async()=>{await p.getByRole('button',{name:'Buzağı',exact:true}).click();await p.getByText('Ağız sütü (kolostrum)').waitFor();
+  if(await p.getByText('Mastitis (meme iltihabı)').count())throw new Error('süzülmedi');await p.getByRole('button',{name:'Tümü'}).click()});
+await t('Arama: eş anlamlı kelimeyle bulur (kolostrum, CMT), yoksa uyarı',async()=>{const q=p.getByLabel('Bilgi bankasında ara');await q.fill('kolostrum');await p.getByText('Ağız sütü (kolostrum)').waitFor();
+  await q.fill('CMT');await p.getByText('Mastitis (meme iltihabı)').waitFor();await q.fill('zzqq');await p.getByText(/için yazı bulunamadı/).waitFor();await q.fill('')});
+await t('Yazı sayfası: bölümler, acil uyarı kutusu, veteriner notu, aynı konudaki diğer yazılar',async()=>{await p.getByText('Doğum belirtileri ve doğumda yapılacaklar').click();
+  await p.getByRole('heading',{name:'Doğum belirtileri ve doğumda yapılacaklar',level:1}).waitFor();await p.locator('.bb-bolum.uyari',{hasText:'Hemen veteriner çağırın'}).waitFor();
+  await p.getByText(/veteriner muayenesinin/).first().waitFor();await p.getByRole('heading',{name:/Diğer yazılar: Üreme ve doğum/}).waitFor();if(S)await p.screenshot({path:S+'/bilgi-yazi.png',fullPage:true});await tasma()});
+await t('"Uygulamada aç" ilgili sayfaya götürür',async()=>{await p.getByRole('button',{name:/Uygulamada aç: Üreme ve doğum/}).click();await p.waitForURL('**/ureme')});
+await t('? yardım paneli: o sayfayla ilgili bilgi bankası yazıları; tıklayınca yazı açılır',async()=>{await p.getByRole('button',{name:'Bu sayfanın yardımı'}).click();
+  const d=p.getByRole('dialog');await d.getByText('Bilgi bankasından').waitFor();await d.getByRole('button',{name:'Kızgınlık belirtileri ve tohumlama zamanı'}).click();
+  await p.waitForURL('**/bilgi/kizginlik');await p.getByText(/Sabah–akşam kuralı/).waitFor()});
+await t('Bilinmeyen yazı adresinde uyarı ve geri dönüş',async()=>{await go('/bilgi/yok-boyle');await p.getByText('Bu yazı bulunamadı.').waitFor();await p.getByRole('button',{name:'Tüm yazılar'}).click();await p.getByRole('heading',{name:'Bilgi bankası',level:1}).waitFor()});
+await t('Yardım merkezinden Bilgi bankası açılır',async()=>{await go('/yardim');await p.getByRole('button',{name:'Bilgi bankasını aç'}).click();await p.waitForURL('**/bilgi')});
+console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();
