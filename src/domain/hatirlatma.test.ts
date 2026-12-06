@@ -24,6 +24,19 @@ describe('otomatik hatırlatmalar', () => {
     expect(tur(hatirlatmalar([H({ sonDogum: new Date(2025, 10, 1), ureme: { d: 'tohum', t: addDays(T, -21), n: 1 } })], [], {}, T))).toEqual(['kizginlik']);
     expect(tur(hatirlatmalar([H({ sonDogum: new Date(2025, 10, 1), ureme: { d: 'tohum', t: addDays(T, -40), n: 1 } })], [], {}, T))).toEqual(['gebelik']);
   });
+  it('doğum sonrası kontrol: doğum günü acil, 2. gün normal, 3. gün yok (Sürüm 3.51)', () => {
+    const L0 = hatirlatmalar([H({ sonDogum: T, lakt: 'Sağmal' })], [], {}, T);
+    expect(tur(L0)).toEqual(['dogumSonrasi']);
+    expect(L0[0].oncelik).toBe('acil'); expect(L0[0].aciklama).toContain('ağız sütü');
+    expect(hatirlatmalar([H({ sonDogum: addDays(T, -2), lakt: 'Sağmal' })], [], {}, T)[0].oncelik).toBe('normal');
+    expect(hatirlatmalar([H({ sonDogum: addDays(T, -3), lakt: 'Sağmal' })], [], {}, T)).toEqual([]);
+  });
+  it('geçici numaralı buzağıya küpe tak: 20 günü geçince acil; küpe girilince yok (Sürüm 3.51)', () => {
+    const L = hatirlatmalar([H({ dob: addDays(T, -5), kupeGecici: true })], [], {}, T);
+    expect(tur(L)).toEqual(['kupe']); expect(L[0].aciklama).toContain('15 gün kaldı');
+    expect(hatirlatmalar([H({ dob: addDays(T, -30), kupeGecici: true })], [], {}, T)[0].oncelik).toBe('acil');
+    expect(hatirlatmalar([H({ dob: addDays(T, -5), kupeGecici: false })], [], {}, T)).toEqual([]);
+  });
   it('sütten kesme yaşı gelen buzağı; kesilmişse yok', () => {
     expect(tur(hatirlatmalar([H({ dob: addDays(T, -56) })], [], {}, T))).toEqual(['sutten']);
     expect(hatirlatmalar([H({ dob: addDays(T, -56), sutKesildi: T })], [], {}, T)).toEqual([]);

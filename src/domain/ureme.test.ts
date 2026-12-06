@@ -19,6 +19,11 @@ describe('üreme durumunun olaylardan türetilmesi (Bölüm 15.2)', () => {
     expect(uremeTuret([O('dogum', 150), O('tohumlama', 12)], dob, ref).kayit.d).toBe('tohum');
     expect(uremeTuret([O('dogum', 150), O('tohumlama', 25), O('kizginlik', 5)], dob, ref).kayit.d).toBe('bos');
   });
+  it('aynı gün (veya ertesi gün) girilen kızgınlık tohumlamayı "tutmadı" yapmaz (Sürüm 3.51)', () => {
+    expect(uremeTuret([O('dogum', 150), O('kizginlik', 0), O('tohumlama', 0)], dob, ref).kayit.d).toBe('tohum');
+    expect(uremeTuret([O('dogum', 150), O('tohumlama', 3), O('kizginlik', 2)], dob, ref).kayit).toMatchObject({ d: 'tohum', n: 1 });
+    expect(uremeTuret([O('dogum', 150), O('tohumlama', 25), O('kizginlik', 4)], dob, ref).kayit).toMatchObject({ d: 'bos', n: 1 });
+  });
   it('gebe değil sonucu → boş (test 17)', () => {
     expect(uremeTuret([O('dogum', 150), O('tohumlama', 45), O('gebelik_kontrol', 5, 'gebe_degil')], dob, ref).kayit.d).toBe('bos');
   });

@@ -136,4 +136,9 @@ export const DEMO_KOOP: KoopHareket[] = [];
   }
 })();
 
-export const DEMO_TANK = { litre: 612, kapasite: 1500 };
+/** Tank (Sürüm 3.51): son teslimattan sonra sağılıp satılabilir sayılan süt; sabit değil */
+export const DEMO_TANK = (() => {
+  const son = DEMO_KOOP.filter((h) => h.tur === 'sut').reduce((m, h) => (h.d > m ? h.d : m), new Date(0));
+  const litre = Object.entries(DEMO_SUT).reduce((t, [k, g]) => (g && k > isoD(son) && k < isoD(T) ? t + g.sold : t), 0);
+  return { litre, kapasite: 1500 };
+})();

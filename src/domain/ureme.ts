@@ -11,6 +11,11 @@ import type { Hayvan, UremeKaydi, UremeOlay } from './types';
  *  - hiç doğum yapmamış ve tohumlama yaşına gelmemişse → Genç
  *  - aksi hâlde → Boş (son kızgınlık tarihi ve bu dönemdeki tohumlama sayısıyla); ayardaki sayıda (varsayılan 3) tutmayan tohumlama → sorunlu
  */
+/** Tohumlamadan sonra görülen kızgınlık ancak birkaç gün sonra ise "tutmadı" sayılır; aynı gün (veya ertesi gün)
+ * girilen kızgınlık, tohumlamanın yapıldığı kızgınlığın kendisidir (Sürüm 3.51). */
+const KIZGINLIK_AYNI_DONEM = 4;
+const donusKizginligi = (o: UremeOlay, t: UremeOlay) => o.olay === 'kizginlik' && diffDays(t.tarih, o.tarih) > KIZGINLIK_AYNI_DONEM;
+
 export function uremeTuret(olaylar: UremeOlay[], dob: Date, ref: Date, S = UREME_AYAR): { kayit: UremeKaydi; sonDogum?: Date; sutKesildi?: Date } {
   const sirali = [...olaylar].sort((a, b) => a.tarih.getTime() - b.tarih.getTime());
   const dogumlar = sirali.filter((o) => o.olay === 'dogum' || o.olay === 'yavru_atma');
@@ -24,14 +29,14 @@ export function uremeTuret(olaylar: UremeOlay[], dob: Date, ref: Date, S = UREME
   if (sonTohum) {
     const sonra = donem.filter((o) => o.tarih >= sonTohum.tarih && o !== sonTohum);
     const gebe = sonra.find((o) => o.olay === 'gebelik_kontrol' && o.sonuc === 'gebe');
-    const olumsuz = sonra.find((o) => (o.olay === 'gebelik_kontrol' && o.sonuc === 'gebe_degil') || o.olay === 'kizginlik');
+    const olumsuz = sonra.find((o) => (o.olay === 'gebelik_kontrol' && o.sonuc === 'gebe_degil') || donusKizginligi(o, sonTohum));
     if (gebe && !olumsuz) return { kayit: { d: 'gebe', t: sonTohum.tarih, n, baba: sonTohum.boga ?? undefined }, sonDogum, sutKesildi };
     if (!olumsuz && sonTohum.sonuc !== 'tutmadi') return { kayit: { d: 'tohum', t: sonTohum.tarih, n, baba: sonTohum.boga ?? undefined }, sonDogum, sutKesildi };
   }
   if (sonDogumOlayi && diffDays(sonDogumOlayi.tarih, ref) < S.dinlenme) return { kayit: { d: 'dinlen' }, sonDogum, sutKesildi };
   if (!sonDogum && diffDays(dob, ref) < S.tohumYasAy * 30.44 && !n) return { kayit: { d: 'genc' }, sonDogum, sutKesildi };
   const kizginliklar = donem.filter((o) => o.olay === 'kizginlik');
-  const tutmayan = tohumlar.filter((t) => t.sonuc === 'tutmadi' || donem.some((o) => o.tarih > t.tarih && (o.olay === 'kizginlik' || (o.olay === 'gebelik_kontrol' && o.sonuc === 'gebe_degil')))).length;
+  const tutmayan = tohumlar.filter((t) => t.sonuc === 'tutmadi' || donem.some((o) => donusKizginligi(o, t) || (o.tarih > t.tarih && o.olay === 'gebelik_kontrol' && o.sonuc === 'gebe_degil'))).length;
   const muayene = donem.some((o) => o.olay === 'veteriner_muayene' && (!sonTohum || o.tarih > sonTohum.tarih));
   return { kayit: { d: 'bos', kizginlik: kizginliklar[kizginliklar.length - 1]?.tarih, n, sorunlu: tutmayan >= S.sorunluEsik && !muayene }, sonDogum, sutKesildi };
 }

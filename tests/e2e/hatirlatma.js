@@ -15,6 +15,8 @@ await t('Hatırlatmayı görev olarak ver → listeden kalkar',async()=>{await p
   await d.getByLabel('Kime').selectOption({label:'Hasan Çoban (örnek)'});await p.screenshot({path:S+'/h-form.png'});await d.getByRole('button',{name:'Görevi ver'}).click();
   await p.getByText(/kişisine verildi/).waitFor();if(await p.locator('.hatirlatma',{hasText:'Papatya'}).count())throw new Error('hatırlatma kalkmadı');
   await p.getByRole('button',{name:`Hatırlatmalar: ${n-1}`}).waitFor();await p.getByRole('button',{name:/^Bu hafta/}).click();await p.locator('.gorev',{hasText:'Doğuma hazırlık'}).waitFor()});
+await t('Küpesi takılmamış buzağı: Küpe tak hatırlatması (20 gün geçti, acil) (Sürüm 3.51)',async()=>{const h=p.locator('.hatirlatma',{hasText:'Küpe tak: GEÇİCİ-22 (Badem)'});await h.waitFor();
+  await h.getByText(/küpe süresi \(20 gün\) geçti/).waitFor()});
 await t('Hatırlatmaya dokununca hayvan sayfası',async()=>{await p.locator('.hatirlatma',{hasText:'Gebelik kontrolü'}).locator('.gorev-govde').click();await p.waitForURL('**/hayvanlar/**');
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

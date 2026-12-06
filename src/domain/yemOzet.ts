@@ -1,5 +1,20 @@
 import { isoD } from '../lib/format';
-import type { Yem, YemHareket } from './types';
+import type { Hayvan, Yem, YemHareket } from './types';
+import { yemGrubu, type YemGrubu } from './hayvan';
+
+export const GRUPLAR: YemGrubu[] = ['Sağmal İnek', 'Kuru İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'];
+
+/** Gruplardaki aktif hayvan sayısı ve her yemin günlük tüketimi (rasyon × hayvan sayısı) */
+export function grupTuketimi(hayvanlar: Hayvan[], rasyon: Record<string, Record<string, number>>) {
+  const sayi = Object.fromEntries(GRUPLAR.map((g) => [g, 0])) as Record<YemGrubu, number>;
+  hayvanlar.filter((a) => a.yasam === 'Aktif').forEach((a) => { sayi[yemGrubu(a)]++; });
+  const gunluk: Record<string, number> = {};
+  Object.entries(rasyon).forEach(([g, kalem]) => {
+    const n = sayi[g as YemGrubu] ?? 0;
+    Object.entries(kalem).forEach(([id, kg]) => { gunluk[id] = (gunluk[id] ?? 0) + kg * n; });
+  });
+  return { sayi, gunluk };
+}
 
 /**
  * Yem sayfası özetleri (Sürüm 3.40): en az stok sınırı, rasyonda grup toplamları ve maliyet,

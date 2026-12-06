@@ -64,4 +64,12 @@ await t('Fiyat gir (FAB)',async()=>{await p.goto('http://localhost:5199/');await
 await p.screenshot({path:S+'/y5.png',fullPage:true});
 await t('Panel ticker → fiyat',async()=>{await p.goto('http://localhost:5199/');await p.getByRole('button',{name:'Süt fiyat geçmişi'}).click();await p.waitForURL(/fiyat/)});
 await p.setViewportSize({width:1400,height:900});await p.goto('http://localhost:5199/yem');await p.waitForTimeout(500);await p.screenshot({path:S+'/y6.png'});
+await t('Örnek veride gün geçince yem stoğu rasyona göre azalır; tank son teslimattan beri sağılan süt (Sürüm 3.51)',async()=>{
+  const q=await b.newPage({viewport:{width:390,height:844}});await q.clock.setFixedTime(new Date(2026,11,6,9));
+  await q.goto('http://localhost:5199/');await q.getByText('Örnek verilerle incele').click();await q.waitForTimeout(600);
+  const tank=await q.evaluate(()=>document.body.innerText);if(/612 L/.test(tank))throw new Error('tank hâlâ sabit 612 L');
+  await q.goto('http://localhost:5199/yem');const st=async()=>await q.locator('.grow',{hasText:'Süt yemi 19 HP'}).first().locator('.g2 b').innerText();
+  const once=await st();if(!once.includes('1.200'))throw new Error(once);
+  await q.clock.setFixedTime(new Date(2026,11,7,9));await q.evaluate(()=>window.dispatchEvent(new Event('focus')));await q.waitForTimeout(500);
+  const sonra=await st();const n=(x)=>Number(x.split(' kg')[0].replace(/\./g,'').replace(',','.'));if(!(n(sonra)<n(once)&&n(sonra)>1000))throw new Error(once+' → '+sonra);await q.close()});
 console.log(`${ok} geçti, ${fail} kaldı`, hatalar.length?'HATALAR: '+hatalar.join(' | '):'');await b.close()})();

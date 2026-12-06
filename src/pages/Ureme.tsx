@@ -211,7 +211,11 @@ function TopluUremeFormu({ olay0, ids0, kapat }: { olay0: 'kizginlik' | 'tohumla
   const [maliyet, setMaliyet] = useState('');
   const L = useMemo(() => uremeListeleri(veri.hayvanlar, T), [veri.hayvanlar, T]);
   // Gebe hayvanlar listede yok; genç düveler tohumlanmaz
-  const aday = L.tumu.filter((x) => x.u.durum !== 'Gebe' && (olay === 'kizginlik' || x.u.durum !== 'Genç')).map((x) => x.a);
+  // Sıra (Sürüm 3.51): kızgınlık döneminde olan boşlar, diğer boşlar, sorunlular; sonra tohumlanmış/dinlenmedeki hayvanlar
+  const sira = (u: (typeof L.tumu)[number]['u']) => u.durum === 'Boş' ? (u.sorunlu ? 2 : u.pencereAcik ? 0 : 1)
+    : u.durum === 'Tohumlandı' ? (u.tekrar ? 3 : 5) : u.durum === 'Dinlenmede' ? 4 : 6;
+  const aday = L.tumu.filter((x) => x.u.durum !== 'Gebe' && (olay === 'kizginlik' || x.u.durum !== 'Genç'))
+    .map((x, i) => ({ ...x, i })).sort((p, q) => sira(p.u) - sira(q.u) || (p.u.durum === 'Boş' && q.u.durum === 'Boş' ? q.u.bos - p.u.bos : 0) || p.i - q.i).map((x) => x.a);
   const durum = new Map(L.tumu.map((x) => [x.a.id, x.u]));
   const bogalar = useMemo(() => {
     const S = new Set<string>();
@@ -259,7 +263,7 @@ function TopluUremeFormu({ olay0, ids0, kapat }: { olay0: 'kizginlik' | 'tohumla
           hizli={[{ ad: 'Kızgınlık döneminde', ids: izlenecek }, ...(olay === 'tohumlama' ? [{ ad: 'Tüm boşlar', ids: L.bos.map((x) => x.a.id) }] : [])]}
           ek={(a) => { const u = durum.get(a.id); if (!u) return null;
             return u.durum === 'Boş' ? <Badge ton={u.sorunlu ? 'danger' : u.pencereAcik ? 'warn' : 'neutral'}>{u.sorunlu ? 'Sorunlu' : olay === 'tohumlama' ? `${u.n + 1}. tohumlama` : u.pencereAcik ? 'Dönemde' : 'Boş'}</Badge>
-              : u.durum === 'Tohumlandı' ? <Badge ton="info">{u.gun}. gün</Badge> : <Badge>{u.durum}</Badge>; }} />
+              : u.durum === 'Tohumlandı' ? <Badge ton="info">{`Tohumlu • ${u.gun}. gün`}</Badge> : <Badge>{u.durum}</Badge>; }} />
         <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} />
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : `${secili.length} ${olay === 'kizginlik' ? 'kızgınlık' : 'tohumlama'} kaydet`}</button>

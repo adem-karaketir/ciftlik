@@ -9,7 +9,7 @@ import { ertelemeBitisi } from './dogum';
 import { stokTahmini } from './stok';
 import { addDays, diffDays, nf, today } from '../lib/format';
 
-export type HatirlatmaTur = 'dogum' | 'kuru' | 'gebelik' | 'kizginlik' | 'sorunlu' | 'sutten' | 'bekleme' | 'yem' | 'asi';
+export type HatirlatmaTur = 'dogum' | 'kuru' | 'gebelik' | 'kizginlik' | 'sorunlu' | 'sutten' | 'bekleme' | 'yem' | 'asi' | 'dogumSonrasi' | 'kupe';
 export interface Hatirlatma {
   anahtar: string;
   tur: HatirlatmaTur;
@@ -50,6 +50,22 @@ export function hatirlatmalar(hayvanlar: Hayvan[], yemler: Yem[], gunlukYem: Rec
         baslik: `Veteriner kontrolü: ${etiket(a)}`, aciklama: `${u.n} tohumlamada gebe kalmadı (sorunlu). Veteriner muayenesi önerilir.` });
       else if (u.pencereAcik) ekle({ anahtar: `kizginlik:${a.id}`, tur: 'kizginlik', hayvanId: a.id, vade: T, oncelik: 'normal',
         baslik: `Kızgınlık takibi: ${etiket(a)}`, aciklama: 'Beklenen kızgınlık dönemi. Belirti görülürse tohumlama için kaydedin.' });
+    }
+    // Doğum sonrası ilk 3 gün kontrolü (Sürüm 3.51)
+    if (a.sonDogum) {
+      const g = diffDays(a.sonDogum, T);
+      if (g >= 0 && g <= 2) ekle({ anahtar: `dogumSonrasi:${a.id}:${a.sonDogum.toDateString()}`, tur: 'dogumSonrasi', hayvanId: a.id, vade: T, oncelik: g === 0 ? 'acil' : 'normal',
+        baslik: `Doğum sonrası kontrol: ${etiket(a)}`, aciklama: g === 0
+          ? 'Bugün doğurdu. Buzağıya ilk 2 saatte ağız sütü verildi mi? Eş 12–24 saatte atılmalı; titreme, yatıp kalkamama (süt humması) olursa veterineri arayın.'
+          : `Doğumun ${g}. günü. Eş atıldı mı, iştahı ve ateşi normal mi? Süt humması ve ketozis belirtilerine dikkat (Bilgi bankası: Doğum sonrası sorunlar).` });
+    }
+    // Küpe takılmamış buzağı: doğumdan sonra 20 gün içinde küpe ve bildirim (Sürüm 3.51)
+    if (a.kupeGecici) {
+      const yas = diffDays(a.dob, T);
+      if (yas >= 0 && yas <= 180) ekle({ anahtar: `kupe:${a.id}`, tur: 'kupe', hayvanId: a.id, vade: addDays(a.dob, 20), oncelik: yas > 20 ? 'acil' : 'normal',
+        baslik: `Küpe tak: ${etiket(a)}`, aciklama: yas > 20
+          ? `${yas} günlük, küpe süresi (20 gün) geçti. Küpeyi takıp bildirimini yapın; hayvanın sayfasında Düzenle'ye basıp küpe numarasını girin (geçici numara kendiliğinden kalkar).`
+          : `${yas} günlük. Doğumdan sonra 20 gün içinde küpe takılıp bildirilmeli (${20 - yas} gün kaldı). Takınca hayvanın sayfasında Düzenle'ye basıp küpe numarasını girin.` });
     }
     // Buzağı sütten kesme (Bölüm 15.9)
     if ((k === 'Buzağı' || k === 'Dana') && !a.sutKesildi) {

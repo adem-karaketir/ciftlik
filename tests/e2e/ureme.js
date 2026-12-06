@@ -25,6 +25,10 @@ await t('Toplu kızgınlık: Zeytin seçilir, belirti, ardından tohumlama sorul
   await d.getByRole('button',{name:'Berrak akıntı'}).click();await d.getByRole('button',{name:'1 kızgınlık kaydet'}).click();
   await p.getByText('1 hayvana kızgınlık kaydedildi').waitFor();await d.getByText(/Kızgınlık kaydedildi\. Bu hayvanları tohumladıysanız/).waitFor();
   await d.getByRole('button',{name:'1 tohumlama kaydet'}).waitFor();await d.getByRole('button',{name:'Tohumlamadım, kapat'}).click();await d.waitFor({state:'detached'})});
+await t('Toplu tohumlama listesinde önce boş inekler, tohumlanmışlar sonra (Sürüm 3.51)',async()=>{await p.getByRole('button',{name:'Kızgınlık gir'}).click();await d.waitFor();
+  await d.getByRole('button',{name:'Tohumlama',exact:true}).click();const ek=await d.locator('.hsec-liste .hsec-satir:not(.hsec-hepsi)').allInnerTexts();
+  const i=ek.findIndex((x)=>/Tohumlu •/.test(x)),j=ek.map((x)=>/tohumlama|Sorunlu|Dönemde|Boş/.test(x)&&!/Tohumlu •/.test(x)).lastIndexOf(true);
+  if(i<0||j<0||j>i)throw new Error('sıra yanlış: '+ek.map((x)=>x.replace(/\s+/g,' ')).join(' | '));await d.getByRole('button',{name:'Vazgeç'}).click().catch(()=>p.keyboard.press('Escape'));await d.waitFor({state:'detached'})});
 await t('Boğa (doğal): işletmedeki tosun listeden seçilir, dışarıdan gelen için Diğer → ad yazılır; kayıtta tosun görünür',async()=>{await p.getByRole('button',{name:'Kızgınlık gir'}).click();await d.waitFor();
   await d.getByRole('button',{name:'Tohumlama',exact:true}).click();await d.getByRole('button',{name:'Boğa (doğal aşım)'}).click();
   const sel=d.locator('#boga');const n=await sel.locator('optgroup[label="İşletmedeki tosunlar"] option').count();if(n<1)throw new Error('tosun yok');

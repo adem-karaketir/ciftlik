@@ -4,9 +4,9 @@ import { Check, ChevronRight, CircleAlert, ClipboardCheck, History, Info, Packag
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import type { Veri } from '../data/kaynak';
-import { yemGrubu, type YemGrubu } from '../domain/hayvan';
+import type { YemGrubu } from '../domain/hayvan';
 import { stokTahmini, type Seviye } from '../domain/stok';
-import { hareketListesi, minStokDurumu, rasyonOzeti, SAYIM_NEDEN, tedarikciOnerileri, type HareketFiltre, type HareketSatiri, type MinDurum } from '../domain/yemOzet';
+import { GRUPLAR, grupTuketimi, hareketListesi, minStokDurumu, rasyonOzeti, SAYIM_NEDEN, tedarikciOnerileri, type HareketFiltre, type HareketSatiri, type MinDurum } from '../domain/yemOzet';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { GorunumSecici } from '../components/GorunumSecici';
 import { fiyatTarihte } from '../domain/fiyat';
@@ -17,7 +17,7 @@ import { Badge, Card, EmptyState, Note, Segmented, type Ton } from '../component
 import { SayfaBanner } from '../components/Foto';
 import type { FiyatKod, Yem as YemT, YemHareket } from '../domain/types';
 
-export const GRUPLAR: YemGrubu[] = ['Sağmal İnek', 'Kuru İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'];
+export { GRUPLAR };
 /** Yem türleri (Sürüm 3.39: kaba yem saman, silaj ve kuru ot olarak ayrıldı; eski "Kaba yem" kayıtları "Diğer kaba yem" olarak sürer) */
 const YEM_GRUPLARI: { v: string; l: string; paket?: 'torba' | 'balya' | 'dokme' }[] = [
   { v: 'Süt yemi', l: 'Süt yemi' }, { v: 'Besi yemi', l: 'Besi yemi' }, { v: 'Buzağı yemi', l: 'Buzağı yemi' },
@@ -36,16 +36,7 @@ const kgTorba = (kg: number, y: Pick<YemT, 'torbaKg' | 'balyaKg'>) =>
   `${kgS(kg)} kg` + (y.torbaKg ? ` (${nf(kg / y.torbaKg, kg / y.torbaKg < 10 && kg % y.torbaKg ? 1 : 0)} torba)` : y.balyaKg ? ` (${nf(kg / y.balyaKg)} balya)` : '');
 
 /** Gruplardaki aktif hayvan sayısı ve her yemin günlük tüketimi (rasyon × hayvan sayısı) */
-export function yemHesap(veri: Veri) {
-  const sayi = Object.fromEntries(GRUPLAR.map((g) => [g, 0])) as Record<YemGrubu, number>;
-  veri.hayvanlar.filter((a) => a.yasam === 'Aktif').forEach((a) => { sayi[yemGrubu(a)]++; });
-  const gunluk: Record<string, number> = {};
-  Object.entries(veri.rasyon).forEach(([g, kalem]) => {
-    const n = sayi[g as YemGrubu] ?? 0;
-    Object.entries(kalem).forEach(([id, kg]) => { gunluk[id] = (gunluk[id] ?? 0) + kg * n; });
-  });
-  return { sayi, gunluk };
-}
+export const yemHesap = (veri: Veri) => grupTuketimi(veri.hayvanlar, veri.rasyon);
 
 export function Yem() {
   const { veri } = useVeri();

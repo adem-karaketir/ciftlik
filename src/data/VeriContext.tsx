@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { RefreshCw, TriangleAlert, UserX } from 'lucide-react';
-import { demoVeri, supabaseVeri, UyelikYok, YetkiHatasi, type Veri } from './kaynak';
+import { demoGunIlerle, demoVeri, supabaseVeri, UyelikYok, YetkiHatasi, type Veri } from './kaynak';
 import { IsletmeKur } from '../pages/Kurulum';
 import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { yazici, type Yazici } from './yaz';
-import { isoD, today } from '../lib/format';
+import { diffDays, isoD, today } from '../lib/format';
 import { ukonGuncelle } from '../lib/ukon';
 
 /** Uygulamaya bu kadar süre sonra dönülünce veriler sessizce tazelenir (başka kullanıcıların kayıtları da gelir) */
@@ -43,8 +43,10 @@ export function VeriProvider({ children }: { children: ReactNode }) {
       const gun = isoD(today());
       const gunDegisti = gun !== yuklenen.current.gun;
       if (!gunDegisti && !(donus && Date.now() - yuklenen.current.zaman > TAZELE_MS)) return;
+      const onceki = yuklenen.current.gun;
       yuklenen.current = { gun, zaman: Date.now() };
-      if (!supabase) { setVeri((v) => (v ? { ...v } : v)); return; }
+      // Örnek veride gün geçince yem stoğu rasyona göre düşer (sunucudaki günlük tüketim işinin karşılığı, Sürüm 3.51)
+      if (!supabase) { const n = gunDegisti ? Math.max(0, diffDays(new Date(onceki + 'T00:00:00'), new Date(gun + 'T00:00:00'))) : 0; setVeri((v) => (v ? demoGunIlerle(v, n) : v)); return; }
       supabaseVeri().then((v) => setVeri(v), () => undefined);
     };
     const donus = () => kontrol(true);

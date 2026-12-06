@@ -1,6 +1,7 @@
 /**
  * Veri kaynakları: örnek veri (deneme modu) veya Supabase. Ekranlar yalnız `Veri` biçimini bilir.
  */
+import { grupTuketimi } from '../domain/yemOzet';
 import { DEMO_FIYAT, DEMO_HAYVANLAR, DEMO_KOOP, DEMO_RASYON, DEMO_SUT, DEMO_TANK, DEMO_YEMLER, KG_L } from './demo';
 import { cowArt, IRK_DESEN } from './cowArt';
 import { supabase } from '../lib/supabase';
@@ -85,6 +86,13 @@ export function demoVeri(isletmeAdi: string): Veri {
     konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true, ureme: uremeAyarUygula({}) } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
     koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
     gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true, gelirGider: demoGelirGider(), ggEki: true };
+}
+
+/** Örnek veride gün ilerleyince: her yemden rasyon × grup sayısı × gün kadar düşülür (stok 0'ın altına inmez) */
+export function demoGunIlerle(v: Veri, gun: number): Veri {
+  if (gun <= 0) return { ...v };
+  const { gunluk } = grupTuketimi(v.hayvanlar, v.rasyon);
+  return { ...v, yemler: v.yemler.map((y) => (gunluk[y.id] ? { ...y, kg: Math.max(0, Math.round((y.kg - gunluk[y.id] * gun) * 10) / 10) } : y)) };
 }
 
 /** Örnek aşı listesi ve kayıtları: şap 6 ay önce (yaklaşan/geciken görünsün), LSD 2 ay önce */

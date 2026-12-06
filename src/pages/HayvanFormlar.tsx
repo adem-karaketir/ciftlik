@@ -101,9 +101,9 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   return (
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
       <div className="form">
-        <MetinAlani etiket="Küpe no" buyukHarf deger={f.kupe} onChange={set('kupe')} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
+        <MetinAlani etiket="Küpe no" buyukHarf deger={f.kupe} onChange={(v) => setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici })} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
         <Anahtar etiket="Geçici numara (küpe henüz takılmadı)" acik={f.kupeGecici} onChange={set('kupeGecici')} />
-        {kupeDegisti && <MetinAlani etiket="Küpe değişikliğinin nedeni" deger={f.gerekce} onChange={set('gerekce')} yerTutucu="Küpe düştü, yenisi takıldı" ipucu="Eski numara küpe geçmişinde saklanır." />}
+        {kupeDegisti && <MetinAlani etiket="Küpe değişikliğinin nedeni" deger={f.gerekce} onChange={set('gerekce')} yerTutucu={a?.kupeGecici ? 'Kalıcı küpe takıldı' : 'Küpe düştü, yenisi takıldı'} ipucu="Eski numara küpe geçmişinde saklanır." />}
         <MetinAlani etiket="İsim (isteğe bağlı)" deger={f.isim} onChange={set('isim')} hata={isimUyari} yerTutucu="Sarıkız" />
         <div className="field"><span className="lbl">Cinsiyet</span>
           <Segmented big label="Cinsiyet" value={f.cins} onChange={(v) => setF({ ...f, cins: v, lakt: v === 'E' ? '' : f.lakt, amac: '' })} options={[{ v: 'D', l: 'Dişi' }, { v: 'E', l: 'Erkek' }]} />

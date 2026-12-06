@@ -17,7 +17,10 @@ await t('Süt ekle listesi sağım sırasıyla gelir; "Sırayı değiştir" aç�
   const s=await d.locator('.isut-satir .isut-ad b').allInnerTexts();if(s[0]!=='TR34 0015'||s[2]!=='TR34 0002')throw new Error(s.slice(0,4).join(','));
   await d.getByRole('button',{name:'Sırayı değiştir'}).click();await d.getByRole('heading',{name:'Sağım sırası'}).waitFor();await p.keyboard.press('Escape')});
 await t('Tank sayımında ölçüm/tank farkı ve uyarı',async()=>{await p.getByRole('button',{name:/Tankı say/}).first().click();await d.waitFor();
-  const h=parseFloat((await d.locator('.ozet b').first().innerText()).replace(/\./g,'').replace(',','.'));
+  let h=parseFloat((await d.locator('.ozet b').first().innerText()).replace(/\./g,'').replace(',','.'));
+  // örnek tank dün teslimat yapıldıysa boştur (Sürüm 3.51): önce 300 L sayılır
+  if(h<40){await d.getByLabel('Tankta şu an kaç litre süt var?').fill('300');await d.getByRole('button',{name:/Kaydet/}).last().click();await d.waitFor({state:'detached'});
+    await p.getByRole('button',{name:/Tankı say/}).first().click();await d.waitFor();h=parseFloat((await d.locator('.ozet b').first().innerText()).replace(/\./g,'').replace(',','.'));}
   await d.getByLabel('Tankta şu an kaç litre süt var?').fill(String(Math.round(h-40)));
   await d.getByText('Ölçüm/tank farkı').waitFor();await d.locator('.fark.eksi').getByText(/−40/).waitFor();await d.getByText(/Fark hiçbir ineğe dağıtılmaz/).waitFor();
   await d.screenshot({path:S+'/tank-fark.png'});await p.keyboard.press('Escape')});
