@@ -16,5 +16,6 @@ node tests/e2e/gecmis.js /tmp/e2e    # ertesi gün yaş/gebelik günü ilerler (
 node tests/e2e/ayar.js /tmp/e2e    # gelişmiş ayarlar: görev aç/kapa, iş bitince fotoğraf (isteğe bağlı/zorunlu), süt takip yöntemi (5 test)
 node tests/e2e/ukon.js /tmp/e2e    # UKON dana bıçak fiyatının otomatik alınması (/api/ukon taklit edilir), bölgenin konumdan gelmesi (4 test)
 node tests/e2e/edevlet.js /tmp/e2e  # Hayvan ekle > e-Devlet'ten doldur: sorgu sayfası, yapıştırma, ırk/cinsiyet, aşıların kaydı, uyarılar (6 test)
+node tests/e2e/kupefoto.js /tmp/e2e  # Küpeyi fotoğrafla oku: çizilmiş küpe resimleri telefonda okunur (Tesseract), numarasız resimde uyarı (4 test)
 ```
 İkinci argüman ekran görüntülerinin yazılacağı klasördür. Playwright'ın kurulu olması gerekir. Proje `"type": "module"` olduğundan dosyalar CommonJS'tir: gerekirse `.cjs` uzantısıyla başka klasöre kopyalanıp çalıştırılır.

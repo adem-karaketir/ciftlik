@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Küpe okuma (OCR) dosyaları: derlemede node_modules'tan kopyalanır
+public/ocr

@@ -12,6 +12,7 @@ import { soyKontrol, tohumlamaBabasi } from '../domain/soy';
 import { BogaSecici } from '../components/BogaSecici';
 import { IRKLAR_LISTE } from '../domain/irk';
 import { EdevletDoldur } from '../components/EdevletDoldur';
+import { KupeFotoDugmesi } from '../components/KupeFoto';
 import { asiAdi, asiTuruBul, type EdevletHayvan } from '../domain/edevlet';
 import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
@@ -131,6 +132,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
       <div className="form">
         <MetinAlani etiket="Küpe no" buyukHarf deger={f.kupe} onChange={(v) => setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici })} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
+        {!a && <KupeFotoDugmesi okundu={(kupe) => { setF((p) => ({ ...p, kupe, kupeGecici: false })); setEdAcik(true); }} />}
         {!a && !edAcik && <button type="button" className="btn block" onClick={() => setEdAcik(true)}><Landmark aria-hidden />e-Devlet'ten doldur</button>}
         {!a && edAcik && <EdevletDoldur kupe={f.kupe} uygula={(r) => { edUygula(r); setEdAcik(false); }} kapat={() => setEdAcik(false)} />}
         {!a && ed && <Note icon={Check}>
