@@ -1303,3 +1303,15 @@ button.ha-satir:hover{background:var(--surface-2)}
 /* dar telefonda üst çubuk: 4 simge (yardım, ara, zil, profil) çiftlik adını ezmesin (Sürüm 3.44) */
 @media (max-width:440px){.topbar{gap:6px;padding-left:12px;padding-right:10px}.topbar .icon-btn{width:42px;height:42px;border-radius:12px}.topbar .farm{gap:8px}.topbar .farm-logo{width:34px;height:34px}.topbar .farm-logo img{width:34px;height:34px}.topbar .farm-name{font-size:16px}}
 @media (max-width:370px){.topbar .farm-logo{display:none}}
+/* "Bana göster" işaretçisi (Sürüm 3.45) */
+.isr-halka{position:fixed;z-index:58;border-radius:16px;pointer-events:none;box-shadow:0 0 0 4px var(--primary),0 0 0 9999px rgba(10,20,12,.55);transition:left .2s,top .2s,width .2s,height .2s}
+.isr-halka.bas::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:3px solid var(--primary);animation:isrNabiz 1.3s ease-out infinite}
+@keyframes isrNabiz{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.isr-halka.bas::after{animation:none}.isr-halka{transition:none}}
+.isr-perde{position:fixed;inset:0;z-index:58;background:rgba(10,20,12,.55);pointer-events:none}
+.isr-balon{position:fixed;z-index:61;background:var(--surface);color:var(--text);border-radius:18px;padding:10px 12px 12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.35);border:var(--bw) solid var(--line-strong)}
+.isr-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.isr-balon p{margin:2px 0 10px;font-size:17px;font-weight:600;line-height:1.4}
+.isr-el{width:22px;height:22px;color:var(--primary);vertical-align:-5px;margin-right:6px}
+.isr-alt{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.isr-ipucu{font-size:13px;text-align:center;flex:1}

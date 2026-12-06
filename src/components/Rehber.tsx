@@ -5,12 +5,13 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, GraduationCap, ListChecks, PartyPopper, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, GraduationCap, ListChecks, MousePointerClick, PartyPopper, Play, X } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import { useApp } from '../state/AppContext';
 import { tercihYaz, useTercihHam, useTercihHazir } from '../lib/tercih';
 import { rehberAdimlari, rehberOku, rehberYazim, say, type Sayim } from '../lib/yardim';
 import { BottomSheet } from './BottomSheet';
+import { Isaretci } from './Isaretci';
 
 /** Ayarlar ve Yardım'dan rehberi baştan başlatır */
 export const rehberiBaslat = () => tercihYaz('rehber', rehberYazim(0, []));
@@ -25,6 +26,7 @@ export function Rehber() {
   const [kucuk, setKucuk] = useState(false);
   const [liste, setListe] = useState(false);
   const [kapatSor, setKapatSor] = useState(false);
+  const [gosteriyor, setGosteriyor] = useState(false);
   const bas = useRef<{ id: string; s: Sayim } | null>(null);
 
   const son = d.adim >= L.length; // "Tamamlandı" ekranı
@@ -48,7 +50,7 @@ export function Rehber() {
         <div className="form rh-hos">
           <div className="rh-ikon"><GraduationCap aria-hidden /></div>
           <p style={{ margin: 0 }}><b>Uygulamayı birlikte öğrenelim.</b> Başlangıç rehberi {L.length} kısa adımda en çok kullanılan işleri <b>size yaptırarak</b> gösterir: hayvan kaydı, süt girişi, üreme, aşı…</p>
-          <p className="muted" style={{ margin: 0 }}>Yaklaşık 5–10 dakika sürer. İstediğiniz adımı atlayabilir, sonra devam edebilirsiniz.</p>
+          <p className="muted" style={{ margin: 0 }}>"Bana göster" dediğinizde basmanız gereken yer ekranda parlayarak işaretlenir. Yaklaşık 5–10 dakika sürer. İstediğiniz adımı atlayabilir, sonra devam edebilirsiniz.</p>
           <button className="btn block primary" onClick={() => void rehberiBaslat()}><Play aria-hidden />Rehberi başlat</button>
           <button className="btn block" onClick={() => { void tercihYaz('rehber', 'atlandi'); app.toast('Rehberi istediğiniz zaman Ayarlar > Yardım ve rehber\'den başlatabilirsiniz'); }}>Şimdi değil</button>
         </div>
@@ -60,6 +62,11 @@ export function Rehber() {
   const git = (i: number) => { setListe(false); setKucuk(false); void tercihYaz('rehber', rehberYazim(Math.max(0, Math.min(L.length, i)), d.yapilan)); };
   const bitir = () => { void tercihYaz('rehber', 'bitti'); app.toast('Rehber tamamlandı. Yardım her zaman ? simgesinde.'); };
   const yuzde = Math.round((Math.min(d.adim, L.length) / L.length) * 100);
+
+  if (gosteriyor && A?.goster) {
+    return <Isaretci key={A.id} isaretler={A.goster} baslik={A.baslik} kapat={() => { setGosteriyor(false); setKucuk(false); }}
+      bitti={() => { setGosteriyor(false); setKucuk(false); }} />;
+  }
 
   if (kucuk) {
     return (
@@ -95,7 +102,8 @@ export function Rehber() {
             <h2>{A.baslik} {yapildi && <span className="rh-tamam"><Check aria-hidden />Yapıldı</span>}</h2>
             <p className="muted">{A.ozet}</p>
             <ol className="rh-adimlar">{A.adimlar.map((x) => <li key={x}>{x}</li>)}</ol>
-            {A.dene && <button className={'btn block' + (yapildi ? '' : ' primary')} onClick={() => { nav(A.dene!.to); setKucuk(true); }}><Play aria-hidden />Şimdi dene: {A.dene.etiket}</button>}
+            {A.goster && <button className={'btn block' + (yapildi ? '' : ' primary')} onClick={() => setGosteriyor(true)}><MousePointerClick aria-hidden />Bana göster: nereye basılır?</button>}
+            {A.dene && <button className="btn block" onClick={() => { nav(A.dene!.to); setKucuk(true); }}><Play aria-hidden />{A.goster ? 'Kısayol: ' : 'Şimdi dene: '}{A.dene.etiket}</button>}
             {A.kontrol && !yapildi && <small className="muted">Kaydı yapınca bu adım kendiliğinden "Yapıldı" olur. İsterseniz denemeden "Sonraki" ile geçebilirsiniz.</small>}
           </div>
         ) : (

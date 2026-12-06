@@ -10,11 +10,19 @@ await t('Örnek verilerle incelemede rehber kendiliğinden açılmaz; ? yardım 
   await p.getByRole('button',{name:'Bu sayfanın yardımı'}).click();await p.getByRole('heading',{name:'Yardım: Ana panel'}).waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
 await t('Ayarlar > Rehberi baştan başlat: 1. adım, Önceki kapalı',async()=>{await go('/ayarlar');await p.getByRole('button',{name:'Rehberi baştan başlat'}).click();
   await rh.getByRole('heading',{name:'Ana panel'}).waitFor();if(!(await rh.getByRole('button',{name:'Önceki'}).isDisabled()))throw new Error('önceki açık')});
-await t('Sonraki → Hayvan kaydı; Şimdi dene formu açar, rehber küçülür; kaydedince Yapıldı',async()=>{await rh.getByRole('button',{name:'Sonraki'}).click();await rh.getByRole('heading',{name:/Hayvan kaydı/}).waitFor();
-  await rh.getByRole('button',{name:/Şimdi dene/}).click();await p.getByRole('button',{name:/Başlangıç rehberini aç/}).waitFor();
+await t('Sonraki → Hayvan kaydı; Kısayol formu açar, rehber küçülür; kaydedince Yapıldı',async()=>{await rh.getByRole('button',{name:'Sonraki'}).click();await rh.getByRole('heading',{name:/Hayvan kaydı/}).waitFor();
+  await rh.getByRole('button',{name:/Kısayol/}).click();await p.getByRole('button',{name:/Başlangıç rehberini aç/}).waitFor();
   await p.getByLabel('Küpe no').fill('TR34 7777');await p.getByRole('button',{name:'Kaydet'}).click();await rh.getByText('Yapıldı').waitFor()});
 await t('Önceki ile geri dönülür, Sonraki ile ilerlenir',async()=>{await rh.getByRole('button',{name:'Önceki'}).click();await rh.getByRole('heading',{name:'Ana panel'}).waitFor();
   await rh.getByRole('button',{name:'Sonraki'}).click();await rh.getByRole('button',{name:'Sonraki'}).click();await rh.getByRole('heading',{name:/Günlük süt girişi/}).waitFor()});
+await t('Bana göster: halka nereye basılacağını gösterir, hedefe basınca sıradakine geçer, son adımda Kaydet işaretlenir',async()=>{await rh.getByRole('button',{name:'Önceki'}).click();await rh.getByRole('heading',{name:/Hayvan kaydı/}).waitFor();
+  await rh.getByRole('button',{name:/Bana göster/}).click();const bl=p.locator('.isr-balon');await bl.waitFor();await p.locator('.isr-halka').waitFor();await p.waitForTimeout(700);
+  if(await rh.count())throw new Error('rehber kutusu açık kaldı');if(S)await p.screenshot({path:S+'/isaret_1.png'});
+  const r1=await p.locator('.isr-halka').boundingBox();const n=await p.locator('a.navbtn[href="/hayvanlar"]').boundingBox();if(Math.abs(r1.x-n.x)>12)throw new Error('halka yanlış yerde');
+  await p.locator('a.navbtn[href="/hayvanlar"]').click();await bl.getByText(/Hayvan ekle/).first().waitFor();
+  await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await bl.getByText(/Küpe/).first().waitFor();if(S)await p.screenshot({path:S+'/isaret_2.png'});
+  for(let i=0;i<6&&!(await bl.getByRole('button',{name:'Bitti'}).count());i++){await bl.getByRole('button',{name:'Sonraki'}).click();await p.waitForTimeout(250)}
+  await p.waitForTimeout(900);if(S)await p.screenshot({path:S+'/isaret_3.png'});await bl.getByRole('button',{name:'Bitti'}).click();await rh.waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
 await t('Tüm adımlar: yapılan işaretli, istenen adıma atlanır',async()=>{await rh.getByRole('button',{name:'Tüm adımlar'}).click();
   await rh.getByRole('listitem').filter({hasText:'Hayvan kaydı'}).locator('svg.ok').waitFor();
   await rh.getByRole('button',{name:'Aşı ve ilaç'}).click();await rh.getByRole('heading',{name:/Aşı ve ilaç/}).waitFor()});
