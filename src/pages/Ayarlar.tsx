@@ -15,6 +15,7 @@ import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
 import { KullanicilarKarti } from './Kullanicilar';
+import { OrnekTemizleKarti } from '../components/OrnekTemizle';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
 
 const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
@@ -149,6 +150,7 @@ export function Ayarlar() {
         </div>
         <p className="muted" style={{ margin: 0 }}>Bu ayarlar işletmedeki herkes için geçerlidir. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez. Kim, ne zaman değiştirdi: {sahip ? <Link to="/islem-gecmisi">İşlem geçmişi</Link> : 'İşlem geçmişi'}.</p>
       </Card>
+      <OrnekTemizleKarti />
 
       </div>
       </div>

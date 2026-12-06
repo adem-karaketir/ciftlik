@@ -22,9 +22,10 @@
 | `migrations/20261219000001_gelir_gider.sql` | Gelir-gider kayıtları (finance_entries), hayvan alış fiyatı/tarihi ve satış/kesim tutarı |
 | `migrations/20261221000001_yem_turleri.sql` | İsteğe bağlı: eski "Kaba yem" kayıtlarını Saman / Silaj / Kuru ot türüne taşır |
 | `migrations/20261220000001_kisisel_gorunum.sql` | Kişisel görünüm tercihleri (tema, yazı boyutu, gebelik çubuğu) kullanıcının hesabında (user_preferences.gorunum) |
+| `migrations/20261223000001_ornek_temizle.sql` | Örnek verileri temizle (Ayarlar): yalnız örnek kayıtlar veya bütün kayıtlar; önce sayılar gösterilir, yalnız işletme sahibi |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
-| `tests/rls_testleri.sql` | 35 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
+| `tests/rls_testleri.sql` | 38 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 
 ## Kurulum sırası (Supabase > SQL Editor)
@@ -48,10 +49,12 @@
 3p. `migrations/20261219000001_gelir_gider.sql` → Run
 3q. `migrations/20261220000001_kisisel_gorunum.sql` → Run
 3r. `migrations/20261221000001_yem_turleri.sql` → Run (isteğe bağlı)
+3s. `migrations/20261222000001_inek_laktasyon.sql` → Run
+3t. `migrations/20261223000001_ornek_temizle.sql` → Run
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
-7. `tests/rls_testleri.sql` → Run → 35 satırın hepsi "geçti" olmalı
+7. `tests/rls_testleri.sql` → Run → 38 satırın hepsi "geçti" olmalı
 
 ## Giriş ayarları (Authentication)
 - **Sign In / Providers:** "Allow new users to sign up" **açık** ve **"Confirm email" açık** (Sürüm 3.10: e-postayla kayıt; hesap, e-postadaki bağlantıya dokunulunca açılır, Bölüm 39.2). Kayıt olan kişi yalnız kendi yeni işletmesini kurabilir; başka işletmenin verisini göremez.

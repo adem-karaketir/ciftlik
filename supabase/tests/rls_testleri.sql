@@ -636,5 +636,43 @@ do $$ begin
   insert into _sonuc values (14, 'Değişiklikler denetim kaydına yazılır', 'geçti');
 end $$;
 
+-- 36–38: örnek verilerin temizlenmesi (Sürüm 3.52)
+reset role;
+insert into public.animals (id, farm_id, kupe, cinsiyet, dogum_tarihi, is_demo) values ('d0000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-000000000001', 'TR-DEMO', 'D', '2020-01-01', true);
+insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi, anne_id) values ('10000000-0000-0000-0000-000000000001', 'TR-GERCEK-YAVRU', 'D', '2025-01-01', 'd0000000-0000-0000-0000-0000000000a1');
+insert into public.feeds (id, farm_id, ad, grup, is_demo) values ('d0000000-0000-0000-0000-0000000000f1', '10000000-0000-0000-0000-000000000001', 'Örnek yem', 'Süt yemi', true);
+insert into public.stock_movements (farm_id, feed_id, tarih, tur, kg, torba_adet, torba_fiyat, tedarikci) values ('10000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-0000000000f1', '2026-03-05', 'alim', 500, 10, 650, 'Kooperatif');
+insert into public.coop_ledger (farm_id, tarih, tur, aciklama, tutar, is_demo) values ('10000000-0000-0000-0000-000000000001', '2026-04-20', 'tahsil', 'Örnek tahsilat', -1000, true);
+insert into public.coop_month_close (farm_id, ay, devreden, ay_net, para, kapanis) values ('10000000-0000-0000-0000-000000000001', '2026-04-01', 0, 0, 0, 0) on conflict do nothing;
+insert into public.tasks (farm_id, baslik, animal_id) values ('10000000-0000-0000-0000-000000000001', 'Örnek hayvana görev', 'd0000000-0000-0000-0000-0000000000a1');
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  begin perform public.ornek_veri_temizle('10000000-0000-0000-0000-000000000001', false, true); raise exception 'T36 personel temizleyebildi';
+  exception when insufficient_privilege then null; end;
+  insert into _sonuc values (36, 'Örnek verileri yalnız işletme sahibi temizler', 'geçti');
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare v jsonb; n_cari int; n_hay int; n_uye int; begin
+  v := public.ornek_veri_temizle('10000000-0000-0000-0000-000000000001', false, false);
+  n_cari := (select count(*) from public.coop_ledger) - 2; n_hay := (select count(*) from public.animals) - 1; n_uye := (select count(*) from public.farm_members where farm_id = '10000000-0000-0000-0000-000000000001');
+  if (v->>'hayvan')::int <> 1 or (v->>'yem')::int <> 1 or (v->>'yem_hareket')::int <> 1 or (v->>'cari')::int <> 2 or (v->>'gorev')::int <> 1 then raise exception 'T37 önizleme yanlış: %', v; end if;
+  if not exists (select 1 from public.animals where kupe = 'TR-DEMO') then raise exception 'T37 önizleme sildi'; end if;
+  v := public.ornek_veri_temizle('10000000-0000-0000-0000-000000000001', false, true);
+  if exists (select 1 from public.animals where is_demo) or exists (select 1 from public.coop_ledger where is_demo) or exists (select 1 from public.feeds where is_demo)
+    or exists (select 1 from public.coop_ledger where aciklama like '%Örnek yem%') or exists (select 1 from public.tasks where baslik = 'Örnek hayvana görev') then raise exception 'T37 örnek kayıt kaldı'; end if;
+  if (select anne_id from public.animals where kupe = 'TR-GERCEK-YAVRU') is not null or (select count(*) from public.animals) <> n_hay then raise exception 'T37 gerçek hayvan bozuldu'; end if;
+  if (select count(*) from public.coop_ledger) <> n_cari then raise exception 'T37 gerçek cari silindi'; end if;
+  insert into _sonuc values (37, 'Yalnız örnek kayıtlar ve onlara bağlı kayıtlar silinir; önizleme silmez; kapalı ay engellemez', 'geçti');
+  v := public.ornek_veri_temizle('10000000-0000-0000-0000-000000000001', true, true);
+  if exists (select 1 from public.animals) or exists (select 1 from public.coop_ledger) or exists (select 1 from public.coop_month_close) or exists (select 1 from public.tasks) then raise exception 'T38 kayıt kaldı'; end if;
+  if (select count(*) from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001') <> 1 then raise exception 'T38 denetimde tek özet satırı olmalı'; end if;
+  if (select count(*) from public.farm_members where farm_id = '10000000-0000-0000-0000-000000000001') <> n_uye then raise exception 'T38 kullanıcılar silindi'; end if;
+  insert into _sonuc values (38, 'Tüm kayıtlar silinir; işletme ve kullanıcılar kalır; denetimde tek özet satırı', 'geçti');
+end $$;
+reset role;
+do $$ begin
+  if (select count(*) from public.animals where farm_id = '20000000-0000-0000-0000-000000000002') <> 1 then raise exception 'T38 başka işletmenin kaydı silindi'; end if;
+end $$;
+
 select no, test, sonuc from _sonuc order by no;
 rollback;
