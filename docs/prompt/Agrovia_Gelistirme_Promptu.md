@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.60 • 6 Aralık 2026
+Sürüm 3.61 • 7 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.60'de değişenler (özet)
+## Sürüm 3 – 3.61'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -174,6 +174,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 3.60:** **Profil fotoğrafı** (Ayarlar › Hesap; üst çubukta ve kullanıcı listesinde; yoksa baş harfler); 20261227000001_profil_foto.sql. Alan adı agrovia.com.tr Vercel'e bağlanıyor (Bölüm 19.1, 41).
 
+- **Sürüm 3.61:** Tanıtım sitesi planı (Bölüm 42): www.agrovia.com.tr tanıtım sitesi, app.agrovia.com.tr uygulama; site haritası, ana sayfa bölümleri, paketler sayfası, metin dili ve içerik kuralları, görsel tasarım, hız ve erişilebilirlik hedefleri, SEO, çerezsiz ölçüm, güvenlik, eski adreslerin yönlendirilmesi, yayın adımları, kabul ölçütleri ve aşamalar. Henüz uygulanmadı.
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -288,7 +290,7 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 
 - Abonelik süresi dolduğunda veriler silinmesin; erişim ve salt okunur davranışları ürün kurallarıyla belirlensin.
 
-> **Sürüm 3.59 – uygulamada yapılan (canlı sitede çalışıyor):** **Abonelik altyapısı (Faz 1).** İşletme sahibinin kararları (6 Aralık 2026): deneme süresi **60 gün**; paketler **hayvan sayısına** göre; satış yalnız web sitesinden (mobil mağazaların uygulama içi ödeme kesintisinden kaçınmak için; mağaza kuralları yayın öncesi ayrıca kontrol edilecek); kartla ödeme Faz 2'de (iyzico; şahıs şirketi, vergi levhası, e-Arşiv fatura, mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları gerekir); Faz 3 mobil uygulama. Fiyatlar ve şirket durumu henüz belirlenmedi.
+> **Sürüm 3.59 – uygulamada yapılan (canlı sitede çalışıyor):** **Abonelik altyapısı (Faz 1).** İşletme sahibinin kararları (7 Aralık 2026): deneme süresi **60 gün**; paketler **hayvan sayısına** göre; satış yalnız web sitesinden (mobil mağazaların uygulama içi ödeme kesintisinden kaçınmak için; mağaza kuralları yayın öncesi ayrıca kontrol edilecek); kartla ödeme Faz 2'de (iyzico; şahıs şirketi, vergi levhası, e-Arşiv fatura, mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları gerekir); Faz 3 mobil uygulama. Fiyatlar ve şirket durumu henüz belirlenmedi.
 
 - **Paketler:** Deneme (60 gün, sınırsız), Küçük (30 hayvan, 2 kullanıcı), Orta (100 hayvan, 5 kullanıcı), Büyük (300 hayvan, 10 kullanıcı, öncelikli destek), Kurumsal (300+ hayvan, birlik ve kooperatifler, teklif ile), Kurucu işletme (süresiz ücretsiz, satışta değil). Bütün paketlerde tüm özellikler açıktır; fark hayvan ve kullanıcı sayısıdır. Fiyatlar boştur, ekranda "Fiyat yakında" yazar; yıllık ödemede 2 ay hediye.
 
@@ -3052,6 +3054,8 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 - Yeni sürüm yayınlandığında kullanıcıya "Yeni sürüm hazır • Yenile" bildirimi gösterilir; yarım kalmış form taslakları yenilemede kaybolmaz.
 
 > **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Canlı adres: **https://ciftlik-eta.vercel.app** (ileride özel alan adı). Telefonda tarayıcıdan açılıp ana ekrana eklenebilir.
+>
+> **Sürüm 3.61 – plan (henüz yapılmadı):** Adres düzeni değişiyor: www.agrovia.com.tr tanıtım sitesi, app.agrovia.com.tr uygulama olacak; ciftlik-eta.vercel.app çalışmaya devam eder. Ayrıntılar ve yönlendirmeler Bölüm 42'de.
 
 ## 39.4 Canlıya alma kontrol listesi
 
@@ -3149,9 +3153,9 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.60 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.61 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
-Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
+Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
 ## 41.1 Çalışan modüller
 
@@ -3231,7 +3235,7 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **26.** 20261227000001_profil_foto.sql – profil fotoğrafı: "profil-foto" depolama alanı (kullanıcı kendi klasörüne yazar, aynı işletmedekiler görür), user_preferences.profil_foto, uye_listesi'ne fotoğraf yolu (Sürüm 3.60). Önyüz bu dosya olmadan da çalışır; dosya yoksa Ayarlar "SQL eki gerekli" der.
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (6 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (6 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (6 Aralık 2026); 25. dosya 20261226000001_abonelik.sql (Sürüm 3.59) ve 26. dosya 20261227000001_profil_foto.sql (Sürüm 3.60) işletme sahibi tarafından çalıştırılacak (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 43 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (8), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4). Birim testleri (vitest): 163.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (7 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (7 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (7 Aralık 2026); 25. dosya 20261226000001_abonelik.sql (Sürüm 3.59) ve 26. dosya 20261227000001_profil_foto.sql (Sürüm 3.60) işletme sahibi tarafından çalıştırılacak (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 43 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (8), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4). Birim testleri (vitest): 163.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3241,7 +3245,7 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **3.** UKON dana bıçak fiyatının otomatik çekilmesi – Sürüm 3.19'da yapıldı (Vercel sunucu fonksiyonu); bölge Sürüm 3.20'den beri işletme konumundan gelir; haftalık fiyat grafiği Sürüm 3.27'de yapıldı.
 
-- **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi. İşletme sahibi 5 Aralık 2026'da örnek verilerin şimdilik kalmasını istedi; 6 Aralık 2026'da istedi ve Sürüm 3.52'de yapıldı (Ayarlar \> Örnek verileri temizle). Kalan: işletme sahibinin 22. dosyayı çalıştırıp temizliği yapması ve gerçek verileri girmesi (Bölüm 40.3).
+- **4.** Örnek (demo) verilerin ve deneme kayıtlarının temizlenmesi. İşletme sahibi 5 Aralık 2026'da örnek verilerin şimdilik kalmasını istedi; 7 Aralık 2026'da istedi ve Sürüm 3.52'de yapıldı (Ayarlar \> Örnek verileri temizle). Kalan: işletme sahibinin 22. dosyayı çalıştırıp temizliği yapması ve gerçek verileri girmesi (Bölüm 40.3).
 
 - **4b.** Yem sayfasında kalan fikirler (Sürüm 3.40 sonrası): stok değişim grafiği, kuru madde (KM) ve enerji hesabı, ton / m³ birimleri.
 
@@ -3255,11 +3259,13 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **6a.** Alan adı **agrovia.com.tr** Natro'dan alındı ve onaylandı (7 Aralık 2026). Vercel'e eklendi; ana adres **www.agrovia.com.tr**, agrovia.com.tr oraya yönlenir (308). Natro'da hosting olmadığı için DNS kayıt ekranı yok; bu yüzden alan adının DNS sunucuları Vercel DNS'e (ns1.vercel-dns.com, ns2.vercel-dns.com) çevrildi, yayılma bekleniyor. Kalan: Vercel'de geçerli yapılandırmanın görülmesi, Supabase › Authentication › URL Configuration'da Site URL'nin https://www.agrovia.com.tr yapılması ve iki alan adının yönlendirme adreslerine eklenmesi (eski vercel.app adresi silinmeden), destek@agrovia.com.tr e-postasının kurulması (Gmail'e yönlendirme veya e-posta kutusu; kayıtlar Vercel DNS'e eklenir) ve uygulamadaki/yasal metinlerdeki adresin güncellenmesi.
 
-- **6b.** TÜRKVET / e-Devlet: doğrudan bağlantı şu an yok (açık API yok; e-Devlet şifresi istenmez). Sürüm 3.54'te Hayvan ekle'de yarı otomatik "e-Devlet'ten doldur", Sürüm 3.56'da işletme sahibinin kararıyla sunucudan otomatik e-Devlet sorgusu (/api/kupe) yapıldı. Kalan: e-Devlet "Üzerime kayıtlı hayvanlar" listesinden toplu aktarım ve ileride Bakanlıkla protokol başvurusu. 6 Aralık 2026: işletme sahibine "e-Devlet ile giriş yap" düğmesiyle listeyi doğrudan çekmenin şu an mümkün olmadığı anlatıldı (e-Devlet Kapısı kimlik doğrulaması özel uygulamalara kolay verilmez ve yalnız kimliği doğrular; hayvan verisi TÜRKVET'te, Bakanlık izni gerekir; e-Devlet şifresi istenmez). Önerilen yol: listenin ekran görüntüsü veya kopyala–yapıştır ile küpe numaralarının alınıp her birinin /api/kupe ile otomatik sorgulanması; işletme sahibinin kararı bekleniyor. 6 Aralık 2026'da işletme sahibi otomatik küpe sorgusunu canlı sitede denedi, çalışıyor.
+- **6c.** Tanıtım sitesi ve uygulama adresinin ayrılması (www.agrovia.com.tr site, app.agrovia.com.tr uygulama): ayrıntılı plan Sürüm 3.61'de Bölüm 42 olarak yazıldı. Sıra: alan adının yayılması → Site 1'in hazırlanması ve işletme sahibine önizlemede gösterilmesi → ikinci Vercel projesi ve alan adlarının dağıtılması → Supabase adresleri → e-posta. İşletme sahibinden beklenenler Bölüm 42.17'de.
+
+- **6b.** TÜRKVET / e-Devlet: doğrudan bağlantı şu an yok (açık API yok; e-Devlet şifresi istenmez). Sürüm 3.54'te Hayvan ekle'de yarı otomatik "e-Devlet'ten doldur", Sürüm 3.56'da işletme sahibinin kararıyla sunucudan otomatik e-Devlet sorgusu (/api/kupe) yapıldı. Kalan: e-Devlet "Üzerime kayıtlı hayvanlar" listesinden toplu aktarım ve ileride Bakanlıkla protokol başvurusu. 7 Aralık 2026: işletme sahibine "e-Devlet ile giriş yap" düğmesiyle listeyi doğrudan çekmenin şu an mümkün olmadığı anlatıldı (e-Devlet Kapısı kimlik doğrulaması özel uygulamalara kolay verilmez ve yalnız kimliği doğrular; hayvan verisi TÜRKVET'te, Bakanlık izni gerekir; e-Devlet şifresi istenmez). Önerilen yol: listenin ekran görüntüsü veya kopyala–yapıştır ile küpe numaralarının alınıp her birinin /api/kupe ile otomatik sorgulanması; işletme sahibinin kararı bekleniyor. 7 Aralık 2026'da işletme sahibi otomatik küpe sorgusunu canlı sitede denedi, çalışıyor.
 
 - **7.** Gerçek verilerle en az 4 hafta kullanımın ardından Android/iOS uygulaması (Capacitor, Bölüm 37).
 
-- **8.** Abonelik (Bölüm 2.3): Faz 1 Sürüm 3.59'da yapıldı (60 gün deneme, paketler, sınırlar, salt okunur, Abonelik ve Platform yönetimi ekranları; 25. dosya çalıştırılacak). Kalan: işletme sahibinin paket fiyatlarını ve şirket durumunu belirlemesi; web sitesinde herkese açık tanıtım ve paketler sayfası (alan adı bağlanınca); mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları; Faz 2 kartla ödeme (iyzico) ve otomatik yenileme, e-Arşiv fatura; Faz 3 mobil uygulama.
+- **8.** Abonelik (Bölüm 2.3): Faz 1 Sürüm 3.59'da yapıldı (60 gün deneme, paketler, sınırlar, salt okunur, Abonelik ve Platform yönetimi ekranları; 25. dosya çalıştırılacak). Kalan: işletme sahibinin paket fiyatlarını ve şirket durumunu belirlemesi; web sitesinde herkese açık tanıtım ve paketler sayfası (Bölüm 42); mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları; Faz 2 kartla ödeme (iyzico) ve otomatik yenileme, e-Arşiv fatura; Faz 3 mobil uygulama.
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -3271,9 +3277,240 @@ Bu bölüm, 6 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
 
-# SÜRÜM 3.60 KAPSAM KORUMA KURALI
+# 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
-Sürüm 3.60, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.60 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Bu bölüm, Agrovia'yı tanıtan, herkese açık web sitesinin gereksinimlerini tanımlar. Tanıtım sitesi uygulamadan ayrıdır: ziyaretçiye Agrovia'nın ne olduğunu, kime yaradığını ve nasıl başlanacağını anlatır; "Ücretsiz dene" ve "Giriş yap" düğmeleriyle uygulamaya götürür. Uygulamanın kendisi (giriş, kayıt, panel ve bütün kayıtlar) app.agrovia.com.tr adresinde çalışır.
+
+> **Sürüm 3.61 – plan (henüz yapılmadı):** İşletme sahibi 7 Aralık 2026'da tanıtım sitesinin uygulamadan ayrı yapılmasını istedi. Bu bölüm o isteğe göre hazırlanmış ayrıntılı plandır; madde madde uygulandıkça "uygulamada yapılan" kutuları eklenecektir. Bölüm 2.3 (abonelik), 39 (yayın ve alan adı), 4 ve 31 (tasarım dili), 11 ve 39.2 (KVKK ve koşullar) ile birlikte okunur.
+
+## 42.1 Amaç, hedef kitle ve başarı ölçütleri
+
+- **Amaç:** (1) Google'da "çiftlik yönetim programı", "süt takip programı", "hayvan takip uygulaması" gibi aramalarda bulunmak; (2) ziyaretçiyi 1–2 dakikada ikna edip ücretsiz denemeye başlatmak; (3) paketleri, yasal metinleri ve iletişim bilgilerini tek yerde, güven veren biçimde sunmak (ödeme sağlayıcısı ve mağazalar bu sayfaları ister).
+
+- **Hedef kitle:** 5–300 baş büyükbaş (özellikle sütçü) aile işletmeleri; işletme sahibinin çocuğu veya genç çiftçi (telefonu iyi kullanan, kararı birlikte veren); veteriner hekimler ve kooperatif/birlik yöneticileri (çok işletmeyi önerebilecek kişiler). Ziyaretçilerin çoğu telefondan, köyde zayıf mobil internetle gelir.
+
+- **Başarı ölçütleri:** ziyaretçilerin en az %3'ünün "Ücretsiz dene"ye dokunması; ana sayfanın yavaş 4G'de 2,5 saniyede açılması; Lighthouse performans, erişilebilirlik, SEO ve iyi uygulamalar puanlarının her birinin en az 95 olması; 3 ay içinde hedef aramalarda ilk sayfaya yaklaşılması (Search Console'dan izlenir).
+
+## 42.2 Adres düzeni ve teknik mimari
+
+| **Adres**              | **Ne açılır**                                             | **Not**                                                |
+|------------------------|-----------------------------------------------------------|--------------------------------------------------------|
+| www.agrovia.com.tr     | Tanıtım sitesi                                            | Ana adres; Google'da görünen budur                     |
+| agrovia.com.tr         | www.agrovia.com.tr'ye kalıcı yönlenir (308)               | Tek adres, çift içerik yok                             |
+| app.agrovia.com.tr     | Uygulama (giriş, kayıt, panel, /api sunucu fonksiyonları) | Arama motorlarına kapalı (noindex)                     |
+| ciftlik-eta.vercel.app | Uygulama (eski adres)                                     | Çalışmaya devam eder; ana ekrana ekleyenler etkilenmez |
+
+- **Depo ve yayın:** site aynı GitHub deposunda ayrı bir site/ klasöründe durur; Vercel'de ikinci bir proje olarak yayınlanır (Root Directory: site). Uygulama projesi ve site projesi birbirinden bağımsız derlenir; birinin hatası diğerini durdurmaz. main dalına gönderilen her değişiklik ikisini de otomatik yayınlar (değişmeyen proje yeniden derlenmeyebilir).
+
+- **Teknoloji:** sitenin her sayfası derleme sırasında hazır HTML olarak üretilir (statik site; önerilen araç Astro, olmadı Vite çok sayfalı yapı). Sayfayı göstermek için JavaScript gerekmez; JavaScript yalnız mobil menü, SSS açılır kapanır, ekran görüntüsü kaydırıcısı ve paket aylık/yıllık seçici için, küçük parçalar hâlinde kullanılır. Site, JavaScript kapalıyken de okunur ve düğmeler çalışır.
+
+- **Tek kaynak ilkesi:** uygulamayla ortak bilgiler kopyalanmaz, derlemede aynı dosyadan okunur: marka adı, slogan ve renkler (marka sabiti ve tasarım belirteçleri, Bölüm 4.2, 31.1), logo ve ikonlar (public/brand), KVKK aydınlatma metni, kullanım koşulları ve veri sorumlusu bilgileri (src/lib/yasal.ts), bilgi bankası yazıları (src/lib/bilgi.ts – sitede "Rehber" olarak yayınlanır, 42.4). Metin bir yerde değişince iki tarafta da değişir.
+
+- **Uygulama tarafı:** uygulamanın Supabase ayarlarında Site URL https://app.agrovia.com.tr olur; Redirect URLs'e app.agrovia.com.tr, www.agrovia.com.tr (geçiş dönemi için) ve ciftlik-eta.vercel.app eklenir. E-posta onay ve şifre sıfırlama bağlantıları app adresine gider. Uygulama her yanıtta "X-Robots-Tag: noindex" gönderir (giriş ekranı Google'da çıkmaz, tanıtım sitesiyle yarışmaz).
+
+- **Geçiş yönlendirmeleri:** şu an uygulama www.agrovia.com.tr'de açıldığı için, ayrıştırmadan sonra eski uygulama yolları siteden uygulamaya kalıcı yönlendirilir: /giris, /kayit, /sifre-belirle, /kurulum, /sut, /hayvanlar…, /ayarlar, /abonelik → https://app.agrovia.com.tr/aynı-yol (sorgu ve \# kısmı korunarak). Böylece daha önce gönderilmiş onay e-postaları ve yer imleri bozulmaz. /kvkk ve /kosullar sitede kalır; uygulamadaki aynı sayfalar da çalışmaya devam eder.
+
+- **Sunucu fonksiyonları** (/api/kupe e-Devlet küpe sorgusu, /api/ukon et fiyatı) uygulama projesinde kalır; site bunları çağırmaz.
+
+## 42.3 Site haritası
+
+| **Sayfa**                                                                  | **Adres**                                                                                                                                                      | **İlk sürüm**                             |
+|----------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
+| Ana sayfa                                                                  | /                                                                                                                                                              | Evet                                      |
+| Özellikler (genel bakış)                                                   | /ozellikler                                                                                                                                                    | Evet                                      |
+| Özellik ayrıntı sayfaları                                                  | /ozellikler/sut-takibi, /kooperatif-karnesi, /ureme-ve-dogum, /hayvan-kayitlari-ve-kupe-sorgu, /yem-ve-maliyet, /saglik-ve-asi, /gelir-gider, /coklu-kullanici | İkinci sürüm                              |
+| Paketler                                                                   | /paketler                                                                                                                                                      | Evet (deneme sürümü metniyle)             |
+| Sık sorulan sorular                                                        | /sss                                                                                                                                                           | Evet                                      |
+| Hakkımızda (hikâye)                                                        | /hakkimizda                                                                                                                                                    | Evet                                      |
+| İletişim                                                                   | /iletisim                                                                                                                                                      | Evet                                      |
+| Rehber (bilgi bankası yazıları)                                            | /rehber, /rehber/\<yazı\>                                                                                                                                      | İkinci sürüm                              |
+| KVKK aydınlatma metni                                                      | /kvkk                                                                                                                                                          | Evet                                      |
+| Kullanım koşulları                                                         | /kosullar                                                                                                                                                      | Evet                                      |
+| Çerez ve gizlilik bilgisi                                                  | /gizlilik                                                                                                                                                      | Evet                                      |
+| Mesafeli satış sözleşmesi, ön bilgilendirme formu, iptal ve iade koşulları | /mesafeli-satis, /on-bilgilendirme, /iade                                                                                                                      | Kartla ödemeye geçerken (Bölüm 2.3 Faz 2) |
+| Bulunamadı sayfası                                                         | 404                                                                                                                                                            | Evet                                      |
+
+## 42.4 Ana sayfa – bölüm bölüm
+
+Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek bir mesaj verir. Sıra ve içerik:
+
+- **1.** **Üst çubuk (sabit):** solda logo ve "Agrovia"; masaüstünde menü (Özellikler, Paketler, Rehber, SSS, İletişim); sağda "Giriş yap" (metin bağlantısı) ve "Ücretsiz dene" (ana renk düğme). Telefonda menü üç çizgi düğmesinin arkasındadır; "Ücretsiz dene" her zaman görünür kalır.
+
+- **2.** **Giriş (hero):** büyük başlık, bir cümlelik açıklama, iki düğme ve telefon çerçevesi içinde uygulamanın ana paneli. Başlık önerileri (işletme sahibi seçer): "Çiftliğinizin defteri artık cebinizde", "Sütü, hayvanı, kooperatifi tek yerden takip edin", "Ahırda tek elle, bir dakikada kayıt". Altında güven satırı: "60 gün ücretsiz • Kart bilgisi istenmez • Verileriniz size ait, Excel'e aktarılır".
+
+- **3.** **Sorun:** "Defter, Excel ve WhatsApp arasında kaybolan kayıtlar" – kızgınlığın kaçması, kooperatif hesabının tutmaması, yem parasının nereye gittiğinin bilinmemesi. Kısa, çiftçinin kendi diliyle; abartısız.
+
+- **4.** **Öne çıkan özellikler (6 kart, simge + başlık + iki satır):** süt takibi ve tank teslimi; kooperatif karnesi (süt, yem, kesinti, devreden bakiye); üreme ve doğum takvimi (kızgınlık, tohumlama, gebelik, kuruya çıkarma); e-Devlet'teki küpe bilgileriyle hayvan ekleme; yem stoku ve maliyet; birden çok kullanıcı (sahip, yönetici, personel). Her kart ilgili özellik sayfasına bağlanır (ikinci sürümde). Hangi altısının öne çıkacağını işletme sahibi onaylar.
+
+- **5.** **Nasıl çalışır (3 adım):** 1. Hesabınızı açın (1 dakika) → 2. Hayvanlarınızı ekleyin (küpe numarasını yazın, bilgiler gelsin) → 3. Her gün sütü ve olayları bir dakikada kaydedin; Agrovia hatırlatsın.
+
+- **6.** **Ekranlar:** yana kaydırılan 5–6 ekran görüntüsü (ana panel, süt girişi, kooperatif karnesi, gebelik takibi, hayvan kartı, görevler), her birinin altında tek cümle. Ekran görüntüleri yalnız örnek verilerle alınır; gerçek kişi adı, telefon, küpe numarası veya para tutarı görünmez.
+
+- **7.** **Ahır için tasarlandı:** büyük düğmeler ve tek elle kullanım, internet zayıfken de açılması, karanlık ve güneş temaları, telefona uygulama gibi eklenmesi, rol bazlı yetki (personel parayı görmez).
+
+- **8.** **Güven ve veri güvenliği:** verileriniz yalnız işletmenizin kullanıcılarına açıktır; şifreli bağlantı; düzenli yedek; abonelik bitse de veriler silinmez; istediğiniz an Excel'e aktarılır; KVKK'ya uygun aydınlatma. Yalnız gerçekte yapılanlar yazılır.
+
+- **9.** **Paketler özeti:** fiyatlar belirlenene kadar "Deneme sürümü – şu an ücretsiz" kartı ve "Bütün özellikler bütün paketlerde; fark hayvan ve kullanıcı sayısı" cümlesi; "Paketlere bak" bağlantısı (42.5).
+
+- **10.** **Gerçek çiftlikten:** Agrovia'nın Nevşehir'de gerçek bir süt işletmesinin ihtiyacından doğduğunu anlatan kısa hikâye ve (izinle) gerçek çiftlik fotoğrafı. Uydurma müşteri yorumu, sahte kullanıcı sayısı veya yıldız puanı kullanılmaz; gerçek yorumlar izinle ve ad-soyad/çiftlik adıyla, sonradan eklenir.
+
+- **11.** **Sık sorulan 5 soru** (tamamı /sss'de) ve **son çağrı:** "60 gün ücretsiz deneyin – kart bilgisi gerekmez" + "Ücretsiz dene".
+
+- **12.** **Alt bilgi:** logo ve slogan; sayfa bağlantıları; iletişim (destek e-postası, varsa iş WhatsApp'ı); KVKK, Kullanım Koşulları, Çerez ve gizlilik; "Bakanlık veya e-Devlet ile resmî bir bağı yoktur" notu; © yıl Agrovia.
+
+## 42.5 Paketler sayfası
+
+- **Şimdiki dönem (fiyatlar belirlenmeden):** "Agrovia şu an deneme sürümündedir; bütün özellikler ücretsizdir. Ücretli paketlere geçildiğinde en az 30 gün önce haber verilir ve kayıtlarınız korunur." Paket kartları hayvan ve kullanıcı sınırlarıyla gösterilir; fiyat yerine "Fiyat yakında" yazar.
+
+- **Fiyatlı dönem:** Aylık / Yıllık seçici (yıllıkta "2 ay hediye"); her kartta paket adı, hayvan ve kullanıcı sınırı, fiyat (KDV dahil/hariç açıkça), "Size uygunsa" ipucu; en çok seçilecek paket hafifçe vurgulanır. Altta bütün paketlerde ortak özellik listesi ve "Kooperatif ve birlikler için toplu teklif" kutusu (iletişim formu veya e-posta).
+
+- **Hesaplayıcı:** "Kaç hayvanınız var?" kutusu; girilen sayıya uygun paketi işaretler (uygulamadaki onerilenPaket kuralıyla aynı).
+
+- **Tek kaynak:** paket adları, sınırlar ve fiyatlar uygulamadaki plans tablosundan gelir (Bölüm 2.3). İlk sürümde site derlenirken sabit bir dosyadan okunur; fiyatlar girildiğinde plans tablosunda satıştaki paketlerin anonim (giriş yapmadan) okunabilmesi için yeni, tekrar çalıştırılabilir bir veritabanı dosyası eklenir ve site değerleri oradan alır.
+
+- **Paketler sayfası SSS:** Deneme bitince ne olur? (salt okunur, veri silinmez) • Paket değiştirebilir miyim? • Hayvan sayısına buzağılar dahil mi? (işletme sahibinin kararına göre yazılır) • Nasıl öderim? (şimdilik havale/EFT; sonra kart) • Fatura alır mıyım? • İptal edersem ne olur?
+
+## 42.6 Diğer sayfalar
+
+- **Özellik sayfaları (şablon):** başlık ve tek cümle fayda → 2–3 ekran görüntüsü → "Neler yapabilirsiniz" maddeleri → "Nasıl hesaplanır" kısa açıklaması (ör. kooperatif bakiyesi formülü, 283 günlük gebelik, 60 gün kuru dönem) → ilgili rehber yazıları → son çağrı. Sayfa yalnız uygulamada gerçekten çalışan özellikleri anlatır; planlananlar "Yakında" etiketiyle ayrı yazılır.
+
+- **Rehber:** bilgi bankası yazıları (src/lib/bilgi.ts; kızgınlık belirtileri, kuruya çıkarma, buzağı bakımı vb.) her biri ayrı sayfa olarak yayınlanır; sonunda "Bunu Agrovia'da nasıl takip edersiniz" bağlantısı. Uygulamadaki "Genel bilgidir; veteriner muayenesinin yerini tutmaz" uyarısı aynen korunur. Bu yazılar Google'dan ziyaretçi getirecek ana kaynaktır.
+
+- **SSS:** gruplar hâlinde (Başlarken, Kayıt ve veriler, Güvenlik ve KVKK, Paketler ve ödeme, Telefon ve internet). Örnek sorular: Bilgisayar gerekir mi? İnternet olmadan çalışır mı? Personelim parayı görür mü? Verilerimi başkası görebilir mi? e-Devlet şifremi istiyor musunuz? (Hayır, asla.) Excel'deki kayıtlarımı aktarabilir miyim? Telefona nasıl yüklerim?
+
+- **Hakkımızda:** Agrovia'nın neden ve kim tarafından yapıldığı; çiftçinin ihtiyacından doğduğu; ilkeleri (sade Türkçe, verilerin sahibi kullanıcıdır, veriler satılmaz, reklam yoktur). Metni işletme sahibi onaylar.
+
+- **İletişim:** destek e-postası (destek@agrovia.com.tr, kurulduğunda), varsa iş WhatsApp hattı ("WhatsApp'tan yazın" düğmesi), yanıt süresi beklentisi, veri sorumlusu bilgileri. İlk sürümde form yoktur (e-posta ve WhatsApp bağlantısı yeterli). İkinci sürümde iletişim/teklif formu: ad, telefon veya e-posta, hayvan sayısı, mesaj, KVKK bilgilendirme onayı; kayıt Supabase'te ayrı bir tabloya, robot koruması (ör. Cloudflare Turnstile) ve hız sınırıyla yazılır; gizli anahtar istemciye konmaz.
+
+- **Yasal sayfalar:** /kvkk ve /kosullar metinleri src/lib/yasal.ts'den üretilir (uygulamadakiyle aynı sürüm ve tarih). /gizlilik: sitenin hangi çerezleri kullandığı (ilk sürümde yalnız zorunlu olanlar, takip çerezi yok). Kartla ödemeye geçmeden mesafeli satış sözleşmesi, ön bilgilendirme formu ve iptal/iade koşulları eklenir; metinler hukukçuya kontrol ettirilir.
+
+## 42.7 Metin dili ve içerik kuralları
+
+- Sade Türkçe, "siz" diliyle, kısa cümleler; çiftçinin kullandığı kelimeler (sağmal, kuruya çıkarma, tohumlama, karne, kesinti). Yabancı terim yok ("dashboard" değil "ana panel", "SaaS" değil "abonelikli hizmet").
+
+- Abartı ve doğrulanamayan iddia yok: "Türkiye'nin 1 numarası", "binlerce çiftlik", uydurma yorum, sahte sayaç kullanılmaz. Rakam verilirse kaynağı gerçektir.
+
+- Yalnız çalışan özellik "var" diye yazılır; planlananlar "Yakında" etiketiyle ve tarih verilmeden yazılır (ör. mobil uygulama, tasma/sensör, otomatik ödeme).
+
+- **Resmî kurum adları:** e-Devlet, TÜRKVET ve Bakanlık logoları kullanılmaz; "e-Devlet'teki küpe bilgileriyle" gibi tanımlayıcı ifade kullanılır ve resmî bir bağ olmadığı belirtilir. e-Devlet şifresinin hiçbir zaman istenmediği açıkça yazılır.
+
+- Her sayfanın başlığı en çok 60, açıklaması en çok 155 karakterdir; ilk paragraf sayfanın ne anlattığını söyler.
+
+## 42.8 Görsel tasarım
+
+- **Marka:** uygulamayla aynı logo, amblem ve renkler (lacivert \#0B3A4A ve yeşil tonları; Bölüm 4.2 ve 31.1 belirteçleri). Site uygulamanın "vitrin" hâlidir: aynı köşe yuvarlaklıkları, ikon dili (Bölüm 31.2) ve yazı tipi; daha bol boşluk ve daha büyük başlıklar.
+
+- **Tema:** açık tema varsayılan; telefonun karanlık modu açıksa koyu tema (prefers-color-scheme). Tema seçici gerekmez.
+
+- **Yazı:** sistem yazı tipi veya Inter (sitenin içinde barındırılır, dış yazı tipi sunucusuna istek gitmez). Gövde 17–18 px, başlıklar telefonda 28–36 px, masaüstünde 40–56 px.
+
+- **Yerleşim:** telefona göre tasarlanır (360 px genişlikten başlayarak), sonra tablet ve masaüstüne genişler; masaüstünde içerik en çok 1200 px genişliğindedir. Yatay kaydırma yoktur. Düğmeler en az 48 px yüksekliğindedir.
+
+- **Görseller:** gerçek çiftlik fotoğrafları (işletme sahibinden, izinli; insan yüzü varsa kişinin izniyle) tercih edilir; yapay zekâ ile üretilmiş "gerçek gibi" çiftlik fotoğrafı kullanılmaz. Uygulama ekranları telefon çerçevesi içinde, örnek verilerle, açık ve koyu tema için ayrı alınır. Simgeler uygulamanın SVG ikonlarıdır.
+
+- **Hareket:** hafif (sayfaya girerken yumuşak beliriş); telefonun "hareketi azalt" ayarı açıksa hiç hareket yoktur. Otomatik oynayan video, açılır pencere (pop-up) ve sohbet balonu yoktur.
+
+## 42.9 Hız, erişilebilirlik ve uyumluluk
+
+- **Hız hedefleri:** ana sayfa ilk yüklemede toplam 500 KB'ı geçmez (görseller dahil, ekranın altı tembel yüklenir); en büyük içerik 2,5 s içinde (yavaş 4G), etkileşim gecikmesi 200 ms altında, kayma (CLS) 0,1 altında. Görseller AVIF/WebP, ekran boyuna göre birden çok ölçüde (srcset), genişlik ve yükseklik belirtilmiş.
+
+- **Erişilebilirlik:** WCAG 2.2 AA – metin kontrastı en az 4,5:1, her görselde açıklayıcı alt metin, klavyeyle gezinme ve görünür odak çerçevesi, başlık sırası (tek H1), bağlantı metinleri anlamlı ("buraya tıklayın" yok), ekran okuyucuyla menü ve SSS açılabilir.
+
+- **Tarayıcılar:** Android Chrome, Samsung Internet, iPhone Safari (son iki ana sürüm), masaüstü Chrome, Edge, Firefox, Safari. Eski Android telefonlarda (Android 8+) okunur kalır.
+
+## 42.10 Arama motorları (SEO) ve paylaşım
+
+- Her sayfada benzersiz başlık ve açıklama, kanonik adres (https://www.agrovia.com.tr/…), Türkçe dil etiketi (lang="tr").
+
+- **Paylaşım görselleri:** WhatsApp, Facebook ve X'te paylaşıldığında görünen 1200×630 görsel ve açıklama (Open Graph); her ana sayfa için ayrı.
+
+- **Yapılandırılmış veri:** Organization (ad, logo, iletişim), SoftwareApplication (uygulama türü, işletim sistemi: web; fiyat bilgisi fiyatlar belirlenince), FAQPage (SSS), Article (rehber yazıları), BreadcrumbList.
+
+- sitemap.xml ve robots.txt otomatik üretilir; app.agrovia.com.tr arama motorlarına kapalıdır. Google Search Console'a site eklenir (doğrulama kaydı Vercel DNS'e TXT olarak eklenir) ve site haritası gönderilir.
+
+- **Hedef aramalar (öneri):** çiftlik yönetim programı, süt takip programı, hayvan takip uygulaması, sürü yönetim programı, inek kızgınlık takibi, gebelik hesaplama inek, kooperatif süt hesabı, buzağı takip, yem maliyeti hesaplama. Her biri bir özellik sayfası veya rehber yazısıyla karşılanır.
+
+## 42.11 Ölçüm, çerezler ve KVKK
+
+- İlk sürümde çerez kullanmayan, kişiyi tanımlamayan ziyaret ölçümü (ör. Vercel Web Analytics) kullanılır; bu yüzden çerez onay penceresi gerekmez. Google Analytics veya reklam pikseli eklenirse önce açık rıza alan çerez penceresi ve /gizlilik güncellemesi yapılır.
+
+- Ölçülen olaylar: "Ücretsiz dene" ve "Giriş yap" dokunuşları (hangi bölümden), paketler sayfasının görülmesi, WhatsApp/e-posta bağlantısına dokunma. "Ücretsiz dene" bağlantısı uygulamaya kaynak bilgisiyle gider (ör. /kayit?kaynak=site-hero) ki kayıtların hangi bölümden geldiği görülsün; kişisel veri bu bilgiye eklenmez.
+
+- Aydınlatma metnine sitenin ziyaret ölçümü ve (ikinci sürümde) iletişim formu verileri eklenir.
+
+## 42.12 Güvenlik
+
+- Yalnız HTTPS; HSTS; içerik güvenlik politikası (CSP: yalnız kendi alan adı ve ölçüm servisi), X-Content-Type-Options, Referrer-Policy, Permissions-Policy; sitenin başka sitelerde çerçeve içinde açılması engellenir.
+
+- Sitede hiçbir gizli anahtar bulunmaz; site Supabase'e bağlanırsa yalnız yayınlanabilir anahtarla ve yalnız herkese açık veriyi (satıştaki paketler) okur. İletişim formu yazma işlemi sunucu tarafında, robot koruması ve hız sınırıyla yapılır.
+
+- /.well-known/security.txt ile güvenlik bildirimi adresi yayınlanır.
+
+## 42.13 Uygulamada yapılacak küçük değişiklikler
+
+- Giriş ve kayıt ekranlarına "Agrovia nedir? Tanıtım sayfası" bağlantısı (www.agrovia.com.tr).
+
+- Abonelik sayfasında "Paketleri karşılaştır" bağlantısı sitenin /paketler sayfasına; yasal bağlantılar isteğe göre sitedeki sayfalara.
+
+- Kayıt ekranı kaynak bilgisini (kaynak=…) kayıt meta verisine yazar (yalnız istatistik için).
+
+- Uygulamaya noindex başlığı; e-posta şablonlarındaki adresler app.agrovia.com.tr; destek e-posta adresi src/lib/yasal.ts'de destek@agrovia.com.tr olarak güncellenir (adres çalışır hâle gelince).
+
+## 42.14 Yayın adımları (kim ne yapar)
+
+- **1.** **Alan adının yayılması** (işletme sahibi bekler): Vercel › Domains'te www.agrovia.com.tr ve agrovia.com.tr "Valid Configuration" görünür.
+
+- **2.** **Sitenin hazırlanması** (geliştirici): site/ klasörü, sayfalar, testler; önizleme adresinde işletme sahibine gösterilir, metin ve fotoğraflar onaylanır.
+
+- **3.** **İkinci Vercel projesi** (işletme sahibi, adım adım tarif edilir): Add New › Project › aynı depo › Root Directory: site › Deploy.
+
+- **4.** **Alan adlarının dağıtılması** (işletme sahibi; trafiğin az olduğu bir saatte, 10 dakikalık iş): uygulama projesinden www ve kök alan adı kaldırılıp app.agrovia.com.tr eklenir; site projesine www.agrovia.com.tr ve agrovia.com.tr eklenir.
+
+- **5.** **Supabase** (işletme sahibi): Authentication › URL Configuration'da Site URL https://app.agrovia.com.tr; Redirect URLs'e https://app.agrovia.com.tr/**, https://www.agrovia.com.tr/** ve mevcut vercel.app adresi.
+
+- **6.** **E-posta:** destek@agrovia.com.tr kurulur (yönlendirme veya e-posta kutusu; MX, SPF, DKIM kayıtları Vercel DNS'e); Supabase e-postaları alan adına bağlı göndericiyle gönderilir (Bölüm 39.2).
+
+- **7.** **Search Console** doğrulaması ve site haritasının gönderilmesi.
+
+- **8.** **Kontrol:** 42.15'teki kabul ölçütleri canlı adreste denenir.
+
+## 42.15 Kabul ölçütleri ve testler
+
+- www.agrovia.com.tr tanıtım sitesini, agrovia.com.tr de www'yu açar; app.agrovia.com.tr ve ciftlik-eta.vercel.app uygulamayı açar ve giriş yapılır.
+
+- "Ücretsiz dene" app.agrovia.com.tr/kayit'a, "Giriş yap" app.agrovia.com.tr/giris'e gider; eski www.agrovia.com.tr/giris, /kayit, /sifre-belirle gibi adresler (sorgu kısmıyla birlikte) uygulamaya yönlenir; kayıt onay ve şifre sıfırlama e-postalarındaki bağlantılar çalışır.
+
+- Bütün sayfalar 360 px genişlikte yatay kaydırmasız okunur; menü, SSS ve paket seçici klavyeyle ve ekran okuyucuyla çalışır; JavaScript kapalıyken içerik okunur.
+
+- Lighthouse (mobil) dört puanı da en az 95; kırık bağlantı yok; her sayfanın başlığı, açıklaması ve paylaşım görseli var; sitemap.xml ve robots.txt doğru; app adresi noindex.
+
+- KVKK ve koşullar metni uygulamadakiyle aynı sürüm ve tarihi gösterir; sitede uydurma yorum veya doğrulanamayan sayı yoktur; e-Devlet/Bakanlık logosu yoktur.
+
+- Otomatik testler: sayfaların derlenmesi, bağlantı denetimi, yönlendirme kuralları, tarayıcı testi (Playwright: ana akışlar, telefon ve masaüstü genişliği, açık ve koyu tema ekran görüntüleri).
+
+## 42.16 Aşamalar
+
+- **Site 1 (ilk yayın):** ana sayfa, özellikler genel bakış, paketler (deneme sürümü metniyle), SSS, hakkımızda, iletişim (e-posta/WhatsApp), KVKK, koşullar, gizlilik, 404; adres ayrıştırması ve yönlendirmeler; SEO temel ayarları; çerezsiz ölçüm.
+
+- **Site 2:** özellik ayrıntı sayfaları, rehber (bilgi bankası yazıları), iletişim ve kooperatif teklif formu, gerçek kullanıcı yorumları (izinle), kısa tanıtım videosu (sessiz, altyazılı, kendiliğinden oynamayan).
+
+- **Site 3 (ticarileşme):** fiyatlı paketler ve plans tablosundan canlı fiyat, mesafeli satış/ön bilgilendirme/iade sayfaları, kartla ödeme akışı (Bölüm 2.3 Faz 2), Google Play ve App Store düğmeleri (Bölüm 37), ileride İngilizce sürüm.
+
+## 42.17 İşletme sahibinden beklenen kararlar ve malzemeler
+
+- Ana başlık (42.4'teki önerilerden biri veya kendi cümlesi) ve öne çıkacak altı özellik.
+
+- Gerçek çiftlik fotoğrafları (5–10 adet; ahır, hayvanlar, sağım, telefonda kullanım) ve kullanım izni; fotoğrafta görünen kişilerin izni.
+
+- Hakkımızda hikâyesinin onayı; sitede görünecek ad (ör. "Adem Karaketir – kurucu") isteniyor mu.
+
+- İletişim: destek e-postasının kurulma biçimi; iş için ayrı bir WhatsApp hattı olup olmayacağı (kişisel numara önerilmez); sosyal medya hesapları (varsa).
+
+- Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
+
+# SÜRÜM 3.61 KAPSAM KORUMA KURALI
+
+Sürüm 3.61, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.61 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
