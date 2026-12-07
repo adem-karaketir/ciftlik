@@ -14,6 +14,7 @@ import { Rehber } from '../components/Rehber';
 import { HataSiniri } from '../components/HataSiniri';
 import { YardimPaneli } from '../pages/Yardim';
 import { AbonelikSeridi } from '../pages/Abonelik';
+import { Avatar } from '../components/Avatar';
 
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
@@ -37,6 +38,7 @@ export function AppShell() {
   const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
   const { veri } = useVeri();
   const hat = useHatirlatmalar();
+  const benFoto = veri.uyeler.find((u) => u.id === veri.benId)?.foto;
   // Çevrimiçi sinyali: uygulama ekrandayken 2 dakikada bir (Sürüm 3.14; SQL eki yoksa sessizce geçilir)
   useEffect(() => {
     if (veri.kaynak !== 'supabase' || !supabase) return;
@@ -70,7 +72,7 @@ export function AppShell() {
         <button className="icon-btn" aria-label="Bu sayfanın yardımı" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
         <button className="icon-btn" aria-label="Hayvan ara" onClick={() => { setQ(''); setSecim(null); setAra(true); }}><Search aria-hidden /></button>
         <button className="icon-btn" aria-label={hat.length ? `Hatırlatmalar: ${hat.length}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />{hat.length > 0 && <span className="count" aria-hidden>{hat.length > 99 ? '99+' : hat.length}</span>}</button>
-        <button className="icon-btn" aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}><CircleUser aria-hidden /></button>
+        <button className={`icon-btn${benFoto ? ' avatar-btn' : ''}`} aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}>{benFoto ? <Avatar ad="" foto={benFoto} boyut={40} /> : <CircleUser aria-hidden />}</button>
       </header>
       <main id="main">{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">

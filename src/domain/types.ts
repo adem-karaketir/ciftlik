@@ -150,4 +150,4 @@ export interface Gorev {
   olusturma?: Date;
 }
 /** İşletmenin etkin kullanıcısı (görev verirken seçilir) */
-export interface Uye { id: string; ad: string; rol: 'sahip' | 'yonetici' | 'personel' }
+export interface Uye { id: string; ad: string; rol: 'sahip' | 'yonetici' | 'personel'; /** profil fotoğrafı (imzalı adres) ve depodaki yolu (Sürüm 3.60) */ foto?: string; fotoYolu?: string }

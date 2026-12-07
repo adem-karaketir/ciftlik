@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCar
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { rehberiBaslat } from '../components/Rehber';
-import { BESI_AYAR_EK } from '../data/yaz';
+import { BESI_AYAR_EK, PROFIL_EK } from '../data/yaz';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
@@ -16,6 +16,8 @@ import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
 import { KullanicilarKarti } from './Kullanicilar';
+import { Avatar } from '../components/Avatar';
+import { FotoDugmesi } from './HayvanFormlar';
 import { OrnekTemizleKarti } from '../components/OrnekTemizle';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
 import { AbonelikOzetKarti } from './Abonelik';
@@ -249,7 +251,11 @@ function UremeSureleriKarti({ yonetici }: { yonetici: boolean }) {
 const KADI = /^[a-z0-9][a-z0-9._]{2,29}$/;
 function HesapKarti() {
   const app = useApp();
-  const { veri } = useVeri();
+  const { veri, yaz: w } = useVeri();
+  const ben = veri.uyeler.find((u) => u.id === veri.benId);
+  const [fotoIs, setFotoIs] = useState(false);
+  const fotoSec = async (f: File) => { setFotoIs(true); const e = await w.profilFotoYukle(f); setFotoIs(false); app.toast(e ?? 'Profil fotoğrafınız kaydedildi'); };
+  const fotoKaldir = async () => { setFotoIs(true); const e = await w.profilFotoKaldir(); setFotoIs(false); app.toast(e ?? 'Profil fotoğrafı kaldırıldı'); };
   const [kadi, setKadi] = useState<string | null | undefined>(undefined); // undefined = yükleniyor, null = yok
   const [acik, setAcik] = useState(false);
   const [v, setV] = useState('');
@@ -282,6 +288,17 @@ function HesapKarti() {
   };
   return (
     <Card title="Hesap" icon={UserRound} right={kadi !== undefined && <button className="btn sm" onClick={() => { setV(kadi ?? ''); setHata(''); setAcik(true); }}><Pencil aria-hidden />{kadi ? 'Değiştir' : 'Kullanıcı adı al'}</button>}>
+      <div className="profil-foto">
+        <Avatar ad={ben?.ad ?? app.oturum?.eposta ?? ''} foto={ben?.foto} boyut={72} />
+        <div style={{ minWidth: 0 }}>
+          <b>{ben?.ad ?? 'Profil fotoğrafı'}</b>
+          <div className="pf-dugmeler">
+            <FotoDugmesi sinif="btn sm" etiket={fotoIs ? 'Yükleniyor…' : ben?.foto ? 'Fotoğrafı değiştir' : 'Profil fotoğrafı ekle'} sec={(f) => { if (!fotoIs) void fotoSec(f); }} />
+            {ben?.foto && <button className="btn sm" disabled={fotoIs} onClick={() => void fotoKaldir()}>Kaldır</button>}
+          </div>
+          {!veri.profilEki && <span className="muted" style={{ fontSize: 13 }}>{PROFIL_EK}</span>}
+        </div>
+      </div>
       <KV rows={[
         [app.oturum?.eposta?.endsWith(PERSONEL_EK) ? 'Hesap' : 'E-posta', <>{gorunenHesap(app.oturum?.eposta)}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>],
         ['Kullanıcı adı', kadi === undefined ? '…' : kadi ? <b>{kadi}</b> : <span className="muted">Yok (girişte yalnız e-posta)</span>],

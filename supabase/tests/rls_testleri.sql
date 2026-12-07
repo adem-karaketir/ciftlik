@@ -781,5 +781,28 @@ do $$ begin
 end $$;
 reset role;
 
+-- 43: profil fotoğrafı (Sürüm 3.60)
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  insert into public.user_preferences (user_id, profil_foto) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a1/1.jpg')
+    on conflict (user_id) do update set profil_foto = excluded.profil_foto;
+  begin update public.user_preferences set profil_foto = '00000000-0000-0000-0000-0000000000b1/1.jpg' where user_id = auth.uid(); raise exception 'T43 başkasının klasörü kabul edildi';
+  exception when check_violation then null; end;
+  if public.profil_foto_gorebilir('../etc/passwd') then raise exception 'T43 geçersiz yol'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  if not public.profil_foto_gorebilir('00000000-0000-0000-0000-0000000000a1/1.jpg') then raise exception 'T43 aynı işletmedeki kullanıcı göremedi'; end if;
+  if (select foto from public.uye_listesi('10000000-0000-0000-0000-000000000001') where user_id = '00000000-0000-0000-0000-0000000000a1') is distinct from '00000000-0000-0000-0000-0000000000a1/1.jpg' then raise exception 'T43 üye listesinde fotoğraf yok'; end if;
+  if exists (select 1 from public.user_preferences where user_id = '00000000-0000-0000-0000-0000000000a1') then raise exception 'T43 başkasının tercihleri okundu'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if public.profil_foto_gorebilir('00000000-0000-0000-0000-0000000000a1/1.jpg') then raise exception 'T43 başka işletme gördü'; end if;
+  if not public.profil_foto_gorebilir('00000000-0000-0000-0000-0000000000c1/2.jpg') then raise exception 'T43 kendi fotoğrafını göremedi'; end if;
+  insert into _sonuc values (43, 'Profil fotoğrafı: kullanıcı yalnız kendi klasörüne yazar; aynı işletmedekiler görür, başka işletme göremez; üye listesinde fotoğraf yolu', 'geçti');
+end $$;
+reset role;
+
 select no, test, sonuc from _sonuc order by no;
 rollback;

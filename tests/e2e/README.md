@@ -22,5 +22,6 @@ node tests/e2e/kupefoto.js /tmp/e2e  # Küpeyi fotoğrafla oku: çizilmiş küpe
 node tests/e2e/besisb.js /tmp/e2e  # Besi: tartım weighings'e (animal_id,tarih) upsert, karkas_randiman, SQL eki yokken uyarı, besi ayarı eki (5 test)
 node tests/e2e/kupesorgu.js /tmp/e2e  # e-Devlet'ten otomatik sorgu (/api/kupe taklit edilir): oturum anahtarı, form, aşıların kaydı, kayıtsız küpe, erişim hatası (4 test)
 node tests/e2e/abonelik.js /tmp/e2e  # Abonelik: deneme/ek süre/salt okunur şeritleri (sahip ve personel), Abonelik sayfası, SQL eki yokken, platform yönetimi ve abonelik açma RPC'si (10 test)
+node tests/e2e/profilfoto.js /tmp/e2e  # Profil fotoğrafı: deneme modunda ekle/kaldır (üst çubuk, kullanıcı listesi); sahte Supabase'de kendi klasörüne yükleme, user_preferences yazımı, SQL eki yokken (4 test; 5199 ve 5299 birlikte açık olmalı)
 ```
 İkinci argüman ekran görüntülerinin yazılacağı klasördür. Playwright'ın kurulu olması gerekir. Proje `"type": "module"` olduğundan dosyalar CommonJS'tir: gerekirse `.cjs` uzantısıyla başka klasöre kopyalanıp çalıştırılır.

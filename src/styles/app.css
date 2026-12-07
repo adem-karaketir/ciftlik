@@ -1405,3 +1405,13 @@ button.ha-satir:hover{background:var(--surface-2)}
 .platform-satir:last-child{border-bottom:0}
 .platform-satir>svg{width:18px;height:18px;color:var(--text-2);flex:none}
 .hizli-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:-8px}
+
+/* Profil fotoğrafı (Sürüm 3.60) */
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;overflow:hidden;background:var(--ok-soft);color:var(--ok);font-weight:700;line-height:1;user-select:none}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.icon-btn.avatar-btn{padding:0;overflow:hidden}
+.icon-btn.avatar-btn .avatar{width:100%!important;height:100%!important}
+.profil-foto{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.profil-foto .pf-dugmeler{display:flex;gap:8px;flex-wrap:wrap}
+.kul-liste li .avatar{margin-right:2px}
+.kul-liste li .kul-bilgi{flex:1}

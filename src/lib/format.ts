@@ -49,3 +49,9 @@ export function yasStr(dob: Date, ref = today()) {
   const y = Math.floor(m / 12), r = m % 12;
   return y + ' yaş' + (r ? ' ' + r + ' ay' : '');
 }
+
+/** Adın baş harfleri (profil simgesi): "Mehmet Usta (örnek)" → "MU" */
+export const basHarf = (ad: string) => {
+  const p = ad.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
+  return ((p[0]?.[0] ?? '') + (p.length > 1 ? p[p.length - 1][0] : '')).toLocaleUpperCase('tr-TR') || '?';
+};

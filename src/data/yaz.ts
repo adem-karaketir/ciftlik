@@ -4,7 +4,7 @@
  */
 import { supabase } from '../lib/supabase';
 import { kupeBuyuk } from '../components/form';
-import { fotoKucult } from '../lib/foto';
+import { fotoKucult, kareFoto } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
 import { isimAnahtar, kupeAnahtar, uremeAyarNormal, uremeAyarUygula, type UremeAyar } from '../domain/hayvan';
@@ -26,6 +26,7 @@ export const DOGUM_EK = 'Doğumu ertelemek için Supabase\'de 20261218000001_dog
 export const SOY_EK = 'Babayı işletmedeki bir hayvana bağlamak için Supabase\'de 20261217000001_soy.sql dosyasının çalıştırılması gerekiyor.';
 export const SAGIM_EK = 'Sağım sırasını kaydetmek için Supabase\'de 20261216000001_sagim_sirasi.sql dosyasının çalıştırılması gerekiyor.';
 export const GG_EK = 'Gelir-gider kaydı ve tutar alanları için Supabase\'de 20261219000001_gelir_gider.sql dosyasının çalıştırılması gerekiyor.';
+export const PROFIL_EK = 'Profil fotoğrafı için Supabase\'de 20261227000001_profil_foto.sql dosyasının çalıştırılması gerekiyor.';
 export const BESI_AYAR_EK = 'Besi takibini açmak için Supabase\'de 20261225000001_besi_ayar.sql dosyasının çalıştırılması gerekiyor.';
 export const TARTIM_EK = 'Tartım kaydı için Supabase\'de 20261224000001_tartim.sql dosyasının çalıştırılması gerekiyor.';
 /** Bir günde bir veya birçok hayvanın tartımı (Sürüm 3.57) */
@@ -262,6 +263,36 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         if (r.error) { await sb.storage.from('hayvan-foto').remove([yol]); return r; }
         if (eski) await sb.storage.from('hayvan-foto').remove([eski]);
         return { error: null };
+      });
+    },
+
+    /** Kendi profil fotoğrafını yükle / değiştir (Sürüm 3.60): kare kırpılır, kendi klasörüne yüklenir, eskisi silinir */
+    async profilFotoYukle(dosya: File): Promise<string | null> {
+      let blob: Blob;
+      try { blob = await kareFoto(dosya); } catch (e) { return (e as Error).message; }
+      const ben = veri.benId;
+      if (!sb) { setVeri((v) => ({ ...v, uyeler: v.uyeler.map((u) => (u.id === ben ? { ...u, foto: URL.createObjectURL(blob), fotoYolu: 'yerel' } : u)) })); return null; }
+      if (!veri.profilEki) return PROFIL_EK;
+      const eski = veri.uyeler.find((u) => u.id === ben)?.fotoYolu;
+      const yol = `${ben}/${Date.now()}.jpg`;
+      return calistir(async () => {
+        const up = await sb.storage.from('profil-foto').upload(yol, blob, { contentType: 'image/jpeg', upsert: false });
+        if (up.error) return { error: { code: 'P0001', message: /bucket not found/i.test(up.error.message) ? PROFIL_EK : fotoHatasi(up.error.message) } };
+        const r = await sb.from('user_preferences').upsert({ user_id: ben, profil_foto: yol, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        if (r.error) { await sb.storage.from('profil-foto').remove([yol]); return /profil_foto/.test(r.error.message) ? { error: { code: 'P0001', message: PROFIL_EK } } : r; }
+        if (eski) await sb.storage.from('profil-foto').remove([eski]);
+        return { error: null };
+      });
+    },
+
+    async profilFotoKaldir(): Promise<string | null> {
+      const ben = veri.benId;
+      const eski = veri.uyeler.find((u) => u.id === ben)?.fotoYolu;
+      if (!sb) { setVeri((v) => ({ ...v, uyeler: v.uyeler.map((u) => (u.id === ben ? { ...u, foto: undefined, fotoYolu: undefined } : u)) })); return null; }
+      return calistir(async () => {
+        const r = await sb.from('user_preferences').update({ profil_foto: null, updated_at: new Date().toISOString() }).eq('user_id', ben);
+        if (!r.error && eski) await sb.storage.from('profil-foto').remove([eski]);
+        return r;
       });
     },
 

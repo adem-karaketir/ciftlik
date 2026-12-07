@@ -61,6 +61,8 @@ export interface Veri {
   abonelik?: Abonelik;
   /** satıştaki ve özel paketler */
   paketler: Paket[];
+  /** profil fotoğrafı eki (SQL) çalıştırılmış mı (Sürüm 3.60) */
+  profilEki: boolean;
 }
 
 /** Deneme modunun paketleri (veritabanındaki ilk kayıtlarla aynı; fiyatlar henüz belirlenmedi) */
@@ -110,7 +112,7 @@ export function demoVeri(isletmeAdi: string): Veri {
     konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true, ureme: uremeAyarUygula({}), karkasRandiman: RANDIMAN_VARSAYILAN, besi: false, besiEki: true } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
     koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
     gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true, gelirGider: demoGelirGider(), ggEki: true, tartimlar: demoTartimlar(), tartimEki: true,
-    paketler: DEMO_PAKETLER, abonelik: { planKod: 'deneme', planAd: 'Deneme', durum: 'deneme', yazma: true, kayitDurum: 'deneme', baslangic: addDays(today(), -12), bitis: addDays(today(), DENEME_GUN - 12),
+    profilEki: true, paketler: DEMO_PAKETLER, abonelik: { planKod: 'deneme', planAd: 'Deneme', durum: 'deneme', yazma: true, kayitDurum: 'deneme', baslangic: addDays(today(), -12), bitis: addDays(today(), DENEME_GUN - 12),
       hayvan: DEMO_HAYVANLAR.filter((a) => a.yasam === 'Aktif').length, kullanici: DEMO_UYELER.length, platformYonetici: false } };
 }
 
@@ -353,9 +355,18 @@ export async function supabaseVeri(): Promise<Veri> {
     yapan: t.yapan ?? undefined, yapildiZaman: t.yapildi_zaman ? new Date(t.yapildi_zaman) : undefined, yapildiNot: t.yapildi_not ?? undefined, yapildiFoto: t.yapildi_foto ?? undefined,
     iptalGerekce: t.iptal_gerekce ?? undefined, olusturan: t.created_by ?? undefined, olusturma: t.created_at ? new Date(t.created_at) : undefined }));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const uyeler: Uye[] = ((uy.data ?? []) as any[]).map((u) => ({ id: u.user_id, ad: u.ad, rol: u.rol }));
+  const uyeler: Uye[] = ((uy.data ?? []) as any[]).map((u) => ({ id: u.user_id, ad: u.ad, rol: u.rol, fotoYolu: u.foto ?? undefined }));
+  // Profil fotoğrafları (Sürüm 3.60): eki çalıştırılmadıysa uye_listesi "foto" döndürmez
+  const profilEki = !!uy.data?.length && 'foto' in (uy.data as object[])[0];
+  const pyol = uyeler.filter((u) => u.fotoYolu).map((u) => u.fotoYolu!);
+  if (pyol.length) {
+    const { data: pi } = await sb.storage.from('profil-foto').createSignedUrls(pyol, 60 * 60 * 12);
+    const pb = new Map((pi ?? []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
+    uyeler.forEach((u) => { const s = u.fotoYolu && pb.get(u.fotoYolu); if (s) u.foto = s; });
+  }
   return {
     gorevler, uyeler, benId: kul.user.id, gorevEki, gelirGider, ggEki, tartimlar, tartimEki: !tw.error,
+    profilEki,
     abonelik: ab.error ? undefined : abonelikCevir(ab.data), paketler: pk.error ? [] : (pk.data ?? []).map(paketCevir),
     kaynak: 'supabase', isletme: { id: farm, ad: farmAd, rol, konum, kurulumTamam, ayar: { sutTakip: ayar.data?.sut_takip === 'hayvan' ? 'hayvan' : 'tank', yemTakip: ayar.data?.yem_takip === 'hayvan' ? 'hayvan' : 'grup',
       gorev: ayar.data?.gorev_acik ?? true, gorevFoto: (ayar.data?.gorev_foto as GorevFotoAyar | undefined) ?? 'kapali', ukonBolge: ayar.data?.ukon_bolge || 'İç Anadolu Bölgesi', ek: !!ayar.data && 'gorev_foto' in ayar.data,

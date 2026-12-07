@@ -7,6 +7,7 @@ import { durum } from '../lib/cevrimici';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, MetinAlani } from '../components/form';
 import { Badge, Card, Note, Segmented } from '../components/ui';
+import { Avatar } from '../components/Avatar';
 
 /** Ayarlar > Kullanıcılar: işletme sahibi personele kullanıcı adı + geçici şifreyle hesap açar (Bölüm 2.1, Sürüm 3.13) */
 type Rol = 'sahip' | 'yonetici' | 'personel';
@@ -81,6 +82,7 @@ export function KullanicilarKarti() {
           <ul className="kul-liste">
             {liste.map((k) => (
               <li key={k.user_id} className={k.aktif ? '' : 'pasif'}>
+                <Avatar ad={k.ad_soyad || k.kullanici_adi || k.eposta || ''} foto={veri.uyeler.find((u) => (k.ben ? u.id === veri.benId : u.id === k.user_id))?.foto} boyut={40} />
                 <div className="kul-bilgi">
                   <b className="kul-ad"><span className={`kul-nokta${durum(k).cevrimici ? ' acik' : ''}`} aria-hidden />{k.ad_soyad || k.kullanici_adi || k.eposta}{k.ben && ' (siz)'}</b>
                   <span className="muted">{k.kullanici_adi ? <>Kullanıcı adı: <b>{k.kullanici_adi}</b></> : k.eposta}</span>
