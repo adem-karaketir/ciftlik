@@ -151,6 +151,7 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding-left:max(16px,env(s
 .btn{min-height:48px;border-radius:var(--r-btn);border:var(--bw) solid var(--line-strong);background:var(--surface);padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
 .btn.primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
 .btn.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.danger-outline{color:var(--danger);border-color:var(--danger);background:transparent}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--primary)}
 .btn.block{width:100%;min-height:56px;font-size:18px}
 .btn.sm{min-height:44px;font-size:15px;padding:0 14px}

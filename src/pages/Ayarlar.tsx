@@ -81,7 +81,7 @@ export function Ayarlar() {
       </Card>
       <HesapKarti />
       {veri.abonelik && yonetici && <AbonelikOzetKarti />}
-      {sahip && <KullanicilarKarti />}
+      {(sahip || veri.isletme.rol === 'yonetici') && <KullanicilarKarti />}
 
       <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L'], ['Süt yoğunluğu', nf(veri.kgL, 3) + ' kg/L']]} />

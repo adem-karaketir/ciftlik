@@ -804,5 +804,59 @@ do $$ begin
 end $$;
 reset role;
 
+-- 44: kullanıcıyı işletmeden çıkarma (Sürüm 3.63)
+create temp table _sil (ad text, id uuid);
+grant all on _sil to authenticated;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare y uuid; p uuid; begin
+  y := public.personel_ac('10000000-0000-0000-0000-000000000001', 'sil.yonetici', 'Sil Yönetici', 'yonetici', 'Gecici123');
+  p := public.personel_ac('10000000-0000-0000-0000-000000000001', 'sil.personel', 'Sil Personel', 'personel', 'Gecici123');
+  insert into _sil values ('y', y), ('p', p);
+  insert into public.tasks (farm_id, baslik, atanan) values ('10000000-0000-0000-0000-000000000001', 'Silme görevi', p);
+end $$;
+reset role;
+insert into auth.sessions (user_id) select id from _sil;
+select pg_temp.olarak((select id from _sil where ad = 'y'));
+do $$ declare y uuid := (select id from _sil where ad = 'y'); p uuid := (select id from _sil where ad = 'p'); begin
+  if (select count(*) from public.personel_listesi('10000000-0000-0000-0000-000000000001')) < 3 then raise exception 'T44 yönetici listeyi göremedi'; end if;
+  begin perform public.personel_sil('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000a1'); raise exception 'T44 sahip çıkarıldı';
+  exception when raise_exception then if sqlerrm not like '%sahibi çıkarılamaz%' then raise; end if; end;
+  begin perform public.personel_sil('10000000-0000-0000-0000-000000000001', y); raise exception 'T44 kendini çıkardı';
+  exception when raise_exception then if sqlerrm not like '%Kendinizi%' then raise; end if; end;
+  begin perform public.personel_ac('10000000-0000-0000-0000-000000000001', 'yon.acamaz', 'Olmaz', 'personel', 'Gecici123'); raise exception 'T44 yönetici hesap açtı';
+  exception when insufficient_privilege then null; end;
+  perform public.personel_sil('10000000-0000-0000-0000-000000000001', p);
+  if exists (select 1 from public.tasks where baslik = 'Silme görevi' and atanan is not null) then raise exception 'T44 görev herkese açılmadı'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  begin perform public.personel_sil('10000000-0000-0000-0000-000000000001', (select id from _sil where ad = 'y')); raise exception 'T44 personel kullanıcı çıkardı';
+  exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  begin perform public.personel_sil('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b1'); raise exception 'T44 başka işletme çıkardı';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+do $$ declare p uuid := (select id from _sil where ad = 'p'); begin
+  if (select banned_until from auth.users where id = p) is distinct from 'infinity'::timestamptz then raise exception 'T44 hesap kapanmadı'; end if;
+  if exists (select 1 from auth.sessions where user_id = p) then raise exception 'T44 oturum kapanmadı'; end if;
+  if exists (select 1 from public.user_profiles where kullanici_adi = 'sil.personel') then raise exception 'T44 kullanıcı adı boşa çıkmadı'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ declare y uuid := (select id from _sil where ad = 'y'); p uuid := (select id from _sil where ad = 'p'); begin
+  if not (select silindi from public.personel_listesi('10000000-0000-0000-0000-000000000001') where user_id = p) then raise exception 'T44 listede silindi işareti yok'; end if;
+  if exists (select 1 from public.uye_listesi('10000000-0000-0000-0000-000000000001') where user_id = p) then raise exception 'T44 çıkarılan üye listesinde'; end if;
+  begin perform public.personel_durum('10000000-0000-0000-0000-000000000001', p, true); raise exception 'T44 çıkarılan yeniden etkinleşti';
+  exception when raise_exception then if sqlerrm not like '%personeli değil%' then raise; end if; end;
+  begin update public.farm_members set aktif = true where user_id = p; raise exception 'T44 doğrudan geri açıldı';
+  exception when raise_exception then if sqlerrm not like '%yeniden açılamaz%' then raise; end if; end;
+  perform public.personel_ac('10000000-0000-0000-0000-000000000001', 'sil.personel', 'Yeni Personel', 'personel', 'Gecici123');
+  perform public.personel_sil('10000000-0000-0000-0000-000000000001', y);
+  insert into _sonuc values (44, 'Kullanıcıyı işletmeden çıkarma: sahip herkesi, yönetici yalnız personeli; kendini/sahibi çıkaramaz; hesap ve oturum kapanır, kullanıcı adı boşa çıkar, görev herkese açılır; geri açılamaz', 'geçti');
+end $$;
+reset role;
+
 select no, test, sonuc from _sonuc order by no;
 rollback;

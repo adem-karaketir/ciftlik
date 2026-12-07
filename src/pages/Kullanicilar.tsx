@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, CircleAlert, Copy, KeyRound, RefreshCw, ShieldCheck, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
+import { Check, CircleAlert, Copy, KeyRound, RefreshCw, ShieldCheck, Trash2, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { supabase } from '../lib/supabase';
@@ -11,9 +11,9 @@ import { Avatar } from '../components/Avatar';
 
 /** Ayarlar > Kullanıcılar: işletme sahibi personele kullanıcı adı + geçici şifreyle hesap açar (Bölüm 2.1, Sürüm 3.13) */
 type Rol = 'sahip' | 'yonetici' | 'personel';
-interface Kullanici { user_id: string; ad_soyad: string | null; rol: Rol; aktif: boolean; kullanici_adi: string | null; eposta: string | null; son_giris: string | null; ben: boolean; son_gorulme?: string | null }
+interface Kullanici { user_id: string; ad_soyad: string | null; rol: Rol; aktif: boolean; kullanici_adi: string | null; eposta: string | null; son_giris: string | null; ben: boolean; son_gorulme?: string | null; silindi?: boolean }
 const ROL_AD: Record<Rol, string> = { sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' };
-const ROL_ACIKLAMA = { yonetici: 'Her şeyi görür ve girer; kullanıcı açamaz.', personel: 'Süt, hayvan ve yem girer; kooperatif carisini ve finansı göremez.' };
+const ROL_ACIKLAMA = { yonetici: 'Her şeyi görür ve girer; kullanıcı açamaz, sınırlı personeli işletmeden çıkarabilir.', personel: 'Süt, hayvan ve yem girer; kooperatif carisini ve finansı göremez.' };
 const KADI = /^[a-z0-9][a-z0-9._]{2,29}$/;
 const sifreUygun = (s: string) => s.length >= 8 && /[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s) && /\d/.test(s);
 /** Okunması kolay geçici şifre (karışan harfler yok): ör. "tarla-4827" */
@@ -26,6 +26,7 @@ const kadiOner = (ad: string) => ad.toLocaleLowerCase('tr-TR').replace(/ç/g, 'c
   .trim().replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').slice(0, 30);
 
 function hata(e: { code?: string; message: string }) {
+  if (/personel_sil/.test(e.message)) return 'Kullanıcı çıkarma eki (SQL) henüz çalıştırılmamış. Supabase\'te 20261228000001_kullanici_sil.sql dosyasını çalıştırın.';
   if (e.code === 'PGRST202' || /personel_(ac|listesi|sifre|rol|durum)/.test(e.message)) return 'Personel eki (SQL) henüz çalıştırılmamış. Supabase\'te personel SQL dosyasını çalıştırın.';
   if (e.code === 'P0001') return e.message;
   if (e.code === '42501') return 'Bu işlemi yalnız işletme sahibi yapabilir.';
@@ -33,9 +34,11 @@ function hata(e: { code?: string; message: string }) {
   return 'İşlem yapılamadı: ' + e.message;
 }
 
+/** Sahip her şeyi yönetir; yönetici listeyi görür ve yalnız sınırlı personeli işletmeden çıkarabilir (Sürüm 3.63) */
 export function KullanicilarKarti() {
   const { veri } = useVeri();
   const farm = veri.isletme.id;
+  const sahip = veri.isletme.rol === 'sahip';
   const demo = veri.kaynak === 'demo' || !supabase;
   const [liste, setListe] = useState<Kullanici[] | null>(null);
   const [yukHata, setYukHata] = useState('');
@@ -54,7 +57,7 @@ export function KullanicilarKarti() {
     }
     const { data, error } = await supabase!.rpc('personel_listesi', { p_farm: farm });
     if (error) { setYukHata(hata(error)); return; }
-    setYukHata(''); setListe(data as Kullanici[]);
+    setYukHata(''); setListe((data as Kullanici[]).filter((k) => !k.silindi));
   }, [demo, farm]);
   useEffect(() => { void yukle(); }, [yukle]);
   // Liste dakikada bir tazelenir (kim çevrimiçi)
@@ -73,8 +76,10 @@ export function KullanicilarKarti() {
     return null;
   };
 
+  // Yönetici: liste eki çalıştırılmadıysa (yalnız sahip görür) kart hiç gösterilmez
+  if (!sahip && yukHata) return null;
   return (
-    <Card title="Kullanıcılar" icon={Users} right={<button className="btn sm primary" onClick={() => setEkle(true)}><UserPlus aria-hidden />Personel ekle</button>}>
+    <Card title="Kullanıcılar" icon={Users} right={sahip && <button className="btn sm primary" onClick={() => setEkle(true)}><UserPlus aria-hidden />Personel ekle</button>}>
       {demo && <Note icon={CircleAlert}>Deneme modunda eklenen kullanıcılar kaydedilmez ve giriş yapamaz.</Note>}
       {yukHata ? <Note ton="warn" icon={CircleAlert}>{yukHata}</Note>
         : !liste ? <span className="muted">Yükleniyor…</span>
@@ -91,16 +96,17 @@ export function KullanicilarKarti() {
                 <div className="kul-sag">
                   <Badge ton={k.rol === 'sahip' ? 'ok' : k.rol === 'yonetici' ? 'info' : 'neutral'}>{ROL_AD[k.rol]}</Badge>
                   {!k.aktif && <Badge ton="danger">Pasif</Badge>}
-                  {k.rol !== 'sahip' && <button className="btn sm" onClick={() => setSecili(k)}>Yönet</button>}
+                  {(sahip ? k.rol !== 'sahip' : k.rol === 'personel') && !k.ben && <button className="btn sm" onClick={() => setSecili(k)}>Yönet</button>}
                 </div>
               </li>
             ))}
           </ul>
         )}
-      <p className="muted" style={{ margin: '8px 0 0', fontSize: 14 }}>Personel e-posta olmadan, verdiğiniz <b>kullanıcı adı</b> ve <b>geçici şifre</b>yle girer; ilk girişte kendi şifresini belirler.</p>
+      {sahip && <p className="muted" style={{ margin: '8px 0 0', fontSize: 14 }}>Personel e-posta olmadan, verdiğiniz <b>kullanıcı adı</b> ve <b>geçici şifre</b>yle girer; ilk girişte kendi şifresini belirler.</p>}
+      {!sahip && <p className="muted" style={{ margin: '8px 0 0', fontSize: 14 }}>Yönetici olarak sınırlı personeli işletmeden çıkarabilirsiniz. Hesap açma, şifre ve yetki işlemlerini işletme sahibi yapar.</p>}
 
       {ekle && <PersonelEkle kapat={() => setEkle(false)} calis={calis} tamam={(b) => { setEkle(false); setBilgi({ ...b, yeni: true }); }} />}
-      {secili && <PersonelYonet k={secili} kapat={() => setSecili(null)} calis={calis} sifreVerildi={(sifre) => { setBilgi({ ad: secili.ad_soyad ?? '', kadi: secili.kullanici_adi ?? '', sifre, yeni: false }); setSecili(null); }} />}
+      {secili && <PersonelYonet k={secili} sahip={sahip} kapat={() => setSecili(null)} calis={calis} sifreVerildi={(sifre) => { setBilgi({ ad: secili.ad_soyad ?? '', kadi: secili.kullanici_adi ?? '', sifre, yeni: false }); setSecili(null); }} />}
       {bilgi && <GirisBilgisi b={bilgi} kapat={() => setBilgi(null)} />}
     </Card>
   );
@@ -149,11 +155,21 @@ function PersonelEkle({ kapat, calis, tamam }: { kapat: () => void; calis: Calis
   );
 }
 
-function PersonelYonet({ k, kapat, calis, sifreVerildi }: { k: Kullanici; kapat: () => void; calis: Calis; sifreVerildi: (s: string) => void }) {
+function PersonelYonet({ k, sahip, kapat, calis, sifreVerildi }: { k: Kullanici; sahip: boolean; kapat: () => void; calis: Calis; sifreVerildi: (s: string) => void }) {
   const app = useApp();
   const [h, setH] = useState('');
   const [bekle, setBekle] = useState(false);
   const [pasifOnay, setPasifOnay] = useState(false);
+  const [silOnay, setSilOnay] = useState(false);
+  const ad = k.ad_soyad || k.kullanici_adi || 'Kullanıcı';
+  const sil = async () => {
+    setBekle(true); setH('');
+    const e = await calis('personel_sil', { p_user: k.user_id }, (l) => l.filter((x) => x.user_id !== k.user_id));
+    setBekle(false);
+    if (e) { setH(e); return; }
+    app.toast(`${ad} işletmeden çıkarıldı`);
+    kapat();
+  };
   const isle = async (fn: string, arg: Record<string, unknown>, degis: (x: Kullanici) => Kullanici, mesaj: string) => {
     setBekle(true); setH('');
     const e = await calis(fn, { p_user: k.user_id, ...arg }, (l) => l.map((x) => (x.user_id === k.user_id ? degis(x) : x)));
@@ -171,21 +187,28 @@ function PersonelYonet({ k, kapat, calis, sifreVerildi }: { k: Kullanici; kapat:
           <div><span>Yetkisi</span><b>{ROL_AD[k.rol]}</b></div>
           <div><span>Durum</span><b>{k.aktif ? 'Etkin' : 'Pasif'}</b></div>
         </div>
-        {k.kullanici_adi && !k.eposta && k.aktif && (
+        {sahip && k.kullanici_adi && !k.eposta && k.aktif && (
           <button className="btn block" disabled={bekle} onClick={async () => { const s = geciciSifre(); if (await isle('personel_sifre', { p_sifre: s }, (x) => x, 'Yeni geçici şifre verildi')) sifreVerildi(s); }}>
             <KeyRound aria-hidden />Şifresini sıfırla (yeni geçici şifre)
           </button>
         )}
-        {k.aktif && <button className="btn block" disabled={bekle} onClick={async () => { if (await isle('personel_rol', { p_rol: yeniRol }, (x) => ({ ...x, rol: yeniRol }), `Yetki: ${ROL_AD[yeniRol]}`)) kapat(); }}>
+        {sahip && k.aktif && <button className="btn block" disabled={bekle} onClick={async () => { if (await isle('personel_rol', { p_rol: yeniRol }, (x) => ({ ...x, rol: yeniRol }), `Yetki: ${ROL_AD[yeniRol]}`)) kapat(); }}>
           <ShieldCheck aria-hidden />{ROL_AD[yeniRol]} yap
         </button>}
-        {k.aktif ? (pasifOnay ? (
+        {sahip && (k.aktif ? (pasifOnay ? (
           <>
             <Note ton="warn" icon={CircleAlert}>Pasif kullanıcı giriş yapamaz ve hiçbir veriyi göremez. Girdiği kayıtlar silinmez. İstediğinizde yeniden etkinleştirebilirsiniz.</Note>
             <button className="btn block danger" disabled={bekle} onClick={async () => { if (await isle('personel_durum', { p_aktif: false }, (x) => ({ ...x, aktif: false }), 'Kullanıcı pasifleştirildi')) kapat(); }}><UserX aria-hidden />Evet, pasifleştir</button>
           </>
         ) : <button className="btn block" onClick={() => setPasifOnay(true)}><UserX aria-hidden />Pasifleştir</button>)
-          : <button className="btn block primary" disabled={bekle} onClick={async () => { if (await isle('personel_durum', { p_aktif: true }, (x) => ({ ...x, aktif: true }), 'Kullanıcı yeniden etkin')) kapat(); }}><UserCheck aria-hidden />Yeniden etkinleştir</button>}
+          : <button className="btn block primary" disabled={bekle} onClick={async () => { if (await isle('personel_durum', { p_aktif: true }, (x) => ({ ...x, aktif: true }), 'Kullanıcı yeniden etkin')) kapat(); }}><UserCheck aria-hidden />Yeniden etkinleştir</button>)}
+        {silOnay ? (
+          <>
+            <Note ton="danger" icon={CircleAlert}><b>{ad}</b> işletmeden çıkarılacak: listeden kalkar, giriş yapamaz ve hiçbir veriyi göremez.{k.kullanici_adi && !k.eposta ? ' Kullanıcı adıyla açılan hesabı kalıcı olarak kapanır.' : ''} Girdiği kayıtlar silinmez, işlem geçmişinde adı görünür; ona verilmiş görevler herkese açılır. <b>Bu işlem geri alınamaz.</b>{sahip ? ' Geçici olarak durdurmak için "Pasifleştir"i kullanın.' : ''}</Note>
+            <button className="btn block danger" disabled={bekle} onClick={sil}><Trash2 aria-hidden />{bekle ? 'Çıkarılıyor…' : 'Evet, işletmeden çıkar'}</button>
+            <button className="btn block" disabled={bekle} onClick={() => setSilOnay(false)}>Vazgeç</button>
+          </>
+        ) : <button className="btn block danger-outline" onClick={() => { setSilOnay(true); setPasifOnay(false); }}><Trash2 aria-hidden />İşletmeden çıkar</button>}
         {h && <Note ton="danger" icon={CircleAlert}>{h}</Note>}
       </div>
     </BottomSheet>

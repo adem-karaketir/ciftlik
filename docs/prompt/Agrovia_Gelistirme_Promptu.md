@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.62 • 7 Aralık 2026
+Sürüm 3.63 • 7 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.62'de değişenler (özet)
+## Sürüm 3 – 3.63'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -178,6 +178,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 3.62:** Tanıtım sitesi Site 1 hazırlandı (site/ klasörü; ana sayfa, özellikler, paketler ve hesaplayıcı, SSS, hakkımızda, iletişim, rehber, yasal sayfalar; yönlendirmeler, güvenlik başlıkları, site haritası); uygulama arama motorlarına kapatıldı; yayın için ikinci Vercel projesi bekleniyor. Marka araştırması sonucu 41.3'e yazıldı.
 
+- **Sürüm 3.63:** Kullanıcıyı işletmeden çıkarma: sahip sahip olmayan herkesi, yönetici yalnız sınırlı personeli çıkarır; hesap ve oturumlar kapanır, kullanıcı adı boşa çıkar, kayıtlar ve işlem geçmişindeki ad kalır, görevleri herkese açılır, geri alınamaz; yönetici Kullanıcılar listesini görür (27. dosya).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -279,6 +281,16 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 > **Sürüm 3.14 – uygulamada yapılan (canlı sitede çalışıyor):** **Çevrimiçi durumu** (işletme sahibinin isteği): Ayarlar \> Kullanıcılar listesinde her kullanıcının adının yanında yeşil nokta ve **"Çevrimiçi"**, değilse gri nokta ve **"Son görülme: …"** (1 saatten yeniyse "25 dk önce", bugünse "bugün 12:00", dünse "dün 15:00", daha eskiyse tarih ve saat) yazar. Hiç girmemiş kullanıcı "Hiç girmedi", pasif kullanıcı "Pasif hesap" olarak görünür.
 
 - Nasıl çalışır: uygulama açık ve ekranda olduğu sürece 2 dakikada bir sunucuya "buradayım" sinyali gider (ben_buradayim); son 3 dakikada sinyal gelen kullanıcı çevrimiçi sayılır. Liste dakikada bir kendiliğinden tazelenir. Sinyal ayrı küçük bir tabloda kullanıcı başına tek satır tutulur, denetim kaydını şişirmez; tabloyu doğrudan kimse okuyamaz, yalnız işletme sahibi kendi işletmesinin kullanıcılarını listede görür (20261211000001_cevrimici.sql). SQL eki çalıştırılmadıysa liste çevrimiçi demeden son giriş zamanını gösterir.
+
+> **Sürüm 3.63 – uygulamada yapılan (canlı sitede çalışıyor):** **Kullanıcıyı işletmeden çıkarma (silme)** (işletme sahibinin isteği, 7 Aralık 2026). Ayarlar › Kullanıcılar › Yönet › **İşletmeden çıkar** → kırmızı onay kutusu → "Evet, işletmeden çıkar".
+
+- **Kim kimi çıkarır:** işletme sahibi sahip olmayan her kullanıcıyı; **yönetici yalnız sınırlı personeli**. Kimse kendini ve işletme sahibini çıkaramaz. Bu kural Bölüm 2.2'deki "kullanıcıyı yalnız sahip yönetir" kuralını şöyle genişletir: yönetici artık Ayarlar'da Kullanıcılar listesini görür ve yalnız personel satırlarında "Yönet" (içinde yalnız "İşletmeden çıkar") vardır; hesap açma, şifre sıfırlama, yetki değiştirme ve pasifleştirme yine yalnız sahiptedir.
+
+- **Sonuç:** kullanıcı listeden kalkar, giriş yapamaz, işletmenin hiçbir verisini göremez, açık oturumları kapanır. Kullanıcı adıyla açılmış personel hesabı (başka işletmede üyeliği yoksa) kalıcı olarak kapatılır ve kullanıcı adı boşa çıkar (aynı adla yeni hesap açılabilir). Ona atanmış, yapılmamış görevler "herkese" açılır. Paketteki kullanıcı sayısından düşer.
+
+- **Kayıtlar silinmez:** kullanıcının girdiği süt, hayvan, görev vb. kayıtlar kalır; üyelik satırı "silindi" işaretiyle saklandığı için işlem geçmişinde adı görünmeye devam eder. **Geri alınamaz**; geçici durdurmak için "Pasifleştir" kullanılır (onay kutusunda sahibe hatırlatılır). Çıkarılan üyelik uygulamadan doğrudan yeniden açılamaz.
+
+- **Veritabanı:** 20261228000001_kullanici_sil.sql (farm_members.silindi ve silen; personel_sil; personel_listesi sahip ve yöneticiye açık, "silindi" sütunu; çıkarılan üyeyi koruyan tetikleyici; \_personel_hedef çıkarılanları dışlar). Önyüz dosya olmadan da çalışır: sahipte "İşletmeden çıkar" "SQL eki gerekli" der, yöneticiye kart gösterilmez. Testler: veritabanı 44, tarayıcı tests/e2e/kullanicisil.js (4). Profil fotoğrafını her kullanıcı kendisi ekler/değiştirir/kaldırır (Sürüm 3.60).
 
 ## 2.3 Abonelik ve ticari paketler – Aşama 3
 
@@ -2408,6 +2420,8 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 # 26. YEM STOK, RASYON, TÜKETİM TAHMİNİ VE SİPARİŞ ZAMANI
 
+- **27.** 20261228000001_kullanici_sil.sql – kullanıcıyı işletmeden çıkarma: farm_members.silindi/silen, personel_sil (sahip herkesi, yönetici yalnız personeli), personel_listesi yöneticiye de açık; personel hesabı kapanır, kullanıcı adı boşa çıkar, kayıtlar ve işlem geçmişindeki ad kalır (Sürüm 3.63). Önyüz bu dosya olmadan da çalışır; dosya yoksa "İşletmeden çıkar" "SQL eki gerekli" der.
+
 Bu bölüm 13. bölümdeki yem stok ve rasyon kurallarını genişletir; 13. bölümdeki çuval/kg dönüşümü, satın alma, iade, fire ve stok hareketleri ile 23.3'teki torba fiyatıyla alım korunur.
 
 ## 26.1 Yem kartı ve stok kalemleri
@@ -3155,7 +3169,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.62 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.63 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3238,7 +3252,7 @@ Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **26.** 20261227000001_profil_foto.sql – profil fotoğrafı: "profil-foto" depolama alanı (kullanıcı kendi klasörüne yazar, aynı işletmedekiler görür), user_preferences.profil_foto, uye_listesi'ne fotoğraf yolu (Sürüm 3.60). Önyüz bu dosya olmadan da çalışır; dosya yoksa Ayarlar "SQL eki gerekli" der.
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (7 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (7 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (7 Aralık 2026); 25. dosya 20261226000001_abonelik.sql (Sürüm 3.59) ve 26. dosya 20261227000001_profil_foto.sql (Sürüm 3.60) işletme sahibi tarafından çalıştırılacak (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 43 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (8), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4). Birim testleri (vitest): 163.
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (7 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (7 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (7 Aralık 2026); 25. dosya 20261226000001_abonelik.sql (Sürüm 3.59) 26. dosya 20261227000001_profil_foto.sql (Sürüm 3.60) ve 27. dosya 20261228000001_kullanici_sil.sql (Sürüm 3.63) işletme sahibi tarafından çalıştırılacak (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 44 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı, kullanıcıyı işletmeden çıkarma). Tarayıcı testleri tests/e2e klasöründedir: yem (19), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (8), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (8), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4), kullanıcıyı işletmeden çıkarma – deneme modu ve sahte Supabase (4), tanıtım sitesi (11). Birim testleri (vitest): 165.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3529,9 +3543,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.62 KAPSAM KORUMA KURALI
+# SÜRÜM 3.63 KAPSAM KORUMA KURALI
 
-Sürüm 3.62, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.62 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.63, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.63 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
