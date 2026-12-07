@@ -12,7 +12,7 @@ import type { DenetimSatiri } from '../domain/islem';
 import { sagmallar, ilacliMi, type InekSut } from '../domain/inekSut';
 import { ONERILEN_ASILAR, type Asi, type AsiTuru } from '../domain/asi';
 import { besideMi, RANDIMAN_VARSAYILAN, type Tartim } from '../domain/besi';
-import { abonelikCevir, DENEME_GUN, paketCevir, type Abonelik, type Paket } from '../domain/abonelik';
+import { abonelikCevir, DENEME_GUN, PAKETLER_BASLANGIC, paketCevir, type Abonelik, type Paket } from '../domain/abonelik';
 import type { FiyatKaydi, FiyatKod, GelirGider, Gorev, Hayvan, KoopHareket, KoopKapanis, SutGun, Tedavi, Teslimat, UremeOlay, Uye, Yem, YemHareket } from '../domain/types';
 
 export type Rol = 'sahip' | 'yonetici' | 'personel';
@@ -65,13 +65,8 @@ export interface Veri {
   profilEki: boolean;
 }
 
-/** Deneme modunun paketleri (veritabanındaki ilk kayıtlarla aynı; fiyatlar henüz belirlenmedi) */
-export const DEMO_PAKETLER: Paket[] = [
-  { kod: 'kucuk', ad: 'Küçük', hayvanLimit: 30, kullaniciLimit: 2, aciklama: '30 hayvana kadar, 2 kullanıcı, tüm özellikler', satista: true, sira: 1 },
-  { kod: 'orta', ad: 'Orta', hayvanLimit: 100, kullaniciLimit: 5, aciklama: '100 hayvana kadar, 5 kullanıcı, tüm özellikler', satista: true, sira: 2 },
-  { kod: 'buyuk', ad: 'Büyük', hayvanLimit: 300, kullaniciLimit: 10, aciklama: '300 hayvana kadar, 10 kullanıcı, tüm özellikler, öncelikli destek', satista: true, sira: 3 },
-  { kod: 'kurumsal', ad: 'Kurumsal', aciklama: '300+ hayvan, birlik ve kooperatifler; teklif ile', satista: true, sira: 4 },
-];
+/** Deneme modunun paketleri (domain/abonelik.ts – tanıtım sitesi de aynı listeyi gösterir) */
+export const DEMO_PAKETLER: Paket[] = PAKETLER_BASLANGIC;
 
 export type IsletmeTipi = 'sut' | 'besi' | 'karma';
 export type GorevFotoAyar = 'kapali' | 'istege' | 'zorunlu';

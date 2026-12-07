@@ -26,6 +26,7 @@ npm run build      # yayın derlemesi (dist/)
 - `src/components` – ortak bileşenler, SVG grafikler
 - `src/pages`, `src/layout` – ekranlar ve uygulama kabuğu
 - `src/state` – tema, adlar, oturum, takip modları
+- `site` – tanıtım sitesi (www.agrovia.com.tr; Bölüm 42): `npm run site:build` → `site/dist`; ayrıntılar `site/README.md`
 
 ## Ortam değişkenleri
 `.env.example` dosyasına bakın. Supabase adresi ve herkese açık anahtar Aşama 2'de barındırma panelindeki ortam değişkenlerine girilir; gizli anahtarlar hiçbir zaman bu depoya yazılmaz.

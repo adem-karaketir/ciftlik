@@ -1,0 +1,104 @@
+/**
+ * Tanıtım sitesinin metinleri (Bölüm 42.4–42.7). Kural: yalnız uygulamada gerçekten çalışan özellikler "var" diye yazılır;
+ * planlananlar "Yakında" ile ayrılır. Uydurma yorum, kullanıcı sayısı veya puan yazılmaz.
+ */
+import { BookOpen, Calculator, CloudSun, FileSpreadsheet, Handshake, Heart, ListChecks, Milk, Network, ScanLine, Syringe, Tag, Users, Wallet, Wheat, type LucideIcon } from 'lucide-react';
+import { DENEME_GUN } from '../../src/domain/abonelik';
+
+export interface Ozellik { id: string; ikon: LucideIcon; baslik: string; kisa: string; maddeler: string[]; ekran?: string }
+
+/** Ana sayfada öne çıkan altı özellik (işletme sahibi onaylayacak – Bölüm 42.17) ve diğerleri */
+export const OZELLIKLER: Ozellik[] = [
+  { id: 'sut', ikon: Milk, baslik: 'Süt ve tank takibi', ekran: 'sut',
+    kisa: 'Günlük sütü saniyeler içinde girin; tanktaki süt, teslimat ve süt parası kendiliğinden hesaplansın.',
+    maddeler: ['Sabah-akşam toplu ya da hayvan hayvan süt girişi', 'Tank, kapasite ve teslimat kaydı; litre–kg dönüşümü', 'Süt fiyat dönemleriyle teslim edilen süt tutarı', 'İlaç bekleme süresindeki hayvanlar için süt uyarısı', 'Günlük, haftalık, aylık ve yıllık süt grafikleri'] },
+  { id: 'kooperatif', ikon: Handshake, baslik: 'Kooperatif karnesi', ekran: 'finans',
+    kisa: 'Verdiğiniz süt, aldığınız yem, kesintiler ve ödemeler; ay ay devreden bakiyeyle kooperatif hesabınız.',
+    maddeler: ['Aylık karne: süt alacağı, yem borcu, kesinti, ödeme ve tahsilat', 'Devreden bakiye zinciri ve açılış bakiyesi', 'Kooperatifin ekstresiyle karşılaştırma', 'Aylık süt–yem kâr/zarar'] },
+  { id: 'ureme', ikon: Heart, baslik: 'Üreme ve doğum takvimi', ekran: 'ureme',
+    kisa: 'Kızgınlık, tohumlama, gebelik kontrolü, kuruya çıkarma ve doğum; hangi gün ne yapılacağını Agrovia hatırlatır.',
+    maddeler: ['21 günlük döngüye göre beklenen kızgınlık', 'Tohumlama ve gebelik kontrolü (40. gün)', 'Gebelik çubuğu: dolan ve kalan gün (283 gün)', 'Kuruya çıkarma (doğumdan 60 gün önce) ve doğum kaydı', 'Buzağı, sütten kesme ve küpe hatırlatmaları', 'Üç tohumlamada tutmayan hayvan için uyarı'] },
+  { id: 'hayvan', ikon: ScanLine, baslik: 'Hayvan kayıtları ve küpe sorgusu', ekran: 'hayvan',
+    kisa: 'Küpe numarasını yazın; e-Devlet\'te görünen hayvan bilgileri kendiliğinden dolsun. Her hayvanın kartı, geçmişi ve fotoğrafı.',
+    maddeler: ['Küpe numarasıyla otomatik bilgi doldurma (e-Devlet şifresi istenmez)', 'İnek, düve, dana, tosun, buzağı: yaşa göre otomatik kategori', 'Hayvan kartı: süt, üreme, sağlık ve maliyet geçmişi', 'Soy ağacı: anne, baba, yavrular', 'Fotoğraf ve not'] },
+  { id: 'yem', ikon: Wheat, baslik: 'Yem stoku ve maliyet', ekran: 'yem',
+    kisa: 'Torba fiyatıyla yem alımı, günlük tüketim ve stok; yem ne zaman biter, sipariş ne zaman verilir, görün.',
+    maddeler: ['Torba ve kg ile alım; fiyat listesi', 'Grup ya da hayvan bazlı günlük tüketim, stoktan otomatik düşüm', 'Kaç gün yeteceği ve kritik stok uyarısı', 'Rasyon planlayıcı'] },
+  { id: 'ekip', ikon: Users, baslik: 'Birden çok kullanıcı ve görevler', ekran: 'gorevler',
+    kisa: 'Ailenizi ve çalışanlarınızı ekleyin; herkes yetkisi kadarını görsün. İş verin, yapılınca haber alın.',
+    maddeler: ['Sahip, yönetici ve personel rolleri', 'Personele e-postasız, kullanıcı adıyla hesap', 'Görev verme, tekrarlayan işler, isteğe bağlı fotoğraf', 'Kimin neyi ne zaman değiştirdiğini gösteren işlem geçmişi'] },
+  { id: 'saglik', ikon: Syringe, baslik: 'Aşı, ilaç ve bekleme süresi', ekran: 'saglik',
+    kisa: 'Aşı takvimi, tedavi kayıtları ve süt/et bekleme süreleri; bekleme süresindeki hayvan unutulmaz.',
+    maddeler: ['Aşı türleri ve sürü aşı takvimi', 'Tedavi ve ilaç kayıtları, masrafın finansa yansıması', 'Süt ve et bekleme süresi uyarıları'] },
+  { id: 'finans', ikon: Wallet, baslik: 'Gelir-gider ve kârlılık',
+    kisa: 'Süt, hayvan satışı, yem, veteriner, işçilik… Ay ay gelir-gider ve hayvan başına kârlılık.',
+    maddeler: ['Gelir ve gider kayıtları, otomatik masraf kayıtları', 'Aylık özet ve gelir-gider raporu', 'Hayvan başı maliyet ve kârlılık'] },
+  { id: 'rapor', ikon: FileSpreadsheet, baslik: 'Raporlar ve Excel',
+    kisa: 'Süt, üreme, sağlık ve para raporları; istediğiniz an Excel dosyası olarak indirin.',
+    maddeler: ['Hazır raporlar ve grafikler', 'Excel (.xlsx) çıktısı', 'Kayıtlarınız size aittir; her zaman dışa aktarılır'] },
+  { id: 'fiyat', ikon: Tag, baslik: 'Fiyat listeleri ve et fiyatı',
+    kisa: 'Süt ve yem fiyatlarınızı tarihleriyle tutun; bölgenizin dana karkas fiyatı haftalık grafikte.',
+    maddeler: ['Süt ₺/kg ve yem ₺/torba fiyat listeleri', 'UKON dana karkas fiyatı ve haftalık grafik'] },
+  { id: 'hava', ikon: CloudSun, baslik: 'Hava durumu ve öneriler',
+    kisa: 'Çiftliğinizin konumuna göre 7 günlük hava ve hayvancılığa yönelik kısa uyarılar.',
+    maddeler: ['Yağış, don, sıcak stres uyarıları', 'Ana panelde hava kartı'] },
+  { id: 'bilgi', ikon: BookOpen, baslik: 'Bilgi bankası',
+    kisa: 'Kızgınlık, doğum, buzağı bakımı, yem ve sağlık hakkında kısa, pratik yazılar uygulamanın içinde.',
+    maddeler: ['Konuya göre arama', 'İlgili ekrana tek dokunuşla geçiş'] },
+  { id: 'soy', ikon: Network, baslik: 'Soy ağacı',
+    kisa: 'Anne, baba, büyükanne-büyükbaba ve yavrular; akraba tohumlamasından kaçınmak için.',
+    maddeler: ['Doğum kaydından otomatik bağlantı', 'Yavrular ve kardeşler'] },
+];
+export const ONE_CIKAN = OZELLIKLER.slice(0, 6);
+
+/** "Ahır için tasarlandı" maddeleri */
+export const AHIR: { baslik: string; metin: string }[] = [
+  { baslik: 'Tek elle, büyük düğmeler', metin: 'Eldivenle bile dokunulabilen düğmeler; en sık işler ana panelde bir dokunuş uzakta.' },
+  { baslik: 'Telefona uygulama gibi', metin: 'Mağazaya gerek yok: tarayıcıdan açıp "Ana ekrana ekle" deyin, simgesiyle açılsın.' },
+  { baslik: 'Zayıf internette de açılır', metin: 'Uygulama telefonda saklanır, çekmeyen yerde de açılır; kayıt için kısa bir bağlantı yeter.' },
+  { baslik: 'Gece ve güneş temaları', metin: 'Akşam sağımında göz yormayan koyu tema, güneş altında okunaklı yüksek kontrast tema.' },
+  { baslik: 'Herkes kendi yetkisiyle', metin: 'Sahip her şeyi görür; personel yalnız kendisine açılan günlük işleri yapar.' },
+  { baslik: 'Sade Türkçe', metin: 'Yabancı terim yok; çiftçinin kullandığı kelimeler ve anlaşılır uyarılar.' },
+];
+
+/** Güven maddeleri: yalnız gerçekte yapılanlar */
+export const GUVEN: string[] = [
+  'Verileriniz yalnız sizin ve izin verdiğiniz kullanıcıların görebileceği şekilde, veritabanı düzeyinde ayrılır; başka işletmeler göremez.',
+  'Bağlantı her zaman şifrelidir (HTTPS). Şifreniz geri çevrilemez biçimde saklanır.',
+  'Kayıtlarınız size aittir: istediğiniz an Excel dosyası olarak indirirsiniz.',
+  'Deneme veya abonelik süresi bitse de kayıtlarınız silinmez.',
+  'Verileriniz satılmaz, reklam için kullanılmaz. KVKK aydınlatma metni yayındadır.',
+];
+
+export interface Soru { s: string; c: string }
+export const SSS: { grup: string; sorular: Soru[] }[] = [
+  { grup: 'Başlarken', sorular: [
+    { s: 'Agrovia nedir, kimler için?', c: 'Büyükbaş, özellikle süt hayvancılığı yapan işletmeler için çevrimiçi çiftlik defteridir. Süt, hayvan, üreme, sağlık, yem, kooperatif ve para kayıtlarını tek yerde tutar ve hesaplar. 5 baştan 300 başa kadar aile işletmeleri düşünülerek yapıldı.' },
+    { s: 'Bilgisayar gerekir mi?', c: 'Hayır. Agrovia telefonda çalışacak şekilde tasarlandı; tablet ve bilgisayardan da aynı hesapla girebilirsiniz.' },
+    { s: 'Telefona nasıl yüklerim?', c: 'Şimdilik mağazadan değil, tarayıcıdan kullanılır. Siteyi telefonunuzda açın, tarayıcı menüsünden "Ana ekrana ekle"ye dokunun; Agrovia simgesiyle uygulama gibi açılır. Android ve iPhone uygulaması ileride gelecek.' },
+    { s: 'Kurulum ne kadar sürer?', c: 'Hesap açmak bir dakika sürer. Ardından kısa bir kurulum sihirbazı işletme adınızı, konumunuzu ve çalışma biçiminizi sorar. Hayvanlarınızı küpe numarasıyla tek tek ekleyebilirsiniz.' },
+    { s: 'Önce denemeden bakabilir miyim?', c: 'Evet. Giriş ekranındaki "Örnek verilerle incele" ile hesap açmadan, örnek bir çiftlik üzerinde bütün ekranları gezebilirsiniz.' },
+  ] },
+  { grup: 'Kayıtlar ve veriler', sorular: [
+    { s: 'İnternet olmadan çalışır mı?', c: 'Uygulama telefona kaydedildiği için çekmeyen yerde de açılır ve son görülen bilgiler görünür. Yeni kaydın kaydedilmesi için kısa bir bağlantı gerekir; internetsiz kayıt ileride eklenecek.' },
+    { s: 'Excel\'deki eski kayıtlarımı aktarabilir miyim?', c: 'Şu an kayıtlar uygulama içinden girilir. Toplu aktarım için bizimle iletişime geçin; ihtiyaca göre birlikte bakarız.' },
+    { s: 'Kayıtlarımı dışarı alabilir miyim?', c: 'Evet. Raporlar ve kayıtlar Excel (.xlsx) dosyası olarak indirilir. Kayıtlarınız size aittir.' },
+    { s: 'Hesaplamalar ne kadar doğru?', c: 'Gebelik günü, tahmini doğum, süt tutarı, kooperatif bakiyesi gibi bilgiler girdiğiniz kayıtlardan hesaplanır ve nasıl hesaplandığı ekranda yazar. Yine de resmî işlemlerde kooperatif ekstresi, fatura ve veteriner görüşü esastır.' },
+  ] },
+  { grup: 'Güvenlik ve KVKK', sorular: [
+    { s: 'Verilerimi başkası görebilir mi?', c: 'Hayır. Her işletmenin kayıtları veritabanı düzeyinde ayrıdır; yalnız sizin eklediğiniz kullanıcılar, yetkileri ölçüsünde görür.' },
+    { s: 'Personelim parayı görür mü?', c: 'Personel rolündeki kullanıcı yalnız kendisine açılan günlük işleri (süt girişi, yem, tohumlama gibi) yapar; para ve yönetim ekranlarını görmez.' },
+    { s: 'e-Devlet şifremi istiyor musunuz?', c: 'Hayır, asla. Küpe sorgusu için yalnız küpe numarası yeterlidir. e-Devlet şifrenizi kimseyle paylaşmayın.' },
+    { s: 'Verilerim nerede saklanıyor?', c: 'Veriler, hizmet sağlayıcımız Supabase\'in sunucularında şifreli bağlantıyla saklanır. Ayrıntılar KVKK aydınlatma metnindedir.' },
+  ] },
+  { grup: 'Paketler ve ödeme', sorular: [
+    { s: 'Ücretli mi?', c: `Agrovia şu an deneme sürümündedir. Yeni açılan her işletme ${DENEME_GUN} gün ücretsiz deneme ile başlar ve kart bilgisi istenmez. Ücretli paketler başladığında önceden haber verilir.` },
+    { s: 'Deneme bitince ne olur?', c: 'Kayıtlarınız silinmez. Paket seçmezseniz hesap salt okunur olur: kayıtlarınızı görür ve Excel\'e aktarırsınız, yeni kayıt yapılamaz.' },
+    { s: 'Paketler neye göre değişiyor?', c: 'Bütün özellikler bütün paketlerde vardır. Paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.' },
+    { s: 'Kooperatif veya birlik olarak toplu kullanabilir miyiz?', c: 'Evet, birlik ve kooperatifler için Kurumsal paket teklif ile hazırlanır. İletişim sayfasından bize yazın.' },
+  ] },
+];
+export const ANA_SAYFA_SSS: Soru[] = [SSS[0].sorular[1], SSS[1].sorular[0], SSS[2].sorular[0], SSS[2].sorular[2], SSS[3].sorular[1]];
+
+export const HESAPLAYICI_IKON = Calculator;
+export const ADIM_IKON = ListChecks;

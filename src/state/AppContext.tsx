@@ -10,7 +10,8 @@ export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: st
 /** Ürün (platform) markası — Bölüm 40.1: platform düzeyinde, işletme sahibi değiştirmez. */
 import { AYDINLATMA_SURUM, KOSUL_SURUM } from '../lib/yasal';
 
-export const MARKA = { ad: 'Agrovia', slogan: 'Akıllı Çiftlik Yönetim Platformu', logo: '/brand/agrovia-logo.webp', amblem: '/brand/agrovia-amblem.webp' };
+import { MARKA } from '../lib/marka';
+export { MARKA };
 
 interface Toast { msg: string; undo?: () => void; id: number }
 export interface Oturum { eposta: string; demo: boolean; id?: string }

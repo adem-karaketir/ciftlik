@@ -23,6 +23,14 @@ export interface Abonelik {
 }
 export interface Paket { kod: string; ad: string; hayvanLimit?: number; kullaniciLimit?: number; aylik?: number; yillik?: number; aciklama?: string; satista: boolean; sira: number }
 
+/** Satıştaki paketler (veritabanındaki ilk kayıtlarla aynı; fiyatlar henüz belirlenmedi). Deneme modu ve tanıtım sitesi kullanır. */
+export const PAKETLER_BASLANGIC: Paket[] = [
+  { kod: 'kucuk', ad: 'Küçük', hayvanLimit: 30, kullaniciLimit: 2, aciklama: '30 hayvana kadar, 2 kullanıcı, tüm özellikler', satista: true, sira: 1 },
+  { kod: 'orta', ad: 'Orta', hayvanLimit: 100, kullaniciLimit: 5, aciklama: '100 hayvana kadar, 5 kullanıcı, tüm özellikler', satista: true, sira: 2 },
+  { kod: 'buyuk', ad: 'Büyük', hayvanLimit: 300, kullaniciLimit: 10, aciklama: '300 hayvana kadar, 10 kullanıcı, tüm özellikler, öncelikli destek', satista: true, sira: 3 },
+  { kod: 'kurumsal', ad: 'Kurumsal', aciklama: '300+ hayvan, birlik ve kooperatifler; teklif ile', satista: true, sira: 4 },
+];
+
 export const DENEME_GUN = 60;
 export const EK_SURE_GUN = 7;
 export const DURUM_AD: Record<AbonelikDurum, string> = { deneme: 'Deneme', aktif: 'Aktif', gecikmede: 'Ödeme bekleniyor', sona_erdi: 'Süresi doldu (salt okunur)' };

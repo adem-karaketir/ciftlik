@@ -1,0 +1,180 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd .. && npm ci",
+  "buildCommand": "cd .. && npm run site:build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/giris",
+      "destination": "https://ciftlik-eta.vercel.app/giris",
+      "permanent": false
+    },
+    {
+      "source": "/kayit",
+      "destination": "https://ciftlik-eta.vercel.app/kayit",
+      "permanent": false
+    },
+    {
+      "source": "/sifre-belirle",
+      "destination": "https://ciftlik-eta.vercel.app/sifre-belirle",
+      "permanent": false
+    },
+    {
+      "source": "/kurulum",
+      "destination": "https://ciftlik-eta.vercel.app/kurulum",
+      "permanent": false
+    },
+    {
+      "source": "/sut",
+      "destination": "https://ciftlik-eta.vercel.app/sut",
+      "permanent": false
+    },
+    {
+      "source": "/hayvanlar",
+      "destination": "https://ciftlik-eta.vercel.app/hayvanlar",
+      "permanent": false
+    },
+    {
+      "source": "/hayvanlar/:yol*",
+      "destination": "https://ciftlik-eta.vercel.app/hayvanlar/:yol*",
+      "permanent": false
+    },
+    {
+      "source": "/finans",
+      "destination": "https://ciftlik-eta.vercel.app/finans",
+      "permanent": false
+    },
+    {
+      "source": "/yem",
+      "destination": "https://ciftlik-eta.vercel.app/yem",
+      "permanent": false
+    },
+    {
+      "source": "/fiyat",
+      "destination": "https://ciftlik-eta.vercel.app/fiyat",
+      "permanent": false
+    },
+    {
+      "source": "/gorevler",
+      "destination": "https://ciftlik-eta.vercel.app/gorevler",
+      "permanent": false
+    },
+    {
+      "source": "/islem-gecmisi",
+      "destination": "https://ciftlik-eta.vercel.app/islem-gecmisi",
+      "permanent": false
+    },
+    {
+      "source": "/rapor",
+      "destination": "https://ciftlik-eta.vercel.app/rapor",
+      "permanent": false
+    },
+    {
+      "source": "/ureme",
+      "destination": "https://ciftlik-eta.vercel.app/ureme",
+      "permanent": false
+    },
+    {
+      "source": "/soy",
+      "destination": "https://ciftlik-eta.vercel.app/soy",
+      "permanent": false
+    },
+    {
+      "source": "/saglik",
+      "destination": "https://ciftlik-eta.vercel.app/saglik",
+      "permanent": false
+    },
+    {
+      "source": "/besi",
+      "destination": "https://ciftlik-eta.vercel.app/besi",
+      "permanent": false
+    },
+    {
+      "source": "/abonelik",
+      "destination": "https://ciftlik-eta.vercel.app/abonelik",
+      "permanent": false
+    },
+    {
+      "source": "/platform",
+      "destination": "https://ciftlik-eta.vercel.app/platform",
+      "permanent": false
+    },
+    {
+      "source": "/diger",
+      "destination": "https://ciftlik-eta.vercel.app/diger",
+      "permanent": false
+    },
+    {
+      "source": "/ayarlar",
+      "destination": "https://ciftlik-eta.vercel.app/ayarlar",
+      "permanent": false
+    },
+    {
+      "source": "/yardim",
+      "destination": "https://ciftlik-eta.vercel.app/yardim",
+      "permanent": false
+    },
+    {
+      "source": "/bilgi",
+      "destination": "https://ciftlik-eta.vercel.app/bilgi",
+      "permanent": false
+    },
+    {
+      "source": "/bilgi/:yol*",
+      "destination": "https://ciftlik-eta.vercel.app/bilgi/:yol*",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+        }
+      ]
+    },
+    {
+      "source": "/varlik/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/ekran/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ]
+}

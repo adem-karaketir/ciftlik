@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CircleAlert, FileText, ShieldCheck } from 'lucide-react';
-import { MARKA } from '../state/AppContext';
+import { MARKA } from '../lib/marka';
 import { AYDINLATMA_SURUM, KOSUL_SURUM, sorumluEksik, VERI_SORUMLUSU, YASAL_TARIH } from '../lib/yasal';
 import { Note } from '../components/ui';
 import type { ReactNode } from 'react';
@@ -28,10 +28,13 @@ function YasalSayfa({ baslik, ikon: I, surum, children }: { baslik: string; ikon
   );
 }
 
-/** 6698 sayılı KVKK md. 10 kapsamında aydınlatma metni */
-export function Aydinlatma() {
+export const AYDINLATMA_BASLIK = 'Kişisel Verilerin Korunması Aydınlatma Metni';
+export const KOSUL_BASLIK = 'Kullanım Koşulları';
+
+/** 6698 sayılı KVKK md. 10 kapsamında aydınlatma metni – gövde (tanıtım sitesi de bunu kullanır) */
+export function AydinlatmaMetni() {
   return (
-    <YasalSayfa baslik="Kişisel Verilerin Korunması Aydınlatma Metni" ikon={ShieldCheck} surum={AYDINLATMA_SURUM}>
+    <>
       <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, {MARKA.ad} ({MARKA.slogan}) kullanıcılarını kişisel verilerinin nasıl işlendiği konusunda bilgilendirmek için hazırlanmıştır.</p>
 
       <h2>1. Veri sorumlusu</h2>
@@ -74,14 +77,18 @@ export function Aydinlatma() {
       <h2>7. Haklarınız (KVKK md. 11)</h2>
       <p>Veri sorumlusuna başvurarak; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, işlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, KVKK md. 7'deki şartlar çerçevesinde silinmesini veya yok edilmesini ve bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.</p>
       <p>Başvurularınızı {basvuru()} üzerinden, kimliğinizi doğrulayacak bilgilerle yazılı olarak iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz sonuçlandırılır.</p>
-    </YasalSayfa>
+    </>
   );
 }
 
-/** Kullanım koşulları */
-export function Kosullar() {
+export function Aydinlatma() {
+  return <YasalSayfa baslik={AYDINLATMA_BASLIK} ikon={ShieldCheck} surum={AYDINLATMA_SURUM}><AydinlatmaMetni /></YasalSayfa>;
+}
+
+/** Kullanım koşulları – gövde; kvkk: Aydınlatma Metni bağlantısı */
+export function KosullarMetni({ kvkk }: { kvkk: ReactNode }) {
   return (
-    <YasalSayfa baslik="Kullanım Koşulları" ikon={FileText} surum={KOSUL_SURUM}>
+    <>
       <p>{MARKA.ad}, hayvancılık işletmelerinin süt, hayvan, yem, kooperatif ve finans kayıtlarını tutmasına yardımcı olan çevrimiçi bir uygulamadır. Hesap oluşturan herkes bu koşulları kabul etmiş sayılır.</p>
       <h2>1. Hesap</h2>
       <ul>
@@ -105,9 +112,13 @@ export function Kosullar() {
         <li>Uygulama geliştirildikçe özellikler değişebilir. Önemli değişiklikler uygulama içinde duyurulur.</li>
       </ul>
       <h2>5. Kişisel veriler</h2>
-      <p>Kişisel verileriniz <Link to="/kvkk">Aydınlatma Metni</Link>'nde anlatıldığı şekilde işlenir.</p>
+      <p>Kişisel verileriniz {kvkk}'nde anlatıldığı şekilde işlenir.</p>
       <h2>6. Değişiklikler ve iletişim</h2>
       <p>Bu koşullar güncellenebilir; yeni sürüm bu sayfada yayımlanır. Sorularınız için: {basvuru()}.</p>
-    </YasalSayfa>
+    </>
   );
+}
+
+export function Kosullar() {
+  return <YasalSayfa baslik={KOSUL_BASLIK} ikon={FileText} surum={KOSUL_SURUM}><KosullarMetni kvkk={<Link to="/kvkk">Aydınlatma Metni</Link>} /></YasalSayfa>;
 }

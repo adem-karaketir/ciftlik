@@ -1,0 +1,17 @@
+# Agrovia tanıtım sitesi (www.agrovia.com.tr)
+
+Bölüm 42'deki planın ilk sürümü (Site 1). Her sayfa derlemede düz HTML'e çevrilir; JavaScript yalnız paket hesaplayıcısı ve menü kapatma içindir.
+
+- Kaynak: `site/src` (sayfalar `sayfalar.tsx`, metinler `icerik.ts`, ortak düzen `duzen.tsx`, ayarlar `ayar.ts`, stil `stil.css`).
+- Tek kaynak: marka (`src/lib/marka.ts`), KVKK ve koşullar (`src/pages/Yasal.tsx`, `src/lib/yasal.ts`), rehber yazıları (`src/lib/bilgi.ts`), paketler (`src/domain/abonelik.ts`) uygulamayla ortaktır.
+- Derleme (depo kökünden): `npm run site:build` → `site/dist`. Kırık iç bağlantı varsa derleme durur.
+- Test: `npm run site:build && node tests/e2e/site.js <klasör>`; yönlendirme testi `npx vitest run site`.
+- Ekran görüntüleri (`site/public/ekran`) uygulamanın deneme modundan, örnek verilerle alınmıştır.
+
+## Vercel'de yayın (bir kez)
+
+1. Vercel › **Add New… › Project** › aynı GitHub deposu (ciftlik).
+2. **Root Directory:** `site` (Framework: Other). Kurulum, derleme ve yayın klasörü `site/vercel.json`'dan okunur.
+3. **Deploy.** Önizleme adresi açılınca site kontrol edilir.
+4. Alan adları: uygulama projesinden `www.agrovia.com.tr` ve `agrovia.com.tr` kaldırılıp site projesine eklenir; uygulama projesine `app.agrovia.com.tr` eklenir.
+5. Ardından `site/src/ayar.ts` içindeki `UYGULAMA` ve `site/vercel.json`'daki yönlendirmeler `https://app.agrovia.com.tr` yapılır (test ikisinin aynı olmasını denetler).
