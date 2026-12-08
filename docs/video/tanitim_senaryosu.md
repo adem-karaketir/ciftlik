@@ -54,3 +54,11 @@ Agrovia'yı bu yüzden kurdum. Hesabını artık Agrovia tutuyor."
 - En iyisi: Şenol'un gerçek görüntüsü (telefonla bile çekilebilir: şafak, ahır, telefon kullanımı)
   ve kendi sesi; yapay zekâ yalnız geçiş/manzara sahnelerinde.
 - Uygulama ekranları gerçek uygulamadan (deneme modu) kaydedilir, uydurma ekran kullanılmaz.
+
+## Üretilen sürümler
+- 8 Aralık 2026 – ücretsiz sürüm (yapay zekâ ve kredi yok): `docs/video/cikti/agrovia_tanitim_16x9.mp4`
+  (55 sn) ve `agrovia_tanitim_kisa_9x16.mp4` (30 sn). Sessiz; Şenol'un sözleri ekran yazısı.
+  Görseller `public/foto` (Pexels, temsilî; son ekranda belirtilir), uygulama ekranı yok.
+  Yeniden üretmek için: `python3 scripts/video/tanitim_uret.py` (kısa sürüm: `--kisa`).
+- ManyMotions sürümü ücretli olduğu için üretilmedi (5 sahne ~4.725 kredi).
+- Sıradaki: Şenol'un gerçek fotoğrafı/görüntüsü ve sesi eklenecek.
