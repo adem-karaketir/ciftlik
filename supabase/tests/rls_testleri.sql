@@ -858,5 +858,44 @@ do $$ declare y uuid := (select id from _sil where ad = 'y'); p uuid := (select 
 end $$;
 reset role;
 
+-- 45: yönetim paneli ve duyurular (Sürüm 3.64)
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  begin perform public.platform_ozet(); raise exception 'T45 yönetici olmayan özeti gördü'; exception when insufficient_privilege then null; end;
+  begin perform * from public.platform_duyurular(); raise exception 'T45 yönetici olmayan duyuru listesini gördü'; exception when insufficient_privilege then null; end;
+  begin perform public.platform_duyuru_kaydet(null, 'Sahte', 'Sahte duyuru', 'herkes', 'bilgi', null); raise exception 'T45 yönetici olmayan duyuru yazdı'; exception when insufficient_privilege then null; end;
+  begin perform * from public.duyurular; raise exception 'T45 duyuru tablosu doğrudan okundu'; exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ declare o jsonb; begin
+  o := public.platform_ozet();
+  if (o->>'isletme')::int < 2 or jsonb_array_length(o->'aylik') <> 12 or (o->>'hayvan') is null then raise exception 'T45 özet yanlış: %', o; end if;
+  perform public.platform_duyuru_kaydet(null, 'Herkese', 'Yeni özellik geldi', 'herkes', 'bilgi', null);
+  perform public.platform_duyuru_kaydet(null, 'Sahiplere', 'Abonelik hatırlatması', 'sahipler', 'onemli', now() + interval '7 days');
+  begin perform public.platform_duyuru_kaydet(null, 'Eski', 'Geçmiş tarih', 'herkes', 'bilgi', now() - interval '1 day'); raise exception 'T45 geçmiş bitiş kabul edildi';
+  exception when raise_exception then if sqlerrm not like '%ileride%' then raise; end if; end;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000b1');
+do $$ begin
+  if (select count(*) from public.duyurularim()) <> 1 or not exists (select 1 from public.duyurularim() where baslik = 'Herkese') then raise exception 'T45 personel hedefi yanlış'; end if;
+  perform public.duyuru_okundu_isaretle((select id from public.duyurularim() where baslik = 'Herkese'));
+  if exists (select 1 from public.duyurularim()) then raise exception 'T45 okunan duyuru yeniden göründü'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if (select count(*) from public.duyurularim()) <> 2 then raise exception 'T45 sahip iki duyuruyu görmedi'; end if;
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
+do $$ begin
+  if (select okuyan from public.platform_duyurular() where baslik = 'Herkese') <> 1 then raise exception 'T45 okuyan sayısı yanlış'; end if;
+  perform public.platform_duyuru_durum((select id from public.platform_duyurular() where baslik = 'Sahiplere'), false);
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if exists (select 1 from public.duyurularim() where baslik = 'Sahiplere') then raise exception 'T45 kaldırılan duyuru göründü'; end if;
+  insert into _sonuc values (45, 'Yönetim paneli: özet ve duyuru yazma yalnız platform yöneticisine; duyuru hedefe (herkes/sahipler) gider, okununca kaybolur, kaldırılınca görünmez', 'geçti');
+end $$;
+reset role;
+
 select no, test, sonuc from _sonuc order by no;
 rollback;

@@ -103,6 +103,16 @@
       "permanent": false
     },
     {
+      "source": "/yonetim/:yol*",
+      "destination": "https://ciftlik-eta.vercel.app/yonetim/:yol*",
+      "permanent": false
+    },
+    {
+      "source": "/yonetim",
+      "destination": "https://ciftlik-eta.vercel.app/yonetim",
+      "permanent": false
+    },
+    {
       "source": "/diger",
       "destination": "https://ciftlik-eta.vercel.app/diger",
       "permanent": false

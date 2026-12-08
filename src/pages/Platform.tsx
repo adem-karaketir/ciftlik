@@ -1,11 +1,11 @@
 /**
- * Platform yönetimi (Bölüm 2.3; Sürüm 3.59): yalnız platform yöneticisi (uygulamanın sahibi) görür.
+ * Platform yönetimi (Bölüm 2.3; Sürüm 3.59; 3.64'ten beri yönetim panelinin "İşletmeler" bölümü): yalnız platform yöneticisi görür.
  * Tüm işletmelerin abonelik durumu; havale/EFT ödemesi gelince aboneliği açma, uzatma, paket değiştirme, iptal.
  * İşletmelerin kendi kayıtlarını (hayvan, süt, para) GÖRMEZ; yalnız sayıları ve abonelik bilgisi gelir.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, ChevronRight, RefreshCw, Search, Store } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
+import { Check, ChevronRight, RefreshCw, Search, Store } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
@@ -14,7 +14,7 @@ import { fmtD, nf, today } from '../lib/format';
 import { Badge, EmptyState, KV, Segmented, type Ton } from '../components/ui';
 import { MetinAlani, SayiAlani, sayi, TarihAlani } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
-import { bitiyorMu, DONEM_AD, DURUM_AD, donemSonu, KAYIT_DURUM_AD, uzatmaBaslangic, type AbonelikDurum, type Donem } from '../domain/abonelik';
+import { bitiyorMu, DONEM_AD, DURUM_AD, donemSonu, KAYIT_DURUM_AD, uzatmaBaslangic, type AbonelikDurum, type Donem, type Paket } from '../domain/abonelik';
 
 export interface PlatformIsletme {
   id: string; ad: string; il?: string; olusturma: Date; sahipAd?: string; sahipEposta?: string; hayvan: number; kullanici: number;
@@ -24,9 +24,14 @@ type Suzgec = 'hepsi' | 'deneme' | 'aktif' | 'bitiyor' | 'sona_erdi';
 const DURUM_TON: Record<AbonelikDurum, Ton> = { deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
 
 
+/** Uygulama içindeki eski adres: yönetim paneline gider (Sürüm 3.64) */
 export function Platform() {
-  const nav = useNavigate();
   const { veri } = useVeri();
+  return <Navigate to={veri.abonelik?.platformYonetici ? '/yonetim/isletmeler' : '/'} replace />;
+}
+
+/** Yönetim paneli > İşletmeler: tüm işletmeler, abonelik durumu, havale ödemesiyle açma/uzatma */
+export function PlatformIsletmeler({ paketler }: { paketler: Paket[] }) {
   const app = useApp();
   const [L, setL] = useState<PlatformIsletme[] | null>(null);
   const [hata, setHata] = useState('');
@@ -49,15 +54,14 @@ export function Platform() {
     return { hepsi: A.length, deneme: A.filter((x) => x.durum === 'deneme').length, aktif: A.filter((x) => x.durum === 'aktif').length,
       bitiyor: A.filter((x) => bitiyorMu(x)).length, sona_erdi: A.filter((x) => x.durum === 'sona_erdi').length };
   }, [L]);
-  if (!veri.abonelik?.platformYonetici) return <Navigate to="/" replace />;
   const ql = q.trim().toLocaleLowerCase('tr-TR');
   const G = (L ?? []).filter((x) => (s === 'hepsi' || (s === 'bitiyor' ? bitiyorMu(x) : x.durum === s))
     && (!ql || [x.ad, x.il, x.sahipAd, x.sahipEposta].some((t) => t?.toLocaleLowerCase('tr-TR').includes(ql))));
-  const planAd = (k?: string) => veri.paketler.find((p) => p.kod === k)?.ad ?? k ?? '—';
+  const planAd = (k?: string) => paketler.find((p) => p.kod === k)?.ad ?? k ?? '—';
 
   return (
     <>
-      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>Platform yönetimi</h1>
+      <div className="page-title"><h1 style={{ flex: 1 }}>İşletmeler</h1>
         <button className="icon-btn" aria-label="Yenile" onClick={() => { setL(null); void yukle(); }}><RefreshCw aria-hidden /></button></div>
       <p className="muted" style={{ marginTop: 0 }}>Tüm işletmelerin abonelik durumu. İşletmelerin kayıtlarını göremezsiniz; yalnız sayılar ve abonelik bilgisi gelir.</p>
       {hata && <EmptyState icon={Store} title="Liste alınamadı" text={hata} />}
@@ -83,14 +87,13 @@ export function Platform() {
         </div>
       )}
       <BottomSheet open={!!sec} title={sec ? sec.ad : ''} onClose={() => setSec(null)}>
-        {sec && <AbonelikFormu x={sec} kapat={(m) => { setSec(null); if (m) { app.toast(m); void yukle(); } }} />}
+        {sec && <AbonelikFormu x={sec} paketler={paketler} kapat={(m) => { setSec(null); if (m) { app.toast(m); void yukle(); } }} />}
       </BottomSheet>
     </>
   );
 }
 
-function AbonelikFormu({ x, kapat }: { x: PlatformIsletme; kapat: (mesaj?: string) => void }) {
-  const { veri } = useVeri();
+function AbonelikFormu({ x, paketler, kapat }: { x: PlatformIsletme; paketler: Paket[]; kapat: (mesaj?: string) => void }) {
   const [plan, setPlan] = useState(x.planKod && x.planKod !== 'deneme' ? x.planKod : 'kucuk');
   const [durum, setDurum] = useState<'deneme' | 'aktif' | 'iptal'>(x.kayitDurum === 'iptal' ? 'iptal' : 'aktif');
   const [donem, setDonem] = useState<Donem>(x.donem ?? 'aylik');
@@ -116,12 +119,12 @@ function AbonelikFormu({ x, kapat }: { x: PlatformIsletme; kapat: (mesaj?: strin
   };
   return (
     <div className="form">
-      <KV rows={[['Şimdiki durum', `${veri.paketler.find((p) => p.kod === x.planKod)?.ad ?? x.planKod ?? '—'} • ${x.kayitDurum ? KAYIT_DURUM_AD[x.kayitDurum] ?? x.kayitDurum : '—'}`],
+      <KV rows={[['Şimdiki durum', `${paketler.find((p) => p.kod === x.planKod)?.ad ?? x.planKod ?? '—'} • ${x.kayitDurum ? KAYIT_DURUM_AD[x.kayitDurum] ?? x.kayitDurum : '—'}`],
         ['Bitiş', x.bitis ? fmtD(x.bitis) : '—'], ['Kayıt', fmtD(x.olusturma)], ['Son giriş', x.sonGiris ? fmtD(x.sonGiris) : '—'], ['Hayvan / kullanıcı', `${nf(x.hayvan)} / ${nf(x.kullanici)}`]]} />
       <div className="field">
         <label htmlFor="pf-plan">Paket</label>
         <select id="pf-plan" className="inp" value={plan} onChange={(e) => setPlan(e.target.value)}>
-          {[...veri.paketler].sort((a, b) => a.sira - b.sira).map((p) => <option key={p.kod} value={p.kod}>{p.ad}{p.hayvanLimit != null ? ` (${p.hayvanLimit} hayvan)` : ''}</option>)}
+          {[...paketler].sort((a, b) => a.sira - b.sira).map((p) => <option key={p.kod} value={p.kod}>{p.ad}{p.hayvanLimit != null ? ` (${p.hayvanLimit} hayvan)` : ''}</option>)}
         </select>
       </div>
       {!kurucu && <>

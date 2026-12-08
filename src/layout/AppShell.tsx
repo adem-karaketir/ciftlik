@@ -15,6 +15,7 @@ import { HataSiniri } from '../components/HataSiniri';
 import { YardimPaneli } from '../pages/Yardim';
 import { AbonelikSeridi } from '../pages/Abonelik';
 import { Avatar } from '../components/Avatar';
+import { DuyuruSeridi } from '../components/DuyuruSeridi';
 
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
@@ -74,7 +75,7 @@ export function AppShell() {
         <button className="icon-btn" aria-label={hat.length ? `Hatırlatmalar: ${hat.length}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />{hat.length > 0 && <span className="count" aria-hidden>{hat.length > 99 ? '99+' : hat.length}</span>}</button>
         <button className={`icon-btn${benFoto ? ' avatar-btn' : ''}`} aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}>{benFoto ? <Avatar ad="" foto={benFoto} boyut={40} /> : <CircleUser aria-hidden />}</button>
       </header>
-      <main id="main">{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
+      <main id="main"><DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
         <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
         {SEKMELER.map(({ to, ad, I }) => (

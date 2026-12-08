@@ -1416,3 +1416,46 @@ button.ha-satir:hover{background:var(--surface-2)}
 .profil-foto .pf-dugmeler{display:flex;gap:8px;flex-wrap:wrap}
 .kul-liste li .avatar{margin-right:2px}
 .kul-liste li .kul-bilgi{flex:1}
+
+/* Yönetim girişi ve paneli (Sürüm 3.64) */
+.yonetim-bag{text-align:center;margin:14px 0 0;font-size:13px}
+.yonetim-bag a{color:var(--text-2);text-decoration:none;border-top:1px solid var(--line);display:inline-block;padding-top:10px;min-height:32px}
+.yonetim-giris-baslik{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;margin:0 0 4px;color:var(--primary)}
+.yonetim-giris-baslik svg{width:22px;height:22px}
+.kayit-davet a svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.yonetim{min-height:100dvh;background:var(--bg)}
+.yonetim-ust{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.yonetim-marka{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:18px}
+.yonetim-marka img{border-radius:10px}
+.yonetim-sekme{display:flex;gap:4px;order:3;width:100%;overflow-x:auto}
+.yonetim-sekme a{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-weight:700;white-space:nowrap;min-height:44px}
+.yonetim-sekme a svg{width:18px;height:18px}
+.yonetim-sekme a.active{background:var(--primary-soft);color:var(--primary)}
+.yonetim-sag{display:flex;align-items:center;gap:6px;margin-left:auto}
+.yonetim-icerik{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+.yonetim-icerik .card{margin-bottom:14px}
+.yonetim-kutular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.yonetim-kutular .stat .lbl svg{width:16px;height:16px}
+.yonetim-kutular .stat .muted{font-size:13px}
+.yonetim-iki{display:grid;gap:0 14px}
+.yonetim-abone{display:grid;gap:8px}
+.yonetim-abone>div{display:flex;justify-content:space-between;align-items:center}
+.yonetim-duyurular .duyuru-kart{padding:14px}
+.duyuru-kart.soluk{opacity:.7}
+.duyuru-ust{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.duyuru-ust b{margin-right:auto}
+.duyuru-metin{margin:6px 0;white-space:pre-line}
+.duyuru-onizleme{display:grid;gap:6px}
+.duyuru-serit{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px;border-radius:12px;background:var(--primary-soft);font-size:15px}
+.duyuru-serit>svg{width:22px;height:22px;flex:none;color:var(--primary);margin-top:2px}
+.duyuru-serit>div{flex:1;min-width:0}
+.duyuru-serit p{margin:2px 0 0;color:var(--text-2);white-space:pre-line}
+.duyuru-serit.onemli{background:var(--warn-soft)} .duyuru-serit.onemli>svg{color:var(--warn)}
+.duyuru-serit .btn{flex:none}
+@media (min-width:760px){
+  .yonetim-ust{flex-wrap:nowrap;padding:10px 24px}
+  .yonetim-sekme{order:0;width:auto}
+  .yonetim-kutular{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .yonetim-iki{grid-template-columns:1fr 1fr}
+  .yonetim-icerik{padding:24px}
+}

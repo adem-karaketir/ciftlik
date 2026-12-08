@@ -1,0 +1,240 @@
+/**
+ * Yönetim paneli (Sürüm 3.64): yalnız platform yöneticisi (uygulamanın sahibi) girer.
+ * Giriş ekranının altındaki "Yönetim girişi" ile açılır (/yonetim/giris). Asıl kilit veritabanındadır:
+ * her bilgi platform_yonetici_mi() denetiminden sonra gelir; başkası adresi bilse de bir şey göremez.
+ * Bölümler: Özet (sayılar, aylık kayıt grafiği), İşletmeler (abonelik), Duyurular (tüm kullanıcılara mesaj).
+ * İşletmelerin kendi kayıtları (süt, para, hayvan ayrıntısı) burada GÖRÜNMEZ.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
+import { Activity, BarChart3, Check, LogOut, Megaphone, PawPrint, Pencil, RefreshCw, ShieldAlert, Store, Users } from 'lucide-react';
+import { MARKA, useApp } from '../state/AppContext';
+import { supabase } from '../lib/supabase';
+import { hataMesaji } from '../data/yaz';
+import { addDays, fmtD, nf, today } from '../lib/format';
+import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
+import { MetinAlani, TarihAlani } from '../components/form';
+import { BottomSheet } from '../components/BottomSheet';
+import { ToastHost } from '../components/Toast';
+import { XYChart } from '../components/charts/XYChart';
+import { paketCevir, PAKETLER_BASLANGIC, type Paket } from '../domain/abonelik';
+import { PlatformIsletmeler } from './Platform';
+
+export const YONETIM_EK = 'Yönetim eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261229000001_yonetim.sql dosyasını çalıştırın.';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const ekHatasi = (e: any) => (e?.code === 'PGRST202' || e?.code === 'PGRST205' ? YONETIM_EK : hataMesaji(e));
+
+interface Baglam { paketler: Paket[] }
+
+/** /yonetim/* altındaki bölümler (App.tsx bu dosyayı yalnız açıldığında yükler) */
+export default function Yonetim() {
+  return (
+    <Routes>
+      <Route element={<YonetimKabuk />}>
+        <Route index element={<YonetimOzet />} />
+        <Route path="isletmeler" element={<YonetimIsletmeler />} />
+        <Route path="duyurular" element={<YonetimDuyurular />} />
+        <Route path="*" element={<Navigate to="/yonetim" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+/** Oturum + yönetici denetimi + panel düzeni */
+export function YonetimKabuk() {
+  const { oturum, oturumHazir, sifreGerekli, cikisYap } = useApp();
+  const nav = useNavigate();
+  const [durum, setDurum] = useState<'bekle' | 'evet' | 'hayir' | 'ek-yok'>('bekle');
+  const [paketler, setPaketler] = useState<Paket[]>(PAKETLER_BASLANGIC);
+  useEffect(() => {
+    if (!oturum || oturum.demo || !supabase) return;
+    const sb = supabase;
+    void sb.rpc('platform_yonetici_mi').then(({ data, error }) => setDurum(error ? (error.code === 'PGRST202' ? 'ek-yok' : 'hayir') : data === true ? 'evet' : 'hayir'));
+    void sb.from('plans').select('*').order('sira').then(({ data, error }) => { if (!error && data?.length) setPaketler(data.map(paketCevir)); });
+  }, [oturum]);
+
+  if (!oturumHazir) return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
+  if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
+  if (!oturum) return <Navigate to="/yonetim/giris" replace />;
+  const cikis = () => { cikisYap(); nav('/yonetim/giris', { replace: true }); };
+
+  const engel = oturum.demo || !supabase ? { b: 'Deneme modunda yönetim paneli yok', t: 'Yönetim paneli yalnız gerçek sunucuya bağlı sitede çalışır.' }
+    : durum === 'hayir' ? { b: 'Bu hesabın yönetim yetkisi yok', t: 'Yönetim paneli yalnız uygulamanın sahibine açıktır. Çiftliğinizi yönetmek için uygulamaya geçin.' }
+    : durum === 'ek-yok' ? { b: 'Yönetim henüz kurulmadı', t: 'Supabase SQL Editor\'de önce 20261226000001_abonelik.sql dosyasını, sonra platform_kurucu_ayarla komutunu çalıştırın.' }
+    : null;
+  if (engel) return (
+    <main className="login giris-sahne"><div className="login-card">
+      <EmptyState icon={ShieldAlert} title={engel.b} text={engel.t} />
+      <div className="form"><button className="btn block primary" onClick={() => nav('/', { replace: true })}>Uygulamaya git</button>
+        <button className="btn block" onClick={cikis}><LogOut aria-hidden />Çıkış yap</button></div>
+    </div></main>
+  );
+  if (durum === 'bekle') return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
+
+  return (
+    <div className="yonetim">
+      <header className="yonetim-ust">
+        <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b><Badge ton="earth">Yönetim</Badge></div>
+        <nav className="yonetim-sekme" aria-label="Yönetim bölümleri">
+          <NavLink to="/yonetim" end><BarChart3 aria-hidden />Özet</NavLink>
+          <NavLink to="/yonetim/isletmeler"><Store aria-hidden />İşletmeler</NavLink>
+          <NavLink to="/yonetim/duyurular"><Megaphone aria-hidden />Duyurular</NavLink>
+        </nav>
+        <div className="yonetim-sag">
+          <button className="btn sm" onClick={() => nav('/')}>Uygulamaya git</button>
+          <button className="icon-btn" aria-label="Çıkış yap" onClick={cikis}><LogOut aria-hidden /></button>
+        </div>
+      </header>
+      <main className="yonetim-icerik" id="main"><Outlet context={{ paketler } satisfies Baglam} /></main>
+      <ToastHost />
+    </div>
+  );
+}
+
+const usePaketler = () => useOutletContext<Baglam>().paketler;
+export function YonetimIsletmeler() { return <PlatformIsletmeler paketler={usePaketler()} />; }
+
+interface Ozet {
+  isletme: number; kullanici: number; sahip: number; hayvan: number; yeni_kullanici_7: number; yeni_kullanici_30: number; yeni_isletme_7: number; yeni_isletme_30: number;
+  aktif_1: number; aktif_7: number; aktif_30: number; abonelik: Record<string, number>; aylik: { ay: string; kullanici: number; isletme: number }[];
+}
+const AB_AD: [string, string, 'info' | 'ok' | 'warn' | 'danger' | 'earth'][] = [['deneme', 'Deneme', 'info'], ['aktif', 'Ücretli (aktif)', 'ok'], ['gecikmede', 'Ödeme gecikmede', 'warn'], ['sona_erdi', 'Salt okunur', 'danger'], ['kurucu', 'Kurucu', 'earth']];
+const ayEt = (s: string) => new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, 1);
+
+function Kutu({ l, v, alt, I }: { l: string; v: number; alt?: string; I: typeof Users }) {
+  return <div className="stat"><span className="lbl"><I aria-hidden />{l}</span><span className="val">{nf(v)}</span>{alt && <span className="muted">{alt}</span>}</div>;
+}
+
+export function YonetimOzet() {
+  const [o, setO] = useState<Ozet | null>(null);
+  const [hata, setHata] = useState('');
+  const yukle = useCallback(async () => {
+    if (!supabase) return;
+    setHata('');
+    const { data, error } = await supabase.rpc('platform_ozet');
+    if (error) { setHata(ekHatasi(error)); return; }
+    setO(data as Ozet);
+  }, []);
+  useEffect(() => { void yukle(); }, [yukle]);
+  return (
+    <>
+      <div className="page-title"><h1 style={{ flex: 1 }}>Özet</h1>
+        <button className="icon-btn" aria-label="Yenile" onClick={() => { setO(null); void yukle(); }}><RefreshCw aria-hidden /></button></div>
+      {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note> : !o ? <p className="muted">Yükleniyor…</p> : <>
+        <div className="yonetim-kutular">
+          <Kutu I={Store} l="İşletme" v={o.isletme} alt={`Son 30 günde +${nf(o.yeni_isletme_30)}`} />
+          <Kutu I={Users} l="Kullanıcı" v={o.kullanici} alt={`${nf(o.sahip)} işletme sahibi`} />
+          <Kutu I={Activity} l="Son 7 günde kullanan" v={o.aktif_7} alt={`Bugün ${nf(o.aktif_1)} • 30 günde ${nf(o.aktif_30)}`} />
+          <Kutu I={PawPrint} l="Takip edilen hayvan" v={o.hayvan} alt="Örnek hayvanlar hariç" />
+        </div>
+        <div className="yonetim-iki">
+          <Card title="Yeni kayıtlar" icon={Users}>
+            <table className="sut-gecmis num"><thead><tr><th></th><th>Son 7 gün</th><th>Son 30 gün</th></tr></thead>
+              <tbody><tr><td>Kullanıcı</td><td>{nf(o.yeni_kullanici_7)}</td><td>{nf(o.yeni_kullanici_30)}</td></tr>
+                <tr><td>İşletme</td><td>{nf(o.yeni_isletme_7)}</td><td>{nf(o.yeni_isletme_30)}</td></tr></tbody></table>
+          </Card>
+          <Card title="Abonelikler" icon={Store}>
+            <div className="yonetim-abone">{AB_AD.map(([k, ad, ton]) => <div key={k}><Badge ton={ton}>{ad}</Badge><b>{nf(o.abonelik[k] ?? 0)}</b></div>)}</div>
+          </Card>
+        </div>
+        <Card title="Aylık yeni kayıtlar (son 12 ay)" icon={BarChart3}>
+          <XYChart etiket="Aylık yeni kullanıcı ve işletme" xEtiketleri={o.aylik.map((x) => ayEt(x.ay).toLocaleDateString('tr-TR', { month: 'short' }))} yBicim={(v) => nf(v)} tamSayi sifirdan lejant
+            seriler={[{ ad: 'Kullanıcı', renk: '--s-total', veri: o.aylik.map((x) => x.kullanici), tip: 'sutun' }, { ad: 'İşletme', renk: '--s-sold', veri: o.aylik.map((x) => x.isletme), tip: 'sutun' }]}
+            ipucu={(i) => <><b>{ayEt(o.aylik[i].ay).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}</b><br />Kullanıcı: {nf(o.aylik[i].kullanici)}<br />İşletme: {nf(o.aylik[i].isletme)}</>} />
+        </Card>
+        <p className="muted">"Kullanan": o dönemde giriş yapan veya uygulamayı açık tutan kullanıcı. Çıkarılan kullanıcılar sayılmaz. İşletmelerin kayıtları bu panelde görünmez.</p>
+      </>}
+    </>
+  );
+}
+
+interface Duyuru { id: string; baslik: string; metin: string; hedef: 'herkes' | 'sahipler'; ton: 'bilgi' | 'onemli'; baslangic: Date; bitis?: Date; aktif: boolean; hedefSayi: number; okuyan: number }
+const HEDEF_AD = { herkes: 'Tüm kullanıcılar', sahipler: 'Yalnız işletme sahipleri' };
+
+export function YonetimDuyurular() {
+  const app = useApp();
+  const [L, setL] = useState<Duyuru[] | null>(null);
+  const [hata, setHata] = useState('');
+  const [form, setForm] = useState<Duyuru | 'yeni' | null>(null);
+  const yukle = useCallback(async () => {
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc('platform_duyurular');
+    if (error) { setHata(ekHatasi(error)); setL([]); return; }
+    setHata('');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    setL(((data ?? []) as any[]).map((r) => ({ id: r.id, baslik: r.baslik, metin: r.metin, hedef: r.hedef, ton: r.ton, baslangic: new Date(r.baslangic), bitis: r.bitis ? new Date(r.bitis) : undefined,
+      aktif: !!r.aktif, hedefSayi: Number(r.hedef_sayi ?? 0), okuyan: Number(r.okuyan ?? 0) })));
+  }, []);
+  useEffect(() => { void yukle(); }, [yukle]);
+  const durumDegis = async (d: Duyuru) => {
+    if (!supabase) return;
+    const { error } = await supabase.rpc('platform_duyuru_durum', { p_id: d.id, p_aktif: !d.aktif });
+    if (error) { app.toast(ekHatasi(error)); return; }
+    app.toast(d.aktif ? 'Duyuru yayından kaldırıldı' : 'Duyuru yeniden yayında'); void yukle();
+  };
+  const yayinda = (d: Duyuru) => d.aktif && (!d.bitis || d.bitis > new Date());
+  return (
+    <>
+      <div className="page-title"><h1 style={{ flex: 1 }}>Duyurular</h1>
+        <button className="btn primary sm" onClick={() => setForm('yeni')} disabled={!!hata}><Megaphone aria-hidden />Yeni duyuru</button></div>
+      <p className="muted" style={{ marginTop: 0 }}>Yazdığınız duyuru, kullanıcılar uygulamayı açtığında sayfanın üstünde görünür. "Tamam"a basan bir daha görmez.</p>
+      {hata && <Note ton="warn" icon={ShieldAlert}>{hata}</Note>}
+      {L == null ? <p className="muted">Yükleniyor…</p> : !L.length && !hata ? <EmptyState icon={Megaphone} title="Henüz duyuru yok" text="Yeni bir özellik ya da önemli bir bilgi için ilk duyurunuzu yazın." /> : (
+        <div className="yonetim-duyurular">
+          {L.map((d) => (
+            <div key={d.id} className={`card duyuru-kart${yayinda(d) ? '' : ' soluk'}`}>
+              <div className="duyuru-ust"><b>{d.baslik}</b>
+                <Badge ton={yayinda(d) ? 'ok' : 'neutral'}>{yayinda(d) ? 'Yayında' : d.aktif ? 'Süresi doldu' : 'Kaldırıldı'}</Badge>
+                {d.ton === 'onemli' && <Badge ton="warn">Önemli</Badge>}</div>
+              <p className="duyuru-metin">{d.metin}</p>
+              <div className="muted">{HEDEF_AD[d.hedef]} • {fmtD(d.baslangic)}{d.bitis ? ` – ${fmtD(d.bitis)}` : ''} • {nf(d.okuyan)} / {nf(d.hedefSayi)} kişi okudu</div>
+              <div className="hizli-btn" style={{ marginTop: 8 }}>
+                <button className="btn sm" onClick={() => setForm(d)}><Pencil aria-hidden />Düzelt</button>
+                <button className="btn sm" onClick={() => void durumDegis(d)}>{d.aktif ? 'Yayından kaldır' : 'Yeniden yayınla'}</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <BottomSheet open={!!form} title={form === 'yeni' ? 'Yeni duyuru' : 'Duyuruyu düzelt'} onClose={() => setForm(null)}>
+        {form && <DuyuruFormu d={form === 'yeni' ? null : form} kapat={(m) => { setForm(null); if (m) { app.toast(m); void yukle(); } }} />}
+      </BottomSheet>
+    </>
+  );
+}
+
+function DuyuruFormu({ d, kapat }: { d: Duyuru | null; kapat: (mesaj?: string) => void }) {
+  const [baslik, setBaslik] = useState(d?.baslik ?? '');
+  const [metin, setMetin] = useState(d?.metin ?? '');
+  const [hedef, setHedef] = useState<Duyuru['hedef']>(d?.hedef ?? 'herkes');
+  const [ton, setTon] = useState<Duyuru['ton']>(d?.ton ?? 'bilgi');
+  const [sureli, setSureli] = useState<'suresiz' | 'sureli'>(d?.bitis ? 'sureli' : 'suresiz');
+  const [bitis, setBitis] = useState<Date>(d?.bitis ?? addDays(today(), 14));
+  const [k, setK] = useState(false);
+  const [hata, setHata] = useState('');
+  const kaydet = async () => {
+    if (!supabase) return;
+    if (baslik.trim().length < 2 || baslik.trim().length > 80) return setHata('Başlık 2–80 karakter olmalı.');
+    if (metin.trim().length < 2 || metin.trim().length > 1000) return setHata('Metin 2–1000 karakter olmalı.');
+    setK(true);
+    const son = sureli === 'sureli' ? new Date(bitis.getFullYear(), bitis.getMonth(), bitis.getDate(), 23, 59, 59).toISOString() : null;
+    const { error } = await supabase.rpc('platform_duyuru_kaydet', { p_id: d?.id ?? null, p_baslik: baslik.trim(), p_metin: metin.trim(), p_hedef: hedef, p_ton: ton, p_bitis: son });
+    setK(false);
+    if (error) return setHata(ekHatasi(error));
+    kapat(d ? 'Duyuru güncellendi' : 'Duyuru yayınlandı');
+  };
+  return (
+    <div className="form">
+      <MetinAlani etiket="Başlık" deger={baslik} onChange={(v) => { setBaslik(v); setHata(''); }} yerTutucu="Örn. Yeni özellik: profil fotoğrafı" />
+      <MetinAlani etiket="Metin" deger={metin} onChange={(v) => { setMetin(v); setHata(''); }} cokSatir ipucu={`${metin.trim().length} / 1000`} />
+      <Segmented label="Kime" value={hedef} onChange={setHedef} options={[{ v: 'herkes', l: HEDEF_AD.herkes }, { v: 'sahipler', l: 'İşletme sahipleri' }]} />
+      <Segmented label="Görünüm" value={ton} onChange={setTon} options={[{ v: 'bilgi', l: 'Bilgi' }, { v: 'onemli', l: 'Önemli' }]} />
+      <Segmented label="Süre" value={sureli} onChange={setSureli} options={[{ v: 'suresiz', l: 'Kaldırana kadar' }, { v: 'sureli', l: 'Bitiş tarihi var' }]} />
+      {sureli === 'sureli' && <TarihAlani etiket="Bitiş tarihi" deger={bitis} onChange={setBitis} min={addDays(today(), 1)} max={null} />}
+      <div className="duyuru-onizleme"><span className="muted">Kullanıcılar böyle görecek:</span>
+        <div className={`duyuru-serit ${ton}`}><Megaphone aria-hidden /><div><b>{baslik.trim() || 'Başlık'}</b><p>{metin.trim() || 'Metin'}</p></div></div></div>
+      {hata && <p className="err" role="alert">{hata}</p>}
+      <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : d ? 'Kaydet' : 'Yayınla'}</button>
+    </div>
+  );
+}

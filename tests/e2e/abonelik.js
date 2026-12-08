@@ -16,6 +16,7 @@ const sayfa=async({ab,rol='sahip',yol='/',platform=null})=>{const p=await b.newP
     if(u.pathname==='/rest/v1/rpc/abonelik_bilgisi')return ab?js(ab):js({code:'PGRST202',message:'Could not find the function public.abonelik_bilgisi'},404);
     if(u.pathname==='/rest/v1/plans')return ab?js(PLAN):js({code:'PGRST205',message:'no table plans'},404);
     if(u.pathname==='/rest/v1/subscription_events')return js([{zaman:gun(-20),islem:'Deneme başladı (60 gün)',plan_kod:'deneme',bitis:gun(40),tutar:null,notlar:null}]);
+    if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return js(!!platform);
     if(u.pathname==='/rest/v1/rpc/platform_isletmeler')return js(platform||[]);
     if(u.pathname==='/rest/v1/rpc/platform_abonelik_guncelle'){yazilan.rpc=r.request().postDataJSON();return js(null)}
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
@@ -72,7 +73,8 @@ await bitir(s);
 const F=[{farm_id:'f9',ad:'Yayla Çiftliği',il:'Sivas',olusturma:gun(-50),sahip_ad:'Ali',sahip_eposta:'ali@ornek.test',hayvan:42,kullanici:2,plan_kod:'deneme',kayit_durum:'deneme',durum:'deneme',bitis:gun(10),donem:null,notlar:null,son_giris:gun(-1)},
   {farm_id:'f1',ad:'Test Çiftliği',il:'Ankara',olusturma:gun(-90),sahip_ad:'Sahip',sahip_eposta:'sahip@ornek.test',hayvan:12,kullanici:1,plan_kod:'kurucu',kayit_durum:'aktif',durum:'aktif',bitis:null,donem:null,notlar:null,son_giris:gun(0)}];
 s=await sayfa({ab:{...deneme(0),plan_kod:'kurucu',plan_ad:'Kurucu işletme',durum:'aktif',kayit_durum:'aktif',bitis:null,platform_yonetici:true},yol:'/diger',platform:F});
-await t('Platform yöneticisi: menü, işletme listesi, süzgeç ve arama',async()=>{await s.p.getByRole('button',{name:/Platform yönetimi/}).click();
+await t('Platform yöneticisi: menü › Yönetim paneli › İşletmeler, süzgeç ve arama',async()=>{await s.p.getByRole('button',{name:/Yönetim paneli/}).click();
+  await s.p.getByRole('link',{name:'İşletmeler'}).click();
   await s.p.getByText('Yayla Çiftliği').waitFor();await s.p.getByRole('button',{name:'Bitiyor (1)'}).click();if(await s.p.locator('.platform-satir').count()!==1)throw new Error('süzgeç');
   await s.p.getByRole('button',{name:'Tümü (2)'}).click();await s.p.getByPlaceholder(/İşletme, il/).fill('sivas');if(await s.p.locator('.platform-satir').count()!==1)throw new Error('arama')});
 await t('Platform yöneticisi: havale ödemesiyle Orta paket, yıllık; doğru RPC',async()=>{await s.p.locator('.platform-satir',{hasText:'Yayla'}).click();const d=s.p.getByRole('dialog');

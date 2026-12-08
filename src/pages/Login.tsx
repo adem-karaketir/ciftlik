@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, Info, LogIn } from 'lucide-react';
+import { ArrowLeft, Eye, Info, LogIn, ShieldCheck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { demoMode } from '../lib/supabase';
 import { Foto } from '../components/Foto';
 
-/** Giriş ekranı (Bölüm 39.2). İşletme sahibi "Hesap oluştur" ile kendi hesabını açar; personel hesaplarını sahip açar. */
-export function Login() {
+/** Giriş ekranı (Bölüm 39.2). İşletme sahibi "Hesap oluştur" ile kendi hesabını açar; personel hesaplarını sahip açar.
+ *  yonetim: en alttaki "Yönetim girişi" ile açılan, yalnız platform yöneticisinin kullandığı giriş (Sürüm 3.64).
+ *  Aynı hesapla giriş yapılır; yetki denetimi yönetim panelinde (veritabanında) yapılır. */
+export function Login({ yonetim = false }: { yonetim?: boolean }) {
   const { uygulamaAdi, slogan, girisYap, demoGiris, sifreSifirla } = useApp();
   const [sEposta, setSEposta] = useState('');
   const [sDurum, setSDurum] = useState<'' | 'gonderiliyor' | 'gonderildi' | string>('');
@@ -31,15 +33,15 @@ export function Login() {
     setBekle(false);
     setS('');
     if (h) return setHata(h);
-    nav('/', { replace: true });
+    nav(yonetim ? '/yonetim' : '/', { replace: true });
   };
 
   return (
-    <main className="login giris-sahne">
+    <main className={`login giris-sahne${yonetim ? ' yonetim-giris' : ''}`}>
       <Foto ad="giris" className="giris-foto" oncelikli />
       <div className="login-card">
         <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
-        <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>
+        {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />Yönetim girişi</h1> : <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>}
         <form className="form" onSubmit={gonder} noValidate>
           <div className="field"><label htmlFor="lg_mail">E-posta veya kullanıcı adı</label><input className="inp" id="lg_mail" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
           <div className="field"><label htmlFor="lg_pass">Şifre</label><input className="inp" id="lg_pass" type="password" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
@@ -48,9 +50,12 @@ export function Login() {
           <button className="btn block primary" type="submit" disabled={bekle}><LogIn aria-hidden />{bekle ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
           <button className="linkbtn" type="button" style={{ alignSelf: 'center' }} onClick={sifirlamaAc}>Şifremi unuttum</button>
         </form>
-        <p className="kayit-davet">Hesabınız yok mu? <Link to="/kayit">Hesap oluşturun</Link></p>
-        <p className="yasal-bag"><Link to="/kvkk">Aydınlatma Metni</Link> • <Link to="/kosullar">Kullanım Koşulları</Link></p>
-        {demoMode && <>
+        {yonetim ? <p className="kayit-davet"><Link to="/giris"><ArrowLeft aria-hidden />Kullanıcı girişine dön</Link></p> : <>
+          <p className="kayit-davet">Hesabınız yok mu? <Link to="/kayit">Hesap oluşturun</Link></p>
+          <p className="yasal-bag"><Link to="/kvkk">Aydınlatma Metni</Link> • <Link to="/kosullar">Kullanım Koşulları</Link></p>
+          <p className="yonetim-bag"><Link to="/yonetim/giris">Yönetim girişi</Link></p>
+        </>}
+        {demoMode && !yonetim && <>
           <div className="login-or"><span>veya</span></div>
           <button className="btn block" onClick={() => { demoGiris(); nav('/', { replace: true }); }}><Eye aria-hidden />Örnek verilerle incele</button>
           <div className="note" style={{ marginTop: 14 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Gerçek sitede işletme sahibi "Hesap oluşturun" ile kendi hesabını açar.</div></div>
