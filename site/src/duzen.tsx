@@ -37,9 +37,8 @@ export function Kabuk({ b, children }: { b: SayfaBilgi; children: ReactNode }) {
         <title>{tamBaslik(b)}</title>
         <meta name="description" content={b.aciklama} />
         {b.noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
-        <meta name="theme-color" content="#2E6B3A" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#13120E" media="(prefers-color-scheme: dark)" />
-        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#2E6B3A" />
+        <meta name="color-scheme" content="only light" />
         <link rel="icon" href="/brand/icon-48.png" sizes="48x48" />
         <link rel="apple-touch-icon" href="/brand/icon-180.png" />
         <meta property="og:type" content="website" />

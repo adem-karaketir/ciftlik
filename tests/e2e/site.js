@@ -45,11 +45,11 @@ await t('Paket hesaplayıcı: 25 hayvan → Küçük, 30 → Orta (uygulamadaki 
   await p.getByText(/şu an deneme sürümündedir/).first().waitFor();if(S)await p.screenshot({path:S+'/site-paketler-tel.png',fullPage:true});
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
-await t('Masaüstü (1280) ve koyu tema ekran görüntüleri; geniş menü görünür',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
+await t('Masaüstü (1280) ekran görüntüsü; geniş menü görünür; telefon gece modunda da site açık renkte kalır',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
   await p.locator('.menu-genis').getByRole('link',{name:'Özellikler'}).waitFor();if(await p.getByLabel('Menüyü aç').isVisible())throw new Error('dar menü görünüyor');
   if(S){await p.screenshot({path:S+'/site-ana-masa.png'});await p.screenshot({path:S+'/site-ana-masa-tam.png',fullPage:true});
     await p.goto(A+'/ozellikler');await p.screenshot({path:S+'/site-ozellikler-masa.png',fullPage:true})}
-  const k=await sayfa({w:390,koyu:true});await k.p.goto(A+'/');const bg=await k.p.evaluate(()=>getComputedStyle(document.body).backgroundColor);if(bg!=='rgb(19, 18, 14)')throw new Error('koyu değil '+bg);
+  const k=await sayfa({w:390,koyu:true});await k.p.goto(A+'/');const bg=await k.p.evaluate(()=>getComputedStyle(document.body).backgroundColor);if(bg==='rgb(19, 18, 14)'||!/^rgb\(2[0-9]{2}, 2[0-9]{2}, 2[0-9]{2}\)$/.test(bg))throw new Error('açık değil '+bg);
   if(S)await k.p.screenshot({path:S+'/site-ana-koyu.png'});if(er.length||k.er.length)throw new Error([...er,...k.er].join(' | '));await p.close();await k.p.close()});
 
 await t('SSS açılır kapanır; JavaScript kapalıyken de içerik ve bağlantılar çalışır',async()=>{const {p}=await sayfa({js:false});await p.goto(A+'/sss');

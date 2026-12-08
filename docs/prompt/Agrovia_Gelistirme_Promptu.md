@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.65 • 8 Aralık 2026
+Sürüm 3.66 • 8 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.65'de değişenler (özet)
+## Sürüm 3 – 3.66'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -183,6 +183,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.64:** Yönetim paneli (yalnız platform yöneticisi): giriş ekranının altında "Yönetim girişi"; Özet (işletme, kullanıcı, hayvan, kullanan, yeni kayıtlar, abonelikler, aylık grafik), İşletmeler (abonelik), Duyurular (tüm kullanıcılara veya sahiplere; kullanıcı üst şeritte görür, okunma sayısı) (28. dosya).
 
 - **Sürüm 3.65:** Tanıtım sitesi yayına alındı (Vercel projesi ciftlik-site); uygulama app.agrovia.com.tr adresine taşındı, Supabase giriş adresleri güncellendi; sitedeki düğmeler ve eski uygulama yolları yeni adrese yönlenir; www.agrovia.com.tr artık tanıtım sitesi.
+
+- **Sürüm 3.66:** Tanıtım sitesi yalnız gündüz (açık) renklerde; telefon gece modunda olsa da koyuya geçmez.
 
 **Sürüm 2'de gelenler:**
 
@@ -3181,7 +3183,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.65 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.66 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3333,7 +3335,7 @@ Bu bölüm, Agrovia'yı tanıtan, herkese açık web sitesinin gereksinimlerini 
 
 - **Ölçüm:** ilk sürümde ziyaret ölçümü yoktur (çerez ve izleme kodu yok); /gizlilik bunu söyler. Ölçüm eklenecekse önce /gizlilik ve aydınlatma metni güncellenir (42.11).
 
-- **Testler:** tests/e2e/site.js (11 senaryo: 360 px'te yatay kaydırma yok, tek H1, başlık/açıklama/kanonik, düğme adresleri, mobil menü, paket hesaplayıcı, masaüstü ve koyu tema, JavaScript kapalıyken içerik, rehber, yasal metinler, yönlendirmeler ve 404, güvenlik başlıkları, site haritası, ana sayfa ilk yükü 500 KB altı – ölçülen ≈ 85 KB); site/yonlendirme.test.ts (uygulamanın her yolu yönlendiriliyor mu). Derleme kırık iç bağlantıda durur.
+- **Testler:** tests/e2e/site.js (11 senaryo: 360 px'te yatay kaydırma yok, tek H1, başlık/açıklama/kanonik, düğme adresleri, mobil menü, paket hesaplayıcı, masaüstü ve gece modunda da açık renk, JavaScript kapalıyken içerik, rehber, yasal metinler, yönlendirmeler ve 404, güvenlik başlıkları, site haritası, ana sayfa ilk yükü 500 KB altı – ölçülen ≈ 85 KB); site/yonlendirme.test.ts (uygulamanın her yolu yönlendiriliyor mu). Derleme kırık iç bağlantıda durur.
 
 - **İşletme sahibinin onayını bekleyenler (42.17):** ana başlık ("Çiftliğinizin defteri artık cebinizde"), öne çıkan altı özellik, hakkımızda metni (Nevşehir'de aile işletmesinden doğduğu), gerçek çiftlik fotoğrafları (şimdilik yalnız uygulama ekranları kullanıldı), iş WhatsApp hattı. **Eksik:** iletişim e-postası hâlâ destek@agrovia.com (geçici); destek@agrovia.com.tr kurulunca src/lib/yasal.ts'de değişir ve site ile uygulama birlikte güncellenir. Marka adı TÜRKPATENT araştırmasına göre değişebilir (41.3 madde 6d); ad tek sabitte olduğu için değişiklik kolaydır.
 
@@ -3342,6 +3344,8 @@ Bu bölüm, Agrovia'yı tanıtan, herkese açık web sitesinin gereksinimlerini 
 - **Yapılanlar (sırasıyla, kesintisiz):** (1) Vercel'de aynı depodan ikinci proje **ciftlik-site** açıldı (Root Directory: site, Application Preset: Other); ilk yayın 19 saniyede hatasız. (2) Uygulama projesine (ciftlik) **app.agrovia.com.tr** eklendi (Production). (3) Supabase › Authentication › URL Configuration: Site URL **https://app.agrovia.com.tr**, Redirect URLs'e **https://app.agrovia.com.tr/\\\\**\* eklendi (eski ciftlik-eta.vercel.app kaldı). (4) site/src/ayar.ts UYGULAMA ve site/vercel.json'daki bütün yönlendirmeler https://app.agrovia.com.tr yapıldı; böylece sitedeki "Giriş yap"/"Ücretsiz dene" ve eski uygulama yer imleri (www.agrovia.com.tr/giris, /sut …) yeni adrese gider.
 
 - **Son adım da yapıldı (8 Aralık 2026):** www.agrovia.com.tr ve agrovia.com.tr uygulama projesinden kaldırılıp ciftlik-site projesine eklendi (agrovia.com.tr → www, 308); uygulama projesinde app.agrovia.com.tr ve ciftlik-eta.vercel.app kaldı. Bundan sonra uygulamayı telefon ana ekranına eski adresten eklemiş olanlar app.agrovia.com.tr'den bir kez giriş yapıp yeniden ekler (farklı adres = ayrı oturum). Uygulama kodu adres bağımsızdır (şifre sıfırlama bağlantısı açık olan adresten üretilir).
+
+> **Sürüm 3.66 – uygulamada yapılan (yayında):** **Tanıtım sitesi yalnız gündüz (açık) renklerde** (işletme sahibinin isteği). Koyu renk tanımları kaldırıldı; sayfa "color-scheme: only light" bildirir, tarayıcı çubuğu rengi her zaman yeşil. Test: telefon gece modundayken arka plan açık renkte kalır.
 
 ## 42.1 Amaç, hedef kitle ve başarı ölçütleri
 
@@ -3460,7 +3464,7 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - **Marka:** uygulamayla aynı logo, amblem ve renkler (lacivert \#0B3A4A ve yeşil tonları; Bölüm 4.2 ve 31.1 belirteçleri). Site uygulamanın "vitrin" hâlidir: aynı köşe yuvarlaklıkları, ikon dili (Bölüm 31.2) ve yazı tipi; daha bol boşluk ve daha büyük başlıklar.
 
-- **Tema:** açık tema varsayılan; telefonun karanlık modu açıksa koyu tema (prefers-color-scheme). Tema seçici gerekmez.
+- **Tema:** yalnız açık (gündüz) tema; telefonun karanlık modu açık olsa da site koyuya geçmez (işletme sahibinin kararı, 8 Aralık 2026; Sürüm 3.66). Tema seçici yoktur. Uygulamanın kendi temaları (gece, güneş vb.) değişmedi.
 
 - **Yazı:** sistem yazı tipi veya Inter (sitenin içinde barındırılır, dış yazı tipi sunucusuna istek gitmez). Gövde 17–18 px, başlıklar telefonda 28–36 px, masaüstünde 40–56 px.
 
@@ -3546,7 +3550,7 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - KVKK ve koşullar metni uygulamadakiyle aynı sürüm ve tarihi gösterir; sitede uydurma yorum veya doğrulanamayan sayı yoktur; e-Devlet/Bakanlık logosu yoktur.
 
-- Otomatik testler: sayfaların derlenmesi, bağlantı denetimi, yönlendirme kuralları, tarayıcı testi (Playwright: ana akışlar, telefon ve masaüstü genişliği, açık ve koyu tema ekran görüntüleri).
+- Otomatik testler: sayfaların derlenmesi, bağlantı denetimi, yönlendirme kuralları, tarayıcı testi (Playwright: ana akışlar, telefon ve masaüstü genişliği, telefon gece modundayken de açık renk denetimi).
 
 ## 42.16 Aşamalar
 
@@ -3568,9 +3572,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.65 KAPSAM KORUMA KURALI
+# SÜRÜM 3.66 KAPSAM KORUMA KURALI
 
-Sürüm 3.65, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.65 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.66, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.66 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
