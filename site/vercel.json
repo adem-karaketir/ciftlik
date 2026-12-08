@@ -9,132 +9,132 @@
   "redirects": [
     {
       "source": "/giris",
-      "destination": "https://ciftlik-eta.vercel.app/giris",
+      "destination": "https://app.agrovia.com.tr/giris",
       "permanent": false
     },
     {
       "source": "/kayit",
-      "destination": "https://ciftlik-eta.vercel.app/kayit",
+      "destination": "https://app.agrovia.com.tr/kayit",
       "permanent": false
     },
     {
       "source": "/sifre-belirle",
-      "destination": "https://ciftlik-eta.vercel.app/sifre-belirle",
+      "destination": "https://app.agrovia.com.tr/sifre-belirle",
       "permanent": false
     },
     {
       "source": "/kurulum",
-      "destination": "https://ciftlik-eta.vercel.app/kurulum",
+      "destination": "https://app.agrovia.com.tr/kurulum",
       "permanent": false
     },
     {
       "source": "/sut",
-      "destination": "https://ciftlik-eta.vercel.app/sut",
+      "destination": "https://app.agrovia.com.tr/sut",
       "permanent": false
     },
     {
       "source": "/hayvanlar",
-      "destination": "https://ciftlik-eta.vercel.app/hayvanlar",
+      "destination": "https://app.agrovia.com.tr/hayvanlar",
       "permanent": false
     },
     {
       "source": "/hayvanlar/:yol*",
-      "destination": "https://ciftlik-eta.vercel.app/hayvanlar/:yol*",
+      "destination": "https://app.agrovia.com.tr/hayvanlar/:yol*",
       "permanent": false
     },
     {
       "source": "/finans",
-      "destination": "https://ciftlik-eta.vercel.app/finans",
+      "destination": "https://app.agrovia.com.tr/finans",
       "permanent": false
     },
     {
       "source": "/yem",
-      "destination": "https://ciftlik-eta.vercel.app/yem",
+      "destination": "https://app.agrovia.com.tr/yem",
       "permanent": false
     },
     {
       "source": "/fiyat",
-      "destination": "https://ciftlik-eta.vercel.app/fiyat",
+      "destination": "https://app.agrovia.com.tr/fiyat",
       "permanent": false
     },
     {
       "source": "/gorevler",
-      "destination": "https://ciftlik-eta.vercel.app/gorevler",
+      "destination": "https://app.agrovia.com.tr/gorevler",
       "permanent": false
     },
     {
       "source": "/islem-gecmisi",
-      "destination": "https://ciftlik-eta.vercel.app/islem-gecmisi",
+      "destination": "https://app.agrovia.com.tr/islem-gecmisi",
       "permanent": false
     },
     {
       "source": "/rapor",
-      "destination": "https://ciftlik-eta.vercel.app/rapor",
+      "destination": "https://app.agrovia.com.tr/rapor",
       "permanent": false
     },
     {
       "source": "/ureme",
-      "destination": "https://ciftlik-eta.vercel.app/ureme",
+      "destination": "https://app.agrovia.com.tr/ureme",
       "permanent": false
     },
     {
       "source": "/soy",
-      "destination": "https://ciftlik-eta.vercel.app/soy",
+      "destination": "https://app.agrovia.com.tr/soy",
       "permanent": false
     },
     {
       "source": "/saglik",
-      "destination": "https://ciftlik-eta.vercel.app/saglik",
+      "destination": "https://app.agrovia.com.tr/saglik",
       "permanent": false
     },
     {
       "source": "/besi",
-      "destination": "https://ciftlik-eta.vercel.app/besi",
+      "destination": "https://app.agrovia.com.tr/besi",
       "permanent": false
     },
     {
       "source": "/abonelik",
-      "destination": "https://ciftlik-eta.vercel.app/abonelik",
+      "destination": "https://app.agrovia.com.tr/abonelik",
       "permanent": false
     },
     {
       "source": "/platform",
-      "destination": "https://ciftlik-eta.vercel.app/platform",
+      "destination": "https://app.agrovia.com.tr/platform",
       "permanent": false
     },
     {
       "source": "/yonetim/:yol*",
-      "destination": "https://ciftlik-eta.vercel.app/yonetim/:yol*",
+      "destination": "https://app.agrovia.com.tr/yonetim/:yol*",
       "permanent": false
     },
     {
       "source": "/yonetim",
-      "destination": "https://ciftlik-eta.vercel.app/yonetim",
+      "destination": "https://app.agrovia.com.tr/yonetim",
       "permanent": false
     },
     {
       "source": "/diger",
-      "destination": "https://ciftlik-eta.vercel.app/diger",
+      "destination": "https://app.agrovia.com.tr/diger",
       "permanent": false
     },
     {
       "source": "/ayarlar",
-      "destination": "https://ciftlik-eta.vercel.app/ayarlar",
+      "destination": "https://app.agrovia.com.tr/ayarlar",
       "permanent": false
     },
     {
       "source": "/yardim",
-      "destination": "https://ciftlik-eta.vercel.app/yardim",
+      "destination": "https://app.agrovia.com.tr/yardim",
       "permanent": false
     },
     {
       "source": "/bilgi",
-      "destination": "https://ciftlik-eta.vercel.app/bilgi",
+      "destination": "https://app.agrovia.com.tr/bilgi",
       "permanent": false
     },
     {
       "source": "/bilgi/:yol*",
-      "destination": "https://ciftlik-eta.vercel.app/bilgi/:yol*",
+      "destination": "https://app.agrovia.com.tr/bilgi/:yol*",
       "permanent": false
     }
   ],

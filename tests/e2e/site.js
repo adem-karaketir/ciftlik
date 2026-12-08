@@ -17,7 +17,7 @@ const b=await chromium.launch();let ok=0,fail=0;const t=async(ad,fn)=>{try{await
 const sayfa=async(o={})=>{const p=await b.newPage({viewport:{width:o.w||390,height:o.h||844},deviceScaleFactor:1,colorScheme:o.koyu?'dark':'light',javaScriptEnabled:o.js!==false});
   p.setDefaultTimeout(6000);const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error')er.push(m.text())});return {p,er}};
 const YOLLAR=['/','/ozellikler','/paketler','/sss','/hakkimizda','/iletisim','/kvkk','/kosullar','/gizlilik','/rehber','/rehber/kizginlik'];
-const UYG='https://ciftlik-eta.vercel.app';
+const UYG='https://app.agrovia.com.tr';
 
 await t('Bütün sayfalar 360 px genişlikte yatay kaydırmasız açılır; tek H1, başlık, açıklama, hata yok',async()=>{const {p,er}=await sayfa({w:360});
   for(const y of YOLLAR){const r=await p.goto(A+y);if(r.status()!==200)throw new Error(y+' '+r.status());
