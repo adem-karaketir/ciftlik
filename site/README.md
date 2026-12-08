@@ -8,7 +8,7 @@ Bölüm 42'deki planın ilk sürümü (Site 1). Her sayfa derlemede düz HTML'e 
 - Test: `npm run site:build && node tests/e2e/site.js <klasör>`; yönlendirme testi `npx vitest run site`.
 - Ekran görüntüleri (`site/public/ekran`) uygulamanın deneme modundan, örnek verilerle alınmıştır.
 
-## Vercel'de yayın (8 Aralık 2026'da yapıldı: proje agrovia-site)
+## Vercel'de yayın (8 Aralık 2026: proje ciftlik-site; www.agrovia.com.tr site, app.agrovia.com.tr uygulama)
 
 1. Vercel › **Add New… › Project** › aynı GitHub deposu (ciftlik).
 2. **Root Directory:** `site` (Framework: Other). Kurulum, derleme ve yayın klasörü `site/vercel.json`'dan okunur.
