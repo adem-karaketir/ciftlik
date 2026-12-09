@@ -57,6 +57,8 @@ export interface Veri {
   tartimlar: Tartim[];
   /** tartım eki (SQL) çalıştırılmış mı */
   tartimEki: boolean;
+  /** yem besin değerleri eki (feeds.besin; Sürüm 3.68) çalıştırılmış mı. Değilse yem kartında etiket değerleri girilemez; tablo değerleri kullanılır */
+  besinEki?: boolean;
   /** abonelik durumu (Bölüm 2.3; Sürüm 3.59). Abonelik eki (SQL) çalıştırılmadıysa yok: sınır ve uyarı gösterilmez */
   abonelik?: Abonelik;
   /** satıştaki ve özel paketler */
@@ -106,7 +108,7 @@ export function demoVeri(isletmeAdi: string): Veri {
   return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip', kurulumTamam: true, tipi: 'karma', sutAlici: 'kooperatif', yemTedarik: 'kooperatif',
     konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true, ureme: uremeAyarUygula({}), karkasRandiman: RANDIMAN_VARSAYILAN, besi: false, besiEki: true } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
     koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
-    gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true, gelirGider: demoGelirGider(), ggEki: true, tartimlar: demoTartimlar(), tartimEki: true,
+    gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true, gelirGider: demoGelirGider(), ggEki: true, tartimlar: demoTartimlar(), tartimEki: true, besinEki: true,
     profilEki: true, paketler: DEMO_PAKETLER, abonelik: { planKod: 'deneme', planAd: 'Deneme', durum: 'deneme', yazma: true, kayitDurum: 'deneme', baslangic: addDays(today(), -12), bitis: addDays(today(), DENEME_GUN - 12),
       hayvan: DEMO_HAYVANLAR.filter((a) => a.yasam === 'Aktif').length, kullanici: DEMO_UYELER.length, platformYonetici: false } };
 }
@@ -326,7 +328,7 @@ export async function supabaseVeri(): Promise<Veri> {
   const rasyon: Record<string, Record<string, number>> = {};
   (ras.data ?? []).forEach((r) => { rasyon[r.grup_adi!] = Object.fromEntries(((r.ration_items as unknown as { feed_id: string; kg_bas_gun: number }[]) ?? []).map((i) => [i.feed_id, num(i.kg_bas_gun)])); });
   // Görevler ve kullanıcı adları (görev eki çalıştırılmadıysa boş gelir; uygulama bozulmaz)
-  const [gr, uy, gg, tw, ab, pk] = await Promise.all([
+  const [gr, uy, gg, tw, ab, pk, bs] = await Promise.all([
     sb.from('tasks').select('*').eq('farm_id', farm).or(`durum.eq.bekliyor,created_at.gte.${isoD(new Date(Date.now() - 60 * 86400000))}`).order('baslangic').limit(1000),
     sb.rpc('uye_listesi', { p_farm: farm }),
     // Gelir-gider (Sürüm 3.32): sınırlı personel göremez; ek çalıştırılmadıysa hata döner ve boş sayılır
@@ -336,7 +338,14 @@ export async function supabaseVeri(): Promise<Veri> {
     // Abonelik (Sürüm 3.59): ek çalıştırılmadıysa hata döner; sınır ve uyarı gösterilmez
     sb.rpc('abonelik_bilgisi', { p_farm: farm }),
     sb.from('plans').select('*').order('sira'),
+    // Yem besin değerleri (Sürüm 3.68): ek çalıştırılmadıysa sütun yok, hata döner; tablo değerleri kullanılır
+    sb.from('feeds').select('id, besin').eq('farm_id', farm),
   ]);
+  if (!bs.error) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const bm = new Map(((bs.data ?? []) as any[]).filter((x) => x.besin && typeof x.besin === 'object').map((x) => [x.id as string, x.besin]));
+    yemler.forEach((y) => { const b = bm.get(y.id); if (b) { const n = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) ? undefined : Number(v)); const o = { km: n(b.km), hp: n(b.hp), me: n(b.me) }; if (o.km != null || o.hp != null || o.me != null) y.besin = o; } });
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tartimlar: Tartim[] = tw.error ? [] : ((tw.data ?? []) as any[]).map((t) => ({ id: t.id, hayvanId: t.animal_id, tarih: tarih(t.tarih), kg: num(t.kg), yontem: t.yontem === 'serit' ? 'serit' : 'tarti', notlar: t.notlar ?? undefined }));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -361,7 +370,7 @@ export async function supabaseVeri(): Promise<Veri> {
   }
   return {
     gorevler, uyeler, benId: kul.user.id, gorevEki, gelirGider, ggEki, tartimlar, tartimEki: !tw.error,
-    profilEki,
+    profilEki, besinEki: !bs.error,
     abonelik: ab.error ? undefined : abonelikCevir(ab.data), paketler: pk.error ? [] : (pk.data ?? []).map(paketCevir),
     kaynak: 'supabase', isletme: { id: farm, ad: farmAd, rol, konum, kurulumTamam, ayar: { sutTakip: ayar.data?.sut_takip === 'hayvan' ? 'hayvan' : 'tank', yemTakip: ayar.data?.yem_takip === 'hayvan' ? 'hayvan' : 'grup',
       gorev: ayar.data?.gorev_acik ?? true, gorevFoto: (ayar.data?.gorev_foto as GorevFotoAyar | undefined) ?? 'kapali', ukonBolge: ayar.data?.ukon_bolge || 'İç Anadolu Bölgesi', ek: !!ayar.data && 'gorev_foto' in ayar.data,

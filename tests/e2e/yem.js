@@ -72,4 +72,20 @@ await t('Örnek veride gün geçince yem stoğu rasyona göre azalır; tank son 
   const once=await st();if(!once.includes('1.200'))throw new Error(once);
   await q.clock.setFixedTime(new Date(2026,11,7,9));await q.evaluate(()=>window.dispatchEvent(new Event('focus')));await q.waitForTimeout(500);
   const sonra=await st();const n=(x)=>Number(x.split(' kg')[0].replace(/\./g,'').replace(',','.'));if(!(n(sonra)<n(once)&&n(sonra)>1000))throw new Error(once+' → '+sonra);await q.close()});
+await t('Enerji hesabı (Sürüm 3.68): rasyon kutusunda KM/enerji/HP, ayrıntıda süt tahmini, aralık çubukları, öğün önerisi, gruplar arası geçiş',async()=>{
+  await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{history.pushState({},'','/yem');dispatchEvent(new PopStateEvent('popstate'))});await p.waitForTimeout(500);
+  await p.locator('.ras-kutular .besin-satir').first().getByText(/KM/).waitFor();await p.locator('.ras-kutular .besin-satir .sut').first().getByText(/süte yeter/).waitFor();
+  await p.getByRole('button',{name:/Enerji, kuru madde ve protein hesabı/}).click();const d=p.getByRole('dialog');
+  await d.getByText(/Bu rasyon yaklaşık \d+ kg süte yeter/).waitFor();for(const x of ['Kuru madde','Enerji yoğunluğu','Ham protein','Kaba yem payı'])await d.locator('.hc',{hasText:x}).waitFor();
+  await d.getByText(/Öğün önerisi:/).waitFor();await d.locator('.besin-tablo').getByText('Toplam').waitFor();
+  await d.getByRole('button',{name:/^Kuru İnek/}).click();await d.getByText(/süte yeter/).waitFor({state:'detached'});await d.getByText(/Ağırlıklı kaba yem/).waitFor();
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('taşma '+w);
+  await d.getByRole('button',{name:'Kapat'}).click()});
+await t('Yem kartında etiket değerleri: tablo değeri gösterilir, girilen değer hesapta kullanılır, sınır dışı reddedilir',async()=>{
+  await p.locator('.card').getByRole('button',{name:'Yem ekle'}).first().click();await p.getByLabel('Yemin adı').fill('Soya küspesi');await p.locator('#yem-grup').selectOption('Diğer');
+  await p.getByText(/tablo değeri kullanılır: Soya küspesi/).waitFor();await p.getByRole('button',{name:/Besin değerleri/}).click();
+  await p.getByLabel('Ham protein').fill('80');await p.getByRole('button',{name:'Kaydet'}).click();await p.getByText(/Ham protein 0 ile 70/).waitFor();
+  await p.getByLabel('Ham protein').fill('46');await p.getByText(/Hesapta kullanılacak.*%51,\d HP/).waitFor();
+  await p.getByRole('button',{name:'Dökme (kg)'}).click();await p.getByRole('button',{name:'Kaydet'}).click();await p.waitForTimeout(300);
+  await p.locator('.grow',{hasText:'Soya küspesi'}).first().click();await p.getByRole('dialog').getByText(/%51,\d HP/).waitFor();await p.getByRole('dialog').getByRole('button',{name:'Kapat'}).click()});
 console.log(`${ok} geçti, ${fail} kaldı`, hatalar.length?'HATALAR: '+hatalar.join(' | '):'');await b.close()})();

@@ -41,7 +41,7 @@ export interface HayvanGirdi {
 export interface CikisGirdi { yasam: Exclude<YasamDurumu, 'Aktif'>; tarih: Date; neden?: string; not?: string; tutar?: number }
 export interface UremeGirdi { olay: UremeOlayTuru; tarih: Date; sonuc?: string; boga?: string; yontem?: string; notlar?: string; /** hayvan başına masraf (₺) */ maliyet?: number }
 export interface YemAlimGirdi { feedId: string; tarih: Date; kg: number; torba?: number; torbaFiyat?: number; kgFiyat?: number; tedarikci: string; not?: string; fiyatListesine?: boolean }
-export interface YemKartGirdi { ad: string; grup: string; torbaKg?: number; balyaKg?: number; fiyatKod?: FiyatKod; minStokKg?: number }
+export interface YemKartGirdi { ad: string; grup: string; torbaKg?: number; balyaKg?: number; fiyatKod?: FiyatKod; minStokKg?: number; besin?: { km?: number; hp?: number; me?: number } }
 export interface KoopGirdi { tur: Exclude<KoopTur, 'sut' | 'yem'>; tarih: Date; tutar: number; aciklama: string }
 /** Kurulum sihirbazının topladığı bilgiler; boş olanlar değiştirilmez */
 export interface KurulumGirdi { ad: string; konum: Konum; tipi?: IsletmeTipi; tankKapasite?: number; sutTakip?: 'tank' | 'hayvan'; yemTakip?: 'grup' | 'hayvan'; sutAlici?: SutAlici; yemTedarik?: YemTedarik; sutFiyati?: number; acilisBakiye?: number }
@@ -569,12 +569,14 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       if (veri.yemler.some((y) => y.id !== id && isimAnahtar(y.ad) === isimAnahtar(ad))) return 'Bu adla bir yem zaten var.';
       if (!sb) {
         setVeri((v) => {
-          const alan = { ad, grup: g.grup, torbaKg: g.torbaKg, balyaKg: g.balyaKg, fiyatKod: g.fiyatKod, minStokKg: g.minStokKg };
+          const alan = { ad, grup: g.grup, torbaKg: g.torbaKg, balyaKg: g.balyaKg, fiyatKod: g.fiyatKod, minStokKg: g.minStokKg, besin: g.besin };
           return { ...v, yemler: id ? v.yemler.map((y) => (y.id === id ? { ...y, ...alan } : y)) : [...v.yemler, { id: 'y' + Date.now(), kg: 0, ortKgFiyat: 0, ...alan }] };
         });
         return null;
       }
-      const satir = { ad, grup: g.grup, torba_kg: g.torbaKg ?? null, balya_kg: g.balyaKg ?? null, fiyat_urunu: g.fiyatKod ? URUN_DB[g.fiyatKod] : null, min_stok_kg: g.minStokKg ?? null };
+      const satir = { ad, grup: g.grup, torba_kg: g.torbaKg ?? null, balya_kg: g.balyaKg ?? null, fiyat_urunu: g.fiyatKod ? URUN_DB[g.fiyatKod] : null, min_stok_kg: g.minStokKg ?? null,
+        // besin sütunu yalnız ek çalıştırıldıysa yazılır (Sürüm 3.68)
+        ...(veri.besinEki ? { besin: g.besin && (g.besin.km != null || g.besin.hp != null || g.besin.me != null) ? g.besin : null } : {}) };
       return calistir(async () => {
         const r = id ? await sb.from('feeds').update(satir).eq('id', id).select('id') : await sb.from('feeds').insert({ farm_id: farm, ...satir }).select('id');
         if (!r.error && !r.data?.length) return { error: { code: '42501', message: 'permission' } };

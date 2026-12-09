@@ -9,8 +9,16 @@ await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle 
 await t('Diğer > Bilgi bankası açılır; kategoriler ve yazılar listelenir',async()=>{await go('/diger');await p.locator('.menu button',{hasText:'Bilgi bankası'}).click();
   await p.getByRole('heading',{name:'Bilgi bankası',level:1}).waitFor();for(const k of ['Üreme ve doğum','Buzağı','Sağlık','Süt ve sağım','Yem ve besleme'])await p.getByRole('heading',{name:k}).waitFor();
   if(S)await p.screenshot({path:S+'/bilgi.png'});await tasma()});
-await t('Kategori süzgeci: yalnız Buzağı yazıları kalır',async()=>{await p.getByRole('button',{name:'Buzağı',exact:true}).click();await p.getByText('Ağız sütü (kolostrum)').waitFor();
-  if(await p.getByText('Mastitis (meme iltihabı)').count())throw new Error('süzülmedi');await p.getByRole('button',{name:'Tümü'}).click()});
+await t('Kategori süzgeci: yalnız Buzağı yazıları kalır',async()=>{await p.getByRole('button',{name:/^Buzağı \d+ yazı$/}).click();await p.getByText('Ağız sütü (kolostrum)').waitFor();
+  if(await p.getByText('Mastitis (meme iltihabı)').count())throw new Error('süzülmedi');await p.getByRole('button',{name:'Tüm konuları göster'}).click()});
+await t('Kategori kutularında fotoğraf var ve yükleniyor (Sürüm 3.68)',async()=>{const im=p.locator('.bb-kat-kutu img');if(await im.count()!==6)throw new Error('kutu '+await im.count());
+  await im.first().evaluate(e=>e.decode());const w=await im.first().evaluate(e=>e.naturalWidth);if(!(w>100))throw new Error('fotoğraf yüklenmedi '+w)});
+await t('Yem yazıları: kuru madde ve enerji, grup ihtiyaç tablosu, yem değerleri tablosu (Sürüm 3.68)',async()=>{await go('/bilgi/gunluk-ihtiyac');
+  await p.getByRole('heading',{name:'Grup grup günlük ihtiyaç ve öğün önerisi',level:1}).waitFor();await p.locator('.bb-hero img').waitFor();
+  const tb=p.locator('.bb-tablo').first();await tb.getByRole('rowheader',{name:'Sağmal İnek'}).waitFor();await tb.getByText('16–24 kg').waitFor();
+  await p.locator('.bb-tablo').nth(1).getByText('117 MJ').waitFor();await tasma();if(S)await p.screenshot({path:S+'/bilgi-ihtiyac.png',fullPage:true});
+  await go('/bilgi/yem-degerleri');await p.locator('.bb-tablo').getByRole('rowheader',{name:'Mısır silajı'}).waitFor();await tasma();
+  await go('/bilgi');const q=p.getByLabel('Bilgi bankasında ara');await q.fill('megajul');await p.getByText('Kuru madde, enerji ve protein nedir?').waitFor();await q.fill('')});
 await t('Arama: eş anlamlı kelimeyle bulur (kolostrum, CMT), yoksa uyarı',async()=>{const q=p.getByLabel('Bilgi bankasında ara');await q.fill('kolostrum');await p.getByText('Ağız sütü (kolostrum)').waitFor();
   await q.fill('CMT');await p.getByText('Mastitis (meme iltihabı)').waitFor();await q.fill('zzqq');await p.getByText(/için yazı bulunamadı/).waitFor();await q.fill('')});
 await t('Yazı sayfası: bölümler, acil uyarı kutusu, veteriner notu, aynı konudaki diğer yazılar',async()=>{await p.getByText('Doğum belirtileri ve doğumda yapılacaklar').click();

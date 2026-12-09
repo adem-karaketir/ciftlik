@@ -222,3 +222,10 @@ a.iletisim-kart:hover{border-color:var(--primary)}
 .alt nav a{color:var(--text);text-decoration:none}
 .alt nav a:hover{color:var(--primary);text-decoration:underline}
 .alt-not{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);color:var(--text-2);font-size:14px}
+
+/* Rehber yazılarındaki tablolar (Sürüm 3.68) */
+.tablo-k{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px}
+.rehber-tablo{width:100%;border-collapse:collapse;font-size:15px}
+.rehber-tablo th,.rehber-tablo td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.rehber-tablo thead th{background:var(--surface-2);font-size:14px}
+.rehber-tablo tbody tr:last-child th,.rehber-tablo tbody tr:last-child td{border-bottom:0}

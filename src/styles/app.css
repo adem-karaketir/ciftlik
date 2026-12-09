@@ -1459,3 +1459,67 @@ button.ha-satir:hover{background:var(--surface-2)}
   .yonetim-iki{grid-template-columns:1fr 1fr}
   .yonetim-icerik{padding:24px}
 }
+
+/* ---------- Enerji, kuru madde, protein (Sürüm 3.68) ---------- */
+.besin-satir{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}
+.besin-satir .bs{display:inline-flex;gap:4px;align-items:baseline;padding:2px 8px;border-radius:999px;background:var(--surface-2);border:var(--bw) solid var(--line);color:var(--text-2);font-size:12px}
+.besin-satir .bs b{color:var(--text)}
+.besin-satir .bs.d-uygun{background:var(--ok-soft);border-color:transparent}
+.besin-satir .bs.d-az,.besin-satir .bs.d-fazla{background:var(--warn-soft);border-color:transparent}
+.besin-satir .bs.d-az b,.besin-satir .bs.d-fazla b{color:var(--warn)}
+.besin-satir .bs.sut{background:var(--info-soft);border-color:transparent}
+.besin-dug{margin-top:12px;justify-content:space-between}
+.besin-dug svg:first-child{color:var(--warn)}
+.besin-sut{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--info-soft),var(--ok-soft))}
+.besin-sut>svg{width:34px;height:34px;color:var(--warn)}
+.besin-sut b{display:block;font-size:17px}
+.besin-sut small{color:var(--text-2)}
+.hc{display:grid;gap:4px}
+.hc-ust{display:flex;gap:8px;align-items:center}
+.hc-ust span{flex:1;font-weight:600}
+.hc-cubuk{position:relative;height:12px;border-radius:999px;background:var(--surface-2);border:var(--bw) solid var(--line)}
+.hc-hedef{position:absolute;top:0;bottom:0;background:var(--ok-soft);border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+.hc-cubuk i{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:var(--ok);box-shadow:0 0 0 2px var(--surface)}
+.hc.d-az .hc-cubuk i,.hc.d-fazla .hc-cubuk i{background:var(--warn)}
+.besin-oneri{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.besin-tablo td small{display:block}
+.tablo-k{overflow-x:auto}
+.besin-alan{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:var(--bw) solid var(--line)}
+.besin-alan .linkbtn{justify-content:flex-start}
+.besin-alan .linkbtn svg.don{transform:rotate(90deg)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
+.besin-canli{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:var(--bw) solid var(--line)}
+.besin-uyari{color:var(--warn)}
+.besin-tamam{color:var(--ok);display:inline-flex;gap:4px;align-items:center}
+.besin-tamam svg{width:14px;height:14px}
+
+/* ---------- Bilgi bankası fotoğrafları ve tablolar (Sürüm 3.68) ---------- */
+.bb-kat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+@media (min-width:720px){.bb-kat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bb-kat-kutu{position:relative;display:block;padding:0;border:0;border-radius:16px;overflow:hidden;aspect-ratio:16/10;cursor:pointer;background:var(--surface-2);color:#fff;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bb-kat-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+.bb-kat-kutu:hover .bb-kat-foto{transform:scale(1.04)}
+.bb-kat-kutu>span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:1px;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.bb-kat-kutu b{font-size:16px;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.bb-kat-kutu small{font-size:13px;opacity:.9}
+.bb-kat-kutu[aria-pressed="true"]{outline:4px solid var(--primary);outline-offset:2px}
+.bb-kat-kutu:focus-visible{outline:4px solid var(--primary);outline-offset:2px}
+.bb-grup{padding:0;overflow:hidden}
+.bb-grup-bas{position:relative;height:96px}
+.bb-grup-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bb-grup-bas h2{position:absolute;left:0;right:0;bottom:0;margin:0;padding:22px 14px 10px;display:flex;align-items:center;gap:8px;color:#fff;font-size:18px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.bb-grup-bas h2 svg{width:18px;height:18px}
+.bb-grup .bb-liste{padding:0 14px 4px}
+.bb-hero{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/7;background:var(--surface-2)}
+.bb-hero-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bb-hero .bb-kat{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.bb-tablo-k{overflow-x:auto;margin-top:8px;border:var(--bw) solid var(--line);border-radius:12px}
+.bb-tablo{width:100%;border-collapse:collapse;font-size:14px}
+.bb-tablo th,.bb-tablo td{padding:8px 10px;border-bottom:var(--bw) solid var(--line);text-align:left;vertical-align:top}
+.bb-tablo thead th{background:var(--surface-2);font-size:13px;color:var(--text-2);white-space:nowrap}
+.bb-tablo tbody tr:last-child th,.bb-tablo tbody tr:last-child td{border-bottom:0}
+.bb-tablo tbody th{font-weight:600}
+.bb-tablo td{white-space:nowrap}
+.hc-ust .badge{flex:none}
+.hc-hedef{background:color-mix(in srgb,var(--ok) 28%,transparent)}

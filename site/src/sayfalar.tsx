@@ -378,6 +378,10 @@ function RehberYazi({ m }: { m: BilgiMakale }) {
               <div>
                 <h2>{b.baslik}</h2>
                 <ul>{b.maddeler.map((x) => <li key={x}>{x}</li>)}</ul>
+                {b.tablo && <div className="tablo-k"><table className="rehber-tablo">
+                  <thead><tr>{b.tablo.basliklar.map((x) => <th key={x}>{x}</th>)}</tr></thead>
+                  <tbody>{b.tablo.satirlar.map((r) => <tr key={r[0]}>{r.map((x, i) => i === 0 ? <th key={i} scope="row">{x}</th> : <td key={i}>{x}</td>)}</tr>)}</tbody>
+                </table></div>}
               </div>
             </div>
           ))}

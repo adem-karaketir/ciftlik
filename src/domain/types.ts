@@ -93,6 +93,8 @@ export interface Yem {
   fiyatKod?: FiyatKod;
   ortKgFiyat: number;
   minStokKg?: number;
+  /** etiketteki besin değerleri (yem hâlinde: KM %, HP %, ME kcal/kg); boşsa tablo değeri kullanılır (Sürüm 3.68) */
+  besin?: { km?: number; hp?: number; me?: number };
 }
 
 /** Elle girilen yem stok hareketi (alım, sayım düzeltmesi, fire, iade). Rasyon tüketimi listede yer almaz. */

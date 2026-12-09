@@ -3,7 +3,11 @@
  * Genel bilgidir; veteriner muayenesinin ve resmi aşı programının yerini tutmaz.
  * Uygulamadaki varsayılan süreler (21 gün döngü, 40. gün kontrol, 283 gün gebelik, 60 gün kuru dönem, 56 gün sütten kesme) ile tutarlıdır.
  */
+import { BESIN_TABLO, HEDEF } from '../domain/besin';
+
 export type BilgiKat = 'ureme' | 'buzagi' | 'saglik' | 'sut' | 'yem' | 'genel';
+/** Kategori fotoğrafları (public/foto/bb-*.webp; Pexels Lisansı, kaynaklar public/foto/KAYNAKLAR.md; Sürüm 3.68) */
+export const BILGI_FOTO: Record<BilgiKat, string> = { ureme: 'bb-ureme', buzagi: 'bb-buzagi', saglik: 'bb-saglik', sut: 'bb-sut', yem: 'bb-yem', genel: 'bb-genel' };
 export const BILGI_KAT: { id: BilgiKat; ad: string }[] = [
   { id: 'ureme', ad: 'Üreme ve doğum' },
   { id: 'buzagi', ad: 'Buzağı' },
@@ -15,7 +19,7 @@ export const BILGI_KAT: { id: BilgiKat; ad: string }[] = [
 
 export interface BilgiMakale {
   id: string; kat: BilgiKat; baslik: string; ozet: string;
-  bolumler: { baslik: string; maddeler: string[]; uyari?: boolean }[];
+  bolumler: { baslik: string; maddeler: string[]; uyari?: boolean; /** isteğe bağlı tablo (Sürüm 3.68) */ tablo?: { basliklar: string[]; satirlar: string[][] } }[];
   /** aramada da bulunsun diye eş anlamlı kelimeler */
   etiket: string[];
   /** ilgili uygulama sayfası */
@@ -396,6 +400,101 @@ export const BILGI: BilgiMakale[] = [
       ] },
     ],
   },
+  // ---------- Yem: enerji ve kuru madde (Sürüm 3.68) ----------
+  {
+    id: 'enerji-kuru-madde', kat: 'yem', baslik: 'Kuru madde, enerji ve protein nedir?',
+    ozet: 'İnek yemin suyundan değil kuru maddesinden beslenir. Rasyonu kg ile değil kuru madde, enerji ve proteinle değerlendirmek gerekir.',
+    etiket: ['kuru madde', 'KM', 'enerji', 'NEL', 'MJ', 'megajul', 'metabolik enerji', 'ME', 'kcal', 'ham protein', 'HP', 'besin değeri', 'etiket'],
+    sayfa: { to: '/yem', ad: 'Yem ve rasyon' },
+    bolumler: [
+      { baslik: 'Kuru madde (KM)', maddeler: [
+        'Yemden suyu çıkarınca kalan kısımdır. 10 kg mısır silajında yaklaşık 3,2 kg, 10 kg samanda yaklaşık 9 kg kuru madde vardır.',
+        'İneğin işkembesi ancak belli miktarda kuru madde alabilir: sağmal inek günde canlı ağırlığının yaklaşık %3–3,5\'i (600 kg inekte 18–22 kg).',
+        'Bu yüzden sulu yem (silaj, yaş posa) çok verilse de inek doymuş görünür ama yeterince beslenmemiş olabilir.',
+      ] },
+      { baslik: 'Enerji (NEL, MJ)', maddeler: [
+        'Süt ineğinde enerji "net enerji laktasyon" (NEL) ile ölçülür; birimi megajuldür (MJ). Uygulama 1 kg kuru maddedeki enerjiyi gösterir (MJ/kg KM).',
+        '600 kg bir inek yalnız yaşamak için günde yaklaşık 37 MJ ister; her 1 kg süt (%4 yağlı) için yaklaşık 3,2 MJ daha gerekir. 25 kg süt veren inek: 37 + 25 × 3,2 ≈ 117 MJ.',
+        'Yem torbalarında genellikle "metabolik enerji (ME) kcal/kg" yazar. Uygulama bunu yaklaşık olarak NEL\'e çevirir (NEL ≈ 0,6 × ME).',
+        'Enerji, sütün en çok yetmeyen besinidir; enerji açığı süt düşüşüne, zayıflamaya ve gebe kalmamaya yol açar.',
+      ] },
+      { baslik: 'Ham protein (HP)', maddeler: [
+        'Kas, süt ve buzağı gelişimi için gereklidir. Etiketteki "%19 HP", yemin (yem hâlinde) %19\'unun ham protein olduğunu gösterir.',
+        'Sağmal inek rasyonunda kuru maddenin %15–17,5\'i ham protein olmalıdır. Fazlası boşa gider, pahalıdır ve gebe kalmayı zorlaştırabilir.',
+      ] },
+      { baslik: 'Uygulamada', maddeler: [
+        'Yem ve rasyon sayfasında her grubun rasyonunun altında kuru madde, enerji ve protein görünür; yeşil önerilen aralıkta, turuncu dışında demektir.',
+        '"Enerji, kuru madde ve protein hesabı" düğmesi grup grup ayrıntıyı, önerileri ve sağmal inekte "bu rasyon kaç kg süte yeter" tahminini gösterir.',
+        'Yem kartında (Yem bilgilerini düzenle) torba etiketindeki değerleri girerseniz hesap daha doğru olur; boşsa tablo değerleri kullanılır.',
+      ] },
+      { baslik: 'Dikkat', uyari: true, maddeler: [
+        'Tablo değerleri ortalamadır; özellikle kaba yemin (silaj, kuru ot) kalitesi çok değişir. Kesin rasyon için yem analizi yaptırın ve zooteknist veya veterinere danışın.',
+      ] },
+    ],
+  },
+  {
+    id: 'gunluk-ihtiyac', kat: 'yem', baslik: 'Grup grup günlük ihtiyaç ve öğün önerisi',
+    ozet: 'Sağmal inek, kuru inek, düve, besi ve buzağının günlük kuru madde, enerji ve protein ihtiyacı; kaç öğün ve nasıl yemlenmeli.',
+    etiket: ['ihtiyaç', 'öğün', 'yemleme', 'kaç kg yem', 'günlük yem', 'tavsiye', 'norm', 'besi', 'düve', 'kuru dönem'],
+    sayfa: { to: '/yem', ad: 'Yem ve rasyon' },
+    bolumler: [
+      { baslik: 'Tavsiye edilen değerler (baş başına, günlük)', maddeler: [
+        'KM: kuru madde. Enerji: MJ NEL / kg kuru madde. Protein ve kaba yem payı kuru maddeye göredir.',
+      ], tablo: { basliklar: ['Grup', 'Kuru madde', 'Enerji', 'Ham protein', 'Kaba yem payı'],
+        satirlar: (Object.keys(HEDEF) as (keyof typeof HEDEF)[]).map((g) => { const h = HEDEF[g]; const n = (x: number) => x.toLocaleString('tr-TR');
+          return [g, `${n(h.km[0])}–${n(h.km[1])} kg`, `${n(h.nel[0])}–${n(h.nel[1])} MJ`, `%${n(h.hp[0])}–${n(h.hp[1])}`, `%${n(h.kaba[0])}–${n(h.kaba[1])}`]; }) } },
+      { baslik: 'Sağmal inekte süte göre enerji', maddeler: [
+        'Yaşama payı (600 kg): yaklaşık 37 MJ NEL ve 450 g ham protein.',
+        'Her 1 kg süt (%4 yağlı) için: yaklaşık 3,2 MJ NEL ve 90 g ham protein.',
+      ], tablo: { basliklar: ['Günlük süt', 'Enerji ihtiyacı', 'Protein ihtiyacı', 'Kuru madde (yaklaşık)'],
+        satirlar: [10, 15, 20, 25, 30, 35].map((k) => [`${k} kg`, `${Math.round(37 + k * 3.2)} MJ`, `${(450 + k * 90).toLocaleString('tr-TR')} g`, `${Math.round(11 + k * 0.3)} kg`]) } },
+      ...(Object.keys(HEDEF) as (keyof typeof HEDEF)[]).map((g) => ({ baslik: `${g}: öğün`, maddeler: [HEDEF[g].ogun, HEDEF[g].not] })),
+      { baslik: 'Unutmayın', uyari: true, maddeler: [
+        'Bu değerler ortalama bir hayvan içindir. Irk, canlı ağırlık, verim, gebelik dönemi ve hava (sıcak / soğuk) ihtiyacı değiştirir.',
+        'Rasyon değişikliği 7–10 günde yavaş yavaş yapılır.',
+      ] },
+    ],
+  },
+  {
+    id: 'yem-degerleri', kat: 'yem', baslik: 'Yaygın yemlerin besin değerleri',
+    ozet: 'Arpa, mısır, silaj, yonca, saman ve küspelerin ortalama kuru madde, enerji ve protein değerleri. Uygulama hesapta bu tabloyu kullanır.',
+    etiket: ['arpa', 'mısır', 'yonca', 'saman', 'silaj', 'soya', 'küspe', 'kepek', 'posa', 'besin değeri', 'tablo'],
+    sayfa: { to: '/yem', ad: 'Yem ve rasyon' },
+    bolumler: [
+      { baslik: 'Ortalama değerler', maddeler: [
+        'KM: yemin yüzde kaçı kuru madde. Enerji ve protein kuru maddeye göredir; parantez içi yem hâlindeki ham proteindir (etikette yazan).',
+      ], tablo: { basliklar: ['Yem', 'Kuru madde', 'Enerji (MJ NEL/kg KM)', 'Ham protein (% KM)'],
+        satirlar: Object.values(BESIN_TABLO).filter((t) => t.nel > 0).map((t) => [t.ad, `%${t.km}`, t.nel.toLocaleString('tr-TR'), `%${t.hp.toLocaleString('tr-TR')} (yem hâlinde %${(Math.round(t.hp * t.km) / 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 })})`]) } },
+      { baslik: 'Okurken', maddeler: [
+        'Saman enerjisi düşük ama işkembe için gerekli lif kaynağıdır; tek başına sağmal ineğe yetmez.',
+        'Mısır silajı enerji bakımından iyi, protein bakımından zayıftır; yanına yonca veya proteinli yem gerekir.',
+        'Soya ve ayçiçeği küspesi protein kaynağıdır; az miktarda karıştırılır.',
+        'Kendi yeminizin değerleri farklıysa yem kartına etiket değerlerini girin.',
+      ] },
+    ],
+  },
+  {
+    id: 'ogun-duzeni', kat: 'yem', baslik: 'Yemleme düzeni ve öğünler',
+    ozet: 'Aynı yem, doğru sırayla ve doğru öğünle verildiğinde daha çok süt ve daha az hastalık demektir.',
+    etiket: ['öğün', 'yemleme', 'sıra', 'TMR', 'karışık yem', 'yemlik', 'artık yem', 'saat'],
+    sayfa: { to: '/yem', ad: 'Yem ve rasyon' },
+    bolumler: [
+      { baslik: 'Temel kurallar', maddeler: [
+        'Yemleme her gün aynı saatlerde yapılır; düzen bozulursa yem tüketimi ve süt düşer.',
+        'Kesif yem tek seferde çok verilmez: bir öğünde en çok 3–3,5 kg. Günlük kesif yem 6 kg ise en az 2, tercihen 3 öğüne bölünür.',
+        'Mümkünse önce kaba yem (kuru ot, saman), sonra kesif yem verilir; işkembe asitlenmesi azalır.',
+        'Kaba yem ve su önünde sürekli bulunmalıdır; yemlik hiç boş kalmamalı.',
+      ] },
+      { baslik: 'Karışık yemleme (TMR)', maddeler: [
+        'Kaba ve kesif yemin karıştırılarak verilmesidir; hayvan seçerek yiyemez, işkembe daha dengeli çalışır.',
+        'Karışım çok kuru (tozlu) ya da çok ıslak olmamalı; yaklaşık %40–50 kuru madde uygundur.',
+      ] },
+      { baslik: 'Artık yem', maddeler: [
+        'Ertesi sabah yemlikte verilenin yaklaşık %3–5\'i kalmalıdır. Hiç kalmıyorsa yem yetmiyordur; çok kalıyorsa yem bozuk ya da fazladır.',
+        'Artık yem her gün temizlenir; ısınmış, küflenmiş yem verilmez.',
+      ] },
+    ],
+  },
   // ---------- Ahır ve genel ----------
   {
     id: 'kondisyon', kat: 'genel', baslik: 'Vücut kondisyonu (zayıflık–yağlılık)',
@@ -444,7 +543,7 @@ export function bilgiAra(q: string, kat?: BilgiKat | null): BilgiMakale[] {
   const puan = (m: BilgiMakale) => {
     if (kucuk(m.baslik).includes(a)) return 3;
     if (m.etiket.some((e) => kucuk(e).includes(a)) || kucuk(m.ozet).includes(a)) return 2;
-    return m.bolumler.some((b) => kucuk(b.baslik + ' ' + b.maddeler.join(' ')).includes(a)) ? 1 : 0;
+    return m.bolumler.some((b) => kucuk(b.baslik + ' ' + b.maddeler.join(' ') + ' ' + (b.tablo?.satirlar.flat().join(' ') ?? '')).includes(a)) ? 1 : 0;
   };
   return L.map((m) => [m, puan(m)] as const).filter(([, p]) => p > 0).sort((x, y) => y[1] - x[1]).map(([m]) => m);
 }

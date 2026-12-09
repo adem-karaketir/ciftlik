@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpenText, ChevronRight, CircleAlert, Info, Library, Search, Stethoscope } from 'lucide-react';
 import { Card, Note } from '../components/ui';
-import { BILGI, BILGI_KAT, bilgiAra, bilgiBul, bilgiKatAd, type BilgiKat, type BilgiMakale } from '../lib/bilgi';
+import { BILGI, BILGI_FOTO, BILGI_KAT, bilgiAra, bilgiBul, bilgiKatAd, type BilgiKat, type BilgiMakale } from '../lib/bilgi';
+import { Foto } from '../components/Foto';
 
 const UYARI = 'Bu bilgiler geneldir; hasta hayvanda veteriner muayenesinin, aşıda resmi programın yerini tutmaz.';
 
@@ -31,15 +32,21 @@ export function Bilgi() {
       <p className="muted" style={{ marginTop: 0 }}>Kızgınlıktan ağız sütüne, mastitisten rasyona: işletmede sık gereken {BILGI.length} kısa ve pratik bilgi.</p>
 
       <label className="search" htmlFor="bq"><Search aria-hidden /><input id="bq" type="search" aria-label="Bilgi bankasında ara" placeholder="Ara (ör. kızgınlık, ishal, silaj)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
-      <div className="chips" role="group" aria-label="Konu">
-        <button className="chip" aria-pressed={kat === null} onClick={() => setKat(null)}>Tümü</button>
-        {BILGI_KAT.map((k) => <button key={k.id} className="chip" aria-pressed={kat === k.id} onClick={() => setKat(kat === k.id ? null : k.id)}>{k.ad}</button>)}
+      <div className="bb-kat-grid" role="group" aria-label="Konu">
+        {BILGI_KAT.map((k) => (
+          <button key={k.id} className="bb-kat-kutu" aria-pressed={kat === k.id} onClick={() => setKat(kat === k.id ? null : k.id)}>
+            <Foto ad={BILGI_FOTO[k.id]} className="bb-kat-foto" oncelikli />
+            <span><b>{k.ad}</b><small className="num">{BILGI.filter((m) => m.kat === k.id).length} yazı</small></span>
+          </button>
+        ))}
       </div>
+      {kat && <button className="linkbtn" onClick={() => setKat(null)}>Tüm konuları göster</button>}
 
       {gruplar.map((g) => (
-        <Card key={g.id} title={g.ad} icon={BookOpenText}>
+        <section key={g.id} className="card bb-grup">
+          <header className="bb-grup-bas"><Foto ad={BILGI_FOTO[g.id]} className="bb-grup-foto" /><h2><BookOpenText aria-hidden />{g.ad}</h2></header>
           <div className="bb-liste">{g.L.map((m) => <BilgiSatiri key={m.id} m={m} onClick={() => nav('/bilgi/' + m.id)} />)}</div>
-        </Card>
+        </section>
       ))}
       {!L.length && <Note icon={Search}>"{q}" için yazı bulunamadı. Daha kısa bir kelime deneyin (ör. "süt", "buzağı").</Note>}
       <Note icon={Stethoscope}>{UYARI}</Note>
@@ -63,12 +70,16 @@ export function BilgiYazi() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{m.baslik}</h1></div>
       <article className="bb-yazi">
-        <p className="bb-kat"><Library aria-hidden />Bilgi bankası • {bilgiKatAd(m.kat)}</p>
+        <header className="bb-hero"><Foto ad={BILGI_FOTO[m.kat]} className="bb-hero-foto" oncelikli /><p className="bb-kat"><Library aria-hidden />Bilgi bankası • {bilgiKatAd(m.kat)}</p></header>
         <p className="bb-ozet">{m.ozet}</p>
         {m.bolumler.map((b) => (
           <section key={b.baslik} className={'card bb-bolum' + (b.uyari ? ' uyari' : '')}>
             <h2>{b.uyari && <CircleAlert aria-hidden />}{b.baslik}</h2>
             <ul>{b.maddeler.map((x) => <li key={x}>{x}</li>)}</ul>
+            {b.tablo && <div className="bb-tablo-k"><table className="bb-tablo">
+              <thead><tr>{b.tablo.basliklar.map((x) => <th key={x}>{x}</th>)}</tr></thead>
+              <tbody>{b.tablo.satirlar.map((r) => <tr key={r[0]}>{r.map((x, i) => i === 0 ? <th key={i} scope="row">{x}</th> : <td key={i} className="num">{x}</td>)}</tr>)}</tbody>
+            </table></div>}
           </section>
         ))}
       </article>

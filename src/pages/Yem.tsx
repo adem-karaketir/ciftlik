@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, ChevronRight, CircleAlert, ClipboardCheck, History, Info, Package, Pencil, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
+import { BookOpenText, Check, ChevronRight, CircleAlert, ClipboardCheck, Flame, History, Info, Package, Pencil, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { besinDegeri, besinOnerileri, HEDEF, rasyonBesin, tabloAnahtari, BESIN_TABLO, type Durum, type RasyonBesin } from '../domain/besin';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import type { Veri } from '../data/kaynak';
@@ -49,6 +51,7 @@ export function Yem() {
   const [rasyon, setRasyon] = useState<YemGrubu | null>(null);
   const [iptal, setIptal] = useState<YemHareket | null>(null);
   const [hDetay, setHDetay] = useState<HareketSatiri | null>(null);
+  const [besinG, setBesinG] = useState<YemGrubu | null>(null);
   const [filtre, setFiltre] = useState<HareketFiltre>('hepsi');
   const [fYem, setFYem] = useState('');
   const [donem, setDonem] = useState('30');
@@ -158,7 +161,8 @@ export function Yem() {
                   ? <><b className="num">{kgS(r.kgBas)} kg/baş</b><small>{r.kalemler.map(([id, kg]) => `${ad(id)} ${kgS(kg)}`).join(' • ')}</small>
                     <small className="ras-mal num">Günde <b>{kgS(r.kgGun)} kg</b>{yonetici && r.tlBas > 0 && <> • baş başı <b>{tl(r.tlBas, 0)}</b> • grup <b>{tl(r.tlGun, 0)}/gün</b></>}</small>
                     {yonetici && r.fiyatsiz.length > 0 && <small className="ras-fiyatsiz">Fiyatı yok: {r.fiyatsiz.map(ad).join(', ')} (maliyete katılmadı)</small>}
-                    {r.kesif + r.kaba > 0 && <KabaKesif kesif={r.kesif} kaba={r.kaba} />}</>
+                    {r.kesif + r.kaba > 0 && <KabaKesif kesif={r.kesif} kaba={r.kaba} />}
+                    <BesinSatiri b={rasyonBesin(veri.rasyon[g] ?? {}, veri.yemler, g)} /></>
                   : <span className="eksik">Rasyon yok{yonetici ? ' • Gir' : ''}</span>}</span>
                 <span />
                 {yonetici ? <ChevronRight aria-hidden className="chev" /> : <span />}
@@ -187,7 +191,9 @@ export function Yem() {
           Fiyat, yemin son alımından alınır: alımı fiyatıyla girin.
           <div className="ras-fiyat-dug">{ras.fiyatsiz.map((id) => <button key={id} className="btn sm" onClick={() => setAlim(id)}><Plus aria-hidden />Alım gir: {ad(id)}</button>)}</div>
         </Note>}
-        <small className="muted">Kesif: süt, besi ve buzağı yemi. Kaba: saman, silaj, kuru ot / yonca. Oranlar verilen kg'a (yaş ağırlık) göredir; maliyet son alım fiyatlarından hesaplanır.</small>
+        {ras.satirlar.some((r) => r.kalemler.length) && <button className="btn block besin-dug" onClick={() => setBesinG((ras.satirlar.find((r) => r.kalemler.length && r.bas > 0) ?? ras.satirlar.find((r) => r.kalemler.length))!.grup as YemGrubu)}>
+          <Flame aria-hidden />Enerji, kuru madde ve protein hesabı<ChevronRight aria-hidden /></button>}
+        <small className="muted">Kesif: süt, besi ve buzağı yemi. Kaba: saman, silaj, kuru ot / yonca. Oranlar verilen kg'a (yaş ağırlık) göredir; maliyet son alım fiyatlarından hesaplanır. Enerji hesabındaki kaba yem payı ise kuru maddeye göredir.</small>
       </Card>
       </div>
       </div>
@@ -199,6 +205,7 @@ export function Yem() {
       {kart && <YemKartFormu y={kart === 'yeni' ? undefined : kart} kapat={() => setKart(null)} />}
       {rasyon && <RasyonFormu grup={rasyon} adet={grupSayi[rasyon]} kapat={() => setRasyon(null)} />}
       {iptal && <IptalOnay h={iptal} ad={ad(iptal.feedId)} kapat={() => setIptal(null)} />}
+      {besinG && <BesinDetay grup={besinG} sec={setBesinG} kapat={() => setBesinG(null)} duzenle={yonetici ? (g) => { setBesinG(null); setRasyon(g); } : undefined} />}
       {hDetay && <HareketDetay x={hDetay} ad={ad} yonetici={yonetici} kapat={() => setHDetay(null)} iptalEt={(h) => { setHDetay(null); setIptal(h); }} />}
     </>
   );
@@ -220,6 +227,92 @@ function KabaKesif({ kesif, kaba, kisa }: { kesif: number; kaba: number; kisa?: 
       <span className="kk-cubuk"><span className="kk-kesif" style={{ width: `${kesif * 100}%` }} /><span className="kk-kaba" style={{ width: `${kaba * 100}%` }} /></span>
       <small className="kk-yazi"><span>Kesif %{k}</span><span>Kaba %{b}</span></small>
     </span>
+  );
+}
+
+/* ---------- Enerji, kuru madde, protein (Sürüm 3.68) ---------- */
+const DURUM_AD: Record<Durum, string> = { az: 'düşük', uygun: 'uygun', fazla: 'yüksek' };
+const f1 = (n: number, k = 1) => nf(n, k);
+/** Rasyon kutusunda tek satır besin özeti */
+function BesinSatiri({ b }: { b: RasyonBesin }) {
+  if (!(b.kmKg > 0)) return null;
+  const d = b.durum;
+  const n = (x?: Durum) => (x ? ` d-${x}` : '');
+  return (
+    <small className="besin-satir num" aria-label={`Kuru madde ${f1(b.kmKg)} kilogram, enerji ${f1(b.nelYog, 1)} megajul, protein yüzde ${f1(b.hpYuzde)}`}>
+      <span className={'bs' + n(d?.km)}>KM <b>{f1(b.kmKg)} kg</b></span>
+      <span className={'bs' + n(d?.nel)}>Enerji <b>{f1(b.nelYog)} MJ/kg</b></span>
+      <span className={'bs' + n(d?.hp)}>HP <b>%{f1(b.hpYuzde)}</b></span>
+      {b.sut && <span className="bs sut">≈ <b>{nf(Math.min(b.sut.enerji, b.sut.protein), 0)} kg</b> süte yeter</span>}
+    </small>
+  );
+}
+
+/** Değer ve tavsiye edilen aralık çubuğu */
+function HedefCubuk({ ad, deger, birim, hedef, durum, ust, k = 1 }: { ad: string; deger: number; birim: string; hedef: [number, number]; durum?: Durum; ust: number; k?: number }) {
+  const yuz = (x: number) => `${Math.max(0, Math.min(100, (x / ust) * 100))}%`;
+  return (
+    <div className={`hc ${durum ? 'd-' + durum : ''}`}>
+      <div className="hc-ust"><span>{ad}</span><b className="num">{f1(deger, k)} {birim}</b>{durum && <Badge ton={durum === 'uygun' ? 'ok' : 'warn'}>{DURUM_AD[durum]}</Badge>}</div>
+      <div className="hc-cubuk" role="img" aria-label={`${ad}: ${f1(deger, k)} ${birim}; önerilen ${f1(hedef[0], k)}–${f1(hedef[1], k)}`}>
+        <span className="hc-hedef" style={{ left: yuz(hedef[0]), width: `calc(${yuz(hedef[1])} - ${yuz(hedef[0])})` }} />
+        <i style={{ left: yuz(deger) }} />
+      </div>
+      <small className="muted num">Önerilen: {f1(hedef[0], k)}–{f1(hedef[1], k)} {birim}</small>
+    </div>
+  );
+}
+
+/** Grup grup enerji, kuru madde ve protein ayrıntısı */
+function BesinDetay({ grup, sec, kapat, duzenle }: { grup: YemGrubu; sec: (g: YemGrubu) => void; kapat: () => void; duzenle?: (g: YemGrubu) => void }) {
+  const { veri } = useVeri();
+  const nav = useNavigate();
+  const { sayi } = yemHesap(veri);
+  const b = rasyonBesin(veri.rasyon[grup] ?? {}, veri.yemler, grup);
+  const h = HEDEF[grup];
+  const ad = (id: string) => veri.yemler.find((y) => y.id === id)?.ad ?? 'Silinmiş yem';
+  const oneriler = besinOnerileri(b, grup);
+  const gruplar = GRUPLAR.filter((g) => Object.values(veri.rasyon[g] ?? {}).some((x) => x > 0));
+  return (
+    <BottomSheet open title="Enerji ve besin hesabı" onClose={kapat}>
+      <div className="form">
+        <div className="chips" role="group" aria-label="Grup">
+          {gruplar.map((g) => <button key={g} className="chip" aria-pressed={g === grup} onClick={() => sec(g as YemGrubu)}>{g} <small className="num">({sayi[g as YemGrubu] ?? 0})</small></button>)}
+        </div>
+        {!(b.kmKg > 0) ? <Note icon={Info}>Bu grubun rasyonunda besin değeri bilinen yem yok.</Note> : <>
+          {b.sut && <div className="besin-sut">
+            <Flame aria-hidden />
+            <div><b className="num">Bu rasyon yaklaşık {nf(Math.min(b.sut.enerji, b.sut.protein), 0)} kg süte yeter</b>
+              <small className="num">Enerji {nf(b.sut.enerji, 0)} kg • protein {nf(b.sut.protein, 0)} kg süte yetiyor (600 kg inek, %4 yağlı süt; yaşama payı düşüldükten sonra)</small></div>
+          </div>}
+          <div className="ozet num">
+            <div><span>Kuru madde (baş başına)</span><b>{f1(b.kmKg)} kg / gün</b></div>
+            <div><span>Toplam enerji</span><b>{nf(b.nelMJ, 0)} MJ NEL / gün</b></div>
+            <div><span>Ham protein</span><b>{nf(b.hpG, 0)} g / gün</b></div>
+          </div>
+          <HedefCubuk ad="Kuru madde" deger={b.kmKg} birim="kg" hedef={h.km} durum={b.durum?.km} ust={Math.max(h.km[1] * 1.4, b.kmKg * 1.1)} />
+          <HedefCubuk ad="Enerji yoğunluğu" deger={b.nelYog} birim="MJ/kg KM" hedef={h.nel} durum={b.durum?.nel} ust={9} k={2} />
+          <HedefCubuk ad="Ham protein" deger={b.hpYuzde} birim="% KM" hedef={h.hp} durum={b.durum?.hp} ust={Math.max(26, b.hpYuzde * 1.1)} />
+          <HedefCubuk ad="Kaba yem payı" deger={b.kabaPay * 100} birim="% KM" hedef={h.kaba} durum={b.durum?.kaba} ust={100} k={0} />
+          {oneriler.length > 0 ? <Note ton="warn" icon={CircleAlert}><b>Öneriler</b><ul className="besin-oneri">{oneriler.map((x) => <li key={x}>{x}</li>)}</ul></Note>
+            : <Note icon={Check}>Rasyon bu grup için önerilen aralıklarda.</Note>}
+          <div className="lbl-ara">Yem yem dağılım (baş başına, günlük)</div>
+          <div className="tablo-k"><table className="ras-tablo besin-tablo">
+            <thead><tr><th>Yem</th><th className="r">Verilen</th><th className="r">KM</th><th className="r">Enerji</th><th className="r">Protein</th></tr></thead>
+            <tbody>
+              {b.kalemler.map((x) => <tr key={x.id} title={x.d.kaynak}><td><b>{ad(x.id)}</b><small className="muted"> %{f1(x.d.km, 0)} KM • {f1(x.d.nel, 1)} MJ • %{f1(x.d.hp)} HP</small></td>
+                <td className="r num">{kgS(x.kg)} kg</td><td className="r num">{f1(x.km)} kg</td><td className="r num">{nf(x.nel, 0)} MJ</td><td className="r num">{nf(x.hp, 0)} g</td></tr>)}
+              <tr className="toplam"><td><b>Toplam</b></td><td className="r num"><b>{kgS(b.kalemler.reduce((t, x) => t + x.kg, 0))} kg</b></td><td className="r num"><b>{f1(b.kmKg)} kg</b></td><td className="r num"><b>{nf(b.nelMJ, 0)} MJ</b></td><td className="r num"><b>{nf(b.hpG, 0)} g</b></td></tr>
+            </tbody>
+          </table></div>
+        </>}
+        {b.bilinmeyen.length > 0 && <Note ton="warn" icon={Info}>Besin değeri bilinmeyen yem hesaba katılmadı: {b.bilinmeyen.map(ad).join(', ')}. Yem kartına etiketteki değerleri girebilirsiniz.</Note>}
+        <Note icon={Utensils}><b>Öğün önerisi:</b> {h.ogun}<br /><small className="muted">{h.not}</small></Note>
+        {duzenle && <button className="btn primary block" onClick={() => duzenle(grup)}><Pencil aria-hidden />{grup} rasyonunu düzenle</button>}
+        <button className="btn block" onClick={() => { kapat(); nav('/bilgi/enerji-kuru-madde'); }}><BookOpenText aria-hidden />Bilgi bankası: kuru madde ve enerji nedir?</button>
+        <small className="muted">Değerler yem türüne göre ortalama tablo değerleridir (KM: kuru madde, MJ: megajul net enerji laktasyon / kg kuru madde, HP: ham protein). Kesin sonuç için yem analizi ve zooteknist / veteriner görüşü alın.</small>
+      </div>
+    </BottomSheet>
   );
 }
 
@@ -277,6 +370,8 @@ function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: number; ka
           </>}
           {yonetici && fiyat != null && <div><span>Liste fiyatı</span><b>{tl(fiyat, 0)} / torba</b></div>}
           {m.tanimli && <div><span>En az stok</span><b className={m.altinda ? 'neg' : undefined}>{kgTorba(m.min, y)}</b></div>}
+          {(() => { const d = besinDegeri(y); return d ? <div title={d.kaynak}><span>Besin değeri (kuru maddede)</span><b>%{nf(d.km, 0)} KM • {nf(d.nel, 1)} MJ • %{nf(d.hp, 1)} HP</b></div>
+            : <div><span>Besin değeri</span><b className="muted">bilinmiyor</b></div>; })()}
         </div>
         {m.tanimli && <div className="min-cubuk" role="img" aria-label={`Stok ${kgS(Math.max(0, y.kg))} kg, en az ${kgS(m.min)} kg`}>
           <span className={m.altinda ? 'alt' : ''} style={{ width: `${Math.min(100, (Math.max(0, y.kg) / (m.min * 2)) * 100)}%` }} /><i style={{ left: '50%' }} />
@@ -459,7 +554,8 @@ function YemKartFormu({ y, kapat }: { y?: YemT; kapat: () => void }) {
   const { yaz: w } = useVeri();
   const { toast } = useApp();
   const [f, setF] = useState({ ad: y?.ad ?? '', grup: y?.grup ?? 'Süt yemi', torba: yaz(y?.torbaKg ?? (y ? null : 50)), balya: yaz(y?.balyaKg ?? null),
-    fiyatKod: (y ? y.fiyatKod ?? '' : 'sutyem') as FiyatKod | '', min: yaz(y?.minStokKg ?? null), paket: y ? (y.torbaKg ? 'torba' : y.balyaKg ? 'balya' : 'dokme') : 'torba' });
+    fiyatKod: (y ? y.fiyatKod ?? '' : 'sutyem') as FiyatKod | '', min: yaz(y?.minStokKg ?? null),
+    bkm: yaz(y?.besin?.km ?? null), bhp: yaz(y?.besin?.hp ?? null), bme: yaz(y?.besin?.me ?? null), paket: y ? (y.torbaKg ? 'torba' : y.balyaKg ? 'balya' : 'dokme') : 'torba' });
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
   const [k, setK] = useState(false);
   const set = (key: keyof typeof f) => (v: string) => setF({ ...f, [key]: v });
@@ -475,11 +571,16 @@ function YemKartFormu({ y, kapat }: { y?: YemT; kapat: () => void }) {
     if (f.paket === 'torba' && !(torba > 0 && torba <= 1000)) h.torba = 'Bir torbanın kaç kg olduğunu girin.';
     if (f.paket === 'balya' && !(balya > 0 && balya <= 2000)) h.balya = 'Bir balyanın kaç kg olduğunu girin.';
     if (f.min.trim() && !(min >= 0)) h.min = 'Geçerli bir sayı girin.';
+    const bkm = sayi(f.bkm, NaN), bhp = sayi(f.bhp, NaN), bme = sayi(f.bme, NaN);
+    if (f.bkm.trim() && !(bkm >= 5 && bkm <= 100)) h.bkm = 'Kuru madde 5 ile 100 arasında olmalı (%).';
+    if (f.bhp.trim() && !(bhp >= 0 && bhp <= 70)) h.bhp = 'Ham protein 0 ile 70 arasında olmalı (%).';
+    if (f.bme.trim() && !(bme >= 0 && bme <= 4000)) h.bme = 'Metabolik enerji 0 ile 4000 kcal/kg arasında olmalı.';
     setHatalar(h);
     if (Object.keys(h).length) return;
     setK(true);
     const e = await w.yemKartKaydet({ ad: f.ad, grup: f.grup, torbaKg: f.paket === 'torba' ? torba : undefined, balyaKg: f.paket === 'balya' ? balya : undefined,
-      fiyatKod: f.fiyatKod || undefined, minStokKg: f.min.trim() ? min : undefined }, y?.id);
+      fiyatKod: f.fiyatKod || undefined, minStokKg: f.min.trim() ? min : undefined,
+      besin: { km: f.bkm.trim() ? bkm : undefined, hp: f.bhp.trim() ? bhp : undefined, me: f.bme.trim() ? bme : undefined } }, y?.id);
     setK(false);
     if (e) { setHatalar({ genel: e }); return; }
     toast(y ? 'Yem bilgileri güncellendi' : `${f.ad.trim()} eklendi. Şimdi alım veya stok sayımı girebilirsiniz.`);
@@ -505,10 +606,38 @@ function YemKartFormu({ y, kapat }: { y?: YemT; kapat: () => void }) {
           </select>
         </Alan>
         <SayiAlani etiket="En az stok (isteğe bağlı)" birim="kg" deger={f.min} onChange={set('min')} hata={hatalar.min} yerTutucu="" />
+        <BesinAlanlari f={f} set={set} hatalar={hatalar} />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>
     </BottomSheet>
+  );
+}
+
+/** Yem kartında etiketteki besin değerleri (isteğe bağlı; Sürüm 3.68) */
+function BesinAlanlari({ f, set, hatalar }: { f: { ad: string; grup: string; bkm: string; bhp: string; bme: string }; set: (k: 'bkm' | 'bhp' | 'bme') => (v: string) => void; hatalar: Record<string, string> }) {
+  const { veri } = useVeri();
+  const k = tabloAnahtari({ ad: f.ad, grup: f.grup });
+  const t = k ? BESIN_TABLO[k] : null;
+  const dolu = !!(f.bkm || f.bhp || f.bme);
+  const [acik, setAcik] = useState(dolu);
+  const d = besinDegeri({ ad: f.ad, grup: f.grup, besin: { km: f.bkm.trim() ? sayi(f.bkm, NaN) || undefined : undefined, hp: f.bhp.trim() ? sayi(f.bhp, NaN) : undefined, me: f.bme.trim() ? sayi(f.bme, NaN) : undefined } });
+  return (
+    <div className="besin-alan">
+      <button type="button" className="linkbtn" aria-expanded={acik} onClick={() => setAcik(!acik)}><Flame aria-hidden />Besin değerleri (enerji hesabı için){dolu ? '' : ' • isteğe bağlı'}<ChevronRight aria-hidden className={acik ? 'don' : ''} /></button>
+      <small className="muted">{t ? <>Boş bırakılırsa tablo değeri kullanılır: <b>{t.ad}</b> (%{t.km} KM, %{nf((t.hp * t.km) / 100, 1)} HP).</> : 'Bu tür için tablo değeri yok; enerji hesabına katılması için etiketteki değerleri girin.'}</small>
+      {acik && (veri.besinEki === false
+        ? <Note ton="warn" icon={Info}>Etiket değerlerini kaydetmek için yönetici Supabase'de <b>20261230000001_yem_besin.sql</b> dosyasını çalıştırmalı. O zamana kadar tablo değerleri kullanılır.</Note>
+        : <>
+          <small className="muted">Torba etiketindeki değerleri yazın (yem hâlinde). Kaba yemde analiz yaptırdıysanız sonuçlarını girebilirsiniz.</small>
+          <div className="grid3">
+            <SayiAlani etiket="Kuru madde" birim="%" deger={f.bkm} onChange={set('bkm')} hata={hatalar.bkm} yerTutucu={t ? String(t.km) : '88'} />
+            <SayiAlani etiket="Ham protein" birim="%" deger={f.bhp} onChange={set('bhp')} hata={hatalar.bhp} yerTutucu={t ? nf((t.hp * t.km) / 100, 1) : ''} />
+            <SayiAlani etiket="Metabolik enerji" birim="kcal/kg" deger={f.bme} onChange={set('bme')} hata={hatalar.bme} yerTutucu="ör. 2700" />
+          </div>
+          {d && <small className="muted num">Hesapta kullanılacak (kuru maddede): %{nf(d.km, 0)} KM • {nf(d.nel, 2)} MJ NEL/kg • %{nf(d.hp, 1)} HP</small>}
+        </>)}
+    </div>
   );
 }
 
@@ -546,6 +675,11 @@ function RasyonFormu({ grup, adet, kapat }: { grup: YemGrubu; adet: number; kapa
           <div><span>Grubun günlük tüketimi</span><b>{kgS(basToplam * adet)} kg</b></div>
           {veri.isletme.rol !== 'personel' && maliyet > 0 && <div><span>Baş başına maliyet</span><b>{tl(maliyet, 2)} / gün</b></div>}
         </div>
+        {(() => { const b = rasyonBesin(Object.fromEntries(Object.entries(kalem).filter(([, x]) => x > 0)), veri.yemler, grup); const o = besinOnerileri(b, grup);
+          return b.kmKg > 0 && <div className="besin-canli" aria-live="polite">
+            <BesinSatiri b={b} />
+            {o.length > 0 ? <small className="besin-uyari">{o[0]}{o.length > 1 ? ` (+${o.length - 1} öneri daha; kaydettikten sonra "Enerji hesabı"nda görünür)` : ''}</small> : <small className="besin-tamam"><Check aria-hidden />Önerilen aralıklarda</small>}
+          </div>; })()}
         <span className="muted">Yeni rasyon bugünden itibaren geçerli olur; geçmiş günlerin tüketimi değişmez.</span>
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Rasyonu kaydet'}</button>

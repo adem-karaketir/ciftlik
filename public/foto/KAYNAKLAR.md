@@ -19,3 +19,14 @@ Uygulama paketine küçültülmüş WebP olarak gömülüdür (800 ve 1280 px); 
 | finans | https://www.pexels.com/photo/hay-bales-in-a-field-4117774/ |
 | fiyat | https://www.pexels.com/photo/stacks-and-rolls-of-hay-in-agricultural-field-28869257/ |
 | giris | https://www.pexels.com/photo/cows-on-farm-against-sky-325257/ |
+
+## Bilgi bankası kategori fotoğrafları (Sürüm 3.68)
+
+| Dosya | Pexels sayfası |
+|---|---|
+| bb-ureme | https://www.pexels.com/photo/cow-and-calf-1838562/ |
+| bb-buzagi | https://www.pexels.com/photo/close-up-shot-of-a-calf-drinking-milk-from-a-bottle-7479044/ |
+| bb-saglik | https://www.pexels.com/photo/cattle-on-farm-18474449/ |
+| bb-sut | https://www.pexels.com/photo/men-operating-machines-for-milking-cows-2383286/ |
+| bb-yem | https://www.pexels.com/photo/cows-eating-grass-while-peeping-out-from-behind-bars-indoors-7245229/ |
+| bb-genel | https://www.pexels.com/photo/the-interior-of-a-barn-5953664/ |
