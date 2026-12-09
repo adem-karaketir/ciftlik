@@ -76,9 +76,9 @@ await t('Enerji hesabı (Sürüm 3.68): rasyon kutusunda KM/enerji/HP, ayrıntı
   await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{history.pushState({},'','/yem');dispatchEvent(new PopStateEvent('popstate'))});await p.waitForTimeout(500);
   await p.locator('.ras-kutular .besin-satir').first().getByText(/KM/).waitFor();await p.locator('.ras-kutular .besin-satir .sut').first().getByText(/süte yeter/).waitFor();
   await p.getByRole('button',{name:/Enerji, kuru madde ve protein hesabı/}).click();const d=p.getByRole('dialog');
-  await d.getByText(/Bu rasyon yaklaşık \d+ kg süte yeter/).waitFor();for(const x of ['Kuru madde','Enerji yoğunluğu','Ham protein','Kaba yem payı'])await d.locator('.hc',{hasText:x}).waitFor();
+  await d.getByText(/Bu rasyon yaklaşık \d+ kg süte yeter/).waitFor();await d.getByText(/Sürünün ortalama sütü: [\d,]+ kg/).waitFor();for(const x of ['Kuru madde','Enerji (günlük)','Ham protein (günlük)','Kaba yem payı'])await d.locator('.hc',{hasText:x}).waitFor();
   await d.getByText(/Öğün önerisi:/).waitFor();await d.locator('.besin-tablo').getByText('Toplam').waitFor();
-  await d.getByRole('button',{name:/^Kuru İnek/}).click();await d.getByText(/süte yeter/).waitFor({state:'detached'});await d.getByText(/Ağırlıklı kaba yem/).waitFor();
+  await d.getByRole('button',{name:/^Kuru İnek/}).click();await d.getByText(/süte yeter/).waitFor({state:'detached'});await d.getByText(/Ağırlıklı kaba yem/).waitFor();await d.locator('.hc',{hasText:'Enerji yoğunluğu'}).waitFor();
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('taşma '+w);
   await d.getByRole('button',{name:'Kapat'}).click()});
 await t('Yem kartında etiket değerleri: tablo değeri gösterilir, girilen değer hesapta kullanılır, sınır dışı reddedilir',async()=>{
@@ -88,4 +88,16 @@ await t('Yem kartında etiket değerleri: tablo değeri gösterilir, girilen de�
   await p.getByLabel('Ham protein').fill('46');await p.getByText(/Hesapta kullanılacak.*%51,\d HP/).waitFor();
   await p.getByRole('button',{name:'Dökme (kg)'}).click();await p.getByRole('button',{name:'Kaydet'}).click();await p.waitForTimeout(300);
   await p.locator('.grow',{hasText:'Soya küspesi'}).first().click();await p.getByRole('dialog').getByText(/%51,\d HP/).waitFor();await p.getByRole('dialog').getByRole('button',{name:'Kapat'}).click()});
+await t('En ucuz dengeli rasyon (Sürüm 3.69): enerji hesabından açılır, sağmalda hedef süt, sonuç forma aktarılır; yetmezse neyin eksik olduğu söylenir',async()=>{
+  await p.getByRole('button',{name:/Enerji, kuru madde ve protein hesabı/}).click();let d=p.getByRole('dialog');await d.getByRole('button',{name:'En ucuz dengeli rasyonu hesapla'}).click();
+  d=p.getByRole('dialog');await d.locator('.optim').getByText('Baş başına maliyet').waitFor();await d.getByText(/Sürünün son 7 gün ortalaması/).waitFor();
+  await d.locator('.optim .besin-satir').getByText(/KM/).waitFor();
+  await d.getByLabel('Hedef süt (inek başına)').fill('60');await d.getByRole('button',{name:'Hesapla'}).click();await d.getByText(/dengeli rasyon kurulamıyor/).waitFor();
+  await d.getByLabel('Hedef süt (inek başına)').fill('20');await d.getByRole('button',{name:'Hesapla'}).click();await d.locator('.optim').getByText('Baş başına maliyet').waitFor();
+  await d.getByRole('button',{name:'Bu rasyonu forma aktar'}).click();await d.getByText(/Forma aktarıldı/).waitFor();
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('taşma '+w);
+  await d.getByRole('button',{name:'Kapat'}).click()});
+await t('1 kg sütün yem maliyeti kartı (Sürüm 3.69): sürü ve sağmal maliyeti, süt fiyatı payı, son haftalar',async()=>{
+  const k=p.locator('.card',{hasText:'1 kg sütün yem maliyeti'});await k.waitFor();await k.locator('.sm-buyuk').getByText(/₺/).waitFor();
+  await k.getByText('Yalnız sağmal ineklerin yemi').waitFor();await k.getByText(/Süt fiyatının %\d+'i yeme gidiyor/).waitFor();await k.locator('.sm-h').first().waitFor()});
 console.log(`${ok} geçti, ${fail} kaldı`, hatalar.length?'HATALAR: '+hatalar.join(' | '):'');await b.close()})();

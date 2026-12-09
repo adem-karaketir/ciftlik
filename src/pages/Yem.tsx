@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookOpenText, Check, ChevronRight, CircleAlert, ClipboardCheck, Flame, History, Info, Package, Pencil, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
+import { BadgePercent, BookOpenText, Calculator, Check, ChevronRight, CircleAlert, ClipboardCheck, Flame, History, Info, Package, Pencil, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { besinDegeri, besinOnerileri, HEDEF, rasyonBesin, tabloAnahtari, BESIN_TABLO, type Durum, type RasyonBesin } from '../domain/besin';
+import { enUcuzRasyon, IHTIYAC_AD, IHTIYAC_ONERI, type OptimSonuc } from '../domain/rasyonOptim';
+import { sutYemMaliyeti, type SutYemMaliyet } from '../domain/yemMaliyet';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import type { Veri } from '../data/kaynak';
@@ -52,6 +54,7 @@ export function Yem() {
   const [iptal, setIptal] = useState<YemHareket | null>(null);
   const [hDetay, setHDetay] = useState<HareketSatiri | null>(null);
   const [besinG, setBesinG] = useState<YemGrubu | null>(null);
+  const [optimAc, setOptimAc] = useState(false);
   const [filtre, setFiltre] = useState<HareketFiltre>('hepsi');
   const [fYem, setFYem] = useState('');
   const [donem, setDonem] = useState('30');
@@ -76,6 +79,11 @@ export function Yem() {
     for (let i = 1; i <= 14; i++) for (const [id, kg] of Object.entries(gunluk)) if (kg > 0) L.push({ id: `t${i}-${id}`, feedId: id, d: addDays(T, -i), tur: 'tuketim', kg: -kg, isDemo: true });
     return L;
   }, [veri.yemTuketim, gunluk]);
+  // Süt başına yem maliyeti ve sürünün inek başı ortalama sütü (Sürüm 3.69)
+  const sm = useMemo(() => sutYemMaliyeti({ sut: veri.sut, tuketim, yemler: veri.yemler, suruTlGun: ras.tlGun, sagmalTlGun: ras.satirlar.find((r) => r.grup === 'Sağmal İnek')?.tlGun ?? 0,
+    sutFiyat: fiyatTarihte(veri.fiyatlar.sut, today()) ?? undefined, bugun: today() }), [veri.sut, tuketim, veri.yemler, ras, veri.fiyatlar.sut]);
+  const inekSut = grupSayi['Sağmal İnek'] > 0 && sm.gunlukSut > 0 ? sm.gunlukSut / grupSayi['Sağmal İnek'] : undefined;
+  const sk = (g: string) => (g === 'Sağmal İnek' ? inekSut : undefined);
   const hareketler = useMemo(() => hareketListesi([...veri.yemHareket, ...tuketim], filtre, fYem || undefined, donem === 'hepsi' ? undefined : addDays(today(), -Number(donem))),
     [veri.yemHareket, tuketim, filtre, fYem, donem]);
 
@@ -162,7 +170,7 @@ export function Yem() {
                     <small className="ras-mal num">Günde <b>{kgS(r.kgGun)} kg</b>{yonetici && r.tlBas > 0 && <> • baş başı <b>{tl(r.tlBas, 0)}</b> • grup <b>{tl(r.tlGun, 0)}/gün</b></>}</small>
                     {yonetici && r.fiyatsiz.length > 0 && <small className="ras-fiyatsiz">Fiyatı yok: {r.fiyatsiz.map(ad).join(', ')} (maliyete katılmadı)</small>}
                     {r.kesif + r.kaba > 0 && <KabaKesif kesif={r.kesif} kaba={r.kaba} />}
-                    <BesinSatiri b={rasyonBesin(veri.rasyon[g] ?? {}, veri.yemler, g)} /></>
+                    <BesinSatiri b={rasyonBesin(veri.rasyon[g] ?? {}, veri.yemler, g, sk(g))} /></>
                   : <span className="eksik">Rasyon yok{yonetici ? ' • Gir' : ''}</span>}</span>
                 <span />
                 {yonetici ? <ChevronRight aria-hidden className="chev" /> : <span />}
@@ -195,6 +203,7 @@ export function Yem() {
           <Flame aria-hidden />Enerji, kuru madde ve protein hesabı<ChevronRight aria-hidden /></button>}
         <small className="muted">Kesif: süt, besi ve buzağı yemi. Kaba: saman, silaj, kuru ot / yonca. Oranlar verilen kg'a (yaş ağırlık) göredir; maliyet son alım fiyatlarından hesaplanır. Enerji hesabındaki kaba yem payı ise kuru maddeye göredir.</small>
       </Card>
+      {yonetici && <SutMaliyetKarti sm={sm} />}
       </div>
       </div>
 
@@ -203,9 +212,9 @@ export function Yem() {
         islem={(n) => { const id = detay; setDetay(null); if (n === 'alim') setAlim(id); else if (n === 'sayim') setSayim(id); else setKart(veri.yemler.find((y) => y.id === id) ?? null); }} />}
       {sayim && <SayimFormu id={sayim} kapat={() => setSayim(null)} />}
       {kart && <YemKartFormu y={kart === 'yeni' ? undefined : kart} kapat={() => setKart(null)} />}
-      {rasyon && <RasyonFormu grup={rasyon} adet={grupSayi[rasyon]} kapat={() => setRasyon(null)} />}
+      {rasyon && <RasyonFormu grup={rasyon} adet={grupSayi[rasyon]} inekSut={sk(rasyon)} optimAc={optimAc} kapat={() => { setRasyon(null); setOptimAc(false); }} />}
       {iptal && <IptalOnay h={iptal} ad={ad(iptal.feedId)} kapat={() => setIptal(null)} />}
-      {besinG && <BesinDetay grup={besinG} sec={setBesinG} kapat={() => setBesinG(null)} duzenle={yonetici ? (g) => { setBesinG(null); setRasyon(g); } : undefined} />}
+      {besinG && <BesinDetay grup={besinG} sec={setBesinG} inekSut={sk(besinG)} kapat={() => setBesinG(null)} duzenle={yonetici ? (g, o) => { setBesinG(null); setOptimAc(!!o); setRasyon(g); } : undefined} />}
       {hDetay && <HareketDetay x={hDetay} ad={ad} yonetici={yonetici} kapat={() => setHDetay(null)} iptalEt={(h) => { setHDetay(null); setIptal(h); }} />}
     </>
   );
@@ -264,11 +273,11 @@ function HedefCubuk({ ad, deger, birim, hedef, durum, ust, k = 1 }: { ad: string
 }
 
 /** Grup grup enerji, kuru madde ve protein ayrıntısı */
-function BesinDetay({ grup, sec, kapat, duzenle }: { grup: YemGrubu; sec: (g: YemGrubu) => void; kapat: () => void; duzenle?: (g: YemGrubu) => void }) {
+function BesinDetay({ grup, sec, kapat, duzenle, inekSut }: { grup: YemGrubu; sec: (g: YemGrubu) => void; kapat: () => void; duzenle?: (g: YemGrubu, optim?: boolean) => void; inekSut?: number }) {
   const { veri } = useVeri();
   const nav = useNavigate();
   const { sayi } = yemHesap(veri);
-  const b = rasyonBesin(veri.rasyon[grup] ?? {}, veri.yemler, grup);
+  const b = rasyonBesin(veri.rasyon[grup] ?? {}, veri.yemler, grup, inekSut);
   const h = HEDEF[grup];
   const ad = (id: string) => veri.yemler.find((y) => y.id === id)?.ad ?? 'Silinmiş yem';
   const oneriler = besinOnerileri(b, grup);
@@ -290,9 +299,16 @@ function BesinDetay({ grup, sec, kapat, duzenle }: { grup: YemGrubu; sec: (g: Ye
             <div><span>Toplam enerji</span><b>{nf(b.nelMJ, 0)} MJ NEL / gün</b></div>
             <div><span>Ham protein</span><b>{nf(b.hpG, 0)} g / gün</b></div>
           </div>
-          <HedefCubuk ad="Kuru madde" deger={b.kmKg} birim="kg" hedef={h.km} durum={b.durum?.km} ust={Math.max(h.km[1] * 1.4, b.kmKg * 1.1)} />
-          <HedefCubuk ad="Enerji yoğunluğu" deger={b.nelYog} birim="MJ/kg KM" hedef={h.nel} durum={b.durum?.nel} ust={9} k={2} />
-          <HedefCubuk ad="Ham protein" deger={b.hpYuzde} birim="% KM" hedef={h.hp} durum={b.durum?.hp} ust={Math.max(26, b.hpYuzde * 1.1)} />
+          {b.ihtiyac ? <>
+            <small className="muted num">Sürünün ortalama sütü: <b>{nf(b.ihtiyac.sutKg, 1)} kg / inek / gün</b> (son 7 gün). İhtiyaç bu verime göre hesaplandı.</small>
+            <HedefCubuk ad="Kuru madde" deger={b.kmKg} birim="kg" hedef={b.ihtiyac.km} durum={b.durum?.km} ust={Math.max(b.ihtiyac.km[1] * 1.4, b.kmKg * 1.1)} />
+            <HedefCubuk ad="Enerji (günlük)" deger={b.nelMJ} birim="MJ" hedef={[b.ihtiyac.nel * 0.98, b.ihtiyac.nel * 1.12]} durum={b.durum?.nel} ust={Math.max(b.ihtiyac.nel * 1.5, b.nelMJ * 1.1)} k={0} />
+            <HedefCubuk ad="Ham protein (günlük)" deger={b.hpG} birim="g" hedef={[b.ihtiyac.hp * 0.98, b.ihtiyac.hp * 1.15]} durum={b.durum?.hp} ust={Math.max(b.ihtiyac.hp * 1.5, b.hpG * 1.1)} k={0} />
+          </> : <>
+            <HedefCubuk ad="Kuru madde" deger={b.kmKg} birim="kg" hedef={h.km} durum={b.durum?.km} ust={Math.max(h.km[1] * 1.4, b.kmKg * 1.1)} />
+            <HedefCubuk ad="Enerji yoğunluğu" deger={b.nelYog} birim="MJ/kg KM" hedef={h.nel} durum={b.durum?.nel} ust={9} k={2} />
+            <HedefCubuk ad="Ham protein" deger={b.hpYuzde} birim="% KM" hedef={h.hp} durum={b.durum?.hp} ust={Math.max(26, b.hpYuzde * 1.1)} />
+          </>}
           <HedefCubuk ad="Kaba yem payı" deger={b.kabaPay * 100} birim="% KM" hedef={h.kaba} durum={b.durum?.kaba} ust={100} k={0} />
           {oneriler.length > 0 ? <Note ton="warn" icon={CircleAlert}><b>Öneriler</b><ul className="besin-oneri">{oneriler.map((x) => <li key={x}>{x}</li>)}</ul></Note>
             : <Note icon={Check}>Rasyon bu grup için önerilen aralıklarda.</Note>}
@@ -308,7 +324,8 @@ function BesinDetay({ grup, sec, kapat, duzenle }: { grup: YemGrubu; sec: (g: Ye
         </>}
         {b.bilinmeyen.length > 0 && <Note ton="warn" icon={Info}>Besin değeri bilinmeyen yem hesaba katılmadı: {b.bilinmeyen.map(ad).join(', ')}. Yem kartına etiketteki değerleri girebilirsiniz.</Note>}
         <Note icon={Utensils}><b>Öğün önerisi:</b> {h.ogun}<br /><small className="muted">{h.not}</small></Note>
-        {duzenle && <button className="btn primary block" onClick={() => duzenle(grup)}><Pencil aria-hidden />{grup} rasyonunu düzenle</button>}
+        {duzenle && <button className="btn primary block" onClick={() => duzenle(grup, true)}><Calculator aria-hidden />En ucuz dengeli rasyonu hesapla</button>}
+        {duzenle && <button className="btn block" onClick={() => duzenle(grup)}><Pencil aria-hidden />{grup} rasyonunu düzenle</button>}
         <button className="btn block" onClick={() => { kapat(); nav('/bilgi/enerji-kuru-madde'); }}><BookOpenText aria-hidden />Bilgi bankası: kuru madde ve enerji nedir?</button>
         <small className="muted">Değerler yem türüne göre ortalama tablo değerleridir (KM: kuru madde, MJ: megajul net enerji laktasyon / kg kuru madde, HP: ham protein). Kesin sonuç için yem analizi ve zooteknist / veteriner görüşü alın.</small>
       </div>
@@ -641,8 +658,103 @@ function BesinAlanlari({ f, set, hatalar }: { f: { ad: string; grup: string; bkm
   );
 }
 
+/* ---------- En ucuz dengeli rasyon (Sürüm 3.69) ---------- */
+function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar }: { grup: YemGrubu; adet: number; inekSut?: number; acik0: boolean; mevcut: number; aktar: (k: Record<string, number>) => void }) {
+  const { veri } = useVeri();
+  const sagmal = grup === 'Sağmal İnek';
+  const [acik, setAcik] = useState(acik0);
+  const [sut, setSut] = useState(yaz(inekSut ? Math.round(inekSut) : 25));
+  const [s, setS] = useState<OptimSonuc | null>(null);
+  const [aktarildi, setAktarildi] = useState(false);
+  const ad = (id: string) => veri.yemler.find((y) => y.id === id)?.ad ?? '';
+  const sutKg = sayi(sut, NaN);
+  const hesapla = () => { setAktarildi(false); setS(enUcuzRasyon(veri.yemler, grup, sagmal ? sutKg : undefined)); };
+  // açılışta (ör. Enerji hesabından gelince) hemen hesapla
+  useEffect(() => { if (acik0) hesapla(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  const b = s?.durum === 'tamam' ? rasyonBesin(s.kalem, veri.yemler, grup, sagmal ? sutKg : undefined) : null;
+  const fiyatsiz = s?.disarida.filter((x) => x.neden === 'fiyat') ?? [];
+  const besinsiz = s?.disarida.filter((x) => x.neden === 'besin') ?? [];
+  if (!acik) return <button type="button" className="btn block optim-dug" onClick={() => { setAcik(true); hesapla(); }}><Calculator aria-hidden />En ucuz dengeli rasyonu hesapla</button>;
+  return (
+    <div className="optim">
+      <div className="optim-bas"><Calculator aria-hidden /><b>En ucuz dengeli rasyon</b></div>
+      <small className="muted">Elinizdeki yemlerin son alım fiyatı ve besin değerleriyle, {sagmal ? 'hedef süt için gereken' : 'bu grubun ihtiyacı olan'} kuru madde, enerji, protein ve kaba yemi karşılayan en düşük maliyetli rasyon.</small>
+      {sagmal && <div className="optim-sut">
+        <SayiAlani etiket="Hedef süt (inek başına)" birim="kg/gün" deger={sut} onChange={(v) => { setSut(v); setS(null); }} ipucu={inekSut ? `Sürünün son 7 gün ortalaması: ${nf(inekSut, 1)} kg` : 'Süt kaydı olmadığı için 25 kg önerildi.'} />
+        <button type="button" className="btn primary" onClick={hesapla} disabled={!(sutKg >= 5 && sutKg <= 60)}>Hesapla</button>
+      </div>}
+      {s?.durum === 'yem-yok' && <Note ton="warn" icon={CircleAlert}>Fiyatı ve besin değeri bilinen yem yok. Yem alımlarını fiyatıyla girin.</Note>}
+      {s?.durum === 'yok' && <Note ton="warn" icon={CircleAlert}>
+        <b>Elinizdeki yemlerle {sagmal ? `${nf(sutKg, 0)} kg süt için ` : ''}dengeli rasyon kurulamıyor.</b>{' '}
+        {s.eksik?.length ? <>Yetmeyen: <b>{s.eksik.map((k) => IHTIYAC_AD[k]).join(' veya ')}</b>. {IHTIYAC_ONERI[s.eksik[0]]}</>
+          : grup === 'Buzağı' ? 'Buzağı için başlangıç yemi (buzağı yemi) gerekir; ekleyip alımını fiyatıyla girin.' : 'Daha çok yem çeşidi gerekiyor (kaba yem, enerji ve protein kaynağı).'}
+        {sagmal && ' Daha düşük bir süt hedefi de deneyebilirsiniz.'}
+      </Note>}
+      {s?.durum === 'tamam' && b && <>
+        <div className="glist">
+          {Object.entries(s.kalem).map(([id, kg]) => { const y = veri.yemler.find((x) => x.id === id)!; return (
+            <div key={id} className="grow statik"><span className="g1"><b>{ad(id)}</b><small className="num">{tl(y.ortKgFiyat, 2)} / kg</small></span>
+              <span className="g2 num"><b>{kgS(kg)} kg</b><small>{tl(kg * y.ortKgFiyat, 2)}</small></span></div>); })}
+        </div>
+        <div className="ozet num">
+          <div><span>Baş başına maliyet</span><b>{tl(s.tl, 2)} / gün</b></div>
+          {mevcut > 0 && <div><span>Şu anki rasyon</span><b>{tl(mevcut, 2)} / gün</b></div>}
+          {mevcut > 0 && Math.abs(mevcut - s.tl) >= 0.5 && <div><span>{mevcut > s.tl ? 'Tasarruf' : 'Fark'}</span><b className={mevcut > s.tl ? 'pos' : undefined}>{tl(Math.abs(mevcut - s.tl), 2)} / gün</b></div>}
+          {mevcut > s.tl + 0.5 && adet > 0 && <div><span>{adet} hayvanda aylık</span><b className="pos">{tl((mevcut - s.tl) * 30 * adet, 0)}</b></div>}
+        </div>
+        <BesinSatiri b={b} />
+        {mevcut > 0 && mevcut < s.tl - 0.5 && <small className="muted">Şu anki rasyonunuz daha ucuz ama ihtiyacı karşılamıyor olabilir; "Enerji hesabı"na bakın.</small>}
+        <button type="button" className="btn block" onClick={() => { aktar(s.kalem); setAktarildi(true); }}><Check aria-hidden />{aktarildi ? 'Forma aktarıldı – kaydetmeyi unutmayın' : 'Bu rasyonu forma aktar'}</button>
+      </>}
+      {fiyatsiz.length > 0 && <small className="muted">Fiyatı olmadığı için hesaba katılmadı: {fiyatsiz.map((x) => ad(x.id)).join(', ')}.</small>}
+      {besinsiz.length > 0 && <small className="muted">Besin değeri bilinmediği için katılmadı: {besinsiz.map((x) => ad(x.id)).join(', ')}.</small>}
+      <small className="muted">Mineral, tuz ve vitamin ayrıca verilir. Hesap ortalama besin değerleriyle yapılır; rasyonu değiştirirken 7–10 günde yavaş yavaş geçin.</small>
+    </div>
+  );
+}
+
+/** Süt başına yem maliyeti kartı (Sürüm 3.69) */
+function SutMaliyetKarti({ sm }: { sm: SutYemMaliyet }) {
+  const H = sm.haftalar.filter((h) => h.kgBasi != null);
+  const enC = Math.max(...H.map((h) => h.kgBasi!), sm.suru ?? 0, 0.01);
+  return (
+    <Card title="1 kg sütün yem maliyeti" icon={BadgePercent} className="mob-2">
+      {sm.suru == null ? <Note icon={Info}>Hesap için son 7 günün süt kaydı ve rasyonda fiyatı bilinen yem gerekir.</Note> : <>
+        <div className="sm-buyuk num"><b>{tl(sm.suru, 2)}</b><span>/ kg süt</span></div>
+        <small className="muted num">Bugünkü rasyonla bütün sürünün günlük yemi ÷ günde ortalama {nf(sm.gunlukSut, 0)} kg süt (son 7 gün). Kuru inek, düve ve buzağının yemi de sütün maliyetine dahildir.</small>
+        <div className="ozet num">
+          {sm.sagmal != null && <div><span>Yalnız sağmal ineklerin yemi</span><b>{tl(sm.sagmal, 2)} / kg</b></div>}
+          {sm.sutFiyat != null && <>
+            <div><span>Süt fiyatı</span><b>{tl(sm.sutFiyat, 2)} / kg</b></div>
+            <div><span>Yemden sonra kalan</span><b className={sm.sutFiyat - sm.suru >= 0 ? 'pos' : 'neg'}>{tl(sm.sutFiyat - sm.suru, 2)} / kg</b></div>
+          </>}
+        </div>
+        {sm.sutFiyat != null && (() => { const pay = sm.suru / sm.sutFiyat; return (
+          <div className="sm-pay" role="img" aria-label={`Süt fiyatının yüzde ${nf(pay * 100, 0)}'i yeme gidiyor`}>
+            <div className="sm-cubuk"><span className={pay > 0.65 ? 'yuksek' : pay > 0.5 ? 'orta' : ''} style={{ width: `${Math.min(100, pay * 100)}%` }} /></div>
+            <small className="num">Süt fiyatının <b>%{nf(pay * 100, 0)}</b>'i yeme gidiyor{pay > 0.65 ? ' – yüksek; en ucuz dengeli rasyonu deneyin' : pay > 0.5 ? ' – orta' : ' – iyi'}.</small>
+          </div>); })()}
+      </>}
+      {H.length > 0 && <>
+        <div className="lbl-ara">Son haftalar (gerçekleşen)</div>
+        <div className="sm-hafta">
+          {sm.haftalar.map((h) => (
+            <div key={isoKey(h.bas)} className="sm-h">
+              <div className="sm-h-c"><span style={{ height: `${h.kgBasi ? Math.max(6, (h.kgBasi / enC) * 100) : 0}%` }} /></div>
+              <b className="num">{h.kgBasi != null ? nf(h.kgBasi, 2) : '—'}</b>
+              <small className="num">{fmtDs(h.bas)}</small>
+            </div>
+          ))}
+        </div>
+        <small className="muted">Stoktan düşen yem × son alım fiyatı ÷ o hafta sağılan süt (₺/kg).</small>
+      </>}
+    </Card>
+  );
+}
+const isoKey = (d: Date) => d.getTime();
+
 /* ---------- Rasyon düzenle ---------- */
-function RasyonFormu({ grup, adet, kapat }: { grup: YemGrubu; adet: number; kapat: () => void }) {
+function RasyonFormu({ grup, adet, kapat, inekSut, optimAc = false }: { grup: YemGrubu; adet: number; kapat: () => void; inekSut?: number; optimAc?: boolean }) {
   const { veri, yaz: w } = useVeri();
   const { toast } = useApp();
   const r = veri.rasyon[grup] ?? {};
@@ -666,6 +778,7 @@ function RasyonFormu({ grup, adet, kapat }: { grup: YemGrubu; adet: number; kapa
     <BottomSheet open title={`${grup} rasyonu`} onClose={kapat}>
       <div className="form">
         <span className="muted">Bir hayvanın günde yediği miktarı girin (kg). Kullanılmayan yemleri boş bırakın. Bu grupta şu an <b className="num">{adet}</b> hayvan var.</span>
+        <EnUcuzRasyon grup={grup} adet={adet} inekSut={inekSut} acik0={optimAc} mevcut={maliyet} aktar={(k) => { setD(Object.fromEntries(veri.yemler.map((y) => [y.id, yaz(k[y.id] ?? null, 2)]))); setHata(''); }} />
         {veri.yemler.map((y, i) => (
           <SayiAlani key={y.id} etiket={y.ad} birim="kg/baş" deger={d[y.id] ?? ''} onChange={(v) => { setD({ ...d, [y.id]: v }); setHata(''); }} otomatikOdak={i === 0} yerTutucu=""
             ipucu={veri.isletme.rol !== 'personel' && !(y.ortKgFiyat > 0) && (kalem[y.id] || 0) > 0 ? 'Fiyatı yok: maliyete katılmaz. Alımını fiyatıyla girince hesaplanır.' : undefined} />
@@ -675,7 +788,7 @@ function RasyonFormu({ grup, adet, kapat }: { grup: YemGrubu; adet: number; kapa
           <div><span>Grubun günlük tüketimi</span><b>{kgS(basToplam * adet)} kg</b></div>
           {veri.isletme.rol !== 'personel' && maliyet > 0 && <div><span>Baş başına maliyet</span><b>{tl(maliyet, 2)} / gün</b></div>}
         </div>
-        {(() => { const b = rasyonBesin(Object.fromEntries(Object.entries(kalem).filter(([, x]) => x > 0)), veri.yemler, grup); const o = besinOnerileri(b, grup);
+        {(() => { const b = rasyonBesin(Object.fromEntries(Object.entries(kalem).filter(([, x]) => x > 0)), veri.yemler, grup, inekSut); const o = besinOnerileri(b, grup);
           return b.kmKg > 0 && <div className="besin-canli" aria-live="polite">
             <BesinSatiri b={b} />
             {o.length > 0 ? <small className="besin-uyari">{o[0]}{o.length > 1 ? ` (+${o.length - 1} öneri daha; kaydettikten sonra "Enerji hesabı"nda görünür)` : ''}</small> : <small className="besin-tamam"><Check aria-hidden />Önerilen aralıklarda</small>}

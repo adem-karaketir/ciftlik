@@ -1523,3 +1523,25 @@ button.ha-satir:hover{background:var(--surface-2)}
 .bb-tablo td{white-space:nowrap}
 .hc-ust .badge{flex:none}
 .hc-hedef{background:color-mix(in srgb,var(--ok) 28%,transparent)}
+
+/* Sürüm 3.69 – en ucuz dengeli rasyon, süt başına yem maliyeti */
+.optim{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.optim-bas{display:flex;align-items:center;gap:8px}
+.optim-bas svg{width:18px;height:18px;color:var(--primary)}
+.optim-sut{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.optim-sut>:first-child{flex:1;min-width:180px}
+.sm-buyuk{display:flex;align-items:baseline;gap:6px}
+.sm-buyuk b{font-size:1.9rem;line-height:1.1}
+.sm-buyuk span{color:var(--text-2)}
+.sm-pay{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.sm-cubuk{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.sm-cubuk span{display:block;height:100%;background:var(--primary);border-radius:6px}
+.sm-cubuk span.orta{background:var(--warn)}
+.sm-cubuk span.yuksek{background:var(--danger)}
+.sm-hafta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.sm-h{display:flex;flex-direction:column;align-items:center;gap:2px}
+.sm-h-c{height:64px;width:100%;max-width:44px;display:flex;align-items:flex-end;background:var(--surface-2);border-radius:6px;overflow:hidden}
+.sm-h-c span{display:block;width:100%;background:var(--primary);opacity:.8;border-radius:6px 6px 0 0}
+.sm-h small{color:var(--text-2)}
+.optim .grow.statik{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.optim .grow.statik .g2{text-align:right;display:flex;flex-direction:column}

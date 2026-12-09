@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { enUcuzRasyon, kmKapasite, simplex } from './rasyonOptim';
+import { rasyonBesin } from './besin';
+import { sutYemMaliyeti } from './yemMaliyet';
+import { addDays, isoD } from '../lib/format';
+import type { Yem, YemHareket } from './types';
+
+const y = (id: string, ad: string, grup: string, fiyat: number): Yem => ({ id, ad, grup, kg: 1000, ortKgFiyat: fiyat });
+const YEM = [y('s', 'Süt yemi', 'Süt yemi', 13), y('m', 'Mısır silajı', 'Silaj', 2.6), y('k', 'Yonca', 'Kuru ot / yonca', 7.5), y('b', 'Buğday samanı', 'Saman', 3.8), y('a', 'Arpa ezmesi', 'Diğer', 9), y('t', 'Tuz', 'Mineral / katkı', 5), y('f', 'Fiyatsız ot', 'Kuru ot / yonca', 0)];
+
+describe('simplex', () => {
+  it('küçük örnek: min 2x+3y, x+y≥4, x≤3 → x=3, y=1', () => {
+    const r = simplex([2, 3], [{ a: [1, 1], tur: '>=', b: 4 }, { a: [1, 0], tur: '<=', b: 3 }])!;
+    expect(r.x[0]).toBeCloseTo(3); expect(r.x[1]).toBeCloseTo(1); expect(r.deger).toBeCloseTo(9);
+  });
+  it('çözümsüz problemde null', () => {
+    expect(simplex([1], [{ a: [1], tur: '>=', b: 5 }, { a: [1], tur: '<=', b: 2 }])).toBeNull();
+  });
+});
+
+describe('en ucuz dengeli rasyon (Sürüm 3.69)', () => {
+  it('sağmal inek 30 kg süt: ihtiyaçlar karşılanır, sınırlar aşılmaz, mineral ve fiyatsız yem dışarıda', () => {
+    const r = enUcuzRasyon(YEM, 'Sağmal İnek', 30);
+    expect(r.durum).toBe('tamam');
+    const b = rasyonBesin(r.kalem, YEM, 'Sağmal İnek');
+    expect(b.sut!.enerji).toBeGreaterThan(29); expect(b.sut!.protein).toBeGreaterThan(29);
+    expect(b.kmKg).toBeLessThanOrEqual(kmKapasite(30) + 1.6);
+    expect(b.kabaPay).toBeGreaterThanOrEqual(0.39);
+    expect(r.kalem.a ?? 0).toBeLessThanOrEqual(4); expect(r.kalem.b ?? 0).toBeLessThanOrEqual(3);
+    expect(r.kalem.t).toBeUndefined(); expect(r.kalem.f).toBeUndefined();
+    expect(r.disarida.map((x) => x.neden).sort()).toEqual(['fiyat', 'mineral']);
+    expect(r.tl).toBeCloseTo(Object.entries(r.kalem).reduce((t, [id, kg]) => t + kg * YEM.find((x) => x.id === id)!.ortKgFiyat, 0), 5);
+  });
+  it('fiyat değişince daha ucuz yeme kayar: arpa ucuzlayınca arpa artar', () => {
+    const p = enUcuzRasyon(YEM, 'Sağmal İnek', 25).kalem.a ?? 0;
+    const u = enUcuzRasyon(YEM.map((x) => (x.id === 'a' ? { ...x, ortKgFiyat: 4 } : x)), 'Sağmal İnek', 25).kalem.a ?? 0;
+    expect(u).toBeGreaterThanOrEqual(p);
+  });
+  it('kuru inek ve düve: aralıklarda; yalnız saman varsa çözüm yok ve eksik ihtiyaç söylenir', () => {
+    for (const g of ['Kuru İnek', 'Düve'] as const) {
+      const r = enUcuzRasyon(YEM, g); expect(r.durum).toBe('tamam');
+      const b = rasyonBesin(r.kalem, YEM, g); expect(b.durum).toMatchObject({ km: 'uygun', nel: 'uygun', hp: 'uygun', kaba: 'uygun' });
+    }
+    const r = enUcuzRasyon([YEM[3]], 'Sağmal İnek', 25);
+    expect(r.durum).toBe('yok');
+  });
+  it('fiyatlı yem yoksa yem-yok', () => {
+    expect(enUcuzRasyon([YEM[6]], 'Düve').durum).toBe('yem-yok');
+  });
+});
+
+describe('süt başına yem maliyeti', () => {
+  it('bugünkü rasyon ve son haftaların gerçekleşen değeri', () => {
+    const T = new Date(2026, 11, 9);
+    const sut: Record<string, { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number }> = {};
+    for (let i = 1; i <= 28; i++) sut[isoD(addDays(T, -i))] = { total: 400, sold: 380, calf: 20, ext: 0, ilacli: 0, dokulen: 0 };
+    const tuk: YemHareket[] = [];
+    for (let i = 1; i <= 28; i++) tuk.push({ id: 't' + i, feedId: 's', d: addDays(T, -i), tur: 'tuketim', kg: -100 });
+    const m = sutYemMaliyeti({ sut, tuketim: tuk, yemler: [y('s', 'Süt yemi', 'Süt yemi', 12)], suruTlGun: 2000, sagmalTlGun: 1600, sutFiyat: 20, bugun: T });
+    expect(m.gunlukSut).toBe(400); expect(m.suru).toBe(5); expect(m.sagmal).toBe(4);
+    expect(m.haftalar).toHaveLength(4); expect(m.haftalar[3].kgBasi).toBe(3); // 7×100×12 / 7×400
+  });
+});

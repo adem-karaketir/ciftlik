@@ -158,10 +158,20 @@ export interface RasyonBesin {
   durum: { km: Durum; nel: Durum; hp: Durum; kaba: Durum } | null;
   /** sağmal inekte: enerjinin ve proteinin yettiği süt (kg/gün) */
   sut?: { enerji: number; protein: number };
+  /** sağmal inekte hedef süt verilmişse: o süt için ihtiyaç */
+  ihtiyac?: { sutKg: number; nel: number; hp: number; km: [number, number] };
 }
 
-/** Bir grubun rasyonunun (kg/baş/gün) kuru madde, enerji ve protein hesabı */
-export function rasyonBesin(kalem: Record<string, number>, yemler: (Yem & { besin?: BesinGirdi })[], grup?: YemGrubu): RasyonBesin {
+/** Sağmal inekte kuru madde tüketim kapasitesi (600 kg; NRC'ye yakın basit formül) */
+export const kmKapasite = (sutKg: number) => 11.1 + 0.305 * sutKg;
+/** Sağmal inekte hedef süte göre ihtiyaç (Sürüm 3.69) */
+export const sagmalIhtiyac = (sutKg: number) => ({ nel: SUT_IHTIYAC.yasamaNel + SUT_IHTIYAC.kgSutNel * sutKg, hp: SUT_IHTIYAC.yasamaHp + SUT_IHTIYAC.kgSutHp * sutKg, km: [kmKapasite(sutKg) - 1.5, kmKapasite(sutKg) + 1.5] as [number, number] });
+
+/**
+ * Bir grubun rasyonunun (kg/baş/gün) kuru madde, enerji ve protein hesabı.
+ * sutKg verilirse (sağmal inekte sürünün ortalama sütü) kuru madde aralığı ve enerji/protein yeterliği o verime göre değerlendirilir (Sürüm 3.69).
+ */
+export function rasyonBesin(kalem: Record<string, number>, yemler: (Yem & { besin?: BesinGirdi })[], grup?: YemGrubu, sutKg?: number): RasyonBesin {
   const Y = new Map(yemler.map((y) => [y.id, y]));
   let kmKg = 0, nelMJ = 0, hpG = 0, kabaKm = 0;
   const bilinmeyen: string[] = [];
@@ -178,11 +188,13 @@ export function rasyonBesin(kalem: Record<string, number>, yemler: (Yem & { besi
   }
   const nelYog = kmKg ? nelMJ / kmKg : 0, hpYuzde = kmKg ? hpG / kmKg / 10 : 0, kabaPay = kmKg ? kabaKm / kmKg : 0;
   const h = grup ? HEDEF[grup] : undefined;
-  const durum = h && kmKg > 0 ? { km: durumu(kmKg, h.km), nel: durumu(nelYog, h.nel), hp: durumu(hpYuzde, h.hp), kaba: durumu(kabaPay * 100, h.kaba) } : null;
+  let durum = h && kmKg > 0 ? { km: durumu(kmKg, h.km), nel: durumu(nelYog, h.nel), hp: durumu(hpYuzde, h.hp), kaba: durumu(kabaPay * 100, h.kaba) } : null;
+  const ih = grup === 'Sağmal İnek' && sutKg && sutKg > 0 ? sagmalIhtiyac(sutKg) : undefined;
+  if (durum && ih && h) durum = { km: durumu(kmKg, ih.km), nel: nelMJ < ih.nel * 0.98 ? 'az' : nelYog > h.nel[1] + 0.1 ? 'fazla' : 'uygun', hp: hpG < ih.hp * 0.98 ? 'az' : hpYuzde > h.hp[1] + 0.5 ? 'fazla' : 'uygun', kaba: durum.kaba };
   const S = SUT_IHTIYAC;
   const sut = grup === 'Sağmal İnek' && kmKg > 0
     ? { enerji: Math.max(0, (nelMJ - S.yasamaNel) / S.kgSutNel), protein: Math.max(0, (hpG - S.yasamaHp) / S.kgSutHp) } : undefined;
-  return { kmKg, nelMJ, nelYog, hpG, hpYuzde, kabaPay, bilinmeyen, kalemler, durum, sut };
+  return { kmKg, nelMJ, nelYog, hpG, hpYuzde, kabaPay, bilinmeyen, kalemler, durum, sut, ihtiyac: ih && sutKg ? { sutKg, ...ih } : undefined };
 }
 
 /** Rasyon için kısa, anlaşılır öneriler */
@@ -190,11 +202,14 @@ export function besinOnerileri(r: RasyonBesin, grup: YemGrubu): string[] {
   if (!r.durum) return [];
   const h = HEDEF[grup], L: string[] = [];
   const f = (n: number, k = 1) => n.toLocaleString('tr-TR', { maximumFractionDigits: k });
-  if (r.durum.km === 'az') L.push(`Kuru madde az (${f(r.kmKg)} kg). Bu grup için günde ${f(h.km[0], 0)}–${f(h.km[1], 0)} kg kuru madde önerilir: kaba yemi artırın.`);
+  const km = r.ihtiyac?.km ?? h.km;
+  if (r.ihtiyac && r.durum.nel === 'az') L.push(`Enerji ${f(r.ihtiyac.sutKg, 0)} kg süt için yetmiyor (${f(r.nelMJ, 0)} / ${f(r.ihtiyac.nel, 0)} MJ). Kesif yem, silaj veya tahıl (arpa, mısır) ile artırılabilir.`);
+  if (r.ihtiyac && r.durum.hp === 'az') L.push(`Protein ${f(r.ihtiyac.sutKg, 0)} kg süt için yetmiyor (${f(r.hpG, 0)} / ${f(r.ihtiyac.hp, 0)} g). Yonca, proteinli süt yemi veya küspe ile artırılabilir.`);
+  if (r.durum.km === 'az') L.push(`Kuru madde az (${f(r.kmKg)} kg). Bu grup için günde ${f(km[0], 0)}–${f(km[1], 0)} kg kuru madde önerilir: kaba yemi artırın.`);
   if (r.durum.km === 'fazla') L.push(`Kuru madde yüksek (${f(r.kmKg)} kg). Hayvan bu kadarını yiyemeyebilir; artan yemi kontrol edin.`);
-  if (r.durum.nel === 'az') L.push(`Enerji yoğunluğu düşük (${f(r.nelYog, 2)} MJ/kg KM). ${grup === 'Kuru İnek' || grup === 'Düve' ? 'Kaliteli kuru ot veya silaj ekleyin.' : 'Kesif yem, silaj veya tahıl (arpa, mısır) ile artırılabilir.'}`);
+  if (!r.ihtiyac && r.durum.nel === 'az') L.push(`Enerji yoğunluğu düşük (${f(r.nelYog, 2)} MJ/kg KM). ${grup === 'Kuru İnek' || grup === 'Düve' ? 'Kaliteli kuru ot veya silaj ekleyin.' : 'Kesif yem, silaj veya tahıl (arpa, mısır) ile artırılabilir.'}`);
   if (r.durum.nel === 'fazla') L.push(`Enerji yoğunluğu yüksek (${f(r.nelYog, 2)} MJ/kg KM). ${grup === 'Kuru İnek' || grup === 'Düve' ? 'Hayvan yağlanabilir; kesif yemi azaltın.' : 'İşkembe asitlenmesi riskine dikkat; kaba yem payını koruyun.'}`);
-  if (r.durum.hp === 'az') L.push(`Protein düşük (%${f(r.hpYuzde)}). Yonca, proteinli yem (ör. %19–21 HP süt yemi) veya küspe ile artırılabilir.`);
+  if (!r.ihtiyac && r.durum.hp === 'az') L.push(`Protein düşük (%${f(r.hpYuzde)}). Yonca, proteinli yem (ör. %19–21 HP süt yemi) veya küspe ile artırılabilir.`);
   if (r.durum.hp === 'fazla') L.push(`Protein yüksek (%${f(r.hpYuzde)}). Fazla protein boşa gider ve pahalıdır; gebe kalmayı da zorlaştırabilir.`);
   if (r.durum.kaba === 'az') L.push(`Kaba yem payı düşük (%${f(r.kabaPay * 100, 0)}). En az %${h.kaba[0]} olmalı; aksi hâlde işkembe asitlenmesi, ishal, süt yağı düşüşü görülebilir.`);
   if (r.durum.kaba === 'fazla' && grup !== 'Kuru İnek') L.push(`Kaba yem payı yüksek (%${f(r.kabaPay * 100, 0)}); verim için enerji yetmeyebilir.`);
