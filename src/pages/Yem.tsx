@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { besinDegeri, besinOnerileri, HEDEF, rasyonBesin, tabloAnahtari, BESIN_TABLO, type Durum, type RasyonBesin } from '../domain/besin';
 import { enUcuzRasyon, IHTIYAC_AD, IHTIYAC_ONERI, type OptimSonuc } from '../domain/rasyonOptim';
 import { sutYemMaliyeti, type SutYemMaliyet } from '../domain/yemMaliyet';
+import { ORNEK_RASYON, ornegiEsle, type Eslesme } from '../domain/ornekRasyon';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import type { Veri } from '../data/kaynak';
@@ -713,6 +714,34 @@ function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar }: { grup: Yem
   );
 }
 
+/** Örnek rasyondan başla (Sürüm 3.70): bilgi bankasındaki örnekleri işletmenin yemlerine eşleyip forma yazar */
+function OrnekBaslat({ grup, aktar }: { grup: YemGrubu; aktar: (k: Record<string, number>) => void }) {
+  const { veri } = useVeri();
+  const nav = useNavigate();
+  const [acik, setAcik] = useState(false);
+  const [sonuc, setSonuc] = useState<(Eslesme & { ad: string }) | null>(null);
+  const liste = ORNEK_RASYON.filter((o) => o.grup === grup);
+  if (!liste.length) return null;
+  if (!acik) return <button type="button" className="btn block" onClick={() => setAcik(true)}><BookOpenText aria-hidden />Örnek rasyondan başla</button>;
+  return (
+    <div className="optim ornek-ras">
+      <div className="optim-bas"><BookOpenText aria-hidden /><b>Örnek rasyondan başla</b></div>
+      <small className="muted">Seçtiğiniz örnek elinizdeki yemlerle forma yazılır; sonra kendi yemlerinize göre düzeltip kaydedin.</small>
+      {liste.map((o) => (
+        <button key={o.id} type="button" className="ornek-sec" onClick={() => { const e = ornegiEsle(o, veri.yemler); aktar(e.kalem); setSonuc({ ...e, ad: o.ad }); }}>
+          <b>{o.ad}</b><small>{o.kalem.map((x) => `${BESIN_TABLO[x.k].ad.replace(/\s*\(.*\)$/, '')} ${nf(x.kg, 1)}`).join(' • ')} kg</small>
+        </button>
+      ))}
+      {sonuc && <Note ton={sonuc.eksik.length ? 'warn' : undefined} icon={sonuc.eksik.length ? CircleAlert : Check}>
+        <b>{sonuc.ad}</b> forma yazıldı – kaydetmeyi unutmayın.
+        {sonuc.yerine.length > 0 && <> Benzeri kullanıldı: {sonuc.yerine.map((x) => `${x.ornek} yerine ${x.yem}`).join(', ')}.</>}
+        {sonuc.eksik.length > 0 && <> Elinizde olmayan: <b>{sonuc.eksik.join(', ')}</b> – yem kartı ekleyin ya da başka yemle tamamlayın.</>}
+      </Note>}
+      <button type="button" className="btn ghost sm" onClick={() => nav('/bilgi/ornek-rasyonlar')}><BookOpenText aria-hidden />Örnekleri bilgi bankasında oku</button>
+    </div>
+  );
+}
+
 /** Süt başına yem maliyeti kartı (Sürüm 3.69) */
 function SutMaliyetKarti({ sm }: { sm: SutYemMaliyet }) {
   const H = sm.haftalar.filter((h) => h.kgBasi != null);
@@ -764,6 +793,7 @@ function RasyonFormu({ grup, adet, kapat, inekSut, optimAc = false }: { grup: Ye
   const kalem = Object.fromEntries(Object.entries(d).map(([id, v]) => [id, sayi(v, 0)]));
   const basToplam = Object.values(kalem).reduce((t, x) => t + (Number.isNaN(x) ? 0 : x), 0);
   const maliyet = veri.yemler.reduce((t, y) => t + (kalem[y.id] || 0) * y.ortKgFiyat, 0);
+  const aktar = (k: Record<string, number>) => { setD(Object.fromEntries(veri.yemler.map((y) => [y.id, yaz(k[y.id] ?? null, 2)]))); setHata(''); };
   const kaydet = async () => {
     if (Object.values(kalem).some((x) => Number.isNaN(x) || x < 0)) { setHata('Miktarları geçerli sayı olarak girin.'); return; }
     if (Object.values(kalem).some((x) => x > 80)) { setHata('Bir yem için günlük 80 kg/baş üzeri girilemez.'); return; }
@@ -778,7 +808,8 @@ function RasyonFormu({ grup, adet, kapat, inekSut, optimAc = false }: { grup: Ye
     <BottomSheet open title={`${grup} rasyonu`} onClose={kapat}>
       <div className="form">
         <span className="muted">Bir hayvanın günde yediği miktarı girin (kg). Kullanılmayan yemleri boş bırakın. Bu grupta şu an <b className="num">{adet}</b> hayvan var.</span>
-        <EnUcuzRasyon grup={grup} adet={adet} inekSut={inekSut} acik0={optimAc} mevcut={maliyet} aktar={(k) => { setD(Object.fromEntries(veri.yemler.map((y) => [y.id, yaz(k[y.id] ?? null, 2)]))); setHata(''); }} />
+        <EnUcuzRasyon grup={grup} adet={adet} inekSut={inekSut} acik0={optimAc} mevcut={maliyet} aktar={aktar} />
+        {!optimAc && <OrnekBaslat grup={grup} aktar={aktar} />}
         {veri.yemler.map((y, i) => (
           <SayiAlani key={y.id} etiket={y.ad} birim="kg/baş" deger={d[y.id] ?? ''} onChange={(v) => { setD({ ...d, [y.id]: v }); setHata(''); }} otomatikOdak={i === 0} yerTutucu=""
             ipucu={veri.isletme.rol !== 'personel' && !(y.ortKgFiyat > 0) && (kalem[y.id] || 0) > 0 ? 'Fiyatı yok: maliyete katılmaz. Alımını fiyatıyla girince hesaplanır.' : undefined} />

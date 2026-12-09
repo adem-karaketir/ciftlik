@@ -4,6 +4,7 @@
  * Uygulamadaki varsayılan süreler (21 gün döngü, 40. gün kontrol, 283 gün gebelik, 60 gün kuru dönem, 56 gün sütten kesme) ile tutarlıdır.
  */
 import { BESIN_TABLO, HEDEF } from '../domain/besin';
+import { ORNEK_RASYON, ornekBesin } from '../domain/ornekRasyon';
 
 export type BilgiKat = 'ureme' | 'buzagi' | 'saglik' | 'sut' | 'yem' | 'genel';
 /** Kategori fotoğrafları (public/foto/bb-*.webp; Pexels Lisansı, kaynaklar public/foto/KAYNAKLAR.md; Sürüm 3.68) */
@@ -470,6 +471,27 @@ export const BILGI: BilgiMakale[] = [
         'Mısır silajı enerji bakımından iyi, protein bakımından zayıftır; yanına yonca veya proteinli yem gerekir.',
         'Soya ve ayçiçeği küspesi protein kaynağıdır; az miktarda karıştırılır.',
         'Kendi yeminizin değerleri farklıysa yem kartına etiket değerlerini girin.',
+      ] },
+    ],
+  },
+  {
+    id: 'ornek-rasyonlar', kat: 'yem', baslik: 'Örnek rasyonlar',
+    ozet: 'Sağmal inek (silajlı, silajsız, yüksek verim), kuru inek, düve, besi tosunu, dana ve buzağı için yaygın yemlerle hazır başlangıç rasyonları.',
+    etiket: ['örnek rasyon', 'rasyon örneği', 'hazır rasyon', 'ne kadar yem', 'kaç kg', 'silajsız', 'besi rasyonu', 'düve rasyonu', 'kuru dönem rasyonu'],
+    sayfa: { to: '/yem', ad: 'Yem ve rasyon' },
+    bolumler: [
+      { baslik: 'Nasıl kullanılır?', maddeler: [
+        'Miktarlar bir hayvanın günlük yediği yem hâlindeki kg\'dır (baş başına). Ortalama besin değerleriyle hesaplanmış ve uygulamanın önerdiği aralıklara uyar.',
+        'Uygulamada: Yem → grubun rasyonunu düzenle → "Örnek rasyondan başla". Örnek sizin yemlerinize eşlenir; elinizde olmayan yem için benzeri kullanılır ya da eksik olarak söylenir.',
+        'Sonra "En ucuz dengeli rasyonu hesapla" ile kendi fiyatlarınıza göre en ucuz karşılığını da görebilirsiniz.',
+      ] },
+      ...ORNEK_RASYON.map((o) => { const b = ornekBesin(o); const n = (x: number, k = 1) => x.toLocaleString('tr-TR', { maximumFractionDigits: k });
+        return { baslik: o.ad, maddeler: [o.aciklama, `Baş başına: ${n(b.kmKg)} kg kuru madde, ${n(b.nelMJ, 0)} MJ enerji (${n(b.nelYog, 2)} MJ/kg KM), %${n(b.hpYuzde)} ham protein, kaba yem payı %${n(b.kabaPay * 100, 0)}.`],
+          tablo: { basliklar: ['Yem', 'kg / gün', 'Kuru madde'], satirlar: [...o.kalem.map((x) => [BESIN_TABLO[x.k].ad, n(x.kg), `${n((x.kg * BESIN_TABLO[x.k].km) / 100, 2)} kg`]), ['Toplam', n(o.kalem.reduce((t, x) => t + x.kg, 0)), `${n(b.kmKg, 2)} kg`]] } }; }),
+      { baslik: 'Unutmayın', uyari: true, maddeler: [
+        'Mineral karışımı, tuz (yalama taşı) ve temiz su her rasyonda ayrıca bulunur.',
+        'Yeminizin besin değeri tablodan farklı olabilir (özellikle silaj ve kuru ot); kesin rasyon için yem analizi ve zooteknist / veteriner görüşü alın.',
+        'Rasyon değişikliği 7–10 günde yavaş yavaş yapılır; kesif yem bir öğünde 3–3,5 kg\'ı geçmesin.',
       ] },
     ],
   },

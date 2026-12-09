@@ -19,6 +19,11 @@ await t('Yem yazıları: kuru madde ve enerji, grup ihtiyaç tablosu, yem değer
   await p.locator('.bb-tablo').nth(1).getByText('117 MJ').waitFor();await tasma();if(S)await p.screenshot({path:S+'/bilgi-ihtiyac.png',fullPage:true});
   await go('/bilgi/yem-degerleri');await p.locator('.bb-tablo').getByRole('rowheader',{name:'Mısır silajı'}).waitFor();await tasma();
   await go('/bilgi');const q=p.getByLabel('Bilgi bankasında ara');await q.fill('megajul');await p.getByText('Kuru madde, enerji ve protein nedir?').waitFor();await q.fill('')});
+await t('Örnek rasyonlar yazısı: 8 örnek, tablolar, arama (Sürüm 3.70)',async()=>{await go('/bilgi/ornek-rasyonlar');
+  await p.getByRole('heading',{name:'Örnek rasyonlar',level:1}).waitFor();if(await p.locator('.bb-tablo').count()!==8)throw new Error('tablo '+await p.locator('.bb-tablo').count());
+  await p.getByRole('heading',{name:'Sağmal inek – silajsız (20 kg süt)'}).waitFor();await p.locator('.bb-tablo').first().getByRole('rowheader',{name:'Toplam'}).waitFor();await tasma();
+  if(S)await p.screenshot({path:S+'/bilgi-ornek.png',fullPage:true});
+  await go('/bilgi');const q=p.getByLabel('Bilgi bankasında ara');await q.fill('hazır rasyon');await p.getByText('Örnek rasyonlar').first().waitFor();await q.fill('')});
 await t('Arama: eş anlamlı kelimeyle bulur (kolostrum, CMT), yoksa uyarı',async()=>{const q=p.getByLabel('Bilgi bankasında ara');await q.fill('kolostrum');await p.getByText('Ağız sütü (kolostrum)').waitFor();
   await q.fill('CMT');await p.getByText('Mastitis (meme iltihabı)').waitFor();await q.fill('zzqq');await p.getByText(/için yazı bulunamadı/).waitFor();await q.fill('')});
 await t('Yazı sayfası: bölümler, acil uyarı kutusu, veteriner notu, aynı konudaki diğer yazılar',async()=>{await p.getByText('Doğum belirtileri ve doğumda yapılacaklar').click();

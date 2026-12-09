@@ -1545,3 +1545,6 @@ button.ha-satir:hover{background:var(--surface-2)}
 .sm-h small{color:var(--text-2)}
 .optim .grow.statik{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .optim .grow.statik .g2{text-align:right;display:flex;flex-direction:column}
+.ornek-sec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.ornek-sec:hover{border-color:var(--primary)}
+.ornek-sec small{color:var(--text-2)}

@@ -100,4 +100,10 @@ await t('En ucuz dengeli rasyon (Sürüm 3.69): enerji hesabından açılır, sa
 await t('1 kg sütün yem maliyeti kartı (Sürüm 3.69): sürü ve sağmal maliyeti, süt fiyatı payı, son haftalar',async()=>{
   const k=p.locator('.card',{hasText:'1 kg sütün yem maliyeti'});await k.waitFor();await k.locator('.sm-buyuk').getByText(/₺/).waitFor();
   await k.getByText('Yalnız sağmal ineklerin yemi').waitFor();await k.getByText(/Süt fiyatının %\d+'i yeme gidiyor/).waitFor();await k.locator('.sm-h').first().waitFor()});
+await t('Örnek rasyondan başla (Sürüm 3.70): örnek kendi yemlerine eşlenir, benzeri/eksik söylenir, forma yazılır',async()=>{
+  await p.getByRole('button',{name:'Sağmal İnek rasyonunu düzenle'}).click();const d=p.getByRole('dialog');await d.getByRole('button',{name:'Örnek rasyondan başla'}).click();
+  await d.locator('.ornek-sec').nth(2).waitFor();await d.locator('.ornek-sec',{hasText:'silajsız'}).click();await d.getByText(/forma yazıldı/).waitFor();
+  const v=await d.locator('input').evaluateAll(a=>a.filter(x=>x.value).length);if(v<3)throw new Error('forma yazılan '+v);
+  await d.locator('.besin-canli').waitFor();const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('taşma '+w);
+  await d.getByRole('button',{name:'Örnekleri bilgi bankasında oku'}).click();await p.waitForURL(/ornek-rasyonlar/);await p.getByRole('heading',{name:'Örnek rasyonlar',level:1}).waitFor()});
 console.log(`${ok} geçti, ${fail} kaldı`, hatalar.length?'HATALAR: '+hatalar.join(' | '):'');await b.close()})();
