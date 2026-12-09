@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.66 • 8 Aralık 2026
+Sürüm 3.67 • 9 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.66'de değişenler (özet)
+## Sürüm 3 – 3.67'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -185,6 +185,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.65:** Tanıtım sitesi yayına alındı (Vercel projesi ciftlik-site); uygulama app.agrovia.com.tr adresine taşındı, Supabase giriş adresleri güncellendi; sitedeki düğmeler ve eski uygulama yolları yeni adrese yönlenir; www.agrovia.com.tr artık tanıtım sitesi.
 
 - **Sürüm 3.66:** Tanıtım sitesi yalnız gündüz (açık) renklerde; telefon gece modunda olsa da koyuya geçmez.
+
+- **Sürüm 3.67:** Marka adının değiştirilmesi değerlendiriliyor; aday isimler ve yapılacaklar 41.3 madde 6f'ye yazıldı.
 
 **Sürüm 2'de gelenler:**
 
@@ -3183,7 +3185,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.66 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.67 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3300,6 +3302,8 @@ Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 - **6d.** Marka: TÜRKPATENT araştırmasında (7 Aralık 2026) "agrovia" adı 9. ve 42. sınıflarda (yazılım, çevrimiçi yazılım hizmeti) kayıtlı değil; ancak tescilli **"agroviva"** (2024/025640; 29, 30, 31, 35, 42. sınıflar, 42'de tarımsal araştırma hizmetleri) markasının sahibi, 2025/149494 sayılı "agrovia" başvurusuna itiraz etmiş ve itiraz benzerlik/karıştırılma gerekçesiyle kısmen kabul edilmiş (31. sınıf düştü, 44. sınıf – tarım ve bahçecilik hizmetleri – tescil aşamasında). Öneri: bir marka vekilinin görüşü alınıp "Agrovia" için 9 ve 42. sınıflarda (gerekirse 35) kelime + logo başvurusu yapılması; vekil riski yüksek bulursa ad, henüz müşteri yokken değiştirilir. Karar işletme sahibinde.
 
 - **6e.** Yönetim paneli için sonraki adımlar (Sürüm 3.64'ten): telefona bildirim (web push; kullanıcı izni gerekir, iPhone'da yalnız ana ekrana eklenmiş uygulamada çalışır), duyuruyu e-postayla da gönderme (destek@agrovia.com.tr kurulunca), yanına çalışan alınırsa yönetim panelini ayrı adrese (yonetim.agrovia.com.tr) taşıyıp destek/muhasebe gibi ayrı yetkiler. Hazır istatistik/bildirim servisleri (Google Analytics, OneSignal vb.) kişisel veriyi üçüncü tarafa aktaracağı için şimdilik kullanılmıyor (KVKK).
+
+- **6f.** **Marka adının değiştirilmesi değerlendiriliyor (karar bekliyor, 9 Aralık 2026).** İşletme sahibi "Agrovia" adının yurtdışındaki benzer .com markalar ve tescilli "agroviva" nedeniyle sorun çıkarabileceğinden çekiniyor. İstenen: İngilizce, işi çağrıştıran, kolay söylenen, premium bir isim; .com ve .com.tr adresi boş, TÜRKPATENT'te başvurusu olmayan. 9 Aralık 2026 itibarıyla .com ve .com.tr adresi boş görünen ve internette şirket/ürün adı olarak rastlanmayan adaylar: **Herdcrest** (öneri), **Herdvale** (Kapadokya vadileriyle bağ), Herdelia, Herdavia, Herdenza, Herdaura, Herdgrove, Dairova, Grazelia, Herdolia, Pasturex, Bovinyx, Herdantis, Vaccora. Marka veritabanı (TÜRKPATENT / TMview) otomatik sorgulanamadı; seçilen isim için marka vekiline 9, 42 ve 31. sınıflarda benzerlik araştırması yaptırılacak, adresler işletme sahibi tarafından satın alınacak. İsim kesinleşince: logo, uygulama ve site metinleri, alan adları (Vercel, Supabase yönlendirmeleri), e-posta adresi ve bu belge yeni ada göre güncellenir; agrovia.com.tr adresleri yeni adrese yönlendirilir.
 
 - **6b.** TÜRKVET / e-Devlet: doğrudan bağlantı şu an yok (açık API yok; e-Devlet şifresi istenmez). Sürüm 3.54'te Hayvan ekle'de yarı otomatik "e-Devlet'ten doldur", Sürüm 3.56'da işletme sahibinin kararıyla sunucudan otomatik e-Devlet sorgusu (/api/kupe) yapıldı. Kalan: e-Devlet "Üzerime kayıtlı hayvanlar" listesinden toplu aktarım ve ileride Bakanlıkla protokol başvurusu. 7 Aralık 2026: işletme sahibine "e-Devlet ile giriş yap" düğmesiyle listeyi doğrudan çekmenin şu an mümkün olmadığı anlatıldı (e-Devlet Kapısı kimlik doğrulaması özel uygulamalara kolay verilmez ve yalnız kimliği doğrular; hayvan verisi TÜRKVET'te, Bakanlık izni gerekir; e-Devlet şifresi istenmez). Önerilen yol: listenin ekran görüntüsü veya kopyala–yapıştır ile küpe numaralarının alınıp her birinin /api/kupe ile otomatik sorgulanması; işletme sahibinin kararı bekleniyor. 7 Aralık 2026'da işletme sahibi otomatik küpe sorgusunu canlı sitede denedi, çalışıyor.
 
@@ -3572,9 +3576,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.66 KAPSAM KORUMA KURALI
+# SÜRÜM 3.67 KAPSAM KORUMA KURALI
 
-Sürüm 3.66, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.66 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.67, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.67 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
