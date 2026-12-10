@@ -5,8 +5,10 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 let n=0;
-await t('Zilde hatırlatma sayısı, panelde bağlantı',async()=>{const z=p.getByRole('button',{name:/^Hatırlatmalar: \d+$/});await z.waitFor();n=+(await z.getAttribute('aria-label')).split(': ')[1];if(n<3)throw new Error('az hatırlatma '+n);
-  await p.locator('.card',{hasText:'Bugünkü işlerim'}).getByRole('button',{name:new RegExp(n+' otomatik hatırlatma')}).waitFor()});
+await t('Zilde hatırlatma sayısı, panelde bağlantı',async()=>{const z=p.getByRole('button',{name:/^Hatırlatmalar: \d+/});await z.waitFor();const l=await z.getAttribute('aria-label');n=+l.match(/: (\d+)/)[1];if(n<3)throw new Error('az hatırlatma '+n);
+  // Sürüm 3.71: zilde yalnız acil sayısı; panelde "Bugün" kartı
+  const acil=+(l.match(/(\d+) acil/)||[0,0])[1];const rozet=(await z.locator('.count').innerText()).trim();if(acil&&rozet!==String(acil))throw new Error('zil '+rozet+' / acil '+acil);
+  await p.locator('.bugun-kart').getByRole('button',{name:/^Tümü \(\d+\)$/}).waitFor()});
 await t('Zile dokununca Görevler ve hatırlatma listesi',async()=>{await p.getByRole('button',{name:/^Hatırlatmalar/}).click();await p.waitForURL('**/gorevler');
   const k=p.locator('.card',{hasText:'Otomatik hatırlatmalar'});await k.getByText('Doğuma hazırlık: TR34 0003 (Papatya)').waitFor();await k.getByText(/Yem siparişi ver/).waitFor();await k.screenshot({path:S+'/h-liste.png'})});
 await t('Hatırlatmayı görev olarak ver → listeden kalkar',async()=>{await p.getByRole('button',{name:'Doğuma hazırlık: TR34 0003 (Papatya): görev olarak ver'}).click();const d=p.getByRole('dialog');

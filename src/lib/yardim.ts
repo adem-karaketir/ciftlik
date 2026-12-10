@@ -197,7 +197,7 @@ export const rehberYazim = (adim: number, yapilan: string[]) => `adim:${adim};${
 export interface YardimKonu { id: string; yol: string; baslik: string; ozet: string; nasil: { soru: string; adimlar: string[] }[] }
 export const YARDIM: YardimKonu[] = [
   { id: 'panel', yol: '/', baslik: 'Ana panel', ozet: 'Bakiye, süt, hava durumu, grafikler ve günün işleri.', nasil: [
-    { soru: 'Panelin düzenini nasıl değiştiririm?', adimlar: ['Bilgisayarda panelin altındaki "Paneli düzenle"ye basın.', 'Kartları sürükleyin veya oklarla taşıyın; göz simgesiyle gizleyin.', '"Kaydet"e basın. Telefonda kartlar alt alta durur.'] },
+    { soru: 'Panelin düzenini nasıl değiştiririm?', adimlar: ['Panelin en altındaki "Paneli düzenle"ye basın.', 'Kartları ▲ ▼ ile sıralayın (bilgisayarda sürükleyebilir, sola/sağa da taşıyabilirsiniz); istemediğiniz kartı ✕ ile kaldırın.', 'En alttaki "Kart ekle" listesinden istediğiniz kartı (ör. Hava durumu, Hızlı işlem düğmeleri) ekleyin; karşılamanın hemen altına gelir.', '"Kaydet"e basın. Telefon ve bilgisayar düzeni ayrı saklanır.'] },
     { soru: 'Yem grafiğini nasıl görürüm?', adimlar: ['Süt grafiğini parmağınızla sola kaydırın veya altındaki oka basın.', 'Aylık (haftalık alım) veya Yıllık (12 ay) seçin.'] },
   ] },
   { id: 'sut', yol: '/sut', baslik: 'Süt', ozet: 'Günlük süt, tank ve kooperatife teslimat.', nasil: [

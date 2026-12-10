@@ -27,7 +27,7 @@ await t('Görev atama kapatılınca yalnız hatırlatmalar',async()=>{await ayar
   if(await p.getByText('İş bitince fotoğraf').count())throw new Error('alt ayar görünüyor');
   await menu('Hatırlatmalar');await p.getByRole('heading',{name:'Hatırlatmalar',exact:true}).waitFor();
   if(await p.getByRole('button',{name:'Görev ver'}).count())throw new Error('görev ver görünüyor');await p.screenshot({path:S+'/a-kapali.png'});
-  await p.getByRole('link',{name:'Ana Panel'}).click();await p.locator('.card',{hasText:'Hatırlatmalar'}).getByRole('button',{name:/otomatik hatırlatma/}).waitFor();
+  await p.getByRole('link',{name:'Ana Panel'}).click();const bk=p.locator('.bugun-kart');await bk.locator('.bg-satir').first().waitFor();if(await bk.getByText('Veterineri ara').count())throw new Error('görev görünüyor');
   if(await p.getByText('Bugünkü işlerim').count())throw new Error('bugünkü işlerim görünüyor')});
 await t('Süt takip yöntemi işletme ayarı olarak değişir',async()=>{await ayarlar();await p.getByRole('button',{name:/Hayvan bazlı takip/}).click();await p.getByRole('button',{name:'Değişikliği onayla'}).click();
   await p.getByText('Hayvan bazlı takip seçildi').waitFor();if(await p.getByRole('button',{name:/Hayvan bazlı takip/}).getAttribute('aria-pressed')!=='true')throw new Error('seçilmedi');

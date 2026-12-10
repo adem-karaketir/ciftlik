@@ -39,6 +39,15 @@ export function AppShell() {
   const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
   const { veri } = useVeri();
   const hat = useHatirlatmalar();
+  // Sürüm 3.71: zilde yalnız acil işler sayılır (sürekli kırmızı sayı göz alıştırır); acil yoksa küçük nokta
+  const acilSay = hat.filter((h) => h.oncelik === 'acil').length;
+  const [cevrimici, setCevrimici] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
+  useEffect(() => {
+    const a = () => setCevrimici(true), k = () => setCevrimici(false);
+    window.addEventListener('online', a); window.addEventListener('offline', k);
+    return () => { window.removeEventListener('online', a); window.removeEventListener('offline', k); };
+  }, []);
+  const demoEtiket = demoMode || veri.hayvanlar.some((a) => a.isDemo);
   const benFoto = veri.uyeler.find((u) => u.id === veri.benId)?.foto;
   // Çevrimiçi sinyali: uygulama ekrandayken 2 dakikada bir (Sürüm 3.14; SQL eki yoksa sessizce geçilir)
   useEffect(() => {
@@ -67,12 +76,13 @@ export function AppShell() {
           <div className="farm-logo brand"><img src={MARKA.amblem} alt={MARKA.ad} width={40} height={40} /></div>
           <div style={{ minWidth: 0 }}>
             <div className="farm-name">{isletmeAdi}</div>
-            <div className="farm-sub"><span className="dot-online" aria-hidden />Çevrimiçi{(demoMode || veri.hayvanlar.some((a) => a.isDemo)) && <> • <span className="demo-tag">{demoMode ? 'Deneme modu' : 'Örnek veriler'}</span></>}</div>
+            {(!cevrimici || demoEtiket) && <div className="farm-sub">{!cevrimici && <span className="cevrimdisi"><span className="dot-online kapali" aria-hidden />Çevrimdışı</span>}{demoEtiket && <span className="demo-tag">{demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>}
           </div>
         </div>
         <button className="icon-btn" aria-label="Bu sayfanın yardımı" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
         <button className="icon-btn" aria-label="Hayvan ara" onClick={() => { setQ(''); setSecim(null); setAra(true); }}><Search aria-hidden /></button>
-        <button className="icon-btn" aria-label={hat.length ? `Hatırlatmalar: ${hat.length}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />{hat.length > 0 && <span className="count" aria-hidden>{hat.length > 99 ? '99+' : hat.length}</span>}</button>
+        <button className="icon-btn" aria-label={hat.length ? `Hatırlatmalar: ${hat.length}${acilSay ? `, ${acilSay} acil` : ''}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />
+          {acilSay > 0 ? <span className="count" aria-hidden>{acilSay > 99 ? '99+' : acilSay}</span> : hat.length > 0 && <span className="count nokta" aria-hidden />}</button>
         <button className={`icon-btn${benFoto ? ' avatar-btn' : ''}`} aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}>{benFoto ? <Avatar ad="" foto={benFoto} boyut={40} /> : <CircleUser aria-hidden />}</button>
       </header>
       <main id="main"><DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>

@@ -4,7 +4,8 @@ import type { KartId } from '../domain/panelDuzen';
 import { useNavigate } from 'react-router-dom';
 import { BugunkuIsler } from './Gorevler';
 import { HavaKarti } from '../components/HavaKarti';
-import { Activity, ChartPie, FileText, Handshake, Heart, Milk, Scale, Tag, Wheat, ChevronRight, ChevronLeft } from 'lucide-react';
+import { BugunKarti } from '../components/BugunKarti';
+import { Activity, ChartPie, FileText, Heart, Milk, Scale, Tag, Wheat, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import type { SutGun } from '../domain/types';
 import { addDays, ayAd, cap, fmtD, fmtDs, isoD, nf, today, tlSigned } from '../lib/format';
@@ -92,7 +93,7 @@ export function Panel() {
   const ys = useMemo(() => yemAlimSerisi(alimL, yDonem, today()), [alimL, yDonem]);
   const finansGorur = veri.isletme.rol !== 'personel';
   const koop = veri.koop;
-  const bal = bakiye(koop), buAy = koopAy(koop, T), gecen = koopAy(koop, new Date(T.getFullYear(), T.getMonth() - 1, 1));
+  const bal = bakiye(koop), gecen = koopAy(koop, new Date(T.getFullYear(), T.getMonth() - 1, 1));
   const dun = veri.sut[isoD(addDays(T, -1))];
   const aktif = veri.hayvanlar.filter((a) => a.yasam === 'Aktif');
   const s = useMemo(() => sutSerisi(veri.sut, donem), [veri.sut, donem]);
@@ -107,7 +108,12 @@ export function Panel() {
   );
   const h = new Date().getHours();
 
-  const ust = <div className="hero-top"><div><div className="hero-gr">{h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'}</div><div className="hero-date">{fmtD(T)}</div></div><span className="hero-pill"><Handshake aria-hidden />Kooperatif</span></div>;
+  const ust = <div className="hero-top"><div><div className="hero-gr">{h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'}</div><div className="hero-date">{cap(T.toLocaleDateString('tr-TR', { weekday: 'long' }))}, {fmtD(T)}</div></div></div>;
+  const onceki = veri.sut[isoD(addDays(T, -2))];
+  const sutDeg = dun && onceki && onceki.total > 0 ? ((dun.total - onceki.total) / onceki.total) * 100 : null;
+  /** Dar kutu için kısa tutar: ₺94.278 → "₺94,3" + "bin" (tam tutar Finans'ta) */
+  const kisaTl = (n: number): [string, string] => { const a = Math.abs(n), i = n < 0 ? '−₺' : '₺';
+    return a >= 1e6 ? [i + nf(a / 1e6, 1), 'milyon'] : a >= 1e5 ? [i + nf(a / 1e3), 'bin'] : a >= 1e4 ? [i + nf(a / 1e3, 1), 'bin'] : [i + nf(a), '']; };
 
   const rakamlar = (
       <Card title="Güncel rakamlar" icon={Activity} className="rakamlar">
@@ -180,19 +186,17 @@ export function Panel() {
 
   const kartlar: Record<KartId, ReactNode> = {
     karsilama: (
-      <section className="hero">
+      <section className="hero hero-kisa" aria-label="Karşılama ve ana rakamlar">
         {ust}
-        <div>
-          {finansGorur ? <>
-          <div className="hero-lbl">Kooperatif cari bakiye</div>
-          <div className="hero-bal num">{bal >= 0 ? '+' : '−'}₺{nf(Math.abs(bal), 2)}</div>
-          <div className="hero-lbl">{bal >= 0 ? 'Kooperatiften alacaklısınız' : 'Kooperatife borçlusunuz'} • {cap(T.toLocaleDateString('tr-TR', { month: 'long' }))} devreden ₺{nf(buAy.dev)}</div>
-          </> : <div className="hero-lbl">{veri.isletme.ad}</div>}
-        </div>
         <div className="hero-stats">
-          <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className="num">{dun ? nf(dun.total) + ' L' : 'Girilmedi'}</b></button>
-          <button onClick={() => nav('/sut')}><span>Tank</span><b className="num">{nf(veri.tank.litre)} L</b></button>
-          <button onClick={() => nav('/hayvanlar')}><span>Aktif hayvan</span><b className="num">{aktif.length}</b></button>
+          <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className="num">{dun ? nf(dun.total) + ' L' : 'Girilmedi'}</b>
+            {sutDeg != null && <em className="num">{sutDeg >= 0 ? '▲' : '▼'} %{nf(Math.abs(sutDeg), 0)}</em>}</button>
+          <button onClick={() => nav('/sut')}><span>Tank</span><b className="num">{nf(Math.max(0, veri.tank.litre))} L</b>
+            {veri.tank.kapasite > 0 && <em className="num">%{nf(Math.min(100, (Math.max(0, veri.tank.litre) / veri.tank.kapasite) * 100))} dolu</em>}</button>
+          {finansGorur
+            ? <button onClick={() => nav('/finans')} aria-label={`Kooperatif cari bakiye: ${bal >= 0 ? 'alacak' : 'borç'} ₺${nf(Math.abs(bal), 2)}`}><span>Kooperatif</span><b className="num">{kisaTl(bal)[0]}</b>
+                <em>{[kisaTl(bal)[1], bal >= 0 ? 'alacak' : 'borç'].filter(Boolean).join(' • ')}</em></button>
+            : <button onClick={() => nav('/hayvanlar')}><span>Aktif hayvan</span><b className="num">{aktif.length}</b></button>}
         </div>
       </section>
     ),
@@ -204,6 +208,7 @@ export function Panel() {
         <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>
       </nav>
     ),
+    bugun: <BugunKarti />,
     isler: <BugunkuIsler />,
     hava: <HavaKarti />,
     rakamlar,
