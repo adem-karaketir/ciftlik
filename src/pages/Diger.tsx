@@ -4,7 +4,7 @@ import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 
 const MENU: [string, string, string, LucideIcon, string, string | null][] = [
-  ['koop', 'Kooperatif karnesi ve ekstre', 'Aylık karne, devir zinciri, ekstre', Handshake, '', null],
+  ['koop', 'Kooperatif karnesi', 'Aylık karne, devir zinciri, ekstre', Handshake, '', null],
   ['fiyat', 'Fiyat listesi', 'Süt ₺/kg • yemler ₺/torba • dana karkas ₺/kg', Tag, 'earth', null],
   ['soy', 'Soy ağacı', 'Anne, baba, büyükanne-büyükbaba, yavrular', Network, '', null],
   ['ureme', 'Üreme ve doğum', 'Kızgınlık, tohumlama, gebelik, buzağı', Heart, '', null],
@@ -21,24 +21,41 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['yonetim', 'Yönetim paneli', 'Özet, işletmeler, abonelikler, duyurular (yalnız siz)', Store, 'info', null],
 ];
 
+/** Menü grupları (3.72): uzun liste yerine dört başlık; simgeler eskisi gibi renkli. */
+const GRUPLAR: [string, string[]][] = [
+  ['Hayvan', ['ureme', 'saglik', 'soy', 'besi']],
+  ['Yem ve fiyat', ['yem', 'fiyat']],
+  ['Finans ve rapor', ['koop', 'rapor']],
+  ['İşletme', ['gorevler', 'bilgi', 'islem-gecmisi', 'ayarlar', 'abonelik', 'yardim', 'yonetim']],
+];
+
 export function Diger() {
   const nav = useNavigate();
   const { toast } = useApp();
   const { veri: { isletme: { rol, ayar: { gorev, besi } }, abonelik } } = useVeri();
+  const gorunur = MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici))
+    .map((m): typeof m => (m[0] === 'gorevler' && !gorev ? ['gorevler', 'Hatırlatmalar', 'Doğum, gebelik kontrolü, sütten kesme, yem siparişi', BellRing, '', null] : m));
   return (
     <>
       <div className="page-title"><h1>Diğer</h1></div>
-      <nav className="menu" aria-label="Diğer modüller">
-        {MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici))
-          .map((m): typeof m => (m[0] === 'gorevler' && !gorev ? ['gorevler', 'Hatırlatmalar', 'Doğum, gebelik kontrolü, sütten kesme, yem siparişi', BellRing, '', null] : m))
-          .map(([k, t, s, I, c, asama]) => (
-          <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav(k === 'koop' ? '/finans' : '/' + k))}>
-            <span className={`mi ${c}`}><I aria-hidden /></span>
-            <span><span className="mt">{t}</span><br /><span className="ms2">{s}{asama ? ` • ${asama}` : ''}</span></span>
-            <ChevronRight aria-hidden />
-          </button>
-        ))}
-      </nav>
+      {GRUPLAR.map(([ad, ks]) => {
+        const L = ks.map((k) => gorunur.find((m) => m[0] === k)).filter((m): m is (typeof gorunur)[number] => !!m);
+        if (!L.length) return null;
+        return (
+          <section key={ad} className="menu-grp" aria-label={ad}>
+            <h2>{ad}</h2>
+            <nav className="menu" aria-label={ad}>
+              {L.map(([k, t, , I, c, asama]) => (
+                <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav(k === 'koop' ? '/finans' : '/' + k))}>
+                  <span className={`mi ${c}`}><I aria-hidden /></span>
+                  <span className="mt">{t}</span>
+                  <ChevronRight aria-hidden />
+                </button>
+              ))}
+            </nav>
+          </section>
+        );
+      })}
     </>
   );
 }

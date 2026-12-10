@@ -189,7 +189,7 @@ export function Panel() {
       <section className="hero hero-kisa" aria-label="Karşılama ve ana rakamlar">
         {ust}
         <div className="hero-stats">
-          <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className="num">{dun ? nf(dun.total) + ' L' : 'Girilmedi'}</b>
+          <button onClick={() => nav('/sut')}><span>Dünkü süt</span><b className={dun ? 'num' : 'hs-bos'}>{dun ? nf(dun.total) + ' L' : 'Girilmedi'}</b>
             {sutDeg != null && <em className="num">{sutDeg >= 0 ? '▲' : '▼'} %{nf(Math.abs(sutDeg), 0)}</em>}</button>
           <button onClick={() => nav('/sut')}><span>Tank</span><b className="num">{nf(Math.max(0, veri.tank.litre))} L</b>
             {veri.tank.kapasite > 0 && <em className="num">%{nf(Math.min(100, (Math.max(0, veri.tank.litre) / veri.tank.kapasite) * 100))} dolu</em>}</button>
