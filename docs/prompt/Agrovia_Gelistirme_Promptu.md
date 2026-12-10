@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.73 • 10 Aralık 2026
+Sürüm 3.74 • 10 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.73'de değişenler (özet)
+## Sürüm 3 – 3.74'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -201,6 +201,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.72:** "Paneli düzenle" düğmesi işletme sahibinin isteğiyle yine panelin sağ üstünde; "Kart ekle" listesi düzenlemede en altta.
 
 - **Sürüm 3.73:** Diğer menüsü dört başlıkta (Hayvan, Yem ve fiyat, Finans ve rapor, İşletme), renkli simgeler korundu; "Girilmedi" yazısı telefonda sığacak boyda.
+
+- **Sürüm 3.74:** "İyi günler"in sağında küçük kooperatif kutusu (tam tutar, alacaklı/borçlu); alttaki üçüncü kutu Hayvan sayısı.
 
 **Sürüm 2'de gelenler:**
 
@@ -837,6 +839,8 @@ Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsi
 > **Sürüm 3.72 – uygulamada yapılan (canlı sitede çalışıyor):** **"Paneli düzenle" düğmesi yine panelin sağ üstünde** (işletme sahibinin isteği: "paneli düzenle eski yerinde olsun"). Sürüm 3.71'de panelin en altına taşınan düğme, eskisi gibi karşılama kartının üstünde, sağda küçük düğme olarak durur. Düzenleme açıkken "Kart ekle" listesi yine panelin en altında görünür. Yardım metni güncellendi. Veritabanı değişikliği yok.
 >
 > **Sürüm 3.73 – uygulamada yapılan (canlı sitede çalışıyor):** **Gruplu "Diğer" menüsü ve "Girilmedi" yazısı** (işletme sahibinin isteği). (1) Diğer menüsü uzun tek liste yerine dört başlık altında: **Hayvan** (Üreme ve doğum, Aşı ve ilaç, Soy ağacı, Besi), **Yem ve fiyat** (Yem ve rasyon, Fiyat listesi), **Finans ve rapor** (Kooperatif karnesi, Raporlar), **İşletme** (Görevler / Hatırlatmalar, Bilgi bankası, İşlem geçmişi, Ayarlar, Abonelik, Yardım ve rehber, Yönetim paneli). Satırlar tek satır ve kısa; alt açıklamalar kalktı. **Simgeler eskisi gibi renkli kutularda kalır** (işletme sahibi tek renkli simgeleri istemedi). Rol ve takip modu kuralları aynı (İşlem geçmişi yalnız sahip, Besi açıksa, Abonelik personelde yok, Yönetim paneli yalnız platform yöneticisi); boş kalan başlık gösterilmez. (2) Ana paneldeki "Dünkü süt" kutusunda süt girilmemişse çıkan "Girilmedi" yazısı dar telefonda da sığacak şekilde biraz küçültüldü. Veritabanı değişikliği yok.
+>
+> **Sürüm 3.74 – uygulamada yapılan (canlı sitede çalışıyor):** **Karşılama kartında küçük kooperatif kutusu** (işletme sahibinin isteği: "iyi günlerin yanında eskisi gibi finansı yazabilirsin, küçük olsun ama anlaşılır olsun"; önizleme onaylandı). Selamlama ve tarihin sağında küçük kutu: "Kooperatif", tam tutar (ör. ₺106.755) ve altında "alacaklısınız" / "borçlusunuz"; dokununca Finans açılır. Personel bu kutuyu görmez. Bu yüzden alttaki üç kutunun üçüncüsü artık herkes için **Hayvan** (aktif hayvan sayısı) oldu; 3.71'deki kısaltılmış "₺107 bin" kooperatif kutusu kalktı. Veritabanı değişikliği yok.
 
 # 7. HAYVAN KAYITLARI
 
@@ -3213,7 +3217,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.73 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.74 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3606,9 +3610,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.73 KAPSAM KORUMA KURALI
+# SÜRÜM 3.74 KAPSAM KORUMA KURALI
 
-Sürüm 3.73, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.73 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.74, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.74 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
