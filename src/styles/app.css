@@ -1577,9 +1577,6 @@ button.ha-satir:hover{background:var(--surface-2)}
 .bg-gir{pointer-events:none;min-height:34px;padding:0 14px}
 .bg-bos{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--ok);font-weight:600}
 .bg-bos svg{width:20px;height:20px}
-.pd-ac{justify-content:center;margin:4px 0 8px}
-.pd-ac .btn{min-height:48px;font-size:15px;color:var(--text-2);gap:8px}
-.pd-ac .btn small{font-weight:500;opacity:.8}
 .pk .pk-ic{max-height:170px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .pk-dug .pk-kaldir{color:var(--danger)}
 .pd-ekle{background:var(--surface);border:2px dashed var(--line-strong);border-radius:20px;padding:14px 16px}

@@ -101,7 +101,9 @@ export function PanelDuzeni({ kartlar, tur, kullanici }: { kartlar: Record<KartI
         <button className="btn sm primary" onClick={bitir} disabled={kaydediliyor}><Check aria-hidden />{kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </span>
     </div>
-  ) : null;
+  ) : (
+    <div className="pd-ac"><button className="btn sm ghost" onClick={() => setTaslak({ tur, d: kayitli })}><LayoutGrid aria-hidden />Paneli düzenle</button></div>
+  );
   const alt = duzenleme ? (
     <section className="pd-ekle" aria-label="Kart ekle">
       <h2><Plus aria-hidden />Kart ekle</h2>
@@ -111,9 +113,7 @@ export function PanelDuzeni({ kartlar, tur, kullanici }: { kartlar: Record<KartI
         </button>))}</div>
         : <p className="muted">Bütün kartlar panelde. Bir kartı kaldırırsanız burada görünür.</p>}
     </section>
-  ) : (
-    <div className="pd-ac"><button className="btn ghost" onClick={() => setTaslak({ tur, d: kayitli })}><LayoutGrid aria-hidden />Paneli düzenle<small>kart ekle, kaldır, sırala</small></button></div>
-  );
+  ) : null;
 
   if (!masa) { const L = duzenleme ? gorunen(kolonlar[0]) : kolonlar[0]; return <>{arac}{L.map((id, i) => kart(id, 0, i, L.length))}{alt}</>; }
 

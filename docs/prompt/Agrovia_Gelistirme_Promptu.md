@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.71 • 10 Aralık 2026
+Sürüm 3.72 • 10 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.71'de değişenler (özet)
+## Sürüm 3 – 3.72'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -196,7 +196,9 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 3.70:** Bilgi bankasında "Örnek rasyonlar" (8 grup örneği, tablolarıyla); rasyon formunda "Örnek rasyondan başla" (kendi yemlerinize eşlenir, benzeri veya eksik söylenir).
 
-- **Sürüm 3.71:** Sade ana panel: kısa karşılama kartı, yeni "Bugün yapılacaklar" kartı, Paneli düzenle ile kart ekle / kaldır / sırala (düğme en altta), zilde yalnız acil sayısı, "Çevrimiçi" yazısı yalnız bağlantı kesilince.
+- **Sürüm 3.71:** Sade ana panel: kısa karşılama kartı, yeni "Bugün yapılacaklar" kartı, Paneli düzenle ile kart ekle / kaldır / sırala (düğme 3.72'den beri yine sağ üstte), zilde yalnız acil sayısı, "Çevrimiçi" yazısı yalnız bağlantı kesilince.
+
+- **Sürüm 3.72:** "Paneli düzenle" düğmesi işletme sahibinin isteğiyle yine panelin sağ üstünde; "Kart ekle" listesi düzenlemede en altta.
 
 **Sürüm 2'de gelenler:**
 
@@ -829,6 +831,8 @@ Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsi
 > **Sürüm 3.49 – uygulamada yapılan (canlı sitede çalışıyor):** **Hava kartının altındaki "Veri: Open-Meteo • Fotoğraf: Pexels" yazısı tüm temalarda kaldırıldı** (işletme sahibinin isteği; daha önce yalnız Panorama düzeninde gizlenmişti, Yeşil Vadi gibi varsayılan düzende görünmeye devam ediyordu). Kartın altında artık yalnız konum adı (köy, ilçe, il) yazar. Open-Meteo verisinin (CC BY 4.0) ve Pexels fotoğraflarının kaynak bilgisi Aydınlatma Metni'nde (/kvkk) durmaya devam eder.
 >
 > **Sürüm 3.71 – uygulamada yapılan (canlı sitede çalışıyor):** **Sade ana panel, "Bugün yapılacaklar" kartı ve kart ekle / kaldır** (işletme sahibinin isteği: "arayüz olabildiğince basit, kullanışlı ve premium olsun"; önce/sonra önizlemesinden sonra 1. adım onaylandı; hava durumu kalacak, kartlar widget gibi eklenip sıralanabilecek). (1) **Karşılama kartı kısaldı:** selamlama ve gün adıyla tarih, altında üç kutu: dünkü süt (önceki güne göre % değişim), tank (doluluk %), kooperatif bakiyesi (kısa gösterim, ör. "₺107 bin • alacak"; tam tutar Finans'ta; personelde aktif hayvan sayısı). Büyük bakiye satırı kalktı. (2) Yeni **"Bugün yapılacaklar"** kartı karşılamanın hemen altında: bugünün sütü girilmediyse "Gir" düğmesiyle satır, bugünkü ve geciken görevler (yalnız kişinin kendi / herkese açık görevleri), otomatik hatırlatmalar; acil olanlar üstte ve kırmızı, "N acil iş var" özeti, en çok 5 satır, "Tümü (N)" Görevler'e götürür; boşsa "Bugün için bekleyen iş yok". (3) **Paneli düzenle** düğmesi panelin en altına taşındı ("kart ekle, kaldır, sırala"). Düzenlemede her kartta ▲ ▼ (bilgisayarda ◀ ▶ ve sürükleme) ve **✕ Kaldır**; kaldırılan kartlar en alttaki **"Kart ekle"** listesinde açıklamasıyla durur, "+" ile eklenen kart karşılamanın hemen altına gelir. Düzenlemede kart içerikleri kısaltılmış önizleme olarak görünür. (4) Sade ilk ekran için **Hızlı işlem düğmeleri** satırı (aynı işler "+" düğmesinde) ve eski **Bugünkü işler / hatırlatmalar** kartı varsayılan olarak kaldırılmış gelir; "Kart ekle"den geri eklenebilir. Daha önce düzen kaydetmiş kullanıcıda bunlar yerinde kalır, yalnız "Bugün" kartı karşılamanın altına eklenir. Hava durumu kartı yerinde kalır. (5) **Üst bant:** "Çevrimiçi" yazısı kalktı, yalnız internet kesilince kırmızı "Çevrimdışı" görünür; zildeki sayı yalnız **acil** hatırlatmaları sayar (acil yoksa küçük nokta). Veritabanı değişikliği yok. Testler: src/domain/panelDuzen.test.ts (4), tests/e2e/paneldz.js (9), hatirlatma.js, gorev.js, ayar.js güncellendi.
+>
+> **Sürüm 3.72 – uygulamada yapılan (canlı sitede çalışıyor):** **"Paneli düzenle" düğmesi yine panelin sağ üstünde** (işletme sahibinin isteği: "paneli düzenle eski yerinde olsun"). Sürüm 3.71'de panelin en altına taşınan düğme, eskisi gibi karşılama kartının üstünde, sağda küçük düğme olarak durur. Düzenleme açıkken "Kart ekle" listesi yine panelin en altında görünür. Yardım metni güncellendi. Veritabanı değişikliği yok.
 
 # 7. HAYVAN KAYITLARI
 
@@ -3205,7 +3209,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.71 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.72 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3598,9 +3602,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.71 KAPSAM KORUMA KURALI
+# SÜRÜM 3.72 KAPSAM KORUMA KURALI
 
-Sürüm 3.71, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.71 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.72, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.72 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # ÜRÜNÜN BAŞARI TANIMI
 
