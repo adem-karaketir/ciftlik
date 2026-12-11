@@ -28,7 +28,7 @@ export function KooperatifimKart() {
   const baglan = async () => {
     setBekle(true); const r = await koopBaglan(kod, demo); setBekle(false);
     if (r.hata) return setHata(r.hata);
-    setKod(''); toast(`${r.kooperatif ?? 'Kooperatif'}e bağlandınız. Kooperatifin girdiği süt Süt sayfasında görünür.`);
+    setKod(''); toast(`Kooperatife bağlandınız: ${r.kooperatif ?? ''}. Kooperatifin girdiği süt Süt sayfasında görünür.`);
   };
   return (
     <Card title="Kooperatifim" icon={Building2}>
