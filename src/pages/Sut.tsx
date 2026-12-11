@@ -15,6 +15,7 @@ import { Card, EmptyState, Note, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
 import type { Teslimat } from '../domain/types';
+import { KoopGelenSutKart } from '../components/Kooperatifim';
 
 /** Litre: tamsa ondalıksız, değilse 1 ondalık (242,5 L) */
 const L1 = (n: number) => nf(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 : 1);
@@ -103,6 +104,7 @@ export function Sut() {
       <Card title="Teslimatlar" icon={Truck} className="mob-2">
         <TeslimatListesi setSilinecek={setSilinecek} />
       </Card>
+      <KoopGelenSutKart />
       </div>
 
       <div className="kolon">

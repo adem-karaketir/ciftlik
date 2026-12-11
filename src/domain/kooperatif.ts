@@ -130,3 +130,28 @@ export function aylikHesap(uyeler: KoopUye[], sut: KoopSut[], ay: Date, fiyat?: 
   const kg = Math.round(satirlar.reduce((t, s) => t + s.kg, 0) * 10) / 10;
   return { satirlar, kg, tutar: f == null ? null : r2(satirlar.reduce((t, s) => t + (s.tutar ?? 0), 0)), gun: gunler.size, uyeSay: satirlar.filter((s) => s.kg > 0).length };
 }
+
+// ---------------- Çiftçi tarafı (Sürüm 3.77) ----------------
+/** Çiftçinin bağlı olduğu kooperatif üyeliği */
+export interface KoopUyelik { uyeId: string; kooperatif: string; il: string; ilce: string; uyeNo: string; ad: string }
+/** Kooperatifin bu çiftlik için girdiği günlük süt; fiyat: o ayın kooperatif fiyatı (girilmediyse yok) */
+export interface KoopGelen { tarih: string; kg: number; fiyat?: number }
+/**
+ * Kooperatifin kaydettiği günlerden çiftçinin karnesinde (süt teslimatlarında) henüz olmayanlar.
+ * Aynı gün için çiftçi zaten teslimat girdiyse o gün atlanır (çift kayıt olmaz).
+ */
+export function karneyeEksikler(gelen: KoopGelen[], teslimTarihleri: string[]): KoopGelen[] {
+  const var_ = new Set(teslimTarihleri);
+  const gun = new Map<string, KoopGelen>();
+  for (const g of gelen) {
+    if (var_.has(g.tarih) || !(g.kg > 0)) continue;
+    const x = gun.get(g.tarih);
+    gun.set(g.tarih, x ? { ...x, kg: Math.round((x.kg + g.kg) * 10) / 10 } : { ...g });
+  }
+  return [...gun.values()].sort((a, b) => a.tarih.localeCompare(b.tarih));
+}
+/** "k7m 4px" → "K7M-4PX"; geçersizse null */
+export function davetKoduDuzelt(s: string): string | null {
+  const h = s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return h.length === 6 ? h.slice(0, 3) + '-' + h.slice(3) : null;
+}

@@ -56,3 +56,16 @@ describe('aylık hesap', () => {
     expect(h.satirlar[0].tutar).toBeNull();
   });
 });
+
+describe('çiftçi: karneye aktarma ve davet kodu', () => {
+  it('karnede olan günler atlanır, aynı gün birden çok kayıt toplanır, sıralı döner', async () => {
+    const { karneyeEksikler } = await import('./kooperatif');
+    const r = karneyeEksikler([{ tarih: '2026-12-03', kg: 10 }, { tarih: '2026-12-01', kg: 5, fiyat: 19 }, { tarih: '2026-12-02', kg: 7 }, { tarih: '2026-12-03', kg: 2.5 }, { tarih: '2026-12-04', kg: 0 }], ['2026-12-02']);
+    expect(r).toEqual([{ tarih: '2026-12-01', kg: 5, fiyat: 19 }, { tarih: '2026-12-03', kg: 12.5 }]);
+  });
+  it('davet kodu düzeltilir', async () => {
+    const { davetKoduDuzelt } = await import('./kooperatif');
+    expect(davetKoduDuzelt(' k7m 4px ')).toBe('K7M-4PX');
+    expect(davetKoduDuzelt('K7M-4P')).toBeNull();
+  });
+});

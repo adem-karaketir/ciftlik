@@ -1,3 +1,4 @@
+import { KooperatifimKart } from '../components/Kooperatifim';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
@@ -83,6 +84,7 @@ export function Ayarlar() {
       {veri.abonelik && yonetici && <AbonelikOzetKarti />}
       {(sahip || veri.isletme.rol === 'yonetici') && <KullanicilarKarti />}
 
+      <KooperatifimKart />
       <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L'], ['Süt yoğunluğu', nf(veri.kgL, 3) + ' kg/L']]} />
       </Card>

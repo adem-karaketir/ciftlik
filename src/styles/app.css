@@ -1665,3 +1665,8 @@ button.ha-satir:hover{background:var(--surface-2)}
   .koop .gizle-dar{display:table-cell!important}
   body{background:#fff}
 }
+/* Çiftçi: Kooperatifim (Sürüm 3.77) */
+.koop-uyelik{display:flex;align-items:center;gap:10px;padding:10px 12px;border:var(--bw) solid var(--line);border-radius:14px}
+.koop-uyelik>svg{width:20px;height:20px;color:var(--ok,#2e7d32);flex:none}
+.koop-uyelik>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.koop-gelen .ok{display:inline-flex;align-items:center;gap:4px;color:var(--ok,#2e7d32)}.koop-gelen .ok svg{width:16px;height:16px}

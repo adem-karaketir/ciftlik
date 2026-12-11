@@ -321,7 +321,7 @@ function KoopUyeler() {
         <button className="btn sm" onClick={() => setToplu(true)}><FileSpreadsheet aria-hidden />Excel'den ekle</button>
         <button className="btn sm primary" onClick={() => setForm('yeni')}><UserPlus aria-hidden />Üye ekle</button></div>
       {!uyeler.length ? <EmptyState icon={Users} title="Henüz üye yok" text="Üyelerinizi tek tek ekleyin ya da Excel'deki üye listenizi kopyalayıp yapıştırın." /> : <>
-        <Note icon={Link2}><b>{aktif.length} üye{bagli ? `, ${bagli} tanesi Agrovia'da bağlı` : ''}.</b> Her üyenin bir davet kodu var. Üyelerin kendi Agrovia'larından bu kodla kooperatife bağlanması ve sütün kendi karnelerine düşmesi bir sonraki adımda açılacak.</Note>
+        <Note icon={Link2}><b>{aktif.length} üye{bagli ? `, ${bagli} tanesi Agrovia'da bağlı` : ''}.</b> Her üyenin bir davet kodu var (üyeye dokununca görünür). Üye, kendi Agrovia'sında <b>Ayarlar → Kooperatifim</b>'e bu kodu yazınca bağlanır; girdiğiniz süt onun uygulamasında da görünür.</Note>
         <div className="koop-ara koop-ara-tam"><Search aria-hidden /><input className="inp" aria-label="Üye ara" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div>
         {pasifSay > 0 && <Anahtar etiket={`Ayrılan üyeleri de göster (${pasifSay})`} acik={pasif} onChange={setPasif} />}
         <div className="menu koop-uyeler">{L.map((u) => (
@@ -354,7 +354,7 @@ function UyeDetay({ u, sut, duzenle }: { u: KoopUye; sut: KoopSut[]; duzenle: ()
     <div className="form">
       <div className="koop-detay-ust"><Badge ton="earth">Üye {u.no}</Badge>{u.koy && <Badge>{u.koy}</Badge>}{u.telefon && <Badge>{u.telefon}</Badge>}
         {!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Agrovia'da bağlı</Badge> : null}</div>
-      {!u.bagli && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Üyelerin bu kodla kendi Agrovia'larından bağlanması bir sonraki adımda açılacak.</Note>}
+      {!u.bagli && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Kodu üyeye verin: kendi Agrovia'sında Ayarlar → Kooperatifim'e yazınca bağlanır ve girdiğiniz süt onun uygulamasında görünür.</Note>}
       <table className="sut-gecmis num"><thead><tr><th>Son 14 gün</th><th>Süt (kg)</th></tr></thead>
         <tbody>{gun.map((g) => <tr key={g}><td>{fmtD(new Date(g))}</td><td className={m.has(g) ? '' : 'eksik'}>{m.has(g) ? nf(m.get(g)!, 1) : '–'}</td></tr>)}</tbody></table>
       <button className="btn block" onClick={duzenle}><Pencil aria-hidden />Bilgilerini düzenle</button>

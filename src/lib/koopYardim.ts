@@ -51,11 +51,11 @@ export const KOOP_REHBER: KoopRehberAdim[] = [
       { s: 'css:.koop-bugun', m: 'Bugün kaç üyenin sütü girildi? Eksik varsa dokunun, Süt alımı açılır.', tikla: false, yol: '/kooperatif' },
       { s: 'css:.koop-iki .card', m: 'Son 30 günün günlük süt grafiği. Çubuğa dokununca o günün kilosu çıkar.', tikla: false },
     ] },
-  { id: 'davet', baslik: 'Davet kodu', ozet: 'Her üyenin bir davet kodu var. Üye bu kodla kendi Agrovia\'sından kooperatife bağlanacak.',
-    adimlar: ['Üyeler\'de bir üyeye dokunun.', 'Açılan sayfada davet kodu (ör. K7M-4PX) yazar.', 'Bağlantı açıldığında kodu üyeye verirsiniz; üye bağlanınca girdiğiniz süt onun karnesine de düşer (bir sonraki adımda açılacak).'],
+  { id: 'davet', baslik: 'Davet kodu', ozet: 'Her üyenin bir davet kodu var. Üye bu kodla kendi Agrovia\'sından kooperatife bağlanır.',
+    adimlar: ['Üyeler\'de bir üyeye dokunun.', 'Açılan sayfada davet kodu (ör. K7M-4PX) yazar.', 'Kodu üyeye verin. Üye kendi Agrovia\'sında Ayarlar > Kooperatifim\'e yazınca bağlanır; girdiğiniz süt onun uygulamasında görünür ve tek dokunuşla karnesine aktarılır.'],
     goster: [
       { s: 'css:.koop-uyeler button', m: 'Bir üyeye dokunun.', yol: '/kooperatif/uyeler' },
-      { s: 'css:.koop-kod', m: 'Bu, üyenin davet kodu. Üye bu kodla kooperatife bağlanacak.', tikla: false },
+      { s: 'css:.koop-kod', m: 'Bu, üyenin davet kodu. Üye bu kodu kendi Agrovia\'sına yazınca bağlanır.', tikla: false },
     ] },
 ];
 
@@ -65,6 +65,6 @@ export const KOOP_YARDIM: { soru: string; adimlar: string[] }[] = [
   { soru: 'Günlük süt nasıl girilir?', adimlar: ['Süt alımı sekmesinde tarihi seçin.', 'Her üyenin kutusuna kilosunu yazın (soluk sayı önceki günün kilosu). Enter alttaki üyeye geçer.', '"Kaydet"e basın.'] },
   { soru: 'Yanlış girdiğim sütü nasıl düzeltirim veya silerim?', adimlar: ['Süt alımı\'nda o günün tarihini seçin.', 'Kutudaki kiloyu düzeltin; silmek için kutuyu boşaltın.', '"Kaydet"e basın.'] },
   { soru: 'Kooperatiften ayrılan üyeyi nasıl kapatırım?', adimlar: ['Üyeler\'de üyeye dokunun > "Bilgilerini düzenle".', '"Üye aktif"i kapatıp kaydedin. Geçmiş kayıtları kalır, süt alımı listesinde görünmez.', 'Listede görmek için "Ayrılan üyeleri de göster"i açın.'] },
-  { soru: 'Davet kodu ne işe yarar?', adimlar: ['Her üyenin bir davet kodu vardır (üyeye dokununca görünür).', 'Üye bu kodla kendi Agrovia\'sından kooperatife bağlanacak; bağlı üyenin sütü kendi karnesine kendiliğinden düşecek (bir sonraki adımda açılacak).'] },
+  { soru: 'Davet kodu ne işe yarar?', adimlar: ['Her üyenin bir davet kodu vardır (üyeye dokununca görünür).', 'Üye bu kodu kendi Agrovia\'sında Ayarlar > Kooperatifim\'e yazar; bağlanınca girdiğiniz süt onun uygulamasında görünür. Üye listesinde "Bağlı" yazar.'] },
   { soru: 'Çiftliğim de var, ona nasıl geçerim?', adimlar: ['Panelin sağ üstündeki traktör düğmesine basın; çiftlik uygulaması açılır.', 'Geri dönmek için çiftlik uygulamasında Diğer > Kooperatif paneli.'] },
 ];

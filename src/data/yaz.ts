@@ -151,9 +151,11 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     async teslimEt(t: TeslimGirdi): Promise<string | null> {
       if (!sb) {
         const tutar = Math.round(t.kabulKg * t.bf * 100) / 100;
-        setVeri({ ...veri, teslimatlar: [{ id: 'y' + Date.now(), d: t.tarih, teslimKg: t.teslimKg, kabulKg: t.kabulKg, bf: t.bf, tutar, kgL: veri.kgL }, ...veri.teslimatlar],
-          koop: [...veri.koop, { id: Date.now(), d: t.tarih, tur: 'sut', ac: 'Süt teslimatı (Kooperatif)', mik: t.kabulKg, birim: 'kg', bf: t.bf, tutar }],
-          tank: { ...veri.tank, litre: veri.tank.litre - t.teslimKg / veri.kgL } });
+        // işlevsel güncelleme: art arda birkaç teslimat (kooperatiften karneye aktarma) birbirini ezmez
+        const no = Date.now() + Math.random();
+        setVeri((v) => ({ ...v, teslimatlar: [{ id: 'y' + no, d: t.tarih, teslimKg: t.teslimKg, kabulKg: t.kabulKg, bf: t.bf, tutar, kgL: v.kgL }, ...v.teslimatlar].sort((a, b) => b.d.getTime() - a.d.getTime()),
+          koop: [...v.koop, { id: no, d: t.tarih, tur: 'sut', ac: 'Süt teslimatı (Kooperatif)', mik: t.kabulKg, birim: 'kg', bf: t.bf, tutar }],
+          tank: { ...v.tank, litre: v.tank.litre - t.teslimKg / v.kgL } }));
         return null;
       }
       return calistir(() => sb.from('milk_deliveries').insert({ farm_id: farm, tarih: isoD(t.tarih), teslim_kg: t.teslimKg, kabul_kg: t.kabulKg, kg_l: veri.kgL, birim_fiyat: t.bf }));
