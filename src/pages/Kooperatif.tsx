@@ -185,6 +185,7 @@ function KoopSutAlimi() {
   const { toast } = useApp();
   const [tarih, setTarih] = useState(today());
   const [ara, setAra] = useState('');
+  const [eksikler, setEksikler] = useState(false);
   const [bekle, setBekle] = useState(false);
   const t = isoD(tarih), dun = isoD(addDays(tarih, -1));
   const kayitli = useMemo(() => new Map(sut.filter((s) => s.tarih === t).map((s) => [s.uyeId, s.kg])), [sut, t]);
@@ -192,7 +193,8 @@ function KoopSutAlimi() {
   const [taslak, setTaslak] = useState<Record<string, string>>({});
   const deger = (id: string) => taslak[t + '|' + id] ?? (kayitli.has(id) ? String(kayitli.get(id)).replace('.', ',') : '');
   const aktif = uyeler.filter((u) => u.aktif);
-  const L = aktif.filter((u) => !ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR')));
+  const L = aktif.filter((u) => (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR')))
+    && (!eksikler || !kayitli.has(u.id) || taslak[t + '|' + u.id] != null));
   const sayi = (s: string) => { const n = Number(s.replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
   const toplam = aktif.reduce((a, u) => a + (sayi(deger(u.id)) || 0), 0);
   const giren = aktif.filter((u) => sayi(deger(u.id)) > 0).length;
@@ -216,6 +218,7 @@ function KoopSutAlimi() {
         <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} />
         <div className="field"><label htmlFor="k_ara">Üye ara</label><div className="koop-ara"><Search aria-hidden /><input id="k_ara" className="inp" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div></div>
       </div>
+      <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
       <Card className="koop-cizelge">
         <table className="sut-gecmis koop-tablo">
           <thead><tr><th>No</th><th>Üye</th><th className="gizle-dar">Önceki gün</th><th>Süt (kg)</th></tr></thead>
@@ -348,13 +351,24 @@ function KoopUyeler() {
 
 function UyeDetay({ u, sut, duzenle }: { u: KoopUye; sut: KoopSut[]; duzenle: () => void }) {
   const T = today();
+  const m = useMemo(() => new Map(sut.filter((s) => s.uyeId === u.id).map((s) => [s.tarih, s.kg])), [sut, u.id]);
+  const son30 = Array.from({ length: 30 }, (_, i) => isoD(addDays(T, i - 29)));
+  const ayBas = new Date(T.getFullYear(), T.getMonth(), 1), gAy = new Date(T.getFullYear(), T.getMonth() - 1, 1);
+  const topla = (a: Date, b: Date) => { let t = 0, g = 0; for (let d = a; d <= b; d = addDays(d, 1)) { const k = m.get(isoD(d)); if (k) { t += k; g++; } } return { t, g }; };
+  const bu = topla(ayBas, T), gecen = topla(gAy, addDays(ayBas, -1));
   const gun = Array.from({ length: 14 }, (_, i) => isoD(addDays(T, -i)));
-  const m = new Map(sut.filter((s) => s.uyeId === u.id).map((s) => [s.tarih, s.kg]));
   return (
     <div className="form">
       <div className="koop-detay-ust"><Badge ton="earth">Üye {u.no}</Badge>{u.koy && <Badge>{u.koy}</Badge>}{u.telefon && <Badge>{u.telefon}</Badge>}
         {!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Agrovia'da bağlı</Badge> : null}</div>
       {!u.bagli && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Kodu üyeye verin: kendi Agrovia'sında Ayarlar → Kooperatifim'e yazınca bağlanır ve girdiğiniz süt onun uygulamasında görünür.</Note>}
+      <div className="ozet num koop-uye-ozet">
+        <div><span>{ayAd(T)}</span><b>{nf(bu.t, 1)} kg</b><small className="muted">{bu.g} gün{bu.g ? ` • ort. ${nf(bu.t / bu.g, 1)} kg` : ''}</small></div>
+        <div><span>{ayAd(gAy)}</span><b>{nf(gecen.t, 1)} kg</b><small className="muted">{gecen.g} gün{gecen.g ? ` • ort. ${nf(gecen.t / gecen.g, 1)} kg` : ''}</small></div>
+      </div>
+      {m.size > 0 && <XYChart etiket={`${u.ad} – son 30 gün süt`} xEtiketleri={son30.map((d) => fmtDs(new Date(d)))} yBicim={(v) => nf(v)} sifirdan yukseklik={150}
+        seriler={[{ ad: 'Süt', renk: '--s-total', veri: son30.map((d) => m.get(d) ?? 0), tip: 'sutun' }]}
+        ipucu={(i) => <><b>{fmtD(new Date(son30[i]))}</b><br />{m.has(son30[i]) ? nf(m.get(son30[i])!, 1) + ' kg' : 'Kayıt yok'}</>} />}
       <table className="sut-gecmis num"><thead><tr><th>Son 14 gün</th><th>Süt (kg)</th></tr></thead>
         <tbody>{gun.map((g) => <tr key={g}><td>{fmtD(new Date(g))}</td><td className={m.has(g) ? '' : 'eksik'}>{m.has(g) ? nf(m.get(g)!, 1) : '–'}</td></tr>)}</tbody></table>
       <button className="btn block" onClick={duzenle}><Pencil aria-hidden />Bilgilerini düzenle</button>

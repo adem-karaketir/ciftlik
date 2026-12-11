@@ -1670,3 +1670,4 @@ button.ha-satir:hover{background:var(--surface-2)}
 .koop-uyelik>svg{width:20px;height:20px;color:var(--ok,#2e7d32);flex:none}
 .koop-uyelik>span{flex:1;min-width:0;display:flex;flex-direction:column}
 .koop-gelen .ok{display:inline-flex;align-items:center;gap:4px;color:var(--ok,#2e7d32)}.koop-gelen .ok svg{width:16px;height:16px}
+.koop-uye-ozet small{display:block;font-size:12px}

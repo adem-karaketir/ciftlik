@@ -30,6 +30,11 @@ await t('Deneme: Excel\'den yapıştırma – yeni üyeler eklenir, kayıtlı no
   await p.getByText('2 yeni üye eklenecek.').waitFor();await p.getByText(/1 üye no zaten kayıtlı/).waitFor();await p.getByText(/Okunamayan satırlar: 5/).waitFor();
   await p.getByRole('button',{name:'Üyeleri ekle (2)'}).click();await p.getByText('2 üye eklendi').waitFor();await p.locator('.koop-uyeler button',{hasText:'Yapıştır İki'}).waitFor();
   if(S)await p.screenshot({path:S+'/koop-uyeler.png'})});
+await t('Deneme: "Yalnız sütü girilmeyenler" süzgeci; üye detayında aylık özet ve grafik',async()=>{await p.getByRole('link',{name:'Süt alımı'}).click();
+  const n=await p.locator('.koop-tablo tbody tr').count();await p.getByRole('switch',{name:/Yalnız sütü girilmeyenleri göster/}).click();const m=await p.locator('.koop-tablo tbody tr').count();
+  if(!(m>0&&m<n))throw new Error(n+' → '+m);await p.getByRole('switch',{name:/Yalnız sütü girilmeyenleri göster/}).click();
+  await p.getByRole('link',{name:'Üyeler'}).click();await p.locator('.koop-uyeler button',{hasText:'Ahmet Yılmaz'}).click();await p.locator('.koop-uye-ozet').waitFor();
+  if(!(await p.locator('.sheet svg, [role=dialog] svg').count()))throw new Error('grafik yok');if(S)await p.screenshot({path:S+'/koop-uye-detay.png'});await p.keyboard.press('Escape')});
 await t('Deneme: Aylık hesap – fiyat yazılır, tutarlar hesaplanır, Excel indirilir',async()=>{await p.getByRole('link',{name:'Aylık hesap'}).click();
   await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();const ay=p.getByLabel('Ay');const secenek=await ay.locator('option').nth(1).getAttribute('value');await ay.selectOption(secenek);
   await p.getByText('Fiyatı yazın, tutarlar hesaplansın').waitFor();await p.getByLabel('Süt fiyatı (₺ / kg)').fill('20');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
