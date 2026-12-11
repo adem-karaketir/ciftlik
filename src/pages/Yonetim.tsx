@@ -7,13 +7,14 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
-import { Activity, BarChart3, Check, LogOut, Megaphone, PawPrint, Pencil, RefreshCw, ShieldAlert, Store, Users } from 'lucide-react';
+import { Activity, BarChart3, Building2, Check, LogOut, Megaphone, PawPrint, Pencil, RefreshCw, ShieldAlert, Store, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { hataMesaji } from '../data/yaz';
 import { addDays, fmtD, nf, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
-import { MetinAlani, TarihAlani } from '../components/form';
+import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
+import { KOOP_EK } from '../data/koopKaynak';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
@@ -34,6 +35,7 @@ export default function Yonetim() {
         <Route index element={<YonetimOzet />} />
         <Route path="isletmeler" element={<YonetimIsletmeler />} />
         <Route path="duyurular" element={<YonetimDuyurular />} />
+        <Route path="kooperatifler" element={<YonetimKooperatifler />} />
         <Route path="*" element={<Navigate to="/yonetim" replace />} />
       </Route>
     </Routes>
@@ -79,6 +81,7 @@ export function YonetimKabuk() {
           <NavLink to="/yonetim" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/yonetim/isletmeler"><Store aria-hidden />İşletmeler</NavLink>
           <NavLink to="/yonetim/duyurular"><Megaphone aria-hidden />Duyurular</NavLink>
+          <NavLink to="/yonetim/kooperatifler"><Building2 aria-hidden />Kooperatifler</NavLink>
         </nav>
         <div className="yonetim-sag">
           <button className="btn sm" onClick={() => nav('/')}>Uygulamaya git</button>
@@ -235,6 +238,85 @@ function DuyuruFormu({ d, kapat }: { d: Duyuru | null; kapat: (mesaj?: string) =
         <div className={`duyuru-serit ${ton}`}><Megaphone aria-hidden /><div><b>{baslik.trim() || 'Başlık'}</b><p>{metin.trim() || 'Metin'}</p></div></div></div>
       {hata && <p className="err" role="alert">{hata}</p>}
       <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : d ? 'Kaydet' : 'Yayınla'}</button>
+    </div>
+  );
+}
+
+// ---------------- Kooperatifler (Sürüm 3.75) ----------------
+interface KoopSatir { id: string; ad: string; il: string; ilce: string; aktif: boolean; olusturma: Date; eposta: string; girdi: boolean; uye: number; bagli: number; sonAlim?: Date }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const koopEkHatasi = (e: any) => (e?.code === 'PGRST202' || e?.code === 'PGRST205' ? KOOP_EK : e?.code === '22023' ? String(e.message) : hataMesaji(e));
+
+export function YonetimKooperatifler() {
+  const app = useApp();
+  const [L, setL] = useState<KoopSatir[] | null>(null);
+  const [hata, setHata] = useState('');
+  const [form, setForm] = useState<KoopSatir | 'yeni' | null>(null);
+  const yukle = useCallback(async () => {
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc('platform_kooperatifler');
+    if (error) { setHata(koopEkHatasi(error)); setL([]); return; }
+    setHata('');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    setL(((data ?? []) as any[]).map((r) => ({ id: r.id, ad: r.ad, il: r.il ?? '', ilce: r.ilce ?? '', aktif: !!r.aktif, olusturma: new Date(r.olusturma), eposta: r.yonetici_eposta ?? '',
+      girdi: !!r.giris_yapti, uye: Number(r.uye ?? 0), bagli: Number(r.bagli ?? 0), sonAlim: r.son_alim ? new Date(r.son_alim) : undefined })));
+  }, []);
+  useEffect(() => { void yukle(); }, [yukle]);
+  return (
+    <>
+      <div className="page-title"><h1 style={{ flex: 1 }}>Kooperatifler</h1>
+        <button className="btn primary sm" onClick={() => setForm('yeni')} disabled={!!hata}><Building2 aria-hidden />Kooperatif ekle</button></div>
+      <p className="muted" style={{ marginTop: 0 }}>Kooperatifi ekleyip yöneticisinin e-postasını yazın. Yönetici aynı e-postayla "Hesap oluşturun" ile hesap açıp e-postasını onaylayınca, girişte doğrudan kooperatif paneli açılır.</p>
+      {hata && <Note ton="warn" icon={ShieldAlert}>{hata}</Note>}
+      {L == null ? <p className="muted">Yükleniyor…</p> : !L.length && !hata ? <EmptyState icon={Building2} title="Henüz kooperatif yok" text="İlk kooperatifi ekleyin; yöneticisi giriş yapınca üyelerini ve süt alımını girmeye başlar." /> : (
+        <div className="yonetim-duyurular">
+          {L.map((k) => (
+            <div key={k.id} className={`card duyuru-kart${k.aktif ? '' : ' soluk'}`}>
+              <div className="duyuru-ust"><b>{k.ad}</b>
+                <Badge ton={!k.aktif ? 'neutral' : k.girdi ? 'ok' : 'warn'}>{!k.aktif ? 'Kapalı' : k.girdi ? 'Yönetici giriş yaptı' : 'Yönetici henüz girmedi'}</Badge></div>
+              <div className="muted">{[k.ilce, k.il].filter(Boolean).join(' / ') || '—'} • Yönetici: {k.eposta || '—'}</div>
+              <div className="muted">{nf(k.uye)} üye{k.bagli ? ` (${nf(k.bagli)} bağlı)` : ''} • Son süt alımı: {k.sonAlim ? fmtD(k.sonAlim) : 'yok'} • Eklendi: {fmtD(k.olusturma)}</div>
+              <div className="hizli-btn" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => setForm(k)}><Pencil aria-hidden />Düzelt</button></div>
+            </div>
+          ))}
+        </div>
+      )}
+      <BottomSheet open={!!form} title={form === 'yeni' ? 'Kooperatif ekle' : 'Kooperatifi düzelt'} onClose={() => setForm(null)}>
+        {form && <KoopFormu k={form === 'yeni' ? null : form} kapat={(m) => { setForm(null); if (m) { app.toast(m); void yukle(); } }} />}
+      </BottomSheet>
+    </>
+  );
+}
+
+function KoopFormu({ k, kapat }: { k: KoopSatir | null; kapat: (mesaj?: string) => void }) {
+  const [ad, setAd] = useState(k?.ad ?? '');
+  const [il, setIl] = useState(k?.il ?? '');
+  const [ilce, setIlce] = useState(k?.ilce ?? '');
+  const [eposta, setEposta] = useState(k?.eposta ?? '');
+  const [aktif, setAktif] = useState(k?.aktif ?? true);
+  const [bekle, setBekle] = useState(false);
+  const [hata, setHata] = useState('');
+  const kaydet = async () => {
+    if (!supabase) return;
+    if (ad.trim().length < 3) return setHata('Kooperatifin adını yazın.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(eposta.trim())) return setHata('Yöneticinin geçerli e-posta adresini yazın.');
+    setBekle(true);
+    const { error } = await supabase.rpc('platform_kooperatif_kaydet', { p_id: k?.id ?? null, p_ad: ad.trim(), p_il: il.trim(), p_ilce: ilce.trim(), p_eposta: eposta.trim(), p_aktif: aktif });
+    setBekle(false);
+    if (error) return setHata(koopEkHatasi(error));
+    kapat(k ? 'Kooperatif güncellendi' : 'Kooperatif eklendi. Yönetici bu e-postayla hesap açıp giriş yapabilir.');
+  };
+  return (
+    <div className="form">
+      <MetinAlani etiket="Kooperatifin adı" deger={ad} onChange={(v) => { setAd(v); setHata(''); }} yerTutucu="Örn. Yeşilova Tarımsal Kalkınma Kooperatifi" />
+      <MetinAlani etiket="İl" deger={il} onChange={setIl} />
+      <MetinAlani etiket="İlçe" deger={ilce} onChange={setIlce} />
+      <div className="field"><label htmlFor="k_eposta">Yöneticinin e-postası</label>
+        <input id="k_eposta" className="inp" type="email" inputMode="email" autoComplete="off" value={eposta} onChange={(e) => { setEposta(e.target.value); setHata(''); }} />
+        <span className="hint">Kooperatif paneline bu e-postayla açılan ve onaylanan hesap girer. Değiştirirseniz eski e-posta artık giremez.</span></div>
+      {k && <Anahtar etiket="Kooperatif açık" alt="Kapatırsanız yetkilileri panele giremez; kayıtlar silinmez." acik={aktif} onChange={setAktif} />}
+      {hata && <p className="err" role="alert">{hata}</p>}
+      <button className="btn primary block" onClick={kaydet} disabled={bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : k ? 'Kaydet' : 'Kooperatifi ekle'}</button>
     </div>
   );
 }

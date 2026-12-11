@@ -26,6 +26,7 @@ import { Ayarlar } from './pages/Ayarlar';
 import { Yardim } from './pages/Yardim';
 import { Bilgi, BilgiYazi } from './pages/Bilgi';
 import { lazy, Suspense, type ReactNode } from 'react';
+import { koopAtlandi, useKoopDurum } from './data/koopKaynak';
 // Yönetim paneli yalnız açıldığında yüklenir (kullanıcıların uygulamasını büyütmez)
 const Yonetim = lazy(() => import('./pages/Yonetim'));
 // Kooperatif paneli de yalnız açıldığında yüklenir
@@ -35,9 +36,14 @@ const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
 function Korumali({ children }: { children: ReactNode }) {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
+  // Hesabı bir kooperatife tanımlıysa çiftlik yerine kooperatif paneli açılır (Sürüm 3.75)
+  const koop = useKoopDurum(oturumHazir ? oturum : null);
   if (!oturumHazir) return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
-  return oturum ? <VeriProvider>{children}</VeriProvider> : <Navigate to="/giris" replace />;
+  if (!oturum) return <Navigate to="/giris" replace />;
+  if (koop === 'bekle') return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
+  if (koop === 'koop' && !koopAtlandi()) return <Navigate to="/kooperatif" replace />;
+  return <VeriProvider>{children}</VeriProvider>;
 }
 function GirisSayfasi() {
   const { oturum, oturumHazir, sifreGerekli } = useApp();

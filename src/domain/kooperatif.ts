@@ -72,3 +72,33 @@ export function demoKoopVeri(T = today()): { uyeler: KoopUye[]; sut: KoopSut[] }
   ADLAR.slice(0, 9).forEach(([, , ort], i) => sut.push({ uyeId: 'u' + (i + 1), tarih: isoD(T), kg: Math.round(ort * (0.95 + r() * 0.1)) }));
   return { uyeler, sut };
 }
+
+// ---------------- Toplu üye yükleme (Excel'den kopyala-yapıştır veya CSV) ----------------
+export interface UyeSatiri { no: string; ad: string; telefon?: string; koy?: string }
+const norm = (s: string) => s.toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9]/g, '');
+/**
+ * Excel'den kopyalanan (sekmeyle ayrılmış) veya CSV (; ya da ,) metni üye satırlarına çevirir.
+ * İlk satır başlıksa (Üye no / Ad soyad / Telefon / Köy) sütunlar ona göre bulunur; değilse sıra: no, ad, telefon, köy.
+ * Dönüş: geçerli satırlar ve okunamayan satır numaraları.
+ */
+export function uyeListesiAyristir(metin: string): { satirlar: UyeSatiri[]; hatali: number[] } {
+  const S = metin.replace(/\r/g, '').split('\n').filter((x) => x.trim());
+  if (!S.length) return { satirlar: [], hatali: [] };
+  const ayrac = S[0].includes('\t') ? '\t' : S[0].includes(';') ? ';' : ',';
+  const bol = (x: string) => x.split(ayrac).map((h) => h.trim().replace(/^"(.*)"$/, '$1').trim());
+  let sira = { no: 0, ad: 1, telefon: 2, koy: 3 };
+  const ilk = bol(S[0]).map(norm);
+  const B = { no: /^(üye|uye)?(no|numarası|numarasi|sırano|sirano|sicil|sicilno)$/, ad: /^(ad|adı|adi|adsoyad|adısoyadı|adisoyadi|isim|isimsoyisim|üyeadı|uyeadi|üye|uye)$/,
+    telefon: /^(tel|telefon|telno|gsm|cep|ceptelefonu)$/, koy: /^(köy|koy|mahalle|köymahalle|koymahalle|adres)$/ };
+  const bul = (r: RegExp) => ilk.findIndex((h) => r.test(h));
+  const baslikVar = bul(B.ad) >= 0 && (bul(B.no) >= 0 || bul(B.telefon) >= 0 || bul(B.koy) >= 0);
+  if (baslikVar) sira = { no: bul(B.no), ad: bul(B.ad), telefon: bul(B.telefon), koy: bul(B.koy) };
+  const satirlar: UyeSatiri[] = [], hatali: number[] = [];
+  S.slice(baslikVar ? 1 : 0).forEach((x, i) => {
+    const h = bol(x), al = (k: number) => (k >= 0 ? (h[k] ?? '').trim() : '');
+    const no = al(sira.no), ad = al(sira.ad);
+    if (!no || ad.length < 2 || no.length > 20 || ad.length > 80) { hatali.push(i + (baslikVar ? 2 : 1)); return; }
+    satirlar.push({ no, ad, telefon: al(sira.telefon) || undefined, koy: al(sira.koy) || undefined });
+  });
+  return { satirlar, hatali };
+}

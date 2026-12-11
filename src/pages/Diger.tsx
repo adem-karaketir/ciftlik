@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { BadgeCheck, BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Library, Network, Scale, Settings, Store, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Building2, BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Library, Network, Scale, Settings, Store, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
+import { koopAtla, koopOnbellek } from '../data/koopKaynak';
 
 const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['koop', 'Kooperatif karnesi', 'Aylık karne, devir zinciri, ekstre', Handshake, '', null],
@@ -18,6 +19,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['yardim', 'Yardım ve rehber', 'Nasıl yapılır, sözlük, başlangıç rehberi', CircleHelp, 'earth', null],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],
   ['abonelik', 'Abonelik', 'Paketiniz, deneme süresi, paketler', BadgeCheck, '', null],
+  ['kooperatif', 'Kooperatif paneli', 'Üyeler ve süt alımı', Building2, 'info', null],
   ['yonetim', 'Yönetim paneli', 'Özet, işletmeler, abonelikler, duyurular (yalnız siz)', Store, 'info', null],
 ];
 
@@ -26,14 +28,16 @@ const GRUPLAR: [string, string[]][] = [
   ['Hayvan', ['ureme', 'saglik', 'soy', 'besi']],
   ['Yem ve fiyat', ['yem', 'fiyat']],
   ['Finans ve rapor', ['koop', 'rapor']],
-  ['İşletme', ['gorevler', 'bilgi', 'islem-gecmisi', 'ayarlar', 'abonelik', 'yardim', 'yonetim']],
+  ['İşletme', ['kooperatif', 'gorevler', 'bilgi', 'islem-gecmisi', 'ayarlar', 'abonelik', 'yardim', 'yonetim']],
 ];
 
 export function Diger() {
   const nav = useNavigate();
   const { toast } = useApp();
   const { veri: { isletme: { rol, ayar: { gorev, besi } }, abonelik } } = useVeri();
-  const gorunur = MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici))
+  const { oturum } = useApp();
+  const koopVar = !!koopOnbellek(oturum?.id);
+  const gorunur = MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici) && (k !== 'kooperatif' || koopVar))
     .map((m): typeof m => (m[0] === 'gorevler' && !gorev ? ['gorevler', 'Hatırlatmalar', 'Doğum, gebelik kontrolü, sütten kesme, yem siparişi', BellRing, '', null] : m));
   return (
     <>
@@ -46,7 +50,7 @@ export function Diger() {
             <h2>{ad}</h2>
             <nav className="menu" aria-label={ad}>
               {L.map(([k, t, , I, c, asama]) => (
-                <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : nav(k === 'koop' ? '/finans' : '/' + k))}>
+                <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : (k === 'kooperatif' && koopAtla(false), nav(k === 'koop' ? '/finans' : '/' + k)))}>
                   <span className={`mi ${c}`}><I aria-hidden /></span>
                   <span className="mt">{t}</span>
                   <ChevronRight aria-hidden />

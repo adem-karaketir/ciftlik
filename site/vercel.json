@@ -103,6 +103,16 @@
       "permanent": false
     },
     {
+      "source": "/kooperatif/:yol*",
+      "destination": "https://app.agrovia.com.tr/kooperatif/:yol*",
+      "permanent": false
+    },
+    {
+      "source": "/kooperatif",
+      "destination": "https://app.agrovia.com.tr/kooperatif",
+      "permanent": false
+    },
+    {
       "source": "/yonetim/:yol*",
       "destination": "https://app.agrovia.com.tr/yonetim/:yol*",
       "permanent": false

@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.74 • 10 Aralık 2026
+Sürüm 3.75 • 11 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.74'de değişenler (özet)
+## Sürüm 3 – 3.75'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -203,6 +203,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.73:** Diğer menüsü dört başlıkta (Hayvan, Yem ve fiyat, Finans ve rapor, İşletme), renkli simgeler korundu; "Girilmedi" yazısı telefonda sığacak boyda.
 
 - **Sürüm 3.74:** "İyi günler"in sağında küçük kooperatif kutusu (tam tutar, alacaklı/borçlu); alttaki üçüncü kutu Hayvan sayısı.
+
+- **Sürüm 3.75:** Kooperatif paneli (yeni Bölüm 43): kooperatif e-postasıyla girişte doğrudan panel; Özet, günlük Süt alımı çizelgesi, Üyeler (Excel'den yapıştırma, davet kodu); Yönetim \> Kooperatifler. Yeni dosya 20261231000001_kooperatif.sql.
 
 **Sürüm 2'de gelenler:**
 
@@ -3217,7 +3219,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.74 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.75 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3245,7 +3247,7 @@ Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 | Besi ve tartım                | Çalışıyor            | Besideki hayvanlar, son ağırlık, günlük canlı ağırlık artışı, toplu/tek tartım (kantar veya şerit metre), ağırlık grafiği, karkas randımanıyla tahmini değer ve kâr (3.57, Diğer menüsü); hayvan sayfasında Tartım kartı; Ayarlar › Gelişmiş ayarlar › Besi takibi ile açılır, varsayılan kapalı (3.58)                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Abonelik ve paketler          | Çalışıyor            | 60 gün deneme, hayvan sayısına göre paketler, sunucuda hayvan/kullanıcı sınırı, 7 gün ek süre sonra salt okunur (veri silinmez), üst şerit uyarıları, Diğer › Abonelik ve Ayarlar özeti; platform yöneticisi için Diğer › Platform yönetimi: işletme listesi, havale/EFT ile abonelik açma/uzatma (3.59). Kartla ödeme Faz 2                                                                                                                                                                                                                                                                                                                                                                                      |
 | Tanıtım sitesi                | Yayında (3.65)       | site/ klasöründe ayrı site: ana sayfa, özellikler, paketler ve hesaplayıcı, SSS, hakkımızda, iletişim, rehber (bilgi bankası yazıları), KVKK, koşullar, çerezler; Vercel projesi ciftlik-site (Root Directory: site); uygulama app.agrovia.com.tr'ye taşındı (3.62, 3.65, Bölüm 42)                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Yönetim paneli                | Hazır (SQL bekliyor) | Yalnız platform yöneticisi: giriş ekranının altındaki "Yönetim girişi" (/yonetim/giris) veya Diğer › Yönetim paneli. Özet (işletme, kullanıcı, hayvan, son 1/7/30 günde kullanan, yeni kayıtlar, abonelik dağılımı, 12 aylık grafik), İşletmeler (abonelik), Duyurular (tüm kullanıcılara veya yalnız sahiplere mesaj; kaç kişi okudu) (3.64)                                                                                                                                                                                                                                                                                                                                                                     |
+| Yönetim paneli                | Hazır (SQL bekliyor) | Yalnız platform yöneticisi: giriş ekranının altındaki "Yönetim girişi" (/yonetim/giris) veya Diğer › Yönetim paneli. Özet (işletme, kullanıcı, hayvan, son 1/7/30 günde kullanan, yeni kayıtlar, abonelik dağılımı, 12 aylık grafik), İşletmeler (abonelik), Duyurular (tüm kullanıcılara veya yalnız sahiplere mesaj; kaç kişi okudu), Kooperatifler (3.75, Bölüm 43) (3.64)                                                                                                                                                                                                                                                                                                                                     |
 
 ## 41.2 Veritabanı dosyaları (bu sırayla çalıştırılır)
 
@@ -3307,7 +3309,9 @@ Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **29.** 20261230000001_yem_besin.sql – yem kartına etiketteki besin değerleri (feeds.besin: KM %, HP %, ME kcal/kg) (Sürüm 3.68). Önyüz bu dosya olmadan da çalışır (tablo değerleri kullanılır).
 
-1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (7 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (7 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (7 Aralık 2026); 25.–28. dosyalar (20261226000001_abonelik.sql, 20261227000001_profil_foto.sql, 20261228000001_kullanici_sil.sql, 20261229000001_yonetim.sql) tek birleşik dosya olarak çalıştırıldı ve platform_kurucu_ayarla ile işletme sahibi platform yöneticisi, işletmesi kurucu işletme yapıldı (8 Aralık 2026); 29. dosya 20261230000001_yem_besin.sql (Sürüm 3.68) de çalıştırıldı (9 Aralık 2026) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 45 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı, kullanıcıyı işletmeden çıkarma, yönetim paneli ve duyurular). Tarayıcı testleri tests/e2e klasöründedir: yem (26), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (9), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (11), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4), kullanıcıyı işletmeden çıkarma – deneme modu ve sahte Supabase (4), tanıtım sitesi (11), yönetim girişi, özet, duyurular ve duyuru şeridi – deneme modu ve sahte Supabase (8). Birim testleri (vitest): 188.
+- **30.** 20261231000001_kooperatif.sql – kooperatif paneli: kooperatifler, yetkilileri (onaylı e-posta), üyeleri (davet kodu), günlük süt alımı; kooperatif_bilgisi, Yönetim \> Kooperatifler fonksiyonları (Sürüm 3.75, Bölüm 43). Önyüz bu dosya olmadan da çalışır.
+
+1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (7 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (7 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (7 Aralık 2026); 25.–28. dosyalar (20261226000001_abonelik.sql, 20261227000001_profil_foto.sql, 20261228000001_kullanici_sil.sql, 20261229000001_yonetim.sql) tek birleşik dosya olarak çalıştırıldı ve platform_kurucu_ayarla ile işletme sahibi platform yöneticisi, işletmesi kurucu işletme yapıldı (8 Aralık 2026); 29. dosya 20261230000001_yem_besin.sql (Sürüm 3.68) de çalıştırıldı (9 Aralık 2026) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 45 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı, kullanıcıyı işletmeden çıkarma, yönetim paneli ve duyurular). Tarayıcı testleri tests/e2e klasöründedir: yem (26), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (9), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (11), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (4), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4), kullanıcıyı işletmeden çıkarma – deneme modu ve sahte Supabase (4), tanıtım sitesi (11), yönetim girişi, özet, duyurular ve duyuru şeridi – deneme modu ve sahte Supabase (8), kooperatif paneli ve Yönetim \> Kooperatifler – deneme modu ve sahte Supabase (11). Birim testleri (vitest): 193.
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
@@ -3344,6 +3348,8 @@ Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 - **7.** Gerçek verilerle en az 4 hafta kullanımın ardından Android/iOS uygulaması (Capacitor, Bölüm 37).
 
 - **8.** Abonelik (Bölüm 2.3): Faz 1 Sürüm 3.59'da yapıldı (60 gün deneme, paketler, sınırlar, salt okunur, Abonelik ve Platform yönetimi ekranları; 25. dosya çalıştırılacak). Kalan: işletme sahibinin paket fiyatlarını ve şirket durumunu belirlemesi; web sitesinde herkese açık tanıtım ve paketler sayfası (Bölüm 42); mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları; Faz 2 kartla ödeme (iyzico) ve otomatik yenileme, e-Arşiv fatura; Faz 3 mobil uygulama.
+
+- **8b.** **Kooperatif paneli (Bölüm 43):** 1. aşama Sürüm 3.75'te yapıldı (30. dosya çalıştırılacak). Sıradaki: 2. aşama – çiftçinin davet koduyla bağlanması ve kooperatifin girdiği sütün çiftçinin karnesine düşmesi; sonra yem satışı / üye carisi, duyuru, süt kalitesi, kooperatif çalışanları; ödeme en son.
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -3610,9 +3616,45 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.74 KAPSAM KORUMA KURALI
+# SÜRÜM 3.75 KAPSAM KORUMA KURALI
 
-Sürüm 3.74, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.74 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.75, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.75 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+
+# 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
+
+İşletme sahibinin fikri (11 Aralık 2026): Agrovia kooperatiflere de satılsın; kooperatif kullanırsa üyelerine (çiftçilere) hızla yayılır. Bu bölüm kooperatif tarafının gereksinimlerini tanımlar. Ödeme ve paket kararları en sona bırakıldı (Bölüm 2.3, 41.3 madde 8).
+
+## 43.1 Giriş ve hesaplar
+
+- **Giriş ekranı aynıdır.** Kooperatife tanımlı (onaylı) e-postayla giren kişiye çiftlik uygulaması yerine doğrudan kooperatif paneli açılır; çiftlik kurulum sihirbazı gösterilmez.
+
+- Kooperatifi **platform yöneticisi** açar (Yönetim \> Kooperatifler): ad, il, ilçe ve yöneticinin e-postası. Yönetici aynı e-postayla "Hesap oluşturun" ile hesap açar ve e-postasını onaylar. E-postası onaylanmamış hesap kooperatife giremez (başkası kooperatifin e-postasıyla hesap açıp panele giremesin).
+
+- Yönetici e-postası değiştirilirse eski e-posta artık giremez; kooperatif kapatılırsa (pasif) panel açılmaz, kayıtlar silinmez.
+
+- Kooperatif yetkilisi aynı zamanda çiftçiyse panelin üstündeki "Çiftlik uygulamasına geç" ile çiftliğine, Diğer \> Kooperatif paneli ile geri döner.
+
+## 43.2 Kooperatif paneli (1. aşama)
+
+- **Özet:** bu ay toplanan süt (geçen ayın aynı dönemine göre %), dün toplanan (önceki güne göre %), bugün kaç üyenin sütü girildi (dokununca Süt alımı), üye sayısı ve Agrovia'da bağlı üye sayısı; son 30 günün günlük süt grafiği; bu ay en çok süt veren 5 üye.
+
+- **Süt alımı:** defter gibi günlük çizelge. Tarih seçilir, her üyenin yanına kilo yazılır (soluk sayı önceki günün kilosu), Enter alttaki üyeye geçer, tek "Kaydet". Değişen satır renklenir; altta toplam kg ve "girilen / toplam üye". Kutu boşaltılıp kaydedilirse o günün kaydı silinir. Ad, üye no veya köyle arama.
+
+- **Üyeler:** üye no, ad soyad, telefon, köy/mahalle, bu ayki süt; üye ekle/düzenle, ayrılan üyeyi pasif yapma (geçmiş kalır); **Excel'den ekle**: Excel'deki liste kopyalanıp yapıştırılır veya CSV dosyası seçilir (başlık satırı tanınır; kayıtlı üye no atlanır, eksik satırlar bildirilir). Üye ayrıntısında son 14 günün sütü ve **davet kodu** (ör. K7M-4PX).
+
+- Deneme sitesinde giriş ekranındaki "Kooperatif panelini incele (örnek)" ile örnek kooperatif (14 üye, 75 günlük süt) açılır.
+
+## 43.3 Gizlilik
+
+- Kooperatif yetkilisi yalnız kendi kooperatifinin üyelerini ve kendi girdiği süt alım kayıtlarını görür ve yazar (veritabanında RLS). Çiftçinin hayvan, sağlık, süt ve gider kayıtlarına kooperatif paneli hiçbir erişim vermez. Üyenin çiftliğine bağlantıyı (davet kodu) yalnız çiftçi kurabilir; kooperatif bu bağlantıyı ve davet kodunu değiştiremez.
+
+## 43.4 Sonraki aşamalar
+
+- **2. aşama – çiftçiyle bağlantı:** çiftçi davet kodunu Agrovia'da Ayarlar \> Kooperatifim'e yazar; kooperatifin girdiği süt teslimi çiftçinin Kooperatif karnesine kendiliğinden düşer (süt fiyatı kooperatifin girdiği fiyattan), çiftçi aynı teslimatı ikinci kez girmez.
+
+- **Sonra:** yem satışı ve üye cari hesabı (aylık ekstre), tüm üyelere duyuru, süt kalitesi (yağ, protein, somatik hücre, bakteri), kooperatif çalışanları (süt kabul memuru), Excel/PDF raporlar; en son kooperatif paketi ve ödeme (üye başına yıllık toplu lisans fikri).
+
+> **Sürüm 3.75 – uygulamada yapılan (canlı sitede çalışıyor):** **Kooperatif paneli 1. aşama** (işletme sahibinin isteği: "kooperatif için de yap; giriş ekranı aynı kalsın, kooperatif hesabına kayıtlı mail ile giriş yaptığında direkt kooperatif paneli açılsın"; önizleme onaylandı). 43.1–43.3'teki her şey yapıldı: girişte kooperatif yönlendirmesi, Özet, Süt alımı, Üyeler (ekle, düzenle, pasif, Excel'den yapıştırma / CSV), davet kodu, Yönetim \> Kooperatifler (ekle, düzelt, yönetici e-postası, aç/kapat; yönetici giriş yaptı mı, üye sayısı, son süt alımı). Yeni veritabanı dosyası **20261231000001_kooperatif.sql** (kooperatifler, kooperatif_yetkilileri, kooperatif_uyeleri, kooperatif_sut; kooperatif_bilgisi, platform_kooperatifler, platform_kooperatif_kaydet). Dosya çalıştırılmadan uygulama eskisi gibi çalışır. Testler: supabase/tests/kooperatif_testleri.sql (11 güvenlik testi), src/domain/kooperatif.test.ts (5), tests/e2e/kooperatif.js (11; deneme modu ve sahte Supabase).
 
 # ÜRÜNÜN BAŞARI TANIMI
 
