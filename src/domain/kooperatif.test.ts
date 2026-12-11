@@ -32,3 +32,27 @@ describe('kooperatif', () => {
     expect(r.hatali).toEqual([]);
   });
 });
+
+describe('aylık hesap', () => {
+  const U = (id: string, no: string, aktif = true) => ({ id, no, ad: 'Üye ' + no, aktif, bagli: false, davetKodu: 'AAA-AAA' });
+  const uyeler = [U('a', '10'), U('b', '2'), U('c', '3', false), U('d', '4', false)];
+  const sut = [
+    { uyeId: 'a', tarih: '2026-11-01', kg: 100.4 }, { uyeId: 'a', tarih: '2026-11-02', kg: 99.7 },
+    { uyeId: 'c', tarih: '2026-11-02', kg: 50 }, { uyeId: 'b', tarih: '2026-10-31', kg: 70 }, { uyeId: 'b', tarih: '2026-12-01', kg: 70 },
+  ];
+  it('ay içindeki sütü üye başı toplar; ayrılmış ama sütü olan üye listede, sütsüz ayrılmış üye yok', async () => {
+    const { aylikHesap } = await import('./kooperatif');
+    const h = aylikHesap(uyeler, sut, new Date(2026, 10, 15), 18.5);
+    expect(h.satirlar.map((x) => x.uye.no)).toEqual(['2', '3', '10']);
+    const a = h.satirlar.find((x) => x.uye.id === 'a')!;
+    expect(a).toMatchObject({ gun: 2, kg: 200.1, ort: 100.1, tutar: 3701.85 });
+    expect(h.satirlar.find((x) => x.uye.id === 'b')).toMatchObject({ kg: 0, tutar: 0 });
+    expect(h).toMatchObject({ kg: 250.1, gun: 2, uyeSay: 2, tutar: 4626.85 });
+  });
+  it('fiyat yoksa tutar boş', async () => {
+    const { aylikHesap } = await import('./kooperatif');
+    const h = aylikHesap(uyeler, sut, new Date(2026, 10, 1));
+    expect(h.tutar).toBeNull();
+    expect(h.satirlar[0].tutar).toBeNull();
+  });
+});

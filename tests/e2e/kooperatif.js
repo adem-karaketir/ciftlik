@@ -30,6 +30,14 @@ await t('Deneme: Excel\'den yapıştırma – yeni üyeler eklenir, kayıtlı no
   await p.getByText('2 yeni üye eklenecek.').waitFor();await p.getByText(/1 üye no zaten kayıtlı/).waitFor();await p.getByText(/Okunamayan satırlar: 5/).waitFor();
   await p.getByRole('button',{name:'Üyeleri ekle (2)'}).click();await p.getByText('2 üye eklendi').waitFor();await p.locator('.koop-uyeler button',{hasText:'Yapıştır İki'}).waitFor();
   if(S)await p.screenshot({path:S+'/koop-uyeler.png'})});
+await t('Deneme: Aylık hesap – fiyat yazılır, tutarlar hesaplanır, Excel indirilir',async()=>{await p.getByRole('link',{name:'Aylık hesap'}).click();
+  await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();const ay=p.getByLabel('Ay');const secenek=await ay.locator('option').nth(1).getAttribute('value');await ay.selectOption(secenek);
+  await p.getByText('Fiyatı yazın, tutarlar hesaplansın').waitFor();await p.getByLabel('Süt fiyatı (₺ / kg)').fill('20');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
+  await p.getByText(/süt fiyatı kaydedildi: ₺20,00/).waitFor();const top=await p.locator('.koop-hesap tfoot td').nth(3).innerText();const tut=await p.locator('.koop-hesap tfoot td').nth(5).innerText();
+  const kg=Number(top.replace(/\./g,'').replace(',','.'));const tl=Number(tut.replace(/[₺.]/g,'').replace(',','.'));if(!(kg>1000)||Math.abs(kg*20-tl)>0.05)throw new Error(top+' / '+tut);
+  const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:"Excel'e indir"}).click()]);if(!/^kooperatif-sut-hesabi-\d{4}-\d\d\.xlsx$/.test(d.suggestedFilename()))throw new Error(d.suggestedFilename());
+  if(S)await p.screenshot({path:S+'/koop-hesap.png'});
+  await p.reload();await p.getByRole('heading',{name:'Aylık hesap'}).waitFor({timeout:3000}).catch(()=>{});});
 await t('Deneme: ? düğmesi yardımı açar; rehber baştan başlar, "Bana göster" işaretler, üye eklenince adım Yapıldı olur',async()=>{
   await p.getByRole('button',{name:'Kooperatif paneli yardımı'}).click();await p.getByRole('button',{name:'Günlük süt nasıl girilir?'}).click();await p.getByText(/Enter alttaki üyeye geçer/).waitFor();
   await p.getByRole('button',{name:'Başlangıç rehberini baştan başlat'}).click();const r=p.getByRole('dialog',{name:'Başlangıç rehberi'});await r.getByText('1 / 6').waitFor();

@@ -3,9 +3,9 @@
  * bir kooperatife tanımlıysa çiftlik uygulaması yerine doğrudan bu panel açılır. Bölümler: Özet, Süt alımı, Üyeler.
  * Gerçek sitede Supabase'ten (20261231000001_kooperatif.sql), deneme modunda örnek verilerle çalışır.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
-import { BarChart3, Building2, Check, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users } from 'lucide-react';
+import { BarChart3, Building2, Calculator, Download, Printer, Check, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, nf, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note } from '../components/ui';
@@ -13,9 +13,10 @@ import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
-import { davetKodu, DEMO_KOOP, demoKoopVeri, koopOzet, uyeListesiAyristir, uyeToplam, type Kooperatif as KoopT, type KoopSut, type KoopUye, type UyeSatiri } from '../domain/kooperatif';
-import { koopAtla, koopBilgisiGetir, koopHata, koopSutKaydet, koopUyeKaydet, koopUyeTopluEkle, koopVeriGetir } from '../data/koopKaynak';
+import { ayAnahtar, aylikHesap, davetKodu, DEMO_KOOP, demoKoopVeri, koopOzet, uyeListesiAyristir, uyeToplam, type Kooperatif as KoopT, type KoopSut, type KoopUye, type UyeSatiri } from '../domain/kooperatif';
+import { koopAtla, koopBilgisiGetir, koopFiyatKaydet, koopFiyatlariGetir, koopHata, koopSutAralik, koopSutKaydet, koopUyeKaydet, koopUyeTopluEkle, koopVeriGetir } from '../data/koopKaynak';
 import { supabase } from '../lib/supabase';
+import { xlsxIndir } from '../lib/xlsx';
 import { KoopRehber, KoopYardim } from '../components/KoopRehber';
 
 type UyeGirdi = { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean };
@@ -24,6 +25,11 @@ interface Baglam {
   sutKaydet: (tarih: string, kg: Map<string, number>) => Promise<string | null>;
   uyeKaydet: (u: UyeGirdi) => Promise<string | null>;
   topluEkle: (s: UyeSatiri[]) => Promise<{ eklenen: number; hata?: string }>;
+  /** ay ('YYYY-MM') → kg fiyatı; fiyatYerel: SQL eki yok, fiyat bu cihazda */
+  fiyat: Record<string, number>; fiyatYerel: boolean;
+  fiyatKaydet: (ay: string, f: number | null) => Promise<string | null>;
+  /** bu tarihten (YYYY-MM-DD) önceki süt de yüklü olsun */
+  sutYukle: (bas: string) => Promise<void>;
 }
 const useKoop = () => useOutletContext<Baglam>();
 
@@ -34,6 +40,7 @@ export default function Kooperatif() {
         <Route index element={<KoopOzetSayfa />} />
         <Route path="sut" element={<KoopSutAlimi />} />
         <Route path="uyeler" element={<KoopUyeler />} />
+        <Route path="hesap" element={<KoopHesap />} />
         <Route path="*" element={<Navigate to="/kooperatif" replace />} />
       </Route>
     </Routes>
@@ -51,12 +58,16 @@ function KoopKabuk() {
   const [sut, setSut] = useState<KoopSut[]>([]);
   const [hata, setHata] = useState('');
   const [yardim, setYardim] = useState(false);
+  const [fiyat, setFiyat] = useState<Record<string, number>>({});
+  const [fiyatYerel, setFiyatYerel] = useState(true);
+  const sutBas = useRef('9999-12-31');
   const yukle = useCallback(async (k: KoopT) => {
-    try { const v = await koopVeriGetir(k.id); setUyeler(v.uyeler); setSut(v.sut); setHata(''); } catch (e) { setHata(koopHata(e)); }
+    try { const v = await koopVeriGetir(k.id); setUyeler(v.uyeler); setSut(v.sut); sutBas.current = v.bas; setHata(''); } catch (e) { setHata(koopHata(e)); }
+    const f = await koopFiyatlariGetir(k.id, false); setFiyat(f.fiyat); setFiyatYerel(f.yerel);
   }, []);
   useEffect(() => {
     if (!oturum) return;
-    if (demo) { const d = demoKoopVeri(); setKoop(DEMO_KOOP); setUyeler(d.uyeler); setSut(d.sut); return; }
+    if (demo) { const d = demoKoopVeri(); setKoop(DEMO_KOOP); setUyeler(d.uyeler); setSut(d.sut); void koopFiyatlariGetir(DEMO_KOOP.id, true).then((f) => setFiyat(f.fiyat)); return; }
     let iptal = false;
     void koopBilgisiGetir(oturum.id ?? '').then((k) => { if (iptal) return; setKoop(k); if (k) void yukle(k); });
     return () => { iptal = true; };
@@ -87,6 +98,15 @@ function KoopKabuk() {
       return null;
     } catch (e) { return koopHata(e); }
   };
+  const fiyatKaydet: Baglam['fiyatKaydet'] = async (ay, f) => {
+    try { await koopFiyatKaydet(koop.id, ay, f, demo || fiyatYerel); } catch (e) { return koopHata(e); }
+    setFiyat((x) => { const y = { ...x }; if (f) y[ay] = f; else delete y[ay]; return y; });
+    return null;
+  };
+  const sutYukle: Baglam['sutYukle'] = async (bas) => {
+    if (demo || bas >= sutBas.current) return;
+    try { const ek = await koopSutAralik(koop.id, bas, sutBas.current); sutBas.current = bas; setSut((x) => [...ek, ...x]); } catch (e) { setHata(koopHata(e)); }
+  };
   const topluEkle: Baglam['topluEkle'] = async (s) => {
     const yeni = s.filter((r, i) => !uyeler.some((u) => u.no === r.no) && s.findIndex((x) => x.no === r.no) === i);
     try {
@@ -105,6 +125,7 @@ function KoopKabuk() {
           <NavLink to="/kooperatif" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>
           <NavLink to="/kooperatif/uyeler"><Users aria-hidden />Üyeler</NavLink>
+          <NavLink to="/kooperatif/hesap"><Calculator aria-hidden />Aylık hesap</NavLink>
         </nav>
         <div className="yonetim-sag"><Badge ton="earth">Kooperatif</Badge>
           <button className="icon-btn" aria-label="Kooperatif paneli yardımı" title="Yardım ve rehber" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
@@ -113,7 +134,7 @@ function KoopKabuk() {
       </header>
       <main className="yonetim-icerik" id="main">
         {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note>
-          : <Outlet context={{ koop, uyeler, sut, demo, sutKaydet, uyeKaydet, topluEkle } satisfies Baglam} />}
+          : <Outlet context={{ koop, uyeler, sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle } satisfies Baglam} />}
       </main>
       {!hata && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
       <KoopYardim open={yardim} kapat={() => setYardim(false)} />
@@ -214,6 +235,70 @@ function KoopSutAlimi() {
         <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
       </div>
       <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin önceki günkü sütüdür. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz o günün kaydı silinir.</p>
+    </>
+  );
+}
+
+const tl = (n: number) => '₺' + nf(n, 2);
+/** Aylık hesap (Sürüm 3.77): seçilen ayın üye başı süt toplamı, kg fiyatı ve tutarı; Excel'e indirilir, yazdırılır */
+function KoopHesap() {
+  const { koop, uyeler, sut, demo, fiyat, fiyatYerel, fiyatKaydet, sutYukle } = useKoop();
+  const { toast } = useApp();
+  const T = today();
+  const aylar = useMemo(() => Array.from({ length: 12 }, (_, i) => new Date(T.getFullYear(), T.getMonth() - i, 1)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [ay, setAy] = useState(ayAnahtar(T.getDate() <= 5 ? aylar[1] : aylar[0]));
+  const ayT = aylar.find((a) => ayAnahtar(a) === ay) ?? aylar[0];
+  const [yukleniyor, setYukleniyor] = useState(false);
+  useEffect(() => { setYukleniyor(true); void sutYukle(isoD(ayT)).finally(() => setYukleniyor(false)); }, [ay]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [fGirdi, setFGirdi] = useState('');
+  useEffect(() => { setFGirdi(fiyat[ay] ? String(fiyat[ay]).replace('.', ',') : ''); }, [ay, fiyat]);
+  const h = useMemo(() => aylikHesap(uyeler, sut, ayT, fiyat[ay]), [uyeler, sut, ay, fiyat]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fSayi = Number(fGirdi.replace(',', '.'));
+  const fDegisti = (fGirdi.trim() ? fSayi : null) !== (fiyat[ay] ?? null);
+  const kaydet = async () => {
+    if (fGirdi.trim() && !(fSayi > 0 && fSayi < 10000)) return toast('Fiyatı doğru yazın (ör. 18,50).');
+    const e = await fiyatKaydet(ay, fGirdi.trim() ? Math.round(fSayi * 1000) / 1000 : null);
+    toast(e ?? (fGirdi.trim() ? `${ayAd(ayT)} süt fiyatı kaydedildi: ₺${nf(fSayi, 2)} / kg` : 'Fiyat silindi'));
+  };
+  const excel = () => {
+    const satir = h.satirlar.map((x) => [x.uye.no, x.uye.ad, x.uye.koy ?? '', x.gun, x.kg, x.ort, fiyat[ay] ?? null, x.tutar]);
+    satir.push(['', 'TOPLAM', '', h.gun, h.kg, null, fiyat[ay] ?? null, h.tutar]);
+    xlsxIndir(`kooperatif-sut-hesabi-${ay}`, 'Aylık hesap', ['Üye no', 'Ad soyad', 'Köy', 'Gün', 'Toplam (kg)', 'Ortalama (kg/gün)', 'Fiyat (₺/kg)', 'Tutar (₺)'], satir);
+  };
+  return (
+    <>
+      <div className="page-title koop-yazdirma"><h1 style={{ flex: 1 }}>Aylık hesap</h1>
+        <button className="btn sm" onClick={excel} disabled={!h.satirlar.length}><Download aria-hidden />Excel'e indir</button>
+        <button className="btn sm" onClick={() => window.print()} disabled={!h.satirlar.length}><Printer aria-hidden />Yazdır</button></div>
+      <h2 className="koop-baski-baslik">{koop.ad} – {ayAd(ayT)} süt hesabı</h2>
+      <div className="koop-sut-ust koop-yazdirma">
+        <div className="field"><label htmlFor="k_ay">Ay</label>
+          <select id="k_ay" className="inp" value={ay} onChange={(e) => setAy(e.target.value)}>
+            {aylar.map((a) => <option key={ayAnahtar(a)} value={ayAnahtar(a)}>{ayAd(a)}</option>)}</select></div>
+        <div className="field"><label htmlFor="k_fiyat">Süt fiyatı (₺ / kg)</label>
+          <div className="koop-fiyat"><input id="k_fiyat" className="inp num" inputMode="decimal" value={fGirdi} placeholder="ör. 18,50"
+            onChange={(e) => setFGirdi(e.target.value.replace(/[^\d,.]/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter' && fDegisti) void kaydet(); }} />
+            <button className="btn primary" disabled={!fDegisti} onClick={kaydet}><Check aria-hidden />Kaydet</button></div></div>
+      </div>
+      {fiyatYerel && !demo && <Note ton="warn" icon={ShieldAlert}>Fiyat şimdilik yalnız bu cihazda saklanıyor. Hesaba kaydedilmesi için Supabase'te 20261231000002_kooperatif_2.sql dosyasının çalıştırılması gerekir.</Note>}
+      <div className="yonetim-kutular">
+        <div className="stat"><span className="lbl"><Milk aria-hidden />Toplanan süt</span><span className="val num">{nf(h.kg, 1)} <small>kg</small></span><span className="muted">{h.gun} gün • {h.uyeSay} üye</span></div>
+        <div className="stat"><span className="lbl"><Calculator aria-hidden />Ödenecek toplam</span><span className="val num">{h.tutar == null ? '–' : tl(h.tutar)}</span><span className="muted">{fiyat[ay] ? `₺${nf(fiyat[ay], 2)} / kg` : 'Fiyatı yazın, tutarlar hesaplansın'}</span></div>
+      </div>
+      {yukleniyor && !h.kg ? <p className="muted">Yükleniyor…</p> : !h.satirlar.length ? <EmptyState icon={Calculator} title="Bu ay kayıt yok" text="Seçilen ayda süt alımı girilmemiş." /> :
+      <Card className="koop-cizelge">
+        <table className="sut-gecmis koop-tablo koop-hesap">
+          <thead><tr><th>No</th><th>Üye</th><th className="gizle-dar">Gün</th><th>Toplam (kg)</th><th className="gizle-dar">Ort. (kg/gün)</th><th>Tutar</th></tr></thead>
+          <tbody>{h.satirlar.map((x) => (
+            <tr key={x.uye.id} className={x.kg ? '' : 'bos'}>
+              <td className="num">{x.uye.no}</td><td><b>{x.uye.ad}</b><small className="muted"> {x.uye.koy}</small></td>
+              <td className="num gizle-dar">{x.gun || '–'}</td><td className="num">{x.kg ? nf(x.kg, 1) : '–'}</td>
+              <td className="num gizle-dar">{x.ort ? nf(x.ort, 1) : '–'}</td><td className="num"><b>{x.tutar == null ? '–' : tl(x.tutar)}</b></td>
+            </tr>))}</tbody>
+          <tfoot><tr><td></td><td><b>Toplam</b></td><td className="num gizle-dar">{h.gun}</td><td className="num"><b>{nf(h.kg, 1)}</b></td><td className="gizle-dar"></td><td className="num"><b>{h.tutar == null ? '–' : tl(h.tutar)}</b></td></tr></tfoot>
+        </table>
+      </Card>}
+      <p className="muted koop-ipucu koop-yazdirma">Liste o ay sütü olan bütün üyeleri ve sütü olmayan aktif üyeleri gösterir. Kesinti, yem veya avans düşülmemiştir.</p>
     </>
   );
 }

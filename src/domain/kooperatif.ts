@@ -102,3 +102,31 @@ export function uyeListesiAyristir(metin: string): { satirlar: UyeSatiri[]; hata
   });
   return { satirlar, hatali };
 }
+
+// ---------------- Aylık hesap (Sürüm 3.77) ----------------
+export const ayAnahtar = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+export interface HesapSatiri { uye: KoopUye; gun: number; kg: number; ort: number; tutar: number | null }
+export interface AylikHesap { satirlar: HesapSatiri[]; kg: number; tutar: number | null; gun: number; uyeSay: number }
+/**
+ * Seçilen ayın üye başı süt toplamı ve (fiyat girildiyse) tutarı. O ay sütü olan bütün üyeler (ayrılmış olsa bile)
+ * ve sütü olmayan aktif üyeler listelenir; sıra üye no'ya göre. Tutar kuruşa yuvarlanır.
+ */
+export function aylikHesap(uyeler: KoopUye[], sut: KoopSut[], ay: Date, fiyat?: number | null): AylikHesap {
+  const a = ayAnahtar(ay);
+  const m = new Map<string, { kg: number; gun: number }>();
+  const gunler = new Set<string>();
+  for (const s of sut) {
+    if (!s.tarih.startsWith(a) || !(s.kg > 0)) continue;
+    const x = m.get(s.uyeId) ?? { kg: 0, gun: 0 };
+    x.kg += s.kg; x.gun += 1; m.set(s.uyeId, x); gunler.add(s.tarih);
+  }
+  const f = fiyat && fiyat > 0 ? fiyat : null;
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const satirlar = uyeler.filter((u) => u.aktif || m.has(u.id)).map((u) => {
+    const x = m.get(u.id) ?? { kg: 0, gun: 0 };
+    const kg = Math.round(x.kg * 10) / 10;
+    return { uye: u, gun: x.gun, kg, ort: x.gun ? Math.round((kg / x.gun) * 10) / 10 : 0, tutar: f == null ? null : r2(kg * f) };
+  }).sort((p, q) => p.uye.no.localeCompare(q.uye.no, 'tr', { numeric: true }));
+  const kg = Math.round(satirlar.reduce((t, s) => t + s.kg, 0) * 10) / 10;
+  return { satirlar, kg, tutar: f == null ? null : r2(satirlar.reduce((t, s) => t + (s.tutar ?? 0), 0)), gun: gunler.size, uyeSay: satirlar.filter((s) => s.kg > 0).length };
+}

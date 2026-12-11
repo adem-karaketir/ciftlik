@@ -47,21 +47,53 @@ export function useKoopDurum(oturum: Oturum | null): 'bekle' | 'koop' | 'ciftci'
 const uyeCevir = (r: any): KoopUye => ({ id: r.id, no: r.uye_no, ad: r.ad, telefon: r.telefon ?? undefined, koy: r.koy ?? undefined, aktif: r.aktif !== false, bagli: !!r.farm_id, davetKodu: r.davet_kodu });
 
 /** Üyeler ve son 70 günün süt alımı (bu ay + geçen ayın aynı dönemi + 30 gün grafiği için yeter) */
-export async function koopVeriGetir(koopId: string): Promise<{ uyeler: KoopUye[]; sut: KoopSut[] }> {
-  if (!supabase) return { uyeler: [], sut: [] };
+export async function koopVeriGetir(koopId: string): Promise<{ uyeler: KoopUye[]; sut: KoopSut[]; bas: string }> {
+  if (!supabase) return { uyeler: [], sut: [], bas: '9999-12-31' };
   const u = await supabase.from('kooperatif_uyeleri').select('id,uye_no,ad,telefon,koy,aktif,farm_id,davet_kodu').eq('kooperatif_id', koopId).order('uye_no').limit(5000);
   if (u.error) throw u.error;
   const bas = isoD(addDays(new Date(today().getFullYear(), today().getMonth() - 1, 1), -10));
+  const sut = await koopSutAralik(koopId, bas);
+  const uyeler = (u.data ?? []).map(uyeCevir).sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
+  return { uyeler, sut, bas };
+}
+
+/** [bas, bit) aralığındaki süt alımı (bit verilmezse bugüne kadar), 1000'erli sayfalarla */
+export async function koopSutAralik(koopId: string, bas: string, bit?: string): Promise<KoopSut[]> {
+  if (!supabase) return [];
   const sut: KoopSut[] = [];
   for (let i = 0; ; i += 1000) {
-    const s = await supabase.from('kooperatif_sut').select('uye_id,tarih,kg').eq('kooperatif_id', koopId).gte('tarih', bas).order('tarih').order('uye_id').range(i, i + 999);
+    let q = supabase.from('kooperatif_sut').select('uye_id,tarih,kg').eq('kooperatif_id', koopId).gte('tarih', bas);
+    if (bit) q = q.lt('tarih', bit);
+    const s = await q.order('tarih').order('uye_id').range(i, i + 999);
     if (s.error) throw s.error;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     sut.push(...(s.data ?? []).map((r: any) => ({ uyeId: r.uye_id, tarih: r.tarih, kg: Number(r.kg) })));
     if ((s.data ?? []).length < 1000) break;
   }
-  const uyeler = (u.data ?? []).map(uyeCevir).sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
-  return { uyeler, sut };
+  return sut;
+}
+
+// ---------------- Aylık fiyat (20261231000002_kooperatif_2.sql; yoksa bu cihazda) ----------------
+const yerelAnahtar = (koopId: string) => 'agrovia_koop_fiyat_' + koopId;
+const yerelFiyat = (koopId: string): Record<string, number> => { try { return JSON.parse(localStorage.getItem(yerelAnahtar(koopId)) ?? '{}'); } catch { return {}; } };
+/** Ay ('YYYY-MM') → kg fiyatı. yerel: SQL eki çalıştırılmamış, fiyatlar yalnız bu cihazda tutuluyor */
+export async function koopFiyatlariGetir(koopId: string, demo: boolean): Promise<{ fiyat: Record<string, number>; yerel: boolean }> {
+  if (demo || !supabase) return { fiyat: yerelFiyat(koopId), yerel: true };
+  const r = await supabase.from('kooperatif_fiyatlari').select('ay,fiyat').eq('kooperatif_id', koopId);
+  if (r.error) return { fiyat: yerelFiyat(koopId), yerel: true };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return { fiyat: Object.fromEntries((r.data ?? []).map((x: any) => [String(x.ay).slice(0, 7), Number(x.fiyat)])), yerel: false };
+}
+export async function koopFiyatKaydet(koopId: string, ay: string, fiyat: number | null, yerel: boolean) {
+  if (yerel || !supabase) {
+    const f = yerelFiyat(koopId); if (fiyat) f[ay] = fiyat; else delete f[ay];
+    try { localStorage.setItem(yerelAnahtar(koopId), JSON.stringify(f)); } catch { /* yok say */ }
+    return;
+  }
+  const q = fiyat ? supabase.from('kooperatif_fiyatlari').upsert({ kooperatif_id: koopId, ay: ay + '-01', fiyat }, { onConflict: 'kooperatif_id,ay' })
+    : supabase.from('kooperatif_fiyatlari').delete().eq('kooperatif_id', koopId).eq('ay', ay + '-01');
+  const { error } = await q;
+  if (error) throw error;
 }
 
 /** Bir günün süt alımını kaydeder: kg > 0 olanlar yazılır, silinenler (0/boş) kaldırılır */
