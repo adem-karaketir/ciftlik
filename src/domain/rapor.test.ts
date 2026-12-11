@@ -64,3 +64,21 @@ describe('hayvan başı süt raporu', () => {
     expect(r.toplam).toBe(68);
   });
 });
+
+describe('buzağı kayıp raporu', () => {
+  it('dönemde doğanlar, 6 ay içinde ölenler ve dilimler; satılan ve satın alınan sayılmaz', async () => {
+    const { buzagiKayip } = await import('./rapor');
+    const h = (id: string, dob: Date, yasam: string, cikis?: Date, neden?: string, alis?: Date) => ({ id, kupe: id, dob, yasam, cikis: cikis ? { tarih: cikis, neden } : undefined, alisTarihi: alis }) as never;
+    const r = buzagiKayip([
+      h('a', new Date(2026, 5, 1), 'Öldü', new Date(2026, 5, 1), 'Ölü doğum'),
+      h('b', new Date(2026, 5, 3), 'Öldü', new Date(2026, 5, 20), 'İshal'),
+      h('c', new Date(2026, 5, 5), 'Öldü', new Date(2026, 8, 1), 'Zatürre'),
+      h('d', new Date(2026, 5, 6), 'Satıldı', new Date(2026, 5, 10)),
+      h('e', new Date(2026, 5, 7), 'Aktif'),
+      h('f', new Date(2026, 5, 8), 'Öldü', new Date(2026, 5, 9), 'İshal', new Date(2026, 5, 9)),
+      h('g', new Date(2025, 0, 1), 'Öldü', new Date(2026, 5, 9)),
+    ], { bas: new Date(2026, 5, 1), bit: new Date(2026, 5, 30) });
+    expect(r).toMatchObject({ dogan: 5, olen: 3, oran: 60, ilkGun: 1, ilkAy: 1, sonra: 1 });
+    expect(r.nedenler[0][0]).toBeDefined();
+  });
+});

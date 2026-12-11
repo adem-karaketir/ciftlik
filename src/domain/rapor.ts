@@ -151,3 +151,21 @@ export function inekSutRaporu(K: { hayvanId: string; tarih: string; litre: numbe
   }).sort((a, b) => b.toplam - a.toplam);
   return { satirlar, toplam: r1(satirlar.reduce((t, s) => t + s.toplam, 0)), inek: satirlar.length };
 }
+
+// ---------------- Buzağı kayıp raporu (Sürüm 3.77; Bölüm 17) ----------------
+export interface BuzagiKayip { dogan: number; olen: number; oran: number | null; ilkGun: number; ilkAy: number; sonra: number; nedenler: [string, number][]; olenler: { a: Hayvan; gun: number }[] }
+/**
+ * Seçilen aralıkta doğan (doğum tarihi aralıkta, işletmede doğmuş) buzağılardan 6 aylık olmadan ölenler.
+ * Dilimler: ilk 24 saat (ölü doğum dahil), 2–30 gün, 31–180 gün. Satılan/kesilen kayıp sayılmaz.
+ */
+export function buzagiKayip(hayvanlar: Hayvan[], A: Aralik): BuzagiKayip {
+  const dogan = hayvanlar.filter((a) => icinde(a.dob, A) && !a.alisTarihi);
+  const olenler = dogan.filter((a) => a.yasam === 'Öldü' && a.cikis?.tarih)
+    .map((a) => ({ a, gun: Math.max(0, Math.round((a.cikis!.tarih.getTime() - a.dob.getTime()) / 86400000)) }))
+    .filter((x) => x.gun <= 180).sort((x, y) => x.gun - y.gun);
+  const say = new Map<string, number>();
+  for (const x of olenler) { const n = (x.a.cikis?.neden || 'Belirtilmemiş').trim(); say.set(n, (say.get(n) ?? 0) + 1); }
+  return { dogan: dogan.length, olen: olenler.length, oran: dogan.length ? r1((olenler.length / dogan.length) * 100) : null,
+    ilkGun: olenler.filter((x) => x.gun <= 1).length, ilkAy: olenler.filter((x) => x.gun > 1 && x.gun <= 30).length, sonra: olenler.filter((x) => x.gun > 30).length,
+    nedenler: [...say].sort((p, q) => q[1] - p[1]), olenler };
+}

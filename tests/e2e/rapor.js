@@ -17,6 +17,8 @@ await t('İnek başı süt raporu: sıralı liste, değişim, Excel (Sürüm 3.7
   const o=await p.locator('.rp-tablo tbody tr td:nth-child(3)').allInnerTexts();const v=o.map(x=>Number(x.replace(/\./g,'').replace(',','.')));if(v.some((x,i)=>i&&x>v[i-1]))throw new Error('sıra yanlış '+o);
   const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Excel indir'}).click()]);if(!/agrovia_inek_/.test(d.suggestedFilename()))throw new Error(d.suggestedFilename());
   await p.screenshot({path:S+'/rapor-inek.png',fullPage:true})});
+await t('Üreme raporunda buzağı kayıpları kartı (Sürüm 3.77)',async()=>{await p.getByRole('button',{name:'Üreme',exact:true}).click();await p.getByRole('heading',{name:'Buzağı kayıpları'}).waitFor();
+  await p.locator('.card',{hasText:'Buzağı kayıpları'}).getByText('Kayıp oranı').waitFor()});
 await t('Hayvan raporu: kategoriler ve CSV',async()=>{await p.getByRole('button',{name:'Hayvan',exact:true}).click();await p.getByRole('heading',{name:'Hayvan envanteri ve çıkışlar'}).waitFor();
   if(+(await kpi('Aktif hayvan').innerText())<20)throw new Error('aktif');await p.locator('.rp-tablo td',{hasText:'İnek'}).waitFor();
   const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);const m=fs.readFileSync(await dl.path(),'utf8');if(!m.includes('Sarıkız'))throw new Error('Sarıkız yok')});

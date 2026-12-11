@@ -8,7 +8,7 @@ import { ChartColumn, Download, FileSpreadsheet, Handshake, Heart, Info, Milk, P
 import { aralikta, ggListesi, ggOzet } from '../domain/gelirGider';
 import { karlilikHesapla } from '../domain/karlilik';
 import { useVeri } from '../data/VeriContext';
-import { cariRaporu, envanterRaporu, hazirAralik, inekSutRaporu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
+import { buzagiKayip, cariRaporu, envanterRaporu, hazirAralik, inekSutRaporu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
 import { kategori } from '../domain/hayvan';
 import { ayAd, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { csvIndir, type Hucre } from '../lib/csv';
@@ -163,6 +163,7 @@ function UremeRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const indir = (b: Bicim) => disaAktar(b, `agrovia_ureme_${ad}`, ['Küpe', 'İsim', 'Olay', 'Tarih', 'Sonuç', 'Boğa', 'Not'],
     veri.hayvanlar.flatMap((a) => (a.olaylar ?? []).filter((o) => o.tarih >= A.bas && o.tarih <= A.bit).map((o) => [a.kupe, a.isim, o.olay.replace('_', ' '), o.tarih, o.sonuc ?? '', o.boga ?? '', o.notlar ?? ''])));
   return (
+    <>
     <Card title="Üreme raporu" icon={Heart} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Kızgınlık kaydı', String(r.kizginlik)], ['Tohumlama', `${r.tohumlama} (${r.tohumlananHayvan} hayvan)`], ['Gebelik oranı', r.gebelikOrani == null ? '—' : `%${r.gebelikOrani}`],
         ['Doğum / yavru atma', `${r.dogum} / ${r.yavruAtma}`], ['Şu an gebe / boş', `${r.gebeSayisi} / ${r.bosSayisi}`], ['Gebelik başına tohumlama', r.ortTohumlama == null ? '—' : nf(r.ortTohumlama, 1)], ['Ortalama boş gün', r.ortBosGun == null ? '—' : String(r.ortBosGun)], ['Sorunlu', String(r.sorunlu.length)]]} />
@@ -172,6 +173,26 @@ function UremeRaporu({ A, ad }: { A: Aralik; ad: string }) {
       {r.yaklasan.length ? <div className="glist">{r.yaklasan.map(({ a, u }) => (
         <Link key={a.id} to={'/hayvanlar/' + a.id} className="grow"><span className="g1"><b>{etiket(a)}</b><small>{fmtD(u.dogum)}</small></span><span className="g2"><small>{u.kalan < 0 ? `${-u.kalan} gün gecikti` : `${u.kalan} gün kaldı`}</small></span></Link>
       ))}</div> : <p className="muted" style={{ margin: 0 }}>Beklenen doğum yok.</p>}
+    </Card>
+    <BuzagiKayipKart A={A} />
+    </>
+  );
+}
+
+/** Buzağı kayıpları (Sürüm 3.77): dönemde doğan buzağılardan 6 aylık olmadan ölenler */
+function BuzagiKayipKart({ A }: { A: Aralik }) {
+  const { veri } = useVeri();
+  const r = useMemo(() => buzagiKayip(veri.hayvanlar, A), [veri.hayvanlar, A]);
+  return (
+    <Card title="Buzağı kayıpları" icon={Heart}>
+      <Kpi rows={[['Dönemde doğan', String(r.dogan)], ['6 ayda ölen', String(r.olen)], ['Kayıp oranı', r.oran == null ? '—' : `%${nf(r.oran, 1)}`],
+        ['İlk 24 saat', String(r.ilkGun)], ['2–30 gün', String(r.ilkAy)], ['31–180 gün', String(r.sonra)]]} />
+      {r.oran != null && r.oran > 10 && <Note ton="warn" icon={Info}>Kayıp oranı %10'un üzerinde. İlk 24 saatteki kayıplar doğum güçlüğü ve ağız sütüne, ilk ay kayıpları ishal ve zatürreye işaret edebilir; veterinerinizle görüşün.</Note>}
+      {r.olenler.length > 0 ? <div className="glist">{r.olenler.map(({ a, gun }) => (
+        <Link key={a.id} to={'/hayvanlar/' + a.id} className="grow"><span className="g1"><b>{etiket(a)}</b><small>Doğum {fmtD(a.dob)}</small></span>
+          <span className="g2"><small>{gun <= 1 ? 'İlk 24 saatte' : `${gun}. günde`}{a.cikis?.neden ? ` • ${a.cikis.neden}` : ''}</small></span></Link>))}</div>
+        : <p className="muted" style={{ margin: 0 }}>{r.dogan ? 'Bu dönemde doğan buzağılardan kayıp yok.' : 'Bu dönemde doğum yok.'}</p>}
+      <small className="muted">İşletmede doğan buzağılar sayılır (satın alınanlar hariç). Satılan veya kesilen buzağı kayıp sayılmaz. Ölüm nedeni hayvanın çıkış kaydından gelir.</small>
     </Card>
   );
 }
