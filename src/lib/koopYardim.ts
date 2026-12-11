@@ -14,12 +14,13 @@ export interface KoopRehberAdim {
 }
 
 export const KOOP_REHBER: KoopRehberAdim[] = [
-  { id: 'tanitim', baslik: 'Kooperatif paneli', ozet: 'Üç bölüm var: Özet, Süt alımı ve Üyeler. Her şey bu üç sekmede.',
-    adimlar: ['Özet: bu ay ve dün toplanan süt, bugün kaç üyenin sütü girildi, grafik.', 'Süt alımı: her gün üyelerin sütünü defter gibi girdiğiniz çizelge.', 'Üyeler: üye listesi, üye ekleme ve davet kodları.'],
+  { id: 'tanitim', baslik: 'Kooperatif paneli', ozet: 'Dört bölüm var: Özet, Süt alımı, Üyeler ve Aylık hesap.',
+    adimlar: ['Özet: bu ay ve dün toplanan süt, bugün kaç üyenin sütü girildi, grafik.', 'Süt alımı: her gün üyelerin sütünü defter gibi girdiğiniz çizelge.', 'Üyeler: üye listesi, üye ekleme ve davet kodları.', 'Aylık hesap: ay sonunda üye başı süt ve ödenecek tutar.'],
     goster: [
       { s: 'dugme:Özet', m: 'Özet: kooperatifin günlük ve aylık süt durumu burada.', tikla: false, yol: '/kooperatif' },
       { s: 'dugme:Süt alımı', m: 'Süt alımı: her gün üyelerin sütünü buradan girersiniz.', tikla: false },
       { s: 'dugme:Üyeler', m: 'Üyeler: üye listeniz, yeni üye ekleme ve davet kodları.', tikla: false },
+      { s: 'dugme:Aylık hesap', m: 'Aylık hesap: ay sonunda her üyenin sütü ve ödenecek tutar.', tikla: false },
       { s: 'dugme:Kooperatif paneli yardımı', m: 'Takıldığınızda bu ? düğmesine basın; sorular ve rehber burada.', tikla: false },
     ] },
   { id: 'uye', baslik: 'İlk üyenizi ekleyin', ozet: 'Süt alımı girmek için önce üyeler gerekir. Bir üyeyi birlikte ekleyelim.',
@@ -51,6 +52,13 @@ export const KOOP_REHBER: KoopRehberAdim[] = [
       { s: 'css:.koop-bugun', m: 'Bugün kaç üyenin sütü girildi? Eksik varsa dokunun, Süt alımı açılır.', tikla: false, yol: '/kooperatif' },
       { s: 'css:.koop-iki .card', m: 'Son 30 günün günlük süt grafiği. Çubuğa dokununca o günün kilosu çıkar.', tikla: false },
     ] },
+  { id: 'hesap', baslik: 'Ay sonu: aylık hesap', ozet: 'Ay sonunda her üyenin toplam sütü ve ödenecek tutarı tek listede.',
+    adimlar: ['Aylık hesap sekmesine geçin, ayı seçin.', 'O ayın süt fiyatını (₺/kg) yazıp "Kaydet"e basın; her üyenin tutarı hesaplanır.', '"Excel\'e indir" ile listeyi indirin ya da "Yazdır" ile çıktısını alın.'],
+    goster: [
+      { s: 'etiket:Ay', m: 'Hesabını çıkaracağınız ayı seçin.', tikla: false, yol: '/kooperatif/hesap' },
+      { s: 'etiket:Süt fiyatı (₺ / kg)', m: 'O ayın kg fiyatını yazıp Kaydet\'e basın; tutarlar hesaplanır.', tikla: false },
+      { s: "dugme:Excel'e indir", m: 'Listeyi Excel dosyası olarak indirir. Yanındaki "Yazdır" kâğıda döker.', tikla: false },
+    ] },
   { id: 'davet', baslik: 'Davet kodu', ozet: 'Her üyenin bir davet kodu var. Üye bu kodla kendi Agrovia\'sından kooperatife bağlanır.',
     adimlar: ['Üyeler\'de bir üyeye dokunun.', 'Açılan sayfada davet kodu (ör. K7M-4PX) yazar.', 'Kodu üyeye verin. Üye kendi Agrovia\'sında Ayarlar > Kooperatifim\'e yazınca bağlanır; girdiğiniz süt onun uygulamasında görünür ve tek dokunuşla karnesine aktarılır.'],
     goster: [
@@ -60,6 +68,7 @@ export const KOOP_REHBER: KoopRehberAdim[] = [
 ];
 
 export const KOOP_YARDIM: { soru: string; adimlar: string[] }[] = [
+  { soru: 'Ay sonu üye hesabını nasıl çıkarırım?', adimlar: ['Aylık hesap sekmesinde ayı seçin.', 'O ayın süt fiyatını (₺/kg) yazıp "Kaydet"e basın.', 'Her üyenin günü, toplam kilosu ve tutarı listelenir. "Excel\'e indir" veya "Yazdır" ile alın. Kesinti, yem ve avans bu listede düşülmez.'] },
   { soru: 'Üye nasıl eklenir?', adimlar: ['Üyeler > "Üye ekle".', 'Ad soyadı yazın (üye no hazır gelir; telefon ve köy isteğe bağlı).', '"Üyeyi ekle"ye basın.'] },
   { soru: 'Excel\'deki üye listemi nasıl eklerim?', adimlar: ['Excel\'de listeyi seçip kopyalayın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (sırası önemli değil, başlık satırı varsa tanınır).', 'Üyeler > "Excel\'den ekle" > kutuya yapıştırın. İsterseniz "CSV dosyası seç" ile dosya da seçebilirsiniz.', '"Üyeleri ekle". Kayıtlı üye no\'lar atlanır, eksik satırlar bildirilir.'] },
   { soru: 'Günlük süt nasıl girilir?', adimlar: ['Süt alımı sekmesinde tarihi seçin.', 'Her üyenin kutusuna kilosunu yazın (soluk sayı önceki günün kilosu). Enter alttaki üyeye geçer.', '"Kaydet"e basın.'] },

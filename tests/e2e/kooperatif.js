@@ -45,7 +45,7 @@ await t('Deneme: Aylık hesap – fiyat yazılır, tutarlar hesaplanır, Excel i
   await p.reload();await p.getByRole('heading',{name:'Aylık hesap'}).waitFor({timeout:3000}).catch(()=>{});});
 await t('Deneme: ? düğmesi yardımı açar; rehber baştan başlar, "Bana göster" işaretler, üye eklenince adım Yapıldı olur',async()=>{
   await p.getByRole('button',{name:'Kooperatif paneli yardımı'}).click();await p.getByRole('button',{name:'Günlük süt nasıl girilir?'}).click();await p.getByText(/Enter alttaki üyeye geçer/).waitFor();
-  await p.getByRole('button',{name:'Başlangıç rehberini baştan başlat'}).click();const r=p.getByRole('dialog',{name:'Başlangıç rehberi'});await r.getByText('1 / 6').waitFor();
+  await p.getByRole('button',{name:'Başlangıç rehberini baştan başlat'}).click();const r=p.getByRole('dialog',{name:'Başlangıç rehberi'});await r.getByText('1 / 7').waitFor();
   await r.getByRole('button',{name:'Sonraki'}).click();await r.getByRole('heading',{name:/İlk üyenizi ekleyin/}).waitFor();
   await r.getByRole('button',{name:/Bana göster/}).click();await p.waitForURL(/kooperatif\/uyeler/);await p.getByText('"Üye ekle"ye basın.').waitFor();
   if(S)await p.screenshot({path:S+'/koop-rehber-goster.png'});
