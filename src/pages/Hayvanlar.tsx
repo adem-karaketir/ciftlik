@@ -13,7 +13,8 @@ import { anneBul, babaBul, yavrular as soyYavrular, type SoyDugum } from '../dom
 import { hayvanSutGecmisi, laktasyonOzeti } from '../domain/inekSut';
 import { XYChart } from '../components/charts/XYChart';
 import type { Veri } from '../data/kaynak';
-import { addDays, fmtD, fmtDs, nf, yasStr } from '../lib/format';
+import { addDays, fmtD, fmtDs, nf, today, yasStr } from '../lib/format';
+import { inekOrtalama } from '../domain/hayvanAnaliz';
 import { HayvanRozetleri } from '../components/HayvanRozetleri';
 import { BottomSheet } from '../components/BottomSheet';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
@@ -43,8 +44,13 @@ export function Hayvanlar() {
   const f = sp.get('f') ?? 'Tümü';
   const [q, setQ] = useState('');
   const [arsiv, setArsiv] = useState<'aktif' | 'arsiv' | 'analiz'>(() => (sp.get('sekme') === 'analiz' ? 'analiz' : 'aktif'));
-  const tum = useVeri().veri.hayvanlar;
+  const { veri } = useVeri();
+  const tum = veri.hayvanlar;
   const nav = useNavigate();
+  /** sıralama (Sürüm 3.77): küpe, isim, yaş (yaşlıdan gence) veya son 7 gün süt ortalaması (çoktan aza) */
+  const [sira, setSira] = useState<'kupe' | 'isim' | 'yas' | 'sut'>(() => { try { return (sessionStorage.getItem('agrovia_hayvan_sira') as 'kupe') || 'kupe'; } catch { return 'kupe'; } });
+  const siraYaz = (v: typeof sira) => { setSira(v); try { sessionStorage.setItem('agrovia_hayvan_sira', v); } catch { /* yok say */ } };
+  const sutOrt = useMemo(() => inekOrtalama(veri.inekSut, today(), 7), [veri.inekSut]);
   const [ekle, setEkle] = useS(false);
   // Hızlı menüdeki "Hayvan ekle" formu doğrudan açar
   useE(() => { if (sp.get('ekle') === '1') { setEkle(true); setSp({}, { replace: true }); } }, [sp, setSp]);
@@ -52,8 +58,11 @@ export function Hayvanlar() {
     const k = q.trim().toLocaleLowerCase('tr-TR');
     return filtre(tum.filter((a) => (arsiv === 'aktif') === (a.yasam === 'Aktif')), f)
       .filter((a) => !k || (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(k))
-      .sort((a, b) => a.kupe.localeCompare(b.kupe, 'tr'));
-  }, [tum, f, q, arsiv]);
+      .sort((a, b) => sira === 'isim' ? (a.isim || '\uffff').localeCompare(b.isim || '\uffff', 'tr') || a.kupe.localeCompare(b.kupe, 'tr')
+        : sira === 'yas' ? a.dob.getTime() - b.dob.getTime()
+        : sira === 'sut' ? (sutOrt.get(b.id) ?? -1) - (sutOrt.get(a.id) ?? -1) || a.kupe.localeCompare(b.kupe, 'tr')
+        : a.kupe.localeCompare(b.kupe, 'tr'));
+  }, [tum, f, q, arsiv, sira, sutOrt]);
   const aktifSay = tum.filter((a) => a.yasam === 'Aktif').length;
   return (
     <>
@@ -65,14 +74,16 @@ export function Hayvanlar() {
       <div className="chips" role="group" aria-label="Hızlı filtre">
         {CIPLER.map((c) => <button key={c} className="chip" aria-pressed={f === c} onClick={() => setSp(c === 'Tümü' ? {} : { f: c })}>{c}</button>)}
       </div>
-      <div className="muted num">{L.length} hayvan</div>
+      <div className="row-between hy-sira"><span className="muted num">{L.length} hayvan</span>
+        <label className="hy-sira-sec"><span className="muted">Sırala</span><select className="inp" aria-label="Sırala" value={sira} onChange={(e) => siraYaz(e.target.value as typeof sira)}>
+          <option value="kupe">Küpe no</option><option value="isim">İsim</option><option value="yas">Yaş (büyükten)</option>{sutOrt.size > 0 && <option value="sut">Süt (7 gün ort.)</option>}</select></label></div>
       <div className="alist">
         {L.length ? L.map((a) => (
           <Link key={a.id} to={'/hayvanlar/' + a.id} className="arow" style={{ textDecoration: 'none', color: 'inherit' }}>
             <img src={a.foto} alt={a.isim + ' fotoğrafı'} loading="lazy" />
             <div style={{ minWidth: 0 }}>
               <div className="t1"><span className="kupe num">{a.kupe}</span><span className="name">{a.isim}</span></div>
-              <div className="t2">{kategori(a)} • {a.cins === 'D' ? 'Dişi' : 'Erkek'} • {yasStr(a.dob)} • {a.irk}</div>
+              <div className="t2">{kategori(a)} • {a.cins === 'D' ? 'Dişi' : 'Erkek'} • {yasStr(a.dob)} • {a.irk}{sira === 'sut' && sutOrt.has(a.id) ? <> • <b className="num">{nf(sutOrt.get(a.id)!, 1)} L/gün</b></> : null}</div>
               <HayvanRozetleri a={a} />
             </div>
             <span className="chev"><ChevronRight aria-hidden /></span>

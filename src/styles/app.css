@@ -1679,3 +1679,4 @@ button.ha-satir:hover{background:var(--surface-2)}
   .koop .page-title.koop-yazdirma{flex-wrap:wrap}.koop .page-title.koop-yazdirma h1{flex:1 1 100%!important}.koop .page-title.koop-yazdirma .btn{flex:1}
   .koop .yonetim-kutular .stat .val{font-size:clamp(18px,5.4vw,28px);overflow-wrap:anywhere}
 }
+.hy-sira{margin:4px 0 8px}.hy-sira-sec{display:flex;align-items:center;gap:8px}.hy-sira-sec .inp{min-height:40px;padding:6px 10px;width:auto}
