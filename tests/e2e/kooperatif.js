@@ -30,6 +30,16 @@ await t('Deneme: Excel\'den yapıştırma – yeni üyeler eklenir, kayıtlı no
   await p.getByText('2 yeni üye eklenecek.').waitFor();await p.getByText(/1 üye no zaten kayıtlı/).waitFor();await p.getByText(/Okunamayan satırlar: 5/).waitFor();
   await p.getByRole('button',{name:'Üyeleri ekle (2)'}).click();await p.getByText('2 üye eklendi').waitFor();await p.locator('.koop-uyeler button',{hasText:'Yapıştır İki'}).waitFor();
   if(S)await p.screenshot({path:S+'/koop-uyeler.png'})});
+await t('Deneme: ? düğmesi yardımı açar; rehber baştan başlar, "Bana göster" işaretler, üye eklenince adım Yapıldı olur',async()=>{
+  await p.getByRole('button',{name:'Kooperatif paneli yardımı'}).click();await p.getByRole('button',{name:'Günlük süt nasıl girilir?'}).click();await p.getByText(/Enter alttaki üyeye geçer/).waitFor();
+  await p.getByRole('button',{name:'Başlangıç rehberini baştan başlat'}).click();const r=p.getByRole('dialog',{name:'Başlangıç rehberi'});await r.getByText('1 / 6').waitFor();
+  await r.getByRole('button',{name:'Sonraki'}).click();await r.getByRole('heading',{name:/İlk üyenizi ekleyin/}).waitFor();
+  await r.getByRole('button',{name:/Bana göster/}).click();await p.waitForURL(/kooperatif\/uyeler/);await p.getByText('"Üye ekle"ye basın.').waitFor();
+  if(S)await p.screenshot({path:S+'/koop-rehber-goster.png'});
+  await p.getByRole('button',{name:'Üye ekle',exact:true}).click();await p.getByLabel('Ad soyad').fill('Rehber Üye');await p.getByRole('button',{name:'Üyeyi ekle'}).click();
+  await p.getByText('Rehber Üye eklendi').waitFor();
+  await p.getByRole('dialog',{name:'Başlangıç rehberi'}).getByText('Yapıldı').waitFor();if(S)await p.screenshot({path:S+'/koop-rehber.png'});
+  await p.getByRole('button',{name:'Rehberi kapat'}).click();await p.getByRole('button',{name:'Evet, kapat'}).click();await p.getByRole('dialog',{name:'Başlangıç rehberi'}).waitFor({state:'detached'})});
 if(er.length)console.log('HATA',er.join('|'));await p.close();}
 
 // ---------- B) Sahte Supabase ----------

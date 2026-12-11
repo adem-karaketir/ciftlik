@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
-import { BarChart3, Building2, Check, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users } from 'lucide-react';
+import { BarChart3, Building2, Check, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, nf, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note } from '../components/ui';
@@ -16,6 +16,7 @@ import { XYChart } from '../components/charts/XYChart';
 import { davetKodu, DEMO_KOOP, demoKoopVeri, koopOzet, uyeListesiAyristir, uyeToplam, type Kooperatif as KoopT, type KoopSut, type KoopUye, type UyeSatiri } from '../domain/kooperatif';
 import { koopAtla, koopBilgisiGetir, koopHata, koopSutKaydet, koopUyeKaydet, koopUyeTopluEkle, koopVeriGetir } from '../data/koopKaynak';
 import { supabase } from '../lib/supabase';
+import { KoopRehber, KoopYardim } from '../components/KoopRehber';
 
 type UyeGirdi = { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean };
 interface Baglam {
@@ -49,6 +50,7 @@ function KoopKabuk() {
   const [uyeler, setUyeler] = useState<KoopUye[]>([]);
   const [sut, setSut] = useState<KoopSut[]>([]);
   const [hata, setHata] = useState('');
+  const [yardim, setYardim] = useState(false);
   const yukle = useCallback(async (k: KoopT) => {
     try { const v = await koopVeriGetir(k.id); setUyeler(v.uyeler); setSut(v.sut); setHata(''); } catch (e) { setHata(koopHata(e)); }
   }, []);
@@ -105,6 +107,7 @@ function KoopKabuk() {
           <NavLink to="/kooperatif/uyeler"><Users aria-hidden />Üyeler</NavLink>
         </nav>
         <div className="yonetim-sag"><Badge ton="earth">Kooperatif</Badge>
+          <button className="icon-btn" aria-label="Kooperatif paneli yardımı" title="Yardım ve rehber" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
           {!demo && <button className="icon-btn" aria-label="Çiftlik uygulamasına geç" title="Çiftlik uygulamasına geç" onClick={ciftlik}><Tractor aria-hidden /></button>}
           <button className="icon-btn" aria-label="Çıkış yap" onClick={cikis}><LogOut aria-hidden /></button></div>
       </header>
@@ -112,6 +115,8 @@ function KoopKabuk() {
         {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note>
           : <Outlet context={{ koop, uyeler, sut, demo, sutKaydet, uyeKaydet, topluEkle } satisfies Baglam} />}
       </main>
+      {!hata && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
+      <KoopYardim open={yardim} kapat={() => setYardim(false)} />
       <ToastHost />
     </div>
   );

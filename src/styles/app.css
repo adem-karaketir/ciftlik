@@ -1645,3 +1645,10 @@ button.ha-satir:hover{background:var(--surface-2)}
 @media (max-width:719px){.koop .yonetim-sag .badge{display:none}.koop .yonetim-ust{flex-wrap:wrap}.koop .yonetim-marka{flex:1;min-width:0}.koop .koop-ad b{max-width:none}.koop-alt{padding:10px 12px}.koop-alt b{font-size:18px}.koop-alt .btn{min-height:46px}}
 .koop-alt>span{white-space:nowrap}
 @media (max-width:719px){.koop .stat .val{font-size:26px;white-space:nowrap}.koop .stat{padding:12px}}
+
+/* Kooperatif yardım soruları (Sürüm 3.76) */
+.koop-sss { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.koop-sss > li { border: 1px solid var(--line, #e5e7eb); border-radius: 12px; overflow: hidden; }
+.koop-sss > li > button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; background: none; border: 0; font: inherit; font-weight: 600; text-align: left; color: inherit; cursor: pointer; }
+.koop-sss > li > button svg { width: 18px; height: 18px; flex: none; opacity: .6; }
+.koop-sss ol { margin: 0; padding: 0 14px 12px 34px; display: grid; gap: 4px; }

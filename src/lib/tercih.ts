@@ -8,14 +8,14 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 import { store } from './storage';
 
-export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string; /** Başlangıç rehberi durumu (Sürüm 3.44): 'adim:N;yapilanlar', 'bitti', 'atlandi' */ rehber?: string }
+export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string; /** Başlangıç rehberi durumu (Sürüm 3.44): 'adim:N;yapilanlar', 'bitti', 'atlandi' */ rehber?: string; /** Kooperatif paneli rehberi (Sürüm 3.76), aynı biçim */ koopRehber?: string }
 type Anahtar = keyof Tercihler;
 
 const CIHAZ = 'tercih';
 /** Eski sürümlerde tema ve yazı ayrı anahtarlarda tutuluyordu */
 const cihazVarsayilan = (): Tercihler => ({ skin: store.get<string | undefined>('skin', undefined), yazi: store.get<string | undefined>('yazi', undefined), gebelikGorunum: store.get<string | undefined>('gebelikGorunum', undefined), ...store.get<Tercihler>(CIHAZ, {}) });
 /** Hesaba geçerken cihazdaki görünüm devralınır; rehber ve analiz seçimi kişiye özeldir, devralınmaz */
-const cihazdanKisiye = (): Tercihler => { const c = cihazVarsayilan(); delete c.rehber; delete c.hayvanAnaliz; return c; };
+const cihazdanKisiye = (): Tercihler => { const c = cihazVarsayilan(); delete c.rehber; delete c.koopRehber; delete c.hayvanAnaliz; return c; };
 
 let kim = '';
 let T: Tercihler = cihazVarsayilan();

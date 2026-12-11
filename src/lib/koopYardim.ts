@@ -1,0 +1,70 @@
+/**
+ * Kooperatif paneli başlangıç rehberi ve yardım soruları (Sürüm 3.76).
+ * Çiftlik rehberiyle aynı düzen: adım adım, "Bana göster" ile basılacak yer parlayarak işaretlenir.
+ */
+import type { Isaret } from './yardim';
+
+export interface KoopSayim { uye: number; sut: number }
+export interface KoopRehberAdim {
+  id: string; baslik: string; ozet: string; adimlar: string[];
+  /** adım başladığındaki sayıma göre "yapıldı" mı */
+  kontrol?: (simdi: KoopSayim, bas: KoopSayim) => boolean;
+  tamam?: string;
+  goster?: Isaret[];
+}
+
+export const KOOP_REHBER: KoopRehberAdim[] = [
+  { id: 'tanitim', baslik: 'Kooperatif paneli', ozet: 'Üç bölüm var: Özet, Süt alımı ve Üyeler. Her şey bu üç sekmede.',
+    adimlar: ['Özet: bu ay ve dün toplanan süt, bugün kaç üyenin sütü girildi, grafik.', 'Süt alımı: her gün üyelerin sütünü defter gibi girdiğiniz çizelge.', 'Üyeler: üye listesi, üye ekleme ve davet kodları.'],
+    goster: [
+      { s: 'dugme:Özet', m: 'Özet: kooperatifin günlük ve aylık süt durumu burada.', tikla: false, yol: '/kooperatif' },
+      { s: 'dugme:Süt alımı', m: 'Süt alımı: her gün üyelerin sütünü buradan girersiniz.', tikla: false },
+      { s: 'dugme:Üyeler', m: 'Üyeler: üye listeniz, yeni üye ekleme ve davet kodları.', tikla: false },
+      { s: 'dugme:Kooperatif paneli yardımı', m: 'Takıldığınızda bu ? düğmesine basın; sorular ve rehber burada.', tikla: false },
+    ] },
+  { id: 'uye', baslik: 'İlk üyenizi ekleyin', ozet: 'Süt alımı girmek için önce üyeler gerekir. Bir üyeyi birlikte ekleyelim.',
+    adimlar: ['Üyeler sekmesine geçin.', '"Üye ekle"ye basın.', 'Üye no hazır gelir; ad soyadı yazın (telefon ve köy isteğe bağlı).', '"Üyeyi ekle"ye basın.'],
+    kontrol: (s, b) => s.uye > b.uye, tamam: 'Üye eklendi. Üyeye bir davet kodu verildi.',
+    goster: [
+      { s: 'dugme:Üye ekle', m: '"Üye ekle"ye basın.', yol: '/kooperatif/uyeler' },
+      { s: 'etiket:Ad soyad', m: 'Üyenin adını ve soyadını yazın. Üye no kendiliğinden gelir, isterseniz değiştirin.', tikla: false },
+      { s: 'dugme:Üyeyi ekle', m: '"Üyeyi ekle"ye basın.' },
+    ] },
+  { id: 'excel', baslik: 'Üye listenizi Excel\'den ekleyin', ozet: 'Üyeler Excel\'de duruyorsa tek tek yazmanıza gerek yok: kopyalayıp yapıştırın.',
+    adimlar: ['Excel\'de üye listesini seçip kopyalayın (Ctrl+C). Sütunlar: Üye no, Ad soyad, Telefon, Köy.', 'Üyeler > "Excel\'den ekle"ye basın.', 'Kutuya yapıştırın (Ctrl+V). Kaç yeni üye ekleneceği hemen yazılır.', '"Üyeleri ekle"ye basın. Kayıtlı üye no\'lar atlanır.'],
+    kontrol: (s, b) => s.uye >= b.uye + 2, tamam: 'Üye listesi eklendi.',
+    goster: [
+      { s: "dugme:Excel'den ekle", m: '"Excel\'den ekle"ye basın.', yol: '/kooperatif/uyeler' },
+      { s: 'etiket:Liste', m: 'Excel\'de kopyaladığınız listeyi buraya yapıştırın. İlk satır başlık olabilir.', tikla: false },
+    ] },
+  { id: 'sut', baslik: 'Günlük süt alımını girin', ozet: 'Her gün toplanan sütü defter gibi tek ekranda girersiniz.',
+    adimlar: ['Süt alımı sekmesine geçin; tarih bugündür.', 'Üyenin satırındaki kutuya kilosunu yazın. Soluk sayı önceki günün kilosudur.', 'Enter ile alttaki üyeye geçin.', 'Alttaki "Kaydet"e basın.'],
+    kontrol: (s, b) => s.sut > b.sut, tamam: 'Süt alımı kaydedildi.',
+    goster: [
+      { s: 'etiket:Tarih', m: 'Hangi günün sütünü giriyorsanız tarihi seçin. Bugün hazır gelir.', tikla: false, yol: '/kooperatif/sut' },
+      { s: 'css:.koop-tablo tbody input', m: 'Üyenin kilosunu yazın, Enter ile alttaki üyeye geçin.', tikla: false },
+      { s: 'css:.koop-alt .btn', m: 'Hepsini yazınca "Kaydet"e basın. Kaç değişiklik olduğu düğmede yazar.', tikla: false },
+    ] },
+  { id: 'ozet', baslik: 'Özeti okuyun', ozet: 'Sabah ilk bakacağınız yer: bugün kimin sütü eksik, ay nasıl gidiyor.',
+    adimlar: ['"Bugün girilen" kutusu kaç üyenin sütünün girildiğini gösterir; dokununca Süt alımı açılır.', 'Bu ay ve dün toplanan sütün yanında önceki döneme göre artış/azalış yazar.', 'Grafik son 30 günü, sağdaki liste bu ay en çok süt veren üyeleri gösterir.'],
+    goster: [
+      { s: 'css:.koop-bugun', m: 'Bugün kaç üyenin sütü girildi? Eksik varsa dokunun, Süt alımı açılır.', tikla: false, yol: '/kooperatif' },
+      { s: 'css:.koop-iki .card', m: 'Son 30 günün günlük süt grafiği. Çubuğa dokununca o günün kilosu çıkar.', tikla: false },
+    ] },
+  { id: 'davet', baslik: 'Davet kodu', ozet: 'Her üyenin bir davet kodu var. Üye bu kodla kendi Agrovia\'sından kooperatife bağlanacak.',
+    adimlar: ['Üyeler\'de bir üyeye dokunun.', 'Açılan sayfada davet kodu (ör. K7M-4PX) yazar.', 'Bağlantı açıldığında kodu üyeye verirsiniz; üye bağlanınca girdiğiniz süt onun karnesine de düşer (bir sonraki adımda açılacak).'],
+    goster: [
+      { s: 'css:.koop-uyeler button', m: 'Bir üyeye dokunun.', yol: '/kooperatif/uyeler' },
+      { s: 'css:.koop-kod', m: 'Bu, üyenin davet kodu. Üye bu kodla kooperatife bağlanacak.', tikla: false },
+    ] },
+];
+
+export const KOOP_YARDIM: { soru: string; adimlar: string[] }[] = [
+  { soru: 'Üye nasıl eklenir?', adimlar: ['Üyeler > "Üye ekle".', 'Ad soyadı yazın (üye no hazır gelir; telefon ve köy isteğe bağlı).', '"Üyeyi ekle"ye basın.'] },
+  { soru: 'Excel\'deki üye listemi nasıl eklerim?', adimlar: ['Excel\'de listeyi seçip kopyalayın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (sırası önemli değil, başlık satırı varsa tanınır).', 'Üyeler > "Excel\'den ekle" > kutuya yapıştırın. İsterseniz "CSV dosyası seç" ile dosya da seçebilirsiniz.', '"Üyeleri ekle". Kayıtlı üye no\'lar atlanır, eksik satırlar bildirilir.'] },
+  { soru: 'Günlük süt nasıl girilir?', adimlar: ['Süt alımı sekmesinde tarihi seçin.', 'Her üyenin kutusuna kilosunu yazın (soluk sayı önceki günün kilosu). Enter alttaki üyeye geçer.', '"Kaydet"e basın.'] },
+  { soru: 'Yanlış girdiğim sütü nasıl düzeltirim veya silerim?', adimlar: ['Süt alımı\'nda o günün tarihini seçin.', 'Kutudaki kiloyu düzeltin; silmek için kutuyu boşaltın.', '"Kaydet"e basın.'] },
+  { soru: 'Kooperatiften ayrılan üyeyi nasıl kapatırım?', adimlar: ['Üyeler\'de üyeye dokunun > "Bilgilerini düzenle".', '"Üye aktif"i kapatıp kaydedin. Geçmiş kayıtları kalır, süt alımı listesinde görünmez.', 'Listede görmek için "Ayrılan üyeleri de göster"i açın.'] },
+  { soru: 'Davet kodu ne işe yarar?', adimlar: ['Her üyenin bir davet kodu vardır (üyeye dokununca görünür).', 'Üye bu kodla kendi Agrovia\'sından kooperatife bağlanacak; bağlı üyenin sütü kendi karnesine kendiliğinden düşecek (bir sonraki adımda açılacak).'] },
+  { soru: 'Çiftliğim de var, ona nasıl geçerim?', adimlar: ['Panelin sağ üstündeki traktör düğmesine basın; çiftlik uygulaması açılır.', 'Geri dönmek için çiftlik uygulamasında Diğer > Kooperatif paneli.'] },
+];
