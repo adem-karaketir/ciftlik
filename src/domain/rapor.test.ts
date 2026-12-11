@@ -46,3 +46,21 @@ describe('raporlar (Sürüm 3.27)', () => {
     expect(m.startsWith('﻿Ad;Litre\r\nSarıkız;14,5')).toBe(true);
   });
 });
+
+describe('hayvan başı süt raporu', () => {
+  it('dönem toplamı, ölçülen gün ortalaması ve önceki döneme göre değişim', async () => {
+    const { inekSutRaporu } = await import('./rapor');
+    const K = [
+      { hayvanId: 'a', tarih: '2026-12-10', litre: 10, ilacli: false }, { hayvanId: 'a', tarih: '2026-12-10', litre: 8, ilacli: false },
+      { hayvanId: 'a', tarih: '2026-12-11', litre: 20, ilacli: true }, { hayvanId: 'a', tarih: '2026-12-09', litre: 15, ilacli: false },
+      { hayvanId: 'a', tarih: '2026-12-08', litre: 25, ilacli: false },
+      { hayvanId: 'b', tarih: '2026-12-11', litre: 30, ilacli: false }, { hayvanId: 'b', tarih: '2026-12-11', litre: null, ilacli: false },
+      { hayvanId: 'c', tarih: '2026-11-01', litre: 30, ilacli: false },
+    ];
+    const r = inekSutRaporu(K, { bas: new Date(2026, 11, 10), bit: new Date(2026, 11, 11) });
+    expect(r.inek).toBe(2);
+    expect(r.satirlar[0]).toMatchObject({ hayvanId: 'a', gun: 2, toplam: 38, ort: 19, enYuksek: 20, ilacli: 20, oncekiOrt: 20, degisim: -5 });
+    expect(r.satirlar[1]).toMatchObject({ hayvanId: 'b', gun: 1, toplam: 30, oncekiOrt: null, degisim: null });
+    expect(r.toplam).toBe(68);
+  });
+});

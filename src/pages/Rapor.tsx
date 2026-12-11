@@ -8,7 +8,7 @@ import { ChartColumn, Download, FileSpreadsheet, Handshake, Heart, Info, Milk, P
 import { aralikta, ggListesi, ggOzet } from '../domain/gelirGider';
 import { karlilikHesapla } from '../domain/karlilik';
 import { useVeri } from '../data/VeriContext';
-import { cariRaporu, envanterRaporu, hazirAralik, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
+import { cariRaporu, envanterRaporu, hazirAralik, inekSutRaporu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
 import { kategori } from '../domain/hayvan';
 import { ayAd, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { csvIndir, type Hucre } from '../lib/csv';
@@ -19,7 +19,7 @@ import { SayfaBanner } from '../components/Foto';
 import { XYChart } from '../components/charts/XYChart';
 import type { Hayvan, KoopTur } from '../domain/types';
 
-type Tur = 'sut' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
+type Tur = 'sut' | 'inek' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
 const TUR_AD: Record<KoopTur, string> = { acilis: 'Açılış', sut: 'Süt alacağı', yem: 'Yem borcu', tahsil: 'Tahsilat', odeme: 'Ödeme', kesinti: 'Kesinti', mahsup: 'Mahsup' };
@@ -30,7 +30,7 @@ function Kpi({ rows }: { rows: [string, ReactNode][] }) {
   return <div className="rp-kpi">{rows.map(([a, b]) => <div key={a}><small>{a}</small><b className="num">{b}</b></div>)}</div>;
 }
 type Bicim = 'csv' | 'xlsx';
-const SAYFA: Record<string, string> = { sut: 'Süt', hayvanlar: 'Hayvanlar', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Kooperatif cari', gelir: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' };
+const SAYFA: Record<string, string> = { sut: 'Süt', inek: 'İnek başı süt', hayvanlar: 'Hayvanlar', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Kooperatif cari', gelir: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' };
 /** Raporu CSV ya da Excel (.xlsx) olarak indirir (Sürüm 3.34) */
 function disaAktar(b: Bicim, dosya: string, basliklar: string[], satirlar: Hucre[][]) {
   if (b === 'csv') return csvIndir(dosya, basliklar, satirlar);
@@ -45,7 +45,7 @@ export function Rapor() {
   const T = today();
   const [sp, setSp] = useSearchParams();
   const finans = veri.isletme.rol !== 'personel';
-  const turlar: Tur[] = ['sut', 'hayvan', 'ureme', 'saglik', ...(finans ? (['cari', 'gelirgider', 'karlilik'] as Tur[]) : []), 'yem'];
+  const turlar: Tur[] = ['sut', 'inek', 'hayvan', 'ureme', 'saglik', ...(finans ? (['cari', 'gelirgider', 'karlilik'] as Tur[]) : []), 'yem'];
   const tur = (turlar.includes(sp.get('r') as Tur) ? sp.get('r') : 'sut') as Tur;
   const [hazir, setHazir] = useState<Hazir>('son_3_ay');
   const [ozel, setOzel] = useState<Aralik>(() => hazirAralik('bu_ay', T));
@@ -59,7 +59,7 @@ export function Rapor() {
       <Card title="Rapor ve tarih aralığı" icon={ChartColumn}>
         <div className="rp-sec">
           <Segmented label="Rapor" value={tur} onChange={(r) => setSp(r === 'sut' ? {} : { r }, { replace: true })}
-            options={turlar.map((v) => ({ v, l: { sut: 'Süt', hayvan: 'Hayvan', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
+            options={turlar.map((v) => ({ v, l: { sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
           <div className="chips sar" role="group" aria-label="Tarih aralığı">
             {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
           </div>
@@ -71,6 +71,7 @@ export function Rapor() {
         </div>
       </Card>
       {tur === 'sut' && <SutRaporu A={A} ad={ad} />}
+      {tur === 'inek' && <InekRaporu A={A} ad={ad} />}
       {tur === 'hayvan' && <HayvanRaporu A={A} ad={ad} />}
       {tur === 'ureme' && <UremeRaporu A={A} ad={ad} />}
       {tur === 'saglik' && <SaglikRaporu A={A} ad={ad} />}
@@ -102,6 +103,35 @@ function SutRaporu({ A, ad }: { A: Aralik; ad: string }) {
         <tbody>{[...r.satirlar].reverse().map((s) => <tr key={s.anahtar}><td>{et(s.bas)}</td><td className={s.gun ? '' : 'eksik'}>{s.gun ? L1(s.toplam) : 'kayıt yok'}</td><td>{s.gun ? L1(s.satilan) : '—'}</td><td>{s.gun ? L1(s.buzagi) : '—'}</td><td>{s.kabulKg ? nf(s.kabulKg) : '—'}</td></tr>)}</tbody>
       </table></div>
       <small className="muted">Kaydı olmayan günler sıfır sayılmaz; "kayıt yok" yazılır ve ortalamaya katılmaz.</small>
+    </Card>
+  );
+}
+
+/** Hayvan başı süt (Sürüm 3.77): dönemde ölçülen süt, günlük ortalama ve önceki döneme göre değişim; en çoktan aza */
+function InekRaporu({ A, ad }: { A: Aralik; ad: string }) {
+  const { veri } = useVeri();
+  const r = useMemo(() => inekSutRaporu(veri.inekSut, A), [veri.inekSut, A]);
+  const H = useMemo(() => new Map(veri.hayvanlar.map((a) => [a.id, a])), [veri.hayvanlar]);
+  const ad_ = (id: string) => { const a = H.get(id); return a ? etiket(a) : 'Silinmiş hayvan'; };
+  const indir = (b: Bicim) => disaAktar(b, `agrovia_inek_${ad}`, ['Küpe / isim', 'Ölçülen gün', 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', 'Önceki dönem ort. (L)', 'Değişim (%)'],
+    r.satirlar.map((s) => [ad_(s.hayvanId), s.gun, s.toplam, s.ort, s.enYuksek, s.ilacli || null, s.oncekiOrt, s.degisim]));
+  if (!r.satirlar.length) return (
+    <Card title="Hayvan başı süt" icon={Milk}>
+      <Note icon={Info}>Bu aralıkta hayvan bazlı süt ölçümü yok. İnek başı rapor için sütü her inek için ayrı girin (Ayarlar → Gelişmiş ayarlar → Süt takibi: Hayvan bazlı).</Note>
+    </Card>);
+  const ilk10 = r.satirlar.slice(0, 10);
+  return (
+    <Card title="Hayvan başı süt" icon={Milk} right={<Indir onClick={indir} />}>
+      <Kpi rows={[['Ölçülen inek', String(r.inek)], ['Toplam ölçülen', `${L1(r.toplam)} L`], ['En çok veren', ad_(r.satirlar[0].hayvanId)], ['Sürü günlük ort.', `${L1(Math.round((r.satirlar.reduce((t, s) => t + s.ort, 0)) * 10) / 10)} L`]]} />
+      <XYChart etiket="En çok süt veren 10 inek (günlük ortalama)" xEtiketleri={ilk10.map((s) => H.get(s.hayvanId)?.isim || H.get(s.hayvanId)?.kupe.slice(-4) || '?')} yBicim={(v) => nf(v) + ' L'} yukseklik={200} sifirdan
+        seriler={[{ ad: 'Günlük ortalama', renk: '--s-total', tip: 'sutun', veri: ilk10.map((s) => s.ort) }]}
+        ipucu={(i) => <><b>{ad_(ilk10[i].hayvanId)}</b><br />Günlük ort. {L1(ilk10[i].ort)} L • {ilk10[i].gun} gün</>} />
+      <div className="rp-tablo"><table className="sut-gecmis num">
+        <thead><tr><th>İnek</th><th>Gün</th><th>Toplam</th><th>Ort./gün</th><th>Değişim</th></tr></thead>
+        <tbody>{r.satirlar.map((s) => <tr key={s.hayvanId}><td style={{ textAlign: 'left' }}><Link to={`/hayvanlar/${s.hayvanId}`}>{H.get(s.hayvanId)?.isim || H.get(s.hayvanId)?.kupe || 'Silinmiş hayvan'}</Link>{H.get(s.hayvanId)?.isim && <small className="muted" style={{ display: 'block' }}>{H.get(s.hayvanId)!.kupe}</small>}</td><td>{s.gun}</td><td>{L1(s.toplam)}</td><td><b>{L1(s.ort)}</b></td>
+          <td className={s.degisim == null ? 'muted' : s.degisim < -10 ? 'neg' : s.degisim > 0 ? 'pos' : ''}>{s.degisim == null ? '—' : `${s.degisim > 0 ? '+' : s.degisim < 0 ? '−' : ''}%${nf(Math.abs(s.degisim), 1)}`}</td></tr>)}</tbody>
+      </table></div>
+      <small className="muted">Değişim: aynı uzunluktaki bir önceki döneme göre günlük ortalama. %10'dan fazla düşüş kırmızıyla gösterilir; kızgınlık, hastalık veya kuruya ayırma dönemi olabilir.</small>
     </Card>
   );
 }

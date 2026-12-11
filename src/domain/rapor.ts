@@ -119,3 +119,35 @@ export function yemRaporu(hareket: YemHareket[], yemler: Yem[], A: Aralik) {
     return { y, alim: top('alim'), tuketim: top('tuketim'), fire: top('fire'), iade: top('iade'), stok: r1(y.kg) };
   }).filter((x) => x.alim || x.tuketim || x.fire || x.iade || x.stok);
 }
+
+// ---------------- Hayvan başı süt raporu (Sürüm 3.77; Bölüm 25.2) ----------------
+export interface InekRaporSatir { hayvanId: string; gun: number; toplam: number; ort: number; enYuksek: number; ilacli: number; oncekiOrt: number | null; degisim: number | null }
+/**
+ * Seçilen aralıkta her ineğin ölçülen sütü (sabah + akşam + tek sağım). Kaydı olmayan gün ortalamaya katılmaz.
+ * Karşılaştırma: aynı uzunluktaki bir önceki dönemin günlük ortalamasına göre % değişim.
+ */
+export function inekSutRaporu(K: { hayvanId: string; tarih: string; litre: number | null; ilacli: boolean }[], A: Aralik): { satirlar: InekRaporSatir[]; toplam: number; inek: number } {
+  const bas = isoD(A.bas), bit = isoD(A.bit);
+  const uzun = Math.round((A.bit.getTime() - A.bas.getTime()) / 86400000) + 1;
+  const obas = isoD(new Date(A.bas.getFullYear(), A.bas.getMonth(), A.bas.getDate() - uzun)), obit = isoD(new Date(A.bas.getFullYear(), A.bas.getMonth(), A.bas.getDate() - 1));
+  type G = Map<string, { l: number; ilacli: number }>;
+  const bu = new Map<string, G>(), once = new Map<string, G>();
+  for (const k of K) {
+    if (k.litre == null || !(k.litre > 0)) continue;
+    const hedef = k.tarih >= bas && k.tarih <= bit ? bu : k.tarih >= obas && k.tarih <= obit ? once : null;
+    if (!hedef) continue;
+    const g = hedef.get(k.hayvanId) ?? new Map(); hedef.set(k.hayvanId, g);
+    const x = g.get(k.tarih) ?? { l: 0, ilacli: 0 }; x.l += k.litre; if (k.ilacli) x.ilacli += k.litre; g.set(k.tarih, x);
+  }
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const satirlar = [...bu].map(([hayvanId, g]) => {
+    const gunler = [...g.values()];
+    const toplam = r1(gunler.reduce((t, x) => t + x.l, 0));
+    const ort = r1(toplam / gunler.length);
+    const o = once.get(hayvanId);
+    const oncekiOrt = o && o.size ? r1([...o.values()].reduce((t, x) => t + x.l, 0) / o.size) : null;
+    return { hayvanId, gun: gunler.length, toplam, ort, enYuksek: r1(Math.max(...gunler.map((x) => x.l))), ilacli: r1(gunler.reduce((t, x) => t + x.ilacli, 0)),
+      oncekiOrt, degisim: oncekiOrt ? r1(((ort - oncekiOrt) / oncekiOrt) * 100) : null };
+  }).sort((a, b) => b.toplam - a.toplam);
+  return { satirlar, toplam: r1(satirlar.reduce((t, s) => t + s.toplam, 0)), inek: satirlar.length };
+}

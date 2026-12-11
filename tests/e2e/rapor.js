@@ -12,6 +12,11 @@ await t('Bu ay seçilince günlük olur',async()=>{await p.getByRole('button',{n
 await t('Süt CSV: Türkçe Excel biçimi',async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);
   const f=await dl.path();const m=fs.readFileSync(f,'utf8');if(!dl.suggestedFilename().startsWith('agrovia_sut_'))throw new Error(dl.suggestedFilename());
   if(m.charCodeAt(0)!==0xFEFF)throw new Error('BOM yok');if(!m.includes('Tarih;Kayıtlı gün;Üretim (L)'))throw new Error('başlık '+m.slice(0,80));if(!/\d{2}\.12\.\d{4};1;\d+(,\d)?;/.test(m))throw new Error('satır '+m.split('\r\n')[1])});
+await t('İnek başı süt raporu: sıralı liste, değişim, Excel (Sürüm 3.77)',async()=>{await p.getByRole('button',{name:'İnek başı',exact:true}).click();await p.getByRole('heading',{name:'Hayvan başı süt'}).waitFor();
+  const n=await p.locator('.rp-tablo tbody tr').count();if(n<3)throw new Error('satır '+n);
+  const o=await p.locator('.rp-tablo tbody tr td:nth-child(3)').allInnerTexts();const v=o.map(x=>Number(x.replace(/\./g,'').replace(',','.')));if(v.some((x,i)=>i&&x>v[i-1]))throw new Error('sıra yanlış '+o);
+  const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Excel indir'}).click()]);if(!/agrovia_inek_/.test(d.suggestedFilename()))throw new Error(d.suggestedFilename());
+  await p.screenshot({path:S+'/rapor-inek.png',fullPage:true})});
 await t('Hayvan raporu: kategoriler ve CSV',async()=>{await p.getByRole('button',{name:'Hayvan',exact:true}).click();await p.getByRole('heading',{name:'Hayvan envanteri ve çıkışlar'}).waitFor();
   if(+(await kpi('Aktif hayvan').innerText())<20)throw new Error('aktif');await p.locator('.rp-tablo td',{hasText:'İnek'}).waitFor();
   const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);const m=fs.readFileSync(await dl.path(),'utf8');if(!m.includes('Sarıkız'))throw new Error('Sarıkız yok')});
