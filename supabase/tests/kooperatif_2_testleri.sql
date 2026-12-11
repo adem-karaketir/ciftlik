@@ -9,13 +9,15 @@ insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-00000000bb03', 'mudur@koop-b.test', now()),
   ('00000000-0000-0000-0000-00000000bb04', 'sahip1@agrovia.test', now()),
   ('00000000-0000-0000-0000-00000000bb05', 'personel1@agrovia.test', now()),
-  ('00000000-0000-0000-0000-00000000bb06', 'sahip2@agrovia.test', now());
+  ('00000000-0000-0000-0000-00000000bb06', 'sahip2@agrovia.test', now()),
+  ('00000000-0000-0000-0000-00000000bb07', 'sahip3@agrovia.test', now());
 insert into public.platform_admins (user_id) values ('00000000-0000-0000-0000-00000000bb01');
-insert into public.farms (id, ad) values ('b0000000-0000-0000-0000-000000000001', 'Çiftlik 1'), ('b0000000-0000-0000-0000-000000000002', 'Çiftlik 2');
+insert into public.farms (id, ad) values ('b0000000-0000-0000-0000-000000000001', 'Çiftlik 1'), ('b0000000-0000-0000-0000-000000000002', 'Çiftlik 2'), ('b0000000-0000-0000-0000-000000000003', 'Çiftlik 3');
 insert into public.farm_members (farm_id, user_id, rol) values
   ('b0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000bb04', 'sahip'),
   ('b0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000bb05', 'personel'),
-  ('b0000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000bb06', 'sahip');
+  ('b0000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000bb06', 'sahip'),
+  ('b0000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000bb07', 'sahip');
 
 create or replace function pg_temp.olarak(p uuid) returns void language plpgsql as $$
 begin
@@ -71,14 +73,23 @@ end $$;
 -- 4: sahip yanlış kodla bağlanamaz; doğru kodu küçük harf ve tiresiz yazsa da bağlanır
 select pg_temp.olarak('00000000-0000-0000-0000-00000000bb04');
 do $$ declare v jsonb; begin
-  begin perform public.kooperatif_baglan('AAA-AAA'); raise exception 'T4 yanlış kod kabul edildi';
-  exception when no_data_found then null; end;
+  if public.kooperatif_baglan('AAA-AAA')->>'hata' is null then raise exception 'T4 yanlış kod kabul edildi'; end if;
   begin perform public.kooperatif_baglan('12'); raise exception 'T4 kısa kod kabul edildi';
   exception when invalid_parameter_value then null; end;
   v := public.kooperatif_baglan(lower(replace((select kod from _kod where uye = '1'), '-', ' ')));
   if v->>'kooperatif' <> 'A Kooperatifi' or v->>'uye_no' <> '1' then raise exception 'T4 dönüş yanlış: %', v; end if;
   insert into _sonuc values (4, 'Sahip doğru davet koduyla bağlanır, yanlış kod reddedilir', 'geçti');
 end $$;
+
+-- 4b: 1 saatte 10 yanlış denemeden sonra doğru kod da kabul edilmez (deneme sınırı)
+select pg_temp.olarak('00000000-0000-0000-0000-00000000bb07');
+do $$ begin
+  for i in 1..10 loop perform public.kooperatif_baglan('XXX-XX' || i % 10); end loop;
+  begin perform public.kooperatif_baglan((select kod from _kod where uye = '2')); raise exception 'T4b sınır çalışmadı';
+  exception when program_limit_exceeded then null; end;
+  insert into _sonuc values (41, 'Bir saatte 10 yanlış davet kodundan sonra deneme engellenir', 'geçti');
+end $$;
+select pg_temp.olarak('00000000-0000-0000-0000-00000000bb04');
 
 -- 5: sahip kendi kooperatif sütünü ve fiyatı okur; yalnız kendi üyeliğininkini
 do $$ begin

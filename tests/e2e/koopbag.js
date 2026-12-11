@@ -37,7 +37,7 @@ const sayfa=async({ek=true,rol='sahip',bagli=false}={})=>{const p=await b.newPag
     if(u.pathname.startsWith('/auth/v1/user'))return js(U);
     if(u.pathname==='/rest/v1/rpc/kooperatif_bilgisi')return js(null);
     if(u.pathname==='/rest/v1/rpc/ciftci_kooperatiflerim')return ek?js(bag?[{uye_id:'u1',kooperatif:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',uye_no:'101',ad:'Ahmet'}]:[]):yok();
-    if(u.pathname==='/rest/v1/rpc/kooperatif_baglan'){const d=r.request().postDataJSON();kayit.baglan.push(d);if(d.p_kod!=='K7M-4PX')return js({code:'P0002',message:'Bu davet kodu bulunamadı. Kodu kooperatifinizden kontrol edin.'},400);bag=true;return js({kooperatif:'Test Kooperatifi',uye_no:'101',ad:'Ahmet'})}
+    if(u.pathname==='/rest/v1/rpc/kooperatif_baglan'){const d=r.request().postDataJSON();kayit.baglan.push(d);if(d.p_kod!=='K7M-4PX')return js({hata:'Bu davet kodu bulunamadı. Kodu kooperatifinizden kontrol edin.'});bag=true;return js({kooperatif:'Test Kooperatifi',uye_no:'101',ad:'Ahmet'})}
     if(u.pathname==='/rest/v1/rpc/ciftci_kooperatif_sut')return js([{uye_id:'u1',tarih:gun(2),kg:300,fiyat:19.25},{uye_id:'u1',tarih:gun(1),kg:310.5,fiyat:19.25}]);
     if(u.pathname==='/rest/v1/milk_deliveries'){if(m==='POST'){const d=r.request().postDataJSON();kayit.teslim.push(d);return js(tek?{id:'t'+kayit.teslim.length,...d}:[{id:'t'+kayit.teslim.length,...d}],201)}return js([])}
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol,farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}

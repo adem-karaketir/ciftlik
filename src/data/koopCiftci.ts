@@ -14,7 +14,7 @@ const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?
 export function koopCiftciHata(e: any): string {
   const m = String(e?.message ?? '');
   if (ekYok(e)) return 'Kooperatif bağlantısı henüz açılmadı.';
-  if (/davet kodu|çiftlik sahibi|Davet kodu/.test(m)) return m;
+  if (/davet kodu|çiftlik sahibi|Davet kodu|Çok fazla/.test(m)) return m;
   if (/fetch|network/i.test(m)) return 'İnternet bağlantısı yok gibi görünüyor. Tekrar deneyin.';
   return 'İşlem yapılamadı. Biraz sonra tekrar deneyin.';
 }
@@ -54,6 +54,7 @@ export async function koopBaglan(kod: string, demo: boolean): Promise<{ hata?: s
   if (demo || !supabase) { demoBagli = true; yenile(); return { kooperatif: DEMO_KOOP.ad }; }
   const r = await supabase.rpc('kooperatif_baglan', { p_kod: k });
   if (r.error) return { hata: koopCiftciHata(r.error) };
+  if (r.data?.hata) return { hata: String(r.data.hata) }; // yanlış kod (deneme sayılır)
   yenile();
   return { kooperatif: r.data?.kooperatif };
 }

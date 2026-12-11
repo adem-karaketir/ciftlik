@@ -34,17 +34,34 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public._sahip_ciftlik() from public, anon, authenticated;
 
+-- Yanlış kod denemeleri: bir kullanıcı 1 saatte en çok 10 yanlış kod deneyebilir (kod tahminini zorlaştırır)
+create table if not exists public.kooperatif_kod_denemeleri (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  zaman timestamptz not null default now()
+);
+create index if not exists kooperatif_kod_denemeleri_k on public.kooperatif_kod_denemeleri (user_id, zaman);
+alter table public.kooperatif_kod_denemeleri enable row level security;
+revoke all on public.kooperatif_kod_denemeleri from anon, authenticated;
+
+-- Yanlış kodda hata fırlatılmaz, {"hata": "..."} döner (deneme kaydı geri alınmasın diye)
 create or replace function public.kooperatif_baglan(p_kod text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare v_farm uuid := public._sahip_ciftlik(); v_kod text; u record;
 begin
   if v_farm is null then raise exception 'Kooperatife yalnız çiftlik sahibi bağlanabilir.' using errcode = '42501'; end if;
+  if (select count(*) from public.kooperatif_kod_denemeleri where user_id = auth.uid() and zaman > now() - interval '1 hour') >= 10 then
+    raise exception 'Çok fazla yanlış davet kodu denendi. Bir saat sonra tekrar deneyin.' using errcode = '54000';
+  end if;
   v_kod := upper(regexp_replace(coalesce(p_kod, ''), '[^A-Za-z0-9]', '', 'g'));
   if length(v_kod) <> 6 then raise exception 'Davet kodu 6 karakterdir (ör. K7M-4PX).' using errcode = '22023'; end if;
   v_kod := substr(v_kod, 1, 3) || '-' || substr(v_kod, 4, 3);
   select ku.id, ku.uye_no, ku.ad, ku.farm_id, ku.aktif, k.ad as koop_ad, k.aktif as koop_aktif into u
   from public.kooperatif_uyeleri ku join public.kooperatifler k on k.id = ku.kooperatif_id where ku.davet_kodu = v_kod;
-  if u.id is null or not u.koop_aktif or not u.aktif then raise exception 'Bu davet kodu bulunamadı. Kodu kooperatifinizden kontrol edin.' using errcode = 'P0002'; end if;
+  if u.id is null or not u.koop_aktif or not u.aktif then
+    insert into public.kooperatif_kod_denemeleri (user_id) values (auth.uid());
+    delete from public.kooperatif_kod_denemeleri where zaman < now() - interval '1 day';
+    return jsonb_build_object('hata', 'Bu davet kodu bulunamadı. Kodu kooperatifinizden kontrol edin.');
+  end if;
   if u.farm_id is not null and u.farm_id <> v_farm then raise exception 'Bu davet kodu başka bir çiftliğe bağlı. Kooperatifinizle görüşün.' using errcode = '42501'; end if;
   update public.kooperatif_uyeleri set farm_id = v_farm where id = u.id;
   return jsonb_build_object('kooperatif', u.koop_ad, 'uye_no', u.uye_no, 'ad', u.ad);
