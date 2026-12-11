@@ -87,7 +87,7 @@ const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s
 
 let s=await sayfa({koop:KOOP});
 await t('Sahte sunucu: kooperatif hesabı girişte doğrudan kooperatif paneline yönlenir',async()=>{await s.p.waitForURL(/\/kooperatif$/);await s.p.getByText('Test Kooperatifi').first().waitFor();
-  await s.p.getByText('Bugün girilen').waitFor();const v=await s.p.locator('.stat',{hasText:'Bugün girilen'}).locator('.val').innerText();if(!/^1\s*\/\s*2/.test(v))throw new Error(v)});
+  await s.p.getByText('Bugün girilen').waitFor();await s.p.locator('.stat',{hasText:'Bugün girilen'}).locator('.val',{hasText:/^1\s*\/\s*2/}).waitFor()});
 await t('Sahte sunucu: süt alımı kaydı upsert ile gönderilir; boşaltılan kayıt silinir',async()=>{await s.p.getByRole('link',{name:'Süt alımı'}).click();
   await s.p.getByLabel('Mehmet Kaya süt (kg)').fill('185,5');await s.p.getByLabel('Ahmet Yılmaz süt (kg)').fill('');await s.p.getByRole('button',{name:'Kaydet (2)'}).click();
   await s.p.getByText(/süt alımı kaydedildi/).waitFor();
