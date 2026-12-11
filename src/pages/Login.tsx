@@ -58,6 +58,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
         {demoMode && !yonetim && <>
           <div className="login-or"><span>veya</span></div>
           <button className="btn block" onClick={() => { demoGiris(); nav('/', { replace: true }); }}><Eye aria-hidden />Örnek verilerle incele</button>
+          <button className="linkbtn" type="button" style={{ alignSelf: 'center', marginTop: 8 }} onClick={() => { demoGiris(); nav('/kooperatif', { replace: true }); }}>Kooperatif panelini örnek verilerle incele</button>
           <div className="note" style={{ marginTop: 14 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Gerçek sitede işletme sahibi "Hesap oluşturun" ile kendi hesabını açar.</div></div>
         </>}
       </div>

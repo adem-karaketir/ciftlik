@@ -28,6 +28,8 @@ import { Bilgi, BilgiYazi } from './pages/Bilgi';
 import { lazy, Suspense, type ReactNode } from 'react';
 // Yönetim paneli yalnız açıldığında yüklenir (kullanıcıların uygulamasını büyütmez)
 const Yonetim = lazy(() => import('./pages/Yonetim'));
+// Kooperatif paneli de yalnız açıldığında yüklenir
+const Kooperatif = lazy(() => import('./pages/Kooperatif'));
 // Soy ağacı yalnız açıldığında yüklenir (Bölüm 23: lazy load)
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
@@ -69,6 +71,7 @@ export default function App() {
           <Route path="/sifre-belirle" element={<SifreBelirle />} />
           <Route path="/yonetim/giris" element={<YonetimGirisSayfasi />} />
           <Route path="/yonetim/*" element={<Suspense fallback={yukleniyor}><Yonetim /></Suspense>} />
+          <Route path="/kooperatif/*" element={<Suspense fallback={yukleniyor}><Kooperatif /></Suspense>} />
           <Route path="/kurulum" element={<Korumali><Kurulum /></Korumali>} />
           <Route element={<Korumali><AppShell /></Korumali>}>
             <Route index element={<Panel />} />

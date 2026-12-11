@@ -1604,3 +1604,44 @@ button.ha-satir:hover{background:var(--surface-2)}
 .menu-grp{display:flex;flex-direction:column;gap:6px}
 .menu-grp h2{font-size:14px;font-weight:700;color:var(--text-2);margin:6px 4px 0}
 .menu-grp .menu button{min-height:58px}
+
+/* Kooperatif paneli (önizleme) */
+.koop .koop-ad{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.koop .koop-ad b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.koop .koop-ad small{font-family:var(--font-body);font-size:12px;color:var(--text-2)}
+.koop-deg{font-size:13px;font-weight:700}
+.koop-deg.art{color:var(--primary)}.koop-deg.az{color:var(--danger)}
+.koop-deg .muted{font-weight:500}
+.koop-bugun{cursor:pointer;font:inherit;color:inherit}
+.koop-bugun .muted{color:var(--warn);font-weight:700}
+.koop-sira{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.koop-sira li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:var(--bw) solid var(--line)}
+.koop-sira li:last-child{border-bottom:0}
+.koop-sira small{display:block;color:var(--text-2);font-size:13px}
+.koop-no{display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:14px}
+.koop-sut-ust{display:grid;grid-template-columns:1fr;gap:0 12px;margin-bottom:6px}
+.koop-ara{position:relative}
+.koop-ara svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--text-2)}
+.koop-ara .inp{padding-left:38px}
+.koop-ara-tam{margin:12px 0}
+.koop-cizelge{padding:4px 12px}
+.koop-tablo td{vertical-align:middle}
+.koop-tablo td:last-child{width:120px}
+.koop-tablo .inp{min-height:42px;text-align:right;font-size:17px;padding:6px 10px}
+.koop-tablo .inp::placeholder{color:var(--text-2);opacity:.45}
+.koop-tablo tr.degisti td{background:var(--primary-soft)}
+.koop-alt{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 -4px;background:var(--surface);border:var(--bw) solid var(--line);border-radius:16px;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.koop-alt b{font-size:20px;font-family:var(--font-head)}
+.koop-ipucu{font-size:13px;margin-top:10px}
+.koop-uyeler button{grid-template-columns:auto minmax(0,1fr) auto}
+.koop-sag{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.koop-detay-ust{display:flex;flex-wrap:wrap;gap:6px}
+.koop-kod{font-size:20px;letter-spacing:.08em}
+@media (max-width:520px){.koop .gizle-dar{display:none}}
+@media (min-width:720px){.koop-sut-ust{grid-template-columns:240px 1fr}}
+@media (min-width:960px){.koop-iki{grid-template-columns:3fr 2fr}}
+.koop-tablo th:nth-child(2),.koop-tablo td:nth-child(2){text-align:left}
+.koop-tablo th:first-child,.koop-tablo td:first-child{width:56px}
+@media (max-width:719px){.koop .yonetim-sag .badge{display:none}.koop .yonetim-ust{flex-wrap:wrap}.koop .yonetim-marka{flex:1;min-width:0}.koop .koop-ad b{max-width:none}.koop-alt{padding:10px 12px}.koop-alt b{font-size:18px}.koop-alt .btn{min-height:46px}}
+.koop-alt>span{white-space:nowrap}
+@media (max-width:719px){.koop .stat .val{font-size:26px;white-space:nowrap}.koop .stat{padding:12px}}
