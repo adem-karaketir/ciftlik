@@ -57,7 +57,7 @@ export function KullanicilarKarti() {
     }
     const { data, error } = await supabase!.rpc('personel_listesi', { p_farm: farm });
     if (error) { setYukHata(hata(error)); return; }
-    setYukHata(''); setListe((data as Kullanici[]).filter((k) => !k.silindi));
+    setYukHata(''); setListe(((data ?? []) as Kullanici[]).filter((k) => !k.silindi));
   }, [demo, farm]);
   useEffect(() => { void yukle(); }, [yukle]);
   // Liste dakikada bir tazelenir (kim çevrimiçi)
