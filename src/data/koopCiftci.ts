@@ -6,7 +6,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import { davetKoduDuzelt, demoKoopVeri, DEMO_KOOP, type KoopGelen, type KoopUyelik } from '../domain/kooperatif';
+import { davetKoduDuzelt, demoKoopVeri, DEMO_KOOP, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopUyelik } from '../domain/kooperatif';
+import { demoGecmisi, demoItirazEkle, demoItirazlari, demoSutUygula } from './koopDemo';
+import { gecmisCevir, itirazCevir } from './koopKaynak';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?.code) || /could not find the function|does not exist/i.test(e?.message ?? '');
@@ -14,7 +16,7 @@ const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?
 export function koopCiftciHata(e: any): string {
   const m = String(e?.message ?? '');
   if (ekYok(e)) return 'Kooperatif bağlantısı henüz açılmadı.';
-  if (/davet kodu|çiftlik sahibi|Davet kodu|Çok fazla/.test(m)) return m;
+  if (/davet kodu|çiftlik sahibi|Davet kodu|Çok fazla|itiraz|İtiraz|açıklayın|kooperatif kaydı|Bu kooperatif kaydı/.test(m)) return m;
   if (/fetch|network/i.test(m)) return 'İnternet bağlantısı yok gibi görünüyor. Tekrar deneyin.';
   return 'İşlem yapılamadı. Biraz sonra tekrar deneyin.';
 }
@@ -73,10 +75,33 @@ export async function koopGelenSut(farmId: string, demo: boolean, gun = 45): Pro
   if (demo || !supabase) {
     if (!demoBagli) return [];
     // örnek: kooperatifin 101 numaralı üyesinin kayıtları, kg fiyatı ₺18,50
-    return demoKoopVeri().sut.filter((s) => s.uyeId === 'u1' && s.tarih >= bas).map((s) => ({ tarih: s.tarih, kg: s.kg, fiyat: 18.5 }));
+    return demoSutUygula(demoKoopVeri().sut).filter((s) => s.uyeId === 'u1' && s.tarih >= bas).sort((a, b) => a.tarih.localeCompare(b.tarih)).map((s) => ({ tarih: s.tarih, kg: s.kg, fiyat: 18.5, uyeId: 'u1' }));
   }
   const r = await supabase.rpc('ciftci_kooperatif_sut', { p_farm: farmId, p_bas: bas });
   if (r.error) throw r.error;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (r.data ?? []).map((x: any) => ({ tarih: x.tarih, kg: Number(x.kg), fiyat: x.fiyat == null ? undefined : Number(x.fiyat) }));
+  return (r.data ?? []).map((x: any) => ({ tarih: x.tarih, kg: Number(x.kg), fiyat: x.fiyat == null ? undefined : Number(x.fiyat), uyeId: x.uye_id ?? undefined }));
+}
+
+/** Kooperatifin bu çiftlik için girdiği kayıtların geçmişi (Sürüm 3.79); SQL eki yoksa null */
+export async function koopGecmisCiftci(farmId: string, demo: boolean, gun = 60): Promise<KoopGecmis[] | null> {
+  const bas = isoD(addDays(today(), -gun));
+  if (demo || !supabase) return demoBagli ? demoGecmisi().filter((g) => g.uyeId === 'u1' && g.tarih >= bas).map((g) => ({ ...g, yapan: undefined })) : [];
+  const r = await supabase.rpc('ciftci_kooperatif_sut_gecmis', { p_farm: farmId, p_bas: bas });
+  if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+  return (r.data ?? []).map(gecmisCevir);
+}
+export async function koopItirazlarim(farmId: string, demo: boolean, gun = 60): Promise<KoopItiraz[] | null> {
+  const bas = isoD(addDays(today(), -gun));
+  if (demo || !supabase) return demoBagli ? demoItirazlari().filter((i) => i.uyeId === 'u1') : [];
+  const r = await supabase.rpc('ciftci_itirazlarim', { p_farm: farmId, p_bas: bas });
+  if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+  return (r.data ?? []).map(itirazCevir);
+}
+/** İtiraz gönderir; dönüş: hata mesajı ya da null */
+export async function koopItirazEt(farmId: string, uyeId: string, tarih: string, sebep: ItirazSebep, aciklama: string, demo: boolean): Promise<string | null> {
+  if (sebep === 'diger' && aciklama.trim().length < 3) return 'Lütfen kısaca açıklayın.';
+  if (demo || !supabase) return demoItirazEkle(uyeId, tarih, sebep, aciklama);
+  const r = await supabase.rpc('ciftci_itiraz_et', { p_farm: farmId, p_uye: uyeId, p_tarih: tarih, p_sebep: sebep, p_aciklama: aciklama.trim() || null });
+  return r.error ? koopCiftciHata(r.error) : null;
 }

@@ -1680,3 +1680,41 @@ button.ha-satir:hover{background:var(--surface-2)}
   .koop .yonetim-kutular .stat .val{font-size:clamp(18px,5.4vw,28px);overflow-wrap:anywhere}
 }
 .hy-sira{margin:4px 0 8px}.hy-sira-sec{display:flex;align-items:center;gap:8px}.hy-sira-sec .inp{min-height:40px;padding:6px 10px;width:auto}
+/* Sürüm 3.79 – kooperatif kayıt geçmişi, gerekçe ve itiraz */
+.koop-kg-hucre{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.koop-kg-hucre .inp{flex:1;min-width:0}
+.koop-tablo td:last-child:has(.koop-gecmis-btn){width:160px}
+.koop-gecmis-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:0;border-radius:10px;background:transparent;color:var(--earth);cursor:pointer;padding:0}
+.koop-gecmis-btn:hover{background:var(--earth-soft)}.koop-gecmis-btn:focus-visible{outline:2px solid var(--earth);outline-offset:1px}
+.koop-gecmis-btn svg{width:20px;height:20px}
+.koop-gecmis-yeni{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--surface)}
+.koop-gecmis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.koop-gecmis li{display:grid;grid-template-columns:18px 1fr;gap:10px;position:relative;padding-bottom:14px}
+.koop-gecmis li:not(:last-child)::before{content:"";position:absolute;left:6px;top:16px;bottom:0;width:2px;background:var(--line)}
+.koop-gecmis-nokta{width:14px;height:14px;border-radius:50%;margin-top:3px;background:var(--surface-2);border:2px solid var(--text-2)}
+.koop-gecmis-ilk .koop-gecmis-nokta{border-color:var(--ok);background:var(--ok-soft)}
+.koop-gecmis-duzelt .koop-gecmis-nokta{border-color:var(--warn);background:var(--warn-soft)}
+.koop-gecmis-sil .koop-gecmis-nokta{border-color:var(--danger);background:var(--danger-soft)}
+.koop-gecmis-itiraz .koop-gecmis-nokta{border-color:var(--info);background:var(--info-soft)}
+.koop-gecmis-cevap .koop-gecmis-nokta{border-color:var(--earth);background:var(--earth-soft)}
+.koop-gecmis-ust{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.koop-gecmis small{display:block;font-size:13px}
+.koop-gecmis-not{margin-top:2px;color:var(--text)}
+.koop-gecmis-satir td{background:var(--surface-2);text-align:left!important;padding:12px!important}
+.koop-secim{display:flex;flex-direction:column;gap:8px}
+.koop-secim button{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:var(--bw,1px) solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.koop-secim button.secili{border-color:var(--primary);background:var(--primary-soft);font-weight:600}
+.koop-secim-daire{width:20px;height:20px;border-radius:50%;border:2px solid var(--text-2);flex:none}
+.koop-secim button.secili .koop-secim-daire{border-color:var(--primary);box-shadow:inset 0 0 0 4px var(--surface);background:var(--primary)}
+.koop-gerekce-liste{list-style:none;margin:0;padding:0;border:var(--bw,1px) solid var(--line);border-radius:12px}
+.koop-gerekce-liste li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px}.koop-gerekce-liste li+li{border-top:var(--bw,1px) solid var(--line)}
+.koop-itiraz-kart{border-left:4px solid var(--danger)}
+.koop-itirazlar{list-style:none;margin:0 0 8px;padding:0}
+.koop-itirazlar li{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:10px 0}.koop-itirazlar li+li{border-top:var(--bw,1px) solid var(--line)}
+.koop-itiraz-sebep{margin-top:2px;color:var(--danger)}
+.koop-itiraz-dugmeler{display:flex;gap:8px;flex-wrap:wrap}
+.koop-gelen td.koop-gelen-btn{width:48px;padding:0 2px!important;white-space:nowrap}
+.koop-gelen tr.silindi td{color:var(--text-2)}
+.koop-gelen .koop-fark{color:var(--warn);font-size:13px}
+.koop-itiraz-rozet{display:inline-flex;color:var(--info);vertical-align:middle}.koop-itiraz-rozet svg{width:16px;height:16px}
+.koop-itiraz-durum{font-size:15px}

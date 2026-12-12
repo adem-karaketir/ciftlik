@@ -135,7 +135,7 @@ export function aylikHesap(uyeler: KoopUye[], sut: KoopSut[], ay: Date, fiyat?: 
 /** Çiftçinin bağlı olduğu kooperatif üyeliği */
 export interface KoopUyelik { uyeId: string; kooperatif: string; il: string; ilce: string; uyeNo: string; ad: string }
 /** Kooperatifin bu çiftlik için girdiği günlük süt; fiyat: o ayın kooperatif fiyatı (girilmediyse yok) */
-export interface KoopGelen { tarih: string; kg: number; fiyat?: number }
+export interface KoopGelen { tarih: string; kg: number; fiyat?: number; uyeId?: string }
 /**
  * Kooperatifin kaydettiği günlerden çiftçinin karnesinde (süt teslimatlarında) henüz olmayanlar.
  * Aynı gün için çiftçi zaten teslimat girdiyse o gün atlanır (çift kayıt olmaz).
@@ -154,4 +154,67 @@ export function karneyeEksikler(gelen: KoopGelen[], teslimTarihleri: string[]): 
 export function davetKoduDuzelt(s: string): string | null {
   const h = s.toUpperCase().replace(/[^A-Z0-9]/g, '');
   return h.length === 6 ? h.slice(0, 3) + '-' + h.slice(3) : null;
+}
+
+// ---------------- Kayıt geçmişi, gerekçe ve itiraz (Sürüm 3.79) ----------------
+export type KoopIslem = 'ekle' | 'duzelt' | 'sil';
+/** Bir süt kaydındaki değişiklik. yapan: kooperatif çalışanının e-postası (çiftçiye gösterilmez) */
+export interface KoopGecmis { uyeId: string; tarih: string; islem: KoopIslem; eskiKg?: number; yeniKg?: number; gerekce?: string; zaman: string; yapan?: string }
+export type ItirazSebep = 'miktar' | 'bana_ait_degil' | 'diger';
+export type ItirazDurum = 'acik' | 'dogru' | 'duzeltildi';
+export interface KoopItiraz { id: string; uyeId: string; tarih: string; sebep: ItirazSebep; aciklama?: string; durum: ItirazDurum; cevap?: string; olusturma: string; sonuc?: string }
+export const GEREKCELER = ['Tartı hatası', 'Yanlış üyeye yazılmış', 'Yazım hatası'] as const;
+export const ITIRAZ_SEBEP: Record<ItirazSebep, string> = { miktar: 'Miktar yanlış', bana_ait_degil: 'Bu kayıt bana ait değil', diger: 'Diğer' };
+export const ITIRAZ_DURUM: Record<ItirazDurum, string> = { acik: 'Cevap bekleniyor', dogru: 'Kooperatif: kayıt doğru', duzeltildi: 'Kooperatif kaydı düzeltti' };
+export const gunAnahtar = (uyeId: string, tarih: string) => uyeId + '|' + tarih;
+
+/** Düzeltilmiş veya silinmiş günler (anahtar: uyeId|tarih) → o güne ait geçmiş, eskiden yeniye */
+export function duzeltilenler(gecmis: KoopGecmis[]): Map<string, KoopGecmis[]> {
+  const hepsi = new Map<string, KoopGecmis[]>();
+  for (const g of gecmis) { const k = gunAnahtar(g.uyeId, g.tarih); hepsi.set(k, [...(hepsi.get(k) ?? []), g]); }
+  const m = new Map<string, KoopGecmis[]>();
+  for (const [k, l] of hepsi) if (l.some((g) => g.islem !== 'ekle')) m.set(k, [...l].sort((a, b) => a.zaman.localeCompare(b.zaman)));
+  return m;
+}
+
+/** Bir ayda ('YYYY-MM') her üyenin kaç kaydı düzeltildi veya silindi */
+export function aydaDuzeltme(gecmis: KoopGecmis[], ay: string): Map<string, number> {
+  const gun = new Map<string, Set<string>>();
+  for (const g of gecmis) if (g.islem !== 'ekle' && g.tarih.startsWith(ay)) gun.set(g.uyeId, (gun.get(g.uyeId) ?? new Set()).add(g.tarih));
+  return new Map([...gun].map(([u, s]) => [u, s.size]));
+}
+
+/**
+ * Kaydetmeden önce: Agrovia'ya bağlı üyelerden, kayıtlı kilosu değişen veya silinen satırlar (gerekçe istenir).
+ * yeni: üye → yeni kilo (0 = sil); kayitli: o günün kayıtlı kiloları.
+ */
+export function gerekceGerekenler(yeni: Map<string, number>, kayitli: Map<string, number>, uyeler: KoopUye[]): { uye: KoopUye; eski: number; yeni: number }[] {
+  const out: { uye: KoopUye; eski: number; yeni: number }[] = [];
+  for (const [id, v] of yeni) {
+    const u = uyeler.find((x) => x.id === id);
+    if (!u?.bagli || !kayitli.has(id)) continue;
+    const eski = kayitli.get(id)!;
+    if (v > 0 ? v !== eski : true) out.push({ uye: u, eski, yeni: v > 0 ? v : 0 });
+  }
+  return out;
+}
+
+/** Çiftçi tarafı: görülmemiş düzeltmeler (görülen anahtarlar: uyeId|tarih|zaman) */
+export const gecmisAnahtar = (g: KoopGecmis) => g.uyeId + '|' + g.tarih + '|' + g.zaman;
+export function gorulmemisDuzeltmeler(gecmis: KoopGecmis[], gorulen: Set<string>): KoopGecmis[] {
+  return gecmis.filter((g) => g.islem !== 'ekle' && !gorulen.has(gecmisAnahtar(g)));
+}
+
+/** Deneme modu: örnek kooperatifte 101 numaralı üyenin (u1, çiftçinin örnek üyeliği) 3 gün önceki kaydı düzeltilmiş */
+export function demoGecmis(sut: KoopSut[], T = today()): { sut: KoopSut[]; gecmis: KoopGecmis[] } {
+  const t = isoD(addDays(T, -3));
+  const g: KoopGecmis[] = [];
+  const out = sut.map((s) => {
+    if (s.uyeId !== 'u1' || s.tarih !== t) return s;
+    const z1 = t + 'T08:14:00', z2 = isoD(addDays(T, -2)) + 'T09:02:00';
+    g.push({ uyeId: 'u1', tarih: t, islem: 'ekle', yeniKg: s.kg + 12, zaman: z1, yapan: 'toplama@yesilova.coop' },
+      { uyeId: 'u1', tarih: t, islem: 'duzelt', eskiKg: s.kg + 12, yeniKg: s.kg, gerekce: 'Tartı hatası', zaman: z2, yapan: 'mudur@yesilova.coop' });
+    return s;
+  });
+  return { sut: out, gecmis: g };
 }

@@ -4,11 +4,13 @@
  * çiftçi "karneye aktar" diyerek eksik günleri süt teslimatı olarak ekler (aynı gün iki kez yazılmaz).
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Building2, Check, CircleAlert, KeyRound, Link2, Unlink, Download } from 'lucide-react';
+import { Building2, Check, ChevronRight, CircleAlert, History, KeyRound, Link2, MessageSquareWarning, Unlink, Download } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { koopAyril, koopBaglan, koopCiftciHata, koopGelenSut, useKoopUyelik } from '../data/koopCiftci';
-import { karneyeEksikler, type KoopGelen } from '../domain/kooperatif';
+import { koopAyril, koopBaglan, koopCiftciHata, koopGecmisCiftci, koopGelenSut, koopItirazEt, koopItirazlarim, useKoopUyelik } from '../data/koopCiftci';
+import { KOOP_DEMO_OLAY } from '../data/koopDemo';
+import { GecmisDugmesi, GecmisListesi, SecimListesi } from './KoopGecmis';
+import { duzeltilenler, gecmisAnahtar, gorulmemisDuzeltmeler, gunAnahtar, ITIRAZ_DURUM, ITIRAZ_SEBEP, karneyeEksikler, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz } from '../domain/kooperatif';
 import { fiyatTarihte } from '../domain/fiyat';
 import { fmtD, fmtDs, isoD, nf, tl } from '../lib/format';
 import { Badge, Card, Note } from './ui';
@@ -62,30 +64,67 @@ export function KooperatifimKart() {
   );
 }
 
-/** Süt sayfası: kooperatifin bu çiftlik için girdiği son kayıtlar ve karneye aktarma */
+// Çiftçinin gördüğü düzeltmeler (bu cihazda; anahtar: uyeId|tarih|zaman)
+const gorulenAnahtar = (farmId: string) => 'agrovia_koop_gorulen_' + farmId;
+const gorulenOku = (farmId: string): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(gorulenAnahtar(farmId)) ?? '[]')); } catch { return new Set(); } };
+const gorulenYaz = (farmId: string, s: Set<string>) => { try { localStorage.setItem(gorulenAnahtar(farmId), JSON.stringify([...s].slice(-500))); } catch { /* yok say */ } };
+
+interface GunSatiri { anahtar: string; uyeId?: string; tarih: string; kg?: number; silinen?: number; gecmis: KoopGecmis[]; itiraz: KoopItiraz[] }
+
+/** Süt sayfası: kooperatifin bu çiftlik için girdiği son kayıtlar, düzeltme geçmişi, itiraz ve karneye aktarma */
 export function KoopGelenSutKart() {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const demo = veri.kaynak !== 'supabase';
-  const d = useKoopUyelik(veri.isletme.id, demo);
+  const farmId = veri.isletme.id;
+  const d = useKoopUyelik(farmId, demo);
   const bagli = d.durum === 'tamam' && d.uyelikler.length > 0;
   const [gelen, setGelen] = useState<KoopGelen[] | null>(null);
+  const [gecmis, setGecmis] = useState<KoopGecmis[] | null>(null);
+  const [itiraz, setItiraz] = useState<KoopItiraz[] | null>(null);
   const [hata, setHata] = useState('');
   const [sor, setSor] = useState(false);
   const [bekle, setBekle] = useState(false);
+  const [gun, setGun] = useState<string | null>(null);
+  const [gorulen, setGorulen] = useState<Set<string>>(() => gorulenOku(farmId));
+  const [yenile, setYenile] = useState(0);
   useEffect(() => {
     if (!bagli) { setGelen(null); return; }
     let iptal = false;
-    koopGelenSut(veri.isletme.id, demo).then((g) => { if (!iptal) { setGelen(g); setHata(''); } }, (e) => { if (!iptal) setHata(koopCiftciHata(e)); });
+    koopGelenSut(farmId, demo).then((g) => { if (!iptal) { setGelen(g); setHata(''); } }, (e) => { if (!iptal) setHata(koopCiftciHata(e)); });
+    koopGecmisCiftci(farmId, demo).then((g) => { if (!iptal) setGecmis(g); }, () => { if (!iptal) setGecmis(null); });
+    koopItirazlarim(farmId, demo).then((g) => { if (!iptal) setItiraz(g); }, () => { if (!iptal) setItiraz(null); });
     return () => { iptal = true; };
-  }, [bagli, veri.isletme.id, demo]);
+  }, [bagli, farmId, demo, yenile]);
+  useEffect(() => { if (!demo) return; const f = () => setYenile((x) => x + 1); window.addEventListener(KOOP_DEMO_OLAY, f); return () => window.removeEventListener(KOOP_DEMO_OLAY, f); }, [demo]);
   const teslimT = useMemo(() => veri.teslimatlar.map((t) => isoD(t.d)), [veri.teslimatlar]);
+  const teslimKg = useMemo(() => { const m = new Map<string, number>(); for (const t of veri.teslimatlar) { const k = isoD(t.d); m.set(k, (m.get(k) ?? 0) + t.teslimKg); } return m; }, [veri.teslimatlar]);
   const eksik = useMemo(() => karneyeEksikler(gelen ?? [], teslimT), [gelen, teslimT]);
+  const duz = useMemo(() => duzeltilenler(gecmis ?? []), [gecmis]);
+  const yeniler = useMemo(() => gorulmemisDuzeltmeler(gecmis ?? [], gorulen), [gecmis, gorulen]);
+  const satirlar = useMemo((): GunSatiri[] => {
+    const m = new Map<string, GunSatiri>();
+    for (const g of gelen ?? []) { const k = gunAnahtar(g.uyeId ?? '', g.tarih); m.set(k, { anahtar: k, uyeId: g.uyeId, tarih: g.tarih, kg: g.kg, gecmis: [], itiraz: [] }); }
+    for (const [k, l] of duz) {
+      const x = m.get(k) ?? { anahtar: k, uyeId: l[0].uyeId, tarih: l[0].tarih, gecmis: [], itiraz: [] };
+      x.gecmis = l; if (x.kg == null) x.silinen = [...l].reverse().find((g) => g.islem === 'sil')?.eskiKg;
+      m.set(k, x);
+    }
+    for (const i of itiraz ?? []) { const x = m.get(gunAnahtar(i.uyeId, i.tarih)); if (x) x.itiraz.push(i); }
+    return [...m.values()].sort((a, b) => b.tarih.localeCompare(a.tarih));
+  }, [gelen, duz, itiraz]);
   const fiyatli = eksik.map((g) => ({ ...g, bf: g.fiyat ?? fiyatTarihte(veri.fiyatlar.sut, new Date(g.tarih)) ?? null }));
   const aktarilir = fiyatli.filter((g) => g.bf != null && g.bf > 0);
   if (!bagli) return null;
-  const son = [...(gelen ?? [])].sort((a, b) => b.tarih.localeCompare(a.tarih)).slice(0, 7);
+  const yeniVar = (x: GunSatiri) => x.gecmis.some((g) => g.islem !== 'ekle' && !gorulen.has(gecmisAnahtar(g)));
+  // son 7 gün + görülmemiş düzeltmesi veya açık itirazı olan günler
+  const son = satirlar.filter((x, i) => i < 7 || yeniVar(x) || x.itiraz.some((t) => t.durum === 'acik'));
   const yonetici = veri.isletme.rol !== 'personel';
+  const secili = satirlar.find((x) => x.anahtar === gun) ?? null;
+  const ac = (x: GunSatiri) => {
+    setGun(x.anahtar);
+    if (yeniVar(x)) { const s2 = new Set(gorulen); x.gecmis.forEach((g) => s2.add(gecmisAnahtar(g))); setGorulen(s2); gorulenYaz(farmId, s2); }
+  };
   const aktar = async () => {
     setBekle(true);
     let n = 0;
@@ -97,13 +136,25 @@ export function KoopGelenSutKart() {
     setBekle(false); setSor(false);
     toast(`${n} günlük kooperatif sütü karneye aktarıldı`);
   };
+  const karne = (x: GunSatiri) => {
+    if (!teslimT.includes(x.tarih)) return <span className="muted">Yok</span>;
+    const t = teslimKg.get(x.tarih) ?? 0, k = x.kg ?? 0;
+    if (Math.abs(t - k) > 0.05) return <span className="koop-fark" title={`Karnenizdeki teslimat (${nf(t, 1)} kg) kooperatifin kaydından farklı`}>Farklı: {nf(t, Number.isInteger(t) ? 0 : 1)} kg</span>;
+    return <span className="ok"><Check aria-hidden /> Var</span>;
+  };
   return (
     <Card title="Kooperatifin kaydettiği süt" icon={Building2}>
-      {hata ? <Note ton="warn" icon={CircleAlert}>{hata}</Note> : gelen == null ? <p className="muted" style={{ margin: 0 }}>Yükleniyor…</p> : !gelen.length
+      {hata ? <Note ton="warn" icon={CircleAlert}>{hata}</Note> : gelen == null ? <p className="muted" style={{ margin: 0 }}>Yükleniyor…</p> : !satirlar.length
         ? <p className="muted" style={{ margin: 0 }}>{d.durum === 'tamam' ? d.uyelikler[0].kooperatif : 'Kooperatif'} henüz sizin için süt kaydı girmedi.</p> : <>
-        <table className="sut-gecmis num koop-gelen"><thead><tr><th>Tarih</th><th>Süt (kg)</th><th>Karnede</th></tr></thead>
-          <tbody>{son.map((g) => <tr key={g.tarih}><td>{fmtDs(new Date(g.tarih))}</td><td>{nf(g.kg, 1)}</td>
-            <td>{teslimT.includes(g.tarih) ? <span className="ok"><Check aria-hidden /> Var</span> : <span className="muted">Yok</span>}</td></tr>)}</tbody></table>
+        {yeniler.length > 0 && <Note ton="warn" icon={History}><b>Kooperatif {new Set(yeniler.map((g) => g.tarih)).size} kaydınızı düzeltti.</b> Satırdaki <History aria-hidden style={{ width: 14, height: 14, verticalAlign: -2 }} /> simgesine dokunup ne değiştiğini görebilirsiniz.</Note>}
+        <table className="sut-gecmis num koop-gelen"><thead><tr><th>Tarih</th><th>Süt (kg)</th><th>Karnede</th><th><span className="sr-only">Ayrıntı</span></th></tr></thead>
+          <tbody>{son.map((x) => <tr key={x.anahtar} className={x.kg == null ? 'silindi' : ''}>
+            <td>{fmtDs(new Date(x.tarih))}</td>
+            <td>{x.kg != null ? nf(x.kg, 1) : <><s>{x.silinen != null ? nf(x.silinen, 1) : '–'}</s> <small className="muted">silindi</small></>}</td>
+            <td>{karne(x)}</td>
+            <td className="koop-gelen-btn">{x.gecmis.length ? <GecmisDugmesi etiket={`${fmtD(new Date(x.tarih))} kaydının geçmişi`} yeni={yeniVar(x)} onClick={() => ac(x)} />
+              : <button type="button" className="koop-gecmis-btn" aria-label={`${fmtD(new Date(x.tarih))} kaydının ayrıntısı`} onClick={() => ac(x)}><ChevronRight aria-hidden /></button>}
+              {x.itiraz.some((t) => t.durum === 'acik') && <span className="koop-itiraz-rozet" title="İtirazınız cevap bekliyor"><MessageSquareWarning aria-hidden /></span>}</td></tr>)}</tbody></table>
         {eksik.length > 0 && yonetici ? <button className="btn earth block" onClick={() => setSor(true)}><Download aria-hidden />Eksik {eksik.length} günü karneye aktar</button>
           : !eksik.length ? <small className="muted">Kooperatifin kaydettiği bütün günler karnenizde var.</small> : null}
       </>}
@@ -119,6 +170,45 @@ export function KoopGelenSutKart() {
           <button className="btn earth block" disabled={bekle || !aktarilir.length} onClick={aktar}><Download aria-hidden />{bekle ? 'Aktarılıyor…' : `${aktarilir.length} günü aktar`}</button>
         </div>
       </BottomSheet>
+      <BottomSheet open={!!secili} title={secili ? `Kooperatif kaydı – ${fmtD(new Date(secili.tarih))}` : ''} onClose={() => setGun(null)}>
+        {secili && <GunDetay x={secili} yonetici={yonetici} itirazAcik={itiraz != null}
+          gonder={async (sebep, aciklama) => {
+            const h = await koopItirazEt(farmId, secili.uyeId ?? '', secili.tarih, sebep, aciklama, demo);
+            if (h) return h;
+            toast('İtirazınız kooperatife gönderildi'); setYenile((v) => v + 1); return null;
+          }} />}
+      </BottomSheet>
     </Card>
+  );
+}
+
+function GunDetay({ x, yonetici, itirazAcik, gonder }: { x: GunSatiri; yonetici: boolean; itirazAcik: boolean; gonder: (s: ItirazSebep, a: string) => Promise<string | null> }) {
+  const [form, setForm] = useState(false);
+  const [sebep, setSebep] = useState<ItirazSebep | ''>('');
+  const [aciklama, setAciklama] = useState('');
+  const [hata, setHata] = useState('');
+  const [bekle, setBekle] = useState(false);
+  const acik = x.itiraz.find((i) => i.durum === 'acik');
+  const son = [...x.itiraz].sort((a, b) => b.olusturma.localeCompare(a.olusturma))[0];
+  return (
+    <div className="form">
+      <div className="ozet num"><div><span>Kooperatifin kaydı</span><b>{x.kg != null ? nf(x.kg, 1) + ' kg' : 'Silindi'}</b></div>
+        {son && <div><span>İtiraz</span><b className="koop-itiraz-durum">{ITIRAZ_DURUM[son.durum]}</b></div>}</div>
+      <GecmisListesi kooperatif={false} gecmis={x.gecmis} itirazlar={x.itiraz} />
+      {son?.durum === 'duzeltildi' && <Note icon={Check}>Kooperatif itirazınızdan sonra kaydı düzeltti{son.cevap ? ` (gerekçe: ${son.cevap})` : ''}.</Note>}
+      {itirazAcik && yonetici && !acik && !form && <button className="btn block" onClick={() => setForm(true)}><MessageSquareWarning aria-hidden />İtiraz et</button>}
+      {acik && <Note icon={MessageSquareWarning}>İtirazınız kooperatife iletildi, cevap bekleniyor.</Note>}
+      {form && <>
+        <SecimListesi etiket="İtiraz sebebi" deger={sebep} onChange={(v) => { setSebep(v); setHata(''); }} secenekler={(Object.keys(ITIRAZ_SEBEP) as ItirazSebep[]).map((v) => ({ v, l: ITIRAZ_SEBEP[v] }))} />
+        <MetinAlani etiket={sebep === 'diger' ? 'Açıklama' : 'Açıklama (isteğe bağlı)'} deger={aciklama} onChange={(v) => { setAciklama(v.slice(0, 300)); setHata(''); }} yerTutucu="ör. O gün 120 kg verdim." cokSatir />
+        {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
+        <button className="btn block primary" disabled={bekle || !sebep} onClick={async () => {
+          if (!sebep) return; setBekle(true); const h = await gonder(sebep, aciklama); setBekle(false);
+          if (h) setHata(h); else { setForm(false); setSebep(''); setAciklama(''); }
+        }}><MessageSquareWarning aria-hidden />{bekle ? 'Gönderiliyor…' : 'İtirazı gönder'}</button>
+        <small className="muted">Kooperatif kaydı inceler; "Kayıt doğru" der ya da düzeltir. Sonuç burada görünür.</small>
+      </>}
+      {!yonetici && !acik && <small className="muted">İtirazı çiftlik sahibi veya yöneticisi yapabilir.</small>}
+    </div>
   );
 }

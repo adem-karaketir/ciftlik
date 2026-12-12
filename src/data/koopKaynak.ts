@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import type { Kooperatif, KoopSut, KoopUye, UyeSatiri } from '../domain/kooperatif';
+import type { ItirazSebep, Kooperatif, KoopGecmis, KoopItiraz, KoopSut, KoopUye, UyeSatiri } from '../domain/kooperatif';
 import type { Oturum } from '../state/AppContext';
 
 export const KOOP_EK = 'Kooperatif eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261231000001_kooperatif.sql dosyasını çalıştırın.';
@@ -96,9 +96,19 @@ export async function koopFiyatKaydet(koopId: string, ay: string, fiyat: number 
   if (error) throw error;
 }
 
-/** Bir günün süt alımını kaydeder: kg > 0 olanlar yazılır, silinenler (0/boş) kaldırılır */
-export async function koopSutKaydet(koopId: string, tarih: string, yaz: { uyeId: string; kg: number }[], sil: string[]) {
-  if (!supabase) return;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?.code) || /could not find the function|does not exist|schema cache/i.test(e?.message ?? '');
+
+/**
+ * Bir günün süt alımını kaydeder: kg > 0 olanlar yazılır, 0/boş olanlar silinir.
+ * 20261231000003_kooperatif_3.sql varsa gerekçeyle birlikte koop_sut_kaydet ile (geçmiş tutulur); yoksa eski yolla.
+ */
+export async function koopSutKaydet(koopId: string, tarih: string, satirlar: { uyeId: string; kg: number; gerekce?: string }[]) {
+  if (!supabase || !satirlar.length) return;
+  const r = await supabase.rpc('koop_sut_kaydet', { p_koop: koopId, p_tarih: tarih, p_satirlar: satirlar.map((x) => ({ uye_id: x.uyeId, kg: x.kg > 0 ? x.kg : null, gerekce: x.gerekce ?? null })) });
+  if (!r.error) return;
+  if (!ekYok(r.error)) throw r.error;
+  const yaz = satirlar.filter((x) => x.kg > 0), sil = satirlar.filter((x) => !(x.kg > 0)).map((x) => x.uyeId);
   if (yaz.length) {
     const { error } = await supabase.from('kooperatif_sut').upsert(yaz.map((x) => ({ kooperatif_id: koopId, uye_id: x.uyeId, tarih, kg: x.kg })), { onConflict: 'uye_id,tarih' });
     if (error) throw error;
@@ -107,6 +117,41 @@ export async function koopSutKaydet(koopId: string, tarih: string, yaz: { uyeId:
     const { error } = await supabase.from('kooperatif_sut').delete().eq('kooperatif_id', koopId).eq('tarih', tarih).in('uye_id', sil);
     if (error) throw error;
   }
+}
+
+/** Süt kayıtlarının geçmişi (bas tarihinden itibaren); SQL eki yoksa null */
+export async function koopGecmisGetir(koopId: string, bas: string): Promise<KoopGecmis[] | null> {
+  if (!supabase) return null;
+  const out: KoopGecmis[] = [];
+  for (let i = 0; ; i += 1000) {
+    const r = await supabase.from('kooperatif_sut_gecmis').select('uye_id,tarih,islem,eski_kg,yeni_kg,gerekce,zaman,yapan_eposta').eq('kooperatif_id', koopId).gte('tarih', bas).order('id').range(i, i + 999);
+    if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    out.push(...(r.data ?? []).map((x: any) => gecmisCevir(x)));
+    if ((r.data ?? []).length < 1000) break;
+  }
+  return out;
+}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const gecmisCevir = (x: any): KoopGecmis => ({ uyeId: x.uye_id, tarih: String(x.tarih), islem: x.islem, eskiKg: x.eski_kg == null ? undefined : Number(x.eski_kg),
+  yeniKg: x.yeni_kg == null ? undefined : Number(x.yeni_kg), gerekce: x.gerekce ?? undefined, zaman: String(x.zaman), yapan: x.yapan_eposta ?? undefined });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const itirazCevir = (x: any): KoopItiraz => ({ id: x.id, uyeId: x.uye_id, tarih: String(x.tarih), sebep: x.sebep as ItirazSebep, aciklama: x.aciklama ?? undefined,
+  durum: x.durum, cevap: x.cevap ?? undefined, olusturma: String(x.olusturma), sonuc: x.sonuc_zaman ?? undefined });
+
+/** Açık itirazlar ve son 90 günde cevaplananlar; SQL eki yoksa null */
+export async function koopItirazlarGetir(koopId: string): Promise<KoopItiraz[] | null> {
+  if (!supabase) return null;
+  const bas = isoD(addDays(today(), -90));
+  const r = await supabase.from('kooperatif_itirazlar').select('id,uye_id,tarih,sebep,aciklama,durum,cevap,olusturma,sonuc_zaman').eq('kooperatif_id', koopId)
+    .or(`durum.eq.acik,olusturma.gte.${bas}`).order('olusturma').limit(2000);
+  if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+  return (r.data ?? []).map(itirazCevir);
+}
+export async function koopItirazCevapla(id: string, cevap: string) {
+  if (!supabase) return;
+  const { error } = await supabase.rpc('koop_itiraz_cevapla', { p_id: id, p_cevap: cevap || null });
+  if (error) throw error;
 }
 
 export async function koopUyeKaydet(koopId: string, u: { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean }): Promise<KoopUye | null> {
@@ -132,6 +177,7 @@ export async function koopUyeTopluEkle(koopId: string, satirlar: UyeSatiri[]): P
 export function koopHata(e: any): string {
   const m = String(e?.message ?? '');
   if (e?.code === 'PGRST202' || e?.code === 'PGRST205' || /kooperatif_/.test(m) && /does not exist|schema cache/.test(m)) return KOOP_EK;
+  if (/gerekçe|İtiraz bulunamadı/.test(m)) return m;
   if (e?.code === '23505') return 'Bu üye no zaten kayıtlı. Başka bir numara yazın.';
   if (e?.code === '42501' || /row-level|permission/i.test(m)) return 'Bu işlem için yetkiniz yok.';
   if (e?.code === '23514') return 'Değer geçersiz (ör. kilo 0\'dan büyük olmalı, tarih ileri olamaz).';

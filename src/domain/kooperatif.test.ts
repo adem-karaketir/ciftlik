@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { davetKodu, demoKoopVeri, koopOzet, uyeListesiAyristir, uyeToplam } from './kooperatif';
+import { aydaDuzeltme, demoGecmis, duzeltilenler, gecmisAnahtar, gerekceGerekenler, gorulmemisDuzeltmeler, type KoopGecmis, type KoopItiraz } from './kooperatif';
+import { gecmisOlaylari } from '../components/KoopGecmis';
 
 const T = new Date(2026, 11, 11);
 describe('kooperatif', () => {
@@ -67,5 +69,55 @@ describe('çiftçi: karneye aktarma ve davet kodu', () => {
     const { davetKoduDuzelt } = await import('./kooperatif');
     expect(davetKoduDuzelt(' k7m 4px ')).toBe('K7M-4PX');
     expect(davetKoduDuzelt('K7M-4P')).toBeNull();
+  });
+});
+
+describe('kayıt geçmişi ve itiraz (3.79)', () => {
+  const G = (uyeId: string, tarih: string, islem: KoopGecmis['islem'], zaman: string, eskiKg?: number, yeniKg?: number, gerekce?: string): KoopGecmis => ({ uyeId, tarih, islem, zaman, eskiKg, yeniKg, gerekce });
+  const gecmis = [
+    G('u1', '2026-12-01', 'ekle', '2026-12-01T08:00', undefined, 120),
+    G('u1', '2026-12-01', 'duzelt', '2026-12-02T09:00', 120, 100, 'Tartı hatası'),
+    G('u1', '2026-12-02', 'ekle', '2026-12-02T08:00', undefined, 110),
+    G('u2', '2026-11-30', 'sil', '2026-12-01T10:00', 50, undefined, 'Yanlış üyeye yazılmış'),
+    G('u2', '2026-12-03', 'duzelt', '2026-12-03T10:00', 40, 45, 'Yazım hatası'),
+    G('u2', '2026-12-03', 'duzelt', '2026-12-03T11:00', 45, 44, 'Yazım hatası'),
+  ];
+  it('yalnız düzeltilen/silinen günler işaretlenir, geçmiş sıralıdır', () => {
+    const m = duzeltilenler(gecmis);
+    expect([...m.keys()].sort()).toEqual(['u1|2026-12-01', 'u2|2026-11-30', 'u2|2026-12-03']);
+    expect(m.get('u1|2026-12-01')!.map((g) => g.islem)).toEqual(['ekle', 'duzelt']);
+  });
+  it('ayda düzeltilen gün sayısı (aynı gün iki düzeltme bir sayılır)', () => {
+    const m = aydaDuzeltme(gecmis, '2026-12');
+    expect(m.get('u1')).toBe(1); expect(m.get('u2')).toBe(1);
+    expect(aydaDuzeltme(gecmis, '2026-11').get('u2')).toBe(1);
+  });
+  it('gerekçe yalnız bağlı üyenin kayıtlı kilosu değişince veya silinince istenir', () => {
+    const uyeler = [{ id: 'a', no: '1', ad: 'A', aktif: true, bagli: true, davetKodu: 'x' }, { id: 'b', no: '2', ad: 'B', aktif: true, bagli: false, davetKodu: 'y' }, { id: 'c', no: '3', ad: 'C', aktif: true, bagli: true, davetKodu: 'z' }];
+    const kayitli = new Map([['a', 100], ['b', 50], ['c', 30]]);
+    expect(gerekceGerekenler(new Map([['a', 90], ['b', 40]]), kayitli, uyeler).map((x) => [x.uye.id, x.eski, x.yeni])).toEqual([['a', 100, 90]]);
+    expect(gerekceGerekenler(new Map([['c', 0]]), kayitli, uyeler).map((x) => x.yeni)).toEqual([0]);
+    expect(gerekceGerekenler(new Map([['a', 100]]), kayitli, uyeler)).toEqual([]);
+    expect(gerekceGerekenler(new Map([['a', 5]]), new Map(), uyeler)).toEqual([]); // ilk kayıt
+  });
+  it('görülmemiş düzeltmeler', () => {
+    const y = gorulmemisDuzeltmeler(gecmis, new Set([gecmisAnahtar(gecmis[1])]));
+    expect(y.map((g) => g.zaman)).toEqual(['2026-12-01T10:00', '2026-12-03T10:00', '2026-12-03T11:00']);
+  });
+  it('deneme verisinde u1 için bir düzeltme vardır', () => {
+    const T = new Date(2026, 11, 12);
+    const d = demoKoopVeri(T);
+    const r = demoGecmis(d.sut, T);
+    expect(r.gecmis.map((g) => g.islem)).toEqual(['ekle', 'duzelt']);
+    const cur = d.sut.find((s) => s.uyeId === 'u1' && s.tarih === '2026-12-09')!;
+    expect(r.gecmis[1].yeniKg).toBe(cur.kg);
+  });
+  it('geçmiş olayları: eski kayıt için "İlk kayıt" türetilir, itiraz ve cevap eklenir, çiftçiye e-posta gösterilmez', () => {
+    const g = [{ ...G('u2', '2026-12-03', 'duzelt', '2026-12-03T10:00', 40, 45, 'Yazım hatası'), yapan: 'mudur@k.test' }];
+    const i: KoopItiraz[] = [{ id: '1', uyeId: 'u2', tarih: '2026-12-03', sebep: 'miktar', durum: 'dogru', cevap: 'Fiş doğru', olusturma: '2026-12-03T12:00', sonuc: '2026-12-03T13:00' }];
+    const o = gecmisOlaylari(g, i, false);
+    expect(o.map((x) => x.baslik)).toEqual(['İlk kayıt', 'Düzeltildi', 'İtiraz: Miktar yanlış', 'Kooperatif cevabı: Kayıt doğru']);
+    expect(o.every((x) => !x.kim.includes('@'))).toBe(true);
+    expect(gecmisOlaylari(g, [], true)[1].kim).toBe('mudur@k.test');
   });
 });

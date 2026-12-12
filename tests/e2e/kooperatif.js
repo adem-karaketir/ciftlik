@@ -74,6 +74,8 @@ const sayfa=async({koop,yol='/',platform=false,koopTablo=true})=>{const p=await 
       if(m==='DELETE'){kayit.sil.push(u.search);return js([],200)}
       return js([{uye_id:'u1',tarih:iso(dun),kg:300},{uye_id:'u2',tarih:iso(dun),kg:180},{uye_id:'u1',tarih:iso(bugun),kg:290}])}
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
+    // 3.79 öncesi veritabanı: gerekçeli kaydetme yok, eski yolla (upsert/delete) yazılır
+    if(u.pathname==='/rest/v1/rpc/koop_sut_kaydet')return js({code:'PGRST202',message:'Could not find the function public.koop_sut_kaydet'},404);
     if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return js(platform);
     if(u.pathname==='/rest/v1/rpc/platform_kooperatifler')return js([{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',aktif:true,olusturma:new Date().toISOString(),yonetici_eposta:'mudur@koop.test',giris_yapti:false,uye:2,bagli:0,son_alim:null}]);
     if(u.pathname==='/rest/v1/rpc/platform_kooperatif_kaydet'){kayit.rpc.push(r.request().postDataJSON());return js('k2')}

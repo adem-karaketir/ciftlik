@@ -25,10 +25,13 @@
 | `migrations/20261223000001_ornek_temizle.sql` | Örnek verileri temizle (Ayarlar): yalnız örnek kayıtlar veya bütün kayıtlar; önce sayılar gösterilir, yalnız işletme sahibi |
 | `migrations/20261231000001_kooperatif.sql` | Kooperatif paneli: kooperatifler, yetkilileri (onaylı e-postayla), üyeleri (davet kodu) ve günlük süt alımı; yalnız kendi kooperatifi; Yönetim > Kooperatifler fonksiyonları |
 | `migrations/20261231000002_kooperatif_2.sql` | Kooperatif 2. aşama: aylık süt fiyatı; çiftlik sahibinin davet koduyla bağlanması / bağı kaldırması; çiftçinin kooperatifin kendisi için girdiği sütü ve fiyatı okuması (yalnız okuma) |
+| `migrations/20261231000003_kooperatif_3.sql` | Kooperatif süt kaydı geçmişi (her ekleme/düzeltme/silme kim, ne zaman, gerekçe); bağlı üyede gerekçe zorunlu; çiftçinin itirazı ve kooperatifin cevabı |
 | `seed/demo.sql` | Örnek veriler (tümü `is_demo = true`). `npm run seed:demo` ile yeniden üretilir |
 | `sahip-ekle.sql` | İşletme sahibi hesabını örnek işletmeye bağlar |
 | `tests/rls_testleri.sql` | 38 güvenlik ve iş kuralı testi; her şeyi geri alır, veri bırakmaz |
 | `tests/kooperatif_testleri.sql` | Kooperatif paneli için 11 güvenlik testi (başka kooperatif, onaysız e-posta, çiftçi erişemez); her şeyi geri alır |
+| `tests/kooperatif_2_testleri.sql` | Kooperatif 2. aşama için 11 test (davet kodu, deneme sınırı, çiftçinin okuması) |
+| `tests/kooperatif_3_testleri.sql` | Kayıt geçmişi, gerekçe ve itiraz için 16 test (geçmiş değiştirilemez, başka kooperatif/çiftlik göremez, personel itiraz edemez) |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 
 ## Kurulum sırası (Supabase > SQL Editor)
@@ -54,7 +57,7 @@
 3r. `migrations/20261221000001_yem_turleri.sql` → Run (isteğe bağlı)
 3s. `migrations/20261222000001_inek_laktasyon.sql` → Run
 3t. `migrations/20261223000001_ornek_temizle.sql` → Run
-3u. Sonraki tüm `migrations/` dosyaları tarih sırasıyla (en son `20261231000002_kooperatif_2.sql`) → Run
+3u. Sonraki tüm `migrations/` dosyaları tarih sırasıyla (en son `20261231000003_kooperatif_3.sql`) → Run
 4. `seed/demo.sql` → Run
 5. Authentication > Users > Add user > **Send invitation** (işletme sahibinin e-postası)
 6. `sahip-ekle.sql` (e-postayı değiştirerek) → Run
