@@ -210,7 +210,7 @@ export function HayvanDetay() {
       {acik === 'dogum' && <DogumFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'tedavi' && <TedaviFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'tartim' && <TartimFormu ids={[a.id]} kapat={() => setAcik(null)} />}
-      {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} />}
+      {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} silindi={() => nav('/hayvanlar', { replace: true })} />}
       {acik && typeof acik === 'object' && 'buzagiDob' in acik && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}
         kapat={() => setAcik(null)} tamam={(yid) => nav('/hayvanlar/' + yid)} />}
       {acik === 'geri' && <GeriAl onay={async () => { const e = await y.hayvanGeriAl(a.id); if (e) return e; toast(`${a.isim || a.kupe} tekrar aktif`); setAcik(null); return null; }} kapat={() => setAcik(null)} />}

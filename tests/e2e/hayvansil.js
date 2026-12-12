@@ -1,5 +1,5 @@
 // Hayvanı kalıcı silme (Sürüm 3.84, deneme modu): yalnız düzenleme formunda, iki adımlı onay, Vazgeç, silinince listeden kalkar,
-// annesi olduğu hayvan varsa silinemez.
+// annesi olduğu hayvan varsa silinemez; Çıkış ekranından da silinebilir (3.85).
 // Kullanım: node tests/e2e/hayvansil.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
@@ -30,4 +30,12 @@ await t('Annesi olduğu hayvan varsa silinemez',async()=>{
     if(await d.getByText(/annesi olarak kayıtlı/).count()){bulundu=true;if(!(await d.getByRole('button',{name:'Evet, kalıcı sil'}).isDisabled()))throw new Error('sil açık');break}
     await p.keyboard.press('Escape');await p.waitForTimeout(300)}
   if(!bulundu)throw new Error('anne hayvan bulunamadı')});
+await t('Çıkış ekranından da silinir (3.85)',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  await go('/hayvanlar');await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByLabel('Küpe no').waitFor();
+  await d.getByText('Geçici numara (küpe henüz takılmadı)').click();await d.getByLabel('Küpe no').fill('G-SIL-2');
+  await d.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText('G-SIL-2 kaydedildi').waitFor();await p.waitForTimeout(400);
+  await p.getByRole('button',{name:'Çıkış',exact:true}).click();await d.getByRole('button',{name:/Hayvanı sil/}).click();
+  if(S)await d.screenshot({path:S+'/hayvansil-cikis.png'});
+  await d.getByRole('button',{name:'Evet, kalıcı sil'}).click();await p.getByText('G-SIL-2 silindi').waitFor();
+  if(!/\/hayvanlar$/.test(p.url()))throw new Error('adres '+p.url())});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

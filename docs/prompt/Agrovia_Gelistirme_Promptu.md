@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.84 • 12 Aralık 2026
+Sürüm 3.85 • 12 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.84'de değişenler (özet)
+## Sürüm 3 – 3.85'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -205,6 +205,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.74:** "İyi günler"in sağında küçük kooperatif kutusu (tam tutar, alacaklı/borçlu); alttaki üçüncü kutu Hayvan sayısı.
 
 - **Sürüm 3.75:** Kooperatif paneli (yeni Bölüm 43): kooperatif e-postasıyla girişte doğrudan panel; Özet, günlük Süt alımı çizelgesi, Üyeler (Excel'den yapıştırma, davet kodu); Yönetim \> Kooperatifler. Yeni dosya 20261231000001_kooperatif.sql.
+
+- **Sürüm 3.85:** "Hayvanı sil" düğmesi Çıkış ekranına da eklendi; sahip olmayan yöneticiye de görünür ve yalnız sahibin silebileceğini söyler.
 
 - **Sürüm 3.84:** Hayvanı düzenlerken de e-Devlet'ten sorgu yapılabiliyor (yanlış küpe düzeltilince bilgiler yeniden gelir; aynı aşı iki kez yazılmaz). İşletme sahibi yanlış veya iki kez girilmiş hayvanı düzenleme formunun altından, iki adımlı onayla kalıcı silebiliyor (annesi olduğu hayvan varsa silinemez).
 
@@ -1012,6 +1014,8 @@ Yalnızca inek ve tohumlama yaşına gelmiş düveler için üreme ve sağım du
 - Tüm çıkış, geri alma ve silme işlemleri denetim kaydına alınsın.
 
 > **Sürüm 3.84 – uygulamada yapılan (canlı sitede çalışıyor):** **Yanlış girilen hayvanın düzeltilmesi ve silinmesi** (işletme sahibi: "küpeyi yanlış girdim, düzelttiğimde e-Devlet'ten sorgu atamıyorum; yeni kayıt yaptım, diğerini tamamen silemiyorum"). **(1) Düzenlemede e-Devlet:** "Hayvanı düzenle" formunda da "e-Devlet'ten bilgileri getir", "e-Devlet'ten elle kopyala–yapıştır" ve küpeyi fotoğrafla okuma vardır (önceden yalnız hayvan eklerken). Küpe düzeltilip sorgulanınca doğum tarihi, ırk ve cinsiyet forma yazılır; e-Devlet'teki aşılar da kaydedilebilir, ancak hayvanda aynı gün aynı aşı zaten kayıtlıysa tekrar önerilmez. Küpe değiştiği için "Küpe değişikliğinin nedeni" sorulur ve eski numara küpe geçmişinde kalır. **(2) Hayvanı sil:** Düzenleme formunun en altında, yalnız işletme sahibine "Hayvanı sil (yanlış veya iki kez girildiyse)" düğmesi görünür. Dokununca kırmızı uyarı çıkar: hayvan ve ona ait süt, üreme, tedavi, aşı ve tartım kayıtları kalıcı silinir, geri alınamaz; satılan/ölen/kesilen hayvan için Çıkış kullanılmalıdır. "Vazgeç" veya "Evet, kalıcı sil" seçilir. Silinince hayvan listesine dönülür, fotoğrafı da silinir; gelir-gider satırları kalır (hayvan bağı kalkar), görevler kalır (hayvan bağı kalkar). Başka hayvanın annesi olarak kayıtlıysa silme kapalıdır ve nedeni yazar. Veritabanında hayvan silme kuralı zaten yalnız sahibe izinliydi (temel şema); yeni veritabanı dosyası gerekmedi (yerel veritabanında denendi: personel silemiyor, sahip siliyor, bağlı kayıtlar da siliniyor). Silme denetim kaydına yazılır. Testler: tests/e2e/hayvansil.js (3), tests/e2e/edevlet.js (düzenlemede sorgu ve aşının tekrar yazılmaması).
+>
+> **Sürüm 3.85 – uygulamada yapılan (canlı sitede çalışıyor):** **Silme düğmesi daha kolay bulunur** (işletme sahibi: "en alta indim göremedim"). "Yanlış veya iki kez mi girildi? Hayvanı sil" düğmesi artık hayvanın **Çıkış** ekranının en altında da vardır (hayvanı kaldırmak isteyen önce Çıkış'a bakıyor); düzenleme formundaki yerinde de kalır. Düğme personel dışındaki herkese görünür; işletme sahibi değilse uyarıda "Hayvanı yalnız işletme sahibi silebilir" yazar ve silme kapalıdır (önceden sahip olmayana hiç görünmüyordu, nedeni anlaşılmıyordu). Uyarı açılınca ekran kendiliğinden ona kayar. Test: tests/e2e/hayvansil.js (4).
 
 ## 7.7 QR kod – Aşama 2
 
@@ -3249,7 +3253,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.84 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.85 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3652,9 +3656,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.84 KAPSAM KORUMA KURALI
+# SÜRÜM 3.85 KAPSAM KORUMA KURALI
 
-Sürüm 3.84, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.84 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.85, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.85 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

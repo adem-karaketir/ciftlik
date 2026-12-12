@@ -226,7 +226,7 @@ export function HayvanFormu({ a, on, kapat, tamam, silindi }: { a?: Hayvan; on?:
         <MetinAlani etiket="Not (isteğe bağlı)" deger={f.notlar} onChange={set('notlar')} cokSatir />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
-        {a && veri.isletme.rol === 'sahip' && <HayvanSilAlani a={a} silindi={() => { kapat(); silindi?.(); }} />}
+        {a && veri.isletme.rol !== 'personel' && <HayvanSilAlani a={a} silindi={() => { kapat(); silindi?.(); }} />}
       </div>
     </BottomSheet>
   );
@@ -359,7 +359,7 @@ export function TedaviFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
 }
 
 /* ---------- Çıkış (satış / kesim / ölüm) ---------- */
-export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
+export function CikisFormu({ a, kapat, silindi }: { a: Hayvan; kapat: () => void; silindi?: () => void }) {
   const { veri, yaz: y } = useVeri();
   const [tutar, setTutar] = useState('');
   const { toast } = useApp();
@@ -393,6 +393,7 @@ export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
         <Note icon={Info}>Hayvan silinmez, arşive taşınır; geçmiş kayıtları ve raporlardaki yeri korunur. Yanlışlıkla yaptıysanız arşivden geri alabilirsiniz.</Note>
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <button className="btn danger block" onClick={kaydet} disabled={k}><LogOut aria-hidden />{k ? 'Kaydediliyor…' : `${yasam} olarak kaydet`}</button>
+        {veri.isletme.rol !== 'personel' && <HayvanSilAlani a={a} silindi={() => { kapat(); silindi?.(); }} />}
       </div>
     </BottomSheet>
   );
@@ -437,17 +438,19 @@ function HayvanSilAlani({ a, silindi }: { a: Hayvan; silindi: () => void }) {
   const [is, setIs] = useState(false);
   const [hata, setHata] = useState('');
   const yavru = veri.hayvanlar.filter((h) => h.anne === a.id).length;
-  if (!acik) return <button type="button" className="btn ghost sm hayvan-sil-ac" onClick={() => setAcik(true)}><Trash2 aria-hidden />Hayvanı sil (yanlış veya iki kez girildiyse)</button>;
+  const sahip = veri.isletme.rol === 'sahip';
+  if (!acik) return <button type="button" className="btn ghost sm hayvan-sil-ac" onClick={() => setAcik(true)}><Trash2 aria-hidden />Yanlış veya iki kez mi girildi? Hayvanı sil</button>;
   return (
     <div className="hayvan-sil" role="group" aria-label="Hayvanı sil" ref={(e) => e?.scrollIntoView({ block: 'end', behavior: 'smooth' })}>
       <Note ton="danger" icon={CircleAlert}>
         <b>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</b> ve ona ait süt, üreme, tedavi, aşı ve tartım kayıtları <b>kalıcı olarak silinir</b>, geri alınamaz. Hayvan satıldıysa, öldüyse veya kesildiyse silmeyin; hayvanın sayfasındaki <b>Çıkış</b> düğmesini kullanın.
+        {!sahip && <> <b>Hayvanı yalnız işletme sahibi silebilir.</b></>}
         {yavru > 0 && <> Bu hayvan {yavru} hayvanın annesi olarak kayıtlı; önce onların anne bilgisini değiştirin.</>}
       </Note>
       {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
       <div className="grid2">
         <button type="button" className="btn" onClick={() => { setAcik(false); setHata(''); }} disabled={is}>Vazgeç</button>
-        <button type="button" className="btn danger" disabled={is || yavru > 0} onClick={async () => {
+        <button type="button" className="btn danger" disabled={is || yavru > 0 || !sahip} onClick={async () => {
           setIs(true); const e = await y.hayvanSil(a.id); setIs(false);
           if (e) { setHata(e); return; }
           toast(`${a.kupe} silindi`); silindi();
