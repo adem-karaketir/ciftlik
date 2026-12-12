@@ -152,7 +152,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
         <KupeAlani deger={f.kupe} serbest={serbestEtkin} serbestZorunlu={f.kupeGecici} serbestDegis={setKupeSerbest}
           onChange={(v) => { setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici }); if (hatalar.kupe) setHatalar((h) => { const c = { ...h }; delete c.kupe; return c; }); }} hata={kupeUyari ?? hatalar.kupe} otomatikOdak={!a}
           ipucu={f.kupeGecici ? 'Geçici numara: istediğiniz gibi yazın (ör. G-12).' : undefined} />
-        {!a && <KupeFotoDugmesi okundu={(okunan) => { const kupe = kupeNormal(okunan); setF((p) => ({ ...p, kupe, kupeGecici: false })); setKupeSerbest(false); edevlettenGetir(kupe); }} />}
+        {!a && <KupeFotoDugmesi okundu={(okunan) => { const kupe = kupeNormal(okunan); setF((p) => ({ ...p, kupe, kupeGecici: false })); setKupeSerbest(false); if (kupeTam(kupe)) edevlettenGetir(kupe); }} />}
         {!a && <button type="button" className="btn block" disabled={sorgu.durum === 'sorguluyor' || !kupeGecerli(f.kupe)} onClick={() => edevlettenGetir(f.kupe)}>
           <Landmark aria-hidden />{sorgu.durum === 'sorguluyor' ? "e-Devlet'ten sorgulanıyor…" : "e-Devlet'ten bilgileri getir"}</button>}
         {!a && sorgu.durum === 'hata' && sorgu.hata && <Note ton="warn" icon={CircleAlert}>{sorgu.hata}</Note>}

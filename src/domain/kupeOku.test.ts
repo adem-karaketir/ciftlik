@@ -25,6 +25,10 @@ describe('TR küpesi: il kodu + küpedeki numara (3.81)', () => {
     expect(kupeParca('TR500000773273')).toEqual({ il: '50', no: '773273' });
     expect(kupeParca('TR50 0000542986')).toEqual({ il: '50', no: '542986' });
     expect(kupeParca('')).toEqual({ il: '', no: '' });
+    expect(kupeParca('TR??773273')).toEqual({ il: '', no: '773273' });
+    expect(kupeBirlestir('', '773273')).toBe('TR??773273');
+    expect(kupeHaneHatasi('TR??773273')).toMatch(/İl kodunu yazın/);
+    expect(kupeTam('TR??773273')).toBe(false);
   });
   it('sıfırları eksik okunan TR küpesi düzeltilir, başka biçim değişmez', () => {
     expect(kupeNormal('TR50773273')).toBe('TR500000773273');

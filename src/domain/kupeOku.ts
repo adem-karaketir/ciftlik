@@ -41,13 +41,16 @@ export const NO_HANE = 10;
 export const kupeRakam = (s: string) => s.toUpperCase().replace(/^\s*T\s*R/, '').replace(/\D/g, '').slice(0, KUPE_HANE);
 /** Kayıtlı/okunan küpeyi il kodu ve sıra no'ya ayırır (sıra no baştaki sıfırlar atılmış hâliyle, küpede basıldığı gibi) */
 export function kupeParca(s: string): { il: string; no: string } {
+  const bos = /^\s*TR\?\?(\d*)\s*$/i.exec(s); // il kodu okunamamış/yazılmamış, yalnız numara var
+  if (bos) return { il: '', no: bos[1].replace(/^0+/, '').slice(0, NO_HANE) };
   const r = kupeRakam(s);
   return { il: r.slice(0, IL_HANE), no: r.slice(IL_HANE).replace(/^0+/, '') };
 }
-/** İl kodu + küpedeki numara → resmî biçim (TR + 12 rakam); eksikse olduğu kadarı ("TR5", "TR50") */
+/** İl kodu + küpedeki numara → resmî biçim (TR + 12 rakam); eksikse olduğu kadarı ("TR5", "TR50"); il kodu yoksa "TR??773273" */
 export function kupeBirlestir(il: string, no: string): string {
   const i = il.replace(/\D/g, '').slice(0, IL_HANE), n = no.replace(/\D/g, '').replace(/^0+/, '').slice(0, NO_HANE);
   if (!i && !n) return '';
+  if (!i) return 'TR??' + n;
   return 'TR' + i + (i.length === IL_HANE && n ? n.padStart(NO_HANE, '0') : n);
 }
 /** "TR50773273" gibi sıfırları eksik okunan/yazılan TR küpesini resmî biçime çevirir; TR küpesi değilse olduğu gibi bırakır */
