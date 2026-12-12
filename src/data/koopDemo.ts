@@ -5,7 +5,7 @@
 import { addDays, isoD, today } from '../lib/format';
 import { demoGecmis, demoKoopVeri, gunAnahtar, type ItirazSebep, type KoopGecmis, type KoopItiraz, type KoopSut } from '../domain/kooperatif';
 
-interface Durum { gecmis: KoopGecmis[]; itiraz: KoopItiraz[]; duzelt: Map<string, number | null> }
+interface Durum { gecmis: KoopGecmis[]; itiraz: KoopItiraz[]; duzelt: Map<string, number | null>; ayri: Set<string> }
 let d: Durum | null = null;
 const OLAY = 'agrovia-koop-demo';
 
@@ -18,6 +18,7 @@ function durum(): Durum {
     gecmis,
     itiraz: [{ id: 'i-demo-1', uyeId: 'u6', tarih: t5, sebep: 'miktar', aciklama: 'O gün 250 kg verdim, eksik yazılmış.', durum: 'acik', olusturma: t5 + 'T19:20:00' }],
     duzelt: new Map(),
+    ayri: new Set(),
   };
   return d;
 }
@@ -58,5 +59,13 @@ export function demoItirazEkle(uyeId: string, tarih: string, sebep: ItirazSebep,
 export function demoItirazCevapla(id: string, cevap?: string) {
   const s = durum();
   s.itiraz = s.itiraz.map((i) => (i.id === id && i.durum === 'acik' ? { ...i, durum: 'dogru', cevap: cevap?.trim() || undefined, sonuc: new Date().toISOString() } : i));
+  haber();
+}
+
+/** Sürüm 3.88: çiftçinin "ayrı tutulan süt var" bildirimi (anahtar: uyeId|tarih) */
+export const demoAyriSut = () => durum().ayri;
+export function demoAyriSutYaz(uyeId: string, tarih: string, varMi: boolean) {
+  const s = durum();
+  if (varMi) s.ayri.add(gunAnahtar(uyeId, tarih)); else s.ayri.delete(gunAnahtar(uyeId, tarih));
   haber();
 }

@@ -15,7 +15,8 @@ import { Card, EmptyState, Note, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
 import type { Teslimat } from '../domain/types';
-import { KoopGelenSutKart } from '../components/Kooperatifim';
+import { KoopAyriSutKart, KoopGelenSutKart } from '../components/Kooperatifim';
+import { useKoopUyelik } from '../data/koopCiftci';
 
 /** Litre: tamsa ondalıksız, değilse 1 ondalık (242,5 L) */
 const L1 = (n: number) => nf(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 : 1);
@@ -105,6 +106,7 @@ export function Sut() {
         <TeslimatListesi setSilinecek={setSilinecek} />
       </Card>
       <KoopGelenSutKart />
+      <KoopAyriSutKart />
       </div>
 
       <div className="kolon">
@@ -143,15 +145,17 @@ export function Sut() {
 function TeslimatListesi({ setSilinecek }: { setSilinecek: (t: Teslimat) => void }) {
   const { veri } = useVeri();
   const finans = veri.isletme.rol !== 'personel';
+  const ku = useKoopUyelik(veri.isletme.id, veri.kaynak !== 'supabase');
+  const bagliSut = ku.durum === 'tamam' && !!ku.uyelikler[0]?.bagliSut;
   return (<>
         {veri.teslimatlar.length ? (
           <div className="glist">
             {veri.teslimatlar.slice(0, 12).map((t) => (
               <div key={t.id} className="grow statik">
-                <span className="g1"><b>{gunAd(t.d)}</b><small className="num">{fmtDs(t.d)}</small></span>
+                <span className="g1"><b>{gunAd(t.d)}</b><small className="num">{fmtDs(t.d)}</small>{t.koop && <small className="koop-olcum" title="Kooperatifin girdiği süt kaydından kendiliğinden yazıldı">Kooperatif ölçümü</small>}</span>
                 <span className="g2 num"><b>{nf(t.teslimKg)} kg</b><small>kabul {nf(t.kabulKg)} kg{finans ? ` • ₺${nf(t.bf, 2)}/kg` : ''}</small></span>
                 {finans ? <span className="g3 num">{tl(t.tutar, 0)}</span> : <span />}
-                {veri.isletme.rol === 'sahip' && !t.isDemo
+                {veri.isletme.rol === 'sahip' && !t.isDemo && !(t.koop && bagliSut)
                   ? <button className="icon-btn kucuk" aria-label={`${fmtD(t.d)} teslimatını iptal et`} onClick={() => setSilinecek(t)}><Trash2 aria-hidden /></button> : <span />}
               </div>
             ))}
@@ -379,6 +383,8 @@ function HayvanSutFormu({ tarih0, kapat, topluyaGec, siraAc }: { tarih0: Date; k
 function TeslimFormu({ kapat }: { kapat: () => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
+  const ku = useKoopUyelik(veri.isletme.id, veri.kaynak !== 'supabase');
+  const bagliSut = ku.durum === 'tamam' && !!ku.uyelikler[0]?.bagliSut;
   const [tarih, setTarih] = useState(today());
   const tankKg = Math.max(0, veri.tank.litre) * veri.kgL;
   const [teslim, setTeslim] = useState(tankKg > 0 ? yaz(Math.round(tankKg)) : '');
@@ -413,6 +419,7 @@ function TeslimFormu({ kapat }: { kapat: () => void }) {
   return (
     <BottomSheet open title="Tanktaki sütü teslim et" onClose={kapat}>
       <div className="form">
+        {bagliSut && <Note icon={Info}>Kooperatif sütünüzü kendisi girer ve karnenize kendiliğinden yazılır. Buraya yalnız başka bir alıcıya verdiğiniz sütü girin.</Note>}
         <div className="ozet num"><div><span>Tankta (hesaplanan)</span><b>{nf(Math.max(0, veri.tank.litre))} L ≈ {nf(tankKg)} kg</b></div></div>
         <TarihAlani etiket="Teslim tarihi" deger={tarih} onChange={(d) => { setTarih(d); const p = fiyatTarihte(veri.fiyatlar.sut, d); if (p) setFiyat(yaz(p, 2)); }} />
         <SayiAlani etiket="Teslim edilen" birim="kg" deger={teslim} onChange={setTeslim} hata={hatalar.teslim} ipucu="Kooperatifin tartısındaki ya da fişteki miktar" otomatikOdak />

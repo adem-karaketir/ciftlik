@@ -3,19 +3,20 @@
  * "Kooperatifin kaydettiği süt" kartı. Kooperatifin girdiği süt kendiliğinden karneye yazılmaz;
  * çiftçi "karneye aktar" diyerek eksik günleri süt teslimatı olarak ekler (aynı gün iki kez yazılmaz).
  */
-import { useEffect, useMemo, useState } from 'react';
-import { Building2, Check, ChevronRight, CircleAlert, History, KeyRound, Link2, MessageSquareWarning, Unlink, Download } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Building2, Check, ChevronRight, CircleAlert, History, KeyRound, Link2, MessageSquareWarning, Unlink, Download, Pill } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { koopAyril, koopBaglan, koopCiftciHata, koopGecmisCiftci, koopGelenSut, koopItirazEt, koopItirazlarim, useKoopUyelik } from '../data/koopCiftci';
+import { ayriSutBildir, ayriSutGunleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenSut, koopItirazEt, koopItirazlarim, useKoopUyelik } from '../data/koopCiftci';
 import { KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from './KoopGecmis';
 import { duzeltilenler, gecmisAnahtar, gorulmemisDuzeltmeler, gunAnahtar, ITIRAZ_DURUM, ITIRAZ_SEBEP, karneyeEksikler, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz } from '../domain/kooperatif';
 import { fiyatTarihte } from '../domain/fiyat';
-import { fmtD, fmtDs, isoD, nf, tl } from '../lib/format';
+import { beklemeAktif } from '../domain/hayvan';
+import { fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { Badge, Card, Note } from './ui';
 import { BottomSheet } from './BottomSheet';
-import { MetinAlani } from './form';
+import { Anahtar, MetinAlani } from './form';
 
 export function KooperatifimKart() {
   const { veri } = useVeri();
@@ -30,7 +31,7 @@ export function KooperatifimKart() {
   const baglan = async () => {
     setBekle(true); const r = await koopBaglan(kod, demo); setBekle(false);
     if (r.hata) return setHata(r.hata);
-    setKod(''); toast(`Kooperatife bağlandınız: ${r.kooperatif ?? ''}. Kooperatifin girdiği süt Süt sayfasında görünür.`);
+    setKod(''); toast(r.bagliSut ? `Kooperatife bağlandınız: ${r.kooperatif ?? ''}. Kooperatifin girdiği süt karnenize kendiliğinden yazılacak.` : `Kooperatife bağlandınız: ${r.kooperatif ?? ''}. Kooperatifin girdiği süt Süt sayfasında görünür.`);
   };
   return (
     <Card title="Kooperatifim" icon={Building2}>
@@ -44,7 +45,11 @@ export function KooperatifimKart() {
               <Badge ton="ok">Bağlı</Badge>
               {sahip && <button className="btn sm ghost" onClick={() => setAyril(u.uyeId)}><Unlink aria-hidden />Kaldır</button>}
             </div>))}
-          <small className="muted">Kooperatifin sizin için girdiği günlük süt Süt sayfasında görünür; "karneye aktar" ile teslimatlarınıza eklersiniz. Kooperatif sizin hayvan, süt veya para kayıtlarınızı göremez.</small>
+          {d.uyelikler[0].bagliSut !== undefined && (sahip
+            ? <Anahtar etiket="Kooperatifin girdiği süt karneme kendiliğinden yazılsın" alt="Süt teslimatı girmenize gerek kalmaz; kooperatif bir kaydı düzeltirse karneniz de kendiliğinden düzelir. Açınca son 60 gün de yazılır."
+                acik={!!d.uyelikler[0].bagliSut} onChange={async (v) => { setBekle(true); const e = await koopBagliSut(d.uyelikler[0].uyeId, v, demo); setBekle(false); toast(e ?? (v ? 'Kooperatif sütü karnenize kendiliğinden yazılacak' : 'Kooperatif sütü artık karnenize kendiliğinden yazılmayacak')); }} />
+            : <small className="muted">{d.uyelikler[0].bagliSut ? 'Kooperatifin girdiği süt karnenize kendiliğinden yazılıyor.' : 'Kooperatifin girdiği süt karnenize kendiliğinden yazılmıyor (çiftlik sahibi açabilir).'}</small>)}
+          <small className="muted">{d.uyelikler[0].bagliSut ? 'Kooperatifin sizin için girdiği süt Süt sayfasında görünür ve karnenize yazılır.' : 'Kooperatifin sizin için girdiği günlük süt Süt sayfasında görünür; "karneye aktar" ile teslimatlarınıza eklersiniz.'} Kooperatif sizin hayvan, süt veya para kayıtlarınızı göremez.</small>
         </div>
         : <div className="form">
           <p className="muted" style={{ margin: 0 }}>Kooperatifiniz Agrovia kullanıyorsa size bir <b>davet kodu</b> verir (ör. K7M-4PX). Kodu yazınca kooperatifin sizin için girdiği süt kendi uygulamanızda görünür.</p>
@@ -69,6 +74,9 @@ const gorulenAnahtar = (farmId: string) => 'agrovia_koop_gorulen_' + farmId;
 const gorulenOku = (farmId: string): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(gorulenAnahtar(farmId)) ?? '[]')); } catch { return new Set(); } };
 const gorulenYaz = (farmId: string, s: Set<string>) => { try { localStorage.setItem(gorulenAnahtar(farmId), JSON.stringify([...s].slice(-500))); } catch { /* yok say */ } };
 
+/** Deneme modunda kendiliğinden karneye yazılan günler (aynı gün iki kez yazılmasın) */
+const demoOtoYazilan = new Set<string>();
+
 interface GunSatiri { anahtar: string; uyeId?: string; tarih: string; kg?: number; silinen?: number; gecmis: KoopGecmis[]; itiraz: KoopItiraz[] }
 
 /** Süt sayfası: kooperatifin bu çiftlik için girdiği son kayıtlar, düzeltme geçmişi, itiraz ve karneye aktarma */
@@ -88,6 +96,8 @@ export function KoopGelenSutKart() {
   const [gun, setGun] = useState<string | null>(null);
   const [gorulen, setGorulen] = useState<Set<string>>(() => gorulenOku(farmId));
   const [yenile, setYenile] = useState(0);
+  const bagliSut = d.durum === 'tamam' && !!d.uyelikler[0]?.bagliSut;
+  const otoAktar = useRef(false);
   useEffect(() => {
     if (!bagli) { setGelen(null); return; }
     let iptal = false;
@@ -115,6 +125,19 @@ export function KoopGelenSutKart() {
   }, [gelen, duz, itiraz]);
   const fiyatli = eksik.map((g) => ({ ...g, bf: g.fiyat ?? fiyatTarihte(veri.fiyatlar.sut, new Date(g.tarih)) ?? null }));
   const aktarilir = fiyatli.filter((g) => g.bf != null && g.bf > 0);
+  // Demo: bağlı süt modunda eksik günler kendiliğinden karneye yazılır (gerçekte veritabanı yapar)
+  useEffect(() => {
+    if (!demo || !bagliSut || !aktarilir.length || otoAktar.current) return;
+    otoAktar.current = true;
+    void (async () => {
+      for (const g of aktarilir) {
+        if (demoOtoYazilan.has(g.tarih)) continue;
+        demoOtoYazilan.add(g.tarih);
+        await y.teslimEt({ tarih: new Date(g.tarih), teslimKg: g.kg, kabulKg: g.kg, bf: g.bf!, koop: true });
+      }
+      otoAktar.current = false;
+    })();
+  }, [demo, bagliSut, aktarilir, y, d]);
   if (!bagli) return null;
   const yeniVar = (x: GunSatiri) => x.gecmis.some((g) => g.islem !== 'ekle' && !gorulen.has(gecmisAnahtar(g)));
   // son 7 gün + görülmemiş düzeltmesi veya açık itirazı olan günler
@@ -155,8 +178,10 @@ export function KoopGelenSutKart() {
             <td className="koop-gelen-btn">{x.gecmis.length ? <GecmisDugmesi etiket={`${fmtD(new Date(x.tarih))} kaydının geçmişi`} yeni={yeniVar(x)} onClick={() => ac(x)} />
               : <button type="button" className="koop-gecmis-btn" aria-label={`${fmtD(new Date(x.tarih))} kaydının ayrıntısı`} onClick={() => ac(x)}><ChevronRight aria-hidden /></button>}
               {x.itiraz.some((t) => t.durum === 'acik') && <span className="koop-itiraz-rozet" title="İtirazınız cevap bekliyor"><MessageSquareWarning aria-hidden /></span>}</td></tr>)}</tbody></table>
+        {bagliSut && <small className="muted">Kooperatifin girdiği süt karnenize kendiliğinden yazılır; kooperatif bir kaydı düzeltirse karneniz de düzelir.</small>}
         {eksik.length > 0 && yonetici ? <button className="btn earth block" onClick={() => setSor(true)}><Download aria-hidden />Eksik {eksik.length} günü karneye aktar</button>
           : !eksik.length ? <small className="muted">Kooperatifin kaydettiği bütün günler karnenizde var.</small> : null}
+        {eksik.length > 0 && bagliSut && <small className="muted">Bu günler fiyat olmadığı, kapatılmış bir aya düştüğü ya da o gün kendiniz teslimat girdiğiniz için kendiliğinden yazılamadı.</small>}
       </>}
       <BottomSheet open={sor} title="Karneye aktar" onClose={() => setSor(false)}>
         <div className="form">
@@ -178,6 +203,48 @@ export function KoopGelenSutKart() {
             toast('İtirazınız kooperatife gönderildi'); setYenile((v) => v + 1); return null;
           }} />}
       </BottomSheet>
+    </Card>
+  );
+}
+
+/** Süt sayfası: ilaç beklemesindeki ineklerin sütü için kooperatife "ayrı tutulan süt var" bildirimi */
+export function KoopAyriSutKart() {
+  const { veri } = useVeri();
+  const { toast } = useApp();
+  const demo = veri.kaynak !== 'supabase';
+  const farmId = veri.isletme.id;
+  const d = useKoopUyelik(farmId, demo);
+  const bagli = d.durum === 'tamam' && d.uyelikler.length > 0;
+  const [gunler, setGunler] = useState<string[] | null>(null);
+  const [bekle, setBekle] = useState(false);
+  const [yenile, setYenile] = useState(0);
+  const bugun = today();
+  const bugunK = isoD(bugun);
+  const ilacli = veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && beklemeAktif(a, bugun));
+  useEffect(() => {
+    if (!bagli) return;
+    let iptal = false;
+    ayriSutGunleri(farmId, demo).then((g) => { if (!iptal) setGunler(g); }, () => { if (!iptal) setGunler(null); });
+    return () => { iptal = true; };
+  }, [bagli, farmId, demo, yenile]);
+  if (!bagli || gunler == null || veri.isletme.rol === 'personel') return null;
+  const bildirildi = gunler.includes(bugunK);
+  if (!ilacli.length && !bildirildi) return null;
+  const gonder = async (v: boolean) => {
+    setBekle(true); const e = await ayriSutBildir(farmId, bugunK, v, demo); setBekle(false);
+    if (e) return toast(e);
+    toast(v ? 'Kooperatife "ayrı tutulan süt var" bilgisi gönderildi' : 'Ayrı tutulan süt bildirimi geri alındı');
+    setYenile((x) => x + 1);
+  };
+  return (
+    <Card title="Ayrı tutulan süt" icon={Pill}>
+      <div className="form">
+        {ilacli.length > 0 && <p style={{ margin: 0 }}>Bugün <b>{ilacli.length} ineğiniz</b> ilaç beklemesinde ({ilacli.slice(0, 4).map((a) => a.isim || a.kupe).join(', ')}{ilacli.length > 4 ? '…' : ''}). Bu ineklerin sütü kooperatife verilmemeli.</p>}
+        {bildirildi
+          ? <><Note icon={Check}>Kooperatife bugün "ayrı tutulan süt var" bilgisi gönderildi. Toplayıcı o sütü almayacak.</Note>
+            <button className="btn ghost block" disabled={bekle} onClick={() => gonder(false)}>Bildirimi geri al</button></>
+          : <button className="btn earth block" disabled={bekle} onClick={() => gonder(true)}><Pill aria-hidden />Kooperatife "ayrı tutulan süt var" bilgisi gönder</button>}
+      </div>
     </Card>
   );
 }

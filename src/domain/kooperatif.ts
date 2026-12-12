@@ -133,7 +133,8 @@ export function aylikHesap(uyeler: KoopUye[], sut: KoopSut[], ay: Date, fiyat?: 
 
 // ---------------- Çiftçi tarafı (Sürüm 3.77) ----------------
 /** Çiftçinin bağlı olduğu kooperatif üyeliği */
-export interface KoopUyelik { uyeId: string; kooperatif: string; il: string; ilce: string; uyeNo: string; ad: string }
+/** bagliSut: kooperatifin girdiği süt karneye kendiliğinden yazılır (Sürüm 3.88); undefined: SQL eki (34. dosya) çalıştırılmamış */
+export interface KoopUyelik { uyeId: string; kooperatif: string; il: string; ilce: string; uyeNo: string; ad: string; bagliSut?: boolean }
 /** Kooperatifin bu çiftlik için girdiği günlük süt; fiyat: o ayın kooperatif fiyatı (girilmediyse yok) */
 export interface KoopGelen { tarih: string; kg: number; fiyat?: number; uyeId?: string }
 /**

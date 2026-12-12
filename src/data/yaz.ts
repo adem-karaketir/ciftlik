@@ -33,7 +33,8 @@ export const TARTIM_EK = 'Tartım kaydı için Supabase\'de 20261224000001_tarti
 export interface TartimGirdi { tarih: Date; yontem: TartimYontem; olcumler: { hayvanId: string; kg: number }[]; notlar?: string }
 export const ASI_EK = 'Aşı kaydı için Supabase\'de 20261215000001_asi.sql dosyasının çalıştırılması gerekiyor.';
 export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string }
-export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number }
+/** koop: yalnız deneme modunda, bağlı süt modunun kendiliğinden yazdığı teslimatı taklit eder (Sürüm 3.88) */
+export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number; koop?: boolean }
 export interface HayvanGirdi {
   kupe: string; kupeGecici: boolean; isim: string; cins: Cinsiyet; dob: Date; dogumTahmini: boolean; irk: string;
   giris: 'İşletmede doğdu' | 'Satın alındı'; alisFiyati?: number; alisTarihi?: Date; anne?: string; baba?: string; anneMetin?: string; babaMetin?: string; amac?: 'Süt' | 'Besi' | 'Damızlık'; lakt?: 'Sağmal' | 'Kuru'; notlar?: string; kupeGerekce?: string;
@@ -153,7 +154,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         const tutar = Math.round(t.kabulKg * t.bf * 100) / 100;
         // işlevsel güncelleme: art arda birkaç teslimat (kooperatiften karneye aktarma) birbirini ezmez
         const no = Date.now() + Math.random();
-        setVeri((v) => ({ ...v, teslimatlar: [{ id: 'y' + no, d: t.tarih, teslimKg: t.teslimKg, kabulKg: t.kabulKg, bf: t.bf, tutar, kgL: v.kgL }, ...v.teslimatlar].sort((a, b) => b.d.getTime() - a.d.getTime()),
+        setVeri((v) => ({ ...v, teslimatlar: [{ id: 'y' + no, d: t.tarih, teslimKg: t.teslimKg, kabulKg: t.kabulKg, bf: t.bf, tutar, kgL: v.kgL, koop: t.koop || undefined }, ...v.teslimatlar].sort((a, b) => b.d.getTime() - a.d.getTime()),
           koop: [...v.koop, { id: no, d: t.tarih, tur: 'sut', ac: 'Süt teslimatı (Kooperatif)', mik: t.kabulKg, birim: 'kg', bf: t.bf, tutar }],
           tank: { ...v.tank, litre: v.tank.litre - t.teslimKg / v.kgL } }));
         return null;

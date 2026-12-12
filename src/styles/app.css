@@ -1751,3 +1751,6 @@ button.ha-satir:hover{background:var(--surface-2)}
 .kupe-giris .onek{font-weight:800;color:var(--text);font-size:18px;letter-spacing:.04em;padding:0 2px}
 .kupe-giris .kupe-il{text-align:center;letter-spacing:.08em}
 .kupe-giris .kupe-no{letter-spacing:.06em;min-width:0}
+.grow .koop-olcum{display:block;color:var(--primary);font-size:12px;font-weight:600}
+.koop-tablo .koop-ayri{display:block;margin-top:2px;color:var(--warn);font-size:12px;font-weight:600}
+.koop-uyelik{flex-wrap:wrap}.koop-uyelik>span{flex:1 1 140px;overflow-wrap:anywhere}.koop-uyelik>.badge,.koop-uyelik>.btn{flex:none}

@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { BarChart3, Building2, Calculator, Download, Printer, Check, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users } from 'lucide-react';
+import { BarChart3, Building2, Calculator, Download, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, nf, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note } from '../components/ui';
@@ -14,8 +14,8 @@ import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
 import { ayAnahtar, aydaDuzeltme, aylikHesap, davetKodu, DEMO_KOOP, demoKoopVeri, duzeltilenler, GEREKCELER, gerekceGerekenler, gunAnahtar, ITIRAZ_SEBEP, koopOzet, uyeListesiAyristir, uyeToplam, type Kooperatif as KoopT, type KoopGecmis, type KoopItiraz, type KoopSut, type KoopUye, type UyeSatiri } from '../domain/kooperatif';
-import { koopAtla, koopBilgisiGetir, koopFiyatKaydet, koopFiyatlariGetir, koopGecmisGetir, koopHata, koopItirazCevapla, koopItirazlarGetir, koopSutAralik, koopSutKaydet, koopUyeKaydet, koopUyeTopluEkle, koopVeriGetir } from '../data/koopKaynak';
-import { demoGecmisi, demoItirazCevapla, demoItirazlari, demoSutUygula, demoSutYaz } from '../data/koopDemo';
+import { koopAtla, koopBilgisiGetir, koopFiyatKaydet, koopFiyatlariGetir, koopGecmisGetir, koopHata, koopItirazCevapla, koopItirazlarGetir, koopAyriSutGetir, koopSutAralik, koopSutKaydet, koopUyeKaydet, koopUyeTopluEkle, koopVeriGetir } from '../data/koopKaynak';
+import { demoAyriSut, demoGecmisi, demoItirazCevapla, demoItirazlari, demoSutUygula, demoSutYaz, KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from '../components/KoopGecmis';
 import { supabase } from '../lib/supabase';
 import { xlsxIndir } from '../lib/xlsx';
@@ -36,6 +36,8 @@ interface Baglam {
   fiyatKaydet: (ay: string, f: number | null) => Promise<string | null>;
   /** bu tarihten (YYYY-MM-DD) önceki süt de yüklü olsun */
   sutYukle: (bas: string) => Promise<void>;
+  /** Sürüm 3.88: üyelerin "ayrı tutulan süt var" bildirimleri (uyeId|tarih) */
+  ayriSut: Set<string>;
 }
 const useKoop = () => useOutletContext<Baglam>();
 
@@ -68,10 +70,12 @@ function KoopKabuk() {
   const [fiyatYerel, setFiyatYerel] = useState(true);
   const [gecmis, setGecmis] = useState<KoopGecmis[] | null>(null);
   const [itirazlar, setItirazlar] = useState<KoopItiraz[] | null>(null);
+  const [ayriSut, setAyriSut] = useState<Set<string>>(() => new Set());
   const sutBas = useRef('9999-12-31');
   const izYukle = useCallback(async (id: string, bas: string) => {
     const [g, i] = await Promise.all([koopGecmisGetir(id, bas).catch(() => null), koopItirazlarGetir(id).catch(() => null)]);
     setGecmis(g); setItirazlar(i);
+    setAyriSut(await koopAyriSutGetir(id, isoD(addDays(today(), -7))));
   }, []);
   const yukle = useCallback(async (k: KoopT) => {
     try { const v = await koopVeriGetir(k.id); setUyeler(v.uyeler); setSut(v.sut); sutBas.current = v.bas; setHata(''); void izYukle(k.id, v.bas); } catch (e) { setHata(koopHata(e)); }
@@ -84,6 +88,11 @@ function KoopKabuk() {
     void koopBilgisiGetir(oturum.id ?? '').then((k) => { if (iptal) return; setKoop(k); if (k) void yukle(k); });
     return () => { iptal = true; };
   }, [oturum, demo, yukle]);
+  useEffect(() => {
+    if (!demo) return;
+    const f = () => setAyriSut(new Set(demoAyriSut()));
+    f(); window.addEventListener(KOOP_DEMO_OLAY, f); return () => window.removeEventListener(KOOP_DEMO_OLAY, f);
+  }, [demo]);
 
   if (!oturumHazir) return iskelet;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
@@ -155,7 +164,7 @@ function KoopKabuk() {
       </header>
       <main className="yonetim-icerik" id="main">
         {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note>
-          : <Outlet context={{ koop, uyeler, sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle, gecmis, itirazlar, itirazCevapla } satisfies Baglam} />}
+          : <Outlet context={{ koop, uyeler, sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle, gecmis, itirazlar, itirazCevapla, ayriSut } satisfies Baglam} />}
       </main>
       {!hata && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
       <KoopYardim open={yardim} kapat={() => setYardim(false)} />
@@ -172,7 +181,7 @@ function Degisim({ a, b, metin }: { a: number; b: number; metin: string }) {
 }
 
 function KoopOzetSayfa() {
-  const { uyeler, sut } = useKoop();
+  const { uyeler, sut, ayriSut } = useKoop();
   const nav = useNavigate();
   const T = today();
   const o = useMemo(() => koopOzet(uyeler, sut, T), [uyeler, sut]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -181,6 +190,7 @@ function KoopOzetSayfa() {
       <div className="page-title"><h1 style={{ flex: 1 }}>Özet</h1><span className="muted">{fmtD(T)}</span></div>
       {!uyeler.length && <Note icon={Users}><b>Hoş geldiniz!</b> Başlamak için <button className="linkbtn" onClick={() => nav('/kooperatif/uyeler')}>Üyeler</button> bölümünden üyelerinizi ekleyin (tek tek veya Excel'den). Sonra her gün Süt alımı'ndan sütü girin.</Note>}
       <ItirazKarti />
+      <AyriSutNotu uyeler={uyeler} ayriSut={ayriSut} />
       <div className="yonetim-kutular">
         <div className="stat"><span className="lbl"><Milk aria-hidden />Bu ay toplanan</span><span className="val num">{nf(o.buAy)} <small>kg</small></span><Degisim a={o.buAy} b={o.gecenAyAyniGun} metin="geçen ayın aynı dönemine göre" /></div>
         <div className="stat"><span className="lbl"><Milk aria-hidden />Dün toplanan</span><span className="val num">{nf(o.dun)} <small>kg</small></span><Degisim a={o.dun} b={o.onceki} metin="önceki güne göre" /></div>
@@ -202,8 +212,16 @@ function KoopOzetSayfa() {
   );
 }
 
+/** Bugün "ayrı tutulan süt var" bildiren üyeler (ilaç beklemesindeki inek sütü alınmamalı) */
+function AyriSutNotu({ uyeler, ayriSut }: { uyeler: KoopUye[]; ayriSut: Set<string> }) {
+  const t = isoD(today());
+  const L = uyeler.filter((u) => ayriSut.has(gunAnahtar(u.id, t)));
+  if (!L.length) return null;
+  return <Note ton="warn" icon={CircleAlert}><b>Bugün {L.length} üye "ayrı tutulan süt var" bildirdi:</b> {L.map((u) => `${u.ad} (${u.no})`).join(', ')}. Bu üyelerin ilaçlı ineklerinden sağılan süt ayrı kapta tutuluyor; toplayıcı o sütü almamalı.</Note>;
+}
+
 function KoopSutAlimi() {
-  const { uyeler, sut, sutKaydet, gecmis, itirazlar } = useKoop();
+  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut } = useKoop();
   const { toast } = useApp();
   const [sp] = useSearchParams();
   const [tarih, setTarih] = useState(() => { const q = sp.get('tarih'); return q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : today(); });
@@ -259,7 +277,7 @@ function KoopSutAlimi() {
           <tbody>{L.map((u) => (
             <tr key={u.id} className={taslak[t + '|' + u.id] != null ? 'degisti' : ''}>
               <td className="num">{u.no}</td>
-              <td><b>{u.ad}</b><small className="muted"> {u.koy}</small></td>
+              <td><b>{u.ad}</b><small className="muted"> {u.koy}</small>{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}</td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
               <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} placeholder={dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : ''}
                 onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}

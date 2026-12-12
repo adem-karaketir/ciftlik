@@ -52,7 +52,8 @@ export interface Tedavi { id: string; ilac: string; baslangic: Date; bitis?: Dat
 export interface GelirGider { id: string; d: Date; tur: 'gelir' | 'gider'; kategori: string; tutar: number; ac?: string; hayvanId?: string; tedarikci?: string; isDemo?: boolean }
 
 /** Süt teslimatı (kooperatife) */
-export interface Teslimat { id: string; d: Date; teslimKg: number; kabulKg: number; bf: number; tutar: number; kgL: number; isDemo?: boolean }
+/** koop: bağlı süt modunda kooperatifin girdiği kayıttan kendiliğinden yazıldı (Sürüm 3.88) */
+export interface Teslimat { id: string; d: Date; teslimKg: number; kabulKg: number; bf: number; tutar: number; kgL: number; isDemo?: boolean; koop?: boolean }
 
 export type KoopTur = 'acilis' | 'sut' | 'yem' | 'tahsil' | 'odeme' | 'kesinti' | 'mahsup';
 export interface KoopHareket {

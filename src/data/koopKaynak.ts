@@ -139,6 +139,15 @@ export const gecmisCevir = (x: any): KoopGecmis => ({ uyeId: x.uye_id, tarih: St
 export const itirazCevir = (x: any): KoopItiraz => ({ id: x.id, uyeId: x.uye_id, tarih: String(x.tarih), sebep: x.sebep as ItirazSebep, aciklama: x.aciklama ?? undefined,
   durum: x.durum, cevap: x.cevap ?? undefined, olusturma: String(x.olusturma), sonuc: x.sonuc_zaman ?? undefined });
 
+/** Sürüm 3.88: üyelerin "ayrı tutulan süt var" bildirimleri (bas tarihinden itibaren; anahtar uyeId|tarih); SQL eki yoksa boş */
+export async function koopAyriSutGetir(koopId: string, bas: string): Promise<Set<string>> {
+  if (!supabase) return new Set();
+  const r = await supabase.from('kooperatif_ayri_sut').select('uye_id,tarih').eq('kooperatif_id', koopId).gte('tarih', bas).limit(5000);
+  if (r.error) return new Set();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return new Set((r.data ?? []).map((x: any) => x.uye_id + '|' + String(x.tarih)));
+}
+
 /** Açık itirazlar ve son 90 günde cevaplananlar; SQL eki yoksa null */
 export async function koopItirazlarGetir(koopId: string): Promise<KoopItiraz[] | null> {
   if (!supabase) return null;
