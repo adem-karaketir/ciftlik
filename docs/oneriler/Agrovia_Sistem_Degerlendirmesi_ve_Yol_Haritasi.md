@@ -85,9 +85,9 @@
 | 0.1 | 37. dosyayı SQL Editor'de çalıştırmak | Siz | 2 dakika |
 | 0.2 | Supabase e-posta servisi (SMTP) kontrolü; kapalıysa bir e-posta servisi bağlamak | Siz (adımları ben yazarım) | 30–60 dakika |
 | 0.3 | **destek@agrovia.com.tr** kurmak (Vercel DNS'e e-posta kaydı + e-posta kutusu veya yönlendirme servisi); ardından uygulama ve sitedeki adresleri değiştirmek | Siz + ben | 1 saat |
-| 0.4 | Canlıya **"Örnek modu"**: giriş ekranında "Örnek verilerle incele" ve "Kooperatif panelini incele". Veritabanına hiçbir şey yazılmaz, hesap açılmaz | Ben | Küçük–Orta |
-| 0.5 | Uygulama dosyaları için uzun süreli önbellek (vercel.json) | Ben | Küçük |
-| 0.6 | Site metinleri: SSS'deki internetsiz ve örnek modu cevapları, destek adresi | Ben | Küçük |
+| 0.4 | Canlıya **"Örnek modu"**: giriş ekranında "Örnek verilerle incele" ve "Kooperatif panelini incele". Veritabanına hiçbir şey yazılmaz, hesap açılmaz | Ben | Yapıldı (Sürüm 3.93) |
+| 0.5 | Uygulama dosyaları için uzun süreli önbellek (vercel.json) | Ben | Yapıldı (Sürüm 3.93) |
+| 0.6 | Site metinleri: SSS'deki internetsiz ve örnek modu cevapları, destek adresi | Ben | İnternetsiz ve örnek modu metinleri yapıldı (Sürüm 3.93); destek adresi 0.3'ü bekliyor |
 | 0.7 | Geliştirme prompt'unun tutarlılık kontrolü | Ben | Bu gece yapıldı (Sürüm 3.92) |
 
 **0.2 için not.** E-posta servisinde gönderen adres "bildirim@agrovia.com.tr" gibi kendi alan adımız olmalı; alan adı, DNS kayıtlarıyla doğrulanır. Kendi servisimizle de Supabase'te saatte belli sayıda yeni kayıt sınırı var; bir kooperatifin toplu kayıt günü için yükseltilebilir.

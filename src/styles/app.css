@@ -1452,6 +1452,9 @@ button.ha-satir:hover{background:var(--surface-2)}
 .duyuru-serit p{margin:2px 0 0;color:var(--text-2);white-space:pre-line}
 .duyuru-serit.onemli{background:var(--warn-soft)} .duyuru-serit.onemli>svg{color:var(--warn)}
 .duyuru-serit .btn{flex:none}
+/* Örnek modu şeridi (Sürüm 3.93): tek satırlık uyarı ve çıkış düğmesi */
+.ornek-serit{align-items:center;padding:8px 10px 8px 12px}
+.ornek-serit>svg{margin-top:0}
 @media (min-width:760px){
   .yonetim-ust{flex-wrap:nowrap;padding:10px 24px}
   .yonetim-sekme{order:0;width:auto}

@@ -9,13 +9,14 @@ import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { useVeri } from '../data/VeriContext';
 import { kategori } from '../domain/hayvan';
-import { demoMode, supabase } from '../lib/supabase';
+import { demoMode, ornekModu, supabase } from '../lib/supabase';
 import { Rehber } from '../components/Rehber';
 import { HataSiniri } from '../components/HataSiniri';
 import { YardimPaneli } from '../pages/Yardim';
 import { AbonelikSeridi } from '../pages/Abonelik';
 import { Avatar } from '../components/Avatar';
 import { DuyuruSeridi } from '../components/DuyuruSeridi';
+import { OrnekSeridi } from '../components/OrnekSeridi';
 
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
@@ -76,7 +77,7 @@ export function AppShell() {
           <div className="farm-logo brand"><img src={MARKA.amblem} alt={MARKA.ad} width={40} height={40} /></div>
           <div style={{ minWidth: 0 }}>
             <div className="farm-name">{isletmeAdi}</div>
-            {(!cevrimici || demoEtiket) && <div className="farm-sub">{!cevrimici && <span className="cevrimdisi"><span className="dot-online kapali" aria-hidden />Çevrimdışı</span>}{demoEtiket && <span className="demo-tag">{demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>}
+            {(!cevrimici || demoEtiket) && <div className="farm-sub">{!cevrimici && <span className="cevrimdisi"><span className="dot-online kapali" aria-hidden />Çevrimdışı</span>}{demoEtiket && <span className="demo-tag">{ornekModu ? 'Örnek modu' : demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>}
           </div>
         </div>
         <button className="icon-btn" aria-label="Bu sayfanın yardımı" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
@@ -85,7 +86,7 @@ export function AppShell() {
           {acilSay > 0 ? <span className="count" aria-hidden>{acilSay > 99 ? '99+' : acilSay}</span> : hat.length > 0 && <span className="count nokta" aria-hidden />}</button>
         <button className={`icon-btn${benFoto ? ' avatar-btn' : ''}`} aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}>{benFoto ? <Avatar ad="" foto={benFoto} boyut={40} /> : <CircleUser aria-hidden />}</button>
       </header>
-      <main id="main"><DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
+      <main id="main"><OrnekSeridi /><DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
         <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
         {SEKMELER.map(({ to, ad, I }) => (

@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 /**
  * Supabase bağlantısı. Adres ve herkese açık (anon/publishable) anahtar barındırma panelindeki ortam değişkenlerinden okunur;
  * service-role/secret anahtar istemciye asla konmaz. Değişkenler yoksa site örnek verilerle "deneme modu"nda çalışır.
+ * Gerçek sitede de "örnek modu"nda (aşağıda) istemci kurulmaz; ekranlar demoMode ile örnek verilere geçer.
  */
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -17,7 +18,45 @@ const storage = {
   removeItem: (k: string) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* yok say */ } },
 };
 
-export const supabase: SupabaseClient | null = url && anon
-  ? createClient(url, anon, { auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+/** Sunucu adresi ve anahtarı tanımlı mı (gerçek site). Değilse site baştan sona deneme modundadır. */
+export const sunucuVar = !!(url && anon);
+
+/**
+ * Örnek modu (Sürüm 3.93): gerçek sitede girişteki "Örnek verilerle incele" bu sekmeyi sunucuya hiç bağlanmadan,
+ * örnek verilerle açar. İşaret yalnız bu sekmede (sessionStorage) tutulur; sekme kapanınca biter. Cihazdaki gerçek
+ * oturuma dokunulmaz: örnek modundan çıkınca kayıtlı oturum aynen geri gelir. E-postadaki davet / şifre yenileme /
+ * onay bağlantısıyla açılan sayfa her zaman gerçek modda açılır.
+ */
+const ORNEK = 'agrovia_ornek';
+/** Örnek modunda girişte kurulan oturum (AppContext deneme oturumuyla aynı anahtar) */
+const ORNEK_OTURUM = 'agrovia_demo_oturum';
+const epostaBaglantisi = typeof window !== 'undefined' && /(^|[#?&])(access_token|code|type|error_description)=/.test(window.location.hash + '&' + window.location.search);
+function ornekOku(): boolean {
+  if (!sunucuVar || typeof window === 'undefined') return false;
+  try {
+    if (epostaBaglantisi) { sessionStorage.removeItem(ORNEK); sessionStorage.removeItem(ORNEK_OTURUM); return false; }
+    return sessionStorage.getItem(ORNEK) === '1';
+  } catch { return false; }
+}
+export const ornekModu = ornekOku();
+
+/** Örnek moduna girer ve hedef sayfayı baştan yükler. Tarayıcı izin vermezse false döner (sayfa değişmez). */
+export function ornekModunaGir(hedef: '/' | '/kooperatif'): boolean {
+  try {
+    sessionStorage.setItem(ORNEK, '1');
+    sessionStorage.setItem(ORNEK_OTURUM, JSON.stringify({ eposta: 'ornek@agrovia', demo: true }));
+    if (sessionStorage.getItem(ORNEK) !== '1') return false;
+  } catch { return false; }
+  window.location.assign(hedef);
+  return true;
+}
+/** Örnek modundan çıkar ve hedef sayfayı (varsayılan: giriş ekranı) gerçek modda baştan yükler */
+export function ornekModundanCik(hedef: '/giris' | '/kayit' | '/yonetim/giris' = '/giris') {
+  try { sessionStorage.removeItem(ORNEK); sessionStorage.removeItem(ORNEK_OTURUM); } catch { /* yok say */ }
+  window.location.assign(hedef);
+}
+
+export const supabase: SupabaseClient | null = sunucuVar && !ornekModu
+  ? createClient(url as string, anon as string, { auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 export const demoMode = !supabase;

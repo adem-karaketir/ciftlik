@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
-import { oturumKaliciAyarla, supabase } from '../lib/supabase';
+import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
 import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
 
 export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama';
@@ -47,7 +47,8 @@ const DEMO_OTURUM = 'agrovia_demo_oturum';
 const GELIS = typeof window !== 'undefined' && /type=(invite|recovery)/.test(window.location.hash + window.location.search);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [isletmeAdi, setI] = useState(() => store.get('farmName', 'Yeşilova Çiftliği'));
+  // Örnek modunda cihazdaki gerçek işletme adı gösterilmez ve değiştirilen ad cihaza yazılmaz (Sürüm 3.93)
+  const [isletmeAdi, setI] = useState(() => (ornekModu ? 'Yeşilova Çiftliği' : store.get('farmName', 'Yeşilova Çiftliği')));
   // Tema ve yazı boyutu kişiseldir: her kullanıcı kendi seçer (Sürüm 3.38)
   const skin = useTercih<Skin>('skin', 'vadi', SKIN_LISTE);
   const yazi = useTercih<YaziBoyutu>('yazi', 'normal', YAZI_LISTE);
@@ -101,8 +102,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppState>(() => ({
     uygulamaAdi: MARKA.ad, slogan: MARKA.slogan, isletmeAdi,
-    setIsletmeAdi: (b) => { kayit('İşletme adı', isletmeAdi, b); setI(b); store.set('farmName', b); },
-    isletmeAdiniYukle: (b) => { setI(b); store.set('farmName', b); },
+    setIsletmeAdi: (b) => { kayit('İşletme adı', isletmeAdi, b); setI(b); if (!ornekModu) store.set('farmName', b); },
+    isletmeAdiniYukle: (b) => { setI(b); if (!ornekModu) store.set('farmName', b); },
     skin, setSkin: (s) => { void tercihYaz('skin', s); },
     yazi, setYazi: (y) => { void tercihYaz('yazi', y); },
     gecmis, oturumHazir, oturum, sifreGerekli,
@@ -160,7 +161,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return null;
     },
     demoGiris: () => { const o = { eposta: 'ornek@agrovia', demo: true }; setOturum(o); try { sessionStorage.setItem(DEMO_OTURUM, JSON.stringify(o)); } catch { /* yok say */ } },
-    cikisYap: () => { void supabase?.auth.signOut(); setOturum(null); try { sessionStorage.removeItem(DEMO_OTURUM); } catch { /* yok say */ } },
+    cikisYap: () => {
+      // Örnek modundan çıkış: işaret silinir ve giriş ekranı gerçek modda baştan yüklenir (cihazdaki gerçek oturum yerinde durur)
+      if (ornekModu) { ornekModundanCik(); return; }
+      void supabase?.auth.signOut(); setOturum(null); try { sessionStorage.removeItem(DEMO_OTURUM); } catch { /* yok say */ }
+    },
     toast, aktifToast, toastKapat: () => setToast(null),
   }), [isletmeAdi, skin, yazi, gecmis, oturumHazir, oturum, sifreGerekli, aktifToast, kayit, toast]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

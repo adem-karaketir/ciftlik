@@ -53,7 +53,7 @@ await t('Masaüstü (1280) ekran görüntüsü; geniş menü görünür; telefon
   if(S)await k.p.screenshot({path:S+'/site-ana-koyu.png'});if(er.length||k.er.length)throw new Error([...er,...k.er].join(' | '));await p.close();await k.p.close()});
 
 await t('SSS açılır kapanır; JavaScript kapalıyken de içerik ve bağlantılar çalışır',async()=>{const {p}=await sayfa({js:false});await p.goto(A+'/sss');
-  await p.getByText('İnternet olmadan çalışır mı?').click();await p.getByText(/çekmeyen yerde de açılır/).waitFor();
+  await p.getByText('İnternet olmadan çalışır mı?').click();await p.getByText(/Şimdilik açılış ve kayıt için internet gerekir/).waitFor();
   await p.goto(A+'/');await p.getByText('Çiftliğinizin defteri artık cebinizde').waitFor();await p.close()});
 
 await t('Rehber: bütün bilgi bankası yazıları listelenir ve açılır; uyarı notu var',async()=>{const {p}=await sayfa();await p.goto(A+'/rehber');

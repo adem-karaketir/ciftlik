@@ -55,7 +55,7 @@ export const ONE_CIKAN = OZELLIKLER.slice(0, 6);
 export const AHIR: { baslik: string; metin: string }[] = [
   { baslik: 'Tek elle, büyük düğmeler', metin: 'Eldivenle bile dokunulabilen düğmeler; en sık işler ana panelde bir dokunuş uzakta.' },
   { baslik: 'Telefona uygulama gibi', metin: 'Mağazaya gerek yok: tarayıcıdan açıp "Ana ekrana ekle" deyin, simgesiyle açılsın.' },
-  { baslik: 'Zayıf internette de açılır', metin: 'Uygulama telefonda saklanır, çekmeyen yerde de açılır; kayıt için kısa bir bağlantı yeter.' },
+  { baslik: 'Az internetle çalışır', metin: 'Ekranlar az veri harcar, fotoğraflar küçültülerek gönderilir; bağlantı koparsa üstte "Çevrimdışı" yazar.' },
   { baslik: 'Gece ve güneş temaları', metin: 'Akşam sağımında göz yormayan koyu tema, güneş altında okunaklı yüksek kontrast tema.' },
   { baslik: 'Herkes kendi yetkisiyle', metin: 'Sahip her şeyi görür; personel yalnız kendisine açılan günlük işleri yapar.' },
   { baslik: 'Sade Türkçe', metin: 'Yabancı terim yok; çiftçinin kullandığı kelimeler ve anlaşılır uyarılar.' },
@@ -77,10 +77,10 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
     { s: 'Bilgisayar gerekir mi?', c: 'Hayır. Agrovia telefonda çalışacak şekilde tasarlandı; tablet ve bilgisayardan da aynı hesapla girebilirsiniz.' },
     { s: 'Telefona nasıl yüklerim?', c: 'Şimdilik mağazadan değil, tarayıcıdan kullanılır. Siteyi telefonunuzda açın, tarayıcı menüsünden "Ana ekrana ekle"ye dokunun; Agrovia simgesiyle uygulama gibi açılır. Android ve iPhone uygulaması ileride gelecek.' },
     { s: 'Kurulum ne kadar sürer?', c: 'Hesap açmak bir dakika sürer. Ardından kısa bir kurulum sihirbazı işletme adınızı, konumunuzu ve çalışma biçiminizi sorar. Hayvanlarınızı küpe numarasıyla tek tek ekleyebilirsiniz.' },
-    { s: 'Önce denemeden bakabilir miyim?', c: 'Evet. Giriş ekranındaki "Örnek verilerle incele" ile hesap açmadan, örnek bir çiftlik üzerinde bütün ekranları gezebilirsiniz.' },
+    { s: 'Önce denemeden bakabilir miyim?', c: 'Evet. Giriş ekranındaki "Örnek verilerle incele" ile hesap açmadan, örnek bir çiftlik üzerinde bütün ekranları gezebilirsiniz; kooperatifler için "Kooperatif panelini incele (örnek)" de vardır. Örnekte yaptıklarınız hiçbir yere gönderilmez.' },
   ] },
   { grup: 'Kayıtlar ve veriler', sorular: [
-    { s: 'İnternet olmadan çalışır mı?', c: 'Uygulama telefona kaydedildiği için çekmeyen yerde de açılır ve son görülen bilgiler görünür. Yeni kaydın kaydedilmesi için kısa bir bağlantı gerekir; internetsiz kayıt ileride eklenecek.' },
+    { s: 'İnternet olmadan çalışır mı?', c: 'Şimdilik açılış ve kayıt için internet gerekir. Uygulama az veri harcar; bağlantı koparsa ekranın üstünde "Çevrimdışı" yazar. İnternetsiz açılış ve kayıt sıradaki sürümlerde gelecek.' },
     { s: 'Excel\'deki eski kayıtlarımı aktarabilir miyim?', c: 'Şu an kayıtlar uygulama içinden girilir. Toplu aktarım için bizimle iletişime geçin; ihtiyaca göre birlikte bakarız.' },
     { s: 'Kayıtlarımı dışarı alabilir miyim?', c: 'Evet. Raporlar ve kayıtlar Excel (.xlsx) dosyası olarak indirilir. Kayıtlarınız size aittir.' },
     { s: 'Hesaplamalar ne kadar doğru?', c: 'Gebelik günü, tahmini doğum, süt tutarı, kooperatif bakiyesi gibi bilgiler girdiğiniz kayıtlardan hesaplanır ve nasıl hesaplandığı ekranda yazar. Yine de resmî işlemlerde kooperatif ekstresi, fatura ve veteriner görüşü esastır.' },

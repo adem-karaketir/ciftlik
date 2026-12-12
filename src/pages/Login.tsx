@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, Info, LogIn, ShieldCheck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
-import { demoMode } from '../lib/supabase';
+import { demoMode, ornekModunaGir, sunucuVar } from '../lib/supabase';
 import { Foto } from '../components/Foto';
 
 /** Giriş ekranı (Bölüm 39.2). İşletme sahibi "Hesap oluştur" ile kendi hesabını açar; personel hesaplarını sahip açar.
@@ -21,6 +21,11 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
   const [unuttum, setUnuttum] = useState(false);
   const sifirlamaAc = () => { if (eposta.includes('@')) setSEposta(eposta.trim()); setUnuttum(true); };
   const [bekle, setBekle] = useState(false);
+  /** Örnek verilerle gezinti: sunucusuz sürümde bellekte; gerçek sitede bu sekme sunucuya bağlanmadan baştan açılır (Sürüm 3.93) */
+  const ornekAc = (hedef: '/' | '/kooperatif') => {
+    if (!sunucuVar) { demoGiris(); nav(hedef, { replace: true }); return; }
+    if (!ornekModunaGir(hedef)) setHata('Tarayıcınız örnek modunu açmaya izin vermedi. Gizli sekmedeyseniz normal sekmede deneyin.');
+  };
 
   const gonder = async (e: FormEvent) => {
     e.preventDefault();
@@ -52,14 +57,12 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
         </form>
         {yonetim ? <p className="kayit-davet"><Link to="/giris"><ArrowLeft aria-hidden />Kullanıcı girişine dön</Link></p> : <>
           <p className="kayit-davet">Hesabınız yok mu? <Link to="/kayit">Hesap oluşturun</Link></p>
+          <div className="login-or"><span>veya</span></div>
+          <button className="btn block" type="button" onClick={() => ornekAc('/')}><Eye aria-hidden />Örnek verilerle incele</button>
+          <button className="linkbtn" type="button" style={{ alignSelf: 'center', marginTop: 4 }} onClick={() => ornekAc('/kooperatif')}>Kooperatif panelini incele (örnek)</button>
+          {demoMode && <div className="note" style={{ marginTop: 10 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Gerçek sitede işletme sahibi "Hesap oluşturun" ile kendi hesabını açar.</div></div>}
           <p className="yasal-bag"><Link to="/kvkk">Aydınlatma Metni</Link> • <Link to="/kosullar">Kullanım Koşulları</Link></p>
           <p className="yonetim-bag"><Link to="/yonetim/giris">Yönetim girişi</Link></p>
-        </>}
-        {demoMode && !yonetim && <>
-          <div className="login-or"><span>veya</span></div>
-          <button className="btn block" onClick={() => { demoGiris(); nav('/', { replace: true }); }}><Eye aria-hidden />Örnek verilerle incele</button>
-          <button className="linkbtn" type="button" style={{ alignSelf: 'center', marginTop: 8 }} onClick={() => { demoGiris(); nav('/kooperatif', { replace: true }); }}>Kooperatif panelini incele (örnek)</button>
-          <div className="note" style={{ marginTop: 14 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Gerçek sitede işletme sahibi "Hesap oluşturun" ile kendi hesabını açar.</div></div>
         </>}
       </div>
       <BottomSheet open={unuttum} title="Şifremi unuttum" onClose={() => setUnuttum(false)}>

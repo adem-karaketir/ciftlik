@@ -18,7 +18,8 @@ import { koopAtla, koopBilgisiGetir, koopBilgisiYenile, koopCalisanAc, koopCalis
 import { demoAtamalar, demoAyriSut, demoCalisanEkle, demoCalisanGuncelle, demoCalisanListesi, demoCalisanSil, demoGecmisi, demoItirazCevapla, demoItirazlari, demoSutUygula, demoSutYaz, demoUyeAta, demoUyeToplayici, demoYemKaydet, demoYemListesi, demoYemSil, KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { useCanli } from '../data/canli';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from '../components/KoopGecmis';
-import { supabase } from '../lib/supabase';
+import { ornekModu, supabase } from '../lib/supabase';
+import { OrnekSeridi } from '../components/OrnekSeridi';
 import { xlsxIndir } from '../lib/xlsx';
 import { KoopRehber, KoopYardim } from '../components/KoopRehber';
 import { type Baglam, type UyeGirdi, type YemGirdi, useKoop } from './koopBaglam';
@@ -209,7 +210,7 @@ function KoopKabuk() {
   return (
     <div className="yonetim koop">
       <header className="yonetim-ust">
-        <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? ' • Deneme modu' : ''}</small></span></div>
+        <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small></span></div>
         <nav className="yonetim-sekme" aria-label="Kooperatif bölümleri">
           <NavLink to="/kooperatif" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>
@@ -223,6 +224,7 @@ function KoopKabuk() {
           <button className="icon-btn" aria-label="Çıkış yap" onClick={cikis}><LogOut aria-hidden /></button></div>
       </header>
       <main className="yonetim-icerik" id="main">
+        <OrnekSeridi />
         {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye; fiyat, tutar ve çalışanlar görünmez.
           <button className="btn sm" onClick={() => { setOnizleme(null); nav('/kooperatif/calisanlar'); }}>Önizlemeden çık</button></div></div>}
         {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note> : <Outlet context={baglam} />}

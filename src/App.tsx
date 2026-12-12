@@ -25,7 +25,8 @@ import { Rapor } from './pages/Rapor';
 import { Ayarlar } from './pages/Ayarlar';
 import { Yardim } from './pages/Yardim';
 import { Bilgi, BilgiYazi } from './pages/Bilgi';
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { ornekModu, ornekModundanCik } from './lib/supabase';
 import { koopAtlandi, useKoopDurum } from './data/koopKaynak';
 // Yönetim paneli yalnız açıldığında yüklenir (kullanıcıların uygulamasını büyütmez)
 const Yonetim = lazy(() => import('./pages/Yonetim'));
@@ -47,14 +48,21 @@ function Korumali({ children }: { children: ReactNode }) {
   if (koop === 'kapali') return <Navigate to="/kooperatif" replace />;
   return <VeriProvider>{children}</VeriProvider>;
 }
+/** Örnek modunda giriş, kayıt veya yönetim girişi istenirse örnekten çıkılır ve o sayfa gerçek modda açılır (Sürüm 3.93) */
+function OrnektenCik({ hedef }: { hedef: '/giris' | '/kayit' | '/yonetim/giris' }) {
+  useEffect(() => { ornekModundanCik(hedef); }, [hedef]);
+  return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
+}
 function GirisSayfasi() {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
   if (oturumHazir && oturum) return <Navigate to="/" replace />;
+  if (ornekModu) return <OrnektenCik hedef="/giris" />;
   return <Login />;
 }
 function YonetimGirisSayfasi() {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
+  if (ornekModu) return <OrnektenCik hedef="/yonetim/giris" />;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
   if (oturumHazir && oturum) return <Navigate to="/yonetim" replace />;
   return <Login yonetim />;
@@ -62,6 +70,7 @@ function YonetimGirisSayfasi() {
 const yukleniyor = <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
 function KayitSayfasi() {
   const { oturum, oturumHazir } = useApp();
+  if (ornekModu) return <OrnektenCik hedef="/kayit" />;
   if (oturumHazir && oturum) return <Navigate to="/" replace />;
   return <Kayit />;
 }
