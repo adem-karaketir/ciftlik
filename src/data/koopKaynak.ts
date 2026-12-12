@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import type { ItirazSebep, Kooperatif, KoopGecmis, KoopItiraz, KoopSut, KoopUye, UyeSatiri } from '../domain/kooperatif';
+import type { ItirazSebep, Kooperatif, KoopGecmis, KoopItiraz, KoopSut, KoopUye, KoopYem, UyeSatiri } from '../domain/kooperatif';
 import type { Oturum } from '../state/AppContext';
 
 export const KOOP_EK = 'Kooperatif eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261231000001_kooperatif.sql dosyasını çalıştırın.';
@@ -192,4 +192,30 @@ export function koopHata(e: any): string {
   if (e?.code === '23514') return 'Değer geçersiz (ör. kilo 0\'dan büyük olmalı, tarih ileri olamaz).';
   if (/fetch|network/i.test(m)) return 'İnternet bağlantısı yok. Bağlantı gelince yeniden deneyin.';
   return m || 'Beklenmeyen bir hata oldu.';
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const yemCevir = (x: any): KoopYem => ({ id: x.id, ad: x.ad, urun: x.urun ?? undefined, birim: x.birim, torbaKg: x.torba_kg != null ? Number(x.torba_kg) : undefined,
+  fiyat: Number(x.fiyat), onceki: x.onceki_fiyat != null ? Number(x.onceki_fiyat) : undefined, guncelleme: String(x.guncelleme), guncelleyen: x.guncelleyen ?? undefined, aktif: !!x.aktif, sira: x.sira ?? 0 });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const tabloYok = (e: any) => ['PGRST205', '42P01'].includes(e?.code) || /does not exist|could not find the table/i.test(e?.message ?? '');
+
+/** Sürüm 3.90: kooperatifin yem fiyat listesi; SQL eki (36. dosya) yoksa null */
+export async function koopYemGetir(koopId: string): Promise<KoopYem[] | null> {
+  if (!supabase) return null;
+  const r = await supabase.from('kooperatif_yem_fiyatlari').select('*').eq('kooperatif_id', koopId).order('sira').order('ad');
+  if (r.error) { if (tabloYok(r.error)) return null; throw r.error; }
+  return (r.data ?? []).map(yemCevir);
+}
+export async function koopYemKaydet(koopId: string, y: { id?: string; ad: string; urun?: string; birim: string; torbaKg?: number; fiyat: number; aktif: boolean }) {
+  if (!supabase) return;
+  const satir = { ad: y.ad.trim(), urun: y.urun || null, birim: y.birim, torba_kg: y.birim === 'torba' ? y.torbaKg ?? null : null, fiyat: y.fiyat, aktif: y.aktif };
+  const r = y.id ? await supabase.from('kooperatif_yem_fiyatlari').update(satir).eq('id', y.id)
+    : await supabase.from('kooperatif_yem_fiyatlari').insert({ ...satir, kooperatif_id: koopId });
+  if (r.error) throw r.error;
+}
+export async function koopYemSil(id: string) {
+  if (!supabase) return;
+  const r = await supabase.from('kooperatif_yem_fiyatlari').delete().eq('id', id);
+  if (r.error) throw r.error;
 }

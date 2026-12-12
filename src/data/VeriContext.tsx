@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { yazici, type Yazici } from './yaz';
 import { diffDays, isoD, today } from '../lib/format';
 import { ukonGuncelle } from '../lib/ukon';
+import { useCanli } from './canli';
 
 /** Uygulamaya bu kadar süre sonra dönülünce veriler sessizce tazelenir (başka kullanıcıların kayıtları da gelir) */
 const TAZELE_MS = 5 * 60_000;
@@ -57,6 +58,13 @@ export function VeriProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const yaz = useMemo(() => (veri ? yazici(veri, (x) => setVeri((v) => (typeof x === "function" ? (v ? x(v) : v) : x)), async () => { setVeri(await supabaseVeri()); }) : null), [veri]);
+
+  // Canlı ekran (Sürüm 3.90): aynı çiftliğin başka kullanıcısı veya kooperatif (süt, yem fiyatı) bir kayıt yazınca
+  // veriler sessizce yeniden yüklenir; art arda gelen değişiklikler tek yüklemede toplanır.
+  const canliFarm = veri?.kaynak === 'supabase' ? veri.isletme.id : undefined;
+  const ff = canliFarm ? `farm_id=eq.${canliFarm}` : undefined;
+  useCanli('ciftlik', ['milk_deliveries', 'milk_days', 'coop_ledger', 'price_entries', 'animals', 'treatments', 'tasks'].map((tablo) => ({ tablo, filtre: ff })),
+    () => { supabaseVeri().then((v) => { setVeri(v); yuklenen.current = { gun: isoD(today()), zaman: Date.now() }; }, () => undefined); }, !!canliFarm, 1500);
 
   // UKON haftalık dana bıçak fiyatı: günde bir kez kontrol edilir; yeni rapor varsa fiyat listesine eklenir (Bölüm 27)
   const ukonGun = useRef('');

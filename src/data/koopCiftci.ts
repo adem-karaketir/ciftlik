@@ -6,9 +6,9 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import { davetKoduDuzelt, demoKoopVeri, DEMO_KOOP, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopUyelik } from '../domain/kooperatif';
-import { demoAyriSut, demoAyriSutYaz, demoGecmisi, demoItirazEkle, demoItirazlari, demoSutUygula } from './koopDemo';
-import { gecmisCevir, itirazCevir } from './koopKaynak';
+import { davetKoduDuzelt, demoKoopVeri, DEMO_KOOP, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopUyelik, type KoopYem } from '../domain/kooperatif';
+import { demoAyriSut, demoAyriSutYaz, demoGecmisi, demoItirazEkle, demoItirazlari, demoSutUygula, demoYemListesi } from './koopDemo';
+import { gecmisCevir, itirazCevir, yemCevir } from './koopKaynak';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?.code) || /could not find the function|does not exist/i.test(e?.message ?? '');
@@ -129,4 +129,12 @@ export async function ayriSutBildir(farmId: string, tarih: string, varMi: boolea
   if (demo || !supabase) { demoAyriSutYaz('u1', tarih, varMi); return null; }
   const r = await supabase.rpc('ciftci_ayri_sut_bildir', { p_farm: farmId, p_tarih: tarih, p_var: varMi });
   return r.error ? koopCiftciHata(r.error) : null;
+}
+
+/** Sürüm 3.90: bağlı olunan kooperatifin yem fiyat listesi (yalnız satıştaki kalemler); SQL eki yoksa null */
+export async function ciftciYemleri(demo: boolean): Promise<KoopYem[] | null> {
+  if (demo || !supabase) return demoBagli ? demoYemListesi().filter((y) => y.aktif) : [];
+  const r = await supabase.from('kooperatif_yem_fiyatlari').select('*').eq('aktif', true).order('sira').order('ad');
+  if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+  return (r.data ?? []).map(yemCevir);
 }

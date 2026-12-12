@@ -55,3 +55,14 @@ export const basHarf = (ad: string) => {
   const p = ad.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
   return ((p[0]?.[0] ?? '') + (p.length > 1 ? p[p.length - 1][0] : '')).toLocaleUpperCase('tr-TR') || '?';
 };
+
+/** "3 dk önce", "2 saat önce", "dün", "5 gün önce" */
+export function neZaman(iso: string, simdi = Date.now()): string {
+  const dk = Math.max(0, Math.round((simdi - new Date(iso).getTime()) / 60000));
+  if (dk < 1) return 'az önce';
+  if (dk < 60) return `${dk} dk önce`;
+  const sa = Math.round(dk / 60);
+  if (sa < 24) return `${sa} saat önce`;
+  const g = Math.round(sa / 24);
+  return g === 1 ? 'dün' : `${g} gün önce`;
+}

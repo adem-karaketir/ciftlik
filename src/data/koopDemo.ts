@@ -3,7 +3,7 @@
  * Kooperatif paneli ile çiftlik uygulaması aynı sekmede bu bellekteki durumu paylaşır; sayfa yenilenince başa döner.
  */
 import { addDays, isoD, today } from '../lib/format';
-import { demoGecmis, demoKoopVeri, gunAnahtar, type ItirazSebep, type KoopGecmis, type KoopItiraz, type KoopSut } from '../domain/kooperatif';
+import { demoGecmis, demoKoopVeri, demoYemler, gunAnahtar, type ItirazSebep, type KoopGecmis, type KoopItiraz, type KoopSut, type KoopYem } from '../domain/kooperatif';
 
 interface Durum { gecmis: KoopGecmis[]; itiraz: KoopItiraz[]; duzelt: Map<string, number | null>; ayri: Set<string> }
 let d: Durum | null = null;
@@ -69,3 +69,25 @@ export function demoAyriSutYaz(uyeId: string, tarih: string, varMi: boolean) {
   if (varMi) s.ayri.add(gunAnahtar(uyeId, tarih)); else s.ayri.delete(gunAnahtar(uyeId, tarih));
   haber();
 }
+
+/**
+ * Sürüm 3.90: örnek kooperatifin yem fiyat listesi. Bu cihazdaki tarayıcıda saklanır; aynı tarayıcıda açık başka
+ * pencere (ör. bir pencerede kooperatif, diğerinde çiftçi) değişikliği anında görür.
+ */
+const YEM_ANAHTAR = 'agrovia_demo_koop_yem';
+export function demoYemListesi(): KoopYem[] {
+  try { const j = localStorage.getItem(YEM_ANAHTAR); if (j) return JSON.parse(j) as KoopYem[]; } catch { /* yok say */ }
+  return demoYemler();
+}
+function yemYaz(l: KoopYem[]) { try { localStorage.setItem(YEM_ANAHTAR, JSON.stringify(l)); } catch { /* yok say */ } haber(); }
+export function demoYemKaydet(y: Omit<KoopYem, 'id' | 'guncelleme' | 'onceki' | 'sira'> & { id?: string }): string | null {
+  const l = demoYemListesi();
+  if (y.urun && l.some((x) => x.urun === y.urun && x.id !== y.id)) return 'Bu yem türü listede zaten var.';
+  const z = new Date().toISOString();
+  if (y.id) yemYaz(l.map((x) => (x.id === y.id ? { ...x, ...y, onceki: y.fiyat !== x.fiyat ? x.fiyat : x.onceki, guncelleme: y.fiyat !== x.fiyat ? z : x.guncelleme, guncelleyen: y.fiyat !== x.fiyat ? 'deneme@kooperatif' : x.guncelleyen } : x)));
+  else yemYaz([...l, { ...y, id: 'y' + Date.now(), guncelleme: z, guncelleyen: 'deneme@kooperatif', sira: l.length + 1 }]);
+  return null;
+}
+export function demoYemSil(id: string) { yemYaz(demoYemListesi().filter((x) => x.id !== id)); }
+/** Başka penceredeki değişiklik (storage olayı) bu pencerede de duyurulur */
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === YEM_ANAHTAR) haber(); });

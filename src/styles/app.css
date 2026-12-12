@@ -1754,3 +1754,33 @@ button.ha-satir:hover{background:var(--surface-2)}
 .grow .koop-olcum{display:block;color:var(--primary);font-size:12px;font-weight:600}
 .koop-tablo .koop-ayri{display:block;margin-top:2px;color:var(--warn);font-size:12px;font-weight:600}
 .koop-uyelik{flex-wrap:wrap}.koop-uyelik>span{flex:1 1 140px;overflow-wrap:anywhere}.koop-uyelik>.badge,.koop-uyelik>.btn{flex:none}
+/* Sürüm 3.90: kooperatif yem fiyatları (ana panel) ve canlı işareti */
+.koop-yem{margin-top:12px;padding-top:12px;border-top:var(--bw) solid var(--line)}
+.koop-yem-bas{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
+.koop-yem-bas>svg{width:18px;height:18px;color:var(--primary);flex:none}
+.koop-yem-bas>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canli{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ok,#2e7d32);text-transform:uppercase;letter-spacing:.04em}
+.canli i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:canli-nabiz 1.8s ease-out infinite}
+@keyframes canli-nabiz{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent)}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.canli i{animation:none}}
+.koop-yem ul{list-style:none;margin:0;padding:0}
+.koop-yem li{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:10px;transition:background .6s}
+.koop-yem li+li{border-top:var(--bw) solid var(--line)}
+.koop-yem li.yeni{background:var(--primary-soft)}
+.koop-yem .ad{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}
+.koop-yem .ad small{color:var(--text-2);font-size:12px}
+.koop-yem .fy{display:flex;flex-direction:column;align-items:flex-end;font-size:15px}
+.koop-yem .fy small{font-size:11px;font-weight:600}
+.koop-yem .fy small.up{color:var(--ok)}.koop-yem .fy small.down{color:var(--danger)}
+.koop-yem-not{margin:6px 0 0;font-size:12px;color:var(--primary);font-weight:600}
+.koop-yem-kart{margin-bottom:16px}
+.koop-yem-liste{list-style:none;margin:0 0 8px;padding:0}
+.koop-yem-liste li+li{border-top:var(--bw) solid var(--line)}
+.koop-yem-liste button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 4px;background:none;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer;border-radius:10px}
+.koop-yem-liste button:hover{background:var(--surface-2,var(--primary-soft))}
+.koop-yem-liste .ad{flex:1;min-width:0;display:flex;flex-direction:column}
+.koop-yem-liste .ad small{color:var(--text-2);font-size:12px}
+.koop-yem-liste .fy{display:flex;flex-direction:column;align-items:flex-end;font-size:16px}
+.koop-yem-liste .fy small{font-size:11px;font-weight:600}.koop-yem-liste .fy small.art{color:var(--danger)}.koop-yem-liste .fy small.az{color:var(--ok)}
+.koop-yem-liste .kalem{width:16px;height:16px;color:var(--text-2);flex:none}
+.koop-yem-liste li.pasif{opacity:.55}

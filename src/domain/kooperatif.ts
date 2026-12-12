@@ -6,6 +6,25 @@ import { addDays, isoD, today } from '../lib/format';
 
 export interface Kooperatif { id: string; ad: string; il: string; ilce: string; rol: 'yonetici' | 'personel' }
 export interface KoopUye { id: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; /** çiftçi Agrovia'da kooperatife bağlandı mı */ bagli: boolean; davetKodu: string }
+/** Sürüm 3.90: kooperatifin yem fiyat listesindeki bir kalem. urun: çiftliğin fiyat listesine yazılan yem türü */
+export type KoopYemTur = 'sut_yemi' | 'besi_yemi' | 'buzagi_yemi';
+export interface KoopYem { id: string; ad: string; urun?: KoopYemTur; birim: 'torba' | 'kg' | 'balya'; torbaKg?: number; fiyat: number; onceki?: number; guncelleme: string; guncelleyen?: string; aktif: boolean; sira: number }
+export const YEM_TUR_AD: Record<KoopYemTur, string> = { sut_yemi: 'Süt yemi', besi_yemi: 'Besi yemi', buzagi_yemi: 'Buzağı yemi' };
+export const YEM_BIRIM_AD: Record<KoopYem['birim'], string> = { torba: 'torba', kg: 'kg', balya: 'balya' };
+/** Fiyat değişimi yüzdesi (önceki fiyat yoksa null) */
+export const yemDegisim = (y: KoopYem): number | null => (y.onceki && y.onceki > 0 ? ((y.fiyat - y.onceki) / y.onceki) * 100 : null);
+/** Örnek kooperatifin yem listesi */
+export function demoYemler(T = today()): KoopYem[] {
+  const z = (g: number, s: number) => { const d = addDays(T, -g); d.setHours(s, 15); return d.toISOString(); };
+  return [
+    { id: 'y1', ad: 'Süt yemi 19 protein', urun: 'sut_yemi', birim: 'torba', torbaKg: 50, fiyat: 785, onceki: 760, guncelleme: z(2, 9), aktif: true, sira: 1 },
+    { id: 'y2', ad: 'Besi yemi', urun: 'besi_yemi', birim: 'torba', torbaKg: 50, fiyat: 690, guncelleme: z(9, 10), aktif: true, sira: 2 },
+    { id: 'y3', ad: 'Buzağı başlangıç yemi', urun: 'buzagi_yemi', birim: 'torba', torbaKg: 40, fiyat: 820, onceki: 845, guncelleme: z(5, 14), aktif: true, sira: 3 },
+    { id: 'y4', ad: 'Arpa ezmesi', birim: 'kg', fiyat: 11.5, onceki: 11, guncelleme: z(1, 8), aktif: true, sira: 4 },
+    { id: 'y5', ad: 'Yonca balyası', birim: 'balya', fiyat: 340, guncelleme: z(12, 11), aktif: true, sira: 5 },
+  ];
+}
+
 /** Bir üyenin bir gündeki süt teslimi (kg) */
 export interface KoopSut { uyeId: string; tarih: string; kg: number }
 

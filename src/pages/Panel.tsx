@@ -11,6 +11,7 @@ import type { SutGun } from '../domain/types';
 import { addDays, ayAd, cap, fmtD, fmtDs, isoD, nf, today, tlSigned } from '../lib/format';
 import { bakiye, koopAy } from '../domain/koop';
 import { FIYAT_KALEMLERI, fiyatOzet } from '../domain/fiyat';
+import { KoopYemFiyatlari } from '../components/Kooperatifim';
 import { kategori, uremeBilgi } from '../domain/hayvan';
 import { Card, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
@@ -131,6 +132,7 @@ export function Panel() {
             );
           })}
         </div>
+        <KoopYemFiyatlari />
         {(() => {
           // Fiyat girilmemişse (yeni işletme, temizlenmiş veriler) oran gösterilmez; boş ekran yerine fiyat girişine yönlendirilir (Sürüm 3.52)
           const f = (k: keyof typeof veri.fiyatlar) => fiyatOzet(veri.fiyatlar[k], T)?.fiyat;
