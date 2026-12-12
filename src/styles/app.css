@@ -1671,9 +1671,9 @@ button.ha-satir:hover{background:var(--surface-2)}
 .koop-uyelik>span{flex:1;min-width:0;display:flex;flex-direction:column}
 .koop-gelen .ok{display:inline-flex;align-items:center;gap:4px;color:var(--ok,#2e7d32)}.koop-gelen .ok svg{width:16px;height:16px}
 .koop-uye-ozet small{display:block;font-size:12px}
-/* Kooperatif paneli telefonda: 4 sekme ikon üstte, eşit genişlikte (Sürüm 3.77) */
+/* Kooperatif paneli telefonda: sekmeler ikon üstte, eşit genişlikte, tek satırda (Sürüm 3.77; 3.91'de sekme sayısı role göre 3–5) */
 @media (max-width:719px){
-  .koop .yonetim-sekme{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;overflow:visible}
+  .koop .yonetim-sekme{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;overflow:visible}
   .koop .yonetim-sekme a{flex-direction:column;gap:2px;padding:6px 2px;font-size:12px;min-height:52px;justify-content:center;white-space:normal;text-align:center;line-height:1.15}
   .koop .yonetim-sekme a svg{width:20px;height:20px}
   .koop .page-title.koop-yazdirma{flex-wrap:wrap}.koop .page-title.koop-yazdirma h1{flex:1 1 100%!important}.koop .page-title.koop-yazdirma .btn{flex:1}
@@ -1784,3 +1784,25 @@ button.ha-satir:hover{background:var(--surface-2)}
 .koop-yem-liste .fy small{font-size:11px;font-weight:600}.koop-yem-liste .fy small.art{color:var(--danger)}.koop-yem-liste .fy small.az{color:var(--ok)}
 .koop-yem-liste .kalem{width:16px;height:16px;color:var(--text-2);flex:none}
 .koop-yem-liste li.pasif{opacity:.55}
+
+/* Sürüm 3.91: kooperatif çalışanları, üye ataması, toplayıcı görünümü */
+.koop-calisanlar button{grid-template-columns:44px minmax(0,1fr) auto}
+.koop-calisanlar button.pasif{opacity:.6}
+.koop-calisanlar .ms2{font-size:13px}
+.koop-koy-cips{display:flex;flex-wrap:wrap;gap:8px}
+.koop-koy-cips button{min-height:36px;padding:0 12px;border-radius:999px;border:var(--bw) solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.koop-koy-cips button small{color:var(--text-2);font-weight:600;margin-left:2px}
+.koop-koy-cips button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary,#fff)}
+.koop-koy-cips button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.koop-koy-cips button.kismen{border-color:var(--primary);color:var(--primary)}
+.koop-atama{list-style:none;margin:0;padding:0;max-height:min(52vh,460px);overflow:auto;border:var(--bw) solid var(--line);border-radius:12px}
+.koop-atama li+li{border-top:var(--bw) solid var(--line)}
+.koop-atama label{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:52px;cursor:pointer}
+.koop-atama input[type="checkbox"]{width:22px;height:22px;flex:none;accent-color:var(--primary)}
+.koop-atama .ad{display:flex;flex-direction:column;min-width:0}
+.koop-atama .ad small{color:var(--text-2);font-size:12px}
+.koop-kilit{width:14px;height:14px;color:var(--text-2);flex:none}
+.koop-tablo input:disabled{opacity:1;background:var(--surface-2,transparent);color:var(--text);border-style:dashed}
+.koop-onizleme{align-items:center}
+.koop-onizleme .btn{margin-left:8px;vertical-align:middle}
+.koop-yem-liste.salt li>div{display:flex;align-items:center;gap:12px;padding:10px 4px}

@@ -1,10 +1,10 @@
 /**
  * Kooperatif süt kaydının geçmişi (Sürüm 3.79): kooperatif paneli ve çiftçinin Süt sayfası aynı listeyi gösterir.
- * Kooperatif tarafında değişikliği yapanın e-postası görünür; çiftçi tarafında yalnız "Kooperatif" yazar.
+ * Kooperatif tarafında değişikliği yapanın e-postası (çalışan hesabında kullanıcı adı) görünür; çiftçi tarafında yalnız "Kooperatif" yazar.
  */
 import { History } from 'lucide-react';
 import { fmtD, nf } from '../lib/format';
-import { ITIRAZ_SEBEP, type KoopGecmis, type KoopItiraz } from '../domain/kooperatif';
+import { ITIRAZ_SEBEP, kisiAdi, type KoopGecmis, type KoopItiraz } from '../domain/kooperatif';
 
 const saat = (z: string) => {
   const d = new Date(z);
@@ -17,7 +17,8 @@ interface Olay { zaman: string; tur: 'ilk' | 'duzelt' | 'sil' | 'itiraz' | 'ceva
 
 /** Geçmiş ve itirazları zaman sırasıyla tek listede birleştirir */
 export function gecmisOlaylari(gecmis: KoopGecmis[], itirazlar: KoopItiraz[], kooperatif: boolean): Olay[] {
-  const kim = (g: KoopGecmis) => (kooperatif ? g.yapan ?? 'Kooperatif' : 'Kooperatif');
+  // Sürüm 3.91: kullanıcı adıyla açılmış çalışan hesabında kullanıcı adı görünür
+  const kim = (g: KoopGecmis) => (kooperatif ? kisiAdi(g.yapan) ?? 'Kooperatif' : 'Kooperatif');
   const sirali = [...gecmis].sort((a, b) => a.zaman.localeCompare(b.zaman));
   const o: Olay[] = [];
   // Geçmiş tutulmaya başlamadan önce girilmiş kayıt: ilk değer ilk düzeltmenin eski kilosudur

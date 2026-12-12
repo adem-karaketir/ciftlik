@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { davetKodu, koopDavetMetni, demoKoopVeri, koopOzet, uyeListesiAyristir, uyeToplam } from './kooperatif';
 import { aydaDuzeltme, demoGecmis, duzeltilenler, gecmisAnahtar, gerekceGerekenler, gorulmemisDuzeltmeler, type KoopGecmis, type KoopItiraz } from './kooperatif';
 import { gecmisOlaylari } from '../components/KoopGecmis';
+import { calisanAdi, DEMO_CALISANLAR, DEMO_KOOP, demoIlkAtama, kisiAdi } from './kooperatif';
+import { geciciSifre, KADI, kadiOner, sifreUygun } from '../lib/hesapAdi';
 
 const T = new Date(2026, 11, 11);
 describe('kooperatif', () => {
@@ -130,5 +132,40 @@ describe('kooperatif yöneticisi davet mesajı (3.80)', () => {
     expect(m).toContain('mudur@ornek.coop');
     expect(m).toMatch(/Hesap oluşturun/);
     expect(m).toMatch(/onay bağlantısına/);
+  });
+});
+
+describe('kooperatif çalışanları ve üye ataması (3.91)', () => {
+  it('kullanıcı adıyla açılan hesabın e-postası kişi adına çevrilir; gerçek e-posta olduğu gibi kalır', () => {
+    expect(kisiAdi('serkan.aksoy@personel.agrovia.invalid')).toBe('serkan.aksoy');
+    expect(kisiAdi('mudur@koop.test')).toBe('mudur@koop.test');
+    expect(kisiAdi(undefined)).toBeUndefined();
+  });
+  it('çalışan adı: önce ad, sonra kullanıcı adı, sonra e-posta', () => {
+    expect(calisanAdi({ ad: 'Serkan Aksoy', kullaniciAdi: 'serkan.aksoy' })).toBe('Serkan Aksoy');
+    expect(calisanAdi({ kullaniciAdi: 'serkan.aksoy' })).toBe('serkan.aksoy');
+    expect(calisanAdi({ eposta: 'mudur@koop.test' })).toBe('mudur@koop.test');
+    expect(calisanAdi({})).toBe('Çalışan');
+  });
+  it('örnek kooperatifte Yeşilova ve Karapınar iki toplayıcıda, Akçaşehir atanmamış', () => {
+    const { uyeler } = demoKoopVeri();
+    const a = demoIlkAtama(uyeler);
+    const say = (c: string) => Object.values(a).filter((x) => x === c).length;
+    expect(say('c1')).toBe(uyeler.filter((u) => u.koy === 'Yeşilova').length);
+    expect(say('c2')).toBe(uyeler.filter((u) => u.koy === 'Karapınar').length);
+    expect(uyeler.filter((u) => u.koy === 'Akçaşehir').every((u) => !a[u.id])).toBe(true);
+    expect(DEMO_CALISANLAR.filter((c) => c.ana)).toHaveLength(1);
+    expect(DEMO_KOOP.calisanId).toBe(DEMO_CALISANLAR.find((c) => c.ben)?.id);
+  });
+  it('kullanıcı adı önerisi ve kuralları; geçici şifre kurala uyar', () => {
+    expect(kadiOner('Rıza Tekin')).toBe('riza.tekin');
+    expect(kadiOner('  Gül  Şen Öztürk ')).toBe('gul.sen.ozturk');
+    expect(KADI.test('riza.tekin')).toBe(true);
+    expect(KADI.test('.riza')).toBe(false);
+    expect(KADI.test('ab')).toBe(false);
+    expect(KADI.test('Riza')).toBe(false);
+    for (let i = 0; i < 20; i++) expect(sifreUygun(geciciSifre())).toBe(true);
+    expect(sifreUygun('kisa1')).toBe(false);
+    expect(sifreUygun('sadeceharf')).toBe(false);
   });
 });

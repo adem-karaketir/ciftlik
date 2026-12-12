@@ -1,0 +1,51 @@
+/** Kooperatif panelinin sayfalarla paylaştığı durum ve işlemler (Kooperatif.tsx kabuğu doldurur) */
+import { useOutletContext } from 'react-router-dom';
+import type { Kooperatif, KoopCalisan, KoopGecmis, KoopItiraz, KoopRol, KoopSut, KoopUye, KoopYem, KoopYemTur, UyeSatiri } from '../domain/kooperatif';
+
+/** toplayiciId: undefined → dokunma, null → atamayı kaldır (Sürüm 3.91) */
+export type UyeGirdi = { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; toplayiciId?: string | null };
+export type YemGirdi = { id?: string; ad: string; urun?: KoopYemTur; birim: KoopYem['birim']; torbaKg?: number; fiyat: number; aktif: boolean };
+export type CalisanGirdi = { ad: string; kadi: string; telefon?: string; rol: KoopRol; sifre: string };
+
+export interface Baglam {
+  koop: Kooperatif;
+  /** Ekranda görünen üyeler ve süt: toplayıcıda (ve yöneticinin önizlemesinde) yalnız atanan üyeler */
+  uyeler: KoopUye[]; sut: KoopSut[]; demo: boolean;
+  /** gerekce: Agrovia'ya bağlı üyenin kaydı değişiyorsa zorunlu (Sürüm 3.79) */
+  sutKaydet: (tarih: string, kg: Map<string, number>, gerekce?: string) => Promise<string | null>;
+  /** Kayıt geçmişi ve itirazlar; null: SQL eki (20261231000003) çalıştırılmamış */
+  gecmis: KoopGecmis[] | null; itirazlar: KoopItiraz[] | null;
+  itirazCevapla: (id: string, cevap: string) => Promise<string | null>;
+  uyeKaydet: (u: UyeGirdi) => Promise<string | null>;
+  topluEkle: (s: UyeSatiri[]) => Promise<{ eklenen: number; hata?: string }>;
+  /** ay ('YYYY-MM') → kg fiyatı; fiyatYerel: SQL eki yok, fiyat bu cihazda */
+  fiyat: Record<string, number>; fiyatYerel: boolean;
+  fiyatKaydet: (ay: string, f: number | null) => Promise<string | null>;
+  /** bu tarihten (YYYY-MM-DD) önceki süt de yüklü olsun */
+  sutYukle: (bas: string) => Promise<void>;
+  /** Sürüm 3.88: üyelerin "ayrı tutulan süt var" bildirimleri (uyeId|tarih) */
+  ayriSut: Set<string>;
+  /** Sürüm 3.90: yem fiyat listesi; null: SQL eki (36. dosya) çalıştırılmamış */
+  yem: KoopYem[] | null;
+  yemKaydet: (y: YemGirdi) => Promise<string | null>;
+  yemSil: (id: string) => Promise<string | null>;
+  // ---- Sürüm 3.91: çalışanlar ve üye ataması ----
+  /** Yönetici gibi mi davranılır (süt toplayıcıda ve yöneticinin önizlemesinde false) */
+  yonetici: boolean;
+  /** 37. dosya çalıştırılmış (veya deneme modu): çalışan ve atama özellikleri açık */
+  calisanEki: boolean;
+  /** Yöneticinin çalışan listesi; null: yükleniyor veya SQL eki yok */
+  calisanlar: KoopCalisan[] | null;
+  /** Bütün üyeler (önizlemede de; atama ekranı için) */
+  tumUyeler: KoopUye[];
+  /** Yöneticinin "toplayıcının ekranını önizle" seçimi */
+  onizleme: KoopCalisan | null;
+  onizle: (c: KoopCalisan | null) => void;
+  calisanAc: (c: CalisanGirdi) => Promise<string | null>;
+  calisanGuncelle: (id: string, c: { ad?: string; telefon?: string; rol: KoopRol; aktif: boolean }) => Promise<string | null>;
+  calisanSifre: (id: string, sifre: string) => Promise<string | null>;
+  calisanSil: (id: string) => Promise<string | null>;
+  /** Toplayıcının üye listesini ayarlar; dönüş: hata metni veya null */
+  uyeAta: (toplayici: string | null, uyeler: string[]) => Promise<string | null>;
+}
+export const useKoop = () => useOutletContext<Baglam>();

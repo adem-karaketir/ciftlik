@@ -77,7 +77,8 @@ update public.kooperatif_yem_fiyatlari set fiyat = 810 where urun = 'sut_yemi';
 reset role;
 do $$ begin
   if (select onceki_fiyat from public.kooperatif_yem_fiyatlari where urun = 'sut_yemi') <> 800 then raise exception 'T3 önceki fiyat yanlış'; end if;
-  if (select guncelleyen from public.kooperatif_yem_fiyatlari where urun = 'sut_yemi') <> 'mudur@koop-a.test' then raise exception 'T3 güncelleyen yok'; end if;
+  -- 37. dosyadan sonra e-posta yerine çalışanın adı yazılır (çiftçi e-postayı görmez)
+  if coalesce((select guncelleyen from public.kooperatif_yem_fiyatlari where urun = 'sut_yemi'), '') not in ('mudur@koop-a.test', 'Kooperatif yöneticisi') then raise exception 'T3 güncelleyen yok'; end if;
   if pg_temp.fiyat('d0000000-0000-0000-0000-000000000001', 'sut_yemi') <> 810 then raise exception 'T3 çiftlik fiyatı güncellenmedi'; end if;
   if (select count(*) from public.price_entries where farm_id = 'd0000000-0000-0000-0000-000000000001' and kaynak = 'kooperatif_duyurusu') <> 1 then raise exception 'T3 çiftlikte çift kayıt'; end if;
   insert into _sonuc values (3, 'Fiyat güncellenince önceki fiyat ve güncelleyen tutulur; çiftlikte aynı gün tek kayıt olur', 'geçti');

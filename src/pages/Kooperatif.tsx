@@ -4,8 +4,8 @@
  * Gerçek sitede Supabase'ten (20261231000001_kooperatif.sql), deneme modunda örnek verilerle çalışır.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { BarChart3, Building2, Calculator, Download, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, Wheat, Trash2 } from 'lucide-react';
+import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
+import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Lock, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2 } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, tl as tlB, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
@@ -13,39 +13,17 @@ import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi as sayiOku, yaz as yaz
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
-import { ayAnahtar, aydaDuzeltme, aylikHesap, davetKodu, DEMO_KOOP, demoKoopVeri, duzeltilenler, GEREKCELER, gerekceGerekenler, gunAnahtar, ITIRAZ_SEBEP, koopOzet, uyeListesiAyristir, uyeToplam, type Kooperatif as KoopT, type KoopGecmis, type KoopItiraz, type KoopSut, type KoopUye, type KoopYem, type KoopYemTur, type UyeSatiri, YEM_BIRIM_AD, YEM_TUR_AD, yemDegisim } from '../domain/kooperatif';
-import { koopAtla, koopBilgisiGetir, koopFiyatKaydet, koopFiyatlariGetir, koopGecmisGetir, koopHata, koopItirazCevapla, koopItirazlarGetir, koopAyriSutGetir, koopSutAralik, koopSutKaydet, koopUyeKaydet, koopUyeTopluEkle, koopVeriGetir, koopYemGetir, koopYemKaydet, koopYemSil } from '../data/koopKaynak';
-import { demoAyriSut, demoGecmisi, demoItirazCevapla, demoItirazlari, demoSutUygula, demoSutYaz, demoYemKaydet, demoYemListesi, demoYemSil, KOOP_DEMO_OLAY } from '../data/koopDemo';
+import { ayAnahtar, aydaDuzeltme, aylikHesap, davetKodu, DEMO_KOOP, demoKoopVeri, duzeltilenler, GEREKCELER, gerekceGerekenler, gunAnahtar, ITIRAZ_SEBEP, koopOzet, uyeListesiAyristir, uyeToplam, type Kooperatif as KoopT, type KoopCalisan, type KoopGecmis, type KoopItiraz, type KoopSut, type KoopUye, type KoopYem, type KoopYemTur, YEM_BIRIM_AD, YEM_TUR_AD, yemDegisim, calisanAdi, KOOP_ROL_AD } from '../domain/kooperatif';
+import { koopAtla, koopBilgisiGetir, koopBilgisiYenile, koopCalisanAc, koopCalisanGuncelle, koopCalisanlarGetir, koopCalisanSifre, koopCalisanSil, koopUyeAta, koopFiyatKaydet, koopFiyatlariGetir, koopGecmisGetir, koopHata, koopItirazCevapla, koopItirazlarGetir, koopAyriSutGetir, koopSutAralik, koopSutKaydet, koopUyeKaydet, koopUyeTopluEkle, koopVeriGetir, koopYemGetir, koopYemKaydet, koopYemSil } from '../data/koopKaynak';
+import { demoAtamalar, demoAyriSut, demoCalisanEkle, demoCalisanGuncelle, demoCalisanListesi, demoCalisanSil, demoGecmisi, demoItirazCevapla, demoItirazlari, demoSutUygula, demoSutYaz, demoUyeAta, demoUyeToplayici, demoYemKaydet, demoYemListesi, demoYemSil, KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { useCanli } from '../data/canli';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from '../components/KoopGecmis';
 import { supabase } from '../lib/supabase';
 import { xlsxIndir } from '../lib/xlsx';
 import { KoopRehber, KoopYardim } from '../components/KoopRehber';
+import { type Baglam, type UyeGirdi, type YemGirdi, useKoop } from './koopBaglam';
+import { KoopCalisanlar } from './KoopCalisanlar';
 
-type UyeGirdi = { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean };
-interface Baglam {
-  koop: KoopT; uyeler: KoopUye[]; sut: KoopSut[]; demo: boolean;
-  /** gerekce: Agrovia'ya bağlı üyenin kaydı değişiyorsa zorunlu (Sürüm 3.79) */
-  sutKaydet: (tarih: string, kg: Map<string, number>, gerekce?: string) => Promise<string | null>;
-  /** Kayıt geçmişi ve itirazlar; null: SQL eki (20261231000003) çalıştırılmamış */
-  gecmis: KoopGecmis[] | null; itirazlar: KoopItiraz[] | null;
-  itirazCevapla: (id: string, cevap: string) => Promise<string | null>;
-  uyeKaydet: (u: UyeGirdi) => Promise<string | null>;
-  topluEkle: (s: UyeSatiri[]) => Promise<{ eklenen: number; hata?: string }>;
-  /** ay ('YYYY-MM') → kg fiyatı; fiyatYerel: SQL eki yok, fiyat bu cihazda */
-  fiyat: Record<string, number>; fiyatYerel: boolean;
-  fiyatKaydet: (ay: string, f: number | null) => Promise<string | null>;
-  /** bu tarihten (YYYY-MM-DD) önceki süt de yüklü olsun */
-  sutYukle: (bas: string) => Promise<void>;
-  /** Sürüm 3.88: üyelerin "ayrı tutulan süt var" bildirimleri (uyeId|tarih) */
-  ayriSut: Set<string>;
-  /** Sürüm 3.90: yem fiyat listesi; null: SQL eki (36. dosya) çalıştırılmamış */
-  yem: KoopYem[] | null;
-  yemKaydet: (y: YemGirdi) => Promise<string | null>;
-  yemSil: (id: string) => Promise<string | null>;
-}
-type YemGirdi = { id?: string; ad: string; urun?: KoopYemTur; birim: KoopYem['birim']; torbaKg?: number; fiyat: number; aktif: boolean };
-const useKoop = () => useOutletContext<Baglam>();
 
 export default function Kooperatif() {
   return (
@@ -55,6 +33,7 @@ export default function Kooperatif() {
         <Route path="sut" element={<KoopSutAlimi />} />
         <Route path="uyeler" element={<KoopUyeler />} />
         <Route path="hesap" element={<KoopHesap />} />
+        <Route path="calisanlar" element={<KoopCalisanlar />} />
         <Route path="*" element={<Navigate to="/kooperatif" replace />} />
       </Route>
     </Routes>
@@ -78,6 +57,11 @@ function KoopKabuk() {
   const [itirazlar, setItirazlar] = useState<KoopItiraz[] | null>(null);
   const [ayriSut, setAyriSut] = useState<Set<string>>(() => new Set());
   const [yem, setYem] = useState<KoopYem[] | null>(null);
+  // Sürüm 3.91: çalışanlar, üye ataması (deneme modunda bu tarayıcıda) ve yöneticinin toplayıcı önizlemesi
+  const [calisanlarS, setCalisanlar] = useState<KoopCalisan[] | null>(null);
+  const [atama, setAtama] = useState<Record<string, string>>(() => (demo ? demoAtamalar() : {}));
+  const [demoSurum, setDemoSurum] = useState(0);
+  const [onizleme, setOnizleme] = useState<KoopCalisan | null>(null);
   const yemYukle = useCallback(async (id: string) => { setYem(await koopYemGetir(id).catch(() => null)); }, []);
   const sutBas = useRef('9999-12-31');
   const izYukle = useCallback(async (id: string, bas: string) => {
@@ -85,30 +69,53 @@ function KoopKabuk() {
     setGecmis(g); setItirazlar(i);
     setAyriSut(await koopAyriSutGetir(id, isoD(addDays(today(), -7))));
   }, []);
+  const calisanGetir = useCallback(async (k: KoopT) => {
+    if (k.rol !== 'yonetici' || !k.calisanId) { setCalisanlar(null); return; }
+    setCalisanlar(await koopCalisanlarGetir(k.id).catch(() => null));
+  }, []);
   const yukle = useCallback(async (k: KoopT) => {
-    try { const v = await koopVeriGetir(k.id); setUyeler(v.uyeler); setSut(v.sut); sutBas.current = v.bas; setHata(''); void izYukle(k.id, v.bas); } catch (e) { setHata(koopHata(e)); }
-    const f = await koopFiyatlariGetir(k.id, false); setFiyat(f.fiyat); setFiyatYerel(f.yerel);
+    try { const v = await koopVeriGetir(k.id, !!k.calisanId); setUyeler(v.uyeler); setSut(v.sut); sutBas.current = v.bas; setHata(''); void izYukle(k.id, v.bas); } catch (e) { setHata(koopHata(e)); }
+    // Süt toplayıcı fiyatı göremez (Sürüm 3.91); çalışan listesini yalnız yönetici alır
+    if (k.rol === 'yonetici') { const f = await koopFiyatlariGetir(k.id, false); setFiyat(f.fiyat); setFiyatYerel(f.yerel); void calisanGetir(k); }
     void yemYukle(k.id);
-  }, [izYukle, yemYukle]);
+  }, [izYukle, yemYukle, calisanGetir]);
   useEffect(() => {
     if (!oturum) return;
     if (demo) { const d = demoKoopVeri(); setKoop(DEMO_KOOP); setUyeler(d.uyeler); setSut(demoSutUygula(d.sut)); setGecmis([...demoGecmisi()]); setItirazlar([...demoItirazlari()]); void koopFiyatlariGetir(DEMO_KOOP.id, true).then((f) => setFiyat(f.fiyat)); return; }
     let iptal = false;
-    void koopBilgisiGetir(oturum.id ?? '').then((k) => { if (iptal) return; setKoop(k); if (k) void yukle(k); });
+    void koopBilgisiGetir(oturum.id ?? '').then((k) => { if (iptal) return; setKoop(k); if (k && !k.kapali) void yukle(k); });
     return () => { iptal = true; };
   }, [oturum, demo, yukle]);
   useEffect(() => {
     if (!demo) return;
-    const f = () => { setAyriSut(new Set(demoAyriSut())); setYem(demoYemListesi()); };
+    const f = () => { setAyriSut(new Set(demoAyriSut())); setYem(demoYemListesi()); setAtama(demoAtamalar()); setDemoSurum((x) => x + 1); };
     f(); window.addEventListener(KOOP_DEMO_OLAY, f); return () => window.removeEventListener(KOOP_DEMO_OLAY, f);
   }, [demo]);
 
   // Canlı ekran (Sürüm 3.90): başka bir kooperatif çalışanı süt girer, çiftçi itiraz eder veya bağlanırsa panel kendiliğinden yenilenir
-  const koopId = koop?.id;
+  const koopId = koop?.id || undefined;
   const kf = koopId ? `kooperatif_id=eq.${koopId}` : undefined;
   useCanli('koop-panel', [{ tablo: 'kooperatif_sut', filtre: kf }, { tablo: 'kooperatif_itirazlar', filtre: kf }, { tablo: 'kooperatif_ayri_sut', filtre: kf }, { tablo: 'kooperatif_uyeleri', filtre: kf }],
     () => { if (koop) void yukle(koop); }, !!koopId && !demo, 1200);
   useCanli('koop-yem-panel', [{ tablo: 'kooperatif_yem_fiyatlari', filtre: kf }], () => { if (koopId) void yemYukle(koopId); }, !!koopId && !demo, 300);
+  // Sürüm 3.91: yönetici çalışan listesindeki, toplayıcı kendi kaydındaki (rol, durum, atama) değişikliği anında görür
+  useCanli('koop-calisan', [{ tablo: 'kooperatif_yetkilileri', filtre: koop?.rol === 'yonetici' ? kf : koop?.calisanId ? `id=eq.${koop.calisanId}` : undefined }], () => {
+    if (!oturum?.id) return;
+    void koopBilgisiYenile(oturum.id).then((k) => {
+      const eski = koop;
+      if (!k || k.kapali || !eski || k.id !== eski.id || k.rol !== eski.rol) { setOnizleme(null); setKoop(k); if (k && !k.kapali) void yukle(k); return; }
+      if (k.rol === 'yonetici') void calisanGetir(k); else void yukle(k);
+    });
+  }, !!koop?.calisanId && !demo, 800);
+
+  // Deneme modunda atama üyelere bu tarayıcıdaki kayıttan eklenir; önizlemede yalnız o toplayıcının üyeleri görünür
+  const tumUyeler = useMemo(() => (demo ? uyeler.map((u) => ({ ...u, toplayiciId: atama[u.id] })) : uyeler), [demo, uyeler, atama]);
+  const calisanlar = useMemo(() => (demo ? demoCalisanListesi(tumUyeler, sut) : calisanlarS), [demo, tumUyeler, sut, calisanlarS, demoSurum]); // eslint-disable-line react-hooks/exhaustive-deps
+  const gorunen = useMemo(() => {
+    if (!onizleme) return { uyeler: tumUyeler, sut, itirazlar };
+    const L = tumUyeler.filter((u) => u.toplayiciId === onizleme.id), S = new Set(L.map((u) => u.id));
+    return { uyeler: L, sut: sut.filter((x) => S.has(x.uyeId)), itirazlar: itirazlar?.filter((i) => S.has(i.uyeId)) ?? null };
+  }, [tumUyeler, sut, itirazlar, onizleme]);
 
   if (!oturumHazir) return iskelet;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
@@ -117,6 +124,14 @@ function KoopKabuk() {
   if (koop === null) return <Navigate to="/" replace />;
   const cikis = () => { koopAtla(false); cikisYap(); nav('/giris', { replace: true }); };
   const ciftlik = () => { koopAtla(true); nav('/', { replace: true }); };
+  if (koop.kapali) return (
+    <div className="yonetim koop"><main className="yonetim-icerik" id="main">
+      <EmptyState icon={UserX} title="Hesabınız kapatıldı" text={`${koop.ad} çalışan hesabınızı pasifleştirdi. Kooperatif yöneticinizle görüşün.`}
+        action={<button className="btn" onClick={cikis}><LogOut aria-hidden />Çıkış yap</button>} />
+    </main><ToastHost /></div>
+  );
+  const yonetici = koop.rol === 'yonetici' && !onizleme;
+  const calisanEki = demo || !!koop.calisanId;
 
   const sutKaydet: Baglam['sutKaydet'] = async (tarih, kg, gerekce) => {
     const once = new Map(sut.filter((x) => x.tarih === tarih).map((x) => [x.uyeId, x.kg]));
@@ -133,8 +148,10 @@ function KoopKabuk() {
     if (uyeler.some((x) => x.no === u.no.trim() && x.id !== u.id)) return 'Bu üye no zaten kayıtlı. Başka bir numara yazın.';
     try {
       const k = demo ? { id: u.id ?? 'y' + Date.now(), no: u.no.trim(), ad: u.ad.trim(), telefon: u.telefon?.trim() || undefined, koy: u.koy?.trim() || undefined, aktif: u.aktif,
-        bagli: uyeler.find((x) => x.id === u.id)?.bagli ?? false, davetKodu: uyeler.find((x) => x.id === u.id)?.davetKodu ?? davetKodu() } : await koopUyeKaydet(koop.id, u);
+        bagli: uyeler.find((x) => x.id === u.id)?.bagli ?? false, davetKodu: uyeler.find((x) => x.id === u.id)?.davetKodu ?? davetKodu() } : await koopUyeKaydet(koop.id, u, calisanEki);
+      if (demo && k && u.toplayiciId !== undefined) demoUyeToplayici(k.id, u.toplayiciId);
       if (k) setUyeler((x) => (u.id ? x.map((y) => (y.id === u.id ? k : y)) : [...x, k]).sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true })));
+      if (!demo && u.toplayiciId !== undefined) void calisanGetir(koop);
       return null;
     } catch (e) { return koopHata(e); }
   };
@@ -171,27 +188,46 @@ function KoopKabuk() {
       return { eklenen: n };
     } catch (e) { return { eklenen: 0, hata: koopHata(e) }; }
   };
+  // Sürüm 3.91: çalışan işlemleri (deneme modunda bu tarayıcıda)
+  const calisanIsle = async (gercek: () => Promise<unknown>, deneme: () => string | null): Promise<string | null> => {
+    if (demo) return deneme();
+    try { await gercek(); await calisanGetir(koop); return null; } catch (e) { return koopHata(e); }
+  };
+  const calisanAc: Baglam['calisanAc'] = (c) => calisanIsle(() => koopCalisanAc(koop.id, c), () => demoCalisanEkle(c));
+  const calisanGuncelle: Baglam['calisanGuncelle'] = (id, c) => calisanIsle(() => koopCalisanGuncelle(koop.id, id, c), () => demoCalisanGuncelle(id, c));
+  const calisanSifre: Baglam['calisanSifre'] = (id, s) => calisanIsle(() => koopCalisanSifre(koop.id, id, s), () => null);
+  const calisanSil: Baglam['calisanSil'] = async (id) => { const h = await calisanIsle(() => koopCalisanSil(koop.id, id), () => demoCalisanSil(id)); if (!h && !demo) void yukle(koop); return h; };
+  const uyeAta: Baglam['uyeAta'] = async (toplayici, liste) => {
+    if (demo) { demoUyeAta(toplayici, liste); return null; }
+    try { await koopUyeAta(koop.id, toplayici, liste); await yukle(koop); return null; } catch (e) { return koopHata(e); }
+  };
+  const personel = koop.rol === 'personel';
+  const baglam: Baglam = { koop, uyeler: gorunen.uyeler, sut: gorunen.sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle,
+    gecmis, itirazlar: gorunen.itirazlar, itirazCevapla, ayriSut, yem, yemKaydet, yemSil,
+    yonetici, calisanEki, calisanlar, tumUyeler, onizleme, onizle: setOnizleme, calisanAc, calisanGuncelle, calisanSifre, calisanSil, uyeAta };
 
   return (
     <div className="yonetim koop">
       <header className="yonetim-ust">
-        <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><span className="koop-ad"><b>{koop.ad}</b><small>{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? ' • Deneme modu' : ''}</small></span></div>
+        <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? ' • Deneme modu' : ''}</small></span></div>
         <nav className="yonetim-sekme" aria-label="Kooperatif bölümleri">
           <NavLink to="/kooperatif" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>
-          <NavLink to="/kooperatif/uyeler"><Users aria-hidden />Üyeler</NavLink>
-          <NavLink to="/kooperatif/hesap"><Calculator aria-hidden />Aylık hesap</NavLink>
+          <NavLink to="/kooperatif/uyeler"><Users aria-hidden />{yonetici ? 'Üyeler' : 'Üyelerim'}</NavLink>
+          {yonetici && <NavLink to="/kooperatif/hesap"><Calculator aria-hidden />Aylık hesap</NavLink>}
+          {yonetici && calisanEki && <NavLink to="/kooperatif/calisanlar"><IdCard aria-hidden />Çalışanlar</NavLink>}
         </nav>
-        <div className="yonetim-sag"><Badge ton="earth">Kooperatif</Badge>
+        <div className="yonetim-sag"><Badge ton="earth">{personel ? KOOP_ROL_AD.personel : 'Kooperatif'}</Badge>
           <button className="icon-btn" aria-label="Kooperatif paneli yardımı" title="Yardım ve rehber" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
-          {!demo && <button className="icon-btn" aria-label="Çiftlik uygulamasına geç" title="Çiftlik uygulamasına geç" onClick={ciftlik}><Tractor aria-hidden /></button>}
+          {!demo && !personel && koop.ana !== false && <button className="icon-btn" aria-label="Çiftlik uygulamasına geç" title="Çiftlik uygulamasına geç" onClick={ciftlik}><Tractor aria-hidden /></button>}
           <button className="icon-btn" aria-label="Çıkış yap" onClick={cikis}><LogOut aria-hidden /></button></div>
       </header>
       <main className="yonetim-icerik" id="main">
-        {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note>
-          : <Outlet context={{ koop, uyeler, sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle, gecmis, itirazlar, itirazCevapla, ayriSut, yem, yemKaydet, yemSil } satisfies Baglam} />}
+        {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye; fiyat, tutar ve çalışanlar görünmez.
+          <button className="btn sm" onClick={() => { setOnizleme(null); nav('/kooperatif/calisanlar'); }}>Önizlemeden çık</button></div></div>}
+        {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note> : <Outlet context={baglam} />}
       </main>
-      {!hata && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
+      {!hata && yonetici && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
       <KoopYardim open={yardim} kapat={() => setYardim(false)} />
       <ToastHost />
     </div>
@@ -206,14 +242,17 @@ function Degisim({ a, b, metin }: { a: number; b: number; metin: string }) {
 }
 
 function KoopOzetSayfa() {
-  const { uyeler, sut, ayriSut } = useKoop();
+  const { uyeler, sut, ayriSut, yonetici, koop, onizleme } = useKoop();
   const nav = useNavigate();
   const T = today();
   const o = useMemo(() => koopOzet(uyeler, sut, T), [uyeler, sut]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ad = (onizleme ? calisanAdi(onizleme) : koop.calisanAd)?.split(' ')[0];
   return (
     <>
-      <div className="page-title"><h1 style={{ flex: 1 }}>Özet</h1><span className="muted">{fmtD(T)}</span></div>
-      {!uyeler.length && <Note icon={Users}><b>Hoş geldiniz!</b> Başlamak için <button className="linkbtn" onClick={() => nav('/kooperatif/uyeler')}>Üyeler</button> bölümünden üyelerinizi ekleyin (tek tek veya Excel'den). Sonra her gün Süt alımı'ndan sütü girin.</Note>}
+      <div className="page-title"><h1 style={{ flex: 1 }}>{!yonetici && ad ? `Merhaba ${ad}` : 'Özet'}</h1><span className="muted">{fmtD(T)}</span></div>
+      {!uyeler.length && (yonetici ? <Note icon={Users}><b>Hoş geldiniz!</b> Başlamak için <button className="linkbtn" onClick={() => nav('/kooperatif/uyeler')}>Üyeler</button> bölümünden üyelerinizi ekleyin (tek tek veya Excel'den). Sonra her gün Süt alımı'ndan sütü girin.</Note>
+        : <Note icon={Users}><b>Size henüz üye atanmadı.</b> Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada ve Süt alımı'nda görünür.</Note>)}
+      {!yonetici && uyeler.length > 0 && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}
       <ItirazKarti />
       <AyriSutNotu uyeler={uyeler} ayriSut={ayriSut} />
       <div className="yonetim-kutular">
@@ -221,7 +260,7 @@ function KoopOzetSayfa() {
         <div className="stat"><span className="lbl"><Milk aria-hidden />Dün toplanan</span><span className="val num">{nf(o.dun)} <small>kg</small></span><Degisim a={o.dun} b={o.onceki} metin="önceki güne göre" /></div>
         <button className="stat koop-bugun" onClick={() => nav('/kooperatif/sut')}><span className="lbl"><Check aria-hidden />Bugün girilen</span><span className="val num">{o.bugunGiren} <small>/ {o.uye} üye</small></span>
           <span className="muted">{o.uye - o.bugunGiren > 0 ? `${o.uye - o.bugunGiren} üyenin sütü girilmedi →` : 'Bugünkü alım tamam'}</span></button>
-        <div className="stat"><span className="lbl"><Users aria-hidden />Üye</span><span className="val num">{o.uye}</span><span className="muted">{o.bagli} üye Agrovia'da bağlı</span></div>
+        <div className="stat"><span className="lbl"><Users aria-hidden />{yonetici ? 'Üye' : 'Üyelerim'}</span><span className="val num">{o.uye}</span><span className="muted">{o.bagli} üye Agrovia'da bağlı</span></div>
       </div>
       <KoopYemKarti />
       <div className="yonetim-iki koop-iki">
@@ -240,13 +279,26 @@ function KoopOzetSayfa() {
 
 /** Özet (Sürüm 3.90): kooperatifin yem fiyat listesi; değişiklik bağlı çiftçilerin ana panelinde anında görünür */
 function KoopYemKarti() {
-  const { yem, yemKaydet, yemSil, uyeler } = useKoop();
+  const { yem, yemKaydet, yemSil, uyeler, yonetici } = useKoop();
   const { toast } = useApp();
   const [sec, setSec] = useState<KoopYem | 'yeni' | null>(null);
   const [, setSaat] = useState(0);
   useEffect(() => { const t = window.setInterval(() => setSaat((x) => x + 1), 60_000); return () => window.clearInterval(t); }, []);
   if (yem == null) return null;
   const bagli = uyeler.filter((u) => u.bagli).length;
+  if (!yonetici) {
+    // Süt toplayıcı fiyatları görür (üye sorarsa söyleyebilsin) ama değiştiremez (Sürüm 3.91)
+    const L = yem.filter((y) => y.aktif);
+    if (!L.length) return null;
+    return (
+      <Card title="Yem fiyatları" icon={Wheat} className="koop-yem-kart">
+        <ul className="koop-yem-liste salt">{L.map((y) => (
+          <li key={y.id}><div><span className="ad"><b>{y.ad}</b><small>{YEM_BIRIM_AD[y.birim]}{y.birim === 'torba' && y.torbaKg ? ` • ${nf(y.torbaKg)} kg` : ''} • {neZaman(y.guncelleme)}</small></span>
+            <span className="fy num"><b>{tlB(y.fiyat, y.fiyat < 100 ? 2 : 0)}</b></span></div></li>))}</ul>
+        <small className="muted">Fiyatları kooperatif yöneticisi günceller.</small>
+      </Card>
+    );
+  }
   return (
     <Card title="Yem fiyatları" icon={Wheat} className="koop-yem-kart" right={<button className="btn sm" onClick={() => setSec('yeni')}><Plus aria-hidden />Yem ekle</button>}>
       {!yem.length ? <p className="muted" style={{ margin: 0 }}>Sattığınız yemleri ve fiyatlarını ekleyin. Fiyatı değiştirdiğiniz anda Agrovia'ya bağlı üyelerinizin ana sayfasında da güncellenir.</p> : <>
@@ -319,10 +371,13 @@ function AyriSutNotu({ uyeler, ayriSut }: { uyeler: KoopUye[]; ayriSut: Set<stri
 }
 
 function KoopSutAlimi() {
-  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut } = useKoop();
+  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut, yonetici, calisanlar, calisanEki } = useKoop();
   const { toast } = useApp();
   const [sp] = useSearchParams();
-  const [tarih, setTarih] = useState(() => { const q = sp.get('tarih'); return q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : today(); });
+  // Sürüm 3.91: süt toplayıcı yalnız bugünü ve önceki iki günü girer; kaydettiği miktar kilitlenir (düzeltmeyi yönetici yapar)
+  const enEski = yonetici ? undefined : addDays(today(), -2);
+  const [tarih, setTarih] = useState(() => { const q = sp.get('tarih'); const d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : today(); return enEski && d < enEski ? today() : d; });
+  const [topSec, setTopSec] = useState('');
   const [ara, setAra] = useState(() => uyeler.find((u) => u.id === sp.get('uye'))?.ad ?? '');
   const duz = useMemo(() => duzeltilenler(gecmis ?? []), [gecmis]);
   const [gSec, setGSec] = useState<KoopUye | null>(null);
@@ -334,7 +389,10 @@ function KoopSutAlimi() {
   const dunku = useMemo(() => new Map(sut.filter((s) => s.tarih === dun).map((s) => [s.uyeId, s.kg])), [sut, dun]);
   const [taslak, setTaslak] = useState<Record<string, string>>({});
   const deger = (id: string) => taslak[t + '|' + id] ?? (kayitli.has(id) ? String(kayitli.get(id)).replace('.', ',') : '');
-  const aktif = uyeler.filter((u) => u.aktif);
+  const kilit = (id: string) => !yonetici && kayitli.has(id);
+  // Yönetici toplayıcıya göre süzebilir ('' hepsi, '-' atanmamış)
+  const toplayicilar = yonetici && calisanEki ? (calisanlar ?? []).filter((c) => uyeler.some((u) => u.aktif && u.toplayiciId === c.id)) : [];
+  const aktif = uyeler.filter((u) => u.aktif && (!topSec || (topSec === '-' ? !u.toplayiciId : u.toplayiciId === topSec)));
   const L = aktif.filter((u) => (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR')))
     && (!eksikler || !kayitli.has(u.id) || taslak[t + '|' + u.id] != null));
   const sayi = (s: string) => { const n = Number(s.replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
@@ -359,14 +417,21 @@ function KoopSutAlimi() {
     setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith(t + '|'))));
     toast(`${fmtD(tarih)} süt alımı kaydedildi: ${nf(toplam, 1)} kg`);
   };
-  if (!aktif.length) return <><div className="page-title"><h1>Süt alımı</h1></div>
-    <EmptyState icon={Users} title="Henüz üye yok" text="Süt alımı girmek için önce Üyeler bölümünden üyelerinizi ekleyin (tek tek veya Excel'den)." /></>;
+  if (!uyeler.some((u) => u.aktif)) return <><div className="page-title"><h1>Süt alımı</h1></div>
+    {yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Süt alımı girmek için önce Üyeler bölümünden üyelerinizi ekleyin (tek tek veya Excel'den)." />
+      : <EmptyState icon={Users} title="Size atanmış üye yok" text="Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada görünür." />}</>;
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>Süt alımı</h1></div>
       <div className="koop-sut-ust">
-        <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} />
+        <TarihAlani etiket="Tarih" deger={tarih} onChange={(d) => setTarih(enEski && d < enEski ? enEski : d)} min={enEski} />
         <div className="field"><label htmlFor="k_ara">Üye ara</label><div className="koop-ara"><Search aria-hidden /><input id="k_ara" className="inp" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div></div>
+        {toplayicilar.length > 0 && <div className="field"><label htmlFor="k_top">Toplayıcı</label>
+          <select id="k_top" className="inp" value={topSec} onChange={(e) => setTopSec(e.target.value)}>
+            <option value="">Bütün üyeler</option>
+            {toplayicilar.map((c) => <option key={c.id} value={c.id}>{calisanAdi(c)}</option>)}
+            <option value="-">Atanmamış üyeler</option>
+          </select></div>}
       </div>
       <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
       <Card className="koop-cizelge">
@@ -377,7 +442,8 @@ function KoopSutAlimi() {
               <td className="num">{u.no}</td>
               <td><b>{u.ad}</b><small className="muted"> {u.koy}</small>{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}</td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
-              <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} placeholder={dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : ''}
+              <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} placeholder={dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : ''}
+                disabled={kilit(u.id)} title={kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
                 onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}
                 onChange={(e) => setTaslak((x) => ({ ...x, [t + '|' + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div></td>
             </tr>))}</tbody>
@@ -387,7 +453,8 @@ function KoopSutAlimi() {
         <span><b className="num">{nf(toplam, 1)} kg</b> <span className="muted">• {giren} / {aktif.length} üye</span></span>
         <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
       </div>
-      <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin önceki günkü sütüdür. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
+      {yonetici ? <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin önceki günkü sütüdür. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
+        : <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin önceki günkü sütüdür. Enter ile alttaki üyeye geçilir. Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
       <BottomSheet open={!!gSec} title={gSec ? `${gSec.ad} – ${fmtD(tarih)}` : ''} onClose={() => setGSec(null)}>
         {gSec && <GecmisListesi kooperatif gecmis={duz.get(gunAnahtar(gSec.id, t)) ?? []} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === gSec.id && i.tarih === t)} />}
       </BottomSheet>
@@ -416,7 +483,7 @@ function GerekceSor({ satirlar, bekle, kaydet }: { satirlar: { uye: KoopUye; esk
 
 /** Özet sayfasında açık itirazlar: "Kayıt doğru" veya "Kaydı düzelt" (Süt alımı'nda o gün ve üye açılır) */
 function ItirazKarti() {
-  const { uyeler, sut, itirazlar, itirazCevapla } = useKoop();
+  const { uyeler, sut, itirazlar, itirazCevapla, yonetici } = useKoop();
   const { toast } = useApp();
   const nav = useNavigate();
   const [cevapla, setCevapla] = useState<KoopItiraz | null>(null);
@@ -431,12 +498,12 @@ function ItirazKarti() {
         <li key={i.id}>
           <div><b>{u?.ad ?? 'Üye'}</b> <span className="muted">• {fmtD(new Date(i.tarih + 'T00:00:00'))} • {k == null ? 'kayıt silinmiş' : nf(k, 1) + ' kg'}</span>
             <div className="koop-itiraz-sebep">{ITIRAZ_SEBEP[i.sebep]}{i.aciklama ? ': ' + i.aciklama : ''}</div></div>
-          <div className="koop-itiraz-dugmeler">
+          {yonetici && <div className="koop-itiraz-dugmeler">
             <button className="btn sm" onClick={() => { setNot(''); setCevapla(i); }}><Check aria-hidden />Kayıt doğru</button>
             <button className="btn sm primary" onClick={() => nav(`/kooperatif/sut?tarih=${i.tarih}&uye=${i.uyeId}`)}><Pencil aria-hidden />Kaydı düzelt</button>
-          </div>
+          </div>}
         </li>); })}</ul>
-      <p className="muted koop-ipucu" style={{ margin: 0 }}>"Kaydı düzelt" Süt alımı'nda o günü açar; düzeltip kaydedince itiraz kendiliğinden kapanır ve üyeye görünür.</p>
+      <p className="muted koop-ipucu" style={{ margin: 0 }}>{yonetici ? `"Kaydı düzelt" Süt alımı'nda o günü açar; düzeltip kaydedince itiraz kendiliğinden kapanır ve üyeye görünür.` : 'İtirazları kooperatif yöneticisi cevaplar; kayıt düzeltilirse itiraz kendiliğinden kapanır.'}</p>
       <BottomSheet open={!!cevapla} title="Kayıt doğru" onClose={() => setCevapla(null)}>
         {cevapla && <div className="form">
           <p style={{ margin: 0 }}><b>{uyeler.find((x) => x.id === cevapla.uyeId)?.ad}</b> – {fmtD(new Date(cevapla.tarih + 'T00:00:00'))}. Kaydı değiştirmeden itirazı kapatıyorsunuz; cevabınız üyenin uygulamasında görünür.</p>
@@ -454,6 +521,11 @@ function ItirazKarti() {
 const tl = (n: number) => '₺' + nf(n, 2);
 /** Aylık hesap (Sürüm 3.77): seçilen ayın üye başı süt toplamı, kg fiyatı ve tutarı; Excel'e indirilir, yazdırılır */
 function KoopHesap() {
+  const { yonetici } = useKoop();
+  // Süt toplayıcı fiyat ve tutarları göremez (Sürüm 3.91, Bölüm 43.5.10)
+  return yonetici ? <KoopHesapIcerik /> : <Navigate to="/kooperatif" replace />;
+}
+function KoopHesapIcerik() {
   const { koop, uyeler, sut, demo, fiyat, fiyatYerel, fiyatKaydet, sutYukle, gecmis } = useKoop();
   const { toast } = useApp();
   const T = today();
@@ -517,7 +589,7 @@ function KoopHesap() {
 }
 
 function KoopUyeler() {
-  const { uyeler, sut, uyeKaydet, demo, gecmis, itirazlar } = useKoop();
+  const { uyeler, sut, uyeKaydet, demo, gecmis, itirazlar, yonetici, calisanlar, calisanEki } = useKoop();
   const T = today();
   const [ara, setAra] = useState('');
   const [sec, setSec] = useState<KoopUye | null>(null);
@@ -528,28 +600,33 @@ function KoopUyeler() {
   const ay = useMemo(() => uyeToplam(sut, isoD(new Date(T.getFullYear(), T.getMonth(), 1)), isoD(T)), [sut]); // eslint-disable-line react-hooks/exhaustive-deps
   const L = uyeler.filter((u) => (pasif || u.aktif) && (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR'))));
   const aktif = uyeler.filter((u) => u.aktif), bagli = aktif.filter((u) => u.bagli).length, pasifSay = uyeler.length - aktif.length;
+  // Sürüm 3.91: yönetici üyenin toplayıcısını görür ve seçer
+  const toplayiciAd = (u: KoopUye) => { const c = yonetici && u.toplayiciId ? calisanlar?.find((x) => x.id === u.toplayiciId) : undefined; return c ? '🚚 ' + calisanAdi(c) : undefined; };
+  const secenek = yonetici && calisanEki && calisanlar ? calisanlar.filter((c) => c.aktif) : undefined;
   return (
     <>
-      <div className="page-title"><h1 style={{ flex: 1 }}>Üyeler</h1>
-        <button className="btn sm" onClick={() => setToplu(true)}><FileSpreadsheet aria-hidden />Excel'den ekle</button>
-        <button className="btn sm primary" onClick={() => setForm('yeni')}><UserPlus aria-hidden />Üye ekle</button></div>
-      {!uyeler.length ? <EmptyState icon={Users} title="Henüz üye yok" text="Üyelerinizi tek tek ekleyin ya da Excel'deki üye listenizi kopyalayıp yapıştırın." /> : <>
-        <Note icon={Link2}><b>{aktif.length} üye{bagli ? `, ${bagli} tanesi Agrovia'da bağlı` : ''}.</b> Her üyenin bir davet kodu var (üyeye dokununca görünür). Üye, kendi Agrovia'sında <b>Ayarlar → Kooperatifim</b>'e bu kodu yazınca bağlanır; girdiğiniz süt onun uygulamasında da görünür.</Note>
+      <div className="page-title"><h1 style={{ flex: 1 }}>{yonetici ? 'Üyeler' : 'Üyelerim'}</h1>
+        {yonetici && <button className="btn sm" onClick={() => setToplu(true)}><FileSpreadsheet aria-hidden />Excel'den ekle</button>}
+        {yonetici && <button className="btn sm primary" onClick={() => setForm('yeni')}><UserPlus aria-hidden />Üye ekle</button>}</div>
+      {!uyeler.length ? (yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Üyelerinizi tek tek ekleyin ya da Excel'deki üye listenizi kopyalayıp yapıştırın." />
+        : <EmptyState icon={Users} title="Size atanmış üye yok" text="Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca burada görünür." />) : <>
+        <Note icon={Link2}><b>{aktif.length} üye{bagli ? `, ${bagli} tanesi Agrovia'da bağlı` : ''}.</b> Her üyenin bir davet kodu var (üyeye dokununca görünür). Üye, kendi Agrovia'sında <b>Ayarlar → Kooperatifim</b>'e bu kodu yazınca bağlanır; girdiğiniz süt onun uygulamasında da görünür.{!yonetici && ' Kodu üyeye siz de verebilirsiniz.'}</Note>
         <div className="koop-ara koop-ara-tam"><Search aria-hidden /><input className="inp" aria-label="Üye ara" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div>
         {pasifSay > 0 && <Anahtar etiket={`Ayrılan üyeleri de göster (${pasifSay})`} acik={pasif} onChange={setPasif} />}
         <div className="menu koop-uyeler">{L.map((u) => (
           <button key={u.id} onClick={() => setSec(u)} className={u.aktif ? '' : 'pasif'}>
             <span className="koop-no">{u.no}</span>
-            <span><span className="mt">{u.ad}</span><br /><span className="ms2">{[u.koy, u.telefon].filter(Boolean).join(' • ') || '—'}</span></span>
+            <span><span className="mt">{u.ad}</span><br /><span className="ms2">{[u.koy, u.telefon, toplayiciAd(u)].filter(Boolean).join(' • ') || '—'}</span></span>
             <span className="koop-sag"><b className="num">{nf(ay.get(u.id) ?? 0, 1)} kg</b>{!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Bağlı</Badge> : null}</span>
           </button>))}</div>
         <p className="muted koop-ipucu">Kilo: {ayAd(T)} toplamı.</p>
       </>}
       <BottomSheet open={!!sec} title={sec?.ad ?? ''} onClose={() => setSec(null)}>
-        {sec && <UyeDetay u={uyeler.find((x) => x.id === sec.id) ?? sec} sut={sut} gecmis={gecmis} itirazlar={itirazlar} duzenle={() => { setForm(uyeler.find((x) => x.id === sec.id) ?? sec); setSec(null); }} />}
+        {sec && <UyeDetay u={uyeler.find((x) => x.id === sec.id) ?? sec} sut={sut} gecmis={gecmis} itirazlar={itirazlar} toplayici={toplayiciAd(uyeler.find((x) => x.id === sec.id) ?? sec)}
+          duzenle={yonetici ? () => { setForm(uyeler.find((x) => x.id === sec.id) ?? sec); setSec(null); } : undefined} />}
       </BottomSheet>
       <BottomSheet open={!!form} title={form === 'yeni' ? 'Üye ekle' : 'Üyeyi düzenle'} onClose={() => setForm(null)}>
-        {form && <UyeFormu key={form === 'yeni' ? 'yeni' : form.id} u={form === 'yeni' ? null : form} sonNo={Math.max(100, ...uyeler.map((u) => Number(u.no) || 0))}
+        {form && <UyeFormu key={form === 'yeni' ? 'yeni' : form.id} u={form === 'yeni' ? null : form} sonNo={Math.max(100, ...uyeler.map((u) => Number(u.no) || 0))} toplayicilar={secenek}
           kaydet={async (g) => { const h = await uyeKaydet(g); if (h) return h; setForm(null); toast(g.id ? `${g.ad} güncellendi` : `${g.ad} eklendi`); return null; }} />}
       </BottomSheet>
       <BottomSheet open={toplu} title="Excel'den üye ekle" onClose={() => setToplu(false)}>
@@ -559,7 +636,7 @@ function KoopUyeler() {
   );
 }
 
-function UyeDetay({ u, sut, gecmis, itirazlar, duzenle }: { u: KoopUye; sut: KoopSut[]; gecmis: KoopGecmis[] | null; itirazlar: KoopItiraz[] | null; duzenle: () => void }) {
+function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici }: { u: KoopUye; sut: KoopSut[]; gecmis: KoopGecmis[] | null; itirazlar: KoopItiraz[] | null; duzenle?: () => void; toplayici?: string }) {
   const T = today();
   const duz = useMemo(() => duzeltilenler((gecmis ?? []).filter((g) => g.uyeId === u.id)), [gecmis, u.id]);
   const [acik, setAcik] = useState<string | null>(null);
@@ -571,7 +648,7 @@ function UyeDetay({ u, sut, gecmis, itirazlar, duzenle }: { u: KoopUye; sut: Koo
   const gun = Array.from({ length: 14 }, (_, i) => isoD(addDays(T, -i)));
   return (
     <div className="form">
-      <div className="koop-detay-ust"><Badge ton="earth">Üye {u.no}</Badge>{u.koy && <Badge>{u.koy}</Badge>}{u.telefon && <Badge>{u.telefon}</Badge>}
+      <div className="koop-detay-ust"><Badge ton="earth">Üye {u.no}</Badge>{u.koy && <Badge>{u.koy}</Badge>}{u.telefon && <Badge>{u.telefon}</Badge>}{toplayici && <Badge>{toplayici}</Badge>}
         {!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Agrovia'da bağlı</Badge> : null}</div>
       {!u.bagli && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Kodu üyeye verin: kendi Agrovia'sında Ayarlar → Kooperatifim'e yazınca bağlanır ve girdiğiniz süt onun uygulamasında görünür.</Note>}
       <div className="ozet num koop-uye-ozet">
@@ -585,13 +662,14 @@ function UyeDetay({ u, sut, gecmis, itirazlar, duzenle }: { u: KoopUye; sut: Koo
         <tbody>{gun.map((g) => { const d = duz.get(gunAnahtar(u.id, g)); return [
           <tr key={g}><td>{fmtD(new Date(g))}</td><td className={m.has(g) ? '' : 'eksik'}><span className="koop-kg-hucre">{d && <GecmisDugmesi etiket={`${fmtD(new Date(g))} kaydının geçmişi`} onClick={() => setAcik(acik === g ? null : g)} />}{m.has(g) ? nf(m.get(g)!, 1) : '–'}</span></td></tr>,
           acik === g && d ? <tr key={g + 'g'} className="koop-gecmis-satir"><td colSpan={2}><GecmisListesi kooperatif gecmis={d} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === u.id && i.tarih === g)} /></td></tr> : null]; })}</tbody></table>
-      <button className="btn block" onClick={duzenle}><Pencil aria-hidden />Bilgilerini düzenle</button>
+      {duzenle && <button className="btn block" onClick={duzenle}><Pencil aria-hidden />Bilgilerini düzenle</button>}
     </div>
   );
 }
 
-function UyeFormu({ u, sonNo, kaydet }: { u: KoopUye | null; sonNo: number; kaydet: (g: UyeGirdi) => Promise<string | null> }) {
+function UyeFormu({ u, sonNo, kaydet, toplayicilar }: { u: KoopUye | null; sonNo: number; kaydet: (g: UyeGirdi) => Promise<string | null>; toplayicilar?: KoopCalisan[] }) {
   const [no, setNo] = useState(u?.no ?? String(sonNo + 1));
+  const [top, setTop] = useState(u?.toplayiciId ?? '');
   const [ad, setAd] = useState(u?.ad ?? '');
   const [tel, setTel] = useState(u?.telefon ?? '');
   const [koy, setKoy] = useState(u?.koy ?? '');
@@ -603,13 +681,19 @@ function UyeFormu({ u, sonNo, kaydet }: { u: KoopUye | null; sonNo: number; kayd
       e.preventDefault();
       const h = { no: !no.trim() ? 'Üye no yazın.' : no.trim().length > 20 ? 'En çok 20 karakter.' : undefined, ad: ad.trim().length < 2 ? 'Ad soyad yazın.' : undefined };
       if (h.no || h.ad) return setHata(h);
-      setBekle(true); const r = await kaydet({ id: u?.id, no, ad, telefon: tel, koy, aktif }); setBekle(false);
+      setBekle(true); const r = await kaydet({ id: u?.id, no, ad, telefon: tel, koy, aktif, toplayiciId: toplayicilar ? (top || null) : undefined }); setBekle(false);
       if (r) setHata(/üye no/i.test(r) ? { no: r } : { genel: r });
     }}>
       <MetinAlani etiket="Üye no" deger={no} onChange={(v) => { setNo(v); setHata({}); }} hata={hata.no} />
       <MetinAlani etiket="Ad soyad" deger={ad} onChange={(v) => { setAd(v); setHata({}); }} hata={hata.ad} otomatikOdak={!u} />
       <MetinAlani etiket="Telefon (isteğe bağlı)" deger={tel} onChange={setTel} />
       <MetinAlani etiket="Köy / mahalle (isteğe bağlı)" deger={koy} onChange={setKoy} />
+      {toplayicilar && <div className="field"><label htmlFor="k_uye_top">Sütünü toplayan</label>
+        <select id="k_uye_top" className="inp" value={top} onChange={(e) => setTop(e.target.value)}>
+          <option value="">Atanmamış (yalnız yöneticiler girer)</option>
+          {toplayicilar.map((c) => <option key={c.id} value={c.id}>{calisanAdi(c)} – {KOOP_ROL_AD[c.rol]}</option>)}
+          {u?.toplayiciId && !toplayicilar.some((c) => c.id === u.toplayiciId) && <option value={u.toplayiciId}>Pasif çalışan</option>}
+        </select></div>}
       {u && <Anahtar etiket="Üye aktif" alt="Kooperatiften ayrılan üyeyi kapatın; geçmiş kayıtları kalır, süt alımı listesinde görünmez." acik={aktif} onChange={setAktif} />}
       {hata.genel && <Note ton="danger" icon={ShieldAlert}>{hata.genel}</Note>}
       <button className="btn block primary" type="submit" disabled={bekle}>{u ? <Check aria-hidden /> : <Plus aria-hidden />}{bekle ? 'Kaydediliyor…' : u ? 'Kaydet' : 'Üyeyi ekle'}</button>

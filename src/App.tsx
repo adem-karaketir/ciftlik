@@ -43,6 +43,8 @@ function Korumali({ children }: { children: ReactNode }) {
   if (!oturum) return <Navigate to="/giris" replace />;
   if (koop === 'bekle') return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
   if (koop === 'koop' && !koopAtlandi()) return <Navigate to="/kooperatif" replace />;
+  // Sürüm 3.91: pasifleştirilmiş kooperatif çalışanı (çiftliği yok) kooperatif sayfasında "hesabınız kapatıldı" görür
+  if (koop === 'kapali') return <Navigate to="/kooperatif" replace />;
   return <VeriProvider>{children}</VeriProvider>;
 }
 function GirisSayfasi() {

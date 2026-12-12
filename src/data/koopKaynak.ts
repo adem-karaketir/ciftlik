@@ -5,17 +5,25 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import type { ItirazSebep, Kooperatif, KoopGecmis, KoopItiraz, KoopSut, KoopUye, KoopYem, UyeSatiri } from '../domain/kooperatif';
+import type { ItirazSebep, Kooperatif, KoopCalisan, KoopGecmis, KoopItiraz, KoopRol, KoopSut, KoopUye, KoopYem, UyeSatiri } from '../domain/kooperatif';
 import type { Oturum } from '../state/AppContext';
 
 export const KOOP_EK = 'Kooperatif eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261231000001_kooperatif.sql dosyasını çalıştırın.';
+export const CALISAN_EK = 'Çalışan hesapları için Supabase SQL Editor\'de 20270105000001_kooperatif_calisan.sql (37. dosya) çalıştırılmalı.';
 /** Çiftlik uygulamasına geçmek isteyen kooperatif yetkilisi için (bu sekmede yönlendirme yapılmaz) */
 export const KOOP_ATLA = 'agrovia_koop_atla';
 export const koopAtlandi = () => { try { return sessionStorage.getItem(KOOP_ATLA) === '1'; } catch { return false; } };
 export const koopAtla = (v: boolean) => { try { if (v) sessionStorage.setItem(KOOP_ATLA, '1'); else sessionStorage.removeItem(KOOP_ATLA); } catch { /* yok say */ } };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const koopCevir = (j: any): Kooperatif | null => (j && typeof j === 'object' && j.id ? { id: String(j.id), ad: String(j.ad ?? ''), il: String(j.il ?? ''), ilce: String(j.ilce ?? ''), rol: j.rol === 'personel' ? 'personel' : 'yonetici' } : null);
+const koopCevir = (j: any): Kooperatif | null => {
+  if (!j || typeof j !== 'object') return null;
+  // Sürüm 3.91: pasifleştirilmiş çalışan
+  if (j.kapali) return { id: '', ad: String(j.ad ?? ''), il: '', ilce: '', rol: 'personel', kapali: true };
+  if (!j.id) return null;
+  return { id: String(j.id), ad: String(j.ad ?? ''), il: String(j.il ?? ''), ilce: String(j.ilce ?? ''), rol: j.rol === 'personel' ? 'personel' : 'yonetici',
+    calisanId: j.calisan_id ? String(j.calisan_id) : undefined, calisanAd: j.calisan_ad ? String(j.calisan_ad) : undefined, ana: j.ana == null ? undefined : !!j.ana };
+};
 
 const onbellek = new Map<string, Kooperatif | null>();
 /** Oturumdaki kişi bir kooperatifin yetkilisi mi? (sayfa başına bir kez sorulur) */
@@ -28,28 +36,36 @@ export async function koopBilgisiGetir(uid: string): Promise<Kooperatif | null> 
   return k;
 }
 export const koopOnbellek = (uid?: string) => (uid && onbellek.has(uid) ? onbellek.get(uid)! : undefined);
+/** Rol veya durum değişince (canlı ekran) bilgiyi yeniden sorar */
+export async function koopBilgisiYenile(uid: string): Promise<Kooperatif | null> { onbellek.delete(uid); return koopBilgisiGetir(uid); }
 
-/** Girişte: 'bekle' | 'koop' | 'ciftci' (deneme modunda ve sunucu yokken her zaman 'ciftci') */
-export function useKoopDurum(oturum: Oturum | null): 'bekle' | 'koop' | 'ciftci' {
+type KoopDurum = 'bekle' | 'koop' | 'kapali' | 'ciftci';
+const durumu = (k: Kooperatif | null): KoopDurum => (!k ? 'ciftci' : k.kapali ? 'kapali' : 'koop');
+/** Girişte: 'bekle' | 'koop' | 'kapali' (pasif çalışan) | 'ciftci' (deneme modunda ve sunucu yokken her zaman 'ciftci') */
+export function useKoopDurum(oturum: Oturum | null): KoopDurum {
   const uid = oturum && !oturum.demo && supabase ? oturum.id : undefined;
-  const [d, setD] = useState<'bekle' | 'koop' | 'ciftci'>(() => (!uid ? 'ciftci' : onbellek.has(uid) ? (onbellek.get(uid) ? 'koop' : 'ciftci') : 'bekle'));
+  const [d, setD] = useState<KoopDurum>(() => (!uid ? 'ciftci' : onbellek.has(uid) ? durumu(onbellek.get(uid)!) : 'bekle'));
   useEffect(() => {
     if (!uid) { setD('ciftci'); return; }
     let iptal = false;
     if (!onbellek.has(uid)) setD('bekle');
-    void koopBilgisiGetir(uid).then((k) => { if (!iptal) setD(k ? 'koop' : 'ciftci'); });
+    void koopBilgisiGetir(uid).then((k) => { if (!iptal) setD(durumu(k)); });
     return () => { iptal = true; };
   }, [uid]);
   return d;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const uyeCevir = (r: any): KoopUye => ({ id: r.id, no: r.uye_no, ad: r.ad, telefon: r.telefon ?? undefined, koy: r.koy ?? undefined, aktif: r.aktif !== false, bagli: !!r.farm_id, davetKodu: r.davet_kodu });
+const uyeCevir = (r: any): KoopUye => ({ id: r.id, no: r.uye_no, ad: r.ad, telefon: r.telefon ?? undefined, koy: r.koy ?? undefined, aktif: r.aktif !== false, bagli: !!r.farm_id, davetKodu: r.davet_kodu,
+  toplayiciId: r.toplayici_id ?? undefined });
+const UYE_SUTUN = 'id,uye_no,ad,telefon,koy,aktif,farm_id,davet_kodu';
+/** calisanEki: 37. dosya çalıştırılmış (toplayıcı sütunu var) */
+const uyeSutun = (calisanEki?: boolean) => (calisanEki ? UYE_SUTUN + ',toplayici_id' : UYE_SUTUN);
 
-/** Üyeler ve son 70 günün süt alımı (bu ay + geçen ayın aynı dönemi + 30 gün grafiği için yeter) */
-export async function koopVeriGetir(koopId: string): Promise<{ uyeler: KoopUye[]; sut: KoopSut[]; bas: string }> {
+/** Üyeler ve son 70 günün süt alımı (bu ay + geçen ayın aynı dönemi + 30 gün grafiği için yeter). Toplayıcı yalnız kendisine atanan üyeleri alır (RLS). */
+export async function koopVeriGetir(koopId: string, calisanEki?: boolean): Promise<{ uyeler: KoopUye[]; sut: KoopSut[]; bas: string }> {
   if (!supabase) return { uyeler: [], sut: [], bas: '9999-12-31' };
-  const u = await supabase.from('kooperatif_uyeleri').select('id,uye_no,ad,telefon,koy,aktif,farm_id,davet_kodu').eq('kooperatif_id', koopId).order('uye_no').limit(5000);
+  const u = await supabase.from('kooperatif_uyeleri').select(uyeSutun(calisanEki)).eq('kooperatif_id', koopId).order('uye_no').limit(5000);
   if (u.error) throw u.error;
   const bas = isoD(addDays(new Date(today().getFullYear(), today().getMonth() - 1, 1), -10));
   const sut = await koopSutAralik(koopId, bas);
@@ -163,11 +179,13 @@ export async function koopItirazCevapla(id: string, cevap: string) {
   if (error) throw error;
 }
 
-export async function koopUyeKaydet(koopId: string, u: { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean }): Promise<KoopUye | null> {
+/** toplayiciId: undefined → dokunma (37. dosya yoksa da böyle), null → atamayı kaldır */
+export async function koopUyeKaydet(koopId: string, u: { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; toplayiciId?: string | null }, calisanEki?: boolean): Promise<KoopUye | null> {
   if (!supabase) return null;
-  const satir = { uye_no: u.no.trim(), ad: u.ad.trim(), telefon: u.telefon?.trim() || null, koy: u.koy?.trim() || null, aktif: u.aktif };
+  const satir: Record<string, unknown> = { uye_no: u.no.trim(), ad: u.ad.trim(), telefon: u.telefon?.trim() || null, koy: u.koy?.trim() || null, aktif: u.aktif };
+  if (calisanEki && u.toplayiciId !== undefined) satir.toplayici_id = u.toplayiciId;
   const q = u.id ? supabase.from('kooperatif_uyeleri').update(satir).eq('id', u.id) : supabase.from('kooperatif_uyeleri').insert({ ...satir, kooperatif_id: koopId });
-  const { data, error } = await q.select('id,uye_no,ad,telefon,koy,aktif,farm_id,davet_kodu').single();
+  const { data, error } = await q.select(uyeSutun(calisanEki)).single();
   if (error) throw error;
   return uyeCevir(data);
 }
@@ -185,10 +203,14 @@ export async function koopUyeTopluEkle(koopId: string, satirlar: UyeSatiri[]): P
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function koopHata(e: any): string {
   const m = String(e?.message ?? '');
+  if (/koop_calisan|koop_uye_ata|toplayici_id/.test(m) && (e?.code === 'PGRST202' || e?.code === '42703' || /does not exist|schema cache|could not find/i.test(m))) return CALISAN_EK;
   if (e?.code === 'PGRST202' || e?.code === 'PGRST205' || /kooperatif_/.test(m) && /does not exist|schema cache/.test(m)) return KOOP_EK;
   if (/gerekçe|İtiraz bulunamadı/.test(m)) return m;
   if (e?.code === '23505') return 'Bu üye no zaten kayıtlı. Başka bir numara yazın.';
-  if (e?.code === '42501' || /row-level|permission/i.test(m)) return 'Bu işlem için yetkiniz yok.';
+  if (/row-level|permission denied/i.test(m)) return 'Bu işlem için yetkiniz yok.';
+  // Veritabanının Türkçe açıklamalı hataları olduğu gibi gösterilir (Sürüm 3.91: toplayıcı ve çalışan kuralları)
+  if (['42501', 'P0001', 'P0002', '22023', '23503', '54000'].includes(e?.code) && m && !/violates|constraint|function|column/i.test(m)) return m;
+  if (e?.code === '42501') return 'Bu işlem için yetkiniz yok.';
   if (e?.code === '23514') return 'Değer geçersiz (ör. kilo 0\'dan büyük olmalı, tarih ileri olamaz).';
   if (/fetch|network/i.test(m)) return 'İnternet bağlantısı yok. Bağlantı gelince yeniden deneyin.';
   return m || 'Beklenmeyen bir hata oldu.';
@@ -219,3 +241,30 @@ export async function koopYemSil(id: string) {
   const r = await supabase.from('kooperatif_yem_fiyatlari').delete().eq('id', id);
   if (r.error) throw r.error;
 }
+
+// ---------------- Sürüm 3.91: çalışanlar ve üye ataması (20270105000001_kooperatif_calisan.sql) ----------------
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const calisanCevir = (x: any): KoopCalisan => ({ id: x.id, ad: x.ad ?? undefined, telefon: x.telefon ?? undefined, rol: x.rol === 'yonetici' ? 'yonetici' : 'personel', aktif: !!x.aktif, ana: !!x.ana,
+  kullaniciAdi: x.kullanici_adi ?? undefined, eposta: x.eposta ?? undefined, sonGiris: x.son_giris ?? undefined, uyeSayisi: Number(x.uye_sayisi ?? 0), bugunUye: Number(x.bugun_uye ?? 0),
+  bugunKg: Number(x.bugun_kg ?? 0), sonKayit: x.son_kayit ?? undefined, ben: !!x.ben });
+/** Çalışan listesi (yalnız yönetici); SQL eki yoksa null */
+export async function koopCalisanlarGetir(koopId: string): Promise<KoopCalisan[] | null> {
+  if (!supabase) return null;
+  const r = await supabase.rpc('koop_calisanlar', { p_koop: koopId });
+  if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+  return ((r.data ?? []) as unknown[]).map(calisanCevir);
+}
+async function rpc<T = unknown>(fn: string, arg: Record<string, unknown>): Promise<T> {
+  if (!supabase) throw new Error('Sunucu yok');
+  const r = await supabase.rpc(fn, arg);
+  if (r.error) throw r.error;
+  return r.data as T;
+}
+export const koopCalisanAc = (koopId: string, c: { kadi: string; ad: string; telefon?: string; rol: KoopRol; sifre: string }) =>
+  rpc<string>('koop_calisan_ac', { p_koop: koopId, p_kullanici: c.kadi, p_ad: c.ad, p_telefon: c.telefon || null, p_rol: c.rol, p_sifre: c.sifre });
+export const koopCalisanGuncelle = (koopId: string, id: string, c: { ad?: string; telefon?: string; rol: KoopRol; aktif: boolean }) =>
+  rpc('koop_calisan_guncelle', { p_koop: koopId, p_id: id, p_ad: c.ad || null, p_telefon: c.telefon || null, p_rol: c.rol, p_aktif: c.aktif });
+export const koopCalisanSifre = (koopId: string, id: string, sifre: string) => rpc('koop_calisan_sifre', { p_koop: koopId, p_id: id, p_sifre: sifre });
+export const koopCalisanSil = (koopId: string, id: string) => rpc('koop_calisan_sil', { p_koop: koopId, p_id: id });
+/** Toplayıcının üye listesini ayarlar (toplayici null: listedeki üyelerin ataması kalkar) */
+export const koopUyeAta = (koopId: string, toplayici: string | null, uyeler: string[]) => rpc<number>('koop_uye_ata', { p_koop: koopId, p_toplayici: toplayici, p_uyeler: uyeler });

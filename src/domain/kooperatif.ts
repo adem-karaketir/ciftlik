@@ -4,8 +4,26 @@
  */
 import { addDays, isoD, today } from '../lib/format';
 
-export interface Kooperatif { id: string; ad: string; il: string; ilce: string; rol: 'yonetici' | 'personel' }
-export interface KoopUye { id: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; /** çiftçi Agrovia'da kooperatife bağlandı mı */ bagli: boolean; davetKodu: string }
+export type KoopRol = 'yonetici' | 'personel';
+/**
+ * Giriş yapan çalışanın kooperatifi. Sürüm 3.91: calisanId/calisanAd/ana 37. dosyadan sonra dolar;
+ * kapali: çalışan pasifleştirilmiş (panel yerine "hesabınız kapatıldı" görünür).
+ */
+export interface Kooperatif { id: string; ad: string; il: string; ilce: string; rol: KoopRol; calisanId?: string; calisanAd?: string; ana?: boolean; kapali?: boolean }
+export interface KoopUye { id: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; /** çiftçi Agrovia'da kooperatife bağlandı mı */ bagli: boolean; davetKodu: string;
+  /** Sürüm 3.91: üyenin sütünü toplayan çalışan (kooperatif_yetkilileri.id) */ toplayiciId?: string }
+/** Sürüm 3.91: kooperatif çalışanı (yönetici veya süt toplayıcı) */
+export interface KoopCalisan { id: string; ad?: string; telefon?: string; rol: KoopRol; aktif: boolean; ana: boolean; kullaniciAdi?: string; eposta?: string; sonGiris?: string;
+  uyeSayisi: number; bugunUye: number; bugunKg: number; sonKayit?: string; ben: boolean }
+export const KOOP_ROL_AD: Record<KoopRol, string> = { yonetici: 'Yönetici', personel: 'Süt toplayıcı' };
+export const KOOP_ROL_ACIKLAMA: Record<KoopRol, string> = {
+  yonetici: 'Her şeyi görür ve yönetir: üyeler, süt alımı, fiyat, aylık hesap, itirazlar ve çalışanlar.',
+  personel: 'Yalnız kendisine atanan üyelerin sütünü girer (bugün ve önceki iki gün). Kaydettiği miktarı değiştiremez; fiyat ve tutarları göremez.',
+};
+const PERSONEL_EK = '@personel.agrovia.invalid';
+/** Kullanıcı adıyla açılmış hesabın arka plandaki adresini kullanıcı adına çevirir (geçmişte "yapan" için) */
+export const kisiAdi = (eposta?: string) => (eposta && eposta.endsWith(PERSONEL_EK) ? eposta.slice(0, -PERSONEL_EK.length) : eposta);
+export const calisanAdi = (c: Pick<KoopCalisan, 'ad' | 'kullaniciAdi' | 'eposta'>) => c.ad || c.kullaniciAdi || c.eposta || 'Çalışan';
 /** Sürüm 3.90: kooperatifin yem fiyat listesindeki bir kalem. urun: çiftliğin fiyat listesine yazılan yem türü */
 export type KoopYemTur = 'sut_yemi' | 'besi_yemi' | 'buzagi_yemi';
 export interface KoopYem { id: string; ad: string; urun?: KoopYemTur; birim: 'torba' | 'kg' | 'balya'; torbaKg?: number; fiyat: number; onceki?: number; guncelleme: string; guncelleyen?: string; aktif: boolean; sira: number }
@@ -71,7 +89,15 @@ export function davetKodu(rnd: () => number = Math.random): string {
 }
 
 // ---------------- Örnek (deneme modu) verisi ----------------
-export const DEMO_KOOP: Kooperatif = { id: 'demo-koop', ad: 'Yeşilova Tarımsal Kalkınma Kooperatifi', il: 'Konya', ilce: 'Ereğli', rol: 'yonetici' };
+export const DEMO_KOOP: Kooperatif = { id: 'demo-koop', ad: 'Yeşilova Tarımsal Kalkınma Kooperatifi', il: 'Konya', ilce: 'Ereğli', rol: 'yonetici', calisanId: 'c0', calisanAd: 'Deneme Yöneticisi', ana: true };
+/** Sürüm 3.91: örnek kooperatifin çalışanları ve başlangıç ataması (Yeşilova ve Karapınar köyleri iki toplayıcıda, Akçaşehir atanmamış) */
+export const DEMO_CALISANLAR: Omit<KoopCalisan, 'uyeSayisi' | 'bugunUye' | 'bugunKg'>[] = [
+  { id: 'c0', ad: 'Deneme Yöneticisi', rol: 'yonetici', aktif: true, ana: true, eposta: 'deneme@kooperatif', ben: true },
+  { id: 'c1', ad: 'Serkan Aksoy', telefon: '0533 410 22 18', rol: 'personel', aktif: true, ana: false, kullaniciAdi: 'serkan.aksoy', ben: false },
+  { id: 'c2', ad: 'Cemal Uçar', telefon: '0542 781 05 63', rol: 'personel', aktif: true, ana: false, kullaniciAdi: 'cemal.ucar', ben: false },
+];
+export const demoIlkAtama = (uyeler: KoopUye[]): Record<string, string> =>
+  Object.fromEntries(uyeler.filter((u) => u.koy === 'Yeşilova' || u.koy === 'Karapınar').map((u) => [u.id, u.koy === 'Yeşilova' ? 'c1' : 'c2']));
 const ADLAR: [string, string, number, boolean][] = [
   ['Ahmet Yılmaz', 'Yeşilova', 310, true], ['Mehmet Kaya', 'Yeşilova', 185, true], ['Ayşe Demir', 'Karapınar', 142, false], ['Mustafa Çelik', 'Yeşilova', 96, true],
   ['Fatma Şahin', 'Akçaşehir', 78, false], ['Hüseyin Arslan', 'Karapınar', 240, false], ['Emine Doğan', 'Akçaşehir', 64, true], ['İbrahim Koç', 'Yeşilova', 120, false],

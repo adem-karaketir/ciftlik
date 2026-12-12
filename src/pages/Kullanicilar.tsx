@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, CircleAlert, Copy, KeyRound, RefreshCw, ShieldCheck, Trash2, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
+import { CircleAlert, KeyRound, RefreshCw, ShieldCheck, Trash2, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { supabase } from '../lib/supabase';
@@ -8,23 +8,14 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Alan, MetinAlani } from '../components/form';
 import { Badge, Card, Note, Segmented } from '../components/ui';
 import { Avatar } from '../components/Avatar';
+import { GirisBilgisi } from '../components/GirisBilgisi';
+import { geciciSifre, KADI, kadiOner, sifreUygun } from '../lib/hesapAdi';
 
 /** Ayarlar > Kullanıcılar: işletme sahibi personele kullanıcı adı + geçici şifreyle hesap açar (Bölüm 2.1, Sürüm 3.13) */
 type Rol = 'sahip' | 'yonetici' | 'personel';
 interface Kullanici { user_id: string; ad_soyad: string | null; rol: Rol; aktif: boolean; kullanici_adi: string | null; eposta: string | null; son_giris: string | null; ben: boolean; son_gorulme?: string | null; silindi?: boolean }
 const ROL_AD: Record<Rol, string> = { sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' };
 const ROL_ACIKLAMA = { yonetici: 'Her şeyi görür ve girer; kullanıcı açamaz, sınırlı personeli işletmeden çıkarabilir.', personel: 'Süt, hayvan ve yem girer; kooperatif carisini ve finansı göremez.' };
-const KADI = /^[a-z0-9][a-z0-9._]{2,29}$/;
-const sifreUygun = (s: string) => s.length >= 8 && /[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s) && /\d/.test(s);
-/** Okunması kolay geçici şifre (karışan harfler yok): ör. "tarla-4827" */
-export function geciciSifre() {
-  const K = ['tarla', 'ahir', 'yonca', 'buzagi', 'saman', 'mera', 'koyun', 'inek', 'arpa', 'bugday', 'yayla', 'pinar'];
-  const r = new Uint32Array(2); crypto.getRandomValues(r);
-  return `${K[r[0] % K.length]}-${String(1000 + (r[1] % 9000))}`;
-}
-const kadiOner = (ad: string) => ad.toLocaleLowerCase('tr-TR').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
-  .trim().replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').slice(0, 30);
-
 function hata(e: { code?: string; message: string }) {
   if (/personel_sil/.test(e.message)) return 'Kullanıcı çıkarma eki (SQL) henüz çalıştırılmamış. Supabase\'te 20261228000001_kullanici_sil.sql dosyasını çalıştırın.';
   if (e.code === 'PGRST202' || /personel_(ac|listesi|sifre|rol|durum)/.test(e.message)) return 'Personel eki (SQL) henüz çalıştırılmamış. Supabase\'te personel SQL dosyasını çalıştırın.';
@@ -210,28 +201,6 @@ function PersonelYonet({ k, sahip, kapat, calis, sifreVerildi }: { k: Kullanici;
           </>
         ) : <button className="btn block danger-outline" onClick={() => { setSilOnay(true); setPasifOnay(false); }}><Trash2 aria-hidden />İşletmeden çıkar</button>}
         {h && <Note ton="danger" icon={CircleAlert}>{h}</Note>}
-      </div>
-    </BottomSheet>
-  );
-}
-
-/** Açılan hesabın giriş bilgileri: şifre yalnız bu ekranda bir kez görünür */
-function GirisBilgisi({ b, kapat }: { b: { ad: string; kadi: string; sifre: string; yeni: boolean }; kapat: () => void }) {
-  const app = useApp();
-  const metin = `${app.uygulamaAdi} giriş bilgileriniz\nAdres: ${window.location.origin}\nKullanıcı adı: ${b.kadi}\nGeçici şifre: ${b.sifre}\nİlk girişte kendi şifrenizi belirleyeceksiniz.`;
-  const kopyala = async () => { try { await navigator.clipboard.writeText(metin); app.toast('Giriş bilgileri kopyalandı'); } catch { app.toast('Kopyalanamadı; bilgileri elle yazın'); } };
-  return (
-    <BottomSheet open title={b.yeni ? 'Hesap açıldı' : 'Yeni geçici şifre'} onClose={kapat}>
-      <div className="form">
-        <p style={{ margin: 0 }}><b>{b.ad}</b> için giriş bilgileri:</p>
-        <div className="ozet num">
-          <div><span>Adres</span><b>{window.location.host}</b></div>
-          <div><span>Kullanıcı adı</span><b>{b.kadi}</b></div>
-          <div><span>Geçici şifre</span><b>{b.sifre}</b></div>
-        </div>
-        <Note icon={CircleAlert}>Bu şifre yalnız şimdi görünür. Personele elden veya mesajla iletin; ilk girişte kendi şifresini belirleyecek.</Note>
-        <button className="btn block" onClick={kopyala}><Copy aria-hidden />Bilgileri kopyala</button>
-        <button className="btn block primary" onClick={kapat}><Check aria-hidden />Tamam</button>
       </div>
     </BottomSheet>
   );

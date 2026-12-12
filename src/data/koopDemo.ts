@@ -3,7 +3,7 @@
  * Kooperatif paneli ile çiftlik uygulaması aynı sekmede bu bellekteki durumu paylaşır; sayfa yenilenince başa döner.
  */
 import { addDays, isoD, today } from '../lib/format';
-import { demoGecmis, demoKoopVeri, demoYemler, gunAnahtar, type ItirazSebep, type KoopGecmis, type KoopItiraz, type KoopSut, type KoopYem } from '../domain/kooperatif';
+import { DEMO_CALISANLAR, demoGecmis, demoIlkAtama, demoKoopVeri, demoYemler, gunAnahtar, type ItirazSebep, type KoopCalisan, type KoopGecmis, type KoopItiraz, type KoopRol, type KoopSut, type KoopUye, type KoopYem } from '../domain/kooperatif';
 
 interface Durum { gecmis: KoopGecmis[]; itiraz: KoopItiraz[]; duzelt: Map<string, number | null>; ayri: Set<string> }
 let d: Durum | null = null;
@@ -91,3 +91,65 @@ export function demoYemKaydet(y: Omit<KoopYem, 'id' | 'guncelleme' | 'onceki' | 
 export function demoYemSil(id: string) { yemYaz(demoYemListesi().filter((x) => x.id !== id)); }
 /** Başka penceredeki değişiklik (storage olayı) bu pencerede de duyurulur */
 if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === YEM_ANAHTAR) haber(); });
+
+/**
+ * Sürüm 3.91: örnek kooperatifin çalışanları ve üye ataması (uyeId → çalışan id). Bu tarayıcıda saklanır.
+ * Deneme modunda çalışan giriş yapamaz; yönetici "Ekranını önizle" ile toplayıcının gördüğünü görür.
+ */
+const CALISAN_ANAHTAR = 'agrovia_demo_koop_calisan';
+const ATAMA_ANAHTAR = 'agrovia_demo_koop_atama';
+type DemoCalisan = Omit<KoopCalisan, 'uyeSayisi' | 'bugunUye' | 'bugunKg'>;
+const oku = <T,>(k: string, v: () => T): T => { try { const j = localStorage.getItem(k); if (j) return JSON.parse(j) as T; } catch { /* yok say */ } return v(); };
+const yaz = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok say */ } haber(); };
+const calisanlar = () => oku<DemoCalisan[]>(CALISAN_ANAHTAR, () => DEMO_CALISANLAR.map((c) => ({ ...c })));
+export const demoAtamalar = (): Record<string, string> => oku(ATAMA_ANAHTAR, () => demoIlkAtama(demoKoopVeri().uyeler));
+/** Örnek çalışan listesi; atanan üye ve bugün girilen süt sayıları verilen üyelerden ve sütten hesaplanır */
+export function demoCalisanListesi(uyeler: KoopUye[], sut: KoopSut[]): KoopCalisan[] {
+  const a = demoAtamalar(), bugun = isoD(today());
+  return calisanlar().map((c) => {
+    const benim = new Set(uyeler.filter((u) => u.aktif && a[u.id] === c.id).map((u) => u.id));
+    const b = sut.filter((s) => s.tarih === bugun && benim.has(s.uyeId));
+    return { ...c, uyeSayisi: benim.size, bugunUye: b.length, bugunKg: b.reduce((t, s) => t + s.kg, 0) };
+  });
+}
+export function demoCalisanEkle(c: { ad: string; kadi: string; telefon?: string; rol: KoopRol }): string | null {
+  const l = calisanlar();
+  if (l.some((x) => x.kullaniciAdi === c.kadi)) return 'Bu kullanıcı adı alınmış. Başka bir ad deneyin.';
+  yaz(CALISAN_ANAHTAR, [...l, { id: 'c' + Date.now(), ad: c.ad, telefon: c.telefon || undefined, rol: c.rol, aktif: true, ana: false, kullaniciAdi: c.kadi, ben: false }]);
+  return null;
+}
+export function demoCalisanGuncelle(id: string, d: { ad?: string; telefon?: string; rol: KoopRol; aktif: boolean }): string | null {
+  const l = calisanlar(), c = l.find((x) => x.id === id);
+  if (!c) return 'Çalışan bulunamadı.';
+  if ((d.rol !== c.rol || d.aktif !== c.aktif) && c.ana) return 'Ana yöneticinin rolü ve durumu değiştirilemez (platform yönetimi değiştirir).';
+  if ((d.rol !== c.rol || d.aktif !== c.aktif) && c.ben) return 'Kendi rolünüzü veya durumunuzu değiştiremezsiniz.';
+  yaz(CALISAN_ANAHTAR, l.map((x) => (x.id === id ? { ...x, ad: d.ad || x.ad, telefon: d.telefon || undefined, rol: d.rol, aktif: d.aktif } : x)));
+  return null;
+}
+export function demoCalisanSil(id: string): string | null {
+  const c = calisanlar().find((x) => x.id === id);
+  if (!c) return 'Çalışan bulunamadı.';
+  if (c.ana) return 'Ana yönetici kaldırılamaz (platform yönetimi değiştirir).';
+  if (c.ben) return 'Kendinizi kaldıramazsınız.';
+  yaz(ATAMA_ANAHTAR, Object.fromEntries(Object.entries(demoAtamalar()).filter(([, v]) => v !== id)));
+  yaz(CALISAN_ANAHTAR, calisanlar().filter((x) => x.id !== id));
+  return null;
+}
+/** Toplayıcının üye listesini ayarlar (veritabanındaki koop_uye_ata ile aynı kural) */
+export function demoUyeAta(toplayici: string | null, uyeler: string[]): number {
+  const a = { ...demoAtamalar() }; let n = 0;
+  if (toplayici == null) { for (const u of uyeler) if (a[u]) { delete a[u]; n++; } }
+  else {
+    const L = new Set(uyeler);
+    for (const [u, c] of Object.entries(a)) if (c === toplayici && !L.has(u)) { delete a[u]; n++; }
+    for (const u of uyeler) if (a[u] !== toplayici) { a[u] = toplayici; n++; }
+  }
+  yaz(ATAMA_ANAHTAR, a);
+  return n;
+}
+export function demoUyeToplayici(uyeId: string, toplayici: string | null) {
+  const a = { ...demoAtamalar() };
+  if (toplayici) a[uyeId] = toplayici; else delete a[uyeId];
+  yaz(ATAMA_ANAHTAR, a);
+}
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === CALISAN_ANAHTAR || e.key === ATAMA_ANAHTAR) haber(); });
