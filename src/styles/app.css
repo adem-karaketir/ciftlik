@@ -1738,3 +1738,8 @@ button.ha-satir:hover{background:var(--surface-2)}
 .tam-ekran-kapat:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .foto-buyut.gorev-foto-buyut{height:auto;border-radius:14px}
 .koop-davet-metin{font-size:15px;line-height:1.45;white-space:pre-wrap}
+/* Sürüm 3.81: küpe TR + il kodu + numara (küpenin üzerindeki gibi) */
+.kupe-giris{display:grid;grid-template-columns:auto 76px 1fr;gap:8px;align-items:center}
+.kupe-giris .onek{font-weight:800;color:var(--text);font-size:18px;letter-spacing:.04em;padding:0 2px}
+.kupe-giris .kupe-il{text-align:center;letter-spacing:.08em}
+.kupe-giris .kupe-no{letter-spacing:.06em;min-width:0}

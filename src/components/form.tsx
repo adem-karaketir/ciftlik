@@ -1,7 +1,7 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { isoD, nf, parseTL, today } from '../lib/format';
-import { KUPE_HANE, kupeRakam } from '../domain/kupeOku';
+import { IL_HANE, NO_HANE, kupeBirlestir, kupeGoster, kupeHaneHatasi, kupeNormal, kupeParca, kupeTam } from '../domain/kupeOku';
 
 /** Etiket + ipucu + hata ile form alanı (Bölüm 4.5) */
 export function Alan({ etiket, ipucu, hata, children, id }: { etiket: ReactNode; ipucu?: ReactNode; hata?: string; children: ReactNode; id?: string }) {
@@ -75,8 +75,8 @@ export const yaz = (n: number | null | undefined, ondalik = 1) => (n == null || 
 export const kupeBuyuk = (s: string) => s.replace(/[ıi]/g, 'I').replace(/İ/g, 'I').toUpperCase();
 
 /**
- * Küpe no alanı (Sürüm 3.80). Standart biçimde "TR" sabit yazılıdır, kullanıcı yalnız 12 rakamı girer
- * (12'den fazlası alınmaz, eksikse sayaç uyarır). "Farklı numara" seçilince serbest yazılır
+ * Küpe no alanı (Sürüm 3.80; 3.81). Küpenin üzerindeki gibi: sabit "TR" + il kodu (2 rakam) + küpedeki numara (en çok 10 rakam).
+ * Baştaki sıfırları uygulama ekler (TR 50 / 773273 → TR500000773273). "Farklı numara" seçilince serbest yazılır
  * (ithal hayvan, eski tip küpe, geçici numara).
  */
 export function KupeAlani({ etiket = 'Küpe no', deger, onChange, serbest, serbestDegis, hata, ipucu, otomatikOdak, bosOlabilir, serbestZorunlu }: {
@@ -87,27 +87,38 @@ export function KupeAlani({ etiket = 'Küpe no', deger, onChange, serbest, serbe
   serbestZorunlu?: boolean;
 }) {
   const id = useId();
+  const [p, setP] = useState(() => kupeParca(deger));
+  const noRef = useRef<HTMLInputElement>(null);
+  // Dışarıdan gelen değişiklik (fotoğraftan okuma, e-Devlet) kutulara yansır
+  useEffect(() => { if (kupeBirlestir(p.il, p.no) !== deger) setP(kupeParca(deger)); }, [deger]); // eslint-disable-line react-hooks/exhaustive-deps
+  const yaz = (il: string, no: string) => { setP({ il, no }); onChange(kupeBirlestir(il, no)); };
+  // Tam numara (TR ile veya 12 rakam) yapıştırılırsa (ör. "TR50 0000773273") iki kutuya bölünür
+  const tamMi = (v: string) => /^\s*T\s*R/i.test(v) || v.replace(/\D/g, '').length >= IL_HANE + NO_HANE;
   if (serbest) return (
     <Alan etiket={etiket} hata={hata} id={id} ipucu={<>{ipucu ?? 'Numarayı küpede yazdığı gibi girin.'}
-      {serbestDegis && !serbestZorunlu && <> <button type="button" className="link-btn" onClick={() => { const t = deger.replace(/\s/g, '').toUpperCase(); onChange(t.startsWith('TR') && kupeRakam(t) ? 'TR' + kupeRakam(t) : ''); serbestDegis(false); }}>Standart TR küpesi gir</button></>}</>}>
+      {serbestDegis && !serbestZorunlu && <> <button type="button" className="link-btn" onClick={() => { const n = kupeNormal(deger), v = /^TR\d/.test(n.replace(/\s/g, '').toUpperCase()) ? n : ''; setP(kupeParca(v)); onChange(v); serbestDegis(false); }}>Standart TR küpesi gir</button></>}</>}>
       <input id={id} className={`inp ${hata ? 'invalid' : ''}`} value={deger} autoComplete="off" autoCapitalize="characters" spellCheck={false}
         placeholder={bosOlabilir ? 'Boş bırakılabilir' : 'Örn. DE0123456789'} onChange={(e) => onChange(kupeBuyuk(e.target.value))} data-autofocus={otomatikOdak || undefined} aria-invalid={!!hata} />
     </Alan>
   );
-  const r = kupeRakam(deger), n = r.length;
-  const durum = n === 0 ? (bosOlabilir ? `Boş bırakılırsa geçici numara verilir. Küpe takıldıysa TR'den sonraki ${KUPE_HANE} rakamı yazın.` : `TR'den sonraki ${KUPE_HANE} rakamı yazın (il kodu + sıra no).`)
-    : n < KUPE_HANE ? `${n}/${KUPE_HANE} rakam – ${KUPE_HANE - n} rakam eksik` : `${KUPE_HANE}/${KUPE_HANE} rakam – tamam`;
+  const tam = kupeTam(deger);
+  const durum = !p.il && !p.no ? (bosOlabilir ? 'Boş bırakılırsa geçici numara verilir. ' : '') + "Küpede TR'nin yanındaki il kodunu ve altındaki numarayı yazın."
+    : tam ? `Kaydedilecek numara: ${kupeGoster(deger)}` : kupeHaneHatasi(deger);
   return (
     <div className="field">
       <label htmlFor={id}>{etiket}</label>
-      <div className="inp-onek">
+      <div className="kupe-giris">
         <span className="onek" aria-hidden>TR</span>
-        <input id={id} className={`inp num ${hata ? 'invalid' : ''}`} inputMode="numeric" autoComplete="off" value={r} placeholder="340000123456"
-          onChange={(e) => { const x = kupeRakam(e.target.value); onChange(x ? 'TR' + x : ''); }} data-autofocus={otomatikOdak || undefined}
+        <input className={`inp num kupe-il ${hata ? 'invalid' : ''}`} inputMode="numeric" autoComplete="off" value={p.il} placeholder="50" aria-label="Küpe il kodu (2 rakam)"
+          onChange={(e) => { const v = e.target.value; if (tamMi(v)) { const q = kupeParca(v); yaz(q.il, q.no); return; }
+            const il = v.replace(/\D/g, '').slice(0, IL_HANE); yaz(il, p.no); if (il.length === IL_HANE && p.il.length < IL_HANE) noRef.current?.focus(); }}
+          data-autofocus={otomatikOdak || undefined} aria-invalid={!!hata} aria-describedby={id + 's'} />
+        <input ref={noRef} id={id} className={`inp num kupe-no ${hata ? 'invalid' : ''}`} inputMode="numeric" autoComplete="off" value={p.no} placeholder="773273"
+          onChange={(e) => { const v = e.target.value; if (tamMi(v)) { const q = kupeParca(v); yaz(q.il, q.no); return; } yaz(p.il, v.replace(/\D/g, '').slice(0, NO_HANE)); }}
           aria-invalid={!!hata} aria-describedby={id + 's'} />
       </div>
       {hata ? <span className="err" role="alert"><CircleAlert aria-hidden />{hata}</span>
-        : <span id={id + 's'} className={`hint kupe-sayac${n > 0 && n < KUPE_HANE ? ' eksik' : n === KUPE_HANE ? ' tamam' : ''}`} aria-live="polite">{durum}{ipucu && <> {ipucu}</>}</span>}
+        : <span id={id + 's'} className={`hint kupe-sayac${tam ? ' tamam' : p.il || p.no ? ' eksik' : ''}`} aria-live="polite">{durum}{ipucu && <> {ipucu}</>}</span>}
       {serbestDegis && <button type="button" className="link-btn kupe-serbest" onClick={() => serbestDegis(true)}>TR ile başlamayan veya farklı numara (ithal, eski küpe)</button>}
     </div>
   );

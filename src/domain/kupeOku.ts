@@ -30,17 +30,44 @@ export function kupeBul(metin: string): string | undefined {
 export const kupeGecerli = (s: string) => /^TR\d{8,12}$/.test(s.replace(/\s/g, '').toUpperCase());
 
 /**
- * Elle küpe girişi (Sürüm 3.80): Türkiye sığır küpesi "TR" + 12 rakam (2 rakam il kodu + 10 rakam sıra no).
- * "TR" alanda sabit yazılıdır; kullanıcı yalnız rakamları girer, 12'den fazlası alınmaz.
+ * Elle küpe girişi (Sürüm 3.80; 3.81'de düzeltildi). Türkiye sığır küpesinin resmî numarası "TR" + 2 rakam il kodu + 10 rakam sıra no'dur
+ * (ör. TR50 0000773273). Küpenin üzerinde sıra numarasının baştaki sıfırları basılmaz ("TR 50" ve altında "773273"),
+ * bu yüzden kullanıcı il kodunu ve küpede gördüğü numarayı yazar; baştaki sıfırları uygulama ekler.
  */
 export const KUPE_HANE = 12;
+export const IL_HANE = 2;
+export const NO_HANE = 10;
 /** Yazılan/yapıştırılan metinden (baştaki TR atılarak) en çok 12 rakam */
 export const kupeRakam = (s: string) => s.toUpperCase().replace(/^\s*T\s*R/, '').replace(/\D/g, '').slice(0, KUPE_HANE);
-/** Tam ve doğru biçimde TR küpesi mi (TR + 12 rakam; boşluklar yok sayılır) */
-export const kupeTam = (s: string) => new RegExp(`^TR\\d{${KUPE_HANE}}$`).test(s.replace(/\s/g, '').toUpperCase());
-/** TR küpesi eksik/fazlaysa kullanıcıya gösterilecek uyarı; doğruysa undefined */
+/** Kayıtlı/okunan küpeyi il kodu ve sıra no'ya ayırır (sıra no baştaki sıfırlar atılmış hâliyle, küpede basıldığı gibi) */
+export function kupeParca(s: string): { il: string; no: string } {
+  const r = kupeRakam(s);
+  return { il: r.slice(0, IL_HANE), no: r.slice(IL_HANE).replace(/^0+/, '') };
+}
+/** İl kodu + küpedeki numara → resmî biçim (TR + 12 rakam); eksikse olduğu kadarı ("TR5", "TR50") */
+export function kupeBirlestir(il: string, no: string): string {
+  const i = il.replace(/\D/g, '').slice(0, IL_HANE), n = no.replace(/\D/g, '').replace(/^0+/, '').slice(0, NO_HANE);
+  if (!i && !n) return '';
+  return 'TR' + i + (i.length === IL_HANE && n ? n.padStart(NO_HANE, '0') : n);
+}
+/** "TR50773273" gibi sıfırları eksik okunan/yazılan TR küpesini resmî biçime çevirir; TR küpesi değilse olduğu gibi bırakır */
+export function kupeNormal(s: string): string {
+  const t = s.replace(/[\s\-.]/g, '').toUpperCase();
+  if (!/^TR\d{3,12}$/.test(t)) return s;
+  const { il, no } = kupeParca(t);
+  return kupeBirlestir(il, no);
+}
+const ilGecerli = (il: string) => il.length === IL_HANE && +il >= 1 && +il <= 81;
+/** Tam ve doğru biçimde TR küpesi mi (TR + 12 rakam, il kodu 01–81; boşluklar yok sayılır) */
+export const kupeTam = (s: string) => new RegExp(`^TR\\d{${KUPE_HANE}}$`).test(s.replace(/\s/g, '').toUpperCase()) && ilGecerli(kupeRakam(s).slice(0, IL_HANE)) && /[1-9]/.test(kupeRakam(s).slice(IL_HANE));
+/** TR küpesi eksik/yanlışsa kullanıcıya gösterilecek uyarı; doğruysa undefined */
 export function kupeHaneHatasi(s: string): string | undefined {
   if (kupeTam(s)) return undefined;
-  const n = kupeRakam(s).length;
-  return `Küpe numarası TR'den sonra ${KUPE_HANE} rakam olmalı; şu an ${n} rakam var${n < KUPE_HANE ? ` (${KUPE_HANE - n} eksik)` : ''}.`;
+  const { il, no } = kupeParca(s);
+  if (il.length < IL_HANE) return "İl kodunu yazın: küpede TR'nin yanındaki 2 rakam (ör. 50).";
+  if (!ilGecerli(il)) return 'İl kodu 01 ile 81 arasında olmalı.';
+  if (!no) return 'Küpedeki numarayı yazın (il kodunun altındaki büyük rakamlar).';
+  return 'Küpe numarası eksik veya hatalı.';
 }
+/** Ekranda okunaklı gösterim: TR50 0000773273 */
+export const kupeGoster = (s: string) => (kupeTam(s) ? 'TR' + kupeRakam(s).slice(0, IL_HANE) + ' ' + kupeRakam(s).slice(IL_HANE) : s);

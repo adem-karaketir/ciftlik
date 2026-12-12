@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kupeBul, kupeGecerli, kupeHaneHatasi, kupeRakam, kupeTam } from './kupeOku';
+import { kupeBirlestir, kupeBul, kupeGecerli, kupeGoster, kupeHaneHatasi, kupeNormal, kupeParca, kupeTam } from './kupeOku';
 
 describe('küpe fotoğrafı yazısından numara', () => {
   it('tek satır, boşluklu', () => expect(kupeBul('TR 50 0000542986')).toBe('TR500000542986'));
@@ -12,20 +12,38 @@ describe('küpe fotoğrafı yazısından numara', () => {
   it('geçerlilik', () => { expect(kupeGecerli('TR500000542986')).toBe(true); expect(kupeGecerli('tr 50 0000542986')).toBe(true); expect(kupeGecerli('TR12')).toBe(false); });
 });
 
-describe('TR küpesi 12 rakam (3.80)', () => {
-  it('rakamları ayıklar, baştaki TR ve boşlukları atar, 12 rakamda keser', () => {
-    expect(kupeRakam('TR50 0000542986')).toBe('500000542986');
-    expect(kupeRakam('tr 50-0000 5429 86')).toBe('500000542986');
-    expect(kupeRakam('5000005429861234')).toBe('500000542986');
-    expect(kupeRakam('abc')).toBe('');
+describe('TR küpesi: il kodu + küpedeki numara (3.81)', () => {
+  it('küpede basılı "TR 50 / 773273" resmî 12 rakamlı numaraya çevrilir', () => {
+    expect(kupeBirlestir('50', '773273')).toBe('TR500000773273');
+    expect(kupeBirlestir('50', '0000773273')).toBe('TR500000773273');
+    expect(kupeBirlestir('5', '')).toBe('TR5');
+    expect(kupeBirlestir('50', '')).toBe('TR50');
+    expect(kupeBirlestir('', '')).toBe('');
+    expect(kupeBirlestir('50', '12345678901')).toBe('TR501234567890');
   });
-  it('tam küpe ve uyarı metni', () => {
-    expect(kupeTam('TR500000542986')).toBe(true);
-    expect(kupeTam('TR 50 0000542986')).toBe(true);
-    expect(kupeTam('TR50000054298')).toBe(false);
+  it('kayıtlı numara il kodu ve basılı numaraya ayrılır', () => {
+    expect(kupeParca('TR500000773273')).toEqual({ il: '50', no: '773273' });
+    expect(kupeParca('TR50 0000542986')).toEqual({ il: '50', no: '542986' });
+    expect(kupeParca('')).toEqual({ il: '', no: '' });
+  });
+  it('sıfırları eksik okunan TR küpesi düzeltilir, başka biçim değişmez', () => {
+    expect(kupeNormal('TR50773273')).toBe('TR500000773273');
+    expect(kupeNormal('TR 50 773273')).toBe('TR500000773273');
+    expect(kupeNormal('TR500000542986')).toBe('TR500000542986');
+    expect(kupeNormal('DE0123456789')).toBe('DE0123456789');
+    expect(kupeNormal('G-12')).toBe('G-12');
+  });
+  it('geçerlilik ve uyarılar', () => {
+    expect(kupeTam('TR500000773273')).toBe(true);
+    expect(kupeTam('TR 50 0000773273')).toBe(true);
+    expect(kupeTam('TR990000773273')).toBe(false);
+    expect(kupeTam('TR500000000000')).toBe(false);
     expect(kupeTam('TR34 0001')).toBe(false);
-    expect(kupeHaneHatasi('TR500000542986')).toBeUndefined();
-    expect(kupeHaneHatasi('TR500000542')).toMatch(/şu an 9 rakam var \(3 eksik\)/);
-    expect(kupeHaneHatasi('')).toMatch(/şu an 0 rakam/);
+    expect(kupeHaneHatasi('TR500000773273')).toBeUndefined();
+    expect(kupeHaneHatasi('')).toMatch(/İl kodunu yazın/);
+    expect(kupeHaneHatasi('TR5')).toMatch(/İl kodunu yazın/);
+    expect(kupeHaneHatasi('TR50')).toMatch(/numarayı yazın/);
+    expect(kupeHaneHatasi('TR990000773273')).toMatch(/01 ile 81/);
+    expect(kupeGoster('TR500000773273')).toBe('TR50 0000773273');
   });
 });

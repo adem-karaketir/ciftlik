@@ -14,7 +14,7 @@ import { IRKLAR_LISTE } from '../domain/irk';
 import { EdevletDoldur } from '../components/EdevletDoldur';
 import { KupeFotoDugmesi } from '../components/KupeFoto';
 import { kupeSorgula } from '../lib/kupeSorgu';
-import { kupeGecerli, kupeHaneHatasi, kupeRakam, kupeTam } from '../domain/kupeOku';
+import { kupeGecerli, kupeHaneHatasi, kupeNormal, kupeTam } from '../domain/kupeOku';
 import { asiAdi, asiTuruBul, type EdevletHayvan } from '../domain/edevlet';
 import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
@@ -43,7 +43,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   // Sürüm 3.80: küpe "TR" + 12 rakam girilir; ithal/eski tip veya geçici numarada serbest yazılır (kayıtlı eski biçimli küpeler serbest açılır)
   const [kupeSerbest, setKupeSerbest] = useState(() => { const k = a?.kupe ?? on?.kupe ?? ''; return !!k && !kupeTam(k); });
   const serbestEtkin = kupeSerbest || f.kupeGecici;
-  const trYap = (k: string) => { const t = k.replace(/\s/g, '').toUpperCase(); return t.startsWith('TR') && kupeRakam(t) ? 'TR' + kupeRakam(t) : ''; };
+  const trYap = (k: string) => { const n = kupeNormal(k); return /^TR\d/.test(n.replace(/\s/g, '').toUpperCase()) ? n : ''; };
   // Sürüm 3.50: daha önce doğurmuş (sağmal/kuru) inek eklenirken son doğum tarihi doğum kaydı olarak yazılır; yoksa "Düve" sayılır ve boş gün bilinmez
   const [sonDogumVar, setSonDogumVar] = useState(false);
   const [sonDogum, setSonDogum] = useState<Date>(() => addDays(T, -90));
@@ -150,9 +150,9 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
       <div className="form">
         <KupeAlani deger={f.kupe} serbest={serbestEtkin} serbestZorunlu={f.kupeGecici} serbestDegis={setKupeSerbest}
-          onChange={(v) => setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici })} hata={kupeUyari ?? hatalar.kupe} otomatikOdak={!a}
+          onChange={(v) => { setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici }); if (hatalar.kupe) setHatalar((h) => { const c = { ...h }; delete c.kupe; return c; }); }} hata={kupeUyari ?? hatalar.kupe} otomatikOdak={!a}
           ipucu={f.kupeGecici ? 'Geçici numara: istediğiniz gibi yazın (ör. G-12).' : undefined} />
-        {!a && <KupeFotoDugmesi okundu={(kupe) => { setF((p) => ({ ...p, kupe, kupeGecici: false })); setKupeSerbest(false); edevlettenGetir(kupe); }} />}
+        {!a && <KupeFotoDugmesi okundu={(okunan) => { const kupe = kupeNormal(okunan); setF((p) => ({ ...p, kupe, kupeGecici: false })); setKupeSerbest(false); edevlettenGetir(kupe); }} />}
         {!a && <button type="button" className="btn block" disabled={sorgu.durum === 'sorguluyor' || !kupeGecerli(f.kupe)} onClick={() => edevlettenGetir(f.kupe)}>
           <Landmark aria-hidden />{sorgu.durum === 'sorguluyor' ? "e-Devlet'ten sorgulanıyor…" : "e-Devlet'ten bilgileri getir"}</button>}
         {!a && sorgu.durum === 'hata' && sorgu.hata && <Note ton="warn" icon={CircleAlert}>{sorgu.hata}</Note>}
