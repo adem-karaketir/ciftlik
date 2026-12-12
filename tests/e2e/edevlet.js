@@ -1,5 +1,5 @@
 // Hayvan ekle > e-Devlet'ten doldur (Sürüm 3.54, deneme modu): sorgu sayfası açılır ve küpe kopyalanır, yapıştırılan sonuç forma yazılır,
-// aşılar hayvanın aşı geçmişine kaydedilir, alakasız metinde uyarı, kesilmiş/erkek hayvan uyarısı, düzenleme formunda düğme yok.
+// aşılar hayvanın aşı geçmişine kaydedilir, alakasız metinde uyarı, kesilmiş/erkek hayvan uyarısı, düzenlemede de sorgu (3.84).
 // Kullanım: node tests/e2e/edevlet.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
 const SONUC=`Büyükbaş Hayvan Bilgileri
@@ -60,6 +60,21 @@ await t('Kesilmiş erkek hayvan: Erkek seçilir, durum uyarısı çıkar',async(
   await d.getByText(/durumu: Kesildi/).waitFor();if(await d.getByLabel('Küpe no').inputValue()!=='TR061234567')throw new Error('küpe');
   if(await d.locator('#irk').inputValue()!=='Holstein')throw new Error('ırk');if(await d.getByRole('group',{name:'Cinsiyet'}).getByRole('button',{name:'Erkek'}).getAttribute('aria-pressed')!=='true')throw new Error('erkek seçilmedi');
   await p.keyboard.press('Escape');await p.waitForTimeout(300)});
-await t('Düzenleme formunda e-Devlet düğmesi yok',async()=>{await go('/hayvanlar/4');await p.getByRole('button',{name:/Düzenle/}).first().click();await d.getByLabel('Küpe no').waitFor();
-  if(await d.getByRole('button',{name:/e-Devlet/}).count())throw new Error('düğme var')});
+await t('Düzenlemede de e-Devlet: yanlış küpe düzeltilip sorgulanır, bilgiler ve aşı yazılır; ikinci kez aynı aşı yazılmaz (3.84)',async()=>{await go('/hayvanlar/4');await p.getByRole('button',{name:/Düzenle/}).first().click();await d.getByLabel('Küpe no').waitFor();
+  await d.getByRole('button',{name:"e-Devlet'ten bilgileri getir"}).waitFor();
+  const std=d.getByRole('button',{name:'Standart TR küpesi gir'});if(await std.count())await std.click();
+  await d.getByLabel('Küpe il kodu (2 rakam)').fill('50');await d.getByLabel('Küpe no').fill('919191');
+  await d.getByRole('button',{name:"e-Devlet'ten elle kopyala–yapıştır"}).click();
+  const R='Küpe No\tTR500000919191\nDoğum Tarihi\t10.02.2021\nIrkı\tSimental\nCinsiyeti\tDişi\nDurumu\tCanlı\nSon Aşı Bilgileri\nAşı Tarihi\tAşı Grubu\n02/11/2026\tŞAP';
+  await d.getByRole('textbox',{name:'e-Devlet sonucu'}).fill(R);await d.getByText("e-Devlet'ten alınan bilgiler yazıldı:").waitFor();
+  if(await d.getByLabel('Doğum tarihi',{exact:true}).inputValue()!=='2021-02-10')throw new Error('doğum');
+  await d.getByText("e-Devlet'teki aşıları da kaydet (1)").waitFor();
+  await d.getByLabel('Küpe değişikliğinin nedeni').fill('Yanlış girilmişti');
+  await d.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText('Hayvan bilgileri güncellendi').waitFor();
+  await p.locator('.hero-info').getByText('TR500000919191').waitFor();
+  const kart=p.locator('.card',{has:p.getByRole('heading',{name:'Aşılar'})});await p.waitForTimeout(300);const at=await kart.innerText();if(!/Şap/.test(at))throw new Error('aşı yok: '+at.slice(0,400));
+  await p.getByRole('button',{name:/Düzenle/}).first().click();await d.getByRole('button',{name:"e-Devlet'ten elle kopyala–yapıştır"}).click();
+  await d.getByRole('textbox',{name:'e-Devlet sonucu'}).fill(R);await d.getByText("e-Devlet'ten alınan bilgiler yazıldı:").waitFor();
+  if(await d.getByText(/e-Devlet'teki aşıları da kaydet/).count())throw new Error('aynı aşı yeniden önerildi');
+  await p.keyboard.press('Escape');await p.waitForTimeout(300)});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

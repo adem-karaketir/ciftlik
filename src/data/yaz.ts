@@ -319,6 +319,30 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       });
     },
 
+    /**
+     * Sürüm 3.84: yanlış/çift girilmiş hayvanı kalıcı siler (yalnız işletme sahibi; veritabanı kuralı da böyle).
+     * Süt, üreme, tedavi, aşı, tartım kayıtları da silinir; gelir-gider satırları kalır (hayvan bağı kalkar).
+     * Başka hayvanın annesi olarak kayıtlıysa silinmez. Satılan/ölen hayvan için "Çıkış" kullanılır.
+     */
+    async hayvanSil(id: string): Promise<string | null> {
+      const a = veri.hayvanlar.find((h) => h.id === id);
+      if (veri.hayvanlar.some((h) => h.anne === id)) return 'Bu hayvan başka hayvanların annesi olarak kayıtlı, silinemez. Önce yavrularının anne bilgisini değiştirin.';
+      if (!sb) {
+        setVeri((v) => ({ ...v, hayvanlar: v.hayvanlar.filter((h) => h.id !== id).map((h) => (h.baba === id ? { ...h, baba: undefined } : h)), asilar: v.asilar.filter((x) => x.hayvanId !== id) }));
+        return null;
+      }
+      try {
+        // Görevlerdeki bağ kaldırılır (görev kalır); görev eki yoksa hata önemsenmez
+        await sb.from('tasks').update({ animal_id: null }).eq('animal_id', id);
+        const r = await sb.from('animals').delete().eq('id', id).select('id');
+        if (r.error) return r.error.code === '23503' ? 'Bu hayvana bağlı başka kayıtlar olduğu için silinemedi. Satıldı/öldüyse "Çıkış" kullanın.' : hataMesaji(r.error);
+        if (!r.data?.length) return 'Hayvanı yalnız işletme sahibi silebilir.';
+        if (a?.fotoYolu) await sb.storage.from('hayvan-foto').remove([a.fotoYolu]);
+        await tazele();
+        return null;
+      } catch (e) { return hataMesaji(e as PgHata); }
+    },
+
     async hayvanGeriAl(id: string): Promise<string | null> {
       if (!sb) { hayvanDegistir(id, (a) => ({ ...a, yasam: 'Aktif', cikis: undefined })); return null; }
       return calistir(() => sb.from('animals').update({ yasam: 'Aktif', cikis_tarihi: null, cikis_nedeni: null, cikis_notu: null, ...(veri.ggEki ? { cikis_tutari: null } : {}) }).eq('id', id));

@@ -204,7 +204,7 @@ export function HayvanDetay() {
       </div>
       </div>
 
-      {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} />}
+      {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} silindi={() => nav('/hayvanlar', { replace: true })} />}
       {(acik === 'ureme' || (acik && typeof acik === 'object' && 'olay' in acik)) && <UremeFormu a={a} olay0={acik && typeof acik === 'object' && 'olay' in acik ? acik.olay : undefined}
         kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} dogumAc={() => setAcik('dogum')} />}
       {acik === 'dogum' && <DogumFormu a={a} kapat={() => setAcik(null)} />}

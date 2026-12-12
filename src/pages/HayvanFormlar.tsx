@@ -1,4 +1,4 @@
-import { Baby, Camera, Check, CircleAlert, Info, Landmark, LogOut } from 'lucide-react';
+import { Baby, Camera, Check, CircleAlert, Info, Landmark, LogOut, Trash2 } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
@@ -28,7 +28,7 @@ export const OLAY_AD: Record<UremeOlayTuru, string> = {
 };
 
 /* ---------- Hayvan ekle / düzenle ---------- */
-export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<HayvanGirdi>; kapat: () => void; tamam?: (id: string) => void }) {
+export function HayvanFormu({ a, on, kapat, tamam, silindi }: { a?: Hayvan; on?: Partial<HayvanGirdi>; kapat: () => void; tamam?: (id: string) => void; silindi?: () => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const T = today();
@@ -47,7 +47,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   // Sürüm 3.50: daha önce doğurmuş (sağmal/kuru) inek eklenirken son doğum tarihi doğum kaydı olarak yazılır; yoksa "Düve" sayılır ve boş gün bilinmez
   const [sonDogumVar, setSonDogumVar] = useState(false);
   const [sonDogum, setSonDogum] = useState<Date>(() => addDays(T, -90));
-  // Sürüm 3.54: e-Devlet küpe sorgusundan yapıştırılan bilgiler (yalnız yeni hayvan)
+  // Sürüm 3.54: e-Devlet küpe sorgusundan yapıştırılan bilgiler (3.84'ten beri düzenlemede de)
   const [edAcik, setEdAcik] = useState(false);
   const [ed, setEd] = useState<EdevletHayvan | null>(null);
   const [edAsi, setEdAsi] = useState(true);
@@ -71,6 +71,9 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     });
     setIrkAnahtar((n) => n + 1);
   };
+  // Sürüm 3.84: düzenlemede de sorgulanabilir; hayvanda aynı gün aynı aşı zaten kayıtlıysa tekrar yazılmaz
+  const edYeniAsilar = (ed?.asilar ?? []).filter((x) => { const tur = asiTuruBul(x.grup, veri.asiTurleri), ad = tur?.ad ?? asiAdi(x.grup);
+    return !a || !veri.asilar.some((v) => v.hayvanId === a.id && v.tarih.toDateString() === x.tarih.toDateString() && (v.ad === ad || (!!tur && v.turId === tur.id))); });
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState('');
   useEffect(() => { if (!dosya) return; const u = URL.createObjectURL(dosya); setOnizleme(u); return () => URL.revokeObjectURL(u); }, [dosya]);
@@ -130,10 +133,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
       if (e1 || e2) fotoHata = 'son doğum kaydedilemedi (' + (e1 ?? e2) + '). Hayvanın sayfasından "Üreme kaydı" ile girebilirsiniz';
     }
     // e-Devlet'teki aşılar hayvanın aşı geçmişine yazılır (işletmenin aşı listesindeki türe bağlanarak)
-    if (r.id && !a && ed && edAsi && ed.asilar.length) {
+    if (r.id && ed && edAsi && edYeniAsilar.length) {
       setK(true);
       let asiHata: string | null = null;
-      for (const x of ed.asilar) {
+      for (const x of edYeniAsilar) {
         const tur = asiTuruBul(x.grup, veri.asiTurleri);
         asiHata = await y.asiKaydet({ turId: tur?.id, ad: tur?.ad ?? asiAdi(x.grup), tarih: x.tarih, hayvanIds: [r.id], notlar: 'e-Devlet kaydından' });
         if (asiHata) break;
@@ -152,20 +155,20 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
         <KupeAlani deger={f.kupe} serbest={serbestEtkin} serbestZorunlu={f.kupeGecici} serbestDegis={setKupeSerbest}
           onChange={(v) => { setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici }); if (hatalar.kupe) setHatalar((h) => { const c = { ...h }; delete c.kupe; return c; }); }} hata={kupeUyari ?? hatalar.kupe} otomatikOdak={!a}
           ipucu={f.kupeGecici ? 'Geçici numara: istediğiniz gibi yazın (ör. G-12).' : undefined} />
-        {!a && <KupeFotoDugmesi okundu={(okunan) => { const kupe = kupeNormal(okunan); setF((p) => ({ ...p, kupe, kupeGecici: false })); setKupeSerbest(false); if (kupeTam(kupe)) edevlettenGetir(kupe); }} />}
-        {!a && <button type="button" className="btn block" disabled={sorgu.durum === 'sorguluyor' || !kupeGecerli(f.kupe)} onClick={() => edevlettenGetir(f.kupe)}>
-          <Landmark aria-hidden />{sorgu.durum === 'sorguluyor' ? "e-Devlet'ten sorgulanıyor…" : "e-Devlet'ten bilgileri getir"}</button>}
-        {!a && sorgu.durum === 'hata' && sorgu.hata && <Note ton="warn" icon={CircleAlert}>{sorgu.hata}</Note>}
-        {!a && !edAcik && <button type="button" className="btn ghost sm" onClick={() => setEdAcik(true)}>e-Devlet'ten elle kopyala–yapıştır</button>}
-        {!a && edAcik && <EdevletDoldur kupe={f.kupe} uygula={(r) => { edUygula(r); setEdAcik(false); }} kapat={() => setEdAcik(false)} />}
-        {!a && ed && <Note icon={Check}>
+        <KupeFotoDugmesi okundu={(okunan) => { const kupe = kupeNormal(okunan); setF((p) => ({ ...p, kupe, kupeGecici: false })); setKupeSerbest(false); if (kupeTam(kupe)) edevlettenGetir(kupe); }} />
+        <button type="button" className="btn block" disabled={sorgu.durum === 'sorguluyor' || !kupeGecerli(f.kupe)} onClick={() => edevlettenGetir(f.kupe)}>
+          <Landmark aria-hidden />{sorgu.durum === 'sorguluyor' ? "e-Devlet'ten sorgulanıyor…" : "e-Devlet'ten bilgileri getir"}</button>
+        {sorgu.durum === 'hata' && sorgu.hata && <Note ton="warn" icon={CircleAlert}>{sorgu.hata}</Note>}
+        {!edAcik && <button type="button" className="btn ghost sm" onClick={() => setEdAcik(true)}>e-Devlet'ten elle kopyala–yapıştır</button>}
+        {edAcik && <EdevletDoldur kupe={f.kupe} uygula={(r) => { edUygula(r); setEdAcik(false); }} kapat={() => setEdAcik(false)} />}
+        {ed && <Note icon={Check}>
           <b>e-Devlet'ten alınan bilgiler yazıldı:</b> {[ed.kupe, ed.dob && 'doğum ' + fmtD(ed.dob), ed.irk, ed.cins && (ed.cins === 'D' ? 'Dişi' : 'Erkek')].filter(Boolean).join(' • ')}. Lütfen kontrol edin.
         </Note>}
-        {!a && ed?.durum && !/^canl/i.test(ed.durum) && <Note ton="warn" icon={CircleAlert}>e-Devlet'te bu hayvanın durumu: <b>{ed.durum}</b>. Küpe numarasını kontrol edin.</Note>}
-        {!a && ed?.tur && !/s[ıi][gğ][ıi]r/i.test(ed.tur) && <Note ton="warn" icon={CircleAlert}>e-Devlet'te türü: <b>{ed.tur}</b>. Agrovia şimdilik yalnız sığırları takip eder.</Note>}
-        {!a && ed && ed.asilar.length > 0 && <div>
-          <Anahtar etiket={`e-Devlet'teki aşıları da kaydet (${ed.asilar.length})`} alt="Hayvanın aşı geçmişine yazılır; sıradaki aşı zamanı buna göre hesaplanır." acik={edAsi} onChange={setEdAsi} />
-          {edAsi && <ul className="edevlet-asi">{ed.asilar.map((x, i) => <li key={i}><span>{asiTuruBul(x.grup, veri.asiTurleri)?.ad ?? asiAdi(x.grup)}</span><span className="num">{fmtD(x.tarih)}</span></li>)}</ul>}
+        {ed?.durum && !/^canl/i.test(ed.durum) && <Note ton="warn" icon={CircleAlert}>e-Devlet'te bu hayvanın durumu: <b>{ed.durum}</b>. Küpe numarasını kontrol edin.</Note>}
+        {ed?.tur && !/s[ıi][gğ][ıi]r/i.test(ed.tur) && <Note ton="warn" icon={CircleAlert}>e-Devlet'te türü: <b>{ed.tur}</b>. Agrovia şimdilik yalnız sığırları takip eder.</Note>}
+        {ed && edYeniAsilar.length > 0 && <div>
+          <Anahtar etiket={`e-Devlet'teki aşıları da kaydet (${edYeniAsilar.length})`} alt="Hayvanın aşı geçmişine yazılır; sıradaki aşı zamanı buna göre hesaplanır." acik={edAsi} onChange={setEdAsi} />
+          {edAsi && <ul className="edevlet-asi">{edYeniAsilar.map((x, i) => <li key={i}><span>{asiTuruBul(x.grup, veri.asiTurleri)?.ad ?? asiAdi(x.grup)}</span><span className="num">{fmtD(x.tarih)}</span></li>)}</ul>}
         </div>}
         <Anahtar etiket="Geçici numara (küpe henüz takılmadı)" acik={f.kupeGecici} onChange={(v) => setF({ ...f, kupeGecici: v, kupe: !v && !kupeSerbest ? trYap(f.kupe) : f.kupe })} />
         {kupeDegisti && <MetinAlani etiket="Küpe değişikliğinin nedeni" deger={f.gerekce} onChange={set('gerekce')} yerTutucu={a?.kupeGecici ? 'Kalıcı küpe takıldı' : 'Küpe düştü, yenisi takıldı'} ipucu="Eski numara küpe geçmişinde saklanır." />}
@@ -223,6 +226,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
         <MetinAlani etiket="Not (isteğe bağlı)" deger={f.notlar} onChange={set('notlar')} cokSatir />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        {a && veri.isletme.rol === 'sahip' && <HayvanSilAlani a={a} silindi={() => { kapat(); silindi?.(); }} />}
       </div>
     </BottomSheet>
   );
@@ -422,5 +426,33 @@ export function FotoDugmesi({ etiket, sec, sinif = 'btn', yalnizSimge }: { etike
       <Camera aria-hidden />{yalnizSimge ? <span className="sr-only">{etiket}</span> : etiket}
       <input id={id} type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) sec(f); e.target.value = ''; }} />
     </label>
+  );
+}
+
+/** Sürüm 3.84: yanlış veya iki kez girilmiş hayvanı kalıcı silme (yalnız işletme sahibi, iki adımlı onay). */
+function HayvanSilAlani({ a, silindi }: { a: Hayvan; silindi: () => void }) {
+  const { veri, yaz: y } = useVeri();
+  const { toast } = useApp();
+  const [acik, setAcik] = useState(false);
+  const [is, setIs] = useState(false);
+  const [hata, setHata] = useState('');
+  const yavru = veri.hayvanlar.filter((h) => h.anne === a.id).length;
+  if (!acik) return <button type="button" className="btn ghost sm hayvan-sil-ac" onClick={() => setAcik(true)}><Trash2 aria-hidden />Hayvanı sil (yanlış veya iki kez girildiyse)</button>;
+  return (
+    <div className="hayvan-sil" role="group" aria-label="Hayvanı sil" ref={(e) => e?.scrollIntoView({ block: 'end', behavior: 'smooth' })}>
+      <Note ton="danger" icon={CircleAlert}>
+        <b>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</b> ve ona ait süt, üreme, tedavi, aşı ve tartım kayıtları <b>kalıcı olarak silinir</b>, geri alınamaz. Hayvan satıldıysa, öldüyse veya kesildiyse silmeyin; hayvanın sayfasındaki <b>Çıkış</b> düğmesini kullanın.
+        {yavru > 0 && <> Bu hayvan {yavru} hayvanın annesi olarak kayıtlı; önce onların anne bilgisini değiştirin.</>}
+      </Note>
+      {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
+      <div className="grid2">
+        <button type="button" className="btn" onClick={() => { setAcik(false); setHata(''); }} disabled={is}>Vazgeç</button>
+        <button type="button" className="btn danger" disabled={is || yavru > 0} onClick={async () => {
+          setIs(true); const e = await y.hayvanSil(a.id); setIs(false);
+          if (e) { setHata(e); return; }
+          toast(`${a.kupe} silindi`); silindi();
+        }}><Trash2 aria-hidden />{is ? 'Siliniyor…' : 'Evet, kalıcı sil'}</button>
+      </div>
+    </div>
   );
 }
