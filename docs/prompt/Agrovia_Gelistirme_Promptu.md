@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.77 • 12 Aralık 2026
+Sürüm 3.78 • 12 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -20,7 +20,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 ## Projenin temel kararları
 
-- İlk sürüm tek işletmede, 2-3 kullanıcıyla kullanılacaktır. İlk örnek işletme 20 hayvandır: 15 sağmal, 5 besi.
+- İlk sürüm tek işletmede, 2-3 kullanıcıyla kullanılacaktır. İlk örnek işletme 20 hayvandır: 15 sağmal, 5 besi. (Sürüm 3.75'ten beri platformun ikinci müşteri türü kooperatiflerdir: kooperatif paneli ve çiftliğin kooperatife bağlanması, Bölüm 43; entegrasyon kuralları Bölüm 43.5.)
 
 - Veri modeli ilk günden farm_id/işletme kimliği ile kurulacak ve erişim politikaları uygulanacaktır. Çok işletmeli SaaS'a geçişte veri mimarisi baştan yazılmamalıdır.
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.77'de değişenler (özet)
+## Sürüm 3 – 3.78'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -205,6 +205,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.74:** "İyi günler"in sağında küçük kooperatif kutusu (tam tutar, alacaklı/borçlu); alttaki üçüncü kutu Hayvan sayısı.
 
 - **Sürüm 3.75:** Kooperatif paneli (yeni Bölüm 43): kooperatif e-postasıyla girişte doğrudan panel; Özet, günlük Süt alımı çizelgesi, Üyeler (Excel'den yapıştırma, davet kodu); Yönetim \> Kooperatifler. Yeni dosya 20261231000001_kooperatif.sql.
+
+- **Sürüm 3.78 (ayrı dal, gelistirme/gece):** Yeni Bölüm 43.5 – çiftlik–kooperatif entegrasyon kuralları: işletme sahibinin paylaştığı Sürüm 4.2 belgesindeki kooperatif fikirleri bizim kararlarla birleştirildi (giriş e-postayla kalır; bağlı modda satılan sütü kooperatif girer; birim kg; sessiz silme yok, iptal + itiraz). Kayıt sahipliği tablosu, bağlanma, kurulum soruları, bağlı süt modu, karne, ilaçlı süt uyarısı, tarihli fiyat, yem teslim onayı, hakediş, kooperatif çalışanları ve saha, bildirim/KVKK ve 6 adımlı uygulama sırası. Temel kararlar ve başarı tanımı kooperatifi kapsayacak şekilde düzeltildi.
 
 - **Sürüm 3.76–3.77 (ayrı dal, gelistirme/gece):** Kooperatif paneline başlangıç rehberi ve ? yardımı; Aylık hesap (fiyat, üye başı tutar, Excel, yazdır); çiftçinin davet koduyla bağlanması ve kooperatif sütünü karneye aktarması; Raporlar'a İnek başı süt ve Buzağı kayıpları; Hayvanlar'da sıralama. Yeni dosya 20261231000002_kooperatif_2.sql.
 
@@ -3223,7 +3225,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.77 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.78 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3355,7 +3357,7 @@ Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, ve
 
 - **8.** Abonelik (Bölüm 2.3): Faz 1 Sürüm 3.59'da yapıldı (60 gün deneme, paketler, sınırlar, salt okunur, Abonelik ve Platform yönetimi ekranları; 25. dosya çalıştırılacak). Kalan: işletme sahibinin paket fiyatlarını ve şirket durumunu belirlemesi; web sitesinde herkese açık tanıtım ve paketler sayfası (Bölüm 42); mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları; Faz 2 kartla ödeme (iyzico) ve otomatik yenileme, e-Arşiv fatura; Faz 3 mobil uygulama.
 
-- **8b.** **Kooperatif paneli (Bölüm 43):** 1. aşama Sürüm 3.75'te yapıldı (30. dosya 11 Aralık 2026'da canlı veritabanında çalıştırıldı). Başlangıç rehberi (3.76), aylık hesap ve 2. aşama – çiftçinin davet koduyla bağlanması, kooperatif sütünün karneye aktarılması (3.77) ayrı dalda (gelistirme/gece) hazır; işletme sahibi onaylayınca canlıya alınıp 31. dosya çalıştırılacak. Sonra yem satışı / üye carisi, duyuru, süt kalitesi, kooperatif çalışanları; ödeme en son.
+- **8b.** **Kooperatif paneli (Bölüm 43):** 1. aşama Sürüm 3.75'te yapıldı (30. dosya 11 Aralık 2026'da canlı veritabanında çalıştırıldı). Başlangıç rehberi (3.76), aylık hesap ve 2. aşama – çiftçinin davet koduyla bağlanması, kooperatif sütünün karneye aktarılması (3.77) ayrı dalda (gelistirme/gece) hazır; işletme sahibi onaylayınca canlıya alınıp 31. dosya çalıştırılacak. Sonraki adımlar ve sırası Bölüm 43.5'te (Sürüm 3.78: 4.2 belgesindeki entegrasyon fikirleri karar olarak işlendi); ödeme en son.
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -3622,9 +3624,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.77 KAPSAM KORUMA KURALI
+# SÜRÜM 3.78 KAPSAM KORUMA KURALI
 
-Sürüm 3.77, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.77 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.78, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.78 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
@@ -3666,8 +3668,166 @@ Sürüm 3.77, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.77 düzeltme ve ta
 >
 > **Sürüm 3.77 – uygulamada yapılan (ayrı dalda: gelistirme/gece; işletme sahibi onaylayınca canlıya alınacak):** **Kooperatif 2. aşama ve aylık hesap** (işletme sahibi "sabaha kadar geliştir, şimdiki hali dursun, yenilikleri ayrı yap" dedi; hepsi ayrı dalda). **(1) Aylık hesap** sekmesi: ay seçimi (son 12 ay), o ayın süt fiyatı (₺/kg, kooperatif başına aylık saklanır), her üyenin gün sayısı, toplam kg, günlük ortalama ve tutarı; toplam satırı; **Excel'e indir** ve **Yazdır** (yazdırırken menüler gizlenir, başlıkta kooperatif ve ay). Kesinti, yem ve avans bu listede düşülmez. **(2) Çiftçinin davet koduyla bağlanması:** çiftlik sahibi Ayarlar \> **Kooperatifim**'e kodu yazar (küçük harf, boşluk veya tire fark etmez); bağlantıyı kaldırabilir; personel bağlanamaz; bir kullanıcı bir saatte en çok 10 yanlış kod deneyebilir (kod tahminine karşı). **(3) Kooperatifin kaydettiği süt** (Süt sayfası): kooperatifin çiftlik için girdiği son günler, her günün karnede olup olmadığı; **"Eksik N günü karneye aktar"** eksik günleri kooperatifin kilosu ve o ayın kooperatif fiyatıyla (yoksa fiyat listesindeki süt fiyatıyla) süt teslimatı olarak ekler. Çiftçinin kendi teslimat girdiği gün atlanır, böylece çift kayıt olmaz; kendiliğinden yazılmaz, çiftçi onaylar. Kooperatif çiftçinin hiçbir kaydını göremez. **(4)** Üye ayrıntısında bu ay / geçen ay toplamı ve günlük ortalaması, son 30 gün grafiği; Süt alımında "Yalnız sütü girilmeyenleri göster" süzgeci; telefonda 4 sekme ikonlu eşit düzen. Yeni veritabanı dosyası **20261231000002_kooperatif_2.sql** (kooperatif_fiyatlari; kooperatif_baglan, kooperatif_ayril, ciftci_kooperatiflerim, ciftci_kooperatif_sut). Dosya çalıştırılmadan önyüz çalışır: fiyat yalnız o cihazda saklanır (uyarı çıkar), Kooperatifim'de "yakında" yazar. Testler: supabase/tests/kooperatif_2_testleri.sql (11 güvenlik testi), tests/e2e/koopbag.js (7), kooperatif.js (14).
 
+## 43.5 Çiftlik–kooperatif entegrasyon kuralları (Sürüm 3.78 – karar ve plan)
+
+Kaynak: işletme sahibinin 12 Aralık 2026'da paylaştığı, başka bir sohbette hazırlanan "Büyükbaş Çiftlik Yönetim Platformu – Nihai Geliştirme Promptu Sürüm 4.2" belgesi. İşletme sahibi ana hedefin bu belge (Agrovia promptu) olduğunu söyledi; 4.2'deki kooperatif–çiftlik fikirleri buraya bizim kesinleşmiş kararlarımızla uyumlu hâle getirilerek alındı. 4.2'nin kodu, veri yapısı ve önizlemesi referans değildir; mimari bu belgedeki gibidir (Supabase, RLS, farms / kooperatifler tabloları). Aşağıdakiler gereksinimdir; yapılanlar ilgili maddenin sonuna "Sürüm X – uygulamada yapılan" kutusuyla işlenir.
+
+> **Kesinleşen kararlar (12 Aralık 2026, işletme sahibi onayıyla):** **(1) Giriş e-posta ve şifreyle kalır** (personel kullanıcı adı + şifre, Bölüm 39.2). 4.2'deki "yalnız telefon + SMS kodu" ilerideki ek seçenektir; SMS ücretlidir ve bir SMS sağlayıcısıyla anlaşma, gönderen adı kaydı gerektirir. **(2) Bağlı modda satılan sütü kooperatif girer;** çiftçi aynı sütü ikinci kez girmez, kendi tarafını (buzağı, harici, dökülen, ilaçlı ayrı tutulan) girer. Bağımsız mod (kooperatifi uygulamayı kullanmayan çiftçi) olduğu gibi kalır. **(3) Süt birimi kilogramdır** (çiftlik teslimatı ve kooperatif paneli zaten kg); 4.2'deki litre ifadeleri bizde kg olarak uygulanır. **(4) Kooperatif bir kaydı sessizce silemez veya değiştiremez;** düzeltme iptal kaydı + yeni kayıtla yapılır.
+
+**43.5.1 Kayıt sahipliği ve itiraz**
+
+- Kural: her kaydı onu giren taraf düzeltir; karşı taraf görür, onaylar veya itiraz eder. Kimse kaydı sessizce değiştiremez veya silemez. Düzeltme iptal kaydı ve yeni kayıtla yapılır; eski kayıt kimin, ne zaman, neden değiştirdiğiyle üstü çizili görünür kalır ve karşı tarafa bildirim gider.
+
+| **Kayıt**                                                    | **Sahibi (girer, düzeltir)** | **Karşı taraf**                                          |
+|--------------------------------------------------------------|------------------------------|----------------------------------------------------------|
+| Süt alımı (bağlı çiftlik)                                    | Kooperatif                   | Çiftçi görür, itiraz eder                                |
+| Yem satışı (bağlı çiftlik)                                   | Kooperatif                   | Çiftçi "Teslim aldım" / "Sorun var" der                  |
+| Kesinti, ödeme, tahsilat, hakediş                            | Kooperatif                   | Çiftçi görür, itiraz eder                                |
+| Süt ve yem fiyatları (bağlı çiftlik)                         | Kooperatif                   | Çiftçi görür, değiştiremez                               |
+| Buzağıya verilen, harici, dökülen, ilaçlı ayrı tutulan süt   | Çiftçi                       | Kooperatif yalnız "ayrı tutulan süt var" uyarısını görür |
+| Hayvan, üreme, sağlık, rasyon, iç gelir-gider, diğer cariler | Çiftçi                       | Kooperatif hiçbir rolde göremez (RLS ile, testli)        |
+
+- **İtiraz:** çiftçi kooperatif kaydına dokunur, gerekçe seçer (süt: miktar yanlış, fiyat yanlış, bu kayıt bana ait değil, diğer; yem: eksik teslim, yanlış yem, hasarlı çuval, diğer), isteğe bağlı not yazar ve gönderir. Kooperatif panelinde açık itirazlar kırmızı kart olarak listelenir; yetkili **"Kayıt doğru"** veya **"Kaydı iptal et"** der (gerekirse doğru kaydı yeniden girer). Sonuç çiftçiye bildirilir, denetim kaydına alınır; iptal edilen kayıt üstü çizili görünür ve hesaplardan düşer.
+
+- Çiftçi kooperatif kaydına kendi işi için not veya fiş fotoğrafı ekleyebilir; bu not kooperatifin kaydını değiştirmez.
+
+- **Şimdiki durumdan farkı (yapılacak):** Sürüm 3.75 Süt alımı çizelgesinde kutu boşaltılıp kaydedilince o günün kaydı siliniyor ve rakam değiştirilince üzerine yazılıyor. Bir çiftçi o üyeye bağlı değilken bu davranış kalabilir; üye bir çiftliğe bağlandıktan sonra silme ve değiştirme iptal kaydı + yeni kayıt olarak yapılmalı, eski değer ve değiştiren kişi saklanmalıdır.
+
+**43.5.2 Çiftliğin kooperatife bağlanması**
+
+- **Davet (ana yol):** kooperatif üye kaydına çiftçinin e-postasını (ileride telefonunu) yazar. O adresle kayıtlı bir Agrovia hesabı varsa çiftçinin panelinde büyük iki düğmeli kart çıkar: "X Kooperatifi sizi üye olarak eklemek istiyor: **Onayla** / Şimdi değil". Hesap yoksa çiftçi o adresle ilk girişte daveti görür.
+
+- **Kod (yedek yol):** bugünkü davet kodu (Sürüm 3.75–3.77) korunur; ileride 7 gün geçerli ve tek kullanımlık olur, ekranda QR olarak da gösterilir, kooperatif yeni kod üretebilir. Yanlış veya süresi dolmuş kodda açık hata; yanlış deneme sınırı (saatte 10) sürer.
+
+- **Çiftçinin onayı her zaman şarttır;** kooperatif hiçbir çiftliği kendiliğinden bağlayamaz.
+
+- **Bir çiftlik süt için aynı anda yalnız bir kooperatife bağlı olabilir;** yem için ayrı bir kooperatife bağlanabilir. (Şimdiki durum: sınır yok; eklenecek. Bağlantı süt, yem veya ikisi için seçilir.)
+
+- **Uygulamasız üye:** kooperatif uygulamayı kullanmayan üyenin kaydını tutar; listede "Uygulamayı kullanmıyor / Davet bekleniyor / Kod bekleniyor / Bağlı" durumu görünür. Üye sonradan bağlanırsa geçmiş kayıtları da görür.
+
+- **Ayrılma:** çiftçi Ayarlar \> Kooperatifim'den bağlantıyı koparabilir (Sürüm 3.77'de var). Ayrılınca kooperatif o çiftlik adına yeni kayıt giremez; geçmiş kayıtlar iki tarafta okunur kalır; çiftliğin kendi verisi çiftçide kalır.
+
+- Kooperatif aynı telefon, e-posta veya aynı adla ikinci üye açarken "Bu üye zaten kayıtlı olabilir" uyarısı gösterilir.
+
+**43.5.3 Kurulum sihirbazında iki soru**
+
+- **"Sütünüzü nereye veriyorsunuz?" (tek seçim):** Kooperatife – kooperatifim Agrovia kullanıyor (bekleyen davet varsa Onayla, yoksa kod penceresi; bağlanınca bağlı süt modu açılır) / Kooperatife – kooperatifim Agrovia kullanmıyor (bugünkü bağımsız mod: teslimat ve fiyatı çiftçi girer) / Başka alıcıya veya kendim satıyorum ("Süt alıcım" carisi).
+
+- **"Yeminizi nereden alıyorsunuz?" (birden fazla seçim):** Kooperatiften (Agrovia kullanıyor; aynı kooperatife bağlıysa kod tekrar sorulmaz) / Kooperatiften (kullanmıyor) / Bayi veya tedarikçiden / Kendi ürettiğim yem (silaj, saman, yonca; fiyatsız). İki "Kooperatiften" seçeneği birlikte seçilemez.
+
+- İki soru da sonradan Ayarlar'dan değiştirilebilir (kooperatife sonradan bağlanma veya ayrılma). Mevcut çiftliklere ilk girişte bir kez sorulabilir; "Şimdi değil" ile geçilir.
+
+**43.5.4 Bağlı modda çiftçinin Süt sayfası**
+
+- **Kooperatife verilen süt** kooperatifin girdiği alımlardan gelir; "Kooperatif ölçümü" etiketiyle salt okunur görünür (tarih, sağım varsa sabah/akşam, kg, fiyat, tutar). Karne ve "Satılan süt" grafikleri bağlı modda bu kayıtlardan beslenir; çiftçi teslimat girmez.
+
+- **Çiftçinin girdiği alanlar:** buzağıya verilen süt (sütten kesilmemiş buzağı varsa görünür; buzağı sayısı × günlük miktar ile ön dolu gelir), harici tüketim, dökülen/bozulan süt, ilaç bekleme nedeniyle ayrı tutulan süt.
+
+- **Toplam üretim** = kooperatif ölçümü + buzağıya verilen + harici + dökülen + ilaçlı ayrı tutulan; uygulama hesaplar.
+
+- **İsteğe bağlı karşılaştırma:** çiftçi kendi tank ölçümünü veya hayvan bazlı ölçümünü de girebilir; kooperatif ölçümüyle fark gösterilir, 5 kg'dan büyük fark vurgulanır ve ilgili alıma itiraz düğmesi çıkar.
+
+- **Geçiş:** Sürüm 3.77'deki "Eksik N günü karneye aktar" düğmesi bağlı mod gelene kadar ara çözümdür; bağlı mod açıldığında kooperatif sütü karneye kendiliğinden ve tek kez yansır, aktarma gerekmez. Bağlı moda geçişte daha önce elle girilmiş veya aktarılmış teslimatlarla çift sayım olmamalıdır (aynı gün için çiftçinin girdiği teslimat korunur ya da çiftçiye hangisinin kalacağı sorulur).
+
+**43.5.5 Bağlı modda Kooperatif karnesi ve cari**
+
+- Kooperatifle olan cariyi kooperatif yönetir; çiftçi değiştiremez. Bölüm 10 ve 35'teki elle giriş, açılış bakiyesi ve mutabakat ekranları bağlı modda gizlenir (bağımsız modda aynen kalır).
+
+- Üstte güncel bakiye ("Kooperatiften alacaklısınız / Kooperatife borçlusunuz"), devreden tutar, dönemin süt tutarı, yem borcu ve kesintiler. Hareket listesinde "Kooperatif girdi" etiketi ve durum rozeti: Onay bekliyor, Teslim alındı, İtiraz edildi, İptal edildi, Kayıt doğru bulundu.
+
+- Kooperatifin fiyatları (süt kg, yem torba) salt okunur kartta; dönem sonunda gönderilen hakediş pusulası bu ekranda ve bildirimlerde; ekstre Excel ve CSV olarak indirilebilir.
+
+- Çiftliğin diğer karşı tarafları (bayi, süt alıcısı, hayvan alıcısı/satıcısı, veteriner, komşu) ayrı cari kartlarda tutulur; üstte toplam alacak, toplam borç ve net durum özeti; her kartta "Kooperatif yönetir / Siz yönetirsiniz" etiketi. Veresiye işlem cari açar, peşin işlem yalnız gelir-gider kaydı oluşturur.
+
+**43.5.6 İlaçlı süt uyarısı**
+
+- Çiftçi bir gün için "ilaçlı, ayrı tutulan süt" girdiyse kooperatif panelinde (ileride süt kabul personelinin ekranında) o üye için yalnız "Bu üyenin bugün ayrı tuttuğu süt var – o sütü almayın" uyarısı görünür. Hayvan, ilaç veya hastalık bilgisi gitmez.
+
+- Agrovia hangi ineğin süt bekleme süresinde olduğunu zaten bildiği için (Bölüm 9.3, 12.3) uyarı çiftçiye öneri olarak gelir: "Bugün 2 ineğiniz ilaç beklemesinde. Kooperatife 'ayrı tutulan süt var' bilgisi gönderilsin mi?" Çiftçi onaylamadan hiçbir bilgi gitmez.
+
+**43.5.7 Fiyatlar**
+
+- Süt kg fiyatı ve her yem türünün torba fiyatı geçerlilik tarihiyle girilir (bugünden / ileri bir tarihten). Yeni fiyat yalnız o tarihten sonraki kayıtlarda kullanılır; geçmiş alım ve satışların tutarı değişmez. Geçmiş fiyat düzeltmesi yalnız yetkili tarafından, gerekçe ve denetim kaydıyla.
+
+- Değişiklik bağlı üyelere bildirim olarak gider: "X Kooperatifi süt fiyatını 15 Aralık'tan itibaren 20,00 ₺'den 21,00 ₺'ye güncelledi." Fiyat geçmişi listelenir.
+
+- Şimdiki durum: Sürüm 3.77 Aylık hesap'ta fiyat ay başına tek değerdir; geçerlilik tarihli fiyata geçişte mevcut aylık fiyatlar o ayın 1'inden geçerli fiyat olarak taşınır.
+
+- Kalite primi/kesintisi (yağ, protein, somatik hücre, bakteri) sonraki aşamadadır.
+
+**43.5.8 Yem satışı ve teslim onayı**
+
+- Kooperatif yem satışını girer: üye, yem türü (güncel torba fiyatıyla), miktar (torba; kg karşılığı), ödeme (cariye / peşin), teslim şekli (depodan / araçla), not. Tutar satış girildiği anda üyenin carisine borç yazılır.
+
+- Çiftçinin panelinde ve Yem sayfasında "Yem teslimi onay bekliyor" kartı: yem, miktar, tutar, **Teslim aldım / Sorun var.** Yem stoğa çiftçi "Teslim aldım" deyince eklenir ve yem gideri tek kaynaktan oluşur. "Sorun var" itiraz akışını başlatır; kooperatif kaydı iptal ederse borç geri alınır. 3 gün onaylanmayan teslimat için hatırlatma.
+
+- Bağlı kooperatif çiftçinin Yem alımı ekranındaki tedarikçi listesinde görünür ama seçilemez: "Kooperatiften aldığınız yemi kooperatif girer; size onay için gelir."
+
+- Kooperatif tarafında depo stoğu: yem türleri, mevcut miktar (torba • kg), fabrikadan alış, satış, fire, düzeltme, kritik stok uyarısı.
+
+**43.5.9 Üye carisi, kesinti ve hakediş**
+
+- Her üyenin carisi: süt alımları (+), yem satışları (−), kesintiler (−), üyeye ödemeler (−), üyeden tahsilat (+); devreden tutar ve formül her satırıyla görünür.
+
+- Kesinti türlerini kooperatif tanımlar (aidat, stopaj, diğer); dönemlik veya tek seferlik.
+
+- **Hakediş dönemi** kooperatif kurulumunda seçilir: ayda bir (ödeme günü 10, 15 veya ay sonu), 15 günde bir, haftada bir. Dönem sonunda her üye için pusula: süt tutarı − yem borcu (hakedişten düşülecekse) − kesintiler = ödenecek tutar. Yetkili (ileride muhasebe rolü) kontrol edip onaylar; onaylanan pusula üyenin uygulamasına düşer. Ekranda örnekli "Hakediş nedir?" açıklaması.
+
+- Onaylanan pusulalardan toplu ödeme listesi (Excel); "Ödendi" kaydı üyenin carisini ve pusulasını günceller. Banka toplu ödeme dosyası sonraki aşamadadır. Sürüm 3.77 Aylık hesap bu hakedişin ilk adımıdır (yalnız süt tutarı).
+
+**43.5.10 Kooperatif çalışanları ve saha**
+
+| **Rol**                    | **Yetki**                                                                                                                                |
+|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Yönetici (bugünkü yetkili) | Tüm kooperatif verisi, fiyatlar, üye ve çalışan yönetimi, ayarlar                                                                        |
+| Süt toplama / kabul        | Yalnız süt alımı kaydı; fiyat değiştiremez, cari ve tutar göremez; kaydını değiştiremez (düzeltmeyi yönetici iptal + yeni kayıtla yapar) |
+| Depo                       | Yem satışı, teslimat ve depo stoğu; süt ve cari göremez                                                                                  |
+| Muhasebe                   | Cari, kesinti, hakediş, ödeme listesi; üye banka bilgisini yalnız bu rol görür                                                           |
+
+- Çalışan hesapları çiftlik personeli gibi kullanıcı adı + şifreyle açılır (Bölüm 39.2); erişim kapatılınca girdiği kayıtlar ve adı geçmişte kalır.
+
+- **Saha uygulaması (araçla köy köy toplama):** "Toplamaya başla / bitir" vardiyası; güzergâh sırasıyla durak listesi (beklenen kg = son 7 gün ortalaması, sıradaki durak vurgulu); süt alımı formu (üye, sabah/akşam, kg, antibiyotik hızlı testi Negatif/Pozitif, isteğe bağlı sıcaklık, not); test pozitifse kayıt "Reddedildi" olur, tanka alınmaz, ödenmez, üyeye ve yöneticiye bildirim gider; vardiya özeti.
+
+- **Konum:** yalnız kayıt anında ve vardiya açıkken alınır (canlı takip yok); çiftçi çiftlik konumunu isteğe bağlı paylaşırsa, ondan belirlenen mesafeden (varsayılan 1 km) uzakta yapılan kayıt "uzak kayıt" olarak işaretlenir. Konum kayıtlarını yalnız yönetici görür; 90 gün sonra otomatik silinir. Personel ekranında konumun paylaşıldığı sürekli görünür, ilk girişte aydınlatma ve onay. Canlı araç takibi sonraki aşamadadır.
+
+- **İnternetsiz kayıt:** kayıtlar telefonda kuyruğa alınır ("X kayıt gönderilmeyi bekliyor"), bağlantı gelince gönderilir; benzersiz işlem anahtarıyla çift kayıt engellenir; bekleyen kayıt varken vardiya kapatılamaz.
+
+- **Toplama merkezi modu:** üyeler sütü merkeze getiriyorsa tek ekranlı kantar akışı (üye ara, kg, test, kaydet); güzergâh ve konum kullanılmaz. Bugünkü Süt alımı çizelgesi (Sürüm 3.75) masa başı toplu giriş olarak kalır.
+
+- **Tank ve sevkiyat farkı:** yönetici günlük tank ölçümünü ve/veya alıcıya (fabrika, üst birlik) sevk edilen miktarı girer; üyelerden toplanan (reddedilenler hariç) ile fark kg ve % olarak gösterilir; varsayılan %1'i geçerse uyarı.
+
+**43.5.11 Kooperatif kurulumu, uyarılar ve raporlar**
+
+- **Kooperatif kurulum sihirbazı** (platform yöneticisi kooperatifi açtıktan sonra ilk girişte; sonradan Ayarlar'dan değişir): kooperatif bilgileri ve yaklaşık üye sayısı; süt nasıl toplanıyor (araç / merkez / ikisi); süt kime veriliyor ve tank–sevkiyat farkı izlensin mi; hakediş dönemi; yem satışı var mı ve yem borcu hakedişten düşülsün mü; özet ve açılacak ekranlar. Başlangıç rehberi (Sürüm 3.76) sihirbazdan sonra önerilir.
+
+- **Özet uyarıları:** sütü son 7 günde belirgin düşen üye (ör. %20), uzak kayıt, reddedilen süt, atlanan durak, gönderilmeyi bekleyen kayıt, tank/sevkiyat farkı, borcu yüksek üye, kritik yem stoğu, açık itirazlar, onay bekleyen yem teslimatı, fiyatı girilmemiş ay.
+
+- **Raporlar:** güzergâh, çalışan ve üye bazında günlük/aylık/yıllık süt; reddedilen süt; tank/sevkiyat farkı geçmişi; yem satışları ve depo; üye ekstreleri, hakediş dönemleri, ödeme listeleri; Excel ve CSV (Türkçe karakter, tarih, sayı biçimleri doğru). Çalışan özeti ve haritada kayıt noktaları (OpenStreetMap tabanlı) saha uygulamasıyla birlikte gelir.
+
+**43.5.12 Bildirimler ve KVKK**
+
+- Bağlı çiftçiye bildirim: davet, fiyat değişikliği, reddedilen süt, yem teslim onayı ve hatırlatması, itiraz sonucu, hakediş pusulası. Önce uygulama içi bildirim; telefona bildirim (web push / mobil) geldiğinde oradan da (Bölüm 41.3 madde 6e).
+
+- Kooperatifin kendi aydınlatma metni; çiftçinin bağlanırken "Kooperatif yalnız süt, yem ve hesap kayıtlarınızı görür; hayvan, sağlık ve diğer kayıtlarınızı göremez" açıklamasını onaylaması; çalışanlar için konum aydınlatması ve onayı. Kooperatifin metinleri kendi hukukçusuyla netleştirmesi gerektiği panelde not olarak yazılır.
+
+**43.5.13 Uygulama sırası**
+
+- **1.** **Güven temeli:** bağlı üyede süt kaydının sessizce silinmesi/değiştirilmesi yerine iptal + yeni kayıt ve denetim izi; çiftçinin itirazı ve kooperatifin "Kayıt doğru / Kaydı iptal et" sonucu; süt için tek kooperatif sınırı.
+
+- **2.** **Bağlı süt modu:** kurulum/Ayarlar soruları, kooperatif ölçümünün salt okunur ve tek kez karneye yansıması, çiftçinin buzağı/harici/dökülen/ilaçlı alanları, toplam üretim, isteğe bağlı tank karşılaştırması; ilaçlı süt uyarısı.
+
+- **3.** **Fiyat ve karne:** geçerlilik tarihli fiyat ve fiyat bildirimi; bağlı modda kooperatifin yönettiği karne; davetin çiftçi panelinde Onayla kartı olarak gelmesi; kodun süreli/tek kullanımlık olması.
+
+- **4.** **Para:** yem satışı ve teslim onayı, depo stoğu; kesinti türleri, hakediş pusulası, ödeme listesi; kooperatif kurulum sihirbazı.
+
+- **5.** **Saha:** kooperatif çalışanları ve rolleri, saha uygulaması (vardiya, durak, antibiyotik testi ve red, konum, internetsiz kuyruk), toplama merkezi modu, tank/sevkiyat farkı, çalışan özeti ve harita.
+
+- **6.** **Sonra:** süt kalitesi primi/kesintisi, duyurular, telefonla (SMS) giriş seçeneği, canlı araç takibi, banka toplu ödeme dosyası, kooperatif paketi ve ödeme (en son).
+
+- Her adım ayrı veritabanı dosyası, RLS testleri ("kooperatif çiftliğin hayvan/sağlık/gider verisini göremez" testi her adımda yeniden çalışır), birim ve tarayıcı testleriyle gelir; önyüz dosya çalıştırılmadan da eskisi gibi çalışır.
+
 # ÜRÜNÜN BAŞARI TANIMI
 
-Bu proje başarılı sayılabilmesi için yalnızca güzel görünen ekranlar üretmemelidir. İlk işletmede üç kullanıcının aynı verileri güvenle kullanabildiği; süt, kooperatif, finans, hayvan, üreme, sağlık ve yem kayıtlarının birbirine doğru bağlandığı; hesaplamaların denetlenebildiği ve verilerin kalıcı olduğu çalışan bir sistem ortaya çıkmalıdır.
+Bu proje başarılı sayılabilmesi için yalnızca güzel görünen ekranlar üretmemelidir. İlk işletmede üç kullanıcının ve pilot kooperatifte yetkili, çalışan ve bağlı üyelerin aynı verileri güvenle kullanabildiği; kooperatifin girdiği kaydın çiftçiye tek kez ve doğru yansıdığı, kooperatifin çiftliğin hayvan, sağlık ve gider verisini göremediği; süt, kooperatif, finans, hayvan, üreme, sağlık ve yem kayıtlarının birbirine doğru bağlandığı; hesaplamaların denetlenebildiği ve verilerin kalıcı olduğu çalışan bir sistem ortaya çıkmalıdır.
 
 İlk sürümün odağı: 20 hayvanlık gerçek işletmede günlük kullanıma hazır, sade ve güvenilir bir ürün. Uzun vadeli hedef: farklı çiftliklerin kendi verileriyle kullanabileceği, abonelikle sunulan ticari hayvancılık yönetim platformu.
