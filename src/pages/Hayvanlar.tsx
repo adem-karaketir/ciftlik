@@ -4,7 +4,7 @@ import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, P
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
-import { CikisFormu, FotoDugmesi, HayvanFormu, OLAY_AD, TedaviFormu, UremeFormu } from './HayvanFormlar';
+import { CikisFormu, FotoDugmesi, HayvanFormu, HayvanSilAlani, OLAY_AD, TedaviFormu, UremeFormu } from './HayvanFormlar';
 import { useEffect as useE } from 'react';
 import type { UremeOlayTuru } from '../domain/types';
 import { useVeri } from '../data/VeriContext';
@@ -204,13 +204,15 @@ export function HayvanDetay() {
       </div>
       </div>
 
-      {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} silindi={() => nav('/hayvanlar', { replace: true })} />}
+      {veri.isletme.rol !== 'personel' && <div className="hayvan-sil-alt"><HayvanSilAlani a={a} silindi={() => nav('/hayvanlar', { replace: true })} /></div>}
+
+      {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} />}
       {(acik === 'ureme' || (acik && typeof acik === 'object' && 'olay' in acik)) && <UremeFormu a={a} olay0={acik && typeof acik === 'object' && 'olay' in acik ? acik.olay : undefined}
         kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} dogumAc={() => setAcik('dogum')} />}
       {acik === 'dogum' && <DogumFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'tedavi' && <TedaviFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'tartim' && <TartimFormu ids={[a.id]} kapat={() => setAcik(null)} />}
-      {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} silindi={() => nav('/hayvanlar', { replace: true })} />}
+      {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} />}
       {acik && typeof acik === 'object' && 'buzagiDob' in acik && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}
         kapat={() => setAcik(null)} tamam={(yid) => nav('/hayvanlar/' + yid)} />}
       {acik === 'geri' && <GeriAl onay={async () => { const e = await y.hayvanGeriAl(a.id); if (e) return e; toast(`${a.isim || a.kupe} tekrar aktif`); setAcik(null); return null; }} kapat={() => setAcik(null)} />}

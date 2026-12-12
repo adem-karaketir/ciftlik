@@ -320,7 +320,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     },
 
     /**
-     * Sürüm 3.84: yanlış/çift girilmiş hayvanı kalıcı siler (yalnız işletme sahibi; veritabanı kuralı da böyle).
+     * Sürüm 3.84: yanlış/çift girilmiş hayvanı kalıcı siler (3.86'dan beri işletme sahibi ve yönetici; veritabanı dosyası 33).
      * Süt, üreme, tedavi, aşı, tartım kayıtları da silinir; gelir-gider satırları kalır (hayvan bağı kalkar).
      * Başka hayvanın annesi olarak kayıtlıysa silinmez. Satılan/ölen hayvan için "Çıkış" kullanılır.
      */
@@ -336,7 +336,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         await sb.from('tasks').update({ animal_id: null }).eq('animal_id', id);
         const r = await sb.from('animals').delete().eq('id', id).select('id');
         if (r.error) return r.error.code === '23503' ? 'Bu hayvana bağlı başka kayıtlar olduğu için silinemedi. Satıldı/öldüyse "Çıkış" kullanın.' : hataMesaji(r.error);
-        if (!r.data?.length) return 'Hayvanı yalnız işletme sahibi silebilir.';
+        if (!r.data?.length) return veri.isletme.rol === 'yonetici' ? 'Silme yetkiniz henüz açılmadı: işletme sahibinin 33. veritabanı dosyasını (hayvan silme) çalıştırması gerekiyor.' : 'Bu hayvanı silme yetkiniz yok.';
         if (a?.fotoYolu) await sb.storage.from('hayvan-foto').remove([a.fotoYolu]);
         await tazele();
         return null;
