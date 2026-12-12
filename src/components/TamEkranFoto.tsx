@@ -6,12 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize2, X } from 'lucide-react';
 
-export function BuyutulebilirFoto({ src, alt, className, imgClass }: { src: string; alt: string; className?: string; imgClass?: string }) {
+/** sigdir: fotoğraf kırpılmadan bütün gösterilir; boş kalan kenarları fotoğrafın bulanık kopyası doldurur (Sürüm 3.83). */
+export function BuyutulebilirFoto({ src, alt, className, imgClass, sigdir }: { src: string; alt: string; className?: string; imgClass?: string; sigdir?: boolean }) {
   const [acik, setAcik] = useState(false);
   const dugme = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <button ref={dugme} type="button" className={`foto-buyut${className ? ' ' + className : ''}`} onClick={() => setAcik(true)} aria-label={`${alt} – tam ekran aç`}>
+      <button ref={dugme} type="button" className={`foto-buyut${sigdir ? ' foto-sigdir' : ''}${className ? ' ' + className : ''}`} onClick={() => setAcik(true)} aria-label={`${alt} – tam ekran aç`}>
+        {sigdir && <span className="foto-bulanik" aria-hidden style={{ backgroundImage: `url("${src}")` }} />}
         <img src={src} alt={alt} className={imgClass} />
         <span className="foto-buyut-ikon" aria-hidden><Maximize2 /></span>
       </button>

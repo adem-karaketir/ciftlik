@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 3.82 • 12 Aralık 2026
+Sürüm 3.83 • 12 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 3.82'de değişenler (özet)
+## Sürüm 3 – 3.83'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -205,6 +205,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 3.74:** "İyi günler"in sağında küçük kooperatif kutusu (tam tutar, alacaklı/borçlu); alttaki üçüncü kutu Hayvan sayısı.
 
 - **Sürüm 3.75:** Kooperatif paneli (yeni Bölüm 43): kooperatif e-postasıyla girişte doğrudan panel; Özet, günlük Süt alımı çizelgesi, Üyeler (Excel'den yapıştırma, davet kodu); Yönetim \> Kooperatifler. Yeni dosya 20261231000001_kooperatif.sql.
+
+- **Sürüm 3.83:** Hayvan sayfasındaki fotoğraf artık kırpılmadan bütün görünüyor (kenarları fotoğrafın bulanık kopyasıyla dolduruluyor), telefonda daha yüksek; fotoğraf değiştir/kaldır düğmeleri küçük yuvarlak simgeler oldu, fotoğrafı kapatmıyor.
 
 - **Sürüm 3.82:** Küpeyi fotoğrafla okuma iyileştirildi: fotoğrafta sarı küpe bulunup kırpılıyor, satırlar ayrılıyor (barkod atlanıyor), eğiklik düzeltiliyor, dar rakamlar yatayda genişletilerek okunuyor; işletme sahibinin gönderdiği gerçek küpe fotoğrafı artık doğru okunuyor (TR50 0000773273). İl kodu okunamazsa numara yazılır, il kodu için uyarı çıkar.
 
@@ -932,6 +934,8 @@ Her hayvanın benzersiz bir dijital kartı olmalıdır.
 - Tüm geçmiş kayıtları tarih sırasıyla görüntülensin; yaklaşan planlı işlem (gebelik kontrolü, doğum, aşı) en üstte ayrıca vurgulansın.
 
 > **Sürüm 3.80 – uygulamada yapılan (canlı sitede çalışıyor):** **Fotoğrafa dokununca tam ekran** (işletme sahibinin isteği: "fotoğrafa da üzerine tıklayınca tam ekran görebilsin"). Hayvan sayfasındaki fotoğrafın sol üstünde büyütme simgesi vardır; fotoğrafa dokununca siyah zemin üzerinde ekranın tamamında açılır. Kapatma: sağ üstteki ✕, fotoğrafın dışına dokunma veya Esc. Açıkken sayfa kaymaz, telefonda iki parmakla yakınlaştırılabilir. Görevlerde iş bitince çekilen fotoğraf da (önceden yeni sekmede açılıyordu) aynı şekilde tam ekran açılır. Test: tests/e2e/kupetam.js.
+>
+> **Sürüm 3.83 – uygulamada yapılan (canlı sitede çalışıyor):** **Hayvan sayfasındaki fotoğrafın görünümü düzeltildi** (işletme sahibi: "tam iyi durmuyor, fotoğrafa bir ayar çeksene"). Önceden fotoğraf kutuya sığdırılmak için kırpılıyordu (yakın çekimde yalnız göz ve bir kısım baş görünüyordu) ve büyük "Fotoğrafı değiştir" düğmesi fotoğrafın önemli kısmını kapatıyordu. Şimdi: **fotoğraf kırpılmadan bütün görünür**; boş kalan kenarları aynı fotoğrafın bulanık, hafif koyulaştırılmış kopyası doldurur. Telefonda fotoğraf kutusu daha yüksektir (4:3; önceden 16:9). "Fotoğrafı değiştir / Fotoğraf ekle" ve "Fotoğrafı kaldır" düğmeleri sağ altta **küçük yuvarlak simgelere** dönüştü (kamera, çöp kutusu); ne yaptıkları ekran okuyucuya ve üzerine gelince yazıyla söylenir. Tam ekran açma aynen çalışır. Test: tests/e2e/kupetam.js (fotoğrafın kırpılmadığı ve düğmenin küçük simge olduğu kontrol edilir).
 
 - Anne ve baba adlarına dokununca onların kartı açılsın; "Soy ağacında göster" butonu olsun.
 
@@ -3241,7 +3245,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 3.82 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 3.83 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 7 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3644,9 +3648,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 3.82 KAPSAM KORUMA KURALI
+# SÜRÜM 3.83 KAPSAM KORUMA KURALI
 
-Sürüm 3.82, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.82 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 3.83, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–3.83 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

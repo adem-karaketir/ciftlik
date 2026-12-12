@@ -41,7 +41,10 @@ await t('Eski biçimli kayıtlı küpe (TR34 0001) düzenlemede olduğu gibi aç
   await p.getByRole('button',{name:'Düzenle'}).first().click();const k=d.getByLabel('Küpe no');if(await k.inputValue()!=='TR34 0001')throw new Error(await k.inputValue());
   await d.getByLabel('İsim (isteğe bağlı)').fill('Sarıkız 2');await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Hayvan bilgileri güncellendi').waitFor()});
 await t('Hayvan fotoğrafına dokununca tam ekran açılır; Esc, ✕ ve dışına dokunma kapatır',async()=>{await go('/hayvanlar/2');
-  const f=p.getByRole('button',{name:/fotoğrafı – tam ekran aç/});await f.click();const te=p.locator('.tam-ekran');await te.waitFor();
+  const f=p.getByRole('button',{name:/fotoğrafı – tam ekran aç/});
+  if(await f.locator('img').evaluate(i=>getComputedStyle(i).objectFit)!=='contain'||!(await f.locator('.foto-bulanik').count()))throw new Error('fotoğraf kırpılıyor');
+  const fd=p.locator('.hd-foto label.foto-simge');if((await fd.getAttribute('title'))!=='Fotoğraf ekle'||(await fd.boundingBox()).width>50)throw new Error('foto düğmesi küçük simge değil');
+  await f.click();const te=p.locator('.tam-ekran');await te.waitFor();
   if(await te.getAttribute('aria-modal')!=='true')throw new Error('modal');const bx=await te.locator('img').boundingBox();if(bx.width<350)throw new Error('küçük '+bx.width);
   if(S)await p.screenshot({path:S+'/foto-tam.png'});
   await p.keyboard.press('Escape');await te.waitFor({state:'detached'});if(!p.url().includes('/hayvanlar/2'))throw new Error('sayfa değişti');

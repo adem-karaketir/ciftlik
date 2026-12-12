@@ -129,11 +129,11 @@ export function HayvanDetay() {
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</h1>
         <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button></div>
       <div className="hd-ust">
-      <div className="hero-photo hd-foto"><BuyutulebilirFoto src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} />
+      <div className="hero-photo hd-foto"><BuyutulebilirFoto sigdir src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} />
         <div className="foto-dugmeler">
-          <FotoDugmesi sinif="btn sm foto-btn" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
+          <FotoDugmesi yalnizSimge sinif="btn sm foto-btn foto-simge" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
             sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />
-          {a.fotoYolu && !fotoIs && <button className="btn sm foto-btn" aria-label="Fotoğrafı kaldır"
+          {a.fotoYolu && !fotoIs && <button className="btn sm foto-btn foto-simge" aria-label="Fotoğrafı kaldır" title="Fotoğrafı kaldır"
             onClick={async () => { if (!window.confirm('Fotoğraf kaldırılsın mı?')) return; const e = await y.fotoKaldir(a.id); toast(e ?? 'Fotoğraf kaldırıldı'); }}><Trash2 aria-hidden /></button>}
         </div>
       </div>
