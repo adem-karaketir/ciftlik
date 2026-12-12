@@ -10,13 +10,14 @@ import { UREME_AYAR, uremeBilgi } from '../domain/hayvan';
 import { dogumKontrol, dogumOnerisi, ertelemeBitisi, ZORLUK, type DogumSonucu, type YavruGirdi, type Zorluk } from '../domain/dogum';
 import { addDays, fmtD, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
-import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
+import { Anahtar, KupeAlani, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
+import { kupeHaneHatasi } from '../domain/kupeOku';
 import { Note, Segmented } from '../components/ui';
 import { IRKLAR } from './HayvanFormlar';
 import type { Hayvan } from '../domain/types';
 
 type Sonuc = DogumSonucu | 'ertele';
-interface YavruForm { cins: 'D' | 'E'; irk: string; canli: boolean; kaydet: boolean; isim: string; kupe: string; agirlik: string }
+interface YavruForm { cins: 'D' | 'E'; irk: string; canli: boolean; kaydet: boolean; isim: string; kupe: string; kupeSerbest: boolean; agirlik: string }
 
 export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; tamam?: (yavruIds: string[]) => void }) {
   const { veri, yaz: y } = useVeri();
@@ -27,7 +28,7 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
   const gebe = !!gb;
   const ertelendi = ertelemeBitisi(a, T);
   const on = dogumOnerisi(a, veri.hayvanlar);
-  const yeniYavru = (canli = true): YavruForm => ({ cins: 'D', irk: on.irk, canli, kaydet: true, isim: '', kupe: '', agirlik: '' });
+  const yeniYavru = (canli = true): YavruForm => ({ cins: 'D', irk: on.irk, canli, kaydet: true, isim: '', kupe: '', kupeSerbest: false, agirlik: '' });
   const [sonuc, setSonuc] = useState<Sonuc>('dogum');
   const [tarih, setTarih] = useState(T);
   const [zorluk, setZorluk] = useState<Zorluk>('kolay');
@@ -53,6 +54,9 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
   const canli = etkin.filter((v) => sonuc === 'anne_oldu' || v.canli).length, olu = etkin.length - canli;
   const kaydet = async () => {
     const g = girdi();
+    // Sürüm 3.80: TR küpesi yazıldıysa 12 rakam olmalı (boş bırakılabilir; geçici numara verilir)
+    const eksik = etkin.findIndex((v) => (v.canli || v.kaydet || sonuc === 'anne_oldu') && !v.kupeSerbest && v.kupe && kupeHaneHatasi(v.kupe));
+    if (eksik >= 0) { setHata(`${eksik + 1}. yavru: ${kupeHaneHatasi(etkin[eksik].kupe)}`); return; }
     const e0 = dogumKontrol(a, g, veri.hayvanlar, T);
     if (e0) { setHata(e0); return; }
     setK(true);
@@ -137,7 +141,8 @@ function YavruKarti({ i, v, degis, sil, durumSor }: { i: number; v: YavruForm; d
           <select id={id + 'irk'} className="inp" value={IRKLAR.includes(v.irk) ? v.irk : 'Melez'} onChange={(e) => degis({ irk: e.target.value })}>
             {IRKLAR.map((x) => <option key={x} value={x}>{x}</option>)}
           </select></div>
-        <MetinAlani etiket="Küpe no (isteğe bağlı)" buyukHarf deger={v.kupe} onChange={(x) => degis({ kupe: x })} ipucu={'Boş bırakılırsa geçici numara verilir; listede "Küpe eksik" görünür.'} yerTutucu="Boş bırakılabilir" />
+        <KupeAlani etiket="Küpe no (isteğe bağlı)" bosOlabilir deger={v.kupe} onChange={(x) => degis({ kupe: x })} serbest={v.kupeSerbest} serbestDegis={(x) => degis({ kupeSerbest: x })}
+          ipucu={v.kupeSerbest ? 'Boş bırakılırsa geçici numara verilir.' : undefined} />
         <MetinAlani etiket="İsim (isteğe bağlı)" deger={v.isim} onChange={(x) => degis({ isim: x })} />
         <SayiAlani etiket="Doğum ağırlığı (isteğe bağlı)" birim="kg" deger={v.agirlik} onChange={(x) => degis({ agirlik: x })} yerTutucu="38" />
       </>}

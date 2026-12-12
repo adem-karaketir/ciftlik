@@ -120,6 +120,12 @@ await t('Yönetim > Kooperatifler: liste görünür, yeni kooperatif e-postasıy
   await s.p.getByLabel('Yöneticinin e-postası').fill('Yeni@Koop.test');await s.p.getByLabel('İl',{exact:true}).fill('Sivas');await s.p.getByRole('button',{name:'Kooperatifi ekle'}).click();
   await s.p.getByText(/Kooperatif eklendi/).waitFor();const r=s.kayit.rpc[0];if(!r||r.p_ad!=='Yeni Koop'||r.p_eposta!=='Yeni@Koop.test'||r.p_il!=='Sivas'||r.p_id!==null)throw new Error(JSON.stringify(r));
   if(S)await s.p.screenshot({path:S+'/koop-yonetim.png'})});
+await t('Yönetim > Kooperatifler: Davet mesajı adres ve e-postayla hazırlanır; WhatsApp bağlantısı ve Kopyala',async()=>{await s.p.getByRole('button',{name:'Davet mesajı'}).first().click();
+  const d=s.p.getByRole('dialog');const m=await d.getByLabel('Davet mesajı').inputValue();
+  if(!m.includes('mudur@koop.test')||!m.includes('http://localhost:5299')||!/Hesap oluşturun/.test(m)||!/Test Kooperatifi için/.test(m))throw new Error(m);
+  const h=await d.getByRole('link',{name:'WhatsApp ile gönder'}).getAttribute('href');if(!h.startsWith('https://wa.me/?text=')||decodeURIComponent(h.slice(20))!==m)throw new Error(h);
+  await d.getByRole('button',{name:'Kopyala'}).click();await s.p.getByText(/Davet mesajı kopyalandı|Kopyalanamadı/).waitFor();
+  if(S)await s.p.screenshot({path:S+'/koop-davet.png'})});
 await bitir(s);
 
 console.log(`${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

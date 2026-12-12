@@ -7,7 +7,7 @@ let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 let gebe0='';
 await t('Bugün doğan buzağı "bugün doğdu" görünür',async()=>{await p.getByRole('link',{name:'Hayvanlar'}).click();await p.getByRole('button',{name:'Hayvan ekle'}).first().click();const d=p.getByRole('dialog');
-  await d.getByLabel('Küpe no').fill('TR34 0777');await d.getByRole('button',{name:'Kaydet'}).click();await p.waitForURL('**/hayvanlar/*');await p.getByText('Buzağı • bugün doğdu').first().waitFor();
+  await d.getByLabel('Küpe no').fill('TR340000000777');await d.getByRole('button',{name:'Kaydet'}).click();await p.waitForURL('**/hayvanlar/*');await p.getByText('Buzağı • bugün doğdu').first().waitFor();
   await p.getByRole('link',{name:'Hayvanlar'}).click();gebe0=(await p.getByText(/^Gebe • \d+\. gün$/).first().innerText())});
 await t('Uygulama açıkken ertesi gün: yaş ve gebelik günü ilerler',async()=>{await p.clock.fastForward('25:00:00');await p.waitForTimeout(300);
   await p.locator('#hq').fill('0777');await p.getByText('Buzağı • 1 günlük').first().waitFor();await p.locator('#hq').fill('');

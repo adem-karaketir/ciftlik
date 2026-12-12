@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { BuyutulebilirFoto } from '../components/TamEkranFoto';
 import { ArrowLeft, Ban, BellRing, Camera, Check, ChevronRight, CircleAlert, ClipboardList, Pencil, Plus, Repeat, RotateCcw, Send, Tag, UserRound, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { asiHatirlatmalari } from '../domain/asi';
@@ -236,7 +237,7 @@ function GorevFotosu({ g }: { g: Gorev }) {
   useEffect(() => { let iptal = false; void w.gorevFotoAdres(g).then((u) => { if (!iptal) setUrl(u); }); return () => { iptal = true; }; }, [g, w]);
   if (url === undefined) return <p className="muted" aria-busy="true">Fotoğraf yükleniyor…</p>;
   if (!url) return <p className="muted">Fotoğraf açılamadı.</p>;
-  return <a href={url} target="_blank" rel="noreferrer" aria-label="Fotoğrafı büyük aç"><img className="gorev-foto" src={url} alt={`${g.baslik} – iş bitince çekilen fotoğraf`} /></a>;
+  return <BuyutulebilirFoto className="gorev-foto-buyut" imgClass="gorev-foto" src={url} alt={`${g.baslik} – iş bitince çekilen fotoğraf`} />;
 }
 
 /** on: yeni görevin önceden doldurulmuş alanları (ör. otomatik hatırlatmadan) */

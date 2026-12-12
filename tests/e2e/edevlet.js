@@ -42,7 +42,7 @@ await t('Sorgu sayfası yeni sekmede açılır, küpe numarası panoya kopyalan�
   await d.getByText('Küpe numarası kopyalandı').waitFor()});
 await t('Yapıştır: küpe, doğum tarihi, ırk, cinsiyet ve 6 aşı forma yazılır',async()=>{await p.evaluate(s=>navigator.clipboard.writeText(s),SONUC);
   await d.getByRole('button',{name:'Yapıştır',exact:true}).click();await d.getByText("e-Devlet'ten alınan bilgiler yazıldı:").waitFor();
-  if(await d.getByLabel('Küpe no').inputValue()!=='TR500000542986')throw new Error('küpe');
+  if(await d.getByLabel('Küpe no').inputValue()!=='500000542986')throw new Error('küpe');
   if(await d.getByLabel('Doğum tarihi',{exact:true}).inputValue()!=='2019-01-23')throw new Error('doğum '+await d.getByLabel('Doğum tarihi',{exact:true}).inputValue());
   if(await d.locator('#irk').inputValue()!=='Simental')throw new Error('ırk');
   await d.getByText("e-Devlet'teki aşıları da kaydet (6)").waitFor();if(await d.locator('.edevlet-asi li').count()!==6)throw new Error('aşı listesi');

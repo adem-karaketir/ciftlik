@@ -5,7 +5,7 @@ import { useVeri } from '../data/VeriContext';
 import { isimAnahtar, kategori, kupeAnahtar, UREME_AYAR } from '../domain/hayvan';
 import { addDays, diffDays, fmtD, nf, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
-import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
+import { Anahtar, KupeAlani, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Note, Segmented } from '../components/ui';
 import type { HayvanGirdi } from '../data/yaz';
 import { soyKontrol, tohumlamaBabasi } from '../domain/soy';
@@ -14,7 +14,7 @@ import { IRKLAR_LISTE } from '../domain/irk';
 import { EdevletDoldur } from '../components/EdevletDoldur';
 import { KupeFotoDugmesi } from '../components/KupeFoto';
 import { kupeSorgula } from '../lib/kupeSorgu';
-import { kupeGecerli } from '../domain/kupeOku';
+import { kupeGecerli, kupeHaneHatasi, kupeRakam, kupeTam } from '../domain/kupeOku';
 import { asiAdi, asiTuruBul, type EdevletHayvan } from '../domain/edevlet';
 import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
@@ -40,6 +40,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     baba: a?.baba ?? on?.baba ?? (a?.babaMetin ?? on?.babaMetin ? DIS : ''), babaMetin: a?.babaMetin ?? on?.babaMetin ?? '', amac: a?.amac ?? on?.amac ?? '', lakt: a?.lakt ?? '', notlar: a?.notlar ?? '', gerekce: '',
     alisFiyati: a?.alisFiyati ? String(a.alisFiyati) : '', alisTarihi: a?.alisTarihi ?? T,
   }));
+  // Sürüm 3.80: küpe "TR" + 12 rakam girilir; ithal/eski tip veya geçici numarada serbest yazılır (kayıtlı eski biçimli küpeler serbest açılır)
+  const [kupeSerbest, setKupeSerbest] = useState(() => { const k = a?.kupe ?? on?.kupe ?? ''; return !!k && !kupeTam(k); });
+  const serbestEtkin = kupeSerbest || f.kupeGecici;
+  const trYap = (k: string) => { const t = k.replace(/\s/g, '').toUpperCase(); return t.startsWith('TR') && kupeRakam(t) ? 'TR' + kupeRakam(t) : ''; };
   // Sürüm 3.50: daha önce doğurmuş (sağmal/kuru) inek eklenirken son doğum tarihi doğum kaydı olarak yazılır; yoksa "Düve" sayılır ve boş gün bilinmez
   const [sonDogumVar, setSonDogumVar] = useState(false);
   const [sonDogum, setSonDogum] = useState<Date>(() => addDays(T, -90));
@@ -59,9 +63,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   };
   const edUygula = (r: EdevletHayvan) => {
     setEd(r);
+    if (r.kupe) setKupeSerbest(!kupeTam(r.kupe));
     setF((p) => {
       const cins = r.cins ?? p.cins;
-      return { ...p, kupe: r.kupe ?? p.kupe, kupeGecici: r.kupe ? false : p.kupeGecici, dob: r.dob ?? p.dob, dogumTahmini: r.dob ? false : p.dogumTahmini,
+      return { ...p, kupe: r.kupe ? r.kupe.replace(/\s/g, '').toUpperCase() : p.kupe, kupeGecici: r.kupe ? false : p.kupeGecici, dob: r.dob ?? p.dob, dogumTahmini: r.dob ? false : p.dogumTahmini,
         irk: r.irk ?? p.irk, cins, lakt: cins === 'E' ? '' : p.lakt, amac: cins !== p.cins ? '' : p.amac };
     });
     setIrkAnahtar((n) => n + 1);
@@ -90,6 +95,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     const h: Record<string, string> = {};
     if (!f.kupe.trim()) h.kupe = 'Küpe numarasını girin. Küpe yoksa "Geçici numara" seçip bir numara verin.';
     else if (f.kupe.trim().length > 40) h.kupe = 'Küpe numarası çok uzun.';
+    else if (!serbestEtkin && (!a || kupeDegisti) && !kupeTam(f.kupe)) h.kupe = kupeHaneHatasi(f.kupe) ?? '';
     else if (kupeUyari) h.kupe = kupeUyari;
     if (isimUyari) h.isim = isimUyari;
     const anneId = f.anne && f.anne !== DIS ? f.anne : undefined, babaId = f.baba && f.baba !== DIS ? f.baba : undefined;
@@ -103,7 +109,8 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     if (f.dob > T) h.dob = 'Doğum tarihi ileri bir gün olamaz.';
     else if (diffDays(f.dob, T) > 25 * 365) h.dob = 'Doğum tarihi çok eski görünüyor; kontrol edin.';
     setHatalar(h);
-    if (Object.keys(h).length) return;
+    // Sürüm 3.80: hata varsa ilk hatalı alana gidilir (form uzun; Kaydet altta kalıyor)
+    if (Object.keys(h).length) { setTimeout(() => { const e = document.querySelector<HTMLElement>('.sheet.show [aria-invalid="true"], .sheet.show .err'); e?.scrollIntoView({ block: 'center' }); if (e instanceof HTMLInputElement) e.focus({ preventScroll: true }); }, 0); return; }
     setK(true);
     const r = await y.hayvanKaydet({
       kupe: f.kupe, kupeGecici: f.kupeGecici, isim: f.isim, cins: f.cins, dob: f.dob, dogumTahmini: f.dogumTahmini, irk: f.irk, giris: f.giris,
@@ -142,8 +149,10 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   return (
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
       <div className="form">
-        <MetinAlani etiket="Küpe no" buyukHarf deger={f.kupe} onChange={(v) => setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici })} hata={kupeUyari ?? hatalar.kupe} yerTutucu="TR34 0001" otomatikOdak={!a} />
-        {!a && <KupeFotoDugmesi okundu={(kupe) => { setF((p) => ({ ...p, kupe, kupeGecici: false })); edevlettenGetir(kupe); }} />}
+        <KupeAlani deger={f.kupe} serbest={serbestEtkin} serbestZorunlu={f.kupeGecici} serbestDegis={setKupeSerbest}
+          onChange={(v) => setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici })} hata={kupeUyari ?? hatalar.kupe} otomatikOdak={!a}
+          ipucu={f.kupeGecici ? 'Geçici numara: istediğiniz gibi yazın (ör. G-12).' : undefined} />
+        {!a && <KupeFotoDugmesi okundu={(kupe) => { setF((p) => ({ ...p, kupe, kupeGecici: false })); setKupeSerbest(false); edevlettenGetir(kupe); }} />}
         {!a && <button type="button" className="btn block" disabled={sorgu.durum === 'sorguluyor' || !kupeGecerli(f.kupe)} onClick={() => edevlettenGetir(f.kupe)}>
           <Landmark aria-hidden />{sorgu.durum === 'sorguluyor' ? "e-Devlet'ten sorgulanıyor…" : "e-Devlet'ten bilgileri getir"}</button>}
         {!a && sorgu.durum === 'hata' && sorgu.hata && <Note ton="warn" icon={CircleAlert}>{sorgu.hata}</Note>}
@@ -158,7 +167,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
           <Anahtar etiket={`e-Devlet'teki aşıları da kaydet (${ed.asilar.length})`} alt="Hayvanın aşı geçmişine yazılır; sıradaki aşı zamanı buna göre hesaplanır." acik={edAsi} onChange={setEdAsi} />
           {edAsi && <ul className="edevlet-asi">{ed.asilar.map((x, i) => <li key={i}><span>{asiTuruBul(x.grup, veri.asiTurleri)?.ad ?? asiAdi(x.grup)}</span><span className="num">{fmtD(x.tarih)}</span></li>)}</ul>}
         </div>}
-        <Anahtar etiket="Geçici numara (küpe henüz takılmadı)" acik={f.kupeGecici} onChange={set('kupeGecici')} />
+        <Anahtar etiket="Geçici numara (küpe henüz takılmadı)" acik={f.kupeGecici} onChange={(v) => setF({ ...f, kupeGecici: v, kupe: !v && !kupeSerbest ? trYap(f.kupe) : f.kupe })} />
         {kupeDegisti && <MetinAlani etiket="Küpe değişikliğinin nedeni" deger={f.gerekce} onChange={set('gerekce')} yerTutucu={a?.kupeGecici ? 'Kalıcı küpe takıldı' : 'Küpe düştü, yenisi takıldı'} ipucu="Eski numara küpe geçmişinde saklanır." />}
         <MetinAlani etiket="İsim (isteğe bağlı)" deger={f.isim} onChange={set('isim')} hata={isimUyari} yerTutucu="Sarıkız" />
         <div className="field"><span className="lbl">Cinsiyet</span>

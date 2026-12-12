@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
-import { Activity, BarChart3, Building2, Check, LogOut, Megaphone, PawPrint, Pencil, RefreshCw, ShieldAlert, Store, Users } from 'lucide-react';
+import { Activity, BarChart3, Building2, Check, Copy, LogOut, Megaphone, MessageCircle, PawPrint, Pencil, RefreshCw, Send, Share2, ShieldAlert, Store, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { hataMesaji } from '../data/yaz';
@@ -15,6 +15,7 @@ import { addDays, fmtD, nf, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { KOOP_EK } from '../data/koopKaynak';
+import { koopDavetMetni } from '../domain/kooperatif';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
@@ -252,6 +253,7 @@ export function YonetimKooperatifler() {
   const [L, setL] = useState<KoopSatir[] | null>(null);
   const [hata, setHata] = useState('');
   const [form, setForm] = useState<KoopSatir | 'yeni' | null>(null);
+  const [davet, setDavet] = useState<KoopSatir | null>(null);
   const yukle = useCallback(async () => {
     if (!supabase) return;
     const { data, error } = await supabase.rpc('platform_kooperatifler');
@@ -276,7 +278,8 @@ export function YonetimKooperatifler() {
                 <Badge ton={!k.aktif ? 'neutral' : k.girdi ? 'ok' : 'warn'}>{!k.aktif ? 'Kapalı' : k.girdi ? 'Yönetici giriş yaptı' : 'Yönetici henüz girmedi'}</Badge></div>
               <div className="muted">{[k.ilce, k.il].filter(Boolean).join(' / ') || '—'} • Yönetici: {k.eposta || '—'}</div>
               <div className="muted">{nf(k.uye)} üye{k.bagli ? ` (${nf(k.bagli)} bağlı)` : ''} • Son süt alımı: {k.sonAlim ? fmtD(k.sonAlim) : 'yok'} • Eklendi: {fmtD(k.olusturma)}</div>
-              <div className="hizli-btn" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => setForm(k)}><Pencil aria-hidden />Düzelt</button></div>
+              <div className="hizli-btn" style={{ marginTop: 8 }}><button className="btn sm" onClick={() => setForm(k)}><Pencil aria-hidden />Düzelt</button>
+                {k.aktif && k.eposta && <button className="btn sm" onClick={() => setDavet(k)}><Send aria-hidden />Davet mesajı</button>}</div>
             </div>
           ))}
         </div>
@@ -284,7 +287,28 @@ export function YonetimKooperatifler() {
       <BottomSheet open={!!form} title={form === 'yeni' ? 'Kooperatif ekle' : 'Kooperatifi düzelt'} onClose={() => setForm(null)}>
         {form && <KoopFormu k={form === 'yeni' ? null : form} kapat={(m) => { setForm(null); if (m) { app.toast(m); void yukle(); } }} />}
       </BottomSheet>
+      <BottomSheet open={!!davet} title="Yöneticiye davet mesajı" onClose={() => setDavet(null)}>
+        {davet && <KoopDavet k={davet} />}
+      </BottomSheet>
     </>
+  );
+}
+
+function KoopDavet({ k }: { k: KoopSatir }) {
+  const app = useApp();
+  const metin = koopDavetMetni(k, window.location.origin, app.uygulamaAdi);
+  const kopyala = async () => { try { await navigator.clipboard.writeText(metin); app.toast('Davet mesajı kopyalandı'); } catch { app.toast('Kopyalanamadı; mesajı seçip elle kopyalayın'); } };
+  const paylas = typeof navigator !== 'undefined' && 'share' in navigator;
+  return (
+    <div className="form">
+      <p className="muted" style={{ margin: 0 }}>Agrovia otomatik e-posta göndermez. Bu mesajı yöneticiye WhatsApp veya SMS ile gönderin.</p>
+      <textarea className="inp metin koop-davet-metin" readOnly rows={9} value={metin} aria-label="Davet mesajı" onFocus={(e) => e.currentTarget.select()} />
+      <a className="btn primary block" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle aria-hidden />WhatsApp ile gönder</a>
+      <div className="grid2">
+        <button type="button" className="btn block" onClick={kopyala}><Copy aria-hidden />Kopyala</button>
+        {paylas && <button type="button" className="btn block" onClick={() => { navigator.share({ text: metin }).catch(() => undefined); }}><Share2 aria-hidden />Paylaş</button>}
+      </div>
+    </div>
   );
 }
 
@@ -304,7 +328,7 @@ function KoopFormu({ k, kapat }: { k: KoopSatir | null; kapat: (mesaj?: string) 
     const { error } = await supabase.rpc('platform_kooperatif_kaydet', { p_id: k?.id ?? null, p_ad: ad.trim(), p_il: il.trim(), p_ilce: ilce.trim(), p_eposta: eposta.trim(), p_aktif: aktif });
     setBekle(false);
     if (error) return setHata(koopEkHatasi(error));
-    kapat(k ? 'Kooperatif güncellendi' : 'Kooperatif eklendi. Yönetici bu e-postayla hesap açıp giriş yapabilir.');
+    kapat(k ? 'Kooperatif güncellendi' : 'Kooperatif eklendi. "Davet mesajı" ile yöneticiye gönderebilirsiniz.');
   };
   return (
     <div className="form">

@@ -28,3 +28,19 @@ export function kupeBul(metin: string): string | undefined {
 
 /** Elle düzeltilen numaranın biçimi uygun mu (TR + 8–12 rakam) */
 export const kupeGecerli = (s: string) => /^TR\d{8,12}$/.test(s.replace(/\s/g, '').toUpperCase());
+
+/**
+ * Elle küpe girişi (Sürüm 3.80): Türkiye sığır küpesi "TR" + 12 rakam (2 rakam il kodu + 10 rakam sıra no).
+ * "TR" alanda sabit yazılıdır; kullanıcı yalnız rakamları girer, 12'den fazlası alınmaz.
+ */
+export const KUPE_HANE = 12;
+/** Yazılan/yapıştırılan metinden (baştaki TR atılarak) en çok 12 rakam */
+export const kupeRakam = (s: string) => s.toUpperCase().replace(/^\s*T\s*R/, '').replace(/\D/g, '').slice(0, KUPE_HANE);
+/** Tam ve doğru biçimde TR küpesi mi (TR + 12 rakam; boşluklar yok sayılır) */
+export const kupeTam = (s: string) => new RegExp(`^TR\\d{${KUPE_HANE}}$`).test(s.replace(/\s/g, '').toUpperCase());
+/** TR küpesi eksik/fazlaysa kullanıcıya gösterilecek uyarı; doğruysa undefined */
+export function kupeHaneHatasi(s: string): string | undefined {
+  if (kupeTam(s)) return undefined;
+  const n = kupeRakam(s).length;
+  return `Küpe numarası TR'den sonra ${KUPE_HANE} rakam olmalı; şu an ${n} rakam var${n < KUPE_HANE ? ` (${KUPE_HANE - n} eksik)` : ''}.`;
+}

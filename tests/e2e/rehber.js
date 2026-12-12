@@ -12,7 +12,7 @@ await t('Ayarlar > Rehberi baştan başlat: 1. adım, Önceki kapalı',async()=>
   await rh.getByRole('heading',{name:'Ana panel'}).waitFor();if(!(await rh.getByRole('button',{name:'Önceki'}).isDisabled()))throw new Error('önceki açık')});
 await t('Sonraki → Hayvan kaydı; Kısayol formu açar, rehber küçülür; kaydedince Yapıldı',async()=>{await rh.getByRole('button',{name:'Sonraki'}).click();await rh.getByRole('heading',{name:/Hayvan kaydı/}).waitFor();
   await rh.getByRole('button',{name:/Kısayol/}).click();await p.getByRole('button',{name:/Başlangıç rehberini aç/}).waitFor();
-  await p.getByLabel('Küpe no').fill('TR34 7777');await p.getByRole('button',{name:'Kaydet'}).click();await rh.getByText('Yapıldı').waitFor()});
+  await p.getByLabel('Küpe no').fill('TR340000007777');await p.getByRole('button',{name:'Kaydet'}).click();await rh.getByText('Yapıldı').waitFor()});
 await t('Önceki ile geri dönülür, Sonraki ile ilerlenir',async()=>{await rh.getByRole('button',{name:'Önceki'}).click();await rh.getByRole('heading',{name:'Ana panel'}).waitFor();
   await rh.getByRole('button',{name:'Sonraki'}).click();await rh.getByRole('button',{name:'Sonraki'}).click();await rh.getByRole('heading',{name:/Günlük süt girişi/}).waitFor()});
 await t('Bana göster: halka nereye basılacağını gösterir, hedefe basınca sıradakine geçer, son adımda Kaydet işaretlenir',async()=>{await rh.getByRole('button',{name:'Önceki'}).click();await rh.getByRole('heading',{name:/Hayvan kaydı/}).waitFor();

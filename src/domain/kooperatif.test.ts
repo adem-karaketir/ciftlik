@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { davetKodu, demoKoopVeri, koopOzet, uyeListesiAyristir, uyeToplam } from './kooperatif';
+import { davetKodu, koopDavetMetni, demoKoopVeri, koopOzet, uyeListesiAyristir, uyeToplam } from './kooperatif';
 import { aydaDuzeltme, demoGecmis, duzeltilenler, gecmisAnahtar, gerekceGerekenler, gorulmemisDuzeltmeler, type KoopGecmis, type KoopItiraz } from './kooperatif';
 import { gecmisOlaylari } from '../components/KoopGecmis';
 
@@ -119,5 +119,16 @@ describe('kayıt geçmişi ve itiraz (3.79)', () => {
     expect(o.map((x) => x.baslik)).toEqual(['İlk kayıt', 'Düzeltildi', 'İtiraz: Miktar yanlış', 'Kooperatif cevabı: Kayıt doğru']);
     expect(o.every((x) => !x.kim.includes('@'))).toBe(true);
     expect(gecmisOlaylari(g, [], true)[1].kim).toBe('mudur@k.test');
+  });
+});
+
+describe('kooperatif yöneticisi davet mesajı (3.80)', () => {
+  it('adres, e-posta ve adımları içerir', () => {
+    const m = koopDavetMetni({ ad: 'Yeşilova Koop.', eposta: 'mudur@ornek.coop' }, 'https://app.ornek.test', 'Agrovia');
+    expect(m).toContain('Yeşilova Koop. için Agrovia kooperatif paneliniz hazır');
+    expect(m).toContain('https://app.ornek.test');
+    expect(m).toContain('mudur@ornek.coop');
+    expect(m).toMatch(/Hesap oluşturun/);
+    expect(m).toMatch(/onay bağlantısına/);
   });
 });

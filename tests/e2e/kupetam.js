@@ -1,0 +1,45 @@
+// Küpe no alanı ve tam ekran fotoğraf (Sürüm 3.80, deneme modu): "TR" sabit, yalnız rakam, en çok 12 rakam, eksikte sayaç ve kayıt engeli,
+// "farklı numara" (ithal/eski) ve geçici numarada serbest yazım, eski biçimli kayıtlı küpenin düzenlenebilmesi, hayvan fotoğrafının tam ekran açılıp kapanması.
+// Kullanım: node tests/e2e/kupetam.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+const go=async u=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(500)};
+const d=p.locator('.sheet.show');
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
+const ac=async()=>{await go('/hayvanlar');await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByLabel('Küpe no').waitFor()};
+await t('TR sabit yazılı; harf alınmaz, 12 rakamdan fazlası alınmaz, sayaç eksik rakamı söyler',async()=>{await ac();
+  if((await d.locator('.inp-onek .onek').innerText())!=='TR')throw new Error('TR yok');
+  const k=d.getByLabel('Küpe no');if(await k.getAttribute('inputmode')!=='numeric')throw new Error('klavye');
+  await k.fill('ab12 34');if(await k.inputValue()!=='1234')throw new Error('harf: '+await k.inputValue());await d.getByText('4/12 rakam – 8 rakam eksik').waitFor();
+  await k.fill('5000005429861234');if(await k.inputValue()!=='500000542986')throw new Error('fazla: '+await k.inputValue());await d.getByText('12/12 rakam – tamam').waitFor();
+  await k.fill('TR34 0000 1234 56');if(await k.inputValue()!=='340000123456')throw new Error('yapıştır: '+await k.inputValue());
+  if(S)await p.screenshot({path:S+'/kupe-tam.png'})});
+await t('Eksik rakamla kayıt engellenir, uyarı çıkar',async()=>{await d.getByLabel('Küpe no').fill('12345');if(S)await p.screenshot({path:S+'/kupe-eksik-yaziyor.png'});
+  await d.getByRole('button',{name:'Kaydet'}).click();
+  await d.getByText("Küpe numarası TR'den sonra 12 rakam olmalı; şu an 5 rakam var (7 eksik).").waitFor();if(!(await d.getByLabel("Küpe no").evaluate(e=>e===document.activeElement)))throw new Error("odak yok");if(!(await d.isVisible()))throw new Error('kapandı');
+  if(S)await p.screenshot({path:S+'/kupe-eksik.png'})});
+await t('12 rakamla kaydedilir, küpe TR ile yazılır',async()=>{await d.getByLabel('Küpe no').fill('061111222233');await d.getByRole('button',{name:'Kaydet'}).click();
+  await p.waitForURL('**/hayvanlar/*');await p.getByRole('heading',{name:/TR061111222233/}).waitFor()});
+await t('"Farklı numara" ile ithal küpe serbest yazılır ve kaydedilir',async()=>{await ac();await d.getByRole('button',{name:/TR ile başlamayan/}).click();
+  const k=d.getByLabel('Küpe no');await k.fill('de0123456789');if(await k.inputValue()!=='DE0123456789')throw new Error(await k.inputValue());
+  if(await d.locator('.inp-onek').count())throw new Error('TR hâlâ var');
+  await d.getByRole('button',{name:'Standart TR küpesi gir'}).click();if(await k.inputValue()!=='')throw new Error('temizlenmedi');
+  await d.getByRole('button',{name:/TR ile başlamayan/}).click();await d.getByLabel('Küpe no').fill('DE0123456789');await d.getByRole('button',{name:'Kaydet'}).click();
+  await p.waitForURL('**/hayvanlar/*');await p.getByRole('heading',{name:/DE0123456789/}).waitFor()});
+await t('Geçici numara açılınca serbest yazılır',async()=>{await ac();await d.getByRole('switch').first().waitFor();
+  await d.locator('label.toggle',{hasText:'Geçici numara'}).getByRole('switch').click();await d.getByText(/Geçici numara: istediğiniz gibi yazın/).waitFor();
+  await d.getByLabel('Küpe no').fill('G-12');await d.getByRole('button',{name:'Kaydet'}).click();await p.waitForURL('**/hayvanlar/*');await p.getByRole('heading',{name:/G-12/}).waitFor()});
+await t('Eski biçimli kayıtlı küpe (TR34 0001) düzenlemede olduğu gibi açılır, başka alan değişince kaydedilir',async()=>{await go('/hayvanlar/1');
+  await p.getByRole('button',{name:'Düzenle'}).first().click();const k=d.getByLabel('Küpe no');if(await k.inputValue()!=='TR34 0001')throw new Error(await k.inputValue());
+  await d.getByLabel('İsim (isteğe bağlı)').fill('Sarıkız 2');await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Hayvan bilgileri güncellendi').waitFor()});
+await t('Hayvan fotoğrafına dokununca tam ekran açılır; Esc, ✕ ve dışına dokunma kapatır',async()=>{await go('/hayvanlar/2');
+  const f=p.getByRole('button',{name:/fotoğrafı – tam ekran aç/});await f.click();const te=p.locator('.tam-ekran');await te.waitFor();
+  if(await te.getAttribute('aria-modal')!=='true')throw new Error('modal');const bx=await te.locator('img').boundingBox();if(bx.width<350)throw new Error('küçük '+bx.width);
+  if(S)await p.screenshot({path:S+'/foto-tam.png'});
+  await p.keyboard.press('Escape');await te.waitFor({state:'detached'});if(!p.url().includes('/hayvanlar/2'))throw new Error('sayfa değişti');
+  await f.click();await p.getByRole('button',{name:'Tam ekranı kapat'}).click();await te.waitFor({state:'detached'});
+  await f.click();await te.click({position:{x:10,y:780}});await te.waitFor({state:'detached'})});
+if(er.length)console.log('HATA',er.join('|'));
+console.log(`${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

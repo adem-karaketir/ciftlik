@@ -218,3 +218,12 @@ export function demoGecmis(sut: KoopSut[], T = today()): { sut: KoopSut[]; gecmi
   });
   return { sut: out, gecmis: g };
 }
+
+/** Kooperatif yöneticisine gönderilecek hazır mesaj (Sürüm 3.80): otomatik e-posta yok; yönetici WhatsApp/SMS ile bilgilendirilir */
+export const koopDavetMetni = (k: { ad: string; eposta: string }, adres: string, uygulama: string) =>
+  `Merhaba, ${k.ad} için ${uygulama} kooperatif paneliniz hazır.\n\n` +
+  `1) ${adres} adresini açın.\n` +
+  `2) "Hesap oluşturun"a dokunun ve şu e-postayı yazın: ${k.eposta}\n` +
+  `3) Kendinize bir şifre belirleyin; e-postanıza gelen onay bağlantısına tıklayın.\n` +
+  `4) Aynı e-posta ve şifreyle giriş yapın; kooperatif paneli açılır.\n\n` +
+  `Farklı bir e-postayla hesap açarsanız panel açılmaz. Şifrenizi kimseyle paylaşmayın.`;

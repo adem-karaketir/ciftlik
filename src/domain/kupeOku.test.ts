@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kupeBul, kupeGecerli } from './kupeOku';
+import { kupeBul, kupeGecerli, kupeHaneHatasi, kupeRakam, kupeTam } from './kupeOku';
 
 describe('küpe fotoğrafı yazısından numara', () => {
   it('tek satır, boşluklu', () => expect(kupeBul('TR 50 0000542986')).toBe('TR500000542986'));
@@ -10,4 +10,22 @@ describe('küpe fotoğrafı yazısından numara', () => {
   it('etraftaki yazılar karışmaz', () => expect(kupeBul('ALLFLEX\nTR 34 12345678\n')).toBe('TR3412345678'));
   it('rakam azsa bulunamaz', () => { expect(kupeBul('TR 50 12')).toBeUndefined(); expect(kupeBul('')).toBeUndefined(); });
   it('geçerlilik', () => { expect(kupeGecerli('TR500000542986')).toBe(true); expect(kupeGecerli('tr 50 0000542986')).toBe(true); expect(kupeGecerli('TR12')).toBe(false); });
+});
+
+describe('TR küpesi 12 rakam (3.80)', () => {
+  it('rakamları ayıklar, baştaki TR ve boşlukları atar, 12 rakamda keser', () => {
+    expect(kupeRakam('TR50 0000542986')).toBe('500000542986');
+    expect(kupeRakam('tr 50-0000 5429 86')).toBe('500000542986');
+    expect(kupeRakam('5000005429861234')).toBe('500000542986');
+    expect(kupeRakam('abc')).toBe('');
+  });
+  it('tam küpe ve uyarı metni', () => {
+    expect(kupeTam('TR500000542986')).toBe(true);
+    expect(kupeTam('TR 50 0000542986')).toBe(true);
+    expect(kupeTam('TR50000054298')).toBe(false);
+    expect(kupeTam('TR34 0001')).toBe(false);
+    expect(kupeHaneHatasi('TR500000542986')).toBeUndefined();
+    expect(kupeHaneHatasi('TR500000542')).toMatch(/şu an 9 rakam var \(3 eksik\)/);
+    expect(kupeHaneHatasi('')).toMatch(/şu an 0 rakam/);
+  });
 });

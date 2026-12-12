@@ -20,6 +20,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
 import { HayvanAnaliz } from '../components/HayvanAnaliz';
 import { SayfaBanner } from '../components/Foto';
+import { BuyutulebilirFoto } from '../components/TamEkranFoto';
 import { HayvanAsilari } from './Saglik';
 import { DogumFormu } from './DogumFormu';
 import { GebelikCubuguAyrintili } from '../components/GebelikCubugu';
@@ -128,7 +129,7 @@ export function HayvanDetay() {
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</h1>
         <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button></div>
       <div className="hd-ust">
-      <div className="hero-photo hd-foto"><img src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} />
+      <div className="hero-photo hd-foto"><BuyutulebilirFoto src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} />
         <div className="foto-dugmeler">
           <FotoDugmesi sinif="btn sm foto-btn" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
             sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />
