@@ -41,7 +41,7 @@ if(er.length)console.log('HATA',er.join('|'));await p.close();}
 
 // ---------- B) Sahte Supabase ----------
 const U={id:'00000000-0000-4000-8000-0000000000d1',email:'ciftci@test.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
-const sayfa=async({ek=true,rol='sahip',bagli=false}={})=>{const p=await b.newPage({viewport:{width:1280,height:860}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
+const sayfa=async({ek=true,rol='sahip',bagli=false,bagliSut}={})=>{const p=await b.newPage({viewport:{width:1280,height:860}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
   const kayit={baglan:[],teslim:[]};let bag=bagli;
   await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const m=r.request().method();const tek=(r.request().headers()['accept']||'').includes('pgrst.object');
@@ -49,9 +49,9 @@ const sayfa=async({ek=true,rol='sahip',bagli=false}={})=>{const p=await b.newPag
     const yok=()=>js({code:'PGRST202',message:'Could not find the function'},404);
     if(u.pathname.startsWith('/auth/v1/user'))return js(U);
     if(u.pathname==='/rest/v1/rpc/kooperatif_bilgisi')return js(null);
-    if(u.pathname==='/rest/v1/rpc/ciftci_kooperatiflerim')return ek?js(bag?[{uye_id:'u1',kooperatif:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',uye_no:'101',ad:'Ahmet'}]:[]):yok();
+    if(u.pathname==='/rest/v1/rpc/ciftci_kooperatiflerim')return ek?js(bag?[{uye_id:'u1',kooperatif:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',uye_no:'101',ad:'Ahmet',...(bagliSut!==undefined?{bagli_sut:bagliSut}:{})}]:[]):yok();
     if(u.pathname==='/rest/v1/rpc/kooperatif_baglan'){const d=r.request().postDataJSON();kayit.baglan.push(d);if(d.p_kod!=='K7M-4PX')return js({hata:'Bu davet kodu bulunamadı. Kodu kooperatifinizden kontrol edin.'});bag=true;return js({kooperatif:'Test Kooperatifi',uye_no:'101',ad:'Ahmet'})}
-    if(u.pathname==='/rest/v1/rpc/ciftci_kooperatif_sut')return js([{uye_id:'u1',tarih:gun(2),kg:300,fiyat:19.25},{uye_id:'u1',tarih:gun(1),kg:310.5,fiyat:19.25}]);
+    if(u.pathname==='/rest/v1/rpc/ciftci_kooperatif_sut')return js(bagliSut?[{uye_id:'u1',tarih:gun(1),kg:200,fiyat:null}]:[{uye_id:'u1',tarih:gun(2),kg:300,fiyat:19.25},{uye_id:'u1',tarih:gun(1),kg:310.5,fiyat:19.25}]);
     if(u.pathname==='/rest/v1/milk_deliveries'){if(m==='POST'){const d=r.request().postDataJSON();kayit.teslim.push(d);return js(tek?{id:'t'+kayit.teslim.length,...d}:[{id:'t'+kayit.teslim.length,...d}],201)}return js([])}
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol,farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
@@ -82,4 +82,8 @@ await t('Sahte sunucu: SQL eki yokken "yakında" yazar, Süt sayfası normal',as
   await git(s,'/sut');await s.p.getByText('Teslimatlar').first().waitFor();if(await s.p.getByText('Kooperatifin kaydettiği süt').count())throw new Error('kart var')});
 await bitir(s);
 
+s=await sayfa({bagli:true,bagliSut:true});
+await t('Sahte sunucu (3.89): bağlı süt modunda fiyat yoksa "süt fiyatı olmadığı için yazılamadı" uyarısı ve Fiyat listesi bağlantısı',async()=>{await git(s,'/sut');const k=s.p.locator('.card',{hasText:'Kooperatifin kaydettiği süt'});
+  await k.getByText('1 gün süt fiyatı olmadığı için karnenize yazılamadı.').waitFor();await k.getByRole('link',{name:'Fiyat listesine'}).waitFor();if(S)await k.screenshot({path:S+'/koopbag-fiyatsiz.png'})});
+await bitir(s);
 console.log(`${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

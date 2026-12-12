@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Building2, Check, ChevronRight, CircleAlert, History, KeyRound, Link2, MessageSquareWarning, Unlink, Download, Pill } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { ayriSutBildir, ayriSutGunleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenSut, koopItirazEt, koopItirazlarim, useKoopUyelik } from '../data/koopCiftci';
@@ -181,7 +182,8 @@ export function KoopGelenSutKart() {
         {bagliSut && <small className="muted">Kooperatifin girdiği süt karnenize kendiliğinden yazılır; kooperatif bir kaydı düzeltirse karneniz de düzelir.</small>}
         {eksik.length > 0 && yonetici ? <button className="btn earth block" onClick={() => setSor(true)}><Download aria-hidden />Eksik {eksik.length} günü karneye aktar</button>
           : !eksik.length ? <small className="muted">Kooperatifin kaydettiği bütün günler karnenizde var.</small> : null}
-        {eksik.length > 0 && bagliSut && <small className="muted">Bu günler fiyat olmadığı, kapatılmış bir aya düştüğü ya da o gün kendiniz teslimat girdiğiniz için kendiliğinden yazılamadı.</small>}
+        {bagliSut && fiyatli.some((g) => g.bf == null) && <Note ton="warn" icon={CircleAlert}><b>{fiyatli.filter((g) => g.bf == null).length} gün süt fiyatı olmadığı için karnenize yazılamadı.</b> <Link to="/fiyat">Fiyat listesine</Link> süt fiyatı girin ya da kooperatifinizden o ayın fiyatını girmesini isteyin; fiyat girilince kendiliğinden yazılır.</Note>}
+        {eksik.length > 0 && bagliSut && !fiyatli.some((g) => g.bf == null) && <small className="muted">Bu günler kapatılmış bir aya düştüğü ya da o gün kendiniz teslimat girdiğiniz için kendiliğinden yazılamadı. Sayfayı yenileyince yeni yazılanlar da görünür.</small>}
       </>}
       <BottomSheet open={sor} title="Karneye aktar" onClose={() => setSor(false)}>
         <div className="form">
