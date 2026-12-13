@@ -1946,3 +1946,52 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .uye-nokta{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#fff;border:2px solid #334155;color:#334155;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .uye-nokta svg{width:13px;height:13px}
 .uye-nokta.oneri{border-style:dashed;border-color:#b45309;color:#b45309}
+
+/* Sürüm 3.99 – süt toplama rotaları */
+.rota-liste{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-bottom:16px}
+.rota-kart{display:grid;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.rota-kart:hover{border-color:var(--line-strong)}
+.rota-kart-ust{display:flex;align-items:center;gap:10px}
+.rota-kart-ust .konum-nokta{flex:none}
+.rota-kart-ad{display:flex;flex-direction:column;flex:1;min-width:0}
+.rota-kart-ad b{font-size:17px}
+.rota-kart-ad small{font-size:13px}
+.rota-ilerleme{display:grid;gap:4px}
+.rota-ilerleme small{font-size:13px;color:var(--text-2)}
+.rota-cubuk{height:10px;border-radius:99px;background:var(--surface-2,#eef2f0);overflow:hidden;border:var(--bw) solid var(--line)}
+.rota-cubuk span{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .3s}
+.rota-mini{display:flex;align-items:flex-end;gap:4px;height:54px}
+.rota-mini>span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;min-width:0}
+.rota-mini i{display:block;width:100%;max-width:22px;border-radius:4px 4px 0 0;opacity:.75}
+.rota-mini>span small{font-size:10px;color:var(--text-2)}
+.rota-mini-top{font-size:12px;margin-top:-4px}
+.koop-atama.duz li{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:48px}
+.rota-duraklar{list-style:none;margin:0;padding:0}
+.rota-duraklar li{display:flex;align-items:center;gap:10px;padding:8px 4px;min-height:56px}
+.rota-duraklar li+li{border-top:var(--bw) solid var(--line)}
+.rota-duraklar li.siradaki{background:var(--primary-soft);border-radius:10px}
+.rota-duraklar .ad{display:flex;flex-direction:column;flex:1;min-width:0}
+.rota-duraklar .ad small{font-size:12px}
+.rota-sira{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line-strong);font-weight:700;font-size:14px;background:var(--surface)}
+.rota-duraklar li.alindi .rota-sira{background:var(--primary);border-color:var(--primary);color:#fff}
+.rota-durak-kg{font-size:14px;white-space:nowrap}
+.rota-durak-dug{display:flex;gap:4px;flex:none}
+.rota-durak-dug .ikon-dug,.rota-ust-dug .ikon-dug{border:var(--bw) solid var(--line);background:var(--surface);border-radius:10px;width:40px;height:40px;display:inline-grid;place-items:center;color:var(--text)}
+.rota-durak-dug .ikon-dug:disabled{opacity:.35}
+.rota-durak-dug .ikon-dug svg{width:18px;height:18px}
+@media (max-width:520px){.rota-duraklar li{flex-wrap:wrap}.rota-durak-dug{width:100%;justify-content:flex-end}}
+.rota-durak-isaret{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--r,#2563eb);color:#0f172a;font:700 13px/1 system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.rota-durak-isaret.alindi{background:var(--r,#2563eb);color:#fff}
+.rota-durak-isaret.siradaki{box-shadow:0 0 0 4px rgba(250,204,21,.85),0 1px 3px rgba(0,0,0,.35)}
+.rota-gecmis td small{font-weight:400}
+@media (max-width:719px){.koop .yonetim-sekme:has(> a:nth-child(7)) a{font-size:11px;padding:6px 0;letter-spacing:-.01em}}
+.rota-benim-liste{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:12px}
+.rota-benim-liste>li{display:grid;gap:8px;padding:12px;border:var(--bw) solid var(--line);border-radius:12px;background:var(--surface-2)}
+.rota-benim-dug,.rota-sefer-dug{display:flex;flex-wrap:wrap;gap:8px}
+.rota-benim-dug .btn{min-height:44px}
+.rota-sut-cubuk{display:grid;grid-template-columns:1fr;gap:8px;padding:12px;margin:0 0 12px;border:var(--bw) solid var(--line);border-radius:12px;background:var(--surface)}
+@media (min-width:720px){.rota-sut-cubuk{grid-template-columns:minmax(160px,1fr) 2fr auto;align-items:center}}
+.koop-tablo tr.rota-siradaki td{background:var(--primary-soft)}
+.koop-tablo .rota-sira{width:28px;height:28px;font-size:13px}
+.rota-sira-etiket{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--primary);color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
+.rota-sira.alindi{background:var(--primary);border-color:var(--primary);color:#fff}

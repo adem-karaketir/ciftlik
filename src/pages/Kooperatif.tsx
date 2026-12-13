@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2 } from 'lucide-react';
+import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, tl as tlB, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
@@ -28,6 +28,10 @@ import { konumSutKaydi } from '../data/koopKonum';
 import { type Baglam, type UyeGirdi, type YemGirdi, useKoop } from './koopBaglam';
 import { KoopCalisanlar } from './KoopCalisanlar';
 import { KoopDepo } from './KoopDepo';
+import { Ilerleme, KoopRotalar } from './KoopRotalar';
+import { BugunkuRotalarim, SeferDugmeleri } from '../components/KoopRotaToplayici';
+import { seferYaz, useRotalar } from '../data/koopRota';
+import { benimRotalarim, bugunSefer, rotaIlerleme } from '../domain/rota';
 import { FinansSekme, KoopFinans, KoopOdemeListesi } from './KoopFinans';
 import { supabaseParaKaynak, type ParaKaynak } from '../data/koopPara';
 import { demoParaKaynak, demoYemKullaniliyor } from '../data/koopParaDemo';
@@ -47,6 +51,8 @@ export default function Kooperatif() {
         <Route path="finans" element={<KoopFinans />} />
         <Route path="finans/odeme" element={<KoopOdemeListesi />} />
         <Route path="calisanlar" element={<KoopCalisanlar />} />
+        <Route path="rotalar" element={<KoopRotalar />} />
+        <Route path="rotalar/:id" element={<KoopRotalar />} />
         <Route path="*" element={<Navigate to="/kooperatif" replace />} />
       </Route>
     </Routes>
@@ -261,6 +267,7 @@ function KoopKabuk() {
           <NavLink to="/kooperatif/uyeler"><Users aria-hidden />{yonetici ? 'Üyeler' : 'Üyelerim'}</NavLink>
           {yonetici && <NavLink to="/kooperatif/depo"><Warehouse aria-hidden />Depo</NavLink>}
           {yonetici && <NavLink to="/kooperatif/finans" className={({ isActive }) => (isActive || konum.pathname.startsWith('/kooperatif/hesap') ? 'active' : '')}><Landmark aria-hidden />Finans</NavLink>}
+          {yonetici && calisanEki && <NavLink to="/kooperatif/rotalar"><RotaIkon aria-hidden />Rotalar</NavLink>}
           {yonetici && calisanEki && <NavLink to="/kooperatif/calisanlar"><IdCard aria-hidden />Çalışanlar</NavLink>}
         </nav>
         <div className="yonetim-sag"><Badge ton="earth">{personel ? KOOP_ROL_AD.personel : 'Kooperatif'}</Badge>
@@ -291,9 +298,10 @@ function Degisim({ a, b, metin }: { a: number; b: number; metin: string }) {
 }
 
 function KoopOzetSayfa() {
-  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki } = useKoop();
+  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo } = useKoop();
   const nav = useNavigate();
   const T = today();
+  const { veri: rotaVeri } = useRotalar(koop.id, demo, !yonetici);
   const o = useMemo(() => koopOzet(uyeler, sut, T), [uyeler, sut]); // eslint-disable-line react-hooks/exhaustive-deps
   const ad = (onizleme ? calisanAdi(onizleme) : koop.calisanAd)?.split(' ')[0];
   return (
@@ -302,6 +310,7 @@ function KoopOzetSayfa() {
       {!uyeler.length && (yonetici ? <Note icon={Users}><b>Hoş geldiniz!</b> Başlamak için <button className="linkbtn" onClick={() => nav('/kooperatif/uyeler')}>Üyeler</button> bölümünden üyelerinizi ekleyin (tek tek veya Excel'den). Sonra her gün Süt alımı'ndan sütü girin.</Note>
         : <Note icon={Users}><b>Size henüz üye atanmadı.</b> Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada ve Süt alımı'nda görünür.</Note>)}
       {!yonetici && uyeler.length > 0 && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}
+      {!yonetici && <BugunkuRotalarim veri={rotaVeri} />}
       <ItirazKarti />
       <AyriSutNotu uyeler={uyeler} ayriSut={ayriSut} />
       <div className="yonetim-kutular">
@@ -421,9 +430,13 @@ function AyriSutNotu({ uyeler, ayriSut }: { uyeler: KoopUye[]; ayriSut: Set<stri
 }
 
 function KoopSutAlimi() {
-  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut, yonetici, calisanlar, calisanEki, tanklar } = useKoop();
+  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut, yonetici, calisanlar, calisanEki, tanklar, koop, demo, onizleme } = useKoop();
   const { toast } = useApp();
   const [sp] = useSearchParams();
+  // Sürüm 3.99: rota kipi – üyeler rotanın uğrama sırasıyla, sıradaki durak vurgulu ('' hepsi, '-' rotasız)
+  const { veri: rotaVeri } = useRotalar(koop.id, demo, yonetici ? !!calisanEki : true);
+  const [rotaSec, setRotaSec] = useState(() => sp.get('rota') ?? '');
+  const benim = onizleme?.id ?? koop.calisanId;
   // Sürüm 3.91: süt toplayıcı yalnız bugünü ve önceki iki günü girer; kaydettiği miktar kilitlenir (düzeltmeyi yönetici yapar)
   const enEski = yonetici ? undefined : addDays(today(), -2);
   const [tarih, setTarih] = useState(() => { const q = sp.get('tarih'); const d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : today(); return enEski && d < enEski ? today() : d; });
@@ -442,7 +455,16 @@ function KoopSutAlimi() {
   const kilit = (id: string) => !yonetici && kayitli.has(id);
   // Yönetici toplayıcıya göre süzebilir ('' hepsi, '-' atanmamış)
   const toplayicilar = yonetici && calisanEki ? (calisanlar ?? []).filter((c) => uyeler.some((u) => u.aktif && u.toplayiciId === c.id)) : [];
-  const aktif = uyeler.filter((u) => u.aktif && (!topSec || (topSec === '-' ? !u.toplayiciId : u.toplayiciId === topSec)));
+  const rotaListesi = rotaVeri ? (yonetici ? rotaVeri.rotalar.filter((r) => r.aktif) : benimRotalarim(rotaVeri, benim, t)) : [];
+  const rota = rotaListesi.find((r) => r.id === rotaSec);
+  const rotadaki = new Set(rotaListesi.flatMap((r) => r.duraklar));
+  const uyeMap = new Map(uyeler.map((u) => [u.id, u]));
+  const temel = uyeler.filter((u) => u.aktif && (rota || !topSec || (topSec === '-' ? !u.toplayiciId : u.toplayiciId === topSec)));
+  const aktif = rota ? rota.duraklar.flatMap((id) => { const u = uyeMap.get(id); return u?.aktif ? [u] : []; })
+    : rotaSec === '-' && rotaListesi.length ? temel.filter((u) => !rotadaki.has(u.id)) : temel;
+  const rotaIl = rota ? rotaIlerleme({ duraklar: aktif.map((u) => u.id) }, kayitli) : undefined;
+  const bugunMu = t === isoD(today());
+  const rotaSefer = rota ? bugunSefer(rotaVeri, rota.id, t) : undefined;
   const L = aktif.filter((u) => (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR')))
     && (!eksikler || !kayitli.has(u.id) || taslak[t + '|' + u.id] != null));
   const sayi = (s: string) => { const n = Number(s.replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
@@ -466,6 +488,8 @@ function KoopSutAlimi() {
     setSor(null);
     setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith(t + '|'))));
     toast(`${fmtD(tarih)} süt alımı kaydedildi: ${nf(toplam, 1)} kg`);
+    // Toplayıcı "Toplamaya başla" demeden rotadan süt girdiyse rota bugün başlamış sayılır
+    if (rota && !yonetici && bugunMu && !rotaSefer) void seferYaz(koop.id, rota.id, true, demo, benim);
   };
   if (!uyeler.some((u) => u.aktif)) return <><div className="page-title"><h1>Süt alımı</h1></div>
     {yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Süt alımı girmek için önce Üyeler bölümünden üyelerinizi ekleyin (tek tek veya Excel'den)." />
@@ -476,21 +500,32 @@ function KoopSutAlimi() {
       <div className="koop-sut-ust">
         <TarihAlani etiket="Tarih" deger={tarih} onChange={(d) => setTarih(enEski && d < enEski ? enEski : d)} min={enEski} />
         <div className="field"><label htmlFor="k_ara">Üye ara</label><div className="koop-ara"><Search aria-hidden /><input id="k_ara" className="inp" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div></div>
-        {toplayicilar.length > 0 && <div className="field"><label htmlFor="k_top">Toplayıcı</label>
+        {rotaListesi.length > 0 && <div className="field"><label htmlFor="k_rota">Rota</label>
+          <select id="k_rota" className="inp" value={rota ? rota.id : rotaSec === '-' ? '-' : ''} onChange={(e) => setRotaSec(e.target.value)}>
+            <option value="">Bütün üyeler</option>
+            {rotaListesi.map((r) => { const c = yonetici ? calisanlar?.find((x) => x.id === r.calisanId) : undefined; return <option key={r.id} value={r.id}>{r.ad}{c ? ` – ${calisanAdi(c)}` : ''}</option>; })}
+            <option value="-">Rotasız üyeler</option>
+          </select></div>}
+        {toplayicilar.length > 0 && !rota && <div className="field"><label htmlFor="k_top">Toplayıcı</label>
           <select id="k_top" className="inp" value={topSec} onChange={(e) => setTopSec(e.target.value)}>
             <option value="">Bütün üyeler</option>
             {toplayicilar.map((c) => <option key={c.id} value={c.id}>{calisanAdi(c)}</option>)}
             <option value="-">Atanmamış üyeler</option>
           </select></div>}
       </div>
+      {rota && rotaIl && <div className="rota-sut-cubuk">
+        <span className="rota-kart-ad"><b>{rota.ad}</b><small className="muted">{rotaIl.siradaki && rotaIl.ugranan < rotaIl.toplam ? <>Sıradaki durak: <b>{uyeMap.get(rotaIl.siradaki)?.ad}</b></> : rotaIl.toplam ? 'Bütün duraklar tamam' : 'Bu rotada durak yok'}</small></span>
+        <Ilerleme {...rotaIl} />
+        {bugunMu && !yonetici && <SeferDugmeleri r={rota} sefer={rotaSefer} ilerleme={rotaIl} />}
+      </div>}
       <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
       <Card className="koop-cizelge">
         <table className="sut-gecmis koop-tablo">
-          <thead><tr><th>No</th><th>Üye</th><th className="gizle-dar">Önceki gün</th><th>Süt (kg)</th></tr></thead>
+          <thead><tr><th>{rota ? 'Sıra' : 'No'}</th><th>Üye</th><th className="gizle-dar">Önceki gün</th><th>Süt (kg)</th></tr></thead>
           <tbody>{L.map((u) => (
-            <tr key={u.id} className={taslak[t + '|' + u.id] != null ? 'degisti' : ''}>
-              <td className="num">{u.no}</td>
-              <td><b>{u.ad}</b><small className="muted"> {u.koy}</small>{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}</td>
+            <tr key={u.id} className={(taslak[t + '|' + u.id] != null ? 'degisti' : '') + (rotaIl && rotaIl.siradaki === u.id ? ' rota-siradaki' : '')}>
+              <td className="num">{rota ? <span className={'rota-sira' + (kayitli.has(u.id) ? ' alindi' : '')}>{aktif.indexOf(u) + 1}</span> : u.no}</td>
+              <td><b>{u.ad}</b><small className="muted"> {rota ? `Üye ${u.no}${u.koy ? ' • ' + u.koy : ''}` : u.koy}</small>{rotaIl?.siradaki === u.id && rotaIl.ugranan < rotaIl.toplam && <span className="rota-sira-etiket">Sıradaki</span>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}</td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
               <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} placeholder={dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : ''}
                 disabled={kilit(u.id)} title={kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}

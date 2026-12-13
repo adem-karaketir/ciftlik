@@ -1,0 +1,61 @@
+/**
+ * Sürüm 3.99: bir rotanın haritası – duraklar uğrama sırasıyla numaralı, aralarında düz çizgi (planlanan yol).
+ * Bugün sütü alınan durak yeşil, sıradaki durak vurgulu. Leaflet + OpenStreetMap (KonumHaritasi ile aynı karolar); ayrı yüklenir.
+ */
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { KARO_ADRESI } from './KonumHaritasi';
+
+export interface RotaHaritaDurak { id: string; sira: number; ad: string; lat: number; lng: number; alindi: boolean; siradaki: boolean; kg?: number }
+const kac = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+export default function RotaHaritasi({ duraklar, renk = '#2563eb' }: { duraklar: RotaHaritaDurak[]; renk?: string }) {
+  const kutu = useRef<HTMLDivElement>(null);
+  const harita = useRef<L.Map | null>(null);
+  const katman = useRef<L.LayerGroup | null>(null);
+  const sinir = useRef<L.LatLngBounds | null>(null);
+  // kutu henüz boyut almadıysa (ayrı yüklenen bileşen) sığdırma boyut gelince yapılır
+  const sigdir = () => {
+    const m = harita.current, el = kutu.current;
+    if (!m || !el || !sinir.current || !el.clientWidth || !el.clientHeight) return;
+    m.invalidateSize();
+    m.fitBounds(sinir.current, { padding: [30, 30], maxZoom: 15 });
+  };
+
+  useEffect(() => {
+    if (!kutu.current || harita.current) return;
+    const m = L.map(kutu.current, { scrollWheelZoom: false, zoomSnap: 0.25 });
+    L.tileLayer(KARO_ADRESI, { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıcıları' }).addTo(m);
+    m.attributionControl.setPrefix(false);
+    m.setView([39.0, 35.0], 6);
+    katman.current = L.layerGroup().addTo(m);
+    harita.current = m;
+    const ro = new ResizeObserver(() => sigdir());
+    ro.observe(kutu.current);
+    return () => { ro.disconnect(); m.remove(); harita.current = null; katman.current = null; };
+  }, []);
+
+  useEffect(() => {
+    const m = harita.current, g = katman.current;
+    if (!m || !g) return;
+    g.clearLayers();
+    const yol = duraklar.map((d) => [d.lat, d.lng] as [number, number]);
+    if (yol.length > 1) L.polyline(yol, { color: renk, weight: 4, opacity: 0.7, dashArray: '8 6' }).addTo(g);
+    duraklar.forEach((d) => {
+      const sinif = 'rota-durak-isaret' + (d.alindi ? ' alindi' : '') + (d.siradaki ? ' siradaki' : '');
+      L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: `<span class="${sinif}" style="--r:${renk}">${d.sira}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: `${d.sira}. ${d.ad}` })
+        .bindPopup(`<b>${d.sira}. ${kac(d.ad)}</b><br>${d.alindi ? `Bugün alındı${d.kg ? ` • ${d.kg.toLocaleString('tr-TR')} kg` : ''}` : d.siradaki ? 'Sıradaki durak' : 'Bugün henüz alınmadı'}`)
+        .addTo(g);
+    });
+    if (yol.length) {
+      const b = L.latLngBounds(yol);
+      sinir.current = b;
+      sigdir();
+      const z = window.setTimeout(sigdir, 300);
+      return () => window.clearTimeout(z);
+    }
+  }, [duraklar, renk]);
+
+  return <div ref={kutu} className="konum-harita rota-harita" role="region" aria-label="Rota haritası" />;
+}
