@@ -32,10 +32,15 @@ describe('koopFiyatEsitle', () => {
     const n = koopFiyatEsitle(f, 'A Koop', [yem({})], {}, T);
     expect(ozet(n.sutyem)).toEqual(['2026-12-10:700', '2026-12-13:785K']);
     expect(n.sutyem[1].not).toBe('A Koop – Süt yemi 19');
+    expect(n.sutyem[1].kg).toBe(50);
     expect(koopFiyatEsitle(n, 'A Koop', [yem({})], {}, T)).toBe(n);
     // ileri tarihli çiftçi fiyatı da kalkar
     const m = koopFiyatEsitle({ ...n, sutyem: [...n.sutyem, k('2026-12-20', 900)] }, 'A Koop', [yem({})], {}, T);
     expect(ozet(m.sutyem)).toEqual(['2026-12-10:700', '2026-12-13:785K']);
+    // Sürüm 3.96: kooperatif torba ağırlığını değiştirince (fiyat aynı kalsa da) kayıt yenilenir
+    const t = koopFiyatEsitle(n, 'A Koop', [yem({ torbaKg: 40 })], {}, T);
+    expect(t).not.toBe(n);
+    expect(t.sutyem[1].kg).toBe(40);
   });
   it('süt: her ay fiyatı ayın 1\'inden yazılır, kooperatifin artık olmayan ayı kalkar; ay sonrasındaki çiftçi fiyatı kalkar', () => {
     const f = { ...bos(), sut: [k('2026-09-15', 17), k('2026-10-01', 18, true), k('2026-12-05', 25)] };
@@ -53,5 +58,25 @@ describe('sutAyBilgisi', () => {
     expect(sutAyBilgisi([k('2026-11-01', 19, true), k('2026-12-01', 20, true)], g('2026-12-13'))).toEqual({ ay: 'Aralık 2026', bekleyen: undefined });
     expect(sutAyBilgisi([k('2026-12-01', 20)], g('2026-12-13'))).toBeNull();
     expect(sutAyBilgisi([], g('2026-12-13'))).toBeNull();
+  });
+});
+
+describe('torbaKgTarihte', () => {
+  it('kooperatifin kaydı kendi torba ağırlığını taşır; çiftçinin kaydında varsayılan geçerlidir', async () => {
+    const { torbaKgTarihte } = await import('./fiyat');
+    const L = [k('2026-11-01', 700), { ...k('2026-12-01', 640, true), kg: 40 }, k('2026-12-20', 720)];
+    expect(torbaKgTarihte(L, g('2026-11-15'), 50)).toBe(50);
+    expect(torbaKgTarihte(L, g('2026-12-13'), 50)).toBe(40);
+    expect(torbaKgTarihte(L, g('2026-12-21'), 50)).toBe(50);
+    expect(torbaKgTarihte([], g('2026-12-21'), 50)).toBe(50);
+  });
+});
+
+describe('fiyatOzet torba ağırlığı', () => {
+  it('torba ağırlığı değişince değişim kilogram fiyatıyla hesaplanır', async () => {
+    const { fiyatOzet } = await import('./fiyat');
+    const L = [k('2026-12-01', 890), { ...k('2026-12-13', 820, true), kg: 40 }];
+    expect(fiyatOzet(L, g('2026-12-13'), 50)!.degisim).toBeCloseTo(((820 / 40 - 890 / 50) / (890 / 50)) * 100, 6);
+    expect(fiyatOzet(L, g('2026-12-13'))!.degisim).toBeCloseTo(((820 - 890) / 890) * 100, 6);
   });
 });

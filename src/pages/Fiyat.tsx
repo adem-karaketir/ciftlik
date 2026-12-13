@@ -4,7 +4,7 @@ import { fiyatBolgesi } from '../domain/bolge';
 import { Check, CircleAlert, Lock, Plus, Tag } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { FIYAT_KALEMLERI, fiyatOzet } from '../domain/fiyat';
+import { FIYAT_KALEMLERI, fiyatOzet, torbaKgTarihte } from '../domain/fiyat';
 import { addDays, diffDays, fmtD, fmtDs, nf, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
@@ -56,7 +56,7 @@ export function Fiyat() {
       {koop && kilitli.size > 0 && <KoopYemFiyatlari yalnizDiger />}
       <div className="fiyat-izgara">
         {FIYAT_KALEMLERI.map((k) => {
-          const o = fiyatOzet(veri.fiyatlar[k.kod], T);
+          const o = fiyatOzet(veri.fiyatlar[k.kod], T, k.torbaKg);
           const gecmis = [...veri.fiyatlar[k.kod]].filter((e) => e.d <= T).reverse().slice(0, 5);
           const kilit = kilitli.has(k.kod);
           const iyi = o && (k.satis ? o.degisim > 0 : o.degisim < 0);
@@ -66,7 +66,7 @@ export function Fiyat() {
               right={kilit ? <span className="koop-rozet" title={`Bu fiyatı ${koop} belirler`}><Lock aria-hidden />Kooperatif</span>
                 : yonetici ? <button className="linkbtn" onClick={() => setForm(k.kod)}>Yeni fiyat</button> : undefined}>
               {o ? <>
-                <div className="tank-buyuk num">₺{nf(o.fiyat, 2)} <small className="muted" style={{ fontSize: 16 }}>{k.birim}{k.torbaKg ? ` • ${k.torbaKg} kg torba` : ''}</small></div>
+                <div className="tank-buyuk num">₺{nf(o.fiyat, 2)} <small className="muted" style={{ fontSize: 16 }}>{k.birim}{k.torbaKg ? ` • ${nf(torbaKgTarihte(veri.fiyatlar[k.kod], T, k.torbaKg)!)} kg torba` : ''}</small></div>
                 <div className="muted">{ay ? <>{ay.ay} fiyatı{ay.bekleyen ? ` • ${ay.bekleyen} fiyatı henüz açıklanmadı` : ''}</> : <>{fmtD(o.tarih)} tarihinden beri</>}
                   {o.degisim !== 0 && <> • öncekine göre <b className={`num fiyat-deg ${iyi ? 'up' : 'down'}`}>{o.degisim > 0 ? '▲' : '▼'} %{nf(Math.abs(o.degisim), 1)}</b></>}</div>
                 {kilit && <div className="muted">{gecmis[0]?.koop && gecmis[0].not ? gecmis[0].not : `Fiyatı ${koop} belirler`}</div>}

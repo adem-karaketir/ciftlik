@@ -4,6 +4,7 @@
 //     sayfa yenilenmeden değişir; yem alımında liste güncelleme kapalı; bağlantı kalkınca yine serbest.
 //  B) Sahte Supabase (vite :5299): kilitler ciftci_fiyat_kilitleri'nden okunur; 39. dosya yokken yalnız yem kilidi
 //     (kooperatifin yem listesinden); bağlı olmayan çiftlik kilit sormaz.
+//  Sürüm 3.96: torba ağırlığı kooperatifin torbasından gelir (kart, şerit, yem alımı önerisi).
 // Kullanım: node tests/e2e/fiyatkilidi.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
@@ -29,10 +30,14 @@ await t('Deneme: bağlanınca süt ve yem fiyatı kilitlenir ("Kooperatif" rozet
   if(await kart(f,'Dana bıçak').locator('.koop-rozet').count()||await f.getByRole('button',{name:'Yeni fiyat'}).count()!==1)throw new Error('dana');
   const sut=await kart(f,'Süt').innerText();if(!sut.includes(`${gecenAy} ${gecenAyD.getFullYear()} fiyatı • ${buAy} fiyatı henüz açıklanmadı`)||!sut.includes('₺19,00'))throw new Error(sut.slice(0,200));
   if(!(await kart(f,'Süt yemi').innerText()).includes('Süt yemi 19 protein'))throw new Error('ürün adı');
+  // Sürüm 3.96: torba ağırlığı kooperatifin torbasından (buzağı yemi 40 kg)
+  if(!(await kart(f,'Buzağı yemi').innerText()).includes('₺/torba • 40 kg torba')||!(await kart(f,'Süt yemi').innerText()).includes('₺/torba • 50 kg torba'))throw new Error('torba kg');
+  if(!/öncekine göre ▲ %15,2/.test(await kart(f,'Buzağı yemi').innerText()))throw new Error('kg fiyatıyla değişim: '+await kart(f,'Buzağı yemi').innerText());
   await go(f,'/fiyat?ekle=sut');await f.locator('#fiyat-urun').waitFor();if(JSON.stringify(await f.locator('#fiyat-urun option').allInnerTexts())!=='["Dana bıçak (₺/kg)"]')throw new Error('form');
   await f.keyboard.press('Escape');await f.waitForTimeout(300);if(S)await f.screenshot({path:S+'/fiyatkilidi-fiyat.png',fullPage:true})});
 await t('Deneme: ana sayfanın fiyat şeridinde kooperatifin belirlediği fiyatlar "Kooperatif" diye işaretlenir',async()=>{await go(f,'/');const tk=f.locator('.ticker');await tk.waitFor();
-  if(await tk.locator('.tick-s',{hasText:/^Kooperatif •/}).count()!==4)throw new Error(await tk.innerText());await tk.locator('.tick-s',{hasText:`Kooperatif • ${gecenAy}`}).waitFor()});
+  if(await tk.locator('.tick-s',{hasText:/^Kooperatif •/}).count()!==4)throw new Error(await tk.innerText());await tk.locator('.tick-s',{hasText:`Kooperatif • ${gecenAy}`}).waitFor();
+  if(!(await tk.locator('.tick',{hasText:'Buzağı yemi'}).innerText()).includes('40 kg'))throw new Error('şerit torba kg')});
 const k=await c.newPage();k.setDefaultTimeout(10000);k.on('pageerror',e=>er.push(e.message));
 await k.goto('http://localhost:5199/giris');await k.getByText('Kooperatif panelini incele (örnek)').click();
 await t('Deneme: kooperatif yem fiyatını değiştirince çiftçinin fiyat listesinde sayfa yenilenmeden değişir',async()=>{await go(f,'/fiyat');const y=k.locator('.card',{hasText:'Yem fiyatları'});
@@ -45,6 +50,10 @@ await t('Deneme: yem alımında kooperatifin belirlediği kalem için "fiyat lis
   const v=await d.locator('#alim-yem option',{hasText:'Süt yemi'}).first().getAttribute('value');await d.locator('#alim-yem').selectOption(v);
   await d.getByLabel('Torba sayısı').fill('2');await d.getByLabel('Torba fiyatı').fill('700');await d.getByText('Liste fiyatını kooperatifiniz belirler').waitFor();
   if(await d.getByRole('switch',{name:/Fiyat listesini bu fiyatla güncelle/}).count())throw new Error('anahtar var');if(S)await d.screenshot({path:S+'/fiyatkilidi-yem.png'});
+  // Sürüm 3.96: kooperatifin 40 kg'lık torba fiyatı bu yemin 50 kg'lık torbasına çevrilerek önerilir
+  const bz=await d.locator('#alim-yem option',{hasText:'Buzağı'}).first().getAttribute('value');await d.locator('#alim-yem').selectOption(bz);
+  if(await d.getByLabel('Torba fiyatı').inputValue()!=='1025')throw new Error('öneri '+await d.getByLabel('Torba fiyatı').inputValue());
+  await d.getByText("Listede 40 kg'lık ₺820").waitFor();
   await f.keyboard.press('Escape');await f.waitForTimeout(300)});
 await t('Deneme: bağlantı kalkınca fiyatlar yine çiftçide serbest, kooperatif fiyatları geçmişte kalır',async()=>{await go(f,'/ayarlar');const kk=f.locator('.card',{hasText:'Kooperatifim'});
   await kk.getByRole('button',{name:'Kaldır'}).click();await f.locator('.sheet.show').getByRole('button',{name:/Kaldır|kaldır/}).last().click();await f.getByText('Kooperatif bağlantısı kaldırıldı').waitFor();
@@ -56,7 +65,7 @@ const U={id:'00000000-0000-4000-8000-0000000000d1',email:'ciftci@test.test',aud:
 const YEM=[{id:'a1',kooperatif_id:'k1',ad:'Süt yemi',urun:'sut_yemi',birim:'torba',torba_kg:50,fiyat:780,onceki_fiyat:750,guncelleme:new Date(Date.now()-3*3600e3).toISOString(),aktif:true,sira:1},
   {id:'a2',kooperatif_id:'k1',ad:'Saman',urun:null,birim:'balya',torba_kg:null,fiyat:250,onceki_fiyat:null,guncelleme:new Date(Date.now()-86400e3*3).toISOString(),aktif:true,sira:2}];
 const FIYAT=[{urun:'sut',fiyat:18,gecerlilik:'2026-01-10',aciklama:null,kaynak:'elle'},{urun:'sut',fiyat:20,gecerlilik:iso(gecenAyD),aciklama:'Test Kooperatifi – süt fiyatı',kaynak:'kooperatif_duyurusu'},
-  {urun:'sut_yemi',fiyat:780,gecerlilik:bugun,aciklama:'Test Kooperatifi – Süt yemi',kaynak:'kooperatif_duyurusu'},{urun:'besi_yemi',fiyat:650,gecerlilik:bugun,aciklama:null,kaynak:'elle'}];
+  {urun:'sut_yemi',fiyat:780,gecerlilik:bugun,aciklama:'Test Kooperatifi – Süt yemi',kaynak:'kooperatif_duyurusu',torba_kg:40},{urun:'besi_yemi',fiyat:650,gecerlilik:bugun,aciklama:null,kaynak:'elle'}];
 const sayfa=async({bagli=true,kilit=['sut','sut_yemi']}={})=>{const p=await b.newPage({viewport:{width:1280,height:900}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));const kayit={kilit:0};
   await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');
@@ -81,6 +90,7 @@ await t('Sahte sunucu: kilitler veritabanından okunur (süt ve süt yemi kilitl
   await kart(s.p,'Süt').locator('.koop-rozet').waitFor();await kart(s.p,'Süt yemi').locator('.koop-rozet').waitFor();
   if(await kart(s.p,'Besi yemi').locator('.koop-rozet').count())throw new Error('besi kilitli');await kart(s.p,'Besi yemi').getByRole('button',{name:'Yeni fiyat'}).waitFor();
   if(!(await kart(s.p,'Süt').innerText()).includes(`${gecenAy} ${gecenAyD.getFullYear()} fiyatı`))throw new Error('ay');
+  if(!(await kart(s.p,'Süt yemi').innerText()).includes('40 kg torba')||!(await kart(s.p,'Besi yemi').innerText()).includes('50 kg torba'))throw new Error('torba kg');
   await s.p.locator('.koop-yem',{hasText:'Saman'}).waitFor();if(await s.p.locator('.koop-yem li',{hasText:'Süt yemi'}).count())throw new Error('kart olarak görünen yem panoda tekrar etti')});
 await bitir(s);
 s=await sayfa({kilit:null});

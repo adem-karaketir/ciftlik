@@ -18,10 +18,24 @@ export function fiyatTarihte(liste: FiyatKaydi[], d: Date): number | null {
   }
   return p;
 }
+/**
+ * Sürüm 3.96: bir tarihte geçerli torba fiyatının torba ağırlığı. Kooperatifin belirlediği yem fiyatı kooperatifin
+ * torbasının ağırlığını taşır (ör. 40 kg); çiftçinin kendi girdiği fiyatta kalemin varsayılanı (50 kg) geçerlidir.
+ */
+export function torbaKgTarihte(liste: FiyatKaydi[], d: Date, varsayilan?: number): number | undefined {
+  let kg = varsayilan;
+  for (const e of [...liste].sort((a, b) => a.d.getTime() - b.d.getTime())) {
+    if (e.d <= d) kg = e.kg ?? varsayilan;
+    else break;
+  }
+  return kg;
+}
 /** Güncel fiyat, bir önceki fiyat ve değişim yüzdesi */
-export function fiyatOzet(liste: FiyatKaydi[], ref: Date) {
+export function fiyatOzet(liste: FiyatKaydi[], ref: Date, torbaKg?: number) {
   const gecmis = [...liste].filter((e) => e.d <= ref).sort((a, b) => a.d.getTime() - b.d.getTime());
   if (!gecmis.length) return null;
   const cur = gecmis[gecmis.length - 1], prev = gecmis.length > 1 ? gecmis[gecmis.length - 2] : cur;
-  return { fiyat: cur.p, tarih: cur.d, onceki: prev.p, degisim: prev.p ? ((cur.p - prev.p) / prev.p) * 100 : 0 };
+  // Sürüm 3.96: torba ağırlığı değiştiyse (50 kg → kooperatifin 40 kg'lık torbası) değişim kilogram fiyatı üzerinden hesaplanır
+  const kgF = (e: FiyatKaydi) => (torbaKg ? e.p / (e.kg ?? torbaKg) : e.p);
+  return { fiyat: cur.p, tarih: cur.d, onceki: prev.p, degisim: prev.p ? ((kgF(cur) - kgF(prev)) / kgF(prev)) * 100 : 0 };
 }

@@ -83,7 +83,8 @@ export interface KoopKapanis { ay: Date; durum: 'kapali' | 'yeniden_acik'; kapan
 
 export type FiyatKod = 'sut' | 'sutyem' | 'besiyem' | 'buzyem' | 'dana';
 /** koop: fiyatı çiftliğin bağlı olduğu kooperatif belirledi (kaynak: kooperatif duyurusu; Sürüm 3.95) */
-export interface FiyatKaydi { d: Date; p: number; not?: string; koop?: boolean }
+/** kg: kooperatifin torba ağırlığı – yalnız kooperatifin yem fiyatında bulunur (Sürüm 3.96) */
+export interface FiyatKaydi { d: Date; p: number; not?: string; koop?: boolean; kg?: number }
 
 export interface Yem {
   id: string;

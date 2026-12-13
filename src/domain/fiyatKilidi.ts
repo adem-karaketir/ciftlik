@@ -16,14 +16,14 @@ const gun = (s: string) => new Date(s + 'T00:00:00');
  * Kooperatif fiyatını listeye yazar: aynı gündeki kaydın yerine geçer; bu tarihten kooperatifin bir sonraki kaydına
  * kadar çiftçinin girdiği fiyatlar kalkar (kooperatif fiyatı geçerli olsun). Bu tarihten önceki geçmiş kalır.
  */
-export function koopFiyatYaz(liste: FiyatKaydi[], d: Date, p: number, not: string): FiyatKaydi[] {
+export function koopFiyatYaz(liste: FiyatKaydi[], d: Date, p: number, not: string, kg?: number): FiyatKaydi[] {
   const g = isoD(d);
   const sonraki = liste.filter((e) => e.koop && isoD(e.d) > g).map((e) => isoD(e.d)).sort()[0];
   const L = liste.filter((e) => {
     const x = isoD(e.d);
     return x !== g && !(!e.koop && x > g && (!sonraki || x < sonraki));
   });
-  L.push({ d: gun(g), p: r2(p), not, koop: true });
+  L.push({ d: gun(g), p: r2(p), not, koop: true, ...(kg ? { kg } : {}) });
   return sirala(L);
 }
 
@@ -36,11 +36,11 @@ export const AY_ADI = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', '
 export const ayEtiket = (d: Date) => `${AY_ADI[d.getMonth()]} ${d.getFullYear()}`;
 
 export type Fiyatlar = Record<FiyatKod, FiyatKaydi[]>;
-const imza = (L: FiyatKaydi[]) => L.map((e) => `${isoD(e.d)}:${e.p}:${e.koop ? 1 : 0}:${e.not ?? ''}`).join('|');
+const imza = (L: FiyatKaydi[]) => L.map((e) => `${isoD(e.d)}:${e.p}:${e.koop ? 1 : 0}:${e.kg ?? ''}:${e.not ?? ''}`).join('|');
 
 /**
  * Bağlı çiftliğin fiyat listesini kooperatifinkiyle eşitler (SQL _koop_uye_fiyat_esitle ile aynı):
- * yem – bugün geçerli fiyat kooperatifinki değilse bugünden yazılır; süt – kooperatifin her ay fiyatı ayın 1'inden yazılır,
+ * yem – bugün geçerli fiyat kooperatifinki değilse (fiyatı ya da torba ağırlığı farklıysa) bugünden yazılır; süt – kooperatifin her ay fiyatı ayın 1'inden yazılır,
  * kooperatifin artık olmayan ay fiyatı listeden kalkar. Değişiklik yoksa aynı nesne döner.
  */
 export function koopFiyatEsitle(f: Fiyatlar, koop: string, yemler: KoopYem[], sutAy: Record<string, number>, bugun: Date): Fiyatlar {
@@ -52,7 +52,8 @@ export function koopFiyatEsitle(f: Fiyatlar, koop: string, yemler: KoopYem[], su
     const L = n[k];
     const gecerli = [...L].filter((e) => isoD(e.d) <= b).sort((a, c) => a.d.getTime() - c.d.getTime()).pop();
     const ileri = L.some((e) => !e.koop && isoD(e.d) > b);
-    if (!gecerli?.koop || gecerli.p !== r2(y.fiyat) || ileri) n[k] = koopFiyatYaz(L, bugun, y.fiyat, `${koop} – ${y.ad}`);
+    const kg = y.torbaKg || 50;
+    if (!gecerli?.koop || gecerli.p !== r2(y.fiyat) || gecerli.kg !== kg || ileri) n[k] = koopFiyatYaz(L, bugun, y.fiyat, `${koop} – ${y.ad}`, kg);
   }
   const aylar = Object.keys(sutAy).filter((a) => /^\d{4}-\d{2}$/.test(a) && sutAy[a] > 0).sort();
   let S = n.sut.filter((e) => !e.koop || aylar.includes(isoD(e.d).slice(0, 7)));

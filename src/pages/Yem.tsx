@@ -14,7 +14,7 @@ import { stokTahmini, type Seviye } from '../domain/stok';
 import { GRUPLAR, grupTuketimi, hareketListesi, minStokDurumu, rasyonOzeti, SAYIM_NEDEN, tedarikciOnerileri, type HareketFiltre, type HareketSatiri, type MinDurum } from '../domain/yemOzet';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { GorunumSecici } from '../components/GorunumSecici';
-import { fiyatTarihte } from '../domain/fiyat';
+import { fiyatTarihte, torbaKgTarihte } from '../domain/fiyat';
 import { useFiyatKilidi } from '../data/fiyatKilidi';
 import { addDays, fmtD, fmtDs, nf, tl, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
@@ -375,6 +375,7 @@ function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: number; ka
   const yonetici = veri.isletme.rol !== 'personel';
   const t = stokTahmini(Math.max(0, y.kg), gunluk);
   const fiyat = y.fiyatKod ? fiyatTarihte(veri.fiyatlar[y.fiyatKod], today()) : null;
+  const fiyatKg = y.fiyatKod ? torbaKgTarihte(veri.fiyatlar[y.fiyatKod], today()) : undefined;
   const hareket = veri.yemHareket.filter((h) => h.feedId === id).slice(0, 6);
   const m = minStokDurumu(y, gunluk);
   return (
@@ -387,7 +388,7 @@ function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: number; ka
             <div><span>Aylık tüketim</span><b>{kgTorba(t.aylik, y)}</b></div>
             <div><span>Kalan</span><b>{nf(Math.floor(t.kalanGun))} gün • {fmtD(t.bitis)}</b></div>
           </>}
-          {yonetici && fiyat != null && <div><span>Liste fiyatı</span><b>{tl(fiyat, 0)} / torba</b></div>}
+          {yonetici && fiyat != null && <div><span>Liste fiyatı</span><b>{tl(fiyat, 0)} / {fiyatKg && fiyatKg !== y.torbaKg ? `${nf(fiyatKg)} kg torba` : 'torba'}</b></div>}
           {m.tanimli && <div><span>En az stok</span><b className={m.altinda ? 'neg' : undefined}>{kgTorba(m.min, y)}</b></div>}
           {(() => { const d = besinDegeri(y); return d ? <div title={d.kaynak}><span>Besin değeri (kuru maddede)</span><b>%{nf(d.km, 0)} KM • {nf(d.nel, 1)} MJ • %{nf(d.hp, 1)} HP</b></div>
             : <div><span>Besin değeri</span><b className="muted">bilinmiyor</b></div>; })()}
@@ -432,10 +433,16 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
   const ilkBirim = (yy?: YemT): 'torba' | 'balya' | 'kg' => (yy?.torbaKg ? 'torba' : yy?.balyaKg ? 'balya' : 'kg');
   const [birim, setBirim] = useState<'torba' | 'balya' | 'kg'>(ilkBirim(y));
   const [miktar, setMiktar] = useState('');
-  const listeFiyat = y?.fiyatKod ? fiyatTarihte(veri.fiyatlar[y.fiyatKod], tarih) : null;
+  // Sürüm 3.96: liste fiyatı başka ağırlıkta torbanınsa (kooperatif 40 kg satıyor, bu yemin torbası 50 kg) kendi torbanıza çevrilir
+  const listeTorba = (yy?: YemT) => {
+    if (!yy?.fiyatKod) return { lf: null, lkg: undefined };
+    const L = veri.fiyatlar[yy.fiyatKod], lp = fiyatTarihte(L, tarih), lkg = torbaKgTarihte(L, tarih);
+    return { lf: lp != null && lkg && yy.torbaKg && lkg !== yy.torbaKg ? Math.round((lp * yy.torbaKg / lkg) * 100) / 100 : lp, lkg: lkg && lkg !== yy.torbaKg ? lkg : undefined, lp };
+  };
+  const { lf: listeFiyat, lkg: listeKg, lp: listeHam } = listeTorba(y);
   const fiyatOneri = (yy?: YemT, b = birim) => {
     if (!yy) return '';
-    const lf = yy.fiyatKod ? fiyatTarihte(veri.fiyatlar[yy.fiyatKod], tarih) : null;
+    const { lf } = listeTorba(yy);
     if (b === 'torba') return lf ? yaz(lf, 2) : yy.ortKgFiyat && yy.torbaKg ? yaz(Math.round(yy.ortKgFiyat * yy.torbaKg), 2) : '';
     if (b === 'balya') return yy.ortKgFiyat && yy.balyaKg ? yaz(Math.round(yy.ortKgFiyat * yy.balyaKg), 2) : '';
     return yy.ortKgFiyat ? yaz(yy.ortKgFiyat, 2) : '';
@@ -504,7 +511,7 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
         <div className="grid2">
           <SayiAlani etiket={birim === 'torba' ? 'Torba sayısı' : birim === 'balya' ? 'Balya sayısı' : 'Miktar'} birim={birim === 'kg' ? 'kg' : birim} deger={miktar} onChange={setMiktar} hata={hatalar.miktar} otomatikOdak />
           <SayiAlani etiket={birim === 'torba' ? 'Torba fiyatı' : birim === 'balya' ? 'Balya fiyatı' : 'Kg fiyatı'} birim={`₺/${birim}`} deger={fiyat} onChange={setFiyat} hata={hatalar.fiyat}
-            ipucu={birim === 'torba' && listeFiyat ? `Listede ₺${nf(listeFiyat, 0)}` : undefined} />
+            ipucu={birim === 'torba' && listeFiyat ? (listeKg && listeHam ? `Listede ${nf(listeKg)} kg'lık ₺${nf(listeHam, 0)}` : `Listede ₺${nf(listeFiyat, 0)}`) : undefined} />
         </div>
         <Segmented big label="Nereden alındı" value={tedarikci} onChange={setTedarikci} options={[{ v: 'Kooperatif', l: 'Kooperatiften' }, { v: 'Diğer', l: 'Başka yerden' }]} />
         {tedarikci === 'Diğer' && <>
