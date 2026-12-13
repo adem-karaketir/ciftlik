@@ -1,0 +1,132 @@
+/**
+ * Kooperatif depo, yem satışı, üye carisi ve tank doluluğu – veri katmanı (Sürüm 3.94; 20270106000001_kooperatif_para.sql).
+ * Gerçek sitede Supabase işlevleri çağrılır (yalnız kooperatif yöneticisi; tank listesini toplayıcı da görür),
+ * deneme modunda koopParaDemo bu tarayıcıda örnek verilerle aynı kuralları uygular.
+ */
+import { supabase } from '../lib/supabase';
+import { addDays, isoD, today } from '../lib/format';
+import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
+import { koopHata } from './koopKaynak';
+
+export const PARA_EK = "Depo ve finans için Supabase SQL Editor'de 20270106000001_kooperatif_para.sql (38. dosya) çalıştırılmalı.";
+
+export interface HareketGirdi { yemId: string; tur: DepoGirisTur; miktar: number; tarih: string; birimMaliyet?: number; aciklama?: string }
+/** Kooperatif panelinin para işlemleri; hatada fırlatır (paraHata ile Türkçeye çevrilir) */
+export interface ParaKaynak {
+  /** null: SQL eki (38. dosya) çalıştırılmamış */
+  depoOzet(): Promise<DepoKalem[] | null>;
+  hareketler(yemId: string): Promise<DepoHareket[]>;
+  hareketEkle(g: HareketGirdi): Promise<void>;
+  hareketIptal(id: string, gerekce: string): Promise<void>;
+  kritik(yemId: string, kritik: number | null): Promise<void>;
+  /** son bir yılın satışları (yeniden eskiye) */
+  satislar(): Promise<YemSatis[]>;
+  sat(g: SatisGirdi): Promise<void>;
+  satisIptal(id: string, gerekce: string): Promise<void>;
+  /** null: SQL eki yok */
+  finans(): Promise<FinansVeri | null>;
+  /** bir üyenin bütün cari kayıtları (iptaller dahil, eskiden yeniye) */
+  cari(uyeId: string): Promise<CariSatir[]>;
+  /** satirlar: tahsilat/ödeme/avans/kesinti için pozitif, devreden ve düzeltme için işaretli tutar */
+  cariEkle(tur: CariGirisTur, tarih: string, aciklama: string, satirlar: { uyeId: string; tutar: number }[]): Promise<number>;
+  cariIptal(id: string, gerekce: string): Promise<void>;
+  baslangic(tarih: string): Promise<void>;
+  /** Tank doluluğunu paylaşan üyeler (toplayıcıda yalnız atanan üyeler); null: SQL eki yok */
+  tanklar(): Promise<UyeTank[] | null>;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?.code) || /could not find the (function|table)|does not exist|schema cache/i.test(e?.message ?? '');
+
+/** Para işlemlerinin hatasını Türkçe yazar */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function paraHata(e: any): string {
+  const m = String(e?.message ?? '');
+  if (ekYok(e) && /koop_(depo|yem_sat|cari|finans|uye_tank)|kooperatif_(cari|yem_satis|depo|ayarlari)/.test(m)) return PARA_EK;
+  if (e?.code === '23505' && /acilis/.test(m)) return 'Bu üyenin devreden bakiyesi zaten var. Değiştirmek için önce eskisini iptal edin.';
+  if (e?.code === '23505') return 'Bu kayıt zaten var.';
+  if (e?.code === '23503') return 'Bu kaydın bağlı hareketleri var; silinemez.';
+  return koopHata(e);
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const sayiYa = (v: any) => (v == null ? undefined : Number(v));
+const hareketCevir = (x: any): DepoHareket => ({ id: x.id, yemId: x.yem_id, tarih: String(x.tarih), tur: x.tur, miktar: Number(x.miktar), sayilan: sayiYa(x.sayilan), birimMaliyet: sayiYa(x.birim_maliyet),
+  aciklama: x.aciklama ?? undefined, satisId: x.satis_id ?? undefined, olusturanAd: x.olusturan_ad ?? undefined, zaman: String(x.zaman), iptal: !!x.iptal,
+  iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined });
+const satisCevir = (x: any): YemSatis => ({ id: x.id, uyeId: x.uye_id, yemId: x.yem_id, yemAd: x.yem_ad, birim: x.birim, torbaKg: sayiYa(x.torba_kg), tarih: String(x.tarih), miktar: Number(x.miktar),
+  birimFiyat: Number(x.birim_fiyat), tutar: Number(x.tutar), odeme: x.odeme === 'pesin' ? 'pesin' : 'cari', teslim: x.teslim === 'arac' ? 'arac' : 'depo', aciklama: x.aciklama ?? undefined,
+  durum: x.durum, olusturanAd: x.olusturan_ad ?? undefined, zaman: String(x.zaman), iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined });
+const cariCevir = (x: any): CariSatir => ({ id: x.id, uyeId: x.uye_id, tarih: String(x.tarih), tur: x.tur, tutar: Number(x.tutar), aciklama: x.aciklama ?? undefined, satisId: x.satis_id ?? undefined,
+  olusturanAd: x.olusturan_ad ?? undefined, zaman: String(x.zaman), iptal: !!x.iptal, iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined });
+const kalemCevir = (x: any): DepoKalem => ({ yemId: x.yem_id, stok: Number(x.stok ?? 0), kritik: sayiYa(x.kritik_stok), sayimTarih: x.sayim_tarih ?? undefined, sayimMiktar: sayiYa(x.sayim_miktar),
+  sonAlis: x.son_alis ?? undefined, son30Satis: Number(x.son30_satis ?? 0), hareket: Number(x.hareket ?? 0) });
+const tankCevir = (x: any): UyeTank => ({ uyeId: x.uye_id, litre: Number(x.tank_l ?? 0), kapasite: Number(x.kapasite_l ?? 0), sayimZamani: x.sayim_zamani ?? undefined, sonKayit: x.son_kayit ?? undefined, sonGun: x.son_gun ?? undefined });
+export const finansCevir = (j: any): FinansVeri => ({
+  baslangic: String(j?.baslangic ?? isoD(today())).slice(0, 10), baslangicAyarli: !!j?.baslangic_ayarli,
+  cari: ((j?.cari ?? []) as any[]).map((c) => ({ uyeId: c.uye_id, tur: c.tur, toplam: Number(c.toplam), adet: Number(c.adet), son: String(c.son) })),
+  sut: ((j?.sut ?? []) as any[]).map((s) => ({ uyeId: s.uye_id, ay: String(s.ay), kg: Number(s.kg) })),
+});
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+async function rpc<T = unknown>(fn: string, arg: Record<string, unknown>): Promise<T> {
+  if (!supabase) throw new Error('Sunucu yok');
+  const r = await supabase.rpc(fn, arg);
+  if (r.error) throw r.error;
+  return r.data as T;
+}
+async function tablo<T>(q: PromiseLike<{ data: unknown[] | null; error: unknown }>, cevir: (x: unknown) => T): Promise<T[]> {
+  const r = await q;
+  if (r.error) throw r.error;
+  return (r.data ?? []).map(cevir);
+}
+
+/** Gerçek sitenin para kaynağı */
+export function supabaseParaKaynak(koopId: string): ParaKaynak {
+  const sb = () => { if (!supabase) throw new Error('Sunucu yok'); return supabase; };
+  return {
+    async depoOzet() {
+      if (!supabase) return null;
+      const r = await supabase.rpc('koop_depo_ozet', { p_koop: koopId });
+      if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+      return ((r.data ?? []) as unknown[]).map(kalemCevir);
+    },
+    hareketler: (yemId) => tablo(sb().from('kooperatif_depo_hareket').select('*').eq('kooperatif_id', koopId).eq('yem_id', yemId)
+      .order('tarih', { ascending: false }).order('zaman', { ascending: false }).limit(2000), hareketCevir),
+    hareketEkle: async (g) => { await rpc('koop_depo_hareket_ekle', { p_koop: koopId, p_yem: g.yemId, p_tur: g.tur, p_miktar: g.miktar, p_tarih: g.tarih, p_birim_maliyet: g.birimMaliyet ?? null, p_aciklama: g.aciklama || null }); },
+    hareketIptal: async (id, gerekce) => { await rpc('koop_depo_hareket_iptal', { p_id: id, p_gerekce: gerekce }); },
+    kritik: async (yemId, kritik) => { await rpc('koop_depo_kritik', { p_yem: yemId, p_kritik: kritik }); },
+    satislar: () => tablo(sb().from('kooperatif_yem_satis').select('*').eq('kooperatif_id', koopId).gte('tarih', isoD(addDays(today(), -366)))
+      .order('tarih', { ascending: false }).order('zaman', { ascending: false }).limit(3000), satisCevir),
+    sat: async (g) => {
+      await rpc('koop_yem_sat', { p_koop: koopId, p_uye: g.uyeId, p_yem: g.yemId, p_miktar: g.miktar, p_birim_fiyat: g.birimFiyat, p_tarih: g.tarih, p_odeme: g.odeme, p_teslim: g.teslim, p_aciklama: g.aciklama || null });
+    },
+    satisIptal: async (id, gerekce) => { await rpc('koop_yem_satis_iptal', { p_id: id, p_gerekce: gerekce }); },
+    async finans() {
+      if (!supabase) return null;
+      const r = await supabase.rpc('koop_finans', { p_koop: koopId });
+      if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+      return finansCevir(r.data);
+    },
+    cari: (uyeId) => tablo(sb().from('kooperatif_cari').select('*').eq('kooperatif_id', koopId).eq('uye_id', uyeId).order('tarih').order('zaman').limit(5000), cariCevir),
+    cariEkle: (tur, tarih, aciklama, satirlar) => rpc<number>('koop_cari_ekle', { p_koop: koopId, p_tur: tur, p_tarih: tarih, p_aciklama: aciklama || null, p_satirlar: satirlar.map((s) => ({ uye_id: s.uyeId, tutar: s.tutar })) }),
+    cariIptal: async (id, gerekce) => { await rpc('koop_cari_iptal', { p_id: id, p_gerekce: gerekce }); },
+    baslangic: async (tarih) => { await rpc('koop_cari_baslangic', { p_koop: koopId, p_tarih: tarih }); },
+    async tanklar() {
+      if (!supabase) return null;
+      const r = await supabase.rpc('koop_uye_tanklari', { p_koop: koopId });
+      if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+      return ((r.data ?? []) as unknown[]).map(tankCevir);
+    },
+  };
+}
+
+/** Çiftçi tarafı: tank doluluğunu kooperatifle paylaş (yalnız çiftlik sahibi); dönüş: hata metni veya null */
+export async function ciftciTankPaylasRpc(uyeId: string, acik: boolean): Promise<string | null> {
+  if (!supabase) return null;
+  const r = await supabase.rpc('ciftci_tank_paylas', { p_uye: uyeId, p_acik: acik });
+  if (!r.error) return null;
+  if (ekYok(r.error)) return 'Bu özellik henüz açılmadı (kooperatif SQL eki çalıştırılmamış).';
+  const m = String(r.error.message ?? '');
+  return /çiftlik sahibi|çiftliğinize bağlı/.test(m) ? m : 'İşlem yapılamadı. Biraz sonra tekrar deneyin.';
+}

@@ -1,6 +1,8 @@
 /** Kooperatif panelinin sayfalarla paylaştığı durum ve işlemler (Kooperatif.tsx kabuğu doldurur) */
 import { useOutletContext } from 'react-router-dom';
 import type { Kooperatif, KoopCalisan, KoopGecmis, KoopItiraz, KoopRol, KoopSut, KoopUye, KoopYem, KoopYemTur, UyeSatiri } from '../domain/kooperatif';
+import type { DepoKalem, UyeTank } from '../domain/koopPara';
+import type { ParaKaynak } from '../data/koopPara';
 
 /** toplayiciId: undefined → dokunma, null → atamayı kaldır (Sürüm 3.91) */
 export type UyeGirdi = { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; toplayiciId?: string | null };
@@ -47,5 +49,18 @@ export interface Baglam {
   calisanSil: (id: string) => Promise<string | null>;
   /** Toplayıcının üye listesini ayarlar; dönüş: hata metni veya null */
   uyeAta: (toplayici: string | null, uyeler: string[]) => Promise<string | null>;
+  // ---- Sürüm 3.94: depo, yem satışı, üye carisi ve tank doluluğu ----
+  /** Para işlemleri (gerçek sitede Supabase, deneme modunda bu tarayıcı); hatada fırlatır, paraHata ile yazılır */
+  para: ParaKaynak;
+  /** 38. dosya çalıştırılmış mı (null: henüz bilinmiyor) */
+  paraEki: boolean | null;
+  /** Depo özeti (yalnız yönetici); null: yükleniyor veya SQL eki yok */
+  depo: DepoKalem[] | null;
+  /** Tank doluluğunu kooperatifle paylaşan üyeler (uyeId → tank); toplayıcıda yalnız atanan üyeler */
+  tanklar: Map<string, UyeTank>;
+  /** Para kayıtları her değiştiğinde artar: sayfalar kendi listelerini bununla yeniler */
+  paraSurum: number;
+  /** Bir para işleminden sonra depo özetini ve açık listeleri yeniler */
+  paraYenile: () => void;
 }
 export const useKoop = () => useOutletContext<Baglam>();

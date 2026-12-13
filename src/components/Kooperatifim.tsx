@@ -8,7 +8,7 @@ import { Building2, Check, ChevronRight, CircleAlert, History, KeyRound, Link2, 
 import { Link } from 'react-router-dom';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { ayriSutBildir, ayriSutGunleri, ciftciYemleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenSut, koopItirazEt, koopItirazlarim, useKoopUyelik } from '../data/koopCiftci';
+import { ayriSutBildir, ayriSutGunleri, ciftciYemleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenSut, koopItirazEt, koopItirazlarim, koopTankPaylas, useKoopUyelik } from '../data/koopCiftci';
 import { KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from './KoopGecmis';
 import { duzeltilenler, gecmisAnahtar, gorulmemisDuzeltmeler, gunAnahtar, ITIRAZ_DURUM, ITIRAZ_SEBEP, karneyeEksikler, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopYem, YEM_BIRIM_AD, yemDegisim } from '../domain/kooperatif';
@@ -51,7 +51,14 @@ export function KooperatifimKart() {
             ? <Anahtar etiket="Kooperatifin girdiği süt karneme kendiliğinden yazılsın" alt="Süt teslimatı girmenize gerek kalmaz; kooperatif bir kaydı düzeltirse karneniz de kendiliğinden düzelir. Açınca son 60 gün de yazılır."
                 acik={!!d.uyelikler[0].bagliSut} onChange={async (v) => { setBekle(true); const e = await koopBagliSut(d.uyelikler[0].uyeId, v, demo); setBekle(false); toast(e ?? (v ? 'Kooperatif sütü karnenize kendiliğinden yazılacak' : 'Kooperatif sütü artık karnenize kendiliğinden yazılmayacak')); }} />
             : <small className="muted">{d.uyelikler[0].bagliSut ? 'Kooperatifin girdiği süt karnenize kendiliğinden yazılıyor.' : 'Kooperatifin girdiği süt karnenize kendiliğinden yazılmıyor (çiftlik sahibi açabilir).'}</small>)}
-          <small className="muted">{d.uyelikler[0].bagliSut ? 'Kooperatifin sizin için girdiği süt Süt sayfasında görünür ve karnenize yazılır.' : 'Kooperatifin sizin için girdiği günlük süt Süt sayfasında görünür; "karneye aktar" ile teslimatlarınıza eklersiniz.'} Kooperatif sizin hayvan, süt veya para kayıtlarınızı göremez.</small>
+          {d.uyelikler[0].tankPaylas !== undefined && (sahip
+            ? <Anahtar etiket="Tank doluluğumu kooperatif görsün" alt="Kooperatif yalnız süt tankınızdaki tahmini litreyi, tank kapasitesini ve son kayıt zamanını görür; toplamaya ne zaman geleceğini buna göre planlar. İstediğiniz an kapatabilirsiniz."
+                acik={!!d.uyelikler[0].tankPaylas} onChange={async (v) => {
+                  setBekle(true); const e = await koopTankPaylas(d.uyelikler[0].uyeId, v, demo, { litre: Math.max(0, veri.tank.litre), kapasite: veri.tank.kapasite }); setBekle(false);
+                  toast(e ?? (v ? 'Kooperatif artık tank doluluğunuzu görüyor' : 'Tank doluluğunuz artık kooperatifle paylaşılmıyor'));
+                }} />
+            : <small className="muted">{d.uyelikler[0].tankPaylas ? 'Tank doluluğunuz kooperatifle paylaşılıyor.' : 'Tank doluluğunuz kooperatifle paylaşılmıyor (çiftlik sahibi açabilir).'}</small>)}
+          <small className="muted">{d.uyelikler[0].bagliSut ? 'Kooperatifin sizin için girdiği süt Süt sayfasında görünür ve karnenize yazılır.' : 'Kooperatifin sizin için girdiği günlük süt Süt sayfasında görünür; "karneye aktar" ile teslimatlarınıza eklersiniz.'} Kooperatif sizin hayvan, süt veya para kayıtlarınızı göremez{d.uyelikler[0].tankPaylas ? ' (tank doluluğu dışında)' : ''}.</small>
         </div>
         : <div className="form">
           <p className="muted" style={{ margin: 0 }}>Kooperatifiniz Agrovia kullanıyorsa size bir <b>davet kodu</b> verir (ör. K7M-4PX). Kodu yazınca kooperatifin sizin için girdiği süt kendi uygulamanızda görünür.</p>

@@ -40,7 +40,7 @@ await t('Deneme koop: "Kaydı düzelt" o günü ve üyeyi açar; düzeltince iti
 await t('Deneme koop: üye detayında düzeltilen gün açılınca geçmiş görünür',async()=>{await p.getByRole('link',{name:'Üyeler'}).click();await p.locator('.koop-uyeler button',{hasText:'Ahmet Yılmaz'}).click();
   const d=p.getByRole('dialog');await d.getByLabel(new RegExp(trTarih(3)+' kaydının geçmişi')).click();await d.getByText('Gerekçe: Tartı hatası').waitFor();
   if(S)await p.screenshot({path:S+'/koopgecmis-uye-detay.png'});await p.keyboard.press('Escape')});
-await t('Deneme koop: Aylık hesap Excel\'inde "Düzeltilen gün" sütunu var',async()=>{await p.getByRole('link',{name:'Aylık hesap'}).click();await p.getByLabel('Ay').selectOption({index:0});
+await t('Deneme koop: Aylık hesap Excel\'inde "Düzeltilen gün" sütunu var',async()=>{await p.getByRole('link',{name:'Finans'}).click();await p.getByRole('navigation',{name:'Finans bölümleri'}).getByRole('link',{name:'Aylık hesap'}).click();await p.getByLabel('Ay').selectOption({index:0});
   const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:"Excel'e indir"}).click()]);const yol='/tmp/claude-0/koopgecmis.xlsx';await dl.saveAs(yol);
   const x=execSync(`unzip -p ${yol}`).toString();if(!x.includes('Düzeltilen gün'))throw new Error('sütun yok')});
 if(er.length)console.log('HATA',er.join('|'));await p.close();}

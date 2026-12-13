@@ -1,0 +1,177 @@
+// Kooperatif depo, yem satışı, üye carisi ve tank doluluğu (Sürüm 3.94).
+//  A) Deneme modu (vite :5199): Depo stoğu, cariye yem satışı, satış iptali, sayım, kritik seviye; Finans: cari listesi, ekstre,
+//     tahsilat ve iptali, toplu kesinti, ödeme listesi "Ödendi işaretle"; çiftçi "Tank doluluğumu kooperatif görsün" deyince özette görünür.
+//  B) Sahte Supabase (vite :5299, VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte):
+//     38. dosya yokken Depo/Finans dosya adını söyler; işlevler doğru bilgilerle çağrılır; toplayıcı depo ve finans istemez.
+// Kullanım: node tests/e2e/kooppara.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const bugun=iso(new Date());const gecenAy=iso(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)).slice(0,7);
+/** "−₺19.709,00" → -19709 */
+const sayi=(s)=>Number(String(s).replace(/[^\d,−-]/g,'').replace('−','-').replace(',','.'));
+
+// ---------- A) Deneme ----------
+{const c=await b.newContext({viewport:{width:1280,height:900}});const er=[];
+await c.addInitScript(()=>{try{if(!sessionStorage.getItem('t_bas')){sessionStorage.setItem('t_bas','1');localStorage.clear();
+  localStorage.setItem('agrovia_rehber_goruldu','1');localStorage.setItem('agrovia_tercih_koopRehber','kapali')}}catch{}});
+const p=await c.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>er.push(e.message));await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
+const sekme=p.getByRole('navigation',{name:'Kooperatif bölümleri'});
+const stok=async(ad)=>sayi(await p.locator('.depo-liste li',{hasText:ad}).locator('.stok b').innerText());
+const bakiye=async(ad)=>sayi(await p.locator('.koop-cari tbody tr',{hasText:ad}).locator('td.bakiye b').innerText());
+const finans=async()=>{await sekme.getByRole('link',{name:'Finans'}).click();await p.getByRole('heading',{name:'Cari hesaplar'}).waitFor();await p.locator('.koop-cari tbody tr').first().waitFor()};
+const depo=async()=>{await sekme.getByRole('link',{name:'Depo'}).click();await p.getByRole('heading',{name:'Depo'}).waitFor();await p.locator('.depo-liste li').first().waitFor()};
+await p.goto('http://localhost:5199/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.getByRole('heading',{name:'Özet'}).waitFor();
+
+await t('Deneme: Özet – izin veren üyelerin tank doluluğu en dolu üstte; eski kayıt uyarısı; süt alımında küçük gösterge',async()=>{const k=p.locator('.koop-tank-kart');
+  await k.getByText('1 tank dolmak üzere').waitFor();if(!/Mustafa Çelik/.test(await k.locator('.tank-liste li').first().innerText()))throw new Error('sıra: '+await k.locator('.tank-liste li').first().innerText());
+  if(await k.getByRole('meter',{name:'Mustafa Çelik tank doluluğu'}).getAttribute('aria-valuenow')!=='91')throw new Error('yüzde');
+  if(!/güncel olmayabilir/.test(await k.locator('li',{hasText:'Ali Öztürk'}).innerText()))throw new Error('eski uyarısı yok');
+  if(await k.locator('li',{hasText:'Ahmet Yılmaz'}).count())throw new Error('izin vermeyen üye görünüyor');if(S)await k.screenshot({path:S+'/kooppara-tank.png'});
+  await sekme.getByRole('link',{name:'Süt alımı'}).click();await p.locator('.koop-tablo tbody tr',{hasText:'Mustafa Çelik'}).locator('.tank-rozet').waitFor();
+  if(await p.locator('.koop-tablo tbody tr',{hasText:'Ahmet Yılmaz'}).locator('.tank-rozet').count())throw new Error('Ahmet rozeti')});
+
+let s0=0,b0=0,tutar=0;
+await t('Deneme: cariye yem satışı stoğu düşürür ve üyenin bakiyesine yazılır',async()=>{await finans();b0=await bakiye('Ayşe Demir');await depo();s0=await stok('Süt yemi 19 protein');
+  if(!(s0>0))throw new Error('stok '+s0);if(S)await p.screenshot({path:S+'/kooppara-depo.png'});
+  await p.getByRole('button',{name:'Yem sat'}).first().click();const d=p.locator('.sheet.show');await d.getByLabel('Üye',{exact:true}).selectOption({label:'103 – Ayşe Demir (Karapınar)'});
+  await d.getByLabel(/^Miktar/).fill('10');tutar=sayi(await d.locator('.koop-tutar b').innerText());if(tutar!==7850)throw new Error('tutar '+tutar);
+  await d.getByRole('button',{name:'Satışı kaydet'}).click();await p.getByText(/Ayşe Demir: 10 torba Süt yemi 19 protein satıldı/).waitFor();await p.waitForTimeout(300);
+  if(await stok('Süt yemi 19 protein')!==s0-10)throw new Error('stok '+await stok('Süt yemi 19 protein'));
+  await finans();if(await bakiye('Ayşe Demir')!==Math.round((b0-tutar)*100)/100)throw new Error('bakiye '+b0+' → '+await bakiye('Ayşe Demir'))});
+
+await t('Deneme: satış gerekçeyle iptal edilir; stok ve cari geri döner',async()=>{await depo();await p.getByRole('button',{name:'Satışlar'}).click();
+  await p.locator('.depo-satislar button',{hasText:'Ayşe Demir'}).first().click();const d=p.locator('.sheet.show');await d.getByLabel('İptal gerekçesi').fill('Yanlış üye');
+  await d.getByRole('button',{name:'Satışı iptal et'}).click();await p.getByText('Satış iptal edildi').waitFor();await p.waitForTimeout(300);
+  await p.getByRole('button',{name:'Stok'}).click();if(await stok('Süt yemi 19 protein')!==s0)throw new Error('stok dönmedi');
+  await finans();if(await bakiye('Ayşe Demir')!==b0)throw new Error('cari dönmedi')});
+
+await t('Deneme: sayım farkı gösterilir, stok sayılan miktara iner; kritik seviye "Azaldı" yapar',async()=>{await depo();
+  await p.getByRole('button',{name:'Süt yemi 19 protein stok ayrıntısı'}).click();const d=p.locator('.sheet.show');await d.getByRole('button',{name:'Sayım'}).click();
+  const f=p.locator('.sheet.show',{has:p.getByLabel(/Sayılan miktar/)});await f.getByLabel(/Sayılan miktar/).fill(String(s0-3));await f.getByText(/fark −3 torba/).waitFor();
+  await f.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText(/sayımı kaydedildi/).waitFor();await p.waitForTimeout(400);
+  const k=p.locator('.sheet.show',{has:p.locator('#d_kritik')});await k.getByLabel(/Kritik seviye/).fill(String(s0));await k.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText(/Kritik seviye: /).waitFor();
+  if(S)await k.screenshot({path:S+'/kooppara-kalem.png'});await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  if(await stok('Süt yemi 19 protein')!==s0-3)throw new Error('stok '+await stok('Süt yemi 19 protein'));
+  if(!/Azaldı/.test(await p.locator('.depo-liste li',{hasText:'Süt yemi 19 protein'}).innerText()))throw new Error('Azaldı yok')});
+
+await t('Deneme: Finans – borçlu süzgeci; ekstrede tahsilat bakiyeyi artırır, kayıt gerekçeyle iptal edilir',async()=>{await finans();
+  await p.getByRole('button',{name:'Borçlu'}).click();const L=await p.locator('.koop-cari tbody tr').allInnerTexts();if(!L.length||L.some(x=>!/−₺/.test(x)))throw new Error('borçlu süzgeci: '+L.join(' / '));
+  await p.getByRole('button',{name:'Hepsi'}).click();const b=await bakiye('Ayşe Demir');await p.locator('.koop-cari tbody tr',{hasText:'Ayşe Demir'}).click();
+  const d=p.locator('.sheet.show');await d.getByText('Ayşe Demir – hesap').waitFor();await d.getByRole('button',{name:'Tahsilat al'}).click();
+  const f=p.locator('.sheet.show');await f.getByLabel('Tutar').fill('500');await f.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText(/Ayşe Demir: tahsilat kaydedildi \(₺500,00\)/).waitFor();
+  await p.waitForTimeout(300);const e=p.locator('.sheet.show');if(sayi(await e.locator('.koop-bakiye b, .koop-bakiye .val').first().innerText())!==b+500)throw new Error('bakiye artmadı');
+  const satir=e.locator('.koop-ekstre li',{hasText:'Tahsilat'}).first();await satir.getByRole('button',{name:'Kaydı iptal et'}).click();await satir.getByLabel('İptal gerekçesi').fill('Yanlış girildi');
+  await satir.getByRole('button',{name:'İptal et'}).click();await p.getByText('Tahsilat kaydı iptal edildi').waitFor();await e.getByText(/İptal: Yanlış girildi/).waitFor();
+  if(S)await e.screenshot({path:S+'/kooppara-ekstre.png'});await p.keyboard.press('Escape');await p.waitForTimeout(300);if(await bakiye('Ayşe Demir')!==b)throw new Error('iptal bakiyeyi geri almadı')});
+
+await t('Deneme: bütün aktif üyelere kesinti tek seferde yazılır; devreden bakiye ikinci kez girilemez',async()=>{const b=await bakiye('Mehmet Kaya');
+  await p.getByRole('button',{name:'Kayıt ekle'}).click();const f=p.locator('.sheet.show');await f.getByLabel('Kayıt türü').selectOption('kesinti');await f.getByLabel('Üye',{exact:true}).selectOption('*');
+  await f.getByLabel('Üye başı tutar').fill('100');await f.getByLabel('Açıklama').fill('Süt analiz kesintisi');await f.getByRole('button',{name:'Kaydet',exact:true}).click();
+  await p.getByText(/^1\d üyeye kesinti yazıldı/).waitFor();await p.waitForTimeout(300);if(await bakiye('Mehmet Kaya')!==b-100)throw new Error('kesinti yazılmadı');
+  await p.locator('.koop-cari tbody tr',{hasText:'Ayşe Demir'}).click();await p.locator('.sheet.show').getByText('Ayşe Demir – hesap').waitFor();
+  if(await p.locator('.sheet.show').getByRole('button',{name:'Devreden bakiye'}).count())throw new Error('ikinci devreden düğmesi');
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('.sheet.show').getByRole('button',{name:'İndir'}).click()]);if(!/^cari-ekstre-103-\d{4}-\d\d-\d\d\.xlsx$/.test(dl.suggestedFilename()))throw new Error(dl.suggestedFilename());
+  await p.keyboard.press('Escape');await p.waitForTimeout(300)});
+
+await t('Deneme: Ödeme listesi – geçen ayın ödenecekleri; "Ödendi işaretle" cariye ödeme yazar, liste sıfırlanır; Excel',async()=>{
+  await p.getByRole('navigation',{name:'Finans bölümleri'}).getByRole('link',{name:'Ödeme listesi'}).click();await p.getByRole('heading',{name:'Ödeme listesi'}).waitFor();
+  if(await p.getByLabel('Ay',{exact:true}).inputValue()!==gecenAy)throw new Error('ay '+await p.getByLabel('Ay',{exact:true}).inputValue());const top=sayi(await p.locator('.koop-odeme tfoot td').last().innerText());if(!(top>0))throw new Error('toplam '+top);
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:"Excel'e indir"}).click()]);if(dl.suggestedFilename()!==`kooperatif-odeme-listesi-${gecenAy}.xlsx`)throw new Error(dl.suggestedFilename());
+  await p.getByRole('button',{name:'Ödendi işaretle'}).click();const o=p.locator('.sheet.show');if(!(await o.getByLabel('Açıklama').inputValue()).includes('süt ödemesi'))throw new Error('açıklama');
+  await o.getByRole('button',{name:'Ödendi olarak kaydet'}).click();await p.getByText(/üyenin ödemesi kaydedildi/).waitFor();await p.waitForTimeout(400);
+  if(sayi(await p.locator('.koop-odeme tfoot td').last().innerText())!==0)throw new Error('sıfırlanmadı');if(S)await p.screenshot({path:S+'/kooppara-odeme.png',fullPage:true})});
+
+await t('Deneme: üye detayındaki "Cari hesabı ve ekstresi" Finans\'ta üyenin ekstresini açar',async()=>{await sekme.getByRole('link',{name:'Üyeler'}).click();
+  await p.locator('.koop-uyeler button',{hasText:'Ahmet Yılmaz'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Cari hesabı ve ekstresi'}).click();
+  await p.waitForURL(/\/kooperatif\/finans\?uye=u1/);await p.locator('.sheet.show').getByText('Ahmet Yılmaz – hesap').waitFor();await p.keyboard.press('Escape')});
+if(er.length)console.log('HATA',er.join('|'));await c.close();}
+
+// ---------- A2) Deneme: çiftçi tarafı tank paylaşımı (aynı sekmede kooperatif paneline geçilir) ----------
+{const p=await b.newPage({viewport:{width:390,height:844}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
+const menu=async(ad)=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:ad}).first().click()};
+const git=async(u)=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(400)};
+await p.goto('http://localhost:5199/giris');await p.evaluate(()=>{localStorage.setItem('agrovia_tercih_koopRehber','kapali')});await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
+await t('Deneme: çiftçi "Tank doluluğumu kooperatif görsün" deyince kooperatif özetinde görünür, kapatınca kaybolur',async()=>{await menu('Ayarlar');const k=p.locator('.card',{hasText:'Kooperatifim'});
+  await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();
+  const a=k.getByRole('switch',{name:/Tank doluluğumu kooperatif görsün/});if(await a.getAttribute('aria-checked')!=='false')throw new Error('başta açık');
+  await a.click();await p.getByText('Kooperatif artık tank doluluğunuzu görüyor').waitFor();await k.getByText(/\(tank doluluğu dışında\)/).waitFor();if(S)await k.screenshot({path:S+'/kooppara-ciftci.png'});
+  await git('/kooperatif');const kart=p.locator('.koop-tank-kart');await kart.locator('li',{hasText:'Ahmet Yılmaz'}).waitFor();
+  await git('/ayarlar');await p.locator('.card',{hasText:'Kooperatifim'}).getByRole('switch',{name:/Tank doluluğumu kooperatif görsün/}).click();await p.getByText('Tank doluluğunuz artık kooperatifle paylaşılmıyor').waitFor();
+  await git('/kooperatif');await kart.waitFor();await p.waitForTimeout(300);if(await kart.locator('li',{hasText:'Ahmet Yılmaz'}).count())throw new Error('kapatınca hâlâ görünüyor')});
+if(er.length)console.log('HATA',er.join('|'));await p.close();}
+
+// ---------- B) Sahte Supabase ----------
+const U={id:'00000000-0000-4000-8000-0000000000e2',email:'mudur@koop.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
+const UYELER=[{id:'u1',uye_no:'101',ad:'Ahmet Yılmaz',telefon:null,koy:'Yeşilova',aktif:true,farm_id:'f1',davet_kodu:'AAA-111',toplayici_id:'c1'},
+  {id:'u2',uye_no:'102',ad:'Mehmet Kaya',telefon:null,koy:'Yeşilova',aktif:true,farm_id:null,davet_kodu:'AAA-112',toplayici_id:'c1'},
+  {id:'u3',uye_no:'103',ad:'Ayşe Demir',telefon:null,koy:'Karapınar',aktif:true,farm_id:'f3',davet_kodu:'AAA-113',toplayici_id:null}];
+const EKSIK=['koop_depo_ozet','koop_finans','koop_uye_tanklari'];
+const sayfa=async({bilgi,para=true})=>{const p=await b.newPage({viewport:{width:1280,height:900}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
+  const kayit={rpc:{},cagri:[]};
+  await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
+  await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const m=r.request().method();const tek=(r.request().headers()['accept']||'').includes('pgrst.object');
+    const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});
+    if(u.pathname.startsWith('/auth/v1/user'))return js(U);
+    if(u.pathname==='/rest/v1/rpc/kooperatif_bilgisi')return js(bilgi);
+    if(u.pathname==='/rest/v1/kooperatif_uyeleri'){const L=UYELER.filter(x=>bilgi.rol!=='personel'||x.toplayici_id==='c1');return js(tek?L[0]:L)}
+    if(u.pathname==='/rest/v1/kooperatif_sut'){if(m!=='GET')return js([],201);return js([{uye_id:'u1',tarih:bugun,kg:42},{uye_id:'u1',tarih:gecenAy+'-10',kg:1000},{uye_id:'u2',tarih:gecenAy+'-11',kg:500}])}
+    if(u.pathname==='/rest/v1/kooperatif_fiyatlari')return js([{ay:gecenAy+'-01',fiyat:19}]);
+    if(u.pathname==='/rest/v1/kooperatif_yem_fiyatlari')return js([{id:'a1',kooperatif_id:'k1',ad:'Süt yemi',urun:'sut_yemi',birim:'torba',torba_kg:50,fiyat:780,onceki_fiyat:null,guncelleme:new Date().toISOString(),aktif:true,sira:1}]);
+    if(u.pathname==='/rest/v1/rpc/koop_calisanlar')return js([]);
+    if(u.pathname.startsWith('/rest/v1/rpc/')){const fn=u.pathname.slice(13);kayit.cagri.push(fn);let g=null;try{g=r.request().postDataJSON()}catch{}(kayit.rpc[fn]=kayit.rpc[fn]||[]).push(g);
+      if(!para&&EKSIK.includes(fn))return js({code:'PGRST202',message:`Could not find the function public.${fn}(p_koop) in the schema cache`},404);
+      if(fn==='koop_depo_ozet')return js([{yem_id:'a1',stok:40,kritik_stok:50,sayim_tarih:null,sayim_miktar:null,son_alis:bugun,son30_satis:30,hareket:5}]);
+      if(fn==='koop_finans')return js({baslangic:gecenAy+'-01',baslangic_ayarli:true,cari:[{uye_id:'u1',tur:'yem',toplam:-780,adet:1,son:bugun}],sut:[{uye_id:'u1',ay:gecenAy,kg:1000},{uye_id:'u2',ay:gecenAy,kg:500}]});
+      if(fn==='koop_uye_tanklari')return js(bilgi.rol==='personel'?[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]
+        :[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun},{uye_id:'u3',tank_l:300,kapasite_l:1000,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]);
+      if(fn==='koop_yem_sat')return js('s1');
+      if(fn==='koop_cari_ekle')return js((g&&g.p_satirlar||[]).length);
+      return js(null)}
+    if(u.pathname==='/rest/v1/farm_members')return js(tek?null:[]);
+    return js(tek?null:[])});
+  await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
+    localStorage.setItem('agrovia_rehber_goruldu','1');localStorage.setItem('agrovia_tercih_koopRehber','kapali')},U);
+  return {p,er,kayit}};
+const git=async(p,yol)=>{await p.goto('http://localhost:5299'+yol);await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:2500}).catch(()=>{})};
+const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close()};
+const sek=(s)=>s.p.getByRole('navigation',{name:'Kooperatif bölümleri'});
+const YON={id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'yonetici',calisan_id:'c0',calisan_ad:'Ayşe Yönetici',ana:true};
+
+let s=await sayfa({bilgi:YON,para:false});
+await t('Sahte sunucu: 38. dosya yokken Depo ve Finans dosya adını söyler; özet ve süt alımı eskisi gibi',async()=>{const p=s.p;await git(p,'/kooperatif');
+  await p.getByRole('heading',{name:'Özet'}).waitFor();await p.waitForTimeout(500);if(await p.locator('.koop-tank-kart').count())throw new Error('tank kartı var');
+  await sek(s).getByRole('link',{name:'Depo'}).click();await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
+  await sek(s).getByRole('link',{name:'Finans'}).click();await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
+  await p.getByRole('button',{name:'Aylık hesaba git'}).click();await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();
+  await sek(s).getByRole('link',{name:'Süt alımı'}).click();await p.getByLabel('Ahmet Yılmaz süt (kg)').waitFor();if(S)await p.screenshot({path:S+'/kooppara-ek-yok.png'})});
+await bitir(s);
+
+s=await sayfa({bilgi:YON});
+await t('Sahte sunucu: yönetici – tank doluluğu, depo özeti; yem satışı ve tahsilat doğru bilgilerle gönderilir',async()=>{const p=s.p;await git(p,'/kooperatif');
+  const k=p.locator('.koop-tank-kart');await k.getByText('1 tank dolmak üzere').waitFor();await k.locator('li',{hasText:'Ahmet Yılmaz'}).getByText('%90').waitFor();
+  if(!s.kayit.rpc.koop_uye_tanklari||s.kayit.rpc.koop_uye_tanklari[0].p_koop!=='k1')throw new Error('tank isteği');
+  await sek(s).getByRole('link',{name:'Depo'}).click();const sat=p.locator('.depo-liste li',{hasText:'Süt yemi'});await sat.getByText('Azaldı').waitFor();if(sayi(await sat.locator('.stok b').innerText())!==40)throw new Error('stok');
+  await p.getByRole('button',{name:'Yem sat'}).first().click();const d=p.locator('.sheet.show');await d.getByLabel('Üye',{exact:true}).selectOption({label:'101 – Ahmet Yılmaz (Yeşilova)'});
+  await d.getByLabel(/^Miktar/).fill('3');await d.getByRole('button',{name:'Araçla götürüldü'}).click();await d.getByRole('button',{name:'Satışı kaydet'}).click();await p.getByText(/Ahmet Yılmaz: 3 torba Süt yemi satıldı/).waitFor();
+  const g=s.kayit.rpc.koop_yem_sat[0];const bek={p_koop:'k1',p_uye:'u1',p_yem:'a1',p_miktar:3,p_birim_fiyat:780,p_tarih:bugun,p_odeme:'cari',p_teslim:'arac',p_aciklama:null};
+  if(JSON.stringify(g)!==JSON.stringify(bek))throw new Error(JSON.stringify(g));
+  await sek(s).getByRole('link',{name:'Finans'}).click();await p.getByRole('heading',{name:'Cari hesaplar'}).waitFor();
+  const b=sayi(await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).locator('td.bakiye b').innerText());if(b!==18220)throw new Error('bakiye '+b);
+  await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Tahsilat al'}).click();
+  const f=p.locator('.sheet.show');await f.getByLabel('Tutar').fill('250,5');await f.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText(/tahsilat kaydedildi/).waitFor();
+  const c=s.kayit.rpc.koop_cari_ekle[0];if(c.p_koop!=='k1'||c.p_tur!=='tahsilat'||c.p_tarih!==bugun||JSON.stringify(c.p_satirlar)!==JSON.stringify([{uye_id:'u1',tutar:250.5}]))throw new Error(JSON.stringify(c))});
+await bitir(s);
+
+s=await sayfa({bilgi:{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'personel',calisan_id:'c1',calisan_ad:'Serkan Aksoy',ana:false}});
+await t('Sahte sunucu: toplayıcı depo ve finans istemez; atandığı üyelerin tankını görür; Depo adresi özete döner',async()=>{const p=s.p;await git(p,'/kooperatif');
+  await p.getByRole('heading',{name:'Merhaba Serkan'}).waitFor();await p.locator('.koop-tank-kart li',{hasText:'Ahmet Yılmaz'}).waitFor();
+  if(s.kayit.rpc.koop_depo_ozet||s.kayit.rpc.koop_finans)throw new Error('istenmemesi gereken: '+s.kayit.cagri.join(','));
+  if(await sek(s).getByRole('link',{name:'Depo'}).count()||await sek(s).getByRole('link',{name:'Finans'}).count())throw new Error('sekme görünüyor');
+  await git(p,'/kooperatif/finans');await p.getByRole('heading',{name:'Merhaba Serkan'}).waitFor();await git(p,'/kooperatif/depo');await p.getByRole('heading',{name:'Merhaba Serkan'}).waitFor();
+  if(s.kayit.rpc.koop_depo_ozet||s.kayit.rpc.koop_finans)throw new Error('sonradan istendi')});
+await bitir(s);
+
+console.log(`\n${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

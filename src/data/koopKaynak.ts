@@ -5,7 +5,8 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import type { ItirazSebep, Kooperatif, KoopCalisan, KoopGecmis, KoopItiraz, KoopRol, KoopSut, KoopUye, KoopYem, UyeSatiri } from '../domain/kooperatif';
+import { DEMO_KOOP, type ItirazSebep, type Kooperatif, type KoopCalisan, type KoopGecmis, type KoopItiraz, type KoopRol, type KoopSut, type KoopUye, type KoopYem, type UyeSatiri } from '../domain/kooperatif';
+import { demoSutFiyatlari } from './koopParaDemo';
 import type { Oturum } from '../state/AppContext';
 
 export const KOOP_EK = 'Kooperatif eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261231000001_kooperatif.sql dosyasını çalıştırın.';
@@ -91,7 +92,14 @@ export async function koopSutAralik(koopId: string, bas: string, bit?: string): 
 
 // ---------------- Aylık fiyat (20261231000002_kooperatif_2.sql; yoksa bu cihazda) ----------------
 const yerelAnahtar = (koopId: string) => 'agrovia_koop_fiyat_' + koopId;
-const yerelFiyat = (koopId: string): Record<string, number> => { try { return JSON.parse(localStorage.getItem(yerelAnahtar(koopId)) ?? '{}'); } catch { return {}; } };
+const yerelFiyat = (koopId: string): Record<string, number> => {
+  try {
+    const j = localStorage.getItem(yerelAnahtar(koopId));
+    // Sürüm 3.94: örnek kooperatif geçmiş iki ayın fiyatıyla başlar (Finans ekranı boş görünmesin); bu ayın fiyatı ay sonunda girilir
+    if (j == null && koopId === DEMO_KOOP.id) { const f = demoSutFiyatlari(); localStorage.setItem(yerelAnahtar(koopId), JSON.stringify(f)); return f; }
+    return JSON.parse(j ?? '{}');
+  } catch { return {}; }
+};
 /** Ay ('YYYY-MM') → kg fiyatı. yerel: SQL eki çalıştırılmamış, fiyatlar yalnız bu cihazda tutuluyor */
 export async function koopFiyatlariGetir(koopId: string, demo: boolean): Promise<{ fiyat: Record<string, number>; yerel: boolean }> {
   if (demo || !supabase) return { fiyat: yerelFiyat(koopId), yerel: true };

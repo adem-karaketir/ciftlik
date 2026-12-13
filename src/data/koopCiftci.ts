@@ -8,6 +8,8 @@ import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
 import { davetKoduDuzelt, demoKoopVeri, DEMO_KOOP, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopUyelik, type KoopYem } from '../domain/kooperatif';
 import { demoAyriSut, demoAyriSutYaz, demoGecmisi, demoItirazEkle, demoItirazlari, demoSutUygula, demoYemListesi } from './koopDemo';
+import { demoTankPaylas, demoTankPaylasiyor } from './koopParaDemo';
+import { ciftciTankPaylasRpc } from './koopPara';
 import { gecmisCevir, itirazCevir, yemCevir } from './koopKaynak';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,11 +34,12 @@ const yenile = () => window.dispatchEvent(new Event(OLAY));
 export type UyelikDurum = { durum: 'bekle' } | { durum: 'ek-yok' } | { durum: 'hata'; mesaj: string } | { durum: 'tamam'; uyelikler: KoopUyelik[] };
 
 export async function uyeliklerimGetir(farmId: string, demo: boolean): Promise<UyelikDurum> {
-  if (demo || !supabase) return { durum: 'tamam', uyelikler: demoBagli ? [{ ...DEMO_UYELIK, bagliSut: demoBagliSut }] : [] };
+  if (demo || !supabase) return { durum: 'tamam', uyelikler: demoBagli ? [{ ...DEMO_UYELIK, bagliSut: demoBagliSut, tankPaylas: demoTankPaylasiyor() }] : [] };
   const r = await supabase.rpc('ciftci_kooperatiflerim', { p_farm: farmId });
   if (r.error) return ekYok(r.error) ? { durum: 'ek-yok' } : { durum: 'hata', mesaj: koopCiftciHata(r.error) };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return { durum: 'tamam', uyelikler: (r.data ?? []).map((x: any) => ({ uyeId: x.uye_id, kooperatif: x.kooperatif, il: x.il ?? '', ilce: x.ilce ?? '', uyeNo: x.uye_no, ad: x.ad, bagliSut: typeof x.bagli_sut === 'boolean' ? x.bagli_sut : undefined })) };
+  return { durum: 'tamam', uyelikler: (r.data ?? []).map((x: any) => ({ uyeId: x.uye_id, kooperatif: x.kooperatif, il: x.il ?? '', ilce: x.ilce ?? '', uyeNo: x.uye_no, ad: x.ad, bagliSut: typeof x.bagli_sut === 'boolean' ? x.bagli_sut : undefined,
+    tankPaylas: typeof x.tank_paylas === 'boolean' ? x.tank_paylas : undefined })) };
 }
 
 export function useKoopUyelik(farmId: string, demo: boolean): UyelikDurum {
@@ -63,7 +66,7 @@ export async function koopBaglan(kod: string, demo: boolean): Promise<{ hata?: s
 }
 
 export async function koopAyril(uyeId: string, demo: boolean): Promise<string | null> {
-  if (demo || !supabase) { demoBagli = false; yenile(); return null; }
+  if (demo || !supabase) { demoBagli = false; demoTankPaylas(false); yenile(); return null; }
   const r = await supabase.rpc('kooperatif_ayril', { p_uye: uyeId });
   if (r.error) return koopCiftciHata(r.error);
   yenile();
@@ -137,4 +140,15 @@ export async function ciftciYemleri(demo: boolean): Promise<KoopYem[] | null> {
   const r = await supabase.from('kooperatif_yem_fiyatlari').select('*').eq('aktif', true).order('sira').order('ad');
   if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
   return (r.data ?? []).map(yemCevir);
+}
+
+/**
+ * Sürüm 3.94: "Tank doluluğumu kooperatif görsün" (yalnız çiftlik sahibi). Kooperatif yalnız tahmini tank litresini,
+ * kapasiteyi ve son kayıt zamanını görür; hayvan, ilaç veya diğer kayıtlar gitmez. anlik: deneme modunda çiftliğin tank tahmini.
+ */
+export async function koopTankPaylas(uyeId: string, acik: boolean, demo: boolean, anlik?: { litre: number; kapasite: number }): Promise<string | null> {
+  if (demo || !supabase) { demoTankPaylas(acik, anlik); yenile(); return null; }
+  const h = await ciftciTankPaylasRpc(uyeId, acik);
+  if (!h) yenile();
+  return h;
 }

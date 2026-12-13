@@ -46,7 +46,7 @@ await t('Deneme: köy adına dokununca o köyün bütün üyeleri seçilir; atam
 await t('Deneme: toplayıcı önizlemesi – yalnız onun üyeleri, kaydedilen kilo kilitli, en eski tarih iki gün önce, fiyat/hesap/çalışan yok',async()=>{await kisi('Serkan Aksoy').click();
   await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
   const o=p.locator('.koop-onizleme');await o.getByText('Serkan Aksoy').waitFor();if(!/5 üye/.test(await o.innerText()))throw new Error(await o.innerText());
-  if(await sekme.getByRole('link',{name:'Aylık hesap'}).count()||await sekme.getByRole('link',{name:'Çalışanlar'}).count())throw new Error('sekme görünüyor');await sekme.getByRole('link',{name:'Üyelerim'}).waitFor();
+  if(await sekme.getByRole('link',{name:'Finans'}).count()||await sekme.getByRole('link',{name:'Depo'}).count()||await sekme.getByRole('link',{name:'Çalışanlar'}).count())throw new Error('sekme görünüyor');await sekme.getByRole('link',{name:'Üyelerim'}).waitFor();
   const satir=p.locator('.koop-tablo tbody tr');if(await satir.count()!==5)throw new Error('satır '+await satir.count());
   if(await p.getByLabel('Elif Yıldız süt (kg)').count())throw new Error('Elif görünüyor');
   if(!await p.getByLabel('Ahmet Yılmaz süt (kg)').isDisabled())throw new Error('kilitli değil');if(await p.getByLabel('Zeynep Aydın süt (kg)').isDisabled())throw new Error('Zeynep kilitli');
@@ -59,7 +59,7 @@ await t('Deneme: toplayıcı önizlemesi – yalnız onun üyeleri, kaydedilen k
   await sekme.getByRole('link',{name:'Üyelerim'}).click();await p.getByRole('heading',{name:'Üyelerim'}).waitFor();if(await p.getByRole('button',{name:'Üye ekle'}).count())throw new Error('üye ekle görünüyor');
   if(await p.locator('.koop-uyeler button').count()!==5)throw new Error('üye listesi '+await p.locator('.koop-uyeler button').count());
   await go('/kooperatif/hesap');await p.getByRole('heading',{name:'Merhaba Serkan'}).waitFor();
-  await p.getByRole('button',{name:'Önizlemeden çık'}).click();await p.getByRole('heading',{name:'Çalışanlar'}).waitFor();await sekme.getByRole('link',{name:'Aylık hesap'}).waitFor();
+  await p.getByRole('button',{name:'Önizlemeden çık'}).click();await p.getByRole('heading',{name:'Çalışanlar'}).waitFor();await sekme.getByRole('link',{name:'Finans'}).waitFor();
   if(!/bugün 5 üye/.test(await kisi('Serkan Aksoy').innerText()))throw new Error('bugün sayısı '+await kisi('Serkan Aksoy').innerText())});
 
 await t('Deneme: pasifleştirilen toplayıcının üyeleri atanmamış sayılır; yeniden etkinleştirilince atama geri gelir',async()=>{await kisi('Rıza Tekin').click();const d=p.locator('.sheet.show');
@@ -129,7 +129,7 @@ const sek=(s)=>s.p.getByRole('navigation',{name:'Kooperatif bölümleri'});
 let s=await sayfa({bilgi:{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'personel',calisan_id:'c1',calisan_ad:'Serkan Aksoy',ana:false}});
 await t('Sahte sunucu: süt toplayıcı – kısıtlı sekmeler, fiyat istenmez, kaydedilen kilo kilitli, yeni kayıt gönderilir',async()=>{const p=s.p;await p.goto('http://localhost:5299/');
   await p.getByRole('heading',{name:'Merhaba Serkan'}).waitFor();await p.locator('.yonetim-sag').getByText('Süt toplayıcı').waitFor();await p.locator('.koop-ad').getByText('Serkan Aksoy').waitFor();
-  if(await sek(s).getByRole('link',{name:'Aylık hesap'}).count()||await sek(s).getByRole('link',{name:'Çalışanlar'}).count())throw new Error('sekme görünüyor');
+  if(await sek(s).getByRole('link',{name:'Finans'}).count()||await sek(s).getByRole('link',{name:'Depo'}).count()||await sek(s).getByRole('link',{name:'Çalışanlar'}).count())throw new Error('sekme görünüyor');
   if(await p.getByRole('button',{name:'Çiftlik uygulamasına geç'}).count())throw new Error('traktör düğmesi');if(s.kayit.fiyat||s.kayit.calisanlar)throw new Error('fiyat/çalışan istendi');
   if(!s.kayit.uyeSelect.some(x=>x.includes('toplayici_id')))throw new Error('toplayici_id istenmedi');
   await sek(s).getByRole('link',{name:'Süt alımı'}).click();if(!await p.getByLabel('Ahmet Yılmaz süt (kg)').isDisabled())throw new Error('kilitli değil');
@@ -147,7 +147,7 @@ await bitir(s);
 
 s=await sayfa({bilgi:{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'yonetici'},calisanlar:null,uyeTop:false});
 await t('Sahte sunucu: 37. dosya yokken yönetici paneli eskisi gibi (Çalışanlar sekmesi ve toplayıcı alanı yok)',async()=>{const p=s.p;await git(p,'/');
-  await p.getByRole('heading',{name:'Özet'}).waitFor();await sek(s).getByRole('link',{name:'Aylık hesap'}).waitFor();if(await sek(s).getByRole('link',{name:'Çalışanlar'}).count())throw new Error('Çalışanlar görünüyor');
+  await p.getByRole('heading',{name:'Özet'}).waitFor();await sek(s).getByRole('link',{name:'Finans'}).waitFor();if(await sek(s).getByRole('link',{name:'Çalışanlar'}).count())throw new Error('Çalışanlar görünüyor');
   if(s.kayit.uyeSelect.some(x=>x.includes('toplayici_id')))throw new Error('toplayici_id istendi');if(s.kayit.calisanlar)throw new Error('çalışan listesi istendi');
   await sek(s).getByRole('link',{name:'Üyeler'}).click();await p.locator('.koop-uyeler button',{hasText:'Ayşe Demir'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Bilgilerini düzenle'}).click();
   await p.locator('.sheet.show').getByLabel('Üye no').waitFor();if(await p.locator('#k_uye_top').count())throw new Error('toplayıcı alanı var');

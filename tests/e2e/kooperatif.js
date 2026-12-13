@@ -35,8 +35,11 @@ await t('Deneme: "Yalnız sütü girilmeyenler" süzgeci; üye detayında aylık
   if(!(m>0&&m<n))throw new Error(n+' → '+m);await p.getByRole('switch',{name:/Yalnız sütü girilmeyenleri göster/}).click();
   await p.getByRole('link',{name:'Üyeler'}).click();await p.locator('.koop-uyeler button',{hasText:'Ahmet Yılmaz'}).click();await p.locator('.koop-uye-ozet').waitFor();
   if(!(await p.locator('.sheet svg, [role=dialog] svg').count()))throw new Error('grafik yok');if(S)await p.screenshot({path:S+'/koop-uye-detay.png'});await p.keyboard.press('Escape')});
-await t('Deneme: Aylık hesap – fiyat yazılır, tutarlar hesaplanır, Excel indirilir',async()=>{await p.getByRole('link',{name:'Aylık hesap'}).click();
+await t('Deneme: Finans › Aylık hesap – fiyat silinir ve yazılır, tutarlar hesaplanır, Excel indirilir',async()=>{await p.getByRole('link',{name:'Finans'}).click();
+  await p.getByRole('navigation',{name:'Finans bölümleri'}).getByRole('link',{name:'Aylık hesap'}).click();
   await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();const ay=p.getByLabel('Ay');const secenek=await ay.locator('option').nth(1).getAttribute('value');await ay.selectOption(secenek);
+  // örnek kooperatifte geçen ayın fiyatı (₺19) girili gelir: önce silinir
+  await p.getByLabel('Süt fiyatı (₺ / kg)').fill('');await p.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText('Fiyat silindi').waitFor();
   await p.getByText('Fiyatı yazın, tutarlar hesaplansın').waitFor();await p.getByLabel('Süt fiyatı (₺ / kg)').fill('20');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
   await p.getByText(/süt fiyatı kaydedildi: ₺20,00/).waitFor();const top=await p.locator('.koop-hesap tfoot td').nth(3).innerText();const tut=await p.locator('.koop-hesap tfoot td').nth(5).innerText();
   const kg=Number(top.replace(/\./g,'').replace(',','.'));const tl=Number(tut.replace(/[₺.]/g,'').replace(',','.'));if(!(kg>1000)||Math.abs(kg*20-tl)>0.05)throw new Error(top+' / '+tut);
