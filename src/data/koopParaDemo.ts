@@ -4,13 +4,15 @@
  * kayıt silinmez (gerekçeyle iptal edilir), satış iptali depo ve cari satırını da geri alır.
  */
 import { addDays, ayAd, isoD, today } from '../lib/format';
-import { ayAnahtar, demoKoopVeri, demoYemler, type KoopSut, type KoopYem } from '../domain/kooperatif';
-import { cariIsaret, depoOzetHesapla, depoStok, satisTutar, type CariGirisTur, type CariSatir, type DepoHareket, type FinansVeri, type UyeTank, type YemSatis } from '../domain/koopPara';
-import { demoYemListesi, KOOP_DEMO_OLAY } from './koopDemo';
+import { ayAnahtar, DEMO_KOOP, demoKoopVeri, demoYemler, type KoopSut, type KoopYem } from '../domain/kooperatif';
+import { cariIsaret, depoOzetHesapla, depoStok, satisTutar, type CariGirisTur, type CariSatir, type CiftciYemTeslim, type DepoHareket, type FinansVeri, type UyeTank, type YemGorev, type YemSatis } from '../domain/koopPara';
+import { demoCalisanAdi, demoYemListesi, KOOP_DEMO_OLAY } from './koopDemo';
 import type { HareketGirdi, ParaKaynak } from './koopPara';
 
-interface ParaDurum { ay: string; hareket: DepoHareket[]; satis: YemSatis[]; cari: CariSatir[]; kritik: Record<string, number>; baslangic: string; ayarli: boolean }
+/** s: örnek verinin sürümü (4.00'da yem gönderileri eklendi; eski kayıt baştan kurulur) */
+interface ParaDurum { s?: number; ay: string; hareket: DepoHareket[]; satis: YemSatis[]; cari: CariSatir[]; kritik: Record<string, number>; baslangic: string; ayarli: boolean }
 const ANAHTAR = 'agrovia_demo_koop_para';
+const SURUM = 2;
 let bellek: ParaDurum | null = null;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const trSayi = (n: number, d?: number) => n.toLocaleString('tr-TR', d == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -29,7 +31,7 @@ function durum(): ParaDurum {
   if (bellek && bellek.ay === ay) return bellek;
   try {
     const j = localStorage.getItem(ANAHTAR);
-    if (j) { const d = JSON.parse(j) as ParaDurum; if (d?.ay === ay && Array.isArray(d.hareket) && Array.isArray(d.cari)) return (bellek = d); }
+    if (j) { const d = JSON.parse(j) as ParaDurum; if (d?.ay === ay && d.s === SURUM && Array.isArray(d.hareket) && Array.isArray(d.cari)) return (bellek = d); }
   } catch { /* yok say */ }
   bellek = tohumla(T);
   try { localStorage.setItem(ANAHTAR, JSON.stringify(bellek)); } catch { /* yok say */ }
@@ -52,7 +54,7 @@ function tohumla(T: Date): ParaDurum {
   const B = new Date(T.getFullYear(), T.getMonth() - 2, 1), A1 = new Date(T.getFullYear(), T.getMonth() - 1, 1), A2 = new Date(T.getFullYear(), T.getMonth(), 1);
   const g = (d: Date, n: number) => isoD(addDays(d, n));
   const Y = new Map(demoYemler(T).map((y) => [y.id, y]));
-  const d: ParaDurum = { ay: ayAnahtar(T), hareket: [], satis: [], cari: [], kritik: { y1: 150, y3: 40, y5: 30 }, baslangic: isoD(B), ayarli: false };
+  const d: ParaDurum = { s: SURUM, ay: ayAnahtar(T), hareket: [], satis: [], cari: [], kritik: { y1: 150, y3: 40, y5: 30 }, baslangic: isoD(B), ayarli: false };
   let n = 0;
   const hr = (yemId: string, tarih: string, tur: DepoHareket['tur'], miktar: number, ek: Partial<DepoHareket> = {}) =>
     d.hareket.push({ id: 'dh' + ++n, yemId, tarih, tur, miktar, zaman: zamanOf(tarih, 8), iptal: false, olusturanAd: 'Deneme Yöneticisi', ...ek });
@@ -63,9 +65,12 @@ function tohumla(T: Date): ParaDurum {
   hr('y1', g(B, 24), 'alis', 300, { birimMaliyet: 725, aciklama: 'Fabrika faturası' });
   hr('y1', g(A1, 17), 'alis', 300, { birimMaliyet: 735, aciklama: 'Fabrika faturası' });
   hr('y4', g(A1, 9), 'fire', -40, { aciklama: 'Yağmurda ıslandı' });
+  const yesilova = new Set(['u1', 'u2', 'u4', 'u8', 'u11', 'u14']);
   const sat = (tarih: string, uyeId: string, yemId: string, miktar: number, odeme: 'cari' | 'pesin', teslim: 'depo' | 'arac') => {
     const y = Y.get(yemId)!; const id = 'ds' + ++n; const z = zamanOf(tarih, 9);
-    d.satis.push({ id, uyeId, yemId, yemAd: y.ad, birim: y.birim, torbaKg: y.torbaKg, tarih, miktar, birimFiyat: y.fiyat, tutar: satisTutar(miktar, y.fiyat), odeme, teslim, durum: 'teslim', olusturanAd: 'Deneme Yöneticisi', zaman: z });
+    const tc = teslim === 'arac' ? (yesilova.has(uyeId) ? 'c1' : 'c2') : undefined;
+    d.satis.push({ id, uyeId, yemId, yemAd: y.ad, birim: y.birim, torbaKg: y.torbaKg, tarih, miktar, birimFiyat: y.fiyat, tutar: satisTutar(miktar, y.fiyat), odeme, teslim, durum: 'teslim', olusturanAd: 'Deneme Yöneticisi', zaman: z,
+      ...(tc ? { teslimCalisanId: tc, teslimZaman: z, teslimEdenAd: tc === 'c1' ? 'Serkan Aksoy' : 'Cemal Uçar' } : {}) });
     d.hareket.push({ id: 'dh' + ++n, yemId, tarih, tur: 'satis', miktar: -miktar, satisId: id, zaman: z, iptal: false, olusturanAd: 'Deneme Yöneticisi' });
     if (odeme === 'cari') cr(uyeId, tarih, 'yem', -satisTutar(miktar, y.fiyat), `${y.ad} – ${trSayi(miktar)} ${y.birim} × ₺${trSayi(y.fiyat, 2)}`, id);
   };
@@ -75,7 +80,6 @@ function tohumla(T: Date): ParaDurum {
     ['u8', 'y1', 7, 10, 'cari'], ['u10', 'y1', 12, 10, 'cari'], ['u12', 'y1', 10, 10, 'cari'], ['u6', 'y2', 8, 20, 'cari'], ['u12', 'y2', 6, 20, 'cari'],
     ['u2', 'y3', 3, 15, 'cari'], ['u10', 'y3', 3, 15, 'cari'], ['u6', 'y4', 500, 30, 'cari'], ['u7', 'y5', 2, 15, 'pesin'], ['u5', 'y1', 4, 15, 'cari'],
   ];
-  const yesilova = new Set(['u1', 'u2', 'u4', 'u8', 'u11', 'u14']);
   const sonOfset = Math.round((T.getTime() - B.getTime()) / 86400000) - 1;
   duzen.forEach(([u, y, m, aralik, odeme], i) => { for (let o = 2 + ((i * 3) % aralik); o <= sonOfset; o += aralik) sat(g(B, o), u, y, m, odeme, yesilova.has(u) ? 'arac' : 'depo'); });
   // Zeynep Aydın geçen ay çok aldı ve avans çekti: borçlu üye örneği
@@ -93,6 +97,16 @@ function tohumla(T: Date): ParaDurum {
   cr('u8', g(A1, 19), 'avans', -3000, 'Avans');
   cr('u11', g(A1, 21), 'avans', -10000, 'Traktör tamiri için avans');
   ilkOdeme(d, demoKoopVeri(T).sut, T);
+  // Sürüm 4.00: götürülecek yemler (bekliyor) – Serkan Yeşilova'ya, Cemal Karapınar'a götürür
+  const gonder = (uyeId: string, yemId: string, miktar: number, gun: number, calisan: string | undefined, aciklama?: string) => {
+    const y = Y.get(yemId)!;
+    d.satis.push({ id: 'dg' + ++n, uyeId, yemId, yemAd: y.ad, birim: y.birim, torbaKg: y.torbaKg, tarih: g(T, gun), miktar, birimFiyat: y.fiyat, tutar: satisTutar(miktar, y.fiyat),
+      odeme: 'cari', teslim: 'arac', aciklama, durum: 'bekliyor', olusturanAd: 'Deneme Yöneticisi', zaman: zamanOf(isoD(T), 7), teslimCalisanId: calisan });
+  };
+  gonder('u1', 'y1', 5, 0, 'c1', 'Ahır kapısına bırakılacak');
+  gonder('u2', 'y3', 2, 1, 'c1');
+  gonder('u3', 'y1', 8, 0, 'c2');
+  gonder('u9', 'y2', 3, 2, undefined);
   return d;
 }
 
@@ -184,6 +198,26 @@ export function demoParaKaynak(sutAl: () => KoopSut[]): ParaKaynak {
       for (const c of d.cari) if (c.satisId === id && !c.iptal) Object.assign(c, { iptal: true, ...ek });
       kaydet();
     },
+    async gonder(g) {
+      const d = durum(), y = yemBul(g.yemId);
+      if (!y.aktif) throw hata('Bu yem satışta değil. Önce yem listesinde "Satışta" anahtarını açın.');
+      if (!(g.miktar > 0 && g.miktar < 1e6)) throw hata('Miktarı yazın.');
+      const f = r2(g.birimFiyat || y.fiyat); if (!(f > 0 && f < 1e6)) throw hata('Birim fiyatı yazın.');
+      const tarih = g.tarih || isoD(today());
+      if (tarih < isoD(addDays(today(), -7)) || tarih > isoD(addDays(today(), 60))) throw hata('Teslim gününü bugünden en fazla 60 gün sonrasına yazın.');
+      const miktar = r2(g.miktar);
+      d.satis.push({ id: kimlik('dg'), uyeId: g.uyeId, yemId: y.id, yemAd: y.ad, birim: y.birim, torbaKg: y.torbaKg, tarih, miktar, birimFiyat: f, tutar: satisTutar(miktar, f), odeme: g.odeme, teslim: 'arac',
+        aciklama: g.aciklama?.trim().slice(0, 200) || undefined, durum: 'bekliyor', olusturanAd: 'Deneme Yöneticisi', zaman: simdi(), teslimCalisanId: g.calisanId ?? undefined });
+      kaydet();
+    },
+    async gonderiAta(id, calisanId) {
+      const s = durum().satis.find((x) => x.id === id);
+      if (!s) throw hata('Kayıt bulunamadı.', 'P0002');
+      if (s.durum !== 'bekliyor') throw hata('Bu yem teslim edilmiş veya iptal edilmiş.');
+      s.teslimCalisanId = calisanId ?? undefined;
+      kaydet();
+    },
+    async teslimEt(id) { teslimYap(id, 'c0'); },
     async finans(): Promise<FinansVeri> {
       const d = durum(), sut = sutAl();
       const s = new Map<string, number>();
@@ -233,7 +267,7 @@ export function demoParaKaynak(sutAl: () => KoopSut[]): ParaKaynak {
       if (!tarih || tarih > isoD(today())) throw hata('Başlangıç tarihi bugünden sonra olamaz.');
       const n = d.cari.filter((c) => !c.iptal && c.tur !== 'acilis' && c.tarih < tarih).length;
       if (n > 0) throw hata(`Bu tarihten önce ${n} hesap kaydı var. Daha erken bir tarih seçin veya o kayıtları iptal edin.`);
-      if (d.satis.some((s) => s.durum !== 'iptal' && s.odeme === 'cari' && s.tarih < tarih)) throw hata('Bu tarihten önce cariye yazılmış yem satışı var. Daha erken bir tarih seçin.');
+      if (d.satis.some((s) => s.durum !== 'iptal' && s.durum !== 'bekliyor' && s.odeme === 'cari' && s.tarih < tarih)) throw hata('Bu tarihten önce cariye yazılmış yem satışı var. Daha erken bir tarih seçin.');
       d.baslangic = tarih; d.ayarli = true;
       for (const c of d.cari) if (c.tur === 'acilis') c.tarih = tarih;
       kaydet();
@@ -254,3 +288,40 @@ export function demoParaKaynak(sutAl: () => KoopSut[]): ParaKaynak {
 
 /** Deneme: yemin depo veya satış kaydı var mı (varsa silinmez; veritabanındaki yabancı anahtar kuralı gibi) */
 export const demoYemKullaniliyor = (yemId: string) => durum().hareket.some((h) => h.yemId === yemId) || durum().satis.some((x) => x.yemId === yemId);
+
+// ---------------- Yem teslimi (Sürüm 4.00, deneme) ----------------
+/** "Teslim edildi": yönetici (c0) her gönderiyi, çalışan yalnız kendisine atananı teslim eder */
+function teslimYap(id: string, calisanId: string) {
+  const d = durum(), s = d.satis.find((x) => x.id === id);
+  if (!s) throw hata('Kayıt bulunamadı.', 'P0002');
+  if (calisanId !== 'c0' && s.teslimCalisanId !== calisanId) throw hata('Bu teslim size atanmamış.', '42501');
+  if (s.durum === 'teslim') throw hata('Bu yem zaten teslim edilmiş.');
+  if (s.durum !== 'bekliyor') throw hata('Bu gönderi iptal edilmiş.');
+  const tarih = isoD(today()), z = simdi(), ad = demoCalisanAdi(calisanId) ?? 'Deneme Yöneticisi';
+  Object.assign(s, { durum: 'teslim', tarih, teslimZaman: z, teslimEdenAd: ad, teslimCalisanId: calisanId === 'c0' ? s.teslimCalisanId ?? 'c0' : calisanId });
+  d.hareket.push({ id: kimlik('dh'), yemId: s.yemId, tarih, tur: 'satis', miktar: -s.miktar, satisId: s.id, zaman: z, iptal: false, olusturanAd: ad });
+  if (s.odeme === 'cari') d.cari.push({ id: kimlik('dc'), uyeId: s.uyeId, tarih, tur: 'yem', tutar: -s.tutar, aciklama: `${s.yemAd} – ${trSayi(s.miktar)} ${s.birim} × ₺${trSayi(s.birimFiyat, 2)}`, satisId: s.id, zaman: z, iptal: false, olusturanAd: ad });
+  kaydet();
+}
+export const demoTeslimEt = (id: string, calisanId: string) => teslimYap(id, calisanId);
+
+/** Çalışana atanan bekleyen teslimler ve bas gününden beri teslim ettikleri (fiyatsız) */
+export function demoGorevlerim(calisanId: string, bas: string): YemGorev[] {
+  const U = new Map(demoKoopVeri().uyeler.map((u) => [u.id, u]));
+  return durum().satis
+    .filter((s) => s.teslimCalisanId === calisanId && (s.durum === 'bekliyor' || (s.durum === 'teslim' && !!s.teslimZaman && s.tarih >= bas)))
+    .sort((a, b) => Number(b.durum === 'bekliyor') - Number(a.durum === 'bekliyor') || a.tarih.localeCompare(b.tarih))
+    .map((s) => { const u = U.get(s.uyeId); return { id: s.id, uyeId: s.uyeId, uyeAd: u?.ad ?? 'Üye', uyeNo: u?.no, koy: u?.koy, yemAd: s.yemAd, birim: s.birim, torbaKg: s.torbaKg, miktar: s.miktar,
+      tarih: s.tarih, durum: s.durum === 'bekliyor' ? 'bekliyor' : 'teslim', teslimZaman: s.teslimZaman, aciklama: s.aciklama }; });
+}
+
+/** Deneme çiftliği (örnek kooperatifte u1 olarak bağlı): yolda olan ve son 30 günde teslim edilen kooperatif yemi */
+export function demoCiftciTeslimleri(uyeId = 'u1'): CiftciYemTeslim[] {
+  const bas = isoD(addDays(today(), -30)), Y = new Map(demoYemListesi().map((y) => [y.id, y]));
+  return durum().satis
+    .filter((s) => s.uyeId === uyeId && (s.durum === 'bekliyor' || (s.durum === 'teslim' && s.tarih >= bas)))
+    .sort((a, b) => Number(b.durum === 'bekliyor') - Number(a.durum === 'bekliyor') || b.tarih.localeCompare(a.tarih) || b.zaman.localeCompare(a.zaman))
+    .map((s) => ({ id: s.id, kooperatif: DEMO_KOOP.ad, yemAd: s.yemAd, urun: Y.get(s.yemId)?.urun, birim: s.birim, torbaKg: s.torbaKg, miktar: s.miktar, birimFiyat: s.birimFiyat, tutar: s.tutar,
+      odeme: s.odeme, durum: s.durum === 'bekliyor' ? 'bekliyor' : 'teslim', tarih: s.tarih, teslimZaman: s.teslimZaman,
+      getiren: s.durum === 'teslim' ? s.teslimEdenAd : demoCalisanAdi(s.teslimCalisanId) }));
+}

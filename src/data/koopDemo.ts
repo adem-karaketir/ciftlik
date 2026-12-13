@@ -102,6 +102,8 @@ type DemoCalisan = Omit<KoopCalisan, 'uyeSayisi' | 'bugunUye' | 'bugunKg'>;
 const oku = <T,>(k: string, v: () => T): T => { try { const j = localStorage.getItem(k); if (j) return JSON.parse(j) as T; } catch { /* yok say */ } return v(); };
 const yaz = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok say */ } haber(); };
 const calisanlar = () => oku<DemoCalisan[]>(CALISAN_ANAHTAR, () => DEMO_CALISANLAR.map((c) => ({ ...c })));
+/** Örnek çalışanın adı (yoksa boş) */
+export const demoCalisanAdi = (id: string | undefined) => (id ? calisanlar().find((c) => c.id === id)?.ad : undefined);
 export const demoAtamalar = (): Record<string, string> => oku(ATAMA_ANAHTAR, () => demoIlkAtama(demoKoopVeri().uyeler));
 /** Örnek çalışan listesi; atanan üye ve bugün girilen süt sayıları verilen üyelerden ve sütten hesaplanır */
 export function demoCalisanListesi(uyeler: KoopUye[], sut: KoopSut[]): KoopCalisan[] {

@@ -2,18 +2,20 @@
  * Kooperatif deposu ve yem satışı (Sürüm 3.94; 20270106000001_kooperatif_para.sql): yemlerin stoğu, fabrikadan alış,
  * sayım, fire, düzeltme ve üyelere satış. Satış depodan düşer; "Cariye yaz" seçilirse üyenin carisine borç yazılır
  * (Finans › Cari hesaplar). Kayıtlar silinmez, gerekçeyle iptal edilir. Yalnız kooperatif yöneticisi görür.
+ * Sürüm 4.00: "Götürülecek" – yönetici üyeye götürülecek yemi yazar ve bir çalışana atar; çalışan "Teslim ettim" deyince
+ * (veya yönetici "Teslim edildi" deyince) depodan düşer ve cariye yazılır.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { Ban, Bell, Check, CircleAlert, ClipboardCheck, Download, PackageMinus, PackagePlus, Pencil, Search, ShoppingCart, Truck, Warehouse, Wheat } from 'lucide-react';
+import { Ban, Bell, Check, CircleAlert, ClipboardCheck, Download, PackageCheck, PackageMinus, PackagePlus, Pencil, Search, ShoppingCart, Truck, UserRound, Warehouse, Wheat } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, isoD, neZaman, nf, tl, today } from '../lib/format';
 import { Badge, EmptyState, Note, Segmented, type Ton } from '../components/ui';
 import { MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
 import { xlsxIndir } from '../lib/xlsx';
-import type { KoopUye, KoopYem } from '../domain/kooperatif';
-import { DEPO_DURUM_AD, DEPO_TUR_AD, depoDurum, depoSeyri, kacGunYeter, satisTutar, type DepoDurum, type DepoGirisTur, type DepoHareket, type DepoKalem, type Odeme, type Teslim, type YemSatis } from '../domain/koopPara';
+import { calisanAdi, type KoopCalisan, type KoopUye, type KoopYem } from '../domain/kooperatif';
+import { DEPO_DURUM_AD, DEPO_TUR_AD, depoDurum, depoSeyri, kacGunYeter, satisGecerli, satisTutar, type DepoDurum, type DepoGirisTur, type DepoHareket, type DepoKalem, type Odeme, type Teslim, type YemSatis } from '../domain/koopPara';
 import { PARA_EK, paraHata } from '../data/koopPara';
 import { useKoop } from './koopBaglam';
 
@@ -34,9 +36,10 @@ function DepoIcerik() {
   const { toast } = useApp();
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
-  const gorunum = sp.get('g') === 'satis' ? 'satis' : 'stok';
+  const gorunum = sp.get('g') === 'satis' ? 'satis' : sp.get('g') === 'gotur' ? 'gotur' : 'stok';
   const [satislar, setSatislar] = useState<YemSatis[] | null>(null);
   const [satisFormu, setSatisFormu] = useState<{ yemId?: string } | null>(null);
+  const [gonderFormu, setGonderFormu] = useState(false);
   const [kalem, setKalem] = useState<string | null>(null);
   const [hareket, setHareket] = useState<{ yemId: string; tur: DepoGirisTur } | null>(null);
   const [satisSec, setSatisSec] = useState<YemSatis | null>(null);
@@ -50,7 +53,8 @@ function DepoIcerik() {
   const kalemler = useMemo(() => new Map((depo ?? []).map((k) => [k.yemId, k])), [depo]);
   const L = (yem ?? []).filter((y) => y.aktif || (kalemler.get(y.id)?.hareket ?? 0) > 0);
   const T = isoD(today()), buAy = T.slice(0, 7);
-  const ok = (satislar ?? []).filter((s) => s.durum !== 'iptal');
+  const ok = (satislar ?? []).filter(satisGecerli);
+  const bekleyen = (satislar ?? []).filter((s) => s.durum === 'bekliyor');
   const aySat = ok.filter((s) => s.tarih.startsWith(buAy)), bugunSat = ok.filter((s) => s.tarih === T);
   const azalan = L.filter((y) => y.aktif && ['kritik', 'bitti', 'eksi'].includes(depoDurum(kalemler.get(y.id) ?? { yemId: y.id, stok: 0, son30Satis: 0, hareket: 0 })));
   const topla = (l: YemSatis[]) => l.reduce((t, s) => t + s.tutar, 0);
@@ -68,15 +72,17 @@ function DepoIcerik() {
   return (
     <>
       <div className="page-title koop-yazdirma"><h1 style={{ flex: 1 }}>Depo</h1>
-        <button className="btn sm" onClick={() => setHareket({ yemId: L[0]?.id ?? yem[0].id, tur: 'alis' })}><PackagePlus aria-hidden />Fabrikadan alış</button>
-        <button className="btn sm primary" onClick={() => setSatisFormu({})}><ShoppingCart aria-hidden />Yem sat</button></div>
+        {gorunum === 'stok' && <button className="btn sm" onClick={() => setHareket({ yemId: L[0]?.id ?? yem[0].id, tur: 'alis' })}><PackagePlus aria-hidden />Fabrikadan alış</button>}
+        {gorunum === 'gotur' ? <button className="btn sm primary" onClick={() => setGonderFormu(true)}><Truck aria-hidden />Yem gönder</button>
+          : <button className="btn sm primary" onClick={() => setSatisFormu({})}><ShoppingCart aria-hidden />Yem sat</button>}</div>
       <div className="yonetim-kutular">
         <div className="stat"><span className="lbl"><ShoppingCart aria-hidden />{ayAd(today())} satış</span><span className="val num">{tl(topla(aySat), 0)}</span><span className="muted">{aySat.length} satış • cariye {tl(topla(aySat.filter((s) => s.odeme === 'cari')), 0)}</span></div>
         <div className="stat"><span className="lbl"><Check aria-hidden />Bugün satılan</span><span className="val num">{tl(topla(bugunSat), 0)}</span><span className="muted">{bugunSat.length} satış</span></div>
         <button className={'stat koop-bugun' + (azalan.length ? '' : ' sakin')} onClick={() => setSp({})}><span className="lbl"><Bell aria-hidden />Azalan yem</span><span className="val num">{azalan.length} <small>/ {L.filter((y) => y.aktif).length} kalem</small></span>
           <span className="muted">{azalan.length ? azalan.map((y) => y.ad).slice(0, 2).join(', ') + (azalan.length > 2 ? '…' : '') : 'Stoklar yeterli'}</span></button>
       </div>
-      <Segmented label="Depo görünümü" value={gorunum} onChange={(v) => setSp(v === 'satis' ? { g: 'satis' } : {})} options={[{ v: 'stok', l: 'Stok' }, { v: 'satis', l: 'Satışlar' }]} />
+      <Segmented label="Depo görünümü" value={gorunum} onChange={(v) => setSp(v === 'stok' ? {} : { g: v })}
+        options={[{ v: 'stok', l: 'Stok' }, { v: 'gotur', l: bekleyen.length ? `Götürülecek (${bekleyen.length})` : 'Götürülecek' }, { v: 'satis', l: 'Satışlar' }]} />
       {gorunum === 'stok' ? <>
         <ul className="depo-liste">{L.map((y) => { const k = kalemler.get(y.id) ?? { yemId: y.id, stok: 0, son30Satis: 0, hareket: 0 }; const d = depoDurum(k), g = kacGunYeter(k); return (
           <li key={y.id} className={y.aktif ? '' : 'pasif'}><button type="button" onClick={() => setKalem(y.id)} aria-label={`${y.ad} stok ayrıntısı`}>
@@ -86,7 +92,8 @@ function DepoIcerik() {
           </button></li>); })}</ul>
         <div className="koop-dugmeler koop-yazdirma"><button className="btn sm" onClick={stokExcel}><Download aria-hidden />Stok listesini indir</button></div>
         <p className="muted koop-ipucu">Stok: son sayımda sayılan + sonraki alışlar − satışlar − fire. Bir yeme dokunun: alış, sayım, fire ve düzeltme girin, hareketleri görün. "~gün yeter" son 30 günün satış hızına göredir.</p>
-      </> : <SatisListesi satislar={satislar} uyeler={uyeler} sec={setSatisSec} />}
+      </> : gorunum === 'gotur' ? <GoturListesi satislar={satislar} uyeler={uyeler} sec={setSatisSec} yeni={() => setGonderFormu(true)} />
+        : <SatisListesi satislar={satislar} uyeler={uyeler} sec={setSatisSec} />}
 
       <BottomSheet open={!!kalem} title={yem.find((y) => y.id === kalem)?.ad ?? ''} onClose={() => setKalem(null)}>
         {kalem && <KalemDetay y={yem.find((y) => y.id === kalem)!} k={kalemler.get(kalem)} hareketEkle={(tur) => setHareket({ yemId: kalem, tur })} sat={() => { setSatisFormu({ yemId: kalem }); setKalem(null); }} />}
@@ -99,8 +106,13 @@ function DepoIcerik() {
         {satisFormu && <SatisFormu yemId={satisFormu.yemId} yemler={yem.filter((y) => y.aktif)} uyeler={uyeler.filter((u) => u.aktif)} kalemler={kalemler}
           bitti={(m) => { setSatisFormu(null); toast(m); paraYenile(); }} />}
       </BottomSheet>
-      <BottomSheet open={!!satisSec} title="Satış" onClose={() => setSatisSec(null)}>
-        {satisSec && <SatisDetay s={satisSec} uye={uyeler.find((u) => u.id === satisSec.uyeId)} bitti={(m) => { setSatisSec(null); toast(m); paraYenile(); }} />}
+      <BottomSheet open={gonderFormu} title="Yem gönder" onClose={() => setGonderFormu(false)}>
+        {gonderFormu && <GonderFormu yemler={yem.filter((y) => y.aktif)} uyeler={uyeler.filter((u) => u.aktif)} kalemler={kalemler}
+          bitti={(m) => { setGonderFormu(false); toast(m); paraYenile(); if (gorunum !== 'gotur') setSp({ g: 'gotur' }); }} />}
+      </BottomSheet>
+      <BottomSheet open={!!satisSec} title={satisSec?.durum === 'bekliyor' ? 'Götürülecek yem' : 'Satış'} onClose={() => setSatisSec(null)}>
+        {satisSec?.durum === 'bekliyor' ? <GonderiDetay s={satisSec} uye={uyeler.find((u) => u.id === satisSec.uyeId)} bitti={(m) => { setSatisSec(null); toast(m); paraYenile(); }} />
+          : satisSec && <SatisDetay s={satisSec} uye={uyeler.find((u) => u.id === satisSec.uyeId)} bitti={(m) => { setSatisSec(null); toast(m); paraYenile(); }} />}
       </BottomSheet>
     </>
   );
@@ -113,8 +125,8 @@ function SatisListesi({ satislar, uyeler, sec }: { satislar: YemSatis[] | null; 
   const U = useMemo(() => new Map(uyeler.map((u) => [u.id, u])), [uyeler]);
   if (satislar == null) return <p className="muted">Yükleniyor…</p>;
   const q = ara.trim().toLocaleLowerCase('tr-TR');
-  const L = satislar.filter((s) => ayKey(s.tarih) === ay && (!q || ((U.get(s.uyeId)?.ad ?? '') + ' ' + (U.get(s.uyeId)?.no ?? '') + ' ' + s.yemAd).toLocaleLowerCase('tr-TR').includes(q)));
-  const ok = L.filter((s) => s.durum !== 'iptal'), cari = ok.filter((s) => s.odeme === 'cari');
+  const L = satislar.filter((s) => s.durum !== 'bekliyor' && ayKey(s.tarih) === ay && (!q || ((U.get(s.uyeId)?.ad ?? '') + ' ' + (U.get(s.uyeId)?.no ?? '') + ' ' + s.yemAd).toLocaleLowerCase('tr-TR').includes(q)));
+  const ok = L.filter(satisGecerli), cari = ok.filter((s) => s.odeme === 'cari');
   const top = (l: YemSatis[]) => l.reduce((t, s) => t + s.tutar, 0);
   const excel = () => xlsxIndir(`kooperatif-yem-satislari-${ay}`, 'Yem satışları', ['Tarih', 'Üye no', 'Üye', 'Yem', 'Miktar', 'Birim', 'Birim fiyat (₺)', 'Tutar (₺)', 'Ödeme', 'Teslim', 'Not', 'Durum', 'Kaydeden'],
     L.map((s) => [new Date(s.tarih + 'T00:00:00'), U.get(s.uyeId)?.no ?? '', U.get(s.uyeId)?.ad ?? '', s.yemAd, s.miktar, s.birim, s.birimFiyat, s.tutar, s.odeme === 'cari' ? 'Cari' : 'Peşin',
@@ -308,7 +320,8 @@ function SatisDetay({ s, uye, bitti }: { s: YemSatis; uye?: KoopUye; bitti: (m: 
         {s.durum === 'iptal' ? <Badge ton="danger">İptal edildi</Badge> : <Badge ton={s.odeme === 'cari' ? 'earth' : 'neutral'}>{s.odeme === 'cari' ? 'Cariye yazıldı' : 'Peşin'}</Badge>}</div>
       <div className="koop-satis-ozet"><span>{s.yemAd}</span><b className="num">{mk(s.miktar, s.birim)} × {tl(s.birimFiyat)}</b><span>Tutar</span><b className="num">{tl(s.tutar)}</b>
         <span>Teslim</span><b>{s.teslim === 'arac' ? 'Araçla götürüldü' : 'Depodan aldı'}</b>{s.aciklama && <><span>Not</span><b>{s.aciklama}</b></>}
-        <span>Kaydeden</span><b>{s.olusturanAd ?? '–'} • {neZaman(s.zaman)}</b></div>
+        <span>Kaydeden</span><b>{s.olusturanAd ?? '–'} • {neZaman(s.zaman)}</b>
+        {s.teslimEdenAd && s.teslimZaman && <><span>Teslim eden</span><b>{s.teslimEdenAd} • {neZaman(s.teslimZaman)}</b></>}</div>
       {s.durum === 'iptal' ? <Note ton="warn" icon={Ban}>İptal gerekçesi: {s.iptalGerekce}{s.iptalEdenAd ? ` (${s.iptalEdenAd})` : ''}. Stok ve cari geri alındı.</Note> : <>
         <MetinAlani etiket="İptal gerekçesi" deger={gerekce} onChange={(v) => { setGerekce(v); setHata(''); }} yerTutucu="ör. Yanlış üyeye yazıldı" hata={hata} />
         <button className="btn danger block" disabled={bekle} onClick={async () => {
@@ -318,6 +331,156 @@ function SatisDetay({ s, uye, bitti }: { s: YemSatis; uye?: KoopUye; bitti: (m: 
           setBekle(false);
         }}><Ban aria-hidden />Satışı iptal et</button>
         <small className="muted">Satış silinmez; iptal edilir ve gerekçesiyle birlikte görünür. Depodan düşülen miktar geri eklenir{s.odeme === 'cari' ? ', üyenin carisindeki borç kaldırılır' : ''}.</small>
+      </>}
+    </div>
+  );
+}
+
+/** Planlanan gün: Bugün / Yarın / 15 Ara; geçmişse "gecikti" */
+function planGun(t: string): { yazi: string; gec: boolean } {
+  const T = isoD(today()), Y = isoD(addDays(today(), 1));
+  if (t === T) return { yazi: 'Bugün', gec: false };
+  if (t === Y) return { yazi: 'Yarın', gec: false };
+  return { yazi: gun(t), gec: t < T };
+}
+
+/** Sürüm 4.00: götürülecek yemler (bekliyor) ve bugün teslim edilenler */
+function GoturListesi({ satislar, uyeler, sec, yeni }: { satislar: YemSatis[] | null; uyeler: KoopUye[]; sec: (s: YemSatis) => void; yeni: () => void }) {
+  const { calisanlar } = useKoop();
+  const U = useMemo(() => new Map(uyeler.map((u) => [u.id, u])), [uyeler]);
+  const C = useMemo(() => new Map((calisanlar ?? []).map((c) => [c.id, c])), [calisanlar]);
+  if (satislar == null) return <p className="muted">Yükleniyor…</p>;
+  const T = isoD(today());
+  const B = satislar.filter((s) => s.durum === 'bekliyor').sort((a, b) => a.tarih.localeCompare(b.tarih) || (U.get(a.uyeId)?.ad ?? '').localeCompare(U.get(b.uyeId)?.ad ?? '', 'tr'));
+  const bugun = satislar.filter((s) => s.durum !== 'bekliyor' && s.durum !== 'iptal' && !!s.teslimZaman && s.tarih === T);
+  const atanmamis = B.filter((s) => !s.teslimCalisanId).length;
+  const kim = (id?: string) => (id ? (C.get(id) ? calisanAdi(C.get(id)!) : 'Çalışan') : undefined);
+  return (
+    <>
+      {!B.length ? <EmptyState icon={Truck} title="Götürülecek yem yok" text="Bir üyeye yem götürülecekse yazın ve götürecek kişiyi seçin. Teslim edilince depodan düşer, cariye ise üyenin hesabına yazılır; üye de uygulamasında görür."
+        action={<button className="btn primary" onClick={yeni}><Truck aria-hidden />Yem gönder</button>} /> : <>
+        {atanmamis > 0 && <Note ton="warn" icon={UserRound}>{atanmamis} gönderiye götürecek kişi seçilmedi.</Note>}
+        <ul className="depo-satislar gotur-liste">{B.map((s) => { const u = U.get(s.uyeId), p = planGun(s.tarih), k = kim(s.teslimCalisanId); return (
+          <li key={s.id}><button type="button" onClick={() => sec(s)}>
+            <span className={'tarih gun' + (p.gec ? ' gec' : '')}>{p.yazi}</span>
+            <span className="ad"><b>{u?.ad ?? 'Üye'}</b><small>{mk(s.miktar, s.birim)} {s.yemAd}{u?.koy ? ` • ${u.koy}` : ''}</small></span>
+            <span className="tutar">{k ? <Badge ton="neutral">{k.split(' ')[0]}</Badge> : <Badge ton="warn">Kimse</Badge>}</span>
+          </button></li>); })}</ul>
+        <p className="koop-toplam"><b>{B.length} gönderi</b> <span className="muted">• {[...new Set(B.map((s) => s.birim))].map((b) => mk(B.filter((s) => s.birim === b).reduce((t, s) => t + s.miktar, 0), b)).join(', ')}</span></p>
+      </>}
+      {bugun.length > 0 && <>
+        <h3 className="koop-alt-baslik">Bugün teslim edilenler</h3>
+        <ul className="depo-satislar">{bugun.map((s) => (
+          <li key={s.id}><button type="button" onClick={() => sec(s)}>
+            <span className="tarih num">{new Date(s.teslimZaman!).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span>
+            <span className="ad"><b>{U.get(s.uyeId)?.ad ?? 'Üye'}</b><small>{mk(s.miktar, s.birim)} {s.yemAd}{s.teslimEdenAd ? ` • ${s.teslimEdenAd}` : ''}</small></span>
+            <span className="tutar"><Badge ton="ok">Teslim</Badge></span>
+          </button></li>))}</ul>
+      </>}
+    </>
+  );
+}
+
+/** Götürecek kişi seçimi: aktif çalışanlar (önce süt toplayıcılar) */
+function KimSec({ id, deger, onChange, calisanlar }: { id: string; deger: string; onChange: (v: string) => void; calisanlar: KoopCalisan[] }) {
+  const L = [...calisanlar].filter((c) => c.aktif).sort((a, b) => Number(a.rol === 'yonetici') - Number(b.rol === 'yonetici') || calisanAdi(a).localeCompare(calisanAdi(b), 'tr'));
+  return <select id={id} className="inp" value={deger} onChange={(e) => onChange(e.target.value)}>
+    <option value="">Henüz seçmeyeceğim</option>{L.map((c) => <option key={c.id} value={c.id}>{calisanAdi(c)}{c.rol === 'yonetici' ? ' (yönetici)' : ''}</option>)}</select>;
+}
+
+/** Sürüm 4.00: götürülecek yem yaz (bekler; teslimde depodan düşer, cariye ise borç yazılır) */
+function GonderFormu({ yemler, uyeler, kalemler, bitti }: { yemler: KoopYem[]; uyeler: KoopUye[]; kalemler: Map<string, DepoKalem>; bitti: (m: string) => void }) {
+  const { para, calisanlar } = useKoop();
+  const [uyeId, setUyeId] = useState('');
+  const [yId, setYId] = useState(yemler[0]?.id ?? '');
+  const y = yemler.find((x) => x.id === yId);
+  const [miktar, setMiktar] = useState('');
+  const [fiyat, setFiyat] = useState(y ? yaz(y.fiyat, 2) : '');
+  const [tarih, setTarih] = useState(today());
+  const [odeme, setOdeme] = useState<Odeme>('cari');
+  const [kim, setKim] = useState('');
+  const [aciklama, setAciklama] = useState('');
+  const [hata, setHata] = useState<Record<string, string>>({});
+  const [bekle, setBekle] = useState(false);
+  if (!yemler.length) return <Note ton="warn" icon={CircleAlert}>Satışta yem yok. Özet › Yem fiyatları'ndan bir yemin "Satışta" anahtarını açın.</Note>;
+  if (!uyeler.length) return <Note ton="warn" icon={CircleAlert}>Aktif üye yok. Önce Üyeler bölümünden üye ekleyin.</Note>;
+  const m = sayi(miktar, NaN), f = sayi(fiyat, NaN), stok = y ? kalemler.get(y.id)?.stok ?? 0 : 0;
+  const tutar = m > 0 && f > 0 ? satisTutar(m, f) : null;
+  const aktifCalisan = (calisanlar ?? []).filter((c) => c.aktif);
+  const uyeSec = (id: string) => {
+    setUyeId(id); setHata({});
+    // Götürecek kişi önce üyenin süt toplayıcısı (değiştirilebilir)
+    const t = uyeler.find((u) => u.id === id)?.toplayiciId;
+    if (t && aktifCalisan.some((c) => c.id === t)) setKim(t);
+  };
+  const gonder = async () => {
+    const h: Record<string, string> = {};
+    if (!uyeId) h.uye = 'Üyeyi seçin.';
+    if (!(m > 0)) h.miktar = 'Miktarı yazın.';
+    if (!(f > 0)) h.fiyat = 'Birim fiyatı yazın.';
+    setHata(h); if (Object.keys(h).length || !y) return;
+    setBekle(true);
+    try {
+      await para.gonder({ uyeId, yemId: y.id, miktar: m, birimFiyat: f, tarih: isoD(tarih), odeme, calisanId: kim || null, aciklama: aciklama.trim() || undefined });
+      const u = uyeler.find((x) => x.id === uyeId), c = aktifCalisan.find((x) => x.id === kim);
+      bitti(`${u?.ad ?? 'Üye'}: ${mk(m, y.birim)} ${y.ad} götürülecek${c ? ` (${calisanAdi(c)})` : ''}`);
+    } catch (e) { setHata({ genel: paraHata(e) }); }
+    setBekle(false);
+  };
+  return (
+    <div className="form">
+      <div className="field"><label htmlFor="g_uye">Üye</label>
+        <select id="g_uye" className={'inp' + (hata.uye ? ' invalid' : '')} value={uyeId} onChange={(e) => uyeSec(e.target.value)} data-autofocus>
+          <option value="">Üye seçin</option>{uyeler.map((u) => <option key={u.id} value={u.id}>{u.no} – {u.ad}{u.koy ? ` (${u.koy})` : ''}</option>)}</select>
+        {hata.uye && <span className="err" role="alert"><CircleAlert aria-hidden />{hata.uye}</span>}</div>
+      <div className="field"><label htmlFor="g_yem">Yem</label>
+        <select id="g_yem" className="inp" value={yId} onChange={(e) => { setYId(e.target.value); const n = yemler.find((x) => x.id === e.target.value); if (n) setFiyat(yaz(n.fiyat, 2)); }}>
+          {yemler.map((x) => <option key={x.id} value={x.id}>{x.ad} – {tl(x.fiyat)} / {x.birim}</option>)}</select></div>
+      <SayiAlani etiket={`Kaç ${y?.birim ?? ''}`} birim={y?.birim} deger={miktar} onChange={(v) => { setMiktar(v); setHata({}); }} hata={hata.miktar} />
+      {y && m > 0 && m > stok && <Note ton="warn" icon={Warehouse}>Depoda {mk(stok, y.birim)} görünüyor. Teslim edilince stok eksiye düşer.</Note>}
+      <div className="field"><label htmlFor="g_kim">Kim götürecek</label>
+        {aktifCalisan.length ? <KimSec id="g_kim" deger={kim} onChange={setKim} calisanlar={aktifCalisan} /> : <p className="muted" style={{ margin: 0 }}>Çalışan yok; teslimi siz işaretlersiniz.</p>}
+        <span className="hint">Seçilen kişi telefonunda görür ve teslim edince "Teslim ettim" der.</span></div>
+      <TarihAlani etiket="Ne zaman" deger={tarih} onChange={setTarih} min={today()} max={addDays(today(), 60)} />
+      <SayiAlani etiket={`Birim fiyat (₺ / ${y?.birim ?? ''})`} birim="₺" deger={fiyat} onChange={(v) => { setFiyat(v); setHata({}); }} hata={hata.fiyat} ipucu={y && f !== y.fiyat ? `Liste fiyatı ${tl(y.fiyat)}` : 'Liste fiyatı'} />
+      <div className="field"><span className="lbl">Ödeme</span><Segmented label="Ödeme şekli" value={odeme} onChange={setOdeme} options={[{ v: 'cari', l: 'Cariye yaz' }, { v: 'pesin', l: 'Peşin' }]} />
+        <small className="muted">{odeme === 'cari' ? 'Teslim edilince tutar üyenin carisine borç yazılır.' : 'Üye teslimde öder; cariye yazılmaz.'}</small></div>
+      <MetinAlani etiket="Not (isteğe bağlı)" deger={aciklama} onChange={setAciklama} yerTutucu="ör. Ahır kapısına bırakılacak" />
+      <div className="koop-tutar"><span>Tutar</span><b className="num">{tutar == null ? '–' : tl(tutar)}</b></div>
+      {hata.genel && <Note ton="danger" icon={CircleAlert}>{hata.genel}</Note>}
+      <button className="btn primary block" disabled={bekle} onClick={gonder}><Truck aria-hidden />{bekle ? 'Kaydediliyor…' : 'Götürülecek olarak kaydet'}</button>
+      <small className="muted">Depodan ve cariden teslim edilince düşer. Üye, uygulamasında yemin yolda olduğunu görür.</small>
+    </div>
+  );
+}
+
+/** Bekleyen gönderi: götüreni değiştir, teslim edildi işaretle veya iptal et */
+function GonderiDetay({ s, uye, bitti }: { s: YemSatis; uye?: KoopUye; bitti: (m: string) => void }) {
+  const { para, calisanlar } = useKoop();
+  const [kim, setKim] = useState(s.teslimCalisanId ?? '');
+  const [gerekce, setGerekce] = useState('');
+  const [iptalAc, setIptalAc] = useState(false);
+  const [hata, setHata] = useState('');
+  const [bekle, setBekle] = useState(false);
+  const p = planGun(s.tarih);
+  const aktif = (calisanlar ?? []).filter((c) => c.aktif || c.id === s.teslimCalisanId);
+  const is = async (f: () => Promise<void>, m: string) => { setBekle(true); setHata(''); try { await f(); bitti(m); } catch (e) { setHata(paraHata(e)); } setBekle(false); };
+  return (
+    <div className="form">
+      <div className="koop-detay-ust"><Badge ton="earth">{uye ? `${uye.no} – ${uye.ad}` : 'Üye'}</Badge><Badge ton={p.gec ? 'warn' : 'neutral'}>{p.yazi}{p.gec ? ' (gecikti)' : ''}</Badge>
+        <Badge ton={s.odeme === 'cari' ? 'earth' : 'neutral'}>{s.odeme === 'cari' ? 'Cariye yazılacak' : 'Peşin'}</Badge></div>
+      <div className="koop-satis-ozet"><span>{s.yemAd}</span><b className="num">{mk(s.miktar, s.birim)} × {tl(s.birimFiyat)}</b><span>Tutar</span><b className="num">{tl(s.tutar)}</b>
+        {uye?.koy && <><span>Köy</span><b>{uye.koy}</b></>}{s.aciklama && <><span>Not</span><b>{s.aciklama}</b></>}
+        <span>Yazan</span><b>{s.olusturanAd ?? '–'} • {neZaman(s.zaman)}</b></div>
+      {aktif.length > 0 && <div className="field"><label htmlFor="g_ata">Kim götürecek</label>
+        <div className="koop-fiyat"><KimSec id="g_ata" deger={kim} onChange={setKim} calisanlar={aktif} />
+          <button className="btn" disabled={bekle || kim === (s.teslimCalisanId ?? '')} onClick={() => void is(() => para.gonderiAta(s.id, kim || null), kim ? `${calisanAdi(aktif.find((c) => c.id === kim)!)} götürecek` : 'Götürecek kişi kaldırıldı')}><Check aria-hidden />Kaydet</button></div></div>}
+      <button className="btn primary block" disabled={bekle} onClick={() => void is(() => para.teslimEt(s.id), `${uye?.ad ?? 'Üye'}: ${mk(s.miktar, s.birim)} ${s.yemAd} teslim edildi`)}><PackageCheck aria-hidden />Teslim edildi</button>
+      <small className="muted">Teslimde bugünün tarihiyle depodan düşer{s.odeme === 'cari' ? ' ve üyenin carisine borç yazılır' : ''}. Götüren çalışan bunu kendi telefonundan da yapabilir.</small>
+      {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
+      {!iptalAc ? <button className="linkbtn" onClick={() => setIptalAc(true)}>Gönderiyi iptal et</button> : <>
+        <MetinAlani etiket="İptal gerekçesi" deger={gerekce} onChange={(v) => { setGerekce(v); setHata(''); }} yerTutucu="ör. Üye vazgeçti" />
+        <button className="btn danger block" disabled={bekle} onClick={() => { if (gerekce.trim().length < 3) return setHata('İptal gerekçesini yazın.'); void is(() => para.satisIptal(s.id, gerekce.trim()), 'Gönderi iptal edildi'); }}><Ban aria-hidden />İptal et</button>
       </>}
     </div>
   );

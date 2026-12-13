@@ -171,7 +171,7 @@ await t('Sahte sunucu: toplayıcı rotasını başlatır (koop_sefer), Süt alı
   await p.goto('http://localhost:5299/kooperatif');await atla(p);const K=kart(p,'Bugünkü rotalarım');await K.getByText('Yeşilova sabah').waitFor();await K.getByText('İlk durak: Mehmet Kaya',{exact:false}).waitFor();
   await K.getByRole('button',{name:'Toplamaya başla'}).click();await p.getByText('Yeşilova sabah: toplama başladı').waitFor();
   if(JSON.stringify(s.kayit.sefer[0])!==JSON.stringify({p_koop:'k1',p_rota:'r1',p_basla:true}))throw new Error(JSON.stringify(s.kayit.sefer));
-  await p.getByRole('heading',{name:'Süt alımı'}).waitFor();const R=p.locator('.koop-tablo tbody tr');if(!/Mehmet Kaya/.test(await R.first().innerText()))throw new Error('sıra');
+  await p.getByRole('heading',{name:'Süt alımı'}).waitFor();const R=p.locator('.koop-tablo tbody tr');await R.first().filter({hasText:'Mehmet Kaya'}).waitFor();
   await p.getByLabel('Mehmet Kaya süt (kg)').fill('180');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();
   await p.locator('.rota-sut-cubuk').getByRole('button',{name:'Bitir'}).click();await p.getByText('Yeşilova sabah: toplama bitti').waitFor();
   if(JSON.stringify(s.kayit.sefer.at(-1))!==JSON.stringify({p_koop:'k1',p_rota:'r1',p_basla:false}))throw new Error(JSON.stringify(s.kayit.sefer))});

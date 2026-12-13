@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon } from 'lucide-react';
+import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, tl as tlB, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
@@ -30,6 +30,9 @@ import { KoopCalisanlar } from './KoopCalisanlar';
 import { KoopDepo } from './KoopDepo';
 import { Ilerleme, KoopRotalar } from './KoopRotalar';
 import { BugunkuRotalarim, SeferDugmeleri } from '../components/KoopRotaToplayici';
+import { TeslimOnay, YemGorevKarti } from '../components/KoopYemGorev';
+import { useBenimGorevlerim } from '../components/koopYemGorevKanca';
+import type { YemGorev } from '../domain/koopPara';
 import { seferYaz, useRotalar } from '../data/koopRota';
 import { benimRotalarim, bugunSefer, rotaIlerleme } from '../domain/rota';
 import { FinansSekme, KoopFinans, KoopOdemeListesi } from './KoopFinans';
@@ -310,6 +313,7 @@ function KoopOzetSayfa() {
       {!uyeler.length && (yonetici ? <Note icon={Users}><b>Hoş geldiniz!</b> Başlamak için <button className="linkbtn" onClick={() => nav('/kooperatif/uyeler')}>Üyeler</button> bölümünden üyelerinizi ekleyin (tek tek veya Excel'den). Sonra her gün Süt alımı'ndan sütü girin.</Note>
         : <Note icon={Users}><b>Size henüz üye atanmadı.</b> Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada ve Süt alımı'nda görünür.</Note>)}
       {!yonetici && uyeler.length > 0 && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}
+      {!yonetici && <YemGorevKarti />}
       {!yonetici && <BugunkuRotalarim veri={rotaVeri} />}
       <ItirazKarti />
       <AyriSutNotu uyeler={uyeler} ayriSut={ayriSut} />
@@ -437,6 +441,10 @@ function KoopSutAlimi() {
   const { veri: rotaVeri } = useRotalar(koop.id, demo, yonetici ? !!calisanEki : true);
   const [rotaSec, setRotaSec] = useState(() => sp.get('rota') ?? '');
   const benim = onizleme?.id ?? koop.calisanId;
+  // Sürüm 4.00: bu üyeye götürülecek yem varsa satırda rozet; dokununca "Teslim ettim" onayı
+  const { liste: gorevler } = useBenimGorevlerim();
+  const [teslimSec, setTeslimSec] = useState<YemGorev | null>(null);
+  const yemGorev = useMemo(() => { const m = new Map<string, YemGorev>(); for (const g of gorevler ?? []) if (g.durum === 'bekliyor' && g.tarih <= isoD(addDays(today(), 1)) && !m.has(g.uyeId)) m.set(g.uyeId, g); return m; }, [gorevler]);
   // Sürüm 3.91: süt toplayıcı yalnız bugünü ve önceki iki günü girer; kaydettiği miktar kilitlenir (düzeltmeyi yönetici yapar)
   const enEski = yonetici ? undefined : addDays(today(), -2);
   const [tarih, setTarih] = useState(() => { const q = sp.get('tarih'); const d = q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? new Date(q + 'T00:00:00') : today(); return enEski && d < enEski ? today() : d; });
@@ -525,7 +533,7 @@ function KoopSutAlimi() {
           <tbody>{L.map((u) => (
             <tr key={u.id} className={(taslak[t + '|' + u.id] != null ? 'degisti' : '') + (rotaIl && rotaIl.siradaki === u.id ? ' rota-siradaki' : '')}>
               <td className="num">{rota ? <span className={'rota-sira' + (kayitli.has(u.id) ? ' alindi' : '')}>{aktif.indexOf(u) + 1}</span> : u.no}</td>
-              <td><b>{u.ad}</b><small className="muted"> {rota ? `Üye ${u.no}${u.koy ? ' • ' + u.koy : ''}` : u.koy}</small>{rotaIl?.siradaki === u.id && rotaIl.ugranan < rotaIl.toplam && <span className="rota-sira-etiket">Sıradaki</span>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}</td>
+              <td><b>{u.ad}</b><small className="muted"> {rota ? `Üye ${u.no}${u.koy ? ' • ' + u.koy : ''}` : u.koy}</small>{rotaIl?.siradaki === u.id && rotaIl.ugranan < rotaIl.toplam && <span className="rota-sira-etiket">Sıradaki</span>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}</td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
               <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} placeholder={dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : ''}
                 disabled={kilit(u.id)} title={kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
@@ -534,6 +542,7 @@ function KoopSutAlimi() {
             </tr>))}</tbody>
         </table>
       </Card>
+      <TeslimOnay g={teslimSec} kapat={() => setTeslimSec(null)} />
       <div className="koop-alt">
         <span><b className="num">{nf(toplam, 1)} kg</b> <span className="muted">• {giren} / {aktif.length} üye</span></span>
         <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>

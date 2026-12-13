@@ -5,10 +5,11 @@
  */
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
+import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, GonderiGirdi, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
 import { koopHata } from './koopKaynak';
 
 export const PARA_EK = "Depo ve finans için Supabase SQL Editor'de 20270106000001_kooperatif_para.sql (38. dosya) çalıştırılmalı.";
+export const TESLIM_EK = "Yem teslimi için Supabase SQL Editor'de 20270111000001_kooperatif_yem_teslim.sql (43. dosya) çalıştırılmalı.";
 
 export interface HareketGirdi { yemId: string; tur: DepoGirisTur; miktar: number; tarih: string; birimMaliyet?: number; aciklama?: string }
 /** Kooperatif panelinin para işlemleri; hatada fırlatır (paraHata ile Türkçeye çevrilir) */
@@ -23,6 +24,12 @@ export interface ParaKaynak {
   satislar(): Promise<YemSatis[]>;
   sat(g: SatisGirdi): Promise<void>;
   satisIptal(id: string, gerekce: string): Promise<void>;
+  /** Sürüm 4.00: götürülecek yem yazar (bekler; teslimde depodan düşer ve cariye yazılır) */
+  gonder(g: GonderiGirdi): Promise<void>;
+  /** bekleyen gönderiyi götürecek kişiyi değiştirir (null: kimse) */
+  gonderiAta(id: string, calisanId: string | null): Promise<void>;
+  /** "Teslim edildi": bugünün tarihiyle depodan düşer, cariye ise borç yazılır */
+  teslimEt(id: string): Promise<void>;
   /** null: SQL eki yok */
   finans(): Promise<FinansVeri | null>;
   /** bir üyenin bütün cari kayıtları (iptaller dahil, eskiden yeniye) */
@@ -42,6 +49,7 @@ const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function paraHata(e: any): string {
   const m = String(e?.message ?? '');
+  if (ekYok(e) && /koop_yem_(gonder|teslim|gorev)|ciftci_yem_teslim|teslim_calisan/.test(m)) return TESLIM_EK;
   if (ekYok(e) && /koop_(depo|yem_sat|cari|finans|uye_tank)|kooperatif_(cari|yem_satis|depo|ayarlari)/.test(m)) return PARA_EK;
   if (e?.code === '23505' && /acilis/.test(m)) return 'Bu üyenin devreden bakiyesi zaten var. Değiştirmek için önce eskisini iptal edin.';
   if (e?.code === '23505') return 'Bu kayıt zaten var.';
@@ -56,7 +64,8 @@ const hareketCevir = (x: any): DepoHareket => ({ id: x.id, yemId: x.yem_id, tari
   iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined });
 const satisCevir = (x: any): YemSatis => ({ id: x.id, uyeId: x.uye_id, yemId: x.yem_id, yemAd: x.yem_ad, birim: x.birim, torbaKg: sayiYa(x.torba_kg), tarih: String(x.tarih), miktar: Number(x.miktar),
   birimFiyat: Number(x.birim_fiyat), tutar: Number(x.tutar), odeme: x.odeme === 'pesin' ? 'pesin' : 'cari', teslim: x.teslim === 'arac' ? 'arac' : 'depo', aciklama: x.aciklama ?? undefined,
-  durum: x.durum, olusturanAd: x.olusturan_ad ?? undefined, zaman: String(x.zaman), iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined });
+  durum: x.durum, olusturanAd: x.olusturan_ad ?? undefined, zaman: String(x.zaman), iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined,
+  teslimCalisanId: x.teslim_calisan_id ?? undefined, teslimZaman: x.teslim_zaman ?? undefined, teslimEdenAd: x.teslim_eden_ad ?? undefined });
 const cariCevir = (x: any): CariSatir => ({ id: x.id, uyeId: x.uye_id, tarih: String(x.tarih), tur: x.tur, tutar: Number(x.tutar), aciklama: x.aciklama ?? undefined, satisId: x.satis_id ?? undefined,
   olusturanAd: x.olusturan_ad ?? undefined, zaman: String(x.zaman), iptal: !!x.iptal, iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined });
 const kalemCevir = (x: any): DepoKalem => ({ yemId: x.yem_id, stok: Number(x.stok ?? 0), kritik: sayiYa(x.kritik_stok), sayimTarih: x.sayim_tarih ?? undefined, sayimMiktar: sayiYa(x.sayim_miktar),
@@ -102,6 +111,11 @@ export function supabaseParaKaynak(koopId: string): ParaKaynak {
       await rpc('koop_yem_sat', { p_koop: koopId, p_uye: g.uyeId, p_yem: g.yemId, p_miktar: g.miktar, p_birim_fiyat: g.birimFiyat, p_tarih: g.tarih, p_odeme: g.odeme, p_teslim: g.teslim, p_aciklama: g.aciklama || null });
     },
     satisIptal: async (id, gerekce) => { await rpc('koop_yem_satis_iptal', { p_id: id, p_gerekce: gerekce }); },
+    gonder: async (g) => {
+      await rpc('koop_yem_gonder', { p_koop: koopId, p_uye: g.uyeId, p_yem: g.yemId, p_miktar: g.miktar, p_birim_fiyat: g.birimFiyat, p_tarih: g.tarih, p_odeme: g.odeme, p_calisan: g.calisanId, p_aciklama: g.aciklama || null });
+    },
+    gonderiAta: async (id, calisanId) => { await rpc('koop_yem_gonderi_ata', { p_id: id, p_calisan: calisanId }); },
+    teslimEt: async (id) => { await rpc('koop_yem_teslim', { p_id: id }); },
     async finans() {
       if (!supabase) return null;
       const r = await supabase.rpc('koop_finans', { p_koop: koopId });

@@ -21,6 +21,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
 import { Badge, Card, EmptyState, Note, Segmented, type Ton } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
+import { KoopGelenYem, type AlimIlk } from '../components/KoopGelenYem';
 import type { FiyatKod, Yem as YemT, YemHareket } from '../domain/types';
 
 export { GRUPLAR };
@@ -49,6 +50,7 @@ export function Yem() {
   const [sp, setSp] = useSearchParams();
   const yonetici = veri.isletme.rol !== 'personel';
   const [alim, setAlim] = useState<string | null>(null); // yem id ya da '' (seçilmemiş)
+  const [alimIlk, setAlimIlk] = useState<AlimIlk | undefined>(undefined); // Sürüm 4.00: kooperatif tesliminden doldurulan alım
   const [detay, setDetay] = useState<string | null>(null);
   const [sayim, setSayim] = useState<string | null>(null);
   const [kart, setKart] = useState<YemT | 'yeni' | null>(null);
@@ -99,6 +101,7 @@ export function Yem() {
       {(() => { const alt = veri.yemler.filter((y) => { const m = minStokDurumu(y, gunluk[y.id] ?? 0); return m.tanimli && m.altinda; });
         return alt.length > 0 && <Note ton="danger" icon={CircleAlert}><b>En az stoğun altında: </b>{alt.map((y) => y.ad).join(', ')}.</Note>; })()}
       {bitenler.length > 0 && <Note ton="warn" icon={Info}>{bitenler.map(({ y }) => y.ad).join(', ')} stoğu hesapta eksiye düştü. Girilmemiş alım olabilir; stoğu sayıp düzeltin.</Note>}
+      <KoopGelenYem stogaEkle={yonetici ? (ilk) => { setAlimIlk(ilk); setAlim(ilk.feedId ?? ''); } : undefined} />
 
       <div className="kolonlar">
       <div className="kolon">
@@ -209,7 +212,7 @@ export function Yem() {
       </div>
       </div>
 
-      {alim !== null && <AlimFormu feedId0={alim} kapat={() => setAlim(null)} />}
+      {alim !== null && <AlimFormu feedId0={alim} ilk={alimIlk} kapat={() => { setAlim(null); setAlimIlk(undefined); }} />}
       {detay && <YemDetay id={detay} gunluk={gunluk[detay] ?? 0} kapat={() => setDetay(null)}
         islem={(n) => { const id = detay; setDetay(null); if (n === 'alim') setAlim(id); else if (n === 'sayim') setSayim(id); else setKart(veri.yemler.find((y) => y.id === id) ?? null); }} />}
       {sayim && <SayimFormu id={sayim} kapat={() => setSayim(null)} />}
@@ -423,16 +426,16 @@ function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: number; ka
 }
 
 /* ---------- Yem alımı ---------- */
-function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
+function AlimFormu({ feedId0, ilk, kapat }: { feedId0: string; ilk?: AlimIlk; kapat: () => void }) {
   const { veri, yaz: w } = useVeri();
   const { toast } = useApp();
   const [feedId, setFeedId] = useState(feedId0 || veri.yemler[0]?.id || '');
   const y = veri.yemler.find((x) => x.id === feedId);
-  const [tarih, setTarih] = useState(today());
+  const [tarih, setTarih] = useState(ilk?.tarih ?? today());
   const torbali = !!y?.torbaKg, balyali = !y?.torbaKg && !!y?.balyaKg;
   const ilkBirim = (yy?: YemT): 'torba' | 'balya' | 'kg' => (yy?.torbaKg ? 'torba' : yy?.balyaKg ? 'balya' : 'kg');
-  const [birim, setBirim] = useState<'torba' | 'balya' | 'kg'>(ilkBirim(y));
-  const [miktar, setMiktar] = useState('');
+  const [birim, setBirim] = useState<'torba' | 'balya' | 'kg'>(ilk?.birim ?? ilkBirim(y));
+  const [miktar, setMiktar] = useState(ilk?.miktar ? yaz(ilk.miktar, 2) : '');
   // Sürüm 3.96: liste fiyatı başka ağırlıkta torbanınsa (kooperatif 40 kg satıyor, bu yemin torbası 50 kg) kendi torbanıza çevrilir
   const listeTorba = (yy?: YemT) => {
     if (!yy?.fiyatKod) return { lf: null, lkg: undefined };
@@ -447,14 +450,14 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
     if (b === 'balya') return yy.ortKgFiyat && yy.balyaKg ? yaz(Math.round(yy.ortKgFiyat * yy.balyaKg), 2) : '';
     return yy.ortKgFiyat ? yaz(yy.ortKgFiyat, 2) : '';
   };
-  const [fiyat, setFiyat] = useState(() => fiyatOneri(y));
-  const [tedarikci, setTedarikci] = useState<'Kooperatif' | 'Diğer'>(y?.fiyatKod ? 'Kooperatif' : 'Diğer');
+  const [fiyat, setFiyat] = useState(() => (ilk?.fiyat ? yaz(ilk.fiyat, 2) : fiyatOneri(y)));
+  const [tedarikci, setTedarikci] = useState<'Kooperatif' | 'Diğer'>(ilk?.tedarikci ?? (y?.fiyatKod ? 'Kooperatif' : 'Diğer'));
   const [listeyeYaz, setListeyeYaz] = useState(true);
   // Sürüm 3.95: liste fiyatını kooperatif belirliyorsa alım fiyatı listeye yazılmaz (alım yine kendi fiyatıyla kaydedilir)
   const { kilitli } = useFiyatKilidi();
   const listeKilitli = !!y?.fiyatKod && kilitli.has(y.fiyatKod);
   const [not, setNot] = useState('');
-  const [bayi, setBayi] = useState('');
+  const [bayi, setBayi] = useState(ilk?.bayi ?? '');
   const [fis, setFis] = useState('');
   const oneriler = useMemo(() => tedarikciOnerileri(veri.yemHareket), [veri.yemHareket]);
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
@@ -487,7 +490,7 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
     const e = await w.yemAlim({ feedId, tarih, kg, torba: birim === 'torba' ? m : undefined, torbaFiyat: birim === 'torba' && f > 0 ? f : undefined,
       kgFiyat: birim === 'kg' && f > 0 ? f : birim === 'balya' && f > 0 && y.balyaKg ? f / y.balyaKg : undefined,
       tedarikci: tedarikci === 'Diğer' && bayi.trim() ? bayi.trim().replace(/\s+/g, ' ') : tedarikci,
-      not: [fis.trim() ? `Fiş/fatura no: ${fis.trim()}` : '', birim === 'balya' ? `${nf(m)} balya` : '', not.trim()].filter(Boolean).join(' • '), fiyatListesine: listeyeYazilir && listeyeYaz });
+      not: [fis.trim() ? `Fiş/fatura no: ${fis.trim()}` : '', birim === 'balya' ? `${nf(m)} balya` : '', not.trim(), ilk?.etiket ?? ''].filter(Boolean).join(' • '), fiyatListesine: listeyeYazilir && listeyeYaz });
     setK(false);
     if (e) { setHatalar({ genel: e }); return; }
     toast(`${y.ad}: +${kgS(kg)} kg stoğa eklendi${tedarikci === 'Kooperatif' && veri.isletme.rol !== 'personel' ? `, cariye −${tl(tutar, 0)}` : ''}`);
@@ -498,8 +501,9 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
     <BottomSheet open title="Yem alımı" onClose={kapat}><Note icon={Info}>Önce Stok kartından "Yem ekle" ile yem tanımlayın.</Note></BottomSheet>
   );
   return (
-    <BottomSheet open title="Yem alımı" onClose={kapat}>
+    <BottomSheet open title={ilk?.etiket ? 'Kooperatif yemini stoğa ekle' : 'Yem alımı'} onClose={kapat}>
       <div className="form">
+        {ilk?.etiket && !ilk.feedId && <Note icon={Info}>Bu yem stok listenizde bulunamadı. Listeden seçin veya önce Stok kartından "Yem ekle" ile tanımlayın.</Note>}
         <Alan etiket="Yem" id="alim-yem" hata={hatalar.yem}>
           <select id="alim-yem" className="inp" value={feedId} onChange={(e) => yemSec(e.target.value)}>
             {veri.yemler.map((x) => <option key={x.id} value={x.id}>{x.ad}</option>)}

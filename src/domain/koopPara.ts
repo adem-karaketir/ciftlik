@@ -95,7 +95,23 @@ export interface YemSatis {
   id: string; uyeId: string; yemId: string; yemAd: string; birim: KoopYem['birim']; torbaKg?: number; tarih: string; miktar: number; birimFiyat: number; tutar: number;
   odeme: Odeme; teslim: Teslim; aciklama?: string; durum: 'bekliyor' | 'teslim' | 'itiraz' | 'iptal'; olusturanAd?: string; zaman: string;
   iptalGerekce?: string; iptalEdenAd?: string; iptalZaman?: string;
+  /** Sürüm 4.00 (yem teslimi): götürecek / götüren çalışan, teslim anı ve teslim edenin adı */
+  teslimCalisanId?: string; teslimZaman?: string; teslimEdenAd?: string;
 }
+/** Sürüm 4.00: götürülecek yem ("bekliyor"); teslim edilince depodan düşer ve cariye yazılır */
+export interface GonderiGirdi { uyeId: string; yemId: string; miktar: number; birimFiyat: number; tarih: string; odeme: Odeme; calisanId: string | null; aciklama?: string }
+/** Sürüm 4.00: çalışana atanan teslim (fiyat ve tutar yok) */
+export interface YemGorev {
+  id: string; uyeId: string; uyeAd: string; uyeNo?: string; koy?: string; yemAd: string; birim: KoopYem['birim']; torbaKg?: number; miktar: number;
+  tarih: string; durum: 'bekliyor' | 'teslim'; teslimZaman?: string; aciklama?: string;
+}
+/** Sürüm 4.00: çiftçinin gördüğü kooperatif yemi (yolda veya teslim edildi) */
+export interface CiftciYemTeslim {
+  id: string; kooperatif: string; yemAd: string; urun?: string; birim: KoopYem['birim']; torbaKg?: number; miktar: number; birimFiyat: number; tutar: number;
+  odeme: Odeme; durum: 'bekliyor' | 'teslim'; tarih: string; teslimZaman?: string; getiren?: string;
+}
+/** Teslim edilmiş (veya eski) satış mı: bekleyen gönderi ve iptal satış sayılmaz */
+export const satisGecerli = (s: Pick<YemSatis, 'durum'>) => s.durum === 'teslim' || s.durum === 'itiraz';
 export interface SatisGirdi { uyeId: string; yemId: string; miktar: number; birimFiyat: number; tarih: string; odeme: Odeme; teslim: Teslim; aciklama?: string }
 /** Satış tutarı (veritabanındaki tutar sütunuyla aynı: kuruşa yuvarlanır) */
 export const satisTutar = (miktar: number, birimFiyat: number) => r2(r2(miktar) * r2(birimFiyat));

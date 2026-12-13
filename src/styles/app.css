@@ -1995,3 +1995,25 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .koop-tablo .rota-sira{width:28px;height:28px;font-size:13px}
 .rota-sira-etiket{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--primary);color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
 .rota-sira.alindi{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* Sürüm 4.00: yem teslimi */
+.gotur-liste button{grid-template-columns:52px minmax(0,1fr) auto}
+.gotur-liste .tarih.gun{font-size:12px}
+.gotur-liste .tarih.gec{color:var(--warn)}
+.yem-rozet{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border:var(--bw) solid var(--line);border-radius:99px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;vertical-align:middle}
+.yem-rozet svg{width:14px;height:14px;color:var(--primary)}
+.yem-gorev-liste,.gelen-liste{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:0}
+.yem-gorev-liste li,.gelen-liste li{display:flex;align-items:center;gap:10px;padding:10px 0}
+.yem-gorev-liste li+li,.gelen-liste li+li{border-top:var(--bw) solid var(--line)}
+.yem-gorev-liste .ad,.gelen-liste .ad{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.yem-gorev-liste .ad small,.gelen-liste .ad small{font-size:13px}
+.yem-gorev-liste .btn{flex:none}
+.gelen-liste .ikon{width:20px;height:20px;flex:none;color:var(--text-2)}
+.gelen-liste .ikon.geldi{color:var(--primary)}
+.teslim-onay{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--surface-2);line-height:1.5}
+.teslim-onay>svg{width:26px;height:26px;flex:none;color:var(--primary);margin-top:2px}
+.gelen-liste li{flex-wrap:wrap;row-gap:6px}
+.gelen-liste .ad{flex:1 1 calc(100% - 34px)}
+.gelen-liste .btn.ekle{margin-left:30px}
+.gelen-not{display:block;margin-top:6px}
+@media (min-width:720px){.gelen-liste li{flex-wrap:nowrap}.gelen-liste .ad{flex:1 1 auto}.gelen-liste .btn.ekle{margin-left:0}}
