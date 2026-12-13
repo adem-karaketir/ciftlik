@@ -117,6 +117,7 @@ const sayfa=async({bilgi,calisanlar=CALISANLAR,uyeTop=true}={})=>{const p=await 
     if(u.pathname==='/rest/v1/rpc/koop_calisan_ac'){const g=r.request().postDataJSON();kayit.ac.push(g);if(g.p_kullanici==='serkan.aksoy')return js({code:'P0001',message:'Bu kullanıcı adı alınmış. Başka bir ad deneyin.'},400);return js('c9')}
     if(u.pathname==='/rest/v1/rpc/koop_uye_ata'){kayit.ata.push(r.request().postDataJSON());return js(1)}
     if(u.pathname==='/rest/v1/farm_members')return js(tek?null:[]);
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));

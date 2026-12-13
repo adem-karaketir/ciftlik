@@ -40,7 +40,7 @@ await t('Deneme: Yem gönder – götürecek kişi üyenin toplayıcısı gelir;
   await sekme(p).getByRole('link',{name:'Depo'}).click();const stok0=await p.locator('.depo-liste li',{hasText:'Süt yemi 19 protein'}).locator('.stok b').innerText();
   await p.getByRole('button',{name:/^Götürülecek/}).click();await p.getByRole('button',{name:'Yem gönder'}).first().click();const d=p.locator('.sheet.show');
   await d.getByRole('button',{name:'Götürülecek olarak kaydet'}).click();await d.getByText('Üyeyi seçin.').waitFor();
-  await d.getByLabel('Üye').selectOption({label:'104 – Mustafa Çelik (Yeşilova)'});
+  await d.getByLabel('Üye').selectOption({label:'104 – Mustafa Çelik (Yeşilova)'});await d.getByLabel('Yem',{exact:true}).selectOption({label:'Süt yemi 19 protein – ₺785,00 / torba'});
   if(await d.getByLabel('Kim götürecek').inputValue()!=='c1')throw new Error('toplayıcı gelmedi');
   await d.getByLabel('Kaç torba').fill('3');await d.getByText('₺2.355,00').waitFor();
   if(S)await p.screenshot({path:S+'/yemteslim-form.png'});
@@ -155,6 +155,7 @@ const sayfa=async({bilgi,ek=true,ek44=true})=>{
     if(fn==='koop_yem_gorevlerim'){if(!ek)return yok(fn);return js(kayit.gorev)}
     if(fn==='koop_yem_teslim'){kayit.teslim.push(r.request().postDataJSON());kayit.gorev[0].durum='teslim';kayit.gorev[0].teslim_zaman=new Date().toISOString();return js(null)}
     if(u.pathname==='/rest/v1/farm_members')return js(tek?null:[]);
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}))},kullanici(bilgi));

@@ -52,6 +52,7 @@ const sayfa=async({koop=false,yemTablo=true}={})=>{const p=await b.newPage({view
     if(u.pathname==='/rest/v1/kooperatif_yem_fiyatlari'){if(!yemTablo)return js({code:'PGRST205',message:'Could not find the table'},404);
       if(m==='POST'){kayit.yem.push(r.request().postDataJSON());return js([],201)}return js(YEM)}
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));

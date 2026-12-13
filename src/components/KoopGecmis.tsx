@@ -24,7 +24,9 @@ export function gecmisOlaylari(gecmis: KoopGecmis[], itirazlar: KoopItiraz[], ko
   // Geçmiş tutulmaya başlamadan önce girilmiş kayıt: ilk değer ilk düzeltmenin eski kilosudur
   if (sirali.length && sirali[0].islem !== 'ekle' && sirali[0].eskiKg != null) o.push({ zaman: '', tur: 'ilk', baslik: 'İlk kayıt', deger: kg(sirali[0].eskiKg), kim: 'Kooperatif', not: 'Kayıt zamanı bilinmiyor' });
   for (const g of sirali) {
-    if (g.islem === 'ekle') o.push({ zaman: g.zaman, tur: 'ilk', baslik: o.some((x) => x.tur === 'ilk') ? 'Yeniden kaydedildi' : 'İlk kayıt', deger: kg(g.yeniKg), kim: kim(g) });
+    // Sürüm 4.02: sabahın üstüne akşam sütü eklenmesi düzeltme değildir (eski → yeni günün toplamı)
+    if (g.islem === 'ekle' && g.eskiKg != null) o.push({ zaman: g.zaman, tur: 'ilk', baslik: g.gerekce || 'Sağım eklendi', deger: `${kg(g.eskiKg)} → ${kg(g.yeniKg)}`, kim: kim(g) });
+    else if (g.islem === 'ekle') o.push({ zaman: g.zaman, tur: 'ilk', baslik: o.some((x) => x.tur === 'ilk') ? 'Yeniden kaydedildi' : 'İlk kayıt', deger: kg(g.yeniKg), kim: kim(g) });
     else if (g.islem === 'duzelt') o.push({ zaman: g.zaman, tur: 'duzelt', baslik: 'Düzeltildi', deger: `${kg(g.eskiKg)} → ${kg(g.yeniKg)}`, kim: kim(g), not: g.gerekce ? 'Gerekçe: ' + g.gerekce : undefined });
     else o.push({ zaman: g.zaman, tur: 'sil', baslik: 'Silindi', deger: kg(g.eskiKg), kim: kim(g), not: g.gerekce ? 'Gerekçe: ' + g.gerekce : undefined });
   }

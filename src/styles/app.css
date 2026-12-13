@@ -2025,3 +2025,22 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .teslim-foto-kutu{display:flex;flex-direction:column;gap:6px}
 .linkbtn.gelen-foto{display:inline-flex;align-items:center;gap:5px;font-size:13px;align-self:flex-start;padding:2px 0}
 .linkbtn.gelen-foto svg{width:15px;height:15px}
+/* Sürüm 4.02: süt toplama düzeni */
+.toplama-secim{display:flex;flex-direction:column;gap:8px}
+.toplama-secenek{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;border:var(--bw) solid var(--line);background:var(--surface);color:var(--text);font:inherit;min-height:56px}
+.toplama-secenek b{display:block;font-size:15px}
+.toplama-secenek small{display:block;font-size:13px;margin-top:2px}
+.toplama-secenek.secili{border-color:var(--primary);background:var(--surface-2)}
+.toplama-secenek .isaret{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;color:#fff}
+.toplama-secenek.secili .isaret{background:var(--primary);border-color:var(--primary)}
+.toplama-secenek .isaret svg{width:14px;height:14px}
+.koop-toplama-satir{margin:-6px 0 8px;font-size:13px;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.koop-toplama-satir .linkbtn{min-height:32px;font-size:13px;padding:0 2px}
+.sagim-not{display:block;font-size:12px;margin-top:1px}
+.koop-alt-gun{display:block;font-size:12px;line-height:1.2}
+.koop-bugun .muted.koop-tamam{color:var(--ok)}
+.tank-bos summary{cursor:pointer;list-style:none}.tank-bos summary::-webkit-details-marker{display:none}
+.tank-bos[open] summary .linkbtn{display:none}.tank-bos p{margin:6px 0 0}
+.koop-gelen .koop-sagim{display:block;font-size:11px;font-weight:500;white-space:nowrap}
+.sut-yok-dug,.sut-yok-etiket{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text-2)}
+.sut-yok-etiket{background:var(--warn-soft);border-color:transparent;color:var(--warn)}

@@ -9,7 +9,8 @@ import { useNavigate } from 'react-router-dom';
 import { Flag, Play, Route as RotaIkon, Truck } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { isoD, today } from '../lib/format';
-import { benimRotalarim, bugunSefer, rotaDurumu, rotaIlerleme, rotaPlanMetni, type Rota, type RotaSefer, type RotaVeri } from '../domain/rota';
+import { benimRotalarim, bugunSefer, rotaDurumu, rotaPlanMetni, type Rota, type RotaSefer, type RotaVeri } from '../domain/rota';
+import { rotaBugunu, VARDIYA_AD } from '../data/koopSagim';
 import { seferYaz } from '../data/koopRota';
 import { Card } from './ui';
 import { Ilerleme, RotaRozeti } from '../pages/KoopRotalar';
@@ -33,7 +34,7 @@ export function SeferDugmeleri({ r, sefer, ilerleme, devam }: { r: Rota; sefer?:
   return (
     <span className="rota-sefer-dug">
       {!yolda && <button className={'btn sm' + (tamam || sefer?.bitis ? '' : ' primary')} disabled={bekle || !r.duraklar.length} onClick={() => void yaz(true)}>
-        <Play aria-hidden />{sefer?.bitis ? 'Yeniden başla' : ilerleme.ugranan ? 'Toplamaya devam' : 'Toplamaya başla'}</button>}
+        <Play aria-hidden />{ilerleme.ugranan && ilerleme.ugranan < ilerleme.toplam ? 'Toplamaya devam' : sefer?.bitis ? 'Yeniden başla' : 'Toplamaya başla'}</button>}
       {yolda && devam && <button className="btn sm primary" onClick={devam}><Truck aria-hidden />Devam et</button>}
       {yolda && <button className="btn sm" disabled={bekle} onClick={() => void yaz(false)}><Flag aria-hidden />Bitir</button>}
     </span>
@@ -42,25 +43,25 @@ export function SeferDugmeleri({ r, sefer, ilerleme, devam }: { r: Rota; sefer?:
 
 /** Özet: "Bugünkü rotalarım" */
 export function BugunkuRotalarim({ veri }: { veri: RotaVeri | null | undefined }) {
-  const { koop, onizleme, uyeler, sut } = useKoop();
+  const { koop, onizleme, uyeler, sut, sagim, toplama, toplamaEki, sutYok } = useKoop();
   const nav = useNavigate();
   const t = isoD(today());
   const benim = onizleme?.id ?? koop.calisanId;
   const L = benimRotalarim(veri, benim, t);
-  const bugun = useMemo(() => new Map(sut.filter((s) => s.tarih === t).map((s) => [s.uyeId, s.kg])), [sut, t]);
+  const ikiSagim = toplamaEki && toplama === 'sabah_aksam';
   const U = useMemo(() => new Map(uyeler.map((u) => [u.id, u])), [uyeler]);
   if (!L.length) return null;
   return (
     <Card title="Bugünkü rotalarım" icon={RotaIkon} className="rota-benim">
       <ul className="rota-benim-liste">{L.map((r) => {
-        const il = rotaIlerleme(r, bugun), sefer = bugunSefer(veri, r.id, t);
+        const { il, sefer, v } = rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, bugunSefer(veri, r.id, t));
         const sira = il.siradaki ? U.get(il.siradaki) : undefined;
         const durum = rotaDurumu(r, sefer, il, t);
-        const git = () => nav('/kooperatif/sut?rota=' + r.id);
+        const git = () => nav('/kooperatif/sut?rota=' + r.id + (v ? '&vardiya=' + v : ''));
         return (
           <li key={r.id}>
             <div className="rota-kart-ust">
-              <span className="rota-kart-ad"><b>{r.ad}</b><small className="muted">{rotaPlanMetni(r)} • {r.duraklar.length} durak</small></span>
+              <span className="rota-kart-ad"><b>{r.ad}</b><small className="muted">{rotaPlanMetni(r, ikiSagim)} • {r.duraklar.length} durak{v ? ` • şimdi ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}` : ''}</small></span>
               <RotaRozeti r={r} sefer={sefer} ilerleme={il} t={t} />
             </div>
             <Ilerleme {...il} />
@@ -72,7 +73,8 @@ export function BugunkuRotalarim({ veri }: { veri: RotaVeri | null | undefined }
           </li>
         );
       })}</ul>
-      <small className="muted">"Toplamaya başla" deyince Süt alımı rotanın sırasıyla açılır; her üyenin sütünü girdikçe sıradaki durak gösterilir. Rotanın günü olmasa da başlatabilirsiniz.</small>
+      {/* Sürüm 4.02 (simülasyon): açıklama yalnız henüz hiç toplama başlatılmamışken gösterilir */}
+      {!veri?.seferler.some((x) => x.calisanId === benim) && <small className="muted">"Toplamaya başla" deyince Süt alımı rotanın sırasıyla açılır; her üyenin sütünü girdikçe sıradaki durak gösterilir. Rotanın günü olmasa da başlatabilirsiniz.</small>}
     </Card>
   );
 }

@@ -17,7 +17,8 @@ export interface UyeNoktasi { id: string; ad: string; lat: number; lng: number; 
 export interface KonumGunu { mesai: KoopMesai | null; mesaide: boolean; calisanlar: KonumCalisan[]; noktalar: KonumNokta[]; uyeler: UyeNoktasi[] }
 export interface KonumBen { mesai: KoopMesai | null; onay?: Date; mesaide: boolean; toplayici: boolean }
 
-export const VARSAYILAN_MESAI: KoopMesai = { gunler: [1, 2, 3, 4, 5, 6], bas: '06:00', bit: '18:00' };
+/** Süt her gün toplanır ve akşam toplaması 18:00'den sonra da sürer (Sürüm 4.02 simülasyonunda değişti; önce Pzt–Cmt 06–18) */
+export const VARSAYILAN_MESAI: KoopMesai = { gunler: [1, 2, 3, 4, 5, 6, 7], bas: '06:00', bit: '20:00' };
 export const VARSAYILAN_UZAK_M = 1000;
 export const UZAK_SECENEK = [500, 1000, 2000, 5000];
 /** "900 m" / "1,5 km" */

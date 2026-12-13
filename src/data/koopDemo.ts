@@ -37,11 +37,12 @@ export const demoGecmisi = () => durum().gecmis;
 export const demoItirazlari = () => durum().itiraz;
 
 /** Kooperatifin örnek kaydetmesi: geçmişe yazar, düzeltmede o günün açık itirazını kapatır */
-export function demoSutYaz(satirlar: { uyeId: string; tarih: string; eski?: number; yeni: number; gerekce?: string }[]) {
+export function demoSutYaz(satirlar: { uyeId: string; tarih: string; eski?: number; yeni: number; gerekce?: string; ek?: boolean }[]) {
   const s = durum();
   const z = new Date().toISOString();
   for (const r of satirlar) {
-    const islem = r.eski == null ? 'ekle' : r.yeni > 0 ? 'duzelt' : 'sil';
+    // ek: sabahın üstüne akşam (veya tersi) eklendi – düzeltme sayılmaz (Sürüm 4.02)
+    const islem = r.eski == null || (r.ek && r.yeni > 0) ? 'ekle' : r.yeni > 0 ? 'duzelt' : 'sil';
     if (r.eski == null && !(r.yeni > 0)) continue;
     s.gecmis.push({ uyeId: r.uyeId, tarih: r.tarih, islem, eskiKg: r.eski, yeniKg: r.yeni > 0 ? r.yeni : undefined, gerekce: r.gerekce, zaman: z, yapan: 'deneme@kooperatif' });
     s.duzelt.set(gunAnahtar(r.uyeId, r.tarih), r.yeni > 0 ? r.yeni : null);

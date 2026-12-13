@@ -8,12 +8,14 @@ describe('mesai', () => {
     expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T03:00:00Z'))).toBe(true); // 06:00
     expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T02:59:00Z'))).toBe(false);
     expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T14:59:00Z'))).toBe(true); // 17:59
-    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T15:00:00Z'))).toBe(false); // 18:00
-    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-13T08:00:00Z'))).toBe(false); // Pazar
+    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T17:00:00Z'))).toBe(false); // 20:00
+    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-13T08:00:00Z'))).toBe(true); // Pazar (süt her gün toplanır)
+    expect(mesaide({ gunler: [1, 2, 3, 4, 5, 6], bas: '06:00', bit: '18:00' }, new Date('2026-12-13T08:00:00Z'))).toBe(false); // Pazar mesai dışı
     expect(mesaide(null, new Date('2026-12-14T08:00:00Z'))).toBe(false);
   });
   it('metin ve denetim', () => {
-    expect(mesaiMetni(VARSAYILAN_MESAI)).toBe('Pazartesi–Cumartesi, 06:00–18:00');
+    expect(mesaiMetni(VARSAYILAN_MESAI)).toBe('Her gün, 06:00–20:00');
+    expect(mesaiMetni({ gunler: [1, 2, 3, 4, 5, 6], bas: '06:00', bit: '18:00' })).toBe('Pazartesi–Cumartesi, 06:00–18:00');
     expect(mesaiMetni({ gunler: [5, 1, 3], bas: '07:00', bit: '17:00' }, true)).toBe('Pzt, Çar, Cum • 07:00–17:00');
     expect(mesaiMetni({ gunler: [1, 2, 4, 5, 6], bas: '07:00', bit: '17:00' }, true)).toBe('Pzt, Sal, Per–Cmt • 07:00–17:00');
     expect(mesaiMetni({ gunler: [1, 2, 3, 4, 5, 6, 7], bas: '05:30', bit: '20:00' })).toBe('Her gün, 05:30–20:00');
@@ -42,7 +44,7 @@ describe('deneme güzergâhı ve özet', () => {
     expect(N.length).toBeGreaterThan(20);
     expect(N.every((n) => n.zaman.getHours() >= 6 && n.zaman <= simdi)).toBe(true);
     expect(N.some((n) => n.kaynak === 'kayit' && n.uye)).toBe(true);
-    expect(demoKonumlar(VARSAYILAN_MESAI, new Date(2026, 11, 13), new Date(2026, 11, 13, 12))).toEqual([]);
+    expect(demoKonumlar({ ...VARSAYILAN_MESAI, gunler: [1, 2, 3, 4, 5, 6] }, new Date(2026, 11, 13), new Date(2026, 11, 13, 12))).toEqual([]);
     expect(demoKonumlar(VARSAYILAN_MESAI, gun, new Date(2026, 11, 14, 5))).toEqual([]);
     const o = konumOzet(N, 'c1');
     expect(o.adet).toBe(N.filter((n) => n.calisanId === 'c1').length);

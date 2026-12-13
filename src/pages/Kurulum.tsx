@@ -10,6 +10,7 @@ import { Alan, MetinAlani, SayiAlani, sayi } from '../components/form';
 import { Note, Segmented } from '../components/ui';
 import { nf } from '../lib/format';
 import { supabase } from '../lib/supabase';
+import { koopBaglan } from '../data/koopCiftci';
 
 export const KURULUM_ERTELE = 'agrovia_kurulum_ertele';
 export const konumMetni = (k?: Konum) => (k ? [k.mahalle, k.ilce, k.il].filter(Boolean).join(', ') || k.ulke : '');
@@ -96,6 +97,8 @@ export function Kurulum() {
   const [hata, setHata] = useState('');
   const [kaydediliyor, setKay] = useState(false);
   const [bitti, setBitti] = useState(false);
+  // Sürüm 4.02 (simülasyonda bulundu): kooperatifin verdiği davet kodu kurulumda yazılabilir
+  const [davet, setDavet] = useState('');
 
   const sutVar = tipi !== 'besi';
   const koopVar = (sutVar && alici === 'kooperatif') || tedarik === 'kooperatif';
@@ -112,6 +115,7 @@ export function Kurulum() {
     if (kod === 'sut' && tank.trim() && !(tankL >= 50 && tankL <= 100000)) { setHata('Tank kapasitesi 50 ile 100.000 litre arasında olmalı.'); return; }
     if (kod === 'sut' && sutFiyat.trim() && !(fiyat > 0 && fiyat < 1000)) { setHata('Süt fiyatını litre başına TL olarak yazın (ör. 18,50).'); return; }
     if (kod === 'koop' && bakiye.trim() && !(bak >= 0 && bak < 100000000)) { setHata('Bakiyeyi TL olarak yazın.'); return; }
+    if (kod === 'koop' && davet.trim() && davet.replace(/[^A-Za-z0-9]/g, '').length !== 6) { setHata('Davet kodu 6 karakterdir (ör. K7M-4PX); bilmiyorsanız boş bırakın.'); return; }
     setAdim(adim + 1);
   };
   /** Adımı boş bırakıp geçer */
@@ -121,7 +125,7 @@ export function Kurulum() {
     if (kod === 'faaliyet') setTipi('');
     if (kod === 'sut') { setTank(''); setSutMod(''); setAlici(''); setSutFiyat(''); }
     if (kod === 'yem') { setYemMod(''); setTedarik(''); }
-    if (kod === 'koop') setBakiye('');
+    if (kod === 'koop') { setBakiye(''); setDavet(''); }
     setAdim(adim + 1);
   };
   const bitir = async () => {
@@ -139,7 +143,10 @@ export function Kurulum() {
     setKay(false);
     if (e) { setHata(e); return; }
     app.setIsletmeAdi(ad.trim().replace(/\s+/g, ' '));
-    app.toast('Kurulum tamamlandı. Bilgileri Ayarlar\'dan değiştirebilirsiniz.');
+    if (koopVar && davet.trim()) {
+      const r = await koopBaglan(davet, veri.kaynak !== 'supabase');
+      app.toast(r.hata ? `Kurulum tamamlandı; kooperatife bağlanılamadı: ${r.hata} Ayarlar → Kooperatifim'den yeniden deneyin.` : `Kurulum tamamlandı. ${r.kooperatif}'ne bağlandınız.`);
+    } else app.toast('Kurulum tamamlandı. Bilgileri Ayarlar\'dan değiştirebilirsiniz.');
     setBitti(true);
   };
   const ertele = () => { try { sessionStorage.setItem(KURULUM_ERTELE, '1'); } catch { /* yok say */ } nav('/', { replace: true }); };
@@ -204,6 +211,8 @@ export function Kurulum() {
           </>}
           {kod === 'koop' && <>
             <h1 className="kurulum-baslik">Kooperatif hesabı</h1>
+            <MetinAlani etiket="Kooperatifin verdiği davet kodu (varsa)" deger={davet} onChange={(v) => { setDavet(v.toUpperCase()); setHata(''); }} yerTutucu="K7M-4PX"
+              ipucu="Kooperatifiniz Agrovia kullanıyorsa size bir kod verir; yazarsanız kooperatifin girdiği süt uygulamanızda görünür." />
             <p className="muted" style={{ margin: 0 }}>Kooperatifle aranızdaki bugünkü durumu yazarsanız cari hesap buradan devam eder. Bilmiyorsanız atlayın; sonra Finans'tan girilebilir.</p>
             <Segmented label="Bakiye yönü" value={bakiyeYon} onChange={setBakiyeYon} options={[{ v: 'alacak', l: 'Kooperatiften alacağım var' }, { v: 'borc', l: 'Kooperatife borcum var' }]} />
             <SayiAlani etiket="Tutar" birim="TL" deger={bakiye} onChange={(v) => { setBakiye(v); setHata(''); }} />

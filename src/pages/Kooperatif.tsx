@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
+import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, MessageCircle, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, tl as tlB, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
@@ -23,6 +23,8 @@ import { OrnekSeridi } from '../components/OrnekSeridi';
 import { xlsxIndir } from '../lib/xlsx';
 import { KoopRehber, KoopYardim } from '../components/KoopRehber';
 import { MesaiKurulum } from '../components/KoopMesai';
+import { ToplamaFormu, ToplamaKurulum } from '../components/KoopToplama';
+import { demoSagimYaz, oncekiKayit, sagimGetir, sagimHaritasi, sagimKaydetRpc, simdikiVardiya, sutYokGetir, sutYokYaz, toplamaGetir, toplamaKaydet, TOPLAMA_AD, TOPLAMA_EK, VARDIYA_AD, yokAnahtar, yokUyeler, type KoopSagim, type SutToplama, type Vardiya } from '../data/koopSagim';
 import { KonumPaylas } from '../components/KonumPaylas';
 import { konumSutKaydi } from '../data/koopKonum';
 import { type Baglam, type UyeGirdi, type YemGirdi, useKoop } from './koopBaglam';
@@ -87,6 +89,21 @@ function KoopKabuk() {
   const [onizleme, setOnizleme] = useState<KoopCalisan | null>(null);
   // Sürüm 3.97: kurulumda mesai saatleri sorulur; başlangıç rehberi ondan sonra açılır
   const [kurulumHazir, setKurulumHazir] = useState(false);
+  // Sürüm 4.02: süt toplama düzeni (mesaiden sonra sorulur) ve sabah/akşam kayıtları
+  const [mesaiHazir, setMesaiHazir] = useState(false);
+  const [toplama, setToplama] = useState<{ toplama: SutToplama; secildi: boolean; ek: boolean }>({ toplama: 'gunluk', secildi: true, ek: demo });
+  const [sagim, setSagim] = useState<KoopSagim[]>([]);
+  const [sutYok, setSutYok] = useState<Set<string>>(() => new Set());
+  const [toplamaHazir, setToplamaHazir] = useState(false);
+  const toplamaYukle = useCallback(async (id: string, bas: string, d: boolean) => {
+    const t = await toplamaGetir(id, d).catch(() => null);
+    if (t) setToplama(t);
+    setToplamaHazir(true);
+    if (t?.ek) {
+      setSagim(await sagimGetir(id, bas, d).catch(() => []));
+      setSutYok(await sutYokGetir(id, isoD(addDays(today(), -7)), d).catch(() => new Set<string>()));
+    }
+  }, []);
   // Sürüm 3.94: depo, yem satışı, cari ve tank doluluğu (38. dosya)
   const sutRef = useRef<KoopSut[]>([]);
   sutRef.current = sut;
@@ -114,20 +131,20 @@ function KoopKabuk() {
     setCalisanlar(await koopCalisanlarGetir(k.id).catch(() => null));
   }, []);
   const yukle = useCallback(async (k: KoopT) => {
-    try { const v = await koopVeriGetir(k.id, !!k.calisanId); setUyeler(v.uyeler); setSut(v.sut); sutBas.current = v.bas; setHata(''); void izYukle(k.id, v.bas); } catch (e) { setHata(koopHata(e)); }
+    try { const v = await koopVeriGetir(k.id, !!k.calisanId); setUyeler(v.uyeler); setSut(v.sut); sutBas.current = v.bas; setHata(''); void izYukle(k.id, v.bas); void toplamaYukle(k.id, v.bas, false); } catch (e) { setHata(koopHata(e)); }
     // Süt toplayıcı fiyatı göremez (Sürüm 3.91); çalışan listesini yalnız yönetici alır
     if (k.rol === 'yonetici') { const f = await koopFiyatlariGetir(k.id, false); setFiyat(f.fiyat); setFiyatYerel(f.yerel); void calisanGetir(k); }
     void yemYukle(k.id);
     void paraYukle(k, supabaseParaKaynak(k.id));
     setParaSurum((x) => x + 1);
-  }, [izYukle, yemYukle, calisanGetir, paraYukle]);
+  }, [izYukle, yemYukle, calisanGetir, paraYukle, toplamaYukle]);
   useEffect(() => {
     if (!oturum) return;
-    if (demo) { const d = demoKoopVeri(); setKoop(DEMO_KOOP); setUyeler(d.uyeler); setSut(demoSutUygula(d.sut)); setGecmis([...demoGecmisi()]); setItirazlar([...demoItirazlari()]); void koopFiyatlariGetir(DEMO_KOOP.id, true).then((f) => setFiyat(f.fiyat)); return; }
+    if (demo) { const d = demoKoopVeri(); setKoop(DEMO_KOOP); setUyeler(d.uyeler); setSut(demoSutUygula(d.sut)); setGecmis([...demoGecmisi()]); setItirazlar([...demoItirazlari()]); void koopFiyatlariGetir(DEMO_KOOP.id, true).then((f) => setFiyat(f.fiyat)); void toplamaYukle(DEMO_KOOP.id, '0000-00-00', true); return; }
     let iptal = false;
     void koopBilgisiGetir(oturum.id ?? '').then((k) => { if (iptal) return; setKoop(k); if (k && !k.kapali) void yukle(k); });
     return () => { iptal = true; };
-  }, [oturum, demo, yukle]);
+  }, [oturum, demo, yukle, toplamaYukle]);
   useEffect(() => {
     if (!demo) return;
     const f = () => { setAyriSut(new Set(demoAyriSut())); setYem(demoYemListesi()); setAtama(demoAtamalar()); setDemoSurum((x) => x + 1); void paraYukle(DEMO_KOOP, para); setParaSurum((x) => x + 1); };
@@ -158,10 +175,10 @@ function KoopKabuk() {
   const tumUyeler = useMemo(() => (demo ? uyeler.map((u) => ({ ...u, toplayiciId: atama[u.id] })) : uyeler), [demo, uyeler, atama]);
   const calisanlar = useMemo(() => (demo ? demoCalisanListesi(tumUyeler, sut) : calisanlarS), [demo, tumUyeler, sut, calisanlarS, demoSurum]); // eslint-disable-line react-hooks/exhaustive-deps
   const gorunen = useMemo(() => {
-    if (!onizleme) return { uyeler: tumUyeler, sut, itirazlar };
+    if (!onizleme) return { uyeler: tumUyeler, sut, itirazlar, sagim };
     const L = tumUyeler.filter((u) => u.toplayiciId === onizleme.id), S = new Set(L.map((u) => u.id));
-    return { uyeler: L, sut: sut.filter((x) => S.has(x.uyeId)), itirazlar: itirazlar?.filter((i) => S.has(i.uyeId)) ?? null };
-  }, [tumUyeler, sut, itirazlar, onizleme]);
+    return { uyeler: L, sut: sut.filter((x) => S.has(x.uyeId)), itirazlar: itirazlar?.filter((i) => S.has(i.uyeId)) ?? null, sagim: sagim.filter((x) => S.has(x.uyeId)) };
+  }, [tumUyeler, sut, itirazlar, onizleme, sagim]);
 
   const gorunenTank = onizleme ? new Map([...tanklar].filter(([id]) => gorunen.uyeler.some((u) => u.id === id))) : tanklar;
   if (!oturumHazir) return iskelet;
@@ -193,6 +210,38 @@ function KoopKabuk() {
       }
     } catch (e) { return koopHata(e); }
     setSut((s) => [...s.filter((x) => !(x.tarih === tarih && kg.has(x.uyeId))), ...[...kg].filter(([, v]) => v > 0).map(([uyeId, v]) => ({ uyeId, tarih, kg: v }))]);
+    return null;
+  };
+  // Sürüm 4.02: sabah veya akşam kaydı; günün toplamı da güncellenir (gerçek sitede veritabanı hesaplar)
+  const sagimKaydet: Baglam['sagimKaydet'] = async (tarih, vardiya, kg, gerekce) => {
+    const once = new Map(sagim.filter((x) => x.tarih === tarih && x.vardiya === vardiya).map((x) => [x.uyeId, x.kg]));
+    const satir = [...kg].filter(([id, v]) => (v > 0 ? once.get(id) !== v : once.has(id)))
+      .map(([uyeId, v]) => ({ uyeId, kg: v > 0 ? Math.round(v * 10) / 10 : 0, gerekce: once.has(uyeId) ? gerekce : undefined }));
+    if (!satir.length) return null;
+    const gunOnce = new Map(sut.filter((x) => x.tarih === tarih).map((x) => [x.uyeId, x.kg]));
+    const diger = vardiya === 'sabah' ? 'aksam' : 'sabah';
+    const yeniGun = new Map(satir.map((x) => [x.uyeId, Math.round(((x.kg) + (sagim.find((y) => y.uyeId === x.uyeId && y.tarih === tarih && y.vardiya === diger)?.kg ?? 0)) * 10) / 10]));
+    const vAd = vardiya === 'sabah' ? 'Sabah' : 'Akşam';
+    try {
+      if (demo) {
+        demoSagimYaz(tarih, vardiya, satir);
+        demoSutYaz(satir.filter((x) => gunOnce.get(x.uyeId) !== (yeniGun.get(x.uyeId) || undefined)).map((x) => ({ uyeId: x.uyeId, tarih, eski: gunOnce.get(x.uyeId), yeni: yeniGun.get(x.uyeId)!, ek: !once.has(x.uyeId),
+          gerekce: !once.has(x.uyeId) ? (gunOnce.has(x.uyeId) ? `${vAd} sütü eklendi` : undefined) : `${vAd} sütü: ${x.gerekce ?? 'düzeltildi'}` })));
+        setGecmis([...demoGecmisi()]); setItirazlar([...demoItirazlari()]);
+      } else {
+        await sagimKaydetRpc(koop.id, tarih, vardiya, satir); void izYukle(koop.id, sutBas.current);
+        if (koop.rol === 'personel') konumSutKaydi(satir.map((x) => x.uyeId));
+      }
+    } catch (e) { return koopHata(e); }
+    setSagim((s) => [...s.filter((x) => !(x.tarih === tarih && x.vardiya === vardiya && kg.has(x.uyeId) && satir.some((y) => y.uyeId === x.uyeId))),
+      ...satir.filter((x) => x.kg > 0).map((x) => ({ uyeId: x.uyeId, tarih, vardiya, kg: x.kg }))]);
+    setSut((s) => [...s.filter((x) => !(x.tarih === tarih && yeniGun.has(x.uyeId))), ...[...yeniGun].filter(([, v]) => v > 0).map(([uyeId, v]) => ({ uyeId, tarih, kg: v }))]);
+    return null;
+  };
+  const toplamaAyarla: Baglam['toplamaAyarla'] = async (t) => {
+    try { await toplamaKaydet(koop.id, t, demo, demo ? sut : undefined); } catch (e) { return koopHata(e); }
+    setToplama((x) => ({ ...x, toplama: t, secildi: true }));
+    if (demo) setSagim(await sagimGetir(koop.id, '0000-00-00', true));
     return null;
   };
   const uyeKaydet: Baglam['uyeKaydet'] = async (u) => {
@@ -254,11 +303,18 @@ function KoopKabuk() {
     if (demo) { demoUyeAta(toplayici, liste); return null; }
     try { await koopUyeAta(koop.id, toplayici, liste); await yukle(koop); return null; } catch (e) { return koopHata(e); }
   };
+  const sutYokIsaretle: Baglam['sutYokIsaretle'] = async (uyeId, tarih, v, varMi) => {
+    if (!toplama.ek) return TOPLAMA_EK;
+    try { await sutYokYaz(koop.id, uyeId, tarih, v, varMi, demo); } catch (e) { return koopHata(e); }
+    setSutYok((s) => { const n = new Set(s); const k = yokAnahtar(uyeId, tarih, v); if (varMi) n.add(k); else n.delete(k); return n; });
+    return null;
+  };
   const personel = koop.rol === 'personel';
   const baglam: Baglam = { koop, uyeler: gorunen.uyeler, sut: gorunen.sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle,
     gecmis, itirazlar: gorunen.itirazlar, itirazCevapla, ayriSut, yem, yemKaydet, yemSil,
     yonetici, calisanEki, calisanlar, tumUyeler, onizleme, onizle: setOnizleme, calisanAc, calisanGuncelle, calisanSifre, calisanSil, uyeAta,
-    para, paraEki, depo, tanklar: gorunenTank, paraSurum, paraYenile: () => { void paraYukle(koop, para); setParaSurum((x) => x + 1); } };
+    para, paraEki, depo, tanklar: gorunenTank, paraSurum, paraYenile: () => { void paraYukle(koop, para); setParaSurum((x) => x + 1); },
+    toplama: toplama.toplama, toplamaEki: toplama.ek, toplamaAyarla, sagim: gorunen.sagim, sagimKaydet, sutYok, sutYokIsaretle };
 
   return (
     <div className="yonetim koop">
@@ -285,7 +341,8 @@ function KoopKabuk() {
           <button className="btn sm" onClick={() => { setOnizleme(null); nav('/kooperatif/calisanlar'); }}>Önizlemeden çık</button></div></div>}
         {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note> : <Outlet context={baglam} />}
       </main>
-      {!hata && <MesaiKurulum koopId={koop.id} demo={demo} yonetici={koop.rol === 'yonetici' && calisanEki} hazir={setKurulumHazir} />}
+      {!hata && <MesaiKurulum koopId={koop.id} demo={demo} yonetici={koop.rol === 'yonetici' && calisanEki} hazir={setMesaiHazir} />}
+      {!hata && mesaiHazir && (toplamaHazir || koop.rol !== 'yonetici') && <ToplamaKurulum sor={!demo && koop.rol === 'yonetici' && toplama.ek && !toplama.secildi} kaydet={toplamaAyarla} hazir={setKurulumHazir} />}
       {!hata && yonetici && kurulumHazir && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
       <KoopYardim open={yardim} kapat={() => setYardim(false)} />
       <ToastHost />
@@ -301,32 +358,44 @@ function Degisim({ a, b, metin }: { a: number; b: number; metin: string }) {
 }
 
 function KoopOzetSayfa() {
-  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo } = useKoop();
+  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo, sagim, toplama, toplamaEki, fiyat, sutYok } = useKoop();
   const nav = useNavigate();
   const T = today();
   const { veri: rotaVeri } = useRotalar(koop.id, demo, !yonetici);
   const o = useMemo(() => koopOzet(uyeler, sut, T), [uyeler, sut]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Sürüm 4.02 (simülasyon): sabah-akşam toplamada "Bugün girilen" şimdiki sağıma göre sayılır; sabah bitince "akşam bekliyor" denir
+  const vNow = toplamaEki && toplama === 'sabah_aksam' ? simdikiVardiya() : null;
+  const girenSet = vNow ? new Set(sagim.filter((x) => x.tarih === isoD(T) && x.vardiya === vNow && x.kg > 0).map((x) => x.uyeId)) : new Set(sut.filter((x) => x.tarih === isoD(T) && x.kg > 0).map((x) => x.uyeId));
+  const vGiren = girenSet.size;
+  const yokSay = [...yokUyeler(sutYok, isoD(T), vNow)].filter((id) => !girenSet.has(id) && uyeler.some((u) => u.id === id && u.aktif)).length;
+  const kalan = o.uye - vGiren - yokSay;
+  const bugunMetin = (kalan > 0 ? `${kalan} üyenin ${vNow ? VARDIYA_AD[vNow].toLocaleLowerCase('tr-TR') + ' ' : ''}sütü girilmedi →`
+    : vNow === 'sabah' ? 'Sabah tamam • akşam bekliyor' : 'Bugünkü alım tamam') + (yokSay ? ` (${yokSay} süt yok)` : '');
+  const rotamVar = !yonetici && benimRotalarim(rotaVeri, onizleme?.id ?? koop.calisanId, isoD(T)).length > 0;
   const ad = (onizleme ? calisanAdi(onizleme) : koop.calisanAd)?.split(' ')[0];
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>{!yonetici && ad ? `Merhaba ${ad}` : 'Özet'}</h1><span className="muted">{fmtD(T)}</span></div>
       {!uyeler.length && (yonetici ? <Note icon={Users}><b>Hoş geldiniz!</b> Başlamak için <button className="linkbtn" onClick={() => nav('/kooperatif/uyeler')}>Üyeler</button> bölümünden üyelerinizi ekleyin (tek tek veya Excel'den). Sonra her gün Süt alımı'ndan sütü girin.</Note>
         : <Note icon={Users}><b>Size henüz üye atanmadı.</b> Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada ve Süt alımı'nda görünür.</Note>)}
-      {!yonetici && uyeler.length > 0 && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}
+      {!yonetici && uyeler.length > 0 && !rotamVar && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}
       {!yonetici && <YemGorevKarti />}
       {!yonetici && <BugunkuRotalarim veri={rotaVeri} />}
+      {/* Sürüm 4.02 (simülasyon): bu ay süt alınıyor ama kg fiyatı girilmemişse bağlı üyelerin karnesine süt yazılamaz */}
+      {yonetici && o.buAy > 0 && !fiyat[ayAnahtar(T)] && <Note ton="warn" icon={CircleAlert}><b>{ayAd(T)} süt fiyatı girilmedi;</b> bağlı üyelerin karnesine süt yazılamıyor. <button className="linkbtn" onClick={() => nav('/kooperatif/hesap?ay=' + ayAnahtar(T))}>Fiyatı gir →</button></Note>}
       <ItirazKarti />
       <AyriSutNotu uyeler={uyeler} ayriSut={ayriSut} />
       <div className="yonetim-kutular">
         <div className="stat"><span className="lbl"><Milk aria-hidden />Bu ay toplanan</span><span className="val num">{nf(o.buAy)} <small>kg</small></span><Degisim a={o.buAy} b={o.gecenAyAyniGun} metin="geçen ayın aynı dönemine göre" /></div>
         <div className="stat"><span className="lbl"><Milk aria-hidden />Dün toplanan</span><span className="val num">{nf(o.dun)} <small>kg</small></span><Degisim a={o.dun} b={o.onceki} metin="önceki güne göre" /></div>
-        <button className="stat koop-bugun" onClick={() => nav('/kooperatif/sut')}><span className="lbl"><Check aria-hidden />Bugün girilen</span><span className="val num">{o.bugunGiren} <small>/ {o.uye} üye</small></span>
-          <span className="muted">{o.uye - o.bugunGiren > 0 ? `${o.uye - o.bugunGiren} üyenin sütü girilmedi →` : 'Bugünkü alım tamam'}</span></button>
+        <button className="stat koop-bugun" onClick={() => nav('/kooperatif/sut')}><span className="lbl"><Check aria-hidden />{vNow ? `Bugün ${VARDIYA_AD[vNow].toLocaleLowerCase('tr-TR')}` : 'Bugün girilen'}</span><span className="val num">{vGiren} <small>/ {o.uye} üye</small></span>
+          <span className={kalan > 0 ? 'muted' : 'muted koop-tamam'}>{bugunMetin}</span></button>
         <div className="stat"><span className="lbl"><Users aria-hidden />{yonetici ? 'Üye' : 'Üyelerim'}</span><span className="val num">{o.uye}</span><span className="muted">{o.bagli} üye Agrovia'da bağlı</span></div>
       </div>
       {paraEki !== false && <TankKarti uyeler={uyeler} tanklar={tanklar} yonetici={yonetici} bagliVar={uyeler.some((u) => u.aktif && u.bagli)} />}
       <KoopYemKarti />
-      <div className="yonetim-iki koop-iki">
+      {/* Sürüm 4.02 (simülasyon): yeni kooperatifte süt girilene kadar boş grafik ve boş sıralama gösterilmez */}
+      {o.son30.some((x) => x.kg > 0) && <div className="yonetim-iki koop-iki">
         <Card title="Son 30 gün toplanan süt" icon={BarChart3}>
           <XYChart etiket="Son 30 günde günlük toplanan süt" xEtiketleri={o.son30.map((x) => fmtDs(new Date(x.tarih)))} yBicim={(v) => nf(v)} sifirdan
             seriler={[{ ad: 'Toplanan süt', renk: '--s-total', veri: o.son30.map((x) => x.kg), tip: 'sutun' }]}
@@ -335,7 +404,7 @@ function KoopOzetSayfa() {
         <Card title={`${ayAd(T)} – en çok süt veren`} icon={Trophy}>
           <ol className="koop-sira">{o.enCok.map((x, i) => <li key={x.uye.id}><span className="koop-no">{i + 1}</span><span><b>{x.uye.ad}</b><small>{x.uye.koy} • Üye {x.uye.no}</small></span><b className="num">{nf(x.kg)} kg</b></li>)}</ol>
         </Card>
-      </div>
+      </div>}
     </>
   );
 }
@@ -434,9 +503,14 @@ function AyriSutNotu({ uyeler, ayriSut }: { uyeler: KoopUye[]; ayriSut: Set<stri
 }
 
 function KoopSutAlimi() {
-  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut, yonetici, calisanlar, calisanEki, tanklar, koop, demo, onizleme } = useKoop();
+  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut, yonetici, calisanlar, calisanEki, tanklar, koop, demo, onizleme, toplama, toplamaEki, toplamaAyarla, sagim, sagimKaydet, sutYok, sutYokIsaretle } = useKoop();
   const { toast } = useApp();
   const [sp] = useSearchParams();
+  // Sürüm 4.02: sabah ve akşam ayrı toplanıyorsa sağım seçilir (saat 14'ten önce sabah); günün toplamı kendiliğinden yazılır
+  const vardiyali = toplama === 'sabah_aksam' && toplamaEki;
+  const [vardiya, setVardiya] = useState<Vardiya>(() => { const q = sp.get('vardiya'); return q === 'sabah' || q === 'aksam' ? q : simdikiVardiya(); });
+  const [toplamaAc, setToplamaAc] = useState(false);
+  const sh = useMemo(() => sagimHaritasi(sagim), [sagim]);
   // Sürüm 3.99: rota kipi – üyeler rotanın uğrama sırasıyla, sıradaki durak vurgulu ('' hepsi, '-' rotasız)
   const { veri: rotaVeri } = useRotalar(koop.id, demo, yonetici ? !!calisanEki : true);
   const [rotaSec, setRotaSec] = useState(() => sp.get('rota') ?? '');
@@ -456,32 +530,51 @@ function KoopSutAlimi() {
   const [eksikler, setEksikler] = useState(false);
   const [bekle, setBekle] = useState(false);
   const t = isoD(tarih), dun = isoD(addDays(tarih, -1));
-  const kayitli = useMemo(() => new Map(sut.filter((s) => s.tarih === t).map((s) => [s.uyeId, s.kg])), [sut, t]);
-  const dunku = useMemo(() => new Map(sut.filter((s) => s.tarih === dun).map((s) => [s.uyeId, s.kg])), [sut, dun]);
+  const v = vardiyali ? vardiya : null;
+  const diger: Vardiya = vardiya === 'sabah' ? 'aksam' : 'sabah';
+  /** Taslak anahtarı: gün | sağım | üye */
+  const on = t + '|' + (v ?? '') + '|';
+  const gunluk = useMemo(() => new Map(sut.filter((s) => s.tarih === t).map((s) => [s.uyeId, s.kg])), [sut, t]);
+  const kayitli = useMemo(() => (v ? new Map(sagim.filter((s) => s.tarih === t && s.vardiya === v).map((s) => [s.uyeId, s.kg])) : gunluk), [v, sagim, t, gunluk]);
+  const dunku = useMemo(() => (v ? new Map(sagim.filter((s) => s.tarih === dun && s.vardiya === v).map((s) => [s.uyeId, s.kg]))
+    : toplama === 'iki_gunde' ? new Map([...oncekiKayit(sut, t)].map(([id, x]) => [id, x.kg])) : new Map(sut.filter((s) => s.tarih === dun).map((s) => [s.uyeId, s.kg]))), [v, sagim, sut, dun, t, toplama]);
+  // Karışık gün: sabah/akşam düzeninde günlük toplam girilmiş gün, günlük düzende sabah/akşam girilmiş gün değiştirilemez
+  const karisik = (id: string) => (v ? gunluk.has(id) && !sh.has(id + '|' + t) : sh.has(id + '|' + t));
+  // Sürüm 4.02 (simülasyon): "süt yok" işaretli üyeler (sütü girilmediyse) uğranmış sayılır
+  const yokSet = useMemo(() => new Set([...yokUyeler(sutYok, t, v)].filter((id) => !kayitli.has(id))), [sutYok, t, v, kayitli]);
+  const yokIsaretle = async (u: KoopUye, varMi: boolean) => {
+    const h = await sutYokIsaretle(u.id, t, v, varMi);
+    toast(h ?? (varMi ? `${u.ad}: süt yok olarak işaretlendi` : `${u.ad}: "süt yok" kaldırıldı`));
+  };
   const [taslak, setTaslak] = useState<Record<string, string>>({});
-  const deger = (id: string) => taslak[t + '|' + id] ?? (kayitli.has(id) ? String(kayitli.get(id)).replace('.', ',') : '');
-  const kilit = (id: string) => !yonetici && kayitli.has(id);
+  const deger = (id: string) => taslak[on + id] ?? (kayitli.has(id) ? String(kayitli.get(id)).replace('.', ',') : '');
+  const kilit = (id: string) => (!yonetici && kayitli.has(id)) || karisik(id);
   // Yönetici toplayıcıya göre süzebilir ('' hepsi, '-' atanmamış)
   const toplayicilar = yonetici && calisanEki ? (calisanlar ?? []).filter((c) => uyeler.some((u) => u.aktif && u.toplayiciId === c.id)) : [];
   const rotaListesi = rotaVeri ? (yonetici ? rotaVeri.rotalar.filter((r) => r.aktif) : benimRotalarim(rotaVeri, benim, t)) : [];
   const rota = rotaListesi.find((r) => r.id === rotaSec);
+  // Sabah veya akşam rotası seçilince sağım da ona geçer
+  useEffect(() => { if (vardiyali && (rota?.vakit === 'sabah' || rota?.vakit === 'aksam')) setVardiya(rota.vakit); }, [rota?.id, vardiyali]); // eslint-disable-line react-hooks/exhaustive-deps
   const rotadaki = new Set(rotaListesi.flatMap((r) => r.duraklar));
   const uyeMap = new Map(uyeler.map((u) => [u.id, u]));
   const temel = uyeler.filter((u) => u.aktif && (rota || !topSec || (topSec === '-' ? !u.toplayiciId : u.toplayiciId === topSec)));
   const aktif = rota ? rota.duraklar.flatMap((id) => { const u = uyeMap.get(id); return u?.aktif ? [u] : []; })
     : rotaSec === '-' && rotaListesi.length ? temel.filter((u) => !rotadaki.has(u.id)) : temel;
-  const rotaIl = rota ? rotaIlerleme({ duraklar: aktif.map((u) => u.id) }, kayitli) : undefined;
+  const rotaIl = rota ? rotaIlerleme({ duraklar: aktif.map((u) => u.id) }, kayitli, yokSet) : undefined;
   const bugunMu = t === isoD(today());
   const rotaSefer = rota ? bugunSefer(rotaVeri, rota.id, t) : undefined;
   const L = aktif.filter((u) => (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR')))
-    && (!eksikler || !kayitli.has(u.id) || taslak[t + '|' + u.id] != null));
+    && (!eksikler || !kayitli.has(u.id) || taslak[on + u.id] != null));
   const sayi = (s: string) => { const n = Number(s.replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
   const toplam = aktif.reduce((a, u) => a + (sayi(deger(u.id)) || 0), 0);
   const giren = aktif.filter((u) => sayi(deger(u.id)) > 0).length;
-  const degisen = Object.keys(taslak).filter((k) => k.startsWith(t + '|'));
-  const yeniDegerler = () => new Map(degisen.map((k) => { const id = k.split('|')[1]; return [id, sayi(deger(id)) || 0]; }));
+  const degisen = Object.keys(taslak).filter((k) => k.startsWith(on));
+  const yeniDegerler = () => new Map(degisen.map((k) => { const id = k.slice(on.length); return [id, sayi(deger(id)) || 0]; }));
+  // Sabah/akşamda günün toplamı: diğer sağım + bu sağım
+  const oncekiAd = v ? `dünkü ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')} sütüdür; günün toplamı (sabah + akşam) karnesine kendiliğinden yazılır` : toplama === 'iki_gunde' ? 'bir önceki toplamadaki sütüdür' : 'önceki günkü sütüdür';
+  const gunToplam = v ? aktif.reduce((a, u) => a + (sh.get(u.id + '|' + t)?.[diger] ?? 0) + (sayi(deger(u.id)) || 0), 0) : toplam;
   const kaydet = async () => {
-    const hatali = degisen.map((k) => k.split('|')[1]).filter((id) => { const v = deger(id); return v.trim() !== '' && !(sayi(v) >= 0 && sayi(v) < 100000); });
+    const hatali = degisen.map((k) => k.slice(on.length)).filter((id) => { const v = deger(id); return v.trim() !== '' && !(sayi(v) >= 0 && sayi(v) < 100000); });
     if (hatali.length) return toast(`Kilo hatalı: ${hatali.map((id) => uyeler.find((u) => u.id === id)?.ad).join(', ')}`);
     // Agrovia'ya bağlı üyenin kaydı değişiyorsa önce gerekçe sorulur (geçmiş tutuluyorsa)
     const gg = gecmis ? gerekceGerekenler(yeniDegerler(), kayitli, uyeler) : [];
@@ -490,12 +583,12 @@ function KoopSutAlimi() {
   };
   const yaz = async (gerekce?: string) => {
     setBekle(true);
-    const h = await sutKaydet(t, yeniDegerler(), gerekce);
+    const h = v ? await sagimKaydet(t, v, yeniDegerler(), gerekce) : await sutKaydet(t, yeniDegerler(), gerekce);
     setBekle(false);
     if (h) return toast(h);
     setSor(null);
-    setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith(t + '|'))));
-    toast(`${fmtD(tarih)} süt alımı kaydedildi: ${nf(toplam, 1)} kg`);
+    setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith(on))));
+    toast(v ? `${fmtD(tarih)} ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')} sütü kaydedildi: ${nf(toplam, 1)} kg` : `${fmtD(tarih)} süt alımı kaydedildi: ${nf(toplam, 1)} kg`);
     // Toplayıcı "Toplamaya başla" demeden rotadan süt girdiyse rota bugün başlamış sayılır
     if (rota && !yonetici && bugunMu && !rotaSefer) void seferYaz(koop.id, rota.id, true, demo, benim);
   };
@@ -505,8 +598,10 @@ function KoopSutAlimi() {
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>Süt alımı</h1></div>
+      {toplamaEki && <p className="koop-toplama-satir muted">Süt toplama: <b>{TOPLAMA_AD[toplama]}</b>{yonetici && <> • <button className="linkbtn" onClick={() => setToplamaAc(true)}>Değiştir</button></>}</p>}
       <div className="koop-sut-ust">
         <TarihAlani etiket="Tarih" deger={tarih} onChange={(d) => setTarih(enEski && d < enEski ? enEski : d)} min={enEski} />
+        {v && <div className="field"><span className="lbl">Sağım</span><Segmented label="Sağım" value={vardiya} onChange={setVardiya} options={[{ v: 'sabah', l: 'Sabah' }, { v: 'aksam', l: 'Akşam' }]} /></div>}
         <div className="field"><label htmlFor="k_ara">Üye ara</label><div className="koop-ara"><Search aria-hidden /><input id="k_ara" className="inp" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div></div>
         {rotaListesi.length > 0 && <div className="field"><label htmlFor="k_rota">Rota</label>
           <select id="k_rota" className="inp" value={rota ? rota.id : rotaSec === '-' ? '-' : ''} onChange={(e) => setRotaSec(e.target.value)}>
@@ -526,29 +621,32 @@ function KoopSutAlimi() {
         <Ilerleme {...rotaIl} />
         {bugunMu && !yonetici && <SeferDugmeleri r={rota} sefer={rotaSefer} ilerleme={rotaIl} />}
       </div>}
-      <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
+      <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id) && !yokSet.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
       <Card className="koop-cizelge">
         <table className="sut-gecmis koop-tablo">
-          <thead><tr><th>{rota ? 'Sıra' : 'No'}</th><th>Üye</th><th className="gizle-dar">Önceki gün</th><th>Süt (kg)</th></tr></thead>
+          <thead><tr><th>{rota ? 'Sıra' : 'No'}</th><th>Üye</th><th className="gizle-dar">{v ? `Dün ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}` : toplama === 'iki_gunde' ? 'Önceki toplama' : 'Önceki gün'}</th><th>{v ? `${VARDIYA_AD[v]} (kg)` : 'Süt (kg)'}</th></tr></thead>
           <tbody>{L.map((u) => (
-            <tr key={u.id} className={(taslak[t + '|' + u.id] != null ? 'degisti' : '') + (rotaIl && rotaIl.siradaki === u.id ? ' rota-siradaki' : '')}>
+            <tr key={u.id} className={(taslak[on + u.id] != null ? 'degisti' : '') + (rotaIl && rotaIl.siradaki === u.id ? ' rota-siradaki' : '')}>
               <td className="num">{rota ? <span className={'rota-sira' + (kayitli.has(u.id) ? ' alindi' : '')}>{aktif.indexOf(u) + 1}</span> : u.no}</td>
-              <td><b>{u.ad}</b><small className="muted"> {rota ? `Üye ${u.no}${u.koy ? ' • ' + u.koy : ''}` : u.koy}</small>{rotaIl?.siradaki === u.id && rotaIl.ugranan < rotaIl.toplam && <span className="rota-sira-etiket">Sıradaki</span>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}</td>
+              <td><b>{u.ad}</b><small className="muted"> {rota ? `Üye ${u.no}${u.koy ? ' • ' + u.koy : ''}` : u.koy}</small>{rotaIl?.siradaki === u.id && rotaIl.ugranan < rotaIl.toplam && <span className="rota-sira-etiket">Sıradaki</span>}{yokSet.has(u.id)
+                ? <button type="button" className="sut-yok-etiket" onClick={() => void yokIsaretle(u, false)} aria-label={`${u.ad}: "süt yok" işaretini kaldır`}>Süt yok ✕</button>
+                : toplamaEki && rotaIl?.siradaki === u.id && !kayitli.has(u.id) && !deger(u.id).trim() && <button type="button" className="sut-yok-dug" onClick={() => void yokIsaretle(u, true)}>Süt yok</button>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}<SagimNotu v={v} diger={diger} s={sh.get(u.id + '|' + t)} gunluk={gunluk.get(u.id)} karisik={karisik(u.id)} /></td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
               <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} placeholder={dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : ''}
-                disabled={kilit(u.id)} title={kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
+                disabled={kilit(u.id)} title={karisik(u.id) ? (v ? 'Bu günün sütü günlük toplam olarak girilmiş.' : 'Bu günün sütü sabah ve akşam ayrı girilmiş.') : kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
                 onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}
-                onChange={(e) => setTaslak((x) => ({ ...x, [t + '|' + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div></td>
+                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div></td>
             </tr>))}</tbody>
         </table>
       </Card>
       <TeslimOnay g={teslimSec} kapat={() => setTeslimSec(null)} />
       <div className="koop-alt">
-        <span><b className="num">{nf(toplam, 1)} kg</b> <span className="muted">• {giren} / {aktif.length} üye</span></span>
+        <span><b className="num">{nf(toplam, 1)} kg</b> <span className="muted">• {giren} / {aktif.length} üye</span>{v && <small className="muted koop-alt-gun">{VARDIYA_AD[v]} • gün toplamı {nf(gunToplam, 1)} kg</small>}</span>
         <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
       </div>
-      {yonetici ? <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin önceki günkü sütüdür. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
-        : <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin önceki günkü sütüdür. Enter ile alttaki üyeye geçilir. Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
+      {yonetici ? <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
+        : <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
+      {toplamaAc && <ToplamaFormu deger={toplama} kaydet={toplamaAyarla} kapat={() => setToplamaAc(false)} />}
       <BottomSheet open={!!gSec} title={gSec ? `${gSec.ad} – ${fmtD(tarih)}` : ''} onClose={() => setGSec(null)}>
         {gSec && <GecmisListesi kooperatif gecmis={duz.get(gunAnahtar(gSec.id, t)) ?? []} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === gSec.id && i.tarih === t)} />}
       </BottomSheet>
@@ -560,6 +658,13 @@ function KoopSutAlimi() {
 }
 
 const kgYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' kg';
+/** Sürüm 4.02: satırda diğer sağım ("Sabah: 80 kg") veya karışık günün açıklaması */
+function SagimNotu({ v, diger, s, gunluk, karisik }: { v: Vardiya | null; diger: Vardiya; s?: Partial<Record<Vardiya, number>>; gunluk?: number; karisik: boolean }) {
+  if (v && karisik && gunluk != null) return <small className="sagim-not muted">Günlük toplam girilmiş: {kgYaz(gunluk)}</small>;
+  if (v && s?.[diger] != null) return <small className="sagim-not muted">{VARDIYA_AD[diger]}: {kgYaz(s[diger]!)}</small>;
+  if (!v && karisik && s) return <small className="sagim-not muted">Sabah {s.sabah != null ? kgYaz(s.sabah) : '–'} + akşam {s.aksam != null ? kgYaz(s.aksam) : '–'}</small>;
+  return null;
+}
 function GerekceSor({ satirlar, bekle, kaydet }: { satirlar: { uye: KoopUye; eski: number; yeni: number }[]; bekle: boolean; kaydet: (gerekce: string) => void }) {
   const [sec, setSec] = useState<string>('');
   const [diger, setDiger] = useState('');
@@ -594,7 +699,7 @@ function ItirazKarti() {
             <div className="koop-itiraz-sebep">{ITIRAZ_SEBEP[i.sebep]}{i.aciklama ? ': ' + i.aciklama : ''}</div></div>
           {yonetici && <div className="koop-itiraz-dugmeler">
             <button className="btn sm" onClick={() => { setNot(''); setCevapla(i); }}><Check aria-hidden />Kayıt doğru</button>
-            <button className="btn sm primary" onClick={() => nav(`/kooperatif/sut?tarih=${i.tarih}&uye=${i.uyeId}`)}><Pencil aria-hidden />Kaydı düzelt</button>
+            <button className="btn sm primary" onClick={() => nav(`/kooperatif/sut?tarih=${i.tarih}&uye=${i.uyeId}${/^akşam sütü/i.test(i.aciklama ?? '') ? '&vardiya=aksam' : /^sabah sütü/i.test(i.aciklama ?? '') ? '&vardiya=sabah' : ''}`)}><Pencil aria-hidden />Kaydı düzelt</button>
           </div>}
         </li>); })}</ul>
       <p className="muted koop-ipucu" style={{ margin: 0 }}>{yonetici ? `"Kaydı düzelt" Süt alımı'nda o günü açar; düzeltip kaydedince itiraz kendiliğinden kapanır ve üyeye görünür.` : 'İtirazları kooperatif yöneticisi cevaplar; kayıt düzeltilirse itiraz kendiliğinden kapanır.'}</p>
@@ -745,11 +850,15 @@ function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici, tank, cari }:
   const topla = (a: Date, b: Date) => { let t = 0, g = 0; for (let d = a; d <= b; d = addDays(d, 1)) { const k = m.get(isoD(d)); if (k) { t += k; g++; } } return { t, g }; };
   const bu = topla(ayBas, T), gecen = topla(gAy, addDays(ayBas, -1));
   const gun = Array.from({ length: 14 }, (_, i) => isoD(addDays(T, -i)));
+  const { koop } = useKoop();
+  // Sürüm 4.02 (simülasyon): davet kodu üyeye WhatsApp ile gönderilebilir
+  const davetMetni = `Merhaba ${u.ad}, ${koop.ad} sütünüzü Agrovia'ya giriyor. Kendi telefonunuzdan görmek için ${window.location.origin} adresinde hesabınızla girip Ayarlar → Kooperatifim'e bu davet kodunu yazın: ${u.davetKodu}`;
   return (
     <div className="form">
       <div className="koop-detay-ust"><Badge ton="earth">Üye {u.no}</Badge>{u.koy && <Badge>{u.koy}</Badge>}{u.telefon && <Badge>{u.telefon}</Badge>}{toplayici && <Badge>{toplayici}</Badge>}
         {!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Agrovia'da bağlı</Badge> : null}{tank && <TankRozeti t={tank} />}</div>
-      {!u.bagli && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Kodu üyeye verin: kendi Agrovia'sında Ayarlar → Kooperatifim'e yazınca bağlanır ve girdiğiniz süt onun uygulamasında görünür.</Note>}
+      {!u.bagli && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Kodu üyeye verin: kendi Agrovia'sında Ayarlar → Kooperatifim'e yazınca bağlanır ve girdiğiniz süt onun uygulamasında görünür.<br />
+        <a className="linkbtn" href={`https://wa.me/${(u.telefon ?? '').replace(/\D/g, '').replace(/^0/, '90')}?text=${encodeURIComponent(davetMetni)}`} target="_blank" rel="noreferrer"><MessageCircle aria-hidden />Kodu WhatsApp ile gönder</a></Note>}
       <div className="ozet num koop-uye-ozet">
         <div><span>{ayAd(T)}</span><b>{nf(bu.t, 1)} kg</b><small className="muted">{bu.g} gün{bu.g ? ` • ort. ${nf(bu.t / bu.g, 1)} kg` : ''}</small></div>
         <div><span>{ayAd(gAy)}</span><b>{nf(gecen.t, 1)} kg</b><small className="muted">{gecen.g} gün{gecen.g ? ` • ort. ${nf(gecen.t / gecen.g, 1)} kg` : ''}</small></div>
@@ -757,10 +866,11 @@ function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici, tank, cari }:
       {m.size > 0 && <XYChart etiket={`${u.ad} – son 30 gün süt`} xEtiketleri={son30.map((d) => fmtDs(new Date(d)))} yBicim={(v) => nf(v)} sifirdan yukseklik={150}
         seriler={[{ ad: 'Süt', renk: '--s-total', veri: son30.map((d) => m.get(d) ?? 0), tip: 'sutun' }]}
         ipucu={(i) => <><b>{fmtD(new Date(son30[i]))}</b><br />{m.has(son30[i]) ? nf(m.get(son30[i])!, 1) + ' kg' : 'Kayıt yok'}</>} />}
+      {m.size === 0 ? <p className="muted" style={{ margin: 0 }}>Bu üyenin henüz süt kaydı yok.</p> :
       <table className="sut-gecmis num"><thead><tr><th>Son 14 gün</th><th>Süt (kg)</th></tr></thead>
         <tbody>{gun.map((g) => { const d = duz.get(gunAnahtar(u.id, g)); return [
           <tr key={g}><td>{fmtD(new Date(g))}</td><td className={m.has(g) ? '' : 'eksik'}><span className="koop-kg-hucre">{d && <GecmisDugmesi etiket={`${fmtD(new Date(g))} kaydının geçmişi`} onClick={() => setAcik(acik === g ? null : g)} />}{m.has(g) ? nf(m.get(g)!, 1) : '–'}</span></td></tr>,
-          acik === g && d ? <tr key={g + 'g'} className="koop-gecmis-satir"><td colSpan={2}><GecmisListesi kooperatif gecmis={d} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === u.id && i.tarih === g)} /></td></tr> : null]; })}</tbody></table>
+          acik === g && d ? <tr key={g + 'g'} className="koop-gecmis-satir"><td colSpan={2}><GecmisListesi kooperatif gecmis={d} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === u.id && i.tarih === g)} /></td></tr> : null]; })}</tbody></table>}
       {cari && <button className="btn block" onClick={cari}><Landmark aria-hidden />Cari hesabı ve ekstresi</button>}
       {duzenle && <button className="btn block" onClick={duzenle}><Pencil aria-hidden />Bilgilerini düzenle</button>}
     </div>

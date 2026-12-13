@@ -54,6 +54,7 @@ const sayfa=async({ek=true,rol='sahip',bagli=false,bagliSut}={})=>{const p=await
     if(u.pathname==='/rest/v1/rpc/ciftci_kooperatif_sut')return js(bagliSut?[{uye_id:'u1',tarih:gun(1),kg:200,fiyat:null}]:[{uye_id:'u1',tarih:gun(2),kg:300,fiyat:19.25},{uye_id:'u1',tarih:gun(1),kg:310.5,fiyat:19.25}]);
     if(u.pathname==='/rest/v1/milk_deliveries'){if(m==='POST'){const d=r.request().postDataJSON();kayit.teslim.push(d);return js(tek?{id:'t'+kayit.teslim.length,...d}:[{id:'t'+kayit.teslim.length,...d}],201)}return js([])}
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol,farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));

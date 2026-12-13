@@ -13,6 +13,7 @@ const sayfa=async({farmName}={})=>{const p=await b.newPage({viewport:{width:390,
     const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});
     if(u.pathname.startsWith('/auth/v1/user'))return js(U);
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((f)=>{localStorage.setItem('agrovia_rehber_goruldu','1');localStorage.setItem('agrovia_tercih_koopRehber','kapali');if(f)localStorage.setItem('agrovia_farmName',JSON.stringify(f))},farmName||null);

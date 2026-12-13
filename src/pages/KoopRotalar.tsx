@@ -13,7 +13,7 @@ import { addDays, fmtD, fmtDs, isoD, nf, today } from '../lib/format';
 import { calisanAdi, type KoopCalisan, type KoopUye } from '../domain/kooperatif';
 import { konumOzet } from '../domain/konum';
 import { GUN_AD, GUN_KISA } from '../domain/konum';
-import { kaydir, planliKm, rotaDurumu, rotaGecmisi, rotaGunuMu, rotaIlerleme, rotaPlanMetni, SIKLIK_AD, VAKIT_AD, type Rota, type RotaGirdi, type RotaSefer, type RotaSiklik, type RotaVakit } from '../domain/rota';
+import { kaydir, planliKm, rotaDurumu, rotaGecmisi, rotaGunuMu, rotaPlanMetni, SIKLIK_AD, vakitAdi, type Rota, type RotaGirdi, type RotaSefer, type RotaSiklik, type RotaVakit } from '../domain/rota';
 import { ROTA_EK, rotaDuraklar, rotaKaydet, rotaSil, useRotalar, useToplayiciRengi, type UyeYeri } from '../data/koopRota';
 import { konumlarGetir } from '../data/koopKonum';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
@@ -21,6 +21,7 @@ import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
 import type { RotaHaritaDurak } from '../components/RotaHaritasi';
 import { useKoop } from './koopBaglam';
+import { rotaBugunu, VARDIYA_AD } from '../data/koopSagim';
 
 const RotaHaritasi = lazy(() => import('../components/RotaHaritasi'));
 const saat = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -30,6 +31,8 @@ const kgM = (n: number) => `${nf(n, Number.isInteger(n) ? 0 : 1)} kg`;
 export function RotaRozeti({ r, sefer, ilerleme, t }: { r: Rota; sefer?: RotaSefer; ilerleme: { ugranan: number; toplam: number }; t: string }) {
   if (!r.aktif) return <Badge>Pasif</Badge>;
   const d = rotaDurumu(r, sefer, ilerleme, t);
+  // Sürüm 4.02 (simülasyon): bütün duraklara uğranmadan bitirilen rota "eksik" görünür
+  if (d === 'bitti' && sefer?.bitis && ilerleme.ugranan < ilerleme.toplam) return <Badge ton="warn">{`Bitti ${saat(sefer.bitis)} • ${ilerleme.toplam - ilerleme.ugranan} durak eksik`}</Badge>;
   if (d === 'bitti') return <Badge ton="ok">{sefer?.bitis ? `Bitti ${saat(sefer.bitis)}` : 'Tamamlandı'}</Badge>;
   if (d === 'yolda') return <Badge ton="info">{sefer ? `Yolda • ${saat(sefer.basla)}'de başladı` : 'Yolda'}</Badge>;
   if (d === 'baslamadi') return <Badge ton="warn">Başlamadı</Badge>;
@@ -78,12 +81,13 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
   rotalar: Rota[]; seferler: RotaSefer[]; yerler: Map<string, UyeYeri>; calisanlar: KoopCalisan[] | null; uyeler: KoopUye[]; sut: { uyeId: string; tarih: string; kg: number }[];
 }) {
   const nav = useNavigate();
+  const { sagim, toplama, toplamaEki, sutYok } = useKoop();
+  const ikiSagim = toplamaEki && toplama === 'sabah_aksam';
   const [sec, setSec] = useState('');
   const [yeni, setYeni] = useState(false);
   const [rotasizAc, setRotasizAc] = useState(false);
   const renk = useToplayiciRengi(calisanlar);
   const t = isoD(today());
-  const bugun = useMemo(() => new Map(sut.filter((s) => s.tarih === t).map((s) => [s.uyeId, s.kg])), [sut, t]);
   const gunler = useMemo(() => Array.from({ length: 7 }, (_, i) => isoD(addDays(today(), -i - 1))).reverse(), []);
   const aktifUye = uyeler.filter((u) => u.aktif);
   const rotada = new Set(rotalar.flatMap((r) => r.duraklar));
@@ -113,7 +117,7 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
       {!rotalar.length && <EmptyState icon={RotaIkon} title="Henüz rota yok" text="Rota ekleyip toplayıcısını ve uğrayacağı üyeleri sırasıyla seçin. Toplayıcı o gün rotasını sırasıyla görür; siz ilerlemeyi buradan izlersiniz." />}
       <div className="rota-liste">
         {L.map((r) => {
-          const il = rotaIlerleme(r, bugun);
+          const { il, sefer: sf, v } = rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, sefer(r));
           const km = planliKm(r.duraklar.map((u) => yerler.get(u)));
           const gec = rotaGecmisi(r, sut, gunler);
           const enCok = Math.max(1, ...gec.map((g) => g.kg));
@@ -123,8 +127,8 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
             <button key={r.id} className="card rota-kart" onClick={() => nav('/kooperatif/rotalar/' + r.id)} aria-label={`${r.ad} rotasını aç`}>
               <div className="rota-kart-ust">
                 <span className="konum-nokta" style={{ background: renk(r.calisanId) }} aria-hidden />
-                <span className="rota-kart-ad"><b>{r.ad}</b><small className="muted">{c ? calisanAdi(c) : 'Toplayıcı seçilmedi'} • {rotaPlanMetni(r)}</small></span>
-                <RotaRozeti r={r} sefer={sefer(r)} ilerleme={il} t={t} />
+                <span className="rota-kart-ad"><b>{r.ad}</b><small className="muted">{c ? calisanAdi(c) : 'Toplayıcı seçilmedi'} • {rotaPlanMetni(r, ikiSagim)}{v ? ` • şimdi ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}` : ''}</small></span>
+                <RotaRozeti r={r} sefer={sf} ilerleme={il} t={t} />
               </div>
               <small className="muted">{r.duraklar.length} durak{km.noktali > 1 ? ` • ~${nf(km.km, 1)} km planlı` : ''}{sira && il.ugranan > 0 && il.ugranan < il.toplam ? ` • sıradaki: ${sira.ad}` : ''}</small>
               <Ilerleme {...il} />
@@ -151,22 +155,23 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
 }
 
 function RotaDetay({ r, rotalar, seferler, yerler }: { r: Rota; rotalar: Rota[]; seferler: RotaSefer[]; yerler: Map<string, UyeYeri> }) {
-  const { koop, demo, calisanlar, tumUyeler, sut } = useKoop();
+  const { koop, demo, calisanlar, tumUyeler, sut, sagim, toplama, toplamaEki, sutYok } = useKoop();
   const { toast } = useApp();
   const nav = useNavigate();
   const renk = useToplayiciRengi(calisanlar);
+  const ikiSagim = toplamaEki && toplama === 'sabah_aksam';
   const [duzenle, setDuzenle] = useState(false);
   const [ekle, setEkle] = useState(false);
   const [bekle, setBekle] = useState(false);
   const [yol, setYol] = useState<number | null>(null);
   const t = isoD(today());
-  const bugun = useMemo(() => new Map(sut.filter((s) => s.tarih === t).map((s) => [s.uyeId, s.kg])), [sut, t]);
   const U = useMemo(() => new Map(tumUyeler.map((u) => [u.id, u])), [tumUyeler]);
-  const il = rotaIlerleme(r, bugun);
+  const { il, sefer, v, harita: bugun } = rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, seferler.find((s) => s.rotaId === r.id && s.tarih === t));
   const km = planliKm(r.duraklar.map((u) => yerler.get(u)));
-  const sefer = seferler.find((s) => s.rotaId === r.id && s.tarih === t);
   const c = calisanlar?.find((x) => x.id === r.calisanId);
-  const gunler = useMemo(() => Array.from({ length: 14 }, (_, i) => isoD(addDays(today(), -i))), []);
+  // Sürüm 4.02 (simülasyonda bulundu): kooperatifin ilk süt kaydından önceki boş günler listelenmez
+  const ilkKayit = useMemo(() => sut.reduce((a, s) => (s.kg > 0 && s.tarih < a ? s.tarih : a), t), [sut, t]);
+  const gunler = useMemo(() => Array.from({ length: 14 }, (_, i) => isoD(addDays(today(), -i))).filter((g) => g >= ilkKayit), [ilkKayit]);
   const gec = rotaGecmisi(r, sut, gunler);
   const noktasiz = r.duraklar.filter((u) => !yerler.has(u)).length;
   // bugün toplayıcının gerçekte gittiği yol (konum açıksa)
@@ -191,8 +196,8 @@ function RotaDetay({ r, rotalar, seferler, yerler }: { r: Rota; rotalar: Rota[];
       <button className="linkbtn" onClick={() => nav('/kooperatif/rotalar')}><ArrowLeft aria-hidden />Rotalar</button>
       <div className="page-title"><h1 style={{ flex: 1 }}><span className="konum-nokta" style={{ background: renk(r.calisanId), display: 'inline-block', marginRight: 8 }} aria-hidden />{r.ad}</h1>
         <button className="btn sm" onClick={() => setDuzenle(true)}><Pencil aria-hidden />Düzenle</button></div>
-      <p className="muted" style={{ margin: '0 0 12px' }}>{c ? calisanAdi(c) : 'Toplayıcı seçilmedi'} • {rotaPlanMetni(r)}{r.siklik === 'iki_gunde' ? ` (sayım ${fmtD(new Date(r.baslangic))}'den)` : ''}{!r.aktif ? ' • Pasif' : ''}</p>
-      <Card title="Bugün" icon={Truck} right={<RotaRozeti r={r} sefer={sefer} ilerleme={il} t={t} />}>
+      <p className="muted" style={{ margin: '0 0 12px' }}>{c ? calisanAdi(c) : 'Toplayıcı seçilmedi'} • {rotaPlanMetni(r, ikiSagim)}{r.siklik === 'iki_gunde' ? ` (sayım ${fmtD(new Date(r.baslangic))}'den)` : ''}{!r.aktif ? ' • Pasif' : ''}</p>
+      <Card title={v ? `Bugün – ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}` : 'Bugün'} icon={Truck} right={<RotaRozeti r={r} sefer={sefer} ilerleme={il} t={t} />}>
         <Ilerleme {...il} />
         <p className="muted" style={{ margin: '6px 0 0' }}>
           {sefer ? `Toplamaya ${saat(sefer.basla)}'de başladı${sefer.bitis ? `, ${saat(sefer.bitis)}'de bitirdi` : ''}.` : il.ugranan ? 'Toplayıcı "Toplamaya başla" demeden süt girmeye başladı.' : rotaGunuMu(r, t) ? 'Toplayıcı henüz başlamadı.' : 'Bugün bu rotanın planlı günü değil.'}
@@ -241,12 +246,13 @@ function RotaDetay({ r, rotalar, seferler, yerler }: { r: Rota; rotalar: Rota[];
 }
 
 function RotaFormu({ r, kapat, kaydedildi, silindi }: { r?: Rota; kapat: () => void; kaydedildi: (id: string) => void; silindi?: () => void }) {
-  const { koop, demo, calisanlar } = useKoop();
+  const { koop, demo, calisanlar, toplama, toplamaEki } = useKoop();
+  const ikiSagim = toplamaEki && toplama === 'sabah_aksam';
   const { toast } = useApp();
   const toplayicilar = (calisanlar ?? []).filter((c) => c.rol === 'personel' && (c.aktif || c.id === r?.calisanId));
   const [ad, setAd] = useState(r?.ad ?? '');
   const [cal, setCal] = useState(r?.calisanId ?? (toplayicilar.length === 1 ? toplayicilar[0].id : ''));
-  const [vakit, setVakit] = useState<RotaVakit>(r?.vakit ?? 'sabah');
+  const [vakit, setVakit] = useState<RotaVakit>(r?.vakit ?? (ikiSagim ? 'gun' : 'sabah'));
   const [siklik, setSiklik] = useState<RotaSiklik>(r?.siklik ?? 'her_gun');
   const [gunler, setGunler] = useState<number[]>(r?.gunler ?? [1, 2, 3, 4, 5, 6, 7]);
   const [bas, setBas] = useState(() => (r ? new Date(r.baslangic + 'T00:00:00') : today()));
@@ -285,7 +291,8 @@ function RotaFormu({ r, kapat, kaydedildi, silindi }: { r?: Rota; kapat: () => v
             {toplayicilar.map((c) => <option key={c.id} value={c.id}>{calisanAdi(c)}{c.aktif ? '' : ' (pasif)'}</option>)}
           </select></div>
         {r && cal !== (r.calisanId ?? '') && r.duraklar.length > 0 && <Note ton="warn" icon={CircleAlert}>Rotadaki {r.duraklar.length} üyenin sütünü bundan sonra {cal ? calisanAdi(toplayicilar.find((c) => c.id === cal)!) : 'kimse'} toplar.</Note>}
-        <div className="field"><span className="lbl">Vakit</span><Segmented label="Vakit" value={vakit} onChange={setVakit} options={(['sabah', 'aksam', 'gun'] as RotaVakit[]).map((v) => ({ v, l: VAKIT_AD[v] }))} /></div>
+        <div className="field"><span className="lbl">Vakit</span><Segmented label="Vakit" value={vakit} onChange={setVakit} options={((ikiSagim ? ['gun', 'sabah', 'aksam'] : ['sabah', 'aksam', 'gun']) as RotaVakit[]).map((v) => ({ v, l: vakitAdi(v, ikiSagim) }))} /></div>
+        {ikiSagim && vakit !== 'gun' && <p className="muted" style={{ margin: 0, fontSize: 13 }}>Kooperatifiniz sabah ve akşam topluyor. Bir üye tek rotada olabildiği için aynı üyelere iki sağımda da gidiliyorsa "Sabah ve akşam"ı seçin.</p>}
         <div className="field"><label htmlFor="r_sik">Ne sıklıkla</label>
           <select id="r_sik" className="inp" value={siklik} onChange={(e) => setSiklik(e.target.value as RotaSiklik)}>
             {(Object.keys(SIKLIK_AD) as RotaSiklik[]).map((k) => <option key={k} value={k}>{SIKLIK_AD[k]}</option>)}

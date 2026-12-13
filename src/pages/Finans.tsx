@@ -9,6 +9,7 @@ import { ayAd, cap, fmtD, fmtDs, isoD, nf, tl, tlSigned, today } from '../lib/fo
 import { BottomSheet } from '../components/BottomSheet';
 import { MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
+import { KoopYemKarneUyari } from '../components/KoopGelenYem';
 import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
 import { GelirGiderBolumu } from './GelirGider';
@@ -80,6 +81,7 @@ export function Finans() {
         <div className="hero-lbl">{bal > 0 ? 'Kooperatiften alacaklısınız' : bal < 0 ? 'Kooperatife borçlusunuz' : 'Hesap kapalı (sıfır)'}</div>
       </section>
 
+      <KoopYemKarneUyari />
       <div className="ay-sec" role="group" aria-label="Ay seçimi">
         <button className="icon-btn" aria-label="Önceki ay" disabled={ay <= ilkAy} onClick={() => setAy(new Date(ay.getFullYear(), ay.getMonth() - 1, 1))}><ChevronLeft aria-hidden /></button>
         <div><b>{ayAd(ay)}</b>{kapali ? <Badge ton="neutral" icon={Lock}>Kapalı</Badge> : buAy ? <Badge ton="info">Bu ay</Badge> : <Badge ton="warn" icon={LockOpen}>Açık</Badge>}</div>

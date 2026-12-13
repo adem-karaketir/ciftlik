@@ -6,13 +6,14 @@
  * Sürüm 4.01: teslim edilen yemde, götüren çalışanın çektiği "bırakılan yer" fotoğrafı açılır.
  */
 import { useState } from 'react';
-import { Camera, PackageCheck, Plus, Truck } from 'lucide-react';
+import { Camera, CircleAlert, PackageCheck, Plus, Truck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useVeri } from '../data/VeriContext';
 import { useKoopUyelik } from '../data/koopCiftci';
 import { alimIlk, teslimEtiketi, teslimYemi, useCiftciTeslimleri, type AlimIlk } from '../data/koopYemTeslim';
 import type { CiftciYemTeslim } from '../domain/koopPara';
 import { addDays, isoD, nf, tl, today } from '../lib/format';
-import { Card } from './ui';
+import { Card, Note } from './ui';
 import { BottomSheet } from './BottomSheet';
 import { TeslimFotosu } from './KoopYemGorev';
 
@@ -65,4 +66,21 @@ export function KoopGelenYem({ stogaEkle }: { stogaEkle?: (ilk: AlimIlk) => void
       </BottomSheet>
     </Card>
   );
+}
+
+/**
+ * Sürüm 4.02 (simülasyon): kooperatif carisine yazılan ama çiftçinin karnesine (yem alımı) henüz eklenmemiş teslimler.
+ * Karne çiftçinin kendi kayıtlarından hesaplandığı için bu yem eklenene kadar bakiye kooperatifinkinden farklı görünür.
+ */
+export function KoopYemKarneUyari() {
+  const { veri } = useVeri();
+  const demo = veri.kaynak !== 'supabase';
+  const u = useKoopUyelik(veri.isletme.id, demo);
+  const bagli = u.durum === 'tamam' && u.uyelikler.length > 0;
+  const d = useCiftciTeslimleri(veri.isletme.id, demo, bagli);
+  if (!bagli || d.durum !== 'tamam') return null;
+  const L = d.liste.filter((t) => t.durum === 'teslim' && t.odeme === 'cari'
+    && !veri.yemHareket.some((h) => !h.iptal && !h.tersId && (h.not ?? '').includes(teslimEtiketi(t.id))));
+  if (!L.length) return null;
+  return <Note ton="warn" icon={CircleAlert}><b>Kooperatifin cariye yazdığı {L.length} yem teslimi ({tl(L.reduce((a, t) => a + t.tutar, 0), 0)}) karnenizde yok;</b> bakiye kooperatifinkinden farklı görünür. <Link to="/yem">Yem › Stoğuma ekle</Link></Note>;
 }

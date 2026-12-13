@@ -23,13 +23,13 @@ const p=await c.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>er.push
 const k={n:0};await karo(p,k);
 const go=async(u)=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(500)};
 await p.goto('http://localhost:5199/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.waitForTimeout(600);
-await t('Deneme: Çalışanlar sayfasında mesai saatleri kartı (varsayılan Pazartesi–Cumartesi 06:00–18:00) ve toplayıcı listesi',async()=>{await go('/kooperatif/calisanlar');
-  await kart(p,'Mesai saatleri').getByText('Pazartesi–Cumartesi, 06:00–18:00').waitFor();
-  const L=kart(p,'Konumlar');await L.getByText('Serkan Aksoy').waitFor();await L.getByText('Cemal Uçar').waitFor()});
+await t('Deneme: Çalışanlar sayfasında mesai saatleri kartı (varsayılan her gün 06:00–20:00) ve toplayıcı listesi',async()=>{await go('/kooperatif/calisanlar');
+  await kart(p,'Mesai saatleri').getByText('Her gün, 06:00–20:00').waitFor();
+  const L=kart(p,'Konumlar');await L.getByText('Serkan Aksoy').first().waitFor();await L.getByText('Cemal Uçar').first().waitFor()});
 await t('Deneme: mesai düzenlenir; bitiş başlangıçtan önceyse uyarır; kaydedilince kart ve "Şu an mesai" güncellenir',async()=>{
   await kart(p,'Mesai saatleri').getByRole('button',{name:'Düzenle'}).click();const d=p.locator('.sheet.show');await d.getByText('Mesai günleri').waitFor();
   await d.getByLabel('Başlangıç').fill('18:00');await d.getByLabel('Bitiş').fill('06:00');await d.getByRole('button',{name:'Kaydet'}).click();await d.getByText('Mesai bitişi başlangıçtan sonra olmalı.').waitFor();
-  await d.getByRole('button',{name:'Pazar',exact:true}).click();await d.getByLabel('Başlangıç').fill('00:00');await d.getByLabel('Bitiş').fill('23:59');await d.getByRole('button',{name:'Kaydet'}).click();
+  await d.getByLabel('Başlangıç').fill('00:00');await d.getByLabel('Bitiş').fill('23:59');await d.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText('Mesai saatleri kaydedildi').waitFor();await kart(p,'Mesai saatleri').getByText('Her gün, 00:00–23:59').waitFor();await kart(p,'Mesai saatleri').getByText('Şu an mesai').waitFor()});
 await t('Deneme: bugünün örnek güzergâhı haritada çizilir (OpenStreetMap karoları, atıf), toplayıcı başına son konum ve süt kaydı sayısı yazar',async()=>{const L=kart(p,'Konumlar');
   await L.getByText(/Son konum \d\d:\d\d • \d+ nokta/).first().waitFor();await L.locator('.konum-harita .leaflet-interactive').first().waitFor();
@@ -88,6 +88,7 @@ const sayfa=async({bilgi,ben,konumlar,ek=true})=>{
     if(u.pathname==='/rest/v1/rpc/koop_uzak_sinir_kaydet'){kayit.sinir.push(r.request().postDataJSON());return js(null)}
     if(u.pathname==='/rest/v1/rpc/koop_konum_ekle'){kayit.ekle.push(r.request().postDataJSON());return js('kaydedildi')}
     if(u.pathname==='/rest/v1/farm_members')return js(tek?null:[]);
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş (kurulumda sorulmaz)
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
@@ -99,7 +100,7 @@ const sek=(s)=>s.p.getByRole('navigation',{name:'Kooperatif bölümleri'});
 let s=await sayfa({bilgi:YONETICI,ben:{mesai:null,onay:null,mesaide:false,toplayici:false},konumlar:{mesai:null,mesaide:false,calisanlar:[{id:'c1',ad:'Serkan Aksoy',aktif:true,onay:null,son:null}],noktalar:[]}});
 await t('Sahte sunucu: yönetici ilk girişte kurulumda mesai saatlerini girer (gönderilen günler ve saatler)',async()=>{const p=s.p;await p.goto('http://localhost:5299/kooperatif');
   const d=p.locator('.sheet.show');await d.getByText('Kooperatif kurulumu: mesai saatleri').waitFor();
-  await d.getByRole('button',{name:'Cumartesi'}).click();await d.getByLabel('Başlangıç').fill('07:00');await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Mesai saatleri kaydedildi').waitFor();
+  await d.getByRole('button',{name:'Cumartesi'}).click();await d.getByRole('button',{name:'Pazar',exact:true}).click();await d.getByLabel('Başlangıç').fill('07:00');await d.getByLabel('Bitiş').fill('18:00');await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Mesai saatleri kaydedildi').waitFor();
   const g=s.kayit.mesai[0];if(!g||g.p_koop!=='k1'||JSON.stringify(g.p_gunler)!=='[1,2,3,4,5]'||g.p_bas!=='07:00'||g.p_bit!=='18:00')throw new Error(JSON.stringify(g));
   // kurulumdan sonra başlangıç rehberi önerilir (sırayla, üst üste değil)
   await p.waitForTimeout(600);if(await p.getByText('Kooperatif kurulumu: mesai saatleri').count())throw new Error('kurulum penceresi kapanmadı');

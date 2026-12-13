@@ -114,7 +114,7 @@ export function Panel() {
 
   const ust = <div className="hero-top"><div><div className="hero-gr">{h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'}</div><div className="hero-date">{cap(T.toLocaleDateString('tr-TR', { weekday: 'long' }))}, {fmtD(T)}</div></div>
     {finansGorur && <button className={'hero-fin' + (bal < 0 ? ' borc' : '')} onClick={() => nav('/finans')} aria-label={`Kooperatif cari bakiye: ${bal >= 0 ? 'alacak' : 'borç'} ₺${nf(Math.abs(bal), 2)}`}>
-      <span>Kooperatif</span><b className="num">₺{nf(Math.abs(bal))}</b><em>{bal >= 0 ? 'alacaklısınız' : 'borçlusunuz'}</em></button>}</div>;
+      <span>Kooperatif</span><b className="num">₺{nf(Math.abs(bal))}</b><em>{Math.abs(bal) < 0.005 ? 'hesap denk' : bal > 0 ? 'alacaklısınız' : 'borçlusunuz'}</em></button>}</div>;
   const onceki = veri.sut[isoD(addDays(T, -2))];
   const sutDeg = dun && onceki && onceki.total > 0 ? ((dun.total - onceki.total) / onceki.total) * 100 : null;
   const rakamlar = (
@@ -215,7 +215,8 @@ export function Panel() {
     hava: <HavaKarti />,
     rakamlar,
     sut: <GrafikKarusel slaytlar={[{ ad: 'Süt grafiği', icerik: sutKart }, { ad: 'Yem grafiği', icerik: yemKart }]} />,
-    karne: finansGorur ? (<Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
+    // Sürüm 4.02 (simülasyon): yeni işletmede hep sıfır olan karne ve hayvan kartları gösterilmez (ilk ekran kalabalıklaşmasın)
+    karne: finansGorur && [gecen.dev + gecen.acilis, gecen.sut, gecen.yem, gecen.kesinti, gecen.para, gecen.son].some((v) => Math.abs(v) >= 0.005) ? (<Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
         {satir('Önceki aydan devreden', gecen.dev + gecen.acilis)}
         {satir('Teslim edilen süt', gecen.sut, nf(gecen.sutKg) + ' kg')}
         {satir('Alınan yem', gecen.yem, nf(gecen.yemTorba) + ' torba')}
@@ -224,7 +225,7 @@ export function Panel() {
         {satir('Tahsilat ve ödemeler', gecen.para)}
         <div className="krow total"><span>{sonrakiAy} ayına devreden</span><b className="num" style={{ color: gecen.son >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{tlSigned(gecen.son)}</b></div>
       </Card>) : null,
-    dagilim: (
+    dagilim: aktif.length === 0 ? null : (
         <Card title="Hayvan dağılımı" icon={ChartPie}>
           <div className="pie-wrap">
             <div className="pie-box"><Donut etiket="Kategoriye göre aktif hayvan" dilimler={kats} onSec={(i) => nav('/hayvanlar?f=' + encodeURIComponent(kats[i].ad))} /><div className="pie-center"><div><b className="num">{aktif.length}</b><br /><span>aktif hayvan</span></div></div></div>
@@ -234,7 +235,7 @@ export function Panel() {
           </div>
         </Card>
     ),
-    inek: (
+    inek: uremeDilim.every((x) => !x.deger) ? null : (
         <Card title="İnek durumu" icon={Heart}>
           <div className="pie-wrap">
             <div className="pie-box"><Donut etiket="İnek ve düvelerin üreme durumu" dilimler={uremeDilim} onSec={(i) => nav('/hayvanlar?f=' + encodeURIComponent(uremeDilim[i].ad))} /><div className="pie-center"><div><b className="num">{uremeDilim.reduce((a, x) => a + x.deger, 0)}</b><br /><span>inek + düve</span></div></div></div>

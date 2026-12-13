@@ -33,7 +33,9 @@ export function TankKarti({ uyeler, tanklar, yonetici, bagliVar }: { uyeler: Koo
   const dolu = L.filter((x) => x.y >= 90).length;
   return (
     <Card title="Üyelerin tank doluluğu" icon={Gauge} className="koop-tank-kart" right={dolu > 0 ? <span className="badge b-warn">{dolu} tank dolmak üzere</span> : undefined}>
-      {!L.length ? <p className="muted" style={{ margin: 0 }}>{yonetici ? 'Henüz tank doluluğunu paylaşan üye yok.' : 'Size atanan üyelerden tank doluluğunu paylaşan yok.'} Agrovia'ya bağlı üye kendi uygulamasında <b>Ayarlar → Kooperatifim</b>'de "Tank doluluğumu kooperatif görsün" anahtarını açınca tankının doluluğu burada görünür. Üyenin izni olmadan görünmez.</p> : <>
+      {/* Sürüm 4.02 (simülasyon): boşken tek satır; açıklama "Nasıl açılır?" altında */}
+      {!L.length ? <details className="tank-bos"><summary className="muted">{yonetici ? 'Henüz tank doluluğunu paylaşan üye yok.' : 'Size atanan üyelerden tank doluluğunu paylaşan yok.'} <span className="linkbtn">Nasıl açılır?</span></summary>
+        <p className="muted">Agrovia'ya bağlı üye kendi uygulamasında <b>Ayarlar → Kooperatifim</b>'de "Tank doluluğumu kooperatif görsün" anahtarını açınca tankının doluluğu burada görünür. Üyenin izni olmadan görünmez.</p></details> : <>
         <ul className="tank-liste">{G.map(({ u, t, y }) => { const s = tankSeviye(y), eski = tankEski(t); return (
           <li key={u.id} className={`tank-${s}${eski ? ' eski' : ''}`}>
             <span className="ad"><b>{u.ad}</b><small>Üye {u.no}{u.koy ? ' • ' + u.koy : ''}</small></span>

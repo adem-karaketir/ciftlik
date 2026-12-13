@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom';
 import type { Kooperatif, KoopCalisan, KoopGecmis, KoopItiraz, KoopRol, KoopSut, KoopUye, KoopYem, KoopYemTur, UyeSatiri } from '../domain/kooperatif';
 import type { DepoKalem, UyeTank } from '../domain/koopPara';
 import type { ParaKaynak } from '../data/koopPara';
+import type { KoopSagim, SutToplama, Vardiya } from '../data/koopSagim';
 
 /** toplayiciId: undefined → dokunma, null → atamayı kaldır (Sürüm 3.91) */
 export type UyeGirdi = { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; toplayiciId?: string | null };
@@ -62,5 +63,18 @@ export interface Baglam {
   paraSurum: number;
   /** Bir para işleminden sonra depo özetini ve açık listeleri yeniler */
   paraYenile: () => void;
+  // ---- Sürüm 4.02: süt toplama düzeni ve sabah/akşam kaydı ----
+  /** Toplama düzeni (seçilmemişse "günde bir") */
+  toplama: SutToplama;
+  /** 45. dosya çalıştırılmış mı (deneme modunda hep açık) */
+  toplamaEki: boolean;
+  toplamaAyarla: (t: SutToplama) => Promise<string | null>;
+  /** Sabah/akşam kayıtları (son ~70 gün; toplayıcıda yalnız atanan üyeler) */
+  sagim: KoopSagim[];
+  /** Bir sağımın kayıtlarını yazar; günün toplamı da güncellenir. gerekce: bağlı üyenin kayıtlı sağımı değişiyorsa */
+  sagimKaydet: (tarih: string, vardiya: Vardiya, kg: Map<string, number>, gerekce?: string) => Promise<string | null>;
+  /** Sürüm 4.02 (simülasyon): "süt yok" işaretleri (anahtar uyeId|tarih|vardiya; 45. dosya) */
+  sutYok: Set<string>;
+  sutYokIsaretle: (uyeId: string, tarih: string, v: Vardiya | null, varMi: boolean) => Promise<string | null>;
 }
 export const useKoop = () => useOutletContext<Baglam>();

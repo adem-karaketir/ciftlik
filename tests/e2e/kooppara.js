@@ -123,6 +123,7 @@ const sayfa=async({bilgi,para=true})=>{const p=await b.newPage({viewport:{width:
     if(u.pathname==='/rest/v1/rpc/koop_calisanlar')return js([]);
     if(u.pathname.startsWith('/rest/v1/rpc/')){const fn=u.pathname.slice(13);kayit.cagri.push(fn);let g=null;try{g=r.request().postDataJSON()}catch{}(kayit.rpc[fn]=kayit.rpc[fn]||[]).push(g);
       if(!para&&EKSIK.includes(fn))return js({code:'PGRST202',message:`Could not find the function public.${fn}(p_koop) in the schema cache`},404);
+      if(fn==='koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
       if(fn==='koop_depo_ozet')return js([{yem_id:'a1',stok:40,kritik_stok:50,sayim_tarih:null,sayim_miktar:null,son_alis:bugun,son30_satis:30,hareket:5}]);
       if(fn==='koop_finans')return js({baslangic:gecenAy+'-01',baslangic_ayarli:true,cari:[{uye_id:'u1',tur:'yem',toplam:-780,adet:1,son:bugun}],sut:[{uye_id:'u1',ay:gecenAy,kg:1000},{uye_id:'u2',ay:gecenAy,kg:500}]});
       if(fn==='koop_uye_tanklari')return js(bilgi.rol==='personel'?[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]

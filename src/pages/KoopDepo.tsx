@@ -397,7 +397,8 @@ function KimSec({ id, deger, onChange, calisanlar }: { id: string; deger: string
 function GonderFormu({ yemler, uyeler, kalemler, bitti }: { yemler: KoopYem[]; uyeler: KoopUye[]; kalemler: Map<string, DepoKalem>; bitti: (m: string) => void }) {
   const { para, calisanlar } = useKoop();
   const [uyeId, setUyeId] = useState('');
-  const [yId, setYId] = useState(yemler[0]?.id ?? '');
+  // Sürüm 4.02 (simülasyon): birden çok yem varken ilk yem kendiliğinden seçilmez (yanlış yem gitmesin)
+  const [yId, setYId] = useState(yemler.length === 1 ? yemler[0].id : '');
   const y = yemler.find((x) => x.id === yId);
   const [miktar, setMiktar] = useState('');
   const [fiyat, setFiyat] = useState(y ? yaz(y.fiyat, 2) : '');
@@ -421,6 +422,7 @@ function GonderFormu({ yemler, uyeler, kalemler, bitti }: { yemler: KoopYem[]; u
   const gonder = async () => {
     const h: Record<string, string> = {};
     if (!uyeId) h.uye = 'Üyeyi seçin.';
+    if (!y) h.yem = 'Yemi seçin.';
     if (!(m > 0)) h.miktar = 'Miktarı yazın.';
     if (!(f > 0)) h.fiyat = 'Birim fiyatı yazın.';
     setHata(h); if (Object.keys(h).length || !y) return;
@@ -439,8 +441,9 @@ function GonderFormu({ yemler, uyeler, kalemler, bitti }: { yemler: KoopYem[]; u
           <option value="">Üye seçin</option>{uyeler.map((u) => <option key={u.id} value={u.id}>{u.no} – {u.ad}{u.koy ? ` (${u.koy})` : ''}</option>)}</select>
         {hata.uye && <span className="err" role="alert"><CircleAlert aria-hidden />{hata.uye}</span>}</div>
       <div className="field"><label htmlFor="g_yem">Yem</label>
-        <select id="g_yem" className="inp" value={yId} onChange={(e) => { setYId(e.target.value); const n = yemler.find((x) => x.id === e.target.value); if (n) setFiyat(yaz(n.fiyat, 2)); }}>
-          {yemler.map((x) => <option key={x.id} value={x.id}>{x.ad} – {tl(x.fiyat)} / {x.birim}</option>)}</select></div>
+        <select id="g_yem" className={'inp' + (hata.yem ? ' invalid' : '')} value={yId} onChange={(e) => { setYId(e.target.value); setHata({}); const n = yemler.find((x) => x.id === e.target.value); if (n) setFiyat(yaz(n.fiyat, 2)); }}>
+          {!y && <option value="">Yem seçin</option>}{yemler.map((x) => <option key={x.id} value={x.id}>{x.ad} – {tl(x.fiyat)} / {x.birim}</option>)}</select>
+        {hata.yem && <span className="err" role="alert"><CircleAlert aria-hidden />{hata.yem}</span>}</div>
       <SayiAlani etiket={`Kaç ${y?.birim ?? ''}`} birim={y?.birim} deger={miktar} onChange={(v) => { setMiktar(v); setHata({}); }} hata={hata.miktar} />
       {y && m > 0 && m > stok && <Note ton="warn" icon={Warehouse}>Depoda {mk(stok, y.birim)} görünüyor. Teslim edilince stok eksiye düşer.</Note>}
       <div className="field"><label htmlFor="g_kim">Kim götürecek</label>

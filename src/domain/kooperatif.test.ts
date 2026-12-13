@@ -35,6 +35,11 @@ describe('kooperatif', () => {
     expect(r.satirlar).toEqual([{ no: '201', ad: 'Ayşe Demir', telefon: '0533 000 00 00', koy: 'Akçaşehir' }, { no: '202', ad: 'Ali Öztürk', telefon: undefined, koy: undefined }]);
     expect(r.hatali).toEqual([]);
   });
+  it('başlıksız listede telefon sütunu yoksa üçüncü sütun köydür (simülasyonda bulundu)', () => {
+    const r = uyeListesiAyristir('101\tAhmet Yılmaz\tYeşilova\n102\tMehmet Kaya\tKarapınar\t0532 111 22 33\n103\tAli Can\t05321112233');
+    expect(r.satirlar).toEqual([{ no: '101', ad: 'Ahmet Yılmaz', telefon: undefined, koy: 'Yeşilova' },
+      { no: '102', ad: 'Mehmet Kaya', telefon: '0532 111 22 33', koy: 'Karapınar' }, { no: '103', ad: 'Ali Can', telefon: '05321112233', koy: undefined }]);
+  });
 });
 
 describe('aylık hesap', () => {

@@ -82,6 +82,7 @@ const sayfa=async({koop,yol='/',platform=false,koopTablo=true})=>{const p=await 
     if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return js(platform);
     if(u.pathname==='/rest/v1/rpc/platform_kooperatifler')return js([{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',aktif:true,olusturma:new Date().toISOString(),yonetici_eposta:'mudur@koop.test',giris_yapti:false,uye:2,bagli:0,son_alim:null}]);
     if(u.pathname==='/rest/v1/rpc/platform_kooperatif_kaydet'){kayit.rpc.push(r.request().postDataJSON());return js('k2')}
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));

@@ -77,7 +77,10 @@ export function Sut() {
           </div>
           <div className="tank-vis" aria-hidden><span style={{ height: doluluk + '%' }} /><b className="num">%{nf(doluluk)}</b></div>
         </div>
-        {veri.tank.litre < -5 && <Note ton="warn" icon={CircleAlert}>Hesaplanan tank eksiye düştü ({nf(veri.tank.litre)} L). Eksik süt girişi olabilir; tankı sayarak düzeltin.</Note>}
+        {/* Sürüm 4.02 (simülasyon): kendi sütünü hiç girmeyen (yalnız kooperatifin ölçtüğü) çiftçiye "eksiye düştü" uyarısı verilmez */}
+        {veri.tank.litre < -5 && (Object.values(veri.sut).some((x) => (x?.total ?? 0) > 0)
+          ? <Note ton="warn" icon={CircleAlert}>Hesaplanan tank eksiye düştü ({nf(veri.tank.litre)} L). Eksik süt girişi olabilir; tankı sayarak düzeltin.</Note>
+          : <small className="muted">Kendi sağım sütünüzü girmediğiniz için tank hesaplanamıyor. Kooperatifin ölçtüğü süt yine karnenize yazılır.</small>)}
         <div className="grid2" style={{ marginTop: 12 }}>
           <button className="btn primary" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button>
           <button className="btn earth" onClick={() => setTeslimAcik(true)} disabled={tankL <= 0 && !veri.teslimatlar.length}><Truck aria-hidden />Teslim et</button>

@@ -123,7 +123,8 @@ export interface UyeSatiri { no: string; ad: string; telefon?: string; koy?: str
 const norm = (s: string) => s.toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9]/g, '');
 /**
  * Excel'den kopyalanan (sekmeyle ayrılmış) veya CSV (; ya da ,) metni üye satırlarına çevirir.
- * İlk satır başlıksa (Üye no / Ad soyad / Telefon / Köy) sütunlar ona göre bulunur; değilse sıra: no, ad, telefon, köy.
+ * İlk satır başlıksa (Üye no / Ad soyad / Telefon / Köy) sütunlar ona göre bulunur; değilse sıra: no, ad, sonra telefon ve köy
+ * (hangisinin telefon olduğu değerinden anlaşılır; telefon sütunu hiç olmayabilir).
  * Dönüş: geçerli satırlar ve okunamayan satır numaraları.
  */
 export function uyeListesiAyristir(metin: string): { satirlar: UyeSatiri[]; hatali: number[] } {
@@ -143,7 +144,14 @@ export function uyeListesiAyristir(metin: string): { satirlar: UyeSatiri[]; hata
     const h = bol(x), al = (k: number) => (k >= 0 ? (h[k] ?? '').trim() : '');
     const no = al(sira.no), ad = al(sira.ad);
     if (!no || ad.length < 2 || no.length > 20 || ad.length > 80) { hatali.push(i + (baslikVar ? 2 : 1)); return; }
-    satirlar.push({ no, ad, telefon: al(sira.telefon) || undefined, koy: al(sira.koy) || undefined });
+    let telefon = al(sira.telefon), koy = al(sira.koy);
+    // Başlıksız listede telefon sütunu atlanmış olabilir (no, ad, köy): rakam olmayan değer köydür, telefon gibi olan telefondur
+    if (!baslikVar) {
+      const kalan = h.slice(2).map((y) => y.trim()).filter(Boolean);
+      const telMi = (y: string) => (y.match(/\d/g) ?? []).length >= 7 && /^[\d\s()+\-./]+$/.test(y);
+      telefon = kalan.find(telMi) ?? ''; koy = kalan.find((y) => !telMi(y)) ?? '';
+    }
+    satirlar.push({ no, ad, telefon: telefon || undefined, koy: koy || undefined });
   });
   return { satirlar, hatali };
 }

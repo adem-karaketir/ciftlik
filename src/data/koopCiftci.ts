@@ -11,6 +11,7 @@ import { demoAyriSut, demoAyriSutYaz, demoGecmisi, demoItirazEkle, demoItirazlar
 import { demoTankPaylas, demoTankPaylasiyor } from './koopParaDemo';
 import { ciftciTankPaylasRpc } from './koopPara';
 import { gecmisCevir, itirazCevir, yemCevir } from './koopKaynak';
+import { sagimGetir, type KoopSagim } from './koopSagim';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?.code) || /could not find the function|does not exist/i.test(e?.message ?? '');
@@ -85,6 +86,16 @@ export async function koopGelenSut(farmId: string, demo: boolean, gun = 45): Pro
   if (r.error) throw r.error;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (r.data ?? []).map((x: any) => ({ tarih: x.tarih, kg: Number(x.kg), fiyat: x.fiyat == null ? undefined : Number(x.fiyat), uyeId: x.uye_id ?? undefined }));
+}
+
+/** Sürüm 4.02 (simülasyon): kooperatifin sabah/akşam ayrı ölçümleri (45. dosya); dosya yoksa veya ayrı toplanmıyorsa boş */
+export async function koopGelenSagim(farmId: string, demo: boolean, gun = 45): Promise<KoopSagim[]> {
+  const bas = isoD(addDays(today(), -gun));
+  if (demo || !supabase) return demoBagli ? (await sagimGetir(DEMO_KOOP.id, bas, true)).filter((s) => s.uyeId === 'u1') : [];
+  const r = await supabase.rpc('ciftci_kooperatif_sagim', { p_farm: farmId, p_bas: bas });
+  if (r.error) { if (ekYok(r.error)) return []; throw r.error; }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (r.data ?? []).map((x: any) => ({ uyeId: String(x.uye_id), tarih: String(x.tarih), vardiya: x.vardiya === 'aksam' ? 'aksam' as const : 'sabah' as const, kg: Number(x.kg) }));
 }
 
 /** Kooperatifin bu çiftlik için girdiği kayıtların geçmişi (Sürüm 3.79); SQL eki yoksa null */

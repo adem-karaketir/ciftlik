@@ -23,6 +23,7 @@ const sayfa=async({yol,yonetici=true,ek=true,oturum=true,duyurularim=[],gen=390}
     if(u.pathname==='/rest/v1/rpc/platform_isletmeler')return js([]);
     if(u.pathname==='/rest/v1/rpc/duyurularim')return js(duyurularim);
     if(u.pathname==='/rest/v1/rpc/duyuru_okundu_isaretle'){y.okundu=r.request().postDataJSON();return js(null)}
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript(([U,o])=>{if(o)localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));

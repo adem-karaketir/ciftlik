@@ -93,6 +93,7 @@ const koopSayfa=async({ek=true}={})=>{const U={id:'00000000-0000-4000-8000-00000
     if(u.pathname==='/rest/v1/rpc/koop_sut_kaydet'){if(!ek)return js({code:'PGRST202',message:'Could not find the function'},404);kayit.rpc.push(r.request().postDataJSON());return js(1)}
     if(u.pathname==='/rest/v1/rpc/koop_itiraz_cevapla'){kayit.cevap.push(r.request().postDataJSON());return js(null)}
     if(u.pathname==='/rest/v1/kooperatif_fiyatlari')return js([]);
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
@@ -135,6 +136,7 @@ const ciftciSayfa=async({rol='sahip',ek=true}={})=>{const U={id:'00000000-0000-4
     if(u.pathname==='/rest/v1/rpc/ciftci_itirazlarim')return ek?js([]):yok();
     if(u.pathname==='/rest/v1/rpc/ciftci_itiraz_et'){kayit.itiraz.push(r.request().postDataJSON());return js('i9')}
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol,farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));

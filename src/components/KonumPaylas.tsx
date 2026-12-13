@@ -29,10 +29,11 @@ export function KonumPaylas({ koopId, koopAd }: { koopId: string; koopAd: string
   useEffect(() => { yenile(); }, [yenile]);
   // mesai başlangıç/bitişini yakalamak için dakikada bir
   useEffect(() => { const t = setInterval(() => setSimdi(new Date()), 30_000); return () => clearInterval(t); }, []);
-  // ilk kez: aydınlatma ve onay penceresi (oturumda bir kez kendiliğinden açılır)
+  // ilk kez: aydınlatma ve onay penceresi. Sürüm 4.02 (simülasyon): uygulama her açıldığında değil, günde en çok bir kez kendiliğinden açılır
   useEffect(() => {
     if (!ben || !ben.toplayici || !ben.mesai || ben.onay) return;
-    try { if (sessionStorage.getItem(SORULDU) === '1') return; sessionStorage.setItem(SORULDU, '1'); } catch { /* yok say */ }
+    const gun = new Date().toDateString();
+    try { if (localStorage.getItem(SORULDU) === gun) return; localStorage.setItem(SORULDU, gun); } catch { /* yok say */ }
     setAc(true);
   }, [ben]);
 

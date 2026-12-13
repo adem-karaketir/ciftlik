@@ -102,7 +102,7 @@ await t('Deneme (önizleme): Toplamaya başla → Süt alımı rota sırasıyla,
   await p.waitForTimeout(300);if(!/Sıradaki/.test(await R.nth(1).innerText()))throw new Error('sıradaki ilerlemedi');
   await p.locator('.rota-sut-cubuk').getByText('1/2').waitFor();
   await p.locator('.rota-sut-cubuk').getByRole('button',{name:'Bitir'}).click();await p.getByText('Yeşilova yayla: toplama bitti').waitFor();
-  await p.locator('.rota-sut-cubuk').getByRole('button',{name:'Yeniden başla'}).waitFor();
+  await p.locator('.rota-sut-cubuk').getByRole('button',{name:'Toplamaya devam'}).waitFor();
   if(S)await p.screenshot({path:S+'/rota-sut.png',fullPage:true})});
 await t('Deneme (önizleme): "Rotasız üyeler" ve "Bütün üyeler" seçimi; Özet\'te rota "Bitti" görünür',async()=>{
   await p.getByLabel('Rota').selectOption('-');await p.waitForTimeout(200);const n=await p.locator('.koop-tablo tbody tr').count();if(n!==0)throw new Error('rotasız '+n);
@@ -140,6 +140,7 @@ const sayfa=async({bilgi,ek=true,uyeler=UYELER})=>{
     if(u.pathname==='/rest/v1/rpc/koop_sefer'){const g=r.request().postDataJSON();kayit.sefer.push(g);const S2=kayit.rotalar.seferler;const v=S2.find((z)=>z.rota_id===g.p_rota&&z.tarih===bugun);
       if(v)v.bitis=g.p_basla?null:new Date().toISOString();else S2.push({rota_id:g.p_rota,calisan_id:'c1',tarih:bugun,basla:new Date().toISOString(),bitis:g.p_basla?null:new Date().toISOString()});return js(null)}
     if(u.pathname==='/rest/v1/farm_members')return js(tek?null:[]);
+    if(u.pathname==='/rest/v1/rpc/koop_sut_toplama')return js('gunluk'); // 4.02: düzen seçilmiş
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));

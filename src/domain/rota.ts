@@ -34,10 +34,12 @@ export function rotaGunuMu(r: Pick<Rota, 'siklik' | 'gunler' | 'baslangic' | 'ak
   return false;
 }
 
+/** Sürüm 4.02: kooperatif sabah ve akşam topluyorsa "Gün içinde" rotası iki sağımda da gidilir */
+export const vakitAdi = (v: RotaVakit, ikiSagim?: boolean) => (v === 'gun' && ikiSagim ? 'Sabah ve akşam' : VAKIT_AD[v]);
 /** "Sabah • Her gün" / "Gün içinde • 2 günde bir" / "Akşam • Pzt, Çar, Cum" */
-export function rotaPlanMetni(r: Pick<Rota, 'vakit' | 'siklik' | 'gunler'>): string {
+export function rotaPlanMetni(r: Pick<Rota, 'vakit' | 'siklik' | 'gunler'>, ikiSagim?: boolean): string {
   const s = r.siklik === 'gunler' ? (r.gunler.length === 7 ? 'Her gün' : [...r.gunler].sort((a, b) => a - b).map((g) => GUN_KISA[g - 1]).join(', ')) : SIKLIK_AD[r.siklik];
-  return `${VAKIT_AD[r.vakit]} • ${s}`;
+  return `${vakitAdi(r.vakit, ikiSagim)} • ${s}`;
 }
 
 /** Durakların sırayla düz çizgi mesafesi (km); noktası olmayan durak atlanır */
@@ -49,10 +51,12 @@ export function planliKm(noktalar: ({ lat: number; lng: number } | undefined)[])
 }
 
 /** Bir gün için rota durumu: uğranan durak (sütü girilen üye), kg, oran, sıradaki durak */
-export function rotaIlerleme(r: Pick<Rota, 'duraklar'>, sutGun: Map<string, number>) {
-  const ugranan = r.duraklar.filter((id) => (sutGun.get(id) ?? 0) > 0);
-  const kg = ugranan.reduce((a, id) => a + (sutGun.get(id) ?? 0), 0);
-  const siradaki = r.duraklar.find((id) => !((sutGun.get(id) ?? 0) > 0));
+/** Sürüm 4.02: "süt yok" işaretlenen üye de uğranmış sayılır (rota sıradakine geçer), kiloya katılmaz */
+export function rotaIlerleme(r: Pick<Rota, 'duraklar'>, sutGun: Map<string, number>, yok?: Set<string>) {
+  const girildi = (id: string) => (sutGun.get(id) ?? 0) > 0;
+  const ugranan = r.duraklar.filter((id) => girildi(id) || !!yok?.has(id));
+  const kg = r.duraklar.reduce((a, id) => a + (girildi(id) ? sutGun.get(id)! : 0), 0);
+  const siradaki = r.duraklar.find((id) => !girildi(id) && !yok?.has(id));
   return { ugranan: ugranan.length, toplam: r.duraklar.length, kg, oran: r.duraklar.length ? ugranan.length / r.duraklar.length : 0, siradaki };
 }
 
