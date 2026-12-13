@@ -1894,3 +1894,11 @@ button.ha-satir:hover{background:var(--surface-2)}
 .tank-liste li.tank-dolu .deger b{color:var(--danger)}
 @media (min-width:720px){.tank-liste li{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 120px;grid-template-areas:"ad cubuk deger" "zaman zaman zaman";align-items:center}}
 @media (max-width:719px){.koop-alt-sekme a{font-size:13px;padding:8px 6px}}
+
+/* Sürüm 3.95: kooperatifin belirlediği fiyatlar (fiyat listesinde kilitli, borsa gibi) */
+.koop-rozet{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.koop-rozet svg{width:13px;height:13px}
+.fiyat-deg{font-weight:800;white-space:nowrap}
+.fiyat-deg.up{color:var(--ok)} .fiyat-deg.down{color:var(--danger)}
+.koop-fiyat-not{display:flex;gap:6px;align-items:flex-start}
+.koop-fiyat-not svg{width:14px;height:14px;flex:none;margin-top:2px;color:var(--primary)}

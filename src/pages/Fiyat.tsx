@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fiyatBolgesi } from '../domain/bolge';
-import { Check, CircleAlert, Plus, Tag } from 'lucide-react';
+import { Check, CircleAlert, Lock, Plus, Tag } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { FIYAT_KALEMLERI, fiyatOzet } from '../domain/fiyat';
@@ -12,6 +12,9 @@ import { Card, Note } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
 import type { FiyatKod } from '../domain/types';
+import { useFiyatKilidi } from '../data/fiyatKilidi';
+import { sutAyBilgisi } from '../domain/fiyatKilidi';
+import { KoopYemFiyatlari } from '../components/Kooperatifim';
 
 /** Fiyat listesi: süt, yemler ve dana bıçak fiyatlarının güncel değeri ve geçmişi */
 export function Fiyat() {
@@ -20,10 +23,12 @@ export function Fiyat() {
   const yonetici = veri.isletme.rol !== 'personel';
   const [form, setForm] = useState<FiyatKod | '' | null>(null);
   const T = today();
+  // Sürüm 3.95: kooperatife bağlıysa süt ve yem fiyatını kooperatif belirler; bu kalemler yalnız gösterilir (borsa gibi)
+  const { koop, kilitli } = useFiyatKilidi();
 
   useEffect(() => {
     const k = sp.get('ekle');
-    if (k !== null) { if (yonetici) setForm((FIYAT_KALEMLERI.some((x) => x.kod === k) ? k : '') as FiyatKod | ''); setSp({}, { replace: true }); }
+    if (k !== null) { if (yonetici) setForm((FIYAT_KALEMLERI.some((x) => x.kod === k) && !kilitli.has(k as FiyatKod) ? k : '') as FiyatKod | ''); setSp({}, { replace: true }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
 
@@ -47,15 +52,24 @@ export function Fiyat() {
     <>
       <SayfaBanner foto="fiyat" baslik="Fiyat listesi" alt="Süt, yem ve dana bıçak fiyatları">
         {yonetici && <button className="btn primary sm" onClick={() => setForm('')}><Plus aria-hidden />Fiyat gir</button>}</SayfaBanner>
+      {koop && kilitli.size > 0 && <Note icon={Lock}><b>{[...FIYAT_KALEMLERI].filter((k) => kilitli.has(k.kod)).map((k) => k.ad.toLocaleLowerCase('tr-TR')).join(', ').replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} fiyatını {koop} belirler.</b> Kooperatif fiyatı değiştirince burada kendiliğinden güncellenir; bu kalemleri siz değiştiremezsiniz.</Note>}
+      {koop && kilitli.size > 0 && <KoopYemFiyatlari yalnizDiger />}
       <div className="fiyat-izgara">
         {FIYAT_KALEMLERI.map((k) => {
           const o = fiyatOzet(veri.fiyatlar[k.kod], T);
           const gecmis = [...veri.fiyatlar[k.kod]].filter((e) => e.d <= T).reverse().slice(0, 5);
+          const kilit = kilitli.has(k.kod);
+          const iyi = o && (k.satis ? o.degisim > 0 : o.degisim < 0);
+          const ay = kilit && k.kod === 'sut' ? sutAyBilgisi(veri.fiyatlar.sut, T) : null;
           return (
-            <Card key={k.kod} title={k.ad} icon={Tag} right={yonetici ? <button className="linkbtn" onClick={() => setForm(k.kod)}>Yeni fiyat</button> : undefined}>
+            <Card key={k.kod} title={k.ad} icon={Tag} className={kilit ? 'fiyat-koop' : undefined}
+              right={kilit ? <span className="koop-rozet" title={`Bu fiyatı ${koop} belirler`}><Lock aria-hidden />Kooperatif</span>
+                : yonetici ? <button className="linkbtn" onClick={() => setForm(k.kod)}>Yeni fiyat</button> : undefined}>
               {o ? <>
                 <div className="tank-buyuk num">₺{nf(o.fiyat, 2)} <small className="muted" style={{ fontSize: 16 }}>{k.birim}{k.torbaKg ? ` • ${k.torbaKg} kg torba` : ''}</small></div>
-                <div className="muted">{fmtD(o.tarih)} tarihinden beri{o.degisim ? <> • öncekine göre <b className="num">{o.degisim > 0 ? '+' : '−'}%{nf(Math.abs(o.degisim), 1)}</b></> : ''}</div>
+                <div className="muted">{ay ? <>{ay.ay} fiyatı{ay.bekleyen ? ` • ${ay.bekleyen} fiyatı henüz açıklanmadı` : ''}</> : <>{fmtD(o.tarih)} tarihinden beri</>}
+                  {o.degisim !== 0 && <> • öncekine göre <b className={`num fiyat-deg ${iyi ? 'up' : 'down'}`}>{o.degisim > 0 ? '▲' : '▼'} %{nf(Math.abs(o.degisim), 1)}</b></>}</div>
+                {kilit && <div className="muted">{gecmis[0]?.koop && gecmis[0].not ? gecmis[0].not : `Fiyatı ${koop} belirler`}</div>}
                 {k.kaynak && <div className="muted">{k.kaynak}</div>}
                 {k.kod === 'dana' && <>
                   <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}>Kombina ve kesimhane bıçak (karkas) fiyatıdır; peşin, %2 fire hariç. Canlı hayvan kg fiyatı değildir. UKON'un haftalık tablosundan her gün kendiliğinden kontrol edilir.</p>
@@ -66,7 +80,7 @@ export function Fiyat() {
                 {gecmis.length > 1 && <div className="glist" style={{ marginTop: 8 }}>
                   {gecmis.map((e) => (
                     <div key={e.d.getTime()} className="grow statik"><span className="g1"><b className="num">{fmtDs(e.d)}</b><small>{e.d.getFullYear()}</small></span>
-                      <span className="g2"><small>{e.not ?? ''}</small></span><span className="g3 num" style={{ color: 'inherit' }}>₺{nf(e.p, 2)}</span><span /></div>
+                      <span className="g2"><small>{e.koop && e.not?.includes(' – ') ? e.not.slice(e.not.indexOf(' – ') + 3) : e.not ?? ''}</small></span><span className="g3 num" style={{ color: 'inherit' }}>₺{nf(e.p, 2)}</span><span /></div>
                   ))}
                 </div>}
               </> : <span className="muted">Henüz fiyat girilmedi.</span>}
@@ -74,15 +88,17 @@ export function Fiyat() {
           );
         })}
       </div>
-      {form !== null && <FiyatFormu kod0={form || undefined} kapat={() => setForm(null)} />}
+      {form !== null && <FiyatFormu kod0={form || undefined} kilitli={kilitli} kapat={() => setForm(null)} />}
     </>
   );
 }
 
-export function FiyatFormu({ kod0, kapat }: { kod0?: FiyatKod; kapat: () => void }) {
+export function FiyatFormu({ kod0, kapat, kilitli }: { kod0?: FiyatKod; kapat: () => void; kilitli?: ReadonlySet<FiyatKod> }) {
   const { veri, yaz: w } = useVeri();
   const { toast } = useApp();
-  const [kod, setKod] = useState<FiyatKod>(kod0 ?? 'sut');
+  // Kooperatifin belirlediği kalemler listede yok (Sürüm 3.95)
+  const kalemler = FIYAT_KALEMLERI.filter((x) => !kilitli?.has(x.kod));
+  const [kod, setKod] = useState<FiyatKod>(kod0 && kalemler.some((x) => x.kod === kod0) ? kod0 : kalemler[0]?.kod ?? 'sut');
   const kalem = FIYAT_KALEMLERI.find((k) => k.kod === kod)!;
   const [tarih, setTarih] = useState(today());
   const [fiyat, setFiyat] = useState('');
@@ -109,7 +125,7 @@ export function FiyatFormu({ kod0, kapat }: { kod0?: FiyatKod; kapat: () => void
       <div className="form">
         <Alan etiket="Ürün" id="fiyat-urun">
           <select id="fiyat-urun" className="inp" value={kod} onChange={(e) => { setKod(e.target.value as FiyatKod); setHata(''); }}>
-            {FIYAT_KALEMLERI.map((x) => <option key={x.kod} value={x.kod}>{x.ad} ({x.birim})</option>)}
+            {kalemler.map((x) => <option key={x.kod} value={x.kod}>{x.ad} ({x.birim})</option>)}
           </select>
         </Alan>
         {o && <div className="ozet num"><div><span>Şu anki fiyat ({fmtDs(o.tarih)})</span><b>₺{nf(o.fiyat, 2)}</b></div></div>}

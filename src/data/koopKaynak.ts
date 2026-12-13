@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
 import { DEMO_KOOP, type ItirazSebep, type Kooperatif, type KoopCalisan, type KoopGecmis, type KoopItiraz, type KoopRol, type KoopSut, type KoopUye, type KoopYem, type UyeSatiri } from '../domain/kooperatif';
 import { demoSutFiyatlari } from './koopParaDemo';
+import { KOOP_DEMO_OLAY } from './koopDemo';
 import type { Oturum } from '../state/AppContext';
 
 export const KOOP_EK = 'Kooperatif eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261231000001_kooperatif.sql dosyasını çalıştırın.';
@@ -112,6 +113,8 @@ export async function koopFiyatKaydet(koopId: string, ay: string, fiyat: number 
   if (yerel || !supabase) {
     const f = yerelFiyat(koopId); if (fiyat) f[ay] = fiyat; else delete f[ay];
     try { localStorage.setItem(yerelAnahtar(koopId), JSON.stringify(f)); } catch { /* yok say */ }
+    // Sürüm 3.95: deneme modunda bağlı çiftliğin fiyat listesi de güncellensin
+    try { window.dispatchEvent(new Event(KOOP_DEMO_OLAY)); } catch { /* yok say */ }
     return;
   }
   const q = fiyat ? supabase.from('kooperatif_fiyatlari').upsert({ kooperatif_id: koopId, ay: ay + '-01', fiyat }, { onConflict: 'kooperatif_id,ay' })

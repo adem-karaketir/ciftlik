@@ -17,6 +17,7 @@ import { AbonelikSeridi } from '../pages/Abonelik';
 import { Avatar } from '../components/Avatar';
 import { DuyuruSeridi } from '../components/DuyuruSeridi';
 import { OrnekSeridi } from '../components/OrnekSeridi';
+import { DemoKoopFiyatEsitle } from '../data/fiyatKilidi';
 
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
@@ -120,6 +121,7 @@ export function AppShell() {
       <YardimPaneli open={yardim} kapat={() => setYardim(false)} yol={loc.pathname} />
       <Rehber />
       <ToastHost />
+      {veri.kaynak !== 'supabase' && <DemoKoopFiyatEsitle />}
     </div>
   );
 }

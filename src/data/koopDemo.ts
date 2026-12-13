@@ -90,7 +90,7 @@ export function demoYemKaydet(y: Omit<KoopYem, 'id' | 'guncelleme' | 'onceki' | 
 }
 export function demoYemSil(id: string) { yemYaz(demoYemListesi().filter((x) => x.id !== id)); }
 /** Başka penceredeki değişiklik (storage olayı) bu pencerede de duyurulur */
-if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === YEM_ANAHTAR) haber(); });
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === YEM_ANAHTAR || e.key?.startsWith('agrovia_koop_fiyat_')) haber(); }); // süt ay fiyatı: Sürüm 3.95
 
 /**
  * Sürüm 3.91: örnek kooperatifin çalışanları ve üye ataması (uyeId → çalışan id). Bu tarayıcıda saklanır.

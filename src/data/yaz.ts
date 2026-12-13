@@ -842,6 +842,11 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     },
 
     /* ---------- Fiyat listesi ---------- */
+    /** Deneme modu: kooperatifin fiyatlarını fiyat listesine uygular (Supabase'te bunu veritabanı yapar; Sürüm 3.95) */
+    demoFiyatlariAyarla(fn: (f: Veri['fiyatlar']) => Veri['fiyatlar']): void {
+      if (sb) return;
+      setVeri((v) => { const n = fn(v.fiyatlar); return n === v.fiyatlar ? v : { ...v, fiyatlar: n }; });
+    },
     async fiyatGir(f: FiyatGirdi): Promise<string | null> {
       if (!sb) { setVeri((v) => fiyatEkleDemo(v, f)); return null; }
       const torba = f.kod === 'sutyem' || f.kod === 'besiyem' || f.kod === 'buzyem'

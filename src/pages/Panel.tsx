@@ -11,6 +11,8 @@ import type { SutGun } from '../domain/types';
 import { addDays, ayAd, cap, fmtD, fmtDs, isoD, nf, today, tlSigned } from '../lib/format';
 import { bakiye, koopAy } from '../domain/koop';
 import { FIYAT_KALEMLERI, fiyatOzet } from '../domain/fiyat';
+import { useFiyatKilidi } from '../data/fiyatKilidi';
+import { AY_ADI } from '../domain/fiyatKilidi';
 import { KoopYemFiyatlari } from '../components/Kooperatifim';
 import { kategori, uremeBilgi } from '../domain/hayvan';
 import { Card, Segmented } from '../components/ui';
@@ -89,6 +91,7 @@ export function Panel() {
   const [yDonem, setYDonem] = useState<YemDonem>(() => store.get('yemDonem', 'Aylık'));
   const [yGizli, setYGizli] = useState<Record<string, boolean>>({});
   const { veri } = useVeri();
+  const { kilitli } = useFiyatKilidi(); // Sürüm 3.95: kooperatifin belirlediği fiyatlar şeritte 'Kooperatif' diye işaretlenir
   // Örnek işletmede stok hareketi yok: yem alımları kooperatif carisinden alınır
   const alimL = useMemo(() => (veri.kaynak === 'demo' ? koopAlimlari(veri.koop) : alimlar(veri.yemHareket, veri.yemler)), [veri.kaynak, veri.koop, veri.yemHareket, veri.yemler]);
   const ys = useMemo(() => yemAlimSerisi(alimL, yDonem, today()), [alimL, yDonem]);
@@ -127,7 +130,8 @@ export function Panel() {
                 <span className="tick-p num">₺{nf(o.fiyat, 2)}</span>
                 <span className="tick-u">{k.birim}{k.torbaKg ? ` • ${k.torbaKg} kg` : ''}</span>
                 <span className={`tick-c num ${o.degisim === 0 ? '' : iyi ? 'up' : 'down'}`}>{o.degisim > 0 ? '▲' : o.degisim < 0 ? '▼' : '■'} %{nf(Math.abs(o.degisim), 1)}</span>
-                {k.kaynak && <span className="tick-s">{k.kaynak} • {fmtDs(o.tarih)}</span>}
+                {k.kaynak ? <span className="tick-s">{k.kaynak} • {fmtDs(o.tarih)}</span>
+                  : kilitli.has(k.kod) && <span className="tick-s">Kooperatif • {k.kod === 'sut' ? AY_ADI[o.tarih.getMonth()] : fmtDs(o.tarih)}</span>}
               </button>
             );
           })}

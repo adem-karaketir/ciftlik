@@ -15,6 +15,7 @@ import { GRUPLAR, grupTuketimi, hareketListesi, minStokDurumu, rasyonOzeti, SAYI
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { GorunumSecici } from '../components/GorunumSecici';
 import { fiyatTarihte } from '../domain/fiyat';
+import { useFiyatKilidi } from '../data/fiyatKilidi';
 import { addDays, fmtD, fmtDs, nf, tl, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
@@ -442,6 +443,9 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
   const [fiyat, setFiyat] = useState(() => fiyatOneri(y));
   const [tedarikci, setTedarikci] = useState<'Kooperatif' | 'Diğer'>(y?.fiyatKod ? 'Kooperatif' : 'Diğer');
   const [listeyeYaz, setListeyeYaz] = useState(true);
+  // Sürüm 3.95: liste fiyatını kooperatif belirliyorsa alım fiyatı listeye yazılmaz (alım yine kendi fiyatıyla kaydedilir)
+  const { kilitli } = useFiyatKilidi();
+  const listeKilitli = !!y?.fiyatKod && kilitli.has(y.fiyatKod);
   const [not, setNot] = useState('');
   const [bayi, setBayi] = useState('');
   const [fis, setFis] = useState('');
@@ -458,6 +462,7 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
   const kg = birim === 'torba' && y?.torbaKg ? m * y.torbaKg : birim === 'balya' && y?.balyaKg ? m * y.balyaKg : m;
   const tutar = !Number.isNaN(m) && !Number.isNaN(f) ? m * f : 0;
   const fiyatFarkli = birim === 'torba' && !!y?.fiyatKod && !Number.isNaN(f) && f > 0 && f !== listeFiyat;
+  const listeyeYazilir = fiyatFarkli && !listeKilitli;
 
   const kaydet = async () => {
     const h: Record<string, string> = {};
@@ -475,7 +480,7 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
     const e = await w.yemAlim({ feedId, tarih, kg, torba: birim === 'torba' ? m : undefined, torbaFiyat: birim === 'torba' && f > 0 ? f : undefined,
       kgFiyat: birim === 'kg' && f > 0 ? f : birim === 'balya' && f > 0 && y.balyaKg ? f / y.balyaKg : undefined,
       tedarikci: tedarikci === 'Diğer' && bayi.trim() ? bayi.trim().replace(/\s+/g, ' ') : tedarikci,
-      not: [fis.trim() ? `Fiş/fatura no: ${fis.trim()}` : '', birim === 'balya' ? `${nf(m)} balya` : '', not.trim()].filter(Boolean).join(' • '), fiyatListesine: fiyatFarkli && listeyeYaz });
+      not: [fis.trim() ? `Fiş/fatura no: ${fis.trim()}` : '', birim === 'balya' ? `${nf(m)} balya` : '', not.trim()].filter(Boolean).join(' • '), fiyatListesine: listeyeYazilir && listeyeYaz });
     setK(false);
     if (e) { setHatalar({ genel: e }); return; }
     toast(`${y.ad}: +${kgS(kg)} kg stoğa eklendi${tedarikci === 'Kooperatif' && veri.isletme.rol !== 'personel' ? `, cariye −${tl(tutar, 0)}` : ''}`);
@@ -507,7 +512,8 @@ function AlimFormu({ feedId0, kapat }: { feedId0: string; kapat: () => void }) {
           {oneriler.length > 0 && <div className="cipler" aria-label="Önceki tedarikçiler">{oneriler.map((o) => <button key={o} type="button" className={`cip ${bayi === o ? 'on' : ''}`} onClick={() => setBayi(o)}>{o}</button>)}</div>}
         </>}
         <MetinAlani etiket="Fiş / fatura no (isteğe bağlı)" deger={fis} onChange={setFis} yerTutucu="Ör. A-1042" />
-        {fiyatFarkli && <Anahtar etiket="Fiyat listesini bu fiyatla güncelle" alt={`${y!.ad} torba fiyatı ${fmtDs(tarih)} itibarıyla ₺${nf(f, 0)} olur`} acik={listeyeYaz} onChange={setListeyeYaz} />}
+        {fiyatFarkli && listeKilitli && <small className="muted">Liste fiyatını kooperatifiniz belirler; bu alım yazdığınız fiyatla kaydedilir.</small>}
+        {listeyeYazilir && <Anahtar etiket="Fiyat listesini bu fiyatla güncelle" alt={`${y!.ad} torba fiyatı ${fmtDs(tarih)} itibarıyla ₺${nf(f, 0)} olur`} acik={listeyeYaz} onChange={setListeyeYaz} />}
         <div className="ozet num" aria-live="polite">
           <div><span>Stoğa girecek</span><b>{Number.isNaN(kg) ? '—' : `${kgS(kg)} kg`}</b></div>
           {tutar > 0 && <div><span>Tutar</span><b>{tl(tutar, 2)}</b></div>}
