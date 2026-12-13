@@ -65,7 +65,7 @@ do $$ begin
   begin perform public.koop_mesai_kaydet(pg_temp.k('a'), '{}', '06:00', '18:00'); raise exception 'T1 gün yok kabul edildi'; exception when raise_exception then null; end;
   begin perform public.koop_mesai_kaydet(pg_temp.k('a'), '{8}', '06:00', '18:00'); raise exception 'T1 geçersiz gün kabul edildi'; exception when check_violation then null; end;
   perform public.koop_mesai_kaydet(pg_temp.k('a'), '{6,1,2,2,3,4,5}', '06:00', '18:30');
-  if public.koop_konumlar(pg_temp.k('a'), public._tr_bugun())->'mesai' <> '{"gunler": [1, 2, 3, 4, 5, 6], "bas": "06:00", "bit": "18:30"}'::jsonb then
+  if not (public.koop_konumlar(pg_temp.k('a'), public._tr_bugun())->'mesai' @> '{"gunler": [1, 2, 3, 4, 5, 6], "bas": "06:00", "bit": "18:30"}'::jsonb) then
     raise exception 'T1 mesai kaydı: %', public.koop_konumlar(pg_temp.k('a'), public._tr_bugun())->'mesai'; end if;
   insert into _sonuc values (1, 'Mesai girilmeden konum alınmaz; mesaiyi yalnız o kooperatifin yöneticisi girer; ters saat, boş veya geçersiz gün reddedilir', 'geçti');
 end $$;

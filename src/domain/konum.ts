@@ -1,16 +1,27 @@
 /**
  * Sürüm 3.97: kooperatif mesai saatleri ve süt toplayıcının konumu (Bölüm 43.5.13 adım 5, Seçenek A).
  * Konum yalnız mesai saatinde, toplayıcının onayıyla ve uygulaması açıkken alınır; yalnız yönetici görür.
- * Sunucuda kuralı 40. veritabanı dosyası uygular; buradakiler ekran ve deneme modu içindir.
+ * Sürüm 3.98: üyenin toplama noktası (ilk süt kaydının yeri önerilir, yönetici onaylar) ve "uzak kayıt" işareti.
+ * Sunucuda kuralı 40. ve 41. veritabanı dosyaları uygular; buradakiler ekran ve deneme modu içindir.
  */
-export interface KoopMesai { /** ISO gün: 1 Pazartesi … 7 Pazar */ gunler: number[]; bas: string; bit: string }
+export interface KoopMesai { /** ISO gün: 1 Pazartesi … 7 Pazar */ gunler: number[]; bas: string; bit: string; /** uzak kayıt sınırı (metre, 3.98) */ uzakM?: number }
 export type KonumKaynak = 'ara' | 'kayit';
-export interface KonumNokta { calisanId: string; zaman: Date; lat: number; lng: number; dogruluk?: number; kaynak: KonumKaynak; uye?: string }
+export interface KonumNokta {
+  calisanId: string; zaman: Date; lat: number; lng: number; dogruluk?: number; kaynak: KonumKaynak; uye?: string;
+  /** 3.98: süt kaydının üyesi, üyenin toplama noktasına uzaklığı ve uzak kayıt işareti */
+  uyeId?: string; mesafeM?: number; uzak?: boolean;
+}
 export interface KonumCalisan { id: string; ad: string; aktif: boolean; onay?: Date; son?: Date }
-export interface KonumGunu { mesai: KoopMesai | null; mesaide: boolean; calisanlar: KonumCalisan[]; noktalar: KonumNokta[] }
+/** 3.98: üyenin toplama noktası (onay=false: ilk süt kaydından gelen öneri) */
+export interface UyeNoktasi { id: string; ad: string; lat: number; lng: number; onay: boolean; zaman?: Date; toplayiciId?: string }
+export interface KonumGunu { mesai: KoopMesai | null; mesaide: boolean; calisanlar: KonumCalisan[]; noktalar: KonumNokta[]; uyeler: UyeNoktasi[] }
 export interface KonumBen { mesai: KoopMesai | null; onay?: Date; mesaide: boolean; toplayici: boolean }
 
 export const VARSAYILAN_MESAI: KoopMesai = { gunler: [1, 2, 3, 4, 5, 6], bas: '06:00', bit: '18:00' };
+export const VARSAYILAN_UZAK_M = 1000;
+export const UZAK_SECENEK = [500, 1000, 2000, 5000];
+/** "900 m" / "1,5 km" */
+export const mesafeMetni = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(Math.round(m / 100) / 10).toLocaleString('tr-TR')} km`);
 export const GUN_AD = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 export const GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -78,7 +89,21 @@ export function konumOzet(noktalar: KonumNokta[], calisanId: string) {
   const L = noktalar.filter((n) => n.calisanId === calisanId).sort((a, b) => a.zaman.getTime() - b.zaman.getTime());
   let yol = 0;
   for (let i = 1; i < L.length; i++) yol += mesafeM(L[i - 1], L[i]);
-  return { adet: L.length, kayit: L.filter((n) => n.kaynak === 'kayit').length, ilk: L[0], son: L[L.length - 1], km: yol / 1000 };
+  return { adet: L.length, kayit: L.filter((n) => n.kaynak === 'kayit').length, uzak: L.filter((n) => n.uzak).length, ilk: L[0], son: L[L.length - 1], km: yol / 1000 };
+}
+
+/**
+ * Süt kaydı noktalarına üyenin toplama noktasına uzaklığı ve uzak kayıt işareti (41. dosyadaki kuralın aynısı):
+ * nokta onaylıysa ve uzaklıktan konum doğruluğu payı düşüldüğünde sınırı aşıyorsa "uzak".
+ */
+export function uzakIsaretle(noktalar: KonumNokta[], uyeler: UyeNoktasi[], sinirM = VARSAYILAN_UZAK_M): KonumNokta[] {
+  const U = new Map(uyeler.map((u) => [u.id, u]));
+  return noktalar.map((n) => {
+    const u = n.kaynak === 'kayit' && n.uyeId ? U.get(n.uyeId) : undefined;
+    if (!u) return { ...n, mesafeM: undefined, uzak: false };
+    const d = mesafeM(u, n);
+    return { ...n, mesafeM: Math.round(d), uzak: u.onay && d - (n.dogruluk ?? 0) > sinirM };
+  });
 }
 
 /** Haritada toplayıcı renkleri (açık ve koyu temada okunur) */
@@ -91,7 +116,23 @@ const DEMO_GUZERGAH: Record<string, [number, number][]> = {
   // Karapınar yönü (merkezden batıya)
   c2: [[37.5126, 34.0466], [37.5104, 34.0322], [37.5071, 34.0170], [37.5046, 34.0012], [37.5012, 33.9861], [37.4985, 33.9713], [37.5037, 33.9590], [37.5118, 33.9627], [37.5163, 33.9775], [37.5150, 33.9956], [37.5139, 34.0180]],
 };
-const DEMO_UYE: Record<string, string[]> = { c1: ['1 – Mehmet Yılmaz', '2 – Ayşe Demir', '3 – Hasan Kaya'], c2: ['6 – Ali Çelik', '7 – Fatma Şahin'] };
+/** Örnek kooperatifin üyeleri (domain/kooperatif.ts demoKoopVeri ile aynı numara ve ad) – her toplayıcı kendi köyünü toplar */
+const DEMO_UYE: Record<string, [string, string][]> = {
+  c1: [['u1', '101 – Ahmet Yılmaz'], ['u2', '102 – Mehmet Kaya'], ['u4', '104 – Mustafa Çelik'], ['u8', '108 – İbrahim Koç']],
+  c2: [['u3', '103 – Ayşe Demir'], ['u6', '106 – Hüseyin Arslan'], ['u9', '109 – Hatice Kurt']],
+};
+const ADIM = 12 * 60_000;
+/** Güzergâh üzerinde, mesainin "oran" kadarındaki yer */
+function guzergahYeri(G: [number, number][], oran: number): [number, number] {
+  const f = Math.min(1, oran) * (G.length - 1), i = Math.floor(f), r = f - i;
+  const a = G[i], b = G[Math.min(i + 1, G.length - 1)];
+  return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r];
+}
+/** Toplayıcının süt kaydı sırası: güzergâhtaki nokta sayısı üye sayısına bölünür, her durakta bir üye */
+const kayitAraligi = (m: KoopMesai, uyeSayisi: number) => {
+  const toplam = (dk(m.bit) - dk(m.bas)) * 60_000 * 0.55;
+  return Math.max(2, Math.floor(toplam / ADIM / (uyeSayisi + 1)));
+};
 
 /**
  * Örnek noktalar: mesai başından şimdiye (mesai bittiyse bitişe) kadar her ~12 dakikada bir, güzergâh boyunca;
@@ -109,17 +150,39 @@ export function demoKonumlar(m: KoopMesai | null, gun: Date, simdi: Date, calisa
   calisanlar.forEach((id, ci) => {
     const G = DEMO_GUZERGAH[id] ?? DEMO_GUZERGAH.c1;
     const toplam = (bit.getTime() - bas.getTime()) * 0.55; // güzergâh mesainin ilk yarısında biter
-    const adim = 12 * 60_000;
+    const UY = DEMO_UYE[id] ?? [];
+    const ara = kayitAraligi(m, UY.length);
     let k = 0;
-    for (let t = bas.getTime() + ci * 4 * 60_000; t <= son; t += adim, k++) {
+    for (let t = bas.getTime() + ci * 4 * 60_000; t <= son; t += ADIM, k++) {
       const oran = Math.min(1, (t - bas.getTime()) / toplam);
-      const f = oran * (G.length - 1), i = Math.floor(f), r = f - i;
-      const a = G[i], b = G[Math.min(i + 1, G.length - 1)];
-      const kayit = oran < 1 && k > 0 && k % 4 === 0;
-      N.push({ calisanId: id, zaman: new Date(t), lat: a[0] + (b[0] - a[0]) * r, lng: a[1] + (b[1] - a[1]) * r, dogruluk: 12 + ((k * 7) % 20),
-        kaynak: kayit ? 'kayit' : 'ara', uye: kayit ? DEMO_UYE[id]?.[(k / 4 - 1) % (DEMO_UYE[id]?.length ?? 1)] : undefined });
+      const [lat, lng] = guzergahYeri(G, oran);
+      const u = oran < 1 && k > 0 && k % ara === 0 ? UY[k / ara - 1] : undefined;
+      N.push({ calisanId: id, zaman: new Date(t), lat, lng, dogruluk: 12 + ((k * 7) % 20),
+        kaynak: u ? 'kayit' : 'ara', uye: u?.[1], uyeId: u?.[0] });
       if (oran >= 1) break; // güzergâh bitti
     }
   });
   return N.sort((a, b) => a.zaman.getTime() - b.zaman.getTime());
+}
+
+/**
+ * Örnek üyelerin toplama noktaları: her üyenin süt kaydı durağının ~40 m yanında, onaylı. İki istisna (örnek olsun diye):
+ * 108 İbrahim Koç'un onaylı noktası durağından ~1,6 km uzakta (süt kaydı "uzak kayıt" görünür), 109 Hatice Kurt'un
+ * noktası henüz öneri (onay bekliyor).
+ */
+export function demoUyeNoktalari(m: KoopMesai | null, calisanlar: string[] = ['c1', 'c2']): UyeNoktasi[] {
+  if (!m) return [];
+  const toplamDk = (dk(m.bit) - dk(m.bas)) * 0.55;
+  const L: UyeNoktasi[] = [];
+  calisanlar.forEach((id, ci) => {
+    const G = DEMO_GUZERGAH[id] ?? DEMO_GUZERGAH.c1, UY = DEMO_UYE[id] ?? [];
+    const ara = kayitAraligi(m, UY.length);
+    UY.forEach(([uid, ad], j) => {
+      const k = ara * (j + 1);
+      const [lat, lng] = guzergahYeri(G, (ci * 4 + k * 12) / toplamDk);
+      const uzak = uid === 'u8', oneri = uid === 'u9';
+      L.push({ id: uid, ad, lat: lat + (uzak ? 0.0145 : 0.0003), lng: lng + (uzak ? 0.0004 : 0.0002), onay: !oneri, toplayiciId: id });
+    });
+  });
+  return L;
 }

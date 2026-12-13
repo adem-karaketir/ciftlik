@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { araGonder, demoKonumlar, konumOzet, mesafeM, mesaiHatasi, mesaiMetni, mesaide, trSaat, VARSAYILAN_MESAI } from './konum';
+import { araGonder, demoKonumlar, demoUyeNoktalari, konumOzet, mesafeM, mesafeMetni, mesaiHatasi, mesaiMetni, mesaide, trSaat, uzakIsaretle, VARSAYILAN_MESAI, type KonumNokta } from './konum';
 
 describe('mesai', () => {
   it('Türkiye saatiyle hesaplanır; başlangıç dahil, bitiş hariç', () => {
@@ -48,5 +48,34 @@ describe('deneme güzergâhı ve özet', () => {
     expect(o.adet).toBe(N.filter((n) => n.calisanId === 'c1').length);
     expect(o.km).toBeGreaterThan(1);
     expect(o.son!.zaman.getTime()).toBeGreaterThanOrEqual(o.ilk!.zaman.getTime());
+  });
+});
+
+describe('toplama noktası ve uzak kayıt (3.98)', () => {
+  const n = (lat: number, dogruluk: number, uyeId = 'u1', kaynak: 'ara' | 'kayit' = 'kayit'): KonumNokta => ({ calisanId: 'c1', zaman: new Date(), lat, lng: 34, dogruluk, kaynak, uyeId });
+  it('onaylı noktaya sınırdan uzak süt kaydı işaretlenir; doğruluk payı düşülür; öneri ve ara nokta işaretlenmez', () => {
+    const uyeler = [{ id: 'u1', ad: '1 – A', lat: 37.5, lng: 34, onay: true }, { id: 'u2', ad: '2 – B', lat: 37.5, lng: 34, onay: false }];
+    const L = uzakIsaretle([n(37.5081, 10), n(37.5117, 10), n(37.5117, 400), n(37.52, 10, 'u2'), n(37.52, 10, 'u1', 'ara'), n(37.52, 10, 'u9')], uyeler);
+    expect(L.map((x) => x.uzak)).toEqual([false, true, false, false, false, false]);
+    expect(L[1].mesafeM).toBeGreaterThan(1290);
+    expect(L[3].mesafeM).toBeGreaterThan(2200); // öneride mesafe yazılır, işaret konmaz
+    expect(L[4].mesafeM).toBeUndefined();
+    expect(uzakIsaretle([n(37.5081, 10)], uyeler, 500)[0].uzak).toBe(true);
+  });
+  it('mesafe metni', () => {
+    expect(mesafeMetni(904)).toBe('900 m');
+    expect(mesafeMetni(1000)).toBe('1 km');
+    expect(mesafeMetni(1640)).toBe('1,6 km');
+  });
+  it('deneme: her üyenin sütü bir kez kaydedilir, durağın yanında onaylı nokta; 108 uzak kayıt, 109 öneri', () => {
+    const gun = new Date(2026, 11, 14), simdi = new Date(2026, 11, 14, 17, 0);
+    const uyeler = demoUyeNoktalari(VARSAYILAN_MESAI);
+    const N = uzakIsaretle(demoKonumlar(VARSAYILAN_MESAI, gun, simdi), uyeler);
+    const K = N.filter((x) => x.kaynak === 'kayit');
+    expect(K.map((x) => x.uyeId).sort()).toEqual(['u1', 'u2', 'u3', 'u4', 'u6', 'u8', 'u9']);
+    expect(K.filter((x) => x.uzak).map((x) => x.uye)).toEqual(['108 – İbrahim Koç']);
+    expect(K.find((x) => x.uyeId === 'u1')!.mesafeM).toBeLessThan(60);
+    expect(uyeler.filter((u) => !u.onay).map((u) => u.id)).toEqual(['u9']);
+    expect(konumOzet(N, 'c1').uzak).toBe(1);
   });
 });

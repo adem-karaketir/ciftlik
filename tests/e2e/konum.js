@@ -4,6 +4,8 @@
 //  B) Sahte Supabase (vite :5299): yöneticiye kurulumda mesai sorulur ve kaydedilir; 40. dosya yokken sorulmaz ve not
 //     çıkar; harita veritabanından gelir. Süt toplayıcı aydınlatmayı onaylar, mesaide konumu gönderilir (ara nokta ve
 //     süt kaydı anı), onayını geri alır; mesai dışında konum gönderilmez.
+//  C) Sürüm 3.98: üyenin toplama noktası (öneriyi onayla/kaldır, noktayı uzak kaydın yerine taşı), uzak kayıt işareti
+//     ve uzak kayıt sınırı – deneme modunda ve sahte sunucuda; 41. dosya yokken not çıkar.
 // Kullanım: node tests/e2e/konum.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
@@ -40,6 +42,21 @@ await t('Deneme: toplayıcıya dokununca yalnız onun güzergâhı; "Bütün top
   await L.getByRole('button',{name:'Bütün toplayıcıları göster'}).click();await p.waitForTimeout(400);if(await L.locator('.konum-harita .leaflet-interactive').count()!==once)throw new Error('geri gelmedi');
   if(!await L.getByRole('button',{name:'Sonraki gün'}).isDisabled())throw new Error('ileri açık');await L.getByRole('button',{name:'Önceki gün'}).click();
   const d=new Date(Date.now()-86400e3);await L.locator('.konum-gun').getByText(d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})).waitFor()});
+await t('Deneme (3.98): dünkü güzergâhta 108 İbrahim Koç\'un süt kaydı "uzak kayıt" (haritada toplama noktaları); 109 Hatice Kurt\'un noktası onay bekler',async()=>{const L=kart(p,'Konumlar');
+  await L.getByRole('button',{name:/Serkan Aksoy/}).getByText('1 uzak kayıt').waitFor();
+  const N=L.locator('.konum-noktalar');await N.getByText('Bu gün 1 süt kaydı üyenin toplama noktasından uzakta yapıldı.').waitFor();
+  await N.getByLabel('Uzak kayıtlar').getByText('108 – İbrahim Koç').waitFor();await N.getByLabel('Uzak kayıtlar').getByText(/noktaya 1,\d km/).waitFor();
+  await N.getByLabel('Onay bekleyen toplama noktaları').getByText('109 – Hatice Kurt').waitFor();await N.getByText('6 üyenin toplama noktası onaylı.',{exact:false}).waitFor();
+  if(await L.locator('.konum-harita .uye-nokta').count()!==7)throw new Error('toplama noktası işareti '+await L.locator('.konum-harita .uye-nokta').count());
+  if(await L.locator('.konum-harita .uye-nokta.oneri').count()!==1)throw new Error('öneri işareti');
+  if(S){await L.scrollIntoViewIfNeeded();await p.screenshot({path:S+'/konum-uzak.png',fullPage:true})}});
+await t('Deneme (3.98): öneri onaylanır; uzak kaydın yerine nokta taşınınca uzak işareti kalkar; sınır değiştirilir',async()=>{const L=kart(p,'Konumlar');const N=L.locator('.konum-noktalar');
+  await N.getByRole('button',{name:'109 – Hatice Kurt toplama noktasını onayla'}).click();await p.getByText('Toplama noktası onaylandı').waitFor();
+  await N.getByText('7 üyenin toplama noktası onaylı.',{exact:false}).waitFor();if(await N.getByLabel('Onay bekleyen toplama noktaları').count())throw new Error('öneri kalmış');
+  await N.getByRole('button',{name:'Noktayı buraya taşı'}).click();await p.getByText('Toplama noktası bu kaydın yerine taşındı').waitFor();await p.waitForTimeout(300);
+  if(await N.getByLabel('Uzak kayıtlar').count())throw new Error('uzak kayıt kalmış');if(await L.getByText('1 uzak kayıt').count())throw new Error('satırda uzak kayıt kalmış');
+  await N.getByLabel('Uzak kayıt sınırı').selectOption('500');await p.getByText('Uzak kayıt sınırı 500 m yapıldı').waitFor();
+  if(await N.getByLabel('Uzak kayıt sınırı').inputValue()!=='500')throw new Error('sınır')});
 if(er.length)console.log('HATA',er.join('|'));await c.close();}
 
 // ---------- B) Sahte Supabase ----------
@@ -54,7 +71,7 @@ const kullanici=(bilgi)=>({id:'00000000-0000-4000-8000-0000000000e9',email:bilgi
 const sayfa=async({bilgi,ben,konumlar,ek=true})=>{
   const c=await b.newContext({viewport:{width:1280,height:900},permissions:['geolocation'],geolocation:{latitude:37.5126,longitude:34.0466,accuracy:12}});
   const p=await c.newPage();p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
-  const kayit={mesai:[],onay:[],ekle:[],konumlar:0,durum:{...ben}};const kk={n:0};await karo(p,kk);
+  const kayit={mesai:[],onay:[],ekle:[],nokta:[],sinir:[],konumlar:0,durum:{...ben}};const kk={n:0};await karo(p,kk);
   await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const m=r.request().method();const tek=(r.request().headers()['accept']||'').includes('pgrst.object');
     const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});const yok=()=>js({code:'PGRST202',message:'Could not find the function'},404);
@@ -67,6 +84,8 @@ const sayfa=async({bilgi,ben,konumlar,ek=true})=>{
     if(u.pathname==='/rest/v1/rpc/koop_konumlar'){kayit.konumlar++;if(!ek)return yok();return js(konumlar)}
     if(u.pathname==='/rest/v1/rpc/koop_mesai_kaydet'){const g=r.request().postDataJSON();kayit.mesai.push(g);kayit.durum.mesai={gunler:g.p_gunler,bas:g.p_bas,bit:g.p_bit};return js(null)}
     if(u.pathname==='/rest/v1/rpc/koop_konum_onay'){const g=r.request().postDataJSON();kayit.onay.push(g);kayit.durum.onay=g.p_onay?new Date().toISOString():null;return js(null)}
+    if(u.pathname==='/rest/v1/rpc/koop_uye_nokta'){kayit.nokta.push(r.request().postDataJSON());return js(null)}
+    if(u.pathname==='/rest/v1/rpc/koop_uzak_sinir_kaydet'){kayit.sinir.push(r.request().postDataJSON());return js(null)}
     if(u.pathname==='/rest/v1/rpc/koop_konum_ekle'){kayit.ekle.push(r.request().postDataJSON());return js('kaydedildi')}
     if(u.pathname==='/rest/v1/farm_members')return js(tek?null:[]);
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
@@ -86,15 +105,30 @@ await t('Sahte sunucu: yönetici ilk girişte kurulumda mesai saatlerini girer (
   await p.waitForTimeout(600);if(await p.getByText('Kooperatif kurulumu: mesai saatleri').count())throw new Error('kurulum penceresi kapanmadı');
   await p.locator('.sheet.show').getByText('Kooperatif paneline hoş geldiniz!').waitFor();await p.locator('.sheet.show').getByRole('button',{name:'Şimdi değil'}).click();await p.waitForTimeout(400)});
 await t('Sahte sunucu: Çalışanlar\'da toplayıcının onay vermediği yazar; konum yoksa açıklama çıkar',async()=>{const p=s.p;await sek(s).getByRole('link',{name:'Çalışanlar'}).click();
-  await kart(p,'Konumlar').getByText('Konum onayı vermedi').waitFor();await kart(p,'Konumlar').getByText(/Konum yalnız mesai saatlerinde alınır|Bugün henüz konum gelmedi|Mesai saatleri girilince/).waitFor()});
+  await kart(p,'Konumlar').getByText('Konum onayı vermedi').waitFor();await kart(p,'Konumlar').getByText(/Konum yalnız mesai saatlerinde alınır|Bugün henüz konum gelmedi|Mesai saatleri girilince/).waitFor();
+  // 41. dosya yok (cevapta "uyeler" yok): toplama noktası bölümü yerine dosya notu
+  await kart(p,'Konumlar').getByText(/20270109000001_kooperatif_toplama_noktasi\.sql \(41\. dosya\)/).waitFor()});
 await bitir(s);
 
 const z=(h,mm)=>{const d=new Date();d.setHours(h,mm,0,0);return d.toISOString()};
 s=await sayfa({bilgi:YONETICI,ben:{mesai:HERGUN,onay:null,mesaide:true,toplayici:false},konumlar:{mesai:HERGUN,mesaide:true,calisanlar:[{id:'c1',ad:'Serkan Aksoy',aktif:true,onay:z(0,1),son:z(0,30)}],
-  noktalar:[{calisan_id:'c1',zaman:z(0,10),lat:37.51,lng:34.04,dogruluk:10,kaynak:'ara',uye:null},{calisan_id:'c1',zaman:z(0,30),lat:37.52,lng:34.06,dogruluk:8,kaynak:'kayit',uye:'102 – Mehmet Kaya'}]}});
+  noktalar:[{calisan_id:'c1',zaman:z(0,10),lat:37.51,lng:34.04,dogruluk:10,kaynak:'ara',uye:null},{calisan_id:'c1',zaman:z(0,30),lat:37.52,lng:34.06,dogruluk:8,kaynak:'kayit',uye:'102 – Mehmet Kaya',uye_id:'u2',mesafe_m:1640,uzak:true}],
+  uyeler:[{id:'u1',ad:'101 – Ahmet Yılmaz',lat:37.505,lng:34.03,onay:false,zaman:z(0,5),toplayici_id:'c1'},{id:'u2',ad:'102 – Mehmet Kaya',lat:37.5348,lng:34.06,onay:true,zaman:z(0,1),toplayici_id:'c1'}]}});
 await t('Sahte sunucu: mesai girilmişse kurulum sorulmaz; harita veritabanındaki noktaları gösterir',async()=>{const p=s.p;await p.goto('http://localhost:5299/kooperatif/calisanlar');
-  const L=kart(p,'Konumlar');await L.getByText('Son konum 00:30 • 2 nokta • 1 süt kaydı').waitFor();await L.locator('.konum-harita .leaflet-interactive').first().waitFor();
+  const L=kart(p,'Konumlar');await L.getByText('Son konum 00:30 • 2 nokta • 1 süt kaydı').waitFor();await L.locator('.konum-harita .leaflet-interactive').last().waitFor();
   if(await p.getByText('Kooperatif kurulumu: mesai saatleri').count())throw new Error('kurulum soruldu');await kart(p,'Mesai saatleri').getByText('Her gün, 00:00–23:59').waitFor()});
+await t('Sahte sunucu (3.98): uzak kayıt ve onay bekleyen nokta veritabanından gelir; Onayla, Noktayı buraya taşı ve sınır doğru gönderilir',async()=>{const p=s.p;const L=kart(p,'Konumlar');const N=L.locator('.konum-noktalar');
+  // başlangıç rehberi önerisi açıldıysa kapatılır
+  const hg=p.locator('.sheet.show').getByRole('button',{name:'Şimdi değil'});try{await hg.waitFor({timeout:2500});await hg.click();await p.waitForTimeout(400)}catch{}
+  await L.getByRole('button',{name:/Serkan Aksoy/}).getByText('1 uzak kayıt').waitFor();await N.getByLabel('Uzak kayıtlar').getByText(/00:30 • Serkan Aksoy • noktaya 1,6 km/).waitFor();
+  await N.getByText('1 üyenin toplama noktası onaylı.',{exact:false}).waitFor();
+  if(await L.locator('.konum-harita .uye-nokta').count()!==2)throw new Error('toplama noktası işareti');
+  await N.getByRole('button',{name:'101 – Ahmet Yılmaz toplama noktasını onayla'}).click();await p.getByText('Toplama noktası onaylandı').waitFor();
+  if(JSON.stringify(s.kayit.nokta[0])!==JSON.stringify({p_koop:'k1',p_uye:'u1',p_lat:37.505,p_lng:34.03}))throw new Error(JSON.stringify(s.kayit.nokta));
+  await N.getByRole('button',{name:'Noktayı buraya taşı'}).click();await p.getByText('Toplama noktası bu kaydın yerine taşındı').waitFor();
+  if(JSON.stringify(s.kayit.nokta[1])!==JSON.stringify({p_koop:'k1',p_uye:'u2',p_lat:37.52,p_lng:34.06}))throw new Error(JSON.stringify(s.kayit.nokta));
+  await N.getByLabel('Uzak kayıt sınırı').selectOption('2000');await p.getByText('Uzak kayıt sınırı 2 km yapıldı').waitFor();
+  if(JSON.stringify(s.kayit.sinir[0])!==JSON.stringify({p_koop:'k1',p_metre:2000}))throw new Error(JSON.stringify(s.kayit.sinir))});
 await bitir(s);
 
 s=await sayfa({bilgi:YONETICI,ben:{},konumlar:{},ek:false});

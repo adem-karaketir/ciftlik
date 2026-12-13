@@ -1929,3 +1929,20 @@ button.ha-satir:hover{background:var(--surface-2)}
 .konum-bos{margin:4px 0}
 .konum-etiket{font-weight:700;font-size:12px;padding:2px 6px}
 .koop-mesai .badge{vertical-align:2px;margin-left:4px}
+/* Sürüm 3.98: toplama noktaları ve uzak kayıt */
+.konum-uzak-yazi{color:var(--danger);display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.konum-uzak-yazi svg{width:15px;height:15px;flex:none}
+p.konum-uzak-yazi{display:flex;align-items:flex-start;margin:0 0 6px}
+p.konum-uzak-yazi svg{margin-top:3px}
+.konum-noktalar{border-top:var(--bw) solid var(--line);margin-top:12px;padding-top:10px;display:grid;gap:10px}
+.konum-noktalar h3{margin:0;font-size:16px;display:flex;align-items:center;gap:6px}
+.konum-noktalar h3 svg{width:18px;height:18px}
+.konum-oneri{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.konum-oneri li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:var(--bw) solid var(--line);border-radius:12px;padding:8px 12px}
+.konum-oneri li>span:first-child{flex:1 1 180px;min-width:0}
+.konum-oneri-dug{display:flex;gap:6px}
+.konum-sinir{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.konum-sinir .inp{width:auto;min-width:110px}
+.uye-nokta{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#fff;border:2px solid #334155;color:#334155;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.uye-nokta svg{width:13px;height:13px}
+.uye-nokta.oneri{border-style:dashed;border-color:#b45309;color:#b45309}
