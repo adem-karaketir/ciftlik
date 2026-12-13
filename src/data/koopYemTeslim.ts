@@ -10,9 +10,10 @@ import { addDays, isoD, today } from '../lib/format';
 import type { CiftciYemTeslim, YemGorev } from '../domain/koopPara';
 import type { Yem } from '../domain/types';
 import { URUN_KOD } from './kaynak';
-import { demoCiftciTeslimleri, demoGorevlerim, demoTeslimEt } from './koopParaDemo';
+import { demoCiftciTeslimleri, demoGorevlerim, demoTeslimEt, demoTeslimFoto } from './koopParaDemo';
 import { KOOP_DEMO_OLAY } from './koopDemo';
-import { paraHata } from './koopPara';
+import { paraHata, teslimKaydet, TESLIM_FOTO_ALAN } from './koopPara';
+import { fotoKucult } from '../lib/foto';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?.code) || /could not find the function|does not exist|schema cache/i.test(e?.message ?? '');
@@ -25,7 +26,7 @@ const gorevCevir = (x: any): YemGorev => ({ id: x.id, uyeId: x.uye_id, uyeAd: x.
   torbaKg: sayiYa(x.torba_kg), miktar: Number(x.miktar), tarih: String(x.tarih), durum: x.durum === 'teslim' ? 'teslim' : 'bekliyor', teslimZaman: x.teslim_zaman ?? undefined, aciklama: x.aciklama ?? undefined });
 const teslimCevir = (x: any): CiftciYemTeslim => ({ id: x.id, kooperatif: x.kooperatif ?? 'Kooperatif', yemAd: x.yem_ad, urun: x.urun ?? undefined, birim: x.birim, torbaKg: sayiYa(x.torba_kg),
   miktar: Number(x.miktar), birimFiyat: Number(x.birim_fiyat), tutar: Number(x.tutar), odeme: x.odeme === 'pesin' ? 'pesin' : 'cari', durum: x.durum === 'teslim' ? 'teslim' : 'bekliyor',
-  tarih: String(x.tarih), teslimZaman: x.teslim_zaman ?? undefined, getiren: x.getiren ?? undefined });
+  tarih: String(x.tarih), teslimZaman: x.teslim_zaman ?? undefined, getiren: x.getiren ?? undefined, teslimFoto: x.teslim_foto ?? undefined });
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** Bana atanan bekleyen teslimler ve son 7 günde teslim ettiklerim; null: SQL eki (43. dosya) yok */
@@ -37,14 +38,27 @@ export async function gorevlerimGetir(koopId: string, demo: boolean, calisanId?:
   return ((r.data ?? []) as unknown[]).map(gorevCevir);
 }
 
-/** "Teslim ettim"; dönüş: hata metni veya null */
-export async function yemTeslimEt(id: string, demo: boolean, calisanId?: string): Promise<string | null> {
+/** Teslim fotoğrafını hazırlar (en uzun kenar 1280 px, JPEG); dönüş: küçültülmüş fotoğraf veya hata metni */
+export async function teslimFotoHazirla(f: File): Promise<Blob | string> {
+  try { return await fotoKucult(f); } catch (e) { return (e as Error).message; }
+}
+
+/** "Teslim ettim" (Sürüm 4.01: bırakılan yerin fotoğrafıyla); dönüş: hata metni veya null */
+export async function yemTeslimEt(id: string, demo: boolean, calisanId: string | undefined, koopId: string, foto?: Blob): Promise<string | null> {
   try {
-    if (demo || !supabase) demoTeslimEt(id, calisanId ?? 'c0');
-    else { const r = await supabase.rpc('koop_yem_teslim', { p_id: id }); if (r.error) throw r.error; }
+    if (demo || !supabase) await demoTeslimEt(id, calisanId ?? 'c0', foto);
+    else await teslimKaydet(koopId, id, foto);
     haber();
     return null;
   } catch (e) { return paraHata(e); }
+}
+
+/** Teslim fotoğrafını göstermek için adres (gerçek sitede 1 saatlik geçici adres); açılamazsa null */
+export async function teslimFotoAdres(yol: string, demo: boolean): Promise<string | null> {
+  if (yol.startsWith('demo:') || yol.startsWith('ornek:')) return demoTeslimFoto(yol);
+  if (demo || !supabase) return null;
+  const { data } = await supabase.storage.from(TESLIM_FOTO_ALAN).createSignedUrl(yol, 3600);
+  return data?.signedUrl ?? null;
 }
 
 /** Çalışanın teslim listesi; sayfa açıkken 90 saniyede bir ve sekmeye dönünce yenilenir (fiyat içermediği için canlı tablo dinlenmez) */

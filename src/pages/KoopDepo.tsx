@@ -18,6 +18,8 @@ import { calisanAdi, type KoopCalisan, type KoopUye, type KoopYem } from '../dom
 import { DEPO_DURUM_AD, DEPO_TUR_AD, depoDurum, depoSeyri, kacGunYeter, satisGecerli, satisTutar, type DepoDurum, type DepoGirisTur, type DepoHareket, type DepoKalem, type Odeme, type Teslim, type YemSatis } from '../domain/koopPara';
 import { PARA_EK, paraHata } from '../data/koopPara';
 import { useKoop } from './koopBaglam';
+import { TeslimFotoSec, TeslimFotosu } from '../components/KoopYemGorev';
+import { teslimFotoHazirla } from '../data/koopYemTeslim';
 
 const DURUM_TON: Record<DepoDurum, Ton> = { yok: 'neutral', eksi: 'danger', bitti: 'danger', kritik: 'warn', yeterli: 'ok' };
 const gun = (t: string) => fmtD(new Date(t + 'T00:00:00'));
@@ -310,7 +312,7 @@ function SatisFormu({ yemId, yemler, uyeler, kalemler, bitti }: { yemId?: string
 }
 
 function SatisDetay({ s, uye, bitti }: { s: YemSatis; uye?: KoopUye; bitti: (m: string) => void }) {
-  const { para } = useKoop();
+  const { para, demo } = useKoop();
   const [gerekce, setGerekce] = useState('');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
@@ -322,6 +324,9 @@ function SatisDetay({ s, uye, bitti }: { s: YemSatis; uye?: KoopUye; bitti: (m: 
         <span>Teslim</span><b>{s.teslim === 'arac' ? 'Araçla götürüldü' : 'Depodan aldı'}</b>{s.aciklama && <><span>Not</span><b>{s.aciklama}</b></>}
         <span>Kaydeden</span><b>{s.olusturanAd ?? '–'} • {neZaman(s.zaman)}</b>
         {s.teslimEdenAd && s.teslimZaman && <><span>Teslim eden</span><b>{s.teslimEdenAd} • {neZaman(s.teslimZaman)}</b></>}</div>
+      {s.teslimFoto && <div className="teslim-foto-kutu"><span className="lbl">Teslim yerinin fotoğrafı</span>
+        <TeslimFotosu yol={s.teslimFoto} demo={demo} alt={`${uye?.ad ?? 'Üye'} – ${s.yemAd} teslim yeri`} /></div>}
+      {s.teslim === 'arac' && s.teslimZaman && !s.teslimFoto && s.durum !== 'iptal' && <small className="muted">Bu teslimde fotoğraf yok.</small>}
       {s.durum === 'iptal' ? <Note ton="warn" icon={Ban}>İptal gerekçesi: {s.iptalGerekce}{s.iptalEdenAd ? ` (${s.iptalEdenAd})` : ''}. Stok ve cari geri alındı.</Note> : <>
         <MetinAlani etiket="İptal gerekçesi" deger={gerekce} onChange={(v) => { setGerekce(v); setHata(''); }} yerTutucu="ör. Yanlış üyeye yazıldı" hata={hata} />
         <button className="btn danger block" disabled={bekle} onClick={async () => {
@@ -458,6 +463,7 @@ function GonderFormu({ yemler, uyeler, kalemler, bitti }: { yemler: KoopYem[]; u
 function GonderiDetay({ s, uye, bitti }: { s: YemSatis; uye?: KoopUye; bitti: (m: string) => void }) {
   const { para, calisanlar } = useKoop();
   const [kim, setKim] = useState(s.teslimCalisanId ?? '');
+  const [foto, setFoto] = useState<File | null>(null);
   const [gerekce, setGerekce] = useState('');
   const [iptalAc, setIptalAc] = useState(false);
   const [hata, setHata] = useState('');
@@ -475,8 +481,13 @@ function GonderiDetay({ s, uye, bitti }: { s: YemSatis; uye?: KoopUye; bitti: (m
       {aktif.length > 0 && <div className="field"><label htmlFor="g_ata">Kim götürecek</label>
         <div className="koop-fiyat"><KimSec id="g_ata" deger={kim} onChange={setKim} calisanlar={aktif} />
           <button className="btn" disabled={bekle || kim === (s.teslimCalisanId ?? '')} onClick={() => void is(() => para.gonderiAta(s.id, kim || null), kim ? `${calisanAdi(aktif.find((c) => c.id === kim)!)} götürecek` : 'Götürecek kişi kaldırıldı')}><Check aria-hidden />Kaydet</button></div></div>}
-      <button className="btn primary block" disabled={bekle} onClick={() => void is(() => para.teslimEt(s.id), `${uye?.ad ?? 'Üye'}: ${mk(s.miktar, s.birim)} ${s.yemAd} teslim edildi`)}><PackageCheck aria-hidden />Teslim edildi</button>
-      <small className="muted">Teslimde bugünün tarihiyle depodan düşer{s.odeme === 'cari' ? ' ve üyenin carisine borç yazılır' : ''}. Götüren çalışan bunu kendi telefonundan da yapabilir.</small>
+      <TeslimFotoSec foto={foto} sec={setFoto} />
+      <button className="btn primary block" disabled={bekle} onClick={() => void is(async () => {
+        const k = foto ? await teslimFotoHazirla(foto) : undefined;
+        if (typeof k === 'string') throw Object.assign(new Error(k), { code: 'P0001' });
+        await para.teslimEt(s.id, k);
+      }, `${uye?.ad ?? 'Üye'}: ${mk(s.miktar, s.birim)} ${s.yemAd} teslim edildi`)}><PackageCheck aria-hidden />Teslim edildi</button>
+      <small className="muted">Teslimde bugünün tarihiyle depodan düşer{s.odeme === 'cari' ? ' ve üyenin carisine borç yazılır' : ''}. Götüren çalışan bunu kendi telefonundan, bıraktığı yerin fotoğrafıyla yapar.</small>
       {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
       {!iptalAc ? <button className="linkbtn" onClick={() => setIptalAc(true)}>Gönderiyi iptal et</button> : <>
         <MetinAlani etiket="İptal gerekçesi" deger={gerekce} onChange={(v) => { setGerekce(v); setHata(''); }} yerTutucu="ör. Üye vazgeçti" />

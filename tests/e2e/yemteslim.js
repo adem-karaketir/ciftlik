@@ -19,6 +19,13 @@ const yeni=async(w=390)=>{const c=await b.newContext({viewport:{width:w,height:8
 const demoAc=async()=>{const x=await yeni();await x.p.goto('http://localhost:5199/giris');await x.p.getByText('Kooperatif panelini incele (örnek)').click();await x.p.waitForTimeout(600);return x};
 const gotur=async(p)=>{await sekme(p).getByRole('link',{name:'Depo'}).click();await p.getByRole('heading',{name:'Depo'}).waitFor();await p.getByRole('button',{name:/^Götürülecek/}).click();await p.waitForTimeout(300)};
 const satir=(p,ad)=>p.locator('.gotur-liste li',{hasText:ad});
+// Sürüm 4.01: teslim fotoğrafı – tarayıcıda çizilen örnek "ahır kapısı" görüntüsü (JPEG) dosyaya yazılır
+const FOTO=require('path').join(require('os').tmpdir(),'agrovia-teslim-foto.jpg');
+const fotoYap=async()=>{const c=await b.newContext();const p=await c.newPage();const d=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d');
+  x.fillStyle='#b98a5e';x.fillRect(0,0,640,360);x.fillStyle='#6b4226';x.fillRect(230,120,180,240);x.fillStyle='#8f9a6a';x.fillRect(0,360,640,120);x.fillStyle='#efe6d2';
+  for(const [a,y] of [[150,330],[260,330],[370,330],[205,280],[315,280]]){x.fillRect(a,y,100,56)}return c.toDataURL('image/jpeg',0.8)});
+  require('fs').writeFileSync(FOTO,Buffer.from(d.split(',')[1],'base64'));await c.close()};
+const fotoSec=async(d)=>{await d.locator('input[type=file]').setInputFiles(FOTO);await d.locator('img.teslim-foto').waitFor()};
 
 // ---------- A) Deneme: yönetici ----------
 {const {c,p,er}=await demoAc();
@@ -60,6 +67,7 @@ await t('Deneme: bekleyen gönderi gerekçeyle iptal edilir',async()=>{
 if(er.length)console.log('HATA',er.join('|'));await c.close();}
 
 // ---------- A2) Deneme: toplayıcı önizlemesi ----------
+await fotoYap();
 {const {c,p,er}=await demoAc();
 await t('Deneme (önizleme): Özet\'te "Götürülecek yem" – yalnız kendisine atananlar, fiyat yok',async()=>{
   await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
@@ -70,17 +78,23 @@ await t('Deneme (önizleme): Özet\'te "Götürülecek yem" – yalnız kendisin
   if(S)await p.screenshot({path:S+'/yemteslim-toplayici.png',fullPage:true})});
 await t('Deneme (önizleme): Teslim ettim → onay → karttan düşer, "Bugün teslim ettiğiniz" yazar',async()=>{
   const K=kart(p,'Götürülecek yem');await K.locator('li',{hasText:'Ahmet Yılmaz'}).getByRole('button',{name:'Teslim ettim'}).click();
-  const d=p.locator('.sheet.show');await d.getByText('Teslim ettiniz mi?').waitFor();await d.getByRole('button',{name:'Evet, teslim ettim'}).click();
+  const d=p.locator('.sheet.show');await d.getByText('Teslim ettiniz mi?').waitFor();
+  if(await d.getByRole('button',{name:'Evet, teslim ettim'}).count())throw new Error('fotoğrafsız teslim düğmesi');await d.getByText('Bıraktığınız yerin fotoğrafını çekin').waitFor();
+  await fotoSec(d);if(S)await p.screenshot({path:S+'/yemteslim-foto.png'});await d.getByRole('button',{name:'Evet, teslim ettim'}).click();
   await p.getByText('Ahmet Yılmaz: 5 torba Süt yemi 19 protein teslim edildi').waitFor();await K.getByText(/Bugün teslim ettiğiniz: .*Ahmet Yılmaz \(5 torba\)/).waitFor();
   if(await K.locator('li',{hasText:'Ahmet Yılmaz'}).count())throw new Error('düşmedi')});
 await t('Deneme (önizleme): Süt alımı satırında "2 torba yem" rozeti; dokununca teslim onayı; teslimde rozet kalkar',async()=>{
   await sekme(p).getByRole('link',{name:'Süt alımı'}).click();const r=p.getByRole('button',{name:'Mehmet Kaya: götürülecek yem'});await r.waitFor();
   if(!/2 torba yem/.test(await r.innerText()))throw new Error(await r.innerText());if(await p.getByRole('button',{name:'Ahmet Yılmaz: götürülecek yem'}).count())throw new Error('teslim edilen rozet');
-  await r.click();await p.locator('.sheet.show').getByRole('button',{name:'Evet, teslim ettim'}).click();await p.getByText(/Mehmet Kaya: 2 torba Buzağı başlangıç yemi teslim edildi/).waitFor();
+  await r.click();await fotoSec(p.locator('.sheet.show'));await p.locator('.sheet.show').getByRole('button',{name:'Evet, teslim ettim'}).click();await p.getByText(/Mehmet Kaya: 2 torba Buzağı başlangıç yemi teslim edildi/).waitFor();
   await p.waitForTimeout(300);if(await r.count())throw new Error('rozet kalmadı')});
 await t('Deneme: önizlemeden çıkınca yönetici teslimleri "Bugün teslim edilenler"de görür (teslim eden adıyla)',async()=>{
   await p.getByRole('button',{name:/Önizlemeden çık|Önizlemeyi kapat/}).first().click();await gotur(p);
   await p.locator('.depo-satislar li',{hasText:'Ahmet Yılmaz'}).getByText(/Serkan Aksoy/).waitFor();await p.locator('.depo-satislar li',{hasText:'Mehmet Kaya'}).filter({hasText:'2 torba'}).getByText(/Serkan Aksoy/).waitFor()});
+await t('Deneme (4.01): yönetici satış ayrıntısında teslim yerinin fotoğrafını görür',async()=>{
+  await p.locator('.depo-satislar li',{hasText:'Ahmet Yılmaz'}).filter({hasText:'Serkan Aksoy'}).first().click();const d=p.locator('.sheet.show');
+  await d.getByText('Teslim yerinin fotoğrafı').waitFor();const im=d.locator('img.teslim-foto');await im.waitFor();
+  if(!(await im.getAttribute('src')).startsWith('data:image/jpeg'))throw new Error('fotoğraf yok');if(S)await p.screenshot({path:S+'/yemteslim-foto-yonetici.png'})});
 if(er.length)console.log('HATA',er.join('|'));await c.close();}
 
 // ---------- A3) Deneme: çiftçi ----------
@@ -93,6 +107,10 @@ await t('Deneme (çiftçi): bağlanınca "Kooperatiften gelen yem" – yolda (ki
   await go(f,'/yem');const K=f.locator('.koop-gelen-yem');await K.getByText('5 torba Süt yemi 19 protein').first().waitFor();await K.getByText(/Yolda • bugün • Serkan Aksoy getirecek/).waitFor();
   if(await K.getByRole('button',{name:/teslimini stoğa ekle/}).count()<1)throw new Error('teslim edilen yok');
   if(S)await f.screenshot({path:S+'/yemteslim-ciftci.png',fullPage:true})});
+await t('Deneme (çiftçi, 4.01): "Bırakıldığı yer" teslim fotoğrafını açar',async()=>{
+  const K=f.locator('.koop-gelen-yem');await K.getByRole('button',{name:/teslim fotoğrafını aç/}).first().click();const d=f.locator('.sheet.show');
+  await d.getByText('Yemin bırakıldığı yer').waitFor();await d.locator('img.teslim-foto').waitFor();if(S)await f.screenshot({path:S+'/yemteslim-foto-ciftci.png'});
+  await d.getByRole('button',{name:/Kapat/}).first().click();await f.waitForTimeout(300)});
 await t('Deneme (çiftçi): Stoğuma ekle – form teslimle dolar (yem, torba, fiyat, kooperatiften); kaydedince karttan düşer ve stok artar',async()=>{
   const K=f.locator('.koop-gelen-yem');const daha=K.getByRole('button',{name:/teslim daha/});if(await daha.count())await daha.click();
   const n0=await K.getByRole('button',{name:/teslimini stoğa ekle/}).count();
@@ -116,13 +134,14 @@ const YEMLER=[{id:'y1',kooperatif_id:'k1',ad:'Süt yemi',urun:'sut_yemi',birim:'
 const YONETICI={id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'yonetici',calisan_id:'c0',calisan_ad:'Ayşe Yönetici',ana:true};
 const TOPLAYICI={id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'personel',calisan_id:'c1',calisan_ad:'Serkan Aksoy',ana:false};
 const kullanici=(bilgi)=>({id:'00000000-0000-4000-8000-0000000000e9',email:bilgi.rol==='personel'?'serkan.aksoy@personel.agrovia.invalid':'mudur@koop.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}});
-const sayfa=async({bilgi,ek=true})=>{
+const sayfa=async({bilgi,ek=true,ek44=true})=>{
   const {c,p,er}=await yeni(1280);
-  const kayit={gonder:[],teslim:[],gorev:[{id:'g1',uye_id:'u2',uye_ad:'Mehmet Kaya',uye_no:'102',koy:'Yeşilova',yem_ad:'Süt yemi',birim:'torba',torba_kg:50,miktar:4,tarih:bugun,durum:'bekliyor',teslim_zaman:null,aciklama:null}]};
+  const kayit={gonder:[],teslim:[],yukle:[],gorev:[{id:'g1',uye_id:'u2',uye_ad:'Mehmet Kaya',uye_no:'102',koy:'Yeşilova',yem_ad:'Süt yemi',birim:'torba',torba_kg:50,miktar:4,tarih:bugun,durum:'bekliyor',teslim_zaman:null,aciklama:null}]};
   await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const m=r.request().method();const tek=(r.request().headers()['accept']||'').includes('pgrst.object');
     const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});const yok=(fn)=>js({code:'PGRST202',message:`Could not find the function public.${fn} in the schema cache`},404);
     const fn=u.pathname.replace('/rest/v1/rpc/','');
     if(u.pathname.startsWith('/auth/v1/user'))return js(kullanici(bilgi));
+    if(u.pathname.startsWith('/storage/v1/object/koop-teslim-foto/')){if(!ek||!ek44)return js({statusCode:'404',error:'Bucket not found',message:'Bucket not found'},400);kayit.yukle.push(u.pathname);return js({Key:u.pathname.slice(19),Id:'o1'})}
     if(fn==='kooperatif_bilgisi')return js(bilgi);
     if(u.pathname==='/rest/v1/kooperatif_uyeleri'){if(u.searchParams.get('select')?.includes('nokta_lat'))return js([]);return js(tek?UYELER[0]:UYELER)}
     if(u.pathname==='/rest/v1/kooperatif_yem_fiyatlari')return js(YEMLER);
@@ -161,9 +180,18 @@ await bitir(s);
 s=await sayfa({bilgi:TOPLAYICI});
 await t('Sahte sunucu: toplayıcı kendi teslimini görür ve "Teslim ettim" koop_yem_teslim ile gider',async()=>{const p=s.p;
   await p.goto('http://localhost:5299/kooperatif');await atla(p);const K=kart(p,'Götürülecek yem');await K.getByText('Mehmet Kaya').waitFor();await K.getByText('4 torba Süt yemi (50 kg)').waitFor();
-  await K.getByRole('button',{name:'Teslim ettim'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Evet, teslim ettim'}).click();
-  await p.getByText('Mehmet Kaya: 4 torba Süt yemi teslim edildi').waitFor();if(JSON.stringify(s.kayit.teslim[0])!==JSON.stringify({p_id:'g1'}))throw new Error(JSON.stringify(s.kayit.teslim));
+  await K.getByRole('button',{name:'Teslim ettim'}).click();await fotoSec(p.locator('.sheet.show'));await p.locator('.sheet.show').getByRole('button',{name:'Evet, teslim ettim'}).click();
+  await p.getByText('Mehmet Kaya: 4 torba Süt yemi teslim edildi').waitFor();const T=s.kayit.teslim[0];
+  if(s.kayit.yukle.length!==1||!/^\/storage\/v1\/object\/koop-teslim-foto\/k1\/g1\/\d+\.jpg$/.test(s.kayit.yukle[0]))throw new Error(JSON.stringify(s.kayit.yukle));
+  if(T?.p_id!=='g1'||!/^k1\/g1\/\d+\.jpg$/.test(T?.p_foto))throw new Error(JSON.stringify(s.kayit.teslim));
   await K.getByText('Bugün teslim ettiğiniz: Mehmet Kaya (4 torba)').waitFor()});
+await bitir(s);
+
+s=await sayfa({bilgi:TOPLAYICI,ek44:false});
+await t('Sahte sunucu: 44. dosya yokken (fotoğraf alanı yok) teslim yine kaydedilir, fotoğrafsız',async()=>{const p=s.p;
+  await p.goto('http://localhost:5299/kooperatif');await atla(p);const K=kart(p,'Götürülecek yem');await K.getByRole('button',{name:'Teslim ettim'}).click();
+  await fotoSec(p.locator('.sheet.show'));await p.locator('.sheet.show').getByRole('button',{name:'Evet, teslim ettim'}).click();
+  await p.getByText('Mehmet Kaya: 4 torba Süt yemi teslim edildi').waitFor();if(JSON.stringify(s.kayit.teslim[0])!==JSON.stringify({p_id:'g1'}))throw new Error(JSON.stringify(s.kayit.teslim))});
 await bitir(s);
 
 s=await sayfa({bilgi:TOPLAYICI,ek:false});

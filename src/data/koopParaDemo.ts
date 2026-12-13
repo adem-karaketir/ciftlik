@@ -8,11 +8,12 @@ import { ayAnahtar, DEMO_KOOP, demoKoopVeri, demoYemler, type KoopSut, type Koop
 import { cariIsaret, depoOzetHesapla, depoStok, satisTutar, type CariGirisTur, type CariSatir, type CiftciYemTeslim, type DepoHareket, type FinansVeri, type UyeTank, type YemGorev, type YemSatis } from '../domain/koopPara';
 import { demoCalisanAdi, demoYemListesi, KOOP_DEMO_OLAY } from './koopDemo';
 import type { HareketGirdi, ParaKaynak } from './koopPara';
+import { fotoKucult } from '../lib/foto';
 
-/** s: örnek verinin sürümü (4.00'da yem gönderileri eklendi; eski kayıt baştan kurulur) */
+/** s: örnek verinin sürümü (4.00'da yem gönderileri, 4.01'de teslim fotoğrafları eklendi; eski kayıt baştan kurulur) */
 interface ParaDurum { s?: number; ay: string; hareket: DepoHareket[]; satis: YemSatis[]; cari: CariSatir[]; kritik: Record<string, number>; baslangic: string; ayarli: boolean }
 const ANAHTAR = 'agrovia_demo_koop_para';
-const SURUM = 2;
+const SURUM = 3;
 let bellek: ParaDurum | null = null;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const trSayi = (n: number, d?: number) => n.toLocaleString('tr-TR', d == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -70,7 +71,7 @@ function tohumla(T: Date): ParaDurum {
     const y = Y.get(yemId)!; const id = 'ds' + ++n; const z = zamanOf(tarih, 9);
     const tc = teslim === 'arac' ? (yesilova.has(uyeId) ? 'c1' : 'c2') : undefined;
     d.satis.push({ id, uyeId, yemId, yemAd: y.ad, birim: y.birim, torbaKg: y.torbaKg, tarih, miktar, birimFiyat: y.fiyat, tutar: satisTutar(miktar, y.fiyat), odeme, teslim, durum: 'teslim', olusturanAd: 'Deneme Yöneticisi', zaman: z,
-      ...(tc ? { teslimCalisanId: tc, teslimZaman: z, teslimEdenAd: tc === 'c1' ? 'Serkan Aksoy' : 'Cemal Uçar' } : {}) });
+      ...(tc ? { teslimCalisanId: tc, teslimZaman: z, teslimEdenAd: tc === 'c1' ? 'Serkan Aksoy' : 'Cemal Uçar', teslimFoto: 'ornek:' + (n % 3) } : {}) });
     d.hareket.push({ id: 'dh' + ++n, yemId, tarih, tur: 'satis', miktar: -miktar, satisId: id, zaman: z, iptal: false, olusturanAd: 'Deneme Yöneticisi' });
     if (odeme === 'cari') cr(uyeId, tarih, 'yem', -satisTutar(miktar, y.fiyat), `${y.ad} – ${trSayi(miktar)} ${y.birim} × ₺${trSayi(y.fiyat, 2)}`, id);
   };
@@ -217,7 +218,7 @@ export function demoParaKaynak(sutAl: () => KoopSut[]): ParaKaynak {
       s.teslimCalisanId = calisanId ?? undefined;
       kaydet();
     },
-    async teslimEt(id) { teslimYap(id, 'c0'); },
+    async teslimEt(id, foto) { teslimYap(id, 'c0', foto ? await demoFotoSakla(id, foto) : undefined); },
     async finans(): Promise<FinansVeri> {
       const d = durum(), sut = sutAl();
       const s = new Map<string, number>();
@@ -291,19 +292,58 @@ export const demoYemKullaniliyor = (yemId: string) => durum().hareket.some((h) =
 
 // ---------------- Yem teslimi (Sürüm 4.00, deneme) ----------------
 /** "Teslim edildi": yönetici (c0) her gönderiyi, çalışan yalnız kendisine atananı teslim eder */
-function teslimYap(id: string, calisanId: string) {
+function teslimYap(id: string, calisanId: string, foto?: string) {
   const d = durum(), s = d.satis.find((x) => x.id === id);
   if (!s) throw hata('Kayıt bulunamadı.', 'P0002');
   if (calisanId !== 'c0' && s.teslimCalisanId !== calisanId) throw hata('Bu teslim size atanmamış.', '42501');
   if (s.durum === 'teslim') throw hata('Bu yem zaten teslim edilmiş.');
   if (s.durum !== 'bekliyor') throw hata('Bu gönderi iptal edilmiş.');
+  if (!foto && calisanId !== 'c0') throw hata('Yemi bıraktığınız yerin fotoğrafını çekin.');
   const tarih = isoD(today()), z = simdi(), ad = demoCalisanAdi(calisanId) ?? 'Deneme Yöneticisi';
-  Object.assign(s, { durum: 'teslim', tarih, teslimZaman: z, teslimEdenAd: ad, teslimCalisanId: calisanId === 'c0' ? s.teslimCalisanId ?? 'c0' : calisanId });
+  Object.assign(s, { durum: 'teslim', tarih, teslimZaman: z, teslimEdenAd: ad, teslimCalisanId: calisanId === 'c0' ? s.teslimCalisanId ?? 'c0' : calisanId, teslimFoto: foto });
   d.hareket.push({ id: kimlik('dh'), yemId: s.yemId, tarih, tur: 'satis', miktar: -s.miktar, satisId: s.id, zaman: z, iptal: false, olusturanAd: ad });
   if (s.odeme === 'cari') d.cari.push({ id: kimlik('dc'), uyeId: s.uyeId, tarih, tur: 'yem', tutar: -s.tutar, aciklama: `${s.yemAd} – ${trSayi(s.miktar)} ${s.birim} × ₺${trSayi(s.birimFiyat, 2)}`, satisId: s.id, zaman: z, iptal: false, olusturanAd: ad });
   kaydet();
 }
-export const demoTeslimEt = (id: string, calisanId: string) => teslimYap(id, calisanId);
+export async function demoTeslimEt(id: string, calisanId: string, foto?: Blob) { teslimYap(id, calisanId, foto ? await demoFotoSakla(id, foto) : undefined); }
+
+// ---------------- Teslim fotoğrafları (Sürüm 4.01, deneme) ----------------
+// Çekilen fotoğraf küçültülüp bu tarayıcıda saklanır (son 12 fotoğraf); örnek teslimlerde çizim gösterilir.
+const FOTO_ANAHTAR = 'agrovia_demo_teslim_foto';
+const fotoBellek = new Map<string, string>();
+async function dataUrl(b: Blob): Promise<string> {
+  if (typeof FileReader === 'undefined') { let s = ''; new Uint8Array(await b.arrayBuffer()).forEach((x) => { s += String.fromCharCode(x); }); return `data:${b.type || 'image/jpeg'};base64,${btoa(s)}`; }
+  return new Promise<string>((ok, hata) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => hata(new Error('Fotoğraf okunamadı.')); r.readAsDataURL(b); });
+}
+async function demoFotoSakla(id: string, foto: Blob): Promise<string> {
+  let url: string;
+  try { url = await dataUrl(await fotoKucult(new File([foto], 'teslim.jpg', { type: foto.type || 'image/jpeg' }), 640)); } catch { url = await dataUrl(foto); }
+  const k = 'demo:' + id;
+  fotoBellek.set(k, url);
+  try {
+    const m = JSON.parse(localStorage.getItem(FOTO_ANAHTAR) ?? '{}') as Record<string, string>;
+    m[k] = url;
+    const A = Object.keys(m); while (A.length > 12) delete m[A.shift()!];
+    localStorage.setItem(FOTO_ANAHTAR, JSON.stringify(m));
+  } catch { /* yer yoksa yalnız bu oturumda kalır */ }
+  return k;
+}
+/** Örnek teslim fotoğrafı: ahır kapısının önüne bırakılmış yem torbaları (çizim) */
+function ornekFoto(i: number): string {
+  const duvar = ['#c98b5a', '#b9a58a', '#9c7b5b'][i % 3], kapi = ['#7a4a2a', '#5f6b4a', '#6b4a3a'][i % 3];
+  const torba = (x: number, y: number) => `<g transform="translate(${x} ${y})"><rect width="92" height="54" rx="12" fill="#f3ead8" stroke="#bfae8c" stroke-width="3"/><text x="46" y="33" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#2f6b3a">SÜT YEMİ</text></g>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><rect width="480" height="360" fill="#cfe6f5"/><rect y="60" width="480" height="220" fill="${duvar}"/>`
+    + `<path d="M0 60 L240 0 L480 60Z" fill="#8b3a2e"/><rect x="170" y="110" width="140" height="170" fill="${kapi}"/><path d="M170 110 L310 280 M310 110 L170 280" stroke="#00000033" stroke-width="6"/>`
+    + `<rect y="280" width="480" height="80" fill="#9aa07a"/>${torba(100, 250)}${torba(196, 250)}${torba(292, 250)}${i !== 1 ? torba(148, 204) + torba(244, 204) : ''}`
+    + `<text x="16" y="344" font-family="sans-serif" font-size="14" fill="#ffffffcc">Örnek teslim fotoğrafı</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+/** Deneme fotoğrafının adresi (yoksa null) */
+export function demoTeslimFoto(k: string): string | null {
+  if (k.startsWith('ornek:')) return ornekFoto(Number(k.slice(6)) || 0);
+  if (fotoBellek.has(k)) return fotoBellek.get(k)!;
+  try { return (JSON.parse(localStorage.getItem(FOTO_ANAHTAR) ?? '{}') as Record<string, string>)[k] ?? null; } catch { return null; }
+}
 
 /** Çalışana atanan bekleyen teslimler ve bas gününden beri teslim ettikleri (fiyatsız) */
 export function demoGorevlerim(calisanId: string, bas: string): YemGorev[] {
@@ -323,5 +363,5 @@ export function demoCiftciTeslimleri(uyeId = 'u1'): CiftciYemTeslim[] {
     .sort((a, b) => Number(b.durum === 'bekliyor') - Number(a.durum === 'bekliyor') || b.tarih.localeCompare(a.tarih) || b.zaman.localeCompare(a.zaman))
     .map((s) => ({ id: s.id, kooperatif: DEMO_KOOP.ad, yemAd: s.yemAd, urun: Y.get(s.yemId)?.urun, birim: s.birim, torbaKg: s.torbaKg, miktar: s.miktar, birimFiyat: s.birimFiyat, tutar: s.tutar,
       odeme: s.odeme, durum: s.durum === 'bekliyor' ? 'bekliyor' : 'teslim', tarih: s.tarih, teslimZaman: s.teslimZaman,
-      getiren: s.durum === 'teslim' ? s.teslimEdenAd : demoCalisanAdi(s.teslimCalisanId) }));
+      getiren: s.durum === 'teslim' ? s.teslimEdenAd : demoCalisanAdi(s.teslimCalisanId), teslimFoto: s.durum === 'teslim' ? s.teslimFoto : undefined }));
 }

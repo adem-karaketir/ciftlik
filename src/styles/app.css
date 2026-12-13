@@ -2017,3 +2017,11 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .gelen-liste .btn.ekle{margin-left:30px}
 .gelen-not{display:block;margin-top:6px}
 @media (min-width:720px){.gelen-liste li{flex-wrap:nowrap}.gelen-liste .ad{flex:1 1 auto}.gelen-liste .btn.ekle{margin-left:0}}
+/* Sürüm 4.01: teslim yerinin fotoğrafı */
+.teslim-foto-sec{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.teslim-foto-sec .btn.sm{align-self:flex-start}
+.teslim-foto{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:14px;border:var(--bw) solid var(--line);background:var(--surface-2)}
+.foto-buyut.teslim-foto-buyut{height:auto;border-radius:14px}
+.teslim-foto-kutu{display:flex;flex-direction:column;gap:6px}
+.linkbtn.gelen-foto{display:inline-flex;align-items:center;gap:5px;font-size:13px;align-self:flex-start;padding:2px 0}
+.linkbtn.gelen-foto svg{width:15px;height:15px}

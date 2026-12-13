@@ -28,8 +28,8 @@ export interface ParaKaynak {
   gonder(g: GonderiGirdi): Promise<void>;
   /** bekleyen gönderiyi götürecek kişiyi değiştirir (null: kimse) */
   gonderiAta(id: string, calisanId: string | null): Promise<void>;
-  /** "Teslim edildi": bugünün tarihiyle depodan düşer, cariye ise borç yazılır */
-  teslimEt(id: string): Promise<void>;
+  /** "Teslim edildi": bugünün tarihiyle depodan düşer, cariye ise borç yazılır; foto: bırakılan yerin fotoğrafı (Sürüm 4.01, küçültülmüş) */
+  teslimEt(id: string, foto?: Blob): Promise<void>;
   /** null: SQL eki yok */
   finans(): Promise<FinansVeri | null>;
   /** bir üyenin bütün cari kayıtları (iptaller dahil, eskiden yeniye) */
@@ -65,7 +65,7 @@ const hareketCevir = (x: any): DepoHareket => ({ id: x.id, yemId: x.yem_id, tari
 const satisCevir = (x: any): YemSatis => ({ id: x.id, uyeId: x.uye_id, yemId: x.yem_id, yemAd: x.yem_ad, birim: x.birim, torbaKg: sayiYa(x.torba_kg), tarih: String(x.tarih), miktar: Number(x.miktar),
   birimFiyat: Number(x.birim_fiyat), tutar: Number(x.tutar), odeme: x.odeme === 'pesin' ? 'pesin' : 'cari', teslim: x.teslim === 'arac' ? 'arac' : 'depo', aciklama: x.aciklama ?? undefined,
   durum: x.durum, olusturanAd: x.olusturan_ad ?? undefined, zaman: String(x.zaman), iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined,
-  teslimCalisanId: x.teslim_calisan_id ?? undefined, teslimZaman: x.teslim_zaman ?? undefined, teslimEdenAd: x.teslim_eden_ad ?? undefined });
+  teslimCalisanId: x.teslim_calisan_id ?? undefined, teslimZaman: x.teslim_zaman ?? undefined, teslimEdenAd: x.teslim_eden_ad ?? undefined, teslimFoto: x.teslim_foto ?? undefined });
 const cariCevir = (x: any): CariSatir => ({ id: x.id, uyeId: x.uye_id, tarih: String(x.tarih), tur: x.tur, tutar: Number(x.tutar), aciklama: x.aciklama ?? undefined, satisId: x.satis_id ?? undefined,
   olusturanAd: x.olusturan_ad ?? undefined, zaman: String(x.zaman), iptal: !!x.iptal, iptalGerekce: x.iptal_gerekce ?? undefined, iptalEdenAd: x.iptal_eden_ad ?? undefined, iptalZaman: x.iptal_zaman ?? undefined });
 const kalemCevir = (x: any): DepoKalem => ({ yemId: x.yem_id, stok: Number(x.stok ?? 0), kritik: sayiYa(x.kritik_stok), sayimTarih: x.sayim_tarih ?? undefined, sayimMiktar: sayiYa(x.sayim_miktar),
@@ -88,6 +88,28 @@ async function tablo<T>(q: PromiseLike<{ data: unknown[] | null; error: unknown 
   const r = await q;
   if (r.error) throw r.error;
   return (r.data ?? []).map(cevir);
+}
+
+/** Sürüm 4.01: teslim fotoğraflarının Supabase Storage alanı (<kooperatif_id>/<kayıt_id>/<dosya>.jpg) */
+export const TESLIM_FOTO_ALAN = 'koop-teslim-foto';
+const fotoHata = (m: string) => Object.assign(new Error(/row-level security|unauthorized|403/i.test(m) ? 'Bu teslime fotoğraf ekleme izniniz yok.' : 'Fotoğraf yüklenemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.'), { code: 'P0001' });
+
+/**
+ * Teslimi kaydeder (gerçek site). Fotoğraf verilirse önce yüklenir, sonra yolu teslim kaydına yazılır; kayıt
+ * başarısız olursa yüklenen dosya silinir. 44. dosya çalıştırılmamışsa (fotoğraf alanı yok) fotoğrafsız kaydedilir.
+ */
+export async function teslimKaydet(koopId: string, id: string, foto?: Blob): Promise<void> {
+  if (!supabase) throw new Error('Sunucu yok');
+  const sb = supabase;
+  if (!foto) { await rpc('koop_yem_teslim', { p_id: id }); return; }
+  const yol = `${koopId}/${id}/${Date.now()}.jpg`;
+  const up = await sb.storage.from(TESLIM_FOTO_ALAN).upload(yol, foto, { contentType: 'image/jpeg', upsert: false });
+  if (up.error) {
+    if (/bucket not found/i.test(up.error.message)) { await rpc('koop_yem_teslim', { p_id: id }); return; }
+    throw fotoHata(up.error.message);
+  }
+  const r = await sb.rpc('koop_yem_teslim', { p_id: id, p_foto: yol });
+  if (r.error) { await sb.storage.from(TESLIM_FOTO_ALAN).remove([yol]); throw r.error; }
 }
 
 /** Gerçek sitenin para kaynağı */
@@ -115,7 +137,7 @@ export function supabaseParaKaynak(koopId: string): ParaKaynak {
       await rpc('koop_yem_gonder', { p_koop: koopId, p_uye: g.uyeId, p_yem: g.yemId, p_miktar: g.miktar, p_birim_fiyat: g.birimFiyat, p_tarih: g.tarih, p_odeme: g.odeme, p_calisan: g.calisanId, p_aciklama: g.aciklama || null });
     },
     gonderiAta: async (id, calisanId) => { await rpc('koop_yem_gonderi_ata', { p_id: id, p_calisan: calisanId }); },
-    teslimEt: async (id) => { await rpc('koop_yem_teslim', { p_id: id }); },
+    teslimEt: (id, foto) => teslimKaydet(koopId, id, foto),
     async finans() {
       if (!supabase) return null;
       const r = await supabase.rpc('koop_finans', { p_koop: koopId });

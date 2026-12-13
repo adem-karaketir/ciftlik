@@ -3,7 +3,7 @@ import { addDays, isoD, today } from '../lib/format';
 import { demoKoopVeri } from '../domain/kooperatif';
 import { satisGecerli, type CiftciYemTeslim } from '../domain/koopPara';
 import type { Yem } from '../domain/types';
-import { demoCiftciTeslimleri, demoGorevlerim, demoParaKaynak, demoTeslimEt } from './koopParaDemo';
+import { demoCiftciTeslimleri, demoGorevlerim, demoParaKaynak, demoTeslimEt, demoTeslimFoto } from './koopParaDemo';
 import { alimIlk, teslimEtiketi, teslimYemi } from './koopYemTeslim';
 import { paraHata, TESLIM_EK } from './koopPara';
 
@@ -11,7 +11,8 @@ const K = demoParaKaynak(() => demoKoopVeri().sut);
 const bugun = isoD(today());
 const hafta = isoD(addDays(today(), -7));
 const stok = async (yemId: string) => (await K.depoOzet())!.find((k) => k.yemId === yemId)!.stok;
-const hataKodu = (f: () => unknown) => { try { f(); return 'yok'; } catch (e) { return (e as { code?: string }).code ?? 'kodsuz'; } };
+const hataKodu = async (f: () => unknown) => { try { await f(); return 'yok'; } catch (e) { return (e as { code?: string }).code ?? 'kodsuz'; } };
+const foto = () => new Blob([new Uint8Array([255, 216, 255, 217])], { type: 'image/jpeg' });
 
 describe('Sürüm 4.00: yem teslimi (deneme modu)', () => {
   it('örnek gönderiler bekler; Satışlar özetine ve depoya girmez', async () => {
@@ -30,16 +31,18 @@ describe('Sürüm 4.00: yem teslimi (deneme modu)', () => {
   });
   it('başkasının teslimi yapılamaz; teslimde depodan düşer, cariye yazılır, ikinci kez teslim edilmez', async () => {
     const g = (await K.satislar()).find((s) => s.durum === 'bekliyor' && s.uyeId === 'u3')!;
-    expect(hataKodu(() => demoTeslimEt(g.id, 'c1'))).toBe('42501');
+    expect(await hataKodu(() => demoTeslimEt(g.id, 'c1', foto()))).toBe('42501');
+    expect(await hataKodu(() => demoTeslimEt(g.id, 'c2'))).toBe('22023');
     const s0 = await stok('y1'), c0 = (await K.cari('u3')).filter((c) => !c.iptal).length;
-    demoTeslimEt(g.id, 'c2');
+    await demoTeslimEt(g.id, 'c2', foto());
     expect(await stok('y1')).toBe(s0 - 8);
     const C = (await K.cari('u3')).filter((c) => !c.iptal);
     expect(C.length).toBe(c0 + 1);
     expect(C.find((c) => c.satisId === g.id)!.tutar).toBe(-6280);
     const s = (await K.satislar()).find((x) => x.id === g.id)!;
-    expect([s.durum, s.tarih, s.teslimEdenAd]).toEqual(['teslim', bugun, 'Cemal Uçar']);
-    expect(hataKodu(() => demoTeslimEt(g.id, 'c2'))).toBe('22023');
+    expect([s.durum, s.tarih, s.teslimEdenAd, s.teslimFoto]).toEqual(['teslim', bugun, 'Cemal Uçar', 'demo:' + g.id]);
+    expect(demoTeslimFoto(s.teslimFoto!)).toMatch(/^data:image\/jpeg;base64,/);
+    expect(await hataKodu(() => demoTeslimEt(g.id, 'c2', foto()))).toBe('22023');
     expect(demoGorevlerim('c2', hafta).find((x) => x.id === g.id)?.durum).toBe('teslim');
   });
   it('yönetici gönderir, kişiyi değiştirir ve iptal eder; iptal edilen teslim edilemez', async () => {
@@ -50,12 +53,21 @@ describe('Sürüm 4.00: yem teslimi (deneme modu)', () => {
     expect(demoGorevlerim('c2', hafta).some((x) => x.id === g.id)).toBe(true);
     await expect(K.gonder({ uyeId: 'u5', yemId: 'y2', miktar: 2, birimFiyat: 0, tarih: isoD(addDays(today(), 90)), odeme: 'cari', calisanId: null })).rejects.toThrow(/60 gün/);
     await K.satisIptal(g.id, 'Üye vazgeçti');
-    expect(hataKodu(() => demoTeslimEt(g.id, 'c0'))).toBe('22023');
+    expect(await hataKodu(() => demoTeslimEt(g.id, 'c0'))).toBe('22023');
   });
   it('çiftçi (u1) yolda olanı ve son 30 günün teslimlerini görür; kim getirecek yazar', () => {
     const L = demoCiftciTeslimleri('u1');
     expect(L[0]).toMatchObject({ durum: 'bekliyor', miktar: 5, urun: 'sut_yemi', getiren: 'Serkan Aksoy', odeme: 'cari' });
     expect(L.filter((t) => t.durum === 'teslim').every((t) => t.tarih >= isoD(addDays(today(), -30)))).toBe(true);
+  });
+  it('Sürüm 4.01: çalışan fotoğrafsız teslim edemez, yönetici edebilir; örnek teslimlerde örnek fotoğraf var', async () => {
+    const g = (await K.satislar()).find((s) => s.durum === 'bekliyor' && s.uyeId === 'u2')!;
+    expect(await hataKodu(() => demoTeslimEt(g.id, 'c1'))).toBe('22023');
+    await K.teslimEt(g.id);
+    expect((await K.satislar()).find((x) => x.id === g.id)!.teslimFoto).toBeUndefined();
+    const o = (await K.satislar()).find((s) => s.teslim === 'arac' && s.teslimFoto?.startsWith('ornek:'))!;
+    expect(demoTeslimFoto(o.teslimFoto!)).toMatch(/^data:image\/svg\+xml/);
+    expect(demoCiftciTeslimleri('u1').some((t) => t.durum === 'teslim' && !!t.teslimFoto)).toBe(true);
   });
   it('43. dosya yokken hata dosyayı söyler', () => {
     expect(paraHata({ code: 'PGRST202', message: 'Could not find the function public.koop_yem_gonder' })).toBe(TESLIM_EK);
