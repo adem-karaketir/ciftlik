@@ -22,6 +22,9 @@ import { ornekModu, supabase } from '../lib/supabase';
 import { OrnekSeridi } from '../components/OrnekSeridi';
 import { xlsxIndir } from '../lib/xlsx';
 import { KoopRehber, KoopYardim } from '../components/KoopRehber';
+import { MesaiKurulum } from '../components/KoopMesai';
+import { KonumPaylas } from '../components/KonumPaylas';
+import { konumSutKaydi } from '../data/koopKonum';
 import { type Baglam, type UyeGirdi, type YemGirdi, useKoop } from './koopBaglam';
 import { KoopCalisanlar } from './KoopCalisanlar';
 import { KoopDepo } from './KoopDepo';
@@ -73,6 +76,8 @@ function KoopKabuk() {
   const [atama, setAtama] = useState<Record<string, string>>(() => (demo ? demoAtamalar() : {}));
   const [demoSurum, setDemoSurum] = useState(0);
   const [onizleme, setOnizleme] = useState<KoopCalisan | null>(null);
+  // Sürüm 3.97: kurulumda mesai saatleri sorulur; başlangıç rehberi ondan sonra açılır
+  const [kurulumHazir, setKurulumHazir] = useState(false);
   // Sürüm 3.94: depo, yem satışı, cari ve tank doluluğu (38. dosya)
   const sutRef = useRef<KoopSut[]>([]);
   sutRef.current = sut;
@@ -172,7 +177,11 @@ function KoopKabuk() {
       .map(([uyeId, v]) => ({ uyeId, kg: v > 0 ? v : 0, gerekce: once.has(uyeId) ? gerekce : undefined }));
     try {
       if (demo) { demoSutYaz(satir.map((x) => ({ uyeId: x.uyeId, tarih, eski: once.get(x.uyeId), yeni: x.kg, gerekce: x.gerekce }))); setGecmis([...demoGecmisi()]); setItirazlar([...demoItirazlari()]); }
-      else { await koopSutKaydet(koop.id, tarih, satir); void izYukle(koop.id, sutBas.current); }
+      else {
+        await koopSutKaydet(koop.id, tarih, satir); void izYukle(koop.id, sutBas.current);
+        // Sürüm 3.97: toplayıcı mesaide ve onaylıysa süt kaydı anının konumu (tek üyeyse üyesiyle) gönderilir
+        if (koop.rol === 'personel' && satir.length) konumSutKaydi(satir.map((x) => x.uyeId));
+      }
     } catch (e) { return koopHata(e); }
     setSut((s) => [...s.filter((x) => !(x.tarih === tarih && kg.has(x.uyeId))), ...[...kg].filter(([, v]) => v > 0).map(([uyeId, v]) => ({ uyeId, tarih, kg: v }))]);
     return null;
@@ -261,11 +270,13 @@ function KoopKabuk() {
       </header>
       <main className="yonetim-icerik" id="main">
         <OrnekSeridi />
+        {!hata && personel && !demo && <KonumPaylas koopId={koop.id} koopAd={koop.ad} />}
         {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye; fiyat, tutar ve çalışanlar görünmez.
           <button className="btn sm" onClick={() => { setOnizleme(null); nav('/kooperatif/calisanlar'); }}>Önizlemeden çık</button></div></div>}
         {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note> : <Outlet context={baglam} />}
       </main>
-      {!hata && yonetici && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
+      {!hata && <MesaiKurulum koopId={koop.id} demo={demo} yonetici={koop.rol === 'yonetici' && calisanEki} hazir={setKurulumHazir} />}
+      {!hata && yonetici && kurulumHazir && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
       <KoopYardim open={yardim} kapat={() => setYardim(false)} />
       <ToastHost />
     </div>

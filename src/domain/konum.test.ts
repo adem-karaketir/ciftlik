@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { araGonder, demoKonumlar, konumOzet, mesafeM, mesaiHatasi, mesaiMetni, mesaide, trSaat, VARSAYILAN_MESAI } from './konum';
+
+describe('mesai', () => {
+  it('Türkiye saatiyle hesaplanır; başlangıç dahil, bitiş hariç', () => {
+    // 2026-12-14 Pazartesi
+    expect(trSaat(new Date('2026-12-14T03:00:00Z'))).toEqual({ gun: 1, dk: 360 });
+    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T03:00:00Z'))).toBe(true); // 06:00
+    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T02:59:00Z'))).toBe(false);
+    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T14:59:00Z'))).toBe(true); // 17:59
+    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-14T15:00:00Z'))).toBe(false); // 18:00
+    expect(mesaide(VARSAYILAN_MESAI, new Date('2026-12-13T08:00:00Z'))).toBe(false); // Pazar
+    expect(mesaide(null, new Date('2026-12-14T08:00:00Z'))).toBe(false);
+  });
+  it('metin ve denetim', () => {
+    expect(mesaiMetni(VARSAYILAN_MESAI)).toBe('Pazartesi–Cumartesi, 06:00–18:00');
+    expect(mesaiMetni({ gunler: [5, 1, 3], bas: '07:00', bit: '17:00' }, true)).toBe('Pzt, Çar, Cum • 07:00–17:00');
+    expect(mesaiMetni({ gunler: [1, 2, 4, 5, 6], bas: '07:00', bit: '17:00' }, true)).toBe('Pzt, Sal, Per–Cmt • 07:00–17:00');
+    expect(mesaiMetni({ gunler: [1, 2, 3, 4, 5, 6, 7], bas: '05:30', bit: '20:00' })).toBe('Her gün, 05:30–20:00');
+    expect(mesaiHatasi({ gunler: [], bas: '06:00', bit: '18:00' })).toMatch(/gün/);
+    expect(mesaiHatasi({ gunler: [1], bas: '18:00', bit: '06:00' })).toMatch(/sonra/);
+    expect(mesaiHatasi(VARSAYILAN_MESAI)).toBeNull();
+  });
+});
+
+describe('konum gönderimi', () => {
+  it('ilk nokta; 3 dk sonra 30 m yer değiştirdiyse; 10 dk geçtiyse', () => {
+    const a = { lat: 37.5, lng: 34.0, zaman: 0 };
+    expect(araGonder(null, a, 0)).toBe(true);
+    expect(araGonder(a, { lat: 37.501, lng: 34.0 }, 50_000)).toBe(false); // dakikadan önce
+    expect(araGonder(a, { lat: 37.501, lng: 34.0 }, 200_000)).toBe(true); // ~111 m
+    expect(araGonder(a, { lat: 37.5001, lng: 34.0 }, 200_000)).toBe(false); // ~11 m
+    expect(araGonder(a, { lat: 37.5001, lng: 34.0 }, 600_000)).toBe(true);
+    expect(Math.round(mesafeM({ lat: 37.5, lng: 34 }, { lat: 37.6, lng: 34 }))).toBe(11119);
+  });
+});
+
+describe('deneme güzergâhı ve özet', () => {
+  it('mesai başından şimdiye kadar nokta üretir; mesai günü değilse boş', () => {
+    const gun = new Date(2026, 11, 14), simdi = new Date(2026, 11, 14, 9, 0);
+    const N = demoKonumlar(VARSAYILAN_MESAI, gun, simdi);
+    expect(N.length).toBeGreaterThan(20);
+    expect(N.every((n) => n.zaman.getHours() >= 6 && n.zaman <= simdi)).toBe(true);
+    expect(N.some((n) => n.kaynak === 'kayit' && n.uye)).toBe(true);
+    expect(demoKonumlar(VARSAYILAN_MESAI, new Date(2026, 11, 13), new Date(2026, 11, 13, 12))).toEqual([]);
+    expect(demoKonumlar(VARSAYILAN_MESAI, gun, new Date(2026, 11, 14, 5))).toEqual([]);
+    const o = konumOzet(N, 'c1');
+    expect(o.adet).toBe(N.filter((n) => n.calisanId === 'c1').length);
+    expect(o.km).toBeGreaterThan(1);
+    expect(o.son!.zaman.getTime()).toBeGreaterThanOrEqual(o.ilk!.zaman.getTime());
+  });
+});

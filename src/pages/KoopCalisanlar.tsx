@@ -17,11 +17,12 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Avatar } from '../components/Avatar';
 import { GirisBilgisi } from '../components/GirisBilgisi';
 import { useKoop } from './koopBaglam';
+import { KoopKonumlar } from '../components/KoopKonumlar';
 
 type Bilgi = { ad: string; kadi: string; sifre: string; yeni: boolean };
 
 export function KoopCalisanlar() {
-  const { yonetici, calisanlar, calisanEki, demo, tumUyeler, onizle } = useKoop();
+  const { yonetici, calisanlar, calisanEki, demo, tumUyeler, onizle, koop } = useKoop();
   const nav = useNavigate();
   const [ekle, setEkle] = useState(false);
   const [secId, setSecId] = useState<string | null>(null);
@@ -51,6 +52,8 @@ export function KoopCalisanlar() {
           {/* Görev ikinci satırda yazar; rozet yalnız ana yönetici, pasif ve yönetici için (telefonda yazıya yer kalsın) */}
           {(c.ana || !c.aktif || c.rol === 'yonetici') && <span className="koop-sag">{c.ana ? <Badge ton="earth">Ana yönetici</Badge> : !c.aktif ? <Badge ton="warn">Pasif</Badge> : <Badge ton="earth">{KOOP_ROL_AD.yonetici}</Badge>}</span>}
         </button>))}</div>
+      {/* Sürüm 3.97: mesai saatleri ve toplayıcıların konum haritası */}
+      <KoopKonumlar koopId={koop.id} demo={demo} />
       {!toplayiciVar && <EmptyState icon={UserPlus} title="Henüz süt toplayıcı yok" text="Sütü köylerden toplayan çalışanlarınız için hesap açın; her birine hangi üyelerin sütünü toplayacağını atayın." />}
       {ekle && <CalisanEkle kapat={() => setEkle(false)} tamam={(b) => { setEkle(false); setBilgi(b); }} />}
       {sec && <CalisanYonet c={sec} kapat={() => setSecId(null)} sifreVerildi={(s) => setBilgi({ ad: calisanAdi(sec), kadi: sec.kullaniciAdi ?? '', sifre: s, yeni: false })}
