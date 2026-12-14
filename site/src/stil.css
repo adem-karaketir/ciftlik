@@ -255,3 +255,6 @@ a.iletisim-kart:hover{border-color:var(--primary)}
 .ekran-cift figcaption,.ekran-cift p{margin:12px 0 0;font-weight:650;text-align:center}
 .koop-tanitim{display:grid;gap:32px;align-items:center}
 @media (min-width:900px){.koop-tanitim{grid-template-columns:1.1fr .9fr}}
+/* Sürüm 4.19 */
+.wa-kart svg{color:#25d366}
+.iletisim-kart[hidden]{display:none}

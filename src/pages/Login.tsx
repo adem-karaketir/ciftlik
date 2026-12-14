@@ -5,6 +5,7 @@ import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { demoMode, ornekModunaGir, sunucuVar } from '../lib/supabase';
 import { Foto } from '../components/Foto';
+import { WhatsappDestek } from '../components/WhatsappDestek';
 
 /** Giriş ekranı (Bölüm 39.2). İşletme sahibi "Hesap oluştur" ile kendi hesabını açar; personel hesaplarını sahip açar.
  *  yonetim: en alttaki "Yönetim girişi" ile açılan, yalnız platform yöneticisinin kullandığı giriş (Sürüm 3.64).
@@ -61,6 +62,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
           <button className="btn block" type="button" onClick={() => ornekAc('/')}><Eye aria-hidden />Örnek verilerle incele</button>
           <button className="linkbtn" type="button" style={{ alignSelf: 'center', marginTop: 4 }} onClick={() => ornekAc('/kooperatif')}>Kooperatif panelini incele (örnek)</button>
           {demoMode && <div className="note" style={{ marginTop: 10 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Gerçek sitede işletme sahibi "Hesap oluşturun" ile kendi hesabını açar.</div></div>}
+          <WhatsappDestek ince metin="Merhaba, Agrovia'ya girişte yardım istiyorum." />
           <p className="yasal-bag"><Link to="/kvkk">Aydınlatma Metni</Link> • <Link to="/kosullar">Kullanım Koşulları</Link></p>
           <p className="yonetim-bag"><Link to="/yonetim/giris">Yönetim girişi</Link></p>
         </>}

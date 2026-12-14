@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { OnayHost } from '../components/Onay';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
-import { Activity, BarChart3, Building2, Check, Copy, LogOut, Megaphone, MessageCircle, PawPrint, Pencil, RefreshCw, Send, Share2, ShieldAlert, Store, Users } from 'lucide-react';
+import { Activity, BarChart3, Building2, Check, Copy, LogOut, Megaphone, MessageCircle, PawPrint, Pencil, RefreshCw, Send, Settings, Share2, ShieldAlert, Store, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { hataMesaji } from '../data/yaz';
@@ -22,6 +22,7 @@ import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
 import { paketCevir, PAKETLER_BASLANGIC, type Paket } from '../domain/abonelik';
 import { PlatformIsletmeler } from './Platform';
+import { destekAyarla, destekGetir, numaraGoster, waBag, type Destek } from '../lib/destek';
 
 export const YONETIM_EK = 'Yönetim eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261229000001_yonetim.sql dosyasını çalıştırın.';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -38,6 +39,7 @@ export default function Yonetim() {
         <Route path="isletmeler" element={<YonetimIsletmeler />} />
         <Route path="duyurular" element={<YonetimDuyurular />} />
         <Route path="kooperatifler" element={<YonetimKooperatifler />} />
+        <Route path="ayarlar" element={<YonetimAyarlar />} />
         <Route path="*" element={<Navigate to="/yonetim" replace />} />
       </Route>
     </Routes>
@@ -84,6 +86,7 @@ export function YonetimKabuk() {
           <NavLink to="/yonetim/isletmeler"><Store aria-hidden />İşletmeler</NavLink>
           <NavLink to="/yonetim/duyurular"><Megaphone aria-hidden />Duyurular</NavLink>
           <NavLink to="/yonetim/kooperatifler"><Building2 aria-hidden />Kooperatifler</NavLink>
+          <NavLink to="/yonetim/ayarlar"><Settings aria-hidden />Ayarlar</NavLink>
         </nav>
         <div className="yonetim-sag">
           <button className="btn sm" onClick={() => nav('/')}>Uygulamaya git</button>
@@ -344,5 +347,36 @@ function KoopFormu({ k, kapat }: { k: KoopSatir | null; kapat: (mesaj?: string) 
       {hata && <p className="err" role="alert">{hata}</p>}
       <button className="btn primary block" onClick={kaydet} disabled={bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : k ? 'Kaydet' : 'Kooperatifi ekle'}</button>
     </div>
+  );
+}
+
+/** Sürüm 4.19: destek hattı (WhatsApp numarası ve çalışma saatleri); boş bırakılırsa düğmeler görünmez */
+function YonetimAyarlar() {
+  const { toast } = useApp();
+  const [d, setD] = useState<Destek | null>(null);
+  const [no, setNo] = useState('');
+  const [saat, setSaat] = useState('');
+  const [bekle, setBekle] = useState(false);
+  const [hata, setHata] = useState('');
+  useEffect(() => { void destekGetir(true).then((x) => { setD(x); setNo(x.whatsapp ? numaraGoster(x.whatsapp) : ''); setSaat(x.saatler ?? ''); }); }, []);
+  const kaydet = async () => {
+    setBekle(true); setHata('');
+    try { const x = await destekAyarla(no, saat); setD(x); setNo(x.whatsapp ? numaraGoster(x.whatsapp) : ''); toast(x.whatsapp ? 'Destek hattı kaydedildi' : 'Destek hattı kaldırıldı; düğmeler görünmeyecek'); }
+    catch (e) { const m = String((e as { message?: string })?.message ?? ''); setHata(/ülke kodu|yalnız platform/.test(m) ? m : /could not find|does not exist/i.test(m) ? 'Önce Supabase\'te 20270121000001_whatsapp_destek.sql (53. dosya) çalıştırılmalı.' : 'Kaydedilemedi. Biraz sonra tekrar deneyin.'); }
+    finally { setBekle(false); }
+  };
+  return (
+    <>
+      <div className="page-title"><h1>Ayarlar</h1></div>
+      <Card title="WhatsApp destek hattı" icon={MessageCircle}>
+        <div className="form">
+          <p className="muted" style={{ margin: 0 }}>Numara yazılınca giriş sayfasında, yardım panellerinde, kooperatif yardımında ve tanıtım sitesinde "WhatsApp'tan yazın" düğmesi görünür. Boş bırakıp kaydederseniz düğmeler kalkar.</p>
+          <MetinAlani etiket="WhatsApp numarası" deger={no} onChange={(v) => { setNo(v); setHata(''); }} ipucu="Ör. 0532 123 45 67" hata={hata || undefined} />
+          <MetinAlani etiket="Destek saatleri (isteğe bağlı)" deger={saat} onChange={setSaat} ipucu="Ör. Hafta içi 09.00–18.00" />
+          <button className="btn block primary" disabled={bekle || d === null} onClick={kaydet}>{bekle ? 'Kaydediliyor…' : 'Kaydet'}</button>
+          {d?.whatsapp && <a className="btn block wa-btn" href={waBag(d.whatsapp, 'Deneme mesajı')} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />Bağlantıyı dene</a>}
+        </div>
+      </Card>
+    </>
   );
 }

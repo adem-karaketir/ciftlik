@@ -2131,3 +2131,13 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .koop-bsks td:nth-child(4){width:70px}
 .koop-bsks .bs-not{display:block;color:var(--danger);font-size:.8em;font-weight:500}
 .koop-bsks tr.bs-uyari td:first-child{box-shadow:inset 3px 0 0 var(--danger)}
+/* Sürüm 4.19: WhatsApp destek hattı */
+.wa-btn{border-color:#25d36655;color:#128c4a;justify-content:flex-start;text-align:left}
+.wa-btn svg{color:#25d366;flex:none}
+.wa-btn span{display:flex;flex-direction:column;line-height:1.25}
+.wa-btn small{font-weight:400;color:var(--text-2);font-size:12px}
+.wa-ince{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;font-size:14px;color:var(--text-2);text-decoration:none}
+.wa-ince svg{width:18px;height:18px;color:#25d366}
+.wa-ince b{color:#128c4a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wa-btn,:root:not([data-theme="light"]) .wa-ince b{color:#4ade80}}
+:root[data-theme="dark"] .wa-btn,:root[data-theme="dark"] .wa-ince b{color:#4ade80}

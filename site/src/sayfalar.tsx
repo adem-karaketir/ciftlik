@@ -1,12 +1,12 @@
 /** Tanıtım sitesinin sayfaları (Bölüm 42.3–42.6). Her biri derlemede düz HTML'e çevrilir. */
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, ChevronRight, CircleAlert, Clock, Eye, KeyRound, Mail, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, CircleAlert, Clock, Eye, KeyRound, Mail, MapPin, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import { MARKA } from '../../src/lib/marka';
 import { AYDINLATMA_BASLIK, AydinlatmaMetni, KOSUL_BASLIK, KosullarMetni } from '../../src/pages/Yasal';
 import { AYDINLATMA_SURUM, KOSUL_SURUM, VERI_SORUMLUSU, YASAL_TARIH } from '../../src/lib/yasal';
 import { BILGI, BILGI_KAT, type BilgiMakale } from '../../src/lib/bilgi';
 import { DENEME_GUN, PAKETLER_BASLANGIC } from '../../src/domain/abonelik';
-import { girisBag, kayitBag, SITE, UYGULAMA } from './ayar';
+import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, SITE, UYGULAMA } from './ayar';
 import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
 import { AHIR, ANA_SAYFA_SSS, GUVEN, KOOP_OZELLIKLER, KOOP_SSS, ONE_CIKAN, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
 
@@ -428,6 +428,8 @@ function Iletisim() {
             <a className="iletisim-kart" href={`mailto:${e}`}><Mail aria-hidden /><span><b>E-posta</b><br />{e}</span></a>
             <div className="iletisim-kart"><MapPin aria-hidden /><span><b>Adres</b><br />{VERI_SORUMLUSU.adres}</span></div>
             <div className="iletisim-kart"><Clock aria-hidden /><span><b>Yanıt süresi</b><br />Genellikle 1–2 iş günü</span></div>
+            {/* Sürüm 4.19: numara girilmişse site.js gösterir; girilmemişse gizli kalır */}
+            <a id="wa-destek" className="iletisim-kart wa-kart" hidden target="_blank" rel="noopener noreferrer" data-api={DESTEK_API} data-anahtar={DESTEK_ANAHTAR}><MessageCircle aria-hidden /><span><b>WhatsApp destek hattı</b><br /><span className="wa-no"></span></span></a>
           </div>
           <div className="not-kutu"><CircleAlert aria-hidden /><div>Uygulamada bir sorun yaşıyorsanız e-postanıza hangi ekranda olduğunu ve ne yaptığınızı yazın; mümkünse ekran görüntüsü ekleyin. <b>Şifrenizi veya e-Devlet şifrenizi asla yazmayın.</b></div></div>
           <h2 className="ust-bosluk">Kooperatif ve birlikler</h2>

@@ -22,4 +22,20 @@
     document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
   }
+  // Sürüm 4.19: WhatsApp destek hattı (numara yoksa veya istek başarısızsa kart gizli kalır)
+  var wa = document.getElementById('wa-destek');
+  if (wa && window.fetch) {
+    var k = wa.getAttribute('data-anahtar');
+    fetch(wa.getAttribute('data-api'), { method: 'POST', headers: { apikey: k, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) {
+        var n = d && String(d.whatsapp || '').replace(/[^0-9]/g, '');
+        if (!n) return;
+        wa.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent('Merhaba, Agrovia hakkında bilgi almak istiyorum.');
+        var g = n.length === 12 && n.indexOf('90') === 0 ? '+90 ' + n.slice(2, 5) + ' ' + n.slice(5, 8) + ' ' + n.slice(8, 10) + ' ' + n.slice(10) : '+' + n;
+        wa.querySelector('.wa-no').textContent = g + (d.saatler ? ' • ' + d.saatler : '');
+        wa.hidden = false;
+      })
+      .catch(function () {});
+  }
 })();

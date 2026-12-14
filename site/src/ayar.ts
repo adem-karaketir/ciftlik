@@ -19,3 +19,11 @@ export const MENU: { yol: string; ad: string }[] = [
   { yol: '/sss', ad: 'Sık sorulanlar' },
   { yol: '/iletisim', ad: 'İletişim' },
 ];
+
+/**
+ * Sürüm 4.19: WhatsApp destek hattı. Numara Yönetim › Ayarlar'dan girilir; site.js bunu
+ * Supabase'teki herkese açık destek_bilgisi() işlevinden okur. Buradaki anahtar YAYINLANABİLİR
+ * anahtardır (uygulamanın tarayıcıda kullandığıyla aynı türden); gizli anahtar asla konmaz.
+ */
+export const DESTEK_API = 'https://irwjnsymjdtzafzoksfa.supabase.co/rest/v1/rpc/destek_bilgisi';
+export const DESTEK_ANAHTAR = 'sb_publishable_QsMewF0gIH8VlBH1YBvCcw_9DmFOol8';
