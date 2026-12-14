@@ -174,3 +174,27 @@ describe('kooperatif çalışanları ve üye ataması (3.91)', () => {
     expect(sifreUygun('sadeceharf')).toBe(false);
   });
 });
+
+describe('Sürüm 4.11: açılıştan devreden ayın sütü', () => {
+  const U = (id: string, no: string) => ({ id, no, ad: 'Üye ' + no, aktif: true, bagli: false, davetKodu: 'X' });
+  const uyeler = [U('a', '1'), U('b', '2')];
+  const sut = [{ uyeId: 'a', tarih: '2026-12-14', kg: 20 }, { uyeId: 'a', tarih: '2026-12-15', kg: 30 }, { uyeId: 'b', tarih: '2026-12-15', kg: 10 }];
+  const devir = [{ uyeId: 'a', ay: '2026-12-01', kg: 260 }, { uyeId: 'b', ay: '2026-12-01', kg: 500 }, { uyeId: 'b', ay: '2026-11-01', kg: 999 }];
+  it('aylık hesap: devir toplama ve tutara eklenir, gün ve ortalama yalnız günlük kayıttan', async () => {
+    const { aylikHesap } = await import('./kooperatif');
+    const h = aylikHesap(uyeler, sut, new Date(2026, 11, 1), 20, devir);
+    const a = h.satirlar.find((x) => x.uye.id === 'a')!, b = h.satirlar.find((x) => x.uye.id === 'b')!;
+    expect(a).toMatchObject({ kg: 310, gun: 2, ort: 25, devirKg: 260, tutar: 6200 });
+    expect(b).toMatchObject({ kg: 510, gun: 1, ort: 10, devirKg: 500 });
+    expect(h.kg).toBe(820); expect(h.devirKg).toBe(760); expect(h.gun).toBe(2);
+    // önceki ayda yalnız o ayın devri
+    expect(aylikHesap(uyeler, [], new Date(2026, 10, 1), null, devir).kg).toBe(999);
+  });
+  it('özet: bu ayın toplamına ve en çok getirenlere katılır, grafik (son 30 gün) değişmez', () => {
+    const T = new Date(2026, 11, 15);
+    const o = koopOzet(uyeler, sut, T, devir), o0 = koopOzet(uyeler, sut, T);
+    expect(o.buAy).toBe(820); expect(o0.buAy).toBe(60);
+    expect(o.enCok.map((x) => [x.uye.id, x.kg])).toEqual([['b', 510], ['a', 310]]);
+    expect(o.son30).toEqual(o0.son30); expect(o.dun).toBe(o0.dun);
+  });
+});

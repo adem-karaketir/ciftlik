@@ -108,7 +108,8 @@ export function uyeToplam(sut: KoopSut[], bas: string, bit: string): Map<string,
 
 export interface KoopOzet { buAy: number; gecenAyAyniGun: number; dun: number; onceki: number; uye: number; bagli: number; bugunGiren: number; son30: { tarih: string; kg: number }[]; enCok: { uye: KoopUye; kg: number }[] }
 
-export function koopOzet(uyeler: KoopUye[], sut: KoopSut[], T = today()): KoopOzet {
+/** devir: Sürüm 4.11, Excel açılışında girilen bu ayın önceki günlerinin toplamı (bu ayın toplamına ve en çok getirenlere katılır) */
+export function koopOzet(uyeler: KoopUye[], sut: KoopSut[], T = today(), devir: readonly DevirSut[] = []): KoopOzet {
   const g = gunlukToplam(sut);
   const ayBas = new Date(T.getFullYear(), T.getMonth(), 1);
   const gAyBas = new Date(T.getFullYear(), T.getMonth() - 1, 1);
@@ -116,9 +117,11 @@ export function koopOzet(uyeler: KoopUye[], sut: KoopSut[], T = today()): KoopOz
   const topla = (a: Date, b: Date) => { let t = 0; for (let d = a; d <= b; d = addDays(d, 1)) t += g.get(isoD(d)) ?? 0; return t; };
   const aktif = uyeler.filter((u) => u.aktif);
   const buAyUye = uyeToplam(sut, isoD(ayBas), isoD(T));
+  const dv = devir.filter((d) => d.ay.startsWith(ayAnahtar(T)) && d.kg > 0);
+  for (const d of dv) buAyUye.set(d.uyeId, (buAyUye.get(d.uyeId) ?? 0) + d.kg);
   const bugun = isoD(T);
   return {
-    buAy: topla(ayBas, T), gecenAyAyniGun: topla(gAyBas, gAyAyniGun),
+    buAy: Math.round((topla(ayBas, T) + dv.reduce((t, d) => t + d.kg, 0)) * 10) / 10, gecenAyAyniGun: topla(gAyBas, gAyAyniGun),
     dun: g.get(isoD(addDays(T, -1))) ?? 0, onceki: g.get(isoD(addDays(T, -2))) ?? 0,
     uye: aktif.length, bagli: aktif.filter((u) => u.bagli).length,
     bugunGiren: new Set(sut.filter((s) => s.tarih === bugun && s.kg > 0).map((s) => s.uyeId)).size,
@@ -204,30 +207,39 @@ export function uyeListesiAyristir(metin: string): { satirlar: UyeSatiri[]; hata
 
 // ---------------- Aylık hesap (Sürüm 3.77) ----------------
 export const ayAnahtar = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-export interface HesapSatiri { uye: KoopUye; gun: number; kg: number; ort: number; tutar: number | null }
-export interface AylikHesap { satirlar: HesapSatiri[]; kg: number; tutar: number | null; gun: number; uyeSay: number }
+export interface HesapSatiri { uye: KoopUye; gun: number; kg: number; ort: number; tutar: number | null; /** Sürüm 4.11: Excel açılışında girilen, uygulamadan önceki günlerin toplamı (kg'a dahil) */ devirKg: number }
+export interface AylikHesap { satirlar: HesapSatiri[]; kg: number; tutar: number | null; gun: number; uyeSay: number; devirKg: number }
+/** Sürüm 4.11: ayın devir sütü (ay: 'YYYY-MM-01') */
+export interface DevirSut { uyeId: string; ay: string; kg: number }
 /**
  * Seçilen ayın üye başı süt toplamı ve (fiyat girildiyse) tutarı. O ay sütü olan bütün üyeler (ayrılmış olsa bile)
- * ve sütü olmayan aktif üyeler listelenir; sıra üye no'ya göre. Tutar kuruşa yuvarlanır.
+ * ve sütü olmayan aktif üyeler listelenir; sıra üye no'ya göre. Tutar kuruşa yuvarlanır. Devir sütü (Sürüm 4.11) toplama
+ * katılır, gün ve ortalamaya katılmaz.
  */
-export function aylikHesap(uyeler: KoopUye[], sut: KoopSut[], ay: Date, fiyat?: number | null): AylikHesap {
+export function aylikHesap(uyeler: KoopUye[], sut: KoopSut[], ay: Date, fiyat?: number | null, devir: readonly DevirSut[] = []): AylikHesap {
   const a = ayAnahtar(ay);
-  const m = new Map<string, { kg: number; gun: number }>();
+  const m = new Map<string, { kg: number; gun: number; devir: number }>();
   const gunler = new Set<string>();
   for (const s of sut) {
     if (!s.tarih.startsWith(a) || !(s.kg > 0)) continue;
-    const x = m.get(s.uyeId) ?? { kg: 0, gun: 0 };
+    const x = m.get(s.uyeId) ?? { kg: 0, gun: 0, devir: 0 };
     x.kg += s.kg; x.gun += 1; m.set(s.uyeId, x); gunler.add(s.tarih);
+  }
+  for (const d of devir) {
+    if (!d.ay.startsWith(a) || !(d.kg > 0)) continue;
+    const x = m.get(d.uyeId) ?? { kg: 0, gun: 0, devir: 0 };
+    x.devir += d.kg; m.set(d.uyeId, x);
   }
   const f = fiyat && fiyat > 0 ? fiyat : null;
   const r2 = (n: number) => Math.round(n * 100) / 100;
   const satirlar = uyeler.filter((u) => u.aktif || m.has(u.id)).map((u) => {
-    const x = m.get(u.id) ?? { kg: 0, gun: 0 };
-    const kg = Math.round(x.kg * 10) / 10;
-    return { uye: u, gun: x.gun, kg, ort: x.gun ? Math.round((kg / x.gun) * 10) / 10 : 0, tutar: f == null ? null : r2(kg * f) };
+    const x = m.get(u.id) ?? { kg: 0, gun: 0, devir: 0 };
+    const kg = Math.round((x.kg + x.devir) * 10) / 10;
+    return { uye: u, gun: x.gun, kg, ort: x.gun ? Math.round((x.kg / x.gun) * 10) / 10 : 0, tutar: f == null ? null : r2(kg * f), devirKg: Math.round(x.devir * 10) / 10 };
   }).sort((p, q) => p.uye.no.localeCompare(q.uye.no, 'tr', { numeric: true }));
   const kg = Math.round(satirlar.reduce((t, s) => t + s.kg, 0) * 10) / 10;
-  return { satirlar, kg, tutar: f == null ? null : r2(satirlar.reduce((t, s) => t + (s.tutar ?? 0), 0)), gun: gunler.size, uyeSay: satirlar.filter((s) => s.kg > 0).length };
+  return { satirlar, kg, tutar: f == null ? null : r2(satirlar.reduce((t, s) => t + (s.tutar ?? 0), 0)), gun: gunler.size, uyeSay: satirlar.filter((s) => s.kg > 0).length,
+    devirKg: Math.round(satirlar.reduce((t, s) => t + s.devirKg, 0) * 10) / 10 };
 }
 
 // ---------------- Çiftçi tarafı (Sürüm 3.77) ----------------

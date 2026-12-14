@@ -4,6 +4,8 @@ import type { Kooperatif, KoopCalisan, KoopGecmis, KoopItiraz, KoopRol, KoopSut,
 import type { DepoKalem, UyeTank } from '../domain/koopPara';
 import type { ParaKaynak } from '../data/koopPara';
 import type { KoopSagim, SutToplama, Vardiya } from '../data/koopSagim';
+import type { KoopDevir } from '../data/koopAcilis';
+import type { AcilisCevap, AcilisVeri } from '../domain/koopAcilis';
 
 /** toplayiciId: undefined → dokunma, null → atamayı kaldır (Sürüm 3.91) */
 export type UyeGirdi = { id?: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; toplayiciId?: string | null };
@@ -76,5 +78,14 @@ export interface Baglam {
   /** Sürüm 4.02 (simülasyon): "süt yok" işaretleri (anahtar uyeId|tarih|vardiya; 45. dosya) */
   sutYok: Set<string>;
   sutYokIsaretle: (uyeId: string, tarih: string, v: Vardiya | null, varMi: boolean) => Promise<string | null>;
+  // ---- Sürüm 4.11: Excel ile açılış ----
+  /** Ayın 1'inden açılış gününe kadarki süt (üye başı toplam kg; 47. dosya) */
+  devir: KoopDevir[];
+  /** 47. dosya çalıştırılmış mı (deneme modunda hep açık) */
+  devirEki: boolean;
+  /** Excel açılışını tek işlemde yazar */
+  acilisYukle: (v: AcilisVeri) => Promise<{ cevap?: AcilisCevap; hata?: string }>;
+  /** Devir sütünü düzeltir (kg 0: siler); dönüş: hata metni veya null */
+  devirDegistir: (uyeId: string, ay: string, kg: number) => Promise<string | null>;
 }
 export const useKoop = () => useOutletContext<Baglam>();

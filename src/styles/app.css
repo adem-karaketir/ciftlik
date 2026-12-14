@@ -2084,3 +2084,20 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .bag-say{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:11.5px;line-height:18px;text-align:center;margin-left:3px;color:var(--surface)}
 .bag-etiket.kapali .bag-say{background:var(--danger)}.bag-etiket.acik .bag-say{background:var(--ok)}
 @media (max-width:560px){.topbar .bag-uzun{display:none}.topbar .bag-say{display:inline-block}}
+/* Sürüm 4.11: Excel ile açılış */
+.koop-acilis-adim{margin:0;padding-left:22px;display:grid;gap:10px;line-height:1.45}
+.koop-acilis-adim li > .btn{display:flex;width:fit-content}
+.koop-acilis-adim li > label.btn{cursor:pointer}
+.koop-acilis-dosya{display:flex;gap:8px;align-items:center;font-size:14px;overflow-wrap:anywhere}
+.koop-acilis-dosya svg{width:18px;height:18px;flex:none;color:var(--primary)}
+.koop-acilis-grup{border:var(--bw) solid var(--line);border-left:6px solid var(--info);border-radius:14px;padding:12px;display:grid;gap:10px;background:var(--surface)}
+.koop-acilis-grup.hata{border-left-color:var(--danger);background:var(--danger-soft)}
+.koop-acilis-grup.uyari{border-left-color:var(--warn);background:var(--warn-soft)}
+.koop-acilis-grup h3,.koop-acilis-grup summary{margin:0;font-size:15px;display:flex;gap:8px;align-items:center;font-weight:700}
+.koop-acilis-grup summary{cursor:pointer}
+.koop-acilis-grup h3 svg,.koop-acilis-grup summary svg{width:18px;height:18px;flex:none}
+.koop-acilis-grup.hata h3 svg{color:var(--danger)} .koop-acilis-grup.uyari h3 svg{color:var(--warn)}
+.koop-acilis-grup ul{margin:4px 0 0;padding-left:20px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.koop-bulgu{display:grid;gap:2px;font-size:14.5px}
+.koop-bulgu + .koop-bulgu{border-top:1px dashed var(--line);padding-top:8px}
+.koop-devir-isaret{color:var(--warn);font-weight:700;margin-left:2px}

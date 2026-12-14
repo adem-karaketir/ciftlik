@@ -9,6 +9,7 @@ import { cariIsaret, depoOzetHesapla, depoStok, satisTutar, type CariGirisTur, t
 import { demoCalisanAdi, demoYemListesi, KOOP_DEMO_OLAY } from './koopDemo';
 import type { HareketGirdi, ParaKaynak } from './koopPara';
 import { fotoKucult } from '../lib/foto';
+import { demoDevirler } from './koopAcilis';
 
 /** s: örnek verinin sürümü (4.00'da yem gönderileri, 4.01'de teslim fotoğrafları eklendi; eski kayıt baştan kurulur) */
 interface ParaDurum { s?: number; ay: string; hareket: DepoHareket[]; satis: YemSatis[]; cari: CariSatir[]; kritik: Record<string, number>; baslangic: string; ayarli: boolean }
@@ -223,6 +224,8 @@ export function demoParaKaynak(sutAl: () => KoopSut[]): ParaKaynak {
       const d = durum(), sut = sutAl();
       const s = new Map<string, number>();
       for (const x of sut) if (x.tarih >= d.baslangic && x.kg > 0) { const k = x.uyeId + '|' + x.tarih.slice(0, 7); s.set(k, (s.get(k) ?? 0) + x.kg); }
+      // Sürüm 4.11: Excel açılışındaki ayın devir sütü
+      for (const x of demoDevirler()) if (x.ay.slice(0, 7) >= d.baslangic.slice(0, 7) && x.kg > 0) { const k = x.uyeId + '|' + x.ay.slice(0, 7); s.set(k, (s.get(k) ?? 0) + x.kg); }
       const c = new Map<string, { toplam: number; adet: number; son: string }>();
       for (const x of d.cari) {
         if (x.iptal) continue;

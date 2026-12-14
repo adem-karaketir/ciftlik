@@ -43,6 +43,10 @@ import { supabaseParaKaynak, type ParaKaynak } from '../data/koopPara';
 import { demoParaKaynak, demoYemKullaniliyor } from '../data/koopParaDemo';
 import type { DepoKalem, UyeTank } from '../domain/koopPara';
 import { TankKarti, TankRozeti } from '../components/KoopTank';
+import { acilisHata, acilisYukleRpc, buAyBasi, demoDevirler, demoDevirYaz, devirDegistirRpc, devirGetir, type KoopDevir } from '../data/koopAcilis';
+import { adAnahtar, type AcilisCevap, type AcilisVeri } from '../domain/koopAcilis';
+import { KoopAcilis } from '../components/KoopAcilis';
+import { paraHata } from '../data/koopPara';
 
 
 export default function Kooperatif() {
@@ -96,6 +100,10 @@ function KoopKabuk() {
   const [sagim, setSagim] = useState<KoopSagim[]>([]);
   const [sutYok, setSutYok] = useState<Set<string>>(() => new Set());
   const [toplamaHazir, setToplamaHazir] = useState(false);
+  // Sürüm 4.11: Excel açılışında girilen ayın devir sütü (47. dosya)
+  const [devir, setDevir] = useState<KoopDevir[]>([]);
+  const [devirEki, setDevirEki] = useState<boolean>(demo);
+  const devirYukle = useCallback(async (id: string) => { const d = await devirGetir(id, false).catch(() => null); setDevir(d ?? []); setDevirEki(d != null); }, []);
   const toplamaYukle = useCallback(async (id: string, bas: string, d: boolean) => {
     const t = await toplamaGetir(id, d).catch(() => null);
     if (t) setToplama(t);
@@ -136,9 +144,10 @@ function KoopKabuk() {
     // Süt toplayıcı fiyatı göremez (Sürüm 3.91); çalışan listesini yalnız yönetici alır
     if (k.rol === 'yonetici') { const f = await koopFiyatlariGetir(k.id, false); setFiyat(f.fiyat); setFiyatYerel(f.yerel); void calisanGetir(k); }
     void yemYukle(k.id);
+    void devirYukle(k.id);
     void paraYukle(k, supabaseParaKaynak(k.id));
     setParaSurum((x) => x + 1);
-  }, [izYukle, yemYukle, calisanGetir, paraYukle, toplamaYukle]);
+  }, [izYukle, yemYukle, calisanGetir, paraYukle, toplamaYukle, devirYukle]);
   useEffect(() => {
     if (!oturum) return;
     if (demo) { const d = demoKoopVeri(); setKoop(DEMO_KOOP); setUyeler(d.uyeler); setSut(demoSutUygula(d.sut)); setGecmis([...demoGecmisi()]); setItirazlar([...demoItirazlari()]); void koopFiyatlariGetir(DEMO_KOOP.id, true).then((f) => setFiyat(f.fiyat)); void toplamaYukle(DEMO_KOOP.id, '0000-00-00', true); return; }
@@ -148,7 +157,7 @@ function KoopKabuk() {
   }, [oturum, demo, yukle, toplamaYukle]);
   useEffect(() => {
     if (!demo) return;
-    const f = () => { setAyriSut(new Set(demoAyriSut())); setYem(demoYemListesi()); setAtama(demoAtamalar()); setDemoSurum((x) => x + 1); void paraYukle(DEMO_KOOP, para); setParaSurum((x) => x + 1); };
+    const f = () => { setAyriSut(new Set(demoAyriSut())); setYem(demoYemListesi()); setDevir(demoDevirler()); setAtama(demoAtamalar()); setDemoSurum((x) => x + 1); void paraYukle(DEMO_KOOP, para); setParaSurum((x) => x + 1); };
     f(); window.addEventListener(KOOP_DEMO_OLAY, f); return () => window.removeEventListener(KOOP_DEMO_OLAY, f);
   }, [demo, para, paraYukle]);
 
@@ -171,6 +180,7 @@ function KoopKabuk() {
   // Sürüm 3.94: başka bir yönetici satış, ödeme veya depo kaydı girince Depo ve Finans ekranları kendiliğinden yenilenir
   useCanli('koop-para', ['kooperatif_cari', 'kooperatif_yem_satis', 'kooperatif_depo_hareket', 'kooperatif_depo_ayar', 'kooperatif_ayarlari'].map((tablo) => ({ tablo, filtre: kf })),
     () => { if (koop) { void paraYukle(koop, para); setParaSurum((x) => x + 1); } }, !!koopId && !demo && koop?.rol === 'yonetici' && paraEki === true, 700);
+  useCanli('koop-devir', [{ tablo: 'kooperatif_sut_devir', filtre: kf }], () => { if (koopId) void devirYukle(koopId); }, !!koopId && !demo && devirEki, 700);
 
   // Deneme modunda atama üyelere bu tarayıcıdaki kayıttan eklenir; önizlemede yalnız o toplayıcının üyeleri görünür
   const tumUyeler = useMemo(() => (demo ? uyeler.map((u) => ({ ...u, toplayiciId: atama[u.id] })) : uyeler), [demo, uyeler, atama]);
@@ -310,8 +320,53 @@ function KoopKabuk() {
     setSutYok((s) => { const n = new Set(s); const k = yokAnahtar(uyeId, tarih, v); if (varMi) n.add(k); else n.delete(k); return n; });
     return null;
   };
+  // Sürüm 4.11: Excel ile açılış (üyeler, devreden bakiye, ayın sütü, depo sayımı). Gerçek sitede tek işlemde veritabanı yazar.
+  const demoAcilis = async (v: AcilisVeri): Promise<AcilisCevap> => {
+    const ay = buAyBasi(), c: AcilisCevap = { yeniUye: 0, guncellenen: 0, bakiye: 0, bakiyeAtlanan: 0, sut: 0, sutAtlanan: 0, yem: 0 };
+    for (const x of v.uyeler) { const u = uyeler.find((y) => y.no === x.no); if (u && adAnahtar(u.ad) !== adAnahtar(x.ad)) throw new Error(`Üye no ${x.no} sistemde "${u.ad}" adıyla kayıtlı, dosyada "${x.ad}" yazıyor.`); }
+    const paraVar = v.uyeler.some((x) => x.bakiye || x.sut_kg);
+    const f = paraVar ? await para.finans() : null;
+    if (f && f.baslangic !== ay) {
+      try { await para.baslangic(ay); } catch { throw new Error(`Kooperatifin hesabı ${fmtD(new Date(f.baslangic + 'T00:00:00'))} tarihinde başlamış ve bu aydan önce kayıtları var. Devreden hesap yalnız hesabı yeni başlayan kooperatife yüklenir; bakiye ve süt sütunlarını boş bırakıp yalnız üyeleri yükleyebilirsiniz.`); }
+    }
+    const L = [...uyeler];
+    for (const [i, x] of v.uyeler.entries()) {
+      const j = L.findIndex((y) => y.no === x.no);
+      if (j < 0) { L.push({ id: 'y' + Date.now() + '-' + i, no: x.no, ad: x.ad, telefon: x.telefon ?? undefined, koy: x.koy ?? undefined, aktif: true, bagli: false, davetKodu: davetKodu() }); c.yeniUye++; }
+      else if (v.guncelle && ((x.telefon && x.telefon !== L[j].telefon) || (x.koy && x.koy !== L[j].koy))) { L[j] = { ...L[j], telefon: x.telefon ?? L[j].telefon, koy: x.koy ?? L[j].koy }; c.guncellenen++; }
+    }
+    const id = (no: string) => L.find((u) => u.no === no)!.id;
+    const acilisVar = new Set((f?.cari ?? []).filter((x) => x.tur === 'acilis' && x.adet > 0).map((x) => x.uyeId));
+    const bak = v.uyeler.filter((x) => x.bakiye);
+    const yaz = bak.filter((x) => !acilisVar.has(id(x.no)));
+    c.bakiyeAtlanan = bak.length - yaz.length;
+    if (yaz.length) c.bakiye = await para.cariEkle('acilis', ay, 'Açılış (Excel)', yaz.map((x) => ({ uyeId: id(x.no), tutar: x.bakiye! })));
+    const D = demoDevirler();
+    for (const x of v.uyeler.filter((y) => y.sut_kg)) {
+      if (D.some((d) => d.uyeId === id(x.no))) { c.sutAtlanan++; continue; }
+      D.push({ uyeId: id(x.no), ay, bitis: v.sut_bitis!, kg: x.sut_kg! }); c.sut++;
+    }
+    for (const y of v.yem) { await para.hareketEkle({ yemId: y.yem_id, tur: 'sayim', miktar: y.miktar, tarih: isoD(today()), aciklama: 'Açılış sayımı (Excel)' }); c.yem++; }
+    setUyeler(L.sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true })));
+    demoDevirYaz(D); setDevir(D);
+    return c;
+  };
+  const acilisYukle: Baglam['acilisYukle'] = async (v) => {
+    try {
+      if (demo) { const c = await demoAcilis(v); void paraYukle(koop, para); setParaSurum((x) => x + 1); return { cevap: c }; }
+      const c = await acilisYukleRpc(koop.id, v);
+      await yukle(koop);
+      return { cevap: c };
+    } catch (e) { return { hata: demo ? paraHata(e) : acilisHata(e) }; }
+  };
+  const devirDegistir: Baglam['devirDegistir'] = async (uyeId, ay, kg) => {
+    try {
+      if (demo) { const D = demoDevirler().map((d) => (d.uyeId === uyeId && d.ay === ay ? { ...d, kg } : d)).filter((d) => d.kg > 0); demoDevirYaz(D); setDevir(D); return null; }
+      await devirDegistirRpc(koop.id, uyeId, ay, kg); await devirYukle(koop.id); setParaSurum((x) => x + 1); return null;
+    } catch (e) { return acilisHata(e); }
+  };
   const personel = koop.rol === 'personel';
-  const baglam: Baglam = { koop, uyeler: gorunen.uyeler, sut: gorunen.sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle,
+  const baglam: Baglam = { devir, devirEki, acilisYukle, devirDegistir, koop, uyeler: gorunen.uyeler, sut: gorunen.sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle,
     gecmis, itirazlar: gorunen.itirazlar, itirazCevapla, ayriSut, yem, yemKaydet, yemSil,
     yonetici, calisanEki, calisanlar, tumUyeler, onizleme, onizle: setOnizleme, calisanAc, calisanGuncelle, calisanSifre, calisanSil, uyeAta,
     para, paraEki, depo, tanklar: gorunenTank, paraSurum, paraYenile: () => { void paraYukle(koop, para); setParaSurum((x) => x + 1); },
@@ -359,11 +414,11 @@ function Degisim({ a, b, metin }: { a: number; b: number; metin: string }) {
 }
 
 function KoopOzetSayfa() {
-  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo, sagim, toplama, toplamaEki, fiyat, sutYok } = useKoop();
+  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo, sagim, toplama, toplamaEki, fiyat, sutYok, devir } = useKoop();
   const nav = useNavigate();
   const T = today();
   const { veri: rotaVeri } = useRotalar(koop.id, demo, !yonetici);
-  const o = useMemo(() => koopOzet(uyeler, sut, T), [uyeler, sut]); // eslint-disable-line react-hooks/exhaustive-deps
+  const o = useMemo(() => koopOzet(uyeler, sut, T, devir.filter((d) => uyeler.some((u) => u.id === d.uyeId))), [uyeler, sut, devir]); // eslint-disable-line react-hooks/exhaustive-deps
   // Sürüm 4.02 (simülasyon): sabah-akşam toplamada "Bugün girilen" şimdiki sağıma göre sayılır; sabah bitince "akşam bekliyor" denir
   const vNow = toplamaEki && toplama === 'sabah_aksam' ? simdikiVardiya() : null;
   const girenSet = vNow ? new Set(sagim.filter((x) => x.tarih === isoD(T) && x.vardiya === vNow && x.kg > 0).map((x) => x.uyeId)) : new Set(sut.filter((x) => x.tarih === isoD(T) && x.kg > 0).map((x) => x.uyeId));
@@ -726,7 +781,7 @@ function KoopHesap() {
   return yonetici ? <KoopHesapIcerik /> : <Navigate to="/kooperatif" replace />;
 }
 function KoopHesapIcerik() {
-  const { koop, uyeler, sut, demo, fiyat, fiyatYerel, fiyatKaydet, sutYukle, gecmis } = useKoop();
+  const { koop, uyeler, sut, demo, fiyat, fiyatYerel, fiyatKaydet, sutYukle, gecmis, devir } = useKoop();
   const { toast } = useApp();
   const T = today();
   const aylar = useMemo(() => Array.from({ length: 12 }, (_, i) => new Date(T.getFullYear(), T.getMonth() - i, 1)), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -737,7 +792,7 @@ function KoopHesapIcerik() {
   useEffect(() => { setYukleniyor(true); void sutYukle(isoD(ayT)).finally(() => setYukleniyor(false)); }, [ay]); // eslint-disable-line react-hooks/exhaustive-deps
   const [fGirdi, setFGirdi] = useState('');
   useEffect(() => { setFGirdi(fiyat[ay] ? String(fiyat[ay]).replace('.', ',') : ''); }, [ay, fiyat]);
-  const h = useMemo(() => aylikHesap(uyeler, sut, ayT, fiyat[ay]), [uyeler, sut, ay, fiyat]); // eslint-disable-line react-hooks/exhaustive-deps
+  const h = useMemo(() => aylikHesap(uyeler, sut, ayT, fiyat[ay], devir), [uyeler, sut, ay, fiyat, devir]); // eslint-disable-line react-hooks/exhaustive-deps
   const fSayi = Number(fGirdi.replace(',', '.'));
   const fDegisti = (fGirdi.trim() ? fSayi : null) !== (fiyat[ay] ?? null);
   const kaydet = async () => {
@@ -747,9 +802,10 @@ function KoopHesapIcerik() {
   };
   const excel = () => {
     const dz = aydaDuzeltme(gecmis ?? [], ay);
-    const satir = h.satirlar.map((x) => [x.uye.no, x.uye.ad, x.uye.koy ?? '', x.gun, x.kg, x.ort, fiyat[ay] ?? null, x.tutar, ...(gecmis ? [dz.get(x.uye.id) ?? 0] : [])]);
-    satir.push(['', 'TOPLAM', '', h.gun, h.kg, null, fiyat[ay] ?? null, h.tutar, ...(gecmis ? [[...dz.values()].reduce((a, b) => a + b, 0)] : [])]);
-    xlsxIndir(`kooperatif-sut-hesabi-${ay}`, 'Aylık hesap', ['Üye no', 'Ad soyad', 'Köy', 'Gün', 'Toplam (kg)', 'Ortalama (kg/gün)', 'Fiyat (₺/kg)', 'Tutar (₺)', ...(gecmis ? ['Düzeltilen gün'] : [])], satir);
+    const dv = h.devirKg > 0;
+    const satir = h.satirlar.map((x) => [x.uye.no, x.uye.ad, x.uye.koy ?? '', x.gun, ...(dv ? [x.devirKg || null] : []), x.kg, x.ort, fiyat[ay] ?? null, x.tutar, ...(gecmis ? [dz.get(x.uye.id) ?? 0] : [])]);
+    satir.push(['', 'TOPLAM', '', h.gun, ...(dv ? [h.devirKg] : []), h.kg, null, fiyat[ay] ?? null, h.tutar, ...(gecmis ? [[...dz.values()].reduce((a, b) => a + b, 0)] : [])]);
+    xlsxIndir(`kooperatif-sut-hesabi-${ay}`, 'Aylık hesap', ['Üye no', 'Ad soyad', 'Köy', 'Gün', ...(dv ? ['Açılıştan devreden (kg)'] : []), 'Toplam (kg)', 'Ortalama (kg/gün)', 'Fiyat (₺/kg)', 'Tutar (₺)', ...(gecmis ? ['Düzeltilen gün'] : [])], satir);
   };
   return (
     <>
@@ -779,28 +835,30 @@ function KoopHesapIcerik() {
           <tbody>{h.satirlar.map((x) => (
             <tr key={x.uye.id} className={x.kg ? '' : 'bos'}>
               <td className="num">{x.uye.no}</td><td><b>{x.uye.ad}</b><small className="muted"> {x.uye.koy}</small></td>
-              <td className="num gizle-dar">{x.gun || '–'}</td><td className="num">{x.kg ? nf(x.kg, 1) : '–'}</td>
+              <td className="num gizle-dar">{x.gun || '–'}</td><td className="num">{x.kg ? nf(x.kg, 1) : '–'}{x.devirKg > 0 && <sup className="koop-devir-isaret" title={`${nf(x.devirKg, 1)} kg açılıştan devreden`}>*</sup>}</td>
               <td className="num gizle-dar">{x.ort ? nf(x.ort, 1) : '–'}</td><td className="num"><b>{x.tutar == null ? '–' : tl(x.tutar)}</b></td>
             </tr>))}</tbody>
           <tfoot><tr><td></td><td><b>Toplam</b></td><td className="num gizle-dar">{h.gun}</td><td className="num"><b>{nf(h.kg, 1)}</b></td><td className="gizle-dar"></td><td className="num"><b>{h.tutar == null ? '–' : tl(h.tutar)}</b></td></tr></tfoot>
         </table>
       </Card>}
+      {h.devirKg > 0 && <p className="muted koop-ipucu">* Toplama, Excel açılışında girilen ayın önceki günlerinin sütü dahildir ({nf(h.devirKg, 1)} kg). Gün ve ortalama yalnız uygulamaya günlük girilen sütten hesaplanır.</p>}
       <p className="muted koop-ipucu koop-yazdirma">Liste o ay sütü olan bütün üyeleri ve sütü olmayan aktif üyeleri gösterir. Kesinti, yem veya avans düşülmemiştir; düşülmüş hali için Finans › Ödeme listesi'ne bakın.</p>
     </>
   );
 }
 
 function KoopUyeler() {
-  const { uyeler, sut, uyeKaydet, demo, gecmis, itirazlar, yonetici, calisanlar, calisanEki, tanklar, paraEki } = useKoop();
+  const { uyeler, sut, uyeKaydet, demo, gecmis, itirazlar, yonetici, calisanlar, calisanEki, tanklar, paraEki, devir } = useKoop();
   const nav = useNavigate();
   const T = today();
   const [ara, setAra] = useState('');
   const [sec, setSec] = useState<KoopUye | null>(null);
   const [form, setForm] = useState<KoopUye | 'yeni' | null>(null);
   const [toplu, setToplu] = useState(false);
+  const [acilis, setAcilis] = useState(false);
   const [pasif, setPasif] = useState(false);
   const { toast } = useApp();
-  const ay = useMemo(() => uyeToplam(sut, isoD(new Date(T.getFullYear(), T.getMonth(), 1)), isoD(T)), [sut]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ay = useMemo(() => { const m = uyeToplam(sut, isoD(new Date(T.getFullYear(), T.getMonth(), 1)), isoD(T)); for (const d of devir) if (d.ay.startsWith(ayAnahtar(T))) m.set(d.uyeId, (m.get(d.uyeId) ?? 0) + d.kg); return m; }, [sut, devir]); // eslint-disable-line react-hooks/exhaustive-deps
   const L = uyeler.filter((u) => (pasif || u.aktif) && (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR'))));
   const aktif = uyeler.filter((u) => u.aktif), bagli = aktif.filter((u) => u.bagli).length, pasifSay = uyeler.length - aktif.length;
   // Sürüm 3.91: yönetici üyenin toplayıcısını görür ve seçer
@@ -809,9 +867,9 @@ function KoopUyeler() {
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>{yonetici ? 'Üyeler' : 'Üyelerim'}</h1>
-        {yonetici && <button className="btn sm" onClick={() => setToplu(true)}><FileSpreadsheet aria-hidden />Excel'den ekle</button>}
+        {yonetici && <button className="btn sm" onClick={() => setAcilis(true)}><FileSpreadsheet aria-hidden />Excel ile yükle</button>}
         {yonetici && <button className="btn sm primary" onClick={() => setForm('yeni')}><UserPlus aria-hidden />Üye ekle</button>}</div>
-      {!uyeler.length ? (yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Üyelerinizi tek tek ekleyin ya da Excel'deki üye listenizi kopyalayıp yapıştırın." />
+      {!uyeler.length ? (yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Üyelerinizi tek tek ekleyin ya da Excel ile yükle'ye dokunup şablonu indirin: üyeleri, devreden hesaplarını ve bu ayın sütünü doldurup bir kerede yükleyin." />
         : <EmptyState icon={Users} title="Size atanmış üye yok" text="Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca burada görünür." />) : <>
         <Note icon={Link2}><b>{aktif.length} üye{bagli ? `, ${bagli} tanesi Agrovia'da bağlı` : ''}.</b> Her üyenin bir davet kodu var (üyeye dokununca görünür). Üye, kendi Agrovia'sında <b>Ayarlar → Kooperatifim</b>'e bu kodu yazınca bağlanır; girdiğiniz süt onun uygulamasında da görünür.{!yonetici && ' Kodu üyeye siz de verebilirsiniz.'}</Note>
         <div className="koop-ara koop-ara-tam"><Search aria-hidden /><input className="inp" aria-label="Üye ara" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div>
@@ -825,7 +883,7 @@ function KoopUyeler() {
         <p className="muted koop-ipucu">Kilo: {ayAd(T)} toplamı.</p>
       </>}
       <BottomSheet open={!!sec} title={sec?.ad ?? ''} onClose={() => setSec(null)}>
-        {sec && <UyeDetay u={uyeler.find((x) => x.id === sec.id) ?? sec} sut={sut} gecmis={gecmis} itirazlar={itirazlar} toplayici={toplayiciAd(uyeler.find((x) => x.id === sec.id) ?? sec)}
+        {sec && <UyeDetay u={uyeler.find((x) => x.id === sec.id) ?? sec} sut={sut} devir={devir.find((d) => d.uyeId === sec.id && d.ay.startsWith(ayAnahtar(T)))} gecmis={gecmis} itirazlar={itirazlar} toplayici={toplayiciAd(uyeler.find((x) => x.id === sec.id) ?? sec)}
           tank={tanklar.get(sec.id)} cari={yonetici && paraEki ? () => nav(`/kooperatif/finans?uye=${sec.id}`) : undefined}
           duzenle={yonetici ? () => { setForm(uyeler.find((x) => x.id === sec.id) ?? sec); setSec(null); } : undefined} />}
       </BottomSheet>
@@ -833,15 +891,18 @@ function KoopUyeler() {
         {form && <UyeFormu key={form === 'yeni' ? 'yeni' : form.id} u={form === 'yeni' ? null : form} sonNo={Math.max(100, ...uyeler.map((u) => Number(u.no) || 0))} toplayicilar={secenek}
           kaydet={async (g) => { const h = await uyeKaydet(g); if (h) return h; setForm(null); toast(g.id ? `${g.ad} güncellendi` : `${g.ad} eklendi`); return null; }} />}
       </BottomSheet>
-      <BottomSheet open={toplu} title="Excel'den üye ekle" onClose={() => setToplu(false)}>
+      <BottomSheet open={acilis} title="Excel ile yükle" onClose={() => setAcilis(false)}>
+        {acilis && <KoopAcilis kapat={(m) => { setAcilis(false); if (m) toast(m); }} yapistir={() => { setAcilis(false); setToplu(true); }} />}
+      </BottomSheet>
+      <BottomSheet open={toplu} title="Listeyi yapıştırarak ekle" onClose={() => setToplu(false)}>
         {toplu && <TopluEkle kapat={(m) => { setToplu(false); if (m) toast(m); }} demo={demo} />}
       </BottomSheet>
     </>
   );
 }
 
-function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici, tank, cari }: { u: KoopUye; sut: KoopSut[]; gecmis: KoopGecmis[] | null; itirazlar: KoopItiraz[] | null; duzenle?: () => void; toplayici?: string;
-  tank?: UyeTank; cari?: () => void }) {
+function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici, tank, cari, devir }: { u: KoopUye; sut: KoopSut[]; gecmis: KoopGecmis[] | null; itirazlar: KoopItiraz[] | null; duzenle?: () => void; toplayici?: string;
+  tank?: UyeTank; cari?: () => void; devir?: KoopDevir }) {
   const T = today();
   const duz = useMemo(() => duzeltilenler((gecmis ?? []).filter((g) => g.uyeId === u.id)), [gecmis, u.id]);
   const [acik, setAcik] = useState<string | null>(null);
@@ -861,9 +922,10 @@ function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici, tank, cari }:
       {!u.bagli && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Kodu üyeye verin: kendi Agrovia'sında Ayarlar → Kooperatifim'e yazınca bağlanır ve girdiğiniz süt onun uygulamasında görünür.<br />
         <a className="linkbtn" href={`https://wa.me/${(u.telefon ?? '').replace(/\D/g, '').replace(/^0/, '90')}?text=${encodeURIComponent(davetMetni)}`} target="_blank" rel="noreferrer"><MessageCircle aria-hidden />Kodu WhatsApp ile gönder</a></Note>}
       <div className="ozet num koop-uye-ozet">
-        <div><span>{ayAd(T)}</span><b>{nf(bu.t, 1)} kg</b><small className="muted">{bu.g} gün{bu.g ? ` • ort. ${nf(bu.t / bu.g, 1)} kg` : ''}</small></div>
+        <div><span>{ayAd(T)}</span><b>{nf(bu.t + (devir?.kg ?? 0), 1)} kg</b><small className="muted">{bu.g} gün{bu.g ? ` • ort. ${nf(bu.t / bu.g, 1)} kg` : ''}{devir ? ` • ${nf(devir.kg, 1)} kg açılıştan` : ''}</small></div>
         <div><span>{ayAd(gAy)}</span><b>{nf(gecen.t, 1)} kg</b><small className="muted">{gecen.g} gün{gecen.g ? ` • ort. ${nf(gecen.t / gecen.g, 1)} kg` : ''}</small></div>
       </div>
+      {devir && <DevirSatiri d={devir} />}
       {m.size > 0 && <XYChart etiket={`${u.ad} – son 30 gün süt`} xEtiketleri={son30.map((d) => fmtDs(new Date(d)))} yBicim={(v) => nf(v)} sifirdan yukseklik={150}
         seriler={[{ ad: 'Süt', renk: '--s-total', veri: son30.map((d) => m.get(d) ?? 0), tip: 'sutun' }]}
         ipucu={(i) => <><b>{fmtD(new Date(son30[i]))}</b><br />{m.has(son30[i]) ? nf(m.get(son30[i])!, 1) + ' kg' : 'Kayıt yok'}</>} />}
@@ -875,6 +937,30 @@ function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici, tank, cari }:
       {cari && <button className="btn block" onClick={cari}><Landmark aria-hidden />Cari hesabı ve ekstresi</button>}
       {duzenle && <button className="btn block" onClick={duzenle}><Pencil aria-hidden />Bilgilerini düzenle</button>}
     </div>
+  );
+}
+
+/** Sürüm 4.11: Excel açılışında girilen ayın önceki günlerinin sütü; yönetici düzeltebilir */
+function DevirSatiri({ d }: { d: KoopDevir }) {
+  const { yonetici, devirDegistir } = useKoop();
+  const { toast } = useApp();
+  const [ac, setAc] = useState(false);
+  const [kg, setKg] = useState(String(d.kg).replace('.', ','));
+  const [bekle, setBekle] = useState(false);
+  const aralik = `1–${new Date(d.bitis + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
+  const kaydet = async () => {
+    const n = Number(kg.replace(',', '.'));
+    if (!(n >= 0 && n < 100000)) return toast('Kiloyu doğru yazın (silmek için 0).');
+    setBekle(true); const e = await devirDegistir(d.uyeId, d.ay, Math.round(n * 10) / 10); setBekle(false);
+    if (e) return toast(e);
+    setAc(false); toast(n > 0 ? 'Açılış sütü düzeltildi' : 'Açılış sütü silindi');
+  };
+  return (
+    <Note icon={FileSpreadsheet}><b>{aralik}: {nf(d.kg, 1)} kg</b> (Excel açılışında toplam olarak girildi; günlük grafikte görünmez, aylık hesaba eklenir.)
+      {yonetici && !ac && <><br /><button className="linkbtn" onClick={() => setAc(true)}><Pencil aria-hidden />Düzelt</button></>}
+      {ac && <div className="koop-fiyat" style={{ marginTop: 8 }}><input className="inp num" aria-label="Açılış sütü (kg)" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value.replace(/[^\d,.]/g, ''))} />
+        <button className="btn primary" disabled={bekle} onClick={kaydet}><Check aria-hidden />Kaydet</button></div>}
+    </Note>
   );
 }
 

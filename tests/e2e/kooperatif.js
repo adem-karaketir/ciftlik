@@ -25,8 +25,8 @@ await t('Deneme: üye ekle; aynı üye no ikinci kez eklenemez; düzenle',async(
   await p.locator('.koop-uyeler button',{hasText:'Deneme Üye'}).click();await p.locator('.koop-kod').waitFor();await p.getByRole('button',{name:'Bilgilerini düzenle'}).click();
   await p.getByLabel('Köy / mahalle (isteğe bağlı)').fill('Yenice');await p.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Deneme Üye güncellendi').waitFor();
   await p.locator('.koop-uyeler button',{hasText:'Deneme Üye'}).getByText('Yenice').waitFor()});
-await t('Deneme: Excel\'den yapıştırma – yeni üyeler eklenir, kayıtlı no atlanır, hatalı satır bildirilir',async()=>{await p.getByRole('button',{name:"Excel'den ekle"}).click();
-  await p.getByLabel(/Liste/).fill('Üye No\tAd Soyad\tKöy\n301\tYapıştır Bir\tKöy A\n302\tYapıştır İki\t\n101\tVar Olan\t\n\tEksik\t');
+await t('Deneme: Excel\'den yapıştırma – yeni üyeler eklenir, kayıtlı no atlanır, hatalı satır bildirilir',async()=>{await p.getByRole('button',{name:'Excel ile yükle'}).click();await p.getByRole('button',{name:'Listeyi kopyalayıp yapıştırın'}).click();
+  await p.locator('#k_toplu').fill('Üye No\tAd Soyad\tKöy\n301\tYapıştır Bir\tKöy A\n302\tYapıştır İki\t\n101\tVar Olan\t\n\tEksik\t');
   await p.getByText('2 yeni üye eklenecek.').waitFor();await p.getByText(/1 üye no zaten kayıtlı/).waitFor();await p.getByText(/Okunamayan satırlar: 5/).waitFor();
   await p.getByRole('button',{name:'Üyeleri ekle (2)'}).click();await p.getByText('2 üye eklendi').waitFor();await p.locator('.koop-uyeler button',{hasText:'Yapıştır İki'}).waitFor();
   if(S)await p.screenshot({path:S+'/koop-uyeler.png'})});
