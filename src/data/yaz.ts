@@ -3,6 +3,7 @@
  * Her işlem hata yoksa null, varsa kullanıcıya gösterilecek Türkçe mesaj döndürür.
  */
 import { supabase } from '../lib/supabase';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { kupeBuyuk } from '../components/form';
 import { fotoKucult, kareFoto } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
@@ -56,6 +57,8 @@ export interface TedaviGirdi { ilac: string; baslangic: Date; bitis?: Date; sutB
 export type GGGirdi = Omit<GelirGider, 'id' | 'isDemo'>;
 
 type PgHata = { code?: string; message: string; details?: string | null };
+/** Sunucuya ulaşılamadığında dönen mesaj (Sürüm 4.09: süt kayıtları bu durumda telefonda bekletilir) */
+export const AG_MESAJI = 'İnternet bağlantısı yok gibi görünüyor. Bağlantıyı kontrol edip tekrar deneyin.';
 /** Veritabanı hatasını çiftçinin anlayacağı dile çevirir */
 export function hataMesaji(e: PgHata): string {
   const m = e.message ?? '';
@@ -76,15 +79,16 @@ export function hataMesaji(e: PgHata): string {
     if (/kabul/.test(m)) return 'Kabul edilen miktar teslim edilenden fazla olamaz.';
     return 'Girilen değerlerden biri geçersiz. Kontrol edip tekrar deneyin.';
   }
-  if (/fetch|network|Failed/i.test(m)) return 'İnternet bağlantısı yok gibi görünüyor. Bağlantıyı kontrol edip tekrar deneyin.';
+  if (/fetch|network|Failed/i.test(m)) return AG_MESAJI;
   return 'Kaydedilemedi: ' + m;
 }
 
 const d = (x?: Date) => (x ? isoD(x) : null);
 const bos = (s?: string) => (s && s.trim() ? s.trim() : null);
 
-export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) => void, tazele: () => Promise<void>) {
-  const sb = supabase;
+/** sbVer: null verilirse işlem yalnız bellekteki veriye uygulanır (deneme modu; Sürüm 4.09'da bekleyen kayıtların ekrana yansıtılması) */
+export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) => void, tazele: () => Promise<void>, sbVer: SupabaseClient | null = supabase) {
+  const sb = sbVer;
   const farm = veri.isletme.id;
   /** Supabase işlemini çalıştırır, sonra verileri yeniler */
   const calistir = async (fn: () => PromiseLike<{ error: PgHata | null }>) => {

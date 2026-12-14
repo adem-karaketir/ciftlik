@@ -2068,3 +2068,19 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .rakam-sag{display:flex;align-items:center;gap:10px;margin-left:auto}
 .kutu-sec-btn{width:38px;height:38px;border-radius:12px;color:var(--text-2)}
 .kutu-sec-btn svg{width:19px;height:19px}
+
+/* Sürüm 4.09: bağlantı durumu ve internet yok şeridi */
+.bag-etiket{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.bag-etiket.acik{color:var(--ok)}
+.bag-etiket.kapali{color:var(--danger)}
+.bag-etiket.gonder{color:var(--info)}
+.bag-etiket .dot-online{width:8px;height:8px}
+.bag-etiket svg{width:13px;height:13px;animation:dondur 1s linear infinite}
+@keyframes dondur{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bag-etiket svg{animation:none}}
+.koop-ad .bag-etiket{display:flex;margin-top:1px}
+.cevrimdisi-serit{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--danger) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);font-size:14px;line-height:1.4}
+.cevrimdisi-serit svg{flex:none;width:20px;height:20px;color:var(--danger);margin-top:1px}
+.bag-say{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:11.5px;line-height:18px;text-align:center;margin-left:3px;color:var(--surface)}
+.bag-etiket.kapali .bag-say{background:var(--danger)}.bag-etiket.acik .bag-say{background:var(--ok)}
+@media (max-width:560px){.topbar .bag-uzun{display:none}.topbar .bag-say{display:inline-block}}

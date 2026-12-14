@@ -1,6 +1,7 @@
 /**
  * Veri kaynakları: örnek veri (deneme modu) veya Supabase. Ekranlar yalnız `Veri` biçimini bilir.
  */
+import { agHatasiMi } from '../lib/baglanti';
 import { grupTuketimi } from '../domain/yemOzet';
 import { DEMO_FIYAT, DEMO_HAYVANLAR, DEMO_KOOP, DEMO_RASYON, DEMO_SUT, DEMO_TANK, DEMO_YEMLER, KG_L } from './demo';
 import { cowArt, IRK_DESEN } from './cowArt';
@@ -208,6 +209,8 @@ export const hayvanFoto = (id: string, irk: string, dob: Date) => cowArt(IRK_DES
 export class YetkiHatasi extends Error {}
 /** Hesap hiçbir işletmeye bağlı değil: kendi işletmesini kurabilir (Bölüm 5, 39.2) */
 export class UyelikYok extends Error {}
+/** Sunucuya ulaşılamadı (Sürüm 4.09) */
+export class BaglantiYok extends Error {}
 
 /** Hayvanın üreme durumu, son doğumu ve sağlık işareti kayıtlardan türetilir (Bölüm 15.2, 12.3) */
 export function hayvanTuret(h: Omit<Hayvan, 'ureme' | 'sonDogum' | 'sutKesildi' | 'bekleme' | 'foto' | 'saglik'> & { saglikKolon: Hayvan['saglik'] }, T = today()): Hayvan {
@@ -229,7 +232,9 @@ export function hayvanTuret(h: Omit<Hayvan, 'ureme' | 'sonDogum' | 'sutKesildi' 
 export async function supabaseVeri(): Promise<Veri> {
   const sb = supabase!;
   const hata = (e: { message: string } | null, ne: string) => { if (e) throw new Error(`${ne} yüklenemedi: ${e.message}`); };
-  const { data: kul } = await sb.auth.getUser();
+  const { data: kul, error: ke } = await sb.auth.getUser();
+  // Sürüm 4.09: internet yokken oturum "bulunamadı" sayılmaz (yoksa çıkış yaptırılırdı); telefondaki kopya açılır
+  if (ke && agHatasiMi(ke)) throw new BaglantiYok('İnternet bağlantısı yok.');
   if (!kul.user) throw new YetkiHatasi('Oturum bulunamadı. Lütfen yeniden giriş yapın.');
   const { data: uye, error: e0 } = await sb.from('farm_members').select('farm_id, rol, farms(*)').eq('user_id', kul.user.id).eq('aktif', true).limit(1).maybeSingle();
   hata(e0, 'İşletme üyeliği');

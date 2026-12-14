@@ -3,6 +3,7 @@
  * bir kooperatife tanımlıysa çiftlik uygulaması yerine doğrudan bu panel açılır. Bölümler: Özet, Süt alımı, Üyeler.
  * Gerçek sitede Supabase'ten (20261231000001_kooperatif.sql), deneme modunda örnek verilerle çalışır.
  */
+import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, MessageCircle, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
@@ -319,7 +320,7 @@ function KoopKabuk() {
   return (
     <div className="yonetim koop">
       <header className="yonetim-ust">
-        <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small></span></div>
+        <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small><BaglantiEtiketi /></span></div>
         <nav className="yonetim-sekme" aria-label="Kooperatif bölümleri">
           <NavLink to="/kooperatif" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>

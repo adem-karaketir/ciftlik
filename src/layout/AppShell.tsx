@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
 import { useHatirlatmalar } from '../pages/Gorevler';
-import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat } from 'lucide-react';
+import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat, WifiOff } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
@@ -18,6 +18,9 @@ import { Avatar } from '../components/Avatar';
 import { DuyuruSeridi } from '../components/DuyuruSeridi';
 import { OrnekSeridi } from '../components/OrnekSeridi';
 import { DemoKoopFiyatEsitle } from '../data/fiyatKilidi';
+import { useBaglanti, type BaglantiDurumu } from '../lib/baglanti';
+import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
+import { fmtDs, isoD } from '../lib/format';
 
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
@@ -26,6 +29,18 @@ const SEKMELER = [
   { to: '/finans', ad: 'Finans', I: Wallet },
   { to: '/diger', ad: 'Diğer', I: LayoutGrid },
 ];
+
+/** İnternet yokken sayfanın üstünde: ne çalışır, ne beklenir (Sürüm 4.09) */
+function CevrimdisiSerit({ d, kopya, canli }: { d: BaglantiDurumu; kopya: number | null; canli: boolean }) {
+  const z = kopya ? new Date(kopya) : null;
+  const ne = z ? (isoD(z) === isoD(new Date()) ? 'bugün ' : fmtDs(z) + ' ') + z.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+  return (
+    <div className="cevrimdisi-serit" role="status">
+      <WifiOff aria-hidden />
+      <span><b>İnternet yok.</b> {canli ? <>{z ? `Telefondaki son veriler gösteriliyor (${ne}). ` : ''}Süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir{d.bekleyen ? ` (${d.bekleyen} kayıt bekliyor)` : ''}. Diğer kayıtlar için internet gerekir.</> : 'Uygulama telefondaki verilerle çalışmaya devam ediyor.'}</span>
+    </div>
+  );
+}
 
 export function AppShell() {
   const { isletmeAdi } = useApp();
@@ -39,16 +54,12 @@ export function AppShell() {
   const [q, setQ] = useState('');
   /** Hızlı menüden üreme işlemi seçildiyse arama penceresi yalnız inek ve düveleri listeler */
   const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
-  const { veri } = useVeri();
+  const { veri, kopyaZamani } = useVeri();
   const hat = useHatirlatmalar();
   // Sürüm 3.71: zilde yalnız acil işler sayılır (sürekli kırmızı sayı göz alıştırır); acil yoksa küçük nokta
   const acilSay = hat.filter((h) => h.oncelik === 'acil').length;
-  const [cevrimici, setCevrimici] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
-  useEffect(() => {
-    const a = () => setCevrimici(true), k = () => setCevrimici(false);
-    window.addEventListener('online', a); window.addEventListener('offline', k);
-    return () => { window.removeEventListener('online', a); window.removeEventListener('offline', k); };
-  }, []);
+  // Sürüm 4.09: bağlantı durumu her zaman yazılır (Çevrimiçi / Çevrimdışı, bekleyen kayıt, gönderiliyor)
+  const bag = useBaglanti();
   const demoEtiket = demoMode || veri.hayvanlar.some((a) => a.isDemo);
   const benFoto = veri.uyeler.find((u) => u.id === veri.benId)?.foto;
   // Çevrimiçi sinyali: uygulama ekrandayken 2 dakikada bir (Sürüm 3.14; SQL eki yoksa sessizce geçilir)
@@ -78,7 +89,7 @@ export function AppShell() {
           <div className="farm-logo brand"><img src={MARKA.amblem} alt={MARKA.ad} width={40} height={40} /></div>
           <div style={{ minWidth: 0 }}>
             <div className="farm-name">{isletmeAdi}</div>
-            {(!cevrimici || demoEtiket) && <div className="farm-sub">{!cevrimici && <span className="cevrimdisi"><span className="dot-online kapali" aria-hidden />Çevrimdışı</span>}{demoEtiket && <span className="demo-tag">{ornekModu ? 'Örnek modu' : demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>}
+            <div className="farm-sub"><BaglantiEtiketi d={bag} />{demoEtiket && <span className="demo-tag">{ornekModu ? 'Örnek modu' : demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>
           </div>
         </div>
         <button className="icon-btn" aria-label="Bu sayfanın yardımı" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
@@ -87,7 +98,7 @@ export function AppShell() {
           {acilSay > 0 ? <span className="count" aria-hidden>{acilSay > 99 ? '99+' : acilSay}</span> : hat.length > 0 && <span className="count nokta" aria-hidden />}</button>
         <button className={`icon-btn${benFoto ? ' avatar-btn' : ''}`} aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}>{benFoto ? <Avatar ad="" foto={benFoto} boyut={40} /> : <CircleUser aria-hidden />}</button>
       </header>
-      <main id="main"><OrnekSeridi /><DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
+      <main id="main"><OrnekSeridi />{!bag.cevrimici && <CevrimdisiSerit d={bag} kopya={kopyaZamani} canli={veri.kaynak === 'supabase'} />}<DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
         <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
         {SEKMELER.map(({ to, ad, I }) => (

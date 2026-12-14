@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { cevrimdisiIsaretle, cevrimiciIsaretle, yoklamaAyarla } from './baglanti';
 
 /**
  * Supabase bağlantısı. Adres ve herkese açık (anon/publishable) anahtar barındırma panelindeki ortam değişkenlerinden okunur;
@@ -56,7 +57,23 @@ export function ornekModundanCik(hedef: '/giris' | '/kayit' | '/yonetim/giris' =
   window.location.assign(hedef);
 }
 
+/**
+ * Sürüm 4.09: sunucuya giden her istek bağlantı durumunu da günceller. İstek ağ hatasıyla düşerse uygulama "Çevrimdışı" olur
+ * (üst çubuk), cevap gelirse "Çevrimiçi". Kullanıcının iptal ettiği istekler sayılmaz.
+ */
+const agFetch: typeof fetch = async (girdi, ayar) => {
+  try {
+    const r = await fetch(girdi, ayar);
+    cevrimiciIsaretle();
+    return r;
+  } catch (e) {
+    if (!ayar?.signal?.aborted) cevrimdisiIsaretle();
+    throw e;
+  }
+};
+
 export const supabase: SupabaseClient | null = sunucuVar && !ornekModu
-  ? createClient(url as string, anon as string, { auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  ? createClient(url as string, anon as string, { auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: agFetch } })
   : null;
+if (supabase) yoklamaAyarla(url as string, anon as string, (g, a) => fetch(g, a));
 export const demoMode = !supabase;

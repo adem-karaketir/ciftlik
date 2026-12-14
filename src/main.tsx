@@ -7,3 +7,8 @@ import './styles/app.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+
+// Sürüm 4.09: uygulama internet yokken de açılsın (yalnız yayındaki sürümde; geliştirme sunucusunda kaydedilmez)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
+}

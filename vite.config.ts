@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 
 /**
  * Küpe fotoğrafından numara okuma (Sürüm 3.55): Tesseract dosyaları CDN yerine kendi sitemizden sunulur.
@@ -26,7 +27,31 @@ function ocrDosyalari(): Plugin {
   }
 }
 
+/**
+ * Sürüm 4.09: internetsiz açılış için service worker. Derleme bitince dist klasöründeki uygulama dosyalarının listesi ve
+ * içeriklerinden çıkan bir sürüm kodu sw/sw.sablon.js'e yazılır → dist/sw.js. Her yayında kod değiştiği için telefon
+ * yeni sürümü alır, eski dosyalar silinir. (Geliştirme sunucusunda service worker kaydedilmez.)
+ */
+function servisCalisani(): Plugin {
+  let cikti = 'dist'
+  return {
+    name: 'servis-calisani',
+    apply: 'build',
+    configResolved(c) { cikti = c.build.outDir },
+    closeBundle() {
+      const dosyalar = ['/', '/manifest.webmanifest']
+      for (const f of readdirSync(cikti + '/assets')) if (!f.endsWith('.woff')) dosyalar.push('/assets/' + f)
+      for (const f of readdirSync(cikti + '/brand')) if (/\.(webp|png)$/.test(f) && !/foto|inek-ikon/.test(f)) dosyalar.push('/brand/' + f)
+      const h = createHash('sha256')
+      for (const d of dosyalar) h.update(d === '/' ? readFileSync(cikti + '/index.html') : readFileSync(cikti + d))
+      const surum = h.digest('hex').slice(0, 12)
+      const sablon = readFileSync('sw/sw.sablon.js', 'utf8')
+      writeFileSync(cikti + '/sw.js', sablon.replace('__SURUM__', surum).replace('__DOSYALAR__', JSON.stringify(dosyalar)))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [ocrDosyalari(), react()],
+  plugins: [ocrDosyalari(), react(), servisCalisani()],
 })

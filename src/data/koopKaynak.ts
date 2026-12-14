@@ -2,6 +2,8 @@
  * Kooperatif paneli veri katmanı (Sürüm 3.75). Gerçek sitede Supabase'ten (20261231000001_kooperatif.sql),
  * deneme modunda örnek verilerden çalışır. Kooperatif yetkilisi yalnız kendi kooperatifinin kayıtlarını görür (RLS).
  */
+import { agHatasiMi } from '../lib/baglanti';
+import { store } from '../lib/storage';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
@@ -33,10 +35,14 @@ export async function koopBilgisiGetir(uid: string): Promise<Kooperatif | null> 
   if (onbellek.has(uid)) return onbellek.get(uid)!;
   if (!supabase) return null;
   const { data, error } = await supabase.rpc('kooperatif_bilgisi');
+  // Sürüm 4.09: internet yokken son bilinen durum kullanılır (kooperatif yetkilisi çiftçi ekranına düşmesin); önbelleğe yazılmaz, internet gelince yeniden sorulur
+  if (error && agHatasiMi(error)) return store.get<Kooperatif | null>(KOOP_SON + uid, null);
   const k = error ? null : koopCevir(data);
   onbellek.set(uid, k);
+  if (!error) store.set(KOOP_SON + uid, k);
   return k;
 }
+const KOOP_SON = 'koopSon_';
 export const koopOnbellek = (uid?: string) => (uid && onbellek.has(uid) ? onbellek.get(uid)! : undefined);
 /** Rol veya durum değişince (canlı ekran) bilgiyi yeniden sorar */
 export async function koopBilgisiYenile(uid: string): Promise<Kooperatif | null> { onbellek.delete(uid); return koopBilgisiGetir(uid); }

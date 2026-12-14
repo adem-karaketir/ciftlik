@@ -1,3 +1,4 @@
+import { kopyalariSil } from '../lib/kopya';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
@@ -164,6 +165,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     cikisYap: () => {
       // Örnek modundan çıkış: işaret silinir ve giriş ekranı gerçek modda baştan yüklenir (cihazdaki gerçek oturum yerinde durur)
       if (ornekModu) { ornekModundanCik(); return; }
+      // Sürüm 4.09: telefondaki veri kopyası da silinir (gönderilmemiş süt kayıtları hesaba bağlı olarak kalır, aynı kişi girince gönderilir)
+      void kopyalariSil();
       void supabase?.auth.signOut(); setOturum(null); try { sessionStorage.removeItem(DEMO_OTURUM); } catch { /* yok say */ }
     },
     toast, aktifToast, toastKapat: () => setToast(null),

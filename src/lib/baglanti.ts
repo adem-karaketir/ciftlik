@@ -1,5 +1,5 @@
 /**
- * Sürüm 4.08: internet bağlantısının durumu (üst çubukta "Çevrimiçi / Çevrimdışı") ve gönderilmeyi bekleyen kayıt sayısı.
+ * Sürüm 4.09: internet bağlantısının durumu (üst çubukta "Çevrimiçi / Çevrimdışı") ve gönderilmeyi bekleyen kayıt sayısı.
  * Tarayıcının "online/offline" bilgisi tek başına yetmez (Wi-Fi'ye bağlı ama internet yok): sunucuya giden bir istek ağ
  * hatasıyla düşerse çevrimdışı sayılır; o sırada 20 saniyede bir küçük bir yoklama yapılır, cevap gelince çevrimiçi olur.
  */
