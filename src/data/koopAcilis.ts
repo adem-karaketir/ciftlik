@@ -8,6 +8,7 @@ import { ayAnahtar } from '../domain/kooperatif';
 import type { AcilisCevap } from '../domain/koopAcilis';
 import { koopHata } from './koopKaynak';
 import { KOOP_DEMO_OLAY } from './koopDemo';
+import { hepsiniAl } from './sayfala';
 
 export const ACILIS_EK = "Excel ile açılış için Supabase SQL Editor'de 20270115000001_kooperatif_acilis.sql (47. dosya) çalıştırılmalı.";
 /** Üyenin bir aydaki "uygulamadan önceki" süt toplamı */
@@ -32,7 +33,7 @@ export function demoDevirYaz(L: KoopDevir[]) {
 export async function devirGetir(koopId: string, demo: boolean): Promise<KoopDevir[] | null> {
   if (demo) return demoDevirler();
   if (!supabase) return [];
-  const r = await supabase.from('kooperatif_sut_devir').select('uye_id,ay,bitis,kg').eq('kooperatif_id', koopId).order('ay').limit(20000);
+  const r = await hepsiniAl((a, b) => supabase!.from('kooperatif_sut_devir').select('uye_id,ay,bitis,kg').eq('kooperatif_id', koopId).order('ay').order('id').range(a, b), 20000);
   if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (r.data ?? []).map((x: any) => ({ uyeId: x.uye_id, ay: String(x.ay), bitis: String(x.bitis), kg: Number(x.kg) }));

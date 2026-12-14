@@ -402,6 +402,7 @@ td.r{white-space:nowrap}
 .tank-vis{width:64px;height:110px;border-radius:14px 14px 18px 18px;border:3px solid var(--line-strong);position:relative;overflow:hidden;background:var(--surface-2)}
 .tank-vis span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--info-soft),var(--s-sold))}
 .tank-vis b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--text)}
+.tank-vis.tasti{border-color:var(--danger)}.tank-vis.tasti span{background:linear-gradient(180deg,var(--danger-soft,var(--info-soft)),var(--danger))}
 .sut-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 @media (max-width:420px){.sut-actions{grid-template-columns:1fr}}
 @media (max-width:360px){.hero-gr{font-size:20px}.hero-bal{font-size:30px}.hero-stats b{font-size:17px}.hero-stats span{font-size:12px}.qai{width:52px;height:52px}.farm-name{font-size:16px}}
@@ -2101,3 +2102,5 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .koop-bulgu{display:grid;gap:2px;font-size:14.5px}
 .koop-bulgu + .koop-bulgu{border-top:1px dashed var(--line);padding-top:8px}
 .koop-devir-isaret{color:var(--warn);font-weight:700;margin-left:2px}
+.koop .koop-dun{display:none;font-size:12px;margin-top:2px}
+@media (max-width:520px){.koop .koop-dun{display:block}}

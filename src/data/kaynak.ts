@@ -15,6 +15,7 @@ import { ONERILEN_ASILAR, type Asi, type AsiTuru } from '../domain/asi';
 import { besideMi, RANDIMAN_VARSAYILAN, type Tartim } from '../domain/besi';
 import { abonelikCevir, DENEME_GUN, PAKETLER_BASLANGIC, paketCevir, type Abonelik, type Paket } from '../domain/abonelik';
 import type { FiyatKaydi, FiyatKod, GelirGider, Gorev, Hayvan, KoopHareket, KoopKapanis, SutGun, Tedavi, Teslimat, UremeOlay, Uye, Yem, YemHareket } from '../domain/types';
+import { hepsiniAl } from './sayfala';
 
 export type Rol = 'sahip' | 'yonetici' | 'personel';
 export interface Veri {
@@ -220,11 +221,12 @@ export function hayvanTuret(h: Omit<Hayvan, 'ureme' | 'sonDogum' | 'sutKesildi' 
     : { kayit: undefined, sonDogum: undefined, sutKesildi: olaylar.find((o) => o.olay === 'sutten_kesme')?.tarih };
   const ted = a.tedaviler ?? [];
   const b = ted.filter((t) => t.sutBitis && t.sutBitis >= T).sort((x, y) => y.sutBitis!.getTime() - x.sutBitis!.getTime())[0];
+  const e = ted.filter((t) => t.etBitis && t.etBitis >= T).sort((x, y) => y.etBitis!.getTime() - x.etBitis!.getTime())[0];
   const tedavide = ted.some((t) => t.baslangic <= T && (t.bitis ?? t.baslangic) >= T);
   return {
     ...a, ureme: u.kayit, sonDogum: u.sonDogum, sutKesildi: u.sutKesildi,
-    saglik: b ? 'Bekleme' : tedavide ? 'Tedavide' : saglikKolon === 'Tedavide' && ted.length ? 'Sağlıklı' : saglikKolon,
-    bekleme: b ? { sut: b.sutBitis!, et: b.etBitis ?? b.sutBitis!, ilac: b.ilac } : undefined,
+    saglik: b || e ? 'Bekleme' : tedavide ? 'Tedavide' : saglikKolon === 'Tedavide' && ted.length ? 'Sağlıklı' : saglikKolon,
+    bekleme: b || e ? { sut: b?.sutBitis ?? addDays(T, -1), et: e?.etBitis, ilac: (b ?? e)!.ilac } : undefined,
     foto: hayvanFoto(a.id, a.irk, a.dob),
   };
 }
@@ -260,21 +262,21 @@ export async function supabaseVeri(): Promise<Veri> {
     sb.from('treatments').select('id, animal_id, ilac, baslangic, bitis, sut_bekleme_bitis, et_bekleme_bitis, notlar, maliyet').eq('farm_id', farm).order('baslangic', { ascending: false }),
     sb.from('milk_days').select('tarih, sabah_l, aksam_l, toplam_l, satisa_ayrilan_l, buzagi_l, harici_l, ilacli_l, dokulen_l, tek_giris, ilacli_ayri_onay, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).limit(800),
     // '*': kooperatif eki (koop_uye_id, 34. dosya) çalıştırılmadıysa da sorgu bozulmaz
-    sb.from('milk_deliveries').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).order('created_at', { ascending: false }).limit(3000),
+    hepsiniAl((a, b) => sb.from('milk_deliveries').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b), 3000),
     sb.from('price_entries').select('urun, fiyat, gecerlilik, aciklama, kaynak, torba_kg').eq('farm_id', farm).order('gecerlilik'),
     // Sınırlı personel cariyi göremez (RLS boş döner); sorgu yine de güvenli
-    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_ledger').select('*').eq('farm_id', farm).order('tarih').order('created_at').limit(5000),
+    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : hepsiniAl((a, b) => sb.from('coop_ledger').select('*').eq('farm_id', farm).order('tarih').order('created_at').order('id').range(a, b), 5000),
     rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_month_close').select('ay, durum, kapanis, gerekce, kapatma_zamani').eq('farm_id', farm),
     sb.from('v_feed_stock').select('feed_id, ad, grup, torba_kg, balya_kg, fiyat_urunu, min_stok_kg, stok_kg').eq('farm_id', farm),
     sb.from('rations').select('grup_adi, hedef, bitis, ration_items(feed_id, kg_bas_gun)').eq('farm_id', farm).eq('hedef', 'grup').is('bitis', null),
     sb.from('farm_settings').select('*').eq('farm_id', farm).maybeSingle(),
     sb.from('v_tank').select('*').eq('farm_id', farm).maybeSingle(),
-    sb.from('stock_movements').select('*').eq('farm_id', farm).neq('tur', 'tuketim').order('tarih', { ascending: false }).order('created_at', { ascending: false }).limit(3000),
-    sb.from('cow_milk_records').select('animal_id, tarih, sagim, litre, ilacli').eq('farm_id', farm).gte('tarih', isoD(addDays(T, -120))).order('tarih', { ascending: false }).limit(20000),
+    hepsiniAl((a, b) => sb.from('stock_movements').select('*').eq('farm_id', farm).neq('tur', 'tuketim').order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b), 3000),
+    hepsiniAl((a, b) => sb.from('cow_milk_records').select('animal_id, tarih, sagim, litre, ilacli').eq('farm_id', farm).gte('tarih', isoD(addDays(T, -120))).order('tarih', { ascending: false }).order('id').range(a, b), 20000),
     // Aşı eki çalıştırılmadıysa bu iki sorgu hata verir; uygulama aşı bölümünü "SQL eki gerekli" diye gösterir
     sb.from('vaccine_types').select('id, ad, tekrar_gun, hatirlatma_gun, kimlere, notlar, aktif').eq('farm_id', farm).order('ad'),
-    sb.from('vaccinations').select('id, animal_id, vaccine_type_id, asi_adi, tarih, doz, lot, uygulayan, sonraki_tarih, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).limit(10000),
-    sb.from('stock_movements').select('id, feed_id, tarih, tur, kg, created_at').eq('farm_id', farm).eq('tur', 'tuketim').gte('tarih', isoD(addDays(T, -35))).order('tarih', { ascending: false }).limit(2000),
+    hepsiniAl((a, b) => sb.from('vaccinations').select('id, animal_id, vaccine_type_id, asi_adi, tarih, doz, lot, uygulayan, sonraki_tarih, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).order('id').range(a, b), 10000),
+    hepsiniAl((a, b) => sb.from('stock_movements').select('id, feed_id, tarih, tur, kg, created_at').eq('farm_id', farm).eq('tur', 'tuketim').gte('tarih', isoD(addDays(T, -35))).order('tarih', { ascending: false }).order('id').range(a, b), 2000),
   ]);
   [[hay, 'Hayvanlar'], [olay, 'Üreme olayları'], [ted, 'Tedaviler'], [sut, 'Süt kayıtları'], [tes, 'Teslimatlar'], [fiy, 'Fiyatlar'], [koop, 'Kooperatif hareketleri'], [kap, 'Ay kapanışları'],
     [yem, 'Yem stokları'], [ras, 'Rasyonlar'], [ayar, 'Ayarlar'], [tank, 'Tank'], [hrk, 'Yem hareketleri'], [ins, 'Hayvan süt ölçümleri']].forEach(([r, ad]) => hata((r as { error: { message: string } | null }).error, ad as string));
@@ -335,12 +337,12 @@ export async function supabaseVeri(): Promise<Veri> {
   (ras.data ?? []).forEach((r) => { rasyon[r.grup_adi!] = Object.fromEntries(((r.ration_items as unknown as { feed_id: string; kg_bas_gun: number }[]) ?? []).map((i) => [i.feed_id, num(i.kg_bas_gun)])); });
   // Görevler ve kullanıcı adları (görev eki çalıştırılmadıysa boş gelir; uygulama bozulmaz)
   const [gr, uy, gg, tw, ab, pk, bs] = await Promise.all([
-    sb.from('tasks').select('*').eq('farm_id', farm).or(`durum.eq.bekliyor,created_at.gte.${isoD(new Date(Date.now() - 60 * 86400000))}`).order('baslangic').limit(1000),
+    hepsiniAl((a, b) => sb.from('tasks').select('*').eq('farm_id', farm).or(`durum.eq.bekliyor,created_at.gte.${isoD(new Date(Date.now() - 60 * 86400000))}`).order('baslangic').order('id').range(a, b), 1000),
     sb.rpc('uye_listesi', { p_farm: farm }),
     // Gelir-gider (Sürüm 3.32): sınırlı personel göremez; ek çalıştırılmadıysa hata döner ve boş sayılır
-    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('finance_entries').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).limit(20000),
+    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : hepsiniAl((a, b) => sb.from('finance_entries').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).order('id').range(a, b), 20000),
     // Tartımlar (Sürüm 3.57): ek çalıştırılmadıysa hata döner, Besi sayfası "SQL eki gerekli" der
-    sb.from('weighings').select('id, animal_id, tarih, kg, yontem, notlar').eq('farm_id', farm).order('tarih').limit(20000),
+    hepsiniAl((a, b) => sb.from('weighings').select('id, animal_id, tarih, kg, yontem, notlar').eq('farm_id', farm).order('tarih').order('id').range(a, b), 20000),
     // Abonelik (Sürüm 3.59): ek çalıştırılmadıysa hata döner; sınır ve uyarı gösterilmez
     sb.rpc('abonelik_bilgisi', { p_farm: farm }),
     sb.from('plans').select('*').order('sira'),

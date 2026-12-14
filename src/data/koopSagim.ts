@@ -6,6 +6,7 @@
 import { supabase } from '../lib/supabase';
 import type { KoopSut } from '../domain/kooperatif';
 import { rotaIlerleme, type Rota, type RotaSefer } from '../domain/rota';
+import { hepsiniAl } from './sayfala';
 
 export type SutToplama = 'gunluk' | 'sabah_aksam' | 'iki_gunde';
 export type Vardiya = 'sabah' | 'aksam';
@@ -96,7 +97,7 @@ export function yokUyeler(yok: Set<string>, tarih: string, v: Vardiya | null): S
 }
 export async function sutYokGetir(koopId: string, bas: string, demo: boolean): Promise<Set<string>> {
   if (demo || !supabase) return new Set(oku<string[]>(D_YOK, []).filter((k) => k.split('|')[1] >= bas));
-  const r = await supabase.from('kooperatif_sut_yok').select('uye_id,tarih,vardiya').eq('kooperatif_id', koopId).gte('tarih', bas).limit(5000);
+  const r = await hepsiniAl((a, b) => supabase!.from('kooperatif_sut_yok').select('uye_id,tarih,vardiya').eq('kooperatif_id', koopId).gte('tarih', bas).order('id').range(a, b), 5000);
   if (r.error) { if (ekYok(r.error)) return new Set(); throw r.error; }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return new Set((r.data ?? []).map((x: any) => `${x.uye_id}|${x.tarih}|${x.vardiya}`));

@@ -25,11 +25,22 @@ export const isoD = (d: Date) => {
 export const cap = (s: string) => (s ? s[0].toLocaleUpperCase('tr-TR') + s.slice(1) : s);
 export const ayAd = (d: Date) => cap(d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }));
 
-/** "1.250,50" veya "1250.5" → 1250.5; geçersizse NaN */
+/** Türkçe sayı okur: "1.500" → 1500, "1.250,50" → 1250.5, "12,5" → 12.5, "12.5" → 12.5, "₺ 1.500" → 1500.
+ *  Boş veya geçersiz ("12abc") → NaN */
 export function parseTL(s: string): number {
-  const t = String(s).trim();
+  let t = String(s ?? '').trim().replace(/\s|₺|tl/gi, '');
   if (!t) return NaN;
-  return t.includes(',') ? parseFloat(t.replace(/\./g, '').replace(',', '.')) : parseFloat(t);
+  let eksi = false;
+  if (/^[-−–]/.test(t)) { eksi = true; t = t.slice(1); }
+  if (!/^[\d.,]+$/.test(t)) return NaN;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '').replace(',', '.'); // 1.500 / 1.500,5
+  else if (t.includes(',')) {
+    if (t.includes('.') || (t.match(/,/g) ?? []).length > 1) return NaN;              // 1,500.5 gibi karışık yazım
+    t = t.replace(',', '.');
+  }
+  if ((t.match(/\./g) ?? []).length > 1 || t.startsWith('.') || t.endsWith('.')) return NaN;
+  const n = Number(t);
+  return Number.isFinite(n) ? (eksi ? -n : n) : NaN;
 }
 
 /** Takvime göre ay + gün farkı (gebelik çubuğu: "8 ay 5 gün") */

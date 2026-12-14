@@ -255,7 +255,9 @@ export const bakiyeSoz = (b: number) => (b > 0.004 ? 'Alacaklı' : b < -0.004 ? 
 
 // ---------------- Tank doluluğu (çiftçi izin verirse) ----------------
 export interface UyeTank { uyeId: string; litre: number; kapasite: number; sayimZamani?: string; sonKayit?: string; sonGun?: string }
-export const tankYuzde = (t: Pick<UyeTank, 'litre' | 'kapasite'>) => (t.kapasite > 0 ? Math.max(0, Math.min(100, (Math.max(0, t.litre) / t.kapasite) * 100)) : 0);
+export const tankYuzde = (t: Pick<UyeTank, 'litre' | 'kapasite'>) => (t.kapasite > 0 ? Math.max(0, (Math.max(0, t.litre) / t.kapasite) * 100) : 0);
+/** Sürüm 4.13: yüzde 100'ü aşabilir (gerçek oran gösterilir); çubuk 100'de durur */
+export const cubukYuzde = (y: number) => Math.min(100, Math.max(0, y));
 /** Son kayıt 36 saatten eskiyse tahmin güvenilmez */
 export const tankEski = (t: Pick<UyeTank, 'sonKayit'>, simdi = Date.now()) => !t.sonKayit || simdi - anMs(t.sonKayit) > 36 * 3600_000;
 export type TankSeviye = 'dolu' | 'yuksek' | 'orta' | 'az';

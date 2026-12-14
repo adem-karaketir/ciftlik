@@ -368,7 +368,7 @@ export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
   const [not, setNot] = useState('');
   const [hata, setHata] = useState('');
   const [k, setK] = useState(false);
-  const etBekleme = a.bekleme && a.bekleme.et >= tarih && yasam !== 'Öldü';
+  const etBekleme = !!a.bekleme?.et && a.bekleme.et >= tarih && yasam !== 'Öldü';
   const nedenler = yasam === 'Satıldı' ? ['Verim düşüklüğü', 'Besi sonu', 'Damızlık satışı', 'Yaşlılık'] : yasam === 'Kesildi' ? ['Besi sonu', 'Verim düşüklüğü', 'Hastalık', 'Kısırlık'] : ['Hastalık', 'Doğum komplikasyonu', 'Kaza', 'Bilinmiyor'];
   const kaydet = async () => {
     const t = yasam !== 'Öldü' && tutar.trim() ? sayi(tutar) : undefined;
@@ -388,7 +388,7 @@ export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
         {yasam !== 'Öldü' && veri.isletme.rol !== 'personel' && <SayiAlani etiket={yasam === 'Satıldı' ? 'Satış tutarı (isteğe bağlı)' : 'Kesim geliri (isteğe bağlı)'} birim="₺" deger={tutar} onChange={setTutar} yerTutucu="60000" ipucu="Gelir-gidere gelir olarak yazılır." />}
         <MetinAlani etiket="Neden (isteğe bağlı)" deger={neden} onChange={setNeden} liste={nedenler} />
         <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir yerTutucu={yasam === 'Satıldı' ? 'Alıcı, fiyat…' : undefined} />
-        {etBekleme && <Note ton="danger" icon={CircleAlert}>Bu hayvan {fmtD(a.bekleme!.et)} tarihine kadar et bekleme süresinde ({a.bekleme!.ilac}). Kesim veya satış için uygun değil.</Note>}
+        {etBekleme && <Note ton="danger" icon={CircleAlert}>Bu hayvan {fmtD(a.bekleme!.et!)} tarihine kadar et bekleme süresinde ({a.bekleme!.ilac}). Kesim veya satış için uygun değil.</Note>}
         <Note icon={Info}>Hayvan silinmez, arşive taşınır; geçmiş kayıtları ve raporlardaki yeri korunur. Yanlışlıkla yaptıysanız arşivden geri alabilirsiniz.</Note>
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <button className="btn danger block" onClick={kaydet} disabled={k}><LogOut aria-hidden />{k ? 'Kaydediliyor…' : `${yasam} olarak kaydet`}</button>

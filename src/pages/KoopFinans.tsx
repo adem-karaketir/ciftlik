@@ -338,7 +338,7 @@ function OdemeListesi({ f }: { f: FinansVeri }) {
                 <td className="num">{s.uye.no}</td><td><b>{s.uye.ad}</b><small className="muted"> {s.uye.koy}</small></td>
                 <td className="num gizle-dar">{s.ayKg ? nf(s.ayKg, 1) : '–'}</td><td className="num gizle-dar">{s.aySut == null ? '–' : tl(s.aySut)}</td>
                 <td className="num gizle-dar">{s.devreden ? isaretli(s.devreden) : '–'}</td>
-                <td className={'num bakiye ' + (s.borc > 0 ? 'eksi' : '')}>{s.odenecek > 0 ? <b>{tl(s.odenecek)}</b> : s.borc > 0 ? <><b>{tl(-s.borc)}</b><small>Borçlu</small></> : <small>Ödendi</small>}</td>
+                <td className={'num bakiye ' + (s.borc > 0 ? 'eksi' : '')}>{s.odenecek > 0 ? <b>{tl(s.odenecek)}</b> : s.borc > 0 ? <><b>{tl(-s.borc)}</b><small>Borçlu</small></> : L.fiyatYok && s.ayKg > 0 ? <small>Fiyat bekleniyor</small> : <small>Hesap kapalı</small>}</td>
               </tr>))}</tbody>
             <tfoot><tr><td className="koop-yazdirma"></td><td></td><td><b>Toplam</b></td><td className="num gizle-dar"><b>{nf(L.kg, 1)}</b></td><td className="num gizle-dar"><b>{tl(L.sut)}</b></td><td className="gizle-dar"></td><td className="num"><b>{tl(L.odenecek)}</b></td></tr></tfoot>
           </table>

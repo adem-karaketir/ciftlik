@@ -56,14 +56,16 @@ create temp table _kod (uye text primary key, kod text);
 grant all on _kod to authenticated;
 insert into _kod select uye_no, davet_kodu from public.kooperatif_uyeleri;
 
--- 1: bağlanınca bağlı mod açık; fiyat yokken karneye yazılmaz
+-- 1: bağlanınca bağlı mod açık; fiyat yokken karneye fiyatsız yazılır (4.13)
 select pg_temp.olarak('00000000-0000-0000-0000-00000000dd04');
 do $$ declare r jsonb; begin
   r := public.kooperatif_baglan((select kod from _kod where uye = '1'));
   if not coalesce((r->>'bagli_sut')::boolean, false) then raise exception 'T1 bağlı mod açılmadı: %', r; end if;
   if not (select bagli_sut from public.ciftci_kooperatiflerim('d0000000-0000-0000-0000-000000000001') limit 1) then raise exception 'T1 üyelik listesinde bağlı mod yok'; end if;
-  if (select n from pg_temp.teslim('d0000000-0000-0000-0000-000000000001')) <> 0 then raise exception 'T1 fiyatsız gün karneye yazıldı'; end if;
-  insert into _sonuc values (1, 'Davet koduyla bağlanınca bağlı süt modu açık başlar; fiyat yokken karneye yazılmaz', 'geçti');
+  -- Sürüm 4.13: fiyat yokken de teslimat yazılır (tank boşalır), cariye geçmez
+  if (select n from pg_temp.teslim('d0000000-0000-0000-0000-000000000001')) <> 5 then raise exception 'T1 fiyatsız gün karneye yazılmadı'; end if;
+  if pg_temp.cari_net('d0000000-0000-0000-0000-000000000001') <> 0 then raise exception 'T1 fiyatsız gün cariye yazıldı'; end if;
+  insert into _sonuc values (1, 'Davet koduyla bağlanınca bağlı süt modu açık başlar; fiyat yokken karneye fiyatsız yazılır, cariye geçmez', 'geçti');
 end $$;
 
 -- 2: tek kooperatif sınırı (başka kooperatif ve aynı kooperatifin başka üyeliği)

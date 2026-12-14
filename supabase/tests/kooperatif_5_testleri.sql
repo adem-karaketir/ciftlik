@@ -59,7 +59,7 @@ end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000dd04');
 do $$ begin
   perform public.kooperatif_baglan((select kod from _kod where uye = '1'));
-  if (select n from pg_temp.teslim('d0000000-0000-0000-0000-000000000001')) <> 0 then raise exception 'T2 fiyatsız yazıldı'; end if;
+  if (select n from pg_temp.teslim('d0000000-0000-0000-0000-000000000001')) <> 3 or pg_temp.cari_net('d0000000-0000-0000-0000-000000000001') <> 0 then raise exception 'T2 fiyatsız gün fiyatsız yazılmadı'; end if;
   insert into public.price_entries (farm_id, urun, fiyat, gecerlilik) values ('d0000000-0000-0000-0000-000000000001', 'sut', 18, public._tr_bugun() - 30);
   if (select n from pg_temp.teslim('d0000000-0000-0000-0000-000000000001')) <> 3 or (select otomatik from pg_temp.teslim('d0000000-0000-0000-0000-000000000001')) <> 3 then raise exception 'T2 fiyat girilince yazılmadı'; end if;
   if pg_temp.cari_net('d0000000-0000-0000-0000-000000000001') <> (101 + 102 + 103) * 18 then raise exception 'T2 cari yanlış: %', pg_temp.cari_net('d0000000-0000-0000-0000-000000000001'); end if;

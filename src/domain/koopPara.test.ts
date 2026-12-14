@@ -152,7 +152,7 @@ describe('hesap ekstresi', () => {
 describe('tank doluluğu', () => {
   it('yüzde 0–100 arasında, eksi litre 0 sayılır; kapasite yoksa 0', () => {
     expect(tankYuzde({ litre: 450, kapasite: 500 })).toBe(90);
-    expect(tankYuzde({ litre: 700, kapasite: 500 })).toBe(100);
+    expect(tankYuzde({ litre: 700, kapasite: 500 })).toBe(140);
     expect(tankYuzde({ litre: -20, kapasite: 500 })).toBe(0);
     expect(tankYuzde({ litre: 100, kapasite: 0 })).toBe(0);
   });

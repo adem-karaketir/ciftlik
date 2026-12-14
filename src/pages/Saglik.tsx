@@ -9,8 +9,8 @@ import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { ASI_EK } from '../data/yaz';
 import { asiDurumu, DURUM_AD, KIMLERE_AD, ONERILEN_ASILAR, sonrakiTarih, turOzeti, uygunMu, type AsiDurum, type AsiKimlere, type AsiTuru } from '../domain/asi';
-import { beklemeAktif, kategori } from '../domain/hayvan';
-import { addDays, diffDays, fmtD, fmtDs, isoD, today } from '../lib/format';
+import { beklemeAktif, beklemeKalanYazi, etBeklemeAktif, kategori } from '../domain/hayvan';
+import { addDays, fmtD, fmtDs, isoD, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { HayvanSecici } from '../components/HayvanSecici';
@@ -36,7 +36,7 @@ export function Saglik() {
   const [acikTur, setAcikTur] = useState<string | null>(null);
   const [gunSay, setGunSay] = useState(20);
   const aktif = veri.hayvanlar.filter((a) => a.yasam === 'Aktif');
-  const bekleyen = aktif.filter((a) => beklemeAktif(a, T) || (a.bekleme && a.bekleme.et >= T));
+  const bekleyen = aktif.filter((a) => beklemeAktif(a, T) || etBeklemeAktif(a, T));
   const turler = veri.asiTurleri.filter((t) => t.aktif);
   const ozetler = useMemo(() => turler.map((t) => ({ t, o: turOzeti(t, veri.hayvanlar, veri.asilar, T) })), [turler, veri.hayvanlar, veri.asilar, T]);
   const ekYok = veri.kaynak === 'supabase' && !veri.asiEki;
@@ -65,8 +65,8 @@ export function Saglik() {
         {bekleyen.length ? <div className="glist">{bekleyen.map((a) => (
           <Link key={a.id} to={'/hayvanlar/' + a.id} className="grow bekleme">
             <span className="g1"><b>{etiket(a)}</b><small>{a.bekleme!.ilac}</small></span>
-            <span className="g2"><small>{beklemeAktif(a, T) ? <>Süt: <b>{fmtDs(addDays(a.bekleme!.sut, 1))}</b>'den itibaren ({diffDays(T, a.bekleme!.sut) + 1} gün)</> : 'Süt serbest'}</small>
-              <small>{a.bekleme!.et >= T ? <>Et (kesim/satış): <b>{fmtDs(addDays(a.bekleme!.et, 1))}</b>'den itibaren</> : 'Et serbest'}</small></span>
+            <span className="g2"><small>{beklemeAktif(a, T) ? <>Süt: <b>{fmtDs(addDays(a.bekleme!.sut, 1))}</b>'den itibaren ({beklemeKalanYazi(a.bekleme!.sut, T)})</> : 'Süt serbest'}</small>
+              <small>{etBeklemeAktif(a, T) ? <>Et (kesim/satış): <b>{fmtDs(addDays(a.bekleme!.et!, 1))}</b>'den itibaren</> : 'Et serbest'}</small></span>
             <ChevronRight aria-hidden className="chev" />
           </Link>
         ))}</div> : <p className="muted" style={{ margin: 0 }}>Şu an ilaç bekleme süresinde hayvan yok.</p>}

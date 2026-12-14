@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { CircleAlert, Gauge } from 'lucide-react';
 import { neZaman, nf } from '../lib/format';
 import { Card } from './ui';
-import { tankEski, tankSeviye, tankYuzde, type UyeTank } from '../domain/koopPara';
+import { cubukYuzde, tankEski, tankSeviye, tankYuzde, type UyeTank } from '../domain/koopPara';
 import type { KoopUye } from '../domain/kooperatif';
 
 const SEVIYE_AD = { dolu: 'Dolmak üzere', yuksek: 'Yüksek', orta: 'Orta', az: 'Az' } as const;
@@ -17,7 +17,7 @@ export function TankRozeti({ t }: { t: UyeTank }) {
   const y = tankYuzde(t), s = tankSeviye(y), eski = tankEski(t);
   return (
     <span className={`tank-rozet tank-${s}${eski ? ' eski' : ''}`} title={`Tank: ${nf(t.litre)} / ${nf(t.kapasite)} L${t.sonKayit ? ' • son kayıt ' + neZaman(t.sonKayit) : ''}${eski ? ' • güncel olmayabilir' : ''}`}>
-      <span className="tank-cubuk" aria-hidden><i style={{ width: y + '%' }} /></span>
+      <span className="tank-cubuk" aria-hidden><i style={{ width: cubukYuzde(y) + '%' }} /></span>
       <span className="num">%{nf(y)}</span>
       <span className="sr-only">tank doluluğu</span>
     </span>
@@ -39,9 +39,9 @@ export function TankKarti({ uyeler, tanklar, yonetici, bagliVar }: { uyeler: Koo
         <ul className="tank-liste">{G.map(({ u, t, y }) => { const s = tankSeviye(y), eski = tankEski(t); return (
           <li key={u.id} className={`tank-${s}${eski ? ' eski' : ''}`}>
             <span className="ad"><b>{u.ad}</b><small>Üye {u.no}{u.koy ? ' • ' + u.koy : ''}</small></span>
-            <span className="tank-cubuk buyuk" role="meter" aria-label={`${u.ad} tank doluluğu`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(y)}><i style={{ width: y + '%' }} /></span>
+            <span className="tank-cubuk buyuk" role="meter" aria-label={`${u.ad} tank doluluğu`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cubukYuzde(y))}><i style={{ width: cubukYuzde(y) + '%' }} /></span>
             <span className="deger num"><b>%{nf(y)}</b><small>{nf(t.litre)} / {nf(t.kapasite)} L</small></span>
-            <small className="zaman">{eski ? <><CircleAlert aria-hidden />{t.sonKayit ? `Son kayıt ${neZaman(t.sonKayit)}; güncel olmayabilir` : 'Kayıt yok'}</> : <>{SEVIYE_AD[s]} • {t.sonKayit ? neZaman(t.sonKayit) : ''}</>}</small>
+            <small className="zaman">{eski ? <><CircleAlert aria-hidden />{t.sonKayit ? `Son kayıt ${neZaman(t.sonKayit)}; güncel olmayabilir` : 'Kayıt yok'}</> : <>{y > 100.5 ? 'Kapasiteyi aşıyor (hesap)' : SEVIYE_AD[s]} • {t.sonKayit ? neZaman(t.sonKayit) : ''}</>}</small>
           </li>); })}</ul>
         {L.length > 6 && <button className="btn sm ghost" onClick={() => setHepsi(!hepsi)}>{hepsi ? 'Daha az göster' : `Tümünü göster (${L.length})`}</button>}
         <small className="muted">Tahmin, üyenin kendi uygulamasındaki sağım ve teslimat kayıtlarından hesaplanır; kayıt girildikçe kendiliğinden güncellenir.</small>

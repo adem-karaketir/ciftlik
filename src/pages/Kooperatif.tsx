@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, MessageCircle, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
-import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, tl as tlB, today } from '../lib/format';
+import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, parseTL, tl as tlB, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi as sayiOku, yaz as yazSayi } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
@@ -583,6 +583,7 @@ function KoopSutAlimi() {
   const duz = useMemo(() => duzeltilenler(gecmis ?? []), [gecmis]);
   const [gSec, setGSec] = useState<KoopUye | null>(null);
   const [sor, setSor] = useState<{ uye: KoopUye; eski: number; yeni: number }[] | null>(null);
+  const [silOnay, setSilOnay] = useState<KoopUye[] | null>(null);
   const [eksikler, setEksikler] = useState(false);
   const [bekle, setBekle] = useState(false);
   const t = isoD(tarih), dun = isoD(addDays(tarih, -1));
@@ -621,7 +622,7 @@ function KoopSutAlimi() {
   const rotaSefer = rota ? bugunSefer(rotaVeri, rota.id, t) : undefined;
   const L = aktif.filter((u) => (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR')))
     && (!eksikler || !kayitli.has(u.id) || taslak[on + u.id] != null));
-  const sayi = (s: string) => { const n = Number(s.replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
+  const sayi = (s: string) => { const n = s.trim() === '' ? 0 : parseTL(s); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
   const toplam = aktif.reduce((a, u) => a + (sayi(deger(u.id)) || 0), 0);
   const giren = aktif.filter((u) => sayi(deger(u.id)) > 0).length;
   const degisen = Object.keys(taslak).filter((k) => k.startsWith(on));
@@ -632,6 +633,10 @@ function KoopSutAlimi() {
   const kaydet = async () => {
     const hatali = degisen.map((k) => k.slice(on.length)).filter((id) => { const v = deger(id); return v.trim() !== '' && !(sayi(v) >= 0 && sayi(v) < 100000); });
     if (hatali.length) return toast(`Kilo hatalı: ${hatali.map((id) => uyeler.find((u) => u.id === id)?.ad).join(', ')}`);
+    // Sürüm 4.13: kayıtlı sütü boşaltmak kaydı siler; bir kez sorulur
+    const silinecek = [...yeniDegerler()].filter(([id, kg]) => !(kg > 0) && (kayitli.get(id) ?? 0) > 0).map(([id]) => uyeler.find((u) => u.id === id)).filter((u): u is KoopUye => !!u);
+    if (silinecek.length && !silOnay) return setSilOnay(silinecek);
+    setSilOnay(null);
     // Agrovia'ya bağlı üyenin kaydı değişiyorsa önce gerekçe sorulur (geçmiş tutuluyorsa)
     const gg = gecmis ? gerekceGerekenler(yeniDegerler(), kayitli, uyeler) : [];
     if (gg.length) return setSor(gg);
@@ -688,10 +693,10 @@ function KoopSutAlimi() {
                 ? <button type="button" className="sut-yok-etiket" onClick={() => void yokIsaretle(u, false)} aria-label={`${u.ad}: "süt yok" işaretini kaldır`}>Süt yok ✕</button>
                 : toplamaEki && rotaIl?.siradaki === u.id && !kayitli.has(u.id) && !deger(u.id).trim() && <button type="button" className="sut-yok-dug" onClick={() => void yokIsaretle(u, true)}>Süt yok</button>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}<SagimNotu v={v} diger={diger} s={sh.get(u.id + '|' + t)} gunluk={gunluk.get(u.id)} karisik={karisik(u.id)} /></td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
-              <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} placeholder={dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : ''}
+              <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} 
                 disabled={kilit(u.id)} title={karisik(u.id) ? (v ? 'Bu günün sütü günlük toplam olarak girilmiş.' : 'Bu günün sütü sabah ve akşam ayrı girilmiş.') : kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
                 onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}
-                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div></td>
+                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} kg</small>}</td>
             </tr>))}</tbody>
         </table>
       </Card>
@@ -700,11 +705,18 @@ function KoopSutAlimi() {
         <span><b className="num">{nf(toplam, 1)} kg</b> <span className="muted">• {giren} / {aktif.length} üye</span>{v && <small className="muted koop-alt-gun">{VARDIYA_AD[v]} • gün toplamı {nf(gunToplam, 1)} kg</small>}</span>
         <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
       </div>
-      {yonetici ? <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
-        : <p className="muted koop-ipucu">İpucu: Kutudaki soluk sayı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
+      {yonetici ? <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz, onay sorulduktan sonra o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
+        : <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
       {toplamaAc && <ToplamaFormu deger={toplama} kaydet={toplamaAyarla} kapat={() => setToplamaAc(false)} />}
       <BottomSheet open={!!gSec} title={gSec ? `${gSec.ad} – ${fmtD(tarih)}` : ''} onClose={() => setGSec(null)}>
         {gSec && <GecmisListesi kooperatif gecmis={duz.get(gunAnahtar(gSec.id, t)) ?? []} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === gSec.id && i.tarih === t)} />}
+      </BottomSheet>
+      <BottomSheet open={!!silOnay} title="Kayıt silinsin mi?" onClose={() => setSilOnay(null)}>
+        {silOnay && <div className="form">
+          <p style={{ margin: 0 }}>Şu üyelerin kutusunu boşalttınız: <b>{silOnay.map((u) => u.ad).join(', ')}</b>. Kaydederseniz bu {v ? 'sağımın' : 'günün'} sütü <b>silinir</b>.</p>
+          <button className="btn danger block" onClick={() => void kaydet()} disabled={bekle}><Check aria-hidden />Evet, sil ve kaydet</button>
+          <button className="btn ghost block" onClick={() => setSilOnay(null)}>Vazgeç</button>
+        </div>}
       </BottomSheet>
       <BottomSheet open={!!sor} title="Düzeltme gerekçesi" onClose={() => setSor(null)}>
         {sor && <GerekceSor satirlar={sor} bekle={bekle} kaydet={(g) => void yaz(g)} />}
@@ -793,7 +805,7 @@ function KoopHesapIcerik() {
   const [fGirdi, setFGirdi] = useState('');
   useEffect(() => { setFGirdi(fiyat[ay] ? String(fiyat[ay]).replace('.', ',') : ''); }, [ay, fiyat]);
   const h = useMemo(() => aylikHesap(uyeler, sut, ayT, fiyat[ay], devir), [uyeler, sut, ay, fiyat, devir]); // eslint-disable-line react-hooks/exhaustive-deps
-  const fSayi = Number(fGirdi.replace(',', '.'));
+  const fSayi = parseTL(fGirdi);
   const fDegisti = (fGirdi.trim() ? fSayi : null) !== (fiyat[ay] ?? null);
   const kaydet = async () => {
     if (fGirdi.trim() && !(fSayi > 0 && fSayi < 10000)) return toast('Fiyatı doğru yazın (ör. 18,50).');
@@ -949,7 +961,7 @@ function DevirSatiri({ d }: { d: KoopDevir }) {
   const [bekle, setBekle] = useState(false);
   const aralik = `1–${new Date(d.bitis + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
   const kaydet = async () => {
-    const n = Number(kg.replace(',', '.'));
+    const n = kg.trim() === '' ? 0 : parseTL(kg);
     if (!(n >= 0 && n < 100000)) return toast('Kiloyu doğru yazın (silmek için 0).');
     setBekle(true); const e = await devirDegistir(d.uyeId, d.ay, Math.round(n * 10) / 10); setBekle(false);
     if (e) return toast(e);

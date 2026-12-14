@@ -11,7 +11,7 @@ import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
 import { TankAyarFormu } from './Sut';
-import { nf } from '../lib/format';
+import { nf, parseTL } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
@@ -218,7 +218,7 @@ function UremeSureleriKarti({ yonetici }: { yonetici: boolean }) {
     const yeni = { ...u };
     for (const a of UREME_ALAN) {
       const [min, max] = UREME_ARALIK[a.k];
-      const v = Number(String(f[a.k] ?? '').replace(',', '.'));
+      const v = parseTL(String(f[a.k] ?? ''));
       if (!String(f[a.k] ?? '').trim() || !Number.isInteger(v) || v < min || v > max) h[a.k] = `${min} ile ${max} arasında tam sayı girin.`;
       else yeni[a.k] = v;
     }

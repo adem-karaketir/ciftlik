@@ -41,6 +41,10 @@ export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'> & { lakt?:
 }
 
 export const beklemeAktif = (a: Hayvan, ref = today()) => !!a.bekleme && a.bekleme.sut >= ref;
+export const etBeklemeAktif = (a: Hayvan, ref = today()) => !!a.bekleme?.et && a.bekleme.et >= ref;
+/** Sürüm 4.13: bekleme süresinden bugünden sonra kalan gün (bitiş günü dahil; bitiş bugünse 0) – her ekranda aynı hesap ve yazı */
+export const beklemeKalanGun = (bitis: Date, ref = today()) => Math.max(0, diffDays(ref, bitis));
+export const beklemeKalanYazi = (bitis: Date, ref = today()) => { const n = beklemeKalanGun(bitis, ref); return n <= 0 ? 'bugün son gün' : `${n} gün daha`; };
 
 export type UremeBilgi =
   | { durum: 'Gebe'; gun: number; kalan: number; dogum: Date; kuru: Date }

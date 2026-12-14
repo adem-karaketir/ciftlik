@@ -12,6 +12,7 @@ import { demoMesai, demoNoktalar, KONUM_OLAY } from './koopKonum';
 import { KONUM_RENK } from '../domain/konum';
 import type { KoopCalisan } from '../domain/kooperatif';
 import { useCanli } from './canli';
+import { hepsiniAl } from './sayfala';
 
 export const ROTA_EK = 'Rotalar için Supabase SQL Editor\'de 20270110000001_kooperatif_rota.sql (42. dosya) çalıştırılmalı.';
 const OLAY = 'agrovia-koop-rota';
@@ -80,7 +81,7 @@ export async function uyeYerleriGetir(koopId: string, demo: boolean): Promise<Ma
     for (const [id, [lat, lng]] of Object.entries(DEMO_EK_NOKTA)) if (!m.has(id)) m.set(id, { lat, lng, onay: true });
     return m;
   }
-  const { data, error } = await supabase.from('kooperatif_uyeleri').select('id,nokta_lat,nokta_lng,nokta_onay').eq('kooperatif_id', koopId).not('nokta_lat', 'is', null).limit(5000);
+  const { data, error } = await hepsiniAl((a, b) => supabase!.from('kooperatif_uyeleri').select('id,nokta_lat,nokta_lng,nokta_onay').eq('kooperatif_id', koopId).not('nokta_lat', 'is', null).order('id').range(a, b), 5000);
   if (error || !Array.isArray(data)) return new Map();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return new Map((data as any[]).filter((u) => u.nokta_lat != null && u.nokta_lng != null && Number.isFinite(Number(u.nokta_lat)) && Number.isFinite(Number(u.nokta_lng)))

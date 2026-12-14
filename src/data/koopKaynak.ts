@@ -11,6 +11,7 @@ import { DEMO_KOOP, type ItirazSebep, type Kooperatif, type KoopCalisan, type Ko
 import { demoSutFiyatlari } from './koopParaDemo';
 import { KOOP_DEMO_OLAY } from './koopDemo';
 import type { Oturum } from '../state/AppContext';
+import { hepsiniAl } from './sayfala';
 
 export const KOOP_EK = 'Kooperatif eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261231000001_kooperatif.sql dosyasını çalıştırın.';
 export const CALISAN_EK = 'Çalışan hesapları için Supabase SQL Editor\'de 20270105000001_kooperatif_calisan.sql (37. dosya) çalıştırılmalı.';
@@ -73,7 +74,7 @@ const uyeSutun = (calisanEki?: boolean) => (calisanEki ? UYE_SUTUN + ',toplayici
 /** Üyeler ve son 70 günün süt alımı (bu ay + geçen ayın aynı dönemi + 30 gün grafiği için yeter). Toplayıcı yalnız kendisine atanan üyeleri alır (RLS). */
 export async function koopVeriGetir(koopId: string, calisanEki?: boolean): Promise<{ uyeler: KoopUye[]; sut: KoopSut[]; bas: string }> {
   if (!supabase) return { uyeler: [], sut: [], bas: '9999-12-31' };
-  const u = await supabase.from('kooperatif_uyeleri').select(uyeSutun(calisanEki)).eq('kooperatif_id', koopId).order('uye_no').limit(5000);
+  const u = await hepsiniAl((a, b) => supabase!.from('kooperatif_uyeleri').select(uyeSutun(calisanEki)).eq('kooperatif_id', koopId).order('uye_no').order('id').range(a, b), 5000);
   if (u.error) throw u.error;
   const bas = isoD(addDays(new Date(today().getFullYear(), today().getMonth() - 1, 1), -10));
   const sut = await koopSutAralik(koopId, bas);
@@ -175,7 +176,7 @@ export const itirazCevir = (x: any): KoopItiraz => ({ id: x.id, uyeId: x.uye_id,
 /** Sürüm 3.88: üyelerin "ayrı tutulan süt var" bildirimleri (bas tarihinden itibaren; anahtar uyeId|tarih); SQL eki yoksa boş */
 export async function koopAyriSutGetir(koopId: string, bas: string): Promise<Set<string>> {
   if (!supabase) return new Set();
-  const r = await supabase.from('kooperatif_ayri_sut').select('uye_id,tarih').eq('kooperatif_id', koopId).gte('tarih', bas).limit(5000);
+  const r = await hepsiniAl((a, b) => supabase!.from('kooperatif_ayri_sut').select('uye_id,tarih').eq('kooperatif_id', koopId).gte('tarih', bas).order('id').range(a, b), 5000);
   if (r.error) return new Set();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return new Set((r.data ?? []).map((x: any) => x.uye_id + '|' + String(x.tarih)));
@@ -185,8 +186,8 @@ export async function koopAyriSutGetir(koopId: string, bas: string): Promise<Set
 export async function koopItirazlarGetir(koopId: string): Promise<KoopItiraz[] | null> {
   if (!supabase) return null;
   const bas = isoD(addDays(today(), -90));
-  const r = await supabase.from('kooperatif_itirazlar').select('id,uye_id,tarih,sebep,aciklama,durum,cevap,olusturma,sonuc_zaman').eq('kooperatif_id', koopId)
-    .or(`durum.eq.acik,olusturma.gte.${bas}`).order('olusturma').limit(2000);
+  const r = await hepsiniAl((a, b) => supabase!.from('kooperatif_itirazlar').select('id,uye_id,tarih,sebep,aciklama,durum,cevap,olusturma,sonuc_zaman').eq('kooperatif_id', koopId)
+    .or(`durum.eq.acik,olusturma.gte.${bas}`).order('olusturma').order('id').range(a, b), 2000);
   if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
   return (r.data ?? []).map(itirazCevir);
 }

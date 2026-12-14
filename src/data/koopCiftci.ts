@@ -12,6 +12,7 @@ import { demoTankPaylas, demoTankPaylasiyor } from './koopParaDemo';
 import { ciftciTankPaylasRpc } from './koopPara';
 import { gecmisCevir, itirazCevir, yemCevir } from './koopKaynak';
 import { sagimGetir, type KoopSagim } from './koopSagim';
+import { hepsiniAl } from './sayfala';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?.code) || /could not find the function|does not exist/i.test(e?.message ?? '');
@@ -159,7 +160,7 @@ export async function ciftciYemleri(demo: boolean): Promise<KoopYem[] | null> {
  */
 export async function koopYemGecmisi(demo: boolean): Promise<Record<string, YemFiyatNokta[]>> {
   if (demo || !supabase) return demoBagli ? demoYemGecmisi() : {};
-  const r = await supabase.from('kooperatif_yem_fiyat_gecmisi').select('yem_id,fiyat,zaman').gte('zaman', addDays(today(), -400).toISOString()).order('zaman').limit(3000);
+  const r = await hepsiniAl((a, b) => supabase!.from('kooperatif_yem_fiyat_gecmisi').select('yem_id,fiyat,zaman').gte('zaman', addDays(today(), -400).toISOString()).order('zaman').order('id').range(a, b), 3000);
   if (r.error) { if (ekYok(r.error)) return {}; throw r.error; }
   const g: Record<string, YemFiyatNokta[]> = {};
   for (const x of r.data ?? []) (g[x.yem_id] ??= []).push({ t: String(x.zaman), p: Number(x.fiyat) });

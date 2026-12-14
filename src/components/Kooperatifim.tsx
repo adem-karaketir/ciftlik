@@ -210,7 +210,7 @@ export function KoopGelenSutKart() {
             <div><span>Toplam süt</span><b>{nf(aktarilir.reduce((t, g) => t + g.kg, 0), 1)} kg</b></div>
             <div><span>Kooperatif alacağı</span><b className="pos">+{tl(aktarilir.reduce((t, g) => t + g.kg * g.bf!, 0), 2)}</b></div>
           </div>
-          <span className="muted">Her gün, kooperatifin kaydettiği kilo ve o ayın kooperatif fiyatıyla (yoksa fiyat listenizdeki süt fiyatıyla) süt teslimatı olarak eklenir ve tanktan düşülür. Kendi girdiğiniz teslimatların olduğu günler atlanır.</span>
+          <span className="muted">Her gün, kooperatifin kaydettiği kilo ve o ayın kooperatif fiyatıyla (yoksa fiyat listenizdeki süt fiyatıyla) süt teslimatı olarak eklenir ve tanktan düşülür. Fiyat henüz girilmemişse süt yine tanktan düşülür, tutarı fiyat girilince yazılır. Kendi girdiğiniz teslimatların olduğu günler atlanır.</span>
           {fiyatli.length > aktarilir.length && <Note ton="warn" icon={CircleAlert}>{fiyatli.length - aktarilir.length} günün fiyatı yok ({fiyatli.filter((g) => g.bf == null).map((g) => fmtD(new Date(g.tarih))).join(', ')}). Fiyat listesine süt fiyatı ekleyince aktarılabilir.</Note>}
           <button className="btn earth block" disabled={bekle || !aktarilir.length} onClick={aktar}><Download aria-hidden />{bekle ? 'Aktarılıyor…' : `${aktarilir.length} günü aktar`}</button>
         </div>

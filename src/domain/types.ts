@@ -20,7 +20,8 @@ export interface Hayvan {
   ureme?: UremeKaydi;
   sonDogum?: Date;
   saglik: 'Sağlıklı' | 'Tedavide' | 'Bekleme';
-  bekleme?: { sut: Date; et: Date; ilac: string };
+  /** Sürüm 4.13: süt veya et beklemesinden biri sürüyorsa dolu; et tarihi girilmemişse et yok */
+  bekleme?: { sut: Date; et?: Date; ilac: string };
   anne?: string;
   /** İşletmedeki baba (erkek hayvan) */
   baba?: string;

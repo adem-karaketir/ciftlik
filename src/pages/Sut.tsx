@@ -4,7 +4,7 @@ import { Check, ChevronRight, Copy, ListOrdered, Settings2, CircleAlert, Gauge, 
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { sutOrtalama } from '../data/yaz';
-import { beklemeAktif } from '../domain/hayvan';
+import { beklemeAktif, beklemeKalanYazi } from '../domain/hayvan';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
 import { olcumTankFarki, gunToplami, ilacliMi, kayitlariBirlestir, sagimOlcumleri, sagimOzeti, sagmallar, type Sagim } from '../domain/inekSut';
 import { fiyatTarihte } from '../domain/fiyat';
@@ -49,7 +49,8 @@ export function Sut() {
   }, [sp]);
 
   const tankL = Math.max(0, veri.tank.litre), tankKg = tankL * veri.kgL;
-  const doluluk = Math.min(100, (tankL / veri.tank.kapasite) * 100);
+  const yuzdeGercek = veri.tank.kapasite > 0 ? (tankL / veri.tank.kapasite) * 100 : 0;
+  const doluluk = Math.min(100, yuzdeGercek), tasti = yuzdeGercek > 100.5;
   const bugun = veri.sut[isoD(T)];
   const sonTeslim = veri.teslimatlar[0];
   const bekleyenler = veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && beklemeAktif(a, T));
@@ -72,11 +73,12 @@ export function Sut() {
         <div className="tank-row">
           <div>
             <div className="tank-buyuk num">{nf(tankL)} L</div>
-            <div className="muted num">≈ {nf(tankKg)} kg • kapasitenin %{nf(doluluk)}'i</div>
+            <div className="muted num">≈ {nf(tankKg)} kg • kapasitenin %{nf(yuzdeGercek)}'i</div>
             <div className="muted" style={{ marginTop: 6 }}>{sonTeslim ? <>Son teslimat: <b>{gunAd(sonTeslim.d).toLocaleLowerCase('tr-TR')}</b>, <span className="num">{nf(sonTeslim.teslimKg)} kg</span></> : 'Henüz teslimat kaydı yok'}</div>
           </div>
-          <div className="tank-vis" aria-hidden><span style={{ height: doluluk + '%' }} /><b className="num">%{nf(doluluk)}</b></div>
+          <div className={'tank-vis' + (tasti ? ' tasti' : '')} aria-hidden><span style={{ height: doluluk + '%' }} /><b className="num">%{nf(yuzdeGercek)}</b></div>
         </div>
+        {tasti && <Note ton="warn" icon={CircleAlert}>Hesaplanan süt tank kapasitesini aşıyor ({nf(tankL - veri.tank.kapasite)} L fazla). Teslimat girilmemiş olabilir ya da kapasite yanlış yazılmış; teslimatı girin veya tankı sayarak düzeltin.</Note>}
         {/* Sürüm 4.02 (simülasyon): kendi sütünü hiç girmeyen (yalnız kooperatifin ölçtüğü) çiftçiye "eksiye düştü" uyarısı verilmez */}
         {veri.tank.litre < -5 && (Object.values(veri.sut).some((x) => (x?.total ?? 0) > 0)
           ? <Note ton="warn" icon={CircleAlert}>Hesaplanan tank eksiye düştü ({nf(veri.tank.litre)} L). Eksik süt girişi olabilir; tankı sayarak düzeltin.</Note>
@@ -94,7 +96,7 @@ export function Sut() {
       {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. <button className="linkbtn" onClick={() => setSutTarih(T)}>Şimdi gir</button></Note>}
       {bekleyenler.length > 0 && (
         <Note ton="warn" icon={Syringe}>
-          <b>İlaç bekleme süresinde: </b>{bekleyenler.map((a) => { const n = diffDays(T, a.bekleme!.sut); return `${a.isim || a.kupe} (${n <= 0 ? 'bugün son gün' : n + ' gün daha'})`; }).join(', ')}. Bu ineklerin sütü tanka katılmaz; süt girerken "İlaçlı süt" alanına yazın.
+          <b>İlaç bekleme süresinde: </b>{bekleyenler.map((a) => `${a.isim || a.kupe} (${beklemeKalanYazi(a.bekleme!.sut, T)})`).join(', ')}. Bu ineklerin sütü tanka katılmaz; süt girerken "İlaçlı süt" alanına yazın.
         </Note>
       )}
 
@@ -156,8 +158,8 @@ function TeslimatListesi({ setSilinecek }: { setSilinecek: (t: Teslimat) => void
             {veri.teslimatlar.slice(0, 12).map((t) => (
               <div key={t.id} className="grow statik">
                 <span className="g1"><b>{gunAd(t.d)}</b><small className="num">{fmtDs(t.d)}</small>{t.koop && <small className="koop-olcum" title="Kooperatifin girdiği süt kaydından kendiliğinden yazıldı">Kooperatif ölçümü</small>}</span>
-                <span className="g2 num"><b>{nf(t.teslimKg)} kg</b><small>kabul {nf(t.kabulKg)} kg{finans ? ` • ₺${nf(t.bf, 2)}/kg` : ''}</small></span>
-                {finans ? <span className="g3 num">{tl(t.tutar, 0)}</span> : <span />}
+                <span className="g2 num"><b>{nf(t.teslimKg)} kg</b><small>kabul {nf(t.kabulKg)} kg{finans && t.bf > 0 ? ` • ₺${nf(t.bf, 2)}/kg` : ''}</small></span>
+                {finans ? (t.bf > 0 ? <span className="g3 num">{tl(t.tutar, 0)}</span> : <span className="g3 muted"><small>Fiyat bekleniyor</small></span>) : <span />}
                 {veri.isletme.rol === 'sahip' && !t.isDemo && !(t.koop && bagliSut)
                   ? <button className="icon-btn kucuk" aria-label={`${fmtD(t.d)} teslimatını iptal et`} onClick={() => setSilinecek(t)}><Trash2 aria-hidden /></button> : <span />}
               </div>
@@ -198,6 +200,10 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
   const ort = sutOrtalama(veri.sut, tarih);
   const bekleyenler = veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && beklemeAktif(a, tarih));
   const tuhaf = ort > 0 && toplam > 0 && (toplam > ort * 1.5 || toplam < ort * 0.5);
+  // Sürüm 4.13: kayıttan sonra tank kapasiteyi aşacaksa bir kez onay istenir
+  const tankSonra = Math.max(0, veri.tank.litre) + (Number.isFinite(tanka) ? tanka : 0) - (kayit?.sold ?? 0);
+  const kapasiteAsar = veri.tank.kapasite > 0 && tankSonra > veri.tank.kapasite + 0.5;
+  const [kapOnay, setKapOnay] = useState(false);
 
   const kaydet = async () => {
     const h: Record<string, string> = {};
@@ -212,6 +218,10 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
     if (!Object.keys(h).length && ayrToplam > toplam) h.buzagi = `Ayrılan süt toplamı (${nf(ayrToplam)} L) günün sütünden (${nf(toplam)} L) fazla olamaz.`;
     if (!Object.keys(h).length && bekleyenler.length && ayr.ilacli === 0 && !f.onay) h.onay = 'İlaçlı sütü girin ya da ayrı sağdığınızı onaylayın.';
     if (tarih > T) h.tarih = 'İleri bir tarihe süt girilemez.';
+    if (!Object.keys(h).length && kapasiteAsar && !kapOnay) {
+      h.genel = `Bu kayıtla tankta ${nf(tankSonra)} L süt görünecek; tank kapasiteniz ${nf(veri.tank.kapasite)} L. Teslimat girmeyi unutmuş olabilirsiniz. Doğruysa tekrar "Kaydet"e basın.`;
+      setKapOnay(true);
+    }
     setHatalar(h);
     if (Object.keys(h).length) return;
     setK(true);

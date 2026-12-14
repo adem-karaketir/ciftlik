@@ -8,7 +8,7 @@ import { CikisFormu, FotoDugmesi, HayvanFormu, HayvanSilAlani, OLAY_AD, TedaviFo
 import { useEffect as useE } from 'react';
 import type { UremeOlayTuru } from '../domain/types';
 import { useVeri } from '../data/VeriContext';
-import { kategori, uremeBilgi } from '../domain/hayvan';
+import { beklemeAktif, etBeklemeAktif, kategori, uremeBilgi } from '../domain/hayvan';
 import { anneBul, babaBul, yavrular as soyYavrular, type SoyDugum } from '../domain/soy';
 import { hayvanSutGecmisi, laktasyonOzeti } from '../domain/inekSut';
 import { XYChart } from '../components/charts/XYChart';
@@ -192,7 +192,7 @@ export function HayvanDetay() {
         {a.tedaviler?.length ? <div className="glist">{a.tedaviler.map((t) => (
           <div key={t.id} className="grow statik"><span className="g1"><b>{t.ilac}</b><small className="num">{fmtDs(t.baslangic)}{t.bitis && t.bitis > t.baslangic ? ' – ' + fmtDs(t.bitis) : ''}</small></span>
             <span className="g2"><small>{t.sutBitis ? `Süt: ${fmtDs(addDays(t.sutBitis, 1))}'den itibaren` : ''}{t.etBitis ? ` • Et: ${fmtDs(addDays(t.etBitis, 1))}` : ''}{t.notlar ? ' • ' + t.notlar : ''}</small></span></div>
-        ))}</div> : <p className="muted">{a.bekleme ? `${a.bekleme.ilac} • süt bekleme ${fmtD(a.bekleme.sut)} tarihine kadar` : 'Tedavi kaydı yok.'}</p>}
+        ))}</div> : <p className="muted">{a.bekleme ? `${a.bekleme.ilac}${beklemeAktif(a) ? ` • süt bekleme ${fmtD(a.bekleme.sut)} tarihine kadar` : ''}${etBeklemeAktif(a) ? ` • et bekleme ${fmtD(a.bekleme.et!)} tarihine kadar` : ''}` : 'Tedavi kaydı yok.'}</p>}
       </Card>
 
       {a.yasam === 'Aktif' && <HayvanAsilari a={a} />}
