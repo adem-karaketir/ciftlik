@@ -31,6 +31,51 @@ export const YEM_TUR_AD: Record<KoopYemTur, string> = { sut_yemi: 'Süt yemi', b
 export const YEM_BIRIM_AD: Record<KoopYem['birim'], string> = { torba: 'torba', kg: 'kg', balya: 'balya' };
 /** Fiyat değişimi yüzdesi (önceki fiyat yoksa null) */
 export const yemDegisim = (y: KoopYem): number | null => (y.onceki && y.onceki > 0 ? ((y.fiyat - y.onceki) / y.onceki) * 100 : null);
+/** Sürüm 4.07: çiftliğin fiyat listesine yazılmayan kalem (yonca, saman, silaj, kg/balya satılan yem…); bunlar şeritte ve Fiyat sayfasında ayrıca gösterilir */
+export const yemDiger = (y: Pick<KoopYem, 'urun' | 'birim'>) => !(y.urun && y.birim === 'torba');
+/** Sürüm 4.07: bir kalemin fiyat geçmişindeki bir nokta (t: değişiklik zamanı, ISO) */
+export interface YemFiyatNokta { t: string; p: number }
+/**
+ * Kalemin fiyat serisi (eskiden yeniye): kayıtlı geçmiş + güncel fiyat (geçmişte yoksa güncelleme zamanıyla eklenir).
+ * Aynı fiyatın arka arkaya tekrarı tek noktaya iner.
+ */
+export function yemFiyatSerisi(y: Pick<KoopYem, 'fiyat' | 'guncelleme'>, kayit: readonly YemFiyatNokta[] = []): YemFiyatNokta[] {
+  const L = [...kayit].filter((x) => x.p > 0).sort((a, b) => a.t.localeCompare(b.t));
+  if (!L.length || L[L.length - 1].p !== y.fiyat || L[L.length - 1].t < y.guncelleme) L.push({ t: y.guncelleme, p: y.fiyat });
+  return L.filter((x, i) => i === 0 || x.p !== L[i - 1].p);
+}
+/** Grafik için basamaklı örnekleme: geçmiş 100 günden kısaysa haftalık (13 hafta), uzunsa aylık (12 ay sonu); fiyat bir sonraki değişikliğe kadar geçerli */
+export function yemGrafikNoktalari(seri: readonly YemFiyatNokta[], T = today()): { haftalik: boolean; noktalar: Date[]; deger: number[] } | null {
+  if (seri.length < 2) return null;
+  const bas = new Date(seri[0].t);
+  const haftalik = (T.getTime() - bas.getTime()) / 864e5 < 100;
+  const n = haftalik ? 13 : 12;
+  const son = new Date(T); son.setHours(23, 59, 59, 999);
+  const tum = Array.from({ length: n }, (_, i) => {
+    if (haftalik) { const d = addDays(son, -7 * (n - 1 - i)); return d; }
+    const d = new Date(T.getFullYear(), T.getMonth() - (n - 1 - i) + 1, 0, 23, 59, 59, 999);
+    return d < son ? d : son;
+  });
+  const deger = tum.map((d) => { let p: number | null = null; for (const x of seri) if (new Date(x.t) <= d) p = x.p; return p; });
+  const ilk = deger.findIndex((v) => v != null);
+  if (ilk < 0 || n - ilk < 2) return null;
+  const D = deger.slice(ilk) as number[];
+  if (D.every((v) => v === D[0])) return null; // görünür bir değişiklik yoksa grafik yok
+  return { haftalik, noktalar: tum.slice(ilk), deger: D };
+}
+/** Örnek kooperatifin fiyat geçmişi: önceki fiyata doğru aylık küçük adımlar, en sonda güncel fiyat */
+export function demoYemGecmisTohum(yemler: readonly KoopYem[], T = today()): Record<string, YemFiyatNokta[]> {
+  const r: Record<string, YemFiyatNokta[]> = {};
+  for (const y of yemler) {
+    const g = new Date(y.guncelleme), once = y.onceki ?? y.fiyat;
+    const yuv = (v: number) => (v < 100 ? Math.round(v * 4) / 4 : Math.round(v / 5) * 5);
+    const L: YemFiyatNokta[] = [];
+    for (let k = 7; k >= 1; k--) { const d = addDays(g, -30 * k - (y.sira % 3) * 4); if (d < addDays(T, -400)) continue; L.push({ t: d.toISOString(), p: yuv(once * (1 - 0.018 * (k - 1)) ) }); }
+    L.push({ t: y.guncelleme, p: y.fiyat });
+    r[y.id] = L;
+  }
+  return r;
+}
 /** Örnek kooperatifin yem listesi */
 export function demoYemler(T = today()): KoopYem[] {
   const z = (g: number, s: number) => { const d = addDays(T, -g); d.setHours(s, 15); return d.toISOString(); };

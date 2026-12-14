@@ -3,7 +3,7 @@
  * Kooperatif paneli ile çiftlik uygulaması aynı sekmede bu bellekteki durumu paylaşır; sayfa yenilenince başa döner.
  */
 import { addDays, isoD, today } from '../lib/format';
-import { DEMO_CALISANLAR, demoGecmis, demoIlkAtama, demoKoopVeri, demoYemler, gunAnahtar, type ItirazSebep, type KoopCalisan, type KoopGecmis, type KoopItiraz, type KoopRol, type KoopSut, type KoopUye, type KoopYem } from '../domain/kooperatif';
+import { DEMO_CALISANLAR, demoGecmis, demoIlkAtama, demoKoopVeri, demoYemGecmisTohum, demoYemler, gunAnahtar, type ItirazSebep, type KoopCalisan, type KoopGecmis, type KoopItiraz, type KoopRol, type KoopSut, type KoopUye, type KoopYem, type YemFiyatNokta } from '../domain/kooperatif';
 
 interface Durum { gecmis: KoopGecmis[]; itiraz: KoopItiraz[]; duzelt: Map<string, number | null>; ayri: Set<string> }
 let d: Durum | null = null;
@@ -85,11 +85,26 @@ export function demoYemKaydet(y: Omit<KoopYem, 'id' | 'guncelleme' | 'onceki' | 
   const l = demoYemListesi();
   if (y.urun && l.some((x) => x.urun === y.urun && x.id !== y.id)) return 'Bu yem türü listede zaten var.';
   const z = new Date().toISOString();
-  if (y.id) yemYaz(l.map((x) => (x.id === y.id ? { ...x, ...y, onceki: y.fiyat !== x.fiyat ? x.fiyat : x.onceki, guncelleme: y.fiyat !== x.fiyat ? z : x.guncelleme, guncelleyen: y.fiyat !== x.fiyat ? 'deneme@kooperatif' : x.guncelleyen } : x)));
-  else yemYaz([...l, { ...y, id: 'y' + Date.now(), guncelleme: z, guncelleyen: 'deneme@kooperatif', sira: l.length + 1 }]);
+  const g = demoYemGecmisi();
+  if (y.id) {
+    const eski = l.find((x) => x.id === y.id);
+    if (eski && eski.fiyat !== y.fiyat) gecmisYaz({ ...g, [y.id]: [...(g[y.id] ?? []), { t: z, p: y.fiyat }] });
+    yemYaz(l.map((x) => (x.id === y.id ? { ...x, ...y, onceki: y.fiyat !== x.fiyat ? x.fiyat : x.onceki, guncelleme: y.fiyat !== x.fiyat ? z : x.guncelleme, guncelleyen: y.fiyat !== x.fiyat ? 'deneme@kooperatif' : x.guncelleyen } : x)));
+  } else {
+    const id = 'y' + Date.now();
+    gecmisYaz({ ...g, [id]: [{ t: z, p: y.fiyat }] });
+    yemYaz([...l, { ...y, id, guncelleme: z, guncelleyen: 'deneme@kooperatif', sira: l.length + 1 }]);
+  }
   return null;
 }
-export function demoYemSil(id: string) { yemYaz(demoYemListesi().filter((x) => x.id !== id)); }
+export function demoYemSil(id: string) { const g = { ...demoYemGecmisi() }; delete g[id]; gecmisYaz(g); yemYaz(demoYemListesi().filter((x) => x.id !== id)); }
+/** Sürüm 4.07: örnek kooperatifin yem fiyat geçmişi (bu tarayıcıda; ilk açılışta örnek geçmiş) */
+const GECMIS_ANAHTAR = 'agrovia_demo_koop_yem_gecmis';
+export function demoYemGecmisi(): Record<string, YemFiyatNokta[]> {
+  try { const j = localStorage.getItem(GECMIS_ANAHTAR); if (j) return JSON.parse(j) as Record<string, YemFiyatNokta[]>; } catch { /* yok say */ }
+  return demoYemGecmisTohum(demoYemListesi());
+}
+function gecmisYaz(g: Record<string, YemFiyatNokta[]>) { try { localStorage.setItem(GECMIS_ANAHTAR, JSON.stringify(g)); } catch { /* yok say */ } }
 /** Başka penceredeki değişiklik (storage olayı) bu pencerede de duyurulur */
 if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === YEM_ANAHTAR || e.key?.startsWith('agrovia_koop_fiyat_')) haber(); }); // süt ay fiyatı: Sürüm 3.95
 

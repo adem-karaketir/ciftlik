@@ -4,21 +4,22 @@
  * çiftçi "karneye aktar" diyerek eksik günleri süt teslimatı olarak ekler (aynı gün iki kez yazılmaz).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Building2, Check, ChevronRight, CircleAlert, History, KeyRound, Link2, Lock, MessageSquareWarning, Unlink, Download, Pill } from 'lucide-react';
+import { Building2, Check, ChevronRight, CircleAlert, History, KeyRound, Link2, Lock, MessageSquareWarning, Unlink, Download, Pill, Wheat } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { ayriSutBildir, ayriSutGunleri, ciftciYemleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenSagim, koopGelenSut, koopItirazEt, koopItirazlarim, koopTankPaylas, useKoopUyelik } from '../data/koopCiftci';
+import { ayriSutBildir, ayriSutGunleri, ciftciYemleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenSagim, koopGelenSut, koopItirazEt, koopItirazlarim, koopTankPaylas, koopYemGecmisi, useKoopUyelik } from '../data/koopCiftci';
 import { KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { sagimHaritasi, type KoopSagim } from '../data/koopSagim';
 import { useFiyatKilidi } from '../data/fiyatKilidi';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from './KoopGecmis';
-import { duzeltilenler, gecmisAnahtar, gorulmemisDuzeltmeler, gunAnahtar, ITIRAZ_DURUM, ITIRAZ_SEBEP, karneyeEksikler, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopYem, YEM_BIRIM_AD, yemDegisim } from '../domain/kooperatif';
+import { duzeltilenler, gecmisAnahtar, gorulmemisDuzeltmeler, gunAnahtar, ITIRAZ_DURUM, ITIRAZ_SEBEP, karneyeEksikler, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopYem, YEM_BIRIM_AD, yemDegisim, yemGrafikNoktalari, type YemFiyatNokta } from '../domain/kooperatif';
 import { fiyatTarihte } from '../domain/fiyat';
 import { beklemeAktif } from '../domain/hayvan';
 import { useCanli } from '../data/canli';
-import { fmtD, fmtDs, isoD, neZaman, nf, tl, today } from '../lib/format';
+import { fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { Badge, Card, Note, Segmented } from './ui';
+import { XYChart } from './charts/XYChart';
 import { BottomSheet } from './BottomSheet';
 import { Anahtar, MetinAlani } from './form';
 
@@ -304,16 +305,18 @@ function GunDetay({ x, yonetici, itirazAcik, gonder, sagim }: { x: GunSatiri; yo
 }
 
 /**
- * Ana panel (Sürüm 3.90): bağlı olunan kooperatifin yem fiyatları. Kooperatif fiyatı değiştirdiği anda sayfa yenilenmeden
- * güncellenir (Supabase Realtime); değişen satır kısa süre vurgulanır.
- * yalnizDiger (Fiyat sayfası, Sürüm 3.95): fiyat listesinde kart olarak görünen süt/besi/buzağı yemi torbaları hariç tutulur.
+ * Bağlı olunan kooperatifin yem fiyatları (Sürüm 3.90; 4.07'de kanca oldu). Kooperatif fiyatı değiştirdiği veya yeni ürün
+ * eklediği anda sayfa yenilenmeden güncellenir (Supabase Realtime); değişen kalemler kısa süre "yeni" sayılır (vurgu).
+ * gecmisAl: Fiyat sayfası için kalemlerin fiyat geçmişi de okunur (46. dosya).
  */
-export function KoopYemFiyatlari({ yalnizDiger = false }: { yalnizDiger?: boolean }) {
+export interface KoopYemCanli { koop: string | null; liste: KoopYem[]; yeni: ReadonlySet<string>; gecmis: Record<string, YemFiyatNokta[]> }
+export function useKoopYemCanli(gecmisAl = false): KoopYemCanli {
   const { veri } = useVeri();
   const demo = veri.kaynak !== 'supabase';
   const d = useKoopUyelik(veri.isletme.id, demo);
   const bagli = d.durum === 'tamam' && d.uyelikler.length > 0;
   const [liste, setListe] = useState<KoopYem[] | null>(null);
+  const [gecmis, setGecmis] = useState<Record<string, YemFiyatNokta[]>>({});
   const [yeni, setYeni] = useState<Set<string>>(() => new Set());
   const onceki = useRef<Map<string, string> | null>(null);
   const [, setSaat] = useState(0);
@@ -328,22 +331,44 @@ export function KoopYemFiyatlari({ yalnizDiger = false }: { yalnizDiger?: boolea
       }
       onceki.current = m;
     }, () => setListe(null));
-  }, [demo]);
-  useEffect(() => { if (bagli) al(); else { setListe(null); onceki.current = null; } }, [bagli, al]);
+    if (gecmisAl) koopYemGecmisi(demo).then(setGecmis, () => undefined);
+  }, [demo, gecmisAl]);
+  useEffect(() => { if (bagli) al(); else { setListe(null); setGecmis({}); onceki.current = null; } }, [bagli, al]);
   useEffect(() => { if (!demo) return; window.addEventListener(KOOP_DEMO_OLAY, al); return () => window.removeEventListener(KOOP_DEMO_OLAY, al); }, [demo, al]);
-  useCanli('koop-yem', [{ tablo: 'kooperatif_yem_fiyatlari' }], al, bagli && !demo, 300);
+  useCanli(gecmisAl ? 'koop-yem-gecmis' : 'koop-yem', [{ tablo: 'kooperatif_yem_fiyatlari' }], al, bagli && !demo, 300);
   useEffect(() => { const t = window.setInterval(() => setSaat((x) => x + 1), 60_000); return () => window.clearInterval(t); }, []);
-  const gorunen = (liste ?? []).filter((y) => !yalnizDiger || !(y.urun && y.birim === 'torba'));
-  if (!bagli || !gorunen.length) return null;
+  return { koop: bagli ? d.uyelikler[0].kooperatif : null, liste: bagli ? liste ?? [] : [], yeni, gecmis };
+}
+
+/** "Canlı" işareti: kooperatif fiyatı değiştirince kendiliğinden güncellenen alanlarda */
+export const CanliIsaret = () => <span className="canli" title="Kooperatif fiyatı değiştirince burası kendiliğinden güncellenir"><i aria-hidden />Canlı</span>;
+
+/**
+ * Fiyat sayfası (Sürüm 4.07): kooperatifin çiftlik fiyat listesine yazılmayan ürünü (yonca, saman, silaj…) diğer fiyat
+ * kartları gibi gösterilir: güncel fiyat, değişim, basamaklı geçmiş grafiği ve son değişiklikler.
+ */
+export function KoopYemKarti({ y, koop, seri, yeni }: { y: KoopYem; koop: string; seri: YemFiyatNokta[]; yeni: boolean }) {
+  const dg = yemDegisim(y);
+  const g = yemGrafikNoktalari(seri);
+  const son = [...seri].reverse().slice(0, 5);
+  const birim = `₺/${YEM_BIRIM_AD[y.birim]}`;
   return (
-    <section className="koop-yem" aria-label={yalnizDiger ? 'Kooperatifin diğer yem fiyatları' : 'Kooperatif yem fiyatları'}>
-      <div className="koop-yem-bas"><Building2 aria-hidden /><b>{d.uyelikler[0].kooperatif}</b><span className="canli" title="Kooperatif fiyatı değiştirince burası kendiliğinden güncellenir"><i aria-hidden />Canlı</span></div>
-      <ul>{gorunen.map((y) => { const dg = yemDegisim(y); return (
-        <li key={y.id} className={yeni.has(y.id) ? 'yeni' : ''}>
-          <span className="ad">{y.ad}<small>{YEM_BIRIM_AD[y.birim]}{y.birim === 'torba' && y.torbaKg ? ` • ${nf(y.torbaKg)} kg` : ''} • {neZaman(y.guncelleme)}</small></span>
-          <span className="fy num"><b>{tl(y.fiyat, y.fiyat < 100 ? 2 : 0)}</b>{dg != null && Math.abs(dg) >= 0.05 && <small className={dg > 0 ? 'down' : 'up'}>{dg > 0 ? '▲' : '▼'} %{nf(Math.abs(dg), 1)}</small>}</span>
-        </li>); })}</ul>
-      {yeni.size > 0 && <p className="koop-yem-not" role="status">Kooperatif fiyatı güncelledi.</p>}
+    <section className={'card fiyat-koop koop-yem-fiyat' + (yeni ? ' yeni' : '')} id={'ky-' + y.id} aria-label={`${y.ad} (${koop})`}>
+      <div className="card-h"><h2><Wheat aria-hidden />{y.ad}</h2><span className="koop-rozet" title={`Bu fiyatı ${koop} belirler`}><Lock aria-hidden />Kooperatif</span></div>
+      <div className="tank-buyuk num">₺{nf(y.fiyat, 2)} <small className="muted" style={{ fontSize: 16 }}>{birim}{y.birim === 'torba' && y.torbaKg ? ` • ${nf(y.torbaKg)} kg torba` : ''}</small></div>
+      <div className="muted">{fmtD(new Date(y.guncelleme))} tarihinden beri
+        {dg != null && Math.abs(dg) >= 0.05 && <> • öncekine göre <b className={`num fiyat-deg ${dg > 0 ? 'down' : 'up'}`}>{dg > 0 ? '▲' : '▼'} %{nf(Math.abs(dg), 1)}</b></>}</div>
+      <div className="muted">Fiyatı {koop} belirler • <CanliIsaret /></div>
+      {g && <div style={{ marginTop: 8 }}><XYChart etiket={`${y.ad} fiyat geçmişi`} xEtiketleri={g.noktalar.map((d) => (g.haftalik ? fmtDs(d) : d.toLocaleDateString('tr-TR', { month: 'short' })))}
+        yBicim={(v) => '₺' + nf(v)} yukseklik={150} seriler={[{ ad: 'Fiyat', renk: '--s-total', veri: g.deger, basamak: true }]}
+        ipucu={(i) => <><b>{g.haftalik ? `${fmtDs(g.noktalar[i])} haftası` : g.noktalar[i].toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}</b><br />₺{nf(g.deger[i], 2)}</>} />
+        <small className="muted">{g.haftalik ? 'Son 13 hafta' : 'Son 12 ay'}</small></div>}
+      {son.length > 1 && <div className="glist" style={{ marginTop: 8 }}>
+        {son.map((e, i) => { const d = new Date(e.t); const o = son[i + 1]; const f = o ? ((e.p - o.p) / o.p) * 100 : null; return (
+          <div key={e.t} className="grow statik"><span className="g1"><b className="num">{fmtDs(d)}</b><small>{d.getFullYear()}</small></span>
+            <span className="g2"><small className={f == null ? '' : `fiyat-deg ${f > 0 ? 'down' : 'up'}`}>{f == null ? (i === seri.length - 1 ? 'İlk fiyat' : '') : `${f > 0 ? '▲' : '▼'} %${nf(Math.abs(f), 1)}`}</small></span>
+            <span className="g3 num" style={{ color: 'inherit' }}>₺{nf(e.p, 2)}</span><span /></div>); })}
+      </div>}
     </section>
   );
 }

@@ -36,7 +36,7 @@ await t('Deneme: bağlanınca süt ve yem fiyatı kilitlenir ("Kooperatif" rozet
   await go(f,'/fiyat?ekle=sut');await f.locator('#fiyat-urun').waitFor();if(JSON.stringify(await f.locator('#fiyat-urun option').allInnerTexts())!=='["Dana bıçak (₺/kg)"]')throw new Error('form');
   await f.keyboard.press('Escape');await f.waitForTimeout(300);if(S)await f.screenshot({path:S+'/fiyatkilidi-fiyat.png',fullPage:true})});
 await t('Deneme: ana sayfanın fiyat şeridinde kooperatifin belirlediği fiyatlar "Kooperatif" diye işaretlenir',async()=>{await go(f,'/');const tk=f.locator('.ticker');await tk.waitFor();
-  if(await tk.locator('.tick-s',{hasText:/^Kooperatif •/}).count()!==4)throw new Error(await tk.innerText());await tk.locator('.tick-s',{hasText:`Kooperatif • ${gecenAy}`}).waitFor();
+  if(await tk.locator('.tick:not(.tick-koop) .tick-s',{hasText:/^Kooperatif •/}).count()!==4)throw new Error(await tk.innerText());await tk.locator('.tick-s',{hasText:`Kooperatif • ${gecenAy}`}).waitFor();
   if(!(await tk.locator('.tick',{hasText:'Buzağı yemi'}).innerText()).includes('40 kg'))throw new Error('şerit torba kg')});
 const k=await c.newPage();k.setDefaultTimeout(10000);k.on('pageerror',e=>er.push(e.message));
 await k.goto('http://localhost:5199/giris');await k.getByText('Kooperatif panelini incele (örnek)').click();
@@ -92,11 +92,11 @@ await t('Sahte sunucu: kilitler veritabanından okunur (süt ve süt yemi kilitl
   if(await kart(s.p,'Besi yemi').locator('.koop-rozet').count())throw new Error('besi kilitli');await kart(s.p,'Besi yemi').getByRole('button',{name:'Yeni fiyat'}).waitFor();
   if(!(await kart(s.p,'Süt').innerText()).includes(`${gecenAy} ${gecenAyD.getFullYear()} fiyatı`))throw new Error('ay');
   if(!(await kart(s.p,'Süt yemi').innerText()).includes('40 kg torba')||!(await kart(s.p,'Besi yemi').innerText()).includes('50 kg torba'))throw new Error('torba kg');
-  await s.p.locator('.koop-yem',{hasText:'Saman'}).waitFor();if(await s.p.locator('.koop-yem li',{hasText:'Süt yemi'}).count())throw new Error('kart olarak görünen yem panoda tekrar etti')});
+  await s.p.locator('.koop-yem-fiyat',{hasText:'Saman'}).waitFor();if(await s.p.locator('.koop-yem-fiyat',{hasText:'Süt yemi'}).count())throw new Error('kart olarak görünen yem ikinci kez kart oldu')});
 await bitir(s);
 s=await sayfa({kilit:null});
 await t('Sahte sunucu: 39. dosya yokken yalnız kooperatifin sattığı torba yemi kilitli (süt serbest)',async()=>{await git(s,'/fiyat');await kart(s.p,'Süt yemi').locator('.koop-rozet').waitFor();
-  await s.p.waitForTimeout(500);if(await kart(s.p,'Süt').locator('.koop-rozet').count()||await s.p.locator('.koop-rozet').count()!==1)throw new Error('kilit sayısı')});
+  await s.p.waitForTimeout(500);if(await kart(s.p,'Süt').locator('.koop-rozet').count()||await s.p.locator('.card:not(.koop-yem-fiyat) .koop-rozet').count()!==1)throw new Error('kilit sayısı')});
 await bitir(s);
 s=await sayfa({bagli:false});
 await t('Sahte sunucu: kooperatife bağlı olmayan çiftlik kilit sormaz, fiyatlar serbest',async()=>{await git(s,'/fiyat');await kart(s.p,'Süt').waitFor();await s.p.waitForTimeout(800);

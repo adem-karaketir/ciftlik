@@ -13,7 +13,9 @@ import { bakiye, koopAy } from '../domain/koop';
 import { FIYAT_KALEMLERI, fiyatOzet, torbaKgTarihte } from '../domain/fiyat';
 import { useFiyatKilidi } from '../data/fiyatKilidi';
 import { AY_ADI } from '../domain/fiyatKilidi';
-import { KoopYemFiyatlari } from '../components/Kooperatifim';
+import { CanliIsaret, useKoopYemCanli } from '../components/Kooperatifim';
+import { YEM_BIRIM_AD, yemDegisim, yemDiger } from '../domain/kooperatif';
+import { YEM_TUR_KOD } from '../domain/fiyatKilidi';
 import { kategori, uremeBilgi } from '../domain/hayvan';
 import { Card, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
@@ -92,6 +94,9 @@ export function Panel() {
   const [yGizli, setYGizli] = useState<Record<string, boolean>>({});
   const { veri } = useVeri();
   const { kilitli } = useFiyatKilidi(); // Sürüm 3.95: kooperatifin belirlediği fiyatlar şeritte 'Kooperatif' diye işaretlenir
+  // Sürüm 4.07: kooperatifin "Diğer" ürünleri (yonca, saman…) şeritte ayrı kutu; kooperatif fiyat değiştirince kutu kısa süre vurgulanır
+  const ky = useKoopYemCanli();
+  const kyYeniKod = new Set(ky.liste.filter((y) => ky.yeni.has(y.id) && !yemDiger(y)).map((y) => YEM_TUR_KOD[y.urun!]));
   // Örnek işletmede stok hareketi yok: yem alımları kooperatif carisinden alınır
   const alimL = useMemo(() => (veri.kaynak === 'demo' ? koopAlimlari(veri.koop) : alimlar(veri.yemHareket, veri.yemler)), [veri.kaynak, veri.koop, veri.yemHareket, veri.yemler]);
   const ys = useMemo(() => yemAlimSerisi(alimL, yDonem, today()), [alimL, yDonem]);
@@ -118,14 +123,14 @@ export function Panel() {
   const onceki = veri.sut[isoD(addDays(T, -2))];
   const sutDeg = dun && onceki && onceki.total > 0 ? ((dun.total - onceki.total) / onceki.total) * 100 : null;
   const rakamlar = (
-      <Card title="Güncel rakamlar" icon={Activity} className="rakamlar">
+      <Card title="Güncel rakamlar" icon={Activity} className="rakamlar" right={ky.koop ? <CanliIsaret /> : undefined}>
         <div className="ticker">
           {FIYAT_KALEMLERI.map((k) => {
             const o = fiyatOzet(veri.fiyatlar[k.kod], T, k.torbaKg);
             if (!o) return null;
             const iyi = k.satis ? o.degisim > 0 : o.degisim < 0;
             return (
-              <button className="tick" key={k.kod} onClick={() => nav('/fiyat')} aria-label={`${k.ad} fiyat geçmişi`}>
+              <button className={'tick' + (kyYeniKod.has(k.kod) ? ' yeni' : '')} key={k.kod} onClick={() => nav('/fiyat')} aria-label={`${k.ad} fiyat geçmişi`}>
                 <span className="tick-h">{k.ad}</span>
                 <span className="tick-p num">₺{nf(o.fiyat, 2)}</span>
                 <span className="tick-u">{k.birim}{k.torbaKg ? ` • ${nf(torbaKgTarihte(veri.fiyatlar[k.kod], T, k.torbaKg)!)} kg` : ''}</span>
@@ -135,8 +140,21 @@ export function Panel() {
               </button>
             );
           })}
+          {ky.liste.filter(yemDiger).map((y) => {
+            const dg = yemDegisim(y);
+            const deg = dg != null && Math.abs(dg) >= 0.05 ? dg : 0;
+            return (
+              <button className={'tick tick-koop' + (ky.yeni.has(y.id) ? ' yeni' : '')} key={y.id} onClick={() => nav('/fiyat#ky-' + y.id)} aria-label={`${y.ad} fiyat geçmişi (${ky.koop})`}>
+                <span className="tick-h">{y.ad}</span>
+                <span className="tick-p num">₺{nf(y.fiyat, 2)}</span>
+                <span className="tick-u">₺/{YEM_BIRIM_AD[y.birim]}{y.birim === 'torba' && y.torbaKg ? ` • ${nf(y.torbaKg)} kg` : ''}</span>
+                <span className={`tick-c num ${deg === 0 ? '' : deg < 0 ? 'up' : 'down'}`}>{deg > 0 ? '▲' : deg < 0 ? '▼' : '■'} %{nf(Math.abs(deg), 1)}</span>
+                <span className="tick-s">Kooperatif • {fmtDs(new Date(y.guncelleme))}</span>
+              </button>
+            );
+          })}
         </div>
-        <KoopYemFiyatlari />
+        {ky.yeni.size > 0 && <p className="koop-yem-not" role="status">{ky.koop} fiyatı güncelledi.</p>}
         {(() => {
           // Fiyat girilmemişse (yeni işletme, temizlenmiş veriler) oran gösterilmez; boş ekran yerine fiyat girişine yönlendirilir (Sürüm 3.52)
           const f = (k: keyof typeof veri.fiyatlar) => fiyatOzet(veri.fiyatlar[k], T)?.fiyat;

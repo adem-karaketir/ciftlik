@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { fiyatBolgesi } from '../domain/bolge';
 import { Check, CircleAlert, Lock, Plus, Tag } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -14,7 +14,8 @@ import { SayfaBanner } from '../components/Foto';
 import type { FiyatKod } from '../domain/types';
 import { useFiyatKilidi } from '../data/fiyatKilidi';
 import { sutAyBilgisi } from '../domain/fiyatKilidi';
-import { KoopYemFiyatlari } from '../components/Kooperatifim';
+import { KoopYemKarti, useKoopYemCanli } from '../components/Kooperatifim';
+import { yemDiger, yemFiyatSerisi } from '../domain/kooperatif';
 
 /** Fiyat listesi: süt, yemler ve dana bıçak fiyatlarının güncel değeri ve geçmişi */
 export function Fiyat() {
@@ -25,6 +26,12 @@ export function Fiyat() {
   const T = today();
   // Sürüm 3.95: kooperatife bağlıysa süt ve yem fiyatını kooperatif belirler; bu kalemler yalnız gösterilir (borsa gibi)
   const { koop, kilitli } = useFiyatKilidi();
+  // Sürüm 4.07: kooperatifin fiyat listesine yazılmayan ürünleri (yonca, saman…) geçmiş grafiğiyle ayrı kart
+  const ky = useKoopYemCanli(true);
+  const digerler = ky.koop ? ky.liste.filter(yemDiger) : [];
+  const { hash } = useLocation();
+  const hedefVar = !!hash && digerler.some((y) => '#ky-' + y.id === hash);
+  useEffect(() => { if (hedefVar) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }); }, [hedefVar, hash]);
 
   useEffect(() => {
     const k = sp.get('ekle');
@@ -53,7 +60,6 @@ export function Fiyat() {
       <SayfaBanner foto="fiyat" baslik="Fiyat listesi" alt="Süt, yem ve dana bıçak fiyatları">
         {yonetici && <button className="btn primary sm" onClick={() => setForm('')}><Plus aria-hidden />Fiyat gir</button>}</SayfaBanner>
       {koop && kilitli.size > 0 && <Note icon={Lock}><b>{[...FIYAT_KALEMLERI].filter((k) => kilitli.has(k.kod)).map((k) => k.ad.toLocaleLowerCase('tr-TR')).join(', ').replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} fiyatını {koop} belirler.</b> Kooperatif fiyatı değiştirince burada kendiliğinden güncellenir; bu kalemleri siz değiştiremezsiniz.</Note>}
-      {koop && kilitli.size > 0 && <KoopYemFiyatlari yalnizDiger />}
       <div className="fiyat-izgara">
         {FIYAT_KALEMLERI.map((k) => {
           const o = fiyatOzet(veri.fiyatlar[k.kod], T, k.torbaKg);
@@ -87,6 +93,7 @@ export function Fiyat() {
             </Card>
           );
         })}
+        {digerler.map((y) => <KoopYemKarti key={y.id} y={y} koop={ky.koop!} seri={yemFiyatSerisi(y, ky.gecmis[y.id])} yeni={ky.yeni.has(y.id)} />)}
       </div>
       {form !== null && <FiyatFormu kod0={form || undefined} kilitli={kilitli} kapat={() => setForm(null)} />}
     </>

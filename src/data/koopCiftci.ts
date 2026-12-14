@@ -6,8 +6,8 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import { davetKoduDuzelt, demoKoopVeri, DEMO_KOOP, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopUyelik, type KoopYem } from '../domain/kooperatif';
-import { demoAyriSut, demoAyriSutYaz, demoGecmisi, demoItirazEkle, demoItirazlari, demoSutUygula, demoYemListesi } from './koopDemo';
+import { davetKoduDuzelt, demoKoopVeri, DEMO_KOOP, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopUyelik, type KoopYem, type YemFiyatNokta } from '../domain/kooperatif';
+import { demoAyriSut, demoAyriSutYaz, demoGecmisi, demoItirazEkle, demoItirazlari, demoSutUygula, demoYemGecmisi, demoYemListesi } from './koopDemo';
 import { demoTankPaylas, demoTankPaylasiyor } from './koopParaDemo';
 import { ciftciTankPaylasRpc } from './koopPara';
 import { gecmisCevir, itirazCevir, yemCevir } from './koopKaynak';
@@ -151,6 +151,19 @@ export async function ciftciYemleri(demo: boolean): Promise<KoopYem[] | null> {
   const r = await supabase.from('kooperatif_yem_fiyatlari').select('*').eq('aktif', true).order('sira').order('ad');
   if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
   return (r.data ?? []).map(yemCevir);
+}
+
+/**
+ * Sürüm 4.07: kooperatifin yem fiyat geçmişi (yem id → değişiklikler, eskiden yeniye), son 13 ay.
+ * 46. veritabanı dosyası çalıştırılmadıysa boş döner (yalnız güncel fiyat görünür).
+ */
+export async function koopYemGecmisi(demo: boolean): Promise<Record<string, YemFiyatNokta[]>> {
+  if (demo || !supabase) return demoBagli ? demoYemGecmisi() : {};
+  const r = await supabase.from('kooperatif_yem_fiyat_gecmisi').select('yem_id,fiyat,zaman').gte('zaman', addDays(today(), -400).toISOString()).order('zaman').limit(3000);
+  if (r.error) { if (ekYok(r.error)) return {}; throw r.error; }
+  const g: Record<string, YemFiyatNokta[]> = {};
+  for (const x of r.data ?? []) (g[x.yem_id] ??= []).push({ t: String(x.zaman), p: Number(x.fiyat) });
+  return g;
 }
 
 /**
