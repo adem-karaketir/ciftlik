@@ -104,7 +104,7 @@ const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s
 
 let s=await koopSayfa();
 await t('Sahte koop: bağlı üyenin düzeltmesi gerekçeyle koop_sut_kaydet\'e gider; bağlı olmayanda gerekçe yok',async()=>{await s.p.getByRole('link',{name:'Süt alımı'}).click();
-  await s.p.getByLabel('Ahmet Yılmaz süt (kg)').fill('');await s.p.getByLabel('Mehmet Kaya süt (kg)').fill('181');await s.p.getByRole('button',{name:'Kaydet (2)'}).click();
+  await s.p.getByLabel('Ahmet Yılmaz süt (kg)').fill('');await s.p.getByLabel('Mehmet Kaya süt (kg)').fill('181');await s.p.getByRole('button',{name:'Kaydet (2)'}).click();await s.p.getByRole('dialog').getByRole('button',{name:'Evet, sil ve kaydet'}).click();
   const d=s.p.getByRole('dialog',{name:'Düzeltme gerekçesi'});await d.getByText(/290 kg → silinecek/).waitFor();if(await d.getByText('Mehmet Kaya').count())throw new Error('bağlı olmayan listede');
   await d.getByRole('radio',{name:'Yanlış üyeye yazılmış'}).click();await d.getByRole('button',{name:'Gerekçeyle kaydet'}).click();await s.p.getByText(/süt alımı kaydedildi/).waitFor();
   const r=s.kayit.rpc[0];const sat=[...r.p_satirlar].sort((a,b)=>a.uye_id.localeCompare(b.uye_id));

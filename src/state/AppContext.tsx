@@ -11,6 +11,10 @@ export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: st
 /** Ürün (platform) markası — Bölüm 40.1: platform düzeyinde, işletme sahibi değiştirmez. */
 import { AYDINLATMA_SURUM, KOSUL_SURUM } from '../lib/yasal';
 
+import { kadiOner } from '../lib/hesapAdi';
+
+/** Geçici şifreyle açılan hesap: işaret app_metadata'da (4.14) veya eskiden user_metadata'da */
+const sifreIsaretli = (u?: { app_metadata?: Record<string, unknown>; user_metadata?: Record<string, unknown> } | null) => !!(u?.app_metadata?.sifre_degistir || u?.user_metadata?.sifre_degistir);
 import { MARKA } from '../lib/marka';
 export { MARKA };
 
@@ -68,14 +72,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
       const e = data.session?.user.email;
-      if (data.session?.user.user_metadata?.sifre_degistir) setSifreGerekli(true);
+      if (sifreIsaretli(data.session?.user)) setSifreGerekli(true);
       setOturum(e ? { eposta: e, demo: false, id: data.session?.user.id } : null);
       setHazir(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((olay, s) => {
       if (olay === 'PASSWORD_RECOVERY') setSifreGerekli(true);
       // İşletme sahibinin açtığı personel hesabı: ilk girişte geçici şifre değiştirilir
-      if (olay === 'SIGNED_IN' && s?.user.user_metadata?.sifre_degistir) setSifreGerekli(true);
+      if (olay === 'SIGNED_IN' && sifreIsaretli(s?.user)) setSifreGerekli(true);
       setOturum((o) => (s?.user.email ? (o && o.eposta === s.user.email && o.id === s.user.id ? o : { eposta: s.user.email, demo: false, id: s.user.id }) : null));
       setHazir(true);
     });
@@ -118,6 +122,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       oturumKaliciAyarla(kalici);
       // "@" yoksa kullanıcı adıdır: e-posta, şifre doğruysa veritabanından alınır
       if (!eposta.includes('@')) {
+        // Sürüm 4.14: "Mehmet.Yılmaz" → "mehmet.yilmaz" (kullanıcı adları Türkçe harfsiz, küçük harf)
+        eposta = kadiOner(eposta) || eposta;
         const { data, error: e1 } = await supabase.rpc('kullanici_eposta', { p_kullanici: eposta, p_sifre: sifre });
         if (e1) return /Çok fazla/.test(e1.message) ? e1.message
           : /fetch|network|Failed/i.test(e1.message) ? 'İnternet bağlantısı yok gibi görünüyor.'
@@ -154,8 +160,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     sifreBelirle: async (sifre) => {
       if (!supabase) return null;
       const { data: u } = await supabase.auth.getUser();
-      const { error } = await supabase.auth.updateUser(u.user?.user_metadata?.sifre_degistir ? { password: sifre, data: { sifre_degistir: null } } : { password: sifre });
-      if (!error) await supabase.rpc('sifre_degisti').then(() => undefined, () => undefined);
+      const isaretli = sifreIsaretli(u.user);
+      const { error } = await supabase.auth.updateUser(isaretli ? { password: sifre, data: { sifre_degistir: null } } : { password: sifre });
+      // Sürüm 4.14: işaret app_metadata'da (kişi kendisi silemez); şifre gerçekten değişince veritabanı kaldırır, oturum yenilenir
+      if (!error && isaretli) { await supabase.rpc('sifre_degisti').then(() => undefined, () => undefined); await supabase.auth.refreshSession().then(() => undefined, () => undefined); }
       if (error) return /weak|short|length/i.test(error.message) ? 'Şifre çok zayıf. En az 8 karakter, harf ve rakam kullanın.' : 'Şifre kaydedilemedi: ' + error.message;
       setSifreGerekli(false);
       window.history.replaceState(null, '', '/');

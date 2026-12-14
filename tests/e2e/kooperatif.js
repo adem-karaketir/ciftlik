@@ -17,7 +17,7 @@ await t('Deneme: süt alımı – kilo girilir, toplam değişir, kaydedilir; bo
   const k=p.getByLabel('Elif Yıldız süt (kg)');await k.fill('41,5');await p.getByRole('button',{name:'Kaydet (1)'}).waitFor();
   await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();await p.getByRole('button',{name:'Kaydedildi'}).waitFor();
   if(await k.inputValue()!=='41,5')throw new Error('değer kayboldu: '+await k.inputValue());
-  await k.fill('');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByRole('button',{name:'Kaydedildi'}).waitFor();if(await k.inputValue()!=='')throw new Error('silinmedi')});
+  await k.fill('');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByRole('dialog').getByRole('button',{name:'Evet, sil ve kaydet'}).click();await p.getByRole('button',{name:'Kaydedildi'}).waitFor();if(await k.inputValue()!=='')throw new Error('silinmedi')});
 await t('Deneme: üye ekle; aynı üye no ikinci kez eklenemez; düzenle',async()=>{await p.getByRole('link',{name:'Üyeler'}).click();await p.getByRole('button',{name:'Üye ekle'}).click();
   await p.getByLabel('Ad soyad').fill('Deneme Üye');await p.getByRole('button',{name:'Üyeyi ekle'}).click();await p.getByText('Deneme Üye eklendi').waitFor();
   await p.getByRole('button',{name:'Üye ekle'}).click();await p.getByLabel('Üye no').fill('101');await p.getByLabel('Ad soyad').fill('Çift Kayıt');await p.getByRole('button',{name:'Üyeyi ekle'}).click();
@@ -95,7 +95,7 @@ let s=await sayfa({koop:KOOP});
 await t('Sahte sunucu: kooperatif hesabı girişte doğrudan kooperatif paneline yönlenir',async()=>{await s.p.waitForURL(/\/kooperatif$/);await s.p.getByText('Test Kooperatifi').first().waitFor();
   await s.p.getByText('Bugün girilen').waitFor();await s.p.locator('.stat',{hasText:'Bugün girilen'}).locator('.val',{hasText:/^1\s*\/\s*2/}).waitFor()});
 await t('Sahte sunucu: süt alımı kaydı upsert ile gönderilir; boşaltılan kayıt silinir',async()=>{await s.p.getByRole('link',{name:'Süt alımı'}).click();
-  await s.p.getByLabel('Mehmet Kaya süt (kg)').fill('185,5');await s.p.getByLabel('Ahmet Yılmaz süt (kg)').fill('');await s.p.getByRole('button',{name:'Kaydet (2)'}).click();
+  await s.p.getByLabel('Mehmet Kaya süt (kg)').fill('185,5');await s.p.getByLabel('Ahmet Yılmaz süt (kg)').fill('');await s.p.getByRole('button',{name:'Kaydet (2)'}).click();await s.p.getByRole('dialog').getByRole('button',{name:'Evet, sil ve kaydet'}).click();
   await s.p.getByText(/süt alımı kaydedildi/).waitFor();
   const up=s.kayit.upsert[0];if(!up||!/on_conflict=uye_id%2Ctarih|on_conflict=uye_id,tarih/.test(up.q))throw new Error('upsert yok '+JSON.stringify(up));
   if(JSON.stringify(up.d)!==JSON.stringify([{kooperatif_id:'k1',uye_id:'u2',tarih:iso(bugun),kg:185.5}]))throw new Error(JSON.stringify(up.d));

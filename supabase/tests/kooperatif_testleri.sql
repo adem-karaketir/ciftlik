@@ -63,7 +63,8 @@ do $$ declare u uuid; k uuid := (select id from _k where ad = 'yesilova'); begin
     values (k, '101', 'Ahmet Yılmaz', 'Yeşilova', '10000000-0000-0000-0000-000000000099', 'AAA-AAA') returning id into u;
   insert into _k values ('uye101', u);
   if (select farm_id from public.kooperatif_uyeleri where id = u) is not null then raise exception 'T5 farm_id atanmamalı'; end if;
-  if (select davet_kodu from public.kooperatif_uyeleri where id = u) !~ '^[A-Z0-9]{3}-[A-Z0-9]{3}$' or (select davet_kodu from public.kooperatif_uyeleri where id = u) = 'AAA-AAA' then raise exception 'T5 davet kodu otomatik olmalı'; end if;
+  -- Sürüm 4.14: davet kodu sütunu doğrudan okunamaz; yönetici koop_davet_kodlari ile görür
+  if (select d.davet_kodu from public.koop_davet_kodlari(k) d where d.uye_id = u) !~ '^[A-Z0-9]{3}-[A-Z0-9]{3}$' or (select d.davet_kodu from public.koop_davet_kodlari(k) d where d.uye_id = u) = 'AAA-AAA' then raise exception 'T5 davet kodu otomatik olmalı'; end if;
   insert into public.kooperatif_sut (kooperatif_id, uye_id, tarih, kg) values (k, u, current_date, 310.5);
   insert into public.kooperatif_sut (kooperatif_id, uye_id, tarih, kg) values (k, u, current_date, 320) on conflict (uye_id, tarih) do update set kg = excluded.kg;
   if (select kg from public.kooperatif_sut where uye_id = u and tarih = current_date) <> 320 then raise exception 'T5 güncelleme olmadı'; end if;

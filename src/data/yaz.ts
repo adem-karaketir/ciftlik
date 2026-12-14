@@ -337,9 +337,13 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         return null;
       }
       try {
-        // Görevlerdeki bağ kaldırılır (görev kalır); görev eki yoksa hata önemsenmez
-        await sb.from('tasks').update({ animal_id: null }).eq('animal_id', id);
-        const r = await sb.from('animals').delete().eq('id', id).select('id');
+        // Sürüm 4.14: görevdeki hayvan bağı veritabanında kendiliğinden boşalır (50. dosya). Eski veritabanında görev bağı
+        // silmeyi engellerse bağ kaldırılıp yeniden denenir (önceden bağ silmeden önce kaldırılıyordu; silme olmazsa görev bağsız kalıyordu).
+        let r = await sb.from('animals').delete().eq('id', id).select('id');
+        if (r.error?.code === '23503' && /tasks/.test(r.error.message + (r.error.details ?? ''))) {
+          await sb.from('tasks').update({ animal_id: null }).eq('animal_id', id);
+          r = await sb.from('animals').delete().eq('id', id).select('id');
+        }
         if (r.error) return r.error.code === '23503' ? 'Bu hayvana bağlı başka kayıtlar olduğu için silinemedi. Satıldı/öldüyse "Çıkış" kullanın.' : hataMesaji(r.error);
         if (!r.data?.length) return veri.isletme.rol === 'yonetici' ? 'Silme yetkiniz henüz açılmadı: işletme sahibinin 33. veritabanı dosyasını (hayvan silme) çalıştırması gerekiyor.' : 'Bu hayvanı silme yetkiniz yok.';
         if (a?.fotoYolu) await sb.storage.from('hayvan-foto').remove([a.fotoYolu]);

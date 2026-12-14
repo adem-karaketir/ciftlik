@@ -931,7 +931,7 @@ function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici, tank, cari, d
     <div className="form">
       <div className="koop-detay-ust"><Badge ton="earth">Üye {u.no}</Badge>{u.koy && <Badge>{u.koy}</Badge>}{u.telefon && <Badge>{u.telefon}</Badge>}{toplayici && <Badge>{toplayici}</Badge>}
         {!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Agrovia'da bağlı</Badge> : null}{tank && <TankRozeti t={tank} />}</div>
-      {!u.bagli && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Kodu üyeye verin: kendi Agrovia'sında Ayarlar → Kooperatifim'e yazınca bağlanır ve girdiğiniz süt onun uygulamasında görünür.<br />
+      {!u.bagli && !!u.davetKodu && <Note icon={KeyRound}>Davet kodu: <b className="num koop-kod">{u.davetKodu}</b><br />Kodu üyeye verin: kendi Agrovia'sında Ayarlar → Kooperatifim'e yazınca bağlanır ve girdiğiniz süt onun uygulamasında görünür.<br />
         <a className="linkbtn" href={`https://wa.me/${(u.telefon ?? '').replace(/\D/g, '').replace(/^0/, '90')}?text=${encodeURIComponent(davetMetni)}`} target="_blank" rel="noreferrer"><MessageCircle aria-hidden />Kodu WhatsApp ile gönder</a></Note>}
       <div className="ozet num koop-uye-ozet">
         <div><span>{ayAd(T)}</span><b>{nf(bu.t + (devir?.kg ?? 0), 1)} kg</b><small className="muted">{bu.g} gün{bu.g ? ` • ort. ${nf(bu.t / bu.g, 1)} kg` : ''}{devir ? ` • ${nf(devir.kg, 1)} kg açılıştan` : ''}</small></div>

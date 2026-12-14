@@ -11,7 +11,7 @@ await t('Kullanıcı listesi ve çevrimiçi durumu',async()=>{await kart.getByTe
 await t('Personel ekle: doğrulama ve kullanıcı adı önerisi',async()=>{await kart.getByRole('button',{name:'Personel ekle'}).click();const d=p.getByRole('dialog');
   await d.getByRole('button',{name:'Hesabı aç'}).click();await d.getByText('Personelin adını soyadını yazın.').waitFor();
   await d.getByLabel('Adı soyadı').fill('Ayşe Çiğdem Öztürk');if(await d.getByLabel('Kullanıcı adı').inputValue()!=='ayse.cigdem.ozturk')throw new Error('öneri yanlış');
-  const s=await d.getByLabel('Geçici şifre').inputValue();if(!/^[a-z]+-\d{4}$/.test(s))throw new Error('şifre '+s);
+  const s=await d.getByLabel('Geçici şifre').inputValue();if(!/^[a-z]+-[a-z]+-\d{4}$/.test(s))throw new Error('şifre '+s);
   await d.getByLabel('Geçici şifre').fill('kisa');await d.getByRole('button',{name:'Hesabı aç'}).click();await d.getByText(/En az 8 karakter; harf ve rakam/).waitFor();
   await d.getByRole('button',{name:'Yeni şifre üret'}).click();await d.getByRole('button',{name:'Yönetici'}).click();await d.getByText(/kullanıcı açamaz/).waitFor();await p.screenshot({path:S+'/p-ekle.png'});
   await d.getByRole('button',{name:'Hesabı aç'}).click()});

@@ -67,7 +67,21 @@ export function useKoopDurum(oturum: Oturum | null): KoopDurum {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const uyeCevir = (r: any): KoopUye => ({ id: r.id, no: r.uye_no, ad: r.ad, telefon: r.telefon ?? undefined, koy: r.koy ?? undefined, aktif: r.aktif !== false, bagli: !!r.farm_id, davetKodu: r.davet_kodu,
   toplayiciId: r.toplayici_id ?? undefined });
-const UYE_SUTUN = 'id,uye_no,ad,telefon,koy,aktif,farm_id,davet_kodu';
+// Sürüm 4.14: davet kodu sütunu doğrudan okunmaz (toplayıcı görmesin); yönetici koop_davet_kodlari ile alır
+const UYE_SUTUN = 'id,uye_no,ad,telefon,koy,aktif,farm_id';
+
+/** Üyelerin davet kodları (yalnız kooperatif yöneticisine döner; toplayıcıya boş). Fonksiyon yoksa (50. dosya öncesi) sütun okunur. */
+async function davetKodlari(koopId: string): Promise<Map<string, string>> {
+  const m = new Map<string, string>();
+  if (!supabase) return m;
+  const r = await supabase.rpc('koop_davet_kodlari', { p_koop: koopId });
+  if (!r.error) { for (const x of (r.data ?? []) as { uye_id: string; davet_kodu: string }[]) m.set(x.uye_id, x.davet_kodu); return m; }
+  {  // fonksiyon yok (50. dosya çalıştırılmadı) veya okunamadı: eski yoldan
+    const s = await hepsiniAl((a, b) => supabase!.from('kooperatif_uyeleri').select('id,davet_kodu').eq('kooperatif_id', koopId).order('id').range(a, b), 5000);
+    for (const x of (s.data ?? []) as { id: string; davet_kodu: string }[]) m.set(x.id, x.davet_kodu);
+  }
+  return m;
+}
 /** calisanEki: 37. dosya çalıştırılmış (toplayıcı sütunu var) */
 const uyeSutun = (calisanEki?: boolean) => (calisanEki ? UYE_SUTUN + ',toplayici_id' : UYE_SUTUN);
 
@@ -78,7 +92,8 @@ export async function koopVeriGetir(koopId: string, calisanEki?: boolean): Promi
   if (u.error) throw u.error;
   const bas = isoD(addDays(new Date(today().getFullYear(), today().getMonth() - 1, 1), -10));
   const sut = await koopSutAralik(koopId, bas);
-  const uyeler = (u.data ?? []).map(uyeCevir).sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
+  const kod = await davetKodlari(koopId);
+  const uyeler = (u.data ?? []).map((r) => ({ ...uyeCevir(r), davetKodu: kod.get((r as unknown as { id: string }).id) ?? '' })).sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
   return { uyeler, sut, bas };
 }
 
@@ -205,7 +220,8 @@ export async function koopUyeKaydet(koopId: string, u: { id?: string; no: string
   const q = u.id ? supabase.from('kooperatif_uyeleri').update(satir).eq('id', u.id) : supabase.from('kooperatif_uyeleri').insert({ ...satir, kooperatif_id: koopId });
   const { data, error } = await q.select(uyeSutun(calisanEki)).single();
   if (error) throw error;
-  return uyeCevir(data);
+  const y = uyeCevir(data);
+  return { ...y, davetKodu: (await davetKodlari(koopId)).get(y.id) ?? '' };
 }
 
 /** Toplu üye ekleme: aynı üye no zaten varsa o satır atlanır */
