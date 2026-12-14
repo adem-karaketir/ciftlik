@@ -1,4 +1,4 @@
-// Service worker (Sürüm 4.09): derlenmiş sürüm internet tamamen kesikken de açılır ve telefondaki kopyayı gösterir.
+// Service worker (Sürüm 4.09): derlenmiş sürüm internet tamamen kesikken de açılır, telefondaki kopyayı ve hiç açılmamış sayfanın fotoğrafını gösterir.
 // Sahte Supabase ile derlenmiş sürüm gerekir:
 //   VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite build --outDir /tmp/swdist
 //   npx vite preview --port 5399 --outDir /tmp/swdist
@@ -25,6 +25,7 @@ await t('İlk açılışta service worker kurulur ve uygulama dosyalarını tele
 await t('İnternet tamamen kesikken uygulama açılır (sayfa yenileme ve başka sayfa), telefondaki veri ve "Çevrimdışı" görünür',async()=>{d.kapali=true;await c.setOffline(true);
   await p.reload();await p.locator('.topbar').getByText('Dere Çiftliği').waitFor();await p.locator('.topbar .bag-etiket',{hasText:'Çevrimdışı'}).waitFor();
   await p.locator('.cevrimdisi-serit').waitFor();await p.goto('http://localhost:5399/sut');await p.getByRole('button',{name:'Süt ekle'}).first().waitFor();
+  await p.waitForFunction(()=>{const L=[...document.querySelectorAll('img')].filter((i)=>i.src.includes('/foto/'));return L.length>0&&L.every((i)=>i.complete&&i.naturalWidth>0)},null,{timeout:8000}).catch(()=>{throw new Error('sayfa fotoğrafı yüklenmedi')});
   if(S)await p.screenshot({path:S+'/sw-cevrimdisi.png'})});
 await t('İnternet gelince "Çevrimiçi" olur',async()=>{await c.setOffline(false);d.kapali=false;await p.locator('.topbar .bag-etiket',{hasText:/^Çevrimiçi$/}).waitFor({timeout:40000})});
 await t('Sayfa hatası yok',async()=>{if(er.length)throw new Error(er.join(' | '))});
