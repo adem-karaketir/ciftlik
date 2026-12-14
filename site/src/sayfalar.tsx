@@ -218,7 +218,6 @@ function Ozellikler() {
 
 // ------------------------------------------------------------------ Kooperatifler (Sürüm 4.06)
 function Kooperatifler() {
-  const e = VERI_SORUMLUSU.eposta;
   return (
     <>
       <section className="hero koop-hero">
@@ -228,7 +227,7 @@ function Kooperatifler() {
             <h1>Süt toplayan kooperatifin bütün işi tek panelde</h1>
             <p className="giris-metni">Günlük süt alımı, toplama rotaları, depo ve yem teslimi, üyelerin cari hesabı. Yönetici, süt toplayıcı ve üye çiftçi aynı uygulamayı kendi yetkisiyle kullanır.</p>
             <div className="dugmeler">
-              <a className="btn btn-ana" href={`mailto:${e}?subject=${encodeURIComponent('Kooperatif hesabı')}`}>Kooperatif hesabı isteyin <ArrowRight aria-hidden /></a>
+              <a className="btn btn-ana" href="/iletisim">İletişime geçin <ArrowRight aria-hidden /></a>
               <a className="btn btn-cizgi" href={girisBag()}><Eye aria-hidden /> Örnek paneli inceleyin</a>
             </div>
             <p className="soluk">Örnek panel: giriş ekranında "Kooperatif panelini incele (örnek)"e dokunun; hesap açmadan, örnek verilerle gezersiniz.</p>
@@ -292,7 +291,7 @@ function Kooperatifler() {
           <p className="ust-yazi">Nasıl başlanır</p>
           <h2>Dört adımda kooperatif hazır</h2>
           <ol className="adimlar">
-            <li><span className="adim-no">1</span><h3>Hesabı biz açarız</h3><p>Kooperatifin adını, yaklaşık üye sayısını ve yöneticinin e-postasını yazın; yönetici şifresini kendisi belirler.</p></li>
+            <li><span className="adim-no">1</span><h3>Bizimle iletişime geçin</h3><p>Kooperatifin adını ve yaklaşık üye sayısını yazın; hesabınızı açalım, kurulumda birlikte olalım.</p></li>
             <li><span className="adim-no">2</span><h3>Kısa kurulum</h3><p>Mesai saatleri ve süt toplama düzeni (günde bir, sabah ve akşam, iki günde bir) seçilir.</p></li>
             <li><span className="adim-no">3</span><h3>Üyeler ve çalışanlar</h3><p>Üyeler tek tek ya da Excel'den eklenir. Süt toplayıcılara kullanıcı adıyla hesap açılır, üyeleri ve rotaları atanır.</p></li>
             <li><span className="adim-no">4</span><h3>Çiftçiler bağlanır</h3><p>Agrovia kullanan üyeye davet kodu gönderilir; kooperatifin girdiği süt onun karnesine kendiliğinden yazılır.</p></li>
@@ -311,9 +310,9 @@ function Kooperatifler() {
       <section className="son-cagri">
         <div className="kap">
           <h2>Kooperatifiniz için konuşalım</h2>
-          <p>Üye ve yaklaşık hayvan sayısını yazın; hesabınızı açalım, kurulumda birlikte olalım.</p>
+          <p>Kooperatif paneli için bize ulaşın; üye sayınıza göre hesabınızı açalım, kurulumda birlikte olalım.</p>
           <div className="dugmeler orta">
-            <a className="btn btn-ters" href={`mailto:${e}?subject=${encodeURIComponent('Kooperatif hesabı')}`}>Bize yazın <ArrowRight aria-hidden /></a>
+            <a className="btn btn-ters" href="/iletisim">İletişime geçin <ArrowRight aria-hidden /></a>
             <a className="btn btn-cizgi-ters" href={girisBag()}>Örnek paneli inceleyin</a>
           </div>
         </div>

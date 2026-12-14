@@ -62,7 +62,7 @@ await t('Kooperatifler sayfası: menüde, 3 rol, 6 özellik, bilgisayar çerçev
   if(await p.locator('.rol-kart').count()!==3)throw new Error('rol sayısı');if(await p.locator('article.ozellik-satir').count()!==6)throw new Error('özellik sayısı');
   for(const ad of ['Kooperatif yöneticisi','Süt toplayıcı','Çiftçi (üye)'])await p.locator('.rol-kart h3',{hasText:ad}).waitFor();
   await p.getByText(/Kullanıcı adı ve şifreyle girer/).waitFor();
-  const m=await p.getByRole('link',{name:/Kooperatif hesabı isteyin/}).getAttribute('href');if(!m.startsWith('mailto:'))throw new Error(m);
+  const m=await p.locator('.hero').getByRole('link',{name:/İletişime geçin/}).getAttribute('href');if(m!=='/iletisim')throw new Error(m);
   const g=await p.locator('.hero').getByRole('link',{name:/Örnek paneli inceleyin/}).getAttribute('href');if(g!==UYG+'/giris')throw new Error(g);
   for(let y=0;y<12000;y+=500){await p.evaluate(v=>scrollTo(0,v),y);await p.waitForTimeout(40)}await p.waitForTimeout(400);
   const bozuk=await p.evaluate(()=>[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src));if(bozuk.length)throw new Error('yüklenmeyen görsel '+bozuk.join(','));

@@ -107,7 +107,7 @@ export const KOOP_OZELLIKLER: Ozellik[] = [
 ];
 
 export const KOOP_SSS: Soru[] = [
-  { s: 'Kooperatif olarak nasıl başlarız?', c: 'Kooperatif hesabını biz açarız: İletişim sayfasından kooperatifin adını, yaklaşık üye sayısını ve yöneticinin e-postasını yazın. Hesap açılınca yönetici kısa bir kurulumda mesai saatlerini ve süt toplama düzenini seçer, üyeleri tek tek ya da Excel\'den ekler. Önce bakmak isterseniz giriş ekranındaki "Kooperatif panelini incele (örnek)" ile hesap açmadan gezebilirsiniz.' },
+  { s: 'Kooperatif olarak nasıl başlarız?', c: 'Kooperatif paneli için bizimle iletişime geçin: İletişim sayfasından kooperatifin adını ve yaklaşık üye sayısını yazın; hesabınızı açalım, kurulumda birlikte olalım. Hesap açılınca yönetici kısa bir kurulumda mesai saatlerini ve süt toplama düzenini seçer, üyeleri tek tek ya da Excel\'den ekler. Önce bakmak isterseniz giriş ekranındaki "Kooperatif panelini incele (örnek)" ile hesap açmadan gezebilirsiniz.' },
   { s: 'Yönetici, toplayıcı ve çiftçi ayrı uygulama mı kullanır?', c: 'Hayır. Herkes aynı adresten (app.agrovia.com.tr) ve aynı giriş ekranından girer; kim girdiyse ona ait ekran açılır. Yönetici bütün kooperatifi, toplayıcı yalnız kendi rotasını ve üyelerini, çiftçi yalnız kendi çiftliğini görür.' },
   { s: 'Süt toplayıcının e-postası yoksa?', c: 'Gerekmez. Yönetici Çalışanlar bölümünden toplayıcıya kullanıcı adı ve geçici şifreyle hesap açar; toplayıcı kendi telefonundan bu kullanıcı adıyla girer.' },
   { s: 'Toplayıcı süt fiyatını veya parayı görür mü?', c: 'Hayır. Toplayıcı yalnız sütü girer ve götüreceği yemi görür. Fiyat, tutar ve cari hesaplar yalnız yöneticide görünür. Toplayıcı kaydettiği miktarı sonradan değiştiremez; düzeltmeyi gerekçe yazarak yönetici yapar.' },
