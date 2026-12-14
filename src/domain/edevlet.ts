@@ -21,7 +21,7 @@ export interface EdevletHayvan {
 
 const TARIH = /(\d{1,2})[./-](\d{1,2})[./-](\d{4})/;
 
-function tarihOku(s: string): Date | undefined {
+export function tarihOku(s: string): Date | undefined {
   const m = TARIH.exec(s);
   if (!m) return undefined;
   const g = +m[1], a = +m[2], y = +m[3];
@@ -43,27 +43,35 @@ function deger(metin: string, etiketler: string[]): string | undefined {
 const kucuk = (s: string) => s.trim().toLocaleLowerCase('tr-TR');
 
 /** e-Devlet'teki ırk yazılışını uygulamadaki listeye eşler (ör. "SİMENTAL" → "Simental", "Holştayn" → "Holstein") */
+const IRK_ES: [RegExp, string][] = [
+  [/hol[sş]t?ayn|holstein|siyah alaca/, 'Holstein'],
+  [/simental|simmental/, 'Simental'],
+  [/montofon|esmer|brown swiss/, 'Montofon (Esmer)'],
+  [/jersey|jersi/, 'Jersey'],
+  [/yerli kara/, 'Yerli Kara'],
+  [/angus/, 'Angus'],
+  [/[sş]arole|charolais/, 'Şarole'],
+  [/limuzin|limousin/, 'Limuzin'],
+  [/boz [ıi]rk/, 'Boz Irk'],
+  [/do[gğ]u anadolu k[ıi]rm[ıi]z[ıi]s[ıi]/, 'Doğu Anadolu Kırmızısı'],
+  [/g[uü]ney anadolu k[ıi]rm[ıi]z[ıi]s[ıi]/, 'Güney Anadolu Kırmızısı'],
+  [/melez|k[ıi]rma/, 'Melez'],
+];
+
 export function irkEsle(s: string): string {
   const k = kucuk(s).replace(/\s+/g, ' ');
-  const ES: [RegExp, string][] = [
-    [/hol[sş]t?ayn|holstein|siyah alaca/, 'Holstein'],
-    [/simental|simmental/, 'Simental'],
-    [/montofon|esmer|brown swiss/, 'Montofon (Esmer)'],
-    [/jersey|jersi/, 'Jersey'],
-    [/yerli kara/, 'Yerli Kara'],
-    [/angus/, 'Angus'],
-    [/[sş]arole|charolais/, 'Şarole'],
-    [/limuzin|limousin/, 'Limuzin'],
-    [/boz [ıi]rk/, 'Boz Irk'],
-    [/do[gğ]u anadolu k[ıi]rm[ıi]z[ıi]s[ıi]/, 'Doğu Anadolu Kırmızısı'],
-    [/g[uü]ney anadolu k[ıi]rm[ıi]z[ıi]s[ıi]/, 'Güney Anadolu Kırmızısı'],
-    [/melez|k[ıi]rma/, 'Melez'],
-  ];
-  for (const [r, ad] of ES) if (r.test(k)) return ad;
+  for (const [r, ad] of IRK_ES) if (r.test(k)) return ad;
   const tam = IRKLAR_LISTE.find((x) => kucuk(x) === k);
   if (tam) return tam;
   // Listede yoksa baş harfleri büyük olarak aynen alınır
   return k.replace(/(^|\s)(\p{L})/gu, (_, b: string, h: string) => b + h.toLocaleUpperCase('tr-TR'));
+}
+
+/** Sürüm 4.16: bir satırın içinde bilinen bir ırk adı geçiyorsa listedeki adı; yoksa undefined */
+export function irkBul(satir: string): string | undefined {
+  const k = kucuk(satir).replace(/\s+/g, ' ');
+  for (const [r, ad] of IRK_ES) if (r.test(k)) return ad;
+  return IRKLAR_LISTE.find((x) => k.includes(kucuk(x)));
 }
 
 /** Yapıştırılan metni okur. Küpe veya doğum tarihi bulunamazsa null döner. */

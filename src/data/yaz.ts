@@ -9,6 +9,7 @@ import { fotoKucult, kareFoto } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
 import { isimAnahtar, kupeAnahtar, uremeAyarNormal, uremeAyarUygula, type UremeAyar } from '../domain/hayvan';
+import { listeAnahtar } from '../domain/edevletListe';
 import { ozettenOlaylar } from '../domain/ureme';
 import { soyKontrol } from '../domain/soy';
 import { dogumBabasi, dogumKontrol, dogumNotu, geciciKupeler, type DogumGirdi } from '../domain/dogum';
@@ -254,6 +255,61 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         return r;
       });
       return { hata, id: yeniId };
+    },
+
+    /**
+     * Sürüm 4.16: e-Devlet hayvan listesinden toplu ekleme. Kayıtlı küpeler atlanır. Anne küpesi sürüde (ya da aynı listede) varsa
+     * anne bağı kurulur ve hayvan "İşletmede doğdu" sayılır; yoksa annenin küpesi not olarak yazılır ve "Satın alındı" sayılır.
+     */
+    async hayvanTopluEkle(L: { kupe: string; dob: Date; cins: Cinsiyet; irk?: string; anneKupe?: string }[]): Promise<{ hata: string | null; eklenen: number }> {
+      const mevcut = new Set(veri.hayvanlar.map((a) => listeAnahtar(a.kupe)));
+      const gorulen = new Set<string>();
+      const yeni = L.filter((h) => { const k = listeAnahtar(h.kupe); if (mevcut.has(k) || gorulen.has(k)) return false; gorulen.add(k); return true; });
+      if (!yeni.length) return { hata: null, eklenen: 0 };
+      const listede = new Map(yeni.map((h) => [listeAnahtar(h.kupe), h]));
+      const surude = new Map(veri.hayvanlar.map((a) => [listeAnahtar(a.kupe), a]));
+      // Anne dişi ve yavrudan en az 300 gün büyük olmalı (soy kontrolüyle aynı mantık)
+      const anneUygun = (h: (typeof yeni)[number]) => {
+        if (!h.anneKupe) return false;
+        const k = listeAnahtar(h.anneKupe), a = surude.get(k), b = listede.get(k);
+        const cins = a?.cins ?? b?.cins, dob = a?.dob ?? b?.dob;
+        return cins === 'D' && !!dob && (h.dob.getTime() - dob.getTime()) / 864e5 >= 300;
+      };
+      const not = 'e-Devlet listesinden eklendi';
+      const satir = (h: (typeof yeni)[number]) => ({
+        kupe: kupeBuyuk(h.kupe.trim()), kupe_gecici: false, isim: null, cinsiyet: h.cins, dogum_tarihi: isoD(h.dob), dogum_tahmini: false,
+        irk: h.irk?.trim() || 'Melez', giris: anneUygun(h) ? 'İşletmede doğdu' : 'Satın alındı', anne_id: null, amac: null, laktasyon: null, notlar: not,
+        anne_metin: h.anneKupe ?? null,
+      });
+      if (!sb) {
+        const idler = new Map<string, string>();
+        const eklenen = yeni.map((h, i) => {
+          const id = 'ye' + Date.now() + i; idler.set(listeAnahtar(h.kupe), id);
+          return { h, id };
+        });
+        const hayvanlar = eklenen.map(({ h, id }) => {
+          const r = satir(h), anneK = h.anneKupe ? listeAnahtar(h.anneKupe) : '';
+          const anne = anneUygun(h) ? surude.get(anneK)?.id ?? idler.get(anneK) : undefined;
+          return hayvanTuret({ id, yasam: 'Aktif', saglikKolon: 'Sağlıklı', isDemo: false, olaylar: [], tedaviler: [], kupe: r.kupe, kupeGecici: false, isim: '', cins: h.cins, dob: h.dob,
+            dogumTahmini: false, irk: r.irk, giris: r.giris as HayvanGirdi['giris'], anne, anneMetin: anne ? undefined : h.anneKupe, notlar: not });
+        });
+        setVeri((v) => ({ ...v, hayvanlar: [...v.hayvanlar, ...hayvanlar] }));
+        return { hata: null, eklenen: yeni.length };
+      }
+      let eklenen = 0;
+      const hata = await calistir(async () => {
+        const r = await sb.from('animals').insert(yeni.map((h) => ({ farm_id: farm, ...satir(h) }))).select('id, kupe');
+        if (r.error) return r;
+        eklenen = r.data.length;
+        const idler = new Map<string, string>([...veri.hayvanlar.map((a) => [listeAnahtar(a.kupe), a.id] as [string, string]), ...r.data.map((x) => [listeAnahtar(x.kupe as string), x.id as string] as [string, string])]);
+        const yeniId = new Map(r.data.map((x) => [listeAnahtar(x.kupe as string), x.id as string]));
+        for (const h of yeni.filter(anneUygun)) {
+          const anne = idler.get(listeAnahtar(h.anneKupe!)), id = yeniId.get(listeAnahtar(h.kupe));
+          if (anne && id) await sb.from('animals').update({ anne_id: anne, anne_metin: null }).eq('id', id);
+        }
+        return { error: null };
+      });
+      return { hata, eklenen };
     },
 
     /** Fotoğraf yükle / değiştir: küçültülür, işletme klasörüne yüklenir, eskisi silinir */

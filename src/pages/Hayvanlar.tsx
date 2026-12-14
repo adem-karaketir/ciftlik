@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { onayla } from '../components/Onay';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, RotateCcw, Scale, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, Baby, ChevronRight, Heart, History, Landmark, LogOut, Milk, Network, Pencil, RotateCcw, Scale, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
@@ -18,6 +18,7 @@ import { addDays, fmtD, fmtDs, nf, today, yasStr } from '../lib/format';
 import { inekOrtalama } from '../domain/hayvanAnaliz';
 import { HayvanRozetleri } from '../components/HayvanRozetleri';
 import { BottomSheet } from '../components/BottomSheet';
+import { EdevletSuru } from '../components/EdevletSuru';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
 import { HayvanAnaliz } from '../components/HayvanAnaliz';
 import { SayfaBanner } from '../components/Foto';
@@ -54,6 +55,7 @@ export function Hayvanlar() {
   const siraYaz = (v: typeof sira) => { setSira(v); try { sessionStorage.setItem('agrovia_hayvan_sira', v); } catch { /* yok say */ } };
   const sutOrt = useMemo(() => inekOrtalama(veri.inekSut, today(), 7), [veri.inekSut]);
   const [ekle, setEkle] = useS(false);
+  const [edSuru, setEdSuru] = useS(false);
   // Hızlı menüdeki "Hayvan ekle" formu doğrudan açar
   useE(() => { if (sp.get('ekle') === '1') { setEkle(true); setSp({}, { replace: true }); } }, [sp, setSp]);
   const L = useMemo(() => {
@@ -68,8 +70,10 @@ export function Hayvanlar() {
   const aktifSay = tum.filter((a) => a.yasam === 'Aktif').length;
   return (
     <>
-      <SayfaBanner foto="hayvanlar" baslik="Hayvanlar" alt="Sürünüzün kayıtları, üreme ve sağlık durumu"><button className="btn primary sm" onClick={() => setEkle(true)}><InekIkon arti />Hayvan ekle</button></SayfaBanner>
+      <SayfaBanner foto="hayvanlar" baslik="Hayvanlar" alt="Sürünüzün kayıtları, üreme ve sağlık durumu"><button className="btn primary sm" onClick={() => setEkle(true)}><InekIkon arti />Hayvan ekle</button>
+        <button className="btn sm" onClick={() => setEdSuru(true)}><Landmark aria-hidden />e-Devlet'ten yükle</button></SayfaBanner>
       {ekle && <HayvanFormu kapat={() => setEkle(false)} tamam={(id) => nav('/hayvanlar/' + id)} />}
+      {edSuru && <EdevletSuru kapat={() => setEdSuru(false)} />}
       <Segmented big label="Aktif veya arşiv" value={arsiv} onChange={setArsiv} options={[{ v: 'aktif', l: `Aktif (${aktifSay})` }, { v: 'arsiv', l: `Arşiv (${tum.length - aktifSay})` }, { v: 'analiz', l: 'Analiz' }]} />
       {arsiv === 'analiz' ? <HayvanAnaliz filtrele={(x) => { setArsiv('aktif'); setQ(''); setSp({ f: x }); window.scrollTo({ top: 0 }); }} /> : <>
       <label className="search" htmlFor="hq"><Search aria-hidden /><input id="hq" type="search" placeholder="Küpe no veya isim ile ara" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
