@@ -472,7 +472,7 @@ do $$ begin
   if (select count(*) from public.cow_milk_records) > 0 then raise exception 'T28 başka işletme ölçümleri gördü'; end if;
   begin insert into public.cow_milk_records (farm_id, animal_id, tarih, sagim, litre)
     select '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000'::uuid, public.bugun_tr(), 'aksam', 5;
-    raise exception 'T28 başka işletmeye yazdı'; exception when insufficient_privilege then null; end;
+    raise exception 'T28 başka işletmeye yazdı'; exception when insufficient_privilege or check_violation then null; end;  -- 48. dosyadan beri hayvan denetimi önce reddeder
   insert into _sonuc values (28, 'Hayvan bazlı süt: personel ölçüm girer/düzeltir, ölçülmedi boş tutulur; ileri tarih, eksi litre ve başka işletme reddedilir', 'geçti');
 end $$;
 
@@ -523,7 +523,7 @@ select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
 do $$ begin
   if (select count(*) from public.vaccinations) + (select count(*) from public.vaccine_types) > 0 then raise exception 'T30 başka işletmenin aşılarını gördü'; end if;
   begin insert into public.vaccinations (farm_id, animal_id, asi_adi, tarih) select '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000'::uuid, 'X', public.bugun_tr();
-    raise exception 'T30 başka işletmeye yazdı'; exception when insufficient_privilege then null; end;
+    raise exception 'T30 başka işletmeye yazdı'; exception when insufficient_privilege or check_violation then null; end;
 end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
 do $$ declare n int; begin
@@ -652,7 +652,7 @@ do $$ begin
   insert into _sonuc values (36, 'Örnek verileri yalnız işletme sahibi temizler', 'geçti');
 end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
-do $$ declare v jsonb; n_cari int; n_hay int; n_uye int; begin
+do $$ declare v jsonb; n_cari int; n_hay int; n_uye int; n_den int; begin
   v := public.ornek_veri_temizle('10000000-0000-0000-0000-000000000001', false, false);
   n_cari := (select count(*) from public.coop_ledger) - 2; n_hay := (select count(*) from public.animals) - 1; n_uye := (select count(*) from public.farm_members where farm_id = '10000000-0000-0000-0000-000000000001');
   if (v->>'hayvan')::int <> 1 or (v->>'yem')::int <> 1 or (v->>'yem_hareket')::int <> 1 or (v->>'cari')::int <> 2 or (v->>'gorev')::int <> 1 then raise exception 'T37 önizleme yanlış: %', v; end if;
@@ -663,11 +663,15 @@ do $$ declare v jsonb; n_cari int; n_hay int; n_uye int; begin
   if (select anne_id from public.animals where kupe = 'TR-GERCEK-YAVRU') is not null or (select count(*) from public.animals) <> n_hay then raise exception 'T37 gerçek hayvan bozuldu'; end if;
   if (select count(*) from public.coop_ledger) <> n_cari then raise exception 'T37 gerçek cari silindi'; end if;
   insert into _sonuc values (37, 'Yalnız örnek kayıtlar ve onlara bağlı kayıtlar silinir; önizleme silmez; kapalı ay engellemez', 'geçti');
+  n_den := (select count(*) from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001');
   v := public.ornek_veri_temizle('10000000-0000-0000-0000-000000000001', true, true);
   if exists (select 1 from public.animals) or exists (select 1 from public.coop_ledger) or exists (select 1 from public.coop_month_close) or exists (select 1 from public.tasks) then raise exception 'T38 kayıt kaldı'; end if;
-  if (select count(*) from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001') <> 1 then raise exception 'T38 denetimde tek özet satırı olmalı'; end if;
+  -- 48. dosyadan beri eski denetim kayıtları silinmez; temizlik yalnız tek özet satırı ekler
+  if (select count(*) from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001') <> n_den + 1
+     or (select count(*) from public.audit_log where farm_id = '10000000-0000-0000-0000-000000000001' and tablo = 'ornek_veri_temizle' and yeni->>'kapsam' = 'tum_kayitlar') <> 1
+    then raise exception 'T38 denetim kayıtları korunmalı, tek özet satırı eklenmeli'; end if;
   if (select count(*) from public.farm_members where farm_id = '10000000-0000-0000-0000-000000000001') <> n_uye then raise exception 'T38 kullanıcılar silindi'; end if;
-  insert into _sonuc values (38, 'Tüm kayıtlar silinir; işletme ve kullanıcılar kalır; denetimde tek özet satırı', 'geçti');
+  insert into _sonuc values (38, 'Tüm kayıtlar silinir; işletme, kullanıcılar ve eski denetim kayıtları kalır; tek özet satırı eklenir', 'geçti');
 end $$;
 reset role;
 do $$ begin
