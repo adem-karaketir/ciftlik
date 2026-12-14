@@ -25,3 +25,6 @@ dist-ssr
 
 # Küpe okuma (OCR) dosyaları: derlemede node_modules'tan kopyalanır
 public/ocr
+
+# e2e testlerinin geçici CommonJS kopyaları
+tests/e2e/_*.cjs
