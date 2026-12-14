@@ -209,7 +209,7 @@ export const YARDIM: YardimKonu[] = [
   { id: 'hayvanlar', yol: '/hayvanlar', baslik: 'Hayvanlar', ozet: 'Hayvan listesi, ayrıntı, üreme durumu ve analiz grafikleri.', nasil: [
     { soru: 'Yeni hayvan nasıl eklenir?', adimlar: ['"Hayvan ekle"ye basın.', 'Küpe no, doğum tarihi, cinsiyet ve ırkı girin; "Kaydet"e basın.'] },
     { soru: 'Hayvanı nasıl bulurum?', adimlar: ['Üstteki büyüteçle küpe no veya isim yazın.', 'Ya da Hayvanlar sayfasında hızlı filtreleri (Sağmal, Gebe, Boş…) kullanın.'] },
-    { soru: 'Satılan, kesilen veya ölen hayvan', adimlar: ['Hayvanın sayfasında "Çıkış"a basın, nedenini ve tarihini seçin.', 'Hayvan Arşiv sekmesine geçer; kayıtları silinmez. Yanlışlıkla çıkardıysanız Arşiv\'den geri alabilirsiniz.'] },
+    { soru: 'Satılan, kesilen veya ölen hayvan', adimlar: ['Hayvanın sayfasında "Sürüden çıkar"a basın, nedenini ve tarihini seçin.', 'Hayvan Arşiv sekmesine geçer; kayıtları silinmez. Yanlışlıkla çıkardıysanız Arşiv\'den geri alabilirsiniz.'] },
     { soru: 'Grafikleri nasıl eklerim?', adimlar: ['Hayvanlar > Analiz sekmesine geçin.', '"Grafik ekle / çıkar"a basın, istediğiniz grafikleri açın, oklarla sıralayın.', 'Seçim yalnız sizin içindir.'] },
   ] },
   { id: 'ureme', yol: '/ureme', baslik: 'Üreme ve doğum', ozet: 'Kızgınlık, tohumlama, gebelik kontrolü, doğum ve sütten kesme.', nasil: [

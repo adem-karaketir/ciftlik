@@ -192,6 +192,8 @@ function KoopKabuk() {
   }, [tumUyeler, sut, itirazlar, onizleme, sagim]);
 
   const gorunenTank = onizleme ? new Map([...tanklar].filter(([id]) => gorunen.uyeler.some((u) => u.id === id))) : tanklar;
+  const koopAdi = koop?.ad;
+  useEffect(() => { document.title = koopAdi ? `${koopAdi} • Kooperatif paneli • Agrovia` : 'Kooperatif paneli • Agrovia'; }, [koopAdi]);
   if (!oturumHazir) return iskelet;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
   if (!oturum) return <Navigate to="/giris" replace />;

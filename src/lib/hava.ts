@@ -81,7 +81,7 @@ async function havaGetirTek(enlem: number, boylam: number): Promise<Hava> {
     if (o && o.anahtar === anahtar && Date.now() - o.h.alinma < 30 * 60 * 1000) return { ...o.h, gunler: o.h.gunler.map((g: HavaGun & { d: string }) => ({ ...g, d: new Date(g.d) })) };
   } catch { /* yok say */ }
   const u = `https://api.open-meteo.com/v1/forecast?latitude=${enlem}&longitude=${boylam}`
-    + '&current=temperature_2m,apparent_temperature,uv_index,precipitation,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,is_day'
+    + '&current=temperature_2m,apparent_temperature,uv_index,precipitation,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,is_day'
     + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max'
     + '&timezone=Europe%2FIstanbul&forecast_days=7&wind_speed_unit=kmh';
   const r = await fetch(u);
@@ -89,7 +89,7 @@ async function havaGetirTek(enlem: number, boylam: number): Promise<Hava> {
   const j = await r.json();
   const c = j.current, dl = j.daily;
   const h: Hava = {
-    sicaklik: c.temperature_2m, hissedilen: c.apparent_temperature ?? c.temperature_2m, uv: c.uv_index ?? 0, yagis: c.precipitation ?? 0, nem: c.relative_humidity_2m, ruzgar: c.wind_speed_10m, ruzgarYon: c.wind_direction_10m, basinc: c.surface_pressure, kod: c.weather_code, gunduz: !!c.is_day,
+    sicaklik: c.temperature_2m, hissedilen: c.apparent_temperature ?? c.temperature_2m, uv: c.uv_index ?? 0, yagis: c.precipitation ?? 0, nem: c.relative_humidity_2m, ruzgar: c.wind_speed_10m, ruzgarYon: c.wind_direction_10m, basinc: c.pressure_msl ?? c.surface_pressure, kod: c.weather_code, gunduz: !!c.is_day,
     gunler: (dl.time as string[]).map((t, i) => {
       const [y, m, g] = t.split('-').map(Number);
       return { d: new Date(y, m - 1, g), kod: dl.weather_code[i], max: dl.temperature_2m_max[i], min: dl.temperature_2m_min[i],

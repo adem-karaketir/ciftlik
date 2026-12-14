@@ -243,7 +243,9 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan
   const [tarih, setTarih] = useState(today());
   const [boga, setBoga] = useState('');
   const [yontem, setYontem] = useState<'suni' | 'dogal'>('suni');
-  const [sonuc, setSonuc] = useState<'gebe' | 'gebe_degil'>('gebe');
+  // Sürüm 4.15: sonuç boş başlar ve seçilmesi zorunludur; tohumlama kaydı olmayan hayvana "Gebe" yazılamaz
+  const [sonuc, setSonuc] = useState<'gebe' | 'gebe_degil' | ''>('');
+  const tohumVar = a.ureme?.d === 'tohum' || a.ureme?.d === 'gebe';
   const [not, setNot] = useState('');
   const [buzagi, setBuzagi] = useState(true);
   const [hata, setHata] = useState('');
@@ -251,9 +253,11 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan
   const kaydet = async () => {
     const m = olay === 'tohumlama' && maliyet.trim() ? sayi(maliyet) : undefined;
     if (m !== undefined && (Number.isNaN(m) || m <= 0)) { setHata('Masrafı TL olarak girin (ör. 850).'); return; }
+    if (olay === 'gebelik_kontrol' && !sonuc) { setHata('Sonucu seçin: Gebe veya Gebe değil.'); return; }
+    if (olay === 'gebelik_kontrol' && sonuc === 'gebe' && !tohumVar) { setHata('Bu hayvanın tohumlama kaydı yok. Önce tohumlamayı kaydedin, sonra gebelik sonucunu girin.'); return; }
     setK(true);
     const e = await y.uremeEkle(a.id, { olay, tarih, boga: olay === 'tohumlama' ? boga : undefined, yontem: olay === 'tohumlama' ? yontem : undefined,
-      sonuc: olay === 'gebelik_kontrol' ? sonuc : undefined, notlar: not, maliyet: m });
+      sonuc: olay === 'gebelik_kontrol' && sonuc ? sonuc : undefined, notlar: not, maliyet: m });
     setK(false);
     if (e) { setHata(e); return; }
     toast(`${OLAY_AD[olay]} kaydedildi`);
@@ -278,7 +282,9 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan
           <Note icon={Info}>Gebelik kontrolü yaklaşık {S.kontrolGun} gün sonra ({fmtD(addDays(tarih, S.kontrolGun))}). Tutmazsa {S.dongu} gün sonra kızgınlık beklenir.</Note>
         </>}
         {olay === 'gebelik_kontrol' && <div className="field"><span className="lbl">Sonuç</span>
-          <Segmented big label="Gebelik kontrol sonucu" value={sonuc} onChange={setSonuc} options={[{ v: 'gebe', l: 'Gebe' }, { v: 'gebe_degil', l: 'Gebe değil' }]} /></div>}
+          <Segmented big label="Gebelik kontrol sonucu" value={sonuc} onChange={(v) => { setSonuc(v); setHata(''); }} options={[{ v: 'gebe', l: 'Gebe' }, { v: 'gebe_degil', l: 'Gebe değil' }]} /></div>}
+        {olay === 'gebelik_kontrol' && !tohumVar && <Note ton="warn" icon={CircleAlert}>Bu hayvanın tohumlama kaydı yok. Gebe çıktıysa önce tohumlama tarihini girin.
+          <button type="button" className="linkbtn" style={{ display: 'block', marginTop: 6 }} onClick={() => { setOlay('tohumlama'); setHata(''); }}>Tohumlamayı kaydet</button></Note>}
         {olay === 'dogum' && dogumAc && <>
           <Note icon={Info}>Doğum; ikiz/üçüz yavru, ölü doğum, anne kaybı ve "henüz doğmadı" ertelemesiyle birlikte doğum ekranından kaydedilir.</Note>
           <button className="btn primary block" onClick={() => { kapat(); dogumAc(); }}><Baby aria-hidden />Doğum ekranını aç</button>

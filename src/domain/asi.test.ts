@@ -50,3 +50,15 @@ describe('aşı takvimi', () => {
     expect(asiHatirlatmalari([sap], [c], [], T)).toHaveLength(0);
   });
 });
+
+describe('Sürüm 4.15: elle yazılan aşının sonraki tarihi', () => {
+  it('tür listesinde olmayan aşı, sonraki tarihten 3 gün önce hatırlatılır', async () => {
+    const { asiHatirlatmalari } = await import('./asi');
+    const T = new Date(2026, 11, 14);
+    const a = { id: 'h1', yasam: 'Aktif', cins: 'D', dob: new Date(2022, 0, 1) } as unknown as Parameters<typeof asiHatirlatmalari>[1][number];
+    const asi = (sonraki: Date) => [{ id: 'x', hayvanId: 'h1', ad: 'Karma', tarih: new Date(2026, 5, 1), sonraki }];
+    expect(asiHatirlatmalari([], [a], asi(new Date(2026, 11, 16)), T)).toHaveLength(1);
+    expect(asiHatirlatmalari([], [a], asi(new Date(2026, 11, 30)), T)).toHaveLength(0);
+    expect(asiHatirlatmalari([{ id: 't', ad: 'karma', hatirlatmaGun: 7, kimlere: 'hepsi', aktif: true }], [a], asi(new Date(2026, 11, 16)), T).map((h) => h.anahtar.split(":")[0])).toEqual(["asi"]);
+  });
+});

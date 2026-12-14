@@ -11,6 +11,8 @@ import { fiyatTarihte } from '../domain/fiyat';
 import { addDays, cap, diffDays, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
+
+const yaz0 = (n: number | null | undefined) => (n ? yaz(n) : '');
 import { Card, EmptyState, Note, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
@@ -180,7 +182,8 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
   const ilk = () => ({
     tek: kayit ? !!kayit.tek || kayit.sabah == null : false,
     sabah: yaz(kayit?.sabah), aksam: yaz(kayit?.aksam), toplam: yaz(kayit?.total),
-    buzagi: kayit ? yaz(kayit.calf) : yaz(sonKayit?.calf ?? null), harici: yaz(kayit?.ext ?? null), dokulen: yaz(kayit?.dokulen ?? null), ilacli: yaz(kayit?.ilacli ?? null),
+    // Sürüm 4.15: 0 olan ayrım alanları boş gelir (önce 0'ı silmek gerekmesin); boş = 0
+    buzagi: yaz0(kayit ? kayit.calf : sonKayit?.calf), harici: yaz0(kayit?.ext), dokulen: yaz0(kayit?.dokulen), ilacli: yaz0(kayit?.ilacli),
     onay: !!kayit?.ilacliOnay, not: kayit?.not ?? '',
   });
   const [f, setF] = useState(ilk);
@@ -246,10 +249,10 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
             </div>}
         <div className="lbl-ara">Tanka gitmeyen süt</div>
         <div className="grid2">
-          <SayiAlani etiket="Buzağılara" birim="L" deger={f.buzagi} onChange={set('buzagi')} hata={hatalar.buzagi} />
-          <SayiAlani etiket="Ev / harici" birim="L" deger={f.harici} onChange={set('harici')} hata={hatalar.harici} />
-          <SayiAlani etiket="Dökülen" birim="L" deger={f.dokulen} onChange={set('dokulen')} hata={hatalar.dokulen} />
-          <SayiAlani etiket="İlaçlı süt" birim="L" deger={f.ilacli} onChange={set('ilacli')} hata={hatalar.ilacli} ipucu="Tanka katılmaz" />
+          <SayiAlani etiket="Buzağılara" birim="L" deger={f.buzagi} onChange={set('buzagi')} hata={hatalar.buzagi} yerTutucu="0" />
+          <SayiAlani etiket="Ev / harici" birim="L" deger={f.harici} onChange={set('harici')} hata={hatalar.harici} yerTutucu="0" />
+          <SayiAlani etiket="Dökülen" birim="L" deger={f.dokulen} onChange={set('dokulen')} hata={hatalar.dokulen} yerTutucu="0" />
+          <SayiAlani etiket="İlaçlı süt" birim="L" deger={f.ilacli} onChange={set('ilacli')} hata={hatalar.ilacli} yerTutucu="0" ipucu="Tanka katılmaz" />
         </div>
         {bekleyenler.length > 0 && <>
           <Note ton="warn" icon={Syringe}><b>Bekleme süresindeki inekler: </b>{bekleyenler.map((a) => a.isim || a.kupe).join(', ')}. Sütleri tanka katılmamalı.</Note>
@@ -410,7 +413,9 @@ function TeslimFormu({ kapat }: { kapat: () => void }) {
   const tutar = !Number.isNaN(kKg) && !Number.isNaN(bf) ? kKg * bf : 0;
   const fazla = !Number.isNaN(tKg) && tKg > tankKg * 1.05 + 5;
   /** teslim edilen − tankta hesaplanan (kg); hayvan bazlı modda "ölçüm/tank farkı" */
-  const tf = !Number.isNaN(tKg) && tKg > 0 && tankKg > 0 ? olcumTankFarki(tankKg, tKg) : null;
+  // Sürüm 4.15: önerilen değer tam kiloya yuvarlandığı için 1 kg'dan küçük fark "fark yok" sayılır
+  const tf0 = !Number.isNaN(tKg) && tKg > 0 && tankKg > 0 ? olcumTankFarki(tankKg, tKg) : null;
+  const tf = tf0 && Math.abs(tf0.fark) < 1 ? { ...tf0, fark: 0, oran: 0 } : tf0;
 
   const kaydet = async () => {
     const h: Record<string, string> = {};

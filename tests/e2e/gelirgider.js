@@ -33,7 +33,7 @@ await t('Tohumlama masrafı ve tedavi masrafı gidere otomatik düşer',async()=
   await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Tedavi kaydedildi').waitFor();
   await gg();await p.locator('.grow',{hasText:'Otomatik: Tohumlama kaydı'}).getByText('850,00').waitFor();await p.locator('.grow',{hasText:'Otomatik: Tedavi kaydı'}).getByText('300,00').waitFor()});
 await t('Satış tutarı gelire otomatik yazılır',async()=>{await hayvan('Zeytin');
-  await p.getByRole('button',{name:/Çıkış/}).first().click();const d=p.getByRole('dialog');await d.getByLabel('Satış tutarı (isteğe bağlı)').fill('70000');
+  await p.getByRole('button',{name:/Sürüden çıkar/}).first().click();const d=p.getByRole('dialog');await d.getByLabel('Satış tutarı (isteğe bağlı)').fill('70000');
   await d.getByRole('button',{name:'Satıldı olarak kaydet'}).click();await p.getByText('arşive alındı',{exact:false}).waitFor();
   await gg();await p.locator('.grow',{hasText:'Otomatik: Hayvan çıkışı'}).getByText('70.000,00').waitFor();await p.screenshot({path:S+'/gg4.png',fullPage:true})});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

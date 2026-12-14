@@ -19,7 +19,7 @@ await t('Silme düğmesi hayvan sayfasının en altında; formlarda yok; Vazgeç
   const alt=await p.evaluate(()=>{const b=document.querySelector('.hayvan-sil-alt');return !!b&&[...document.querySelectorAll('main .card')].every(c=>c.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)});
   if(!alt)throw new Error('en altta değil');
   await p.getByRole('button',{name:/Düzenle/}).first().click();await d.getByLabel('Küpe no').waitFor();if(await d.getByRole('button',{name:/Kalıcı|Hayvanı sil/}).count())throw new Error('düzenlemede sil var');await p.keyboard.press('Escape');await p.waitForTimeout(300);
-  await p.getByRole('button',{name:'Çıkış',exact:true}).click();await d.getByRole('button',{name:'Öldü'}).waitFor();if(await d.getByRole('button',{name:/Kalıcı|Hayvanı sil/}).count())throw new Error('çıkışta sil var');await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  await p.getByRole('button',{name:'Sürüden çıkar',exact:true}).click();await d.getByRole('button',{name:'Öldü'}).waitFor();if(await d.getByRole('button',{name:/Kalıcı|Hayvanı sil/}).count())throw new Error('çıkışta sil var');await p.keyboard.press('Escape');await p.waitForTimeout(300);
   await silDugme().click();await p.getByText(/kalıcı olarak silinir/).waitFor();
   await p.getByRole('button',{name:'Vazgeç'}).click();await silDugme().waitFor()});
 await t('SİL yazılmadan silinmez; SİL yazınca silinir ve listeye dönülür',async()=>{await silDugme().click();const sil=p.getByRole('button',{name:'Sil',exact:true});
@@ -30,7 +30,7 @@ await t('SİL yazılmadan silinmez; SİL yazınca silinir ve listeye dönülür'
   if(!/\/hayvanlar$/.test(p.url()))throw new Error('adres '+p.url());await p.waitForTimeout(300);
   if(await p.getByText('G-SIL-1',{exact:true}).count())throw new Error('listede hâlâ var')});
 await t('Arşivdeki hayvan da arşivden çıkarmadan silinir',async()=>{await ekle('G-SIL-2');
-  await p.getByRole('button',{name:'Çıkış',exact:true}).click();await d.getByRole('button',{name:'Öldü'}).click();await d.getByRole('button',{name:/olarak kaydet/}).click();await p.waitForTimeout(500);
+  await p.getByRole('button',{name:'Sürüden çıkar',exact:true}).click();await d.getByRole('button',{name:'Öldü'}).click();await d.getByRole('button',{name:/olarak kaydet/}).click();await p.waitForTimeout(500);
   await p.getByText('Arşivde').first().waitFor();await silDugme().click();await p.getByLabel(/Onaylamak için kutuya/).fill('SİL');
   await p.getByRole('button',{name:'Sil',exact:true}).click();await p.getByText('G-SIL-2 kalıcı olarak silindi').waitFor()});
 await t('Annesi olduğu hayvan varsa silinemez',async()=>{

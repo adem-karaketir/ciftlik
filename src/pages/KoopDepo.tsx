@@ -58,7 +58,7 @@ function DepoIcerik() {
   const ok = (satislar ?? []).filter(satisGecerli);
   const bekleyen = (satislar ?? []).filter((s) => s.durum === 'bekliyor');
   const aySat = ok.filter((s) => s.tarih.startsWith(buAy)), bugunSat = ok.filter((s) => s.tarih === T);
-  const azalan = L.filter((y) => y.aktif && ['kritik', 'bitti', 'eksi'].includes(depoDurum(kalemler.get(y.id) ?? { yemId: y.id, stok: 0, son30Satis: 0, hareket: 0 })));
+  const azalan = L.filter((y) => y.aktif && ['kritik', 'bitti', 'eksi', 'yok'].includes(depoDurum(kalemler.get(y.id) ?? { yemId: y.id, stok: 0, son30Satis: 0, hareket: 0 })));
   const topla = (l: YemSatis[]) => l.reduce((t, s) => t + s.tutar, 0);
 
   if (paraEki === false) return <><div className="page-title"><h1>Depo</h1></div>

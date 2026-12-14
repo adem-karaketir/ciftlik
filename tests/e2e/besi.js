@@ -27,7 +27,7 @@ await t('Toplu tartım: boşken kaydetmez; aşırı artış uyarısı; iki hayva
 await t('Hayvan kartında Tartım ve kilo artışı: güncel ağırlık, grafik, silme',async()=>{await liste.getByText(/Paşa/).click();await p.waitForURL('**/hayvanlar/**');
   const k=p.locator('.card',{has:p.getByRole('heading',{name:'Tartım ve kilo artışı'})});await k.getByText('Güncel ağırlık').waitFor();await k.locator('svg[role=img]').waitFor();
   await k.getByText(/Son günlük artış/).waitFor();await k.screenshot({path:S+'/besi-kart.png'});
-  const n=await k.locator('.glist .grow').count();p.once('dialog',x=>x.accept());await k.getByRole('button',{name:/tartımını sil/}).first().click();
+  const n=await k.locator('.glist .grow').count();await k.getByRole('button',{name:/tartımını sil/}).first().click();await p.getByRole('dialog',{name:'Emin misiniz?'}).getByRole('button',{name:'Evet, sil'}).click();
   await p.getByText('Tartım silindi').waitFor();if(await k.locator('.glist .grow').count()!==n-1)throw new Error('silinmedi')});
 await t('Hayvan sayfasından tek tartım (Düve için kart yok, düğmeyle eklenince çıkar)',async()=>{await git('/hayvanlar');
   await p.getByRole('link',{name:/Pamuk/}).first().click();await p.waitForURL('**/hayvanlar/**');

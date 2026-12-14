@@ -96,7 +96,7 @@ export function Finans() {
         {satir('Alınan yem', k.yem, nf(k.yemTorba) + ' torba')}
         {satir('Kesintiler', k.kesinti, 'aidat, stopaj vb.')}
         {satir('Ayın net sonucu', k.ayNet, 'süt − yem − kesinti')}
-        {satir('Tahsilat ve ödemeler', k.para, 'eline geçen para (−) / yatırdığın (+)')}
+        {satir('Tahsilat ve ödemeler', k.para, 'elinize geçen para (−) / yatırdığınız (+)')}
         <div className="krow total"><span>{buAy ? 'Şu anki bakiye' : `${cap(new Date(ay.getFullYear(), ay.getMonth() + 1, 1).toLocaleDateString('tr-TR', { month: 'long' }))} ayına devreden`}</span>
           <b className="num" style={{ color: renk(k.son) }}>{tlSigned(k.son, 2)}</b></div>
         {kapali && kapanis && Math.abs(kapanis.kapanis - k.son) > 0.005 && <Note ton="warn" icon={CircleAlert}>Kapatılırken ay sonu {tlSigned(kapanis.kapanis, 2)} idi; şimdiki hesap farklı. Önceki aylarda değişiklik olmuş olabilir.</Note>}
@@ -121,7 +121,7 @@ export function Finans() {
         <div className="glist" style={{ marginTop: 6 }}>
           {[...zincir].reverse().map((z) => (
             <button key={isoD(z.s)} className="grow" onClick={() => setAy(z.s)} aria-label={`${ayAd(z.s)} ekstresi`}>
-              <span className="g1"><b>{ayAd(z.s)}</b><small>{veri.kapanislar.some((x) => isoD(x.ay) === isoD(z.s) && x.durum === 'kapali') ? 'Kapalı' : 'Açık'}</small></span>
+              <span className="g1"><b>{ayAd(z.s)}</b><small>{veri.kapanislar.some((x) => isoD(x.ay) === isoD(z.s) && x.durum === 'kapali') ? 'Kapandı' : (isoD(z.s) === isoD(ayBasi(T)) ? 'Açık' : 'Kapanış bekliyor')}</small></span>
               <span className="g2 num"><b style={{ color: renk(z.ayNet) }}>{tlSigned(z.ayNet)}</b><small>ay net</small></span>
               <span className="g3 num" style={{ color: renk(z.son) }}>{tlSigned(z.son)}</span>
               <ChevronRight aria-hidden className="chev" />

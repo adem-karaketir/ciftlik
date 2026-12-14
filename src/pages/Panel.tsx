@@ -122,7 +122,7 @@ export function Panel() {
 
   const ust = <div className="hero-top"><div><div className="hero-gr">{h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'}</div><div className="hero-date">{cap(T.toLocaleDateString('tr-TR', { weekday: 'long' }))}, {fmtD(T)}</div></div>
     {finansGorur && <button className={'hero-fin' + (bal < 0 ? ' borc' : '')} onClick={() => nav('/finans')} aria-label={`Kooperatif cari bakiye: ${bal >= 0 ? 'alacak' : 'borç'} ₺${nf(Math.abs(bal), 2)}`}>
-      <span>Kooperatif</span><b className="num">₺{nf(Math.abs(bal))}</b><em>{Math.abs(bal) < 0.005 ? 'hesap denk' : bal > 0 ? 'alacaklısınız' : 'borçlusunuz'}</em></button>}</div>;
+      <span>Kooperatif (bugün)</span><b className="num">₺{nf(Math.abs(bal))}</b><em>{Math.abs(bal) < 0.005 ? 'hesap denk' : bal > 0 ? 'alacaklısınız' : 'borçlusunuz'}</em></button>}</div>;
   const onceki = veri.sut[isoD(addDays(T, -2))];
   const sutDeg = dun && onceki && onceki.total > 0 ? ((dun.total - onceki.total) / onceki.total) * 100 : null;
   const rakamlar = (
@@ -239,7 +239,7 @@ export function Panel() {
     rakamlar,
     sut: <GrafikKarusel slaytlar={[{ ad: 'Süt grafiği', icerik: sutKart }, { ad: 'Yem grafiği', icerik: yemKart }]} />,
     // Sürüm 4.02 (simülasyon): yeni işletmede hep sıfır olan karne ve hayvan kartları gösterilmez (ilk ekran kalabalıklaşmasın)
-    karne: finansGorur && [gecen.dev + gecen.acilis, gecen.sut, gecen.yem, gecen.kesinti, gecen.para, gecen.son].some((v) => Math.abs(v) >= 0.005) ? (<Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
+    karne: finansGorur && [gecen.dev + gecen.acilis, gecen.sut, gecen.yem, gecen.kesinti, gecen.para, gecen.son].some((v) => Math.abs(v) >= 0.005) ? (<Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi (geçen ay)`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
         {satir('Önceki aydan devreden', gecen.dev + gecen.acilis)}
         {satir('Teslim edilen süt', gecen.sut, nf(gecen.sutKg) + ' kg')}
         {satir('Alınan yem', gecen.yem, nf(gecen.yemTorba) + ' torba')}

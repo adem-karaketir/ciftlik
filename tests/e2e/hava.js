@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
 const gun=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d.toISOString().slice(0,10)});
-await p.route('https://api.open-meteo.com/**',r=>r.fulfill({json:{current:{temperature_2m:6.4,apparent_temperature:3.1,uv_index:2.2,precipitation:0,relative_humidity_2m:71,weather_code:2,wind_speed_10m:14,wind_direction_10m:40,surface_pressure:912,is_day:1},
+await p.route('https://api.open-meteo.com/**',r=>r.fulfill({json:{current:{temperature_2m:6.4,apparent_temperature:3.1,uv_index:2.2,precipitation:0,relative_humidity_2m:71,weather_code:2,wind_speed_10m:14,wind_direction_10m:40,surface_pressure:912,pressure_msl:1016,is_day:1},
   daily:{time:gun,weather_code:[2,61,3,0,0,71,1],temperature_2m_max:[8,7,5,9,10,2,6],temperature_2m_min:[-1,1,-3,0,2,-5,-2],precipitation_probability_max:[10,80,20,0,0,60,5],precipitation_sum:[0,6,0,0,0,3,0],uv_index_max:[2,1,2,3,3,1,2]}}}));
 await p.route('https://geocoding-api.open-meteo.com/**',r=>{const u=new URL(r.request().url());const n=u.searchParams.get('name');
   const db={'Yenice':[{name:'Yenice',latitude:39.7,longitude:32.3,admin1:'Ankara',admin2:'Polatlı',feature_code:'PPL'},{name:'Yenice',latitude:41.2,longitude:32.3,admin1:'Karabük',admin2:'Yenice'}],

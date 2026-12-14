@@ -3,6 +3,7 @@
  * toplu aşı kaydı, son aşılar, tedaviler. Uygulama veteriner programının yerine geçmez.
  */
 import { useMemo, useState } from 'react';
+import { onayla } from '../components/Onay';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarClock, Check, ChevronDown, ChevronRight, CircleAlert, Info, ListPlus, Pencil, Plus, ShieldCheck, Syringe, Trash2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -323,7 +324,7 @@ export function HayvanAsilari({ a }: { a: Hayvan }) {
         {L.length ? <div className="glist">{L.map((x) => (
           <div key={x.id} className="grow statik"><span className="g1"><b>{x.ad}</b><small className="num">{fmtDs(x.tarih)}</small></span>
             <span className="g2"><small>{[x.doz, x.lot ? 'Lot ' + x.lot : '', x.uygulayan, x.sonraki ? 'Sonraki ' + fmtDs(x.sonraki) : ''].filter(Boolean).join(' • ')}</small></span>
-            {sahip && <button className="icon-btn" aria-label={`${x.ad} kaydını sil`} onClick={async () => { if (!window.confirm('Bu aşı kaydı silinsin mi?')) return; const e = await y.asiSil(x.id); toast(e ?? 'Aşı kaydı silindi'); }}><Trash2 aria-hidden /></button>}
+            {sahip && <button className="icon-btn" aria-label={`${x.ad} kaydını sil`} onClick={async () => { if (!(await onayla('Bu aşı kaydı silinsin mi?'))) return; const e = await y.asiSil(x.id); toast(e ?? 'Aşı kaydı silindi'); }}><Trash2 aria-hidden /></button>}
           </div>
         ))}</div> : <p className="muted" style={{ margin: 0 }}>Aşı kaydı yok.</p>}
       </>}

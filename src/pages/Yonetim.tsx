@@ -6,6 +6,7 @@
  * İşletmelerin kendi kayıtları (süt, para, hayvan ayrıntısı) burada GÖRÜNMEZ.
  */
 import { useCallback, useEffect, useState } from 'react';
+import { OnayHost } from '../components/Onay';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
 import { Activity, BarChart3, Building2, Check, Copy, LogOut, Megaphone, MessageCircle, PawPrint, Pencil, RefreshCw, Send, Share2, ShieldAlert, Store, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
@@ -91,6 +92,7 @@ export function YonetimKabuk() {
       </header>
       <main className="yonetim-icerik" id="main"><Outlet context={{ paketler } satisfies Baglam} /></main>
       <ToastHost />
+      <OnayHost />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { beklemeAktif, kategori, uremeBilgi, yasGun } from './hayvan';
+import { beklemeAktif, beklemeKalanYazi, etBeklemeAktif, kategori, uremeBilgi, yasGun } from './hayvan';
 import type { Hayvan } from './types';
 import type { Ton } from '../components/ui';
 
@@ -10,7 +10,9 @@ export function rozetler(a: Hayvan, hepsi = false): Rozet[] {
   if (a.yasam !== 'Aktif') return [{ ton: a.yasam === 'Öldü' ? 'danger' : 'info', metin: a.yasam, ikon: a.yasam === 'Öldü' ? 'x' : 'tag' }];
   const u = uremeBilgi(a), k = kategori(a);
   if (u?.durum === 'Boş' && u.sorunlu) out.push({ ton: 'danger', metin: 'Sorunlu – veterinere göster', ikon: 'alert' });
-  if (beklemeAktif(a)) out.push({ ton: 'danger', metin: 'Bekleme süresinde', ikon: 'pill' });
+  // Sürüm 4.15: rozet neyin beklendiğini ve ne kadar kaldığını söyler; süre bitince kendiliğinden kalkar
+  if (beklemeAktif(a)) out.push({ ton: 'danger', metin: `İlaçlı süt • ${beklemeKalanYazi(a.bekleme!.sut)}`, ikon: 'pill' });
+  if (etBeklemeAktif(a)) out.push({ ton: 'danger', metin: `Kesime gitmez • ${beklemeKalanYazi(a.bekleme!.et!)}`, ikon: 'pill' });
   if (a.saglik === 'Tedavide') out.push({ ton: 'warn', metin: 'Tedavide', ikon: 'pulse' });
   if (u) {
     if (u.durum === 'Gebe') out.push({ ton: 'ok', metin: `Gebe • ${u.gun}. gün`, ikon: 'check' });

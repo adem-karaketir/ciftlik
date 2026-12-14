@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import { OnayHost } from '../components/Onay';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
 import { useHatirlatmalar } from '../pages/Gorevler';
-import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Tag, Wallet, Wheat, WifiOff } from 'lucide-react';
+import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Syringe, Tag, Wallet, Wheat, WifiOff } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
@@ -29,6 +30,8 @@ const SEKMELER = [
   { to: '/finans', ad: 'Finans', I: Wallet },
   { to: '/diger', ad: 'Diğer', I: LayoutGrid },
 ];
+/** Sürüm 4.15: personel Finans'ı göremez; alt menüde onun yerine Sağlık durur */
+const PERSONEL_SEKME = { to: '/saglik', ad: 'Sağlık', I: Syringe };
 
 /** İnternet yokken sayfanın üstünde: ne çalışır, ne beklenir (Sürüm 4.09) */
 function CevrimdisiSerit({ d, kopya, canli }: { d: BaglantiDurumu; kopya: number | null; canli: boolean }) {
@@ -101,7 +104,7 @@ export function AppShell() {
       <main id="main"><OrnekSeridi />{!bag.cevrimici && <CevrimdisiSerit d={bag} kopya={kopyaZamani} canli={veri.kaynak === 'supabase'} />}<DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
         <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
-        {SEKMELER.map(({ to, ad, I }) => (
+        {(veri.isletme.rol === 'personel' ? SEKMELER.map((x) => (x.to === '/finans' ? PERSONEL_SEKME : x)) : SEKMELER).map(({ to, ad, I }) => (
           <NavLink key={to} to={to} end={to === '/'} className="navbtn">
             <I aria-hidden /><span>{ad}</span>
           </NavLink>
@@ -132,6 +135,7 @@ export function AppShell() {
       <YardimPaneli open={yardim} kapat={() => setYardim(false)} yol={loc.pathname} />
       <Rehber />
       <ToastHost />
+      <OnayHost />
       {veri.kaynak !== 'supabase' && <DemoKoopFiyatEsitle />}
     </div>
   );

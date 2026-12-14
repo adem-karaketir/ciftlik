@@ -24,6 +24,8 @@ export const ONERILEN_ASILAR: Omit<AsiTuru, 'id' | 'aktif'>[] = [
   { ad: 'Parazit ilaçlaması', tekrarGun: 120, hatirlatmaGun: 7, kimlere: 'hepsi' },
 ];
 
+/** Elle yazılan aşıda sonraki tarihten kaç gün önce hatırlatılır */
+export const ELLE_ASI_GUN = 3;
 const anahtar = (s: string) => s.trim().toLocaleLowerCase('tr-TR');
 
 export function uygunMu(t: Pick<AsiTuru, 'kimlere'>, a: Hayvan, T = today()) {
@@ -76,6 +78,30 @@ export function asiHatirlatmalari(turler: AsiTuru[], hayvanlar: Hayvan[], asilar
     R.push({ anahtar: `asi:${t.id}:${ilk.toISOString().slice(0, 10)}`, tur: 'asi', vade: ilk, oncelik: o.gecikti ? 'acil' : 'normal', hedef: '/saglik',
       baslik: `${t.ad} aşısı: ${eksik} hayvanın zamanı ${o.gecikti ? 'geçti/geliyor' : 'yaklaşıyor'}`,
       aciklama: `${o.gecikti ? `${o.gecikti} hayvanda gecikti` : ''}${o.gecikti && o.yaklasiyor ? ', ' : ''}${o.yaklasiyor ? `${o.yaklasiyor} hayvanda ${t.hatirlatmaGun} gün içinde` : ''}. Aşı ve ilaç sayfasından toplu kaydedebilirsiniz.` });
+  }
+  // Sürüm 4.15: türü listede olmayan (adı elle yazılmış) aşılarda "sonraki tarih" girildiyse o tarihten 3 gün önce hatırlatılır
+  const turAd = new Set(turler.filter((t) => t.aktif).map((t) => anahtar(t.ad))), turId = new Set(turler.filter((t) => t.aktif).map((t) => t.id));
+  const aktif = new Set(hayvanlar.filter((a) => a.yasam === 'Aktif').map((a) => a.id));
+  const son = new Map<string, Asi>();
+  for (const x of asilar) {
+    if ((x.turId && turId.has(x.turId)) || turAd.has(anahtar(x.ad)) || !aktif.has(x.hayvanId)) continue;
+    const k = x.hayvanId + '|' + anahtar(x.ad), o = son.get(k);
+    if (!o || x.tarih > o.tarih) son.set(k, x);
+  }
+  const grup = new Map<string, { ad: string; tarihler: Date[]; gecikti: number }>();
+  for (const x of son.values()) {
+    if (!x.sonraki) continue;
+    const kalan = diffDays(T, x.sonraki);
+    if (kalan > ELLE_ASI_GUN) continue;
+    const k = anahtar(x.ad), g = grup.get(k) ?? { ad: x.ad.trim(), tarihler: [], gecikti: 0 };
+    g.tarihler.push(x.sonraki); if (kalan < 0) g.gecikti++;
+    grup.set(k, g);
+  }
+  for (const [k, g] of grup) {
+    const ilk = g.tarihler.sort((a, b) => a.getTime() - b.getTime())[0];
+    R.push({ anahtar: `asiElle:${k}:${ilk.toISOString().slice(0, 10)}`, tur: 'asi', vade: ilk, oncelik: g.gecikti ? 'acil' : 'normal', hedef: '/saglik',
+      baslik: `${g.ad} aşısı: ${g.tarihler.length} hayvanın zamanı ${g.gecikti ? 'geçti/geliyor' : 'yaklaşıyor'}`,
+      aciklama: `Kayıttaki sonraki aşı tarihi: ${ilk.toLocaleDateString('tr-TR')}. Aşı ve ilaç sayfasından kaydedin.` });
   }
   return R;
 }

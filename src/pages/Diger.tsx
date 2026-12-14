@@ -37,7 +37,7 @@ export function Diger() {
   const { veri: { isletme: { rol, ayar: { gorev, besi } }, abonelik } } = useVeri();
   const { oturum } = useApp();
   const koopVar = !!koopOnbellek(oturum?.id);
-  const gorunur = MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici) && (k !== 'kooperatif' || koopVar))
+  const gorunur = MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'koop' || rol !== 'personel') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici) && (k !== 'kooperatif' || koopVar))
     .map((m): typeof m => (m[0] === 'gorevler' && !gorev ? ['gorevler', 'Hatırlatmalar', 'Doğum, gebelik kontrolü, sütten kesme, yem siparişi', BellRing, '', null] : m));
   return (
     <>

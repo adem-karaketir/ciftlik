@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { onayla } from '../components/Onay';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, RotateCcw, Scale, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
@@ -134,7 +135,7 @@ export function HayvanDetay() {
           <FotoDugmesi yalnizSimge sinif="btn sm foto-btn foto-simge" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
             sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />
           {a.fotoYolu && !fotoIs && <button className="btn sm foto-btn foto-simge" aria-label="Fotoğrafı kaldır" title="Fotoğrafı kaldır"
-            onClick={async () => { if (!window.confirm('Fotoğraf kaldırılsın mı?')) return; const e = await y.fotoKaldir(a.id); toast(e ?? 'Fotoğraf kaldırıldı'); }}><Trash2 aria-hidden /></button>}
+            onClick={async () => { if (!(await onayla('Fotoğraf kaldırılsın mı?', 'Evet, kaldır'))) return; const e = await y.fotoKaldir(a.id); toast(e ?? 'Fotoğraf kaldırıldı'); }}><Trash2 aria-hidden /></button>}
         </div>
       </div>
       <div className="hd-sag">
@@ -148,7 +149,7 @@ export function HayvanDetay() {
           <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
           {veri.isletme.ayar.besi && <button className="btn" onClick={() => setAcik('tartim')}><Scale aria-hidden />Tartım</button>}
           <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
-          <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Çıkış</button>
+          <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Sürüden çıkar</button>
         </div>
       ) : (
         <Card title="Arşivde" icon={LogOut}>

@@ -96,7 +96,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const bg = getComputedStyle(document.body).backgroundColor;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg || '#2E6B3A');
   }, [skin, yazi]);
-  useEffect(() => { document.title = `${MARKA.ad} • ${isletmeAdi}`; }, [isletmeAdi]);
 
   const kayit = useCallback((alan: string, eski: string, yeni: string) => setGecmis((g) => [...g, { d: new Date(), alan, eski, yeni }]), []);
   const toast = useCallback((msg: string, undo?: () => void) => {

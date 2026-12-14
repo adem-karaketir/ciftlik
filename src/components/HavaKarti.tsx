@@ -48,7 +48,7 @@ export function HavaKarti() {
   const olcum: [LucideIcon, string, string, string?][] = [
     [Thermometer, 'Hissedilen', `${Math.round(h.hissedilen)}°C`],
     [Droplets, 'Nem', `%${nf(h.nem)}`],
-    [Wind, 'Rüzgâr', `${nf(h.ruzgar)} km/s`, ruzgarYonu(h.ruzgarYon)],
+    [Wind, 'Rüzgâr', `${nf(h.ruzgar)} km/sa`, ruzgarYonu(h.ruzgarYon)],
     [Gauge, 'Basınç', `${nf(h.basinc)} hPa`],
     [SunMedium, 'UV indeksi', nf(h.uv, 1), uv.ad],
   ];

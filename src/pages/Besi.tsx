@@ -3,6 +3,7 @@
  * toplu tartım girişi, tahmini karkas değeri ve tahmini kâr. Yazılım besleme tavsiyesi vermez; yalnız kayıt ve hesap.
  */
 import { useMemo, useState, type ReactNode } from 'react';
+import { onayla } from '../components/Onay';
 import { Link } from 'react-router-dom';
 import { Check, ChevronRight, CircleAlert, Info, Pencil, Scale, Trash2, TrendingUp } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -194,7 +195,7 @@ export function TartimKarti({ a, ekle }: { a: Hayvan; ekle?: () => void }) {
   const R = veri.isletme.ayar.karkasRandiman;
   if (!o.son && !besideMi(a, T)) return null;
   const L = [...o.tartimlar].reverse();
-  const sil = async (id: string) => { if (!window.confirm('Bu tartım silinsin mi?')) return; const e = await y.tartimSil(id); toast(e ?? 'Tartım silindi'); };
+  const sil = async (id: string) => { if (!(await onayla('Bu tartım silinsin mi?'))) return; const e = await y.tartimSil(id); toast(e ?? 'Tartım silindi'); };
   return (
     <Card title="Tartım ve kilo artışı" icon={Scale} right={ekle && a.yasam === 'Aktif' ? <button className="btn sm" onClick={ekle}><Scale aria-hidden />Tartım ekle</button> : undefined}>
       {!o.son ? <p className="muted" style={{ margin: 0 }}>Henüz tartım yok. İlk tartım giriş ağırlığı olarak kaydedilir.</p> : <>

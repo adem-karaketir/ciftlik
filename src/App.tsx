@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Sut } from './pages/Sut';
 import { Yem } from './pages/Yem';
 import { Fiyat } from './pages/Fiyat';
@@ -76,10 +76,32 @@ function KayitSayfasi() {
 }
 
 
+/** Sekme başlığı: "<Sayfa> • <İşletme> • Agrovia". Girişsiz sayfalarda işletme adı yazılmaz; kooperatif paneli kendi adını yazar. */
+const SAYFA_ADI: Record<string, string> = {
+  '': 'Ana sayfa', sut: 'Süt', hayvanlar: 'Hayvanlar', finans: 'Finans', yem: 'Yem', fiyat: 'Fiyatlar', gorevler: 'Hatırlatmalar',
+  'islem-gecmisi': 'İşlem geçmişi', rapor: 'Raporlar', ureme: 'Üreme ve doğum', soy: 'Soy ağacı', saglik: 'Sağlık', besi: 'Besi',
+  abonelik: 'Abonelik', platform: 'Platform', diger: 'Diğer', ayarlar: 'Ayarlar', yardim: 'Yardım', bilgi: 'Bilgi köşesi', kurulum: 'Kurulum',
+  giris: 'Giriş', kayit: 'Kayıt ol', kvkk: 'Aydınlatma metni', kosullar: 'Kullanım koşulları', 'sifre-belirle': 'Şifre belirle', yonetim: 'Yönetim',
+};
+const GIRISSIZ = new Set(['giris', 'kayit', 'kvkk', 'kosullar', 'sifre-belirle', 'yonetim']);
+function SayfaBasligi() {
+  const { pathname } = useLocation();
+  const { isletmeAdi, oturum } = useApp();
+  const bolum = pathname.split('/')[1] ?? '';
+  useEffect(() => {
+    if (bolum === 'kooperatif') return;
+    const ad = SAYFA_ADI[bolum] ?? 'Agrovia';
+    const isletme = (oturum || ornekModu) && !GIRISSIZ.has(bolum) ? isletmeAdi : '';
+    document.title = [ad, isletme, 'Agrovia'].filter(Boolean).join(' • ');
+  }, [bolum, isletmeAdi, oturum]);
+  return null;
+}
+
 export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
+        <SayfaBasligi />
         <Routes>
           <Route path="/giris" element={<GirisSayfasi />} />
           <Route path="/kayit" element={<KayitSayfasi />} />
