@@ -30,6 +30,7 @@ export function FinansSekme() {
       <NavLink to="/kooperatif/finans/odeme">Ödeme listesi</NavLink>
       <NavLink to="/kooperatif/hesap">Aylık hesap</NavLink>
       <NavLink to="/kooperatif/kalite">Süt kalitesi</NavLink>
+      <NavLink to="/kooperatif/bsks">BSKS icmal</NavLink>
     </nav>
   );
 }

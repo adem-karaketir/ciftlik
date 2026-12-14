@@ -2125,3 +2125,9 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .kq-kural-alan{display:flex;align-items:center;gap:6px}
 .kq-kural-alan .inp{min-width:0;flex:1;text-align:right}
 .kq-dugmeler{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}
+/* Sürüm 4.18: BSKS icmal */
+.koop-bsks .inp{padding:6px 8px;min-width:0;width:100%}
+.koop-bsks td:nth-child(3){min-width:130px}
+.koop-bsks td:nth-child(4){width:70px}
+.koop-bsks .bs-not{display:block;color:var(--danger);font-size:.8em;font-weight:500}
+.koop-bsks tr.bs-uyari td:first-child{box-shadow:inset 3px 0 0 var(--danger)}
