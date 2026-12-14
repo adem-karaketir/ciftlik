@@ -4,6 +4,7 @@
   "installCommand": "cd .. && npm ci",
   "buildCommand": "cd .. && npm run site:build",
   "outputDirectory": "dist",
+  "ignoreCommand": "sh yayin-denetim.sh",
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
@@ -196,5 +197,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "gelistirme/gece": false
+    }
+  }
 }

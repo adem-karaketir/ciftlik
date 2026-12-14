@@ -1,0 +1,13 @@
+site
+public/brand
+package.json
+package-lock.json
+src/lib/marka.ts
+src/lib/yasal.ts
+src/lib/bilgi.ts
+src/lib/format.ts
+src/components/ui.tsx
+src/pages/Yasal.tsx
+src/domain/besin.ts
+src/domain/ornekRasyon.ts
+src/domain/abonelik.ts
