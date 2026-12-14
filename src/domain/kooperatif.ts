@@ -63,11 +63,12 @@ export function yemGrafikNoktalari(seri: readonly YemFiyatNokta[], T = today()):
   if (D.every((v) => v === D[0])) return null; // görünür bir değişiklik yoksa grafik yok
   return { haftalik, noktalar: tum.slice(ilk), deger: D };
 }
-/** Örnek kooperatifin fiyat geçmişi: önceki fiyata doğru aylık küçük adımlar, en sonda güncel fiyat */
+/** Örnek kooperatifin fiyat geçmişi: önceki fiyata doğru aylık küçük adımlar, en sonda güncel fiyat (önceki fiyatı olmayan kalemde yalnız güncel fiyat) */
 export function demoYemGecmisTohum(yemler: readonly KoopYem[], T = today()): Record<string, YemFiyatNokta[]> {
   const r: Record<string, YemFiyatNokta[]> = {};
   for (const y of yemler) {
-    const g = new Date(y.guncelleme), once = y.onceki ?? y.fiyat;
+    if (!y.onceki) { r[y.id] = [{ t: y.guncelleme, p: y.fiyat }]; continue; }
+    const g = new Date(y.guncelleme), once = y.onceki;
     const yuv = (v: number) => (v < 100 ? Math.round(v * 4) / 4 : Math.round(v / 5) * 5);
     const L: YemFiyatNokta[] = [];
     for (let k = 7; k >= 1; k--) { const d = addDays(g, -30 * k - (y.sira % 3) * 4); if (d < addDays(T, -400)) continue; L.push({ t: d.toISOString(), p: yuv(once * (1 - 0.018 * (k - 1)) ) }); }
@@ -84,7 +85,7 @@ export function demoYemler(T = today()): KoopYem[] {
     { id: 'y2', ad: 'Besi yemi', urun: 'besi_yemi', birim: 'torba', torbaKg: 50, fiyat: 690, guncelleme: z(9, 10), aktif: true, sira: 2 },
     { id: 'y3', ad: 'Buzağı başlangıç yemi', urun: 'buzagi_yemi', birim: 'torba', torbaKg: 40, fiyat: 820, onceki: 845, guncelleme: z(5, 14), aktif: true, sira: 3 },
     { id: 'y4', ad: 'Arpa ezmesi', birim: 'kg', fiyat: 11.5, onceki: 11, guncelleme: z(1, 8), aktif: true, sira: 4 },
-    { id: 'y5', ad: 'Yonca balyası', birim: 'balya', fiyat: 340, guncelleme: z(12, 11), aktif: true, sira: 5 },
+    { id: 'y5', ad: 'Yonca balyası', birim: 'balya', fiyat: 340, onceki: 325, guncelleme: z(12, 11), aktif: true, sira: 5 },
   ];
 }
 

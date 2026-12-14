@@ -38,6 +38,7 @@ describe('Sürüm 4.07: kooperatif yem fiyat geçmişi', () => {
       const s = yemFiyatSerisi(y, g[y.id]);
       expect(s[s.length - 1].p).toBe(y.fiyat);
       if (y.onceki) expect(s[s.length - 2].p).toBe(y.onceki);
+      else expect(s).toHaveLength(1);
     }
     const yonca = L.find((y) => y.ad.startsWith('Yonca'))!;
     expect(yemGrafikNoktalari(yemFiyatSerisi(yonca, g[yonca.id]), T)).not.toBeNull();
