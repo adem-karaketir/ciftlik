@@ -16,7 +16,7 @@ const sunucu=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');let p=d
 const b=await chromium.launch();let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const sayfa=async(o={})=>{const p=await b.newPage({viewport:{width:o.w||390,height:o.h||844},deviceScaleFactor:1,colorScheme:o.koyu?'dark':'light',javaScriptEnabled:o.js!==false});
   p.setDefaultTimeout(6000);const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error')er.push(m.text())});return {p,er}};
-const YOLLAR=['/','/ozellikler','/paketler','/sss','/hakkimizda','/iletisim','/kvkk','/kosullar','/gizlilik','/rehber','/rehber/kizginlik'];
+const YOLLAR=['/','/ozellikler','/kooperatifler','/paketler','/sss','/hakkimizda','/iletisim','/kvkk','/kosullar','/gizlilik','/rehber','/rehber/kizginlik'];
 const UYG='https://app.agrovia.com.tr';
 
 await t('Bütün sayfalar 360 px genişlikte yatay kaydırmasız açılır; tek H1, başlık, açıklama, hata yok',async()=>{const {p,er}=await sayfa({w:360});
@@ -55,6 +55,23 @@ await t('Masaüstü (1280) ekran görüntüsü; geniş menü görünür; telefon
 await t('SSS açılır kapanır; JavaScript kapalıyken de içerik ve bağlantılar çalışır',async()=>{const {p}=await sayfa({js:false});await p.goto(A+'/sss');
   await p.getByText('İnternet olmadan çalışır mı?').click();await p.getByText(/Şimdilik açılış ve kayıt için internet gerekir/).waitFor();
   await p.goto(A+'/');await p.getByText('Çiftliğinizin defteri artık cebinizde').waitFor();await p.close()});
+
+await t('Kooperatifler sayfası: menüde, 3 rol, 6 özellik, bilgisayar çerçeveli ekranlar yükleniyor; ana sayfada kooperatif bölümü; SSS\'de Kooperatifler grubu',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
+  await p.locator('.menu-genis').getByRole('link',{name:'Kooperatifler'}).click();await p.waitForURL(A+'/kooperatifler');
+  await p.getByRole('heading',{level:1,name:/Süt toplayan kooperatifin/}).waitFor();
+  if(await p.locator('.rol-kart').count()!==3)throw new Error('rol sayısı');if(await p.locator('article.ozellik-satir').count()!==6)throw new Error('özellik sayısı');
+  for(const ad of ['Kooperatif yöneticisi','Süt toplayıcı','Çiftçi (üye)'])await p.locator('.rol-kart h3',{hasText:ad}).waitFor();
+  await p.getByText(/Kullanıcı adı ve şifreyle girer/).waitFor();
+  const m=await p.getByRole('link',{name:/Kooperatif hesabı isteyin/}).getAttribute('href');if(!m.startsWith('mailto:'))throw new Error(m);
+  const g=await p.locator('.hero').getByRole('link',{name:/Örnek paneli inceleyin/}).getAttribute('href');if(g!==UYG+'/giris')throw new Error(g);
+  for(let y=0;y<12000;y+=500){await p.evaluate(v=>scrollTo(0,v),y);await p.waitForTimeout(40)}await p.waitForTimeout(400);
+  const bozuk=await p.evaluate(()=>[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src));if(bozuk.length)throw new Error('yüklenmeyen görsel '+bozuk.join(','));
+  if(await p.locator('.tarayici').count()!==3)throw new Error('tarayıcı çerçevesi');
+  await p.getByText('Toplayıcı süt fiyatını veya parayı görür mü?').click();await p.getByText(/Fiyat, tutar ve cari hesaplar yalnız yöneticide/).waitFor();
+  if(S)await p.screenshot({path:S+'/site-kooperatifler-masa.png',fullPage:true});
+  await p.goto(A+'/');await p.locator('#kooperatifler').getByRole('link',{name:/Kooperatif paneli/}).click();await p.waitForURL(A+'/kooperatifler');
+  await p.goto(A+'/sss');await p.getByRole('heading',{name:'Kooperatifler'}).waitFor();
+  if(er.length)throw new Error(er.join(' | '));await p.close()});
 
 await t('Rehber: bütün bilgi bankası yazıları listelenir ve açılır; uyarı notu var',async()=>{const {p}=await sayfa();await p.goto(A+'/rehber');
   const n=await p.locator('.rehber-kart').count();if(n<20)throw new Error('yazı sayısı '+n);await p.locator('.rehber-kart').first().click();

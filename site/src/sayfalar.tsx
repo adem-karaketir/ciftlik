@@ -1,14 +1,14 @@
 /** Tanıtım sitesinin sayfaları (Bölüm 42.3–42.6). Her biri derlemede düz HTML'e çevrilir. */
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, ChevronRight, CircleAlert, Clock, Mail, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, CircleAlert, Clock, Eye, KeyRound, Mail, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import { MARKA } from '../../src/lib/marka';
 import { AYDINLATMA_BASLIK, AydinlatmaMetni, KOSUL_BASLIK, KosullarMetni } from '../../src/pages/Yasal';
 import { AYDINLATMA_SURUM, KOSUL_SURUM, VERI_SORUMLUSU, YASAL_TARIH } from '../../src/lib/yasal';
 import { BILGI, BILGI_KAT, type BilgiMakale } from '../../src/lib/bilgi';
 import { DENEME_GUN, PAKETLER_BASLANGIC } from '../../src/domain/abonelik';
 import { girisBag, kayitBag, SITE, UYGULAMA } from './ayar';
-import { Kabuk, SayfaBasi, SonCagri, Telefon, type SayfaBilgi } from './duzen';
-import { AHIR, ANA_SAYFA_SSS, GUVEN, ONE_CIKAN, OZELLIKLER, SSS, type Soru } from './icerik';
+import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
+import { AHIR, ANA_SAYFA_SSS, GUVEN, KOOP_OZELLIKLER, KOOP_SSS, ONE_CIKAN, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
 
 export interface Sayfa { b: SayfaBilgi; govde: ReactNode }
 
@@ -82,6 +82,21 @@ function AnaSayfa() {
         </div>
       </section>
 
+      <section className="bolum" id="kooperatifler">
+        <div className="kap koop-tanitim">
+          <div>
+            <p className="ust-yazi">Kooperatifler için</p>
+            <h2>Kooperatif, toplayıcı ve çiftçi aynı defterde</h2>
+            <p className="giris-metni">Süt toplayan kooperatifler için ayrı bir panel: günlük süt alımı, toplama rotaları ve haritası, depo ve yem teslimi, üyelerin cari hesabı. Herkes aynı giriş ekranından girer, kendi ekranını görür.</p>
+            <ul className="tik-liste">
+              {ROLLER.map((r) => <li key={r.ad}><Check aria-hidden /><span><b>{r.ad}:</b> {r.gorur[0].charAt(0).toLocaleLowerCase('tr') + r.gorur[0].slice(1)}</span></li>)}
+            </ul>
+            <a className="btn btn-cizgi" href="/kooperatifler">Kooperatif paneli <ArrowRight aria-hidden /></a>
+          </div>
+          <Tarayici ad="koop-rotalar" yol="/kooperatif/rotalar" alt="Kooperatif panelinin Rotalar ekranı bilgisayarda: üç rota haritada kendi renginde, altında rota kartları" />
+        </div>
+      </section>
+
       <section className="bolum">
         <div className="kap">
           <p className="ust-yazi">Nasıl başlanır</p>
@@ -105,7 +120,9 @@ function AnaSayfa() {
               ['ureme', 'Üreme ve doğum', 'Üreme ekranı: gebe, tohumlanmış, boş hayvan sayıları ve bugünkü işler'],
               ['hayvan', 'Hayvan kartı', 'Hayvan kartı: küpe numarası, durum, doğum ve üreme kayıtları'],
               ['yem', 'Yem stoku', 'Yem ekranı: stok, günlük tüketim ve kaç gün yeteceği'],
-              ['gorevler', 'Görevler', 'Görevler ekranı: kişiye atanan işler ve otomatik hatırlatmalar']].map(([ad, baslik, alt]) => (
+              ['gorevler', 'Görevler', 'Görevler ekranı: kişiye atanan işler ve otomatik hatırlatmalar'],
+              ['koop-rotalar', 'Kooperatif: rotalar', 'Kooperatif panelinde bütün rotaların haritası'],
+              ['koop-toplayici-sut', 'Toplayıcı: süt alımı', 'Süt toplayıcının ekranı: rota sırasıyla süt girişi, sıradaki durak']].map(([ad, baslik, alt]) => (
               <div key={ad} className="ekran-kart"><Telefon ad={ad} alt={alt} /><p>{baslik}</p></div>
             ))}
           </div>
@@ -182,6 +199,7 @@ function Ozellikler() {
               {o.ekran && <Telefon ad={o.ekran} alt={`${o.baslik} ekranı`} />}
             </article>
           ))}
+          <div className="not-kutu"><Sparkles aria-hidden /><div><b>Süt toplayan bir kooperatif misiniz?</b> Süt alımı, rotalar ve harita, depo, yem teslimi ve üye carisi için ayrı bir kooperatif paneli var. <a href="/kooperatifler">Kooperatif paneline bakın</a>.</div></div>
           <div className="yakinda">
             <h2>Yakında</h2>
             <ul className="tik-liste">
@@ -194,6 +212,112 @@ function Ozellikler() {
         </div>
       </section>
       <SonCagri kaynak="ozellikler" />
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ Kooperatifler (Sürüm 4.06)
+function Kooperatifler() {
+  const e = VERI_SORUMLUSU.eposta;
+  return (
+    <>
+      <section className="hero koop-hero">
+        <div className="kap hero-ic">
+          <div className="hero-yazi">
+            <p className="ust-yazi">Kooperatifler için</p>
+            <h1>Süt toplayan kooperatifin bütün işi tek panelde</h1>
+            <p className="giris-metni">Günlük süt alımı, toplama rotaları, depo ve yem teslimi, üyelerin cari hesabı. Yönetici, süt toplayıcı ve üye çiftçi aynı uygulamayı kendi yetkisiyle kullanır.</p>
+            <div className="dugmeler">
+              <a className="btn btn-ana" href={`mailto:${e}?subject=${encodeURIComponent('Kooperatif hesabı')}`}>Kooperatif hesabı isteyin <ArrowRight aria-hidden /></a>
+              <a className="btn btn-cizgi" href={girisBag()}><Eye aria-hidden /> Örnek paneli inceleyin</a>
+            </div>
+            <p className="soluk">Örnek panel: giriş ekranında "Kooperatif panelini incele (örnek)"e dokunun; hesap açmadan, örnek verilerle gezersiniz.</p>
+          </div>
+          <Tarayici ad="koop-rotalar" yol="/kooperatif/rotalar" alt="Kooperatif panelinin Rotalar ekranı bilgisayarda: üç rota haritada kendi renginde, altında rota kartları" />
+        </div>
+      </section>
+
+      <section className="bolum zemin-2">
+        <div className="kap">
+          <p className="ust-yazi">Tek giriş, herkese kendi ekranı</p>
+          <h2>Üç kullanıcı, aynı giriş ekranı</h2>
+          <p className="giris-metni">Herkes app.agrovia.com.tr'den girer; kim girdiyse ona ait ekran açılır. Kimse yetkisinden fazlasını görmez.</p>
+          <div className="rol-izgara">
+            {ROLLER.map((r) => (
+              <article key={r.ad} className="rol-kart">
+                <h3>{r.ad}</h3>
+                <p className="rol-kim">{r.kim}</p>
+                <span className="rol-giris"><KeyRound aria-hidden />{r.giris}</span>
+                <ul className="tik-liste">{r.gorur.map((g) => <li key={g}><Check aria-hidden />{g}</li>)}</ul>
+                <Telefon ad={r.ekran} alt={r.ekranAlt} />
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bolum">
+        <div className="kap">
+          <nav className="icindekiler" aria-label="Kooperatif paneli">
+            {KOOP_OZELLIKLER.map((o) => <a key={o.id} href={`#${o.id}`}><o.ikon aria-hidden />{o.baslik}</a>)}
+          </nav>
+          {KOOP_OZELLIKLER.map((o, i) => (
+            <article key={o.id} id={o.id} className={`ozellik-satir${o.ekran ? '' : ' ekransiz'}${i % 2 ? ' ters' : ''}`}>
+              <div>
+                <span className="ikon"><o.ikon aria-hidden /></span>
+                <h2>{o.baslik}</h2>
+                <p className="giris-metni">{o.kisa}</p>
+                <ul className="tik-liste">{o.maddeler.map((m) => <li key={m}><Check aria-hidden />{m}</li>)}</ul>
+              </div>
+              {o.ekran && <Telefon ad={o.ekran} alt={`${o.baslik} ekranı`} />}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="bolum zemin-2">
+        <div className="kap">
+          <p className="ust-yazi">Bilgisayardan da</p>
+          <h2>Ofiste geniş ekranda, sahada telefonda</h2>
+          <p className="giris-metni">Aynı hesap, aynı kayıtlar. Bilgisayarda bölümler üstte tek sırada durur; uzun çizelgeler ve cari hesaplar rahat okunur.</p>
+          <div className="ekran-cift">
+            <figure><Tarayici ad="koop-sut" yol="/kooperatif/sut" alt="Süt alımı çizelgesi bilgisayarda: tarih, rota ve toplayıcı seçimi, üyelerin önceki günkü ve bugünkü sütü" /><figcaption>Süt alımı</figcaption></figure>
+            <figure><Tarayici ad="koop-finans" yol="/kooperatif/finans" alt="Cari hesaplar bilgisayarda: üyelere ödenecek, üyelerin borcu ve üye üye bakiye tablosu" /><figcaption>Cari hesaplar</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section className="bolum">
+        <div className="kap">
+          <p className="ust-yazi">Nasıl başlanır</p>
+          <h2>Dört adımda kooperatif hazır</h2>
+          <ol className="adimlar">
+            <li><span className="adim-no">1</span><h3>Hesabı biz açarız</h3><p>Kooperatifin adını, yaklaşık üye sayısını ve yöneticinin e-postasını yazın; yönetici şifresini kendisi belirler.</p></li>
+            <li><span className="adim-no">2</span><h3>Kısa kurulum</h3><p>Mesai saatleri ve süt toplama düzeni (günde bir, sabah ve akşam, iki günde bir) seçilir.</p></li>
+            <li><span className="adim-no">3</span><h3>Üyeler ve çalışanlar</h3><p>Üyeler tek tek ya da Excel'den eklenir. Süt toplayıcılara kullanıcı adıyla hesap açılır, üyeleri ve rotaları atanır.</p></li>
+            <li><span className="adim-no">4</span><h3>Çiftçiler bağlanır</h3><p>Agrovia kullanan üyeye davet kodu gönderilir; kooperatifin girdiği süt onun karnesine kendiliğinden yazılır.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="bolum zemin-2">
+        <div className="kap dar">
+          <h2>Kooperatiflerin sorduğu sorular</h2>
+          <SoruListesi sorular={KOOP_SSS} />
+          <p><a href="/sss">Bütün sorular <ChevronRight aria-hidden /></a></p>
+        </div>
+      </section>
+
+      <section className="son-cagri">
+        <div className="kap">
+          <h2>Kooperatifiniz için konuşalım</h2>
+          <p>Üye ve yaklaşık hayvan sayısını yazın; hesabınızı açalım, kurulumda birlikte olalım.</p>
+          <div className="dugmeler orta">
+            <a className="btn btn-ters" href={`mailto:${e}?subject=${encodeURIComponent('Kooperatif hesabı')}`}>Bize yazın <ArrowRight aria-hidden /></a>
+            <a className="btn btn-cizgi-ters" href={girisBag()}>Örnek paneli inceleyin</a>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
@@ -245,7 +369,7 @@ function Paketler() {
           </ul>
 
           <h2 className="ust-bosluk">Paketlerle ilgili sorular</h2>
-          <SoruListesi sorular={SSS[3].sorular} />
+          <SoruListesi sorular={PAKET_SSS} />
         </div>
       </section>
       <SonCagri kaynak="paketler" />
@@ -418,7 +542,9 @@ export function sayfalar(): Sayfa[] {
   const L: Sayfa[] = [
     { b: { yol: '/', baslik: `${MARKA.ad} – Çiftlik yönetim programı: süt, hayvan, kooperatif takibi`, aciklama: 'Süt, hayvan, üreme, yem ve kooperatif hesabını telefondan tutun. Büyükbaş çiftlikler için sade Türkçe çiftlik yönetim uygulaması. 60 gün ücretsiz.', ld: [yazilim, faqLd(ANA_SAYFA_SSS)] }, govde: <AnaSayfa /> },
     { b: { yol: '/ozellikler', baslik: 'Özellikler: süt takibi, üreme takvimi, kooperatif karnesi', aciklama: 'Süt ve tank takibi, kooperatif karnesi, kızgınlık ve gebelik takvimi, küpe sorgusu, yem stoku, aşı takvimi, gelir-gider ve Excel raporları.', ld: [izLd([['Ana sayfa', '/'], ['Özellikler', '/ozellikler']])] }, govde: <Ozellikler /> },
-    { b: { yol: '/paketler', baslik: 'Paketler ve fiyatlar', aciklama: `Hayvan sayınıza göre paketler; bütün özellikler her pakette. Şu an deneme sürümü: ${DENEME_GUN} gün ücretsiz, kart bilgisi istenmez.`, ld: [faqLd(SSS[3].sorular)] }, govde: <Paketler /> },
+    { b: { yol: '/kooperatifler', baslik: 'Kooperatifler için: süt alımı, rota, depo ve cari', aciklama: 'Süt toplayan kooperatifler için panel: günlük süt alımı, rotalar ve harita, depo ve yem teslimi, üye cari hesabı. Yönetici, toplayıcı ve çiftçi tek girişle.',
+      ld: [faqLd(KOOP_SSS), izLd([['Ana sayfa', '/'], ['Kooperatifler', '/kooperatifler']])] }, govde: <Kooperatifler /> },
+    { b: { yol: '/paketler', baslik: 'Paketler ve fiyatlar', aciklama: `Hayvan sayınıza göre paketler; bütün özellikler her pakette. Şu an deneme sürümü: ${DENEME_GUN} gün ücretsiz, kart bilgisi istenmez.`, ld: [faqLd(PAKET_SSS)] }, govde: <Paketler /> },
     { b: { yol: '/sss', baslik: 'Sık sorulan sorular', aciklama: 'Agrovia nasıl kullanılır, internetsiz çalışır mı, verilerim güvende mi, ücretli mi? Merak ettiklerinizin cevapları.', ld: [faqLd(SSS.flatMap((g) => g.sorular))] }, govde: <Sss /> },
     { b: { yol: '/hakkimizda', baslik: 'Hakkımızda', aciklama: 'Agrovia, Nevşehir\'de bir aile süt işletmesinin ihtiyacından doğdu. İlkelerimiz: sade Türkçe, kayıtlar kullanıcınındır, veri satılmaz.' }, govde: <Hakkimizda /> },
     { b: { yol: '/iletisim', baslik: 'İletişim', aciklama: 'Agrovia ile iletişim: soru, öneri, hata bildirimi ve kooperatif/birlik teklifleri.' }, govde: <Iletisim /> },

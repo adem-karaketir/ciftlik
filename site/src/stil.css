@@ -229,3 +229,29 @@ a.iletisim-kart:hover{border-color:var(--primary)}
 .rehber-tablo th,.rehber-tablo td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .rehber-tablo thead th{background:var(--surface-2);font-size:14px}
 .rehber-tablo tbody tr:last-child th,.rehber-tablo tbody tr:last-child td{border-bottom:0}
+
+/* Kooperatifler sayfası (Sürüm 4.06) */
+.tarayici{margin:0;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 30px 60px -24px rgba(20,40,20,.4)}
+.tarayici-cubuk{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:#EEF1EC;border-bottom:1px solid var(--line)}
+.tarayici-cubuk i{width:10px;height:10px;border-radius:50%;background:#E06C5F}
+.tarayici-cubuk i:nth-child(2){background:#E7B84C}.tarayici-cubuk i:nth-child(3){background:#5FB76A}
+.tarayici-cubuk span{margin-left:10px;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:13px;color:var(--text-2)}
+.tarayici-cubuk b{color:var(--text);font-weight:600}
+.tarayici img{display:block;width:100%;height:auto;aspect-ratio:1440/900;background:#F7F3EA}
+.koop-hero .hero-ic{grid-template-columns:1fr}
+@media (min-width:1000px){.koop-hero .hero-ic{grid-template-columns:.9fr 1.1fr}}
+.rol-izgara{display:grid;gap:20px;margin-top:28px}
+@media (min-width:900px){.rol-izgara{grid-template-columns:repeat(3,1fr)}}
+.rol-kart{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.rol-kart h3{margin:0}
+.rol-kart .rol-kim{margin:0;color:var(--text-2)}
+.rol-kart .rol-giris{display:inline-flex;gap:8px;align-items:center;align-self:flex-start;background:var(--primary-soft);color:var(--primary);border-radius:999px;padding:4px 12px;font-weight:650;font-size:15px}
+.rol-kart .tik-liste{margin:0}
+.rol-kart .telefon{width:min(64vw,220px);border-radius:30px;padding:8px;margin-top:auto}
+.rol-kart .telefon img{border-radius:23px}
+.ekran-cift{display:grid;gap:28px;margin-top:28px}
+@media (min-width:900px){.ekran-cift{grid-template-columns:1fr 1fr}}
+.ekran-cift>figure{margin:0;min-width:0}
+.ekran-cift figcaption,.ekran-cift p{margin:12px 0 0;font-weight:650;text-align:center}
+.koop-tanitim{display:grid;gap:32px;align-items:center}
+@media (min-width:900px){.koop-tanitim{grid-template-columns:1.1fr .9fr}}

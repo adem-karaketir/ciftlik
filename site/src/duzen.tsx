@@ -105,7 +105,7 @@ function AltBilgi() {
         </div>
         <nav aria-label="Site">
           <h2>Ürün</h2>
-          <a href="/ozellikler">Özellikler</a><a href="/paketler">Paketler</a><a href="/rehber">Rehber</a><a href="/hakkimizda">Hakkımızda</a>
+          <a href="/ozellikler">Özellikler</a><a href="/kooperatifler">Kooperatifler için</a><a href="/paketler">Paketler</a><a href="/rehber">Rehber</a><a href="/hakkimizda">Hakkımızda</a>
         </nav>
         <nav aria-label="Yardım">
           <h2>Yardım</h2>
@@ -158,6 +158,17 @@ export function Telefon({ ad, alt, oncelik }: { ad: string; alt: string; oncelik
     <figure className="telefon">
       <img src={`/ekran/${ad}-390.webp`} srcSet={`/ekran/${ad}-390.webp 390w, /ekran/${ad}.webp 780w`} sizes="(max-width: 600px) 72vw, 300px"
         alt={alt} width={390} height={844} loading={oncelik ? 'eager' : 'lazy'} decoding="async" {...(oncelik ? ({ fetchpriority: 'high' } as object) : {})} />
+    </figure>
+  );
+}
+
+/** Bilgisayar tarayıcısı çerçevesinde ekran görüntüsü (Sürüm 4.06): /ekran/web-<ad>.webp (1440×900) ve -720 */
+export function Tarayici({ ad, alt, yol = '' }: { ad: string; alt: string; yol?: string }) {
+  return (
+    <figure className="tarayici">
+      <div className="tarayici-cubuk" aria-hidden><i /><i /><i /><span><b>app.agrovia.com.tr</b>{yol}</span></div>
+      <img src={`/ekran/web-${ad}-720.webp`} srcSet={`/ekran/web-${ad}-720.webp 720w, /ekran/web-${ad}.webp 1440w`} sizes="(max-width: 900px) 92vw, 760px"
+        alt={alt} width={1440} height={900} loading="lazy" decoding="async" />
     </figure>
   );
 }

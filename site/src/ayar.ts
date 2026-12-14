@@ -13,6 +13,7 @@ export const girisBag = () => `${UYGULAMA}/giris`;
 /** Üst menü */
 export const MENU: { yol: string; ad: string }[] = [
   { yol: '/ozellikler', ad: 'Özellikler' },
+  { yol: '/kooperatifler', ad: 'Kooperatifler' },
   { yol: '/paketler', ad: 'Paketler' },
   { yol: '/rehber', ad: 'Rehber' },
   { yol: '/sss', ad: 'Sık sorulanlar' },
