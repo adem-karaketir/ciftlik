@@ -2111,3 +2111,17 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .edevlet-liste label.pasif{opacity:.55;cursor:default}
 .edevlet-liste input{width:20px;height:20px;margin-top:2px;flex:none}
 .edevlet-liste span{display:flex;flex-direction:column;gap:2px;min-width:0}
+/* Sürüm 4.17: süt kalitesi */
+.kq-iyi{color:var(--ok, #2e7d32);font-weight:600}
+.kq-kotu{color:var(--danger, #c62828);font-weight:600}
+.kq-giris{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto}
+.kq-bas,.kq-satir{display:grid;grid-template-columns:minmax(90px,1.4fr) repeat(4,minmax(54px,1fr));gap:6px;align-items:center}
+.kq-bas{position:sticky;top:0;background:var(--surface, var(--bg));font-size:.8em;font-weight:600;z-index:1;padding-bottom:4px}
+.kq-bas small{display:block;font-weight:400;color:var(--muted)}
+.kq-satir>span{font-size:.9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kq-satir .inp{padding:8px 6px;min-width:0;text-align:right}
+.kq-kural{border:1px solid var(--line);border-radius:12px;padding:8px 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.kq-kural legend{font-weight:600;padding:0 4px}
+.kq-kural-alan{display:flex;align-items:center;gap:6px}
+.kq-kural-alan .inp{min-width:0;flex:1;text-align:right}
+.kq-dugmeler{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}

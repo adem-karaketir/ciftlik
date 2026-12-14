@@ -39,6 +39,8 @@ import type { YemGorev } from '../domain/koopPara';
 import { seferYaz, useRotalar } from '../data/koopRota';
 import { benimRotalarim, bugunSefer, rotaIlerleme } from '../domain/rota';
 import { FinansSekme, KoopFinans, KoopOdemeListesi } from './KoopFinans';
+import { KoopKalite } from './KoopKalite';
+import { OnayHost } from '../components/Onay';
 import { supabaseParaKaynak, type ParaKaynak } from '../data/koopPara';
 import { demoParaKaynak, demoYemKullaniliyor } from '../data/koopParaDemo';
 import type { DepoKalem, UyeTank } from '../domain/koopPara';
@@ -57,6 +59,7 @@ export default function Kooperatif() {
         <Route path="sut" element={<KoopSutAlimi />} />
         <Route path="uyeler" element={<KoopUyeler />} />
         <Route path="hesap" element={<KoopHesap />} />
+        <Route path="kalite" element={<KoopKalite />} />
         <Route path="depo" element={<KoopDepo />} />
         <Route path="finans" element={<KoopFinans />} />
         <Route path="finans/odeme" element={<KoopOdemeListesi />} />
@@ -383,7 +386,7 @@ function KoopKabuk() {
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>
           <NavLink to="/kooperatif/uyeler"><Users aria-hidden />{yonetici ? 'Üyeler' : 'Üyelerim'}</NavLink>
           {yonetici && <NavLink to="/kooperatif/depo"><Warehouse aria-hidden />Depo</NavLink>}
-          {yonetici && <NavLink to="/kooperatif/finans" className={({ isActive }) => (isActive || konum.pathname.startsWith('/kooperatif/hesap') ? 'active' : '')}><Landmark aria-hidden />Finans</NavLink>}
+          {yonetici && <NavLink to="/kooperatif/finans" className={({ isActive }) => (isActive || konum.pathname.startsWith('/kooperatif/hesap') || konum.pathname.startsWith('/kooperatif/kalite') ? 'active' : '')}><Landmark aria-hidden />Finans</NavLink>}
           {yonetici && calisanEki && <NavLink to="/kooperatif/rotalar"><RotaIkon aria-hidden />Rotalar</NavLink>}
           {yonetici && calisanEki && <NavLink to="/kooperatif/calisanlar"><IdCard aria-hidden />Çalışanlar</NavLink>}
         </nav>
@@ -404,6 +407,7 @@ function KoopKabuk() {
       {!hata && yonetici && kurulumHazir && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
       <KoopYardim open={yardim} kapat={() => setYardim(false)} />
       <ToastHost />
+      <OnayHost />
     </div>
   );
 }

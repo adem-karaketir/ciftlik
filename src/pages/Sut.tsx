@@ -18,6 +18,7 @@ import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
 import type { Teslimat } from '../domain/types';
 import { KoopAyriSutKart, KoopGelenSutKart } from '../components/Kooperatifim';
+import { KoopKaliteKart } from '../components/KoopKaliteKart';
 import { useKoopUyelik } from '../data/koopCiftci';
 
 /** Litre: tamsa ondalıksız, değilse 1 ondalık (242,5 L) */
@@ -113,6 +114,7 @@ export function Sut() {
         <TeslimatListesi setSilinecek={setSilinecek} />
       </Card>
       <KoopGelenSutKart />
+      <KoopKaliteKart />
       <KoopAyriSutKart />
       </div>
 
