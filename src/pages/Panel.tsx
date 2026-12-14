@@ -1,3 +1,5 @@
+import { TickGorsel } from '../components/TickGorsel';
+import { tickSinif, useFiyatKutu } from '../lib/fiyatKutu';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PanelDuzeni } from '../components/PanelDuzeni';
 import type { KartId } from '../domain/panelDuzen';
@@ -96,6 +98,7 @@ export function Panel() {
   const { kilitli } = useFiyatKilidi(); // Sürüm 3.95: kooperatifin belirlediği fiyatlar şeritte 'Kooperatif' diye işaretlenir
   // Sürüm 4.07: kooperatifin "Diğer" ürünleri (yonca, saman…) şeritte ayrı kutu; kooperatif fiyat değiştirince kutu kısa süre vurgulanır
   const ky = useKoopYemCanli();
+  const kutu = useFiyatKutu();
   const kyYeniKod = new Set(ky.liste.filter((y) => ky.yeni.has(y.id) && !yemDiger(y)).map((y) => YEM_TUR_KOD[y.urun!]));
   // Örnek işletmede stok hareketi yok: yem alımları kooperatif carisinden alınır
   const alimL = useMemo(() => (veri.kaynak === 'demo' ? koopAlimlari(veri.koop) : alimlar(veri.yemHareket, veri.yemler)), [veri.kaynak, veri.koop, veri.yemHareket, veri.yemler]);
@@ -130,7 +133,8 @@ export function Panel() {
             if (!o) return null;
             const iyi = k.satis ? o.degisim > 0 : o.degisim < 0;
             return (
-              <button className={'tick' + (kyYeniKod.has(k.kod) ? ' yeni' : '')} key={k.kod} onClick={() => nav('/fiyat')} aria-label={`${k.ad} fiyat geçmişi`}>
+              <button className={'tick' + tickSinif(kutu) + (kyYeniKod.has(k.kod) ? ' yeni' : '')} key={k.kod} onClick={() => nav('/fiyat')} aria-label={`${k.ad} fiyat geçmişi`}>
+                <TickGorsel urun={k.kod} gorunum={kutu} />
                 <span className="tick-h">{k.ad}</span>
                 <span className="tick-p num">₺{nf(o.fiyat, 2)}</span>
                 <span className="tick-u">{k.birim}{k.torbaKg ? ` • ${nf(torbaKgTarihte(veri.fiyatlar[k.kod], T, k.torbaKg)!)} kg` : ''}</span>
@@ -144,7 +148,8 @@ export function Panel() {
             const dg = yemDegisim(y);
             const deg = dg != null && Math.abs(dg) >= 0.05 ? dg : 0;
             return (
-              <button className={'tick tick-koop' + (ky.yeni.has(y.id) ? ' yeni' : '')} key={y.id} onClick={() => nav('/fiyat#ky-' + y.id)} aria-label={`${y.ad} fiyat geçmişi (${ky.koop})`}>
+              <button className={'tick tick-koop' + tickSinif(kutu) + (ky.yeni.has(y.id) ? ' yeni' : '')} key={y.id} onClick={() => nav('/fiyat#ky-' + y.id)} aria-label={`${y.ad} fiyat geçmişi (${ky.koop})`}>
+                <TickGorsel urun={y.ad} gorunum={kutu} />
                 <span className="tick-h">{y.ad}</span>
                 <span className="tick-p num">₺{nf(y.fiyat, 2)}</span>
                 <span className="tick-u">₺/{YEM_BIRIM_AD[y.birim]}{y.birim === 'torba' && y.torbaKg ? ` • ${nf(y.torbaKg)} kg` : ''}</span>

@@ -2041,3 +2041,27 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .rotalar-harita-cips small{opacity:.75;margin-left:4px}
 .rotalar-harita-secili{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0;font-size:14px}
 .rota-durak-isaret.soluk{opacity:.35;box-shadow:none}
+
+/* Sürüm 4.08: fiyat kutusu görselleri (Ayarlar › Görünüm › Fiyat kutuları) */
+.tick{position:relative;overflow:hidden;isolation:isolate}
+.tg-ikon{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--primary);background:var(--primary-soft)}
+.tg-ikon svg{width:18px;height:18px}
+.tg-yuv{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--surface),0 2px 6px rgba(0,0,0,.18)}
+.tick.tgs-ikon .tick-h,.tick.tgs-yuvarlak .tick-h{padding-right:42px}
+.tg-bg{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}
+.tgs-arkaplan .tg-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--surface-2) 95%,transparent) 0%,color-mix(in srgb,var(--surface-2) 86%,transparent) 50%,color-mix(in srgb,var(--surface-2) 45%,transparent) 100%)}
+.tgs-yandan .tg-bg{left:auto;width:60%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.85) 100%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.85) 100%)}
+.tgs-yandan>span:not(.tg),.tgs-arkaplan>span:not(.tg){text-shadow:0 0 6px var(--surface-2),0 0 2px var(--surface-2)}
+.tick.yeni .tg-bg{opacity:.55}
+@media (min-width:1100px){
+  .pd-sag .tick.tgs-ikon,.pd-sag .tick.tgs-yuvarlak{padding-left:54px}
+  .pd-sag .tick.tgs-ikon .tick-h,.pd-sag .tick.tgs-yuvarlak .tick-h{padding-right:0}
+  .pd-sag .tg-ikon,.pd-sag .tg-yuv{left:10px;right:auto;top:50%;transform:translateY(-50%)}
+}
+/* Seçim kartları: her biri küçük bir fiyat kutusu örneği */
+.kutu-secim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:640px){.kutu-secim{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kutu-secim .skin .tick{pointer-events:none;min-width:0;max-width:none;flex:none;padding:9px 10px;border-radius:12px;background:var(--surface-2)}
+.kutu-secim .skin .tick-h{font-size:13.5px}
+.kutu-secim .skin .tick-p{font-size:18px;margin-top:3px}
+.kutu-secim .skin .tick-c{font-size:12.5px}

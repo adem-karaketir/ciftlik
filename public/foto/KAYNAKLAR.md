@@ -30,3 +30,20 @@ Uygulama paketine küçültülmüş WebP olarak gömülüdür (800 ve 1280 px); 
 | bb-sut | https://www.pexels.com/photo/men-operating-machines-for-milking-cows-2383286/ |
 | bb-yem | https://www.pexels.com/photo/cows-eating-grass-while-peeping-out-from-behind-bars-indoors-7245229/ |
 | bb-genel | https://www.pexels.com/photo/the-interior-of-a-barn-5953664/ |
+
+## Fiyat kutusu ürün fotoğrafları (Sürüm 4.08) – `urun/` klasörü, 480×320 WebP
+
+| Dosya | Pexels sayfası |
+|---|---|
+| urun/sut | https://www.pexels.com/photo/a-milk-splashing-on-drinking-glass-13391947/ |
+| urun/sutyem | https://www.pexels.com/photo/7782871/ |
+| urun/besiyem | https://www.pexels.com/photo/man-standing-next-to-tractor-and-looking-at-cows-in-creamery-11357090/ |
+| urun/buzyem | https://www.pexels.com/photo/close-up-of-a-cow-calf-18797134/ |
+| urun/dana | https://www.pexels.com/photo/27679066/ |
+| urun/arpa | https://www.pexels.com/photo/8545776/ |
+| urun/yonca | https://www.pexels.com/photo/18772108/ |
+| urun/saman | https://www.pexels.com/photo/close-up-of-stacked-straw-bales-in-autumn-light-34978014/ |
+| urun/silaj | https://www.pexels.com/photo/yellow-corn-in-close-up-shot-10112725/ |
+| urun/misir | https://www.pexels.com/photo/yellow-maize-seeds-on-green-surface-4389688/ |
+| urun/kepek | https://www.pexels.com/photo/1296262/ |
+| urun/yem | https://www.pexels.com/photo/corn-kernel-209389/ |

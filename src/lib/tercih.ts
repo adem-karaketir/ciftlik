@@ -8,7 +8,7 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 import { store } from './storage';
 
-export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string; /** Başlangıç rehberi durumu (Sürüm 3.44): 'adim:N;yapilanlar', 'bitti', 'atlandi' */ rehber?: string; /** Kooperatif paneli rehberi (Sürüm 3.76), aynı biçim */ koopRehber?: string }
+export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string; /** Başlangıç rehberi durumu (Sürüm 3.44): 'adim:N;yapilanlar', 'bitti', 'atlandi' */ rehber?: string; /** Kooperatif paneli rehberi (Sürüm 3.76), aynı biçim */ koopRehber?: string; /** Ana sayfa fiyat kutularının görünümü (Sürüm 4.08) */ fiyatKutu?: string }
 type Anahtar = keyof Tercihler;
 
 const CIHAZ = 'tercih';
