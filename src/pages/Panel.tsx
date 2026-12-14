@@ -1,4 +1,4 @@
-import { TickGorsel } from '../components/TickGorsel';
+import { FiyatKutuSecici, TickGorsel } from '../components/TickGorsel';
 import { tickSinif, useFiyatKutu } from '../lib/fiyatKutu';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PanelDuzeni } from '../components/PanelDuzeni';
@@ -126,7 +126,7 @@ export function Panel() {
   const onceki = veri.sut[isoD(addDays(T, -2))];
   const sutDeg = dun && onceki && onceki.total > 0 ? ((dun.total - onceki.total) / onceki.total) * 100 : null;
   const rakamlar = (
-      <Card title="Güncel rakamlar" icon={Activity} className="rakamlar" right={ky.koop ? <CanliIsaret /> : undefined}>
+      <Card title="Güncel rakamlar" icon={Activity} className="rakamlar" right={<div className="rakam-sag">{ky.koop && <CanliIsaret />}<FiyatKutuSecici /></div>}>
         <div className="ticker">
           {FIYAT_KALEMLERI.map((k) => {
             const o = fiyatOzet(veri.fiyatlar[k.kod], T, k.torbaKg);

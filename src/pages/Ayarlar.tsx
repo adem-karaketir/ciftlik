@@ -2,12 +2,9 @@ import { KooperatifimKart } from '../components/Kooperatifim';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
-import { TickGorsel } from '../components/TickGorsel';
-import { tickSinif, useFiyatKutu } from '../lib/fiyatKutu';
-import { FIYAT_KUTU_AD, FIYAT_KUTU_GORUNUMLER } from '../domain/urunGorsel';
 import { rehberiBaslat } from '../components/Rehber';
 import { BESI_AYAR_EK, PROFIL_EK } from '../data/yaz';
 import { useVeri } from '../data/VeriContext';
@@ -47,7 +44,6 @@ export function Ayarlar() {
   const app = useApp();
   const gebGor = useTercih('gebelikGorunum', 'nokta', ['nokta', 'cizgi', 'donem', 'etiket'] as const);
   const rasGor = useTercih('rasyonGorunum', 'oto', ['oto', 'kutu', 'tablo'] as const);
-  const kutu = useFiyatKutu();
   const { veri, yaz: w } = useVeri();
   const [sp, setSp] = useSearchParams();
   const sahip = veri.isletme.rol === 'sahip';
@@ -109,23 +105,6 @@ export function Ayarlar() {
           ))}
         </div>
         <div className="field" style={{ marginTop: 14 }}>
-          <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><ImageIcon aria-hidden />Fiyat kutuları (ana sayfa)</span>
-          <div className="kutu-secim" role="group" aria-label="Fiyat kutusu görünümü">
-            {FIYAT_KUTU_GORUNUMLER.map((g) => (
-              <button key={g} className="skin" aria-pressed={kutu === g} onClick={() => void tercihYaz('fiyatKutu', g)}>
-                {kutu === g && <span className="ok" style={{ zIndex: 1 }}><Check aria-hidden /></span>}
-                <div className={'tick' + tickSinif(g)} aria-hidden>
-                  <TickGorsel urun="sutyem" gorunum={g} />
-                  <span className="tick-h">Süt yemi</span>
-                  <span className="tick-p num">₺1.250</span>
-                  <span className="tick-c num up">▼ %2,1</span>
-                </div>
-                <b>{FIYAT_KUTU_AD[g][0]}</b><small>{FIYAT_KUTU_AD[g][1]}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="field" style={{ marginTop: 14 }}>
           <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Type aria-hidden />Yazı boyutu</span>
           <Segmented big label="Yazı boyutu" value={app.yazi} onChange={app.setYazi} options={[{ v: 'normal', l: 'Normal' }, { v: 'buyuk', l: 'Büyük' }, { v: 'cokbuyuk', l: 'Çok büyük' }]} />
         </div>
@@ -137,7 +116,7 @@ export function Ayarlar() {
           <span className="lbl">Rasyon (yem sayfası)</span>
           <Segmented label="Rasyon görünümü" value={rasGor} onChange={(v) => void tercihYaz('rasyonGorunum', v)} options={[{ v: 'oto', l: 'Otomatik' }, { v: 'kutu', l: 'Kutular' }, { v: 'tablo', l: 'Tablo' }]} />
         </div>
-        <small className="muted">Tema, fiyat kutuları, yazı boyutu, gebelik çubuğu ve rasyon görünümü size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Seçimleriniz hesabınıza kaydedilir; başka cihazda giriş yapınca da aynı görünür.' : ''}</small>
+        <small className="muted">Tema, yazı boyutu, gebelik çubuğu ve rasyon görünümü size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Seçimleriniz hesabınıza kaydedilir; başka cihazda giriş yapınca da aynı görünür.' : ''}</small>
       </Card>
 
       <Card title="Yardım ve rehber" icon={GraduationCap}>
