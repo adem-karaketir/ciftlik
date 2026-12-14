@@ -5,7 +5,7 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 const gg=async()=>{await p.getByRole('link',{name:'Finans'}).click();await p.getByRole('button',{name:'Gelir-gider'}).click();await p.locator('.gg-ozet').waitFor()};
-const hayvan=async(ad)=>{await p.getByRole('link',{name:'Hayvanlar'}).click();await p.getByText(ad).first().click();await p.getByRole('button',{name:'Çıkış'}).waitFor()};
+const hayvan=async(ad)=>{await p.getByRole('link',{name:'Hayvanlar'}).click();await p.getByText(ad).first().click();await p.getByRole('button',{name:'Sürüden çıkar'}).waitFor()};
 const net=async()=>(await p.locator('.gg-ozet .net b').innerText());
 await t('Gelir-gider görünümü: özet, kategoriler, otomatik süt ve elle işçilik',async()=>{await gg();
   await p.locator('.gg-kat').getByText('İşçilik').waitFor();await p.getByText('Otomatik: Süt teslimatı').first().waitFor();
