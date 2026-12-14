@@ -2044,3 +2044,9 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .koop-gelen .koop-sagim{display:block;font-size:11px;font-weight:500;white-space:nowrap}
 .sut-yok-dug,.sut-yok-etiket{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text-2)}
 .sut-yok-etiket{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+/* Sürüm 4.05: bütün rotaların haritası */
+.konum-harita.rotalar-harita{height:min(48vh,360px)}
+.rotalar-harita-cips{margin:10px 0 6px}
+.rotalar-harita-cips small{opacity:.75;margin-left:4px}
+.rotalar-harita-secili{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0;font-size:14px}
+.rota-durak-isaret.soluk{opacity:.35;box-shadow:none}

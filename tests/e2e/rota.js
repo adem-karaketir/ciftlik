@@ -31,6 +31,18 @@ await t('Deneme: Rotalar sekmesi – 3 rota, istatistikler, bugünkü ilerleme (
   await rotaKart(p,'Karapınar').getByText(/~\d+,\d km planlı/).waitFor();
   if(await rotaKart(p,'Yeşilova yayla').locator('.rota-mini i').count()!==7)throw new Error('7 günlük çubuk yok');
   if(S)await p.screenshot({path:S+'/rota-liste.png',fullPage:true})});
+await t('Deneme: Rotaların haritası – 3 rota kendi renginde, 10 durak; rotaya dokununca öne çıkar, "Rotayı aç" rotayı açar',async()=>{
+  const k=p.locator('.rotalar-harita-kart');await k.locator('.leaflet-container').waitFor();
+  const ch=k.locator('.rotalar-harita-cips .chip');if(await ch.count()!==3)throw new Error('rota çipi '+await ch.count());
+  await k.locator('.rota-durak-isaret').nth(9).waitFor();if(await k.locator('.rota-durak-isaret').count()!==10)throw new Error('durak sayısı');
+  const renkler=new Set(await ch.locator('.konum-nokta').evaluateAll((L)=>L.map((e)=>getComputedStyle(e).backgroundColor)));if(renkler.size!==3)throw new Error('renkler aynı');
+  await k.getByRole('button',{name:/Karapınar/}).click();await k.getByText(/Karapınar • .*3\/4 durak/).waitFor();
+  if(await k.locator('.rota-durak-isaret.soluk').count()!==6)throw new Error('öteki rotalar soluklaşmadı');
+  await k.getByRole('button',{name:/Karapınar/}).click();await k.getByText('Bir rotaya dokunun',{exact:false}).waitFor();
+  if(await k.locator('.rota-durak-isaret.soluk').count())throw new Error('seçim kalkmadı');
+  await k.getByRole('button',{name:/Yeşilova yayla/}).click();await k.getByRole('button',{name:'Rotayı aç →'}).click();
+  await p.getByRole('heading',{name:/Yeşilova yayla/}).waitFor();if(S)await p.screenshot({path:S+'/rota-harita.png'});
+  await p.getByRole('button',{name:'Rotalar'}).first().click();await rotaKart(p,'Karapınar').waitFor()});
 await t('Deneme: toplayıcıya göre süzülür; rotasız üyeler listesi açılır',async()=>{
   await p.getByRole('button',{name:/Cemal Uçar \(1\)/}).click();await p.waitForTimeout(200);
   if(await rotaKart(p,'Yeşilova merkez').count())throw new Error('süzülmedi');await rotaKart(p,'Karapınar').waitFor();

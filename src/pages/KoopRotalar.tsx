@@ -11,7 +11,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, CalendarDays, Check, CircleAlert, MapPin
 import { useApp } from '../state/AppContext';
 import { addDays, fmtD, fmtDs, isoD, nf, today } from '../lib/format';
 import { calisanAdi, type KoopCalisan, type KoopUye } from '../domain/kooperatif';
-import { konumOzet } from '../domain/konum';
+import { KONUM_RENK, konumOzet } from '../domain/konum';
 import { GUN_AD, GUN_KISA } from '../domain/konum';
 import { kaydir, planliKm, rotaDurumu, rotaGecmisi, rotaGunuMu, rotaPlanMetni, SIKLIK_AD, vakitAdi, type Rota, type RotaGirdi, type RotaSefer, type RotaSiklik, type RotaVakit } from '../domain/rota';
 import { ROTA_EK, rotaDuraklar, rotaKaydet, rotaSil, useRotalar, useToplayiciRengi, type UyeYeri } from '../data/koopRota';
@@ -20,12 +20,15 @@ import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
 import type { RotaHaritaDurak } from '../components/RotaHaritasi';
+import type { HaritaRota } from '../components/RotalarHaritasi';
 import { useKoop } from './koopBaglam';
 import { rotaBugunu, VARDIYA_AD } from '../data/koopSagim';
 
 const RotaHaritasi = lazy(() => import('../components/RotaHaritasi'));
+const RotalarHaritasi = lazy(() => import('../components/RotalarHaritasi'));
 const saat = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 const kgM = (n: number) => `${nf(n, Number.isInteger(n) ? 0 : 1)} kg`;
+const DURUM_AD: Record<string, string> = { bitti: 'Bitti', yolda: 'Yolda', baslamadi: 'Başlamadı' };
 
 /** Rota durum rozeti */
 export function RotaRozeti({ r, sefer, ilerleme, t }: { r: Rota; sefer?: RotaSefer; ilerleme: { ugranan: number; toplam: number }; t: string }) {
@@ -97,6 +100,28 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
   const bugunPlan = rotalar.filter((r) => rotaGunuMu(r, t)).length;
   const sefer = (r: Rota) => seferler.find((s) => s.rotaId === r.id && s.tarih === t);
   const uyeAd = new Map(uyeler.map((u) => [u.id, u]));
+  // Sürüm 4.05: bütün rotaların tek haritası – rotanın bugünkü durumu bir kez hesaplanır, kartlar ve harita aynısını kullanır
+  const bugunler = new Map(L.map((r) => [r.id, rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, sefer(r))]));
+  const [haritaSec, setHaritaSec] = useState('');
+  // her rota kendi renginde: toplayıcının ilk rotası toplayıcının rengini alır, aynı toplayıcının öteki rotaları boştaki renkleri
+  const rotaRengi = new Map<string, string>();
+  const kullanilan = new Set<string>();
+  for (const r of rotalar) { const k = renk(r.calisanId); if (r.calisanId && !kullanilan.has(k)) { rotaRengi.set(r.id, k); kullanilan.add(k); } }
+  for (const r of rotalar) if (!rotaRengi.has(r.id)) { const k = KONUM_RENK.find((x) => !kullanilan.has(x)) ?? renk(r.calisanId); rotaRengi.set(r.id, k); kullanilan.add(k); }
+  const haritaRotalar: HaritaRota[] = L.filter((r) => r.aktif).map((r) => {
+    const b = bugunler.get(r.id)!;
+    const d = rotaDurumu(r, b.sefer, b.il, t);
+    return {
+      id: r.id, ad: r.ad, renk: rotaRengi.get(r.id)!,
+      durum: `${DURUM_AD[d] ?? 'Bugün plan dışı'} • ${b.il.ugranan}/${b.il.toplam} durak`,
+      duraklar: r.duraklar.flatMap((id, i) => {
+        const y = yerler.get(id);
+        return y ? [{ id, sira: i + 1, ad: uyeAd.get(id)?.ad ?? 'Üye', lat: y.lat, lng: y.lng, alindi: (b.harita.get(id) ?? 0) > 0, siradaki: id === b.il.siradaki && b.il.ugranan > 0, kg: b.harita.get(id) }] : [];
+      }),
+    };
+  }).filter((r) => r.duraklar.length > 0);
+  const haritasiz = L.filter((r) => r.aktif).reduce((a, r) => a + r.duraklar.filter((u) => !yerler.has(u)).length, 0);
+  const secRota = haritaRotalar.find((x) => x.id === haritaSec);
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>Rotalar</h1><button className="btn primary sm" onClick={() => setYeni(true)}><Plus aria-hidden />Rota ekle</button></div>
@@ -114,10 +139,23 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
           {rotalar.some((r) => !r.calisanId) && <button className="chip" aria-pressed={sec === '-'} onClick={() => setSec('-')}>Toplayıcısız</button>}
         </div>
       )}
+      {haritaRotalar.length > 0 && (
+        <Card title="Harita" icon={MapPin} className="koop-konum rotalar-harita-kart">
+          <Suspense fallback={<div className="konum-harita rotalar-harita yukleniyor" aria-busy="true" />}>
+            <RotalarHaritasi rotalar={haritaRotalar} secili={haritaSec} sec={(id) => setHaritaSec((x) => (x === id ? '' : id))} />
+          </Suspense>
+          <div className="chips sar rotalar-harita-cips" role="group" aria-label="Haritada öne çıkarılacak rota">
+            {haritaRotalar.map((x) => <button key={x.id} className="chip" aria-pressed={haritaSec === x.id} onClick={() => setHaritaSec((s) => (s === x.id ? '' : x.id))}>
+              <span className="konum-nokta" style={{ background: x.renk }} aria-hidden />{x.ad} <small className="num">{x.durum.split(' • ')[1]}</small></button>)}
+          </div>
+          {secRota ? <p className="rotalar-harita-secili"><span><b>{secRota.ad}</b> • {secRota.durum}</span><button className="linkbtn" onClick={() => nav('/kooperatif/rotalar/' + secRota.id)}>Rotayı aç →</button></p>
+            : <small className="muted">Dolu daire: bugün sütü alındı. Bir rotaya dokunun, öne çıksın.{haritasiz ? ` ${haritasiz} üyenin toplama noktası yok, haritada görünmez.` : ''}</small>}
+        </Card>
+      )}
       {!rotalar.length && <EmptyState icon={RotaIkon} title="Henüz rota yok" text="Rota ekleyip toplayıcısını ve uğrayacağı üyeleri sırasıyla seçin. Toplayıcı o gün rotasını sırasıyla görür; siz ilerlemeyi buradan izlersiniz." />}
       <div className="rota-liste">
         {L.map((r) => {
-          const { il, sefer: sf, v } = rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, sefer(r));
+          const { il, sefer: sf, v } = bugunler.get(r.id)!;
           const km = planliKm(r.duraklar.map((u) => yerler.get(u)));
           const gec = rotaGecmisi(r, sut, gunler);
           const enCok = Math.max(1, ...gec.map((g) => g.kg));
