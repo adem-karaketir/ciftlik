@@ -206,6 +206,40 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 3.75:** Kooperatif paneli (yeni Bölüm 43): kooperatif e-postasıyla girişte doğrudan panel; Özet, günlük Süt alımı çizelgesi, Üyeler (Excel'den yapıştırma, davet kodu); Yönetim \> Kooperatifler. Yeni dosya 20261231000001_kooperatif.sql.
 
+- **Sürüm 3.76–3.77 (12 Aralık 2026'da canlıya alındı):** Kooperatif paneline başlangıç rehberi ve ? yardımı; Aylık hesap (fiyat, üye başı tutar, Excel, yazdır); çiftçinin davet koduyla bağlanması ve kooperatif sütünü karneye aktarması; Raporlar'a İnek başı süt ve Buzağı kayıpları; Hayvanlar'da sıralama. Yeni dosya 20261231000002_kooperatif_2.sql.
+
+- **Sürüm 3.78 (12 Aralık 2026'da canlıya alındı):** Yeni Bölüm 43.5 – çiftlik–kooperatif entegrasyon kuralları: işletme sahibinin paylaştığı Sürüm 4.2 belgesindeki kooperatif fikirleri bizim kararlarla birleştirildi (giriş e-postayla kalır; bağlı modda satılan sütü kooperatif girer; birim kg; sessiz silme yok, iptal + itiraz). Kayıt sahipliği tablosu, bağlanma, kurulum soruları, bağlı süt modu, karne, ilaçlı süt uyarısı, tarihli fiyat, yem teslim onayı, hakediş, kooperatif çalışanları ve saha, bildirim/KVKK ve 6 adımlı uygulama sırası. Temel kararlar ve başarı tanımı kooperatifi kapsayacak şekilde düzeltildi.
+
+- **Sürüm 3.79 (12 Aralık 2026'da canlıya alındı):** Kooperatif süt kaydı geçmişi: düzeltilen kaydın yanında ↺ simgesi, dokununca kim/ne zaman/gerekçe; bağlı üyede düzeltme gerekçesi zorunlu; çiftçide görülmemiş düzeltmeye turuncu nokta ve uyarı; çiftçinin itirazı, kooperatifin "Kayıt doğru" / "Kaydı düzelt" cevabı; Excel'de düzeltilen gün sütunu. Yeni dosya 20261231000003_kooperatif_3.sql.
+
+- **Sürüm 3.80:** Ayrı dalda hazırlanan 3.76–3.79 (kooperatif rehberi, aylık hesap, çiftçinin bağlanması, karneye aktarma, kayıt geçmişi, gerekçe ve itiraz) canlıya alındı; 31. ve 32. veritabanı dosyaları aynı gün canlıda çalıştırıldı. Yeni: küpe no alanında TR sabit ve numara denetimi (3.81'de il kodu + küpedeki numara olarak düzeltildi; ithal, eski ve geçici numarada serbest yazım); fotoğrafa dokununca tam ekran; Yönetim \> Kooperatifler'de yöneticiye hazır davet mesajı (WhatsApp / Kopyala / Paylaş); kaydette hata olunca form hatalı alana kayar.
+
+- **Sürüm 3.81:** Küpe no alanı küpenin üzerindeki gibi oldu: TR + il kodu (2 rakam) + küpede yazan numara; baştaki sıfırları uygulama ekler (TR 50 / 773273 → TR50 0000773273). 3.80'deki "12 rakam yazın" kuralı kaldırıldı (küpede 12 rakam basılı değil). Fotoğraftan okumanın gerçek küpelerle iyileştirilmesi sıradaki işlere eklendi.
+
+- **Sürüm 3.82:** Küpeyi fotoğrafla okuma iyileştirildi: fotoğrafta sarı küpe bulunup kırpılıyor, satırlar ayrılıyor (barkod atlanıyor), eğiklik düzeltiliyor, dar rakamlar yatayda genişletilerek okunuyor; işletme sahibinin gönderdiği gerçek küpe fotoğrafı artık doğru okunuyor (TR50 0000773273). İl kodu okunamazsa numara yazılır, il kodu için uyarı çıkar.
+
+- **Sürüm 3.83:** Hayvan sayfasındaki fotoğraf artık kırpılmadan bütün görünüyor (kenarları fotoğrafın bulanık kopyasıyla dolduruluyor), telefonda daha yüksek; fotoğraf değiştir/kaldır düğmeleri küçük yuvarlak simgeler oldu, fotoğrafı kapatmıyor.
+
+- **Sürüm 3.84:** Hayvanı düzenlerken de e-Devlet'ten sorgu yapılabiliyor (yanlış küpe düzeltilince bilgiler yeniden gelir; aynı aşı iki kez yazılmaz). İşletme sahibi yanlış veya iki kez girilmiş hayvanı düzenleme formunun altından, iki adımlı onayla kalıcı silebiliyor (annesi olduğu hayvan varsa silinemez).
+
+- **Sürüm 3.85:** "Hayvanı sil" düğmesi Çıkış ekranına da eklendi; sahip olmayan yöneticiye de görünür ve yalnız sahibin silebileceğini söyler.
+
+- **Sürüm 3.86:** "Kalıcı olarak sil" yalnız hayvan sayfasının en altında (arşive almak gerekmez); silmeden önce kutuya SİL yazılır; işletme sahibi ve yönetici silebilir (veritabanı dosyası 33).
+
+- **Sürüm 3.87:** Belge tutarlılık kontrolünden geçirildi: abonelik dosyasının (25.) çalıştırıldığı, küpe biçiminin (TR + il kodu + numara) Bölüm 7.1'e işlenmesi, "Sil = Çıkış" ile kalıcı silmenin Bölüm 7.6 ve genel kurallarda ayrılması, düzenlemede e-Devlet sorgusu, yapılmış "örnek verileri temizle" işinin işaretlenmesi ve Bölüm 41.1 Hayvanlar satırının güncellenmesi.
+
+- **Sürüm 3.88:** Kooperatifle 1. ve 2. adım: çiftlik sütü için tek kooperatife bağlanır; kooperatifin girdiği süt karneye kendiliğinden yazılır ve düzeltmede kendiliğinden düzelir ("Kooperatif ölçümü", silinemez; Ayarlar'da anahtar); ilaç beklemesindeki inek için kooperatife "ayrı tutulan süt var" bildirimi (veritabanı dosyası 34).
+
+- **Sürüm 3.89:** Kooperatif sütü karneye yazılmıyordu: "bugün" artık Türkiye saatine göre (gece yarısından sonra girilen süt atlanıyordu); çiftçi süt fiyatı girince fiyatsız günler kendiliğinden yazılır; fiyat yoksa uyarı (veritabanı dosyası 35).
+
+- **Sürüm 3.90:** Kooperatif yem fiyat listesi (Özet'te ekle/değiştir); bağlı çiftçinin ana panelinde "Canlı" olarak görünür ve kooperatif değiştirince anında güncellenir; yem türü torba fiyatı çiftçinin fiyat listesine yazılır; çiftlik ve kooperatif ekranları başka kullanıcının kayıtlarıyla kendiliğinden yenilenir (veritabanı dosyası 36).
+
+- **Sürüm 3.91:** Kooperatif çalışanları: yönetici Çalışanlar sekmesinden süt toplayıcı ve yönetici hesabı açar (kullanıcı adı + geçici şifre), üyeleri köy köy toplayıcılara atar, toplayıcının ekranını önizler, pasifleştirir veya kaldırır; süt toplayıcı yalnız kendi üyelerini görür, son 3 günün sütünü girer, kaydettiğini değiştiremez, fiyat ve tutarları göremez (veritabanı dosyası 37).
+
+- **Sürüm 3.92:** Belge tutarlılık kontrolünden geçirildi ve tüm sistem değerlendirmesi yazıldı (docs/oneriler; Bölüm 41.3 madde 8d): Bölüm 41.1'e Kooperatif paneli satırı eklendi, Yönetim paneli "Çalışıyor" yapıldı, deneme modunun canlı sitede olmadığı işlendi (19.2); uygulamada henüz olmayan internetsiz açılış, "Yeni sürüm hazır" bildirimi ve hata kaydı için Bölüm 3.3, 23.10, 32 ve 39.3'e durum notu; agrovia.com'un işletmeye ait olmadığı (destek e-postası çalışmıyor) Bölüm 39.2 ve 41.3'e; kooperatif çalışan hesapları Bölüm 2.2 ve 43.1'e; Bölüm 32'ye kooperatif satırı; Bölüm 43.4 ve 43.5.1'deki eskimiş bilgiler 3.79, 3.88, 3.90 ve 3.91'e göre düzeltildi; Bölüm 41.3'te 6b maddesi sırasına alındı.
+
+- **Sürüm 3.93:** Örnek modu: gerçek sitede de "Örnek verilerle incele" ve "Kooperatif panelini incele (örnek)"; o sekme sunucuya bağlanmadan örnek verilerle açılır, üstte "Örnek modu" şeridi ve Örnekten çık düğmesi (Bölüm 19.2). Uygulama dosyalarına bir yıllık önbellek başlığı (Bölüm 23.10 A). Tanıtım sitesindeki internetsiz açılış cümleleri gerçeğe uygun düzeltildi (Bölüm 42.6).
+
 - **Sürüm 3.94:** Kooperatifin parası: Depo sekmesi (stok, fabrikadan alış, sayım, fire, düzeltme, kritik seviye, kaç gün yeter), üyelere yem satışı (cariye / peşin, depodan / araçla), Finans › Cari hesaplar (üye bakiyesi, ekstre, ödeme, tahsilat, avans, kesinti, devreden bakiye) ve Ödeme listesi ("Ödendi işaretle"); kayıt silinmez, gerekçeyle iptal edilir. Çiftlik sahibi izin verirse kooperatif süt tankı doluluğunu görür (Özet kartı, süt alımında gösterge). Yeni veritabanı dosyası 38 (Bölüm 43.5.8, 43.5.9, 43.5.12, 41.2).
 
 - **Sürüm 3.95:** Kooperatife bağlı çiftlikte süt ve yem fiyatını kooperatif belirler: kooperatifin süt ay fiyatı ve sattığı yemlerin torba fiyatı çiftçinin fiyat listesine kendiliğinden yazılır; bu kalemler "Kooperatif" rozetiyle borsa gibi (▲▼, canlı) gösterilir, çiftçi değiştiremez (veritabanı da reddeder); yem alımında liste güncelleme kapalı; bağlı olmayan çiftlik eskisi gibi kendisi girer. Kooperatif tarafında finansın yalnız yöneticide olduğu denetlendi. 39. veritabanı dosyası.
@@ -293,40 +327,6 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.36:** Besi: hedef ağırlık, her hayvanın hedefe kalan günü, toplu tartımda grup seçimi (dana, tosun, 30+ gün) ve yazarken günlük artış (57. dosya; Bölüm 16).
 
 - **Sürüm 4.37:** Telefona bildirim: Ayarlar'dan açılır; her sabah 07:30'da yeni veya acil hatırlatmalar telefona gelir; gizli anahtar Supabase içinde üretildi (58. dosya, Edge Function "bildirim"; Bölüm 18).
-
-- **Sürüm 3.93:** Örnek modu: gerçek sitede de "Örnek verilerle incele" ve "Kooperatif panelini incele (örnek)"; o sekme sunucuya bağlanmadan örnek verilerle açılır, üstte "Örnek modu" şeridi ve Örnekten çık düğmesi (Bölüm 19.2). Uygulama dosyalarına bir yıllık önbellek başlığı (Bölüm 23.10 A). Tanıtım sitesindeki internetsiz açılış cümleleri gerçeğe uygun düzeltildi (Bölüm 42.6).
-
-- **Sürüm 3.92:** Belge tutarlılık kontrolünden geçirildi ve tüm sistem değerlendirmesi yazıldı (docs/oneriler; Bölüm 41.3 madde 8d): Bölüm 41.1'e Kooperatif paneli satırı eklendi, Yönetim paneli "Çalışıyor" yapıldı, deneme modunun canlı sitede olmadığı işlendi (19.2); uygulamada henüz olmayan internetsiz açılış, "Yeni sürüm hazır" bildirimi ve hata kaydı için Bölüm 3.3, 23.10, 32 ve 39.3'e durum notu; agrovia.com'un işletmeye ait olmadığı (destek e-postası çalışmıyor) Bölüm 39.2 ve 41.3'e; kooperatif çalışan hesapları Bölüm 2.2 ve 43.1'e; Bölüm 32'ye kooperatif satırı; Bölüm 43.4 ve 43.5.1'deki eskimiş bilgiler 3.79, 3.88, 3.90 ve 3.91'e göre düzeltildi; Bölüm 41.3'te 6b maddesi sırasına alındı.
-
-- **Sürüm 3.91:** Kooperatif çalışanları: yönetici Çalışanlar sekmesinden süt toplayıcı ve yönetici hesabı açar (kullanıcı adı + geçici şifre), üyeleri köy köy toplayıcılara atar, toplayıcının ekranını önizler, pasifleştirir veya kaldırır; süt toplayıcı yalnız kendi üyelerini görür, son 3 günün sütünü girer, kaydettiğini değiştiremez, fiyat ve tutarları göremez (veritabanı dosyası 37).
-
-- **Sürüm 3.90:** Kooperatif yem fiyat listesi (Özet'te ekle/değiştir); bağlı çiftçinin ana panelinde "Canlı" olarak görünür ve kooperatif değiştirince anında güncellenir; yem türü torba fiyatı çiftçinin fiyat listesine yazılır; çiftlik ve kooperatif ekranları başka kullanıcının kayıtlarıyla kendiliğinden yenilenir (veritabanı dosyası 36).
-
-- **Sürüm 3.89:** Kooperatif sütü karneye yazılmıyordu: "bugün" artık Türkiye saatine göre (gece yarısından sonra girilen süt atlanıyordu); çiftçi süt fiyatı girince fiyatsız günler kendiliğinden yazılır; fiyat yoksa uyarı (veritabanı dosyası 35).
-
-- **Sürüm 3.88:** Kooperatifle 1. ve 2. adım: çiftlik sütü için tek kooperatife bağlanır; kooperatifin girdiği süt karneye kendiliğinden yazılır ve düzeltmede kendiliğinden düzelir ("Kooperatif ölçümü", silinemez; Ayarlar'da anahtar); ilaç beklemesindeki inek için kooperatife "ayrı tutulan süt var" bildirimi (veritabanı dosyası 34).
-
-- **Sürüm 3.87:** Belge tutarlılık kontrolünden geçirildi: abonelik dosyasının (25.) çalıştırıldığı, küpe biçiminin (TR + il kodu + numara) Bölüm 7.1'e işlenmesi, "Sil = Çıkış" ile kalıcı silmenin Bölüm 7.6 ve genel kurallarda ayrılması, düzenlemede e-Devlet sorgusu, yapılmış "örnek verileri temizle" işinin işaretlenmesi ve Bölüm 41.1 Hayvanlar satırının güncellenmesi.
-
-- **Sürüm 3.86:** "Kalıcı olarak sil" yalnız hayvan sayfasının en altında (arşive almak gerekmez); silmeden önce kutuya SİL yazılır; işletme sahibi ve yönetici silebilir (veritabanı dosyası 33).
-
-- **Sürüm 3.85:** "Hayvanı sil" düğmesi Çıkış ekranına da eklendi; sahip olmayan yöneticiye de görünür ve yalnız sahibin silebileceğini söyler.
-
-- **Sürüm 3.84:** Hayvanı düzenlerken de e-Devlet'ten sorgu yapılabiliyor (yanlış küpe düzeltilince bilgiler yeniden gelir; aynı aşı iki kez yazılmaz). İşletme sahibi yanlış veya iki kez girilmiş hayvanı düzenleme formunun altından, iki adımlı onayla kalıcı silebiliyor (annesi olduğu hayvan varsa silinemez).
-
-- **Sürüm 3.83:** Hayvan sayfasındaki fotoğraf artık kırpılmadan bütün görünüyor (kenarları fotoğrafın bulanık kopyasıyla dolduruluyor), telefonda daha yüksek; fotoğraf değiştir/kaldır düğmeleri küçük yuvarlak simgeler oldu, fotoğrafı kapatmıyor.
-
-- **Sürüm 3.82:** Küpeyi fotoğrafla okuma iyileştirildi: fotoğrafta sarı küpe bulunup kırpılıyor, satırlar ayrılıyor (barkod atlanıyor), eğiklik düzeltiliyor, dar rakamlar yatayda genişletilerek okunuyor; işletme sahibinin gönderdiği gerçek küpe fotoğrafı artık doğru okunuyor (TR50 0000773273). İl kodu okunamazsa numara yazılır, il kodu için uyarı çıkar.
-
-- **Sürüm 3.81:** Küpe no alanı küpenin üzerindeki gibi oldu: TR + il kodu (2 rakam) + küpede yazan numara; baştaki sıfırları uygulama ekler (TR 50 / 773273 → TR50 0000773273). 3.80'deki "12 rakam yazın" kuralı kaldırıldı (küpede 12 rakam basılı değil). Fotoğraftan okumanın gerçek küpelerle iyileştirilmesi sıradaki işlere eklendi.
-
-- **Sürüm 3.80:** Ayrı dalda hazırlanan 3.76–3.79 (kooperatif rehberi, aylık hesap, çiftçinin bağlanması, karneye aktarma, kayıt geçmişi, gerekçe ve itiraz) canlıya alındı; 31. ve 32. veritabanı dosyaları aynı gün canlıda çalıştırıldı. Yeni: küpe no alanında TR sabit ve numara denetimi (3.81'de il kodu + küpedeki numara olarak düzeltildi; ithal, eski ve geçici numarada serbest yazım); fotoğrafa dokununca tam ekran; Yönetim \> Kooperatifler'de yöneticiye hazır davet mesajı (WhatsApp / Kopyala / Paylaş); kaydette hata olunca form hatalı alana kayar.
-
-- **Sürüm 3.79 (12 Aralık 2026'da canlıya alındı):** Kooperatif süt kaydı geçmişi: düzeltilen kaydın yanında ↺ simgesi, dokununca kim/ne zaman/gerekçe; bağlı üyede düzeltme gerekçesi zorunlu; çiftçide görülmemiş düzeltmeye turuncu nokta ve uyarı; çiftçinin itirazı, kooperatifin "Kayıt doğru" / "Kaydı düzelt" cevabı; Excel'de düzeltilen gün sütunu. Yeni dosya 20261231000003_kooperatif_3.sql.
-
-- **Sürüm 3.78 (12 Aralık 2026'da canlıya alındı):** Yeni Bölüm 43.5 – çiftlik–kooperatif entegrasyon kuralları: işletme sahibinin paylaştığı Sürüm 4.2 belgesindeki kooperatif fikirleri bizim kararlarla birleştirildi (giriş e-postayla kalır; bağlı modda satılan sütü kooperatif girer; birim kg; sessiz silme yok, iptal + itiraz). Kayıt sahipliği tablosu, bağlanma, kurulum soruları, bağlı süt modu, karne, ilaçlı süt uyarısı, tarihli fiyat, yem teslim onayı, hakediş, kooperatif çalışanları ve saha, bildirim/KVKK ve 6 adımlı uygulama sırası. Temel kararlar ve başarı tanımı kooperatifi kapsayacak şekilde düzeltildi.
-
-- **Sürüm 3.76–3.77 (12 Aralık 2026'da canlıya alındı):** Kooperatif paneline başlangıç rehberi ve ? yardımı; Aylık hesap (fiyat, üye başı tutar, Excel, yazdır); çiftçinin davet koduyla bağlanması ve kooperatif sütünü karneye aktarması; Raporlar'a İnek başı süt ve Buzağı kayıpları; Hayvanlar'da sıralama. Yeni dosya 20261231000002_kooperatif_2.sql.
 
 **Sürüm 2'de gelenler:**
 
@@ -3609,7 +3609,7 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **8d.** **Tüm sistem değerlendirmesi ve yol haritası (öneri, 13 Aralık 2026):** docs/oneriler/Agrovia_Sistem_Degerlendirmesi_ve_Yol_Haritasi.md – çiftçi, kooperatif, çalışanlar, iş tarafı, güvenlik ve KVKK, aşamalı plan ve işletme sahibinden beklenen kararlar. Öneri belgesidir; kesinleşen kararlar bu belgeye işlenir. Aynı gece yapılan denetimde bulunan açık işler: (a) kayıtta e-posta onayı zorunlu; Supabase'in hazır e-posta servisi yalnız proje ekibindeki adreslere ve saatte birkaç e-posta gönderdiği için kendi e-posta servisinin (SMTP) bağlı olduğu Supabase panelinden doğrulanmalı, değilse dışarıdan kayıt olan kişi onay e-postası alamaz; (b) destek e-postası (madde 1); (c) "Örnek verilerle incele" canlı sitede yok, tanıtım sitesinin SSS sayfası ise bundan söz ediyor (Bölüm 19.2); (d) internetsiz açılış ve "Yeni sürüm hazır" bildirimi yok, service worker yapılmadı; tanıtım sitesi SSS'si "çekmeyen yerde de açılır" diyor (Bölüm 3.3, 23.10, 39.3); (e) uygulama dosyaları (/assets) için uzun süreli önbellek başlığı yok, her açılışta yeniden doğrulanıyor; (f) hata ayrıntısı sunucuya kaydedilmiyor (Bölüm 23.10 C). Önerilen sıra: küçük işler (a, b, c, e) → internetsiz çalışma, hata kaydı ve otomatik testler → saha (vardiya, durak, antibiyotik testi, konum ve harita) → kooperatifin parası (yem satışı, cari, hakediş) → telefona bildirim ve mobil uygulama. Sürüm 3.93'te (c) örnek modu ve (e) önbellek başlığı yapıldı; (d)'deki tanıtım sitesi metinleri gerçeğe uygun düzeltildi (internetsiz açılışın kendisi hâlâ sırada). Sürüm 3.94'te işletme sahibinin isteğiyle kooperatifin parasından depo, yem satışı, cari ve ödeme listesi öne alındı (hakediş pusulası sırada).
 
-- **8e.** **Dış güvenlik/pazar raporundan kalanlar (Sürüm 4.12'de incelendi):** süt kalitesi alanları (yağ, protein, somatik hücre) ve kaliteye göre prim/kesinti; telefona bildirim (web push; Sürüm 4.37'de yapıldı); otomatik test çalıştırma (GitHub Actions ile her gönderimde birim ve SQL testleri); sızdırılmış şifre koruması (Supabase panel ayarı; yalnız Pro pakette, ücretli pakete geçilince işletme sahibi açar); zamanlanmış işler için pg_cron kurulu değil (Sürüm 4.37'de bildirim için kuruldu). Fiyatlandırma ve ödeme işletme sahibinin kararını bekliyor.
+- **8e.** **Dış güvenlik/pazar raporundan kalanlar (Sürüm 4.12'de incelendi):** süt kalitesi alanları (yağ, protein, somatik hücre) ve kaliteye göre prim/kesinti (Sürüm 4.17'de yapıldı); telefona bildirim (web push; Sürüm 4.37'de yapıldı); otomatik test çalıştırma (GitHub Actions ile her gönderimde birim ve SQL testleri; Sürüm 4.34'te birim testleri, tür denetimi, eslint ve derleme için yapıldı, SQL testleri henüz CI'da değil); sızdırılmış şifre koruması (Supabase panel ayarı; yalnız Pro pakette, ücretli pakete geçilince işletme sahibi açar); zamanlanmış işler için pg_cron kurulu değil (Sürüm 4.37'de bildirim için kuruldu). Fiyatlandırma ve ödeme işletme sahibinin kararını bekliyor.
 
 - **8f.** **İkinci rapordan kalan güvenlik işleri (Sürüm 4.14'te incelendi):** React Router 7'ye geçiş (kalan kütüphane uyarıları); içerik güvenlik politikası (CSP) başlığı (Sürüm 4.34'te yapıldı); kayıt güncellemesi yetki yüzünden 0 satıra uyduğunda her ekranda açık uyarı (şimdilik hayvan silmede var).
 
