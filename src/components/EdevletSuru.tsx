@@ -4,7 +4,7 @@
  * belgeyi (PDF) indirip buraya yükler ya da tabloyu kopyalayıp yapıştırır. "Nasıl yaparım?" adımları ekranda durur.
  */
 import { useMemo, useState } from 'react';
-import { CircleAlert, ClipboardPaste, ExternalLink, FileUp, HelpCircle, Landmark } from 'lucide-react';
+import { CircleAlert, ClipboardPaste, ExternalLink, FileUp, HelpCircle, Landmark, Share2 } from 'lucide-react';
 import { BottomSheet } from './BottomSheet';
 import { Note } from './ui';
 import { EDEVLET_LISTE_URL, edevletListeOku, listeAnahtar, type ListeHayvan } from '../domain/edevletListe';
@@ -14,6 +14,11 @@ import { useVeri } from '../data/VeriContext';
 import { useApp } from '../state/AppContext';
 
 export function EdevletSuru({ kapat }: { kapat: () => void }) {
+  return <BottomSheet open title="e-Devlet'ten sürü yükle" onClose={kapat}><EdevletSuruIcerik bitti={kapat} /></BottomSheet>;
+}
+
+/** Sürüm 4.22: aynı içerik "Hayvan ekle › Toplu kayıt" sekmesinde de kullanılır. */
+export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const [metin, setMetin] = useState('');
@@ -55,6 +60,14 @@ export function EdevletSuru({ kapat }: { kapat: () => void }) {
     finally { setOkunuyor(false); }
   };
 
+  // Bağlantı başka tarayıcıda/telefonda açılmak istenirse paylaşılır ya da kopyalanır
+  const paylas = async () => {
+    try {
+      if (navigator.share) { await navigator.share({ title: 'e-Devlet hayvan listesi', url: EDEVLET_LISTE_URL }); return; }
+      await navigator.clipboard.writeText(EDEVLET_LISTE_URL); toast('Bağlantı kopyalandı');
+    } catch { /* kullanıcı vazgeçti */ }
+  };
+
   const degis = (k: string) => setSecim((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
   const ekle = async () => {
@@ -66,25 +79,30 @@ export function EdevletSuru({ kapat }: { kapat: () => void }) {
     setKaydediliyor(false);
     if (r.hata) { setHata('Kaydedilemedi: ' + r.hata); return; }
     toast(`${r.eklenen} hayvan sürüye eklendi`);
-    kapat();
+    bitti();
   };
 
   const yeniSay = liste?.filter((h) => !kayitli.has(listeAnahtar(h.kupe))).length ?? 0;
   const eksikSay = liste?.filter((h) => !kayitli.has(listeAnahtar(h.kupe)) && eksik(h)).length ?? 0;
 
   return (
-    <BottomSheet open title="e-Devlet'ten sürü yükle" onClose={kapat}>
+    <>
       <div className="edevlet-kutu" role="group" aria-label="e-Devlet'ten sürü yükle">
         <div className="edevlet-bas"><Landmark aria-hidden /><b>Bütün hayvanlarınızı tek seferde ekleyin</b>
           <button type="button" className="btn ghost sm" aria-expanded={nasil} onClick={() => setNasil(!nasil)}><HelpCircle aria-hidden />Nasıl yaparım?</button></div>
         {nasil && <ol className="edevlet-adim" aria-label="Nasıl yaparım">
-          <li>Aşağıdaki <b>e-Devlet'te aç</b> düğmesine basın ve e-Devlet'e kendi şifrenizle girin.</li>
-          <li>"Üzerime Kayıtlı Büyükbaş Hayvan Listeleri" sayfasında işletmenizi seçip <b>Sorgula</b> deyin.</li>
-          <li><b>Yol 1:</b> Sayfanın altındaki <b>Belge oluştur / İndir</b> ile PDF'i telefonunuza indirin, buraya dönüp <b>Belgeyi seç</b>'e basın.</li>
-          <li><b>Yol 2:</b> Listede parmağınızı basılı tutup <b>Tümünü seç</b>, sonra <b>Kopyala</b> deyin; buraya dönüp <b>Yapıştır</b>'a basın.</li>
+          <li>Aşağıdaki <b>e-Devlet'te aç</b> düğmesine basın; "Üzerime Kayıtlı Büyükbaş Hayvan Listelerini Sorgulama" sayfası tarayıcıda açılır.</li>
+          <li><b>Kimliğimi Şimdi Doğrula</b>'ya basıp e-Devlet şifrenizle (ya da internet bankacılığı, mobil imza ile) giriş yapın.</li>
+          <li>"Üzerinize Kayıtlı Büyükbaş Hayvanlar" listesi açılınca sağ üstteki <b>Yazdır</b> düğmesine basın.</li>
+          <li>Yazdırma ekranında <b>PDF olarak kaydet</b>'i seçin. iPhone'da: üstteki <b>Paylaş</b> simgesi › <b>Dosyalara Kaydet</b>. Android'de: yazıcı yerine <b>PDF olarak kaydet</b> › indir simgesi.</li>
+          <li>Agrovia'ya dönüp <b>Belgeyi seç (PDF)</b>'e basın ve kaydettiğiniz belgeyi seçin.</li>
           <li>Çıkan listeyi kontrol edin, eklemek istemediklerinizin işaretini kaldırıp <b>Ekle</b>'ye basın.</li>
+          <li className="muted">Başka yol: listede parmağınızı basılı tutup <b>Tümünü seç</b> › <b>Kopyala</b> deyin, buraya dönüp <b>Yapıştır</b>'a basın.</li>
         </ol>}
-        <button type="button" className="btn block" onClick={() => window.open(EDEVLET_LISTE_URL, '_blank', 'noopener')}><ExternalLink aria-hidden />e-Devlet'te aç</button>
+        <div className="row" style={{ gap: 8 }}>
+          <button type="button" className="btn" style={{ flex: 2 }} onClick={() => window.open(EDEVLET_LISTE_URL, '_blank', 'noopener')}><ExternalLink aria-hidden />e-Devlet'te aç</button>
+          <button type="button" className="btn" style={{ flex: 1 }} onClick={paylas}><Share2 aria-hidden />Paylaş</button>
+        </div>
         <div className="row" style={{ gap: 8 }}>
           <label className="btn primary" style={{ flex: 1 }}><FileUp aria-hidden />{okunuyor ? 'Okunuyor…' : 'Belgeyi seç (PDF)'}
             <input type="file" accept="application/pdf,.pdf" hidden aria-label="e-Devlet belgesi (PDF)" disabled={okunuyor}
@@ -112,6 +130,6 @@ export function EdevletSuru({ kapat }: { kapat: () => void }) {
         <button type="button" className="btn primary block" disabled={!secim.size || kaydediliyor} onClick={ekle}>
           {kaydediliyor ? 'Ekleniyor…' : `${secim.size} hayvanı ekle`}</button>
       </div>}
-    </BottomSheet>
+    </>
   );
 }

@@ -20,13 +20,32 @@ const TARIH_RE = /\d{1,2}[./-]\d{1,2}[./-]\d{4}/g;
 const TARIH_VAR = /\d{1,2}[./-]\d{1,2}[./-]\d{4}/;
 const kucuk = (s: string) => s.toLocaleLowerCase('tr-TR');
 
-function kupeler(s: string): { kupe: string; i: number; son: number }[] {
+function kupeAra(s: string, haric?: Set<string>): { kupe: string; i: number; son: number }[] {
   const L: { kupe: string; i: number; son: number }[] = [];
   for (const m of s.matchAll(KUPE_RE)) {
     const k = kupeBirlestir(m[1], m[2]);
-    if (kupeTam(k)) L.push({ kupe: k, i: m.index!, son: m.index! + m[0].length });
+    if (kupeTam(k) && !haric?.has(k)) L.push({ kupe: k, i: m.index!, son: m.index! + m[0].length });
   }
   return L;
+}
+
+/**
+ * Sürüm 4.22: e-Devlet tablosunun ilk sütunu "İşletme No"dur (TR500000020230 gibi) ve küpe numarasıyla aynı biçimdedir.
+ * Her satırın başında tekrar eden bu numara hayvan sanılmasın diye ayıklanır.
+ */
+function isletmeNolari(satirlar: string[], tum: string): Set<string> {
+  const S = new Set<string>();
+  const ilk = new Map<string, number>();
+  for (const s of satirlar) { const K = kupeAra(s); if (K.length >= 2) ilk.set(K[0].kupe, (ilk.get(K[0].kupe) ?? 0) + 1); }
+  for (const [k, n] of ilk) if (n >= 2 && n >= satirlar.length * 0.6) S.add(k);
+  if (!S.size && /[iİı]şletme|isletme/i.test(tum)) {
+    // Hücreler alt alta geldiyse: neredeyse her hayvanda bir kez geçen numara işletme numarasıdır
+    const say = new Map<string, number>();
+    for (const k of kupeAra(tum)) say.set(k.kupe, (say.get(k.kupe) ?? 0) + 1);
+    const hayvan = (kucuk(tum).match(/(^|[^\p{L}])(d[iı][sş][iı]|erkek)(?=[^\p{L}]|$)/gu) ?? []).length;
+    for (const [k, n] of say) if (hayvan > 0 && n >= 2 && n >= hayvan * 0.8) S.add(k);
+  }
+  return S;
 }
 
 const cinsBul = (s: string): 'D' | 'E' | undefined => {
@@ -52,6 +71,8 @@ const bilgiVar = (s: string) => TARIH_VAR.test(s) || !!cinsBul(s);
 /** Yapıştırılan metni veya PDF'ten çıkan yazıyı okur; aynı küpe bir kez alınır. */
 export function edevletListeOku(metin: string): ListeHayvan[] {
   const t = metin.replace(/\r\n?/g, '\n').replace(/ /g, ' ');
+  const isl = isletmeNolari(t.split('\n').filter((s) => kupeAra(s).length), t);
+  const kupeler = (s: string) => kupeAra(s, isl);
   const satirlar = t.split('\n').filter((s) => kupeler(s).length);
   // Tablo satır satır geldiyse (her satırda küpe ile birlikte tarih/cinsiyet var) satır satır okunur;
   // telefonda hücreler alt alta geldiyse metin küpe yerlerinden bölünür.

@@ -36,3 +36,25 @@ describe('Sürüm 4.16: e-Devlet hayvan listesi okuma', () => {
     expect(L.map((h) => h.cins)).toEqual(['D', 'D']);
   });
 });
+
+describe('Sürüm 4.22: e-Devlet tablosundaki İşletme No sütunu', () => {
+  it('her satır başındaki işletme numarası hayvan sanılmaz (yazdır > PDF)', () => {
+    const t = [
+      'İşletme No\tKüpe No\tTür\tIrk\tCinsiyet\tDoğum Tarihi',
+      'TR500000020230\tTR500000589416\tSığır\tSimental Melezi\tDişi\t06.03.2018',
+      'TR500000020230\tTR500000773272\tSığır\tSimental\tErkek\t09.01.2026',
+      'TR500000020230\tTR500000436220\tSığır\tSimental\tDişi\t18.02.2015',
+    ].join('\n');
+    const L = edevletListeOku(t);
+    expect(L.map((h) => h.kupe)).toEqual(['TR500000589416', 'TR500000773272', 'TR500000436220']);
+    expect(L.every((h) => !h.anneKupe)).toBe(true);
+    expect(L.map((h) => h.cins)).toEqual(['D', 'E', 'D']);
+  });
+  it('hücreler alt alta geldiğinde de işletme numarası ayıklanır', () => {
+    const t = 'İşletme No\nKüpe No\nTR500000020230\nTR500000589416\nSığır\nSimental\nDişi\n06.03.2018\nTR500000020230\nTR500000773272\nSığır\nSimental\nErkek\n09.01.2026';
+    const L = edevletListeOku(t);
+    expect(L.map((h) => h.kupe)).toEqual(['TR500000589416', 'TR500000773272']);
+    expect(L[0]).toMatchObject({ cins: 'D' });
+    expect(L[1]).toMatchObject({ cins: 'E' });
+  });
+});

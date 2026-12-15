@@ -13,7 +13,7 @@ await go('/hayvanlar');
 const mevcut=(await p.locator('.arow .kupe').allTextContents()).map(x=>x.trim()).find(x=>/^TR/.test(x));
 await t('Düğme açılır, Nasıl yaparım adımları ve e-Devlet bağlantısı görünür',async()=>{
   await p.getByRole('button',{name:"e-Devlet'ten yükle"}).click();await d.getByRole('list',{name:'Nasıl yaparım'}).waitFor();
-  await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByText('Belgeyi seç (PDF)').waitFor();
+  await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByLabel('e-Devlet belgesi (PDF)').waitFor({state:'attached'});
   await d.getByRole('button',{name:'Nasıl yaparım?'}).click();if(await d.getByRole('list',{name:'Nasıl yaparım'}).count())throw new Error('kapanmadı');
   await d.getByRole('button',{name:'Nasıl yaparım?'}).click();await d.getByRole('list',{name:'Nasıl yaparım'}).waitFor();
   if(S)await p.screenshot({path:S+'/edevletsuru-adim.png'})});
@@ -42,5 +42,15 @@ await t('Aynı liste yeniden yapıştırılınca hepsi kayıtlı görünür',asy
   await p.getByRole('button',{name:"e-Devlet'ten yükle"}).click();
   await d.getByLabel('e-Devlet hayvan listesi').fill('TR 06 0099887701\t01.03.2019\tDişi\nTR 06 0099887702\t15.04.2023\tDişi');
   await d.getByText(/2\s*tanesi zaten kayıtlı/).waitFor();if(!(await d.getByRole('button',{name:'0 hayvanı ekle'}).isDisabled()))throw new Error('açık')});
+await t('Hayvan ekle › Toplu kayıt sekmesi: adımlar, Yazdır/PDF anlatımı ve işletme no ayıklanır',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(400);if(await d.count()){await d.getByRole('button',{name:'Kapat'}).first().click();await p.waitForTimeout(400)}await go('/hayvanlar');
+  await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByRole('group',{name:'Kayıt şekli'}).waitFor();
+  await d.getByRole('button',{name:'Toplu kayıt'}).click();
+  await d.getByRole('list',{name:'Nasıl yaparım'}).waitFor();await d.getByText('Kimliğimi Şimdi Doğrula').waitFor();
+  await d.getByText('Yazdır',{exact:true}).waitFor();await d.getByText('PDF olarak kaydet').first().waitFor();
+  await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByRole('button',{name:'Paylaş'}).waitFor();
+  await d.getByLabel('e-Devlet hayvan listesi').fill('İşletme No\tKüpe No\tTür\tIrk\tCinsiyet\tDoğum Tarihi\nTR060000020230\tTR 06 0099887711\tSığır\tSimental\tDişi\t01.03.2019\nTR060000020230\tTR 06 0099887712\tSığır\tSimental\tErkek\t01.03.2024');
+  await d.getByText(/2\s*hayvan bulundu/).waitFor();
+  if(S)await p.screenshot({path:S+'/edevletsuru-sekme.png'});
+  await d.getByRole('button',{name:'Tek hayvan'}).click();await d.getByLabel(/Küpe/).first().waitFor()});
 if(er.length){fail++;console.log('✗ sayfa hataları',er)}
 console.log(`\n${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

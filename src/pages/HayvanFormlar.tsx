@@ -12,6 +12,7 @@ import { soyKontrol, tohumlamaBabasi } from '../domain/soy';
 import { BogaSecici } from '../components/BogaSecici';
 import { IRKLAR_LISTE } from '../domain/irk';
 import { EdevletDoldur } from '../components/EdevletDoldur';
+import { EdevletSuruIcerik } from '../components/EdevletSuru';
 import { KupeFotoDugmesi } from '../components/KupeFoto';
 import { kupeSorgula } from '../lib/kupeSorgu';
 import { kupeGecerli, kupeHaneHatasi, kupeNormal, kupeTam, kupeKisa, hayvanAdi } from '../domain/kupeOku';
@@ -32,6 +33,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const T = today();
+  const [mod, setMod] = useState<'tek' | 'toplu'>('tek');
   const [f, setF] = useState(() => ({
     kupe: a?.kupe ?? on?.kupe ?? '', kupeGecici: a?.kupeGecici ?? on?.kupeGecici ?? false, isim: a?.isim ?? on?.isim ?? '',
     cins: a?.cins ?? on?.cins ?? ('D' as 'D' | 'E'), dob: a?.dob ?? on?.dob ?? T, dogumTahmini: a?.dogumTahmini ?? false,
@@ -149,8 +151,17 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     if (r.id) tamam?.(r.id);
   };
 
+  const modSec = !a && !on && <Segmented big label="Kayıt şekli" value={mod} onChange={setMod} options={[{ v: 'tek', l: 'Tek hayvan' }, { v: 'toplu', l: 'Toplu kayıt' }]} />;
+  if (modSec && mod === 'toplu') return (
+    <BottomSheet open title="Hayvan ekle" onClose={kapat}>
+      {modSec}
+      <EdevletSuruIcerik bitti={kapat} />
+    </BottomSheet>
+  );
+
   return (
     <BottomSheet open title={a ? 'Hayvanı düzenle' : 'Hayvan ekle'} onClose={kapat}>
+      {modSec}
       <div className="form">
         <KupeAlani deger={f.kupe} serbest={serbestEtkin} serbestZorunlu={f.kupeGecici} serbestDegis={setKupeSerbest}
           onChange={(v) => { setF({ ...f, kupe: v, kupeGecici: a?.kupeGecici && v.trim() && v.trim() !== a.kupe ? false : f.kupeGecici }); if (hatalar.kupe) setHatalar((h) => { const c = { ...h }; delete c.kupe; return c; }); }} hata={kupeUyari ?? hatalar.kupe} otomatikOdak={!a}
