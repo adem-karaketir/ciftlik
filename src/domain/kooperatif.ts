@@ -3,6 +3,7 @@
  * Kooperatif yetkilisi normal giriş ekranından girer; hesabı bir kooperatife tanımlıysa doğrudan bu panel açılır.
  */
 import { addDays, isoD, today } from '../lib/format';
+import { telefonKontrol } from './telefon';
 
 export type KoopRol = 'yonetici' | 'personel';
 /**
@@ -11,6 +12,7 @@ export type KoopRol = 'yonetici' | 'personel';
  */
 export interface Kooperatif { id: string; ad: string; il: string; ilce: string; rol: KoopRol; calisanId?: string; calisanAd?: string; ana?: boolean; kapali?: boolean }
 export interface KoopUye { id: string; no: string; ad: string; telefon?: string; koy?: string; aktif: boolean; /** çiftçi Agrovia'da kooperatife bağlandı mı */ bagli: boolean; davetKodu: string;
+  /** Sürüm 4.33: davet kodunun son geçerlilik zamanı (55. dosya öncesi yok) */ davetBitis?: string;
   /** Sürüm 3.91: üyenin sütünü toplayan çalışan (kooperatif_yetkilileri.id) */ toplayiciId?: string }
 /** Sürüm 3.91: kooperatif çalışanı (yönetici veya süt toplayıcı) */
 export interface KoopCalisan { id: string; ad?: string; telefon?: string; rol: KoopRol; aktif: boolean; ana: boolean; kullaniciAdi?: string; eposta?: string; sonGiris?: string;
@@ -200,7 +202,10 @@ export function uyeListesiAyristir(metin: string): { satirlar: UyeSatiri[]; hata
       const telMi = (y: string) => (y.match(/\d/g) ?? []).length >= 7 && /^[\d\s()+\-./]+$/.test(y);
       telefon = kalan.find(telMi) ?? ''; koy = kalan.find((y) => !telMi(y)) ?? '';
     }
-    satirlar.push({ no, ad, telefon: telefon || undefined, koy: koy || undefined });
+    // Sürüm 4.33: telefon denetlenir ve tek biçime çevrilir; hatalıysa satır hatalı sayılır
+    const t = telefonKontrol(telefon);
+    if (!t.ok) { hatali.push(i + (baslikVar ? 2 : 1)); return; }
+    satirlar.push({ no, ad, telefon: t.deger || undefined, koy: koy || undefined });
   });
   return { satirlar, hatali };
 }
@@ -242,6 +247,17 @@ export function aylikHesap(uyeler: KoopUye[], sut: KoopSut[], ay: Date, fiyat?: 
     devirKg: Math.round(satirlar.reduce((t, s) => t + s.devirKg, 0) * 10) / 10 };
 }
 
+/** Sürüm 4.33 (R-03): fiyat değişiminin ayın hesabına etkisi; onay penceresinde gösterilir */
+export interface FiyatEtkisiSatir { uye: KoopUye; kg: number; eski: number | null; yeni: number | null; fark: number }
+export interface FiyatEtkisi { uyeSay: number; kg: number; eskiToplam: number | null; yeniToplam: number | null; fark: number; enBuyuk: FiyatEtkisiSatir[] }
+export function fiyatEtkisi(uyeler: KoopUye[], sut: KoopSut[], ay: Date, eski: number | null | undefined, yeni: number | null | undefined, devir: readonly DevirSut[] = [], adet = 3): FiyatEtkisi {
+  const a = aylikHesap(uyeler, sut, ay, eski, devir), b = aylikHesap(uyeler, sut, ay, yeni, devir);
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const satir = a.satirlar.map((x, i) => ({ uye: x.uye, kg: x.kg, eski: x.tutar, yeni: b.satirlar[i].tutar, fark: r2((b.satirlar[i].tutar ?? 0) - (x.tutar ?? 0)) })).filter((x) => x.kg > 0);
+  return { uyeSay: satir.length, kg: a.kg, eskiToplam: a.tutar, yeniToplam: b.tutar, fark: r2((b.tutar ?? 0) - (a.tutar ?? 0)),
+    enBuyuk: [...satir].sort((p, q) => Math.abs(q.fark) - Math.abs(p.fark)).filter((x) => x.fark !== 0).slice(0, adet) };
+}
+
 // ---------------- Çiftçi tarafı (Sürüm 3.77) ----------------
 /** Çiftçinin bağlı olduğu kooperatif üyeliği */
 /** bagliSut: kooperatifin girdiği süt karneye kendiliğinden yazılır (Sürüm 3.88); undefined: SQL eki (34. dosya) çalıştırılmamış */
@@ -264,6 +280,13 @@ export function karneyeEksikler(gelen: KoopGelen[], teslimTarihleri: string[]): 
   return [...gun.values()].sort((a, b) => a.tarih.localeCompare(b.tarih));
 }
 /** "k7m 4px" → "K7M-4PX"; geçersizse null */
+/** Sürüm 4.33: davet kodu 30 gün geçerlidir */
+export const DAVET_GUN = 30;
+export function davetDurumu(bitis: string | undefined, simdi = new Date()): { doldu: boolean; kalanGun?: number } {
+  if (!bitis) return { doldu: false };
+  const ms = new Date(bitis).getTime() - simdi.getTime();
+  return { doldu: ms <= 0, kalanGun: ms <= 0 ? 0 : Math.ceil(ms / 86400000) };
+}
 export function davetKoduDuzelt(s: string): string | null {
   const h = s.toUpperCase().replace(/[^A-Z0-9]/g, '');
   return h.length === 6 ? h.slice(0, 3) + '-' + h.slice(3) : null;

@@ -41,17 +41,19 @@ export function TarihAlani({ etiket, deger, onChange, ipucu, hata, min, max = to
   );
 }
 
-export function MetinAlani({ etiket, deger, onChange, ipucu, hata, yerTutucu, liste, cokSatir, otomatikOdak, buyukHarf }: {
+export function MetinAlani({ etiket, deger, onChange, ipucu, hata, yerTutucu, liste, cokSatir, otomatikOdak, buyukHarf, tur }: {
   etiket: ReactNode; deger: string; onChange: (v: string) => void; ipucu?: ReactNode; hata?: string; yerTutucu?: string; liste?: string[]; cokSatir?: boolean; otomatikOdak?: boolean;
   /** Yazılanı her zaman BÜYÜK HARF yapar (küpe no); telefonda klavye de büyük harfle açılır */
   buyukHarf?: boolean;
+  /** "tel": telefonda rakam klavyesi açılır (Sürüm 4.33) */
+  tur?: 'tel';
 }) {
   const id = useId();
   return (
     <Alan etiket={etiket} ipucu={ipucu} hata={hata} id={id}>
       {cokSatir
         ? <textarea id={id} className="inp metin" rows={2} value={deger} placeholder={yerTutucu} onChange={(e) => onChange(e.target.value)} />
-        : <input id={id} className={`inp ${hata ? 'invalid' : ''}`} value={deger} placeholder={yerTutucu} list={liste ? id + 'l' : undefined} autoComplete="off"
+        : <input id={id} type={tur} inputMode={tur === 'tel' ? 'tel' : undefined} className={`inp ${hata ? 'invalid' : ''}`} value={deger} placeholder={yerTutucu} list={liste ? id + 'l' : undefined} autoComplete="off"
             onChange={(e) => onChange(buyukHarf ? kupeBuyuk(e.target.value) : e.target.value)} autoCapitalize={buyukHarf ? 'characters' : undefined}
             spellCheck={buyukHarf ? false : undefined} data-autofocus={otomatikOdak || undefined} aria-invalid={!!hata} />}
       {liste && <datalist id={id + 'l'}>{liste.map((x) => <option key={x} value={x} />)}</datalist>}

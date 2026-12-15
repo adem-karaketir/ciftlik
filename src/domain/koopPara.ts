@@ -8,7 +8,7 @@
  * her ayın kilosu o ayın fiyatıyla çarpılarak hesaplanır (Aylık hesap ile aynı yuvarlama).
  */
 import { ayAd } from '../lib/format';
-import type { KoopUye, KoopYem } from './kooperatif';
+import type { DevirSut, KoopSut, KoopUye, KoopYem } from './kooperatif';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -173,6 +173,32 @@ export function cariOzetleri(uyeler: KoopUye[], f: FinansVeri, fiyat: Record<str
   }
   for (const x of m.values()) { x.bakiye = r2(x.sut + Object.values(x.tur).reduce((a, b) => a + (b ?? 0), 0)); x.fiyatsizAylar.sort(); }
   return [...m.values()].sort((a, b) => a.uye.no.localeCompare(b.uye.no, 'tr', { numeric: true }));
+}
+
+/** Sürüm 4.33: günlük süt + devir sütünden, verilen başlangıçtan itibaren aylık toplam (koop_finans ile aynı kural) */
+export function sutAylari(sut: readonly KoopSut[], devir: readonly DevirSut[], bas: string): SutAy[] {
+  const m = new Map<string, SutAy>(), basAy = bas.slice(0, 7);
+  const ekle = (uyeId: string, ay: string, kg: number) => { const k = uyeId + '|' + ay; const x = m.get(k) ?? { uyeId, ay, kg: 0 }; x.kg += kg; m.set(k, x); };
+  for (const s of sut) if (s.tarih >= bas && s.kg > 0) ekle(s.uyeId, s.tarih.slice(0, 7), s.kg);
+  for (const d of devir) if (d.ay.slice(0, 7) >= basAy && d.kg > 0) ekle(d.uyeId, d.ay.slice(0, 7), d.kg);
+  return [...m.values()].map((x) => ({ ...x, kg: Math.round(x.kg * 10) / 10 }));
+}
+
+/** Sürüm 4.33 (R-03): cari başlangıcı değişince bakiyelere etkisi (yalnız süt bedeli değişir; cari kayıtlar aynı kalır) */
+export interface BaslangicEtkisi { uyeSay: number; eskiToplam: number; yeniToplam: number; fark: number; enBuyuk: { uye: KoopUye; eski: number; yeni: number; fark: number }[]; fiyatsizAylar: string[] }
+export function baslangicEtkisi(uyeler: KoopUye[], f: FinansVeri, fiyat: Record<string, number>, T: Date, sut: readonly KoopSut[], devir: readonly DevirSut[], yeniBas: string, adet = 3): BaslangicEtkisi {
+  const once = cariOzetleri(uyeler, { ...f, sut: sutAylari(sut, devir, f.baslangic) }, fiyat, T);
+  const sonra = cariOzetleri(uyeler, { ...f, baslangic: yeniBas, sut: sutAylari(sut, devir, yeniBas) }, fiyat, T);
+  const O = new Map(once.map((x) => [x.uye.id, x.bakiye]));
+  const satir = sonra.map((x) => ({ uye: x.uye, eski: O.get(x.uye.id) ?? 0, yeni: x.bakiye, fark: r2(x.bakiye - (O.get(x.uye.id) ?? 0)) }));
+  for (const x of once) if (!sonra.some((y) => y.uye.id === x.uye.id)) satir.push({ uye: x.uye, eski: x.bakiye, yeni: 0, fark: r2(-x.bakiye) });
+  const degisen = satir.filter((x) => x.fark !== 0);
+  const eskiFs = new Set(once.flatMap((x) => x.fiyatsizAylar));
+  return {
+    uyeSay: degisen.length, eskiToplam: r2(once.reduce((t, x) => t + x.bakiye, 0)), yeniToplam: r2(sonra.reduce((t, x) => t + x.bakiye, 0)),
+    fark: r2(degisen.reduce((t, x) => t + x.fark, 0)), enBuyuk: degisen.sort((p, q) => Math.abs(q.fark) - Math.abs(p.fark)).slice(0, adet),
+    fiyatsizAylar: [...new Set(sonra.flatMap((x) => x.fiyatsizAylar))].filter((a) => !eskiFs.has(a)).sort(),
+  };
 }
 
 export interface OdemeSatiri {

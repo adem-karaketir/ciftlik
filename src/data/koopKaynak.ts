@@ -70,17 +70,31 @@ const uyeCevir = (r: any): KoopUye => ({ id: r.id, no: r.uye_no, ad: r.ad, telef
 // Sürüm 4.14: davet kodu sütunu doğrudan okunmaz (toplayıcı görmesin); yönetici koop_davet_kodlari ile alır
 const UYE_SUTUN = 'id,uye_no,ad,telefon,koy,aktif,farm_id';
 
-/** Üyelerin davet kodları (yalnız kooperatif yöneticisine döner; toplayıcıya boş). Fonksiyon yoksa (50. dosya öncesi) sütun okunur. */
-async function davetKodlari(koopId: string): Promise<Map<string, string>> {
-  const m = new Map<string, string>();
+interface DavetBilgi { kod: string; bitis?: string }
+/** Üyelerin davet kodları (yalnız kooperatif yöneticisine döner; toplayıcıya boş). Sürüm 4.33: önce süreli koop_davet_bilgi (55. dosya),
+ *  yoksa koop_davet_kodlari (50. dosya), o da yoksa sütun okunur. */
+async function davetKodlari(koopId: string): Promise<Map<string, DavetBilgi>> {
+  const m = new Map<string, DavetBilgi>();
   if (!supabase) return m;
+  const b = await supabase.rpc('koop_davet_bilgi', { p_koop: koopId });
+  if (!b.error) { for (const x of (b.data ?? []) as { uye_id: string; davet_kodu: string; davet_bitis: string | null }[]) m.set(x.uye_id, { kod: x.davet_kodu, bitis: x.davet_bitis ?? undefined }); return m; }
   const r = await supabase.rpc('koop_davet_kodlari', { p_koop: koopId });
-  if (!r.error) { for (const x of (r.data ?? []) as { uye_id: string; davet_kodu: string }[]) m.set(x.uye_id, x.davet_kodu); return m; }
+  if (!r.error) { for (const x of (r.data ?? []) as { uye_id: string; davet_kodu: string }[]) m.set(x.uye_id, { kod: x.davet_kodu }); return m; }
   {  // fonksiyon yok (50. dosya çalıştırılmadı) veya okunamadı: eski yoldan
     const s = await hepsiniAl((a, b) => supabase!.from('kooperatif_uyeleri').select('id,davet_kodu').eq('kooperatif_id', koopId).order('id').range(a, b), 5000);
-    for (const x of (s.data ?? []) as { id: string; davet_kodu: string }[]) m.set(x.id, x.davet_kodu);
+    for (const x of (s.data ?? []) as { id: string; davet_kodu: string }[]) m.set(x.id, { kod: x.davet_kodu });
   }
   return m;
+}
+const davetEkle = (u: KoopUye, d?: DavetBilgi): KoopUye => ({ ...u, davetKodu: d?.kod ?? '', davetBitis: d?.bitis });
+export const DAVET_EK = 'Davet kodunu yenilemek için Supabase\'te 20270123000001_davet_kodu_suresi.sql dosyasının çalıştırılması gerekir.';
+/** Sürüm 4.33: bağlanmamış üyenin davet kodunu yeniler (yeni kod, 30 gün) */
+export async function koopDavetYenile(uyeId: string): Promise<{ kod: string; bitis: string }> {
+  if (!supabase) throw new Error('Sunucu yok');
+  const r = await supabase.rpc('koop_davet_yenile', { p_uye: uyeId });
+  if (r.error) throw r.error;
+  const j = r.data as { davet_kodu: string; davet_bitis: string };
+  return { kod: j.davet_kodu, bitis: j.davet_bitis };
 }
 /** calisanEki: 37. dosya çalıştırılmış (toplayıcı sütunu var) */
 const uyeSutun = (calisanEki?: boolean) => (calisanEki ? UYE_SUTUN + ',toplayici_id' : UYE_SUTUN);
@@ -93,7 +107,7 @@ export async function koopVeriGetir(koopId: string, calisanEki?: boolean): Promi
   const bas = isoD(addDays(new Date(today().getFullYear(), today().getMonth() - 1, 1), -10));
   const sut = await koopSutAralik(koopId, bas);
   const kod = await davetKodlari(koopId);
-  const uyeler = (u.data ?? []).map((r) => ({ ...uyeCevir(r), davetKodu: kod.get((r as unknown as { id: string }).id) ?? '' })).sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
+  const uyeler = (u.data ?? []).map((r) => { const x = uyeCevir(r); return davetEkle(x, kod.get(x.id)); }).sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
   return { uyeler, sut, bas };
 }
 
@@ -221,7 +235,7 @@ export async function koopUyeKaydet(koopId: string, u: { id?: string; no: string
   const { data, error } = await q.select(uyeSutun(calisanEki)).single();
   if (error) throw error;
   const y = uyeCevir(data);
-  return { ...y, davetKodu: (await davetKodlari(koopId)).get(y.id) ?? '' };
+  return davetEkle(y, (await davetKodlari(koopId)).get(y.id));
 }
 
 /** Toplu üye ekleme: aynı üye no zaten varsa o satır atlanır */

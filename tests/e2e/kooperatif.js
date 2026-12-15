@@ -22,9 +22,17 @@ await t('Deneme: üye ekle; aynı üye no ikinci kez eklenemez; düzenle',async(
   await p.getByLabel('Ad soyad').fill('Deneme Üye');await p.getByRole('button',{name:'Üyeyi ekle'}).click();await p.getByText('Deneme Üye eklendi').waitFor();
   await p.getByRole('button',{name:'Üye ekle'}).click();await p.getByLabel('Üye no').fill('101');await p.getByLabel('Ad soyad').fill('Çift Kayıt');await p.getByRole('button',{name:'Üyeyi ekle'}).click();
   await p.getByText('Bu üye no zaten kayıtlı').waitFor();await p.keyboard.press('Escape');
-  await p.locator('.koop-uyeler button',{hasText:'Deneme Üye'}).click();await p.locator('.koop-kod').waitFor();await p.getByRole('button',{name:'Bilgilerini düzenle'}).click();
+  await p.locator('.koop-uyeler button',{hasText:'Deneme Üye'}).click();await p.locator('.koop-kod').waitFor();
+  // Sürüm 4.33: davet kodu yenilenir (yeni kod, 30 gün geçerli)
+  const k0=await p.locator('.koop-kod').innerText();await p.getByRole('button',{name:'Kodu yenile'}).click();await p.getByText(/yeni davet kodu oluşturuldu \(30 gün geçerli\)/).waitFor();
+  const k1=await p.locator('.koop-kod').innerText();if(k1===k0||!/^[A-Z0-9]{3}-[A-Z0-9]{3}$/.test(k1))throw new Error(k0+' → '+k1);await p.getByText('30 gün geçerli',{exact:false}).first().waitFor();
+  await p.getByRole('button',{name:'Bilgilerini düzenle'}).click();
+  // Sürüm 4.33: telefon doğrulanır ve tek biçimde kaydedilir
+  const tel=p.getByLabel(/^Telefon/);await tel.fill('12ab');await p.getByRole('button',{name:'Kaydet'}).click();await p.locator('.sheet.show').getByText('Telefonda yalnız rakam olmalı',{exact:false}).waitFor();
+  await tel.fill('+90 532 111 2233');
   await p.getByLabel('Köy / mahalle (isteğe bağlı)').fill('Yenice');await p.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Deneme Üye güncellendi').waitFor();
-  await p.locator('.koop-uyeler button',{hasText:'Deneme Üye'}).getByText('Yenice').waitFor()});
+  await p.locator('.koop-uyeler button',{hasText:'Deneme Üye'}).getByText('Yenice').waitFor();
+  await p.locator('.koop-uyeler button',{hasText:'Deneme Üye'}).click();await p.locator('.sheet.show').getByText('0532 111 22 33').first().waitFor();await p.keyboard.press('Escape')});
 await t('Deneme: Excel\'den yapıştırma – yeni üyeler eklenir, kayıtlı no atlanır, hatalı satır bildirilir',async()=>{await p.getByRole('button',{name:'Excel ile yükle'}).click();await p.getByRole('button',{name:'Listeyi kopyalayıp yapıştırın'}).click();
   await p.locator('#k_toplu').fill('Üye No\tAd Soyad\tKöy\n301\tYapıştır Bir\tKöy A\n302\tYapıştır İki\t\n101\tVar Olan\t\n\tEksik\t');
   await p.getByText('2 yeni üye eklenecek.').waitFor();await p.getByText(/1 üye no zaten kayıtlı/).waitFor();await p.getByText(/Okunamayan satırlar: 5/).waitFor();
@@ -39,7 +47,13 @@ await t('Deneme: Finans › Aylık hesap – fiyat silinir ve yazılır, tutarla
   await p.getByRole('navigation',{name:'Finans bölümleri'}).getByRole('link',{name:'Aylık hesap'}).click();
   await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();const ay=p.getByLabel('Ay');const secenek=await ay.locator('option').nth(1).getAttribute('value');await ay.selectOption(secenek);
   // örnek kooperatifte geçen ayın fiyatı (₺19) girili gelir: önce silinir
-  await p.getByLabel('Süt fiyatı (₺ / kg)').fill('');await p.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText('Fiyat silindi').waitFor();
+  // Sürüm 4.33: kayıtlı fiyat değişince önce etkisi gösterilir; Vazgeç fiyatı değiştirmez, Evet ile kaydedilir
+  await p.getByLabel('Süt fiyatı (₺ / kg)').fill('21');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
+  const o=p.getByRole('alertdialog',{name:'Fiyat değişikliği onayı'});await o.waitFor();const ot=await o.innerText();
+  if(!/₺19,00 → ₺21,00/.test(ot)||!/üyenin hesabı değişir/.test(ot)||!/\+₺/.test(ot))throw new Error('onay: '+ot);if(S)await o.screenshot({path:S+'/koop-fiyat-onay.png'});
+  await o.getByRole('button',{name:'Vazgeç'}).click();await o.waitFor({state:'detached'});if(!/₺19,00/.test(await p.locator('.yonetim-kutular').innerText()))throw new Error('vazgeç fiyatı değiştirdi');
+  await p.getByLabel('Süt fiyatı (₺ / kg)').fill('');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
+  await o.getByText(/fiyatı silinsin mi/).waitFor();await o.getByRole('button',{name:'Evet, sil'}).click();await p.getByText('Fiyat silindi').waitFor();
   await p.getByText('Fiyatı yazın, tutarlar hesaplansın').waitFor();await p.getByLabel('Süt fiyatı (₺ / kg)').fill('20');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
   await p.getByText(/süt fiyatı kaydedildi: ₺20,00/).waitFor();const top=await p.locator('.koop-hesap tfoot td').nth(3).innerText();const tut=await p.locator('.koop-hesap tfoot td').nth(5).innerText();
   const kg=Number(top.replace(/\./g,'').replace(',','.'));const tl=Number(tut.replace(/[₺.]/g,'').replace(',','.'));if(!(kg>1000)||Math.abs(kg*20-tl)>0.05)throw new Error(top+' / '+tut);

@@ -38,7 +38,7 @@ describe('kooperatif', () => {
   it('başlıksız listede telefon sütunu yoksa üçüncü sütun köydür (simülasyonda bulundu)', () => {
     const r = uyeListesiAyristir('101\tAhmet Yılmaz\tYeşilova\n102\tMehmet Kaya\tKarapınar\t0532 111 22 33\n103\tAli Can\t05321112233');
     expect(r.satirlar).toEqual([{ no: '101', ad: 'Ahmet Yılmaz', telefon: undefined, koy: 'Yeşilova' },
-      { no: '102', ad: 'Mehmet Kaya', telefon: '0532 111 22 33', koy: 'Karapınar' }, { no: '103', ad: 'Ali Can', telefon: '05321112233', koy: undefined }]);
+      { no: '102', ad: 'Mehmet Kaya', telefon: '0532 111 22 33', koy: 'Karapınar' }, { no: '103', ad: 'Ali Can', telefon: '0532 111 22 33', koy: undefined }]);
   });
 });
 
@@ -196,5 +196,16 @@ describe('Sürüm 4.11: açılıştan devreden ayın sütü', () => {
     expect(o.buAy).toBe(820); expect(o0.buAy).toBe(60);
     expect(o.enCok.map((x) => [x.uye.id, x.kg])).toEqual([['b', 510], ['a', 310]]);
     expect(o.son30).toEqual(o0.son30); expect(o.dun).toBe(o0.dun);
+  });
+});
+
+describe('Sürüm 4.33: davet kodu süresi', () => {
+  it('kalan gün ve dolma', async () => {
+    const { davetDurumu } = await import('./kooperatif');
+    const s = new Date('2026-12-15T10:00:00Z');
+    expect(davetDurumu(undefined, s)).toEqual({ doldu: false });
+    expect(davetDurumu('2027-01-14T10:00:00Z', s)).toEqual({ doldu: false, kalanGun: 30 });
+    expect(davetDurumu('2026-12-15T11:00:00Z', s)).toEqual({ doldu: false, kalanGun: 1 });
+    expect(davetDurumu('2026-12-14T10:00:00Z', s)).toEqual({ doldu: true, kalanGun: 0 });
   });
 });

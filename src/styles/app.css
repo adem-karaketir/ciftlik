@@ -2203,3 +2203,8 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .rota-lejant i{display:inline-block;width:18px;height:5px;border-radius:3px}
 .rota-lejant i.yesil{background:#16a34a}
 .rota-lejant i.sari{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(250,204,21,.85)}
+/* Sürüm 4.33: ortak ayar değişince etki onayı */
+.koop-onay{border:1px solid var(--warn);background:var(--warn-soft, var(--card));border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.koop-onay p{margin:0}.koop-onay ul{margin:0;padding-left:18px;font-size:.92em}
+.koop-onay .eksi{color:var(--danger);font-weight:600}.koop-onay .arti{color:var(--ok);font-weight:600}
+.koop-onay-dugme{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}

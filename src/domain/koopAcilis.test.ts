@@ -83,7 +83,7 @@ describe('Kooperatif Excel açılışı – denetim', () => {
     expect(s.hataVar).toBe(false);
     expect(s.satirlar.map((x) => [x.satir, x.no, x.bakiye, x.sutKg, !!x.uye])).toEqual([[2, '101', -1250.5, 1300, true], [3, '102', 400, 0, true], [5, '103', 0, 560.5, false]]);
     expect(s.ozet).toMatchObject({ uye: 3, yeni: 1, eslesen: 2, borclu: 1, borc: 1250.5, alacakli: 1, alacak: 400, sutUye: 2, sutKg: 1860.5, yem: 1 });
-    expect(s.farklar.map((f) => [f.uye.no, f.alan, f.sistem, f.dosya])).toEqual([['102', 'Telefon', '', '05321234567'], ['102', 'Köy', '', 'Karaören']]);
+    expect(s.farklar.map((f) => [f.uye.no, f.alan, f.sistem, f.dosya])).toEqual([['102', 'Telefon', '', '0532 123 45 67'], ['102', 'Köy', '', 'Karaören']]);
     expect(s.sutBitis).toBe('2026-12-13');
     const v = acilisVerisi(s, true);
     expect(v.sut_bitis).toBe('2026-12-13');
@@ -106,7 +106,7 @@ describe('Kooperatif Excel açılışı – denetim', () => {
       ['208', 'Uzun Tel', '0'.repeat(21)],
     ]), durum());
     expect(s.hataVar).toBe(true);
-    expect(kodlar(s, 'hata')).toEqual(['no_bos', 'no_uzun', 'ad_bos', 'tel_uzun', 'koy_uzun', 'tutar', 'tutar_eksi', 'iki_tutar', 'sut_sayi', 'sut_eksi']);
+    expect(kodlar(s, 'hata')).toEqual(['no_bos', 'no_uzun', 'ad_bos', 'tel_gecersiz', 'koy_uzun', 'tutar', 'tutar_eksi', 'iki_tutar', 'sut_sayi', 'sut_eksi']);
     const h = s.bulgular.find((b) => b.kod === 'iki_tutar')!;
     expect(h.ayrinti[0]).toMatch(/^Satır 5 \(üye 203\): hem borç/);
     expect(s.satirlar).toHaveLength(0);

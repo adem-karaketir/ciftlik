@@ -18,6 +18,7 @@ import { Avatar } from '../components/Avatar';
 import { GirisBilgisi } from '../components/GirisBilgisi';
 import { useKoop } from './koopBaglam';
 import { KoopKonumlar } from '../components/KoopKonumlar';
+import { telefonKontrol } from '../domain/telefon';
 
 type Bilgi = { ad: string; kadi: string; sifre: string; yeni: boolean };
 
@@ -78,10 +79,11 @@ function CalisanEkle({ kapat, tamam }: { kapat: () => void; tamam: (b: Bilgi) =>
     const a = ad.trim().replace(/\s+/g, ' ');
     if (a.length < 2) return setH({ alan: 'ad', m: 'Çalışanın adını soyadını yazın.' });
     if (!KADI.test(kadi)) return setH({ alan: 'kadi', m: '3–30 karakter; küçük harf, rakam, nokta, alt çizgi. Harf veya rakamla başlamalı.' });
-    if (tel.trim().length > 20) return setH({ alan: 'tel', m: 'Telefon en çok 20 karakter.' });
+    const t = telefonKontrol(tel);
+    if (!t.ok) return setH({ alan: 'tel', m: t.hata });
     if (!sifreUygun(sifre)) return setH({ alan: 'sifre', m: 'En az 8 karakter; harf ve rakam içermeli.' });
     setBekle(true);
-    const e = await calisanAc({ ad: a, kadi, telefon: tel.trim() || undefined, rol, sifre });
+    const e = await calisanAc({ ad: a, kadi, telefon: t.deger || undefined, rol, sifre });
     setBekle(false);
     if (e) return setH({ alan: /kullanıcı adı/i.test(e) ? 'kadi' : 'genel', m: e });
     tamam({ ad: a, kadi, sifre, yeni: true });
@@ -93,7 +95,7 @@ function CalisanEkle({ kapat, tamam }: { kapat: () => void; tamam: (b: Bilgi) =>
           onChange={(v) => { setAd(v); setH(null); if (!kadiElle) setKadi(kadiOner(v)); }} yerTutucu="Ör. Serkan Aksoy" />
         <MetinAlani etiket="Kullanıcı adı" deger={kadi} hata={h?.alan === 'kadi' ? h.m : undefined} yerTutucu="ör. serkan.aksoy"
           onChange={(v) => { setKadi(v.toLocaleLowerCase('tr-TR').replace(/\s/g, '')); setKadiElle(true); setH(null); }} ipucu="Çalışan girişte bunu yazar. Sonradan değiştirilmez." />
-        <MetinAlani etiket="Telefon (isteğe bağlı)" deger={tel} onChange={(v) => { setTel(v); setH(null); }} hata={h?.alan === 'tel' ? h.m : undefined} yerTutucu="0532 …" />
+        <MetinAlani etiket="Telefon (isteğe bağlı)" deger={tel} onChange={(v) => { setTel(v); setH(null); }} hata={h?.alan === 'tel' ? h.m : undefined} yerTutucu="0532 111 22 33" tur="tel" />
         <Alan etiket="Görevi">
           <Segmented label="Görevi" value={rol} onChange={setRol} options={[{ v: 'personel', l: KOOP_ROL_AD.personel }, { v: 'yonetici', l: KOOP_ROL_AD.yonetici }]} />
         </Alan>
@@ -130,7 +132,9 @@ function CalisanYonet({ c, kapat, sifreVerildi, ata, onizle }: { c: KoopCalisan;
   };
   const kaydet = () => {
     if (ad.trim() && ad.trim().length < 2) return setH('Adı en az 2 harf olmalı.');
-    void isle(() => calisanGuncelle(c.id, { ad: ad.trim() || undefined, telefon: tel.trim() || undefined, rol, aktif: c.aktif }), `${ad.trim() || calisanAdi(c)} güncellendi`);
+    const t = telefonKontrol(tel);
+    if (!t.ok) return setH(t.hata);
+    void isle(() => calisanGuncelle(c.id, { ad: ad.trim() || undefined, telefon: t.deger || undefined, rol, aktif: c.aktif }), `${ad.trim() || calisanAdi(c)} güncellendi`);
   };
   return (
     <BottomSheet open title={calisanAdi(c)} onClose={kapat}>
@@ -148,7 +152,7 @@ function CalisanYonet({ c, kapat, sifreVerildi, ata, onizle }: { c: KoopCalisan;
           <button className="btn block" onClick={onizle}><Eye aria-hidden />Ekranını önizle</button>
         </>}
         <MetinAlani etiket="Adı soyadı" deger={ad} onChange={(v) => { setAd(v); setH(''); }} />
-        <MetinAlani etiket="Telefon" deger={tel} onChange={(v) => { setTel(v); setH(''); }} />
+        <MetinAlani etiket="Telefon" deger={tel} onChange={(v) => { setTel(v); setH(''); }} tur="tel" yerTutucu="0532 111 22 33" />
         {!kilit && <Alan etiket="Görevi"><Segmented label="Görevi" value={rol} onChange={setRol} options={[{ v: 'personel', l: KOOP_ROL_AD.personel }, { v: 'yonetici', l: KOOP_ROL_AD.yonetici }]} /></Alan>}
         {!kilit && rol !== c.rol && <p className="muted" style={{ margin: 0, fontSize: 14 }}>{KOOP_ROL_ACIKLAMA[rol]}</p>}
         {degisti && <button className="btn block primary" disabled={bekle} onClick={kaydet}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Kaydet'}</button>}

@@ -22,6 +22,8 @@ export interface Baglam {
   gecmis: KoopGecmis[] | null; itirazlar: KoopItiraz[] | null;
   itirazCevapla: (id: string, cevap: string) => Promise<string | null>;
   uyeKaydet: (u: UyeGirdi) => Promise<string | null>;
+  /** Sürüm 4.33: bağlanmamış üyenin davet kodunu yeniler (hata metni veya null) */
+  davetYenile: (uyeId: string) => Promise<string | null>;
   topluEkle: (s: UyeSatiri[]) => Promise<{ eklenen: number; hata?: string }>;
   /** ay ('YYYY-MM') → kg fiyatı; fiyatYerel: SQL eki yok, fiyat bu cihazda */
   fiyat: Record<string, number>; fiyatYerel: boolean;

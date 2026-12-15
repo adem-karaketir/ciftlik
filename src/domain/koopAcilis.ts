@@ -10,6 +10,7 @@ import type { OkunanHucre, OkunanSayfa } from '../lib/xlsxOku';
 import { addDays, ayAd, isoD, nf, tl } from '../lib/format';
 import type { KoopSut, KoopUye, KoopYem } from './kooperatif';
 import type { FinansVeri } from './koopPara';
+import { telefonKontrol } from './telefon';
 
 export const ACILIS_SAYFA = { bilgi: 'Nasıl doldurulur', uye: 'Üyeler', yem: 'Depodaki yem' } as const;
 export const ACILIS_SUTUN = {
@@ -229,7 +230,8 @@ export function acilisDenetle(sayfalar: OkunanSayfa[], d: AcilisDurum): AcilisSo
       const r = L[i] ?? [], sn = i + 1;
       const al = (k: keyof typeof ACILIS_SUTUN) => (b[k] != null ? r[b[k]!] : null);
       if (!r.some((v, j) => j !== b.not && metin(v) !== '')) continue;
-      const no = noDuzelt(al('no')), ad = metin(al('ad')), tel = b.telefon != null ? telefonDuzelt(al('telefon')) : '', koy = metin(al('koy'));
+      const no = noDuzelt(al('no')), ad = metin(al('ad')), telHam = b.telefon != null ? telefonDuzelt(al('telefon')) : '', koy = metin(al('koy'));
+      const telK = telefonKontrol(telHam), tel = telK.ok ? telK.deger : telHam;
       let ok = true;
       const yaz = (kod: string, s: string) => { h(kod, `Satır ${sn}${no ? ` (üye ${no})` : ''}: ${s}`); ok = false; };
       if (!no) yaz('no_bos', 'üye no boş.');
@@ -237,7 +239,7 @@ export function acilisDenetle(sayfalar: OkunanSayfa[], d: AcilisDurum): AcilisSo
       if (!ad) yaz('ad_bos', 'ad soyad boş.');
       else if (ad.length < 2) yaz('ad_bos', `ad soyad çok kısa ("${ad}").`);
       else if (ad.length > 80) yaz('ad_uzun', 'ad soyad en çok 80 karakter olabilir.');
-      if (tel.length > 20) yaz('tel_uzun', `telefon en çok 20 karakter olabilir ("${tel.slice(0, 24)}…").`);
+      if (!telK.ok) yaz('tel_gecersiz', `telefon hatalı ("${telHam.slice(0, 24)}"): ${telK.hata}`);
       if (koy.length > 60) yaz('koy_uzun', 'köy en çok 60 karakter olabilir.');
       const tutar = (k: 'borc' | 'alacak') => {
         const v = sayiOku(al(k));
@@ -289,7 +291,7 @@ export function acilisDenetle(sayfalar: OkunanSayfa[], d: AcilisDurum): AcilisSo
     if (u) {
       if (adAnahtar(u.ad) !== adAnahtar(s.ad)) { h('ad_farkli', `Satır ${s.satir}: üye no ${s.no} sistemde "${u.ad}" adıyla kayıtlı, dosyada "${s.ad}" yazıyor. Numara yanlışsa düzeltin; isim değiştiyse önce uygulamada üyenin adını düzeltin.`); continue; }
       if (!u.aktif) pasif.push(`Satır ${s.satir}: ${s.no} – ${s.ad} kooperatiften ayrılmış (pasif). Bilgileri yazılır, üye pasif kalır.`);
-      if (s.telefon && s.telefon !== (u.telefon ?? '')) farklar.push({ satir: s.satir, uye: u, alan: 'Telefon', sistem: u.telefon ?? '', dosya: s.telefon });
+      if (s.telefon && telAnahtar(s.telefon) !== telAnahtar(u.telefon ?? '')) farklar.push({ satir: s.satir, uye: u, alan: 'Telefon', sistem: u.telefon ?? '', dosya: s.telefon });
       if (s.koy && adAnahtar(s.koy) !== adAnahtar(u.koy ?? '')) farklar.push({ satir: s.satir, uye: u, alan: 'Köy', sistem: u.koy ?? '', dosya: s.koy });
       if (s.bakiye !== 0 && d.acilis.has(u.id)) {
         bakiyeAtla++;
@@ -318,7 +320,7 @@ export function acilisDenetle(sayfalar: OkunanSayfa[], d: AcilisDurum): AcilisSo
   // ---------- Hata listesi ----------
   const HATA: [string, string][] = [
     ['no_bos', 'Üye no boş olan satırlar'], ['no_uzun', 'Üye no çok uzun'], ['ad_bos', 'Ad soyad boş veya eksik'], ['ad_uzun', 'Ad soyad çok uzun'],
-    ['tel_uzun', 'Telefon çok uzun'], ['koy_uzun', 'Köy adı çok uzun'], ['tutar', 'Tutar okunamadı'], ['tutar_eksi', 'Tutara eksi işareti konmuş'],
+    ['tel_gecersiz', 'Telefon hatalı'], ['koy_uzun', 'Köy adı çok uzun'], ['tutar', 'Tutar okunamadı'], ['tutar_eksi', 'Tutara eksi işareti konmuş'],
     ['tutar_buyuk', 'Tutar çok büyük'], ['iki_tutar', 'Hem borç hem alacak yazılmış'], ['sut_sayi', 'Süt miktarı okunamadı'], ['sut_eksi', 'Süt miktarı eksi'],
     ['no_tekrar', 'Aynı üye no birden çok kişide'], ['ad_farkli', 'Üye no sistemde başka isimle kayıtlı'], ['sut_ay_basi', 'Bugün ayın 1\'i'],
     ['ek_yok', 'Veritabanı dosyası eksik'], ['hesap_baslamis', 'Kooperatifin hesabı daha önce başlamış'],

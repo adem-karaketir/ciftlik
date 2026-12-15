@@ -59,7 +59,7 @@ await t('Deneme: adaş uyarısı onaylanmadan yüklenmez; yeni üyeler ve depo s
   if(S)await p.locator('.sheet.show').screenshot({path:S+'/koopacilis-uyari.png'});
   await u.getByLabel('Kontrol ettim, doğru').check();await p.getByRole('button',{name:'Kontrol ettim, yükle'}).click();
   await p.getByText(/Yüklendi: 2 yeni üye, 1 yem sayımı/).waitFor();
-  await p.locator('.koop-uyeler button',{hasText:'Yeni Üye'}).getByText('05321234567').waitFor();await p.locator('.koop-uyeler button',{hasText:'201'}).getByText('Akçaşehir').waitFor();
+  await p.locator('.koop-uyeler button',{hasText:'Yeni Üye'}).getByText('0532 123 45 67').waitFor();await p.locator('.koop-uyeler button',{hasText:'201'}).getByText('Akçaşehir').waitFor();
   await sekme.getByRole('link',{name:'Depo'}).click();const s=p.locator('.depo-liste li',{hasText:'Besi yemi'});await s.waitFor();
   if(!/^25\b/.test((await s.locator('.stok b').innerText()).trim()))throw new Error('stok '+await s.locator('.stok b').innerText());
   await sekme.getByRole('link',{name:'Üyeler'}).click();await p.getByRole('heading',{name:'Üyeler'}).waitFor()});

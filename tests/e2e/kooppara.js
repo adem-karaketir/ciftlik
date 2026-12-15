@@ -86,6 +86,14 @@ await t('Deneme: Ödeme listesi – geçen ayın ödenecekleri; "Ödendi işaret
 await t('Deneme: üye detayındaki "Cari hesabı ve ekstresi" Finans\'ta üyenin ekstresini açar',async()=>{await sekme.getByRole('link',{name:'Üyeler'}).click();
   await p.locator('.koop-uyeler button',{hasText:'Ahmet Yılmaz'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Cari hesabı ve ekstresi'}).click();
   await p.waitForURL(/\/kooperatif\/finans\?uye=u1/);await p.locator('.sheet.show').getByText('Ahmet Yılmaz – hesap').waitFor();await p.keyboard.press('Escape')});
+
+await t('Deneme (4.33): cari başlangıcı değişince önce bakiyelere etkisi gösterilir; Vazgeç değiştirmez',async()=>{await finans();
+  const not=await p.locator('.note',{hasText:'tarihinde başlıyor'}).innerText();await p.getByRole('button',{name:'Başlangıcı değiştir'}).click();const d=p.locator('.sheet.show');
+  const ilk=new Date();const buAy1=iso(new Date(ilk.getFullYear(),ilk.getMonth(),1));await d.getByLabel('Başlangıç tarihi').fill(buAy1);
+  await d.getByRole('button',{name:'Devam'}).click();const o=d.getByRole('alertdialog',{name:'Başlangıç değişikliği onayı'});await o.waitFor();const ot=await o.innerText();
+  if(!/olsun mu\?/.test(ot)||!/üyenin bakiyesi değişir|değişiklik olmaz/.test(ot))throw new Error('onay: '+ot);if(S)await d.screenshot({path:S+'/kooppara-baslangic-onay.png'});
+  await o.getByRole('button',{name:'Vazgeç'}).click();await d.getByRole('button',{name:'Devam'}).waitFor();await p.keyboard.press('Escape');
+  if(await p.locator('.note',{hasText:'tarihinde başlıyor'}).innerText()!==not)throw new Error('vazgeç değiştirdi')});
 if(er.length)console.log('HATA',er.join('|'));await c.close();}
 
 // ---------- A2) Deneme: çiftçi tarafı tank paylaşımı (aynı sekmede kooperatif paneline geçilir) ----------

@@ -13,7 +13,7 @@ import { MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form
 import { BottomSheet } from '../components/BottomSheet';
 import { xlsxIndir } from '../lib/xlsx';
 import { ayAnahtar } from '../domain/kooperatif';
-import { bakiyeSoz, CARI_TUR_AD, cariEkstre, cariOzetleri, odemeListesi, type CariGirisTur, type CariSatir, type FinansVeri, type UyeCari } from '../domain/koopPara';
+import { bakiyeSoz, baslangicEtkisi, CARI_TUR_AD, cariEkstre, cariOzetleri, odemeListesi, type CariGirisTur, type CariSatir, type FinansVeri, type UyeCari } from '../domain/koopPara';
 import { PARA_EK, paraHata } from '../data/koopPara';
 import { useKoop } from './koopBaglam';
 
@@ -264,11 +264,28 @@ function CariFormu({ tur: ilkTur, uyeId: sabitUye, oneri, ozet, f, kapat }: { tu
 }
 
 function BaslangicFormu({ f, kapat }: { f: FinansVeri; kapat: () => void }) {
-  const { para, paraYenile } = useKoop();
+  const { para, paraYenile, uyeler, fiyat, sut, devir, sutYukle } = useKoop();
   const { toast } = useApp();
   const [tarih, setTarih] = useState(new Date(f.baslangic + 'T00:00:00'));
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
+  // Sürüm 4.33 (R-03): tarih değişirse önce bakiyelere etkisi gösterilir, "Evet, değiştir" ile kaydedilir
+  const [onay, setOnay] = useState<ReturnType<typeof baslangicEtkisi> | null>(null);
+  const yeni = isoD(tarih), degisti = yeni !== f.baslangic;
+  const onizle = async () => {
+    setBekle(true);
+    await sutYukle(yeni < f.baslangic ? yeni : f.baslangic);
+    setBekle(false);
+  };
+  // yüklenen eski süt bir sonraki çizimde bağlama gelir; etki o zaman hesaplanır
+  const [onizleIste, setOnizleIste] = useState(false);
+  useEffect(() => { setOnay(null); setOnizleIste(false); }, [yeni]);
+  useEffect(() => { if (onizleIste && !bekle) { setOnizleIste(false); setOnay(baslangicEtkisi(uyeler, f, fiyat, today(), sut, devir, yeni)); } }, [onizleIste, bekle, sut]); // eslint-disable-line react-hooks/exhaustive-deps
+  const kaydet = async () => {
+    setBekle(true);
+    try { await para.baslangic(yeni); toast(`Cari başlangıcı: ${fmtD(tarih)}`); paraYenile(); kapat(); } catch (e) { setHata(paraHata(e)); setOnay(null); }
+    setBekle(false);
+  };
   return (
     <div className="form">
       <p style={{ margin: 0 }}>Cari hesaplar bu tarihten itibaren tutulur: bu tarihten önceki süt bedeli bakiyeye girmez; önceki dönemden kalan borç ve alacakları üyenin hesabına <b>Devreden bakiye</b> olarak yazın.</p>
@@ -276,11 +293,18 @@ function BaslangicFormu({ f, kapat }: { f: FinansVeri; kapat: () => void }) {
       <TarihAlani etiket="Başlangıç tarihi" deger={tarih} onChange={(d) => { setTarih(d); setHata(''); }} min={addDays(today(), -3650)} />
       <small className="muted">Genellikle bir ayın 1'i seçilir (ör. Agrovia'ya geçtiğiniz ay). Öncesinde kayıt varsa değiştirilemez.</small>
       {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
-      <button className="btn primary block" disabled={bekle} onClick={async () => {
-        setBekle(true);
-        try { await para.baslangic(isoD(tarih)); toast(`Cari başlangıcı: ${fmtD(tarih)}`); paraYenile(); kapat(); } catch (e) { setHata(paraHata(e)); }
-        setBekle(false);
-      }}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Kaydet'}</button>
+      {onay ? <div className="koop-onay" role="alertdialog" aria-label="Başlangıç değişikliği onayı">
+        <b>Başlangıç {fmtD(new Date(f.baslangic + 'T00:00:00'))} → {fmtD(tarih)} olsun mu?</b>
+        {onay.uyeSay ? <>
+          <p><b>{onay.uyeSay} üyenin</b> bakiyesi değişir. Bakiyeler toplamı: <b>{tl(onay.eskiToplam)}</b> → <b>{tl(onay.yeniToplam)}</b>
+            {' '}(<span className={onay.fark < 0 ? 'eksi' : 'arti'}>{onay.fark > 0 ? '+' : ''}{tl(onay.fark)}</span>).</p>
+          <ul>{onay.enBuyuk.map((x) => <li key={x.uye.id}>{x.uye.no} {x.uye.ad}: {tl(x.eski)} → {tl(x.yeni)}</li>)}</ul>
+        </> : <p>Üye bakiyelerinde değişiklik olmaz.</p>}
+        {onay.fiyatsizAylar.length > 0 && <small className="muted">Fiyatı girilmemiş ay hesaba girecek: {onay.fiyatsizAylar.map((a) => ayAd(new Date(a + '-01T00:00:00'))).join(', ')}. Aylık hesaptan fiyatını yazın.</small>}
+        <div className="koop-onay-dugme"><button className="btn" onClick={() => setOnay(null)}>Vazgeç</button>
+          <button className="btn primary" disabled={bekle} onClick={kaydet}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Evet, değiştir'}</button></div>
+      </div>
+      : <button className="btn primary block" disabled={bekle || !degisti} onClick={async () => { await onizle(); setOnizleIste(true); }}><Check aria-hidden />{bekle ? 'Hesaplanıyor…' : 'Devam'}</button>}
     </div>
   );
 }

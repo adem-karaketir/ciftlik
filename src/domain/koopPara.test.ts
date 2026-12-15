@@ -164,3 +164,33 @@ describe('tank doluluğu', () => {
     expect(tankEski({}, s)).toBe(true);
   });
 });
+
+describe('Sürüm 4.33: ortak ayar değişince etki', () => {
+  it('cari başlangıcı ileri alınınca önceki ayın süt bedeli bakiyeden çıkar', async () => {
+    const { baslangicEtkisi, sutAylari } = await import('./koopPara');
+    const U = [uye('a', '1'), uye('b', '2')];
+    const sut = [{ uyeId: 'a', tarih: '2026-10-15', kg: 100 }, { uyeId: 'a', tarih: '2026-11-03', kg: 50 }, { uyeId: 'b', tarih: '2026-11-04', kg: 20 }];
+    expect(sutAylari(sut, [{ uyeId: 'b', ay: '2026-10-01', kg: 10 }], '2026-11-01')).toEqual([{ uyeId: 'a', ay: '2026-11', kg: 50 }, { uyeId: 'b', ay: '2026-11', kg: 20 }]);
+    const f: FinansVeri = { baslangic: '2026-10-01', baslangicAyarli: true, cari: [{ uyeId: 'b', tur: 'odeme', toplam: -100, adet: 1, son: '2026-11-30' }], sut: [] };
+    const e = baslangicEtkisi(U, f, { '2026-10': 20, '2026-11': 20 }, new Date(2026, 11, 15), sut, [], '2026-11-01');
+    expect(e.uyeSay).toBe(1);
+    expect(e.eskiToplam).toBe(3000 + 400 - 100);
+    expect(e.yeniToplam).toBe(1000 + 400 - 100);
+    expect(e.fark).toBe(-2000);
+    expect(e.enBuyuk[0]).toMatchObject({ eski: 3000, yeni: 1000, fark: -2000 });
+    // geriye alınınca fiyatı olmayan ay uyarısı
+    const g = baslangicEtkisi(U, { ...f, baslangic: '2026-11-01' }, { '2026-11': 20 }, new Date(2026, 11, 15), sut, [], '2026-10-01');
+    expect(g.fark).toBe(0);
+    expect(g.fiyatsizAylar).toEqual(['2026-10']);
+  });
+  it('aylık fiyat değişince üye başı fark', async () => {
+    const { fiyatEtkisi } = await import('./kooperatif');
+    const U = [uye('a', '1'), uye('b', '2'), uye('c', '3')];
+    const sut = [{ uyeId: 'a', tarih: '2026-11-03', kg: 100 }, { uyeId: 'b', tarih: '2026-11-04', kg: 300 }];
+    const e = fiyatEtkisi(U, sut, new Date(2026, 10, 1), 18, 20);
+    expect(e).toMatchObject({ uyeSay: 2, kg: 400, eskiToplam: 7200, yeniToplam: 8000, fark: 800 });
+    expect(e.enBuyuk.map((x) => x.uye.id)).toEqual(['b', 'a']);
+    const s = fiyatEtkisi(U, sut, new Date(2026, 10, 1), 18, null);
+    expect(s).toMatchObject({ yeniToplam: null, fark: -7200 });
+  });
+});
