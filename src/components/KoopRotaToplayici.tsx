@@ -4,7 +4,7 @@
  * Süt alımı'nda rota kipi için yardımcılar (rota çubuğu: ilerleme + başla/bitir).
  * Rota güne bağlı olmak zorunda değildir: toplayıcı çıktığında başlar, sırayla devam eder; plan dışı günde de başlatılabilir.
  */
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Flag, Play, Route as RotaIkon, Truck } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -17,6 +17,35 @@ import { HaritaDugme } from './HaritaDugme';
 import { Card } from './ui';
 import { Ilerleme, RotaRozeti } from '../pages/KoopRotalar';
 import { useKoop } from '../pages/koopBaglam';
+import { sureMetni, useYol } from '../data/yolKm';
+import { useToplayiciRengi } from '../data/koopRota';
+import { planliKm } from '../domain/rota';
+import { nf } from '../lib/format';
+import type { RotaHaritaDurak } from './RotaHaritasi';
+
+const RotaHaritasi = lazy(() => import('./RotaHaritasi'));
+
+/** Sürüm 4.41: toplayıcının rota kartında küçük harita – duraklar sırasıyla, gidilen yol yeşil, karayolu km ve süre */
+export function RotaMiniHarita({ r, yerler, harita, siradaki, ugranan }: { r: Rota; yerler: Map<string, UyeYeri>; harita: Map<string, number>; siradaki?: string; ugranan: number }) {
+  const { uyeler, calisanlar, onizleme, koop } = useKoop();
+  const renk = useToplayiciRengi(calisanlar)(r.calisanId ?? onizleme?.id ?? koop.calisanId);
+  const U = useMemo(() => new Map(uyeler.map((u) => [u.id, u])), [uyeler]);
+  const noktalar = r.duraklar.map((u) => yerler.get(u));
+  const yol = useYol(noktalar);
+  const duz = planliKm(noktalar);
+  const D: RotaHaritaDurak[] = r.duraklar.flatMap((id, i) => {
+    const y = yerler.get(id);
+    return y ? [{ id, sira: i + 1, ad: U.get(id)?.ad ?? 'Üye', lat: y.lat, lng: y.lng, alindi: (harita.get(id) ?? 0) > 0, siradaki: id === siradaki && ugranan > 0, kg: harita.get(id) }] : [];
+  });
+  if (!D.length) return null;
+  return (
+    <div className="rota-mini-harita">
+      <Suspense fallback={<div className="konum-harita yukleniyor" aria-busy="true" />}><RotaHaritasi duraklar={D} renk={renk} yolCizgi={yol?.cizgi} /></Suspense>
+      {duz.noktali > 1 && <small className="muted rota-mini-km">{yol ? <>Rota yolu: <b className="num">~{nf(yol.km, 1)} km</b> • araçla ~{sureMetni(yol.dk)}</> : <>Rota: <b className="num">~{nf(duz.km, 1)} km</b> {yol === undefined ? '(yol hesaplanıyor…)' : '(düz mesafe)'}</>}</small>}
+      {D.length > 1 && <p className="rota-lejant muted"><span><i className="yesil" aria-hidden />Sütü alındı</span><span><i style={{ background: renk }} aria-hidden />Kalan yol</span><span><i className="sari" aria-hidden />Sıradaki</span></p>}
+    </div>
+  );
+}
 
 /** Sıradaki durağa ve kalan duraklara yol tarifi düğmeleri */
 export function RotaYolDugmeleri({ siradaki, kalan, yerler }: { siradaki?: string; kalan: string[]; yerler: Map<string, UyeYeri> }) {
@@ -75,7 +104,7 @@ export function BugunkuRotalarim({ veri, yerler }: { veri: RotaVeri | null | und
   return (
     <Card title="Bugünkü rotalarım" icon={RotaIkon} className="rota-benim">
       <ul className="rota-benim-liste">{L.map((r) => {
-        const { il, sefer, v } = rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, bugunSefer(veri, r.id, t));
+        const { il, sefer, v, harita } = rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, bugunSefer(veri, r.id, t));
         const sira = il.siradaki ? U.get(il.siradaki) : undefined;
         const durum = rotaDurumu(r, sefer, il, t);
         const git = () => nav('/kooperatif/sut?rota=' + r.id + (v ? '&vardiya=' + v : ''));
@@ -88,6 +117,7 @@ export function BugunkuRotalarim({ veri, yerler }: { veri: RotaVeri | null | und
             <Ilerleme {...il} />
             {sira && durum !== 'bitti' && <small className="muted">{il.ugranan ? 'Sıradaki' : 'İlk durak'}: <b>{sira.ad}</b>{sira.koy ? ` (${sira.koy})` : ''}</small>}
             {sira && durum !== 'bitti' && yerler && <RotaYolDugmeleri siradaki={sira.id} kalan={kalanDuraklar(r.duraklar, il.siradaki)} yerler={yerler} />}
+            {yerler && <RotaMiniHarita r={r} yerler={yerler} harita={harita} siradaki={il.siradaki} ugranan={il.ugranan} />}
             <span className="rota-benim-dug">
               <SeferDugmeleri r={r} sefer={sefer} ilerleme={il} devam={git} />
               {!(sefer && !sefer.bitis) && <button className="btn sm" onClick={git}>Listeyi aç</button>}

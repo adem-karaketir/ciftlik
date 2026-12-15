@@ -71,7 +71,7 @@ await fotoYap();
 {const {c,p,er}=await demoAc();
 await t('Deneme (önizleme): Özet\'te "Götürülecek yem" – yalnız kendisine atananlar, fiyat yok',async()=>{
   await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
-  await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
+  await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();await p.getByRole('navigation',{name:'Kooperatif bölümleri'}).getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
   await sekme(p).getByRole('link',{name:'Özet'}).click();const K=kart(p,'Götürülecek yem');await K.locator('li',{hasText:'Ahmet Yılmaz'}).waitFor();await K.locator('li',{hasText:'Mehmet Kaya'}).waitFor();
   if(await K.getByText('Ayşe Demir').count()||await K.getByText('Hatice Kurt').count())throw new Error('başkasının teslimi');
   if(/₺/.test(await K.innerText()))throw new Error('fiyat görünüyor');await K.getByText('5 torba Süt yemi 19 protein (50 kg)').waitFor();

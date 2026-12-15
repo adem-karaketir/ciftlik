@@ -48,7 +48,7 @@ await t('Deneme: iki günde bir – "Önceki toplama" sütunu',async()=>{
 await t('Deneme (önizleme): toplayıcıda düzen yazar, "Değiştir" yok; sabah/akşamda Sağım seçer',async()=>{
   await duzenSec(p,'Sabah ve akşam');
   await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
-  await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
+  await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();await p.getByRole('navigation',{name:'Kooperatif bölümleri'}).getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
   await p.locator('.koop-toplama-satir',{hasText:'Sabah ve akşam'}).waitFor();if(await p.locator('.koop-toplama-satir').getByRole('button',{name:'Değiştir'}).count())throw new Error('değiştir var');
   await sagim(p,'Akşam').click();await p.getByRole('columnheader',{name:'Akşam (kg)'}).waitFor()});
 if(er.length)console.log('HATA',er.join('|'));await c.close();}

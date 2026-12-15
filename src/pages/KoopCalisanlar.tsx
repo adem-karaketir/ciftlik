@@ -59,7 +59,7 @@ export function KoopCalisanlar() {
       {!toplayiciVar && <EmptyState icon={UserPlus} title="Henüz süt toplayıcı yok" text="Sütü köylerden toplayan çalışanlarınız için hesap açın; her birine hangi üyelerin sütünü toplayacağını atayın." />}
       {ekle && <CalisanEkle kapat={() => setEkle(false)} tamam={(b) => { setEkle(false); setBilgi(b); }} />}
       {sec && <CalisanYonet c={sec} kapat={() => setSecId(null)} sifreVerildi={(s) => setBilgi({ ad: calisanAdi(sec), kadi: sec.kullaniciAdi ?? '', sifre: s, yeni: false })}
-        ata={() => { setAtaId(sec.id); setSecId(null); }} onizle={() => { onizle(sec); setSecId(null); nav('/kooperatif/sut'); }} />}
+        ata={() => { setAtaId(sec.id); setSecId(null); }} onizle={() => { onizle(sec); setSecId(null); nav('/kooperatif'); }} />}
       {ata && <UyeAtama c={ata} kapat={() => setAtaId(null)} />}
       {bilgi && <GirisBilgisi b={bilgi} kime="Çalışana" kapat={() => setBilgi(null)} />}
     </>

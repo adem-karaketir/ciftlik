@@ -33,6 +33,7 @@ import { type Baglam, type UyeGirdi, type YemGirdi, useKoop } from './koopBaglam
 import { KoopCalisanlar } from './KoopCalisanlar';
 import { KoopDepo } from './KoopDepo';
 import { Ilerleme, KoopRotalar } from './KoopRotalar';
+import { OzetRotaHaritasi } from './KoopRotalar';
 import { BugunkuRotalarim, kalanDuraklar, RotaYolDugmeleri, SeferDugmeleri } from '../components/KoopRotaToplayici';
 import { TeslimOnay, YemGorevKarti } from '../components/KoopYemGorev';
 import { useBenimGorevlerim } from '../components/koopYemGorevKanca';
@@ -431,7 +432,7 @@ function Degisim({ a, b, metin }: { a: number; b: number; metin: string }) {
 }
 
 function KoopOzetSayfa() {
-  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo, sagim, toplama, toplamaEki, fiyat, sutYok, devir } = useKoop();
+  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo, sagim, toplama, toplamaEki, fiyat, sutYok, devir, calisanEki } = useKoop();
   const nav = useNavigate();
   const T = today();
   const { veri: rotaVeri, yerler: rotaYerler } = useRotalar(koop.id, demo, !yonetici);
@@ -465,6 +466,8 @@ function KoopOzetSayfa() {
           <span className={kalan > 0 ? 'muted' : 'muted koop-tamam'}>{bugunMetin}</span></button>
         <div className="stat"><span className="lbl"><Users aria-hidden />{yonetici ? 'Üye' : 'Üyelerim'}</span><span className="val num">{o.uye}</span><span className="muted">{o.bagli} üye Agrovia'da bağlı</span></div>
       </div>
+      {/* Sürüm 4.41: yönetici bugünkü toplamayı haritada görür (rotalar, yeşil = sütü alındı, yol km) */}
+      {yonetici && calisanEki && <OzetRotaHaritasi />}
       {paraEki !== false && <TankKarti uyeler={uyeler} tanklar={tanklar} yonetici={yonetici} bagliVar={uyeler.some((u) => u.aktif && u.bagli)} />}
       <KoopYemKarti />
       {/* Sürüm 4.02 (simülasyon): yeni kooperatifte süt girilene kadar boş grafik ve boş sıralama gösterilmez */}

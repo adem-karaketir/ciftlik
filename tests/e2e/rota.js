@@ -22,6 +22,15 @@ const sekme=(p)=>p.getByRole('navigation',{name:'Kooperatif bölümleri'});
 
 // ---------- A) Deneme: yönetici ----------
 {const {c,p,er}=await demoAc();
+await t('Deneme (4.41): yöneticinin Özet\'inde "Bugünkü toplama" haritası – 3 rota, 10 durak, her rotanın km\'si, Rotalar bağlantısı',async()=>{
+  const k=p.locator('.rotalar-harita-kart');await k.locator('.leaflet-container').waitFor();await k.getByText('Bugünkü toplama – rotalar ve yol').waitFor();
+  await k.locator('.rota-durak-isaret').nth(9).waitFor();if(await k.locator('.rota-durak-isaret').count()!==10)throw new Error('durak sayısı');
+  const km=k.locator('.rotalar-km-liste li');if(await km.count()!==3)throw new Error('km satırı '+await km.count());
+  await km.filter({hasText:'Karapınar'}).getByText(/~\d+,\d km \(düz\)/).waitFor();await km.filter({hasText:'Yeşilova merkez'}).getByText('Bitti').waitFor();
+  await k.getByRole('button',{name:/Karapınar/}).click();await k.getByText(/Karapınar • .*3\/4 durak/).waitFor();
+  if(S)await p.screenshot({path:S+'/rota-ozet-harita.png',fullPage:true});
+  await k.getByRole('button',{name:'Rotalar →'}).click();await p.getByRole('heading',{name:'Rotalar'}).waitFor();
+  await sekme(p).getByRole('link',{name:'Özet'}).click();await p.locator('.rotalar-harita-kart').waitFor()});
 await t('Deneme: Rotalar sekmesi – 3 rota, istatistikler, bugünkü ilerleme (Yeşilova merkez tamam, Karapınar 3/4 ve sıradaki durak)',async()=>{
   await sekme(p).getByRole('link',{name:'Rotalar'}).click();await p.getByRole('heading',{name:'Rotalar'}).waitFor();
   for(const a of ['Yeşilova merkez','Yeşilova yayla','Karapınar'])await rotaKart(p,a).waitFor();
@@ -98,10 +107,13 @@ if(er.length)console.log('HATA',er.join('|'));await c.close();}
 {const {c,p,er}=await demoAc();
 await t('Deneme (önizleme): toplayıcı Özet\'te "Bugünkü rotalarım" – kendi 2 rotası, başkasınınki yok',async()=>{
   await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
-  await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
+  await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();
   if(await sekme(p).getByRole('link',{name:'Rotalar'}).count())throw new Error('toplayıcıda Rotalar sekmesi');
-  await sekme(p).getByRole('link',{name:'Özet'}).click();const K=kart(p,'Bugünkü rotalarım');await K.getByText('Yeşilova merkez').waitFor();await K.getByText('Yeşilova yayla').waitFor();
+const K=kart(p,'Bugünkü rotalarım');await K.getByText('Yeşilova merkez').waitFor();await K.getByText('Yeşilova yayla').waitFor();
   if(await K.getByText('Karapınar').count())throw new Error('başkasının rotası');await K.getByText('İlk durak: Zeynep Aydın',{exact:false}).waitFor();
+  // Sürüm 4.41: her rotanın kartında küçük harita, duraklar ve rota km'si (OSRM yoksa düz mesafe)
+  await K.locator('.rota-mini-harita .leaflet-container').nth(1).waitFor();if(await K.locator('.rota-mini-harita').count()!==2)throw new Error('mini harita');
+  await K.locator('li',{hasText:'Yeşilova merkez'}).locator('.rota-durak-isaret').nth(3).waitFor();await K.locator('li',{hasText:'Yeşilova merkez'}).getByText(/Rota: ~\d+,\d km \(düz mesafe\)/).waitFor();
   if(S)await p.screenshot({path:S+'/rota-toplayici.png',fullPage:true})});
 await t('Deneme (önizleme): Toplamaya başla → Süt alımı rota sırasıyla, ilk durak "Sıradaki"; süt girilince sıradaki ilerler; Bitir',async()=>{
   const K=kart(p,'Bugünkü rotalarım');const li=K.locator('li',{hasText:'Yeşilova yayla'});await li.getByRole('button',{name:'Toplamaya başla'}).click();

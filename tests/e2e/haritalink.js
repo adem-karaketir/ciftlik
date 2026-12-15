@@ -29,7 +29,7 @@ await t('Yönetici: Karapınar rotasında "Google Haritalar\'da aç" – kalan d
   if(S)await p.screenshot({path:S+'/harita-yonetici.png'})});
 await t('Toplayıcı önizlemesi: Özet › Bugünkü rotalarım – ilk durağa "Yol tarifi" ve "Kalan duraklar haritada"',async()=>{
   await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
-  await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
+  await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();await p.getByRole('navigation',{name:'Kooperatif bölümleri'}).getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
   await sekme(p).getByRole('link',{name:'Özet'}).click();const li=kart(p,'Bugünkü rotalarım').locator('li',{hasText:'Yeşilova yayla'});
   const tek=li.getByRole('link',{name:"Sıradaki durağa Google Haritalar'da yol tarifi"});await tek.waitFor();await linkKontrol(tek,0);
   if((await tek.getAttribute('href')).includes('waypoints'))throw new Error('tek durakta ara durak');

@@ -2208,3 +2208,11 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .koop-onay p{margin:0}.koop-onay ul{margin:0;padding-left:18px;font-size:.92em}
 .koop-onay .eksi{color:var(--danger);font-weight:600}.koop-onay .arti{color:var(--ok);font-weight:600}
 .koop-onay-dugme{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+/* Sürüm 4.41: Özet haritası km listesi ve toplayıcının mini rota haritası */
+.rotalar-km-liste{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px;font-size:14px}
+.rotalar-km-liste li{display:flex;align-items:center;gap:8px}
+.rotalar-km-liste li .ad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rotalar-km-liste li .num{margin-left:auto;font-weight:600;white-space:nowrap}
+.rota-mini-harita{margin:6px 0 4px}
+.rota-mini-harita .konum-harita{height:220px}
+.rota-mini-km{display:block;margin-top:4px}

@@ -106,26 +106,8 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
   const uyeAd = new Map(uyeler.map((u) => [u.id, u]));
   // Sürüm 4.05: bütün rotaların tek haritası – rotanın bugünkü durumu bir kez hesaplanır, kartlar ve harita aynısını kullanır
   const bugunler = new Map(L.map((r) => [r.id, rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, sefer(r))]));
-  const [haritaSec, setHaritaSec] = useState('');
-  // her rota kendi renginde: toplayıcının ilk rotası toplayıcının rengini alır, aynı toplayıcının öteki rotaları boştaki renkleri
-  const rotaRengi = new Map<string, string>();
-  const kullanilan = new Set<string>();
-  for (const r of rotalar) { const k = renk(r.calisanId); if (r.calisanId && !kullanilan.has(k)) { rotaRengi.set(r.id, k); kullanilan.add(k); } }
-  for (const r of rotalar) if (!rotaRengi.has(r.id)) { const k = KONUM_RENK.find((x) => !kullanilan.has(x)) ?? renk(r.calisanId); rotaRengi.set(r.id, k); kullanilan.add(k); }
-  const haritaRotalar: HaritaRota[] = L.filter((r) => r.aktif).map((r) => {
-    const b = bugunler.get(r.id)!;
-    const d = rotaDurumu(r, b.sefer, b.il, t);
-    return {
-      id: r.id, ad: r.ad, renk: rotaRengi.get(r.id)!,
-      durum: `${DURUM_AD[d] ?? 'Bugün plan dışı'} • ${b.il.ugranan}/${b.il.toplam} durak`,
-      duraklar: r.duraklar.flatMap((id, i) => {
-        const y = yerler.get(id);
-        return y ? [{ id, sira: i + 1, ad: uyeAd.get(id)?.ad ?? 'Üye', lat: y.lat, lng: y.lng, alindi: (b.harita.get(id) ?? 0) > 0, siradaki: id === b.il.siradaki && b.il.ugranan > 0, kg: b.harita.get(id) }] : [];
-      }),
-    };
-  }).filter((r) => r.duraklar.length > 0);
+  const haritaRotalar = haritaRotalariKur(L, rotalar, bugunler, renk, yerler, uyeAd, t);
   const haritasiz = L.filter((r) => r.aktif).reduce((a, r) => a + r.duraklar.filter((u) => !yerler.has(u)).length, 0);
-  const secRota = haritaRotalar.find((x) => x.id === haritaSec);
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>Rotalar</h1><button className="btn primary sm" onClick={() => setYeni(true)}><Plus aria-hidden />Rota ekle</button></div>
@@ -143,19 +125,7 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
           {rotalar.some((r) => !r.calisanId) && <button className="chip" aria-pressed={sec === '-'} onClick={() => setSec('-')}>Toplayıcısız</button>}
         </div>
       )}
-      {haritaRotalar.length > 0 && (
-        <Card title="Harita" icon={MapPin} className="koop-konum rotalar-harita-kart">
-          <Suspense fallback={<div className="konum-harita rotalar-harita yukleniyor" aria-busy="true" />}>
-            <RotalarHaritasi rotalar={haritaRotalar} secili={haritaSec} sec={(id) => setHaritaSec((x) => (x === id ? '' : id))} />
-          </Suspense>
-          <div className="chips sar rotalar-harita-cips" role="group" aria-label="Haritada öne çıkarılacak rota">
-            {haritaRotalar.map((x) => <button key={x.id} className="chip" aria-pressed={haritaSec === x.id} onClick={() => setHaritaSec((s) => (s === x.id ? '' : x.id))}>
-              <span className="konum-nokta" style={{ background: x.renk }} aria-hidden />{x.ad} <small className="num">{x.durum.split(' • ')[1]}</small></button>)}
-          </div>
-          {secRota ? <p className="rotalar-harita-secili"><span><b>{secRota.ad}</b> • {secRota.durum}</span><button className="linkbtn" onClick={() => nav('/kooperatif/rotalar/' + secRota.id)}>Rotayı aç →</button></p>
-            : <small className="muted">Yeşil daire: bugün sütü alındı. Bir rotaya dokunun, öne çıksın.{haritasiz ? ` ${haritasiz} üyenin toplama noktası yok, haritada görünmez.` : ''}</small>}
-        </Card>
-      )}
+      {haritaRotalar.length > 0 && <RotalarHaritaKarti haritaRotalar={haritaRotalar} haritasiz={haritasiz} />}
       {!rotalar.length && <EmptyState icon={RotaIkon} title="Henüz rota yok" text="Rota ekleyip toplayıcısını ve uğrayacağı üyeleri sırasıyla seçin. Toplayıcı o gün rotasını sırasıyla görür; siz ilerlemeyi buradan izlersiniz." />}
       <div className="rota-liste">
         {L.map((r) => {
@@ -415,6 +385,74 @@ function DurakEkle({ r, rotalar, kapat }: { r: Rota; rotalar: Rota[]; kapat: () 
 }
 
 /** Sürüm 4.28: rota kartında planlı km – karayolundan; alınamazsa düz mesafe */
+/** Sürüm 4.41: rotaların bugünkü durumuyla harita verisi (Rotalar sayfası ve yöneticinin Özet'i aynısını kullanır).
+ * Her rota kendi renginde: toplayıcının ilk rotası toplayıcının rengini alır, aynı toplayıcının öteki rotaları boştaki renkleri. */
+export function haritaRotalariKur(L: Rota[], tum: Rota[], bugunler: Map<string, ReturnType<typeof rotaBugunu>>, renk: (id?: string) => string,
+  yerler: Map<string, UyeYeri>, uyeAd: Map<string, { ad: string }>, t: string): HaritaRota[] {
+  const rotaRengi = new Map<string, string>();
+  const kullanilan = new Set<string>();
+  for (const r of tum) { const k = renk(r.calisanId); if (r.calisanId && !kullanilan.has(k)) { rotaRengi.set(r.id, k); kullanilan.add(k); } }
+  for (const r of tum) if (!rotaRengi.has(r.id)) { const k = KONUM_RENK.find((x) => !kullanilan.has(x)) ?? renk(r.calisanId); rotaRengi.set(r.id, k); kullanilan.add(k); }
+  return L.filter((r) => r.aktif && bugunler.has(r.id)).map((r) => {
+    const b = bugunler.get(r.id)!;
+    const d = rotaDurumu(r, b.sefer, b.il, t);
+    return {
+      id: r.id, ad: r.ad, renk: rotaRengi.get(r.id)!,
+      durum: `${DURUM_AD[d] ?? 'Bugün plan dışı'} • ${b.il.ugranan}/${b.il.toplam} durak`,
+      duraklar: r.duraklar.flatMap((id, i) => {
+        const y = yerler.get(id);
+        return y ? [{ id, sira: i + 1, ad: uyeAd.get(id)?.ad ?? 'Üye', lat: y.lat, lng: y.lng, alindi: (b.harita.get(id) ?? 0) > 0, siradaki: id === b.il.siradaki && b.il.ugranan > 0, kg: b.harita.get(id) }] : [];
+      }),
+    };
+  }).filter((r) => r.duraklar.length > 0);
+}
+
+/** Bir rotanın karayolu uzunluğu (OSRM); alınamazsa düz mesafe */
+function RotaYolKm({ r }: { r: HaritaRota }) {
+  const y = useYol(r.duraklar);
+  const duz = planliKm(r.duraklar).km;
+  if (r.duraklar.length < 2) return <>tek durak</>;
+  return <>{y ? `~${nf(y.km, 1)} km • ~${sureMetni(y.dk)}` : `~${nf(duz, 1)} km${y === undefined ? '' : ' (düz)'}`}</>;
+}
+
+/** Bütün rotaların tek haritası: renkli rotalar, numaralı duraklar, bugün sütü alınan duraklar yeşil */
+export function RotalarHaritaKarti({ haritaRotalar, haritasiz, baslik = 'Harita', kmListe = false }: { haritaRotalar: HaritaRota[]; haritasiz: number; baslik?: string; kmListe?: boolean }) {
+  const nav = useNavigate();
+  const [haritaSec, setHaritaSec] = useState('');
+  const secRota = haritaRotalar.find((x) => x.id === haritaSec);
+  return (
+    <Card title={baslik} icon={MapPin} className="koop-konum rotalar-harita-kart" right={kmListe ? <button className="linkbtn" onClick={() => nav('/kooperatif/rotalar')}>Rotalar →</button> : undefined}>
+      <Suspense fallback={<div className="konum-harita rotalar-harita yukleniyor" aria-busy="true" />}>
+        <RotalarHaritasi rotalar={haritaRotalar} secili={haritaSec} sec={(id) => setHaritaSec((x) => (x === id ? '' : id))} />
+      </Suspense>
+      <div className="chips sar rotalar-harita-cips" role="group" aria-label="Haritada öne çıkarılacak rota">
+        {haritaRotalar.map((x) => <button key={x.id} className="chip" aria-pressed={haritaSec === x.id} onClick={() => setHaritaSec((s) => (s === x.id ? '' : x.id))}>
+          <span className="konum-nokta" style={{ background: x.renk }} aria-hidden />{x.ad} <small className="num">{x.durum.split(' • ')[1]}</small></button>)}
+      </div>
+      {kmListe && <ul className="rotalar-km-liste" aria-label="Rotaların yol uzunluğu">{haritaRotalar.map((x) => (
+        <li key={x.id}><span className="konum-nokta" style={{ background: x.renk }} aria-hidden /><span className="ad"><b>{x.ad}</b> <small className="muted">{x.durum.split(' • ')[0]}</small></span><span className="num"><RotaYolKm r={x} /></span></li>))}</ul>}
+      {secRota ? <p className="rotalar-harita-secili"><span><b>{secRota.ad}</b> • {secRota.durum}</span><button className="linkbtn" onClick={() => nav('/kooperatif/rotalar/' + secRota.id)}>Rotayı aç →</button></p>
+        : <small className="muted">Yeşil daire: bugün sütü alındı. Bir rotaya dokunun, öne çıksın.{kmListe ? ' Yol uzunluğu OpenStreetMap yol verisinden (OSRM) hesaplanır.' : ''}{haritasiz ? ` ${haritasiz} üyenin toplama noktası yok, haritada görünmez.` : ''}</small>}
+    </Card>
+  );
+}
+
+/** Sürüm 4.41: yöneticinin Özet'inde "Bugünkü toplama" haritası (rotalar ve km) */
+export function OzetRotaHaritasi() {
+  const { koop, demo, calisanlar, tumUyeler, sut, sagim, toplama, toplamaEki, sutYok } = useKoop();
+  const { veri, yerler } = useRotalar(koop.id, demo, true);
+  const renk = useToplayiciRengi(calisanlar);
+  const t = isoD(today());
+  const uyeAd = useMemo(() => new Map(tumUyeler.map((u) => [u.id, u])), [tumUyeler]);
+  if (!veri) return null;
+  const L = veri.rotalar.filter((r) => r.aktif);
+  const bugunler = new Map(L.map((r) => [r.id, rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, veri.seferler.find((s) => s.rotaId === r.id && s.tarih === t))]));
+  const H = haritaRotalariKur(L, veri.rotalar, bugunler, renk, yerler, uyeAd, t);
+  if (!H.length) return null;
+  const haritasiz = L.reduce((a, r) => a + r.duraklar.filter((u) => !yerler.has(u)).length, 0);
+  return <RotalarHaritaKarti haritaRotalar={H} haritasiz={haritasiz} baslik="Bugünkü toplama – rotalar ve yol" kmListe />;
+}
+
 function PlanKm({ noktalar, duz }: { noktalar: (UyeYeri | undefined)[]; duz: number }) {
   const y = useYol(noktalar);
   return <>{y ? ` • ~${nf(y.km, 1)} km yol (~${sureMetni(y.dk)})` : ` • ~${nf(duz, 1)} km planlı`}</>;
