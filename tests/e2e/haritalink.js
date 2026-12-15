@@ -58,8 +58,14 @@ await t('Karayolu km: rota kartında "km yol", rota sayfasında karayolu km ve s
   await q.getByRole('button',{name:'Karapınar rotasını aç'}).getByText('~23,5 km yol (~30 dk)',{exact:false}).waitFor();
   await q.getByRole('button',{name:'Karapınar rotasını aç'}).click();
   await kart(q,'Harita').getByText(/Planlanan yol \(karayolu\): ~23,5 km • araçla ~30 dk/).waitFor();
-  await kart(q,'Harita').locator('path.rota-yol-cizgi').waitFor();
+  await kart(q,'Harita').locator('path.rota-yol-cizgi').first().waitFor();
   if(await kart(q,'Harita').locator('path[stroke-dasharray]').count())throw new Error('kesik çizgi kaldı');
+  // 4.29: Karapınar bugün 3/4 – ilk 3 durak yeşil, onlara giden 2 parça yeşil, son parça rotanın renginde
+  if(await kart(q,'Harita').locator('.rota-durak-isaret.alindi').count()!==3)throw new Error('yeşil durak '+await kart(q,'Harita').locator('.rota-durak-isaret.alindi').count());
+  if(await kart(q,'Harita').locator('path.rota-yol-cizgi.gidildi').count()!==2)throw new Error('yeşil yol '+await kart(q,'Harita').locator('path.rota-yol-cizgi.gidildi').count());
+  if(await kart(q,'Harita').locator('path.rota-yol-cizgi:not(.gidildi)').count()!==1)throw new Error('kalan yol');
+  if(await kart(q,'Harita').locator('path.gidildi').first().getAttribute('stroke')!=='#16a34a')throw new Error('yeşil değil');
+  await kart(q,'Harita').getByText('Sütü alındı, gidilen yol').waitFor();
   if(!istek.every(u=>/\/route\/v1\/driving\/[\d.,;-]+\?overview=simplified&geometries=geojson$/.test(u)))throw new Error('istek '+istek[0]);
   const n=istek.length;await q.reload();await q.waitForTimeout(800);
   await sekme(q).getByRole('link',{name:'Rotalar'}).click();await q.getByRole('button',{name:'Karapınar rotasını aç'}).getByText('~23,5 km yol',{exact:false}).waitFor();
@@ -70,6 +76,8 @@ await t('Karayolu hizmeti çalışmazsa: düz mesafe ve "karayolu hesaplanamadı
   await sekme(q).getByRole('link',{name:'Rotalar'}).click();await q.getByRole('button',{name:'Karapınar rotasını aç'}).getByText(/~\d+,\d km planlı/).waitFor();
   await q.getByRole('button',{name:'Karapınar rotasını aç'}).click();
   await kart(q,'Harita').getByText(/Planlanan yol: ~\d+,\d km.*karayolu hesaplanamadı/).waitFor();
-  await kart(q,'Harita').locator('path[stroke-dasharray]').waitFor();await c2.close()});
+  await kart(q,'Harita').locator('path[stroke-dasharray]').first().waitFor();
+  if(await kart(q,'Harita').locator('path.gidildi[stroke-dasharray]').count())throw new Error('gidilen yol kesik');
+  if(await kart(q,'Harita').locator('path.gidildi').count()!==2)throw new Error('düz çizgide yeşil yol');await c2.close()});
 await t('Sayfa hatası yok',async()=>{if(er.length)throw new Error(er.join(' | '))});
 console.log(`\n${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

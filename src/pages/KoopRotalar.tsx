@@ -152,7 +152,7 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
               <span className="konum-nokta" style={{ background: x.renk }} aria-hidden />{x.ad} <small className="num">{x.durum.split(' • ')[1]}</small></button>)}
           </div>
           {secRota ? <p className="rotalar-harita-secili"><span><b>{secRota.ad}</b> • {secRota.durum}</span><button className="linkbtn" onClick={() => nav('/kooperatif/rotalar/' + secRota.id)}>Rotayı aç →</button></p>
-            : <small className="muted">Dolu daire: bugün sütü alındı. Bir rotaya dokunun, öne çıksın.{haritasiz ? ` ${haritasiz} üyenin toplama noktası yok, haritada görünmez.` : ''}</small>}
+            : <small className="muted">Yeşil daire: bugün sütü alındı. Bir rotaya dokunun, öne çıksın.{haritasiz ? ` ${haritasiz} üyenin toplama noktası yok, haritada görünmez.` : ''}</small>}
         </Card>
       )}
       {!rotalar.length && <EmptyState icon={RotaIkon} title="Henüz rota yok" text="Rota ekleyip toplayıcısını ve uğrayacağı üyeleri sırasıyla seçin. Toplayıcı o gün rotasını sırasıyla görür; siz ilerlemeyi buradan izlersiniz." />}
@@ -275,6 +275,7 @@ function RotaDetay({ r, rotalar, seferler, yerler }: { r: Rota; rotalar: Rota[];
         {/* Sürüm 4.27: bütün rotayı (bugün kalan durakları) Google Haritalar'da aç; gerçek karayolu km orada görünür */}
         {haritaDuraklar.length > 1 && (() => { const g = rotaYolTarifi(haritaDuraklar.filter((d) => !d.alindi).map((d) => ({ lat: d.lat, lng: d.lng }))) ?? rotaYolTarifi(haritaDuraklar); return g && <p style={{ margin: '0 0 8px' }}><HaritaDugme url={g.url} etiket="Google Haritalar'da aç" aciklama="Rotayı Google Haritalar'da aç" />{g.kalan ? <small className="muted" style={{ display: 'block', marginTop: 4 }}>İlk {g.durak} durak açılır (Google en çok 10 durak alır).</small> : <small className="muted" style={{ display: 'block', marginTop: 4 }}>Bugün kalan duraklar sırasıyla açılır; yol tarifi bulunduğunuz yerden başlar.</small>}</p>; })()}
         {haritaDuraklar.length > 0 && <Suspense fallback={<div className="konum-harita yukleniyor" aria-busy="true" />}><RotaHaritasi duraklar={haritaDuraklar} renk={renk(r.calisanId)} yolCizgi={yolV?.cizgi} /></Suspense>}
+        {haritaDuraklar.length > 1 && <p className="rota-lejant muted"><span><i className="yesil" aria-hidden />Sütü alındı, gidilen yol</span><span><i style={{ background: renk(r.calisanId) }} aria-hidden />Kalan yol</span><span><i className="sari" aria-hidden />Sıradaki durak</span></p>}
       </Card>
       <Card title="Son 14 gün" icon={CalendarDays}>
         <table className="sut-gecmis rota-gecmis">

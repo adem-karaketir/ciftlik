@@ -23,3 +23,23 @@ describe('Google Haritalar bağlantıları', () => {
     expect(r.url).toContain('destination=38.09,32');
   });
 });
+
+import { yolParcala } from './haritaLink';
+describe('yol çizgisini duraklara göre bölme', () => {
+  const D = [{ lat: 0.01, lng: 0 }, { lat: 0.01, lng: 2 }, { lat: 0.01, lng: 4 }];
+  it('çizgi yoksa duraklar arası düz parçalar', () => {
+    expect(yolParcala(undefined, D)).toEqual([[[0.01, 0], [0.01, 2]], [[0.01, 2], [0.01, 4]]]);
+    expect(yolParcala(undefined, D.slice(0, 1))).toEqual([]);
+  });
+  it('çizgi en yakın noktalardan bölünür, parçalar uç uca eklenir', () => {
+    const C: [number, number][] = [[0, 0], [0, 1], [0.02, 2], [0, 3], [0, 4]];
+    const P = yolParcala(C, D);
+    expect(P).toEqual([[[0, 0], [0, 1], [0.02, 2]], [[0.02, 2], [0, 3], [0, 4]]]);
+  });
+  it('geri dönen yolda sıra korunur (aynı yerden iki kez geçilse de)', () => {
+    const C: [number, number][] = [[0, 0], [0, 1], [0, 2], [0, 1], [0, 0.1]];
+    const P = yolParcala(C, [{ lat: 0, lng: 0 }, { lat: 0, lng: 2 }, { lat: 0, lng: 0.1 }]);
+    expect(P[0]).toEqual([[0, 0], [0, 1], [0, 2]]);
+    expect(P[1]).toEqual([[0, 2], [0, 1], [0, 0.1]]);
+  });
+});

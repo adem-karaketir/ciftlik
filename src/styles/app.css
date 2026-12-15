@@ -1973,7 +1973,7 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .rota-durak-dug .ikon-dug svg{width:18px;height:18px}
 @media (max-width:520px){.rota-duraklar li{flex-wrap:wrap}.rota-durak-dug{width:100%;justify-content:flex-end}}
 .rota-durak-isaret{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--r,#2563eb);color:#0f172a;font:700 13px/1 system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.rota-durak-isaret.alindi{background:var(--r,#2563eb);color:#fff}
+.rota-durak-isaret.alindi{background:#16a34a;border-color:#fff;color:#fff;box-shadow:0 0 0 2px #16a34a,0 1px 3px rgba(0,0,0,.35)}
 .rota-durak-isaret.siradaki{box-shadow:0 0 0 4px rgba(250,204,21,.85),0 1px 3px rgba(0,0,0,.35)}
 .rota-gecmis td small{font-weight:400}
 @media (max-width:719px){.koop .yonetim-sekme:has(> a:nth-child(7)) a{font-size:11px;padding:6px 0;letter-spacing:-.01em}}
@@ -2195,3 +2195,9 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .rota-yol-dug{display:flex;flex-wrap:wrap;gap:8px}
 .harita-dug{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}
 .harita-dug svg{width:18px;height:18px}
+/* Sürüm 4.29: rota haritası açıklaması */
+.rota-lejant{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:.85rem}
+.rota-lejant span{display:inline-flex;align-items:center;gap:6px}
+.rota-lejant i{display:inline-block;width:18px;height:5px;border-radius:3px}
+.rota-lejant i.yesil{background:#16a34a}
+.rota-lejant i.sari{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(250,204,21,.85)}
