@@ -4,7 +4,7 @@
  * belgeyi (PDF) indirip buraya yükler ya da tabloyu kopyalayıp yapıştırır. "Nasıl yaparım?" adımları ekranda durur.
  */
 import { useMemo, useState } from 'react';
-import { CircleAlert, ClipboardPaste, ExternalLink, FileUp, HelpCircle, Landmark, Share2 } from 'lucide-react';
+import { CircleAlert, ClipboardPaste, ExternalLink, FileUp, HelpCircle, Copy, Landmark } from 'lucide-react';
 import { BottomSheet } from './BottomSheet';
 import { Note } from './ui';
 import { EDEVLET_LISTE_URL, edevletListeOku, listeAnahtar, type ListeHayvan } from '../domain/edevletListe';
@@ -60,12 +60,13 @@ export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
     finally { setOkunuyor(false); }
   };
 
-  // Bağlantı başka tarayıcıda/telefonda açılmak istenirse paylaşılır ya da kopyalanır
+  // Sayfa e-Devlet uygulamasında açılırsa bağlantı kopyalanıp tarayıcıya yapıştırılır (uygulamada Yazdır yok)
   const paylas = async () => {
     try {
-      if (navigator.share) { await navigator.share({ title: 'e-Devlet hayvan listesi', url: EDEVLET_LISTE_URL }); return; }
-      await navigator.clipboard.writeText(EDEVLET_LISTE_URL); toast('Bağlantı kopyalandı');
-    } catch { /* kullanıcı vazgeçti */ }
+      await navigator.clipboard.writeText(EDEVLET_LISTE_URL); toast('Bağlantı kopyalandı; tarayıcının adres çubuğuna yapıştırın');
+    } catch {
+      if (navigator.share) { try { await navigator.share({ title: 'e-Devlet hayvan listesi', url: EDEVLET_LISTE_URL }); } catch { /* vazgeçti */ } }
+    }
   };
 
   const degis = (k: string) => setSecim((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
@@ -90,8 +91,9 @@ export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
       <div className="edevlet-kutu" role="group" aria-label="e-Devlet'ten sürü yükle">
         <div className="edevlet-bas"><Landmark aria-hidden /><b>Bütün hayvanlarınızı tek seferde ekleyin</b>
           <button type="button" className="btn ghost sm" aria-expanded={nasil} onClick={() => setNasil(!nasil)}><HelpCircle aria-hidden />Nasıl yaparım?</button></div>
+        {nasil && <Note ton="warn" icon={CircleAlert}><b>e-Devlet uygulamasından değil, web sitesinden yapın.</b> Telefondaki e-Devlet uygulamasında <b>Yazdır</b> düğmesi yoktur. Sayfa e-Devlet uygulamasında açılırsa <b>Bağlantıyı kopyala</b>'ya basın, Safari veya Chrome'un adres çubuğuna yapıştırıp oradan giriş yapın.</Note>}
         {nasil && <ol className="edevlet-adim" aria-label="Nasıl yaparım">
-          <li>Aşağıdaki <b>e-Devlet'te aç</b> düğmesine basın; "Üzerime Kayıtlı Büyükbaş Hayvan Listelerini Sorgulama" sayfası tarayıcıda açılır.</li>
+          <li>Aşağıdaki <b>e-Devlet'te aç</b> düğmesine basın; "Üzerime Kayıtlı Büyükbaş Hayvan Listelerini Sorgulama" sayfası <b>tarayıcıda</b> (Safari, Chrome) açılır.</li>
           <li><b>Kimliğimi Şimdi Doğrula</b>'ya basıp e-Devlet şifrenizle (ya da internet bankacılığı, mobil imza ile) giriş yapın.</li>
           <li>"Üzerinize Kayıtlı Büyükbaş Hayvanlar" listesi açılınca sağ üstteki <b>Yazdır</b> düğmesine basın.</li>
           <li>Yazdırma ekranında <b>PDF olarak kaydet</b>'i seçin. iPhone'da: üstteki <b>Paylaş</b> simgesi › <b>Dosyalara Kaydet</b>. Android'de: yazıcı yerine <b>PDF olarak kaydet</b> › indir simgesi.</li>
@@ -100,8 +102,8 @@ export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
           <li className="muted">Başka yol: listede parmağınızı basılı tutup <b>Tümünü seç</b> › <b>Kopyala</b> deyin, buraya dönüp <b>Yapıştır</b>'a basın.</li>
         </ol>}
         <div className="row" style={{ gap: 8 }}>
-          <button type="button" className="btn" style={{ flex: 2 }} onClick={() => window.open(EDEVLET_LISTE_URL, '_blank', 'noopener')}><ExternalLink aria-hidden />e-Devlet'te aç</button>
-          <button type="button" className="btn" style={{ flex: 1 }} onClick={paylas}><Share2 aria-hidden />Paylaş</button>
+          <button type="button" className="btn" style={{ flex: 1 }} onClick={() => window.open(EDEVLET_LISTE_URL, '_blank', 'noopener')}><ExternalLink aria-hidden />e-Devlet'te aç</button>
+          <button type="button" className="btn" style={{ flex: 1 }} onClick={paylas}><Copy aria-hidden />Bağlantıyı kopyala</button>
         </div>
         <div className="row" style={{ gap: 8 }}>
           <label className="btn primary" style={{ flex: 1 }}><FileUp aria-hidden />{okunuyor ? 'Okunuyor…' : 'Belgeyi seç (PDF)'}

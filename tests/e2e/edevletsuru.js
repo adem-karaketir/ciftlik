@@ -46,8 +46,8 @@ await t('Hayvan ekle › Toplu kayıt sekmesi: adımlar, Yazdır/PDF anlatımı 
   await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByRole('group',{name:'Kayıt şekli'}).waitFor();
   await d.getByRole('button',{name:'Toplu kayıt'}).click();
   await d.getByRole('list',{name:'Nasıl yaparım'}).waitFor();await d.getByText('Kimliğimi Şimdi Doğrula').waitFor();
-  await d.getByText('Yazdır',{exact:true}).waitFor();await d.getByText('PDF olarak kaydet').first().waitFor();
-  await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByRole('button',{name:'Paylaş'}).waitFor();
+  await d.getByText('Yazdır',{exact:true}).first().waitFor();await d.getByText('PDF olarak kaydet').first().waitFor();
+  await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByRole('button',{name:'Bağlantıyı kopyala'}).waitFor();await d.getByText('e-Devlet uygulamasından değil, web sitesinden yapın.').waitFor();
   await d.getByLabel('e-Devlet hayvan listesi').fill('İşletme No\tKüpe No\tTür\tIrk\tCinsiyet\tDoğum Tarihi\nTR060000020230\tTR 06 0099887711\tSığır\tSimental\tDişi\t01.03.2019\nTR060000020230\tTR 06 0099887712\tSığır\tSimental\tErkek\t01.03.2024');
   await d.getByText(/2\s*hayvan bulundu/).waitFor();
   if(S)await p.screenshot({path:S+'/edevletsuru-sekme.png'});
