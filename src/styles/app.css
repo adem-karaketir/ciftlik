@@ -1093,6 +1093,8 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .kar-net{font-size:26px;font-weight:700;margin:12px 0 4px}
 .kar-satir{grid-template-columns:minmax(0,1fr) auto !important}
 .rp-indir{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rp-tam{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rp-tam .btn{flex:1 1 160px}
 /* Hayvan sayfası üst şeridi: bilgisayarda küçük fotoğraf + bilgiler + işlemler yan yana; kartlar iki sütun */
 .hd-ust{display:flex;flex-direction:column;gap:16px}
 .hd-sag{display:flex;flex-direction:column;gap:14px;min-width:0}

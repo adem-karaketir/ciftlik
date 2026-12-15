@@ -4,15 +4,15 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChartColumn, Download, FileSpreadsheet, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
+import { ChartColumn, Download, FileSpreadsheet, FileText, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
 import { aralikta, ggListesi, ggOzet } from '../domain/gelirGider';
 import { karlilikHesapla } from '../domain/karlilik';
 import { useVeri } from '../data/VeriContext';
 import { buzagiKayip, cariRaporu, envanterRaporu, hazirAralik, inekSutRaporu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
-import { kategori } from '../domain/hayvan';
 import { ayAd, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
-import { csvIndir, type Hucre } from '../lib/csv';
-import { xlsxIndir } from '../lib/xlsx';
+import { csvIndir } from '../lib/csv';
+import { xlsxBaytIndir, xlsxIndir, xlsxKitap } from '../lib/xlsx';
+import { cariTablo, ggTablo, hayvanTablo, inekTablo, karlilikTablo, saglikTablo, sutTablo, tamRapor, tamRaporSayfalari, KOOP_TUR_AD, uremeTablo, yemTablo, type Tablo } from '../domain/raporTablo';
 import { TarihAlani } from '../components/form';
 import { Card, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
@@ -23,7 +23,6 @@ import { hayvanAdi, kupeKisa } from '../domain/kupeOku';
 type Tur = 'sut' | 'inek' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
-const TUR_AD: Record<KoopTur, string> = { acilis: 'Açılış', sut: 'Süt alacağı', yem: 'Yem borcu', tahsil: 'Tahsilat', odeme: 'Ödeme', kesinti: 'Kesinti', mahsup: 'Mahsup' };
 const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
 const L1 = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1);
 
@@ -31,11 +30,11 @@ function Kpi({ rows }: { rows: [string, ReactNode][] }) {
   return <div className="rp-kpi">{rows.map(([a, b]) => <div key={a}><small>{a}</small><b className="num">{b}</b></div>)}</div>;
 }
 type Bicim = 'csv' | 'xlsx';
-const SAYFA: Record<string, string> = { sut: 'Süt', inek: 'İnek başı süt', hayvanlar: 'Hayvanlar', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Kooperatif cari', gelir: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' };
-/** Raporu CSV ya da Excel (.xlsx) olarak indirir (Sürüm 3.34) */
-function disaAktar(b: Bicim, dosya: string, basliklar: string[], satirlar: Hucre[][]) {
-  if (b === 'csv') return csvIndir(dosya, basliklar, satirlar);
-  xlsxIndir(dosya, SAYFA[dosya.split('_')[1]] ?? 'Rapor', basliklar, satirlar);
+/** Tablo nesnesini indirir (Sürüm 4.31: tablolar raporTablo.ts'te, tam raporla ortak) */
+function tabloIndir(b: Bicim, t: Tablo, ad: string) {
+  const dosya = `agrovia_${t.anahtar}_${ad}`;
+  if (b === 'csv') return csvIndir(dosya, t.basliklar, t.satirlar);
+  xlsxIndir(dosya, t.sayfa, t.basliklar, t.satirlar);
 }
 function Indir({ onClick }: { onClick: (b: Bicim) => void }) {
   return <span className="rp-indir"><button className="btn sm" onClick={() => onClick('xlsx')}><FileSpreadsheet aria-hidden />Excel indir</button><button className="btn sm" onClick={() => onClick('csv')}><Download aria-hidden />CSV</button></span>;
@@ -71,6 +70,7 @@ export function Rapor() {
           <small className="muted">{aralikMetni}</small>
         </div>
       </Card>
+      <TamRaporKarti A={A} ad={ad} finansYetki={finans} />
       {tur === 'sut' && <SutRaporu A={A} ad={ad} />}
       {tur === 'inek' && <InekRaporu A={A} ad={ad} />}
       {tur === 'hayvan' && <HayvanRaporu A={A} ad={ad} />}
@@ -88,8 +88,7 @@ function SutRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const r = useMemo(() => sutRaporu(veri.sut, veri.teslimatlar, A), [veri.sut, veri.teslimatlar, A]);
   const et = (d: Date) => (r.ayBazli ? ayAd(d) : fmtDs(d));
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_sut_${ad}`, [r.ayBazli ? 'Ay' : 'Tarih', 'Kayıtlı gün', 'Üretim (L)', 'Tanka/satışa (L)', 'Buzağıya (L)', 'Ev/harici (L)', 'Dökülen (L)', 'İlaçlı (L)', 'Teslim (kg)', 'Kabul (kg)', 'Tutar (TL)'],
-    r.satirlar.map((s) => [r.ayBazli ? ayAd(s.bas) : s.bas, s.gun, s.gun ? s.toplam : null, s.gun ? s.satilan : null, s.gun ? s.buzagi : null, s.gun ? s.harici : null, s.gun ? s.dokulen : null, s.gun ? s.ilacli : null, s.teslimKg || null, s.kabulKg || null, s.tutar || null]));
+  const indir = (b: Bicim) => tabloIndir(b, sutTablo(veri, A, veri.isletme.rol !== 'personel'), ad);
   return (
     <Card title="Süt üretimi, kullanım ve teslimat" icon={Milk} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Toplam üretim', `${L1(r.toplam.toplam)} L`], ['Günlük ortalama', r.toplam.gunlukOrt == null ? '—' : `${L1(r.toplam.gunlukOrt)} L`], ['Kayıtlı gün', String(r.toplam.gun)],
@@ -114,8 +113,7 @@ function InekRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const r = useMemo(() => inekSutRaporu(veri.inekSut, A), [veri.inekSut, A]);
   const H = useMemo(() => new Map(veri.hayvanlar.map((a) => [a.id, a])), [veri.hayvanlar]);
   const ad_ = (id: string) => { const a = H.get(id); return a ? etiket(a) : 'Silinmiş hayvan'; };
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_inek_${ad}`, ['Küpe / isim', 'Ölçülen gün', 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', 'Önceki dönem ort. (L)', 'Değişim (%)'],
-    r.satirlar.map((s) => [ad_(s.hayvanId), s.gun, s.toplam, s.ort, s.enYuksek, s.ilacli || null, s.oncekiOrt, s.degisim]));
+  const indir = (b: Bicim) => tabloIndir(b, inekTablo(veri, A), ad);
   if (!r.satirlar.length) return (
     <Card title="Hayvan başı süt" icon={Milk}>
       <Note icon={Info}>Bu aralıkta hayvan bazlı süt ölçümü yok. İnek başı rapor için sütü her inek için ayrı girin (Ayarlar → Gelişmiş ayarlar → Süt takibi: Hayvan bazlı).</Note>
@@ -141,8 +139,7 @@ function HayvanRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const T = today();
   const r = useMemo(() => envanterRaporu(veri.hayvanlar, A, T), [veri.hayvanlar, A, T]);
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_hayvanlar_${ad}`, ['Küpe', 'İsim', 'Cinsiyet', 'Doğum tarihi', 'Irk', 'Kategori', 'Durum', 'Süt durumu', 'Çıkış tarihi', 'Çıkış nedeni'],
-    veri.hayvanlar.map((a) => [a.kupe, a.isim, a.cins === 'D' ? 'Dişi' : 'Erkek', a.dob, a.irk, kategori(a, T), a.yasam, a.lakt ?? '', a.cikis?.tarih, a.cikis?.neden ?? '']));
+  const indir = (b: Bicim) => tabloIndir(b, hayvanTablo(veri, A, veri.isletme.rol !== 'personel', T), ad);
   return (
     <Card title="Hayvan envanteri ve çıkışlar" icon={PawPrint} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Aktif hayvan', String(r.aktif)], ['Sağmal / kuru inek', `${r.sagmal} / ${r.kuru}`], ['Dönemde doğan', String(r.dogumlar.length)], ['Satılan', String(r.satildi)], ['Kesilen', String(r.kesildi)], ['Ölen', String(r.oldu)]]} />
@@ -161,8 +158,7 @@ function UremeRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const T = today();
   const r = useMemo(() => uremeRaporu(veri.hayvanlar, A, T), [veri.hayvanlar, A, T]);
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_ureme_${ad}`, ['Küpe', 'İsim', 'Olay', 'Tarih', 'Sonuç', 'Boğa', 'Not'],
-    veri.hayvanlar.flatMap((a) => (a.olaylar ?? []).filter((o) => o.tarih >= A.bas && o.tarih <= A.bit).map((o) => [a.kupe, a.isim, o.olay.replace('_', ' '), o.tarih, o.sonuc ?? '', o.boga ?? '', o.notlar ?? ''])));
+  const indir = (b: Bicim) => tabloIndir(b, uremeTablo(veri, A), ad);
   return (
     <>
     <Card title="Üreme raporu" icon={Heart} right={<Indir onClick={indir} />}>
@@ -202,11 +198,7 @@ function SaglikRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const T = today();
   const r = useMemo(() => saglikRaporu(veri.hayvanlar, veri.asiTurleri, veri.asilar, A, T), [veri.hayvanlar, veri.asiTurleri, veri.asilar, A, T]);
-  const kupe = (id: string) => veri.hayvanlar.find((a) => a.id === id);
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_saglik_${ad}`, ['Tür', 'Küpe', 'İsim', 'Ad', 'Tarih', 'Doz', 'Lot', 'Uygulayan', 'Sonraki / bekleme', 'Not'], [
-    ...veri.asilar.filter((x) => x.tarih >= A.bas && x.tarih <= A.bit).map((x) => ['Aşı', kupe(x.hayvanId)?.kupe ?? '', kupe(x.hayvanId)?.isim ?? '', x.ad, x.tarih, x.doz ?? '', x.lot ?? '', x.uygulayan ?? '', x.sonraki, x.notlar ?? '']),
-    ...r.tedaviler.map(({ a, t }) => ['Tedavi', a.kupe, a.isim, t.ilac, t.baslangic, '', '', '', t.sutBitis, t.notlar ?? '']),
-  ]);
+  const indir = (b: Bicim) => tabloIndir(b, saglikTablo(veri, A, T), ad);
   return (
     <Card title="Sağlık: aşılar, eksikler, tedaviler" icon={ShieldCheck} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Yapılan aşı', String(r.asiToplam)], ['Tedavi', String(r.tedaviler.length)], ['Aşısı geciken (tür×hayvan)', String(r.eksik.reduce((a, x) => a + x.gecikti.length, 0))]]} />
@@ -225,12 +217,12 @@ function SaglikRaporu({ A, ad }: { A: Aralik; ad: string }) {
 function CariRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const r = useMemo(() => cariRaporu(veri.koop, A), [veri.koop, A]);
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_cari_${ad}`, ['Tarih', 'Tür', 'Açıklama', 'Tutar (TL)'], [['', 'Devreden', '', r.devreden], ...r.hareketler.map((h) => [h.d, TUR_AD[h.tur], h.ac, h.tutar] as (string | number | Date)[]), ['', 'Dönem sonu bakiye', '', r.kapanis]]);
+  const indir = (b: Bicim) => tabloIndir(b, cariTablo(veri, A), ad);
   return (
     <Card title="Kooperatif cari özeti" icon={Handshake} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Devreden bakiye', tl(r.devreden, 0)], ['Dönemde alacak (+)', tl(r.alacak, 0)], ['Dönemde borç (−)', tl(r.borc, 0)], ['Dönem sonu bakiye', tl(r.kapanis, 0)]]} />
       <div className="rp-tablo"><table className="sut-gecmis num"><thead><tr><th>Hareket türü</th><th>Tutar</th></tr></thead>
-        <tbody>{(Object.entries(r.turlar) as [KoopTur, number][]).map(([t, v]) => <tr key={t}><td>{TUR_AD[t]}</td><td>{tl(v, 0)}</td></tr>)}</tbody></table></div>
+        <tbody>{(Object.entries(r.turlar) as [KoopTur, number][]).map(([t, v]) => <tr key={t}><td>{KOOP_TUR_AD[t]}</td><td>{tl(v, 0)}</td></tr>)}</tbody></table></div>
       <small className="muted">Ayrıntılı ekstre ve mutabakat için <Link to="/finans">Finans</Link> sayfası. Artı: bakiyenizi artıran (süt alacağı), eksi: azaltan (yem, tahsilat, kesinti).</small>
     </Card>
   );
@@ -239,7 +231,7 @@ function CariRaporu({ A, ad }: { A: Aralik; ad: string }) {
 function YemRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const r = useMemo(() => yemRaporu(veri.yemHareket, veri.yemler, A), [veri.yemHareket, veri.yemler, A]);
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_yem_${ad}`, ['Yem', 'Grup', 'Alım (kg)', 'Tüketim (kg)', 'Fire (kg)', 'İade (kg)', 'Şu anki stok (kg)'], r.map((x) => [x.y.ad, x.y.grup, x.alim, x.tuketim, x.fire, x.iade, x.stok]));
+  const indir = (b: Bicim) => tabloIndir(b, yemTablo(veri, A), ad);
   return (
     <Card title="Yem alım, tüketim ve stok" icon={Wheat} right={<Indir onClick={indir} />}>
       {r.length ? <div className="rp-tablo"><table className="sut-gecmis num"><thead><tr><th>Yem</th><th>Alım</th><th>Tüketim</th><th>Fire</th><th>Stok</th></tr></thead>
@@ -259,9 +251,7 @@ function GelirGiderRaporu({ A, ad }: { A: Aralik; ad: string }) {
   for (let m = new Date(A.bas.getFullYear(), A.bas.getMonth(), 1); m <= A.bit; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) aylar.push(m);
   const ay = aylar.map((m) => ({ m, o: ggOzet(L.filter((s) => s.d.getFullYear() === m.getFullYear() && s.d.getMonth() === m.getMonth())) }));
   const sutL = Object.entries(veri.sut).filter(([k, g]) => g && k >= isoD(A.bas) && k <= isoD(A.bit)).reduce((t, [, g]) => t + (g?.total ?? 0), 0);
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_gelir_gider_${ad}`, ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Hayvan', 'Alıcı / tedarikçi', 'Kaynak', 'Tutar (TL)'],
-    L.map((s) => { const h = s.hayvanId ? veri.hayvanlar.find((a) => a.id === s.hayvanId) : undefined;
-      return [s.d, s.tur === 'gelir' ? 'Gelir' : 'Gider', s.kategori, s.ac, h ? etiket(h) : '', s.tedarikci ?? '', s.otomatik ? 'Otomatik' : 'Elle', s.tur === 'gelir' ? s.tutar : -s.tutar]; }));
+  const indir = (b: Bicim) => tabloIndir(b, ggTablo(veri, A), ad);
   const yemGider = oz.giderK.find(([k]) => k === 'Yem')?.[1] ?? 0;
   return (
     <Card title="Gelir-gider" icon={Scale} right={<Indir onClick={indir} />}>
@@ -289,11 +279,7 @@ function KarlilikRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const K = useMemo(() => karlilikHesapla(veri, A.bas, A.bit), [veri, A]);
   const L = veri.hayvanlar.map((a) => ({ a, k: K.get(a.id)! })).filter((x) => x.k && (x.k.gun > 0 || x.k.kalemler.length)).sort((x, y) => y.k.net - x.k.net);
-  const top = (x: typeof L[number]) => x.k.kalemler;
-  const kalem = (x: typeof L[number], ad: string) => top(x).filter((k) => k.ad === ad).reduce((t, k) => t + k.tutar, 0);
-  const indir = (b: Bicim) => disaAktar(b, `agrovia_karlilik_${ad}`, ['Küpe', 'İsim', 'Kategori', 'Durum', 'Gün', 'Süt geliri (TL)', 'Yem maliyeti (TL)', 'Diğer doğrudan (TL)', 'Gelir (TL)', 'Gider (TL)', 'Net (TL)'],
-    L.map((x) => { const sut = kalem(x, 'Süt geliri'), yem = kalem(x, 'Yem maliyeti');
-      return [x.a.kupe, x.a.isim, kategori(x.a), x.a.yasam, x.k.gun, sut, yem, x.k.net - sut - yem, x.k.gelir, x.k.gider, x.k.net]; }));
+  const indir = (b: Bicim) => tabloIndir(b, karlilikTablo(veri, A), ad);
   const satir = (x: typeof L[number]) => <tr key={x.a.id}><td><Link to={`/hayvanlar/${x.a.id}`}>{etiket(x.a)}</Link></td><td>{nf(x.k.gelir)}</td><td>{nf(x.k.gider)}</td><td><b style={{ color: x.k.net >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{nf(x.k.net)}</b></td></tr>;
   const bas = <thead><tr><th>Hayvan</th><th>Gelir</th><th>Gider</th><th>Net</th></tr></thead>;
   const toplam = L.reduce((t, x) => t + x.k.net, 0);
@@ -308,5 +294,34 @@ function KarlilikRaporu({ A, ad }: { A: Aralik; ad: string }) {
       </Card>}
       <Note icon={Info}>Tahminidir. Süt geliri o gün sağmal olan ineklere (hayvan bazlı ölçüm varsa litre oranında) bölünür; yem maliyeti grubun güncel rasyonu × son alım fiyatı × gün. Uygulamada kaydın başladığı günden öncesi sayılmaz. Tohumlama, tedavi, alış, satış/kesim ve hayvana bağlı elle kayıtlar doğrudan yazılır. Hayvana bağlı olmayan genel giderler (işçilik, elektrik…) dağıtılmaz.</Note>
     </>
+  );
+}
+
+/** Tam rapor (Sürüm 4.31): seçilen aralık için bütün raporlar tek PDF ya da tek Excel dosyasında; finans isteğe bağlı */
+function TamRaporKarti({ A, ad, finansYetki }: { A: Aralik; ad: string; finansYetki: boolean }) {
+  const { veri } = useVeri();
+  const [finans, setFinans] = useState(true);
+  const [mesgul, setMesgul] = useState(false);
+  const [hata, setHata] = useState('');
+  const fin = finansYetki && finans;
+  const R = () => tamRapor(veri, A, fin);
+  const dosya = `agrovia_tam_rapor_${ad}`;
+  const excel = () => xlsxBaytIndir(dosya, xlsxKitap(tamRaporSayfalari(R())));
+  const pdf = async () => {
+    setMesgul(true); setHata('');
+    try { const { pdfUret, blobIndir } = await import('../lib/pdfRapor'); blobIndir(dosya + '.pdf', await pdfUret(R())); }
+    catch { setHata('PDF hazırlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'); }
+    finally { setMesgul(false); }
+  };
+  return (
+    <Card title="Tam rapor" icon={FileText}>
+      <p className="muted" style={{ margin: '0 0 10px' }}>Seçilen tarih aralığı için hayvanların bütün ayrıntıları, süt, üreme, sağlık ve yem{fin ? ', gelir-gider, kooperatif cari ve kârlılık' : ''} tek dosyada.</p>
+      {finansYetki && <label className="onay-kutu"><input type="checkbox" checked={finans} onChange={(e) => setFinans(e.target.checked)} />Finans bilgileri de olsun</label>}
+      <div className="rp-tam">
+        <button className="btn primary" onClick={() => void pdf()} disabled={mesgul}><FileText aria-hidden />{mesgul ? 'PDF hazırlanıyor…' : 'PDF raporu al'}</button>
+        <button className="btn" onClick={excel}><FileSpreadsheet aria-hidden />Excel raporu al</button>
+      </div>
+      {hata && <Note ton="warn" icon={Info}>{hata}</Note>}
+    </Card>
   );
 }

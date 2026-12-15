@@ -40,8 +40,9 @@ function servisCalisani(): Plugin {
     configResolved(c) { cikti = c.build.outDir },
     closeBundle() {
       const dosyalar = ['/', '/manifest.webmanifest']
-      // PDF okuyucu (~1,8 MB) yalnız e-Devlet belgesi yüklenirken internetten iner; önbelleğe alınmaz (Sürüm 4.16)
-      for (const f of readdirSync(cikti + '/assets')) if (!f.endsWith('.woff') && !/^pdf/.test(f)) dosyalar.push('/assets/' + f)
+      // PDF okuyucu (~1,8 MB) yalnız e-Devlet belgesi yüklenirken internetten iner; önbelleğe alınmaz (Sürüm 4.16).
+      // PDF rapor üreticisi (pdfmake) ve yazı tipi (.ttf) de yalnız PDF raporu istenince iner (Sürüm 4.31).
+      for (const f of readdirSync(cikti + '/assets')) if (!/\.(woff|ttf)$/.test(f) && !/^pdf/.test(f)) dosyalar.push('/assets/' + f)
       for (const f of readdirSync(cikti + '/brand')) if (/\.(webp|png)$/.test(f) && !/foto|inek-ikon/.test(f)) dosyalar.push('/brand/' + f)
       // Sayfa başlıklarının fotoğrafları (telefon boyu) ve fiyat kutusu fotoğrafları: internetsizken boş görünmesin
       for (const f of readdirSync(cikti + '/foto')) if (f.endsWith('-800.webp')) dosyalar.push('/foto/' + f)
