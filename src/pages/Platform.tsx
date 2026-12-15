@@ -4,6 +4,7 @@
  * İşletmelerin kendi kayıtlarını (hayvan, süt, para) GÖRMEZ; yalnız sayıları ve abonelik bilgisi gelir.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { aramaEslesir } from '../domain/hayvan';
 import { Navigate } from 'react-router-dom';
 import { Check, ChevronRight, RefreshCw, Search, Store } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
@@ -54,9 +55,8 @@ export function PlatformIsletmeler({ paketler }: { paketler: Paket[] }) {
     return { hepsi: A.length, deneme: A.filter((x) => x.durum === 'deneme').length, aktif: A.filter((x) => x.durum === 'aktif').length,
       bitiyor: A.filter((x) => bitiyorMu(x)).length, sona_erdi: A.filter((x) => x.durum === 'sona_erdi').length };
   }, [L]);
-  const ql = q.trim().toLocaleLowerCase('tr-TR');
   const G = (L ?? []).filter((x) => (s === 'hepsi' || (s === 'bitiyor' ? bitiyorMu(x) : x.durum === s))
-    && (!ql || [x.ad, x.il, x.sahipAd, x.sahipEposta].some((t) => t?.toLocaleLowerCase('tr-TR').includes(ql))));
+    && aramaEslesir(q, x.ad, x.il, x.sahipAd, x.sahipEposta));
   const planAd = (k?: string) => paketler.find((p) => p.kod === k)?.ad ?? k ?? '—';
 
   return (

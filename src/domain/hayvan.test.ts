@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isimAnahtar, kategori, kupeAnahtar, uremeBilgi } from './hayvan';
+import { aramaEslesir, isimAnahtar, kategori, kupeAnahtar, uremeBilgi } from './hayvan';
 import type { Hayvan } from './types';
 import { addDays } from '../lib/format';
 
@@ -8,12 +8,19 @@ const h = (gun: number, cins: 'D' | 'E', ek: Partial<Hayvan> = {}): Hayvan =>
   ({ id: '1', kupe: 'T', isim: 'T', cins, dob: addDays(ref, -gun), irk: 'Holstein', yasam: 'Aktif', saglik: 'Sağlıklı', foto: '', isDemo: true, ...ek });
 
 describe('kategori (Bölüm 7.2, test 6)', () => {
-  it('5 ay buzağı, 8 ay dana, 14 ay düve/tosun', () => {
-    expect(kategori(h(152, 'D'), ref)).toBe('Buzağı');
+  it('sütten kesme gününe kadar buzağı, 8 ay dana, 14 ay düve/tosun', () => {
+    expect(kategori(h(30, 'D'), ref)).toBe('Buzağı');
+    expect(kategori(h(152, 'D'), ref)).toBe('Dana');
     expect(kategori(h(243, 'E'), ref)).toBe('Dana');
     expect(kategori(h(426, 'D'), ref)).toBe('Düve');
     expect(kategori(h(426, 'E'), ref)).toBe('Tosun');
     expect(kategori(h(900, 'D', { sonDogum: addDays(ref, -50) }), ref)).toBe('İnek');
+  });
+  it('Sürüm 4.40: süt içme günü (56) geçince veya sütten kesme kaydıyla buzağı Dana olur', () => {
+    expect(kategori(h(55, 'D'), ref)).toBe('Buzağı');
+    expect(kategori(h(56, 'D'), ref)).toBe('Dana');
+    expect(kategori(h(40, 'E', { sutKesildi: addDays(ref, -1) }), ref)).toBe('Dana');
+    expect(kategori(h(40, 'E', { sutKesildi: addDays(ref, 3) }), ref)).toBe('Buzağı');
   });
   it('doğum kaydı olmadan sağmal/kuru girilen dişi İnek sayılır; boş günü bilinmez (Sürüm 3.50)', () => {
     expect(kategori(h(1500, 'D', { lakt: 'Sağmal' }), ref)).toBe('İnek');
@@ -53,5 +60,16 @@ describe('aynı isim / küpe kontrolü', () => {
   it('küpede boşluk, tire ve harf büyüklüğü farkı aynı küpe sayılır', () => {
     expect(kupeAnahtar('tr34-0001')).toBe(kupeAnahtar('TR34 0001'));
     expect(kupeAnahtar('TR34 0002')).not.toBe(kupeAnahtar('TR34 002'));
+  });
+});
+
+describe('aramaEslesir (Sürüm 4.40)', () => {
+  it('Türkçe harf, boşluk ve büyük/küçük harf farkı yok sayılır', () => {
+    expect(aramaEslesir('gozluklu', 'TR34 0004', 'Gözlüklü')).toBe(true);
+    expect(aramaEslesir('tr340004', 'TR34 0004', 'Gözlüklü')).toBe(true);
+    expect(aramaEslesir('kara gul', 'TR34 0009', 'Karagül')).toBe(true);
+    expect(aramaEslesir('SARIKIZ', 'x', 'Sarıkız')).toBe(true);
+    expect(aramaEslesir('', 'x')).toBe(true);
+    expect(aramaEslesir('papatya', 'TR34 0004', 'Gözlüklü')).toBe(false);
   });
 });

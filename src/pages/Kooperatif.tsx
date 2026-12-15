@@ -4,6 +4,7 @@
  * Gerçek sitede Supabase'ten (20261231000001_kooperatif.sql), deneme modunda örnek verilerle çalışır.
  */
 import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
+import { aramaEslesir } from '../domain/hayvan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, MessageCircle, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, RefreshCw, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
@@ -636,7 +637,7 @@ function KoopSutAlimi() {
   const rotaIl = rota ? rotaIlerleme({ duraklar: aktif.map((u) => u.id) }, kayitli, yokSet) : undefined;
   const bugunMu = t === isoD(today());
   const rotaSefer = rota ? bugunSefer(rotaVeri, rota.id, t) : undefined;
-  const L = aktif.filter((u) => (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR')))
+  const L = aktif.filter((u) => aramaEslesir(ara, u.ad, u.no, u.koy)
     && (!eksikler || !kayitli.has(u.id) || taslak[on + u.id] != null));
   const sayi = (s: string) => { const n = s.trim() === '' ? 0 : parseTL(s); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
   const toplam = aktif.reduce((a, u) => a + (sayi(deger(u.id)) || 0), 0);

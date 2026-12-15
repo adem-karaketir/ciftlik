@@ -4,6 +4,7 @@
  * Süt toplayıcı yalnız kendisine atanan üyeleri görür; kaydettiği miktarı değiştiremez, fiyat ve tutarları göremez.
  */
 import { useMemo, useState } from 'react';
+import { aramaEslesir } from '../domain/hayvan';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Check, CircleAlert, Eye, KeyRound, ListChecks, Phone, RefreshCw, Search, ShieldAlert, Trash2, UserCheck, UserPlus, Users, UserX } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -189,8 +190,7 @@ function UyeAtama({ c, kapat }: { c: KoopCalisan; kapat: () => void }) {
   const [h, setH] = useState('');
   const kimde = (u: KoopUye) => (u.toplayiciId && u.toplayiciId !== c.id ? calisanlar?.find((x) => x.id === u.toplayiciId) : undefined);
   const koyler = useMemo(() => { const m = new Map<string, number>(); for (const u of aktif) m.set(u.koy || 'Köy yazılmamış', (m.get(u.koy || 'Köy yazılmamış') ?? 0) + 1); return [...m].sort((a, b) => a[0].localeCompare(b[0], 'tr')); }, [aktif]);
-  const q = ara.trim().toLocaleLowerCase('tr-TR');
-  const L = aktif.filter((u) => !q || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(q));
+  const L = aktif.filter((u) => aramaEslesir(ara, u.ad, u.no, u.koy));
   const degis = (id: string) => setSecili((s) => { const y = new Set(s); if (y.has(id)) y.delete(id); else y.add(id); return y; });
   const koyDegis = (koy: string) => {
     const K = aktif.filter((u) => (u.koy || 'Köy yazılmamış') === koy).map((u) => u.id);

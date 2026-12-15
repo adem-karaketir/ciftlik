@@ -22,8 +22,8 @@ await t('Deneme (3.88 bağlı süt): kooperatifin girdiği süt karneye kendili�
   const ts=p.locator('.card',{hasText:'Teslimatlar'}).first();const sat=ts.locator('.grow',{hasText:'Kooperatif ölçümü'}).first();await sat.waitFor();
   if(await sat.locator('button').count())throw new Error('silme düğmesi var');
   const gunler=await ts.locator('.grow',{hasText:'Kooperatif ölçümü'}).locator('.g1 small.num').allInnerTexts();if(new Set(gunler).size!==gunler.length)throw new Error('aynı gün iki kez: '+gunler.join(','));if(S)await p.screenshot({path:S+'/koopbag-sut.png',fullPage:true})});
-await t('Deneme (3.88): teslimat formunda "yalnız başka alıcıya verdiğiniz süt" notu',async()=>{await p.getByRole('button',{name:/Teslim et|teslim et/}).first().click();
-  await p.locator('.sheet.show').getByText('Buraya yalnız başka bir alıcıya verdiğiniz sütü girin').waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
+await t('Sürüm 4.40: kooperatife bağlı çiftçide "Teslim et" kapalı; teslimi kooperatif kaydeder',async()=>{const b=p.getByRole('button',{name:'Teslim et',exact:true});
+  if(!(await b.isDisabled()))throw new Error('Teslim et açık');await p.getByText(/sütünüzü kooperatifin toplayıcısı teslim alınca kaydeder/).waitFor()});
 await t('Deneme (3.88): ilaç beklemesindeki inek için "ayrı tutulan süt" bildirimi kooperatif paneline düşer',async()=>{const k=p.locator('.card',{hasText:'Ayrı tutulan süt'});await k.getByText(/ilaç beklemesinde/).waitFor();
   await k.getByRole('button',{name:/ayrı tutulan süt var" bilgisi gönder/}).click();await k.getByText(/bugün "ayrı tutulan süt var" bilgisi gönderildi/).waitFor();if(S)await k.screenshot({path:S+'/koopbag-ayri.png'});
   await p.evaluate(()=>{history.pushState({},'','/kooperatif');dispatchEvent(new PopStateEvent('popstate'))});await p.getByText(/üye "ayrı tutulan süt var" bildirdi/).waitFor();

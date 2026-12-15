@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, Info, LogIn, ShieldCheck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
+import { Note } from '../components/ui';
+import { SifreGirdisi } from '../components/SifreAlani';
 import { demoMode, ornekModunaGir, sunucuVar } from '../lib/supabase';
 import { Foto } from '../components/Foto';
 import { WhatsappDestek } from '../components/WhatsappDestek';
@@ -50,7 +52,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
         {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />Yönetim girişi</h1> : <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>}
         <form className="form" onSubmit={gonder} noValidate>
           <div className="field"><label htmlFor="lg_mail">E-posta veya kullanıcı adı</label><input className="inp" id="lg_mail" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
-          <div className="field"><label htmlFor="lg_pass">Şifre</label><input className="inp" id="lg_pass" type="password" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
+          <div className="field"><label htmlFor="lg_pass">Şifre</label><SifreGirdisi id="lg_pass" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
             {hata && <span className="err" role="alert">{hata}</span>}</div>
           <label className="toggle" style={{ minHeight: 44 }}><span>Bu cihazda oturumum açık kalsın</span><button type="button" className="switch" role="switch" aria-checked={acik} onClick={() => setAcik(!acik)} /></label>
           <button className="btn block primary" type="submit" disabled={bekle}><LogIn aria-hidden />{bekle ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
@@ -77,6 +79,8 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
         ) : (
           <form className="form" noValidate onSubmit={async (e) => { e.preventDefault(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(sEposta.trim())) return setSDurum('Geçerli bir e-posta adresi yazın.'); setSDurum('gonderiliyor'); const h = await sifreSifirla(sEposta.trim()); setSDurum(h ?? 'gonderildi'); }}>
             <p style={{ margin: 0 }}>Hesabınızın e-posta adresini yazın (kullanıcı adı değil); şifre yenileme bağlantısı gönderelim.</p>
+            {/* Sürüm 4.40: personelin e-postası yok; şifreyi işletme sahibi yeniler */}
+            <Note icon={Info}><b>Personel misiniz?</b> Kullanıcı adıyla giren personelin e-postası yoktur. Şifrenizi işletme sahibinize sorun; Ayarlar › Kullanıcılar'dan size yeni geçici şifre verebilir.</Note>
             <div className="field"><label htmlFor="s_mail">E-posta</label><input className="inp" id="s_mail" type="email" inputMode="email" autoComplete="username" value={sEposta} onChange={(e) => { setSEposta(e.target.value); setSDurum(''); }} />
               {sDurum && sDurum !== 'gonderiliyor' && <span className="err" role="alert">{sDurum}</span>}</div>
             <button className="btn block primary" type="submit" disabled={sDurum === 'gonderiliyor'}>{sDurum === 'gonderiliyor' ? 'Gönderiliyor…' : 'Bağlantı gönder'}</button>

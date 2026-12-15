@@ -51,11 +51,15 @@ export function Sut() {
   const [silinecek, setSilinecek] = useState<Teslimat | null>(null);
   const [gunSay, setGunSay] = useState(14);
   const yonetici = veri.isletme.rol !== 'personel';
+  // Sürüm 4.40 (sahibin isteği): kooperatife bağlı çiftçi sütü kendisi "teslim etti" diye giremez;
+  // teslimi kooperatifin toplayıcısı / çalışanı "teslim aldım" diye kaydeder, karneye oradan yazılır
+  const ku = useKoopUyelik(veri.isletme.id, veri.kaynak !== 'supabase');
+  const koopBagli = ku.durum === 'tamam' && ku.uyelikler.length > 0;
 
   // Ana sayfadaki "Süt gir" kısayolu formu doğrudan açar
   useEffect(() => {
     if (sp.get('ekle') === '1') { setSutTarih(T); setSp({}, { replace: true }); }
-    if (sp.get('teslim') === '1') { setTeslimAcik(true); setSp({}, { replace: true }); }
+    if (sp.get('teslim') === '1') { if (!koopBagli) setTeslimAcik(true); setSp({}, { replace: true }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
 
@@ -103,8 +107,9 @@ export function Sut() {
           : <small className="muted">Kendi sağım sütünüzü girmediğiniz için tank hesaplanamıyor. Kooperatifin ölçtüğü süt yine karnenize yazılır.</small>)}
         <div className="grid2" style={{ marginTop: 12 }}>
           <button className="btn primary" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button>
-          <button className="btn earth" onClick={() => setTeslimAcik(true)} disabled={tankL <= 0 && !veri.teslimatlar.length}><Truck aria-hidden />Teslim et</button>
+          <button className="btn earth" onClick={() => setTeslimAcik(true)} disabled={koopBagli || (tankL <= 0 && !veri.teslimatlar.length)} aria-describedby={koopBagli ? 'teslim-koop' : undefined}><Truck aria-hidden />Teslim et</button>
         </div>
+        {koopBagli && <small id="teslim-koop" className="muted" style={{ display: 'block', marginTop: 6 }}>Kooperatife bağlısınız: sütünüzü kooperatifin toplayıcısı teslim alınca kaydeder, karnenize oradan yazılır.</small>}
         {yonetici && <div className="row-between" style={{ marginTop: 4 }}>
           <button className="linkbtn" onClick={() => setSayimAcik(true)}><Gauge aria-hidden />Tankı say / düzelt</button>
           <button className="linkbtn" onClick={() => setAyarAcik(true)}><Settings2 aria-hidden />Kapasite: {nf(veri.tank.kapasite)} L</button>
@@ -158,7 +163,7 @@ export function Sut() {
         ? <HayvanSutFormu tarih0={sutTarih} kapat={() => { setSutTarih(null); setHayvanZorla(false); }} topluyaGec={(d) => { setToplu(true); setHayvanZorla(false); setSutTarih(d); }} siraAc={veri.isletme.rol !== 'personel' ? () => { setSutTarih(null); setSiraAcik(true); } : undefined} />
         : <SutFormu tarih0={sutTarih} kapat={() => { setSutTarih(null); setToplu(false); setHayvanZorla(false); }}
             olcumNotu={hayvanModu && !toplu && olcumGunu != null ? { gun: HAFTA_GUNLERI[olcumGunu], hayvanaGec: () => setHayvanZorla(true) } : undefined} />)}
-      {teslimAcik && <TeslimFormu kapat={() => setTeslimAcik(false)} />}
+      {teslimAcik && !koopBagli && <TeslimFormu kapat={() => setTeslimAcik(false)} />}
       {sayimAcik && <SayimFormu kapat={() => setSayimAcik(false)} />}
       {siraAcik && <SagimSirasiFormu kapat={() => setSiraAcik(false)} />}
       {ayarAcik && <TankAyarFormu kapat={() => setAyarAcik(false)} />}
@@ -224,13 +229,12 @@ function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: () => voi
   // Sürüm 4.13: kayıttan sonra tank kapasiteyi aşacaksa bir kez onay istenir
   const tankSonra = Math.max(0, veri.tank.litre) + (Number.isFinite(tanka) ? tanka : 0) - (kayit?.sold ?? 0);
   const kapasiteAsar = veri.tank.kapasite > 0 && tankSonra > veri.tank.kapasite + 0.5;
-  const [kapOnay, setKapOnay] = useState(false);
   const sakin = useGorunum().gorunum !== 'klasik';
   const dunK = veri.sut[isoD(addDays(tarih, -1))];
   /** Kayıtlı bir sağım boşaltılırsa kayıt silinmez; kullanıcı uyarılır */
   const bosUyari = (onceki: number | null | undefined, v: string) => (onceki != null && onceki > 0 && v.trim() === '' ? 'Boş bırakılırsa bu sağım kaydedilmez.' : undefined);
 
-  const kaydet = async () => {
+  const kaydet = async (kapasiteOnay = false) => {
     const h: Record<string, string> = {};
     const gecersiz = (v: number) => Number.isNaN(v) || v < 0;
     if (f.tek) { if (gecersiz(toplam) || toplam <= 0) h.toplam = 'Günün toplam sütünü girin.'; }
@@ -243,10 +247,9 @@ function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: () => voi
     if (!Object.keys(h).length && ayrToplam > toplam) h.buzagi = `Ayrılan süt toplamı (${nf(ayrToplam)} L) günün sütünden (${nf(toplam)} L) fazla olamaz.`;
     if (!Object.keys(h).length && bekleyenler.length && ayr.ilacli === 0 && !f.onay) h.onay = 'İlaçlı sütü girin ya da ayrı sağdığınızı onaylayın.';
     if (tarih > T) h.tarih = 'İleri bir tarihe süt girilemez.';
-    if (!Object.keys(h).length && kapasiteAsar && !kapOnay) {
-      h.genel = `Bu kayıtla tankta ${nf(tankSonra)} L süt görünecek; tank kapasiteniz ${nf(veri.tank.kapasite)} L. Teslimat girmeyi unutmuş olabilirsiniz. Doğruysa tekrar "Kaydet"e basın.`;
-      setKapOnay(true);
-    }
+    // Sürüm 4.40: kapasite uyarısı ayrı "Yine de kaydet" düğmesiyle onaylanır (Kaydet'e ikinci kez basmak onay sayılmaz)
+    if (!Object.keys(h).length && kapasiteAsar && !kapasiteOnay)
+      h.kapasite = `Bu kayıtla tankta ${nf(tankSonra)} L süt görünecek; tank kapasiteniz ${nf(veri.tank.kapasite)} L. Teslimat girmeyi unutmuş olabilirsiniz.`;
     setHatalar(h);
     if (Object.keys(h).length) return;
     setK(true);
@@ -287,17 +290,25 @@ function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: () => voi
           {hatalar.onay && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.onay}</span>}
         </>}
         {sakin ? <div className="sut-tanka num" aria-live="polite">
-            <span>Tanka giden</span><b className={tanka < 0 ? 'neg' : ''}>{L1(tanka)} L</b>
+            <span>Tanka giden</span><b className={toplam > 0 && tanka < 0 ? 'neg' : ''}>{toplam > 0 ? `${L1(tanka)} L` : '—'}</b>
             {ayrToplam > 0 && <small>{[`${L1(toplam)} toplam`, ayr.buzagi && `${L1(ayr.buzagi)} buzağı`, ayr.harici && `${L1(ayr.harici)} ev`, ayr.dokulen && `${L1(ayr.dokulen)} dökülen`, ayr.ilacli && `${L1(ayr.ilacli)} ilaçlı`].filter(Boolean).join(' − ')}</small>}
           </div>
           : <div className="ozet num" aria-live="polite">
           <div><span>Toplam süt</span><b>{L1(toplam)} L</b></div>
-          <div><span>Tanka giden</span><b className={tanka < 0 ? 'neg' : ''}>{L1(tanka)} L</b></div>
+          {/* Sürüm 4.40: süt girilmeden "−11 L" kırmızı görünmez */}
+          <div><span>Tanka giden</span><b className={toplam > 0 && tanka < 0 ? 'neg' : ''}>{toplam > 0 ? `${L1(tanka)} L` : '—'}</b></div>
         </div>}
         {tuhaf && <Note ton="warn" icon={CircleAlert}>Bu miktar son 7 günün ortalamasından ({nf(ort)} L) çok farklı. Doğru girdiğinizden emin olun.</Note>}
         <MetinAlani etiket="Not (isteğe bağlı)" deger={f.not} onChange={set('not')} cokSatir />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
-        <button className="btn primary block" onClick={kaydet} disabled={kaydediliyor}><Check aria-hidden />{kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        {hatalar.kapasite && <div className="kapasite-onay" role="alert">
+          <Note ton="warn" icon={CircleAlert}>{hatalar.kapasite}</Note>
+          <div className="grid2">
+            <button type="button" className="btn block" onClick={() => setHatalar({})}>Vazgeç, düzelteyim</button>
+            <button type="button" className="btn block" onClick={() => void kaydet(true)} disabled={kaydediliyor}>Yine de kaydet</button>
+          </div>
+        </div>}
+        <button className="btn primary block" onClick={() => void kaydet()} disabled={kaydediliyor}><Check aria-hidden />{kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>
     </BottomSheet>
   );

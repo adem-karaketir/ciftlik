@@ -6,6 +6,7 @@
  * zaman değiştirir.
  */
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { aramaEslesir } from '../domain/hayvan';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowUp, CalendarDays, Check, CircleAlert, MapPin, Pencil, Plus, Route as RotaIkon, Search, ShieldAlert, Trash2, Truck, Users, X } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -370,8 +371,7 @@ function DurakEkle({ r, rotalar, kapat }: { r: Rota; rotalar: Rota[]; kapat: () 
   const rotasi = useMemo(() => { const m = new Map<string, Rota>(); for (const x of rotalar) for (const u of x.duraklar) m.set(u, x); return m; }, [rotalar]);
   const aday = tumUyeler.filter((u) => u.aktif && !r.duraklar.includes(u.id))
     .sort((a, b) => Number(rotasi.has(a.id)) - Number(rotasi.has(b.id)) || (a.koy ?? '').localeCompare(b.koy ?? '', 'tr') || a.no.localeCompare(b.no, 'tr', { numeric: true }));
-  const q = ara.trim().toLocaleLowerCase('tr-TR');
-  const L = aday.filter((u) => !q || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(q));
+  const L = aday.filter((u) => aramaEslesir(ara, u.ad, u.no, u.koy));
   const koyler = useMemo(() => [...new Set(aday.filter((u) => !rotasi.has(u.id)).map((u) => u.koy || 'Köy yazılmamış'))].sort((a, b) => a.localeCompare(b, 'tr')), [aday, rotasi]);
   const degis = (id: string) => setSecili((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const tasinan = secili.filter((id) => rotasi.has(id)).length;

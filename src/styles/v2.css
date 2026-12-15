@@ -124,3 +124,18 @@ button.v2-satir:hover{background:var(--yuzey-2)}
 .vitrin-ust{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:5;background:var(--zemin);padding:8px 0;border-bottom:1px solid var(--ayirici)}
 .vitrin-ust h1{font-size:var(--boy-baslik-xl);line-height:var(--sy-baslik-xl)}
 .vitrin-sira{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+
+/* Sürüm 4.40: şifre göster / gizle */
+.sifre-kutu{position:relative}
+.sifre-kutu .inp{padding-right:52px}
+.sifre-goz{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted, #666);border-radius:10px;cursor:pointer}
+.sifre-goz svg{width:20px;height:20px}
+.sifre-goz:focus-visible{outline:2px solid var(--primary, #2E6B3A);outline-offset:1px}
+.kapasite-onay{display:flex;flex-direction:column;gap:8px}
+/* Sürüm 4.40: + düğmesi içeriği kapatmasın: sayfa sonunda boşluk, aşağı kaydırırken kenara çekilir */
+.shell.fab-var main{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}
+.fab{transition:transform .2s ease,opacity .2s ease}
+.fab.gizli{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
+@media (min-width:960px){.shell.fab-var main{padding-bottom:110px}}
+@media (prefers-reduced-motion:reduce){.fab{transition:none}}
+.tarih-yazi{display:block;margin-top:4px;font-size:13px;color:var(--text-2)}

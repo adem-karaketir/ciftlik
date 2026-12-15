@@ -202,7 +202,7 @@ export const YARDIM: YardimKonu[] = [
   ] },
   { id: 'sut', yol: '/sut', baslik: 'Süt', ozet: 'Günlük süt, tank ve kooperatife teslimat.', nasil: [
     { soru: 'Günlük sütü nasıl girerim?', adimlar: ['+ düğmesine basıp "Süt gir"i seçin.', 'Sabah ve akşam litreyi, buzağılara ve eve ayrılanı yazın.', '"Kaydet"e basın.'] },
-    { soru: 'Tanktaki sütü teslim ettim, ne yapmalıyım?', adimlar: ['Süt sayfasında "Teslim et"e basın.', 'Teslim edilen ve kabul edilen kg\'ı yazın; tutar kooperatif carisine alacak olarak yazılır.'] },
+    { soru: 'Tanktaki sütü teslim ettim, ne yapmalıyım?', adimlar: ['Süt sayfasında "Teslim et"e basın.', 'Teslim edilen ve kabul edilen kg\'ı yazın; tutar kooperatif carisine alacak olarak yazılır.', 'Agrovia\'da kooperatifinize bağlıysanız bu düğme kapalıdır: sütü kooperatifin toplayıcısı teslim alınca kaydeder, karnenize kendiliğinden yazılır.'] },
     { soru: 'Yanlış girdiğim günü nasıl düzeltirim?', adimlar: ['Süt sayfasında "Günlük kayıtlar" listesinde o güne dokunun.', 'Rakamı düzeltip "Kaydet"e basın. Kapatılmış aylar düzeltilemez.'] },
     { soru: 'İnek inek süt nasıl girilir?', adimlar: ['Ayarlar > Gelişmiş ayarlar > Süt takibi: "Hayvan bazlı"yı seçin (yalnız sahip/yönetici).', 'Süt ekle formunda inekler sağım sırasıyla listelenir; her birinin litresini yazın.'] },
   ] },

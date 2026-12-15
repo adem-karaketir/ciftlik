@@ -41,7 +41,7 @@ await t('Giriş ekranında en altta "Yönetim girişi"; yönetim girişinde kay�
 await p.close();
 
 let s=await sayfa({yol:'/yonetim/giris',oturum:false});
-await t('Yönetim girişi: şifreyle giriş › yönetim paneline gider',async()=>{await s.p.getByLabel('E-posta veya kullanıcı adı').fill('kurucu@ornek.test');await s.p.getByLabel('Şifre').fill('GizliSifre1');
+await t('Yönetim girişi: şifreyle giriş › yönetim paneline gider',async()=>{await s.p.getByLabel('E-posta veya kullanıcı adı').fill('kurucu@ornek.test');await s.p.getByLabel('Şifre',{exact:true}).fill('GizliSifre1');
   await s.p.getByRole('button',{name:'Giriş yap'}).click();await s.p.waitForURL(/\/yonetim$/);await s.p.getByRole('heading',{name:'Özet'}).waitFor();if(!s.y.giris)throw new Error('giriş isteği yok')});
 await bitir(s);
 

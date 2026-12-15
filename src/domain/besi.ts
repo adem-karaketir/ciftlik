@@ -26,8 +26,9 @@ export function besideMi(a: Hayvan, T = today()): boolean {
   if (a.yasam !== 'Aktif') return false;
   if (a.amac === 'Besi') return true;
   if (a.amac || a.cins !== 'E') return false;
+  // Sürüm 4.40: buzağı sütten kesilince Dana olur; besi listesine yine 6 aylıktan büyük erkekler girer
   const k = kategori(a, T);
-  return k === 'Dana' || k === 'Tosun';
+  return (k === 'Dana' || k === 'Tosun') && diffDays(a.dob, T) >= 183;
 }
 
 export interface Artis { kg: number; gun: number; gcaa: number; bas: Tartim; son: Tartim }

@@ -15,7 +15,10 @@ export function rozetler(a: Hayvan, hepsi = false): Rozet[] {
   if (etBeklemeAktif(a)) out.push({ ton: 'danger', metin: `Kesime gitmez • ${beklemeKalanYazi(a.bekleme!.et!)}`, ikon: 'pill' });
   if (a.saglik === 'Tedavide') out.push({ ton: 'warn', metin: 'Tedavide', ikon: 'pulse' });
   if (u) {
-    if (u.durum === 'Gebe') out.push({ ton: 'ok', metin: `Gebe • ${u.gun}. gün`, ikon: 'check' });
+    // Sürüm 4.40: doğuma 21 gün ve daha az kalınca listede "Doğum yaklaştı" rozeti öne çıkar
+    if (u.durum === 'Gebe') out.push(u.kalan <= 21
+      ? { ton: 'warn', metin: u.kalan <= 0 ? 'Doğum günü geldi' : `Doğum yaklaştı • ${u.kalan} gün`, ikon: 'baby' }
+      : { ton: 'ok', metin: `Gebe • ${u.gun}. gün`, ikon: 'check' });
     if (u.durum === 'Tohumlandı') out.push(u.kontrol <= 0 ? { ton: 'warn', metin: 'Gebelik kontrolü bugün', ikon: 'clip' } : { ton: 'info', metin: `Tohumlandı • kontrol ${u.kontrol} gün sonra`, ikon: 'dna' });
     if (u.durum === 'Dinlenmede') out.push({ ton: 'neutral', metin: `Dinlenmede • ${u.kalan} gün kaldı`, ikon: 'moon' });
     if (u.durum === 'Genç') out.push({ ton: 'neutral', metin: 'Genç', ikon: 'sprout' });

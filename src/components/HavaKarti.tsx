@@ -17,13 +17,21 @@ export function useHava() {
   const k = veri.isletme.konum;
   const [h, setH] = useState<Hava | null>(null);
   const [hata, setHata] = useState(false);
+  // Sürüm 4.40: alınamazsa bağlantı gelince ve 2 dakikada bir kendiliğinden yeniden denenir
+  const [deneme, setDeneme] = useState(0);
+  useEffect(() => {
+    if (!hata) return;
+    const tekrar = () => setDeneme((n) => n + 1);
+    const t = window.setTimeout(tekrar, 120_000);
+    window.addEventListener('online', tekrar);
+    return () => { window.clearTimeout(t); window.removeEventListener('online', tekrar); };
+  }, [hata]);
   useEffect(() => {
     if (k?.enlem == null || k.boylam == null) return;
     let iptal = false;
-    setHata(false);
-    havaGetir(k.enlem, k.boylam).then((x) => { if (!iptal) setH(x); }).catch(() => { if (!iptal) setHata(true); });
+    havaGetir(k.enlem, k.boylam).then((x) => { if (!iptal) { setH(x); setHata(false); } }).catch(() => { if (!iptal) setHata(true); });
     return () => { iptal = true; };
-  }, [k?.enlem, k?.boylam]);
+  }, [k?.enlem, k?.boylam, deneme]);
   return { h, hata };
 }
 
@@ -38,7 +46,7 @@ export function HavaKarti() {
     if (veri.isletme.rol !== 'sahip') return null;
     return <Note icon={MapPin}>Çiftliğinizin hava durumunu görmek için konumunu girin. <button className="linkbtn" onClick={() => nav('/ayarlar?isletme=1')}>Konum gir</button></Note>;
   }
-  if (hata) return <Card title="Hava durumu" icon={Cloud}><span className="muted">Hava durumu şu an alınamadı. İnternet bağlantınızı kontrol edin.</span></Card>;
+  if (hata) return <Card title="Hava durumu" icon={Cloud}><span className="muted">{navigator.onLine === false ? 'İnternet bağlantısı yok; bağlanınca hava durumu gelir.' : 'Hava durumu servisine şu an ulaşılamadı. Biraz sonra kendiliğinden yeniden denenir.'}</span></Card>;
   if (!h) return <section className="hava-p yukleniyor" aria-busy="true" aria-label="Hava durumu yükleniyor"><Foto ad="hava-parcali" className="hava-p-foto" /><div className="hava-p-ic" style={{ minHeight: 220 }} /></section>;
 
   const S = simge(h.kod, h.gunduz);

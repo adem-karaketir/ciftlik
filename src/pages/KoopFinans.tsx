@@ -4,6 +4,7 @@
  * tahsilat, devreden, düzeltme). Kayıt silinmez, gerekçeyle iptal edilir. Yalnız kooperatif yöneticisi görür.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { aramaEslesir } from '../domain/hayvan';
 import { Navigate, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { Ban, CalendarClock, Check, CircleAlert, Download, HandCoins, Landmark, Plus, Printer, Search, Wallet } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -75,8 +76,7 @@ function CariHesaplar({ f }: { f: FinansVeri }) {
   const T = today();
   const ozet = useMemo(() => cariOzetleri(uyeler, f, fiyat, T), [uyeler, f, fiyat]); // eslint-disable-line react-hooks/exhaustive-deps
   const uyeSec = ozet.find((x) => x.uye.id === sp.get('uye'));
-  const q = ara.trim().toLocaleLowerCase('tr-TR');
-  const L = ozet.filter((x) => (!q || (x.uye.ad + ' ' + x.uye.no + ' ' + (x.uye.koy ?? '')).toLocaleLowerCase('tr-TR').includes(q))
+  const L = ozet.filter((x) => aramaEslesir(ara, x.uye.ad, x.uye.no, x.uye.koy)
     && (suz === 'hepsi' || (suz === 'borclu' ? x.bakiye < -0.004 : x.bakiye > 0.004)));
   const alacak = ozet.filter((x) => x.bakiye > 0.004), borc = ozet.filter((x) => x.bakiye < -0.004);
   const top = (l: UyeCari[]) => l.reduce((t, x) => t + x.bakiye, 0);

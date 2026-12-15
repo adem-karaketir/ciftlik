@@ -6,6 +6,7 @@
  * (veya yönetici "Teslim edildi" deyince) depodan düşer ve cariye yazılır.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { aramaEslesir } from '../domain/hayvan';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Ban, Bell, Check, CircleAlert, ClipboardCheck, Download, PackageCheck, PackageMinus, PackagePlus, Pencil, Search, ShoppingCart, Truck, UserRound, Warehouse, Wheat } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -126,8 +127,7 @@ function SatisListesi({ satislar, uyeler, sec }: { satislar: YemSatis[] | null; 
   const [ara, setAra] = useState('');
   const U = useMemo(() => new Map(uyeler.map((u) => [u.id, u])), [uyeler]);
   if (satislar == null) return <p className="muted">Yükleniyor…</p>;
-  const q = ara.trim().toLocaleLowerCase('tr-TR');
-  const L = satislar.filter((s) => s.durum !== 'bekliyor' && ayKey(s.tarih) === ay && (!q || ((U.get(s.uyeId)?.ad ?? '') + ' ' + (U.get(s.uyeId)?.no ?? '') + ' ' + s.yemAd).toLocaleLowerCase('tr-TR').includes(q)));
+  const L = satislar.filter((s) => s.durum !== 'bekliyor' && ayKey(s.tarih) === ay && aramaEslesir(ara, U.get(s.uyeId)?.ad, U.get(s.uyeId)?.no, s.yemAd));
   const ok = L.filter(satisGecerli), cari = ok.filter((s) => s.odeme === 'cari');
   const top = (l: YemSatis[]) => l.reduce((t, s) => t + s.tutar, 0);
   const excel = () => xlsxIndir(`kooperatif-yem-satislari-${ay}`, 'Yem satışları', ['Tarih', 'Üye no', 'Üye', 'Yem', 'Miktar', 'Birim', 'Birim fiyat (₺)', 'Tutar (₺)', 'Ödeme', 'Teslim', 'Not', 'Durum', 'Kaydeden'],

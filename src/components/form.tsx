@@ -37,6 +37,8 @@ export function TarihAlani({ etiket, deger, onChange, ipucu, hata, min, max = to
     <Alan etiket={etiket} ipucu={ipucu} hata={hata} id={id}>
       <input id={id} type="date" className={`inp ${hata ? 'invalid' : ''}`} value={isoD(deger)} min={min ? isoD(min) : undefined} max={max ? isoD(max) : undefined}
         onChange={(e) => { const v = e.target.value; if (!v) return; const [y, m, g] = v.split('-').map(Number); onChange(new Date(y, m - 1, g)); }} />
+      {/* Sürüm 4.40: telefonun dili İngilizceyse kutu ay/gün/yıl gösterebilir; seçilen gün her zaman Türkçe yazılır */}
+      <small className="tarih-yazi" aria-hidden>{deger.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</small>
     </Alan>
   );
 }

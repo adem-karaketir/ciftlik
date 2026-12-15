@@ -20,7 +20,7 @@ await t('Oklarla taşı ve gizle; ekran görüntüsü',async()=>{await p.getByRo
   await p.getByRole('region',{name:'Kart ekle'}).getByRole('button',{name:'Hava durumu: ekle'}).waitFor();
   await p.screenshot({path:S+'/paneldz-duzenle.png'})});
 await t('Kaydet → düzen uygulanır, gizli kart görünmez, sağ sütun dar',async()=>{await p.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Panel düzeni bu cihazda kaydedildi').waitFor();
-  if(await p.getByText('Hava durumu şu an alınamadı').count())throw new Error('hava görünüyor');if(await p.locator('.pd-kol').count()!==3)throw new Error('sağ sütun yok');
+  if(await p.getByText('Hava durumu servisine şu an ulaşılamadı').count())throw new Error('hava görünüyor');if(await p.locator('.pd-kol').count()!==3)throw new Error('sağ sütun yok');
   const r=await p.locator('.pd-sag').boundingBox();if(r.width>330)throw new Error('sağ sütun geniş '+r.width);
   await p.waitForTimeout(300);await p.screenshot({path:S+'/paneldz.png'})});
 await t('Sayfa yenilenince düzen korunur (bu cihaz)',async()=>{await p.reload();await p.getByText('Örnek verilerle incele').click().catch(()=>{});await p.waitForTimeout(800);
@@ -35,13 +35,13 @@ await t('Telefonda ayrı düzen: ▲ ile taşı, kaydet; bilgisayar düzeni bozu
   const nav=await p.locator('nav.qa').boundingBox(),hero=await p.locator('.hero').boundingBox();if(!(nav.y<hero.y))throw new Error('hızlı işlemler üstte değil');
   await p.screenshot({path:S+'/paneldz-tel.png'});
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w);
-  await p.setViewportSize({width:1600,height:1000});await p.waitForTimeout(300);if(await p.getByText('Hava durumu şu an alınamadı').count())throw new Error('masa düzeni değişti')});
+  await p.setViewportSize({width:1600,height:1000});await p.waitForTimeout(300);if(await p.getByText('Hava durumu servisine şu an ulaşılamadı').count())throw new Error('masa düzeni değişti')});
 await t('Telefon: Bugün kartı karşılamanın altında; kaldırılınca Kart ekle listesine geçer (Sürüm 3.71)',async()=>{await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);
   await p.locator('.bugun-kart .bg-satir').first().waitFor();await p.getByRole('button',{name:/Paneli düzenle/}).click();
   await p.getByRole('button',{name:'Bugün yapılacaklar: kaldır'}).click();const e=p.getByRole('region',{name:'Kart ekle'});await e.getByRole('button',{name:'Bugün yapılacaklar: ekle'}).click();
   await p.locator('[data-kart="bugun"]').waitFor();await p.getByRole('button',{name:'Vazgeç'}).click();await p.setViewportSize({width:1600,height:1000});await p.waitForTimeout(300)});
 await t('İlk hâline döndür',async()=>{await p.getByRole('button',{name:/Paneli düzenle/}).click();await p.getByRole('button',{name:'İlk hâline döndür'}).click();await p.getByRole('button',{name:'Kaydet'}).click();
-  await p.getByText('Hava durumu şu an alınamadı').waitFor();if(await p.locator('.pd-kol').count()!==2)throw new Error('sütun')});
+  await p.getByText('Hava durumu servisine şu an ulaşılamadı').waitFor();if(await p.locator('.pd-kol').count()!==2)throw new Error('sütun')});
 await t('Süt grafiğinden yem grafiğine geçilir: süt/besi/buzağı yemi ve toplam; yıllık 12 ay',async()=>{const k=p.locator('.grafik-karusel');
   await k.getByRole('button',{name:'Yem grafiği'}).click();await k.getByRole('heading',{name:'Yem alımı'}).waitFor();
   for(const l of ['Toplam','Süt yemi','Besi yemi','Buzağı yemi'])await k.locator('.legend').getByRole('button',{name:l,exact:true}).waitFor();

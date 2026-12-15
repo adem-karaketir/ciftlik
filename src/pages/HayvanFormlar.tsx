@@ -84,7 +84,8 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   const set = <K extends keyof typeof f>(key: K) => (v: (typeof f)[K]) => setF({ ...f, [key]: v });
   const yasAy = diffDays(f.dob, T) / 30.44;
   const kat = kategori({ dob: f.dob, cins: f.cins, sonDogum: a?.sonDogum ?? (f.lakt ? f.dob : undefined) }, T);
-  const anneler = veri.hayvanlar.filter((h) => h.cins === 'D' && h.id !== a?.id && diffDays(h.dob, f.dob) > 300).sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'));
+  // Sürüm 4.40: anne, yavru doğduğunda en az 20 aylık olmalı (düveler ve gençler listede çıkmaz; seçili anne her zaman kalır)
+  const anneler = veri.hayvanlar.filter((h) => h.cins === 'D' && h.id !== a?.id && (diffDays(h.dob, f.dob) >= 600 || h.id === f.anne)).sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'));
   const babalar = veri.hayvanlar.filter((h) => h.cins === 'E' && h.id !== a?.id && diffDays(h.dob, f.dob) > 300).sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'));
   const kupeDegisti = a && f.kupe.trim() !== a.kupe;
   const anneH = f.anne && f.anne !== DIS ? veri.hayvanlar.find((h) => h.id === f.anne) : undefined;
@@ -112,6 +113,8 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
     const sonDogumYaz = !a && f.cins === 'D' && !!f.lakt && sonDogumVar;
     if (sonDogumYaz && (sonDogum > T || diffDays(f.dob, sonDogum) < 600)) h.sonDogum = sonDogum > T ? 'Son doğum tarihi ileri bir gün olamaz.' : 'Son doğum, hayvanın en az 20 aylık olduğu bir tarih olmalı.';
     if (f.dob > T) h.dob = 'Doğum tarihi ileri bir gün olamaz.';
+    // Sürüm 4.40: satın alınan hayvanda doğum tarihi bugün kalırsa "bugün doğmuş buzağı" sayılıyordu
+    else if (!a && f.giris === 'Satın alındı' && diffDays(f.dob, T) < 1) h.dob = 'Satın alınan hayvanın doğum tarihini girin. Tam bilmiyorsanız yaklaşık bir tarih seçip "Doğum tarihi tahmini"ni açın.';
     else if (diffDays(f.dob, T) > 25 * 365) h.dob = 'Doğum tarihi çok eski görünüyor; kontrol edin.';
     setHatalar(h);
     // Sürüm 3.80: hata varsa ilk hatalı alana gidilir (form uzun; Kaydet altta kalıyor)

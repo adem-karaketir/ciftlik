@@ -358,6 +358,19 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       });
     },
 
+    /** Sürüm 4.40: kişi kendi adını değiştirir (59. veritabanı dosyası: adimi_degistir) */
+    async adimiDegistir(ad: string): Promise<string | null> {
+      const ben = veri.benId, temiz = ad.trim().replace(/\s+/g, ' ');
+      if (temiz.length < 2) return 'Adınızı ve soyadınızı yazın.';
+      if (!sb) { setVeri((v) => ({ ...v, uyeler: v.uyeler.map((u) => (u.id === ben ? { ...u, ad: temiz } : u)) })); return null; }
+      return calistir(async () => {
+        const r = await sb.rpc('adimi_degistir', { p_ad: temiz });
+        if (r.error && (r.error.code === 'PGRST202' || /adimi_degistir/.test(r.error.message)))
+          return { error: { code: 'P0001', message: 'Ad değiştirmek için Supabase\'te 20270127000001_adimi_degistir.sql dosyası çalıştırılmalı.' } };
+        return r;
+      });
+    },
+
     async profilFotoKaldir(): Promise<string | null> {
       const ben = veri.benId;
       const eski = veri.uyeler.find((u) => u.id === ben)?.fotoYolu;

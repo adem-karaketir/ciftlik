@@ -3,6 +3,7 @@
  * Tahlil girişi (yağ, protein, somatik hücre, bakteri), aylık kalite tablosu, kalite primi/kesintisi ve cariye işleme.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { aramaEslesir } from '../domain/hayvan';
 import { Navigate } from 'react-router-dom';
 import { Check, CircleAlert, Download, FlaskConical, Settings2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -156,8 +157,7 @@ function TahlilGirisi({ tahliller, kapat }: { tahliller: KaliteTahlil[]; kapat: 
   }, [tarih, tahliller]);
   const kayitli = useMemo(() => new Set(tahliller.filter((q) => q.tarih === isoD(tarih)).map((q) => q.uyeId)), [tahliller, tarih]);
   const yaz = (u: string, k: Alan, v: string) => setDeger((d) => ({ ...d, [u]: { ...(d[u] ?? { yag: '', protein: '', shs: '', bakteri: '' }), [k]: v.replace(/[^\d,.]/g, '') } }));
-  const k = ara.trim().toLocaleLowerCase('tr-TR');
-  const L = aktif.filter((u) => !k || (u.no + ' ' + u.ad).toLocaleLowerCase('tr-TR').includes(k));
+  const L = aktif.filter((u) => aramaEslesir(ara, u.no, u.ad));
 
   const kaydet = async () => {
     const satir: TahlilGirdi[] = [];

@@ -19,7 +19,7 @@ describe('hayvan analizi', () => {
       H({ sonDogum: addDays(T, -100), lakt: 'Sağmal', ureme: { d: 'gebe', t: addDays(T, -250), n: 2 } }),
       H({ sonDogum: addDays(T, -300), lakt: 'Kuru', ureme: { d: 'bos', n: 3, sorunlu: true } }),
       H({ sonDogum: addDays(T, -30), lakt: 'Sağmal', ureme: { d: 'dinlen' } }),
-      H({ dob: addDays(T, -60) }),
+      H({ dob: addDays(T, -30) }),
       H({ yasam: 'Satıldı' as Hayvan['yasam'] }),
     ];
     expect(suruYapisi(L, T).map((x) => x.n)).toEqual([2, 1, 0, 0, 0, 1]);

@@ -9,7 +9,7 @@ import { CikisFormu, FotoDugmesi, HayvanFormu, HayvanSilAlani, OLAY_AD, TedaviFo
 import { useEffect as useE } from 'react';
 import type { UremeOlayTuru } from '../domain/types';
 import { useVeri } from '../data/VeriContext';
-import { beklemeAktif, etBeklemeAktif, kategori, uremeBilgi } from '../domain/hayvan';
+import { aramaEslesir, beklemeAktif, etBeklemeAktif, kategori, uremeBilgi } from '../domain/hayvan';
 import { anneBul, babaBul, yavrular as soyYavrular, type SoyDugum } from '../domain/soy';
 import { hayvanSutGecmisi, laktasyonOzeti } from '../domain/inekSut';
 import { XYChart } from '../components/charts/XYChart';
@@ -60,9 +60,8 @@ export function Hayvanlar() {
   // Hızlı menüdeki "Hayvan ekle" formu doğrudan açar
   useE(() => { if (sp.get('ekle') === '1') { setEkle(true); setSp({}, { replace: true }); } }, [sp, setSp]);
   const L = useMemo(() => {
-    const k = q.trim().toLocaleLowerCase('tr-TR');
     return filtre(tum.filter((a) => (arsiv === 'aktif') === (a.yasam === 'Aktif')), f)
-      .filter((a) => !k || (a.kupe + ' ' + kupeKisa(a.kupe) + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(k))
+      .filter((a) => aramaEslesir(q, a.kupe, kupeKisa(a.kupe), a.isim))
       .sort((a, b) => sira === 'isim' ? (a.isim || '\uffff').localeCompare(b.isim || '\uffff', 'tr') || a.kupe.localeCompare(b.kupe, 'tr')
         : sira === 'yas' ? a.dob.getTime() - b.dob.getTime()
         : sira === 'sut' ? (sutOrt.get(b.id) ?? -1) - (sutOrt.get(a.id) ?? -1) || a.kupe.localeCompare(b.kupe, 'tr')

@@ -2,7 +2,7 @@ import { KooperatifimKart } from '../components/Kooperatifim';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
+import { ArrowLeft, KeyRound, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { rehberiBaslat } from '../components/Rehber';
@@ -14,6 +14,8 @@ import { Badge, Card, KV, Note, Segmented } from '../components/ui';
 import { TankAyarFormu } from './Sut';
 import { nf, parseTL } from '../lib/format';
 import { supabase } from '../lib/supabase';
+import { useKoopUyelik } from '../data/koopCiftci';
+import { SifreGirdisi } from '../components/SifreAlani';
 import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
@@ -69,6 +71,8 @@ export function Ayarlar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
   const [tankAcik, setTankAcik] = useState(false);
+  const ku = useKoopUyelik(veri.isletme.id, veri.kaynak !== 'supabase');
+  const koopAd = ku.durum === 'tamam' ? ku.uyelikler[0]?.kooperatif : undefined;
   const [onay, setOnay] = useState<{ alan: 'sut' | 'yem'; v: string } | null>(null);
   const mevcut = (alan: 'sut' | 'yem'): string => (alan === 'sut' ? ayar.sutTakip : ayar.yemTakip);
 
@@ -82,7 +86,8 @@ export function Ayarlar() {
         <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>],
           ['Konum', veri.isletme.konum && konumMetni(veri.isletme.konum) ? <>{konumMetni(veri.isletme.konum)}{veri.isletme.konum.enlem == null && <><br /><span className="muted">Koordinat yok; hava durumu kapalı</span></>}</> : <span className="muted">Girilmedi</span>],
           ['İşletme tipi', veri.isletme.tipi ? TIP_AD[veri.isletme.tipi] : <span className="muted">Seçilmedi</span>],
-          ['Süt alıcısı', veri.isletme.sutAlici ? ALICI_AD[veri.isletme.sutAlici] : <span className="muted">Seçilmedi</span>],
+          // Sürüm 4.40: Agrovia'da kooperatife bağlı işletmede alıcı boşsa "Seçilmedi" yerine kooperatif yazılır
+          ['Süt alıcısı', veri.isletme.sutAlici ? ALICI_AD[veri.isletme.sutAlici] : koopAd ? <>{ALICI_AD.kooperatif}<br /><span className="muted">{koopAd}</span></> : <span className="muted">Seçilmedi</span>],
           ['Yem tedariki', veri.isletme.yemTedarik ? TEDARIK_AD[veri.isletme.yemTedarik] : <span className="muted">Seçilmedi</span>]]} />
       </Card>
       <HesapKarti />
@@ -269,6 +274,41 @@ function UremeSureleriKarti({ yonetici }: { yonetici: boolean }) {
   );
 }
 
+/** Sürüm 4.40: oturum açıkken yeni şifre belirleme (eski şifre Supabase oturumuyla doğrulanmış sayılır) */
+function SifreDegistir({ kapat }: { kapat: () => void }) {
+  const app = useApp();
+  const [s1, setS1] = useState('');
+  const [s2, setS2] = useState('');
+  const [h, setH] = useState<Record<string, string>>({});
+  const [bekle, setBekle] = useState(false);
+  const kaydet = async () => {
+    const y: Record<string, string> = {};
+    if (s1.length < 8) y.s1 = 'Şifre en az 8 karakter olmalı.';
+    else if (!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s1) || !/\d/.test(s1)) y.s1 = 'Şifrede en az bir harf ve bir rakam olmalı.';
+    if (!y.s1 && s1 !== s2) y.s2 = 'İki şifre aynı değil.';
+    setH(y); if (Object.keys(y).length) return;
+    if (!supabase) { kapat(); return; }
+    setBekle(true);
+    const { error } = await supabase.auth.updateUser({ password: s1 });
+    setBekle(false);
+    if (error) { setH({ genel: /same|different/i.test(error.message) ? 'Yeni şifre eskisiyle aynı olamaz.' : /weak|short|length/i.test(error.message) ? 'Şifre çok zayıf. En az 8 karakter, harf ve rakam kullanın.' : 'Şifre kaydedilemedi: ' + error.message }); return; }
+    app.toast('Şifreniz değişti. Bir sonraki girişte yeni şifrenizi kullanın.');
+    kapat();
+  };
+  return (
+    <BottomSheet open title="Şifremi değiştir" onClose={kapat}>
+      <div className="form">
+        <div className="field"><label htmlFor="sd_1">Yeni şifre</label><SifreGirdisi id="sd_1" autoComplete="new-password" value={s1} onChange={(e) => { setS1(e.target.value); setH({}); }} invalid={!!h.s1} />
+          <span className="hint">En az 8 karakter; harf ve rakam içersin.</span>{h.s1 && <span className="err" role="alert">{h.s1}</span>}</div>
+        <div className="field"><label htmlFor="sd_2">Yeni şifre (tekrar)</label><SifreGirdisi id="sd_2" autoComplete="new-password" value={s2} onChange={(e) => { setS2(e.target.value); setH({}); }} invalid={!!h.s2} />
+          {h.s2 && <span className="err" role="alert">{h.s2}</span>}</div>
+        {h.genel && <Note ton="danger" icon={CircleAlert}>{h.genel}</Note>}
+        <button className="btn primary block" onClick={() => void kaydet()} disabled={bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Şifreyi kaydet'}</button>
+      </div>
+    </BottomSheet>
+  );
+}
+
 /** Hesap: e-posta (değişmez) ve girişte e-posta yerine kullanılabilecek kullanıcı adı */
 const KADI = /^[a-z0-9][a-z0-9._]{2,29}$/;
 function HesapKarti() {
@@ -279,6 +319,15 @@ function HesapKarti() {
   const fotoSec = async (f: File) => { setFotoIs(true); const e = await w.profilFotoYukle(f); setFotoIs(false); app.toast(e ?? 'Profil fotoğrafınız kaydedildi'); };
   const fotoKaldir = async () => { setFotoIs(true); const e = await w.profilFotoKaldir(); setFotoIs(false); app.toast(e ?? 'Profil fotoğrafı kaldırıldı'); };
   const [kadi, setKadi] = useState<string | null | undefined>(undefined); // undefined = yükleniyor, null = yok
+  const [adAcik, setAdAcik] = useState(false);
+  const [adV, setAdV] = useState('');
+  const [adHata, setAdHata] = useState('');
+  const [sifreAcik, setSifreAcik] = useState(false);
+  const adKaydet = async () => {
+    setK(true); const e = await w.adimiDegistir(adV); setK(false);
+    if (e) { setAdHata(e); return; }
+    setAdAcik(false); app.toast('Adınız kaydedildi');
+  };
   const [acik, setAcik] = useState(false);
   const [v, setV] = useState('');
   const [hata, setHata] = useState('');
@@ -321,11 +370,23 @@ function HesapKarti() {
           {!veri.profilEki && <span className="muted" style={{ fontSize: 13 }}>{PROFIL_EK}</span>}
         </div>
       </div>
+      {/* Sürüm 4.40: kişi adını ve şifresini kendisi değiştirir */}
+      <div className="pf-dugmeler" style={{ margin: '4px 0 10px' }}>
+        <button className="btn sm" onClick={() => { setAdV(ben?.ad ?? ''); setAdHata(''); setAdAcik(true); }}><Pencil aria-hidden />Adımı değiştir</button>
+        {!app.oturum?.demo && <button className="btn sm" onClick={() => setSifreAcik(true)}><KeyRound aria-hidden />Şifremi değiştir</button>}
+      </div>
       <KV rows={[
         [app.oturum?.eposta?.endsWith(PERSONEL_EK) ? 'Hesap' : 'E-posta', <>{gorunenHesap(app.oturum?.eposta)}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>],
         ['Kullanıcı adı', kadi === undefined ? '…' : kadi ? <b>{kadi}</b> : <span className="muted">Yok (girişte yalnız e-posta)</span>],
         ['Yasal', <><Link to="/kvkk">Aydınlatma Metni</Link><br /><Link to="/kosullar">Kullanım Koşulları</Link></>],
       ]} />
+      <BottomSheet open={adAcik} title="Adımı değiştir" onClose={() => setAdAcik(false)}>
+        <div className="form">
+          <MetinAlani etiket="Adınız soyadınız" deger={adV} onChange={(x) => { setAdV(x); setAdHata(''); }} hata={adHata} otomatikOdak ipucu="Görevlerde, işlem geçmişinde ve personel listesinde bu ad görünür." />
+          <button className="btn primary block" onClick={() => void adKaydet()} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        </div>
+      </BottomSheet>
+      {sifreAcik && <SifreDegistir kapat={() => setSifreAcik(false)} />}
       <BottomSheet open={acik} title="Kullanıcı adı belirle" onClose={() => setAcik(false)}>
         <div className="form">
           <MetinAlani etiket="Kullanıcı adı" deger={v} onChange={(x) => { setV(x.toLocaleLowerCase('tr-TR').replace(/\s/g, '')); setHata(''); }} hata={hata} otomatikOdak yerTutucu="ör. ciftlik.sahibi"

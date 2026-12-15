@@ -13,7 +13,7 @@ let k = 0;
 const A = (hayvanId: string, gunOnce: number, o: Partial<Asi> = {}): Asi => ({ id: 'a' + ++k, hayvanId, turId: 't1', ad: 'Şap', tarih: addDays(T, -gunOnce), ...o });
 
 describe('aşı takvimi', () => {
-  const inek = H({}), tosun = H({ cins: 'E', sonDogum: undefined, lakt: undefined }), buz = H({ dob: addDays(T, -60), sonDogum: undefined, lakt: undefined }), satildi = H({ yasam: 'Satıldı' });
+  const inek = H({}), tosun = H({ cins: 'E', sonDogum: undefined, lakt: undefined }), buz = H({ dob: addDays(T, -30), sonDogum: undefined, lakt: undefined }), satildi = H({ yasam: 'Satıldı' });
 
   it('kimlere uygun: dişi aşısı erkeğe, satılmış hayvana uygulanmaz', () => {
     expect(uygunMu(bru, inek, T)).toBe(true);

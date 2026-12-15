@@ -3,7 +3,7 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
-import { kategori } from '../domain/hayvan';
+import { aramaEslesir, kategori } from '../domain/hayvan';
 import type { Hayvan, Kategori } from '../domain/types';
 import { kupeKisa } from '../domain/kupeOku';
 
@@ -20,8 +20,7 @@ export function HayvanSecici({ hayvanlar, secili, onChange, ek, hizli = [], etik
   const [ara, setAra] = useState('');
   const [kat, setKat] = useState<Kategori | 'Tümü'>('Tümü');
   const kats = useMemo(() => ['Tümü', ...(['İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'] as Kategori[]).filter((k) => hayvanlar.some((a) => kategori(a) === k))] as (Kategori | 'Tümü')[], [hayvanlar]);
-  const q = ara.trim().toLocaleLowerCase('tr-TR');
-  const gorunen = hayvanlar.filter((a) => (kat === 'Tümü' || kategori(a) === kat) && (!q || (a.kupe + ' ' + kupeKisa(a.kupe)).toLocaleLowerCase('tr-TR').includes(q) || a.isim.toLocaleLowerCase('tr-TR').includes(q)));
+  const gorunen = hayvanlar.filter((a) => (kat === 'Tümü' || kategori(a) === kat) && aramaEslesir(ara, a.kupe, kupeKisa(a.kupe), a.isim));
   const S = new Set(secili);
   const hepsiSecili = gorunen.length > 0 && gorunen.every((a) => S.has(a.id));
   const degistir = (id: string) => onChange(S.has(id) ? secili.filter((x) => x !== id) : [...secili, id]);

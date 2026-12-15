@@ -31,9 +31,11 @@ export const isimAnahtar = (s: string) => s.trim().replace(/\s+/g, ' ').toLocale
 export const yasGun = (a: Hayvan, ref = today()) => diffDays(a.dob, ref);
 
 /** Kategori elle seçilmez; yaş, cinsiyet ve doğum geçmişinden hesaplanır (Bölüm 7.2). */
-export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'> & { lakt?: Hayvan['lakt']; yavruVar?: boolean }, ref = today()): Kategori {
-  const m = diffDays(a.dob, ref) / 30.44;
-  if (m < 6) return 'Buzağı';
+export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'> & { lakt?: Hayvan['lakt']; yavruVar?: boolean; sutKesildi?: Date }, ref = today()): Kategori {
+  const g = diffDays(a.dob, ref), m = g / 30.44;
+  // Sürüm 4.40: buzağı yalnız süt içtiği sürece buzağıdır; sütten kesme günü (Ayarlar › Üreme süreleri) geçince
+  // ya da sütten kesme kaydı girilince Dana sayılır (önceden 6 ay buzağı kalıyordu)
+  if (g < UREME_AYAR.sutKesmeGun && !(a.sutKesildi && a.sutKesildi <= ref)) return 'Buzağı';
   if (m < 12) return 'Dana';
   if (a.cins === 'E') return 'Tosun';
   // Sürüm 3.50: doğum kaydı olmasa da sağmal/kuru olarak girilmiş dişi inektir (önceden "Düve" sayılıyordu)
@@ -90,3 +92,11 @@ export function yemGrubu(a: Hayvan, ref = today()): YemGrubu {
   if (k === 'İnek') return a.lakt === 'Sağmal' ? 'Sağmal İnek' : 'Kuru İnek';
   return k;
 }
+
+/** Sürüm 4.40: arama anahtarı – Türkçe harf (ı/i, ş/s, ğ/g, ü/u, ö/o, ç/c), büyük/küçük harf, boşluk, tire ve nokta farkı yok sayılır */
+export const aramaAnahtar = (s: string) => isimAnahtar(s).replace(/[\s\-_./]/g, '');
+/** "gozluklu" → "Gözlüklü", "tr340004" → "TR34 0004", "kara gul" → "Karagül" bulunur */
+export const aramaEslesir = (q: string, ...alanlar: (string | undefined | null)[]) => {
+  const k = aramaAnahtar(q);
+  return !k || alanlar.some((m) => !!m && aramaAnahtar(m).includes(k));
+};

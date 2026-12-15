@@ -24,10 +24,11 @@ await t('Sahip Ayarlar\'da "Örnek verileri temizle" kartını ve örnek kayıt 
 await t('Önizleme: yalnız örnek veriler sayılır, hiçbir şey silinmez',async()=>{await p.getByRole('button',{name:'Verileri temizle…'}).click();const d=p.getByRole('dialog');
   await d.getByText('Silinecek kayıtlar (978):').waitFor();await d.getByText('Günlük süt kaydı').waitFor();if(await d.getByText('Aşı kaydı').count())throw new Error('0 olan satır gösterildi');
   if(cagrilar.some((c)=>c.p_uygula)||cagrilar[0].p_hepsi!==false)throw new Error(JSON.stringify(cagrilar));if(S)await d.screenshot({path:S+'/temizle1.png'})});
-await t('"Bütün kayıtlar" seçilince yeniden sayılır; SİL yazılmadan düğme kapalı',async()=>{const d=p.getByRole('dialog');await d.getByRole('button',{name:'Bütün kayıtlar'}).click();
+await t('"Bütün kayıtlar" seçilince yeniden sayılır; işletme adı yazılmadan düğme kapalı (Sürüm 4.40)',async()=>{const d=p.getByRole('dialog');await d.getByRole('button',{name:'Bütün kayıtlar'}).click();
   await d.getByText('Silinecek kayıtlar (998):').waitFor();await d.getByText(/sizin girdikleriniz dahil/).waitFor();
   const btn=d.getByRole('button',{name:/kaydı kalıcı olarak sil/});if(!(await btn.isDisabled()))throw new Error('onaysız açık');
-  await d.getByLabel('Onaylamak için "SİL" yazın').fill('sil');if(await btn.isDisabled())throw new Error('SİL yazınca açılmadı');if(S)await d.screenshot({path:S+'/temizle2.png'})});
+  await d.getByLabel('Onaylamak için "Test Çiftliği" yazın').fill('sil');if(!(await btn.isDisabled()))throw new Error('SİL ile açıldı');
+  await d.getByLabel('Onaylamak için "Test Çiftliği" yazın').fill('test çiftliği');if(await btn.isDisabled())throw new Error('işletme adı yazınca açılmadı');if(S)await d.screenshot({path:S+'/temizle2.png'})});
 await t('Silince işlem çalışır, veriler yeniden yüklenir, uyarı kalkar',async()=>{await p.getByRole('dialog').getByRole('button',{name:/kaydı kalıcı olarak sil/}).click();
   await p.getByText(/Bütün kayıtlar silindi \(998 kayıt\)/).waitFor();const son=cagrilar[cagrilar.length-1];if(!son.p_uygula||!son.p_hepsi||son.p_farm!=='f1')throw new Error(JSON.stringify(son));
   await p.getByRole('dialog').waitFor({state:'detached'});await p.locator('.card',{hasText:'Örnek verileri temizle'}).waitFor();

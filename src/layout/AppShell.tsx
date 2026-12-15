@@ -9,7 +9,7 @@ import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { useVeri } from '../data/VeriContext';
-import { kategori } from '../domain/hayvan';
+import { aramaEslesir, kategori } from '../domain/hayvan';
 import { demoMode, ornekModu, supabase } from '../lib/supabase';
 import { Rehber } from '../components/Rehber';
 import { HataSiniri } from '../components/HataSiniri';
@@ -53,6 +53,19 @@ export function AppShell() {
   // Sayfa değişince en üstten başla (yalnız yol değişince; ?ekle=1 gibi parametrelerde kaydırma korunur)
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   const [hizli, setHizli] = useState(false);
+  // Sürüm 4.40: aşağı kaydırırken + düğmesi kenara çekilir (satır oklarını ve "Gir" düğmelerini kapatmasın); yukarı kaydırınca geri gelir
+  const [fabGizli, setFabGizli] = useState(false);
+  useEffect(() => {
+    let son = window.scrollY;
+    const kaydir = () => {
+      const y = window.scrollY, dip = window.innerHeight + y >= document.documentElement.scrollHeight - 24;
+      if (Math.abs(y - son) < 8 && !dip) return;
+      setFabGizli(dip || (y > son && y > 80));
+      son = y;
+    };
+    window.addEventListener('scroll', kaydir, { passive: true });
+    return () => window.removeEventListener('scroll', kaydir);
+  }, []);
   const [ara, setAra] = useState(false);
   const [yardim, setYardim] = useState(false);
   const [q, setQ] = useState('');
@@ -83,12 +96,12 @@ export function AppShell() {
   const kurulumGerekli = veri.kaynak === 'supabase' && veri.isletme.rol === 'sahip' && !veri.isletme.kurulumTamam && !ertelendi;
   const aday = secim ? veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && a.cins === 'D' && ['İnek', 'Düve'].includes(kategori(a)))
     .sort((x, z) => Number(secim === 'dogum' && z.ureme?.d === 'gebe') - Number(secim === 'dogum' && x.ureme?.d === 'gebe') || x.kupe.localeCompare(z.kupe, 'tr')) : veri.hayvanlar;
-  const sonuc = aday.filter((a) => (a.kupe + ' ' + kupeKisa(a.kupe) + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, secim ? 200 : 30);
+  const sonuc = aday.filter((a) => aramaEslesir(q, a.kupe, kupeKisa(a.kupe), a.isim)).slice(0, secim ? 200 : 30);
   const uremeIcin = (s: 'tohumlama' | 'dogum') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
 
   if (kurulumGerekli) return <Navigate to="/kurulum" replace />;
   return (
-    <div className="shell">
+    <div className={`shell${['/', '/sut', '/hayvanlar'].includes(loc.pathname) ? ' fab-var' : ''}`}>
       <header className="topbar">
         <div className="farm">
           <div className="farm-logo brand"><img src={MARKA.amblem} alt={MARKA.ad} width={40} height={40} /></div>
@@ -112,7 +125,7 @@ export function AppShell() {
           </NavLink>
         ))}
       </nav>
-      {fab && <button className="fab" aria-label="Hızlı işlem ekle" onClick={() => setHizli(true)}><Plus aria-hidden /></button>}
+      {fab && <button className={`fab${fabGizli ? ' gizli' : ''}`} aria-label="Hızlı işlem ekle" onClick={() => setHizli(true)}><Plus aria-hidden /></button>}
       <BottomSheet open={hizli} title="Hızlı işlem" onClose={() => setHizli(false)}>
         <div className="quick">
           <button onClick={() => { setHizli(false); nav('/sut?ekle=1'); }}><span className="qi"><Milk aria-hidden /></span>Süt gir</button>

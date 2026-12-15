@@ -3,6 +3,7 @@
  * toplu aşı kaydı, son aşılar, tedaviler. Uygulama veteriner programının yerine geçmez.
  */
 import { useMemo, useState } from 'react';
+import { aramaEslesir } from '../domain/hayvan';
 import { onayla } from '../components/Onay';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarClock, Check, ChevronDown, ChevronRight, CircleAlert, Info, ListPlus, Pencil, Plus, ShieldCheck, Syringe, Trash2 } from 'lucide-react';
@@ -156,8 +157,7 @@ export function Saglik() {
 /* ---------- Tek hayvan seçimi (tedavi için) ---------- */
 function TekHayvanSec({ hayvanlar, sec }: { hayvanlar: Hayvan[]; sec: (a: Hayvan) => void }) {
   const [q, setQ] = useState('');
-  const s = q.trim().toLocaleLowerCase('tr-TR');
-  const L = hayvanlar.filter((a) => !s || a.kupe.toLocaleLowerCase('tr-TR').includes(s) || a.isim.toLocaleLowerCase('tr-TR').includes(s));
+  const L = hayvanlar.filter((a) => aramaEslesir(q, a.kupe, a.isim));
   return (
     <div className="form">
       <input className="inp" type="search" placeholder="Küpe no veya isim" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Hayvan ara" data-autofocus />

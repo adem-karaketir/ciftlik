@@ -69,9 +69,11 @@ function Hatirlatmalar({ gorevVer }: { gorevVer?: (h: Hatirlatma) => void }) {
   const nav = useNavigate();
   const L = useHatirlatmalar();
   if (!L.length) return null;
+  const acil = L.filter((h) => h.oncelik === 'acil').length;
   return (
-    <Card title={`Otomatik hatırlatmalar (${L.length})`} icon={BellRing}>
-      <p className="muted" style={{ margin: '0 0 6px', fontSize: 14 }}>Kayıtlarınıza göre kendiliğinden çıkar; ilgili kayıt girilince kalkar.</p>
+    <Card title={`Otomatik hatırlatmalar (${L.length}${acil ? ` • ${acil} acil` : ''})`} icon={BellRing}>
+      {/* Sürüm 4.40: zildeki kırmızı sayı = buradaki acil hatırlatma sayısı; üstteki "Bugün / Bu hafta" ise personele verilen işlerin sayısıdır */}
+      <p className="muted" style={{ margin: '0 0 6px', fontSize: 14 }}>Kayıtlarınıza göre kendiliğinden çıkar; ilgili kayıt girilince kalkar.{acil ? ' Üstteki zilde görünen kırmızı sayı, buradaki acil hatırlatmaların sayısıdır.' : ''}</p>
       <ul className="gorev-liste">{L.map((h) => (
         <li key={h.anahtar} className={`gorev hatirlatma${h.oncelik === 'acil' ? ' gecikti' : ''}`}>
           <button className="gorev-govde" onClick={() => nav(h.hedef)}>
@@ -166,7 +168,7 @@ export function Gorevler() {
             { v: 'geciken', l: `Geciken (${say('geciken')})` }, { v: 'tamamlanan', l: 'Tamamlanan' }]} />
           <Segmented label="Kimin görevleri" value={kim} onChange={setKim} options={[{ v: 'benim', l: 'Benim işlerim' }, { v: 'herkes', l: 'Tüm işler' }]} />
         </div>
-        <Card>
+        <Card title="Verilen işler" icon={ClipboardList}>
           {L.length ? <ul className="gorev-liste">{L.map((g) => <GorevSatiri key={g.id} g={g} ac={setSecili} />)}</ul>
             : <EmptyState icon={ClipboardList} title={f === 'tamamlanan' ? 'Tamamlanan iş yok' : f === 'geciken' ? 'Geciken iş yok' : 'Yapılacak iş yok'}
               text={yonetici && f !== 'tamamlanan' ? 'Personele iş vermek için "Görev ver"e dokunun.' : undefined} />}

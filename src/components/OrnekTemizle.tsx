@@ -30,6 +30,8 @@ export function OrnekTemizleKarti() {
   const [acik, setAcik] = useState(false);
   if (veri.kaynak !== 'supabase' || veri.isletme.rol !== 'sahip') return null;
   const ornekVar = veri.hayvanlar.some((a) => a.isDemo) || veri.koop.some((h) => h.isDemo);
+  // Sürüm 4.40: örnek kayıt kalmamış ve sürüsü oturmuş (10'dan çok hayvan) işletmede kart hiç gösterilmez
+  if (!ornekVar && veri.hayvanlar.length > 10) return null;
   return (
     <Card title="Örnek verileri temizle" icon={Eraser}>
       <p className="muted" style={{ marginTop: 0 }}>Gerçek kayıtlara başlamadan önce örnek hayvanları, süt, yem ve cari kayıtlarını silin. İsterseniz denerken girdiğiniz kayıtları da silip sıfırdan başlayabilirsiniz.</p>
@@ -61,8 +63,11 @@ function TemizleFormu({ kapat, bitti }: { kapat: () => void; bitti: () => void }
 
   const satirlar = sayi ? TEMIZLE_AD.filter(([k]) => (sayi[k] ?? 0) > 0) : [];
   const toplam = satirlar.reduce((t, [k]) => t + (sayi?.[k] ?? 0), 0);
-  // "sil", "SİL" ve "SIL" kabul edilir (telefon klavyesine göre İ/I farkı)
-  const onayli = onay.trim().toLocaleUpperCase('tr-TR').replace(/İ/g, 'I') === 'SIL';
+  // "sil", "SİL" ve "SIL" kabul edilir (telefon klavyesine göre İ/I farkı).
+  // Sürüm 4.40: "Bütün kayıtlar" silinirken işletme adının yazılması istenir (yanlışlıkla sürü silinmesin)
+  const buyuk = (x: string) => x.trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR').replace(/İ/g, 'I');
+  const onayMetni = kapsam === 'hepsi' && veri.isletme.ad.trim() ? veri.isletme.ad.trim() : 'SİL';
+  const onayli = buyuk(onay) === buyuk(onayMetni);
   const sil = async () => {
     if (!onayli || !toplam) return;
     setCalisiyor(true);
@@ -90,7 +95,7 @@ function TemizleFormu({ kapat, bitti }: { kapat: () => void; bitti: () => void }
         {toplam > 0 && <>
           <Note ton="warn" icon={CircleAlert}>Bu işlem geri alınamaz. İsterseniz önce Raporlar'dan Excel yedeği alın.</Note>
           <button className="btn block" onClick={() => nav('/rapor')}><FileSpreadsheet aria-hidden />Önce Excel yedeği al (Raporlar)</button>
-          <MetinAlani etiket='Onaylamak için "SİL" yazın' deger={onay} onChange={setOnay} yerTutucu="SİL" />
+          <MetinAlani etiket={`Onaylamak için "${onayMetni}" yazın`} deger={onay} onChange={setOnay} yerTutucu={onayMetni} />
           <button className="btn block primary" style={{ background: 'var(--danger)', borderColor: 'var(--danger)' }} disabled={!onayli || calisiyor} onClick={sil}>
             <Trash2 aria-hidden />{calisiyor ? 'Siliniyor…' : `${nf(toplam)} kaydı kalıcı olarak sil`}</button>
         </>}
