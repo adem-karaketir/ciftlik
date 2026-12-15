@@ -2191,3 +2191,7 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .er-nokta{display:flex;gap:6px}
 .er-nokta button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:var(--line-strong);cursor:pointer}
 .er-nokta button[aria-current="true"]{background:var(--primary);width:20px;border-radius:4px}
+/* Sürüm 4.27: Google Haritalar yol tarifi düğmeleri */
+.rota-yol-dug{display:flex;flex-wrap:wrap;gap:8px}
+.harita-dug{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}
+.harita-dug svg{width:18px;height:18px}

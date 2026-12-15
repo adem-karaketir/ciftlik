@@ -11,10 +11,25 @@ import { useApp } from '../state/AppContext';
 import { isoD, today } from '../lib/format';
 import { benimRotalarim, bugunSefer, rotaDurumu, rotaPlanMetni, type Rota, type RotaSefer, type RotaVeri } from '../domain/rota';
 import { rotaBugunu, VARDIYA_AD } from '../data/koopSagim';
-import { seferYaz } from '../data/koopRota';
+import { seferYaz, type UyeYeri } from '../data/koopRota';
+import { rotaYolTarifi, yolTarifi } from '../domain/haritaLink';
+import { HaritaDugme } from './HaritaDugme';
 import { Card } from './ui';
 import { Ilerleme, RotaRozeti } from '../pages/KoopRotalar';
 import { useKoop } from '../pages/koopBaglam';
+
+/** Sıradaki durağa ve kalan duraklara yol tarifi düğmeleri */
+export function RotaYolDugmeleri({ siradaki, kalan, yerler }: { siradaki?: string; kalan: string[]; yerler: Map<string, UyeYeri> }) {
+  const tek = siradaki ? yolTarifi(yerler.get(siradaki)) : undefined;
+  const hep = kalan.length > 1 ? rotaYolTarifi(kalan.map((id) => yerler.get(id))) : undefined;
+  if (!tek && !(hep && hep.durak > 1)) return null;
+  return (
+    <span className="rota-yol-dug">
+      <HaritaDugme url={tek} etiket="Yol tarifi" aciklama="Sıradaki durağa Google Haritalar'da yol tarifi" />
+      {hep && hep.durak > 1 && <HaritaDugme url={hep.url} etiket={hep.kalan ? `İlk ${hep.durak} durak haritada` : 'Kalan duraklar haritada'} aciklama="Kalan durakları sırasıyla Google Haritalar'da aç" />}
+    </span>
+  );
+}
 
 /** Başla / Devam et / Bitir düğmeleri (yalnız bugün için) */
 export function SeferDugmeleri({ r, sefer, ilerleme, devam }: { r: Rota; sefer?: RotaSefer; ilerleme: { ugranan: number; toplam: number }; devam?: () => void }) {
@@ -41,8 +56,14 @@ export function SeferDugmeleri({ r, sefer, ilerleme, devam }: { r: Rota; sefer?:
   );
 }
 
+/** Sıradaki duraktan sona kadar duraklar (rota sırasıyla) */
+export function kalanDuraklar(duraklar: string[], siradaki?: string) {
+  const i = siradaki ? duraklar.indexOf(siradaki) : -1;
+  return i < 0 ? [] : duraklar.slice(i);
+}
+
 /** Özet: "Bugünkü rotalarım" */
-export function BugunkuRotalarim({ veri }: { veri: RotaVeri | null | undefined }) {
+export function BugunkuRotalarim({ veri, yerler }: { veri: RotaVeri | null | undefined; yerler?: Map<string, UyeYeri> }) {
   const { koop, onizleme, uyeler, sut, sagim, toplama, toplamaEki, sutYok } = useKoop();
   const nav = useNavigate();
   const t = isoD(today());
@@ -66,6 +87,7 @@ export function BugunkuRotalarim({ veri }: { veri: RotaVeri | null | undefined }
             </div>
             <Ilerleme {...il} />
             {sira && durum !== 'bitti' && <small className="muted">{il.ugranan ? 'Sıradaki' : 'İlk durak'}: <b>{sira.ad}</b>{sira.koy ? ` (${sira.koy})` : ''}</small>}
+            {sira && durum !== 'bitti' && yerler && <RotaYolDugmeleri siradaki={sira.id} kalan={kalanDuraklar(r.duraklar, il.siradaki)} yerler={yerler} />}
             <span className="rota-benim-dug">
               <SeferDugmeleri r={r} sefer={sefer} ilerleme={il} devam={git} />
               {!(sefer && !sefer.bitis) && <button className="btn sm" onClick={git}>Listeyi aç</button>}

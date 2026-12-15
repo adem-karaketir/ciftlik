@@ -19,6 +19,8 @@ import { konumlarGetir } from '../data/koopKonum';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
+import { rotaYolTarifi } from '../domain/haritaLink';
+import { HaritaDugme } from '../components/HaritaDugme';
 import type { RotaHaritaDurak } from '../components/RotaHaritasi';
 import type { HaritaRota } from '../components/RotalarHaritasi';
 import { useKoop } from './koopBaglam';
@@ -267,6 +269,8 @@ function RotaDetay({ r, rotalar, seferler, yerler }: { r: Rota; rotalar: Rota[];
           {km.noktali > 1 ? <>Planlanan yol: <b className="num">~{nf(km.km, 1)} km</b> (duraklar arası düz mesafe; karayolu biraz daha uzundur).</> : 'Haritada yol çizmek için en az iki durağın toplama noktası olmalı.'}
           {noktasiz > 0 && ` ${noktasiz} durağın toplama noktası yok: toplayıcı o üyenin sütünü ilk kaydettiğinde öneri gelir (Çalışanlar › Konumlar).`}
         </p>
+        {/* Sürüm 4.27: bütün rotayı (bugün kalan durakları) Google Haritalar'da aç; gerçek karayolu km orada görünür */}
+        {haritaDuraklar.length > 1 && (() => { const g = rotaYolTarifi(haritaDuraklar.filter((d) => !d.alindi).map((d) => ({ lat: d.lat, lng: d.lng }))) ?? rotaYolTarifi(haritaDuraklar); return g && <p style={{ margin: '0 0 8px' }}><HaritaDugme url={g.url} etiket="Google Haritalar'da aç" aciklama="Rotayı Google Haritalar'da aç" />{g.kalan ? <small className="muted"> İlk {g.durak} durak açılır (Google en çok 10 durak alır).</small> : <small className="muted"> Karayolu km'si orada görünür.</small>}</p>; })()}
         {haritaDuraklar.length > 0 && <Suspense fallback={<div className="konum-harita yukleniyor" aria-busy="true" />}><RotaHaritasi duraklar={haritaDuraklar} renk={renk(r.calisanId)} /></Suspense>}
       </Card>
       <Card title="Son 14 gün" icon={CalendarDays}>

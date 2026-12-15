@@ -32,7 +32,7 @@ import { type Baglam, type UyeGirdi, type YemGirdi, useKoop } from './koopBaglam
 import { KoopCalisanlar } from './KoopCalisanlar';
 import { KoopDepo } from './KoopDepo';
 import { Ilerleme, KoopRotalar } from './KoopRotalar';
-import { BugunkuRotalarim, SeferDugmeleri } from '../components/KoopRotaToplayici';
+import { BugunkuRotalarim, kalanDuraklar, RotaYolDugmeleri, SeferDugmeleri } from '../components/KoopRotaToplayici';
 import { TeslimOnay, YemGorevKarti } from '../components/KoopYemGorev';
 import { useBenimGorevlerim } from '../components/koopYemGorevKanca';
 import type { YemGorev } from '../domain/koopPara';
@@ -425,7 +425,7 @@ function KoopOzetSayfa() {
   const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo, sagim, toplama, toplamaEki, fiyat, sutYok, devir } = useKoop();
   const nav = useNavigate();
   const T = today();
-  const { veri: rotaVeri } = useRotalar(koop.id, demo, !yonetici);
+  const { veri: rotaVeri, yerler: rotaYerler } = useRotalar(koop.id, demo, !yonetici);
   const o = useMemo(() => koopOzet(uyeler, sut, T, devir.filter((d) => uyeler.some((u) => u.id === d.uyeId))), [uyeler, sut, devir]); // eslint-disable-line react-hooks/exhaustive-deps
   // Sürüm 4.02 (simülasyon): sabah-akşam toplamada "Bugün girilen" şimdiki sağıma göre sayılır; sabah bitince "akşam bekliyor" denir
   const vNow = toplamaEki && toplama === 'sabah_aksam' ? simdikiVardiya() : null;
@@ -444,7 +444,7 @@ function KoopOzetSayfa() {
         : <Note icon={Users}><b>Size henüz üye atanmadı.</b> Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada ve Süt alımı'nda görünür.</Note>)}
       {!yonetici && uyeler.length > 0 && !rotamVar && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}
       {!yonetici && <YemGorevKarti />}
-      {!yonetici && <BugunkuRotalarim veri={rotaVeri} />}
+      {!yonetici && <BugunkuRotalarim veri={rotaVeri} yerler={rotaYerler} />}
       {/* Sürüm 4.02 (simülasyon): bu ay süt alınıyor ama kg fiyatı girilmemişse bağlı üyelerin karnesine süt yazılamaz */}
       {yonetici && o.buAy > 0 && !fiyat[ayAnahtar(T)] && <Note ton="warn" icon={CircleAlert}><b>{ayAd(T)} süt fiyatı girilmedi;</b> bağlı üyelerin karnesine süt yazılamıyor. <button className="linkbtn" onClick={() => nav('/kooperatif/hesap?ay=' + ayAnahtar(T))}>Fiyatı gir →</button></Note>}
       <ItirazKarti />
@@ -576,7 +576,7 @@ function KoopSutAlimi() {
   const [toplamaAc, setToplamaAc] = useState(false);
   const sh = useMemo(() => sagimHaritasi(sagim), [sagim]);
   // Sürüm 3.99: rota kipi – üyeler rotanın uğrama sırasıyla, sıradaki durak vurgulu ('' hepsi, '-' rotasız)
-  const { veri: rotaVeri } = useRotalar(koop.id, demo, yonetici ? !!calisanEki : true);
+  const { veri: rotaVeri, yerler: rotaYerler } = useRotalar(koop.id, demo, yonetici ? !!calisanEki : true);
   const [rotaSec, setRotaSec] = useState(() => sp.get('rota') ?? '');
   const benim = onizleme?.id ?? koop.calisanId;
   // Sürüm 4.00: bu üyeye götürülecek yem varsa satırda rozet; dokununca "Teslim ettim" onayı
@@ -688,6 +688,7 @@ function KoopSutAlimi() {
       {rota && rotaIl && <div className="rota-sut-cubuk">
         <span className="rota-kart-ad"><b>{rota.ad}</b><small className="muted">{rotaIl.siradaki && rotaIl.ugranan < rotaIl.toplam ? <>Sıradaki durak: <b>{uyeMap.get(rotaIl.siradaki)?.ad}</b></> : rotaIl.toplam ? 'Bütün duraklar tamam' : 'Bu rotada durak yok'}</small></span>
         <Ilerleme {...rotaIl} />
+        {bugunMu && rotaIl.siradaki && rotaIl.ugranan < rotaIl.toplam && <RotaYolDugmeleri siradaki={rotaIl.siradaki} kalan={kalanDuraklar(aktif.map((u) => u.id).filter((id) => !kayitli.has(id) && !yokSet.has(id)), rotaIl.siradaki)} yerler={rotaYerler} />}
         {bugunMu && !yonetici && <SeferDugmeleri r={rota} sefer={rotaSefer} ilerleme={rotaIl} />}
       </div>}
       <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id) && !yokSet.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
