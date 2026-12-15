@@ -18,7 +18,7 @@ await c.route(/open-meteo|project-osrm|tile\.openstreetmap/,r=>r.fulfill({status
 const p=await c.newPage();p.setDefaultTimeout(15000);const er=[];p.on('pageerror',e=>er.push(e.message));
 const temiz=(ad)=>{if(ihlal.length){const m=ihlal.splice(0).join(' | ');throw new Error(ad+': '+m)}};
 await t('Giriş sayfası ve tema betiği (satır içi betik izinli)',async()=>{await p.goto(U+'/giris');await p.getByText('Örnek verilerle incele').waitFor();
-  if(!await p.evaluate(()=>document.documentElement.hasAttribute('data-skin')))throw new Error('tema betiği çalışmadı');temiz('giriş')});
+  if(!await p.evaluate(()=>document.documentElement.hasAttribute('data-gorunum')&&document.documentElement.hasAttribute('data-theme')))throw new Error('tema betiği çalışmadı');temiz('giriş')});
 await t('Çiftlik: panel, hayvanlar, süt',async()=>{await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(1500);
   for(const y of ['/hayvanlar','/sut','/yem','/rapor']){await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},y);await p.waitForTimeout(700)}
   if(S)await p.screenshot({path:S+'/csp-rapor.png'});temiz('çiftlik')});

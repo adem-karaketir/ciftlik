@@ -31,7 +31,7 @@ await t('İnternet varken üst çubukta "Çevrimiçi" yazar',async()=>{await ust
   if(S)await p.locator('.topbar').screenshot({path:S+'/cevrimdisi-ust-acik.png'})});
 await t('İnternet gidince süt kaydı telefonda saklanır: ekranda görünür, "Çevrimdışı • 1 kayıt bekliyor" ve uyarı şeridi',async()=>{d.kapali=true;
   await p.getByRole('button',{name:'Süt ekle'}).first().click();const s=p.locator('.sheet.show');await s.getByRole('radio',{name:'Günlük toplam'}).click().catch(async()=>{await s.getByRole('button',{name:'Günlük toplam'}).click()});
-  await s.getByLabel(/Günün toplam sütü/).fill('47');await s.getByRole('button',{name:'Kaydet'}).click();
+  await s.getByLabel('Günün toplam sütü',{exact:true}).fill('47');await s.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText(/İnternet yok: kayıt telefonda saklandı/).waitFor();await p.locator('.topbar .bag-etiket[aria-label="Çevrimdışı, 1 kayıt gönderilmeyi bekliyor"]').waitFor();await p.locator('.topbar .bag-say',{hasText:'1'}).waitFor();
   await p.locator('.cevrimdisi-serit').getByText(/Süt kayıtları telefonda saklanır/).waitFor();
   if(await p.locator('.sheet.show').count())throw new Error('form kapanmadı');if(d.sut.length)throw new Error('sunucuya gitti');

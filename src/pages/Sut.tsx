@@ -269,7 +269,7 @@ function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: () => voi
           {/* Tasarım v2 (Bölüm 5.3) – Sakin: gruplu liste içinde satır sayaçları; hesap ve kayıt yukarıdaki tek mantıktan */}
           <div className="v2-grup-kutu sayaclar">
             {f.tek
-              ? <SayacSatiri etiket="Günün toplamı" deger={f.toplam} onChange={set('toplam')} hata={hatalar.toplam} otomatikOdak ipucu={dunK ? `Dün: ${L1(dunK.total)} L` : undefined} uyari={bosUyari(kayit?.total, f.toplam)} />
+              ? <SayacSatiri etiket="Günün toplam sütü" deger={f.toplam} onChange={set('toplam')} hata={hatalar.toplam} otomatikOdak ipucu={dunK ? `Dün: ${L1(dunK.total)} L` : undefined} uyari={bosUyari(kayit?.total, f.toplam)} />
               : <>
                 <SayacSatiri etiket="Sabah" deger={f.sabah} onChange={set('sabah')} hata={hatalar.sabah} otomatikOdak ipucu={dunK?.sabah != null ? `Dün: ${L1(dunK.sabah)} L` : undefined} uyari={bosUyari(kayit?.sabah, f.sabah)} />
                 <SayacSatiri etiket="Akşam" deger={f.aksam} onChange={set('aksam')} hata={hatalar.aksam} ipucu={dunK?.aksam != null ? `Dün: ${L1(dunK.aksam)} L` : undefined} uyari={bosUyari(kayit?.aksam, f.aksam)} />

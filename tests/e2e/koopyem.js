@@ -1,4 +1,6 @@
 // Kooperatif yem fiyat listesi ve canlı güncelleme (Sürüm 3.90; 4.07: "Diğer" ürünler şeritte kutu + Fiyat sayfasında geçmiş grafiği).
+// Bu dosya eski (Klasik) ana paneli sınar: görünüm Klasik başlatılır.
+const KLASIK=()=>{try{if(!localStorage.getItem("agrovia_gorunum"))localStorage.setItem("agrovia_gorunum",JSON.stringify({gorunum:"klasik",mod:"acik",gunes:false,renk:"vadi"}))}catch(e){}};
 //  A) Deneme modu (vite :5199): aynı tarayıcıda iki sekme – kooperatif fiyatı değiştirir, çiftçinin ana panelinde sayfa yenilenmeden değişir.
 //  B) Sahte Supabase (vite :5299): çiftçi ana panelinde kooperatif yem fiyatları; kooperatif panelinde yem ekleme isteği.
 // Kullanım: node tests/e2e/koopyem.js <ekran-görüntüsü-klasörü>
@@ -7,7 +9,7 @@ const {chromium}=require('playwright');const S=process.argv[2];
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 
 // ---------- A) Deneme ----------
-{const c=await b.newContext({viewport:{width:1280,height:900}});const er=[];
+{const c=await b.newContext({viewport:{width:1280,height:900}});await c.addInitScript(KLASIK);const er=[];
 await c.addInitScript(()=>{try{localStorage.setItem('agrovia_rehber_goruldu','1');localStorage.removeItem('agrovia_demo_koop_yem')}catch{}});
 const f=await c.newPage();f.setDefaultTimeout(10000);f.on('pageerror',e=>er.push(e.message));await f.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 await f.goto('http://localhost:5199/giris');await f.getByText('Örnek verilerle incele').click();await f.waitForTimeout(600);
@@ -53,7 +55,7 @@ if(er.length)console.log('HATA',er.join('|'));await c.close();}
 const U={id:'00000000-0000-4000-8000-0000000000d1',email:'ciftci@test.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
 const YEM=[{id:'a1',kooperatif_id:'k1',ad:'Süt yemi',urun:'sut_yemi',birim:'torba',torba_kg:50,fiyat:780,onceki_fiyat:750,guncelleme:new Date(Date.now()-3*3600e3).toISOString(),aktif:true,sira:1},
   {id:'a2',kooperatif_id:'k1',ad:'Saman',urun:null,birim:'balya',torba_kg:null,fiyat:250,onceki_fiyat:null,guncelleme:new Date(Date.now()-86400e3*3).toISOString(),aktif:true,sira:2}];
-const sayfa=async({koop=false,yemTablo=true,gecmis=[]}={})=>{const p=await b.newPage({viewport:{width:1280,height:900}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));const kayit={yem:[]};
+const sayfa=async({koop=false,yemTablo=true,gecmis=[]}={})=>{const p=await b.newPage({viewport:{width:1280,height:900}});await p.addInitScript(KLASIK);p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));const kayit={yem:[]};
   await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const m=r.request().method();const tek=(r.request().headers()['accept']||'').includes('pgrst.object');
     const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});

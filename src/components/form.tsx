@@ -139,10 +139,10 @@ export function SayacSatiri({ etiket, deger, onChange, birim = 'L', ipucu, hata,
   return (
     <div className={'sayac' + (hata ? ' hatali' : '')}>
       <div className="sayac-ust">
-        <label htmlFor={id} className="sayac-et"><b>{etiket}</b>{ipucu && <small>{ipucu}</small>}</label>
+        <span className="sayac-et"><label htmlFor={id}><b>{etiket}</b></label>{ipucu && <small id={id + 'i'}>{ipucu}</small>}</span>
         <div className="sayac-kontrol">
           <button type="button" className="sayac-d" aria-label={`${etiket}: ${adim} ${birim} azalt`} onClick={() => degis(-adim)} disabled={!n}>−</button>
-          <span className="sayac-deger"><input id={id} className="num" inputMode="decimal" autoComplete="off" value={deger} placeholder="0" aria-invalid={!!hata}
+          <span className="sayac-deger"><input id={id} className="num" inputMode="decimal" autoComplete="off" value={deger} placeholder="0" aria-invalid={!!hata} aria-describedby={ipucu ? id + 'i' : undefined}
             onChange={(e) => onChange(e.target.value.replace(/[^0-9.,]/g, ''))} data-autofocus={otomatikOdak || undefined} /><span aria-hidden>{birim}</span></span>
           <button type="button" className="sayac-d" aria-label={`${etiket}: ${adim} ${birim} artır`} onClick={() => degis(adim)}>+</button>
         </div>

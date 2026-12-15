@@ -9,7 +9,7 @@ await p.getByRole('link',{name:'Hayvanlar'}).first().click();await p.locator('.a
 const kupeler=()=>p.locator('.arow .kupe').allInnerTexts();
 await t('Varsayılan küpe sırası',async()=>{const k=await kupeler();const s=[...k].sort((a,b)=>a.localeCompare(b,'tr'));if(k.join()!==s.join())throw new Error(k.slice(0,4))});
 await t('Süte göre sıralanınca L/gün yazar ve azalan sıradadır',async()=>{await p.getByLabel('Sırala').selectOption('sut');await p.getByText(/L\/gün/).first().waitFor();
-  const v=(await p.locator('.arow .t2 b').allInnerTexts()).map(x=>Number(x.replace(/[^\d,]/g,'').replace(',','.')));if(v.length<3||v.some((x,i)=>i&&x>v[i-1]))throw new Error(v);if(S)await p.screenshot({path:S+'/hayvan-sira.png'})});
+  const v=(await p.locator('.arow .t2 b, .arow small b').allInnerTexts()).map(x=>Number(x.replace(/[^\d,]/g,'').replace(',','.')));if(v.length<3||v.some((x,i)=>i&&x>v[i-1]))throw new Error(v);if(S)await p.screenshot({path:S+'/hayvan-sira.png'})});
 await t('Seçim sayfa değişince korunur',async()=>{await p.getByRole('link',{name:'Süt'}).first().click();await p.getByRole('link',{name:'Hayvanlar'}).first().click();
   if(await p.getByLabel('Sırala').inputValue()!=='sut')throw new Error('korunmadı')});
 await t('Yaşa göre: en yaşlı en üstte',async()=>{await p.getByLabel('Sırala').selectOption('yas');await p.locator('.arow').first().waitFor()});
