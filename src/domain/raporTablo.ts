@@ -214,9 +214,22 @@ export function karlilikTablo(v: RaporVeri, A: Aralik, T = today()): Tablo {
 
 /* ---------------- Tam rapor ---------------- */
 export interface OzetGrup { baslik: string; satirlar: [string, string][] }
-export interface TamRapor { isletme: string; aralik: string; hazirlanma: string; finans: boolean; ozet: OzetGrup[]; bolumler: { baslik: string; tablolar: Tablo[] }[] }
+/** Kapaktaki büyük kutu */
+export interface Kart { etiket: string; deger: string; alt: string }
+/** PDF grafikleri için veri (Sürüm 4.32) */
+export interface RaporGrafik {
+  sut: { etiket: string[]; deger: (number | null)[]; ayBazli: boolean };
+  suru: { k: string; n: number }[];
+  finans?: { etiket: string[]; gelir: number[]; gider: number[] };
+}
+export interface TamRapor { isletme: string; aralik: string; hazirlanma: string; finans: boolean; ozet: OzetGrup[]; kartlar: Kart[]; grafik: RaporGrafik; bolumler: { baslik: string; aciklama: string; tablolar: Tablo[] }[] }
 
-export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), simdi = new Date()): TamRapor {
+/** Tam raporun bölümleri (Sürüm 4.32: kullanıcı seçer; "Tümü" hepsi) */
+export const BOLUMLER = ['Hayvanlar', 'Süt', 'Üreme', 'Sağlık', 'Yem', 'Finans'] as const;
+export type BolumAd = (typeof BOLUMLER)[number];
+
+/** secili verilmezse bütün bölümler; Finans yalnız finans=true iken */
+export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), simdi = new Date(), secili?: readonly BolumAd[]): TamRapor {
   const L1 = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1);
   const env = envanterRaporu(v.hayvanlar, A, T);
   const sut = sutRaporu(v.sut, v.teslimatlar, A);
@@ -239,14 +252,35 @@ export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), 
       ...(v.koop.length ? [['Kooperatif cari bakiye', tl(c.kapanis, 0)] as [string, string]] : [])] });
   }
   const bolumler: TamRapor['bolumler'] = [
-    { baslik: 'Hayvanlar', tablolar: [kategoriTablo(v, A, T), hayvanTablo(v, A, finans, T), cikisTablo(v, A, finans, T)] },
-    { baslik: 'Süt', tablolar: [sutTablo(v, A, finans), inekTablo(v, A)] },
-    { baslik: 'Üreme', tablolar: [beklenenDogumTablo(v, A, T), uremeTablo(v, A)] },
-    { baslik: 'Sağlık', tablolar: [asiEksikTablo(v, A, T), saglikTablo(v, A, T)] },
-    { baslik: 'Yem', tablolar: [yemTablo(v, A)] },
+    { baslik: 'Hayvanlar', aciklama: 'Sürünün yapısı ve her hayvanın ayrıntılı kaydı', tablolar: [kategoriTablo(v, A, T), hayvanTablo(v, A, finans, T), cikisTablo(v, A, finans, T)] },
+    { baslik: 'Süt', aciklama: 'Üretim, kullanım, teslimat ve hayvan başı süt', tablolar: [sutTablo(v, A, finans), inekTablo(v, A)] },
+    { baslik: 'Üreme', aciklama: 'Beklenen doğumlar ve dönemdeki üreme olayları', tablolar: [beklenenDogumTablo(v, A, T), uremeTablo(v, A)] },
+    { baslik: 'Sağlık', aciklama: 'Aşı durumu, yapılan aşılar ve tedaviler', tablolar: [asiEksikTablo(v, A, T), saglikTablo(v, A, T)] },
+    { baslik: 'Yem', aciklama: 'Alım, tüketim ve şu anki stok', tablolar: [yemTablo(v, A)] },
   ];
-  if (finans) bolumler.push({ baslik: 'Finans', tablolar: [ggAylikTablo(v, A), ggKategoriTablo(v, A), ggTablo(v, A), ...(v.koop.length ? [cariTablo(v, A)] : []), karlilikTablo(v, A, T)] });
-  return { isletme: v.isletme.ad, aralik: `${fmtD(A.bas)} – ${fmtD(A.bit)}`, hazirlanma: simdi.toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }), finans, ozet, bolumler };
+  if (finans) bolumler.push({ baslik: 'Finans', aciklama: 'Gelir, gider, kooperatif hesabı ve hayvan başı kârlılık', tablolar: [ggAylikTablo(v, A), ggKategoriTablo(v, A), ggTablo(v, A), ...(v.koop.length ? [cariTablo(v, A)] : []), karlilikTablo(v, A, T)] });
+  const secilen = bolumler.filter((b) => !secili || secili.includes(b.baslik as BolumAd));
+  const kisaAy = (d: Date) => d.toLocaleDateString('tr-TR', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2);
+  const grafik: RaporGrafik = {
+    sut: { etiket: sut.satirlar.map((x) => (sut.ayBazli ? kisaAy(x.bas) : `${String(x.bas.getDate()).padStart(2, '0')}.${String(x.bas.getMonth() + 1).padStart(2, '0')}`)), deger: sut.satirlar.map((x) => (x.gun ? x.toplam : null)), ayBazli: sut.ayBazli },
+    suru: env.kategoriler.map((k) => ({ k: k.k, n: k.dis + k.erk })),
+  };
+  const kartlar: Kart[] = [
+    { etiket: 'Sürüdeki hayvan', deger: String(env.aktif), alt: `${env.sagmal} sağmal • ${env.kuru} kuru inek` },
+    { etiket: 'Toplam süt', deger: `${nf(Math.round(sut.toplam.toplam))} L`, alt: sut.toplam.gunlukOrt == null ? 'kayıt yok' : `günde ortalama ${L1(sut.toplam.gunlukOrt)} L` },
+    { etiket: 'Gebe hayvan', deger: String(ur.gebeSayisi), alt: `${ur.yaklasan.length} doğum 30 gün içinde` },
+  ];
+  if (finans) {
+    const L = aralikta(ggListesi(v), A.bas, A.bit), o = ggOzet(L);
+    const et: string[] = [], ge: number[] = [], gi: number[] = [];
+    for (let m = new Date(A.bas.getFullYear(), A.bas.getMonth(), 1); m <= A.bit; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+      const x = ggOzet(L.filter((s) => s.d.getFullYear() === m.getFullYear() && s.d.getMonth() === m.getMonth()));
+      et.push(kisaAy(m)); ge.push(x.gelir); gi.push(x.gider);
+    }
+    grafik.finans = { etiket: et, gelir: ge, gider: gi };
+    kartlar.push({ etiket: o.net >= 0 ? 'Net kâr' : 'Net zarar', deger: tl(o.net, 0), alt: `gelir ${tl(o.gelir, 0)} • gider ${tl(o.gider, 0)}` });
+  } else kartlar.push({ etiket: 'Yapılan aşı', deger: String(sg.asiToplam), alt: `${sg.tedaviler.length} tedavi kaydı` });
+  return { isletme: v.isletme.ad, aralik: `${fmtD(A.bas)} – ${fmtD(A.bit)}`, hazirlanma: simdi.toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }), finans, ozet, kartlar, grafik, bolumler: secilen };
 }
 
 /** Tam raporun Excel sayfaları: önce "Özet", sonra her tablo ayrı sayfa */

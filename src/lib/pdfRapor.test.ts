@@ -14,14 +14,15 @@ describe('PDF raporu (Sürüm 4.31)', () => {
   });
   it('sütunlar yatay A4 sayfaya sığar', () => {
     const W = sutunGenislik(Array.from({ length: 20 }, (_, i) => 'Uzun sütun başlığı ' + i), [Array.from({ length: 20 }, () => 'x'.repeat(60))]);
-    expect(W.reduce((t, w) => t + w + 8, 0)).toBeLessThanOrEqual(842 - 56);
+    expect(W.reduce((t, w) => t + w + 10, 0)).toBeLessThanOrEqual(842 - 64);
   });
   it('belge: kapak + her bölüm yeni sayfada, tablo başlığı her sayfada tekrar', () => {
     const R = tamRapor(demoVeri('Deneme'), hazirAralik('son_3_ay'), true);
     const B = pdfBelge(R) as { content: Record<string, unknown>[]; pageOrientation: string };
     expect(B.pageOrientation).toBe('landscape');
     expect(B.content.filter((c) => c.pageBreak === 'before')).toHaveLength(R.bolumler.length);
-    const tablolar = B.content.filter((c) => c.table) as { table: { headerRows: number; body: unknown[][]; widths: number[] } }[];
+    expect(JSON.stringify(B.content.slice(0, 3))).toContain(R.kartlar[0].deger);
+    const tablolar = B.content.filter((c) => c.layout === 'agrovia') as { table: { headerRows: number; body: unknown[][]; widths: number[] } }[];
     expect(tablolar.length).toBeGreaterThan(5);
     for (const t of tablolar) { expect(t.table.headerRows).toBe(1); expect(t.table.body.every((r) => r.length === t.table.widths.length)).toBe(true); }
   });

@@ -12,7 +12,7 @@ import { buzagiKayip, cariRaporu, envanterRaporu, hazirAralik, inekSutRaporu, sa
 import { ayAd, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { csvIndir } from '../lib/csv';
 import { xlsxBaytIndir, xlsxIndir, xlsxKitap } from '../lib/xlsx';
-import { cariTablo, ggTablo, hayvanTablo, inekTablo, karlilikTablo, saglikTablo, sutTablo, tamRapor, tamRaporSayfalari, KOOP_TUR_AD, uremeTablo, yemTablo, type Tablo } from '../domain/raporTablo';
+import { BOLUMLER, type BolumAd, cariTablo, ggTablo, hayvanTablo, inekTablo, karlilikTablo, saglikTablo, sutTablo, tamRapor, tamRaporSayfalari, KOOP_TUR_AD, uremeTablo, yemTablo, type Tablo } from '../domain/raporTablo';
 import { TarihAlani } from '../components/form';
 import { Card, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
@@ -20,7 +20,7 @@ import { XYChart } from '../components/charts/XYChart';
 import type { Hayvan, KoopTur } from '../domain/types';
 import { hayvanAdi, kupeKisa } from '../domain/kupeOku';
 
-type Tur = 'sut' | 'inek' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
+type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
 const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
@@ -45,7 +45,7 @@ export function Rapor() {
   const T = today();
   const [sp, setSp] = useSearchParams();
   const finans = veri.isletme.rol !== 'personel';
-  const turlar: Tur[] = ['sut', 'inek', 'hayvan', 'ureme', 'saglik', ...(finans ? (['cari', 'gelirgider', 'karlilik'] as Tur[]) : []), 'yem'];
+  const turlar: Tur[] = ['tumu', 'sut', 'inek', 'hayvan', 'ureme', 'saglik', ...(finans ? (['cari', 'gelirgider', 'karlilik'] as Tur[]) : []), 'yem'];
   const tur = (turlar.includes(sp.get('r') as Tur) ? sp.get('r') : 'sut') as Tur;
   const [hazir, setHazir] = useState<Hazir>('son_3_ay');
   const [ozel, setOzel] = useState<Aralik>(() => hazirAralik('bu_ay', T));
@@ -59,7 +59,7 @@ export function Rapor() {
       <Card title="Rapor ve tarih aralığı" icon={ChartColumn}>
         <div className="rp-sec">
           <Segmented label="Rapor" value={tur} onChange={(r) => setSp(r === 'sut' ? {} : { r }, { replace: true })}
-            options={turlar.map((v) => ({ v, l: { sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
+            options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
           <div className="chips sar" role="group" aria-label="Tarih aralığı">
             {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
           </div>
@@ -71,15 +71,15 @@ export function Rapor() {
         </div>
       </Card>
       <TamRaporKarti A={A} ad={ad} finansYetki={finans} />
-      {tur === 'sut' && <SutRaporu A={A} ad={ad} />}
-      {tur === 'inek' && <InekRaporu A={A} ad={ad} />}
-      {tur === 'hayvan' && <HayvanRaporu A={A} ad={ad} />}
-      {tur === 'ureme' && <UremeRaporu A={A} ad={ad} />}
-      {tur === 'saglik' && <SaglikRaporu A={A} ad={ad} />}
-      {tur === 'cari' && finans && <CariRaporu A={A} ad={ad} />}
-      {tur === 'gelirgider' && finans && <GelirGiderRaporu A={A} ad={ad} />}
-      {tur === 'karlilik' && finans && <KarlilikRaporu A={A} ad={ad} />}
-      {tur === 'yem' && <YemRaporu A={A} ad={ad} />}
+      {(tur === 'sut' || tur === 'tumu') && <SutRaporu A={A} ad={ad} />}
+      {(tur === 'inek' || tur === 'tumu') && <InekRaporu A={A} ad={ad} />}
+      {(tur === 'hayvan' || tur === 'tumu') && <HayvanRaporu A={A} ad={ad} />}
+      {(tur === 'ureme' || tur === 'tumu') && <UremeRaporu A={A} ad={ad} />}
+      {(tur === 'saglik' || tur === 'tumu') && <SaglikRaporu A={A} ad={ad} />}
+      {(tur === 'cari' || tur === 'tumu') && finans && <CariRaporu A={A} ad={ad} />}
+      {(tur === 'gelirgider' || tur === 'tumu') && finans && <GelirGiderRaporu A={A} ad={ad} />}
+      {(tur === 'karlilik' || tur === 'tumu') && finans && <KarlilikRaporu A={A} ad={ad} />}
+      {(tur === 'yem' || tur === 'tumu') && <YemRaporu A={A} ad={ad} />}
     </>
   );
 }
@@ -300,12 +300,15 @@ function KarlilikRaporu({ A, ad }: { A: Aralik; ad: string }) {
 /** Tam rapor (Sürüm 4.31): seçilen aralık için bütün raporlar tek PDF ya da tek Excel dosyasında; finans isteğe bağlı */
 function TamRaporKarti({ A, ad, finansYetki }: { A: Aralik; ad: string; finansYetki: boolean }) {
   const { veri } = useVeri();
-  const [finans, setFinans] = useState(true);
+  const secenek: BolumAd[] = BOLUMLER.filter((b) => b !== 'Finans' || finansYetki);
+  const [secili, setSecili] = useState<BolumAd[]>(secenek);
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState('');
-  const fin = finansYetki && finans;
-  const R = () => tamRapor(veri, A, fin);
-  const dosya = `agrovia_tam_rapor_${ad}`;
+  const hepsi = secenek.every((b) => secili.includes(b));
+  const degis = (b: BolumAd) => setSecili((s) => (hepsi ? [b] : s.includes(b) ? s.filter((x) => x !== b) : secenek.filter((x) => x === b || s.includes(x))));
+  const fin = finansYetki && secili.includes('Finans');
+  const R = () => tamRapor(veri, A, fin, today(), new Date(), secili);
+  const dosya = `agrovia_${hepsi ? 'tam_rapor' : 'rapor'}_${ad}`;
   const excel = () => xlsxBaytIndir(dosya, xlsxKitap(tamRaporSayfalari(R())));
   const pdf = async () => {
     setMesgul(true); setHata('');
@@ -315,12 +318,17 @@ function TamRaporKarti({ A, ad, finansYetki }: { A: Aralik; ad: string; finansYe
   };
   return (
     <Card title="Tam rapor" icon={FileText}>
-      <p className="muted" style={{ margin: '0 0 10px' }}>Seçilen tarih aralığı için hayvanların bütün ayrıntıları, süt, üreme, sağlık ve yem{fin ? ', gelir-gider, kooperatif cari ve kârlılık' : ''} tek dosyada.</p>
-      {finansYetki && <label className="onay-kutu"><input type="checkbox" checked={finans} onChange={(e) => setFinans(e.target.checked)} />Finans bilgileri de olsun</label>}
-      <div className="rp-tam">
-        <button className="btn primary" onClick={() => void pdf()} disabled={mesgul}><FileText aria-hidden />{mesgul ? 'PDF hazırlanıyor…' : 'PDF raporu al'}</button>
-        <button className="btn" onClick={excel}><FileSpreadsheet aria-hidden />Excel raporu al</button>
+      <p className="muted" style={{ margin: '0 0 10px' }}>Seçilen tarih aralığı için istediğiniz bölümler tek PDF ya da tek Excel dosyasında. Hayvanlarda bütün ayrıntılar bulunur.</p>
+      <div className="chips sar" role="group" aria-label="Rapora girecek bölümler">
+        <button type="button" className="chip" aria-pressed={hepsi} onClick={() => setSecili(secenek)}>Tümü</button>
+        {secenek.map((b) => <button key={b} type="button" className="chip" aria-pressed={!hepsi && secili.includes(b)} onClick={() => degis(b)}>{b}</button>)}
       </div>
+      {!hepsi && secili.length > 0 && <small className="muted">Seçili: {secili.join(', ')}</small>}
+      <div className="rp-tam">
+        <button className="btn primary" onClick={() => void pdf()} disabled={mesgul || !secili.length}><FileText aria-hidden />{mesgul ? 'PDF hazırlanıyor…' : 'PDF raporu al'}</button>
+        <button className="btn" onClick={excel} disabled={!secili.length}><FileSpreadsheet aria-hidden />Excel raporu al</button>
+      </div>
+      {!secili.length && <small className="muted">En az bir bölüm seçin.</small>}
       {hata && <Note ton="warn" icon={Info}>{hata}</Note>}
     </Card>
   );
