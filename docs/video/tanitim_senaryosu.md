@@ -58,6 +58,8 @@ Agrovia'yı bu yüzden kurdum. Hesabını artık Agrovia tutuyor."
 ## Üretilen sürümler
 - 8 Aralık 2026 – ücretsiz sürüm (yapay zekâ ve kredi yok): `docs/video/cikti/agrovia_tanitim_16x9.mp4`
   (55 sn) ve `agrovia_tanitim_kisa_9x16.mp4` (30 sn). Sessiz; Şenol'un sözleri ekran yazısı.
+  15 Aralık 2026'da işletme sahibinin isteğiyle depodan silindi; git geçmişinde durur
+  (geri almak için: `git checkout b19b007 -- docs/video/cikti/`).
   Görseller `public/foto` (Pexels, temsilî; son ekranda belirtilir), uygulama ekranı yok.
   Yeniden üretmek için: `python3 scripts/video/tanitim_uret.py` (kısa sürüm: `--kisa`).
 - ManyMotions sürümü ücretli olduğu için üretilmedi (5 sahne ~4.725 kredi).
