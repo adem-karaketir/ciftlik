@@ -12,6 +12,10 @@ describe('Görünüm geçiş kuralı (tasarım v2)', () => {
     expect(eskidenGecis('dogal')).toMatchObject({ gorunum: 'klasik', renk: 'dogal' });
     expect(eskidenGecis('panorama')).toMatchObject({ gorunum: 'klasik', renk: 'panorama' });
   });
+  it('Sakin Çiftlik → Sakin açık, Sakin Gece → Sakin koyu', () => {
+    expect(eskidenGecis('sakin')).toMatchObject({ gorunum: 'sakin', mod: 'acik' });
+    expect(eskidenGecis('sakin-gece')).toMatchObject({ gorunum: 'sakin', mod: 'koyu' });
+  });
   it('Gece → Klasik + Koyu, Güneş → Klasik + Güneş modu', () => {
     expect(eskidenGecis('gece')).toMatchObject({ gorunum: 'klasik', mod: 'koyu', renk: 'klasik' });
     expect(eskidenGecis('gunes')).toMatchObject({ gorunum: 'klasik', gunes: true });

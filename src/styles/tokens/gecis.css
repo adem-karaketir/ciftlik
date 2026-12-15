@@ -103,21 +103,12 @@
 :root:not([data-gorunum="klasik"]) .alist>.arow img{width:44px;height:44px;border-radius:var(--kose-s)}
 :root:not([data-gorunum="klasik"]) .arow .kupe{font-family:var(--aile-kod);font-size:var(--boy-govde)}
 :root:not([data-gorunum="klasik"]) .arow .t2{font-size:var(--boy-ikincil);margin:0 0 2px}
-:root:not([data-gorunum="klasik"]) .alist>.hy-v2{grid-template-columns:44px minmax(0,1fr) auto;text-decoration:none;color:inherit}
-.hy-v2-tx{display:flex;flex-direction:column;min-width:0}
-.hy-v2-tx>b{font-weight:600;font-size:var(--boy-govde);line-height:var(--sy-govde);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hy-v2-tx small{font-size:var(--boy-ikincil);line-height:var(--sy-ikincil);color:var(--metin-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hy-v2-tx .kupe{font-family:var(--aile-kod);font-size:inherit;font-weight:500}
-.hy-v2 .badges{justify-content:flex-end;max-width:46vw}
-.hy-v2 .badge{white-space:normal;text-align:right}
 
-/* sayfa başlığı: Sakin'de büyük başlık; fotoğraf, gradyan ve gölge yok */
-:root:not([data-gorunum="klasik"]) .banner{min-height:0;background:transparent;box-shadow:none;border-radius:0;isolation:auto}
-:root:not([data-gorunum="klasik"]) .banner-foto,:root:not([data-gorunum="klasik"]) .banner::after{display:none}
-:root:not([data-gorunum="klasik"]) .banner-ic{padding:var(--b-2) 4px 0;color:var(--metin)}
-:root:not([data-gorunum="klasik"]) .banner h1{font-size:clamp(28px,8.4vw,var(--boy-baslik-xl));line-height:var(--sy-baslik-xl);text-shadow:none;letter-spacing:var(--harf-baslik)}
-:root:not([data-gorunum="klasik"]) .banner p{color:var(--metin-2);opacity:1;font-size:var(--boy-ikincil)}
+
+/* Sakin: işletmenin tanıdık yerleşimi korunur – sayfa başlığı fotoğrafları kalır; karşılama ("hero") kartı düz çiftlik yeşili, gradyan ve gölge yok */
+:root:not([data-gorunum="klasik"]) .banner{box-shadow:none}
 :root:not([data-gorunum="klasik"]) .banner .btn{box-shadow:none}
-:root:not([data-gorunum="klasik"]) .banner .btn:not(.primary){background:var(--vurgu-yumusak);color:var(--vurgu-yumusak-ustu)}
-/* eski "hero" kutuları (Finans bakiyesi, hayvan kartı): düz yüzey, gradyan yok */
-:root:not([data-gorunum="klasik"]) .hero{background:var(--yuzey);color:var(--metin);box-shadow:none;border-radius:var(--kose-l)}
+:root:not([data-gorunum="klasik"]) .hero{background:var(--vurgu);color:var(--vurgu-ustu);box-shadow:none;border-radius:var(--kose-l)}
+:root[data-theme="dark"]:not([data-gorunum="klasik"]) .hero{background:var(--vurgu-yumusak);color:var(--vurgu-yumusak-ustu)}
+/* işletme adı Klasik'teki gibi tam görünsün (dar ekranda kesilmesin) */
+:root:not([data-gorunum="klasik"]) .topbar .farm-name{font-size:16px;letter-spacing:-.01em}

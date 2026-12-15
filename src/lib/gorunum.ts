@@ -31,6 +31,8 @@ export const VARSAYILAN: GorunumTercihi = { gorunum: 'klasik', mod: 'acik', gune
  */
 export function eskidenGecis(skin: string | undefined): GorunumTercihi {
   if (!skin) return { ...VARSAYILAN };
+  if (skin === 'sakin') return { gorunum: 'sakin', mod: 'acik', gunes: false, renk: 'vadi' };
+  if (skin === 'sakin-gece') return { gorunum: 'sakin', mod: 'koyu', gunes: false, renk: 'vadi' };
   if (skin === 'sistem') return { gorunum: 'klasik', mod: 'sistem', gunes: false, renk: 'klasik' };
   if (skin === 'gece') return { gorunum: 'klasik', mod: 'koyu', gunes: false, renk: 'klasik' };
   if (skin === 'gunes') return { gorunum: 'klasik', mod: 'acik', gunes: true, renk: 'klasik' };
@@ -103,11 +105,10 @@ export function gorunumYaz(p: Partial<GorunumTercihi>) {
 }
 
 /**
- * Hesaptaki eski tema tercihi okununca çağrılır: kayıtlı görünüm yoksa geçiş kuralı o değere göre bir kez uygulanır ve saklanır.
- * (Başka cihazda tema seçmiş kullanıcı bu cihazda da Klasik'te kalır.)
+ * Ayarlar › Görünüm ve tema'da seçilen tema (hesaba kayıtlı "skin" tercihi; Sakin Çiftlik ve Sakin Gece dahil)
+ * görünüm özniteliklerine çevrilip uygulanır. Bu cihazdaki kopya, açılışta doğru rengi boyamak için saklanır.
  */
-export function eskiTemaOkundu(skin: string | undefined) {
-  if (kayitli) return;
+export function temaUygula(skin: string | undefined) {
   const g = eskidenGecis(skin);
   kayitli = true;
   store.set(ANAHTAR, g);

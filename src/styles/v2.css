@@ -53,26 +53,6 @@ button.v2-satir:hover{background:var(--yuzey-2)}
 @media (prefers-reduced-motion:reduce){.v2-iskelet span{animation:none}}
 
 /* ---------- tema seçici ---------- */
-.gp-satir{display:flex;align-items:center;gap:var(--b-3);width:100%;min-height:var(--satir-min);border:0;background:var(--yuzey-2);border-radius:var(--kose-m);padding:10px var(--b-4);text-align:left;color:var(--metin)}
-.gp-satir-tx{display:flex;flex-direction:column;flex:1;min-width:0}
-.gp-satir-tx small{color:var(--metin-2);font-size:var(--boy-ikincil)}
-.gp-temalar{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--b-3)}
-.gp-tema{position:relative;display:flex;flex-direction:column;gap:var(--b-2);padding:var(--b-2);border:2px solid var(--ayirici);border-radius:var(--kose-l);background:var(--yuzey);text-align:left;color:var(--metin);min-height:var(--dokunma-min)}
-.gp-tema[aria-checked="true"]{border-color:var(--vurgu);box-shadow:0 0 0 3px var(--vurgu-yumusak)}
-.gp-ad{display:flex;flex-direction:column;padding:0 4px 4px}
-.gp-ad b{font-size:var(--boy-govde)}
-.gp-ad small{font-size:var(--boy-etiket);line-height:var(--sy-etiket);color:var(--metin-2)}
-.gp-isaret{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
-.gp-tema[aria-checked="true"] .gp-isaret{background:var(--vurgu);color:var(--vurgu-ustu)}
-.gp-isaret svg{width:16px;height:16px}
-.gp-oniz{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:calc(var(--kose-l) - 6px);background:var(--zemin);font-family:var(--aile);color:var(--metin)}
-.gp-oniz-kutu{display:flex;flex-direction:column;background:var(--yuzey);border-radius:var(--kose-m);padding:8px 10px}
-.gp-oniz-kutu small{font-size:12px;color:var(--metin-2)}
-.gp-oniz-kutu b{font-size:22px;font-weight:var(--kalin-baslik);line-height:1.15}
-.gp-oniz-satir{display:flex;align-items:center;gap:6px;background:var(--yuzey);border-radius:var(--kose-m);padding:6px 8px;font-size:13px}
-.gp-oniz-satir span:nth-child(2){flex:1}
-.gp-oniz-ik{width:18px;height:18px;border-radius:var(--kose-s);background:var(--vurgu-yumusak);flex:none}
-.gp-oniz-satir em{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--vurgu-yumusak);color:var(--vurgu-yumusak-ustu)}
 
 /* ---------- Ana Panel blokları (tasarım v2, Bölüm 5.2) ---------- */
 .pb{display:flex;flex-direction:column;gap:var(--b-4)}
@@ -135,7 +115,9 @@ button.v2-satir:hover{background:var(--yuzey-2)}
 .sut-tanka b.neg{color:var(--tehlike)}
 .sut-tanka small{font-size:var(--boy-ikincil);color:var(--metin-2)}
 /* formlarda Kaydet altta sabit kalır */
-:root:not([data-gorunum="klasik"]) .sheet .form>.btn.primary.block:last-child{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 0 0 8px var(--zemin)}
+/* Formun Kaydet düğmesi her temada altta hep görünür (sahibin isteği: süt girişi her temada aynı) */
+.sheet .form>.btn.primary.block:last-child{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 0 0 8px var(--zemin)}
+:root[data-gorunum="klasik"] .sheet .form>.btn.primary.block:last-child{box-shadow:0 0 0 8px var(--surface)}
 .sayac .sayac-deger input:focus-visible{outline:none}
 /* bileşen vitrini */
 .vitrin{max-width:760px;margin:0 auto;padding:16px 16px 80px;display:flex;flex-direction:column;gap:16px}

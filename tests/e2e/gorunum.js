@@ -1,4 +1,4 @@
-// Tasarım v2 (Aşama 1): varsayılan Klasik kalır; "Sakin Çiftlik" Ayarlar › Görünüm'den seçilir. Sakin'de kartlar, tablolar ve
+// Tasarım v2: varsayılan Yeşil Vadi kalır; eski temalar listede, "Sakin Çiftlik" ve "Sakin Gece" yeni seçenek (Sürüm 4.39). Sakin'de kartlar, tablolar ve
 // grafikler Klasik'teki yerinde durur (yalnız renk/yazı değişir). Seçici, Geri al, koyu mod, Süt girişi sayaçları.
 // Deneme modu (vite :5199). Kullanım: node tests/e2e/gorunum.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
@@ -18,12 +18,13 @@ await t('Varsayılan görünüm Klasik (Yeşil Vadi); tema açık/koyu olarak ç
   if(await html(p,'skin')!=='vadi')throw new Error('skin '+await html(p,'skin'));
   if(await html(p,'theme')!=='light')throw new Error('data-theme '+await html(p,'theme'));
   await p.getByText('Güncel rakamlar').first().waitFor();klasikKartlar=await kartlar(p)});
-await t('Ayarlar › Görünüm: Sakin Çiftlik seçilir, Geri al ile Klasik\'e döner',async()=>{
-  await git(p,'/ayarlar');await p.locator('.gp-satir').click();
-  await p.getByRole('radio',{name:/^Sakin/}).click();if(await html(p,'gorunum')!=='sakin')throw new Error('sakin olmadı');
+await t('Ayarlar › Görünüm ve tema: eski temalar yerinde, Sakin Çiftlik ve Sakin Gece listede',async()=>{
+  await git(p,'/ayarlar');const ad=await p.locator('.skins .skin b').allInnerTexts();
+  for(const x of ['Sistem','Klasik Çiftlik','Gece','Güneş','Doğal','Yeşil Vadi','Yeşil Vadi – Geniş','Sakin Çiftlik','Sakin Gece'])if(!ad.includes(x))throw new Error('yok: '+x+' / '+ad.join(','));
+  await p.locator('.skins .skin',{hasText:'Sakin Çiftlik'}).click();if(await html(p,'gorunum')!=='sakin')throw new Error('sakin olmadı');
   if(await html(p,'skin'))throw new Error('data-skin kaldı');
-  await p.getByRole('button',{name:'Geri al'}).click();if(await html(p,'gorunum')!=='klasik')throw new Error('geri alınmadı');
-  await p.getByRole('radio',{name:/^Sakin/}).click();await p.keyboard.press('Escape')});
+  await p.locator('.skins .skin',{hasText:'Doğal'}).click();if(await html(p,'skin')!=='dogal'||await html(p,'gorunum')!=='klasik')throw new Error('doğal olmadı');
+  await p.locator('.skins .skin',{hasText:'Sakin Çiftlik'}).click()});
 await t('Sakin: Ana Panel\'de kartlar, tablolar ve grafikler Klasik\'teki sırayla yerinde',async()=>{
   await git(p,'/');await p.getByText('Güncel rakamlar').first().waitFor();
   if(await p.locator('.pb-diger').count())throw new Error('Diğer kartlar düğmesi var');
@@ -37,13 +38,12 @@ await t('Sakin: Süt girişi sayaç satırları 48 px, + çalışır',async()=>{
   await p.locator('.sayac button',{hasText:'+'}).first().click();if(Number(await g.inputValue())<=v0)throw new Error('+ artırmadı');
   const h=await a.evaluate(e=>e.getBoundingClientRect().height);if(h<48)throw new Error('yükseklik '+h);
   if(S)await p.screenshot({path:S+'/v2-sut.png'});await p.keyboard.press('Escape')});
-await t('Koyu mod seçimi sayfa yenilenince korunur (bu cihaz)',async()=>{
-  await git(p,'/ayarlar');await p.locator('.gp-satir').click();
-  await p.getByRole('button',{name:'Koyu',exact:true}).click();await p.keyboard.press('Escape');await p.reload();await p.waitForTimeout(500);
-  if(await html(p,'theme')!=='dark'||await html(p,'gorunum')!=='sakin')throw new Error(await html(p,'theme'))});
+await t('Sakin Gece seçimi sayfa yenilenince korunur',async()=>{
+  await git(p,'/ayarlar');await p.locator('.skins .skin',{hasText:'Sakin Gece'}).click();await p.reload();await p.waitForTimeout(500);
+  if(await html(p,'theme')!=='dark'||await html(p,'gorunum')!=='sakin')throw new Error(await html(p,'theme')+' '+await html(p,'gorunum'))});
 await p.context().close();
 
-const q=await ac(()=>{try{localStorage.setItem('agrovia_gorunum',JSON.stringify({gorunum:'sakin',mod:'acik',gunes:false,renk:'vadi'}))}catch(e){}},1440);
+const q=await ac(()=>{try{localStorage.setItem('agrovia_skin',JSON.stringify('sakin'));localStorage.setItem('agrovia_tercih',JSON.stringify({skin:'sakin'}))}catch(e){}},1440);
 await t('Sakin bilgisayarda: telefondan farklı, yan menü ve iki sütunlu panel',async()=>{
   await q.getByText('Güncel rakamlar').first().waitFor();
   if(!await q.locator('nav').first().isVisible())throw new Error('yan menü yok');

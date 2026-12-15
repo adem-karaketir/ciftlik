@@ -2,10 +2,10 @@ import { kopyalariSil } from '../lib/kopya';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
-import { tercihAl, tercihKullanici, tercihYaz, useTercih, useTercihHazir } from '../lib/tercih';
-import { eskiTemaOkundu } from '../lib/gorunum';
+import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
+import { temaUygula } from '../lib/gorunum';
 
-export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama';
+export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama' | 'sakin' | 'sakin-gece';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
 export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: string }
 
@@ -21,7 +21,7 @@ export { MARKA };
 
 interface Toast { msg: string; undo?: () => void; id: number }
 export interface Oturum { eposta: string; demo: boolean; id?: string }
-const SKIN_LISTE = ['sistem', 'klasik', 'gece', 'gunes', 'dogal', 'vadi', 'panorama'] as const;
+const SKIN_LISTE = ['sistem', 'klasik', 'gece', 'gunes', 'dogal', 'vadi', 'panorama', 'sakin', 'sakin-gece'] as const;
 const YAZI_LISTE = ['normal', 'buyuk', 'cokbuyuk'] as const;
 /** Personel hesapları e-postasız açılır; arka plandaki ayrılmış adres kullanıcıya gösterilmez (Sürüm 3.13) */
 export const PERSONEL_EK = '@personel.agrovia.invalid';
@@ -90,8 +90,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { tercihKullanici(oturum && !oturum.demo && oturum.id ? oturum.id : null); }, [oturum]);
 
   // Tasarım v2: tema öznitelikleri lib/gorunum.ts'de uygulanır. Hesaptaki eski tema tercihi okununca geçiş kuralı bir kez işler.
-  const tercihHazir = useTercihHazir();
-  useEffect(() => { if (tercihHazir && oturum) eskiTemaOkundu(tercihAl('skin')); }, [tercihHazir, oturum, skin]);
+  // Tema (Ayarlar › Görünüm ve tema) hesaba kayıtlı tercihtir; seçilen tema <html> görünüm özniteliklerine çevrilir
+  useEffect(() => { temaUygula(skin); }, [skin]);
   useEffect(() => { document.documentElement.setAttribute('data-yazi', yazi); }, [yazi]);
 
   const kayit = useCallback((alan: string, eski: string, yeni: string) => setGecmis((g) => [...g, { d: new Date(), alan, eski, yeni }]), []);

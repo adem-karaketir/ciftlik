@@ -11,7 +11,7 @@ let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 await t('Varsayılan temada eski düzen sürer',async()=>{if(await p.locator('.pd-sag').count())throw new Error('sağ sütun var');await p.locator('.hava-kaynak').waitFor();if(/Open-Meteo|Pexels/.test(await p.locator('.hava-kaynak').innerText())||await p.locator('main').getByText(/Open-Meteo|Pexels/).count())throw new Error('kaynak yazısı kartta')});
 await t('Ayarlardan "Yeşil Vadi – Geniş" seçilir',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();
-  await p.locator(".gp-satir").click();await p.getByRole("radio",{name:/^Klasik/}).click();await p.getByRole("button",{name:"Yeşil Vadi – Geniş"}).click();await p.keyboard.press("Escape");
+  await p.getByRole('button',{name:/Yeşil Vadi – Geniş/}).click();
   if(await p.evaluate(()=>document.documentElement.dataset.duzen)!=='panorama')throw new Error('data-duzen yok');
   if(await p.evaluate(()=>document.documentElement.dataset.skin)!=='vadi')throw new Error('renkler vadi değil')});
 await t('Hava sağ üstte, rakamlar en sağda dikey',async()=>{await p.getByRole('link',{name:'Ana Panel'}).click();await p.locator('.hava-p-derece',{hasText:'6°'}).waitFor();await p.waitForTimeout(600);

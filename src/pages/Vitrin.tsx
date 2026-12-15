@@ -8,7 +8,7 @@ import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { DurumNoktasi, Fis, Grup, Iskelet, ListeOgesi, Rozet, UyariKutusu } from '../components/ui/v2';
 import { Anahtar, SayacSatiri, SayiAlani } from '../components/form';
 import { gorunumYaz, SECILEBILIR, useGorunum, type GorunumAdi } from '../lib/gorunum';
-import { GORUNUM_BILGI } from '../components/GorunumPaneli';
+const AD: Record<GorunumAdi, string> = { sakin: 'Sakin Çiftlik', toprak: 'Toprak ve Işık', net: 'Net Kontrol', klasik: 'Klasik' };
 
 export default function Vitrin() {
   const g = useGorunum();
@@ -21,7 +21,7 @@ export default function Vitrin() {
     <main className="vitrin">
       <header className="vitrin-ust">
         <h1>Bileşen vitrini</h1>
-        <Segmented big label="Görünüm" value={g.gorunum} onChange={(v: GorunumAdi) => gorunumYaz({ gorunum: v })} options={SECILEBILIR.map((k) => ({ v: k, l: GORUNUM_BILGI[k].ad.replace(' (eski görünüm)', '') }))} />
+        <Segmented big label="Görünüm" value={g.gorunum} onChange={(v: GorunumAdi) => gorunumYaz({ gorunum: v })} options={SECILEBILIR.map((k) => ({ v: k, l: AD[k] }))} />
         <Segmented big label="Mod" value={g.mod} onChange={(v) => gorunumYaz({ mod: v })} options={[{ v: 'sistem', l: 'Sistem' }, { v: 'acik', l: 'Açık' }, { v: 'koyu', l: 'Koyu' }]} />
         <Anahtar etiket="Güneş modu" acik={g.gunes} onChange={(v) => gorunumYaz({ gunes: v })} />
       </header>
