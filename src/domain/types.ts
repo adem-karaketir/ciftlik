@@ -19,6 +19,8 @@ export interface Hayvan {
   lakt?: 'Sağmal' | 'Kuru';
   ureme?: UremeKaydi;
   sonDogum?: Date;
+  /** Sürüm 4.20: sürüde annesi olarak kayıtlı bir yavrusu var (doğum kaydı olmasa da inektir); VeriContext doldurur */
+  yavruVar?: boolean;
   saglik: 'Sağlıklı' | 'Tedavide' | 'Bekleme';
   /** Sürüm 4.13: süt veya et beklemesinden biri sürüyorsa dolu; et tarihi girilmemişse et yok */
   bekleme?: { sut: Date; et?: Date; ilac: string };

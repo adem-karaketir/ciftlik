@@ -1,12 +1,14 @@
 import type { FiyatKaydi, FiyatKod } from './types';
 
-export interface FiyatKalemi { kod: FiyatKod; ad: string; birim: '₺/kg' | '₺/torba'; torbaKg?: number; satis: boolean; kaynak?: string }
+export interface FiyatKalemi { kod: FiyatKod; ad: string; birim: '₺/kg' | '₺/torba'; torbaKg?: number; satis: boolean; kaynak?: string;
+  /** Sürüm 4.20: fiyat yalnız UKON'dan otomatik gelir; elle girilmez (fiyat formunda ve kartta "Yeni fiyat" yok) */
+  ukon?: boolean }
 export const FIYAT_KALEMLERI: FiyatKalemi[] = [
   { kod: 'sut', ad: 'Süt', birim: '₺/kg', satis: true },
   { kod: 'sutyem', ad: 'Süt yemi', birim: '₺/torba', torbaKg: 50, satis: false },
   { kod: 'besiyem', ad: 'Besi yemi', birim: '₺/torba', torbaKg: 50, satis: false },
   { kod: 'buzyem', ad: 'Buzağı yemi', birim: '₺/torba', torbaKg: 50, satis: false },
-  { kod: 'dana', ad: 'Dana bıçak', birim: '₺/kg', satis: true, kaynak: 'UKON • karkas' },
+  { kod: 'dana', ad: 'Dana bıçak', birim: '₺/kg', satis: true, kaynak: 'UKON • karkas', ukon: true },
 ];
 
 /** Bir tarihte geçerli fiyat: gecerlilik ≤ tarih olan en son kayıt (Bölüm 23.2) */

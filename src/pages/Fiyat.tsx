@@ -29,13 +29,15 @@ export function Fiyat() {
   // Sürüm 4.07: kooperatifin fiyat listesine yazılmayan ürünleri (yonca, saman…) geçmiş grafiğiyle ayrı kart
   const ky = useKoopYemCanli(true);
   const digerler = ky.koop ? ky.liste.filter(yemDiger) : [];
+  // Sürüm 4.20: elle girilebilen kalemler (UKON'dan gelen ve kooperatifin belirlediği kalemler hariç)
+  const elle = FIYAT_KALEMLERI.filter((x) => !x.ukon && !kilitli.has(x.kod));
   const { hash } = useLocation();
   const hedefVar = !!hash && digerler.some((y) => '#ky-' + y.id === hash);
   useEffect(() => { if (hedefVar) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }); }, [hedefVar, hash]);
 
   useEffect(() => {
     const k = sp.get('ekle');
-    if (k !== null) { if (yonetici) setForm((FIYAT_KALEMLERI.some((x) => x.kod === k) && !kilitli.has(k as FiyatKod) ? k : '') as FiyatKod | ''); setSp({}, { replace: true }); }
+    if (k !== null) { if (yonetici && elle.length) setForm((FIYAT_KALEMLERI.some((x) => x.kod === k && !x.ukon) && !kilitli.has(k as FiyatKod) ? k : '') as FiyatKod | ''); setSp({}, { replace: true }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
 
@@ -58,7 +60,7 @@ export function Fiyat() {
   return (
     <>
       <SayfaBanner foto="fiyat" baslik="Fiyat listesi" alt="Süt, yem ve dana bıçak fiyatları">
-        {yonetici && <button className="btn primary sm" onClick={() => setForm('')}><Plus aria-hidden />Fiyat gir</button>}</SayfaBanner>
+        {yonetici && elle.length > 0 && <button className="btn primary sm" onClick={() => setForm('')}><Plus aria-hidden />Fiyat gir</button>}</SayfaBanner>
       {koop && kilitli.size > 0 && <Note icon={Lock}><b>{[...FIYAT_KALEMLERI].filter((k) => kilitli.has(k.kod)).map((k) => k.ad.toLocaleLowerCase('tr-TR')).join(', ').replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'))} fiyatını {koop} belirler.</b> Kooperatif fiyatı değiştirince burada kendiliğinden güncellenir; bu kalemleri siz değiştiremezsiniz.</Note>}
       <div className="fiyat-izgara">
         {FIYAT_KALEMLERI.map((k) => {
@@ -70,7 +72,7 @@ export function Fiyat() {
           return (
             <Card key={k.kod} title={k.ad} icon={Tag} className={kilit ? 'fiyat-koop' : undefined}
               right={kilit ? <span className="koop-rozet" title={`Bu fiyatı ${koop} belirler`}><Lock aria-hidden />Kooperatif</span>
-                : yonetici ? <button className="linkbtn" onClick={() => setForm(k.kod)}>Yeni fiyat</button> : undefined}>
+                : yonetici && !k.ukon ? <button className="linkbtn" onClick={() => setForm(k.kod)}>Yeni fiyat</button> : undefined}>
               {o ? <>
                 <div className="tank-buyuk num">₺{nf(o.fiyat, 2)} <small className="muted" style={{ fontSize: 16 }}>{k.birim}{k.torbaKg ? ` • ${nf(torbaKgTarihte(veri.fiyatlar[k.kod], T, k.torbaKg)!)} kg torba` : ''}</small></div>
                 <div className="muted">{ay ? <>{ay.ay} fiyatı{ay.bekleyen ? ` • ${ay.bekleyen} fiyatı henüz açıklanmadı` : ''}</> : <>{fmtD(o.tarih)} tarihinden beri</>}
@@ -89,7 +91,7 @@ export function Fiyat() {
                       <span className="g2"><small>{e.koop && e.not?.includes(' – ') ? e.not.slice(e.not.indexOf(' – ') + 3) : e.not ?? ''}</small></span><span className="g3 num" style={{ color: 'inherit' }}>₺{nf(e.p, 2)}</span><span /></div>
                   ))}
                 </div>}
-              </> : <span className="muted">Henüz fiyat girilmedi.</span>}
+              </> : <span className="muted">{k.ukon ? 'UKON\'dan henüz fiyat alınamadı; her gün kendiliğinden kontrol edilir.' : 'Henüz fiyat girilmedi.'}</span>}
             </Card>
           );
         })}
@@ -104,7 +106,7 @@ export function FiyatFormu({ kod0, kapat, kilitli }: { kod0?: FiyatKod; kapat: (
   const { veri, yaz: w } = useVeri();
   const { toast } = useApp();
   // Kooperatifin belirlediği kalemler listede yok (Sürüm 3.95)
-  const kalemler = FIYAT_KALEMLERI.filter((x) => !kilitli?.has(x.kod));
+  const kalemler = FIYAT_KALEMLERI.filter((x) => !kilitli?.has(x.kod) && !x.ukon);
   const [kod, setKod] = useState<FiyatKod>(kod0 && kalemler.some((x) => x.kod === kod0) ? kod0 : kalemler[0]?.kod ?? 'sut');
   const kalem = FIYAT_KALEMLERI.find((k) => k.kod === kod)!;
   const [tarih, setTarih] = useState(today());

@@ -31,13 +31,14 @@ export const isimAnahtar = (s: string) => s.trim().replace(/\s+/g, ' ').toLocale
 export const yasGun = (a: Hayvan, ref = today()) => diffDays(a.dob, ref);
 
 /** Kategori elle seçilmez; yaş, cinsiyet ve doğum geçmişinden hesaplanır (Bölüm 7.2). */
-export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'> & { lakt?: Hayvan['lakt'] }, ref = today()): Kategori {
+export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'> & { lakt?: Hayvan['lakt']; yavruVar?: boolean }, ref = today()): Kategori {
   const m = diffDays(a.dob, ref) / 30.44;
   if (m < 6) return 'Buzağı';
   if (m < 12) return 'Dana';
   if (a.cins === 'E') return 'Tosun';
   // Sürüm 3.50: doğum kaydı olmasa da sağmal/kuru olarak girilmiş dişi inektir (önceden "Düve" sayılıyordu)
-  return a.sonDogum || a.lakt === 'Sağmal' || a.lakt === 'Kuru' ? 'İnek' : 'Düve';
+  // Sürüm 4.20: yavrusu kayıtlı (anne olarak bağlı) dişi de inektir; doğurmuş hayvan düve olamaz
+  return a.sonDogum || a.yavruVar || a.lakt === 'Sağmal' || a.lakt === 'Kuru' ? 'İnek' : 'Düve';
 }
 
 export const beklemeAktif = (a: Hayvan, ref = today()) => !!a.bekleme && a.bekleme.sut >= ref;

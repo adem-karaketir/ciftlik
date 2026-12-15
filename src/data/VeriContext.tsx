@@ -177,6 +177,14 @@ export function VeriProvider({ children }: { children: ReactNode }) {
     return null;
   };
 
+  // Sürüm 4.20: yavrusu sürüde kayıtlı dişiler "İnek" sayılsın (doğum kaydı girilmemiş olsa da)
+  const gorunen = useMemo(() => {
+    if (!veri) return null;
+    const anneler = new Set(veri.hayvanlar.map((a) => a.anne).filter(Boolean) as string[]);
+    if (!veri.hayvanlar.some((a) => !!a.yavruVar !== anneler.has(a.id))) return veri;
+    return { ...veri, hayvanlar: veri.hayvanlar.map((a) => (!!a.yavruVar === anneler.has(a.id) ? a : { ...a, yavruVar: anneler.has(a.id) })) };
+  }, [veri]);
+
   if (hata?.uyelik) return <IsletmeKur kuruldu={yenile} />;
   if (hata) return (
     <div className="card empty" style={{ margin: 16 }}>
@@ -193,5 +201,5 @@ export function VeriProvider({ children }: { children: ReactNode }) {
       <div className="isk isk-hero" /><div className="isk isk-row" /><div className="isk isk-card" /><div className="isk isk-card" />
     </div>
   );
-  return <Ctx.Provider value={{ veri, yenile, isletmeAdiDegistir, yaz, kopyaZamani }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ veri: gorunen ?? veri, yenile, isletmeAdiDegistir, yaz, kopyaZamani }}>{children}</Ctx.Provider>;
 }

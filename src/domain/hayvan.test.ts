@@ -22,6 +22,10 @@ describe('kategori (Bölüm 7.2, test 6)', () => {
     const u = uremeBilgi(h(1500, 'D', { lakt: 'Sağmal', ureme: { d: 'bos' } as Hayvan['ureme'] }), ref);
     expect(u?.durum).toBe('Boş'); expect(u?.durum === 'Boş' && u.bosBilinmiyor).toBe(true);
   });
+  it('sürüde yavrusu kayıtlı dişi doğum kaydı olmasa da İnek sayılır (Sürüm 4.20)', () => {
+    expect(kategori(h(1500, 'D', { yavruVar: true }), ref)).toBe('İnek');
+    expect(kategori(h(1500, 'E', { yavruVar: true }), ref)).toBe('Tosun');
+  });
 });
 describe('üreme (Bölüm 15)', () => {
   it('gebe 245. gün: kalan 38, kuruya çıkarma 223. gün', () => {
