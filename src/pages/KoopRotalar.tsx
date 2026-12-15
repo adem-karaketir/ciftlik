@@ -16,6 +16,7 @@ import { GUN_AD, GUN_KISA } from '../domain/konum';
 import { kaydir, planliKm, rotaDurumu, rotaGecmisi, rotaGunuMu, rotaPlanMetni, SIKLIK_AD, vakitAdi, type Rota, type RotaGirdi, type RotaSefer, type RotaSiklik, type RotaVakit } from '../domain/rota';
 import { ROTA_EK, rotaDuraklar, rotaKaydet, rotaSil, useRotalar, useToplayiciRengi, type UyeYeri } from '../data/koopRota';
 import { konumlarGetir } from '../data/koopKonum';
+import { sureMetni, useYol } from '../data/yolKm';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
@@ -170,7 +171,7 @@ function RotaListesi({ rotalar, seferler, yerler, calisanlar, uyeler, sut }: {
                 <span className="rota-kart-ad"><b>{r.ad}</b><small className="muted">{c ? calisanAdi(c) : 'Toplayıcı seçilmedi'} • {rotaPlanMetni(r, ikiSagim)}{v ? ` • şimdi ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}` : ''}</small></span>
                 <RotaRozeti r={r} sefer={sf} ilerleme={il} t={t} />
               </div>
-              <small className="muted">{r.duraklar.length} durak{km.noktali > 1 ? ` • ~${nf(km.km, 1)} km planlı` : ''}{sira && il.ugranan > 0 && il.ugranan < il.toplam ? ` • sıradaki: ${sira.ad}` : ''}</small>
+              <small className="muted">{r.duraklar.length} durak{km.noktali > 1 && <PlanKm noktalar={r.duraklar.map((u) => yerler.get(u))} duz={km.km} />}{sira && il.ugranan > 0 && il.ugranan < il.toplam ? ` • sıradaki: ${sira.ad}` : ''}</small>
               <Ilerleme {...il} />
               <div className="rota-mini" aria-label="Son 7 günde toplanan süt">
                 {gec.map((g) => <span key={g.tarih} title={`${fmtD(new Date(g.tarih))}: ${kgM(g.kg)}`}><i style={{ height: `${Math.max(4, (g.kg / enCok) * 100)}%`, background: renk(r.calisanId) }} /><small>{fmtDs(new Date(g.tarih)).split(' ')[0]}</small></span>)}
@@ -208,6 +209,7 @@ function RotaDetay({ r, rotalar, seferler, yerler }: { r: Rota; rotalar: Rota[];
   const U = useMemo(() => new Map(tumUyeler.map((u) => [u.id, u])), [tumUyeler]);
   const { il, sefer, v, harita: bugun } = rotaBugunu(r, { toplama, toplamaEki, sagim, sut, sutYok }, t, seferler.find((s) => s.rotaId === r.id && s.tarih === t));
   const km = planliKm(r.duraklar.map((u) => yerler.get(u)));
+  const yolV = useYol(r.duraklar.map((u) => yerler.get(u)));
   const c = calisanlar?.find((x) => x.id === r.calisanId);
   // Sürüm 4.02 (simülasyonda bulundu): kooperatifin ilk süt kaydından önceki boş günler listelenmez
   const ilkKayit = useMemo(() => sut.reduce((a, s) => (s.kg > 0 && s.tarih < a ? s.tarih : a), t), [sut, t]);
@@ -266,12 +268,13 @@ function RotaDetay({ r, rotalar, seferler, yerler }: { r: Rota; rotalar: Rota[];
       </Card>
       <Card title="Harita" icon={RotaIkon} className="koop-konum">
         <p className="muted" style={{ margin: '0 0 8px' }}>
-          {km.noktali > 1 ? <>Planlanan yol: <b className="num">~{nf(km.km, 1)} km</b> (duraklar arası düz mesafe; karayolu biraz daha uzundur).</> : 'Haritada yol çizmek için en az iki durağın toplama noktası olmalı.'}
+          {km.noktali > 1 ? (yolV ? <>Planlanan yol (karayolu): <b className="num">~{nf(yolV.km, 1)} km</b> • araçla ~{sureMetni(yolV.dk)} <small>(OpenStreetMap yol verisi, OSRM)</small>.</>
+            : <>Planlanan yol: <b className="num">~{nf(km.km, 1)} km</b> {yolV === undefined ? '(düz mesafe; karayolu hesaplanıyor…)' : '(duraklar arası düz mesafe; karayolu hesaplanamadı, internet bağlantısını kontrol edin).'}</>) : 'Haritada yol çizmek için en az iki durağın toplama noktası olmalı.'}
           {noktasiz > 0 && ` ${noktasiz} durağın toplama noktası yok: toplayıcı o üyenin sütünü ilk kaydettiğinde öneri gelir (Çalışanlar › Konumlar).`}
         </p>
         {/* Sürüm 4.27: bütün rotayı (bugün kalan durakları) Google Haritalar'da aç; gerçek karayolu km orada görünür */}
-        {haritaDuraklar.length > 1 && (() => { const g = rotaYolTarifi(haritaDuraklar.filter((d) => !d.alindi).map((d) => ({ lat: d.lat, lng: d.lng }))) ?? rotaYolTarifi(haritaDuraklar); return g && <p style={{ margin: '0 0 8px' }}><HaritaDugme url={g.url} etiket="Google Haritalar'da aç" aciklama="Rotayı Google Haritalar'da aç" />{g.kalan ? <small className="muted"> İlk {g.durak} durak açılır (Google en çok 10 durak alır).</small> : <small className="muted"> Karayolu km'si orada görünür.</small>}</p>; })()}
-        {haritaDuraklar.length > 0 && <Suspense fallback={<div className="konum-harita yukleniyor" aria-busy="true" />}><RotaHaritasi duraklar={haritaDuraklar} renk={renk(r.calisanId)} /></Suspense>}
+        {haritaDuraklar.length > 1 && (() => { const g = rotaYolTarifi(haritaDuraklar.filter((d) => !d.alindi).map((d) => ({ lat: d.lat, lng: d.lng }))) ?? rotaYolTarifi(haritaDuraklar); return g && <p style={{ margin: '0 0 8px' }}><HaritaDugme url={g.url} etiket="Google Haritalar'da aç" aciklama="Rotayı Google Haritalar'da aç" />{g.kalan ? <small className="muted" style={{ display: 'block', marginTop: 4 }}>İlk {g.durak} durak açılır (Google en çok 10 durak alır).</small> : <small className="muted" style={{ display: 'block', marginTop: 4 }}>Bugün kalan duraklar sırasıyla açılır; yol tarifi bulunduğunuz yerden başlar.</small>}</p>; })()}
+        {haritaDuraklar.length > 0 && <Suspense fallback={<div className="konum-harita yukleniyor" aria-busy="true" />}><RotaHaritasi duraklar={haritaDuraklar} renk={renk(r.calisanId)} yolCizgi={yolV?.cizgi} /></Suspense>}
       </Card>
       <Card title="Son 14 gün" icon={CalendarDays}>
         <table className="sut-gecmis rota-gecmis">
@@ -408,4 +411,10 @@ function DurakEkle({ r, rotalar, kapat }: { r: Rota; rotalar: Rota[]; kapat: () 
       </div>
     </BottomSheet>
   );
+}
+
+/** Sürüm 4.28: rota kartında planlı km – karayolundan; alınamazsa düz mesafe */
+function PlanKm({ noktalar, duz }: { noktalar: (UyeYeri | undefined)[]; duz: number }) {
+  const y = useYol(noktalar);
+  return <>{y ? ` • ~${nf(y.km, 1)} km yol (~${sureMetni(y.dk)})` : ` • ~${nf(duz, 1)} km planlı`}</>;
 }

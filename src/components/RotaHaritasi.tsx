@@ -1,5 +1,6 @@
 /**
  * Sürüm 3.99: bir rotanın haritası – duraklar uğrama sırasıyla numaralı, aralarında düz çizgi (planlanan yol).
+ * Sürüm 4.28: karayolu (OSRM) alınabildiyse çizgi yol boyunca çizilir.
  * Bugün sütü alınan durak yeşil, sıradaki durak vurgulu. Leaflet + OpenStreetMap (KonumHaritasi ile aynı karolar); ayrı yüklenir.
  */
 import { useEffect, useRef } from 'react';
@@ -10,7 +11,7 @@ import { KARO_ADRESI } from './KonumHaritasi';
 export interface RotaHaritaDurak { id: string; sira: number; ad: string; lat: number; lng: number; alindi: boolean; siradaki: boolean; kg?: number }
 const kac = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-export default function RotaHaritasi({ duraklar, renk = '#2563eb' }: { duraklar: RotaHaritaDurak[]; renk?: string }) {
+export default function RotaHaritasi({ duraklar, renk = '#2563eb', yolCizgi }: { duraklar: RotaHaritaDurak[]; renk?: string; yolCizgi?: [number, number][] }) {
   const kutu = useRef<HTMLDivElement>(null);
   const harita = useRef<L.Map | null>(null);
   const katman = useRef<L.LayerGroup | null>(null);
@@ -41,7 +42,9 @@ export default function RotaHaritasi({ duraklar, renk = '#2563eb' }: { duraklar:
     if (!m || !g) return;
     g.clearLayers();
     const yol = duraklar.map((d) => [d.lat, d.lng] as [number, number]);
-    if (yol.length > 1) L.polyline(yol, { color: renk, weight: 4, opacity: 0.7, dashArray: '8 6' }).addTo(g);
+    // Sürüm 4.28: karayolu alınabildiyse yol boyunca düz çizgi, alınamadıysa duraklar arası kesik çizgi
+    if (yolCizgi && yolCizgi.length > 1) L.polyline(yolCizgi, { color: renk, weight: 5, opacity: 0.75, className: 'rota-yol-cizgi' }).addTo(g);
+    else if (yol.length > 1) L.polyline(yol, { color: renk, weight: 4, opacity: 0.7, dashArray: '8 6' }).addTo(g);
     duraklar.forEach((d) => {
       const sinif = 'rota-durak-isaret' + (d.alindi ? ' alindi' : '') + (d.siradaki ? ' siradaki' : '');
       L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: `<span class="${sinif}" style="--r:${renk}">${d.sira}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: `${d.sira}. ${d.ad}` })
@@ -49,13 +52,13 @@ export default function RotaHaritasi({ duraklar, renk = '#2563eb' }: { duraklar:
         .addTo(g);
     });
     if (yol.length) {
-      const b = L.latLngBounds(yol);
+      const b = L.latLngBounds(yolCizgi && yolCizgi.length > 1 ? [...yol, ...yolCizgi] : yol);
       sinir.current = b;
       sigdir();
       const z = window.setTimeout(sigdir, 300);
       return () => window.clearTimeout(z);
     }
-  }, [duraklar, renk]);
+  }, [duraklar, renk, yolCizgi]);
 
   return <div ref={kutu} className="konum-harita rota-harita" role="region" aria-label="Rota haritası" />;
 }

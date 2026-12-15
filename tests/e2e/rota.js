@@ -11,7 +11,7 @@ const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++
 const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const bugun=iso(new Date());
 const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mPk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
-const karo=async(p)=>p.route('https://tile.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'image/png',body:PNG}));
+const karo=async(p)=>{await p.route('https://router.project-osrm.org/**',r=>r.fulfill({status:503}));return p.route('https://tile.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'image/png',body:PNG}))};
 const kart=(p,ad)=>p.locator('.card',{has:p.locator('h2',{hasText:ad})}).first();
 const rotaKart=(p,ad)=>p.getByRole('button',{name:ad+' rotasını aç'});
 const demoAc=async()=>{const c=await b.newContext({viewport:{width:390,height:844}});const er=[];
