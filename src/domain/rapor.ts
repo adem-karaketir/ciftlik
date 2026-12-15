@@ -152,6 +152,35 @@ export function inekSutRaporu(K: { hayvanId: string; tarih: string; litre: numbe
   return { satirlar, toplam: r1(satirlar.reduce((t, s) => t + s.toplam, 0)), inek: satirlar.length };
 }
 
+// ---------------- İnek başı süt geliri ve laktasyon günü (Sürüm 4.35) ----------------
+export interface InekGelir { olculenDeger: number; gunlukGelir: number | null }
+/**
+ * Her ineğin seçilen aralıkta ölçülen sütünün tahmini değeri: tanka giden (ilaçsız) litre × kg/L × o günkü süt fiyatı (₺/kg).
+ * Haftada bir ölçen işletme için anlamlı olan "günlük gelir"dir: ölçülen günlerin değeri ÷ ölçülen gün.
+ * Fiyatı bilinmeyen gün değere katılmaz (tahmin yazılmaz). Hiç fiyat yoksa günlük gelir boş kalır.
+ */
+export function inekSutGeliri(K: { hayvanId: string; tarih: string; litre: number | null; ilacli: boolean }[], A: Aralik,
+  fiyatAl: (d: Date) => number | null, kgL: number): Map<string, InekGelir> {
+  const bas = isoD(A.bas), bit = isoD(A.bit);
+  const fiyatGun = new Map<string, number | null>();
+  const g = new Map<string, { deger: number; gunler: Set<string> }>();
+  for (const k of K) {
+    if (k.litre == null || !(k.litre > 0) || k.tarih < bas || k.tarih > bit) continue;
+    if (!fiyatGun.has(k.tarih)) { const [y, m, d] = k.tarih.split('-').map(Number); fiyatGun.set(k.tarih, fiyatAl(new Date(y, m - 1, d))); }
+    const f = fiyatGun.get(k.tarih);
+    if (f == null) continue;
+    const x = g.get(k.hayvanId) ?? { deger: 0, gunler: new Set<string>() }; g.set(k.hayvanId, x);
+    x.gunler.add(k.tarih);
+    if (!k.ilacli) x.deger += k.litre * kgL * f;
+  }
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  return new Map([...g].map(([id, x]) => [id, { olculenDeger: r2(x.deger), gunlukGelir: x.gunler.size ? r2(x.deger / x.gunler.size) : null }]));
+}
+
+/** Son doğumdan bu yana geçen gün (laktasyon günü); doğum kaydı yoksa veya kuruda ise boş */
+export const laktasyonGunu = (a: Pick<Hayvan, 'sonDogum' | 'lakt'>, ref: Date) =>
+  a.sonDogum && a.lakt !== 'Kuru' && a.sonDogum <= ref ? Math.round((ref.getTime() - a.sonDogum.getTime()) / 86400000) : null;
+
 // ---------------- Buzağı kayıp raporu (Sürüm 3.77; Bölüm 17) ----------------
 export interface BuzagiKayip { dogan: number; olen: number; oran: number | null; ilkGun: number; ilkAy: number; sonra: number; nedenler: [string, number][]; olenler: { a: Hayvan; gun: number }[] }
 /**

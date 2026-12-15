@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCar
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { rehberiBaslat } from '../components/Rehber';
-import { BESI_AYAR_EK, PROFIL_EK } from '../data/yaz';
+import { BESI_AYAR_EK, OLCUM_AYAR_EK, PROFIL_EK } from '../data/yaz';
+import { HAFTA_GUNLERI } from '../domain/inekSut';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
@@ -139,6 +140,19 @@ export function Ayarlar() {
               ))}
             </div>
             {alan === 'sut' && ayar.sutTakip === 'hayvan' && yonetici && <button className="btn sm" style={{ marginTop: 8 }} onClick={() => setSiraAcik(true)}><ListOrdered aria-hidden />Sağım sırası</button>}
+            {alan === 'sut' && ayar.sutTakip === 'hayvan' && <div className="ayar-alt">
+              <span className="lbl">Günde kaç sağım</span>
+              <Segmented label="Günde kaç sağım" value={String(ayar.sagimSayisi)} onChange={(v) => void ayarDegistir({ sagimSayisi: v === '1' ? 1 : 2 }, v === '1' ? 'Günde tek sağım seçildi' : 'Sabah ve akşam sağımı seçildi')}
+                options={[{ v: '2', l: 'Sabah + akşam' }, { v: '1', l: 'Tek sağım' }]} />
+              <label className="lbl" htmlFor="olcum-gunu" style={{ display: 'block', marginTop: 12 }}>İnek inek ölçüm</label>
+              <select id="olcum-gunu" className="inp" value={ayar.olcumGunu == null ? '' : String(ayar.olcumGunu)}
+                onChange={(e) => { const v = e.target.value === '' ? null : Number(e.target.value); void ayarDegistir({ olcumGunu: v }, v == null ? 'Her gün inek inek ölçüm seçildi' : `Ölçüm günü: ${HAFTA_GUNLERI[v]}`); }}>
+                <option value="">Her gün</option>
+                {[1, 2, 3, 4, 5, 6, 0].map((g) => <option key={g} value={g}>Haftada bir: {HAFTA_GUNLERI[g]}</option>)}
+              </select>
+              <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>{ayar.olcumGunu == null ? 'Her gün her ineğin sütü ayrı girilir.' : `Yalnız ${HAFTA_GUNLERI[ayar.olcumGunu]} günleri her inek ölçülür; diğer günler günün toplamı girilir. Raporlar ölçülen günlerin ortalamasını gösterir.`}</p>
+              {!ayar.olcumEki && yonetici && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>{OLCUM_AYAR_EK}</Note>}
+            </div>}
             {alan === 'sut' && ayar.sutTakip === 'hayvan' && yonetici && !ayar.sagimEki && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>Sağım sırasının kaydedilmesi için Supabase'te 20261216000001_sagim_sirasi.sql dosyası çalıştırılmalı.</Note>}
           </div>
         ))}

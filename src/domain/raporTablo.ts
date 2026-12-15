@@ -7,9 +7,10 @@ import type { Hucre } from '../lib/csv';
 import type { Hayvan, KoopTur } from './types';
 import { ayAd, fmtD, isoD, nf, tl, today, yasStr } from '../lib/format';
 import { kategori, uremeBilgi } from './hayvan';
-import { buzagiKayip, cariRaporu, envanterRaporu, inekSutRaporu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from './rapor';
+import { buzagiKayip, cariRaporu, envanterRaporu, inekSutGeliri, inekSutRaporu, laktasyonGunu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from './rapor';
 import { aralikta, ggListesi, ggOzet } from './gelirGider';
 import { karlilikHesapla } from './karlilik';
+import { fiyatTarihte } from './fiyat';
 
 export interface Tablo {
   /** dosya adı parçası (agrovia_<anahtar>_...) */
@@ -28,7 +29,7 @@ export interface Tablo {
   bos?: string;
 }
 
-export type RaporVeri = Pick<Veri, 'isletme' | 'hayvanlar' | 'sut' | 'inekSut' | 'teslimatlar' | 'asilar' | 'asiTurleri' | 'koop' | 'yemler' | 'yemHareket' | 'gelirGider' | 'tartimlar' | 'rasyon'>;
+export type RaporVeri = Pick<Veri, 'isletme' | 'hayvanlar' | 'sut' | 'inekSut' | 'teslimatlar' | 'asilar' | 'asiTurleri' | 'koop' | 'yemler' | 'yemHareket' | 'gelirGider' | 'tartimlar' | 'rasyon'> & Partial<Pick<Veri, 'fiyatlar' | 'kgL'>>;
 
 export const KOOP_TUR_AD: Record<KoopTur, string> = { acilis: 'Açılış', sut: 'Süt alacağı', yem: 'Yem borcu', tahsil: 'Tahsilat', odeme: 'Ödeme', kesinti: 'Kesinti', mahsup: 'Mahsup' };
 const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
@@ -119,12 +120,20 @@ export function sutTablo(v: RaporVeri, A: Aralik, finans: boolean): Tablo {
     not: 'Kaydı olmayan günler boş bırakılır, sıfır sayılmaz.' };
 }
 
-export function inekTablo(v: RaporVeri, A: Aralik): Tablo {
+export function inekTablo(v: RaporVeri, A: Aralik, finans = false, T = today()): Tablo {
   const r = inekSutRaporu(v.inekSut, A);
   const H = new Map(v.hayvanlar.map((a) => [a.id, a]));
+  const ref = A.bit < T ? A.bit : T;
+  const gelir = finans && v.fiyatlar ? inekSutGeliri(v.inekSut, A, (d) => fiyatTarihte(v.fiyatlar!.sut, d), v.kgL ?? 1.03) : null;
   return { anahtar: 'inek', sayfa: 'İnek başı süt', baslik: 'Hayvan başı süt (en çoktan aza)',
-    basliklar: ['Küpe / isim', 'Ölçülen gün', 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', 'Önceki dönem ort. (L)', 'Değişim (%)'],
-    satirlar: r.satirlar.map((s) => { const a = H.get(s.hayvanId); return [a ? etiket(a) : 'Silinmiş hayvan', s.gun, s.toplam, s.ort, s.enYuksek, s.ilacli || null, s.oncekiOrt, s.degisim]; }),
+    basliklar: ['Küpe / isim', 'Doğumdan geçen gün', 'Ölçülen gün', 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', 'Önceki dönem ort. (L)', 'Değişim (%)',
+      ...(gelir ? ['Ölçülen sütün değeri (TL)', 'Günlük süt geliri (TL)'] : [])],
+    satirlar: r.satirlar.map((s) => { const a = H.get(s.hayvanId); const g = gelir?.get(s.hayvanId);
+      return [a ? etiket(a) : 'Silinmiş hayvan', a ? laktasyonGunu(a, ref) : null, s.gun, s.toplam, s.ort, s.enYuksek, s.ilacli || null, s.oncekiOrt, s.degisim,
+        ...(gelir ? [g?.olculenDeger ?? null, g?.gunlukGelir ?? null] : [])]; }),
+    // PDF dar sayfa: küpe, doğumdan gün, ölçülen gün, toplam, ortalama, değişim (+ günlük gelir)
+    pdf: [0, 1, 2, 3, 4, 8, ...(gelir ? [10] : [])],
+    not: gelir ? 'Süt geliri tahminidir: tanka giden (ilaçsız) süt × kg/L × o günkü süt fiyatı. Fiyatı girilmemiş günler değere katılmaz. Haftada bir ölçülüyorsa günlük gelire bakın.' : undefined,
     bos: 'Bu aralıkta hayvan bazlı süt ölçümü yok.' };
 }
 
@@ -253,7 +262,7 @@ export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), 
   }
   const bolumler: TamRapor['bolumler'] = [
     { baslik: 'Hayvanlar', aciklama: 'Sürünün yapısı ve her hayvanın ayrıntılı kaydı', tablolar: [kategoriTablo(v, A, T), hayvanTablo(v, A, finans, T), cikisTablo(v, A, finans, T)] },
-    { baslik: 'Süt', aciklama: 'Üretim, kullanım, teslimat ve hayvan başı süt', tablolar: [sutTablo(v, A, finans), inekTablo(v, A)] },
+    { baslik: 'Süt', aciklama: 'Üretim, kullanım, teslimat ve hayvan başı süt', tablolar: [sutTablo(v, A, finans), inekTablo(v, A, finans)] },
     { baslik: 'Üreme', aciklama: 'Beklenen doğumlar ve dönemdeki üreme olayları', tablolar: [beklenenDogumTablo(v, A, T), uremeTablo(v, A)] },
     { baslik: 'Sağlık', aciklama: 'Aşı durumu, yapılan aşılar ve tedaviler', tablolar: [asiEksikTablo(v, A, T), saglikTablo(v, A, T)] },
     { baslik: 'Yem', aciklama: 'Alım, tüketim ve şu anki stok', tablolar: [yemTablo(v, A)] },

@@ -46,3 +46,16 @@ describe('rapor tabloları (Sürüm 4.31)', () => {
     expect(S.map((s) => s.ad)).toContain('Hayvanlar');
   });
 });
+
+describe('inek başı süt tablosu (Sürüm 4.35)', () => {
+  it('finans açıkken gelir sütunları var, kapalıyken yok; doğumdan geçen gün her zaman', async () => {
+    const { inekTablo } = await import('./raporTablo');
+    const f = inekTablo(v, A, true), k = inekTablo(v, A, false);
+    expect(f.basliklar).toContain('Günlük süt geliri (TL)');
+    expect(f.basliklar).toContain('Doğumdan geçen gün');
+    expect(k.basliklar.some((b) => b.includes('TL'))).toBe(false);
+    expect(k.basliklar).toContain('Doğumdan geçen gün');
+    expect(f.satirlar.every((r) => r.length === f.basliklar.length)).toBe(true);
+    if (f.satirlar.length) expect(f.satirlar.some((r) => typeof r[f.basliklar.indexOf('Günlük süt geliri (TL)')] === 'number')).toBe(true);
+  });
+});

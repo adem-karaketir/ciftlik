@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.34 • 15 Aralık 2026
+Sürüm 4.35 • 15 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.34'te değişenler (özet)
+## Sürüm 3 – 4.35'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -287,6 +287,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.33:** Kooperatif pilotu hazırlığı: telefon numarası denetimi ve tek biçim, fiyat veya cari başlangıcı değişince etkisini gösteren onay, güvenli ve 30 gün geçerli davet kodu (Kodu yenile), veritabanı işlevlerinin yetki taraması (55. dosya; Bölüm 9.2).
 
 - **Sürüm 4.34:** Güvenlik başlığı (CSP): tarayıcı yalnız izin verilen kaynakları yükler; GitHub'da her gönderimde otomatik test ve derleme (Bölüm 3.2).
+
+- **Sürüm 4.35:** Hayvan bazlı süt: günde tek sağım, haftada bir inek inek ölçüm günü, inek başı raporda günlük süt geliri ve doğumdan geçen gün (56. dosya; Bölüm 25.2).
 
 - **Sürüm 3.93:** Örnek modu: gerçek sitede de "Örnek verilerle incele" ve "Kooperatif panelini incele (örnek)"; o sekme sunucuya bağlanmadan örnek verilerle açılır, üstte "Örnek modu" şeridi ve Örnekten çık düğmesi (Bölüm 19.2). Uygulama dosyalarına bir yıllık önbellek başlığı (Bölüm 23.10 A). Tanıtım sitesindeki internetsiz açılış cümleleri gerçeğe uygun düzeltildi (Bölüm 42.6).
 
@@ -2582,9 +2584,11 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 - Deneme modu: örnek ineklerin son 120 günlük sabah/akşam ölçümleri laktasyon eğrisine uygun üretilir, ara sıra bir sağım "ölçülmedi" bırakılır.
 
-- Kalanlar (gereksinim duruyor): haftalık ölçüm günü alt seçeneği, tek sağım girişi, hayvan başı süt geliri raporu (Bölüm 17).
+- Kalanlar (gereksinim duruyor): haftalık ölçüm günü alt seçeneği, tek sağım girişi, hayvan başı süt geliri raporu (Bölüm 17). (Üçü de Sürüm 4.35'te yapıldı; aşağıdaki kutu.)
 
 - Testler: birim testi src/domain/inekSut.test.ts (6), veritabanı testi 28, tarayıcı testi tests/e2e/hayvansut.js (8 senaryo).
+
+> **Sürüm 4.35 – uygulamada yapılan (canlı sitede çalışıyor):** **Hayvan bazlı süt – tek sağım, haftalık ölçüm günü, inek başı süt geliri** (15 Aralık 2026; işletme sahibi "hepsini yap" dedi). (1) **Günde kaç sağım:** Ayarlar › Gelişmiş ayarlar'da, süt takibi "Hayvan bazlı" iken "Günde kaç sağım: Sabah + akşam \| Tek sağım". Tek sağımda Süt ekle ekranında Sabah/Akşam seçimi görünmez; her ineğin günlük sütü girilir ve "tek" sağım olarak kaydedilir (cow_milk_records; günün toplamı veritabanında aynı kuralla kurulur). Bildirim "… günlük sütü kaydedildi" der; özet "Bugünkü sağım". Günün toplamı formu da tek sağımlı işletmede "Günlük toplam" seçili açılır. (2) **İnek inek ölçüm günü:** aynı yerde "İnek inek ölçüm: Her gün \| Haftada bir: Pazartesi … Pazar". Haftada bir seçilince yalnız o gün Süt ekle inek listesini açar; diğer günler günün toplamı formu açılır ve üstünde "İnek inek ölçüm günü Cuma. Bugün yalnız günün toplamını girmeniz yeterli." notu ile "Yine de inek inek gir" bağlantısı vardır. Süt sayfasında "Bugün ölçüm günü" veya "İnek inek ölçüm günü: …" satırı görünür. Raporlar ölçülen günlerin ortalamasını kullanır (ölçülmeyen gün sıfır sayılmaz). (3) **İnek başı süt geliri:** Raporlar › İnek başı'nda (yalnız sahip/yönetici) "₺/gün" sütunu ve "Sürünün günlük süt geliri" kutusu: ineğin tanka giden (ilaçsız) sütü × kg/L × o günkü süt fiyatı, ölçülen günlerin ortalaması; fiyatı girilmemiş gün hesaba katılmaz, tahmin yazılmaz. Haftada bir ölçen işletme için de doğrudur. Excel/PDF'te "Ölçülen sütün değeri (TL)" ve "Günlük süt geliri (TL)" sütunları (finans seçilmezse yoktur). (4) **Doğumdan geçen gün:** inek başı listede ineğin altında "doğumdan 75. gün", Excel'de "Doğumdan geçen gün" sütunu (kuru veya doğumu bilinmeyen inekte boş). İşlem geçmişi "Sağım: günde tek sağım", "İnek inek ölçüm: haftada bir, Pazartesi" yazar. **Veritabanı:** 56. dosya 20270124000001_sut_olcum_ayar.sql (farm_settings.sagim_sayisi 1/2, olcum_gunu 0–6 veya boş). Ön yüz geriye uyumlu: dosya yoksa ayarlar eskisi gibi (sabah + akşam, her gün) çalışır, kaydetmeye çalışınca dosya adı söylenir. Testler: inekSut.test (2), rapor.test (2), raporTablo.test (1), e2e sutolcum.js (6), hayvansut.js, sutek.js, rapor.js, tamrapor.js, ayar.js.
 
 ## 25.3 Süt takip yöntemi – Tank bazlı toplu süt takibi
 
@@ -3404,7 +3408,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.34 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.35 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3547,6 +3551,8 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **55.** 20270123000001_davet_kodu_suresi.sql – davet kodu güvenli rastgele üretim (gen_random_uuid) ve 30 gün süre (davet_bitis); kooperatif_baglan süresi dolan kodu reddeder; koop_davet_bilgi (kod + son geçerlilik, yalnız yönetici) ve koop_davet_yenile (bağlanmamış üyeye yeni kod, yalnız yönetici); üye telefonu biçim kuralı (NOT VALID) (Sürüm 4.33, Bölüm 9.2). 54. dosyadan sonra. Tekrar çalıştırılabilir. Canlı veritabanında 15 Aralık 2026'da çalıştırıldı (işletme sahibi SQL Editor'de; sütun, kurallar ve yetkiler denetlendi).
 
+- **56.** 20270124000001_sut_olcum_ayar.sql – hayvan bazlı sütte günde kaç sağım (farm_settings.sagim_sayisi: 2 sabah + akşam, 1 tek sağım) ve inek inek ölçüm günü (olcum_gunu: boş her gün, 0–6 haftanın günü, 0 Pazar) (Sürüm 4.35, Bölüm 25.2). 55. dosyadan sonra. Tekrar çalıştırılabilir.
+
 1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (7 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (7 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (7 Aralık 2026); 25.–28. dosyalar (20261226000001_abonelik.sql, 20261227000001_profil_foto.sql, 20261228000001_kullanici_sil.sql, 20261229000001_yonetim.sql) tek birleşik dosya olarak çalıştırıldı ve platform_kurucu_ayarla ile işletme sahibi platform yöneticisi, işletmesi kurucu işletme yapıldı (8 Aralık 2026); 29. dosya 20261230000001_yem_besin.sql (Sürüm 3.68) de çalıştırıldı (9 Aralık 2026); 30. dosya 20261231000001_kooperatif.sql (Sürüm 3.75) de çalıştırıldı (11 Aralık 2026); 31. dosya 20261231000002_kooperatif_2.sql ve 32. dosya 20261231000003_kooperatif_3.sql (Sürüm 3.77, 3.79) de çalıştırıldı (12 Aralık 2026; dokuz fonksiyonun ve iki tablonun canlıda bulunduğu, giriş yapmamış kişiyi reddettiği denetlendi) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 45 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı, kullanıcıyı işletmeden çıkarma, yönetim paneli ve duyurular). Tarayıcı testleri tests/e2e klasöründedir: yem (26), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (9), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (11), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (5), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4), kullanıcıyı işletmeden çıkarma – deneme modu ve sahte Supabase (4), tanıtım sitesi (11), yönetim girişi, özet, duyurular ve duyuru şeridi – deneme modu ve sahte Supabase (8), kooperatif paneli ve Yönetim \> Kooperatifler (davet mesajı dahil) – deneme modu ve sahte Supabase (15), çiftçinin kooperatife bağlanması, karneye aktarma ve bağlı süt modu – deneme modu ve sahte Supabase (11), hayvan listesi sıralaması (4), kooperatif kayıt geçmişi, gerekçe ve itiraz – deneme modu ve sahte Supabase (18), küpe no alanı (TR + il kodu + küpedeki numara) ve tam ekran fotoğraf (7), hayvanı kalıcı silme (4), kooperatif yem fiyatları ve canlı ekran – deneme modu ve sahte Supabase (8), kooperatif çalışanları ve üye ataması – deneme modu ve sahte Supabase (13), kooperatif depo, yem satışı, cari ve tank doluluğu – deneme modu ve sahte Supabase (12), kooperatif fiyat kilidi ve torba ağırlığı – deneme modu ve sahte Supabase (10), kooperatif mesai saatleri, konum, toplama noktası ve uzak kayıt – deneme modu ve sahte Supabase (15), süt toplama rotaları ve toplayıcının rota ekranı – deneme modu ve sahte Supabase (13), yem teslimi ve teslim fotoğrafı – yönetici, toplayıcı ve çiftçi; deneme modu ve sahte Supabase (19); suttoplama.js – süt toplama düzeni ve sabah/akşam kaydı (10). Birim testleri (vitest): 314. Kooperatif Excel açılışı: koopacilis.js (9).
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
@@ -3561,7 +3567,7 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **4b.** Yem sayfasında kalan fikirler (Sürüm 3.40 sonrası): stok değişim grafiği, ton / m³ birimleri. Kuru madde, enerji ve protein hesabı Sürüm 3.68'de yapıldı; en ucuz dengeli rasyon, sürü ortalama sütüne göre ihtiyaç ve 1 kg sütün yem maliyeti Sürüm 3.69'da yapıldı; örnek rasyonlar Sürüm 3.70'te yapıldı; kalan: canlı ağırlığa göre hayvana özel ihtiyaç, yem analiz sonuçlarının girilmesi, yem kartında nem alanı.
 
-- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; kalan: haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt raporları (Bölüm 25.2).
+- **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt geliri Sürüm 4.35'te yapıldı (56. dosya; Bölüm 25.2).
 
 - **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; Ayarlar \> Üreme süreleri Sürüm 3.31'de yapıldı. Tohumlama ve ilaç masrafının finansa yansıması ve gelir-gider kayıtları Sürüm 3.32'de yapıldı. Gelir-gider ve hayvan başı kârlılık raporları Sürüm 3.33'te, Excel (.xlsx) çıktısı Sürüm 3.34'te yapıldı. Sıradakiler: örnek verilerin temizlenmesi (sahip isteyince), nakit akışı, besi performansı ve buzağı kayıp raporları, Hayvanlar'da kârlılığa göre sıralama.
 
@@ -3866,9 +3872,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.34 KAPSAM KORUMA KURALI
+# SÜRÜM 4.35 KAPSAM KORUMA KURALI
 
-Sürüm 4.34, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.34 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.35, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.35 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

@@ -9,7 +9,7 @@ import { addDays, diffDays, isoD, today } from '../lib/format';
 import { beklemeAktif, yemGrubu } from './hayvan';
 import type { Hayvan, SutGun } from './types';
 
-export type Sagim = 'sabah' | 'aksam';
+export type Sagim = 'sabah' | 'aksam' | 'tek';
 export interface InekSut { hayvanId: string; tarih: string; sagim: Sagim | 'tek'; litre: number | null; ilacli: boolean }
 
 /** Sağım sırası (Sürüm 3.26): listede olanlar o sırayla, olmayanlar (yeni inekler) sonda küpe sırasıyla */
@@ -117,3 +117,25 @@ export function laktasyonOzeti(K: InekSut[], hayvanId: string, sonDogum: Date | 
   haftalar.forEach((v, h) => { if (v != null && (!tepe || v > tepe.ort)) tepe = { hafta: h + 1, ort: v }; });
   return { gun, toplam, olculenGun: lak.length, son7, buAy, haftalar, tepe: tepe as { hafta: number; ort: number } | null };
 }
+
+/* ---------- Sağım sayısı ve haftalık ölçüm günü (Sürüm 4.35) ---------- */
+export const HAFTA_GUNLERI = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'] as const;
+
+/** Veritabanındaki ölçüm günü değerini güvenle okur (0-6 dışı → her gün) */
+export function olcumGunuOku(v: unknown): number | null {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+  return Number.isInteger(n) && n >= 0 && n <= 6 ? n : null;
+}
+
+/** Bu tarih inek inek ölçüm günü mü? (ölçüm günü seçilmemişse her gün ölçüm günüdür) */
+export const olcumGunuMu = (olcumGunu: number | null, tarih: Date) => olcumGunu == null || tarih.getDay() === olcumGunu;
+
+/** Seçili günden sonraki ilk ölçüm günü (bugün ölçüm günüyse bugün) */
+export function sonrakiOlcumGunu(olcumGunu: number | null, tarih: Date): Date {
+  if (olcumGunu == null) return tarih;
+  return addDays(tarih, (olcumGunu - tarih.getDay() + 7) % 7);
+}
+
+/** Formda kullanılacak sağım: tek sağımlı işletmede 'tek', değilse saate göre sabah/akşam */
+export const varsayilanSagim = (sagimSayisi: 1 | 2, saat = new Date().getHours()): Sagim => (sagimSayisi === 1 ? 'tek' : saat < 13 ? 'sabah' : 'aksam');
+export const sagimAdi = (s: Sagim) => (s === 'sabah' ? 'sabah' : s === 'aksam' ? 'akşam' : 'günlük');

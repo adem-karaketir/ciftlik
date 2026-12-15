@@ -82,3 +82,32 @@ describe('buzağı kayıp raporu', () => {
     expect(r.nedenler[0][0]).toBeDefined();
   });
 });
+
+describe('inek başı süt geliri ve doğumdan geçen gün (Sürüm 4.35)', () => {
+  it('tanka giden süt × kg/L × o günkü fiyat; ilaçlı süt ve fiyatsız gün değere katılmaz', async () => {
+    const { inekSutGeliri } = await import('./rapor');
+    const A = { bas: new Date(2026, 10, 1), bit: new Date(2026, 10, 30) };
+    const K = [
+      { hayvanId: 'a', tarih: '2026-11-02', litre: 10, ilacli: false },
+      { hayvanId: 'a', tarih: '2026-11-09', litre: 20, ilacli: false },
+      { hayvanId: 'b', tarih: '2026-11-09', litre: 8, ilacli: true },
+      { hayvanId: 'c', tarih: '2026-10-30', litre: 50, ilacli: false }, // aralık dışı
+      { hayvanId: 'd', tarih: '2026-11-01', litre: 12, ilacli: false }, // fiyat yok
+    ];
+    const fiyat = (d: Date) => (d < new Date(2026, 10, 2) ? null : d < new Date(2026, 10, 9) ? 20 : 22);
+    const G = inekSutGeliri(K, A, fiyat, 1.03);
+    expect(G.get('a')!.olculenDeger).toBeCloseTo(10 * 1.03 * 20 + 20 * 1.03 * 22, 2);
+    expect(G.get('a')!.gunlukGelir).toBeCloseTo((206 + 453.2) / 2, 2);
+    expect(G.get('b')!.olculenDeger).toBe(0);
+    expect(G.has('c')).toBe(false);
+    expect(G.has('d')).toBe(false);
+  });
+
+  it('doğumdan geçen gün: kuru veya doğumu bilinmeyen inekte boş', async () => {
+    const { laktasyonGunu } = await import('./rapor');
+    const ref = new Date(2026, 11, 15);
+    expect(laktasyonGunu({ sonDogum: new Date(2026, 10, 15), lakt: 'Sağmal' }, ref)).toBe(30);
+    expect(laktasyonGunu({ sonDogum: new Date(2026, 10, 15), lakt: 'Kuru' }, ref)).toBeNull();
+    expect(laktasyonGunu({ lakt: 'Sağmal' }, ref)).toBeNull();
+  });
+});

@@ -91,3 +91,34 @@ describe('sağım sırası, ölçüm/tank farkı, laktasyon (Sürüm 3.26)', () 
     expect(l.son7).toBe(22);
   });
 });
+
+describe('sağım sayısı ve ölçüm günü (Sürüm 4.35)', () => {
+  it('ölçüm günü okuma ve gün kontrolü', async () => {
+    const { olcumGunuOku, olcumGunuMu, sonrakiOlcumGunu, varsayilanSagim, sagimAdi } = await import('./inekSut');
+    expect(olcumGunuOku(null)).toBeNull();
+    expect(olcumGunuOku(7)).toBeNull();
+    expect(olcumGunuOku('3')).toBe(3);
+    expect(olcumGunuOku(0)).toBe(0);
+    // 4 Aralık 2026 Cuma (5)
+    expect(olcumGunuMu(null, T)).toBe(true);
+    expect(olcumGunuMu(5, T)).toBe(true);
+    expect(olcumGunuMu(1, T)).toBe(false);
+    expect(isoD(sonrakiOlcumGunu(1, T))).toBe('2026-12-07');
+    expect(isoD(sonrakiOlcumGunu(5, T))).toBe('2026-12-04');
+    expect(varsayilanSagim(1, 8)).toBe('tek');
+    expect(varsayilanSagim(2, 8)).toBe('sabah');
+    expect(varsayilanSagim(2, 18)).toBe('aksam');
+    expect(sagimAdi('tek')).toBe('günlük');
+  });
+
+  it('tek sağım kaydı günün toplamına girer, sabah/akşam boş kalır', () => {
+    const x = H({}), y = H({});
+    const K = kayitlariBirlestir([], T, 'tek', [{ hayvanId: x.id, litre: 20, ilacli: false }, { hayvanId: y.id, litre: 15.5, ilacli: true }]);
+    expect(K.every((k) => k.sagim === 'tek')).toBe(true);
+    const g = gunToplami(K, T, null);
+    expect(g.toplam).toBe(35.5);
+    expect(g.ilacli).toBe(15.5);
+    expect(g.sabah).toBeNull();
+    expect(g.aksam).toBeNull();
+  });
+});
