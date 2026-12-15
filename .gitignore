@@ -28,3 +28,4 @@ public/ocr
 
 # e2e testlerinin geçici CommonJS kopyaları
 tests/e2e/_*.cjs
+undefined/
