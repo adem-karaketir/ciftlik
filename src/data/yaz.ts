@@ -369,6 +369,39 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       });
     },
 
+    /**
+     * Sürüm 4.25: Sağmal / Kuru toplu ayarı. Sağmaldan kuruya geçen inek için "Kuruya çıkarma" olayı yazılır (geçmiş tutulur);
+     * bilgisi olmayan inekte yalnız laktasyon alanı değişir.
+     */
+    async laktasyonToplu(L: { id: string; lakt: 'Sağmal' | 'Kuru' }[]): Promise<string | null> {
+      const H = new Map(veri.hayvanlar.map((a) => [a.id, a]));
+      const kuruyaCik = L.filter((x) => x.lakt === 'Kuru' && H.get(x.id)?.lakt === 'Sağmal').map((x) => x.id);
+      const sadeKuru = L.filter((x) => x.lakt === 'Kuru' && !kuruyaCik.includes(x.id)).map((x) => x.id);
+      const sagmal = L.filter((x) => x.lakt === 'Sağmal').map((x) => x.id);
+      const T = today();
+      if (!sb) {
+        setVeri((v) => ({ ...v, hayvanlar: v.hayvanlar.map((a) => {
+          if (kuruyaCik.includes(a.id)) return yenidenTuret({ ...a, lakt: 'Kuru', isDemo: false, olaylar: [...(a.olaylar?.length || !a.isDemo ? a.olaylar ?? [] : ozettenOlaylar(a)), { id: 'k' + Date.now() + a.id, olay: 'kuruya_cikarma', tarih: T, notlar: 'Sağmal / Kuru ekranından' }] });
+          if (sadeKuru.includes(a.id)) return { ...a, lakt: 'Kuru' };
+          if (sagmal.includes(a.id)) return { ...a, lakt: 'Sağmal' };
+          return a;
+        }) }));
+        return null;
+      }
+      return calistir(async () => {
+        if (kuruyaCik.length) {
+          const r = await sb.from('breeding_events').insert(kuruyaCik.map((id) => ({ farm_id: farm, animal_id: id, olay: 'kuruya_cikarma', tarih: isoD(T), notlar: 'Sağmal / Kuru ekranından' })));
+          if (r.error) return r;
+        }
+        for (const [ids, lakt] of [[[...kuruyaCik, ...sadeKuru], 'Kuru'], [sagmal, 'Sağmal']] as const) {
+          if (!ids.length) continue;
+          const r = await sb.from('animals').update({ laktasyon: lakt }).in('id', ids);
+          if (r.error) return r;
+        }
+        return { error: null };
+      });
+    },
+
     async hayvanCikis(id: string, c: CikisGirdi): Promise<string | null> {
       const tutar = (c.yasam === 'Satıldı' || c.yasam === 'Kesildi') && c.tutar && c.tutar > 0 ? Math.round(c.tutar * 100) / 100 : undefined;
       if (!sb) { hayvanDegistir(id, (a) => ({ ...a, yasam: c.yasam, cikis: { tarih: c.tarih, neden: c.neden, not: c.not, tutar } })); return null; }

@@ -6,6 +6,8 @@ import { useVeri } from '../data/VeriContext';
 import { sutOrtalama } from '../data/yaz';
 import { beklemeAktif, beklemeKalanYazi } from '../domain/hayvan';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
+import { SagmalKuru } from '../components/SagmalKuru';
+import { laktasyonOzet } from '../domain/laktasyon';
 import { olcumTankFarki, gunToplami, ilacliMi, kayitlariBirlestir, sagimOlcumleri, sagimOzeti, sagmallar, type Sagim } from '../domain/inekSut';
 import { fiyatTarihte } from '../domain/fiyat';
 import { addDays, cap, diffDays, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
@@ -40,6 +42,7 @@ export function Sut() {
   const [teslimAcik, setTeslimAcik] = useState(false);
   const [sayimAcik, setSayimAcik] = useState(false);
   const [siraAcik, setSiraAcik] = useState(false);
+  const [lkAcik, setLkAcik] = useState(false);
   const [ayarAcik, setAyarAcik] = useState(false);
   const [silinecek, setSilinecek] = useState<Teslimat | null>(null);
   const [gunSay, setGunSay] = useState(14);
@@ -57,6 +60,7 @@ export function Sut() {
   const doluluk = Math.min(100, yuzdeGercek), tasti = yuzdeGercek > 100.5;
   const bugun = veri.sut[isoD(T)];
   const sonTeslim = veri.teslimatlar[0];
+  const lk = useMemo(() => laktasyonOzet(veri.hayvanlar), [veri.hayvanlar]);
   const bekleyenler = veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && beklemeAktif(a, T));
 
   const grafik = useMemo(() => {
@@ -69,7 +73,12 @@ export function Sut() {
 
   return (
     <>
-      <SayfaBanner foto="sut" baslik="Süt" alt="Günlük üretim, tank ve kooperatife teslim"><button className="btn primary sm" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button></SayfaBanner>
+      <SayfaBanner foto="sut" baslik="Süt" alt="Günlük üretim, tank ve kooperatife teslim"><button className="btn primary sm" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button>
+        {yonetici && <button className="btn sm" onClick={() => setLkAcik(true)}><Milk aria-hidden />Sağmal / Kuru</button>}</SayfaBanner>
+      {yonetici && (lk.eksik > 0 || lk.kuruyaCik > 0) && <Note ton="warn" icon={CircleAlert}>
+        {[lk.kuruyaCik ? `${lk.kuruyaCik} inek kuruya çıkarılmalı` : '', lk.eksik ? `${lk.eksik} ineğin sağmal/kuru bilgisi eksik` : ''].filter(Boolean).join(', ')}.
+        <button type="button" className="btn primary sm" style={{ display: 'flex', marginTop: 8 }} onClick={() => setLkAcik(true)}>Seç</button></Note>}
+      {lkAcik && <SagmalKuru kapat={() => setLkAcik(false)} />}
 
       <div className="kolonlar">
       <div className="kolon">

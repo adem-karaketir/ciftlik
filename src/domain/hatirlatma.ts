@@ -38,7 +38,7 @@ export function hatirlatmalar(hayvanlar: Hayvan[], yemler: Yem[], gunlukYem: Rec
       if (u.kalan <= 14 && !ertelemeBitisi(a, T)) ekle({ anahtar: `dogum:${a.id}`, tur: 'dogum', hayvanId: a.id, vade: u.dogum, oncelik: u.kalan <= 3 ? 'acil' : 'normal',
         baslik: `Doğuma hazırlık: ${etiket(a)}`, aciklama: u.kalan < 0 ? `Beklenen doğum ${-u.kalan} gün geçti. Kontrol edin; doğum olduysa kaydedin, olmadıysa "Henüz doğmadı" ile erteleyin.` : `Beklenen doğuma ${u.kalan} gün kaldı. Doğum bölmesini hazırlayın.` });
       if (k === 'İnek' && a.lakt === 'Sağmal' && diffDays(T, u.kuru) <= 3) ekle({ anahtar: `kuru:${a.id}`, tur: 'kuru', hayvanId: a.id, vade: u.kuru, oncelik: diffDays(T, u.kuru) < -7 ? 'acil' : 'normal',
-        baslik: `Kuruya çıkar: ${etiket(a)}`, aciklama: `Doğumdan ${S.kuruOnce} gün önce kuruya çıkarılmalı (beklenen doğum ${u.dogum.toLocaleDateString('tr-TR')}). Kuruya çıkınca hayvanın sayfasından kaydedin.` });
+        baslik: `Kuruya çıkar: ${etiket(a)}`, aciklama: `Doğumdan ${S.kuruOnce} gün önce kuruya çıkarılmalı (beklenen doğum ${u.dogum.toLocaleDateString('tr-TR')}). Kuruya çıkınca Süt › Sağmal / Kuru ekranından ya da hayvanın sayfasından kaydedin.` });
     }
     if (u?.durum === 'Tohumlandı') {
       if (u.tekrar) ekle({ anahtar: `kizginlik-tekrar:${a.id}`, tur: 'kizginlik', hayvanId: a.id, vade: T, oncelik: 'normal',
