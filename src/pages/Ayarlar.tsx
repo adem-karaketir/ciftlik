@@ -2,8 +2,8 @@ import { KooperatifimKart } from '../components/Kooperatifim';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
-import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
+import { ArrowLeft, ArrowRight, ChevronRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
+import { gorunenHesap, PERSONEL_EK, useApp } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { rehberiBaslat } from '../components/Rehber';
 import { BESI_AYAR_EK, OLCUM_AYAR_EK, PROFIL_EK } from '../data/yaz';
@@ -19,21 +19,14 @@ import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan
 import type { GorevFotoAyar } from '../data/kaynak';
 import { KullanicilarKarti } from './Kullanicilar';
 import { BildirimKarti } from '../components/BildirimKarti';
+import { GorunumPaneli, gorunumOzeti } from '../components/GorunumPaneli';
+import { useGorunum } from '../lib/gorunum';
 import { Avatar } from '../components/Avatar';
 import { FotoDugmesi } from './HayvanFormlar';
 import { OrnekTemizleKarti } from '../components/OrnekTemizle';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
 import { AbonelikOzetKarti } from './Abonelik';
 
-const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
-  { k: 'sistem', ad: 'Sistem', d: 'Telefonun açık/koyu ayarını izler', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#13120E'] },
-  { k: 'klasik', ad: 'Klasik Çiftlik', d: 'Krem zemin, çiftlik yeşili', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#7A5230'] },
-  { k: 'gece', ad: 'Gece', d: 'Koyu, gözü yormaz; sabah/akşam sağımı', pv: ['#13120E', '#1D1B16', '#74C083', '#D6A97E'] },
-  { k: 'gunes', ad: 'Güneş', d: 'En yüksek kontrast; güneş altında', pv: ['#FFFFFF', '#FFFFFF', '#145A1E', '#000000'] },
-  { k: 'dogal', ad: 'Doğal', d: 'Toprak ve zeytin yeşili tonları', pv: ['#EFE8DA', '#FBF7EE', '#4E6B2E', '#8B5A2B'] },
-  { k: 'vadi', ad: 'Yeşil Vadi', d: 'Koyu yeşil menü, fotoğraflı (varsayılan)', pv: ['#EEF4EC', '#FFFFFF', '#2F8A3E', '#123A22'] },
-  { k: 'panorama', ad: 'Yeşil Vadi – Geniş', d: 'Bilgisayarda: hava sağ üstte, fiyatlar sağda sütun', pv: ['#EEF4EC', '#2F8A3E', '#FFFFFF', '#123A22'] },
-];
 const MOD = {
   sut: { ad: 'Süt takip yöntemi', sec: { tank: ['Tank bazlı toplu takip (varsayılan)', 'Sabah/akşam veya günlük toplam süt girilir; hayvan başı verim tutulmaz.'], hayvan: ['Hayvan bazlı takip', 'Her sağmal inek için sabah ve akşam litre girilir; hayvan başı verim raporları açılır.'] },
     etki: { hayvan: ['Süt ekle ekranı sağmal ineklerin listesi olur.', 'Ölçülmeyen inek "ölçülmedi" sayılır, sıfır yazılmaz.', 'İlaçlı ineğin sütü tanktan otomatik ayrılır.', 'Önceki toplam kayıtlar hayvanlara dağıtılmaz.'], tank: ['Süt ekle ekranı toplam girişe döner.', 'Eski hayvan ölçümleri silinmez.', 'İlaçlı süt toplam olarak elle girilir.'] } },
@@ -66,6 +59,8 @@ export function Ayarlar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
   const [tankAcik, setTankAcik] = useState(false);
+  const gor = useGorunum();
+  const [gorunumAcik, setGorunumAcik] = useState(false);
   const [onay, setOnay] = useState<{ alan: 'sut' | 'yem'; v: string } | null>(null);
   const mevcut = (alan: 'sut' | 'yem'): string => (alan === 'sut' ? ayar.sutTakip : ayar.yemTakip);
 
@@ -97,15 +92,10 @@ export function Ayarlar() {
       </div>
       <div className="kolon">
       <Card title="Görünüm ve tema" icon={Palette}>
-        <div className="skins" role="group" aria-label="Tema seçimi">
-          {SKINS.map((s) => (
-            <button key={s.k} className="skin" aria-pressed={app.skin === s.k} onClick={() => app.setSkin(s.k)}>
-              {app.skin === s.k && <span className="ok"><Check aria-hidden /></span>}
-              <span className="pv" style={{ background: s.pv[0] }}><span className="bar1" style={{ background: s.pv[2] }} /><span className="row"><span style={{ background: s.pv[1] }} /><span style={{ background: s.pv[3] }} /></span></span>
-              <b>{s.ad}</b><small>{s.d}</small>
-            </button>
-          ))}
-        </div>
+        <button type="button" className="gp-satir" onClick={() => setGorunumAcik(true)} aria-haspopup="dialog">
+          <span className="gp-satir-tx"><b>Görünüm</b><small>{gorunumOzeti(gor)}</small></span><ChevronRight aria-hidden />
+        </button>
+        <GorunumPaneli acik={gorunumAcik} kapat={() => setGorunumAcik(false)} />
         <div className="field" style={{ marginTop: 14 }}>
           <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Type aria-hidden />Yazı boyutu</span>
           <Segmented big label="Yazı boyutu" value={app.yazi} onChange={app.setYazi} options={[{ v: 'normal', l: 'Normal' }, { v: 'buyuk', l: 'Büyük' }, { v: 'cokbuyuk', l: 'Çok büyük' }]} />
@@ -118,7 +108,7 @@ export function Ayarlar() {
           <span className="lbl">Rasyon (yem sayfası)</span>
           <Segmented label="Rasyon görünümü" value={rasGor} onChange={(v) => void tercihYaz('rasyonGorunum', v)} options={[{ v: 'oto', l: 'Otomatik' }, { v: 'kutu', l: 'Kutular' }, { v: 'tablo', l: 'Tablo' }]} />
         </div>
-        <small className="muted">Tema, yazı boyutu, gebelik çubuğu ve rasyon görünümü size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Seçimleriniz hesabınıza kaydedilir; başka cihazda giriş yapınca da aynı görünür.' : ''}</small>
+        <small className="muted">Yazı boyutu, gebelik çubuğu ve rasyon görünümü size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Bu seçimler hesabınıza kaydedilir; tema ise yalnız bu cihaza.' : ''}</small>
       </Card>
 
       <Card title="Yardım ve rehber" icon={GraduationCap}>

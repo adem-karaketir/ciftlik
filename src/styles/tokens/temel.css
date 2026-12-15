@@ -1,0 +1,16 @@
+/*
+ * Tasarım v2 – üç temada da aynı olan değerler (Sakin Çiftlik, Toprak ve Işık, Net Kontrol).
+ * Bileşenler ve ekranlar yalnız ortak token adlarını kullanır; tema farkı token değeriyle çözülür.
+ */
+:root{
+  /* boşluk ölçeği */
+  --b-1:4px; --b-2:8px; --b-3:12px; --b-4:16px; --b-5:20px; --b-6:24px; --b-8:32px; --b-12:48px;
+  --yan-bosluk:16px;
+  /* dokunma alanı alt sınırları */
+  --dokunma-min:48px; --ana-eylem-min:56px; --hedef-arasi:8px;
+  /* z sırası */
+  --z-ust:30; --z-fab:31; --z-perde:50; --z-panel:51; --z-bildirim:60;
+  /* hareket (temalar eğriyi ve süreyi değiştirir) */
+  --egri:cubic-bezier(.2,.8,.2,1); --sure-kisa:120ms; --sure-orta:250ms;
+}
+@media (prefers-reduced-motion:reduce){:root{--sure-kisa:0ms; --sure-orta:0ms}}

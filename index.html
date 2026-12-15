@@ -12,9 +12,17 @@
     <meta property="og:description" content="Süt, hayvan, yem ve kooperatif kayıtları tek yerde." />
     <meta name="description" content="Agrovia – Akıllı Çiftlik Yönetim Platformu" />
     <script>
-      // Tema ilk çizimden önce uygulanır (açılışta renk sıçraması olmasın). Varsayılan: Klasik Çiftlik; "Sistem" seçilirse cihaz ayarı izlenir.
-      try { var t = JSON.parse(localStorage.getItem('agrovia_skin') || '"vadi"'); if (t === 'panorama') { t = 'vadi'; document.documentElement.setAttribute('data-duzen', 'panorama'); } if (t !== 'sistem') document.documentElement.setAttribute('data-skin', t); }
-      catch (e) { document.documentElement.setAttribute('data-skin', 'vadi'); }
+      // Görünüm ilk çizimden önce uygulanır (açılışta yanlış tema bir an bile görünmesin). Kurallar src/lib/gorunum.ts ile aynı.
+      (function () { var r = document.documentElement, g = null, s;
+        try { g = JSON.parse(localStorage.getItem('agrovia_gorunum') || 'null'); } catch (e) { g = null; }
+        if (!g || ['sakin', 'toprak', 'net', 'klasik'].indexOf(g.gorunum) < 0) {
+          try { s = (JSON.parse(localStorage.getItem('agrovia_tercih') || '{}') || {}).skin || JSON.parse(localStorage.getItem('agrovia_skin') || 'null'); } catch (e) { s = null; }
+          g = !s || s === 'sistem' ? { gorunum: 'sakin', mod: 'sistem' } : s === 'gece' ? { gorunum: 'klasik', mod: 'koyu', renk: 'klasik' } : s === 'gunes' ? { gorunum: 'klasik', mod: 'acik', gunes: true, renk: 'klasik' } : { gorunum: 'klasik', mod: 'acik', renk: s };
+        }
+        var koyu = g.mod === 'koyu' || (g.mod !== 'acik' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+        r.setAttribute('data-gorunum', g.gorunum); r.setAttribute('data-theme', koyu ? 'dark' : 'light'); r.setAttribute('data-gunes', g.gunes ? 'on' : 'off');
+        if (g.gorunum === 'klasik') { r.setAttribute('data-skin', g.gunes ? 'gunes' : koyu ? 'gece' : g.renk === 'panorama' || !g.renk ? 'vadi' : g.renk); if (g.renk === 'panorama') r.setAttribute('data-duzen', 'panorama'); }
+      })();
     </script>
   </head>
   <body>

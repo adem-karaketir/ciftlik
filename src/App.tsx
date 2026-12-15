@@ -33,6 +33,10 @@ const Yonetim = lazy(() => import('./pages/Yonetim'));
 // Kooperatif paneli de yalnız açıldığında yüklenir
 const Kooperatif = lazy(() => import('./pages/Kooperatif'));
 // Soy ağacı yalnız açıldığında yüklenir (Bölüm 23: lazy load)
+const Vitrin = lazy(() => import('./pages/Vitrin'));
+/** Bileşen vitrini yalnız geliştirme ve Vercel önizleme adresinde açılır; canlı adreste yoktur */
+const VITRIN_YOLU = '/vitrin';
+const VITRIN = import.meta.env.DEV || (typeof location !== 'undefined' && location.hostname.endsWith('.vercel.app'));
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
 function Korumali({ children }: { children: ReactNode }) {
@@ -103,6 +107,7 @@ export default function App() {
       <BrowserRouter>
         <SayfaBasligi />
         <Routes>
+          {VITRIN && <Route path={VITRIN_YOLU} element={<Suspense fallback={yukleniyor}><Vitrin /></Suspense>} />}
           <Route path="/giris" element={<GirisSayfasi />} />
           <Route path="/kayit" element={<KayitSayfasi />} />
           <Route path="/kvkk" element={<Aydinlatma />} />

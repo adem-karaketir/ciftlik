@@ -1,0 +1,67 @@
+/*
+ * Sakin Çiftlik (varsayılan görünüm) – ilham: Apple iOS Ayarlar/Sağlık, Linear.
+ * Bej zemin üstünde beyaz, gruplu listeler; çerçeve ve gölge yok; yumuşak köşeler (9 / 14 / 20); Inter.
+ * Açık, koyu ve Güneş modu değerleri bu dosyada. Metin–zemin çiftleri ölçüldü: metin ≥ 4,5:1, çerçeve ve simge ≥ 3:1.
+ */
+:root[data-gorunum="sakin"],[data-onizleme="sakin"]{
+  --zemin:#F2F1EC; --yuzey:#FFFFFF; --yuzey-2:#ECEBE5; --yuzey-3:#E4E3DC;
+  --ayirici:rgba(26,26,23,.12); --cerceve:#86847C; /* belgede #8E8C84; bej zeminde 2,98:1 ölçüldüğü için bir ton koyulaştırıldı */
+  --metin:#1A1A17; --metin-2:#55534C; --metin-3:#6E6C65;
+  --vurgu:#2E6B3A; --vurgu-ustu:#FFFFFF; --vurgu-yumusak:#E4EEE5; --vurgu-yumusak-ustu:#1F4A28;
+  --para:#2E6B3A; --para-yumusak:#E4EEE5; --para-yumusak-ustu:#1F4A28;
+  --uyari:#9A4A06; --uyari-zemin:#FBEBD9; --tehlike:#B42318; --tehlike-zemin:#FCE7E4;
+  --bilgi:#1F5FAD; --bilgi-zemin:#E5EEF8; --notr-nokta:#9AA19C;
+  --murekkep:#2E6B3A; --murekkep-ustu:#FFFFFF;
+  /* Diğer menüsündeki renkli simgeler ve yem kalemleri için toprak tonu */
+  --toprak:#7A5230; --toprak-yumusak:#F1E6D8;
+  --kopya-zemin:#1A1A17; --kopya-metin:#FFFFFF; --kopya-vurgu:#9EE2A8;
+
+  --aile:"Inter Variable","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --aile-kod:var(--aile);
+  --kalin-baslik:700;
+  --boy-rakam-xl:40px; --sy-rakam-xl:46px;
+  --boy-baslik-xl:34px; --sy-baslik-xl:40px;
+  --boy-baslik-1:28px; --sy-baslik-1:34px;
+  --boy-baslik-2:22px; --sy-baslik-2:28px;
+  --boy-baslik-3:20px; --sy-baslik-3:25px;
+  --boy-govde:17px; --sy-govde:24px;
+  --boy-ikincil:15px; --sy-ikincil:20px;
+  --boy-etiket:13px; --sy-etiket:18px;
+  --harf-baslik:-.02em;
+
+  --kose-s:9px; --kose-m:14px; --kose-l:20px; --kose-xl:20px; --kose-dugme:14px; --kose-fab:999px;
+  --satir-min:64px; --kart-dolgu:16px; --liste-aralik:0px;
+  --ayirici-kalinlik:.5px; --kart-cerceve:0px;
+  --golge-yuzen:0 6px 16px rgba(46,107,58,.30);
+  --egri:cubic-bezier(.2,.8,.2,1); --sure-kisa:120ms; --sure-orta:250ms;
+  --simge-cizgi:1.9;
+  color-scheme:light;
+}
+:root[data-gorunum="sakin"][data-theme="dark"],:root[data-theme="dark"] [data-onizleme="sakin"]{
+  --zemin:#121311; --yuzey:#1C1D1A; --yuzey-2:#262723; --yuzey-3:#2E2F2A;
+  --ayirici:rgba(242,241,236,.14); --cerceve:#8E8C84;
+  --metin:#F2F1EC; --metin-2:#B5B3AA; --metin-3:#8E8C84;
+  --vurgu:#6DBA7C; --vurgu-ustu:#0E2A14; --vurgu-yumusak:#1F3324; --vurgu-yumusak-ustu:#B9E0C0;
+  --para:#6DBA7C; --para-yumusak:#1F3324; --para-yumusak-ustu:#B9E0C0;
+  --uyari:#F0A35E; --uyari-zemin:#3A2715; --tehlike:#F2867B; --tehlike-zemin:#3D1C19;
+  --bilgi:#7FB2F0; --bilgi-zemin:#182A40; --notr-nokta:#8E8C84;
+  --murekkep:#6DBA7C; --murekkep-ustu:#0E2A14;
+  --toprak:#D6A97E; --toprak-yumusak:#33281D;
+  --kopya-zemin:#F2F1EC; --kopya-metin:#121311; --kopya-vurgu:#1F6B2D;
+  --golge-yuzen:none;
+  color-scheme:dark;
+}
+/* Güneş modu: ikincil metin ve çizgiler koyulaşır, ayırıcılar en az 1 px, yumuşak zeminler bir ton koyu, en küçük yazı 15 px */
+:root[data-gorunum="sakin"][data-gunes="on"]{
+  --metin:#000000; --metin-2:#2E2D28; --metin-3:#45433D;
+  --ayirici:rgba(26,26,23,.42); --cerceve:#4A4842; --ayirici-kalinlik:1px;
+  --yuzey-2:#E0DFD8; --yuzey-3:#D6D5CD;
+  --vurgu:#1F5229; --vurgu-yumusak:#D2E3D4; --uyari:#7A3A00; --uyari-zemin:#F6DCBD; --tehlike:#9A1B12; --tehlike-zemin:#F7D3CD; --bilgi:#174C8C; --bilgi-zemin:#D6E3F3;
+  --boy-ikincil:16px; --boy-etiket:15px; --sy-etiket:20px;
+}
+:root[data-gorunum="sakin"][data-gunes="on"][data-theme="dark"]{
+  --metin:#FFFFFF; --metin-2:#DEDCD4; --metin-3:#C2C0B7;
+  --ayirici:rgba(242,241,236,.45); --cerceve:#C2C0B7;
+  --yuzey-2:#30312C; --yuzey-3:#3A3B35;
+  --vurgu:#86CF94; --vurgu-yumusak:#29432F; --uyari:#F7B97D; --uyari-zemin:#4A3219; --tehlike:#F8A096; --tehlike-zemin:#4D231F; --bilgi:#9CC5F5; --bilgi-zemin:#203550;
+}

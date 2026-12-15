@@ -2,7 +2,8 @@ import { kopyalariSil } from '../lib/kopya';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
-import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
+import { tercihAl, tercihKullanici, tercihYaz, useTercih, useTercihHazir } from '../lib/tercih';
+import { eskiTemaOkundu } from '../lib/gorunum';
 
 export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
@@ -88,14 +89,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { tercihKullanici(oturum && !oturum.demo && oturum.id ? oturum.id : null); }, [oturum]);
 
-  useEffect(() => {
-    const r = document.documentElement;
-    if (skin === 'sistem') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', skin === 'panorama' ? 'vadi' : skin);
-    if (skin === 'panorama') r.setAttribute('data-duzen', 'panorama'); else r.removeAttribute('data-duzen');
-    r.setAttribute('data-yazi', yazi);
-    const bg = getComputedStyle(document.body).backgroundColor;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg || '#2E6B3A');
-  }, [skin, yazi]);
+  // Tasarım v2: tema öznitelikleri lib/gorunum.ts'de uygulanır. Hesaptaki eski tema tercihi okununca geçiş kuralı bir kez işler.
+  const tercihHazir = useTercihHazir();
+  useEffect(() => { if (tercihHazir && oturum) eskiTemaOkundu(tercihAl('skin')); }, [tercihHazir, oturum, skin]);
+  useEffect(() => { document.documentElement.setAttribute('data-yazi', yazi); }, [yazi]);
 
   const kayit = useCallback((alan: string, eski: string, yeni: string) => setGecmis((g) => [...g, { d: new Date(), alan, eski, yeni }]), []);
   const toast = useCallback((msg: string, undo?: () => void) => {

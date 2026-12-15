@@ -4,6 +4,7 @@ import type { Hayvan } from '../domain/types';
 import { Badge } from './ui';
 
 const IK: Record<Rozet['ikon'], LucideIcon> = { alert: TriangleAlert, pill: Pill, pulse: HeartPulse, check: CircleCheck, dna: Dna, clip: ClipboardCheck, moon: Moon, sprout: Sprout, flame: Flame, dashed: CircleDashed, milk: Milk, baby: Baby, tag: Tag, star: Star, scale: Scale, x: CircleX };
-export function HayvanRozetleri({ a, hepsi }: { a: Hayvan; hepsi?: boolean }) {
-  return <div className="badges">{rozetler(a, hepsi).map((r, i) => <Badge key={i} ton={r.ton} icon={IK[r.ikon]}>{r.metin}</Badge>)}</div>;
+export function HayvanRozetleri({ a, hepsi, tek }: { a: Hayvan; hepsi?: boolean; /** yalnız en önemli rozet (tasarım v2 listesi) */ tek?: boolean }) {
+  const R = rozetler(a, hepsi);
+  return <div className="badges">{(tek ? R.slice(0, 1) : R).map((r, i) => <Badge key={i} ton={r.ton} icon={IK[r.ikon]}>{r.metin}</Badge>)}</div>;
 }

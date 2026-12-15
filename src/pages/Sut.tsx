@@ -12,7 +12,8 @@ import { olcumTankFarki, gunToplami, ilacliMi, kayitlariBirlestir, sagimOlcumler
 import { fiyatTarihte } from '../domain/fiyat';
 import { addDays, cap, diffDays, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
-import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
+import { Anahtar, MetinAlani, SayacSatiri, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
+import { useGorunum } from '../lib/gorunum';
 
 const yaz0 = (n: number | null | undefined) => (n ? yaz(n) : '');
 import { Card, EmptyState, Note, Segmented } from '../components/ui';
@@ -224,6 +225,10 @@ function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: () => voi
   const tankSonra = Math.max(0, veri.tank.litre) + (Number.isFinite(tanka) ? tanka : 0) - (kayit?.sold ?? 0);
   const kapasiteAsar = veri.tank.kapasite > 0 && tankSonra > veri.tank.kapasite + 0.5;
   const [kapOnay, setKapOnay] = useState(false);
+  const sakin = useGorunum().gorunum !== 'klasik';
+  const dunK = veri.sut[isoD(addDays(tarih, -1))];
+  /** Kayıtlı bir sağım boşaltılırsa kayıt silinmez; kullanıcı uyarılır */
+  const bosUyari = (onceki: number | null | undefined, v: string) => (onceki != null && onceki > 0 && v.trim() === '' ? 'Boş bırakılırsa bu sağım kaydedilmez.' : undefined);
 
   const kaydet = async () => {
     const h: Record<string, string> = {};
@@ -260,6 +265,24 @@ function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: () => voi
           <button type="button" className="linkbtn" style={{ display: 'flex', marginTop: 6 }} onClick={olcumNotu.hayvanaGec}>Yine de inek inek gir</button></Note>}
         {veri.inekSut.some((k) => k.tarih === tarihKey && k.litre != null) && <Note ton="warn" icon={Info}>Bu günün hayvan bazlı ölçümleri var. Buradan girilen toplam günün toplamının yerine geçer; ineklerin ölçümleri silinmez.</Note>}
         <Segmented big label="Giriş şekli" value={f.tek ? 'tek' : 'iki'} onChange={(v) => set('tek')(v === 'tek')} options={[{ v: 'iki', l: 'Sabah + akşam' }, { v: 'tek', l: 'Günlük toplam' }]} />
+        {sakin ? <>
+          {/* Tasarım v2 (Bölüm 5.3) – Sakin: gruplu liste içinde satır sayaçları; hesap ve kayıt yukarıdaki tek mantıktan */}
+          <div className="v2-grup-kutu sayaclar">
+            {f.tek
+              ? <SayacSatiri etiket="Günün toplamı" deger={f.toplam} onChange={set('toplam')} hata={hatalar.toplam} otomatikOdak ipucu={dunK ? `Dün: ${L1(dunK.total)} L` : undefined} uyari={bosUyari(kayit?.total, f.toplam)} />
+              : <>
+                <SayacSatiri etiket="Sabah" deger={f.sabah} onChange={set('sabah')} hata={hatalar.sabah} otomatikOdak ipucu={dunK?.sabah != null ? `Dün: ${L1(dunK.sabah)} L` : undefined} uyari={bosUyari(kayit?.sabah, f.sabah)} />
+                <SayacSatiri etiket="Akşam" deger={f.aksam} onChange={set('aksam')} hata={hatalar.aksam} ipucu={dunK?.aksam != null ? `Dün: ${L1(dunK.aksam)} L` : undefined} uyari={bosUyari(kayit?.aksam, f.aksam)} />
+              </>}
+          </div>
+          <div className="lbl-ara">Tanka gitmeyen süt</div>
+          <div className="v2-grup-kutu sayaclar">
+            <SayacSatiri etiket="Buzağılara" deger={f.buzagi} onChange={set('buzagi')} hata={hatalar.buzagi} ipucu={dunK?.calf ? `Dün: ${L1(dunK.calf)} L` : undefined} />
+            <SayacSatiri etiket="Ev / harici" deger={f.harici} onChange={set('harici')} hata={hatalar.harici} />
+            <SayacSatiri etiket="Dökülen" deger={f.dokulen} onChange={set('dokulen')} hata={hatalar.dokulen} />
+            <SayacSatiri etiket="İlaçlı süt" deger={f.ilacli} onChange={set('ilacli')} hata={hatalar.ilacli} ipucu="Tanka katılmaz" />
+          </div>
+        </> : <>
         {f.tek
           ? <SayiAlani etiket="Günün toplam sütü" birim="L" deger={f.toplam} onChange={set('toplam')} hata={hatalar.toplam} otomatikOdak />
           : <div className="grid2">
@@ -273,15 +296,20 @@ function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: () => voi
           <SayiAlani etiket="Dökülen" birim="L" deger={f.dokulen} onChange={set('dokulen')} hata={hatalar.dokulen} yerTutucu="0" />
           <SayiAlani etiket="İlaçlı süt" birim="L" deger={f.ilacli} onChange={set('ilacli')} hata={hatalar.ilacli} yerTutucu="0" ipucu="Tanka katılmaz" />
         </div>
+        </>}
         {bekleyenler.length > 0 && <>
           <Note ton="warn" icon={Syringe}><b>Bekleme süresindeki inekler: </b>{bekleyenler.map((a) => hayvanAdi(a)).join(', ')}. Sütleri tanka katılmamalı.</Note>
           {ayr.ilacli === 0 && <Anahtar etiket="Bu ineklerin sütünü ayrı sağdım, yukarıdaki toplama katmadım" acik={f.onay} onChange={(v) => setF({ ...f, onay: v })} />}
           {hatalar.onay && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.onay}</span>}
         </>}
-        <div className="ozet num" aria-live="polite">
+        {sakin ? <div className="sut-tanka num" aria-live="polite">
+            <span>Tanka giden</span><b className={tanka < 0 ? 'neg' : ''}>{L1(tanka)} L</b>
+            {ayrToplam > 0 && <small>{[`${L1(toplam)} toplam`, ayr.buzagi && `${L1(ayr.buzagi)} buzağı`, ayr.harici && `${L1(ayr.harici)} ev`, ayr.dokulen && `${L1(ayr.dokulen)} dökülen`, ayr.ilacli && `${L1(ayr.ilacli)} ilaçlı`].filter(Boolean).join(' − ')}</small>}
+          </div>
+          : <div className="ozet num" aria-live="polite">
           <div><span>Toplam süt</span><b>{L1(toplam)} L</b></div>
           <div><span>Tanka giden</span><b className={tanka < 0 ? 'neg' : ''}>{L1(tanka)} L</b></div>
-        </div>
+        </div>}
         {tuhaf && <Note ton="warn" icon={CircleAlert}>Bu miktar son 7 günün ortalamasından ({nf(ort)} L) çok farklı. Doğru girdiğinizden emin olun.</Note>}
         <MetinAlani etiket="Not (isteğe bağlı)" deger={f.not} onChange={set('not')} cokSatir />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}

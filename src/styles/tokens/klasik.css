@@ -1,0 +1,32 @@
+/*
+ * Klasik (eski görünüm): bugüne kadarki arayüz aynen çalışır. Eski değişkenler (--primary, --bg …) kendi
+ * tema dosyalarından (app.css, data-skin) gelir; burada yalnız yeni ortak token adları eski değişkenlere bağlanır,
+ * böylece yeni bileşenler Klasik görünümde de doğru renk alır.
+ */
+:root[data-gorunum="klasik"],:root:not([data-gorunum]){
+  --zemin:var(--bg); --yuzey:var(--surface); --yuzey-2:var(--surface-2); --yuzey-3:var(--surface-2);
+  --ayirici:var(--line); --cerceve:var(--line-strong);
+  --metin:var(--text); --metin-2:var(--text-2); --metin-3:var(--text-2);
+  --vurgu:var(--primary); --vurgu-ustu:var(--primary-ink); --vurgu-yumusak:var(--primary-soft); --vurgu-yumusak-ustu:var(--primary);
+  --para:var(--earth); --para-yumusak:var(--earth-soft); --para-yumusak-ustu:var(--earth);
+  --uyari:var(--warn); --uyari-zemin:var(--warn-soft); --tehlike:var(--danger); --tehlike-zemin:var(--danger-soft);
+  --bilgi:var(--info); --bilgi-zemin:var(--info-soft); --notr-nokta:var(--s-other);
+  --murekkep:var(--primary); --murekkep-ustu:var(--primary-ink);
+  --toprak:var(--earth); --toprak-yumusak:var(--earth-soft);
+  --kopya-zemin:#1B1B1B; --kopya-metin:#FFFFFF; --kopya-vurgu:#9EE2A8;
+  --aile:var(--font-body); --aile-kod:var(--font-head); --kalin-baslik:700;
+  --boy-rakam-xl:40px; --sy-rakam-xl:46px; --boy-baslik-xl:24px; --sy-baslik-xl:30px; --boy-baslik-1:32px; --sy-baslik-1:36px;
+  --boy-baslik-2:20px; --sy-baslik-2:26px; --boy-baslik-3:20px; --sy-baslik-3:25px; --boy-govde:17px; --sy-govde:24px;
+  --boy-ikincil:15px; --sy-ikincil:20px; --boy-etiket:13px; --sy-etiket:18px; --harf-baslik:0;
+  --kose-s:10px; --kose-m:12px; --kose-l:16px; --kose-xl:22px; --kose-dugme:var(--r-btn); --kose-fab:999px;
+  --satir-min:64px; --kart-dolgu:16px; --liste-aralik:10px; --ayirici-kalinlik:var(--bw); --kart-cerceve:var(--bw);
+  --golge-yuzen:0 6px 18px rgba(30,70,40,.35); --simge-cizgi:2;
+}
+/* Tema seçicideki "Klasik" önizlemesi (hangi görünümde olunursa olsun eski renkleri gösterir) */
+[data-onizleme="klasik"]{
+  --zemin:#F1F5F0; --yuzey:#FFFFFF; --ayirici:#E1E9DE; --metin:#13223A; --metin-2:#4B5869; --vurgu:#2F8A3E; --vurgu-yumusak:#E3F2E2; --vurgu-yumusak-ustu:#1B5A2A;
+  --kose-s:10px; --kose-m:16px; --aile:"Space Grotesk","Inter Variable",system-ui,sans-serif; --kalin-baslik:700;
+}
+:root[data-theme="dark"] [data-onizleme="klasik"]{
+  --zemin:#13120E; --yuzey:#1D1B16; --ayirici:#37322A; --metin:#F3F0E9; --metin-2:#CBC5B8; --vurgu:#74C083; --vurgu-yumusak:#1D3322; --vurgu-yumusak-ustu:#B9E0C0;
+}

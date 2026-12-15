@@ -1,11 +1,17 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter/index.css';
-import '@fontsource/space-grotesk/600.css';
-import '@fontsource/space-grotesk/700.css';
 import './styles/app.css';
+// Tasarım v2: ortak tokenlar ve görünümler (Klasik'in başlık yazı tipi yalnız o görünümde iner: lib/gorunum.ts)
+import './styles/tokens/temel.css';
+import './styles/tokens/klasik.css';
+import './styles/tokens/sakin.css';
+import './styles/tokens/gecis.css';
+import './styles/v2.css';
+import { uygula } from './lib/gorunum';
 import App from './App';
 
+uygula();
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 
 // Sürüm 4.09: uygulama internet yokken de açılsın (yalnız yayındaki sürümde; geliştirme sunucusunda kaydedilmez)

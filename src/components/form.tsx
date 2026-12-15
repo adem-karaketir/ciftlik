@@ -125,3 +125,30 @@ export function KupeAlani({ etiket = 'Küpe no', deger, onChange, serbest, serbe
     </div>
   );
 }
+
+/**
+ * Satır sayacı (tasarım v2 – Sakin Çiftlik, Bölüm 5.3): gruplu liste içinde solda etiket ve ipucu ("Dün: 191 L"),
+ * sağda 48×48 eksi, ortada büyük rakam, 48×48 artı. Rakam yazılabilir de (sayısal klavye).
+ */
+export function SayacSatiri({ etiket, deger, onChange, birim = 'L', ipucu, hata, uyari, otomatikOdak, adim = 1 }: {
+  etiket: string; deger: string; onChange: (v: string) => void; birim?: string; ipucu?: ReactNode; hata?: string; uyari?: ReactNode; otomatikOdak?: boolean; adim?: number;
+}) {
+  const id = useId();
+  const n = sayi(deger);
+  const degis = (d: number) => { const v = Math.max(0, Math.round(((Number.isNaN(n) ? 0 : n) + d) * 10) / 10); onChange(v ? yaz(v) : ''); };
+  return (
+    <div className={'sayac' + (hata ? ' hatali' : '')}>
+      <div className="sayac-ust">
+        <label htmlFor={id} className="sayac-et"><b>{etiket}</b>{ipucu && <small>{ipucu}</small>}</label>
+        <div className="sayac-kontrol">
+          <button type="button" className="sayac-d" aria-label={`${etiket}: ${adim} ${birim} azalt`} onClick={() => degis(-adim)} disabled={!n}>−</button>
+          <span className="sayac-deger"><input id={id} className="num" inputMode="decimal" autoComplete="off" value={deger} placeholder="0" aria-invalid={!!hata}
+            onChange={(e) => onChange(e.target.value.replace(/[^0-9.,]/g, ''))} data-autofocus={otomatikOdak || undefined} /><span aria-hidden>{birim}</span></span>
+          <button type="button" className="sayac-d" aria-label={`${etiket}: ${adim} ${birim} artır`} onClick={() => degis(adim)}>+</button>
+        </div>
+      </div>
+      {hata && <span className="err" role="alert"><CircleAlert aria-hidden />{hata}</span>}
+      {!hata && uyari && <span className="sayac-uyari">{uyari}</span>}
+    </div>
+  );
+}

@@ -26,7 +26,7 @@ const gunMetni = (vade: Date, T: Date) => {
 };
 const EN_COK = 5;
 
-export function BugunKarti() {
+export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
   const nav = useNavigate();
   const { veri } = useVeri();
   const H = useHatirlatmalar();
@@ -62,7 +62,7 @@ export function BugunKarti() {
       {acil > 0 && <p className="bg-ozet"><CircleAlert aria-hidden />{acil} acil iş var</p>}
       {sirali.length ? (
         <ul className="bg-liste">
-          {sirali.slice(0, EN_COK).map((x) => (
+          {sirali.slice(0, enCok).map((x) => (
             <li key={x.k}>
               <button className={`bg-satir ${x.ton}`} onClick={x.git}>
                 <span className="bg-ik" aria-hidden><x.I /></span>
@@ -73,7 +73,7 @@ export function BugunKarti() {
           ))}
         </ul>
       ) : <p className="bg-bos"><Check aria-hidden />Bugün için bekleyen iş yok.</p>}
-      {sirali.length > EN_COK && <button className="linkbtn" onClick={() => nav('/gorevler')}>+{sirali.length - EN_COK} iş daha</button>}
+      {sirali.length > enCok && enCok >= EN_COK && <button className="linkbtn" onClick={() => nav('/gorevler')}>+{sirali.length - enCok} iş daha</button>}
     </Card>
   );
 }
