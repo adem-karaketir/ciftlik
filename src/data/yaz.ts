@@ -84,6 +84,8 @@ export function hataMesaji(e: PgHata): string {
   return 'Kaydedilemedi: ' + m;
 }
 
+/** Sürüm 4.30: çağrılan veritabanı fonksiyonu yok mu (ilgili SQL dosyası henüz çalıştırılmamış) */
+const fonksiyonYok = (e: PgHata | null) => !!e && (e.code === 'PGRST202' || e.code === '42883');
 const d = (x?: Date) => (x ? isoD(x) : null);
 const bos = (s?: string) => (s && s.trim() ? s.trim() : null);
 
@@ -143,6 +145,12 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       const satirlar = g.olcumler.filter((o) => { const e = onceki.get(o.hayvanId); return e ? e.litre !== o.litre || e.ilacli !== o.ilacli : o.litre != null; })
         .map((o) => ({ farm_id: farm, animal_id: o.hayvanId, tarih: t, sagim: g.sagim, litre: o.litre, ilacli: o.ilacli }));
       return calistir(async () => {
+        // Sürüm 4.30 (rapor 4, H-01): günün toplamı veritabanında hesaplanır; iki telefon aynı anda girse de toplam bozulmaz.
+        // 54. dosya henüz çalıştırılmadıysa eski yoldan (toplamı telefon hesaplar) devam edilir.
+        const rpc = await sb.rpc('inek_sut_kaydet', { p_farm: farm, p_tarih: t, p_sagim: g.sagim,
+          p_olcumler: satirlar.map((x) => ({ animal_id: x.animal_id, litre: x.litre, ilacli: x.ilacli })),
+          p_buzagi: g.buzagi, p_harici: g.harici, p_dokulen: g.dokulen, p_ilacli_onay: g.ilacliOnay, p_not: bos(g.not) });
+        if (!fonksiyonYok(rpc.error)) return rpc;
         if (satirlar.length) {
           const r = await sb.from('cow_milk_records').upsert(satirlar, { onConflict: 'animal_id,tarih,sagim' });
           if (r.error) return r;
@@ -497,6 +505,14 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       }
       const yavruIds: string[] = [];
       const hata = await calistir(async () => {
+        // Sürüm 4.30 (rapor 4, H-03): doğum olayı, yavrular ve annenin durumu tek işlemde; yarıda kesilirse hiçbiri yazılmaz.
+        // 54. dosya henüz çalıştırılmadıysa eski yoldan (adım adım) devam edilir.
+        const rpc = await sb.rpc('dogum_kaydet', { p_farm: farm, p_anne: anne.id, p_tarih: isoD(g.tarih), p_olay: yavruVar || g.sonuc !== 'anne_oldu',
+          p_sonuc: olay.sonuc ?? null, p_notlar: olay.notlar ?? null, p_yavrular: satirlar, p_anne_oldu: g.sonuc === 'anne_oldu', p_anne_neden: g.anneNeden?.trim() || null });
+        if (!fonksiyonYok(rpc.error)) {
+          if (!rpc.error && Array.isArray(rpc.data)) yavruIds.push(...(rpc.data as string[]));
+          return rpc;
+        }
         if (yavruVar || g.sonuc !== 'anne_oldu') {
           const e = await sb.from('breeding_events').insert({ farm_id: farm, animal_id: anne.id, olay: 'dogum', tarih: isoD(g.tarih), sonuc: olay.sonuc ?? null, notlar: olay.notlar ?? null });
           if (e.error) return e;

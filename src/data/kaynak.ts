@@ -257,13 +257,14 @@ export async function supabaseVeri(): Promise<Veri> {
 
   const [hay, olay, ted, sut, tes, fiy, koop, kap, yem, ras, ayar, tank, hrk, ins, asiT, asiK, tuk] = await Promise.all([
     // '*': soy eki (baba_id) çalıştırılmadıysa da sorgu bozulmaz
-    sb.from('animals').select('*').eq('farm_id', farm),
-    sb.from('breeding_events').select('id, animal_id, olay, tarih, sonuc, boga, yontem, notlar, maliyet').eq('farm_id', farm).order('tarih'),
-    sb.from('treatments').select('id, animal_id, ilac, baslangic, bitis, sut_bekleme_bitis, et_bekleme_bitis, notlar, maliyet').eq('farm_id', farm).order('baslangic', { ascending: false }),
+    // Sürüm 4.30 (rapor 4, K-01): 1000 satır sınırına takılmasın diye sayfalı
+    hepsiniAl((a, b) => sb.from('animals').select('*').eq('farm_id', farm).order('id').range(a, b), 20000),
+    hepsiniAl((a, b) => sb.from('breeding_events').select('id, animal_id, olay, tarih, sonuc, boga, yontem, notlar, maliyet').eq('farm_id', farm).order('tarih').order('created_at').order('id').range(a, b)),
+    hepsiniAl((a, b) => sb.from('treatments').select('id, animal_id, ilac, baslangic, bitis, sut_bekleme_bitis, et_bekleme_bitis, notlar, maliyet').eq('farm_id', farm).order('baslangic', { ascending: false }).order('id').range(a, b)),
     sb.from('milk_days').select('tarih, sabah_l, aksam_l, toplam_l, satisa_ayrilan_l, buzagi_l, harici_l, ilacli_l, dokulen_l, tek_giris, ilacli_ayri_onay, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).limit(800),
     // '*': kooperatif eki (koop_uye_id, 34. dosya) çalıştırılmadıysa da sorgu bozulmaz
     hepsiniAl((a, b) => sb.from('milk_deliveries').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b), 3000),
-    sb.from('price_entries').select('urun, fiyat, gecerlilik, aciklama, kaynak, torba_kg').eq('farm_id', farm).order('gecerlilik'),
+    hepsiniAl((a, b) => sb.from('price_entries').select('urun, fiyat, gecerlilik, aciklama, kaynak, torba_kg').eq('farm_id', farm).order('gecerlilik').order('created_at').order('id').range(a, b)),
     // Sınırlı personel cariyi göremez (RLS boş döner); sorgu yine de güvenli
     rol === 'personel' ? Promise.resolve({ data: [], error: null }) : hepsiniAl((a, b) => sb.from('coop_ledger').select('*').eq('farm_id', farm).order('tarih').order('created_at').order('id').range(a, b), 5000),
     rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_month_close').select('ay, durum, kapanis, gerekce, kapatma_zamani').eq('farm_id', farm),
@@ -274,7 +275,7 @@ export async function supabaseVeri(): Promise<Veri> {
     hepsiniAl((a, b) => sb.from('stock_movements').select('*').eq('farm_id', farm).neq('tur', 'tuketim').order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b), 3000),
     hepsiniAl((a, b) => sb.from('cow_milk_records').select('animal_id, tarih, sagim, litre, ilacli').eq('farm_id', farm).gte('tarih', isoD(addDays(T, -120))).order('tarih', { ascending: false }).order('id').range(a, b), 20000),
     // Aşı eki çalıştırılmadıysa bu iki sorgu hata verir; uygulama aşı bölümünü "SQL eki gerekli" diye gösterir
-    sb.from('vaccine_types').select('id, ad, tekrar_gun, hatirlatma_gun, kimlere, notlar, aktif').eq('farm_id', farm).order('ad'),
+    hepsiniAl((a, b) => sb.from('vaccine_types').select('id, ad, tekrar_gun, hatirlatma_gun, kimlere, notlar, aktif').eq('farm_id', farm).order('ad').order('id').range(a, b)),
     hepsiniAl((a, b) => sb.from('vaccinations').select('id, animal_id, vaccine_type_id, asi_adi, tarih, doz, lot, uygulayan, sonraki_tarih, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).order('id').range(a, b), 10000),
     hepsiniAl((a, b) => sb.from('stock_movements').select('id, feed_id, tarih, tur, kg, created_at').eq('farm_id', farm).eq('tur', 'tuketim').gte('tarih', isoD(addDays(T, -35))).order('tarih', { ascending: false }).order('id').range(a, b), 2000),
   ]);
