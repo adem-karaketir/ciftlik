@@ -15,6 +15,7 @@ import { XYChart } from './charts/XYChart';
 import { Donut } from './charts/Donut';
 import { useWidth } from './charts/useWidth';
 import { karlilikHesapla } from '../domain/karlilik';
+import { hayvanAdi } from '../domain/kupeOku';
 import {
   WIDGETLAR, YAS_DILIM, dogumTakvimi, irkDagilimi, laktasyonNoktalari, ozetRakamlar, saglikOzeti, sutSiralamasi, suruBuyuklugu, suruYapisi,
   uremeDagilimi, widgetListesi, woodSekli, yasDagilimi, type UremeDilim, type WidgetId, type WidgetTanim,
@@ -59,11 +60,11 @@ function LaktasyonGrafigi({ noktalar, olcek }: ReturnType<typeof laktasyonNoktal
       {xCiz.map((d) => <text key={d} x={X(d)} y={H - 6} textAnchor="middle" className="ha-eks">{d}</text>)}
       <path d={egri} fill="none" style={{ stroke: 'var(--c-duve)' }} strokeWidth={3} strokeDasharray="6 5" />
       {noktalar.map((n) => (
-        <g key={n.a.id} className="ha-nokta" role="button" tabIndex={0} aria-label={`${n.a.isim || n.a.kupe}: ${n.gun}. gün, ${nf(n.litre, 1)} L${n.dusuk ? ', beklenenin altında' : ''}`}
+        <g key={n.a.id} className="ha-nokta" role="button" tabIndex={0} aria-label={`${hayvanAdi(n.a)}: ${n.gun}. gün, ${nf(n.litre, 1)} L${n.dusuk ? ', beklenenin altında' : ''}`}
           onClick={() => nav('/hayvanlar/' + n.a.id)} onKeyDown={(e) => { if (e.key === 'Enter') nav('/hayvanlar/' + n.a.id); }}>
           <circle cx={X(n.gun)} cy={Y(n.litre)} r={8} style={{ fill: `var(${n.dusuk ? '--warn' : '--info'})` }} />
-          {(n.dusuk || n === enYuksek) && <text x={X(n.gun) + 11} y={Y(n.litre) + 4} className="ha-etk">{n.a.isim || n.a.kupe}</text>}
-          <title>{`${n.a.isim || n.a.kupe}: ${n.gun}. gün, ${nf(n.litre, 1)} L`}</title>
+          {(n.dusuk || n === enYuksek) && <text x={X(n.gun) + 11} y={Y(n.litre) + 4} className="ha-etk">{hayvanAdi(n.a)}</text>}
+          <title>{`${hayvanAdi(n.a)}: ${n.gun}. gün, ${nf(n.litre, 1)} L`}</title>
         </g>
       ))}
     </svg></div>
@@ -118,9 +119,9 @@ export function HayvanAnaliz({ filtrele }: { filtrele: (f: string) => void }) {
         return <>
           <XYChart tamSayi etiket="Doğum takvimi: önümüzdeki 6 ay beklenen doğum sayısı" xEtiketleri={lab} yBicim={(v) => nf(v)} sifirdan yukseklik={160}
             seriler={[{ ad: 'Doğum', renk: '--ok', veri: D.map((x) => x.hayvanlar.length), tip: 'sutun' }]}
-            ipucu={(i) => <><b>{cap(D[i].ay.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }))}</b>{D[i].hayvanlar.length ? D[i].hayvanlar.map((h) => <span key={h.a.id}><br />{h.a.isim || h.a.kupe} – {fmtDs(h.dogum)}</span>) : <><br />Beklenen doğum yok</>}</>} />
+            ipucu={(i) => <><b>{cap(D[i].ay.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }))}</b>{D[i].hayvanlar.length ? D[i].hayvanlar.map((h) => <span key={h.a.id}><br />{hayvanAdi(h.a)} – {fmtDs(h.dogum)}</span>) : <><br />Beklenen doğum yok</>}</>} />
           <ul className="ha-dliste">{D.filter((x) => x.hayvanlar.length).slice(0, 3).map((x) => (
-            <li key={+x.ay}><b>{cap(x.ay.toLocaleDateString('tr-TR', { month: 'long' }))}:</b> {x.hayvanlar.map((h, i) => <span key={h.a.id}>{i ? ', ' : ''}<Link to={'/hayvanlar/' + h.a.id}>{h.a.isim || h.a.kupe}</Link> ({fmtDs(h.dogum)})</span>)}</li>
+            <li key={+x.ay}><b>{cap(x.ay.toLocaleDateString('tr-TR', { month: 'long' }))}:</b> {x.hayvanlar.map((h, i) => <span key={h.a.id}>{i ? ', ' : ''}<Link to={'/hayvanlar/' + h.a.id}>{hayvanAdi(h.a)}</Link> ({fmtDs(h.dogum)})</span>)}</li>
           ))}</ul>
         </>;
       }
@@ -139,7 +140,7 @@ export function HayvanAnaliz({ filtrele }: { filtrele: (f: string) => void }) {
         const L = S.length <= 8 ? S : [...S.slice(0, 5), ...S.slice(-3)];
         const alt = new Set(S.length <= 8 ? [] : S.slice(-3).map((x) => x.a.id));
         return <>
-          <Cubuklar etiket="Süt sıralaması" satirlar={L.map((x) => ({ anahtar: x.a.id, ad: <Link to={'/hayvanlar/' + x.a.id}>{x.a.isim || x.a.kupe}</Link>, deger: x.litre, yazi: nf(x.litre, 1) + ' L', renk: alt.has(x.a.id) ? '--warn' : '--info' }))} />
+          <Cubuklar etiket="Süt sıralaması" satirlar={L.map((x) => ({ anahtar: x.a.id, ad: <Link to={'/hayvanlar/' + x.a.id}>{hayvanAdi(x.a)}</Link>, deger: x.litre, yazi: nf(x.litre, 1) + ' L', renk: alt.has(x.a.id) ? '--warn' : '--info' }))} />
           <small className="muted">Son 7 günün ortalaması (L/gün){S.length > 8 ? ' • en çok veren 5 ve en az veren 3 inek' : ''}</small>
         </>;
       }
@@ -185,7 +186,7 @@ export function HayvanAnaliz({ filtrele }: { filtrele: (f: string) => void }) {
         if (!L.length) return <p className="muted">Son 12 ayda hayvana bağlanan gelir-gider yok.</p>;
         const goster = L.length <= 8 ? L : [...L.slice(0, 5), ...L.slice(-3)];
         return <>
-          <Cubuklar etiket="Hayvan başı kâr" satirlar={goster.map((x) => ({ anahtar: x.a.id, ad: <Link to={'/hayvanlar/' + x.a.id}>{x.a.isim || x.a.kupe}</Link>, deger: x.net, yazi: (x.net < 0 ? '−₺' : '₺') + nf(Math.abs(x.net)), renk: x.net < 0 ? '--danger' : '--ok' }))} />
+          <Cubuklar etiket="Hayvan başı kâr" satirlar={goster.map((x) => ({ anahtar: x.a.id, ad: <Link to={'/hayvanlar/' + x.a.id}>{hayvanAdi(x.a)}</Link>, deger: x.net, yazi: (x.net < 0 ? '−₺' : '₺') + nf(Math.abs(x.net)), renk: x.net < 0 ? '--danger' : '--ok' }))} />
           <small className="muted">Son 12 ay, gelir − gider (süt, yem payı, tedavi, satış…). Ayrıntı: <Link to="/raporlar">Raporlar → Kârlılık</Link></small>
         </>;
       }

@@ -36,7 +36,7 @@ await t('Ekle: iki hayvan sürüye girer, yavrunun annesi bağlanır',async()=>{
   await d.getByRole('button',{name:'2 hayvanı ekle'}).click();await p.getByText('2 hayvan sürüye eklendi').waitFor();await p.waitForTimeout(400);
   await p.getByPlaceholder('Küpe no veya isim ile ara').fill('0099887702');await p.waitForTimeout(300);
   await p.locator('.arow').first().click();await p.waitForTimeout(600);
-  await p.getByText(/0099887701/).first().waitFor();
+  await p.getByText(/99887701/).first().waitFor();
   await p.getByText('İşletmede doğdu').first().waitFor()});
 await t('Aynı liste yeniden yapıştırılınca hepsi kayıtlı görünür',async()=>{await go('/hayvanlar');
   await p.getByRole('button',{name:"e-Devlet'ten yükle"}).click();

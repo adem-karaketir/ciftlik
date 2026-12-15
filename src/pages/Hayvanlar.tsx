@@ -29,6 +29,7 @@ import { GebelikCubuguAyrintili } from '../components/GebelikCubugu';
 import { KarlilikKarti } from '../components/KarlilikKarti';
 import { TartimFormu, TartimKarti } from './Besi';
 import type { Hayvan } from '../domain/types';
+import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Dinlenmede', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
 
@@ -61,7 +62,7 @@ export function Hayvanlar() {
   const L = useMemo(() => {
     const k = q.trim().toLocaleLowerCase('tr-TR');
     return filtre(tum.filter((a) => (arsiv === 'aktif') === (a.yasam === 'Aktif')), f)
-      .filter((a) => !k || (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(k))
+      .filter((a) => !k || (a.kupe + ' ' + kupeKisa(a.kupe) + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(k))
       .sort((a, b) => sira === 'isim' ? (a.isim || '\uffff').localeCompare(b.isim || '\uffff', 'tr') || a.kupe.localeCompare(b.kupe, 'tr')
         : sira === 'yas' ? a.dob.getTime() - b.dob.getTime()
         : sira === 'sut' ? (sutOrt.get(b.id) ?? -1) - (sutOrt.get(a.id) ?? -1) || a.kupe.localeCompare(b.kupe, 'tr')
@@ -88,7 +89,7 @@ export function Hayvanlar() {
           <Link key={a.id} to={'/hayvanlar/' + a.id} className="arow" style={{ textDecoration: 'none', color: 'inherit' }}>
             <img src={a.foto} alt={a.isim + ' fotoğrafı'} loading="lazy" />
             <div style={{ minWidth: 0 }}>
-              <div className="t1"><span className="kupe num">{a.kupe}</span><span className="name">{a.isim}</span></div>
+              <div className="t1"><span className="kupe num">{kupeKisa(a.kupe)}</span><span className="name">{a.isim}</span></div>
               <div className="t2">{kategori(a)} • {a.cins === 'D' ? 'Dişi' : 'Erkek'} • {yasStr(a.dob)} • {a.irk}{sira === 'sut' && sutOrt.has(a.id) ? <> • <b className="num">{nf(sutOrt.get(a.id)!, 1)} L/gün</b></> : null}</div>
               <HayvanRozetleri a={a} />
             </div>
@@ -117,7 +118,7 @@ export function HayvanDetay() {
   const a = bul(id);
   if (!a) return <EmptyState icon={SearchX} title="Hayvan bulunamadı" action={<button className="btn" onClick={() => nav('/hayvanlar')}>Listeye dön</button>} />;
   const anne = anneBul(a, veri.hayvanlar), baba = babaBul(a, veri.hayvanlar);
-  const ebeveyn = (d: SoyDugum) => d.tur === 'hayvan' ? <Link to={'/hayvanlar/' + d.a.id}>{d.a.isim || d.a.kupe} • {d.a.kupe}</Link>
+  const ebeveyn = (d: SoyDugum) => d.tur === 'hayvan' ? <Link to={'/hayvanlar/' + d.a.id}>{d.a.isim ? d.a.isim + ' • ' : ''}{kupeKisa(d.a.kupe)}</Link>
     : d.tur === 'dis' ? <>{d.ad} <span className="muted">({d.kaynak === 'tohumlama' ? 'tohumlama kaydından' : 'işletme dışı'})</span></> : 'Bilinmiyor';
   const yavrular = soyYavrular(a.id, veri.hayvanlar);
   const u = uremeBilgi(a);
@@ -134,7 +135,7 @@ export function HayvanDetay() {
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</h1>
         <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button></div>
       <div className="hd-ust">
-      <div className="hero-photo hd-foto"><BuyutulebilirFoto sigdir src={a.foto} alt={(a.isim || a.kupe) + ' fotoğrafı'} />
+      <div className="hero-photo hd-foto"><BuyutulebilirFoto sigdir src={a.foto} alt={(hayvanAdi(a)) + ' fotoğrafı'} />
         <div className="foto-dugmeler">
           <FotoDugmesi yalnizSimge sinif="btn sm foto-btn foto-simge" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
             sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />
@@ -180,7 +181,7 @@ export function HayvanDetay() {
       </Card>
 
       {yavrular.length > 0 && <Card title="Yavruları">
-        <div className="glist">{yavrular.map((h) => <Link key={h.id} className="grow" to={'/hayvanlar/' + h.id}><span className="g1"><b>{h.kupe}</b><small>{h.isim}</small></span><span className="g2"><small>{kategori(h)} • {yasStr(h.dob)}</small></span><ChevronRight aria-hidden className="chev" /></Link>)}</div>
+        <div className="glist">{yavrular.map((h) => <Link key={h.id} className="grow" to={'/hayvanlar/' + h.id}><span className="g1"><b>{kupeKisa(h.kupe)}</b><small>{h.isim}</small></span><span className="g2"><small>{kategori(h)} • {yasStr(h.dob)}</small></span><ChevronRight aria-hidden className="chev" /></Link>)}</div>
       </Card>}
 
       {(uremeVar || olaylar.length > 0) && <Card title="Üreme geçmişi" icon={History}>
@@ -220,7 +221,7 @@ export function HayvanDetay() {
       {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} />}
       {acik && typeof acik === 'object' && 'buzagiDob' in acik && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}
         kapat={() => setAcik(null)} tamam={(yid) => nav('/hayvanlar/' + yid)} />}
-      {acik === 'geri' && <GeriAl onay={async () => { const e = await y.hayvanGeriAl(a.id); if (e) return e; toast(`${a.isim || a.kupe} tekrar aktif`); setAcik(null); return null; }} kapat={() => setAcik(null)} />}
+      {acik === 'geri' && <GeriAl onay={async () => { const e = await y.hayvanGeriAl(a.id); if (e) return e; toast(`${hayvanAdi(a)} tekrar aktif`); setAcik(null); return null; }} kapat={() => setAcik(null)} />}
     </>
   );
 }

@@ -11,7 +11,7 @@ import { dogumKontrol, dogumOnerisi, ertelemeBitisi, ZORLUK, type DogumSonucu, t
 import { addDays, fmtD, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, KupeAlani, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
-import { kupeHaneHatasi } from '../domain/kupeOku';
+import { kupeHaneHatasi, hayvanAdi } from '../domain/kupeOku';
 import { Note, Segmented } from '../components/ui';
 import { IRKLAR } from './HayvanFormlar';
 import type { Hayvan } from '../domain/types';
@@ -63,7 +63,7 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
     const r = await y.dogumKaydet(a.id, g);
     setK(false);
     if (r.hata) { setHata(r.hata); return; }
-    toast(sonuc === 'anne_oldu' ? `${a.isim || a.kupe} arşive alındı (öldü)${canli ? `; ${canli} yavru kaydedildi` : ''}`
+    toast(sonuc === 'anne_oldu' ? `${hayvanAdi(a)} arşive alındı (öldü)${canli ? `; ${canli} yavru kaydedildi` : ''}`
       : `Doğum kaydedildi${canli ? ` • ${canli} canlı yavru` : ''}${olu ? ` • ${olu} ölü` : ''}`);
     kapat();
     tamam?.(r.yavruIds);
@@ -80,7 +80,7 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
   const SECENEK: [Sonuc, string, typeof Baby][] = [['dogum', 'Doğum yaptı', Baby], ['olu', 'Ölü doğum', CircleX], ['anne_oldu', 'Anne öldü', HeartCrack], ...(gebe ? [['ertele', 'Henüz doğmadı', CalendarClock] as [Sonuc, string, typeof Baby]] : [])];
 
   return (
-    <BottomSheet open title={`${a.isim || a.kupe} • Doğum`} onClose={kapat}>
+    <BottomSheet open title={`${hayvanAdi(a)} • Doğum`} onClose={kapat}>
       <div className="form">
         {gb && <p className="dg-bilgi">
           Beklenen doğum <b>{fmtD(gb.dogum)}</b> • {gb.kalan < 0 ? <b className="ur-kirmizi">{-gb.kalan} gün gecikti</b> : gb.kalan === 0 ? 'bugün' : `${gb.kalan} gün kaldı`}
@@ -102,7 +102,7 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
           {sonuc !== 'anne_oldu' && <div className="field"><span className="lbl">Doğum nasıl geçti?</span>
             <Segmented big label="Doğum zorluğu" value={zorluk} onChange={setZorluk} options={(Object.keys(ZORLUK) as Zorluk[]).map((z) => ({ v: z, l: z === 'kolay' ? 'Kolay' : z === 'guc' ? 'Güç' : 'Müdahale' }))} /></div>}
           {sonuc === 'anne_oldu' && <>
-            <Note ton="warn" icon={HeartCrack}>{a.isim || a.kupe} arşive "Öldü" olarak alınır; geçmiş kayıtları ve soy ağacındaki yeri korunur.</Note>
+            <Note ton="warn" icon={HeartCrack}>{hayvanAdi(a)} arşive "Öldü" olarak alınır; geçmiş kayıtları ve soy ağacındaki yeri korunur.</Note>
             <MetinAlani etiket="Ölüm nedeni" deger={neden} onChange={setNeden} />
             <Anahtar etiket="Yavru kurtarıldı" alt="Kurtarılan yavruları kaydetmek için açın" acik={kurtarildi} onChange={setKurtarildi} />
           </>}

@@ -22,6 +22,7 @@ import { Badge, Card, Note, Segmented } from './ui';
 import { XYChart } from './charts/XYChart';
 import { BottomSheet } from './BottomSheet';
 import { Anahtar, MetinAlani } from './form';
+import { hayvanAdi } from '../domain/kupeOku';
 
 export function KooperatifimKart() {
   const { veri } = useVeri();
@@ -259,7 +260,7 @@ export function KoopAyriSutKart() {
   return (
     <Card title="Ayrı tutulan süt" icon={Pill}>
       <div className="form">
-        {ilacli.length > 0 && <p style={{ margin: 0 }}>Bugün <b>{ilacli.length} ineğiniz</b> ilaç beklemesinde ({ilacli.slice(0, 4).map((a) => a.isim || a.kupe).join(', ')}{ilacli.length > 4 ? '…' : ''}). Bu ineklerin sütü kooperatife verilmemeli.</p>}
+        {ilacli.length > 0 && <p style={{ margin: 0 }}>Bugün <b>{ilacli.length} ineğiniz</b> ilaç beklemesinde ({ilacli.slice(0, 4).map((a) => hayvanAdi(a)).join(', ')}{ilacli.length > 4 ? '…' : ''}). Bu ineklerin sütü kooperatife verilmemeli.</p>}
         {bildirildi
           ? <><Note icon={Check}>Kooperatife bugün "ayrı tutulan süt var" bilgisi gönderildi. Toplayıcı o sütü almayacak.</Note>
             <button className="btn ghost block" disabled={bekle} onClick={() => gonder(false)}>Bildirimi geri al</button></>

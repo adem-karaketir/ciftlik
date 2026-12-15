@@ -10,6 +10,7 @@ import { MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
 import type { GelirGider } from '../domain/types';
+import { kupeKisa } from '../domain/kupeOku';
 
 const renk = (v: number) => (v > 0 ? 'var(--ok)' : v < 0 ? 'var(--danger)' : 'var(--text-2)');
 type Donem = 'buay' | 'gecenay' | 'buyil' | 'gecenyil';
@@ -101,7 +102,7 @@ function GGSatiri({ s, ac }: { s: GGSatir; ac: () => void }) {
   const h = s.hayvanId ? veri.hayvanlar.find((a) => a.id === s.hayvanId) : undefined;
   const icerik = <>
     <span className="g1"><b className="num">{fmtDs(s.d)}</b><small>{s.tur === 'gelir' ? 'Gelir' : 'Gider'}</small></span>
-    <span className="g2"><b>{s.kategori}</b><small>{[s.ac, h && !s.ac.includes(h.kupe) ? `${h.kupe}${h.isim ? ' ' + h.isim : ''}` : '', s.tedarikci].filter(Boolean).join(' • ')}</small>
+    <span className="g2"><b>{s.kategori}</b><small>{[s.ac, h && !s.ac.includes(h.kupe) ? `${kupeKisa(h.kupe)}${h.isim ? ' ' + h.isim : ''}` : '', s.tedarikci].filter(Boolean).join(' • ')}</small>
       {s.otomatik && <small className="gg-oto"><Zap aria-hidden />Otomatik: {KAYNAK_AD[s.kaynak]}</small>}</span>
     <span className="g3 num" style={{ color: s.tur === 'gelir' ? 'var(--ok)' : 'var(--danger)' }}>{s.tur === 'gelir' ? '+' : '−'}{tl(s.tutar, 2)}</span>
   </>;
@@ -170,7 +171,7 @@ function GGFormu({ g, tum, kapat }: { g?: GelirGider; tum: GGSatir[]; kapat: () 
         <div className="field"><label htmlFor="gg-hay">İlgili hayvan (isteğe bağlı)</label>
           <select id="gg-hay" className="inp" value={hayvan} onChange={(e) => setHayvan(e.target.value)}>
             <option value="">Hayvana bağlı değil</option>
-            {hayvanlar.map((a) => <option key={a.id} value={a.id}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}{a.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
+            {hayvanlar.map((a) => <option key={a.id} value={a.id}>{kupeKisa(a.kupe)}{a.isim ? ' • ' + a.isim : ''}{a.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
           </select>
           <span className="hint">Hayvana bağlanan gider, hayvanın kârlılık hesabına girer.</span>
         </div>

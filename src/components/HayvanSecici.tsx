@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { kategori } from '../domain/hayvan';
 import type { Hayvan, Kategori } from '../domain/types';
+import { kupeKisa } from '../domain/kupeOku';
 
 export interface SeciciHizli { ad: string; ids: string[] }
 
@@ -20,7 +21,7 @@ export function HayvanSecici({ hayvanlar, secili, onChange, ek, hizli = [], etik
   const [kat, setKat] = useState<Kategori | 'Tümü'>('Tümü');
   const kats = useMemo(() => ['Tümü', ...(['İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'] as Kategori[]).filter((k) => hayvanlar.some((a) => kategori(a) === k))] as (Kategori | 'Tümü')[], [hayvanlar]);
   const q = ara.trim().toLocaleLowerCase('tr-TR');
-  const gorunen = hayvanlar.filter((a) => (kat === 'Tümü' || kategori(a) === kat) && (!q || a.kupe.toLocaleLowerCase('tr-TR').includes(q) || a.isim.toLocaleLowerCase('tr-TR').includes(q)));
+  const gorunen = hayvanlar.filter((a) => (kat === 'Tümü' || kategori(a) === kat) && (!q || (a.kupe + ' ' + kupeKisa(a.kupe)).toLocaleLowerCase('tr-TR').includes(q) || a.isim.toLocaleLowerCase('tr-TR').includes(q)));
   const S = new Set(secili);
   const hepsiSecili = gorunen.length > 0 && gorunen.every((a) => S.has(a.id));
   const degistir = (id: string) => onChange(S.has(id) ? secili.filter((x) => x !== id) : [...secili, id]);
@@ -44,7 +45,7 @@ export function HayvanSecici({ hayvanlar, secili, onChange, ek, hizli = [], etik
             <label className="hsec-satir">
               <input type="checkbox" checked={S.has(a.id)} onChange={() => degistir(a.id)} />
               <img src={a.foto} alt="" />
-              <span className="hsec-ad"><b className="num">{a.kupe}</b><small>{a.isim || '—'} • {kategori(a)}</small></span>
+              <span className="hsec-ad"><b className="num">{kupeKisa(a.kupe)}</b><small>{a.isim || '—'} • {kategori(a)}</small></span>
               {ek && <span className="hsec-ek">{ek(a)}</span>}
             </label>
           </li>

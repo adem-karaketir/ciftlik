@@ -10,6 +10,7 @@ import { sagmallar } from '../domain/inekSut';
 import { today } from '../lib/format';
 import { BottomSheet } from './BottomSheet';
 import { Note } from './ui';
+import { kupeKisa } from '../domain/kupeOku';
 
 export function SagimSirasiFormu({ kapat }: { kapat: () => void }) {
   const { veri, yaz: y } = useVeri();
@@ -39,7 +40,7 @@ export function SagimSirasiFormu({ kapat }: { kapat: () => void }) {
               <input className="inp num ssira-no" inputMode="numeric" aria-label={`${a.kupe} sıra numarası`} value={i + 1}
                 onChange={(e) => { const n = parseInt(e.target.value, 10); if (n >= 1 && n <= L.length) tasi(i, n - 1); }} onFocus={(e) => e.target.select()} />
               <img src={a.foto} alt="" />
-              <span className="ssira-ad"><b className="num">{a.kupe}</b><small>{a.isim || '—'}</small></span>
+              <span className="ssira-ad"><b className="num">{kupeKisa(a.kupe)}</b><small>{a.isim || '—'}</small></span>
               <span className="ssira-dug">
                 <button type="button" aria-label={`${a.kupe}: en üste`} disabled={i === 0} onClick={() => tasi(i, 0)}><ArrowUpToLine aria-hidden /></button>
                 <button type="button" aria-label={`${a.kupe}: yukarı`} disabled={i === 0} onClick={() => tasi(i, i - 1)}><ChevronUp aria-hidden /></button>

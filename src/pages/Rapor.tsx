@@ -18,6 +18,7 @@ import { Card, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import { XYChart } from '../components/charts/XYChart';
 import type { Hayvan, KoopTur } from '../domain/types';
+import { hayvanAdi } from '../domain/kupeOku';
 
 type Tur = 'sut' | 'inek' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
@@ -123,12 +124,12 @@ function InekRaporu({ A, ad }: { A: Aralik; ad: string }) {
   return (
     <Card title="Hayvan başı süt" icon={Milk} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Ölçülen inek', String(r.inek)], ['Toplam ölçülen', `${L1(r.toplam)} L`], ['En çok veren', ad_(r.satirlar[0].hayvanId)], ['Sürü günlük ort.', `${L1(Math.round((r.satirlar.reduce((t, s) => t + s.ort, 0)) * 10) / 10)} L`]]} />
-      <XYChart etiket="En çok süt veren 10 inek (günlük ortalama)" xEtiketleri={ilk10.map((s) => H.get(s.hayvanId)?.isim || H.get(s.hayvanId)?.kupe.slice(-4) || '?')} yBicim={(v) => nf(v) + ' L'} yukseklik={200} sifirdan
+      <XYChart etiket="En çok süt veren 10 inek (günlük ortalama)" xEtiketleri={ilk10.map((s) => { const h = H.get(s.hayvanId); return h ? h.isim || h.kupe.slice(-4) : '?'; })} yBicim={(v) => nf(v) + ' L'} yukseklik={200} sifirdan
         seriler={[{ ad: 'Günlük ortalama', renk: '--s-total', tip: 'sutun', veri: ilk10.map((s) => s.ort) }]}
         ipucu={(i) => <><b>{ad_(ilk10[i].hayvanId)}</b><br />Günlük ort. {L1(ilk10[i].ort)} L • {ilk10[i].gun} gün</>} />
       <div className="rp-tablo"><table className="sut-gecmis num">
         <thead><tr><th>İnek</th><th>Gün</th><th>Toplam</th><th>Ort./gün</th><th>Değişim</th></tr></thead>
-        <tbody>{r.satirlar.map((s) => <tr key={s.hayvanId}><td style={{ textAlign: 'left' }}><Link to={`/hayvanlar/${s.hayvanId}`}>{H.get(s.hayvanId)?.isim || H.get(s.hayvanId)?.kupe || 'Silinmiş hayvan'}</Link>{H.get(s.hayvanId)?.isim && <small className="muted" style={{ display: 'block' }}>{H.get(s.hayvanId)!.kupe}</small>}</td><td>{s.gun}</td><td>{L1(s.toplam)}</td><td><b>{L1(s.ort)}</b></td>
+        <tbody>{r.satirlar.map((s) => <tr key={s.hayvanId}><td style={{ textAlign: 'left' }}><Link to={`/hayvanlar/${s.hayvanId}`}>{H.get(s.hayvanId) ? hayvanAdi(H.get(s.hayvanId)!) : 'Silinmiş hayvan'}</Link>{H.get(s.hayvanId)?.isim && <small className="muted" style={{ display: 'block' }}>{H.get(s.hayvanId)!.kupe}</small>}</td><td>{s.gun}</td><td>{L1(s.toplam)}</td><td><b>{L1(s.ort)}</b></td>
           <td className={s.degisim == null ? 'muted' : s.degisim < -10 ? 'neg' : s.degisim > 0 ? 'pos' : ''}>{s.degisim == null ? '—' : `${s.degisim > 0 ? '+' : s.degisim < 0 ? '−' : ''}%${nf(Math.abs(s.degisim), 1)}`}</td></tr>)}</tbody>
       </table></div>
       <small className="muted">Değişim: aynı uzunluktaki bir önceki döneme göre günlük ortalama. %10'dan fazla düşüş kırmızıyla gösterilir; kızgınlık, hastalık veya kuruya ayırma dönemi olabilir.</small>

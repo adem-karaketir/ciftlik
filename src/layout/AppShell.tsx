@@ -22,6 +22,7 @@ import { DemoKoopFiyatEsitle } from '../data/fiyatKilidi';
 import { useBaglanti, type BaglantiDurumu } from '../lib/baglanti';
 import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
 import { fmtDs, isoD } from '../lib/format';
+import { kupeKisa } from '../domain/kupeOku';
 
 const SEKMELER = [
   { to: '/', ad: 'Ana Panel', I: House },
@@ -81,7 +82,7 @@ export function AppShell() {
   const kurulumGerekli = veri.kaynak === 'supabase' && veri.isletme.rol === 'sahip' && !veri.isletme.kurulumTamam && !ertelendi;
   const aday = secim ? veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && a.cins === 'D' && ['İnek', 'Düve'].includes(kategori(a)))
     .sort((x, z) => Number(secim === 'dogum' && z.ureme?.d === 'gebe') - Number(secim === 'dogum' && x.ureme?.d === 'gebe') || x.kupe.localeCompare(z.kupe, 'tr')) : veri.hayvanlar;
-  const sonuc = aday.filter((a) => (a.kupe + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, secim ? 200 : 30);
+  const sonuc = aday.filter((a) => (a.kupe + ' ' + kupeKisa(a.kupe) + ' ' + a.isim).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'))).slice(0, secim ? 200 : 30);
   const uremeIcin = (s: 'tohumlama' | 'dogum') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
 
   if (kurulumGerekli) return <Navigate to="/kurulum" replace />;
@@ -126,7 +127,7 @@ export function AppShell() {
         <div className="picker">
           {sonuc.map((a) => (
             <button key={a.id} className="pick" onClick={() => { setAra(false); nav('/hayvanlar/' + a.id + (secim ? '?islem=' + secim : '')); }}>
-              <img src={a.foto} alt="" /><div style={{ minWidth: 0 }}><b className="num">{a.kupe}</b> • {a.isim}<div className="muted">{kategori(a)} • {a.yasam}</div></div><span />
+              <img src={a.foto} alt="" /><div style={{ minWidth: 0 }}><b className="num">{kupeKisa(a.kupe)}</b> • {a.isim}<div className="muted">{kategori(a)} • {a.yasam}</div></div><span />
             </button>
           ))}
           {!sonuc.length && <div className="empty"><b>Sonuç yok</b></div>}

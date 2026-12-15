@@ -51,3 +51,14 @@ describe('TR küpesi: il kodu + küpedeki numara (3.81)', () => {
     expect(kupeGoster('TR500000773273')).toBe('TR50 0000773273');
   });
 });
+
+describe('kupeKisa (Sürüm 4.20)', () => {
+  it('il kodundan sonraki baştaki sıfırları atar, TR olmayanı değiştirmez', async () => {
+    const { kupeKisa, hayvanAdi } = await import('./kupeOku');
+    expect(kupeKisa('TR500000503112')).toBe('TR50 503112');
+    expect(kupeKisa('TR510001068955')).toBe('TR51 1068955');
+    expect(kupeKisa('GEÇİCİ-1')).toBe('GEÇİCİ-1');
+    expect(hayvanAdi({ isim: 'Sarıkız', kupe: 'TR500000503112' })).toBe('Sarıkız');
+    expect(hayvanAdi({ isim: '', kupe: 'TR500000503112' })).toBe('TR50 503112');
+  });
+});

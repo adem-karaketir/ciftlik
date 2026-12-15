@@ -19,6 +19,7 @@ import { Badge, Card, EmptyState, Note } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import { TedaviFormu } from './HayvanFormlar';
 import type { Hayvan } from '../domain/types';
+import { kupeKisa } from '../domain/kupeOku';
 
 const TON: Record<AsiDurum, 'danger' | 'warn' | 'neutral' | 'ok'> = { gecikti: 'danger', yaklasiyor: 'warn', yok: 'neutral', tamam: 'ok' };
 const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
@@ -161,7 +162,7 @@ function TekHayvanSec({ hayvanlar, sec }: { hayvanlar: Hayvan[]; sec: (a: Hayvan
     <div className="form">
       <input className="inp" type="search" placeholder="Küpe no veya isim" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Hayvan ara" data-autofocus />
       <div className="glist">{L.slice(0, 60).map((a) => (
-        <button key={a.id} className="grow" onClick={() => sec(a)}><span className="g1"><b>{a.kupe}</b><small>{a.isim || '—'}</small></span><span className="g2"><small>{kategori(a)}</small></span><ChevronRight aria-hidden className="chev" /></button>
+        <button key={a.id} className="grow" onClick={() => sec(a)}><span className="g1"><b>{kupeKisa(a.kupe)}</b><small>{a.isim || '—'}</small></span><span className="g2"><small>{kategori(a)}</small></span><ChevronRight aria-hidden className="chev" /></button>
       ))}</div>
     </div>
   );

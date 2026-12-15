@@ -20,6 +20,7 @@ import { HayvanSecici } from '../components/HayvanSecici';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import type { Hayvan } from '../domain/types';
+import { hayvanAdi } from '../domain/kupeOku';
 
 const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
 type Sekme = 'bugun' | 'gebe' | 'bos' | 'buzagi';
@@ -47,7 +48,7 @@ export function Ureme() {
     setIsleniyor(a.id + olay + (sonuc ?? ''));
     const e = await y.uremeEkle(a.id, { olay, tarih: T, sonuc });
     setIsleniyor(null);
-    toast(e ?? (olay === 'kuruya_cikarma' ? `${a.isim || a.kupe} kuruya çıkarıldı` : sonuc === 'gebe' ? `${a.isim || a.kupe}: gebe kaydedildi` : `${a.isim || a.kupe}: gebe değil – ${S.dongu} gün sonra kızgınlık beklenir`));
+    toast(e ?? (olay === 'kuruya_cikarma' ? `${hayvanAdi(a)} kuruya çıkarıldı` : sonuc === 'gebe' ? `${hayvanAdi(a)}: gebe kaydedildi` : `${hayvanAdi(a)}: gebe değil – ${S.dongu} gün sonra kızgınlık beklenir`));
   };
   const satir = (a: Hayvan, g1: ReactNode, sag?: ReactNode) => (
     <div key={a.id} className="ur-satir">

@@ -15,6 +15,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { FotoDugmesi } from './HayvanFormlar';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
+import { kupeKisa } from '../domain/kupeOku';
 
 /** Görevler (iş atama) – Bölüm 14, Sürüm 3.15 */
 const ONERI = ['Buzağıları besle', 'Ahırı temizle', 'Yem karıştır', 'Su teknelerini kontrol et', 'Sağım makinesini yıka', 'Altlık değiştir', 'Veterineri ara', 'Yem siparişi ver'];
@@ -95,7 +96,7 @@ export function GorevSatiri({ g, ac, kisa }: { g: Gorev; ac: (g: Gorev) => void;
           {g.durum === 'iptal' && <span>İptal edildi</span>}
           {g.yapildiFoto && g.durum === 'yapildi' && <span><Camera aria-hidden />Fotoğraf</span>}
           {!kisa && g.tekrar !== 'yok' && <span><Repeat aria-hidden />{TEKRAR_AD[g.tekrar]}</span>}
-          {h && <span><Tag aria-hidden />{h.kupe}</span>}
+          {h && <span><Tag aria-hidden />{kupeKisa(h.kupe)}</span>}
         </span>
       </button>
     </li>
@@ -188,7 +189,7 @@ function GorevDetay({ g, kapat, duzenle }: { g: Gorev; kapat: () => void; duzenl
           {g.sonTarih && <div><span>Son tarih</span><b className={gecikti(g) ? 'neg' : ''}>{gun(g.sonTarih)}{gecikti(g) && ` (${vadeMetni(g)})`}</b></div>}
           <div><span>Öncelik</span><b>{g.oncelik === 'acil' ? 'Acil' : 'Normal'}</b></div>
           {g.tekrar !== 'yok' && <div><span>Tekrar</span><b>{TEKRAR_AD[g.tekrar]}</b></div>}
-          {h && <div><span>Hayvan</span><b><Link to={'/hayvanlar/' + h.id}>{h.kupe}{h.isim && ` – ${h.isim}`}</Link></b></div>}
+          {h && <div><span>Hayvan</span><b><Link to={'/hayvanlar/' + h.id}>{kupeKisa(h.kupe)}{h.isim && ` – ${h.isim}`}</Link></b></div>}
           {g.olusturan && <div><span>Veren</span><b>{ad(g.olusturan)}</b></div>}
           {g.durum === 'yapildi' && <div><span>Yapan</span><b>{ad(g.yapan)} • {g.yapildiZaman?.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</b></div>}
           {g.yapildiNot && <div><span>Not</span><b>{g.yapildiNot}</b></div>}
@@ -282,7 +283,7 @@ export function GorevFormu({ g, kapat, hayvanId, on }: { g?: Gorev; kapat: () =>
         <Alan etiket="Hayvan (isteğe bağlı)" id="g-hayvan">
           <select id="g-hayvan" className="inp" value={hayvan} onChange={(e) => setHayvan(e.target.value)}>
             <option value="">Belirli bir hayvan değil</option>
-            {hayvanlar.map((a) => <option key={a.id} value={a.id}>{a.kupe}{a.isim ? ` – ${a.isim}` : ''}</option>)}
+            {hayvanlar.map((a) => <option key={a.id} value={a.id}>{kupeKisa(a.kupe)}{a.isim ? ` – ${a.isim}` : ''}</option>)}
           </select>
         </Alan>
         <TarihAlani etiket="Başlangıç" deger={baslangic} onChange={setBaslangic} max={addDays(today(), 365)} />

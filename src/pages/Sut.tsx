@@ -20,6 +20,7 @@ import type { Teslimat } from '../domain/types';
 import { KoopAyriSutKart, KoopGelenSutKart } from '../components/Kooperatifim';
 import { KoopKaliteKart } from '../components/KoopKaliteKart';
 import { useKoopUyelik } from '../data/koopCiftci';
+import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 
 /** Litre: tamsa ondalıksız, değilse 1 ondalık (242,5 L) */
 const L1 = (n: number) => nf(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 : 1);
@@ -99,7 +100,7 @@ export function Sut() {
       {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. <button className="linkbtn" onClick={() => setSutTarih(T)}>Şimdi gir</button></Note>}
       {bekleyenler.length > 0 && (
         <Note ton="warn" icon={Syringe}>
-          <b>İlaç bekleme süresinde: </b>{bekleyenler.map((a) => `${a.isim || a.kupe} (${beklemeKalanYazi(a.bekleme!.sut, T)})`).join(', ')}. Bu ineklerin sütü tanka katılmaz; süt girerken "İlaçlı süt" alanına yazın.
+          <b>İlaç bekleme süresinde: </b>{bekleyenler.map((a) => `${hayvanAdi(a)} (${beklemeKalanYazi(a.bekleme!.sut, T)})`).join(', ')}. Bu ineklerin sütü tanka katılmaz; süt girerken "İlaçlı süt" alanına yazın.
         </Note>
       )}
 
@@ -257,7 +258,7 @@ function SutFormu({ tarih0, kapat }: { tarih0: Date; kapat: () => void }) {
           <SayiAlani etiket="İlaçlı süt" birim="L" deger={f.ilacli} onChange={set('ilacli')} hata={hatalar.ilacli} yerTutucu="0" ipucu="Tanka katılmaz" />
         </div>
         {bekleyenler.length > 0 && <>
-          <Note ton="warn" icon={Syringe}><b>Bekleme süresindeki inekler: </b>{bekleyenler.map((a) => a.isim || a.kupe).join(', ')}. Sütleri tanka katılmamalı.</Note>
+          <Note ton="warn" icon={Syringe}><b>Bekleme süresindeki inekler: </b>{bekleyenler.map((a) => hayvanAdi(a)).join(', ')}. Sütleri tanka katılmamalı.</Note>
           {ayr.ilacli === 0 && <Anahtar etiket="Bu ineklerin sütünü ayrı sağdım, yukarıdaki toplama katmadım" acik={f.onay} onChange={(v) => setF({ ...f, onay: v })} />}
           {hatalar.onay && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.onay}</span>}
         </>}
@@ -352,7 +353,7 @@ function HayvanSutFormu({ tarih0, kapat, topluyaGec, siraAc }: { tarih0: Date; k
               return (
                 <li key={a.id} className={`isut-satir${ilac ? ' ilacli' : ''}${hatalar[a.id] ? ' hatali' : ''}`}>
                   <img src={a.foto} alt="" className="isut-foto" />
-                  <label htmlFor={id} className="isut-ad"><b className="num">{a.kupe}</b><small>{a.isim || '—'}{ilac ? ' • İlaçlı, tanka katılmaz' : ''}</small>{hatalar[a.id] && <small className="err" role="alert">{hatalar[a.id]}</small>}</label>
+                  <label htmlFor={id} className="isut-ad"><b className="num">{kupeKisa(a.kupe)}</b><small>{a.isim || '—'}{ilac ? ' • İlaçlı, tanka katılmaz' : ''}</small>{hatalar[a.id] && <small className="err" role="alert">{hatalar[a.id]}</small>}</label>
                   <div className="inp-birim isut-inp">
                     <input id={id} ref={(el) => { alanlar.current[i] = el; }} className={`inp num ${hatalar[a.id] ? 'invalid' : ''}`} inputMode="decimal" enterKeyHint={i === inekler.length - 1 ? 'done' : 'next'} autoComplete="off"
                       value={deg[a.id] ?? ''} placeholder={dun.has(a.id) ? nf(dun.get(a.id)!, 1) : '—'} aria-label={`${a.kupe} ${a.isim} ${sagim === 'sabah' ? 'sabah' : 'akşam'} sütü, litre${dun.has(a.id) ? `, dün ${nf(dun.get(a.id)!, 1)}` : ''}`}
@@ -373,7 +374,7 @@ function HayvanSutFormu({ tarih0, kapat, topluyaGec, siraAc }: { tarih0: Date; k
           <div><span>Tanka eklenecek</span><b>{L1(oz.tanka)} L</b></div>
         </div>
         {ilacliInekler.length > 0 && <>
-          <Note ton="warn" icon={Syringe}><b>Bekleme süresindeki inekler: </b>{ilacliInekler.map((a) => a.isim || a.kupe).join(', ')}. Ölçülen sütleri otomatik olarak "ilaçlı süt" sayılır, tanka katılmaz.</Note>
+          <Note ton="warn" icon={Syringe}><b>Bekleme süresindeki inekler: </b>{ilacliInekler.map((a) => hayvanAdi(a)).join(', ')}. Ölçülen sütleri otomatik olarak "ilaçlı süt" sayılır, tanka katılmaz.</Note>
           <Anahtar etiket="Bu ineklerin sütünü ayrı tuttum" acik={ayr.onay} onChange={(v) => setAyr({ ...ayr, onay: v })} />
           {hatalar.onay && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.onay}</span>}
         </>}

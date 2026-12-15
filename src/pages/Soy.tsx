@@ -13,6 +13,7 @@ import { fmtD, yasStr } from '../lib/format';
 import { Card, EmptyState, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import type { Hayvan } from '../domain/types';
+import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 
 const SIMGE: Record<SoyDurum, LucideIcon> = { aktif: CircleCheck, oldu: CircleX, kesildi: Beef, satildi: Tag, dis: CircleHelp };
 const ROL2 = ['Anneanne', 'Dede', 'Babaanne', 'Dede'];
@@ -130,7 +131,7 @@ function TumIsletme({ H, merkezAl }: { H: Hayvan[]; merkezAl: (id: string) => vo
         return (
           <section key={a.a.id} className="card soy-aile">
             <button className="soy-aile-bas" aria-expanded={acik} onClick={() => ac(a.a.id)}>
-              <span><b>{a.a.isim || a.a.kupe} ailesi</b><small>{a.boy} hayvan • {a.aktif} aktif • {a.kusak} kuşak</small></span>
+              <span><b>{hayvanAdi(a.a)} ailesi</b><small>{a.boy} hayvan • {a.aktif} aktif • {a.kusak} kuşak</small></span>
               <span className="soy-ok" aria-hidden>{acik ? '−' : '+'}</span>
             </button>
             {acik && <ul className="soy-dal kok"><AileDugumu s={a} H={H} merkezAl={merkezAl} /></ul>}
@@ -159,14 +160,14 @@ function Satir({ a, H, merkezAl }: { a: Hayvan; H: Hayvan[]; merkezAl: (id: stri
   const durum = soyDurum({ tur: 'hayvan', a });
   const I = SIMGE[durum];
   const b = babaBul(a, H);
-  const babaYazi = b.tur === 'hayvan' ? (b.a.isim || b.a.kupe) : b.tur === 'dis' ? b.ad : null;
+  const babaYazi = b.tur === 'hayvan' ? (hayvanAdi(b.a)) : b.tur === 'dis' ? b.ad : null;
   const babalik = a.cins === 'E' ? yavrular(a.id, H).length : 0;
   return (
     <div className={`soy-satir2 sd-${durum}`}>
       <button className="soy-ac2" onClick={() => nav('/hayvanlar/' + a.id)} aria-label={`${etiket(a)} – ${SOY_DURUM[durum]}. Hayvanın sayfasını aç`}>
         <span className="soy-sfoto"><img src={a.foto} alt="" loading="lazy" /><span className="soy-durum"><I aria-hidden /></span></span>
         <span className="soy-sbilgi">
-          <b>{a.isim || a.kupe} <small className="num">{a.kupe}</small></b>
+          <b>{hayvanAdi(a)} {a.isim && <small className="num">{kupeKisa(a.kupe)}</small>}</b>
           <small>{a.yasam === 'Aktif' ? `${kategori(a)} • ${yasStr(a.dob)}` : `${a.yasam} • ${fmtD(a.dob)} doğumlu`}{babaYazi ? ` • Baba: ${babaYazi}` : ''}{babalik ? ` • ${babalik} yavrunun babası` : ''}</small>
         </span>
       </button>
@@ -223,8 +224,8 @@ function Kart({ d, merkez, kucuk, merkezAl }: { d: SoyDugum; merkez?: boolean; k
         onContextMenu={(e) => { if (!merkez) e.preventDefault(); }}
         onClick={() => { if (uzun.current.oldu) { uzun.current.oldu = false; return; } nav('/hayvanlar/' + a.id); }}>
         <img className="soy-foto" src={a.foto} alt="" loading="lazy" draggable={false} />
-        <b className="soy-ad">{a.isim || a.kupe}</b>
-        <small className="soy-kupe num">{a.kupe}</small>
+        <b className="soy-ad">{hayvanAdi(a)}</b>
+        {a.isim && <small className="soy-kupe num">{kupeKisa(a.kupe)}</small>}
       </button>
       <span className={`soy-durum sd-${durum}`} title={SOY_DURUM[durum]}><I aria-hidden /><span className="sr-only">{SOY_DURUM[durum]}</span></span>
       {!merkez && <button className="soy-hedef" aria-label={`${etiket(a)} ağacın ortasına al`} onClick={() => merkezAl(a.id)}><Crosshair aria-hidden /></button>}

@@ -14,7 +14,7 @@ import { IRKLAR_LISTE } from '../domain/irk';
 import { EdevletDoldur } from '../components/EdevletDoldur';
 import { KupeFotoDugmesi } from '../components/KupeFoto';
 import { kupeSorgula } from '../lib/kupeSorgu';
-import { kupeGecerli, kupeHaneHatasi, kupeNormal, kupeTam } from '../domain/kupeOku';
+import { kupeGecerli, kupeHaneHatasi, kupeNormal, kupeTam, kupeKisa, hayvanAdi } from '../domain/kupeOku';
 import { asiAdi, asiTuruBul, type EdevletHayvan } from '../domain/edevlet';
 import type { Hayvan, UremeOlayTuru, YasamDurumu } from '../domain/types';
 
@@ -88,7 +88,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   const anneH = f.anne && f.anne !== DIS ? veri.hayvanlar.find((h) => h.id === f.anne) : undefined;
   const tohumBaba = anneH ? tohumlamaBabasi(anneH, f.dob) : undefined;
   // Aynı küpe (tüm kayıtlarda, arşiv dahil) ve aynı isim (aktif hayvanlarda) engellenir; yazarken uyarı çıkar
-  const etiket = (h: Hayvan) => `${h.kupe}${h.isim ? ' • ' + h.isim : ''}${h.yasam !== 'Aktif' ? ' (arşivde)' : ''}`;
+  const etiket = (h: Hayvan) => `${kupeKisa(h.kupe)}${h.isim ? ' • ' + h.isim : ''}${h.yasam !== 'Aktif' ? ' (arşivde)' : ''}`;
   const ayniKupe = f.kupe.trim() ? veri.hayvanlar.find((h) => h.id !== a?.id && kupeAnahtar(h.kupe) === kupeAnahtar(f.kupe)) : undefined;
   const ayniIsim = f.isim.trim() ? veri.hayvanlar.find((h) => h.id !== a?.id && h.yasam === 'Aktif' && h.isim && isimAnahtar(h.isim) === isimAnahtar(f.isim)) : undefined;
   const kupeUyari = ayniKupe ? `Bu küpe numarası zaten kayıtlı: ${etiket(ayniKupe)}` : undefined;
@@ -190,7 +190,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
           <select id="anne" className="inp" value={f.anne} onChange={(e) => set('anne')(e.target.value)}>
             <option value="">Bilinmiyor</option>
             <option value={DIS}>İşletme dışı (adını yazacağım)</option>
-            {anneler.map((h) => <option key={h.id} value={h.id}>{h.kupe}{h.isim ? ' • ' + h.isim : ''}{h.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
+            {anneler.map((h) => <option key={h.id} value={h.id}>{kupeKisa(h.kupe)}{h.isim ? ' • ' + h.isim : ''}{h.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
           </select>
         </div>
         {f.anne === DIS && <MetinAlani etiket="Annenin adı / küpe no" deger={f.anneMetin} onChange={set('anneMetin')} yerTutucu="Satıcının ineği, TR06 1234" />}
@@ -198,7 +198,7 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
           <select id="baba" className="inp" value={f.baba} onChange={(e) => set('baba')(e.target.value)}>
             <option value="">{tohumBaba ? `Tohumlama kaydından: ${tohumBaba}` : 'Bilinmiyor'}</option>
             <option value={DIS}>İşletme dışı / sperma adı (yazacağım)</option>
-            {babalar.map((h) => <option key={h.id} value={h.id}>{h.kupe}{h.isim ? ' • ' + h.isim : ''}{h.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
+            {babalar.map((h) => <option key={h.id} value={h.id}>{kupeKisa(h.kupe)}{h.isim ? ' • ' + h.isim : ''}{h.yasam !== 'Aktif' ? ' (arşiv)' : ''}</option>)}
           </select>
           {!f.baba && tohumBaba && <span className="hint">Annenin tohumlama kaydındaki boğa adı kullanılır.</span>}
         </div>
@@ -266,7 +266,7 @@ export function UremeFormu({ a, kapat, buzagiEkle, olay0, dogumAc }: { a: Hayvan
   };
   const S = UREME_AYAR;
   return (
-    <BottomSheet open title={`${a.isim || a.kupe} • Üreme kaydı`} onClose={kapat}>
+    <BottomSheet open title={`${hayvanAdi(a)} • Üreme kaydı`} onClose={kapat}>
       <div className="form">
         <div className="field"><label htmlFor="olay">Olay</label>
           <select id="olay" className="inp" value={olay} onChange={(e) => { setOlay(e.target.value as UremeOlayTuru); setHata(''); }} data-autofocus>
@@ -336,7 +336,7 @@ export function TedaviFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
     kapat();
   };
   return (
-    <BottomSheet open title={`${a.isim || a.kupe} • Tedavi / ilaç`} onClose={kapat}>
+    <BottomSheet open title={`${hayvanAdi(a)} • Tedavi / ilaç`} onClose={kapat}>
       <div className="form">
         <MetinAlani etiket="İlaç / tedavi" deger={ilac} onChange={setIlac} hata={hatalar.ilac} yerTutucu="Mastitis tüpü" otomatikOdak
           liste={['Mastitis tüpü', 'Antibiyotik (enjeksiyon)', 'Ağrı kesici', 'Parazit ilacı', 'Vitamin', 'Aşı', 'Kuru dönem tüpü']} />
@@ -383,11 +383,11 @@ export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
     const e = await y.hayvanCikis(a.id, { yasam, tarih, neden, not, tutar: t });
     setK(false);
     if (e) { setHata(e); return; }
-    toast(`${a.isim || a.kupe} arşive alındı (${yasam.toLocaleLowerCase('tr-TR')})`);
+    toast(`${hayvanAdi(a)} arşive alındı (${yasam.toLocaleLowerCase('tr-TR')})`);
     kapat();
   };
   return (
-    <BottomSheet open title={`${a.isim || a.kupe} • Çıkış`} onClose={kapat}>
+    <BottomSheet open title={`${hayvanAdi(a)} • Çıkış`} onClose={kapat}>
       <div className="form">
         <Segmented big label="Çıkış türü" value={yasam} onChange={setYasam} options={[{ v: 'Satıldı', l: 'Satıldı' }, { v: 'Kesildi', l: 'Kesildi' }, { v: 'Öldü', l: 'Öldü' }]} />
         <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} min={a.dob} />

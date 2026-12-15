@@ -2,6 +2,7 @@ import { addDays, diffDays } from '../lib/format';
 import { kupeAnahtar } from './hayvan';
 import { bogaHayvani } from './soy';
 import type { Cinsiyet, Hayvan } from './types';
+import { hayvanAdi } from './kupeOku';
 
 /**
  * Doğum ekranı (Bölüm 15.8; Sürüm 3.30): doğum yaptı / ölü doğum / anne öldü / henüz doğmadı;
@@ -25,7 +26,7 @@ export function dogumBabasi(anne: Hayvan, H: Hayvan[]): { id?: string; ad?: stri
   const ad = anne.ureme && (anne.ureme.d === 'gebe' || anne.ureme.d === 'tohum') ? anne.ureme.baba?.trim() : undefined;
   if (!ad) return {};
   const h = bogaHayvani(ad, H);
-  return h ? { id: h.id, ad: h.isim || h.kupe, irk: h.irk } : { ad };
+  return h ? { id: h.id, ad: hayvanAdi(h), irk: h.irk } : { ad };
 }
 
 /** Küpe boş bırakılan yavrulara benzersiz geçici numara: GEÇİCİ-<annenin son 4 hanesi>-<sıra> */

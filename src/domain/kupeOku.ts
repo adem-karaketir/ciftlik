@@ -74,3 +74,8 @@ export function kupeHaneHatasi(s: string): string | undefined {
 }
 /** Ekranda okunaklı gösterim: TR50 0000773273 */
 export const kupeGoster = (s: string) => (kupeTam(s) ? 'TR' + kupeRakam(s).slice(0, IL_HANE) + ' ' + kupeRakam(s).slice(IL_HANE) : s);
+/** Sürüm 4.20: listelerde kısa gösterim – il kodundan sonraki baştaki sıfırlar atılır: TR500000503112 → "TR50 503112".
+ *  Tam numara hayvanın kendi sayfasında görünür. TR küpesi değilse olduğu gibi döner. */
+export const kupeKisa = (s: string) => (kupeTam(s) ? 'TR' + kupeRakam(s).slice(0, IL_HANE) + ' ' + kupeRakam(s).slice(IL_HANE).replace(/^0+/, '') : s);
+/** Listelerde hayvanın adı: ismi varsa ismi, yoksa kısa küpesi */
+export const hayvanAdi = (a: { isim?: string; kupe: string }) => a.isim || kupeKisa(a.kupe);
