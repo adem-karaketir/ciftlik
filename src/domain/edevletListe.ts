@@ -70,7 +70,7 @@ const bilgiVar = (s: string) => TARIH_VAR.test(s) || !!cinsBul(s);
 
 /** Yapıştırılan metni veya PDF'ten çıkan yazıyı okur; aynı küpe bir kez alınır. */
 export function edevletListeOku(metin: string): ListeHayvan[] {
-  const t = metin.replace(/\r\n?/g, '\n').replace(/ /g, ' ');
+  const t = metin.replace(/\r\n?/g, '\n').replace(/\u00A0/g, ' ');
   const isl = isletmeNolari(t.split('\n').filter((s) => kupeAra(s).length), t);
   const kupeler = (s: string) => kupeAra(s, isl);
   const satirlar = t.split('\n').filter((s) => kupeler(s).length);

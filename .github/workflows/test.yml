@@ -1,0 +1,34 @@
+# Sürüm 4.34: her gönderimde (main ve gelistirme/* dalları) ve çekme isteğinde tip denetimi, kod kuralları, birim testleri ve derleme.
+# Gizli anahtar kullanılmaz; derleme sahte Supabase adresiyle yapılır.
+name: Test
+on:
+  push:
+    branches: [main, 'gelistirme/**']
+  pull_request:
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tip denetimi
+        run: npx tsc -b
+      - name: Kod kuralları
+        run: npx eslint . --quiet
+      - name: Birim testleri
+        run: npx vitest run
+      - name: Derleme
+        run: npx vite build
+        env:
+          VITE_SUPABASE_URL: https://ornek.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-sahte-anahtar
