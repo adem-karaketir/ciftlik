@@ -1,0 +1,106 @@
+/**
+ * Telefona bildirim (web push; Sürüm 4.37). Ayrıntı: supabase/migrations/20270126000001_telefon_bildirim.sql ve
+ * supabase/functions/bildirim. Bu dosya yalnız tarayıcı tarafıdır: izin, abonelik, plan yazma ve deneme bildirimi.
+ * Gizli anahtar istemcide yoktur; açık anahtar sunucudan (push_acik_anahtar) okunur.
+ */
+import { supabase } from './supabase';
+
+export const BILDIRIM_EK = 'Telefona bildirim için Supabase\'de 20270126000001_telefon_bildirim.sql dosyasının çalıştırılması ve "bildirim" sunucu işlevinin kurulması gerekiyor.';
+const ACIK = 'agrovia_bildirim';
+
+export type BildirimDestek = 'var' | 'yok' | 'ios-ekle';
+/** Bu tarayıcı bildirimi destekliyor mu? iPhone'da yalnız ana ekrana eklenmiş uygulamada (iOS 16.4+) olur. */
+export function bildirimDestek(): BildirimDestek {
+  if (typeof window === 'undefined') return 'yok';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const ekli = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return ios && !ekli ? 'ios-ekle' : 'yok';
+  return 'var';
+}
+
+/** Bu cihazda bildirim açık mı (izin verildi ve kullanıcı açtı) */
+export function bildirimAcikMi(): boolean {
+  try { return localStorage.getItem(ACIK) === '1' && typeof Notification !== 'undefined' && Notification.permission === 'granted'; } catch { return false; }
+}
+const isaretle = (v: boolean) => { try { if (v) localStorage.setItem(ACIK, '1'); else localStorage.removeItem(ACIK); } catch { /* yok say */ } };
+
+const b64uBayt = (s: string) => {
+  const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));
+  return Uint8Array.from(b, (c) => c.charCodeAt(0));
+};
+const baytB64u = (b: ArrayBuffer | null) => (b ? btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '');
+
+async function kayit(): Promise<ServiceWorkerRegistration> {
+  const r = (await navigator.serviceWorker.getRegistration()) ?? (await navigator.serviceWorker.register('/sw.js'));
+  return navigator.serviceWorker.ready.then(() => r);
+}
+
+/** Bildirimi açar: izin ister, aboneliği sunucuya yazar. Hata varsa Türkçe açıklama döner. */
+export async function bildirimAc(): Promise<string | null> {
+  if (bildirimDestek() !== 'var') return 'Bu tarayıcı bildirimi desteklemiyor.';
+  if (!supabase) return 'Bildirim yalnız gerçek hesapta çalışır (deneme modunda değil).';
+  const izin = await Notification.requestPermission();
+  if (izin !== 'granted') return izin === 'denied' ? 'Bildirim izni kapalı. Telefonun ayarlarından bu site için bildirimlere izin verin.' : 'Bildirim izni verilmedi.';
+  // Sunucu anahtarı ilk kez kuruluyorsa önce hazırlanır
+  let ak = await supabase.rpc('push_acik_anahtar');
+  if (ak.error) return /push_acik_anahtar/.test(ak.error.message) ? BILDIRIM_EK : 'Bildirim açılamadı: ' + ak.error.message;
+  if (!ak.data) {
+    await supabase.functions.invoke('bildirim', { body: {} }).catch(() => undefined);
+    ak = await supabase.rpc('push_acik_anahtar');
+    if (!ak.data) return BILDIRIM_EK;
+  }
+  try {
+    const r = await kayit();
+    let abone = await r.pushManager.getSubscription();
+    const anahtar = b64uBayt(String(ak.data));
+    if (abone && baytB64u(abone.options.applicationServerKey) !== String(ak.data)) { await abone.unsubscribe(); abone = null; }
+    abone ??= await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: anahtar });
+    const j = abone.toJSON();
+    const { error } = await supabase.from('push_abonelik').upsert({
+      endpoint: abone.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth, cihaz: navigator.userAgent.slice(0, 120),
+    }, { onConflict: 'endpoint' });
+    if (error) return 'Bildirim açılamadı: ' + error.message;
+    isaretle(true);
+    return null;
+  } catch (e) {
+    return 'Bildirim açılamadı: ' + (e instanceof Error ? e.message : String(e));
+  }
+}
+
+/** Bu cihazda bildirimi kapatır (abonelik silinir; başka telefonlar etkilenmez) */
+export async function bildirimKapat(): Promise<string | null> {
+  isaretle(false);
+  try {
+    const r = await navigator.serviceWorker.getRegistration();
+    const abone = await r?.pushManager.getSubscription();
+    if (abone) {
+      await supabase?.from('push_abonelik').delete().eq('endpoint', abone.endpoint);
+      await abone.unsubscribe();
+    }
+    const kalan = await supabase?.from('push_abonelik').select('id', { count: 'exact', head: true });
+    if (kalan && !kalan.error && !kalan.count) await supabase?.rpc('push_kapat');
+    return null;
+  } catch (e) {
+    return 'Kapatılamadı: ' + (e instanceof Error ? e.message : String(e));
+  }
+}
+
+/** Sunucudan bu hesabın telefonlarına deneme bildirimi gönderir */
+export async function denemeBildirimi(): Promise<string | null> {
+  if (!supabase) return 'Bildirim yalnız gerçek hesapta çalışır.';
+  const { data, error } = await supabase.functions.invoke('bildirim', { body: { deneme: true } });
+  if (error) return 'Deneme bildirimi gönderilemedi. Birkaç dakika sonra yeniden deneyin.';
+  const d = data as { tamam?: number; toplam?: number; hata?: string };
+  if (d.hata) return d.hata;
+  return d.tamam ? null : 'Deneme bildirimi telefona ulaştırılamadı.';
+}
+
+/** Önümüzdeki günlerin bildirim planını sunucuya yazar (aynı plan tekrar yazılmaz) */
+let sonPlan = '';
+export async function planYaz(farmId: string, plan: unknown[]): Promise<void> {
+  if (!supabase || !bildirimAcikMi()) return;
+  const k = farmId + JSON.stringify(plan);
+  if (k === sonPlan) return;
+  const { error } = await supabase.rpc('push_plan_yaz', { p_farm: farmId, p_plan: plan });
+  if (!error) sonPlan = k;
+}

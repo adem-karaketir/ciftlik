@@ -9,6 +9,8 @@ import type { GorevGirdi } from '../data/yaz';
 import type { Gorev, GorevTekrar } from '../domain/types';
 import { benim, filtrele, gecikti, TEKRAR_AD, vadeMetni, type GorevFiltre } from '../domain/gorev';
 import { gorevVerilmis, hatirlatmalar, type Hatirlatma } from '../domain/hatirlatma';
+import { bildirimPlani } from '../domain/bildirimPlan';
+import { bildirimAcikMi, planYaz } from '../lib/bildirim';
 import { yemHesap } from './Yem';
 import { addDays, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
@@ -36,6 +38,25 @@ export function useHatirlatmalar() {
   const yonetici = veri.isletme.rol !== 'personel';
   return useMemo(() => [...hatirlatmalar(veri.hayvanlar, veri.yemler, yemHesap(veri).gunluk), ...asiHatirlatmalari(veri.asiTurleri, veri.hayvanlar, veri.asilar)]
     .filter((h) => (yonetici || !h.yonetici) && !gorevVerilmis(h, veri.gorevler)), [veri, yonetici]);
+}
+
+/**
+ * Telefona bildirim planı (Sürüm 4.37): bildirim bu cihazda açıksa önümüzdeki 14 günün hatırlatma özeti, ekrandakiyle
+ * aynı kurallarla hesaplanıp sunucuya yazılır (veri değiştikçe, birkaç saniye bekleyerek).
+ */
+export function useBildirimPlani() {
+  const { veri } = useVeri();
+  const yonetici = veri.isletme.rol !== 'personel';
+  useEffect(() => {
+    if (veri.kaynak !== 'supabase' || !bildirimAcikMi()) return;
+    const t = setTimeout(() => {
+      const gunluk = yemHesap(veri).gunluk;
+      const plan = bildirimPlani((d) => [...hatirlatmalar(veri.hayvanlar, veri.yemler, gunluk, d), ...asiHatirlatmalari(veri.asiTurleri, veri.hayvanlar, veri.asilar, d)]
+        .filter((h) => (yonetici || !h.yonetici) && !gorevVerilmis(h, veri.gorevler)), today());
+      void planYaz(veri.isletme.id, plan);
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [veri, yonetici]);
 }
 
 /** Hatırlatmayı görev formuna taşır */

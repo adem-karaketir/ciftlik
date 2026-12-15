@@ -1,0 +1,113 @@
+/**
+ * Agrovia – telefona bildirim (Sürüm 4.37; 58. veritabanı dosyası ile birlikte).
+ *
+ * Çağrı biçimleri (POST, JSON):
+ *  {}                → yalnız bildirim anahtarının hazır olduğunu sağlar (ilk çalışmada üretir).
+ *  {"gonder": true}  → pg_cron her sabah 07:30'da çağırır: bugünün push_plan satırları telefonlara gönderilir.
+ *                       Saat 07:00'den önce çalışmaz; gönderilen satır işaretlenir, ikinci çağrı aynı bildirimi yollamaz.
+ *  {"deneme": true}  → giriş yapmış kullanıcı (Authorization: Bearer <oturum>) kendi telefonlarına deneme bildirimi alır.
+ *
+ * Gizli anahtar: VAPID anahtarı ilk çalışmada burada üretilir ve push_anahtar tablosuna yazılır. Bu tabloya yalnız sunucu
+ * erişir; anahtar hiçbir dosyada, depoda veya Vercel'de bulunmaz. SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY Supabase'in
+ * kendisinin Edge Function'a verdiği ortam değişkenleridir (elle konmaz).
+ */
+import * as webpush from "jsr:@negrel/webpush@0.5.0";
+
+const SB = Deno.env.get("SUPABASE_URL")!;
+const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const BAS = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+async function rest<T = unknown>(yol: string, init: RequestInit = {}): Promise<T> {
+  const r = await fetch(`${SB}/rest/v1/${yol}`, { ...init, headers: { ...BAS, ...(init.headers ?? {}) } });
+  if (!r.ok) throw new Error(`${yol.split("?")[0]}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+  const t = await r.text();
+  return (t ? JSON.parse(t) : null) as T;
+}
+
+/** VAPID anahtarı: varsa okunur, yoksa üretilip yazılır (iki çağrı aynı anda gelirse ilk yazılan kalır) */
+async function vapid(): Promise<CryptoKeyPair> {
+  const oku = () => rest<{ private_jwk: { publicKey: JsonWebKey; privateKey: JsonWebKey } }[]>("push_anahtar?id=eq.1&select=private_jwk");
+  let L = await oku();
+  if (!L.length) {
+    const k = await webpush.generateVapidKeys({ extractable: true });
+    const jwk = await webpush.exportVapidKeys(k);
+    const pub = await webpush.exportApplicationServerKey(k);
+    await rest("push_anahtar", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ id: 1, public_key: pub, private_jwk: jwk }) });
+    L = await oku();
+  }
+  return await webpush.importVapidKeys(L[0].private_jwk, { extractable: false });
+}
+
+interface Abone { id: string; user_id: string; endpoint: string; p256dh: string; auth: string }
+interface Mesaj { baslik: string; metin: string; hedef: string }
+
+async function gonder(sunucu: webpush.ApplicationServer, a: Abone, m: Mesaj, ttl: number): Promise<"tamam" | "silindi" | "hata"> {
+  try {
+    const s = sunucu.subscribe({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } });
+    await s.pushTextMessage(JSON.stringify(m), { ttl, urgency: webpush.Urgency.Normal });
+    await rest(`push_abonelik?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ son_basari: new Date().toISOString(), son_hata: null }) });
+    return "tamam";
+  } catch (e) {
+    if (e instanceof webpush.PushMessageError && e.isGone()) {
+      await rest(`push_abonelik?id=eq.${a.id}`, { method: "DELETE" });
+      return "silindi";
+    }
+    await rest(`push_abonelik?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ son_hata: String(e).slice(0, 300) }) }).catch(() => undefined);
+    return "hata";
+  }
+}
+
+async function aboneler(kullanicilar: string[]): Promise<Map<string, Abone[]>> {
+  const M = new Map<string, Abone[]>();
+  for (let i = 0; i < kullanicilar.length; i += 100) {
+    const L = await rest<Abone[]>(`push_abonelik?user_id=in.(${kullanicilar.slice(i, i + 100).join(",")})&select=id,user_id,endpoint,p256dh,auth`);
+    for (const a of L) M.set(a.user_id, [...(M.get(a.user_id) ?? []), a]);
+  }
+  return M;
+}
+
+/** Türkiye saati (UTC+3, yaz saati yok) */
+const turkiye = () => new Date(Date.now() + 3 * 3600 * 1000);
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ hata: "POST bekleniyor" }, 405);
+  const govde = await req.json().catch(() => ({})) as { gonder?: boolean; deneme?: boolean };
+  try {
+    const anahtar = await vapid();
+    const sunucu = await webpush.ApplicationServer.new({ contactInformation: "mailto:destek@agrovia.com.tr", vapidKeys: anahtar });
+
+    if (govde.deneme) {
+      const jeton = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+      const u = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${jeton}` } });
+      if (!u.ok) return json({ hata: "Giriş yapın." }, 401);
+      const { id } = await u.json() as { id: string };
+      const L = (await aboneler([id])).get(id) ?? [];
+      if (!L.length) return json({ hata: "Bu hesapta bildirim açık telefon yok." }, 404);
+      const S = await Promise.all(L.slice(0, 10).map((a) => gonder(sunucu, a, { baslik: "Agrovia deneme bildirimi", metin: "Bildirimler çalışıyor. Hatırlatmalar her sabah 07:30'da gelecek.", hedef: "/gorevler" }, 600)));
+      return json({ tamam: S.filter((x) => x === "tamam").length, toplam: S.length });
+    }
+
+    if (!govde.gonder) return json({ hazir: true });
+    const t = turkiye();
+    if (t.getUTCHours() < 7) return json({ erken: true });
+    const gun = t.toISOString().slice(0, 10);
+    const plan = await rest<{ user_id: string; farm_id: string; baslik: string; metin: string; hedef: string }[]>(
+      `push_plan?gun=eq.${gun}&gonderildi=is.null&select=user_id,farm_id,baslik,metin,hedef&limit=5000`);
+    const A = await aboneler([...new Set(plan.map((p) => p.user_id))]);
+    let tamam = 0, silindi = 0, hata = 0;
+    for (const p of plan) {
+      for (const a of A.get(p.user_id) ?? []) {
+        const s = await gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef }, 12 * 3600);
+        if (s === "tamam") tamam++; else if (s === "silindi") silindi++; else hata++;
+      }
+      await rest(`push_plan?user_id=eq.${p.user_id}&farm_id=eq.${p.farm_id}&gun=eq.${gun}`, { method: "PATCH", body: JSON.stringify({ gonderildi: new Date().toISOString() }) });
+    }
+    return json({ gun, plan: plan.length, tamam, silindi, hata });
+  } catch (e) {
+    console.error(e);
+    return json({ hata: "Bildirim gönderilemedi." }, 500);
+  }
+});

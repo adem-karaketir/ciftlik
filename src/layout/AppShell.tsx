@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { OnayHost } from '../components/Onay';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
-import { useHatirlatmalar } from '../pages/Gorevler';
+import { useBildirimPlani, useHatirlatmalar } from '../pages/Gorevler';
 import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Syringe, Tag, Wallet, Wheat, WifiOff } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
@@ -60,6 +60,7 @@ export function AppShell() {
   const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
   const { veri, kopyaZamani } = useVeri();
   const hat = useHatirlatmalar();
+  useBildirimPlani();
   // Sürüm 3.71: zilde yalnız acil işler sayılır (sürekli kırmızı sayı göz alıştırır); acil yoksa küçük nokta
   const acilSay = hat.filter((h) => h.oncelik === 'acil').length;
   // Sürüm 4.09: bağlantı durumu her zaman yazılır (Çevrimiçi / Çevrimdışı, bekleyen kayıt, gönderiliyor)

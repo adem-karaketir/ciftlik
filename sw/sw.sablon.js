@@ -40,3 +40,23 @@ self.addEventListener('fetch', (e) => {
     })));
   }
 });
+
+/* Telefona bildirim (Sürüm 4.37): sunucu her sabah o günün hatırlatma özetini gönderir; dokununca ilgili sayfa açılır. */
+self.addEventListener('push', (e) => {
+  let m = { baslik: 'Agrovia', metin: 'Yeni hatırlatmanız var.', hedef: '/gorevler' };
+  try { if (e.data) m = { ...m, ...e.data.json() }; } catch { /* düz yazı gelirse varsayılan */ }
+  const hedef = typeof m.hedef === 'string' && m.hedef.startsWith('/') ? m.hedef : '/gorevler';
+  e.waitUntil(self.registration.showNotification(m.baslik, {
+    body: m.metin, icon: '/brand/icon-192.png', badge: '/brand/icon-48.png', tag: 'agrovia-hatirlatma', data: { hedef }, lang: 'tr',
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const hedef = (e.notification.data && e.notification.data.hedef) || '/gorevler';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((L) => {
+    const acik = L.find((c) => new URL(c.url).origin === self.location.origin);
+    if (acik) { void acik.navigate(hedef).catch(() => undefined); return acik.focus(); }
+    return self.clients.openWindow(hedef);
+  }));
+});

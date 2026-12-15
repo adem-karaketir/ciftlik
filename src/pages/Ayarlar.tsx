@@ -18,6 +18,7 @@ import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
 import { KullanicilarKarti } from './Kullanicilar';
+import { BildirimKarti } from '../components/BildirimKarti';
 import { Avatar } from '../components/Avatar';
 import { FotoDugmesi } from './HayvanFormlar';
 import { OrnekTemizleKarti } from '../components/OrnekTemizle';
@@ -127,6 +128,8 @@ export function Ayarlar() {
           <button className="btn" onClick={() => nav('/yardim')}><BookOpen aria-hidden />Yardım merkezi</button>
         </div>
       </Card>
+
+      <BildirimKarti />
 
       <Card title="Gelişmiş ayarlar" icon={SlidersHorizontal}>
         {(['sut', 'yem'] as const).map((alan) => (
