@@ -160,6 +160,7 @@ export function islemMetni(r: DenetimSatiri, c: IslemBaglam): IslemMetni {
       if (e.sut_takip !== y.sut_takip && !ekle) D.push(`Süt takibi: ${y.sut_takip === 'hayvan' ? 'hayvan bazlı' : 'tank bazlı'}`);
       if (e.sagim_sayisi !== undefined && e.sagim_sayisi !== y.sagim_sayisi && !ekle) D.push(`Sağım: ${Number(y.sagim_sayisi) === 1 ? 'günde tek sağım' : 'sabah ve akşam'}`);
       if (e.olcum_gunu !== undefined && e.olcum_gunu !== y.olcum_gunu && !ekle) D.push(`İnek inek ölçüm: ${y.olcum_gunu == null ? 'her gün' : 'haftada bir, ' + (['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][Number(y.olcum_gunu)] ?? '')}`);
+      if (e.besi_hedef_kg !== undefined && e.besi_hedef_kg !== y.besi_hedef_kg && !ekle) D.push(y.besi_hedef_kg == null ? 'Besi hedef ağırlığı kaldırıldı' : `Besi hedef ağırlığı: ${e.besi_hedef_kg ?? '–'} → ${y.besi_hedef_kg} kg`);
       if (e.yem_takip !== y.yem_takip && !ekle) D.push(`Yem takibi: ${y.yem_takip === 'hayvan' ? 'hayvan bazlı' : 'grup bazlı'}`);
       if (!ekle && e.ureme && y.ureme && JSON.stringify(e.ureme) !== JSON.stringify(y.ureme)) {
         const ad: Record<string, string> = { tohumYasAy: 'tohumlama yaşı', dongu: 'kızgınlık döngüsü', kontrolGun: 'gebelik kontrolü', gebelik: 'gebelik süresi', kuruOnce: 'kuruya çıkarma', dinlenme: 'dinlenme', sutKesmeGun: 'sütten kesme', sorunluEsik: 'sorunlu eşiği' };

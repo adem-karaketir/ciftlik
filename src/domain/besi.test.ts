@@ -71,3 +71,34 @@ describe('tartım yardımcıları', () => {
     expect(S.sayi).toBe(2); expect(S.tartilan).toBe(2); expect(S.ortGcaa).toBe(1.25); expect(S.toplamKg).toBe(575);
   });
 });
+
+describe('hedef ağırlık ve toplu tartım (Sürüm 4.36)', () => {
+  it('hedefe kalan gün: son ölçümden bugüne büyüme sayılır, yukarı yuvarlanır', async () => {
+    const { hedefDurumu } = await import('./besi');
+    // 30 gün önce 400, 10 gün önce 430 → günde 1,5 kg; bugün tahmini 445; 600'e (600-445)/1,5 = 103,3 → 104 gün
+    const o = besiOzet([tw('1', 30, 400), tw('2', 10, 430)], 'a', T);
+    const h = hedefDurumu(o, 600, T)!;
+    expect(h.tahminiKg).toBe(445);
+    expect(h.kalanGun).toBe(104);
+    expect(h.ulasti).toBe(false);
+    expect(hedefDurumu(o, 440, T)!.ulasti).toBe(true);
+    expect(hedefDurumu(o, null, T)).toBeNull();
+    // tek tartım: artış bilinmez, gün yazılmaz
+    const t1 = hedefDurumu(besiOzet([tw('1', 5, 300)], 'a', T), 600, T)!;
+    expect(t1.kalanGun).toBeUndefined();
+    // kilo kaybında gün yazılmaz
+    expect(hedefDurumu(besiOzet([tw('1', 30, 430), tw('2', 10, 420)], 'a', T), 600, T)!.kalanGun).toBeUndefined();
+  });
+
+  it('canlı artış ve gruplar', async () => {
+    const { canliArtis, tartimGrubu } = await import('./besi');
+    expect(canliArtis(430, T, tw('1', 20, 400))).toBe(1.5);
+    expect(canliArtis(430, T, tw('1', 0, 400))).toBeNull();
+    expect(canliArtis(430, T, undefined)).toBeNull();
+    const dana = hay({ id: 'd', dob: gun(250) }), tosun = hay({ id: 't', dob: gun(500) });
+    const L = [{ a: dana, o: besiOzet([tw('1', 40, 200, 'tarti', 'd')], 'd', T) }, { a: tosun, o: besiOzet([tw('2', 5, 450, 'tarti', 't')], 't', T) }];
+    expect(tartimGrubu(L, 'hepsi', T)).toEqual(['d', 't']);
+    expect(tartimGrubu(L, 'gecikmis', T)).toEqual(['d']);
+    expect(tartimGrubu(L, 'tosun', T).length + tartimGrubu(L, 'dana', T).length).toBe(2);
+  });
+});

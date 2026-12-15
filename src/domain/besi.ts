@@ -102,3 +102,38 @@ export function suruOzet(hayvanlar: Hayvan[], tumu: Tartim[], T = today()) {
   const toplamKg = O.reduce((t, x) => t + (x.o.son?.kg ?? 0), 0);
   return { liste: O, sayi: B.length, tartilan: O.filter((x) => x.o.son).length, ortGcaa, toplamKg: Math.round(toplamKg) };
 }
+
+/* ---------- Hedef ağırlık ve toplu tartım (Sürüm 4.36) ---------- */
+export const HEDEF_ARALIK: [number, number] = [50, 2000];
+
+/** Hesapta kullanılacak günlük artış: kantar tartımlarının son artışı, yoksa tahmini (şerit dahil) artış */
+export const kullanilanArtis = (o: BesiOzet) => o.sonArtis ?? o.tahminiArtis;
+
+export interface HedefDurum { ulasti: boolean; kalanGun?: number; tarih?: Date; tahminiKg: number }
+/**
+ * Hedefe kalan gün: son ölçümden bu yana aynı hızla büyüdüğü varsayılarak bugünkü tahmini ağırlık bulunur,
+ * kalan kilo günlük artışa bölünür (yukarı yuvarlanır). Artış bilinmiyor veya sıfır/eksiyse gün yazılmaz.
+ */
+export function hedefDurumu(o: BesiOzet, hedef: number | null | undefined, T = today()): HedefDurum | null {
+  if (!hedef || !o.son) return null;
+  const ar = kullanilanArtis(o);
+  const gecen = Math.max(0, diffDays(o.son.tarih, T));
+  const tahminiKg = Math.round(ar && ar.gcaa > 0 ? o.son.kg + ar.gcaa * gecen : o.son.kg);
+  if (o.son.kg >= hedef || (ar && ar.gcaa > 0 && tahminiKg >= hedef)) return { ulasti: true, tahminiKg };
+  if (!ar || !(ar.gcaa > 0)) return { ulasti: false, tahminiKg };
+  const kalanGun = Math.max(1, Math.ceil((hedef - tahminiKg) / ar.gcaa));
+  return { ulasti: false, kalanGun, tarih: new Date(T.getFullYear(), T.getMonth(), T.getDate() + kalanGun), tahminiKg };
+}
+
+/** Toplu tartım formunda satırdaki canlı günlük artış (önceki ölçüme göre); aynı gün veya önceki yoksa boş */
+export function canliArtis(kg: number, tarih: Date, onceki?: Tartim): number | null {
+  if (!onceki || !Number.isFinite(kg) || kg <= 0) return null;
+  const gun = diffDays(onceki.tarih, tarih);
+  return gun >= 1 ? Math.round(((kg - onceki.kg) / gun) * 100) / 100 : null;
+}
+
+export type TartimGrubu = 'hepsi' | 'dana' | 'tosun' | 'gecikmis';
+/** Toplu tartım için grup: dana, tosun veya 30 günden fazladır (ya da hiç) tartılmayanlar */
+export function tartimGrubu(L: { a: Hayvan; o: BesiOzet }[], g: TartimGrubu, T = today()): string[] {
+  return L.filter(({ a, o }) => g === 'hepsi' || (g === 'gecikmis' ? !o.son || (o.gecenGun ?? 0) > 30 : kategori(a, T) === (g === 'dana' ? 'Dana' : 'Tosun'))).map((x) => x.a.id);
+}

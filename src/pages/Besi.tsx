@@ -9,8 +9,8 @@ import { Link } from 'react-router-dom';
 import { Check, ChevronRight, CircleAlert, Info, Pencil, Scale, Trash2, TrendingUp } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { TARTIM_EK } from '../data/yaz';
-import { besideMi, besiOzet, oncekiTartim, suruOzet, tahminiDeger, tartimUyari, YONTEM_AD, type BesiOzet, type TartimYontem } from '../domain/besi';
+import { BESI_HEDEF_EK, TARTIM_EK } from '../data/yaz';
+import { besideMi, besiOzet, canliArtis, hedefDurumu, HEDEF_ARALIK, oncekiTartim, suruOzet, tahminiDeger, tartimGrubu, tartimUyari, YONTEM_AD, type BesiOzet, type HedefDurum, type TartimGrubu, type TartimYontem } from '../domain/besi';
 import { karlilikHesapla } from '../domain/karlilik';
 import { fiyatTarihte } from '../domain/fiyat';
 import { kategori } from '../domain/hayvan';
@@ -24,6 +24,13 @@ import type { Hayvan } from '../domain/types';
 const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
 const kgYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' kg';
 const gcaaYaz = (n: number) => (n < 0 ? '−' : '') + nf(Math.abs(n), 2) + ' kg/gün';
+
+/** Hedef ağırlık rozeti (Sürüm 4.36) */
+export function HedefRozeti({ h }: { h: HedefDurum | null }) {
+  if (!h) return null;
+  if (h.ulasti) return <Badge ton="ok" icon={Check}>Hedefe ulaştı</Badge>;
+  return h.kalanGun ? <Badge ton="info">Hedefe ~{h.kalanGun} gün</Badge> : null;
+}
 
 /** Son artış rozeti: kilo kaybı uyarı, tartım eskiyse bilgi */
 export function ArtisRozeti({ o }: { o: BesiOzet }) {
@@ -41,6 +48,8 @@ export function Besi() {
   const yonetici = para;
   const [form, setForm] = useState<string[] | null>(null);
   const [randimanAc, setRandimanAc] = useState(false);
+  const [hedefAc, setHedefAc] = useState(false);
+  const hedef = veri.isletme.ayar.besiHedef;
   const S = useMemo(() => suruOzet(veri.hayvanlar, veri.tartimlar, T), [veri.hayvanlar, veri.tartimlar]); // eslint-disable-line react-hooks/exhaustive-deps
   const fiyat = fiyatTarihte(veri.fiyatlar.dana, T);
   const R = veri.isletme.ayar.karkasRandiman;
@@ -48,6 +57,8 @@ export function Besi() {
   const ekYok = veri.kaynak === 'supabase' && !veri.tartimEki;
   const toplamDeger = fiyat ? S.liste.reduce((t, x) => t + (x.o.son ? tahminiDeger(x.o.son.kg, R, fiyat) : 0), 0) : 0;
   const tartilmayan = S.liste.filter((x) => !x.o.son);
+  const hedefler = useMemo(() => new Map(S.liste.map(({ a, o }) => [a.id, hedefDurumu(o, hedef, T)])), [S, hedef]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ulasan = [...hedefler.values()].filter((h) => h?.ulasti).length;
   if (!veri.isletme.ayar.besi) return (
     <>
       <div className="page-title"><h1>Besi</h1></div>
@@ -74,6 +85,10 @@ export function Besi() {
         </div>
         <small className="muted">Günlük artış (GCAA) yalnız iki kantar tartımı arasından hesaplanır; şerit metre ölçümü "tahmini" yazar.
           {S.tartilan < S.sayi ? ` ${S.sayi - S.tartilan} hayvan henüz tartılmadı.` : ''}</small>
+        <div className="row-between besi-hedef" style={{ gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+          <span>Hedef ağırlık: <b className="num">{hedef ? kgYaz(hedef) : 'girilmedi'}</b>{hedef && S.tartilan > 0 ? <span className="muted"> • hedefe ulaşan {ulasan} hayvan</span> : null}</span>
+          {yonetici && <button className="btn sm ghost" onClick={() => setHedefAc(true)}><Pencil aria-hidden />{hedef ? 'Hedefi değiştir' : 'Hedef gir'}</button>}
+        </div>
         {para && <div className="besi-varsayim">
           <small className="muted">Tahmini değer = canlı ağırlık × karkas randımanı (<b>%{nf(R, Number.isInteger(R) ? 0 : 1)}</b>) × dana karkas fiyatı (<b>{fiyat ? tl(fiyat, 2) + '/kg' : 'girilmedi'}</b>). Tahmindir; gerçek satış fiyatı farklı olabilir.</small>
           <div className="row-between" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -95,7 +110,7 @@ export function Besi() {
                 <span className="bs-ad"><b>{etiket(a)}</b><small className="muted">{kategori(a, T)} • {yasStr(a.dob)} • {a.irk}</small></span>
                 <span className="bs-kg num">{o.son ? <><b>{kgYaz(o.son.kg)}</b><small className="muted">{o.son.yontem === 'serit' ? 'tahmini • ' : ''}{fmtDs(o.son.tarih)}</small></> : <small className="muted">Tartılmadı</small>}</span>
                 <ChevronRight aria-hidden className="chev" />
-                <span className="bs-alt"><ArtisRozeti o={o} />
+                <span className="bs-alt"><ArtisRozeti o={o} /><HedefRozeti h={hedefler.get(a.id) ?? null} />
                   {deger != null && <small className="num muted">Değer ~{tl(deger, 0)}{net != null ? ` • Kâr ~${net < 0 ? '−' : ''}${tl(Math.abs(net), 0)}` : ''}</small>}</span>
               </Link>
             );
@@ -108,6 +123,7 @@ export function Besi() {
 
       {form && <TartimFormu ids={form} kapat={() => setForm(null)} />}
       {randimanAc && <RandimanFormu kapat={() => setRandimanAc(false)} />}
+      {hedefAc && <HedefFormu kapat={() => setHedefAc(false)} />}
     </>
   );
 }
@@ -125,6 +141,12 @@ export function TartimFormu({ ids, kapat }: { ids: string[]; kapat: () => void }
   const [hata, setHata] = useState('');
   const [k, setK] = useState(false);
   const girilen = H.filter((a) => (kg[a.id] ?? '').trim());
+  // Sürüm 4.36: toplu tartımda grup seçimi (dana, tosun, 30 günden fazladır tartılmayan)
+  const [grup, setGrup] = useState<TartimGrubu>('hepsi');
+  const ozetler = useMemo(() => H.map((a) => ({ a, o: besiOzet(veri.tartimlar, a.id, T) })), [veri.tartimlar, ids.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const gorunen = useMemo(() => { const g = new Set(tartimGrubu(ozetler, grup, T)); return H.filter((a) => g.has(a.id)); }, [ozetler, grup]); // eslint-disable-line react-hooks/exhaustive-deps
+  const grupSay = (g: TartimGrubu) => tartimGrubu(ozetler, g, T).length;
+  const hedef = veri.isletme.ayar.besiHedef;
 
   const kaydet = async () => {
     if (!girilen.length) { setHata(H.length === 1 ? 'Ağırlığı girin.' : 'En az bir hayvanın ağırlığını girin.'); return; }
@@ -145,17 +167,24 @@ export function TartimFormu({ ids, kapat }: { ids: string[]; kapat: () => void }
             <Segmented label="Ölçüm yöntemi" value={yontem} onChange={setYontem} options={[{ v: 'tarti', l: 'Kantar' }, { v: 'serit', l: 'Şerit metre' }]} /></div>
         </div>
         {yontem === 'serit' && <small className="muted">Şerit metre ölçümü tahmini ağırlıktır; günlük artış hesabına katılmaz, "tahmini" olarak gösterilir.</small>}
+        {H.length > 1 && (['dana', 'tosun', 'gecikmis'] as TartimGrubu[]).some((g) => { const n = grupSay(g); return n > 0 && n < H.length; }) && <div><span className="lbl">Hangi hayvanlar</span>
+          <Segmented label="Tartılacak grup" value={grup} onChange={setGrup} options={([['hepsi', 'Hepsi'], ['dana', 'Dana'], ['tosun', 'Tosun'], ['gecikmis', '30+ gün']] as [TartimGrubu, string][])
+            .filter(([g]) => g === 'hepsi' || grupSay(g) > 0).map(([v, l]) => ({ v, l: `${l} (${grupSay(v)})` }))} /></div>}
         <div className="tartim-liste">
-          {H.map((a) => {
+          {!gorunen.length && <p className="muted" style={{ margin: 0 }}>Bu grupta hayvan yok.</p>}
+          {gorunen.map((a) => {
             const on = oncekiTartim(veri.tartimlar, a.id, tarih);
             const deger = kg[a.id] ?? '';
             const u = deger.trim() ? tartimUyari(sayi(deger), tarih, on) : null;
+            const ca = deger.trim() && yontem === 'tarti' && on?.yontem === 'tarti' ? canliArtis(sayi(deger), tarih, on) : null;
+            const kalanKg = hedef && deger.trim() && sayi(deger) < hedef ? hedef - sayi(deger) : null;
             return (
               <div key={a.id} className="tartim-satir">
                 <SayiAlani etiket={H.length === 1 ? 'Canlı ağırlık' : etiket(a)} birim="kg" deger={deger} otomatikOdak={H.length === 1}
                   onChange={(v) => { setKg((s) => ({ ...s, [a.id]: v })); setHata(''); }} yerTutucu={on ? sayiYaz(on.kg) : '0'}
                   ipucu={on ? `Önceki: ${kgYaz(on.kg)} • ${fmtDs(on.tarih)}${on.yontem === 'serit' ? ' (tahmini)' : ''}` : 'İlk tartım (giriş ağırlığı)'} />
                 {u && <small className="uyari-yazi"><CircleAlert aria-hidden />{u}</small>}
+                {ca != null && !u && <small className={ca < 0 ? 'neg' : 'pos'} aria-live="polite">Günde {ca < 0 ? '−' : '+'}{nf(Math.abs(ca), 2)} kg{kalanKg != null && ca > 0 ? ` • hedefe ~${Math.ceil(kalanKg / ca)} gün` : ''}</small>}
               </div>
             );
           })}
@@ -163,7 +192,34 @@ export function TartimFormu({ ids, kapat }: { ids: string[]; kapat: () => void }
         <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} yerTutucu="Ör. sabah aç karnına" />
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : H.length === 1 ? 'Kaydet' : `Kaydet (${girilen.length} hayvan)`}</button>
-        {H.length > 1 && <small className="muted">Boş bıraktığınız hayvanlar kaydedilmez. Aynı gün ikinci tartım öncekinin yerine geçer.</small>}
+        {H.length > 1 && <small className="muted">Boş bıraktığınız hayvanlar kaydedilmez; başka gruba geçince yazdıklarınız silinmez, hepsi birlikte kaydedilir. Aynı gün ikinci tartım öncekinin yerine geçer.</small>}
+      </div>
+    </BottomSheet>
+  );
+}
+
+/** Besi hedef (kesim) ağırlığı (Sürüm 4.36) */
+function HedefFormu({ kapat }: { kapat: () => void }) {
+  const { veri, yaz: y } = useVeri();
+  const { toast } = useApp();
+  const mevcut = veri.isletme.ayar.besiHedef;
+  const [v, setV] = useState(mevcut ? sayiYaz(mevcut) : '');
+  const [hata, setHata] = useState('');
+  const ekYok = veri.kaynak === 'supabase' && !veri.isletme.ayar.besiHedefEki;
+  const kaydet = async (deger: number | null) => {
+    if (deger != null && (!Number.isFinite(deger) || deger < HEDEF_ARALIK[0] || deger > HEDEF_ARALIK[1])) { setHata(`Hedefi kilogram olarak girin (${HEDEF_ARALIK[0]}–${HEDEF_ARALIK[1]} kg).`); return; }
+    const e = await y.ayarKaydet({ besiHedef: deger });
+    if (e) { setHata(e); return; }
+    toast(deger == null ? 'Hedef ağırlık kaldırıldı' : `Hedef ağırlık: ${kgYaz(deger)}`); kapat();
+  };
+  return (
+    <BottomSheet open title="Hedef ağırlık" onClose={kapat}>
+      <div className="form">
+        {ekYok && <Note ton="warn" icon={Info}>{BESI_HEDEF_EK}</Note>}
+        <SayiAlani etiket="Hedef (kesim) ağırlığı" birim="kg" deger={v} onChange={(x) => { setV(x); setHata(''); }} hata={hata} otomatikOdak
+          ipucu="Bu ağırlığa ulaşınca hayvan satışa/kesime hazır sayılır. Her hayvan için son günlük artışa göre kaç gün kaldığı hesaplanır." />
+        <button className="btn primary block" onClick={() => void kaydet(v.trim() ? sayi(v) : null)}><Check aria-hidden />Kaydet</button>
+        {mevcut != null && <button className="btn block ghost" onClick={() => void kaydet(null)}>Hedefi kaldır</button>}
       </div>
     </BottomSheet>
   );
@@ -207,6 +263,10 @@ export function TartimKarti({ a, ekle }: { a: Hayvan; ekle?: () => void }) {
           ...(o.genelArtis && o.genelArtis !== o.sonArtis ? [['Ortalama günlük artış', <>{gcaaYaz(o.genelArtis.gcaa)} <span className="muted">({fmtDs(o.genelArtis.bas.tarih)} – {fmtDs(o.genelArtis.son.tarih)})</span></>] as [string, ReactNode]] : []),
           ...(o.tahminiArtis ? [['Günlük artış', <>{gcaaYaz(o.tahminiArtis.gcaa)} <span className="muted">(tahmini: şerit metre ölçümü katıldı)</span></>] as [string, ReactNode]] : []),
           ...(!o.sonArtis && !o.tahminiArtis ? [['Günlük artış', <span className="muted">İkinci tartımdan sonra hesaplanır</span>] as [string, ReactNode]] : []),
+          ...((() => { const h = hedefDurumu(o, veri.isletme.ayar.besiHedef, T); const hd = veri.isletme.ayar.besiHedef;
+            return h && hd ? [['Hedef ağırlık', h.ulasti ? <>{kgYaz(hd)} <span className="muted">– ulaştı</span></> : h.kalanGun
+              ? <>{kgYaz(hd)} <span className="muted">– ~{h.kalanGun} gün kaldı ({fmtDs(h.tarih!)} civarı)</span></>
+              : <>{kgYaz(hd)} <span className="muted">– kalan gün ikinci tartımdan sonra hesaplanır</span></>] as [string, ReactNode]] : []; })()),
           ...(yonetici && fiyat ? [['Tahmini karkas değeri', <>~{tl(tahminiDeger(o.son.kg, R, fiyat), 0)} <span className="muted">(%{nf(R, 1)} randıman × {tl(fiyat, 2)}/kg)</span></>] as [string, ReactNode]] : []),
         ]} />
         {o.tartimlar.length >= 2 && <div style={{ marginTop: 12 }}>

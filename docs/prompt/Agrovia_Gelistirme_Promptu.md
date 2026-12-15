@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.35 • 15 Aralık 2026
+Sürüm 4.36 • 15 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.35'te değişenler (özet)
+## Sürüm 3 – 4.36'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -289,6 +289,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.34:** Güvenlik başlığı (CSP): tarayıcı yalnız izin verilen kaynakları yükler; GitHub'da her gönderimde otomatik test ve derleme (Bölüm 3.2).
 
 - **Sürüm 4.35:** Hayvan bazlı süt: günde tek sağım, haftada bir inek inek ölçüm günü, inek başı raporda günlük süt geliri ve doğumdan geçen gün (56. dosya; Bölüm 25.2).
+
+- **Sürüm 4.36:** Besi: hedef ağırlık, her hayvanın hedefe kalan günü, toplu tartımda grup seçimi (dana, tosun, 30+ gün) ve yazarken günlük artış (57. dosya; Bölüm 16).
 
 - **Sürüm 3.93:** Örnek modu: gerçek sitede de "Örnek verilerle incele" ve "Kooperatif panelini incele (örnek)"; o sekme sunucuya bağlanmadan örnek verilerle açılır, üstte "Örnek modu" şeridi ve Örnekten çık düğmesi (Bölüm 19.2). Uygulama dosyalarına bir yıllık önbellek başlığı (Bölüm 23.10 A). Tanıtım sitesindeki internetsiz açılış cümleleri gerçeğe uygun düzeltildi (Bölüm 42.6).
 
@@ -1891,9 +1893,11 @@ Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kayde
 >
 > \- **Veritabanı:** 20261224000001_tartim.sql: weighings tablosu (hayvan + tarih tekil, kg, yöntem tarti/serit, not), RLS (üyeler ekler/düzeltir, sahip/yönetici siler), işlem geçmişi kaydı; farm_settings.karkas_randiman. Dosya çalıştırılmadan Besi sayfası açılır, listeyi gösterir, "SQL eki gerekli" der ve tartım girişi kapalıdır. Deneme modunda besideki örnek hayvanlarda aylık örnek tartımlar vardır.
 >
-> \- **Henüz yapılmayanlar (gereksinim duruyor):** Raporlar'da besi performansı raporu (hayvan/grup bazında GCAA, kg başı yem maliyeti), toplu işlemlerde tartımın hayvan grubu seçerek yapılması (Bölüm 29), doğum ağırlığının tartım kaydı olarak yazılması, tahmini satış tarihi (hedef ağırlığa kalan gün).
+> \- **Henüz yapılmayanlar (gereksinim duruyor):** Raporlar'da besi performansı raporu (hayvan/grup bazında GCAA, kg başı yem maliyeti), toplu işlemlerde tartımın hayvan grubu seçerek yapılması (Bölüm 29), doğum ağırlığının tartım kaydı olarak yazılması, tahmini satış tarihi (hedef ağırlığa kalan gün). (Grup seçerek toplu tartım ve hedefe kalan gün Sürüm 4.36'da yapıldı.)
 >
 > **Sürüm 3.58 – uygulamada yapılan (canlı sitede çalışıyor):** Besi ekranı artık Ayarlar › Gelişmiş ayarlar › **Besi takibi** açıkken görünür; varsayılan kapalıdır (Bölüm 25.1).
+>
+> **Sürüm 4.36 – uygulamada yapılan (canlı sitede çalışıyor):** **Besi: hedef ağırlık, hedefe kalan gün, grup seçerek toplu tartım** (15 Aralık 2026; işletme sahibi "hepsini yap" dedi). (1) **Hedef (kesim) ağırlığı:** Besi özetinde "Hedef ağırlık: 600 kg • hedefe ulaşan N hayvan"; sahip/yönetici "Hedefi değiştir / Hedef gir" ile 50–2000 kg arası yazar veya "Hedefi kaldır" der (farm_settings.besi_hedef_kg; işletme geneli). (2) **Hedefe kalan gün:** her hayvan için son günlük artışla (iki kantar tartımı; yoksa şerit ölçümü katılarak bulunan tahmini artış) hesaplanır: son ölçümden bugüne aynı hızla büyüdüğü varsayılarak bugünkü tahmini ağırlık bulunur, kalan kilo günlük artışa bölünür ve yukarı yuvarlanır. Listede "Hedefe ~60 gün" veya "Hedefe ulaştı" rozeti; hayvan sayfasındaki Tartım kartında "Hedef ağırlık 600 kg – ~60 gün kaldı (13 Şub civarı)". Tek tartımda veya kilo kaybında gün yazılmaz ("ikinci tartımdan sonra hesaplanır"); tahmin yazılmaz. (3) **Toplu tartımda grup:** Tartım gir formunda "Hangi hayvanlar: Hepsi \| Dana \| Tosun \| 30+ gün" (yalnız boş olmayan ve listeyi gerçekten süzen gruplar; 30+ gün = hiç veya 30 günden fazladır tartılmayan). Başka gruba geçince yazılan ağırlıklar silinmez, hepsi birlikte kaydedilir. (4) **Canlı günlük artış:** kantar tartımında, önceki ölçüm de kantarsa her satırda yazarken "Günde +1,25 kg • hedefe ~45 gün" görünür (olağandışı artış uyarısı varken gösterilmez). İşlem geçmişi "Besi hedef ağırlığı: 600 → 650 kg" yazar. **Veritabanı:** 57. dosya 20270125000001_besi_hedef.sql. Ön yüz geriye uyumlu: dosya yoksa hedef boş görünür, kaydetmeye çalışınca dosya adı söylenir. Testler: besi.test (2), e2e besihedef.js (4), besi.js, besisb.js.
 
 # 17. RAPORLAR VE ANALİZ MERKEZİ
 
@@ -3408,7 +3412,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.35 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.36 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3553,6 +3557,8 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **56.** 20270124000001_sut_olcum_ayar.sql – hayvan bazlı sütte günde kaç sağım (farm_settings.sagim_sayisi: 2 sabah + akşam, 1 tek sağım) ve inek inek ölçüm günü (olcum_gunu: boş her gün, 0–6 haftanın günü, 0 Pazar) (Sürüm 4.35, Bölüm 25.2). 55. dosyadan sonra. Tekrar çalıştırılabilir. Canlı veritabanında 15 Aralık 2026'da çalıştırıldı (önce geri alınan denemede kurallar sınandı; sütunlar ve iki kural denetlendi).
 
+- **57.** 20270125000001_besi_hedef.sql – besi hedef (kesim) ağırlığı farm_settings.besi_hedef_kg (boş veya 50–2000 kg) (Sürüm 4.36, Bölüm 16). 56. dosyadan sonra. Tekrar çalıştırılabilir.
+
 1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (7 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (7 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (7 Aralık 2026); 25.–28. dosyalar (20261226000001_abonelik.sql, 20261227000001_profil_foto.sql, 20261228000001_kullanici_sil.sql, 20261229000001_yonetim.sql) tek birleşik dosya olarak çalıştırıldı ve platform_kurucu_ayarla ile işletme sahibi platform yöneticisi, işletmesi kurucu işletme yapıldı (8 Aralık 2026); 29. dosya 20261230000001_yem_besin.sql (Sürüm 3.68) de çalıştırıldı (9 Aralık 2026); 30. dosya 20261231000001_kooperatif.sql (Sürüm 3.75) de çalıştırıldı (11 Aralık 2026); 31. dosya 20261231000002_kooperatif_2.sql ve 32. dosya 20261231000003_kooperatif_3.sql (Sürüm 3.77, 3.79) de çalıştırıldı (12 Aralık 2026; dokuz fonksiyonun ve iki tablonun canlıda bulunduğu, giriş yapmamış kişiyi reddettiği denetlendi) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 45 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı, kullanıcıyı işletmeden çıkarma, yönetim paneli ve duyurular). Tarayıcı testleri tests/e2e klasöründedir: yem (26), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (9), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (11), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (5), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4), kullanıcıyı işletmeden çıkarma – deneme modu ve sahte Supabase (4), tanıtım sitesi (11), yönetim girişi, özet, duyurular ve duyuru şeridi – deneme modu ve sahte Supabase (8), kooperatif paneli ve Yönetim \> Kooperatifler (davet mesajı dahil) – deneme modu ve sahte Supabase (15), çiftçinin kooperatife bağlanması, karneye aktarma ve bağlı süt modu – deneme modu ve sahte Supabase (11), hayvan listesi sıralaması (4), kooperatif kayıt geçmişi, gerekçe ve itiraz – deneme modu ve sahte Supabase (18), küpe no alanı (TR + il kodu + küpedeki numara) ve tam ekran fotoğraf (7), hayvanı kalıcı silme (4), kooperatif yem fiyatları ve canlı ekran – deneme modu ve sahte Supabase (8), kooperatif çalışanları ve üye ataması – deneme modu ve sahte Supabase (13), kooperatif depo, yem satışı, cari ve tank doluluğu – deneme modu ve sahte Supabase (12), kooperatif fiyat kilidi ve torba ağırlığı – deneme modu ve sahte Supabase (10), kooperatif mesai saatleri, konum, toplama noktası ve uzak kayıt – deneme modu ve sahte Supabase (15), süt toplama rotaları ve toplayıcının rota ekranı – deneme modu ve sahte Supabase (13), yem teslimi ve teslim fotoğrafı – yönetici, toplayıcı ve çiftçi; deneme modu ve sahte Supabase (19); suttoplama.js – süt toplama düzeni ve sabah/akşam kaydı (10). Birim testleri (vitest): 314. Kooperatif Excel açılışı: koopacilis.js (9).
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
@@ -3571,7 +3577,7 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; Ayarlar \> Üreme süreleri Sürüm 3.31'de yapıldı. Tohumlama ve ilaç masrafının finansa yansıması ve gelir-gider kayıtları Sürüm 3.32'de yapıldı. Gelir-gider ve hayvan başı kârlılık raporları Sürüm 3.33'te, Excel (.xlsx) çıktısı Sürüm 3.34'te yapıldı. Sıradakiler: örnek verilerin temizlenmesi (sahip isteyince), nakit akışı, besi performansı ve buzağı kayıp raporları, Hayvanlar'da kârlılığa göre sıralama.
 
-- **5c.** Besi ve tartım Sürüm 3.57'de yapıldı (Diğer › Besi; 23. dosya çalıştırıldı); Sürüm 3.58'den beri Gelişmiş ayarlardan açılır, varsayılan kapalı (24. dosya çalıştırıldı). Kalan: besi performansı raporu, grup seçerek toplu tartım, hedef ağırlığa kalan gün (Bölüm 16 "Henüz yapılmayanlar").
+- **5c.** Besi ve tartım Sürüm 3.57'de yapıldı (Diğer › Besi; 23. dosya çalıştırıldı); Sürüm 3.58'den beri Gelişmiş ayarlardan açılır, varsayılan kapalı (24. dosya çalıştırıldı). Grup seçerek toplu tartım ve hedef ağırlığa kalan gün Sürüm 4.36'da yapıldı (57. dosya). Kalan: besi performansı raporu, doğum ağırlığının tartım olarak yazılması (Bölüm 16 "Henüz yapılmayanlar").
 
 - **6.** Özel alan adı.
 
@@ -3872,9 +3878,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.35 KAPSAM KORUMA KURALI
+# SÜRÜM 4.36 KAPSAM KORUMA KURALI
 
-Sürüm 4.35, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.35 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.36, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.36 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
