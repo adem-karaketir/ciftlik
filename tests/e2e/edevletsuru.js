@@ -12,10 +12,10 @@ const rehber=p.getByRole('button',{name:'Şimdi değil'});if(await rehber.count(
 await go('/hayvanlar');
 const mevcut=(await p.locator('.arow .kupe').allTextContents()).map(x=>x.trim()).find(x=>/^TR/.test(x));
 await t('Düğme açılır, Nasıl yaparım adımları ve e-Devlet bağlantısı görünür',async()=>{
-  await p.getByRole('button',{name:"e-Devlet'ten yükle"}).click();await d.getByRole('list',{name:'Nasıl yaparım'}).waitFor();
+  await p.getByRole('button',{name:"e-Devlet'ten yükle"}).click();await d.getByRole('region',{name:'Nasıl yaparım'}).waitFor();
   await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByLabel('e-Devlet belgesi (PDF)').waitFor({state:'attached'});
-  await d.getByRole('button',{name:'Nasıl yaparım?'}).click();if(await d.getByRole('list',{name:'Nasıl yaparım'}).count())throw new Error('kapanmadı');
-  await d.getByRole('button',{name:'Nasıl yaparım?'}).click();await d.getByRole('list',{name:'Nasıl yaparım'}).waitFor();
+  await d.getByRole('button',{name:'Nasıl yaparım?'}).click();if(await d.getByRole('region',{name:'Nasıl yaparım'}).count())throw new Error('kapanmadı');
+  await d.getByRole('button',{name:'Nasıl yaparım?'}).click();await d.getByRole('region',{name:'Nasıl yaparım'}).waitFor();
   if(S)await p.screenshot({path:S+'/edevletsuru-adim.png'})});
 await t('Yapıştırılan liste okunur; kayıtlı ve eksik satırlar seçilemez',async()=>{
   const metin=['Küpe No\tAna Küpe No\tDoğum Tarihi\tIrkı\tCinsiyeti',
@@ -45,9 +45,15 @@ await t('Aynı liste yeniden yapıştırılınca hepsi kayıtlı görünür',asy
 await t('Hayvan ekle › Toplu kayıt sekmesi: adımlar, Yazdır/PDF anlatımı ve işletme no ayıklanır',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(400);if(await d.count()){await d.getByRole('button',{name:'Kapat'}).first().click();await p.waitForTimeout(400)}await go('/hayvanlar');
   await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByRole('group',{name:'Kayıt şekli'}).waitFor();
   await d.getByRole('button',{name:'Toplu kayıt'}).click();
-  await d.getByRole('list',{name:'Nasıl yaparım'}).waitFor();await d.getByText('Kimliğimi Şimdi Doğrula').waitFor();
-  await d.getByText('Yazdır',{exact:true}).first().waitFor();await d.getByText('PDF olarak kaydet').first().waitFor();
-  await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByRole('button',{name:'Bağlantıyı kopyala'}).waitFor();await d.getByText('e-Devlet uygulamasından değil, web sitesinden yapın.').waitFor();
+  const r=d.getByRole('region',{name:'Nasıl yaparım'});await r.waitFor();
+  for(const a of ['Adım 1: Siteyi açın','Adım 2: Giriş yapın',"Adım 3: Yazdır'a basın",'Adım 4: PDF olarak kaydedin','Adım 5: Belgeyi seçin'])await r.getByRole('region',{name:a}).waitFor({state:'attached'});
+  await r.getByRole('img',{name:/Kimliğimi Şimdi Doğrula/}).waitFor({state:'attached'});await r.getByRole('img',{name:/Yazdır/}).waitFor({state:'attached'});
+  if(S)await r.screenshot({path:S+'/edevletsuru-rehber1.png'});
+  await r.getByRole('button',{name:'Sonraki adım'}).click();await p.waitForTimeout(600);if(S)await r.screenshot({path:S+'/edevletsuru-rehber2.png'});
+  await r.getByRole('button',{name:'3. adım'}).click();await p.waitForTimeout(600);if(S)await r.screenshot({path:S+'/edevletsuru-rehber3.png'});
+  if(await r.getByRole('button',{name:'3. adım'}).getAttribute('aria-current')!=='true')throw new Error('adım geçmedi');
+  const yuklu=await p.evaluate(()=>[...document.querySelectorAll('.er img')].every(i=>i.complete&&i.naturalWidth>0));if(!yuklu)throw new Error('görsel yüklenmedi');
+  await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByRole('button',{name:'Bağlantıyı kopyala'}).waitFor();
   await d.getByLabel('e-Devlet hayvan listesi').fill('İşletme No\tKüpe No\tTür\tIrk\tCinsiyet\tDoğum Tarihi\nTR060000020230\tTR 06 0099887711\tSığır\tSimental\tDişi\t01.03.2019\nTR060000020230\tTR 06 0099887712\tSığır\tSimental\tErkek\t01.03.2024');
   await d.getByText(/2\s*hayvan bulundu/).waitFor();
   if(S)await p.screenshot({path:S+'/edevletsuru-sekme.png'});
