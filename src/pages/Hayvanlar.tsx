@@ -1,4 +1,3 @@
-import { useGorunum } from '../lib/gorunum';
 import { useMemo, useState } from 'react';
 import { onayla } from '../components/Onay';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -45,7 +44,6 @@ function filtre(L: Hayvan[], f: string) {
 }
 
 export function Hayvanlar() {
-  const gor = useGorunum();
   const [sp, setSp] = useSearchParams();
   const f = sp.get('f') ?? 'Tümü';
   const [q, setQ] = useState('');
@@ -87,15 +85,7 @@ export function Hayvanlar() {
         <label className="hy-sira-sec"><span className="muted">Sırala</span><select className="inp" aria-label="Sırala" value={sira} onChange={(e) => siraYaz(e.target.value as typeof sira)}>
           <option value="kupe">Küpe no</option><option value="isim">İsim</option><option value="yas">Yaş (büyükten)</option>{sutOrt.size > 0 && <option value="sut">Süt (7 gün ort.)</option>}</select></label></div>
       <div className="alist">
-        {L.length ? L.map((a) => gor.gorunum !== 'klasik' ? (
-          // Tasarım v2 (Bölüm 5.4) – Sakin: gruplu liste; küçük resim, isim, küpe no, sağda en önemli durum rozeti
-          <Link key={a.id} to={'/hayvanlar/' + a.id} className="arow hy-v2">
-            <img src={a.foto} alt={a.isim + ' fotoğrafı'} loading="lazy" />
-            <span className="hy-v2-tx"><b>{a.isim || kupeKisa(a.kupe)}</b>
-              <small><span className="kupe num">{kupeKisa(a.kupe)}</span> • {kategori(a)}{sira === 'sut' && sutOrt.has(a.id) ? <> • <b className="num">{nf(sutOrt.get(a.id)!, 1)} L/gün</b></> : null}</small></span>
-            <HayvanRozetleri a={a} tek />
-          </Link>
-        ) : (
+        {L.length ? L.map((a) => (
           <Link key={a.id} to={'/hayvanlar/' + a.id} className="arow" style={{ textDecoration: 'none', color: 'inherit' }}>
             <img src={a.foto} alt={a.isim + ' fotoğrafı'} loading="lazy" />
             <div style={{ minWidth: 0 }}>

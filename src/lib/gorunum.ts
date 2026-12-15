@@ -1,6 +1,6 @@
 /**
  * Görünüm tercihi (tasarım v2): üç bağımsız eksen <html> etiketine yazılır.
- * - data-gorunum: sakin (varsayılan) | toprak | net | klasik (bugüne kadarki arayüz)
+ * - data-gorunum: klasik (varsayılan, bugüne kadarki arayüz) | sakin | toprak | net
  * - data-theme: light | dark ("Sistem" seçiliyse cihazdan okunur)
  * - data-gunes: on | off (güneşte daha net okunur; her temada çalışır)
  * Klasik görünümde ayrıca eski "Renk" seçimi (data-skin) sürer: Klasik Çiftlik, Doğal, Yeşil Vadi, Yeşil Vadi – Geniş.
@@ -22,14 +22,16 @@ export const GORUNUMLER: readonly GorunumAdi[] = ['sakin', 'toprak', 'net', 'kla
 export const SECILEBILIR: readonly GorunumAdi[] = ['sakin', 'klasik'];
 const MODLAR: readonly Mod[] = ['sistem', 'acik', 'koyu'];
 const RENKLER: readonly KlasikRenk[] = ['klasik', 'dogal', 'vadi', 'panorama'];
-export const VARSAYILAN: GorunumTercihi = { gorunum: 'sakin', mod: 'sistem', gunes: false, renk: 'vadi' };
+export const VARSAYILAN: GorunumTercihi = { gorunum: 'klasik', mod: 'acik', gunes: false, renk: 'vadi' };
 
 /**
- * Geçiş kuralı: daha önce açıkça tema seçmiş kullanıcı Klasik görünümde kendi renginde kalır
- * (Gece → Klasik + Koyu, Güneş → Klasik + Güneş modu). Hiç seçmemiş ya da "Sistem"de olan Sakin Çiftlik'e geçer.
+ * Geçiş kuralı (sahibin kararı: yeni görünümler seçenektir, varsayılan Klasik kalır): herkes Klasik'te,
+ * kendi renginde devam eder. Hiç seçmemiş → Yeşil Vadi (eski varsayılan); "Sistem" → Klasik Çiftlik + cihazın açık/koyu ayarı;
+ * Gece → Klasik + Koyu; Güneş → Klasik + Güneş modu.
  */
 export function eskidenGecis(skin: string | undefined): GorunumTercihi {
-  if (!skin || skin === 'sistem') return { ...VARSAYILAN };
+  if (!skin) return { ...VARSAYILAN };
+  if (skin === 'sistem') return { gorunum: 'klasik', mod: 'sistem', gunes: false, renk: 'klasik' };
   if (skin === 'gece') return { gorunum: 'klasik', mod: 'koyu', gunes: false, renk: 'klasik' };
   if (skin === 'gunes') return { gorunum: 'klasik', mod: 'acik', gunes: true, renk: 'klasik' };
   return { gorunum: 'klasik', mod: 'acik', gunes: false, renk: (RENKLER as readonly string[]).includes(skin) ? (skin as KlasikRenk) : 'vadi' };

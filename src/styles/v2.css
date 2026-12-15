@@ -137,8 +137,6 @@ button.v2-satir:hover{background:var(--yuzey-2)}
 /* formlarda Kaydet altta sabit kalır */
 :root:not([data-gorunum="klasik"]) .sheet .form>.btn.primary.block:last-child{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 0 0 8px var(--zemin)}
 .sayac .sayac-deger input:focus-visible{outline:none}
-.alist .hy-v2 .badges{max-width:160px;min-width:0;flex-wrap:nowrap}
-.alist .hy-v2 .badge{white-space:normal;text-align:left;line-height:1.25}
 /* bileşen vitrini */
 .vitrin{max-width:760px;margin:0 auto;padding:16px 16px 80px;display:flex;flex-direction:column;gap:16px}
 .vitrin-ust{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;z-index:5;background:var(--zemin);padding:8px 0;border-bottom:1px solid var(--ayirici)}

@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { eskidenGecis, gorunumDuzelt, klasikSkin, VARSAYILAN } from './gorunum';
 
 describe('Görünüm geçiş kuralı (tasarım v2)', () => {
-  it('hiç tema seçmemiş ya da Sistem\'de olan Sakin Çiftlik\'e geçer', () => {
-    expect(eskidenGecis(undefined).gorunum).toBe('sakin');
-    expect(eskidenGecis('sistem')).toEqual(VARSAYILAN);
+  it('varsayılan Klasik (Yeşil Vadi); yeni görünümler yalnız seçilince açılır', () => {
+    expect(VARSAYILAN).toEqual({ gorunum: 'klasik', mod: 'acik', gunes: false, renk: 'vadi' });
+    expect(eskidenGecis(undefined)).toEqual(VARSAYILAN);
+    expect(eskidenGecis('sistem')).toEqual({ gorunum: 'klasik', mod: 'sistem', gunes: false, renk: 'klasik' });
   });
   it('tema seçmiş kullanıcı Klasik görünümde kendi renginde kalır', () => {
     expect(eskidenGecis('vadi')).toMatchObject({ gorunum: 'klasik', renk: 'vadi', mod: 'acik', gunes: false });

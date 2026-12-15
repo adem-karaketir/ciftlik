@@ -273,7 +273,8 @@ export function Panel() {
     ),
   };
 
-  if (gor.gorunum !== 'klasik') {
+  const v2Duzen = panelDuzeni[gor.gorunum];
+  if (v2Duzen) {
     // Tasarım v2 (Bölüm 5.2): ilk ekranda yalnız bugünü ilgilendiren bloklar; diğer kartlar kaybolmaz, "Diğer kartlar" altında durur
     const yedi = Array.from({ length: 7 }, (_, i) => { const d = addDays(T, i - 7); return { etiket: d.toLocaleDateString('tr-TR', { weekday: 'short' }), litre: veri.sut[isoD(d)]?.total ?? null }; });
     const o: PanelOzet = {
@@ -288,7 +289,7 @@ export function Panel() {
     const digerKartlar = { ...kartlar, karsilama: null, hizli: null, bugun: null, hava: null };
     return (
       <div className="pb">
-        {panelDuzeni[gor.gorunum].map((b) => <Fragment key={b}>{blok[b]}</Fragment>)}
+        {v2Duzen.map((b) => <Fragment key={b}>{blok[b]}</Fragment>)}
         <button type="button" className="pb-diger" aria-expanded={digerAcik} onClick={() => { setDigerAcik(!digerAcik); store.set('panelDigerAcik', !digerAcik); }}>
           {digerAcik ? 'Diğer kartları gizle' : 'Diğer kartlar: fiyatlar, grafikler, karne'}{digerAcik ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
         </button>

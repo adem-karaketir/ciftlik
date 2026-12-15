@@ -1,39 +1,54 @@
-// Tasarım v2 (Aşama 1): varsayılan "Sakin Çiftlik" görünümü, panel blokları, Diğer kartlar, Görünüm seçici, Geri al, eski tema geçişi.
+// Tasarım v2 (Aşama 1): varsayılan Klasik kalır; "Sakin Çiftlik" Ayarlar › Görünüm'den seçilir. Sakin'de kartlar, tablolar ve
+// grafikler Klasik'teki yerinde durur (yalnız renk/yazı değişir). Seçici, Geri al, koyu mod, Süt girişi sayaçları.
 // Deneme modu (vite :5199). Kullanım: node tests/e2e/gorunum.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;const er=[];
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
-const ac=async(init)=>{const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1});if(init)await c.addInitScript(init);const p=await c.newPage();p.setDefaultTimeout(10000);
+const ac=async(init,w=390)=>{const c=await b.newContext({viewport:{width:w,height:900},deviceScaleFactor:1});if(init)await c.addInitScript(init);const p=await c.newPage();p.setDefaultTimeout(10000);
   p.on('pageerror',e=>er.push(e.message));await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);return p};
 const html=(p,k)=>p.evaluate((k)=>document.documentElement.dataset[k],k);
+const git=(p,y)=>p.evaluate((y)=>{history.pushState(null,'',y);dispatchEvent(new PopStateEvent('popstate'))},y);
+const kartlar=(p)=>p.locator('main h2, main h3').allInnerTexts();
 
-const p=await ac();
-await t('Varsayılan görünüm Sakin; tema her zaman açık/koyu olarak çözülür',async()=>{
-  if(await html(p,'gorunum')!=='sakin')throw new Error(await html(p,'gorunum'));
-  if(!['light','dark'].includes(await html(p,'theme')))throw new Error('data-theme '+await html(p,'theme'))});
-await t('Panel: selam, Dünkü süt kutusu, Bugün; eski kartlar Diğer kartlar altında',async()=>{
-  await p.locator('.pb-selam').waitFor();await p.locator('.pb-sut').waitFor();
-  const d=p.getByRole('button',{name:/Diğer kartlar/});if(await d.getAttribute('aria-expanded')!=='false')throw new Error('açık başladı');
-  await d.click();await p.getByText('Güncel rakamlar').first().waitFor();await p.getByRole('button',{name:/Diğer kartları gizle/}).click()});
-await t('Süt girişi: sayaç satırları 48 px, − ve + çalışır',async()=>{
-  await p.evaluate(()=>{history.pushState(null,'','/sut?ekle=1');dispatchEvent(new PopStateEvent('popstate'))});
-  const a=p.locator('.sayac button').first();await a.waitFor();const g=p.locator('.sayac input').first();const v0=Number(await g.inputValue()||0);await p.locator('.sayac button',{hasText:'+'}).first().click();if(Number(await g.inputValue())<=v0)throw new Error('+ artırmadı');const h=await a.evaluate(e=>e.getBoundingClientRect().height);if(h<48)throw new Error('yükseklik '+h);
+const p=await ac(()=>{try{if(!sessionStorage.getItem('t')){sessionStorage.setItem('t','1');localStorage.removeItem('agrovia_gorunum');localStorage.removeItem('agrovia_skin')}}catch(e){}});
+let klasikKartlar=[];
+await t('Varsayılan görünüm Klasik (Yeşil Vadi); tema açık/koyu olarak çözülür',async()=>{
+  if(await html(p,'gorunum')!=='klasik')throw new Error(await html(p,'gorunum'));
+  if(await html(p,'skin')!=='vadi')throw new Error('skin '+await html(p,'skin'));
+  if(await html(p,'theme')!=='light')throw new Error('data-theme '+await html(p,'theme'));
+  await p.getByText('Güncel rakamlar').first().waitFor();klasikKartlar=await kartlar(p)});
+await t('Ayarlar › Görünüm: Sakin Çiftlik seçilir, Geri al ile Klasik\'e döner',async()=>{
+  await git(p,'/ayarlar');await p.locator('.gp-satir').click();
+  await p.getByRole('radio',{name:/^Sakin/}).click();if(await html(p,'gorunum')!=='sakin')throw new Error('sakin olmadı');
+  if(await html(p,'skin'))throw new Error('data-skin kaldı');
+  await p.getByRole('button',{name:'Geri al'}).click();if(await html(p,'gorunum')!=='klasik')throw new Error('geri alınmadı');
+  await p.getByRole('radio',{name:/^Sakin/}).click();await p.keyboard.press('Escape')});
+await t('Sakin: Ana Panel\'de kartlar, tablolar ve grafikler Klasik\'teki sırayla yerinde',async()=>{
+  await git(p,'/');await p.getByText('Güncel rakamlar').first().waitFor();
+  if(await p.locator('.pb-diger').count())throw new Error('Diğer kartlar düğmesi var');
+  const k=await kartlar(p);if(k.join('|')!==klasikKartlar.join('|'))throw new Error(k.join(',')+' ≠ '+klasikKartlar.join(','))});
+await t('Sakin: Hayvanlar satırında küpe, kategori, cinsiyet, yaş, ırk ve tüm rozetler',async()=>{
+  await git(p,'/hayvanlar');const r=p.locator('.arow').first();await r.waitFor();
+  if(!/Dişi|Erkek/.test(await r.locator('.t2').innerText()))throw new Error('ikinci satır eksik')});
+await t('Sakin: Süt girişi sayaç satırları 48 px, + çalışır',async()=>{
+  await git(p,'/sut?ekle=1');
+  const a=p.locator('.sayac button').first();await a.waitFor();const g=p.locator('.sayac input').first();const v0=Number(await g.inputValue()||0);
+  await p.locator('.sayac button',{hasText:'+'}).first().click();if(Number(await g.inputValue())<=v0)throw new Error('+ artırmadı');
+  const h=await a.evaluate(e=>e.getBoundingClientRect().height);if(h<48)throw new Error('yükseklik '+h);
   if(S)await p.screenshot({path:S+'/v2-sut.png'});await p.keyboard.press('Escape')});
-await t('Ayarlar › Görünüm: Klasik seçilir, Geri al ile Sakin\'e döner',async()=>{
-  await p.evaluate(()=>{history.pushState(null,'','/ayarlar');dispatchEvent(new PopStateEvent('popstate'))});await p.locator('.gp-satir').click();
-  await p.getByRole('radio',{name:/^Klasik/}).click();if(await html(p,'gorunum')!=='klasik')throw new Error('klasik olmadı');
-  if(!await html(p,'skin'))throw new Error('data-skin yok');
-  await p.getByRole('button',{name:'Geri al'}).click();if(await html(p,'gorunum')!=='sakin')throw new Error('geri alınmadı')});
 await t('Koyu mod seçimi sayfa yenilenince korunur (bu cihaz)',async()=>{
+  await git(p,'/ayarlar');await p.locator('.gp-satir').click();
   await p.getByRole('button',{name:'Koyu',exact:true}).click();await p.keyboard.press('Escape');await p.reload();await p.waitForTimeout(500);
-  if(await html(p,'theme')!=='dark')throw new Error(await html(p,'theme'))});
+  if(await html(p,'theme')!=='dark'||await html(p,'gorunum')!=='sakin')throw new Error(await html(p,'theme'))});
 await p.context().close();
 
-const q=await ac(()=>{try{localStorage.removeItem('agrovia_gorunum')}catch(e){}});
-await t('Hayvanlar: tek satırda ad, küpe/kategori ve tek rozet',async()=>{
-  await q.getByRole('link',{name:'Hayvanlar'}).first().click();await q.locator('.arow.hy-v2').first().waitFor();
-  const n=await q.locator('.arow.hy-v2').first().locator('.badges > *').count();if(n>1)throw new Error('rozet '+n)});
+const q=await ac(()=>{try{localStorage.setItem('agrovia_gorunum',JSON.stringify({gorunum:'sakin',mod:'acik',gunes:false,renk:'vadi'}))}catch(e){}},1440);
+await t('Sakin bilgisayarda: telefondan farklı, yan menü ve iki sütunlu panel',async()=>{
+  await q.getByText('Güncel rakamlar').first().waitFor();
+  if(!await q.locator('nav').first().isVisible())throw new Error('yan menü yok');
+  const x=await q.locator('main h2, main h3').evaluateAll(e=>[...new Set(e.map(n=>Math.round(n.getBoundingClientRect().left/100)))].length);
+  if(x<2)throw new Error('tek sütun');if(S)await q.screenshot({path:S+'/v2-genis.png'})});
 await q.context().close();
 
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close();process.exit(fail||er.length?1:0)})();
