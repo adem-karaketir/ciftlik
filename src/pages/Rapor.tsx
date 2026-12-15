@@ -18,13 +18,13 @@ import { Card, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import { XYChart } from '../components/charts/XYChart';
 import type { Hayvan, KoopTur } from '../domain/types';
-import { hayvanAdi } from '../domain/kupeOku';
+import { hayvanAdi, kupeKisa } from '../domain/kupeOku';
 
 type Tur = 'sut' | 'inek' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
 const TUR_AD: Record<KoopTur, string> = { acilis: 'Açılış', sut: 'Süt alacağı', yem: 'Yem borcu', tahsil: 'Tahsilat', odeme: 'Ödeme', kesinti: 'Kesinti', mahsup: 'Mahsup' };
-const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
+const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
 const L1 = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1);
 
 function Kpi({ rows }: { rows: [string, ReactNode][] }) {

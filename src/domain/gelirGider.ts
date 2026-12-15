@@ -1,4 +1,5 @@
 import { diffDays } from '../lib/format';
+import { kupeKisa } from './kupeOku';
 import type { GelirGider, Hayvan, KoopHareket, Teslimat, Yem, YemHareket } from './types';
 
 /**
@@ -24,7 +25,7 @@ export interface GGSatir {
 export interface GGKaynaklar { gelirGider: GelirGider[]; teslimatlar: Teslimat[]; koop: KoopHareket[]; yemHareket: YemHareket[]; yemler: Yem[]; hayvanlar: Hayvan[] }
 
 const yuvarla = (n: number) => Math.round(n * 100) / 100;
-const etiket = (a: Hayvan) => `${a.kupe}${a.isim ? ' ' + a.isim : ''}`;
+const etiket = (a: Hayvan) => `${kupeKisa(a.kupe)}${a.isim ? ' ' + a.isim : ''}`;
 
 export function ggListesi(v: GGKaynaklar): GGSatir[] {
   const L: GGSatir[] = v.gelirGider.map((g) => ({ id: g.id, d: g.d, tur: g.tur, kategori: g.kategori, tutar: g.tutar, ac: g.ac ?? '', kaynak: 'elle', otomatik: false, hayvanId: g.hayvanId, tedarikci: g.tedarikci, isDemo: g.isDemo }));

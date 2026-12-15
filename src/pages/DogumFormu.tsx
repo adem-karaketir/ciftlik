@@ -11,7 +11,7 @@ import { dogumKontrol, dogumOnerisi, ertelemeBitisi, ZORLUK, type DogumSonucu, t
 import { addDays, fmtD, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, KupeAlani, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
-import { kupeHaneHatasi, hayvanAdi } from '../domain/kupeOku';
+import { kupeHaneHatasi, hayvanAdi, metinKupeKisa } from '../domain/kupeOku';
 import { Note, Segmented } from '../components/ui';
 import { IRKLAR } from './HayvanFormlar';
 import type { Hayvan } from '../domain/types';
@@ -84,7 +84,7 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
       <div className="form">
         {gb && <p className="dg-bilgi">
           Beklenen doğum <b>{fmtD(gb.dogum)}</b> • {gb.kalan < 0 ? <b className="ur-kirmizi">{-gb.kalan} gün gecikti</b> : gb.kalan === 0 ? 'bugün' : `${gb.kalan} gün kaldı`}
-          {on.baba.ad ? <> • Baba: <b>{on.baba.ad}</b></> : null}
+          {on.baba.ad ? <> • Baba: <b>{metinKupeKisa(on.baba.ad)}</b></> : null}
           {ertelendi ? <> • <span className="muted">uyarı {fmtD(ertelendi)} tarihine ertelendi</span></> : null}
         </p>}
         <div className="dg-sonuc" role="radiogroup" aria-label="Doğum sonucu">

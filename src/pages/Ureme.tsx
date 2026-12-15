@@ -20,9 +20,9 @@ import { HayvanSecici } from '../components/HayvanSecici';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import type { Hayvan } from '../domain/types';
-import { hayvanAdi } from '../domain/kupeOku';
+import { hayvanAdi, kupeKisa, metinKupeKisa } from '../domain/kupeOku';
 
-const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
+const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
 type Sekme = 'bugun' | 'gebe' | 'bos' | 'buzagi';
 const BELIRTILER = ['Binmeye izin veriyor', 'Diğerlerine biniyor', 'Berrak akıntı', 'Huzursuzluk', 'Böğürme', 'Süt düşüşü'];
 
@@ -186,7 +186,7 @@ function GebelikSatiri({ a, tohum, baba }: { a: Hayvan; tohum: Date; baba?: stri
   return (
     <div className="ur-satir ur-gebe">
       <Link to={'/hayvanlar/' + a.id} className="ur-hayvan"><img src={a.foto} alt="" /><span className="g1"><b>{etiket(a)}</b>
-        <small>Tohumlama {fmtDs(tohum)}{baba ? ` • ${baba}` : ''} • doğum <b>{fmtD(g.dogum)}</b></small></span></Link>
+        <small>Tohumlama {fmtDs(tohum)}{baba ? ` • ${metinKupeKisa(baba)}` : ''} • doğum <b>{fmtD(g.dogum)}</b></small></span></Link>
       <span className="ur-dug">{g.kalanGun < 0 ? <Badge ton="danger">Doğum {-g.kalanGun} gün gecikti</Badge> : <Badge ton={g.ton === 'warn' ? 'warn' : 'ok'}>{g.gun}. gün</Badge>}</span>
       <GebelikCubugu tohum={tohum} />
     </div>

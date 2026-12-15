@@ -29,11 +29,14 @@ await t('Toplu tohumlama listesinde önce boş inekler, tohumlanmışlar sonra (
   await d.getByRole('button',{name:'Tohumlama',exact:true}).click();const ek=await d.locator('.hsec-liste .hsec-satir:not(.hsec-hepsi)').allInnerTexts();
   const i=ek.findIndex((x)=>/Tohumlu •/.test(x)),j=ek.map((x)=>/tohumlama|Sorunlu|Dönemde|Boş/.test(x)&&!/Tohumlu •/.test(x)).lastIndexOf(true);
   if(i<0||j<0||j>i)throw new Error('sıra yanlış: '+ek.map((x)=>x.replace(/\s+/g,' ')).join(' | '));await d.getByRole('button',{name:'Vazgeç'}).click().catch(()=>p.keyboard.press('Escape'));await d.waitFor({state:'detached'})});
-await t('Boğa (doğal): işletmedeki tosun listeden seçilir, dışarıdan gelen için Diğer → ad yazılır; kayıtta tosun görünür',async()=>{await p.getByRole('button',{name:'Kızgınlık gir'}).click();await d.waitFor();
+await t('Boğa (doğal): işletmedeki tosun fotoğraflı karttan seçilir, dışarıdan gelen için ad yazılır; kayıtta tosun görünür',async()=>{await p.getByRole('button',{name:'Kızgınlık gir'}).click();await d.waitFor();
   await d.getByRole('button',{name:'Tohumlama',exact:true}).click();await d.getByRole('button',{name:'Boğa (doğal aşım)'}).click();
-  const sel=d.locator('#boga');const n=await sel.locator('optgroup[label="İşletmedeki tosunlar"] option').count();if(n<1)throw new Error('tosun yok');
-  await sel.selectOption({label:'Diğer (dışarıdan gelen boğa)'});await d.getByLabel(/Dışarıdan gelen boğanın adı/).fill('Komşunun boğası');
-  const ilk=await sel.locator('optgroup option').first().innerText();await sel.selectOption({label:ilk});if(await d.getByLabel(/Dışarıdan gelen boğanın adı/).count())throw new Error('metin alanı kalktı değil');
+  const kartlar=d.getByRole('radiogroup',{name:'Boğa seçin'}).getByRole('radio');if(await kartlar.count()<2)throw new Error('tosun kartı yok');
+  if(!(await kartlar.first().locator('img').count()))throw new Error('fotoğraf yok');
+  if(!/^TR\d{2} \d+$/.test((await kartlar.first().locator('b').innerText()).trim()))throw new Error('küpe kısa değil');
+  await d.getByRole('radio',{name:/Dışarıdan boğa/}).click();await d.getByLabel(/Dışarıdan gelen boğanın adı/).fill('Komşunun boğası');
+  await kartlar.first().click();if(await d.getByLabel(/Dışarıdan gelen boğanın adı/).count())throw new Error('metin alanı kalkmadı');
+  if(await kartlar.first().getAttribute('aria-checked')!=='true')throw new Error('seçilmedi');
   await d.getByText(/babası soy ağacında bu tosuna bağlanır/).waitFor();if(S)await d.screenshot({path:S+'/ureme-boga.png'});
   const sat=d.locator('.hsec-liste .hsec-satir').first();const ad=(await sat.locator('b').first().innerText()).trim();await sat.locator('input').check();
   await d.getByRole('button',{name:'1 tohumlama kaydet'}).click();await p.getByText(/1 tohumlama kaydedildi/).waitFor();

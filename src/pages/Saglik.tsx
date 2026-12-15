@@ -22,7 +22,7 @@ import type { Hayvan } from '../domain/types';
 import { kupeKisa } from '../domain/kupeOku';
 
 const TON: Record<AsiDurum, 'danger' | 'warn' | 'neutral' | 'ok'> = { gecikti: 'danger', yaklasiyor: 'warn', yok: 'neutral', tamam: 'ok' };
-const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
+const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
 const tekrarMetni = (t: Pick<AsiTuru, 'tekrarGun'>) => (!t.tekrarGun ? 'Tek sefer' : t.tekrarGun % 30 === 0 ? `${t.tekrarGun / 30} ayda bir` : `${t.tekrarGun} günde bir`);
 
 export function Saglik() {

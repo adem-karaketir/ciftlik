@@ -13,12 +13,12 @@ import { fmtD, yasStr } from '../lib/format';
 import { Card, EmptyState, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import type { Hayvan } from '../domain/types';
-import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
+import { kupeKisa, hayvanAdi, metinKupeKisa } from '../domain/kupeOku';
 
 const SIMGE: Record<SoyDurum, LucideIcon> = { aktif: CircleCheck, oldu: CircleX, kesildi: Beef, satildi: Tag, dis: CircleHelp };
 const ROL2 = ['Anneanne', 'Dede', 'Babaanne', 'Dede'];
 const ZOOM = [0.7, 0.85, 1, 1.2, 1.4, 1.6];
-const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
+const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
 
 export function Soy() {
   const { veri } = useVeri();
@@ -160,7 +160,7 @@ function Satir({ a, H, merkezAl }: { a: Hayvan; H: Hayvan[]; merkezAl: (id: stri
   const durum = soyDurum({ tur: 'hayvan', a });
   const I = SIMGE[durum];
   const b = babaBul(a, H);
-  const babaYazi = b.tur === 'hayvan' ? (hayvanAdi(b.a)) : b.tur === 'dis' ? b.ad : null;
+  const babaYazi = b.tur === 'hayvan' ? (hayvanAdi(b.a)) : b.tur === 'dis' ? metinKupeKisa(b.ad) : null;
   const babalik = a.cins === 'E' ? yavrular(a.id, H).length : 0;
   return (
     <div className={`soy-satir2 sd-${durum}`}>
@@ -239,7 +239,7 @@ function YavruListesi({ liste, rolu, H }: { liste: Hayvan[]; rolu: 'anne' | 'bab
     <div className="soy-liste">
       {liste.map((y) => {
         const e = rolu === 'baba' ? babaBul(y, H) : anneBul(y, H);
-        const eAd = e.tur === 'hayvan' ? etiket(e.a) : e.tur === 'dis' ? e.ad : 'Bilinmiyor';
+        const eAd = e.tur === 'hayvan' ? etiket(e.a) : e.tur === 'dis' ? metinKupeKisa(e.ad) : 'Bilinmiyor';
         const durum = soyDurum({ tur: 'hayvan', a: y });
         return (
           <button key={y.id} className="soy-lsatir" onClick={() => nav('/hayvanlar/' + y.id)}>

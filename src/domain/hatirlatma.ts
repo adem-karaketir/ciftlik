@@ -3,6 +3,7 @@
  * Kayıtlardan her açılışta yeniden hesaplanır; ilgili kayıt girilince (ör. gebelik kontrolü) kendiliğinden kalkar.
  * Yönetici isterse hatırlatmayı bir kişiye görev olarak verir.
  */
+import { kupeKisa } from './kupeOku';
 import type { Gorev, Hayvan, Yem } from './types';
 import { kategori, UREME_AYAR, uremeBilgi } from './hayvan';
 import { ertelemeBitisi } from './dogum';
@@ -24,7 +25,7 @@ export interface Hatirlatma {
   yonetici?: boolean;
 }
 
-const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` (${a.isim})` : '');
+const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` (${a.isim})` : '');
 
 export function hatirlatmalar(hayvanlar: Hayvan[], yemler: Yem[], gunlukYem: Record<string, number>, T = today(), S = UREME_AYAR): Hatirlatma[] {
   const R: Hatirlatma[] = [];

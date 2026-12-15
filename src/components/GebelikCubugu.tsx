@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { metinKupeKisa } from '../domain/kupeOku';
 import { GorunumSecici } from './GorunumSecici';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { ayGun, gebelikIlerleme } from '../domain/ureme';
@@ -126,7 +127,7 @@ export function GebelikCubuguAyrintili({ tohum, kuru, baba }: { tohum: Date; kur
   return (
     <div className="gc" data-gorunum={gorunum}>
       <div className="gc-bas">
-        <small className="muted">Gebelik • tohumlama {uzunT(tohum)}{baba ? ` • ${baba}` : ''} • tahmini doğum <b>{uzunT(g.dogum)}</b></small>
+        <small className="muted">Gebelik • tohumlama {uzunT(tohum)}{baba ? ` • ${metinKupeKisa(baba)}` : ''} • tahmini doğum <b>{uzunT(g.dogum)}</b></small>
         <GorunumSecici etiket="Çubuk görünümü" secenekler={GORUNUMLER} deger={gorunum} onSec={sec} />
       </div>
       {govde}

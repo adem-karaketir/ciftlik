@@ -2,6 +2,7 @@
  * Besi ve tartım (Bölüm 16, 28; Sürüm 3.57): besideki hayvanlar, son ağırlık, günlük canlı ağırlık artışı (GCAA),
  * toplu tartım girişi, tahmini karkas değeri ve tahmini kâr. Yazılım besleme tavsiyesi vermez; yalnız kayıt ve hesap.
  */
+import { kupeKisa } from '../domain/kupeOku';
 import { useMemo, useState, type ReactNode } from 'react';
 import { onayla } from '../components/Onay';
 import { Link } from 'react-router-dom';
@@ -20,7 +21,7 @@ import { Badge, Card, EmptyState, KV, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import type { Hayvan } from '../domain/types';
 
-const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
+const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
 const kgYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' kg';
 const gcaaYaz = (n: number) => (n < 0 ? '−' : '') + nf(Math.abs(n), 2) + ' kg/gün';
 

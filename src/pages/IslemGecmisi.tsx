@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { kupeKisa } from '../domain/kupeOku';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, CircleAlert, ClipboardList, Heart, History, Milk, PawPrint, Settings, Syringe, Tag, Undo2, Wallet, Wheat, type LucideIcon } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
@@ -52,7 +53,7 @@ export function IslemGecmisi() {
   useEffect(() => { if (sahip) void getir(); }, [getir, sahip]);
 
   const baglam = useMemo(() => ({
-    kupe: (id: string) => { const a = veri.hayvanlar.find((h) => h.id === id); return a ? a.kupe + (a.isim ? ` (${a.isim})` : '') : undefined; },
+    kupe: (id: string) => { const a = veri.hayvanlar.find((h) => h.id === id); return a ? kupeKisa(a.kupe) + (a.isim ? ` (${a.isim})` : '') : undefined; },
     yem: (id: string) => veri.yemler.find((y) => y.id === id)?.ad,
   }), [veri.hayvanlar, veri.yemler]);
   const satirlar = useMemo(() => L.filter(anlamli).map((r) => ({ r, m: islemMetni(r, baglam) })).filter((x) => otomatik || !x.m.otomatik), [L, baglam, otomatik]);

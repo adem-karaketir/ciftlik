@@ -2,6 +2,7 @@
  * "Bugün yapılacaklar" panel kartı (Sürüm 3.71): bugünün sütü girilmediyse, bugünkü / geciken görevler ve
  * otomatik hatırlatmalar tek listede; acil olanlar önce. Her satır tek dokunuşla ilgili sayfaya götürür.
  */
+import { kupeKisa } from '../domain/kupeOku';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Baby, CalendarCheck, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Flame, HeartPulse, Milk, Pill, Stethoscope, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
@@ -43,7 +44,7 @@ export function BugunKarti() {
   for (const g of G) {
     const h = g.hayvanId ? veri.hayvanlar.find((a) => a.id === g.hayvanId) : undefined;
     L.push({ k: 'g:' + g.id, I: ClipboardList, ton: gecikti(g) || g.oncelik === 'acil' ? 'acil' : 'normal', baslik: g.baslik,
-      alt: [g.oncelik === 'acil' ? 'Acil' : '', vadeMetni(g), h ? h.kupe + (h.isim ? ' ' + h.isim : '') : ''].filter(Boolean).join(' • '), git: () => nav('/gorevler') });
+      alt: [g.oncelik === 'acil' ? 'Acil' : '', vadeMetni(g), h ? kupeKisa(h.kupe) + (h.isim ? ' ' + h.isim : '') : ''].filter(Boolean).join(' • '), git: () => nav('/gorevler') });
   }
   [...H].sort((a, b) => Number(b.oncelik === 'acil') - Number(a.oncelik === 'acil') || a.vade.getTime() - b.vade.getTime()).forEach((h) => {
     L.push({ k: 'h:' + h.anahtar, I: IKON[h.tur] ?? CalendarCheck, ton: h.oncelik === 'acil' ? 'acil' : h.tur === 'bekleme' || h.tur === 'yem' ? 'dikkat' : 'normal',

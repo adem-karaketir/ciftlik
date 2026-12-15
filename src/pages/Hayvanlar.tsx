@@ -29,7 +29,7 @@ import { GebelikCubuguAyrintili } from '../components/GebelikCubugu';
 import { KarlilikKarti } from '../components/KarlilikKarti';
 import { TartimFormu, TartimKarti } from './Besi';
 import type { Hayvan } from '../domain/types';
-import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
+import { kupeKisa, hayvanAdi, metinKupeKisa } from '../domain/kupeOku';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Dinlenmede', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
 
@@ -127,7 +127,7 @@ export function HayvanDetay() {
   const uremeVar = a.cins === 'D' && (k === 'İnek' || k === 'Düve') || k === 'Buzağı' || k === 'Dana';
   const olaylar = [...(a.olaylar ?? [])].sort((x, z) => z.tarih.getTime() - x.tarih.getTime());
   const olayDetay = (o: (typeof olaylar)[number]) => [
-    o.olay === 'tohumlama' ? (o.yontem === 'dogal' ? 'Boğa' : 'Suni') + (o.boga ? ' • ' + o.boga : '') : '',
+    o.olay === 'tohumlama' ? (o.yontem === 'dogal' ? 'Boğa' : 'Suni') + (o.boga ? ' • ' + metinKupeKisa(o.boga) : '') : '',
     o.olay === 'gebelik_kontrol' ? (o.sonuc === 'gebe' ? 'Gebe' : 'Gebe değil') : '', o.olay === 'dogum' && o.sonuc === 'olu_dogum' ? 'Ölü doğum' : '', o.olay === 'dogum_erteleme' ? `Henüz doğmadı • ${o.sonuc} gün` : '', o.sonuc === 'tutmadi' ? 'Tutmadı' : '', o.notlar ?? '',
   ].filter(Boolean).join(' • ');
   return (

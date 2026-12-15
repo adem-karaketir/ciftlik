@@ -78,4 +78,6 @@ export const kupeGoster = (s: string) => (kupeTam(s) ? 'TR' + kupeRakam(s).slice
  *  Tam numara hayvanın kendi sayfasında görünür. TR küpesi değilse olduğu gibi döner. */
 export const kupeKisa = (s: string) => (kupeTam(s) ? 'TR' + kupeRakam(s).slice(0, IL_HANE) + ' ' + kupeRakam(s).slice(IL_HANE).replace(/^0+/, '') : s);
 /** Listelerde hayvanın adı: ismi varsa ismi, yoksa kısa küpesi */
+/** Sürüm 4.24: serbest metindeki tam küpeleri kısaltır ("TR510001068954 • Karabaş" → "TR51 1068954 • Karabaş"). */
+export const metinKupeKisa = (s: string) => s.replace(/TR\d{12}(?!\d)/g, (m) => kupeKisa(m));
 export const hayvanAdi = (a: { isim?: string; kupe: string }) => a.isim || kupeKisa(a.kupe);
