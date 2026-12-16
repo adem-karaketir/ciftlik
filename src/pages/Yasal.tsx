@@ -42,7 +42,7 @@ export function AydinlatmaMetni() {
 
       <h2>2. Hangi verileriniz işlenir?</h2>
       <ul>
-        <li><b>Kimlik ve iletişim:</b> ad soyad, e-posta adresi, isteğe bağlı kullanıcı adı.</li>
+        <li><b>Kimlik ve iletişim:</b> ad soyad, e-posta adresi, isteğe bağlı kullanıcı adı ve telefon numarası (kooperatif üye kaydındaki telefon dahil).</li>
         <li><b>Hesap güvenliği:</b> şifreniz (yalnız geri çevrilemez biçimde, şifrelenmiş olarak), giriş zamanları, hatalı giriş denemeleri, oturum bilgileri ve bağlantı (IP) kayıtları.</li>
         <li><b>İşletme bilgileri:</b> işletme adı, konumu (il, ilçe, köy/mahalle ve isterseniz harita koordinatı), işletme tipi ve ayarları.</li>
         <li><b>Kayıtlarınız:</b> hayvan, süt, yem, fiyat, kooperatif ve finans kayıtları, yüklediğiniz fotoğraflar, kimin neyi ne zaman değiştirdiğini gösteren işlem kayıtları.</li>

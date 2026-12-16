@@ -2,7 +2,7 @@ import { KooperatifimKart } from '../components/Kooperatifim';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, KeyRound, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
+import { ArrowLeft, KeyRound, Phone, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { rehberiBaslat } from '../components/Rehber';
@@ -11,6 +11,7 @@ import { HAFTA_GUNLERI } from '../domain/inekSut';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Badge, Card, KV, Note, Segmented } from '../components/ui';
+import { telefonDuzelt, telefonGoster } from '../lib/telefon';
 import { TankAyarFormu } from './Sut';
 import { nf, parseTL } from '../lib/format';
 import { supabase } from '../lib/supabase';
@@ -323,6 +324,24 @@ function HesapKarti() {
   const [adV, setAdV] = useState('');
   const [adHata, setAdHata] = useState('');
   const [sifreAcik, setSifreAcik] = useState(false);
+  // Sürüm 4.44: telefon hesabın kendi bilgisinde (Supabase kimlik kaydı) durur; başka kullanıcılara gösterilmez
+  const [tel, setTel] = useState<string | undefined>(undefined);
+  const [telAcik, setTelAcik] = useState(false);
+  const [telV, setTelV] = useState('');
+  const [telHata, setTelHata] = useState('');
+  useEffect(() => {
+    if (!supabase || veri.kaynak === 'demo') { setTel(''); return; }
+    void supabase.auth.getUser().then(({ data }) => setTel(String(data.user?.user_metadata?.telefon ?? '')));
+  }, [veri.kaynak]);
+  const telKaydet = async () => {
+    const d = telefonDuzelt(telV);
+    if (d === null) { setTelHata('Numarayı 0 ile başlayan 11 hane olarak yazın (ör. 0532 123 45 67).'); return; }
+    if (supabase && veri.kaynak !== 'demo') {
+      setK(true); const { error } = await supabase.auth.updateUser({ data: { telefon: d || null } }); setK(false);
+      if (error) { setTelHata('Kaydedilemedi: ' + error.message); return; }
+    }
+    setTel(d); setTelAcik(false); app.toast(d ? 'Telefon numaranız kaydedildi' : 'Telefon numaranız silindi');
+  };
   const adKaydet = async () => {
     setK(true); const e = await w.adimiDegistir(adV); setK(false);
     if (e) { setAdHata(e); return; }
@@ -373,10 +392,12 @@ function HesapKarti() {
       {/* Sürüm 4.40: kişi adını ve şifresini kendisi değiştirir */}
       <div className="pf-dugmeler" style={{ margin: '4px 0 10px' }}>
         <button className="btn sm" onClick={() => { setAdV(ben?.ad ?? ''); setAdHata(''); setAdAcik(true); }}><Pencil aria-hidden />Adımı değiştir</button>
+        <button className="btn sm" disabled={tel === undefined} onClick={() => { setTelV(tel ? telefonGoster(tel) : ''); setTelHata(''); setTelAcik(true); }}><Phone aria-hidden />{tel ? 'Telefonumu değiştir' : 'Telefon ekle'}</button>
         {!app.oturum?.demo && <button className="btn sm" onClick={() => setSifreAcik(true)}><KeyRound aria-hidden />Şifremi değiştir</button>}
       </div>
       <KV rows={[
         [app.oturum?.eposta?.endsWith(PERSONEL_EK) ? 'Hesap' : 'E-posta', <>{gorunenHesap(app.oturum?.eposta)}<br /><span className="muted">{{ sahip: 'İşletme sahibi', yonetici: 'Yönetici', personel: 'Sınırlı personel' }[veri.isletme.rol]}</span></>],
+        ['Telefon', tel === undefined ? '…' : tel ? <span className="num">{telefonGoster(tel)}</span> : <span className="muted">Eklenmedi</span>],
         ['Kullanıcı adı', kadi === undefined ? '…' : kadi ? <b>{kadi}</b> : <span className="muted">Yok (girişte yalnız e-posta)</span>],
         ['Yasal', <><Link to="/kvkk">Aydınlatma Metni</Link><br /><Link to="/kosullar">Kullanım Koşulları</Link></>],
       ]} />
@@ -384,6 +405,16 @@ function HesapKarti() {
         <div className="form">
           <MetinAlani etiket="Adınız soyadınız" deger={adV} onChange={(x) => { setAdV(x); setAdHata(''); }} hata={adHata} otomatikOdak ipucu="Görevlerde, işlem geçmişinde ve personel listesinde bu ad görünür." />
           <button className="btn primary block" onClick={() => void adKaydet()} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        </div>
+      </BottomSheet>
+      <BottomSheet open={telAcik} title="Telefon numaram" onClose={() => setTelAcik(false)}>
+        <div className="form">
+          <div className="field"><label htmlFor="pf_tel">Cep telefonu</label>
+            <input id="pf_tel" className="inp num" type="tel" inputMode="tel" autoComplete="tel" placeholder="0532 123 45 67" value={telV} data-autofocus
+              aria-invalid={!!telHata} onChange={(e) => { setTelV(e.target.value); setTelHata(''); }} />
+            <span className="hint">Hesabınızda saklanır, başka kullanıcılara gösterilmez. Silmek için kutuyu boşaltıp kaydedin.</span>
+            {telHata && <span className="err" role="alert">{telHata}</span>}</div>
+          <button className="btn primary block" onClick={() => void telKaydet()} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
         </div>
       </BottomSheet>
       {sifreAcik && <SifreDegistir kapat={() => setSifreAcik(false)} />}

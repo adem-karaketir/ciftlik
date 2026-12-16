@@ -11,6 +11,7 @@ import { bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekl
 import { diffDays, isoD, today } from '../lib/format';
 import { ukonGuncelle } from '../lib/ukon';
 import { useCanli } from './canli';
+import { SayfaIskeleti } from '../components/SayfaIskeleti';
 
 /** Uygulamaya bu kadar süre sonra dönülünce veriler sessizce tazelenir (başka kullanıcıların kayıtları da gelir) */
 const TAZELE_MS = 5 * 60_000;
@@ -196,10 +197,6 @@ export function VeriProvider({ children }: { children: ReactNode }) {
         : <button className="btn primary" onClick={yenile}><RefreshCw aria-hidden />Tekrar dene</button>}
     </div>
   );
-  if (!veri || !yaz) return (
-    <div className="iskelet" aria-busy="true" aria-label="Yükleniyor">
-      <div className="isk isk-hero" /><div className="isk isk-row" /><div className="isk isk-card" /><div className="isk isk-card" />
-    </div>
-  );
+  if (!veri || !yaz) return <SayfaIskeleti />;
   return <Ctx.Provider value={{ veri: gorunen ?? veri, yenile, isletmeAdiDegistir, yaz, kopyaZamani }}>{children}</Ctx.Provider>;
 }

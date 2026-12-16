@@ -9,6 +9,8 @@ export const UYGULAMA = 'https://app.agrovia.com.tr';
 
 export const kayitBag = (kaynak: string) => `${UYGULAMA}/kayit?kaynak=${encodeURIComponent(kaynak)}`;
 export const girisBag = () => `${UYGULAMA}/giris`;
+/** Sürüm 4.44: hesap açmadan örnek verilerle açılan uygulama (çiftlik veya kooperatif paneli) */
+export const ornekBag = (koop = false) => `${UYGULAMA}/ornek${koop ? '/kooperatif' : ''}`;
 
 /** Üst menü */
 export const MENU: { yol: string; ad: string }[] = [

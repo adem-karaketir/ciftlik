@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.43 • 15 Aralık 2026
+Sürüm 4.44 • 16 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.43'te değişenler (özet)
+## Sürüm 3 – 4.44'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -339,6 +339,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.42:** Beta dönemi (sahibin kararı): beta açıkken deneme paketindeki herkes ücretsiz, süre ve sınır yok; giriş ekranında ve sitede "Beta"; Yönetim › Ayarlar'dan aç / kapat, kapatınca herkese 60 gün deneme (60. dosya; Bölüm 2.3).
 
 - **Sürüm 4.43:** Kooperatif paneli telefonda: menü altta (en çok 5 düğme; Depo, Rotalar, Çalışanlar "Diğer"de), ad tam yazılır, sayfa en üstten açılır; tablette sekmeler ikinci satıra iner (Bölüm 43).
+
+- **Sürüm 4.44:** Dış test raporundan kalan küçük düzeltmeler: sitede "Önce örnekle dene" (uygulamada /ornek adresi), 404 düğmeleri; hayvan sayfasında tek Düzenle, kalıcı silme Sürüden çıkar penceresinin altında; Diğer'den açılan sayfalarda menüde Diğer seçili; yüklenirken iskelet; profilde telefon; örnek modunda yenileme notu (Bölüm 39).
 
 **Sürüm 2'de gelenler:**
 
@@ -3331,6 +3333,8 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 - **Yapılacak:** açık tebligat adresinin eklenmesi; destek@agrovia.com adresinin gerçekten alınıp e-posta alabildiğinin doğrulanması (agrovia.com alan adı işletmeye ait değilse başka bir adresle değiştirilmesi; 13 Aralık 2026 denetimi: agrovia.com işletmeye ait değil – 2016'dan beri başkasına kayıtlı, satış listesinde ve e-posta kabul etmiyor; destek@agrovia.com.tr kurulmalı); metinlerin hukukçuya kontrolü.
 
 > **Sürüm 4.40 – uygulamada yapılan (canlı sitede çalışıyor):** **Beşinci dış test raporu (DUET, 15 Aralık 2026 öğleden sonra) – giriş, hesap ve kullanım düzeltmeleri** (işletme sahibi "hepsini yap" dedi). **Giriş ve kayıt:** şifre kutularında **göster / gizle** düğmesi (giriş, hesap oluştur, şifre değiştir); hesap oluştur formunda hatalar tek tek değil **hepsi birlikte** gösterilir ve ilk hatalı alana gidilir. **Şifremi unuttum** penceresinde personele not: "Kullanıcı adıyla giren personelin e-postası yoktur; şifrenizi işletme sahibinize sorun" (sahip Ayarlar › Kullanıcılar'dan yeni geçici şifre verir). **Ayarlar › Hesap:** **Adımı değiştir** (59. dosya adimi_degistir; görevlerde, işlem geçmişinde, personel listesinde görünen ad) ve **Şifremi değiştir** (oturum açıkken yeni şifre, en az 8 karakter harf + rakam). İşletme kartında kooperatife bağlı işletmede süt alıcısı boşsa "Seçilmedi" yerine kooperatifin adı yazar. **Arama:** hayvan, sağlık, kooperatif üye/çalışan/rota/depo/kalite ve platform aramalarında **Türkçe harf, büyük/küçük harf, boşluk ve tire farkı yok sayılır** ("kara gul" → Kara Gül, "sarikiz" → Sarıkız, "tr340004" → TR34 0004). **Hayvan ekle:** "Satın alındı" seçilip doğum tarihi bugün bırakılırsa kaydedilmez (önceden "bugün doğmuş buzağı" oluyordu): yaklaşık tarih ve "Doğum tarihi tahmini" istenir; anne listesine yalnız yavrunun doğumunda en az 20 aylık dişiler gelir (düveler çıkmaz). **Örnek verileri temizle** kartı örnek kayıt kalmamış ve 10'dan çok hayvanı olan işletmede hiç görünmez; "Bütün kayıtlar" silinirken "SİL" yerine **işletme adı** yazılması istenir. **Görevler:** zildeki kırmızı sayının acil otomatik hatırlatma sayısı olduğu yazılır, hatırlatma kartı başlığında acil sayısı, görev kartının adı "Verilen işler" (DUET'in "sayılar tutmuyor" bulgusu: zil hatırlatmaları, Bugün sekmesi verilen işleri sayıyordu). **Hayvan listesi:** doğuma 21 gün ve daha az kalan gebe hayvanda "Doğum yaklaştı • N gün" rozeti. **Tarih kutuları:** telefonun dili İngilizce olsa da seçilen gün altında Türkçe yazılır ("15 Aralık 2026 Salı"). **+ düğmesi** (Ana sayfa, Süt, Hayvanlar) aşağı kaydırırken kenara çekilir, yukarı kaydırınca ve sayfa başında geri gelir; sayfa sonunda boşluk bırakılır (satır oklarını ve düğmeleri kapatmaz). **Hava kartı:** alınamazsa internet suçlanmaz ("servise ulaşılamadı"; gerçekten bağlantı yoksa onu söyler) ve bağlantı gelince / 2 dakikada bir kendiliğinden yeniden denenir. Kalanlar 41.3 madde 8h'de. Testler: hayvan.test (arama), e2e paket5.js (7), temizle.js, koopbag.js, yonetim.js, paneldz.js; tsc, vitest 406, e2e tamamı.
+>
+> **Sürüm 4.44 – uygulamada yapılan (canlı sitede çalışıyor):** **Beşinci dış test raporundan kalan küçük düzeltmeler** (16 Aralık 2026; işletme sahibi "kalanları düzelt" dedi). **Tanıtım sitesi:** ana sayfada **"Önce örnekle dene"** düğmesi (Giriş yap düğmesinin yerinde; altında "Hesap açmadan, örnek bir çiftliğin verileriyle gezin. Hesabınız varsa giriş yapın."); Kooperatifler sayfasındaki "Örnek paneli inceleyin" düğmeleri doğrudan örnek kooperatif panelini açar. Bunun için uygulamaya iki adres eklendi: **app.agrovia.com.tr/ornek** (örnek çiftlik) ve **/ornek/kooperatif** (örnek kooperatif); sekme giriş ekranı görünmeden örnek modunda açılır, cihazdaki gerçek oturuma dokunulmaz (Sürüm 3.93 kuralları). 404 sayfasındaki iki düğme artık sol kenara yapışık değil, başlıkla aynı hizada. **Hayvan sayfası:** başlıktaki kalem simgesi kaldırıldı, tek **Düzenle** düğmesi kaldı (arşivdeki hayvanda Düzenle başlıkta durur, işlem düğmeleri olmadığı için). **Kalıcı olarak sil** sayfanın altında açıkta durmaz: **Sürüden çıkar** penceresinin en altında "Hayvan yanlışlıkla veya iki kez mi girildi? Kalıcı olarak sil" bağlantısıyla (arşivdeki hayvanda Arşivde kartında) ayrı bir pencerede açılır; kutuya SİL yazma kuralı aynı. **Menü:** Raporlar, Yem, Fiyatlar, Ayarlar, Hatırlatmalar gibi Diğer'den açılan sayfalarda alt menüde (bilgisayarda sol menüde) **Diğer seçili** görünür; önceden hiçbir öğe seçili görünmüyordu. Hayvan analizindeki "Raporlar → Kârlılık" bağlantısı ana sayfaya düşüyordu, düzeltildi. **Yükleme:** açılışta ve veriler gelirken ekran bomboş kalmaz; üst çubuk ve menü yerinde, içerikte gri yer tutucular (iskelet) görünür (soy ağacı, kooperatif ve yönetim panellerinde de). **Profil:** Ayarlar › Hesap'ta **Telefon ekle / Telefonumu değiştir** (cep veya sabit, 0 ile 11 hane; +90 ile yazılan da kabul edilir, 0532 123 45 67 biçiminde gösterilir; boşaltıp kaydedince silinir). Numara kişinin kendi hesap kaydında (Supabase kimlik bilgisi) durur, başka kullanıcılara gösterilmez; veritabanı dosyası gerekmez. Aydınlatma metnindeki kişisel veriler listesine "isteğe bağlı telefon numarası (kooperatif üye kaydındaki telefon dahil)" eklendi. **Örnek modu şeridi:** "sayfayı yenileyince eklediğiniz kayıtlar silinir, örnek veriler baştan gelir" yazar. Veritabanı değişikliği yok. Kalan: iletişimde tam adres ve KVKK tebligat adresi (sahibin bilgisi gerekir). Dosyalar: lib/supabase.ts, lib/telefon.ts, components/SayfaIskeleti.tsx, OrnekSeridi.tsx, HayvanAnaliz.tsx, layout/AppShell.tsx, pages/Hayvanlar.tsx, HayvanFormlar.tsx, Ayarlar.tsx, Yasal.tsx, App.tsx, data/VeriContext.tsx, app.css, site/src/ayar.ts, sayfalar.tsx. Testler: telefon.test (3), e2e paket6.js (7), hayvansil.js (yeni yere göre), site.js (13; 404 hizası ve örnek bağlantıları); tsc, vitest 410, e2e tamamı.
 
 ## 39.3 Telefonda kullanım (PWA)
 
@@ -3440,7 +3444,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.43 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.44 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
@@ -3643,7 +3647,7 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **8g.** **Tasarım v2 (UC_TEMA_PROMPTU.md):** Aşama 1 (Sakin Çiftlik + satır sayaçları) Sürüm 4.38'de yapıldı; 4.39'da ayrı Görünüm penceresi kaldırıldı, Sakin Çiftlik ve Sakin Gece eski tema listesine eklendi (sahibin isteği: yeni temalar listeye eklenir, eskiler kalır). Kalan, her biri sahibin onayıyla: Aşama 2 **Toprak ve Işık**, Aşama 3 **Net Kontrol**, Aşama 4 sağlamlaştırma (görsel testler, Lighthouse, Bölüm 4 güncellemesi). Sahibin kararı: yeni temalarda kartların, tabloların ve grafiklerin yeri değişmez; varsayılan Klasik kalır.
 
-- **8h.** **Beşinci dış test raporu (DUET, 15 Aralık 2026 öğleden sonra) – Sürüm 4.40'ta yapılanlar dışında kalanlar:** tanıtım sitesinde 404 sayfası düğme taşması, "Önce örnekle dene" düğmesi ve iletişimde telefon / tam adres (sahibin bilgisi gerekir); kooperatif panelinin telefona uyarlanması (Sürüm 4.43'te yapıldı: alt menü ve Diğer); hayvan detayında iki Düzenle düğmesinin teke indirilmesi ve "Kalıcı olarak sil"in daha geride durması; sayfa geçişinde tam ekran "Yükleniyor" yerine iskelet; profil sayfasında telefon numarası; Raporlar'ın yan menüde vurgulanması; örnek modda yapılan eklemelerin yenilemede silineceğinin söylenmesi; KVKK tebligat adresi, hesap silme ve destek telefonu (41.3 madde 1).
+- **8h.** **Beşinci dış test raporu (DUET, 15 Aralık 2026 öğleden sonra) – Sürüm 4.40'ta yapılanlar dışında kalanlar:** tanıtım sitesinde 404 sayfası düğme taşması (Sürüm 4.44'te yapıldı), "Önce örnekle dene" düğmesi (Sürüm 4.44'te yapıldı: site, uygulamanın /ornek adresiyle örnek çiftliği açar) ve iletişimde tam adres (sahibin bilgisi gerekir; WhatsApp destek hattı Sürüm 4.19'dan beri iletişim sayfasında); kooperatif panelinin telefona uyarlanması (Sürüm 4.43'te yapıldı: alt menü ve Diğer); hayvan detayında iki Düzenle düğmesinin teke indirilmesi ve "Kalıcı olarak sil"in daha geride durması (Sürüm 4.44'te yapıldı: silme Sürüden çıkar penceresinin altında); sayfa geçişinde tam ekran "Yükleniyor" yerine iskelet (Sürüm 4.44'te yapıldı); profil sayfasında telefon numarası (Sürüm 4.44'te yapıldı); Raporlar'ın yan menüde vurgulanması (Sürüm 4.44'te yapıldı: Diğer seçili görünür); örnek modda yapılan eklemelerin yenilemede silineceğinin söylenmesi (Sürüm 4.44'te yapıldı); KVKK tebligat adresi, hesap silme ve destek telefonu (41.3 madde 1).
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -3916,9 +3920,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.43 KAPSAM KORUMA KURALI
+# SÜRÜM 4.44 KAPSAM KORUMA KURALI
 
-Sürüm 4.43, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.43 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.44, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.44 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

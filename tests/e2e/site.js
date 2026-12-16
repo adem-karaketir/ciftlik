@@ -27,9 +27,11 @@ await t('Bütün sayfalar 360 px genişlikte yatay kaydırmasız açılır; tek 
     if(d.ac.length<50||d.ac.length>160)throw new Error(`${y} açıklama ${d.ac.length}`);if(!d.can?.startsWith('https://www.agrovia.com.tr'))throw new Error(`${y} canonical ${d.can}`);if(d.altsiz)throw new Error(`${y} alt metinsiz görsel`)}
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
-await t('Ana sayfa (telefon): Ücretsiz dene ve Giriş yap uygulamaya gider; ekran görüntüsü',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');
+await t('Ana sayfa (telefon): Ücretsiz dene, Önce örnekle dene ve giriş bağlantısı uygulamaya gider; ekran görüntüsü',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');
   const h=await p.locator('.hero').getByRole('link',{name:/Ücretsiz dene/}).getAttribute('href');if(h!==UYG+'/kayit?kaynak=ana-giris')throw new Error(h);
-  const g=await p.locator('.hero').getByRole('link',{name:'Giriş yap'}).getAttribute('href');if(g!==UYG+'/giris')throw new Error(g);
+  const g=await p.locator('.hero').getByRole('link',{name:'giriş yapın'}).getAttribute('href');if(g!==UYG+'/giris')throw new Error(g);
+  // Sürüm 4.44: "Önce örnekle dene" hesap açmadan örnek çiftliği açar
+  const o=await p.locator('.hero').getByRole('link',{name:/Önce örnekle dene/}).getAttribute('href');if(o!==UYG+'/ornek')throw new Error(o);
   await p.locator('.ust').getByRole('link',{name:'Ücretsiz dene'}).waitFor();
   if(S){await p.screenshot({path:S+'/site-ana-tel.png'});await p.screenshot({path:S+'/site-ana-tel-tam.png',fullPage:true})}
   if(er.length)throw new Error(er.join(' | '));await p.close()});
@@ -63,7 +65,7 @@ await t('Kooperatifler sayfası: menüde, 3 rol, 6 özellik, bilgisayar çerçev
   for(const ad of ['Kooperatif yöneticisi','Süt toplayıcı','Çiftçi (üye)'])await p.locator('.rol-kart h3',{hasText:ad}).waitFor();
   await p.getByText(/Kullanıcı adı ve şifreyle girer/).waitFor();
   const m=await p.locator('.hero').getByRole('link',{name:/İletişime geçin/}).getAttribute('href');if(m!=='/iletisim')throw new Error(m);
-  const g=await p.locator('.hero').getByRole('link',{name:/Örnek paneli inceleyin/}).getAttribute('href');if(g!==UYG+'/giris')throw new Error(g);
+  const g=await p.locator('.hero').getByRole('link',{name:/Örnek paneli inceleyin/}).getAttribute('href');if(g!==UYG+'/ornek/kooperatif')throw new Error(g);
   for(let y=0;y<12000;y+=500){await p.evaluate(v=>scrollTo(0,v),y);await p.waitForTimeout(40)}await p.waitForTimeout(400);
   const bozuk=await p.evaluate(()=>[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src));if(bozuk.length)throw new Error('yüklenmeyen görsel '+bozuk.join(','));
   if(await p.locator('.tarayici').count()!==3)throw new Error('tarayıcı çerçevesi');
@@ -88,6 +90,12 @@ await t('Eski uygulama adresleri uygulamaya yönlenir (sorgu korunur); bilinmeye
     const r=await al(y);if(r.statusCode!==307||r.headers.location!==h)throw new Error(`${y} → ${r.statusCode} ${r.headers.location}`)}
   const r=await al('/yok-boyle-sayfa');if(r.statusCode!==404)throw new Error('404 değil');
   const a=await al('/');if(!a.headers['content-security-policy']||a.headers['x-frame-options']!=='DENY')throw new Error('başlık yok')});
+
+await t('404 sayfası: düğmeler kutunun içinde, sol kenara yapışık değil (Sürüm 4.44); kooperatif örnek paneli bağlantısı',async()=>{for(const w of [390,1280]){const {p}=await sayfa({w});await p.goto(A+'/yok-boyle-sayfa');
+  const k=await p.getByRole('link',{name:'Ana sayfa',exact:true}).last().boundingBox();const h=await p.locator('main h1').boundingBox();
+  if(!k||k.x<12||Math.abs(k.x-h.x)>2)throw new Error(`${w}: düğme x=${k&&k.x} başlık x=${h.x}`);
+  if(S&&w===390)await p.screenshot({path:S+'/site-404.png'});await p.close()}
+  const {p}=await sayfa();await p.goto(A+'/kooperatifler');const h=await p.locator('.hero').getByRole('link',{name:/Örnek paneli/}).getAttribute('href');if(h!==UYG+'/ornek/kooperatif')throw new Error(h);await p.close()});
 
 await t('Sitemap ve robots: bütün sayfalar, 404 hariç',async()=>{const x=fs.readFileSync(path.join(KOK,'sitemap.xml'),'utf8');
   for(const y of YOLLAR)if(!x.includes(`<loc>https://www.agrovia.com.tr${y}</loc>`))throw new Error(y);if(x.includes('/404'))throw new Error('404 listede');

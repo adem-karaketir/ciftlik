@@ -400,7 +400,8 @@ export function TedaviFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
 }
 
 /* ---------- Çıkış (satış / kesim / ölüm) ---------- */
-export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
+/** silAc (Sürüm 4.44): yanlış girilmiş hayvanı kalıcı silme bu pencerenin en altından açılır (sahip ve yönetici) */
+export function CikisFormu({ a, kapat, silAc }: { a: Hayvan; kapat: () => void; silAc?: () => void }) {
   const { veri, yaz: y } = useVeri();
   const [tutar, setTutar] = useState('');
   const { toast } = useApp();
@@ -434,6 +435,10 @@ export function CikisFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
         <Note icon={Info}>Hayvan silinmez, arşive taşınır; geçmiş kayıtları ve raporlardaki yeri korunur. Yanlışlıkla yaptıysanız arşivden geri alabilirsiniz.</Note>
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <button className="btn danger block" onClick={kaydet} disabled={k}><LogOut aria-hidden />{k ? 'Kaydediliyor…' : `${yasam} olarak kaydet`}</button>
+        {silAc && veri.isletme.rol !== 'personel' && <div className="hayvan-sil-bag">
+          <span className="muted">Hayvan yanlışlıkla veya iki kez mi girildi?</span>
+          <button type="button" className="linkbtn tehlike" onClick={silAc}><Trash2 aria-hidden />Kalıcı olarak sil</button>
+        </div>}
       </div>
     </BottomSheet>
   );
@@ -471,13 +476,14 @@ export function FotoDugmesi({ etiket, sec, sinif = 'btn', yalnizSimge, kamera }:
 }
 
 /**
- * Sürüm 3.84–3.86: yanlış veya iki kez girilmiş hayvanı kalıcı silme. Hayvan sayfasının en altında durur (arşive almak gerekmez);
- * işletme sahibi ve yönetici görür; silmeden önce kutuya "SİL" yazılır.
+ * Sürüm 3.84–3.86: yanlış veya iki kez girilmiş hayvanı kalıcı silme; işletme sahibi ve yönetici görür; silmeden önce kutuya "SİL" yazılır.
+ * Sürüm 4.44: sayfanın altında açıkta durmaz; "Sürüden çıkar" penceresinin altından (arşivdeki hayvanda Arşivde kartından)
+ * açılan pencerede gösterilir (vazgec verilir, alan baştan açıktır).
  */
-export function HayvanSilAlani({ a, silindi }: { a: Hayvan; silindi: () => void }) {
+export function HayvanSilAlani({ a, silindi, vazgec }: { a: Hayvan; silindi: () => void; vazgec?: () => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
-  const [acik, setAcik] = useState(false);
+  const [acik, setAcik] = useState(!!vazgec);
   const [yazi, setYazi] = useState('');
   const [is, setIs] = useState(false);
   const [hata, setHata] = useState('');
@@ -485,7 +491,7 @@ export function HayvanSilAlani({ a, silindi }: { a: Hayvan; silindi: () => void 
   const onay = yazi.trim().toLocaleUpperCase('tr') === 'SİL' || yazi.trim().toUpperCase() === 'SIL';
   if (!acik) return <button type="button" className="btn danger-outline block hayvan-sil-ac" onClick={() => setAcik(true)}><Trash2 aria-hidden />Kalıcı olarak sil</button>;
   return (
-    <div className="hayvan-sil card" role="group" aria-label="Kalıcı olarak sil" ref={(e) => e?.scrollIntoView({ block: 'center', behavior: 'smooth' })}>
+    <div className={'hayvan-sil' + (vazgec ? '' : ' card')} role="group" aria-label="Kalıcı olarak sil" ref={(e) => { if (!vazgec) e?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }}>
       <Note ton="danger" icon={CircleAlert}>
         <b>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</b> ve ona ait süt, üreme, tedavi, aşı ve tartım kayıtları <b>kalıcı olarak silinir</b>, geri alınamaz.
         {yavru > 0 && <> Bu hayvan {yavru} hayvanın annesi olarak kayıtlı; önce onların anne bilgisini değiştirin.</>}
@@ -494,7 +500,7 @@ export function HayvanSilAlani({ a, silindi }: { a: Hayvan; silindi: () => void 
         <input id="sil-onay" className="inp" value={yazi} onChange={(e) => setYazi(e.target.value)} autoComplete="off" autoCapitalize="characters" placeholder="SİL" disabled={yavru > 0} /></div>
       {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
       <div className="grid2">
-        <button type="button" className="btn" onClick={() => { setAcik(false); setYazi(''); setHata(''); }} disabled={is}>Vazgeç</button>
+        <button type="button" className="btn" onClick={() => { if (vazgec) { vazgec(); return; } setAcik(false); setYazi(''); setHata(''); }} disabled={is}>Vazgeç</button>
         <button type="button" className="btn danger" disabled={is || yavru > 0 || !onay} onClick={async () => {
           setIs(true); const e = await y.hayvanSil(a.id); setIs(false);
           if (e) { setHata(e); return; }

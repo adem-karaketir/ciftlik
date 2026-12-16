@@ -101,7 +101,7 @@ export function Hayvanlar() {
   );
 }
 
-type Acik = null | 'tartim' | 'duzenle' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
+type Acik = null | 'tartim' | 'duzenle' | 'sil' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
 
 export function HayvanDetay() {
   const { id } = useParams();
@@ -132,7 +132,7 @@ export function HayvanDetay() {
   return (
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</h1>
-        <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button></div>
+        {!aktif && <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button>}</div>
       <div className="hd-ust">
       <div className="hero-photo hd-foto"><BuyutulebilirFoto sigdir src={a.foto} alt={(hayvanAdi(a)) + ' fotoğrafı'} />
         <div className="foto-dugmeler">
@@ -159,6 +159,8 @@ export function HayvanDetay() {
         <Card title="Arşivde" icon={LogOut}>
           <KV rows={[['Durum', a.yasam], ...(a.cikis ? [['Tarih', fmtD(a.cikis.tarih)] as [string, string]] : []), ...(a.cikis?.neden ? [['Neden', a.cikis.neden] as [string, string]] : []), ...(a.cikis?.not ? [['Not', a.cikis.not] as [string, string]] : [])]} />
           <button className="btn" style={{ marginTop: 12 }} onClick={() => setAcik('geri')}><RotateCcw aria-hidden />Arşivden geri al</button>
+          {veri.isletme.rol !== 'personel' && <div className="hayvan-sil-bag"><span className="muted">Yanlışlıkla mı girildi?</span>
+            <button type="button" className="linkbtn tehlike" onClick={() => setAcik('sil')}><Trash2 aria-hidden />Kalıcı olarak sil</button></div>}
         </Card>
       )}
       </div>
@@ -209,7 +211,8 @@ export function HayvanDetay() {
       </div>
       </div>
 
-      {veri.isletme.rol !== 'personel' && <div className="hayvan-sil-alt"><HayvanSilAlani a={a} silindi={() => nav('/hayvanlar', { replace: true })} /></div>}
+      {acik === 'sil' && <BottomSheet open title={`${hayvanAdi(a)} • Kalıcı olarak sil`} onClose={() => setAcik(null)}>
+        <HayvanSilAlani a={a} vazgec={() => setAcik(null)} silindi={() => { setAcik(null); nav('/hayvanlar', { replace: true }); }} /></BottomSheet>}
 
       {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} />}
       {(acik === 'ureme' || (acik && typeof acik === 'object' && 'olay' in acik)) && <UremeFormu a={a} olay0={acik && typeof acik === 'object' && 'olay' in acik ? acik.olay : undefined}
@@ -217,7 +220,7 @@ export function HayvanDetay() {
       {acik === 'dogum' && <DogumFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'tedavi' && <TedaviFormu a={a} kapat={() => setAcik(null)} />}
       {acik === 'tartim' && <TartimFormu ids={[a.id]} kapat={() => setAcik(null)} />}
-      {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} />}
+      {acik === 'cikis' && <CikisFormu a={a} kapat={() => setAcik(null)} silAc={() => setAcik('sil')} />}
       {acik && typeof acik === 'object' && 'buzagiDob' in acik && <HayvanFormu on={{ anne: a.id, dob: acik.buzagiDob, irk: a.irk, giris: 'İşletmede doğdu', kupeGecici: true, kupe: 'GEÇİCİ-' + a.kupe.slice(-4).trim() + '-' + (yavrular.length + 1) }}
         kapat={() => setAcik(null)} tamam={(yid) => nav('/hayvanlar/' + yid)} />}
       {acik === 'geri' && <GeriAl onay={async () => { const e = await y.hayvanGeriAl(a.id); if (e) return e; toast(`${hayvanAdi(a)} tekrar aktif`); setAcik(null); return null; }} kapat={() => setAcik(null)} />}

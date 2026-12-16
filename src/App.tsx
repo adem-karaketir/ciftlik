@@ -28,6 +28,7 @@ import { Bilgi, BilgiYazi } from './pages/Bilgi';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { ornekModu, ornekModundanCik } from './lib/supabase';
 import { koopAtlandi, useKoopDurum } from './data/koopKaynak';
+import { SayfaIskeleti } from './components/SayfaIskeleti';
 // Yönetim paneli yalnız açıldığında yüklenir (kullanıcıların uygulamasını büyütmez)
 const Yonetim = lazy(() => import('./pages/Yonetim'));
 // Kooperatif paneli de yalnız açıldığında yüklenir
@@ -43,10 +44,10 @@ function Korumali({ children }: { children: ReactNode }) {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
   // Hesabı bir kooperatife tanımlıysa çiftlik yerine kooperatif paneli açılır (Sürüm 3.75)
   const koop = useKoopDurum(oturumHazir ? oturum : null);
-  if (!oturumHazir) return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
+  if (!oturumHazir) return <SayfaIskeleti />;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
   if (!oturum) return <Navigate to="/giris" replace />;
-  if (koop === 'bekle') return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
+  if (koop === 'bekle') return <SayfaIskeleti />;
   if (koop === 'koop' && !koopAtlandi()) return <Navigate to="/kooperatif" replace />;
   // Sürüm 3.91: pasifleştirilmiş kooperatif çalışanı (çiftliği yok) kooperatif sayfasında "hesabınız kapatıldı" görür
   if (koop === 'kapali') return <Navigate to="/kooperatif" replace />;
@@ -55,7 +56,7 @@ function Korumali({ children }: { children: ReactNode }) {
 /** Örnek modunda giriş, kayıt veya yönetim girişi istenirse örnekten çıkılır ve o sayfa gerçek modda açılır (Sürüm 3.93) */
 function OrnektenCik({ hedef }: { hedef: '/giris' | '/kayit' | '/yonetim/giris' }) {
   useEffect(() => { ornekModundanCik(hedef); }, [hedef]);
-  return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
+  return <SayfaIskeleti />;
 }
 function GirisSayfasi() {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
@@ -71,7 +72,7 @@ function YonetimGirisSayfasi() {
   if (oturumHazir && oturum) return <Navigate to="/yonetim" replace />;
   return <Login yonetim />;
 }
-const yukleniyor = <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
+const yukleniyor = <SayfaIskeleti kabuk={false} />;
 function KayitSayfasi() {
   const { oturum, oturumHazir } = useApp();
   if (ornekModu) return <OrnektenCik hedef="/kayit" />;
@@ -129,7 +130,7 @@ export default function App() {
             <Route path="islem-gecmisi" element={<IslemGecmisi />} />
             <Route path="rapor" element={<Rapor />} />
             <Route path="ureme" element={<Ureme />} />
-            <Route path="soy" element={<Suspense fallback={<p className="muted" style={{ padding: 16 }}>Soy ağacı yükleniyor…</p>}><Soy /></Suspense>} />
+            <Route path="soy" element={<Suspense fallback={<SayfaIskeleti kabuk={false} />}><Soy /></Suspense>} />
             <Route path="saglik" element={<Saglik />} />
             <Route path="besi" element={<Besi />} />
             <Route path="abonelik" element={<Abonelik />} />

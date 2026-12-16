@@ -187,7 +187,7 @@ export function HayvanAnaliz({ filtrele }: { filtrele: (f: string) => void }) {
         const goster = L.length <= 8 ? L : [...L.slice(0, 5), ...L.slice(-3)];
         return <>
           <Cubuklar etiket="Hayvan başı kâr" satirlar={goster.map((x) => ({ anahtar: x.a.id, ad: <Link to={'/hayvanlar/' + x.a.id}>{hayvanAdi(x.a)}</Link>, deger: x.net, yazi: (x.net < 0 ? '−₺' : '₺') + nf(Math.abs(x.net)), renk: x.net < 0 ? '--danger' : '--ok' }))} />
-          <small className="muted">Son 12 ay, gelir − gider (süt, yem payı, tedavi, satış…). Ayrıntı: <Link to="/raporlar">Raporlar → Kârlılık</Link></small>
+          <small className="muted">Son 12 ay, gelir − gider (süt, yem payı, tedavi, satış…). Ayrıntı: <Link to="/rapor?r=karlilik">Raporlar → Kârlılık</Link></small>
         </>;
       }
     }

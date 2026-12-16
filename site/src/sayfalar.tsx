@@ -6,7 +6,7 @@ import { AYDINLATMA_BASLIK, AydinlatmaMetni, KOSUL_BASLIK, KosullarMetni } from 
 import { AYDINLATMA_SURUM, KOSUL_SURUM, VERI_SORUMLUSU, YASAL_TARIH } from '../../src/lib/yasal';
 import { BILGI, BILGI_KAT, type BilgiMakale } from '../../src/lib/bilgi';
 import { DENEME_GUN, PAKETLER_BASLANGIC } from '../../src/domain/abonelik';
-import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, SITE, UYGULAMA } from './ayar';
+import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, ornekBag, SITE, UYGULAMA } from './ayar';
 import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
 import { AHIR, ANA_SAYFA_SSS, GUVEN, KOOP_OZELLIKLER, KOOP_SSS, ONE_CIKAN, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
 
@@ -39,8 +39,9 @@ function AnaSayfa() {
             <p className="giris-metni">Süt, hayvan, üreme, yem ve kooperatif hesabı tek yerde. Ahırda tek elle, bir dakikada kaydedin; gerisini {MARKA.ad} hesaplasın ve hatırlatsın.</p>
             <div className="dugmeler">
               <a className="btn btn-ana" href={kayitBag('ana-giris')} data-olay="ucretsiz-dene">Ücretsiz dene <ArrowRight aria-hidden /></a>
-              <a className="btn btn-cizgi" href={girisBag()}>Giriş yap</a>
+              <a className="btn btn-cizgi" href={ornekBag()} data-olay="ornekle-dene"><Eye aria-hidden /> Önce örnekle dene</a>
             </div>
+            <p className="soluk">Hesap açmadan, örnek bir çiftliğin verileriyle gezin. Hesabınız varsa <a href={girisBag()}>giriş yapın</a>.</p>
             <ul className="guven-satir">
               <li><Check aria-hidden /> Kart bilgisi istenmez</li>
               <li><Check aria-hidden /> Kayıtlarınız size ait, Excel'e aktarılır</li>
@@ -228,9 +229,9 @@ function Kooperatifler() {
             <p className="giris-metni">Günlük süt alımı, toplama rotaları, depo ve yem teslimi, üyelerin cari hesabı. Yönetici, süt toplayıcı ve üye çiftçi aynı uygulamayı kendi yetkisiyle kullanır.</p>
             <div className="dugmeler">
               <a className="btn btn-ana" href="/iletisim">İletişime geçin <ArrowRight aria-hidden /></a>
-              <a className="btn btn-cizgi" href={girisBag()}><Eye aria-hidden /> Örnek paneli inceleyin</a>
+              <a className="btn btn-cizgi" href={ornekBag(true)}><Eye aria-hidden /> Örnek paneli inceleyin</a>
             </div>
-            <p className="soluk">Örnek panel: giriş ekranında "Kooperatif panelini incele (örnek)"e dokunun; hesap açmadan, örnek verilerle gezersiniz.</p>
+            <p className="soluk">Örnek panel hesap açmadan, örnek verilerle açılır; bilgisayarda yönetici, telefonda toplayıcı ekranını görebilirsiniz.</p>
           </div>
           <Tarayici ad="koop-rotalar" yol="/kooperatif/rotalar" alt="Kooperatif panelinin Rotalar ekranı bilgisayarda: üç rota haritada kendi renginde, altında rota kartları" />
         </div>
@@ -313,7 +314,7 @@ function Kooperatifler() {
           <p>Kooperatif paneli için bize ulaşın; üye sayınıza göre hesabınızı açalım, kurulumda birlikte olalım.</p>
           <div className="dugmeler orta">
             <a className="btn btn-ters" href="/iletisim">İletişime geçin <ArrowRight aria-hidden /></a>
-            <a className="btn btn-cizgi-ters" href={girisBag()}>Örnek paneli inceleyin</a>
+            <a className="btn btn-cizgi-ters" href={ornekBag(true)}>Örnek paneli inceleyin</a>
           </div>
         </div>
       </section>
@@ -527,10 +528,10 @@ function Bulunamadi() {
   return (
     <>
       <SayfaBasi baslik="Sayfa bulunamadı" metin="Aradığınız sayfa taşınmış veya hiç olmamış olabilir." />
-      <section className="bolum"><div className="kap dar dugmeler">
+      <section className="bolum"><div className="kap"><div className="dugmeler">
         <a className="btn btn-ana" href="/">Ana sayfa</a>
         <a className="btn btn-cizgi" href={girisBag()}>Uygulamaya giriş</a>
-      </div></section>
+      </div></div></section>
     </>
   );
 }

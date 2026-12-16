@@ -32,8 +32,24 @@ const ORNEK = 'agrovia_ornek';
 /** Örnek modunda girişte kurulan oturum (AppContext deneme oturumuyla aynı anahtar) */
 const ORNEK_OTURUM = 'agrovia_demo_oturum';
 const epostaBaglantisi = typeof window !== 'undefined' && /(^|[#?&])(access_token|code|type|error_description)=/.test(window.location.hash + '&' + window.location.search);
+/** Sürüm 4.44: tanıtım sitesindeki "Önce örnekle dene" düğmesi /ornek (çiftlik) veya /ornek/kooperatif adresini açar;
+ *  sekme doğrudan örnek modunda, giriş ekranı görünmeden açılır ve adres / veya /kooperatif olur. */
+function ornekAdresi(): '/' | '/kooperatif' | null {
+  if (typeof window === 'undefined') return null;
+  const p = window.location.pathname.replace(/\/+$/, '');
+  return p === '/ornek' ? '/' : p === '/ornek/kooperatif' ? '/kooperatif' : null;
+}
 function ornekOku(): boolean {
-  if (!sunucuVar || typeof window === 'undefined') return false;
+  if (typeof window === 'undefined') return false;
+  const adres = ornekAdresi();
+  if (adres) {
+    try {
+      if (sunucuVar) sessionStorage.setItem(ORNEK, '1');
+      sessionStorage.setItem(ORNEK_OTURUM, JSON.stringify({ eposta: 'ornek@agrovia', demo: true }));
+    } catch { /* izin yoksa giriş ekranı açılır */ }
+    window.history.replaceState(null, '', adres);
+  }
+  if (!sunucuVar) return false;
   try {
     if (epostaBaglantisi) { sessionStorage.removeItem(ORNEK); sessionStorage.removeItem(ORNEK_OTURUM); return false; }
     return sessionStorage.getItem(ORNEK) === '1';

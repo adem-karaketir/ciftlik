@@ -520,6 +520,11 @@ a.btn,a.linkbtn{text-decoration:none}
 .iskelet{display:flex;flex-direction:column;gap:16px;padding:16px;max-width:760px;margin:0 auto}
 .isk{border-radius:18px;background:linear-gradient(90deg,var(--surface-2),var(--line),var(--surface-2));background-size:200% 100%;animation:isk 1.2s ease-in-out infinite}
 .isk-hero{height:200px}.isk-row{height:84px}.isk-card{height:220px}
+/* Sürüm 4.44: kabuklu iskelet (üst çubuk ve menü yerinde) */
+.iskelet-kabuk .isk-ad{height:20px;width:min(180px,50%);border-radius:8px}
+.iskelet-kabuk .isk-nav{display:block;width:28px;height:28px;border-radius:10px}
+.iskelet-kabuk main{padding:0}
+.iskelet-kabuk .iskelet{width:100%}
 @keyframes isk{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.isk{animation:none}}
 /* ===== Aşama 3a: formlar ve listeler ===== */
@@ -1744,6 +1749,10 @@ button.ha-satir:hover{background:var(--surface-2)}
 .foto-btn.foto-simge{width:44px;height:44px;padding:0;border-radius:50%;justify-content:center}
 .foto-btn.foto-simge svg{margin:0}
 .hayvan-sil-alt{margin-top:28px;padding-top:20px;border-top:var(--bw) solid var(--line);max-width:520px}
+/* Sürüm 4.44: kalıcı silme Sürüden çıkar penceresinin / Arşivde kartının altında küçük bağlantı */
+.hayvan-sil-bag{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:14px;padding-top:12px;border-top:var(--bw) solid var(--line);font-size:14px}
+.linkbtn.tehlike{color:var(--danger)}
+.linkbtn.tehlike svg{width:16px;height:16px}
 .hayvan-sil{display:flex;flex-direction:column;gap:12px}
 .tam-ekran{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .tam-ekran img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;touch-action:pinch-zoom}

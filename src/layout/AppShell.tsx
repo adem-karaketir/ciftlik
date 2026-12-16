@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { OnayHost } from '../components/Onay';
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
 import { useBildirimPlani, useHatirlatmalar } from '../pages/Gorevler';
 import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Syringe, Tag, Wallet, Wheat, WifiOff } from 'lucide-react';
@@ -99,6 +99,8 @@ export function AppShell() {
   const sonuc = aday.filter((a) => aramaEslesir(q, a.kupe, kupeKisa(a.kupe), a.isim)).slice(0, secim ? 200 : 30);
   const uremeIcin = (s: 'tohumlama' | 'dogum') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
 
+  const sekmeler = veri.isletme.rol === 'personel' ? SEKMELER.map((x) => (x.to === '/finans' ? PERSONEL_SEKME : x)) : SEKMELER;
+  const digerSecili = !sekmeler.some((x) => x.to !== '/diger' && (x.to === '/' ? loc.pathname === '/' : loc.pathname === x.to || loc.pathname.startsWith(x.to + '/')));
   if (kurulumGerekli) return <Navigate to="/kurulum" replace />;
   return (
     <div className={`shell${['/', '/sut', '/hayvanlar'].includes(loc.pathname) ? ' fab-var' : ''}`}>
@@ -119,11 +121,10 @@ export function AppShell() {
       <main id="main"><OrnekSeridi />{!bag.cevrimici && <CevrimdisiSerit d={bag} kopya={kopyaZamani} canli={veri.kaynak === 'supabase'} />}<DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
         <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
-        {(veri.isletme.rol === 'personel' ? SEKMELER.map((x) => (x.to === '/finans' ? PERSONEL_SEKME : x)) : SEKMELER).map(({ to, ad, I }) => (
-          <NavLink key={to} to={to} end={to === '/'} className="navbtn">
-            <I aria-hidden /><span>{ad}</span>
-          </NavLink>
-        ))}
+        {sekmeler.map(({ to, ad, I }) => to === '/diger'
+          // Sürüm 4.44: Raporlar, Yem, Ayarlar… gibi Diğer'den açılan sayfalarda menüde Diğer seçili görünür
+          ? <Link key={to} to={to} className="navbtn" aria-current={digerSecili ? 'page' : undefined}><I aria-hidden /><span>{ad}</span></Link>
+          : <NavLink key={to} to={to} end={to === '/'} className="navbtn"><I aria-hidden /><span>{ad}</span></NavLink>)}
       </nav>
       {fab && <button className={`fab${fabGizli ? ' gizli' : ''}`} aria-label="Hızlı işlem ekle" onClick={() => setHizli(true)}><Plus aria-hidden /></button>}
       <BottomSheet open={hizli} title="Hızlı işlem" onClose={() => setHizli(false)}>
