@@ -2,7 +2,7 @@
  * Kooperatif paneli (önizleme): kooperatifin üyeleri ve günlük süt alımı.
  * Kooperatif yetkilisi normal giriş ekranından girer; hesabı bir kooperatife tanımlıysa doğrudan bu panel açılır.
  */
-import { addDays, isoD, today } from '../lib/format';
+import { addDays, isoD, r2, today } from '../lib/format';
 import { telefonKontrol } from './telefon';
 
 export type KoopRol = 'yonetici' | 'personel';
@@ -236,7 +236,6 @@ export function aylikHesap(uyeler: KoopUye[], sut: KoopSut[], ay: Date, fiyat?: 
     x.devir += d.kg; m.set(d.uyeId, x);
   }
   const f = fiyat && fiyat > 0 ? fiyat : null;
-  const r2 = (n: number) => Math.round(n * 100) / 100;
   const satirlar = uyeler.filter((u) => u.aktif || m.has(u.id)).map((u) => {
     const x = m.get(u.id) ?? { kg: 0, gun: 0, devir: 0 };
     const kg = Math.round((x.kg + x.devir) * 10) / 10;
@@ -252,7 +251,6 @@ export interface FiyatEtkisiSatir { uye: KoopUye; kg: number; eski: number | nul
 export interface FiyatEtkisi { uyeSay: number; kg: number; eskiToplam: number | null; yeniToplam: number | null; fark: number; enBuyuk: FiyatEtkisiSatir[] }
 export function fiyatEtkisi(uyeler: KoopUye[], sut: KoopSut[], ay: Date, eski: number | null | undefined, yeni: number | null | undefined, devir: readonly DevirSut[] = [], adet = 3): FiyatEtkisi {
   const a = aylikHesap(uyeler, sut, ay, eski, devir), b = aylikHesap(uyeler, sut, ay, yeni, devir);
-  const r2 = (n: number) => Math.round(n * 100) / 100;
   const satir = a.satirlar.map((x, i) => ({ uye: x.uye, kg: x.kg, eski: x.tutar, yeni: b.satirlar[i].tutar, fark: r2((b.satirlar[i].tutar ?? 0) - (x.tutar ?? 0)) })).filter((x) => x.kg > 0);
   return { uyeSay: satir.length, kg: a.kg, eskiToplam: a.tutar, yeniToplam: b.tutar, fark: r2((b.tutar ?? 0) - (a.tutar ?? 0)),
     enBuyuk: [...satir].sort((p, q) => Math.abs(q.fark) - Math.abs(p.fark)).filter((x) => x.fark !== 0).slice(0, adet) };

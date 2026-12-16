@@ -6,7 +6,7 @@
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
 import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, GonderiGirdi, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
-import { koopHata } from './koopKaynak';
+import { koopHata } from './koopHata';
 import { hepsiniAl } from './sayfala';
 
 export const PARA_EK = "Depo ve finans için Supabase SQL Editor'de 20270106000001_kooperatif_para.sql (38. dosya) çalıştırılmalı.";

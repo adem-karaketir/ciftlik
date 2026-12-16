@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.46 • 16 Aralık 2026
+Sürüm 4.47 • 16 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.46'da değişenler (özet)
+## Sürüm 3 – 4.47'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -345,6 +345,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.45:** Belge tutarlılık kontrolünden geçirildi: başa **Konu haritası** (16 konu; ana ve ilgili bölümler, önemli sürümler) ve her ana bölümün altına "İlgili bölümler" satırı eklendi. Düzeltilen çelişkiler: e-Devlet ifadesi (giriş yapılmaz, şifre istenmez; yalnız herkese açık küpe sorgusu), varsayılan tema (Yeşil Vadi), tema sayısı (9 seçenek), yapılmış ama "henüz yapılmadı" yazan 15 madde (internetsiz açılış, site/app adresi, yem teslimi, aşı hatırlatması, UKON grafiği, örnek modu, alan adı, e-Devlet toplu aktarım vb.). Tanıtım sitesinde beta döneminde hâlâ "60 gün ücretsiz deneyin" yazan sayfa sonu çağrısı ve ana sayfa açıklaması beta metnine çevrildi.
 
 - **Sürüm 4.46:** Sütte yalnız litre (sahibin kararı): çiftlikte, teslimatta, kooperatif panelinde, fiyatta (₺/L), karnede, kalite priminde, BSKS icmalinde ve raporlarda süt litre; Süt yoğunluğu (kg/L) ayarı kalktı. 61. veritabanı dosyası (Bölüm 9).
+
+- **Sürüm 4.47:** Kod mimarisi denetimi: 3 döngüsel bağımlılık kaldırıldı, tekrarlanan yuvarlama ve süt birimi yardımcıları tek yerde (lib/format.ts), mimari koruma testi ve npm run denetim eklendi; her istekte etki analizi ve prompt uyumu kuralı (Bölüm 41.4).
 
 **Sürüm 2'de gelenler:**
 
@@ -3563,7 +3565,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.46 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.47 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3780,7 +3782,13 @@ Bu bölüm, 16 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - Her değişiklik test edilir (birim, veritabanı, tarayıcı) ve GitHub'a gönderilir; Vercel otomatik yayınlar.
 
+- **Etki analizi ve prompt uyumu (16 Aralık 2026, sahibin isteği; Sürüm 4.47):** her istekte önce değişikliğin dokunacağı yerler (ekranlar, hesaplar, veritabanı, kooperatif ↔ çiftçi bağlantısı, raporlar/Excel, örnek veriler, tanıtım sitesi, testler) çıkarılır ve Konu haritasındaki ilgili bölümler okunur. İstek bu belgedeki bir kuralla, kesinleşmiş bir kararla veya başka bir özellikle çelişiyorsa uygulamadan önce sahibe kısa ve sade bir uyarı verilir (hangi bölüm, ne bozulur, öneri); karar sahibindir. İş bitince "bu değişiklik şunları da etkiledi / şunlar kontrol edildi" listesi verilir. npm run denetim (tsc, eslint, vitest, döngüsel bağımlılık) ve ilgili e2e testleri geçmeden gönderilmez.
+
+- **Kod mimarisi kuralları (Sürüm 4.47):** katmanlar tek yönlüdür (sayfa/bileşen → veri → hesap → ortak araçlar); veri ve hesap katmanı sayfa/bileşen içe aktarmaz, döngüsel bağımlılık olmaz. Ortak biçim ve birimler tek yerdedir (src/lib/format.ts: sayı, para, tarih, kuruş yuvarlama, süt birimi SUT_BIRIM / sutYaz); yerel kopya yazılmaz. src/lib/mimari.test.ts bu kuralları ve "süt satırında kg yazılmaz" kuralını her testte denetler. Veritabanı sütun adları geriye uyum için değiştirilmez; anlam değişikliği sütun açıklamasına ve bu belgeye yazılır.
+
 - Yeni veritabanı dosyası gerektiğinde önce önyüz geriye uyumlu yayınlanır, sonra kullanıcıya hangi dosyayı SQL Editor'de çalıştıracağı söylenir.
+
+> **Sürüm 4.47 – uygulamada yapılan (canlı sitede çalışıyor):** **Kod mimarisi denetimi** (16 Aralık 2026; işletme sahibi: "yeni değişiklik isteyince başka yerleri de bozabiliyorsun, bir değişiklikte neleri etkilediğini kontrol et, prompta uygun değilse uyarı ver"). Bulunan ve düzeltilenler: (1) **3 döngüsel bağımlılık** kaldırıldı: veri katmanı (VeriContext) kurulum sayfasını içe aktarıyordu, artık kurulum ekranı uygulamadan verilir; kooperatif hata metinleri ayrı dosyaya (data/koopHata.ts) alındı. (2) Veri katmanının bir bileşen dosyasına bağımlılığı kaldırıldı (küpe büyük harf işlevi domain/hayvan.ts'e taşındı). (3) **Tekrarlanan yardımcılar birleştirildi:** kuruş yuvarlama 8 dosyada 10 kez ayrı ayrı yazılmıştı, artık tek r2 (lib/format.ts); süt miktarı yazımı 3 dosyada ayrıydı, artık tek **sutYaz** ve **SUT_BIRIM = 'L'** (birim bir gün değişirse tek yerden değişir). (4) 4.46'dan kalan iki "kg süt" yazısı (rasyon uyarısı ve hedef süt ipucu) litreye çevrildi. (5) **Mimari koruma testi** (src/lib/mimari.test.ts): süt satırında kg yazılması, veri/hesap katmanının sayfa içe aktarması ve yerel kuruş yuvarlaması her test çalışmasında hata verir. (6) **npm run denetim** komutu: tsc + eslint + vitest + döngüsel bağımlılık denetimi. (7) CLAUDE.md ve Bölüm 41.4'e **etki analizi ve prompt uyumu** kuralı ve mimari kuralları eklendi. Kalan uyarılar (hata değil): 30 "hızlı yenileme" uyarısı (dosyada bileşenle birlikte yardımcı dışa verilmesi; yalnız geliştirme sırasında etkili) ve bilerek tek sefer çalışan 3 React etkisi. En büyük dosyalar (Kooperatif.tsx 1105 satır, data/yaz.ts 1026 satır) ileride sekme sekme bölünebilir; davranışı değiştirmediği için bu sürümde dokunulmadı. Veritabanı değişikliği yok. Testler: tsc, eslint, vitest 414, e2e tamamı.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
@@ -4047,9 +4055,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.46 KAPSAM KORUMA KURALI
+# SÜRÜM 4.47 KAPSAM KORUMA KURALI
 
-Sürüm 4.46, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.46 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.47, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.47 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

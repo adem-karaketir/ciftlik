@@ -698,7 +698,7 @@ function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar }: { grup: Yem
       <div className="optim-bas"><Calculator aria-hidden /><b>En ucuz dengeli rasyon</b></div>
       <small className="muted">Elinizdeki yemlerin son alım fiyatı ve besin değerleriyle, {sagmal ? 'hedef süt için gereken' : 'bu grubun ihtiyacı olan'} kuru madde, enerji, protein ve kaba yemi karşılayan en düşük maliyetli rasyon.</small>
       {sagmal && <div className="optim-sut">
-        <SayiAlani etiket="Hedef süt (inek başına)" birim="L/gün" deger={sut} onChange={(v) => { setSut(v); setS(null); }} ipucu={inekSut ? `Sürünün son 7 gün ortalaması: ${nf(inekSut, 1)} kg` : 'Süt kaydı olmadığı için 25 kg önerildi.'} />
+        <SayiAlani etiket="Hedef süt (inek başına)" birim="L/gün" deger={sut} onChange={(v) => { setSut(v); setS(null); }} ipucu={inekSut ? `Sürünün son 7 gün ortalaması: ${nf(inekSut, 1)} L` : 'Süt kaydı olmadığı için 25 L önerildi.'} />
         <button type="button" className="btn primary" onClick={hesapla} disabled={!(sutKg >= 5 && sutKg <= 60)}>Hesapla</button>
       </div>}
       {s?.durum === 'yem-yok' && <Note ton="warn" icon={CircleAlert}>Fiyatı ve besin değeri bilinen yem yok. Yem alımlarını fiyatıyla girin.</Note>}

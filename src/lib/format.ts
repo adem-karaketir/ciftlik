@@ -13,6 +13,16 @@ export const nf = (n: number, d = 0) =>
   Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 /** ₺1.234,50 */
 export const tl = (n: number, d = 2) => (n < 0 ? '−' : '') + '₺' + nf(Math.abs(n), d);
+/** Kuruşa yuvarlar (para hesaplarının tek yuvarlama işlevi) */
+export const r2 = (n: number) => Math.round(n * 100) / 100;
+/**
+ * Sütün birimi – Sürüm 4.46'dan beri süt her yerde LİTRE (işletme sahibinin kararı). Süt miktarı ve süt fiyatı
+ * yazan her ekran bu sabitleri kullanır; birim bir gün değişirse yalnız burası değişir (Sürüm 4.47).
+ */
+export const SUT_BIRIM = 'L';
+export const SUT_FIYAT_BIRIM = '₺/L';
+/** "120 L" / "92,5 L": tam sayıda ondalık yok, değilse 1 ondalık */
+export const sutYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' ' + SUT_BIRIM;
 /** İşaretli tutar: +₺1.234 / −₺1.234 */
 export const tlSigned = (n: number, d = 0) => (n > 0 ? '+' : n < 0 ? '−' : '') + '₺' + nf(Math.abs(n), d);
 

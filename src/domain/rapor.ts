@@ -2,7 +2,7 @@
  * Raporlar (Bölüm 17; Sürüm 3.27). Hepsi seçilen tarih aralığında (iki uç dahil) mevcut kayıtlardan hesaplanır;
  * kaydı olmayan gün/ay sıfır sayılmaz, "kayıt yok" olarak bırakılır.
  */
-import { addDays, isoD, today } from '../lib/format';
+import { addDays, isoD, r2, today } from '../lib/format';
 import { asiDurumu, uygunMu, type Asi, type AsiTuru } from './asi';
 import { kategori, uremeBilgi } from './hayvan';
 import type { Hayvan, Kategori, KoopHareket, KoopTur, SutGun, Teslimat, Yem, YemHareket } from './types';
@@ -105,7 +105,6 @@ export function cariRaporu(koop: KoopHareket[], A: Aralik) {
   const L = koop.filter((h) => icinde(h.d, A)).sort((a, b) => a.d.getTime() - b.d.getTime());
   const turlar: Partial<Record<KoopTur, number>> = {};
   L.forEach((h) => { turlar[h.tur] = (turlar[h.tur] ?? 0) + h.tutar; });
-  const r2 = (n: number) => Math.round(n * 100) / 100;
   const artis = L.filter((h) => h.tutar > 0).reduce((a, h) => a + h.tutar, 0), azalis = L.filter((h) => h.tutar < 0).reduce((a, h) => a + h.tutar, 0);
   return { devreden: r2(once), hareketler: L, turlar, alacak: r2(artis), borc: r2(azalis), kapanis: r2(once + artis + azalis) };
 }
@@ -173,7 +172,6 @@ export function inekSutGeliri(K: { hayvanId: string; tarih: string; litre: numbe
     x.gunler.add(k.tarih);
     if (!k.ilacli) x.deger += k.litre * kgL * f;
   }
-  const r2 = (n: number) => Math.round(n * 100) / 100;
   return new Map([...g].map(([id, x]) => [id, { olculenDeger: r2(x.deger), gunlukGelir: x.gunler.size ? r2(x.deger / x.gunler.size) : null }]));
 }
 

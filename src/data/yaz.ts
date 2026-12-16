@@ -4,11 +4,10 @@
  */
 import { supabase } from '../lib/supabase';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { kupeBuyuk } from '../components/form';
 import { fotoKucult, kareFoto } from '../lib/foto';
 import { isoD, today, addDays } from '../lib/format';
 import { hayvanFoto, hayvanTuret, type IsletmeAyar, type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
-import { isimAnahtar, kupeAnahtar, uremeAyarNormal, uremeAyarUygula, type UremeAyar } from '../domain/hayvan';
+import { isimAnahtar, kupeAnahtar, kupeBuyuk, uremeAyarNormal, uremeAyarUygula, type UremeAyar } from '../domain/hayvan';
 import { listeAnahtar } from '../domain/edevletListe';
 import { ozettenOlaylar } from '../domain/ureme';
 import { soyKontrol } from '../domain/soy';

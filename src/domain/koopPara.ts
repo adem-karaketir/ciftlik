@@ -7,10 +7,9 @@
  * − üye kooperatife borçlu ya da alacağı azalır (yem, ödeme, avans, kesinti). Süt bedeli kayıt olarak tutulmaz;
  * her ayın kilosu o ayın fiyatıyla çarpılarak hesaplanır (Aylık hesap ile aynı yuvarlama).
  */
-import { ayAd } from '../lib/format';
+import { ayAd, r2 } from '../lib/format';
 import type { DevirSut, KoopSut, KoopUye, KoopYem } from './kooperatif';
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 // ---------------- Depo ----------------
 export type DepoTur = 'alis' | 'satis' | 'iade' | 'fire' | 'sayim' | 'duzeltme';

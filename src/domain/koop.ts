@@ -1,4 +1,5 @@
 import type { KoopHareket } from './types';
+import { r2 } from '../lib/format';
 
 /**
  * Kooperatif cari hesabı (Bölüm 10.4, 35).
@@ -26,7 +27,6 @@ export interface KoopAy {
   hareketler: KoopHareket[];
 }
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export function koopAy(hareketler: KoopHareket[], ay: Date): KoopAy {
   const s = new Date(ay.getFullYear(), ay.getMonth(), 1);

@@ -100,3 +100,6 @@ export const aramaEslesir = (q: string, ...alanlar: (string | undefined | null)[
   const k = aramaAnahtar(q);
   return !k || alanlar.some((m) => !!m && aramaAnahtar(m).includes(k));
 };
+
+/** Küpe yazısını büyük harfe çevirir (Türkçe ı/i/İ → I). Sürüm 4.47: components/form.tsx'ten buraya taşındı (veri katmanı bileşenlere bağımlı olmasın). */
+export const kupeBuyuk = (s: string) => s.replace(/[ıi]/g, 'I').replace(/İ/g, 'I').toUpperCase();

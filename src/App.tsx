@@ -3,7 +3,7 @@ import { Sut } from './pages/Sut';
 import { Yem } from './pages/Yem';
 import { Fiyat } from './pages/Fiyat';
 import { Finans } from './pages/Finans';
-import { Kurulum } from './pages/Kurulum';
+import { Kurulum, IsletmeKur } from './pages/Kurulum';
 import { Gorevler } from './pages/Gorevler';
 import { IslemGecmisi } from './pages/IslemGecmisi';
 import { AppProvider, useApp } from './state/AppContext';
@@ -51,7 +51,7 @@ function Korumali({ children }: { children: ReactNode }) {
   if (koop === 'koop' && !koopAtlandi()) return <Navigate to="/kooperatif" replace />;
   // Sürüm 3.91: pasifleştirilmiş kooperatif çalışanı (çiftliği yok) kooperatif sayfasında "hesabınız kapatıldı" görür
   if (koop === 'kapali') return <Navigate to="/kooperatif" replace />;
-  return <VeriProvider>{children}</VeriProvider>;
+  return <VeriProvider kurulum={(kuruldu) => <IsletmeKur kuruldu={kuruldu} />}>{children}</VeriProvider>;
 }
 /** Örnek modunda giriş, kayıt veya yönetim girişi istenirse örnekten çıkılır ve o sayfa gerçek modda açılır (Sürüm 3.93) */
 function OrnektenCik({ hedef }: { hedef: '/giris' | '/kayit' | '/yonetim/giris' }) {

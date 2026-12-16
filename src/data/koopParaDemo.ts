@@ -3,7 +3,7 @@
  * baştan kurulur. Kurallar veritabanındaki işlevlerle aynıdır: ileri tarihe kayıt yok, cari başlangıcından önce kayıt yok,
  * kayıt silinmez (gerekçeyle iptal edilir), satış iptali depo ve cari satırını da geri alır.
  */
-import { addDays, ayAd, isoD, today } from '../lib/format';
+import { addDays, ayAd, isoD, today, r2 } from '../lib/format';
 import { ayAnahtar, DEMO_KOOP, demoKoopVeri, demoYemler, type KoopSut, type KoopYem } from '../domain/kooperatif';
 import { cariIsaret, depoOzetHesapla, depoStok, satisTutar, type CariGirisTur, type CariSatir, type CiftciYemTeslim, type DepoHareket, type FinansVeri, type UyeTank, type YemGorev, type YemSatis } from '../domain/koopPara';
 import { demoCalisanAdi, demoYemListesi, KOOP_DEMO_OLAY } from './koopDemo';
@@ -16,7 +16,6 @@ interface ParaDurum { s?: number; ay: string; hareket: DepoHareket[]; satis: Yem
 const ANAHTAR = 'agrovia_demo_koop_para';
 const SURUM = 3;
 let bellek: ParaDurum | null = null;
-const r2 = (n: number) => Math.round(n * 100) / 100;
 const trSayi = (n: number, d?: number) => n.toLocaleString('tr-TR', d == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: d, maximumFractionDigits: d });
 const trTarih = (iso: string) => iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
 /** Veritabanı hatası gibi (kod + Türkçe ileti): paraHata olduğu gibi gösterir */

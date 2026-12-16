@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { RefreshCw, TriangleAlert, UserX } from 'lucide-react';
 import { BaglantiYok, demoGunIlerle, demoVeri, supabaseVeri, UyelikYok, YetkiHatasi, type Veri } from './kaynak';
-import { IsletmeKur } from '../pages/Kurulum';
 import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { AG_MESAJI, yazici, type Yazici } from './yaz';
@@ -22,7 +21,8 @@ const Ctx = createContext<VeriDurumu | null>(null);
 export const useVeri = () => { const c = useContext(Ctx); if (!c) throw new Error('VeriProvider eksik'); return c; };
 
 /** Oturum açıldıktan sonra verileri yükler; yükleniyor / hata / yetkisiz durumlarını gösterir (Bölüm 4.7). */
-export function VeriProvider({ children }: { children: ReactNode }) {
+/** kurulum: hesabın işletmesi yoksa gösterilecek kurulum ekranı (Sürüm 4.47: sayfa dışarıdan verilir, veri katmanı sayfalara bağımlı olmasın) */
+export function VeriProvider({ children, kurulum }: { children: ReactNode; kurulum: (kuruldu: () => void) => ReactNode }) {
   const app = useApp();
   const [veri, setVeri] = useState<Veri | null>(null);
   const [hata, setHata] = useState<{ msg: string; yetki: boolean; uyelik?: boolean } | null>(null);
@@ -186,7 +186,7 @@ export function VeriProvider({ children }: { children: ReactNode }) {
     return { ...veri, hayvanlar: veri.hayvanlar.map((a) => (!!a.yavruVar === anneler.has(a.id) ? a : { ...a, yavruVar: anneler.has(a.id) })) };
   }, [veri]);
 
-  if (hata?.uyelik) return <IsletmeKur kuruldu={yenile} />;
+  if (hata?.uyelik) return <>{kurulum(yenile)}</>;
   if (hata) return (
     <div className="card empty" style={{ margin: 16 }}>
       <div className="ei">{hata.yetki ? <UserX aria-hidden /> : <TriangleAlert aria-hidden />}</div>

@@ -3,15 +3,16 @@
  * Kooperatif tarafında değişikliği yapanın e-postası (çalışan hesabında kullanıcı adı) görünür; çiftçi tarafında yalnız "Kooperatif" yazar.
  */
 import { History } from 'lucide-react';
-import { fmtD, nf } from '../lib/format';
+import { fmtD, sutYaz } from '../lib/format';
 import { ITIRAZ_SEBEP, kisiAdi, type KoopGecmis, type KoopItiraz } from '../domain/kooperatif';
+
+const kg = (n?: number) => (n == null ? '–' : sutYaz(n));
 
 const saat = (z: string) => {
   const d = new Date(z);
   if (Number.isNaN(d.getTime())) return '';
   return fmtD(d) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 };
-const kg = (n?: number) => (n == null ? '–' : nf(n, Number.isInteger(n) ? 0 : 1) + ' L');
 
 interface Olay { zaman: string; tur: 'ilk' | 'duzelt' | 'sil' | 'itiraz' | 'cevap'; baslik: string; deger?: string; kim: string; not?: string }
 

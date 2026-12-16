@@ -76,7 +76,8 @@ export const sayi = (s: string, bosDeger = 0) => (s.trim() === '' ? bosDeger : p
 export const yaz = (n: number | null | undefined, ondalik = 1) => (n == null || Number.isNaN(n) ? '' : nf(n, Number.isInteger(n) ? 0 : ondalik).replace(/\./g, ''));
 
 /** Küpe numarası büyük harf: Latin harfler (i/ı → I, İ → I); resmi küpeler Latin alfabesiyle basılır */
-export const kupeBuyuk = (s: string) => s.replace(/[ıi]/g, 'I').replace(/İ/g, 'I').toUpperCase();
+import { kupeBuyuk } from '../domain/hayvan';
+export { kupeBuyuk };
 
 /**
  * Küpe no alanı (Sürüm 3.80; 3.81). Küpenin üzerindeki gibi: sabit "TR" + il kodu (2 rakam) + küpedeki numara (en çok 10 rakam).

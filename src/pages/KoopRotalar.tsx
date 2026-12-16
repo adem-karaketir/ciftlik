@@ -10,7 +10,7 @@ import { aramaEslesir } from '../domain/hayvan';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowUp, CalendarDays, Check, CircleAlert, MapPin, Pencil, Plus, Route as RotaIkon, Search, ShieldAlert, Trash2, Truck, Users, X } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { addDays, fmtD, fmtDs, isoD, nf, today } from '../lib/format';
+import { addDays, fmtD, fmtDs, isoD, nf, sutYaz, today } from '../lib/format';
 import { calisanAdi, type KoopCalisan, type KoopUye } from '../domain/kooperatif';
 import { KONUM_RENK, konumOzet } from '../domain/konum';
 import { GUN_AD, GUN_KISA } from '../domain/konum';
@@ -31,7 +31,7 @@ import { rotaBugunu, VARDIYA_AD } from '../data/koopSagim';
 const RotaHaritasi = lazy(() => import('../components/RotaHaritasi'));
 const RotalarHaritasi = lazy(() => import('../components/RotalarHaritasi'));
 const saat = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-const kgM = (n: number) => `${nf(n, Number.isInteger(n) ? 0 : 1)} L`;
+const kgM = sutYaz;
 const DURUM_AD: Record<string, string> = { bitti: 'Bitti', yolda: 'Yolda', baslamadi: 'Başlamadı' };
 
 /** Rota durum rozeti */

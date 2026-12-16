@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BarChart3, Ellipsis, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, MessageCircle, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, RefreshCw, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
-import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, parseTL, tl as tlB, today } from '../lib/format';
+import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, parseTL, sutYaz, tl as tlB, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi as sayiOku, yaz as yazSayi } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
@@ -763,7 +763,7 @@ function KoopSutAlimi() {
   );
 }
 
-const kgYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' L';
+const kgYaz = sutYaz;
 /** Sürüm 4.02: satırda diğer sağım ("Sabah: 80 kg") veya karışık günün açıklaması */
 function SagimNotu({ v, diger, s, gunluk, karisik }: { v: Vardiya | null; diger: Vardiya; s?: Partial<Record<Vardiya, number>>; gunluk?: number; karisik: boolean }) {
   if (v && karisik && gunluk != null) return <small className="sagim-not muted">Günlük toplam girilmiş: {kgYaz(gunluk)}</small>;

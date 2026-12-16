@@ -213,6 +213,6 @@ export function besinOnerileri(r: RasyonBesin, grup: YemGrubu): string[] {
   if (r.durum.hp === 'fazla') L.push(`Protein yüksek (%${f(r.hpYuzde)}). Fazla protein boşa gider ve pahalıdır; gebe kalmayı da zorlaştırabilir.`);
   if (r.durum.kaba === 'az') L.push(`Kaba yem payı düşük (%${f(r.kabaPay * 100, 0)}). En az %${h.kaba[0]} olmalı; aksi hâlde işkembe asitlenmesi, ishal, süt yağı düşüşü görülebilir.`);
   if (r.durum.kaba === 'fazla' && grup !== 'Kuru İnek') L.push(`Kaba yem payı yüksek (%${f(r.kabaPay * 100, 0)}); verim için enerji yetmeyebilir.`);
-  if (r.sut && Math.abs(r.sut.enerji - r.sut.protein) > 4) L.push(r.sut.enerji < r.sut.protein ? `Enerji proteinden önce bitiyor (enerji ${f(r.sut.enerji, 0)} L, protein ${f(r.sut.protein, 0)} L süte yetiyor): enerjiyi artırmak daha verimli olur.` : `Protein enerjiden önce bitiyor (protein ${f(r.sut.protein, 0)} kg, enerji ${f(r.sut.enerji, 0)} kg süte yetiyor): proteini artırmak daha verimli olur.`);
+  if (r.sut && Math.abs(r.sut.enerji - r.sut.protein) > 4) L.push(r.sut.enerji < r.sut.protein ? `Enerji proteinden önce bitiyor (enerji ${f(r.sut.enerji, 0)} L, protein ${f(r.sut.protein, 0)} L süte yetiyor): enerjiyi artırmak daha verimli olur.` : `Protein enerjiden önce bitiyor (protein ${f(r.sut.protein, 0)} L, enerji ${f(r.sut.enerji, 0)} L süte yetiyor): proteini artırmak daha verimli olur.`);
   return L;
 }

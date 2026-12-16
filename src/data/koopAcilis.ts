@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { isoD, today } from '../lib/format';
 import { ayAnahtar } from '../domain/kooperatif';
 import type { AcilisCevap } from '../domain/koopAcilis';
-import { koopHata } from './koopKaynak';
+import { koopHata } from './koopHata';
 import { KOOP_DEMO_OLAY } from './koopDemo';
 import { hepsiniAl } from './sayfala';
 

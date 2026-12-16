@@ -3,12 +3,11 @@
  * Supabase'te bunu 39. veritabanı dosyası yapar; buradaki kurallar onun aynısıdır ve deneme (örnek) modunda,
  * ekran göstergelerinde kullanılır.
  */
-import { isoD } from '../lib/format';
+import { isoD, r2 } from '../lib/format';
 import type { KoopYem, KoopYemTur } from './kooperatif';
 import type { FiyatKaydi, FiyatKod } from './types';
 
 export const YEM_TUR_KOD: Record<KoopYemTur, FiyatKod> = { sut_yemi: 'sutyem', besi_yemi: 'besiyem', buzagi_yemi: 'buzyem' };
-const r2 = (n: number) => Math.round(n * 100) / 100;
 const sirala = (L: FiyatKaydi[]) => L.sort((a, b) => a.d.getTime() - b.d.getTime());
 const gun = (s: string) => new Date(s + 'T00:00:00');
 

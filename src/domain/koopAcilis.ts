@@ -7,7 +7,7 @@
  */
 import type { XlsxSayfa } from '../lib/xlsx';
 import type { OkunanHucre, OkunanSayfa } from '../lib/xlsxOku';
-import { addDays, ayAd, isoD, nf, tl } from '../lib/format';
+import { addDays, ayAd, isoD, nf, tl, r2 } from '../lib/format';
 import type { KoopSut, KoopUye, KoopYem } from './kooperatif';
 import type { FinansVeri } from './koopPara';
 import { telefonKontrol } from './telefon';
@@ -413,7 +413,6 @@ export function acilisDenetle(sayfalar: OkunanSayfa[], d: AcilisDurum): AcilisSo
   return { satirlar: gecerli, yem, bulgular: B, farklar, ozet, sutBitis: T.bitis ? isoD(T.bitis) : null, hataVar: B.some((x) => x.tur === 'hata') };
 }
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
 export const bakiyeYaz = (b: number) => (b < 0 ? `${tl(-b)} borç` : b > 0 ? `${tl(b)} alacak` : 'sıfır');
 const tarihYaz = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
