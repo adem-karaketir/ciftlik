@@ -14,7 +14,7 @@ await t('Deneme: giriş ekranından kooperatif paneli açılır; özet kutuları
   await p.getByRole('heading',{name:'Özet'}).waitFor();await p.getByText('Bu ay toplanan').waitFor();await p.getByText('en çok süt veren').waitFor();
   if(!(await p.locator('.koop svg').count()))throw new Error('grafik yok');if(S)await p.screenshot({path:S+'/koop-ozet.png'})});
 await t('Deneme: süt alımı – kilo girilir, toplam değişir, kaydedilir; boşaltılan kayıt silinir',async()=>{await p.getByRole('link',{name:'Süt alımı'}).click();
-  const k=p.getByLabel('Elif Yıldız süt (kg)');await k.fill('41,5');await p.getByRole('button',{name:'Kaydet (1)'}).waitFor();
+  const k=p.getByLabel('Elif Yıldız süt (L)');await k.fill('41,5');await p.getByRole('button',{name:'Kaydet (1)'}).waitFor();
   await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();await p.getByRole('button',{name:'Kaydedildi'}).waitFor();
   if(await k.inputValue()!=='41,5')throw new Error('değer kayboldu: '+await k.inputValue());
   await k.fill('');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByRole('dialog').getByRole('button',{name:'Evet, sil ve kaydet'}).click();await p.getByRole('button',{name:'Kaydedildi'}).waitFor();if(await k.inputValue()!=='')throw new Error('silinmedi')});
@@ -48,13 +48,13 @@ await t('Deneme: Finans › Aylık hesap – fiyat silinir ve yazılır, tutarla
   await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();const ay=p.getByLabel('Ay');const secenek=await ay.locator('option').nth(1).getAttribute('value');await ay.selectOption(secenek);
   // örnek kooperatifte geçen ayın fiyatı (₺19) girili gelir: önce silinir
   // Sürüm 4.33: kayıtlı fiyat değişince önce etkisi gösterilir; Vazgeç fiyatı değiştirmez, Evet ile kaydedilir
-  await p.getByLabel('Süt fiyatı (₺ / kg)').fill('21');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
+  await p.getByLabel('Süt fiyatı (₺ / L)').fill('21');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
   const o=p.getByRole('alertdialog',{name:'Fiyat değişikliği onayı'});await o.waitFor();const ot=await o.innerText();
   if(!/₺19,00 → ₺21,00/.test(ot)||!/üyenin hesabı değişir/.test(ot)||!/\+₺/.test(ot))throw new Error('onay: '+ot);if(S)await o.screenshot({path:S+'/koop-fiyat-onay.png'});
   await o.getByRole('button',{name:'Vazgeç'}).click();await o.waitFor({state:'detached'});if(!/₺19,00/.test(await p.locator('.yonetim-kutular').innerText()))throw new Error('vazgeç fiyatı değiştirdi');
-  await p.getByLabel('Süt fiyatı (₺ / kg)').fill('');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
+  await p.getByLabel('Süt fiyatı (₺ / L)').fill('');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
   await o.getByText(/fiyatı silinsin mi/).waitFor();await o.getByRole('button',{name:'Evet, sil'}).click();await p.getByText('Fiyat silindi').waitFor();
-  await p.getByText('Fiyatı yazın, tutarlar hesaplansın').waitFor();await p.getByLabel('Süt fiyatı (₺ / kg)').fill('20');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
+  await p.getByText('Fiyatı yazın, tutarlar hesaplansın').waitFor();await p.getByLabel('Süt fiyatı (₺ / L)').fill('20');await p.getByRole('button',{name:'Kaydet',exact:true}).click();
   await p.getByText(/süt fiyatı kaydedildi: ₺20,00/).waitFor();const top=await p.locator('.koop-hesap tfoot td').nth(3).innerText();const tut=await p.locator('.koop-hesap tfoot td').nth(5).innerText();
   const kg=Number(top.replace(/\./g,'').replace(',','.'));const tl=Number(tut.replace(/[₺.]/g,'').replace(',','.'));if(!(kg>1000)||Math.abs(kg*20-tl)>0.05)throw new Error(top+' / '+tut);
   const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:"Excel'e indir"}).click()]);if(!/^kooperatif-sut-hesabi-\d{4}-\d\d\.xlsx$/.test(d.suggestedFilename()))throw new Error(d.suggestedFilename());
@@ -109,7 +109,7 @@ let s=await sayfa({koop:KOOP});
 await t('Sahte sunucu: kooperatif hesabı girişte doğrudan kooperatif paneline yönlenir',async()=>{await s.p.waitForURL(/\/kooperatif$/);await s.p.getByText('Test Kooperatifi').first().waitFor();
   await s.p.getByText('Bugün girilen').waitFor();await s.p.locator('.stat',{hasText:'Bugün girilen'}).locator('.val',{hasText:/^1\s*\/\s*2/}).waitFor()});
 await t('Sahte sunucu: süt alımı kaydı upsert ile gönderilir; boşaltılan kayıt silinir',async()=>{await s.p.getByRole('link',{name:'Süt alımı'}).click();
-  await s.p.getByLabel('Mehmet Kaya süt (kg)').fill('185,5');await s.p.getByLabel('Ahmet Yılmaz süt (kg)').fill('');await s.p.getByRole('button',{name:'Kaydet (2)'}).click();await s.p.getByRole('dialog').getByRole('button',{name:'Evet, sil ve kaydet'}).click();
+  await s.p.getByLabel('Mehmet Kaya süt (L)').fill('185,5');await s.p.getByLabel('Ahmet Yılmaz süt (L)').fill('');await s.p.getByRole('button',{name:'Kaydet (2)'}).click();await s.p.getByRole('dialog').getByRole('button',{name:'Evet, sil ve kaydet'}).click();
   await s.p.getByText(/süt alımı kaydedildi/).waitFor();
   const up=s.kayit.upsert[0];if(!up||!/on_conflict=uye_id%2Ctarih|on_conflict=uye_id,tarih/.test(up.q))throw new Error('upsert yok '+JSON.stringify(up));
   if(JSON.stringify(up.d)!==JSON.stringify([{kooperatif_id:'k1',uye_id:'u2',tarih:iso(bugun),kg:185.5}]))throw new Error(JSON.stringify(up.d));

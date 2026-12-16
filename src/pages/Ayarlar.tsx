@@ -97,7 +97,7 @@ export function Ayarlar() {
 
       <KooperatifimKart />
       <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
-        <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L'], ['Süt yoğunluğu', nf(veri.kgL, 3) + ' kg/L']]} />
+        <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L']]} />
       </Card>
       {tankAcik && <TankAyarFormu kapat={() => setTankAcik(false)} />}
 

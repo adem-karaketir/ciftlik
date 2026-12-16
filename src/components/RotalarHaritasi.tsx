@@ -64,7 +64,7 @@ export default function RotalarHaritasi({ rotalar, secili, sec }: { rotalar: Har
       for (const d of r.duraklar) {
         const sinif = 'rota-durak-isaret' + (d.alindi ? ' alindi' : '') + (d.siradaki && !soluk ? ' siradaki' : '') + (soluk ? ' soluk' : '');
         L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: `<span class="${sinif}" style="--r:${r.renk}">${d.sira}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: `${r.ad} – ${d.sira}. ${d.ad}`, zIndexOffset: soluk ? -500 : 0 })
-          .bindPopup(`<b>${kac(r.ad)}</b> • ${kac(r.durum)}<br>${d.sira}. ${kac(d.ad)} – ${d.alindi ? `bugün alındı${d.kg ? ` (${d.kg.toLocaleString('tr-TR')} kg)` : ''}` : d.siradaki ? 'sıradaki durak' : 'bugün henüz alınmadı'}`)
+          .bindPopup(`<b>${kac(r.ad)}</b> • ${kac(r.durum)}<br>${d.sira}. ${kac(d.ad)} – ${d.alindi ? `bugün alındı${d.kg ? ` (${d.kg.toLocaleString('tr-TR')} L)` : ''}` : d.siradaki ? 'sıradaki durak' : 'bugün henüz alınmadı'}`)
           .on('click', () => secRef.current(r.id))
           .addTo(g);
       }

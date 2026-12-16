@@ -11,7 +11,7 @@ const saat = (z: string) => {
   if (Number.isNaN(d.getTime())) return '';
   return fmtD(d) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 };
-const kg = (n?: number) => (n == null ? '–' : nf(n, Number.isInteger(n) ? 0 : 1) + ' kg');
+const kg = (n?: number) => (n == null ? '–' : nf(n, Number.isInteger(n) ? 0 : 1) + ' L');
 
 interface Olay { zaman: string; tur: 'ilk' | 'duzelt' | 'sil' | 'itiraz' | 'cevap'; baslik: string; deger?: string; kim: string; not?: string }
 

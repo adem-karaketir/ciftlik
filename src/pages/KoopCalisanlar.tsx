@@ -50,7 +50,7 @@ export function KoopCalisanlar() {
           <Avatar ad={calisanAdi(c)} boyut={40} />
           <span><span className="mt">{calisanAdi(c)}{c.ben ? ' (siz)' : ''}</span><br />
             <span className="ms2">{[KOOP_ROL_AD[c.rol], c.kullaniciAdi ?? c.eposta, c.telefon].filter(Boolean).join(' • ')}</span><br />
-            <span className="ms2">{c.rol === 'personel' ? `${c.uyeSayisi} üye • bugün ${c.bugunUye ? `${c.bugunUye} üye, ${nf(c.bugunKg, Number.isInteger(c.bugunKg) ? 0 : 1)} kg` : 'kayıt yok'}` : c.uyeSayisi ? `${c.uyeSayisi} üye atanmış` : 'Bütün üyeleri görür'}{c.sonGiris ? ` • son giriş ${neZaman(c.sonGiris)}` : c.kullaniciAdi ? ' • henüz giriş yapmadı' : ''}</span></span>
+            <span className="ms2">{c.rol === 'personel' ? `${c.uyeSayisi} üye • bugün ${c.bugunUye ? `${c.bugunUye} üye, ${nf(c.bugunKg, Number.isInteger(c.bugunKg) ? 0 : 1)} L` : 'kayıt yok'}` : c.uyeSayisi ? `${c.uyeSayisi} üye atanmış` : 'Bütün üyeleri görür'}{c.sonGiris ? ` • son giriş ${neZaman(c.sonGiris)}` : c.kullaniciAdi ? ' • henüz giriş yapmadı' : ''}</span></span>
           {/* Görev ikinci satırda yazar; rozet yalnız ana yönetici, pasif ve yönetici için (telefonda yazıya yer kalsın) */}
           {(c.ana || !c.aktif || c.rol === 'yonetici') && <span className="koop-sag">{c.ana ? <Badge ton="earth">Ana yönetici</Badge> : !c.aktif ? <Badge ton="warn">Pasif</Badge> : <Badge ton="earth">{KOOP_ROL_AD.yonetici}</Badge>}</span>}
         </button>))}</div>

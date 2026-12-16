@@ -123,7 +123,7 @@ await t('Deneme (önizleme): Toplamaya başla → Süt alımı rota sırasıyla,
   const R=p.locator('.koop-tablo tbody tr');if(await R.count()!==2)throw new Error('satır '+await R.count());
   if(!/Zeynep Aydın/.test(await R.first().innerText())||!/Sıradaki/.test(await R.first().innerText()))throw new Error('ilk durak');
   await p.locator('.rota-sut-cubuk').getByText('Sıradaki durak:').waitFor();await p.locator('.rota-sut-cubuk').getByRole('button',{name:'Bitir'}).waitFor();
-  await p.getByLabel('Zeynep Aydın süt (kg)').fill('47');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi: 47/).waitFor();
+  await p.getByLabel('Zeynep Aydın süt (L)').fill('47');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi: 47/).waitFor();
   await p.waitForTimeout(300);if(!/Sıradaki/.test(await R.nth(1).innerText()))throw new Error('sıradaki ilerlemedi');
   await p.locator('.rota-sut-cubuk').getByText('1/2').waitFor();
   await p.locator('.rota-sut-cubuk').getByRole('button',{name:'Bitir'}).click();await p.getByText('Yeşilova yayla: toplama bitti').waitFor();
@@ -177,7 +177,7 @@ const atla=async(p)=>{const x=p.getByRole('button',{name:'Şimdi değil'});try{a
 let s=await sayfa({bilgi:YONETICI,ek:false});
 await t('Sahte sunucu: 42. dosya yokken Rotalar\'da dosya notu çıkar; Süt alımı rota seçimi olmadan eskisi gibi',async()=>{const p=s.p;
   await p.goto('http://localhost:5299/kooperatif/rotalar');await atla(p);await p.getByText('20270110000001_kooperatif_rota.sql',{exact:false}).waitFor();
-  await sekme(p).getByRole('link',{name:'Süt alımı'}).click();await p.getByLabel('Ahmet Yılmaz süt (kg)').waitFor();if(await p.getByLabel('Rota').count())throw new Error('rota seçimi var')});
+  await sekme(p).getByRole('link',{name:'Süt alımı'}).click();await p.getByLabel('Ahmet Yılmaz süt (L)').waitFor();if(await p.getByLabel('Rota').count())throw new Error('rota seçimi var')});
 await bitir(s);
 
 s=await sayfa({bilgi:YONETICI});
@@ -198,7 +198,7 @@ await t('Sahte sunucu: toplayıcı rotasını başlatır (koop_sefer), Süt alı
   await K.getByRole('button',{name:'Toplamaya başla'}).click();await p.getByText('Yeşilova sabah: toplama başladı').waitFor();
   if(JSON.stringify(s.kayit.sefer[0])!==JSON.stringify({p_koop:'k1',p_rota:'r1',p_basla:true}))throw new Error(JSON.stringify(s.kayit.sefer));
   await p.getByRole('heading',{name:'Süt alımı'}).waitFor();const R=p.locator('.koop-tablo tbody tr');await R.first().filter({hasText:'Mehmet Kaya'}).waitFor();
-  await p.getByLabel('Mehmet Kaya süt (kg)').fill('180');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();
+  await p.getByLabel('Mehmet Kaya süt (L)').fill('180');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();
   await p.locator('.rota-sut-cubuk').getByRole('button',{name:'Bitir'}).click();await p.getByText('Yeşilova sabah: toplama bitti').waitFor();
   if(JSON.stringify(s.kayit.sefer.at(-1))!==JSON.stringify({p_koop:'k1',p_rota:'r1',p_basla:false}))throw new Error(JSON.stringify(s.kayit.sefer))});
 await bitir(s);

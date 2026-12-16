@@ -21,7 +21,7 @@ await t('Yem yazıları: kuru madde ve enerji, grup ihtiyaç tablosu, yem değer
   await go('/bilgi');const q=p.getByLabel('Bilgi bankasında ara');await q.fill('megajul');await p.getByText('Kuru madde, enerji ve protein nedir?').waitFor();await q.fill('')});
 await t('Örnek rasyonlar yazısı: 8 örnek, tablolar, arama (Sürüm 3.70)',async()=>{await go('/bilgi/ornek-rasyonlar');
   await p.getByRole('heading',{name:'Örnek rasyonlar',level:1}).waitFor();if(await p.locator('.bb-tablo').count()!==8)throw new Error('tablo '+await p.locator('.bb-tablo').count());
-  await p.getByRole('heading',{name:'Sağmal inek – silajsız (20 kg süt)'}).waitFor();await p.locator('.bb-tablo').first().getByRole('rowheader',{name:'Toplam'}).waitFor();await tasma();
+  await p.getByRole('heading',{name:'Sağmal inek – silajsız (20 litre süt)'}).waitFor();await p.locator('.bb-tablo').first().getByRole('rowheader',{name:'Toplam'}).waitFor();await tasma();
   if(S)await p.screenshot({path:S+'/bilgi-ornek.png',fullPage:true});
   await go('/bilgi');const q=p.getByLabel('Bilgi bankasında ara');await q.fill('hazır rasyon');await p.getByText('Örnek rasyonlar').first().waitFor();await q.fill('')});
 await t('Arama: eş anlamlı kelimeyle bulur (kolostrum, CMT), yoksa uyarı',async()=>{const q=p.getByLabel('Bilgi bankasında ara');await q.fill('kolostrum');await p.getByText('Ağız sütü (kolostrum)').waitFor();

@@ -16,7 +16,7 @@ function durum(): Durum {
   const t5 = isoD(addDays(T, -5));
   d = {
     gecmis,
-    itiraz: [{ id: 'i-demo-1', uyeId: 'u6', tarih: t5, sebep: 'miktar', aciklama: 'O gün 250 kg verdim, eksik yazılmış.', durum: 'acik', olusturma: t5 + 'T19:20:00' }],
+    itiraz: [{ id: 'i-demo-1', uyeId: 'u6', tarih: t5, sebep: 'miktar', aciklama: 'O gün 250 L verdim, eksik yazılmış.', durum: 'acik', olusturma: t5 + 'T19:20:00' }],
     duzelt: new Map(),
     ayri: new Set(),
   };

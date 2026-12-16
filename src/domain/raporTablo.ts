@@ -115,7 +115,7 @@ export function cikisTablo(v: RaporVeri, A: Aralik, finans: boolean, T = today()
 export function sutTablo(v: RaporVeri, A: Aralik, finans: boolean): Tablo {
   const r = sutRaporu(v.sut, v.teslimatlar, A);
   return { anahtar: 'sut', sayfa: 'Süt', baslik: r.ayBazli ? 'Süt üretimi ve teslimat (aylık)' : 'Süt üretimi ve teslimat (günlük)',
-    basliklar: [r.ayBazli ? 'Ay' : 'Tarih', 'Kayıtlı gün', 'Üretim (L)', 'Tanka/satışa (L)', 'Buzağıya (L)', 'Ev/harici (L)', 'Dökülen (L)', 'İlaçlı (L)', 'Teslim (kg)', 'Kabul (kg)', ...(finans ? ['Tutar (TL)'] : [])],
+    basliklar: [r.ayBazli ? 'Ay' : 'Tarih', 'Kayıtlı gün', 'Üretim (L)', 'Tanka/satışa (L)', 'Buzağıya (L)', 'Ev/harici (L)', 'Dökülen (L)', 'İlaçlı (L)', 'Teslim (L)', 'Kabul (L)', ...(finans ? ['Tutar (TL)'] : [])],
     satirlar: r.satirlar.map((s) => [r.ayBazli ? ayAd(s.bas) : s.bas, s.gun, s.gun ? s.toplam : null, s.gun ? s.satilan : null, s.gun ? s.buzagi : null, s.gun ? s.harici : null, s.gun ? s.dokulen : null, s.gun ? s.ilacli : null, s.teslimKg || null, s.kabulKg || null, ...(finans ? [s.tutar || null] : [])]),
     not: 'Kaydı olmayan günler boş bırakılır, sıfır sayılmaz.' };
 }
@@ -124,7 +124,7 @@ export function inekTablo(v: RaporVeri, A: Aralik, finans = false, T = today()):
   const r = inekSutRaporu(v.inekSut, A);
   const H = new Map(v.hayvanlar.map((a) => [a.id, a]));
   const ref = A.bit < T ? A.bit : T;
-  const gelir = finans && v.fiyatlar ? inekSutGeliri(v.inekSut, A, (d) => fiyatTarihte(v.fiyatlar!.sut, d), v.kgL ?? 1.03) : null;
+  const gelir = finans && v.fiyatlar ? inekSutGeliri(v.inekSut, A, (d) => fiyatTarihte(v.fiyatlar!.sut, d), 1) : null;
   return { anahtar: 'inek', sayfa: 'İnek başı süt', baslik: 'Hayvan başı süt (en çoktan aza)',
     basliklar: ['Küpe / isim', 'Doğumdan geçen gün', 'Ölçülen gün', 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', 'Önceki dönem ort. (L)', 'Değişim (%)',
       ...(gelir ? ['Ölçülen sütün değeri (TL)', 'Günlük süt geliri (TL)'] : [])],
@@ -133,7 +133,7 @@ export function inekTablo(v: RaporVeri, A: Aralik, finans = false, T = today()):
         ...(gelir ? [g?.olculenDeger ?? null, g?.gunlukGelir ?? null] : [])]; }),
     // PDF dar sayfa: küpe, doğumdan gün, ölçülen gün, toplam, ortalama, değişim (+ günlük gelir)
     pdf: [0, 1, 2, 3, 4, 8, ...(gelir ? [10] : [])],
-    not: gelir ? 'Süt geliri tahminidir: tanka giden (ilaçsız) süt × kg/L × o günkü süt fiyatı. Fiyatı girilmemiş günler değere katılmaz. Haftada bir ölçülüyorsa günlük gelire bakın.' : undefined,
+    not: gelir ? 'Süt geliri tahminidir: tanka giden (ilaçsız) süt litresi × o günkü süt fiyatı. Fiyatı girilmemiş günler değere katılmaz. Haftada bir ölçülüyorsa günlük gelire bakın.' : undefined,
     bos: 'Bu aralıkta hayvan bazlı süt ölçümü yok.' };
 }
 
@@ -249,7 +249,7 @@ export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), 
     { baslik: 'Hayvanlar', satirlar: [['Sürüdeki hayvan', String(env.aktif)], ['Sağmal / kuru inek', `${env.sagmal} / ${env.kuru}`], ['Dönemde doğan', String(env.dogumlar.length)],
       ['Satılan / kesilen / ölen', `${env.satildi} / ${env.kesildi} / ${env.oldu}`], ['Buzağı kaybı (6 ay)', bk.oran == null ? '—' : `${bk.olen} (%${nf(bk.oran, 1)})`]] },
     { baslik: 'Süt', satirlar: [['Toplam üretim', `${L1(sut.toplam.toplam)} L`], ['Günlük ortalama', sut.toplam.gunlukOrt == null ? '—' : `${L1(sut.toplam.gunlukOrt)} L`], ['Kayıtlı gün', String(sut.toplam.gun)],
-      ['Tanka / satışa', `${L1(sut.toplam.satilan)} L`], ['Teslim (kabul)', `${nf(sut.toplam.kabulKg)} kg`], ...(finans ? [['Teslimat tutarı', tl(sut.toplam.tutar, 0)] as [string, string]] : [])] },
+      ['Tanka / satışa', `${L1(sut.toplam.satilan)} L`], ['Teslim (kabul)', `${nf(sut.toplam.kabulKg)} L`], ...(finans ? [['Teslimat tutarı', tl(sut.toplam.tutar, 0)] as [string, string]] : [])] },
     { baslik: 'Üreme ve sağlık', satirlar: [['Tohumlama', `${ur.tohumlama} (${ur.tohumlananHayvan} hayvan)`], ['Gebelik oranı', ur.gebelikOrani == null ? '—' : `%${ur.gebelikOrani}`], ['Şu an gebe / boş', `${ur.gebeSayisi} / ${ur.bosSayisi}`],
       ['Doğum / yavru atma', `${ur.dogum} / ${ur.yavruAtma}`], ['Yapılan aşı / tedavi', `${sg.asiToplam} / ${sg.tedaviler.length}`], ['Aşısı geciken (tür×hayvan)', String(sg.eksik.reduce((t, x) => t + x.gecikti.length, 0))]] },
   ];

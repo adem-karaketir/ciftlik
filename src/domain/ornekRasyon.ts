@@ -16,13 +16,13 @@ export interface OrnekRasyon {
 }
 
 export const ORNEK_RASYON: OrnekRasyon[] = [
-  { id: 'sagmal-silaj', grup: 'Sağmal İnek', ad: 'Sağmal inek – mısır silajlı (25 kg süt)', sutKg: 25,
+  { id: 'sagmal-silaj', grup: 'Sağmal İnek', ad: 'Sağmal inek – mısır silajlı (25 litre süt)', sutKg: 25,
     aciklama: 'Silajı olan işletmeler için en yaygın düzen. Silaj enerjiyi, yonca proteini taşır.',
     kalem: [{ k: 'misirSilaj', kg: 20 }, { k: 'yonca', kg: 4.5 }, { k: 'saman', kg: 1 }, { k: 'sutyem', kg: 7 }, { k: 'arpa', kg: 1.5 }] },
-  { id: 'sagmal-silajsiz', grup: 'Sağmal İnek', ad: 'Sağmal inek – silajsız (20 kg süt)', sutKg: 20,
+  { id: 'sagmal-silajsiz', grup: 'Sağmal İnek', ad: 'Sağmal inek – silajsız (20 litre süt)', sutKg: 20,
     aciklama: 'Silajı olmayan küçük işletmeler için: kuru ot, saman, süt yemi ve arpa.',
     kalem: [{ k: 'yonca', kg: 6.5 }, { k: 'saman', kg: 2.5 }, { k: 'sutyem', kg: 7.5 }, { k: 'arpa', kg: 2.5 }] },
-  { id: 'sagmal-yuksek', grup: 'Sağmal İnek', ad: 'Sağmal inek – yüksek verim (32 kg süt)', sutKg: 32,
+  { id: 'sagmal-yuksek', grup: 'Sağmal İnek', ad: 'Sağmal inek – yüksek verim (32 litre süt)', sutKg: 32,
     aciklama: 'Laktasyon başındaki yüksek verimli inekler için. Kesif yem en az 3 öğüne bölünmeli.',
     kalem: [{ k: 'misirSilaj', kg: 22 }, { k: 'yonca', kg: 5 }, { k: 'saman', kg: 0.5 }, { k: 'sutyem', kg: 9 }, { k: 'arpa', kg: 2 }, { k: 'soya', kg: 0.8 }] },
   { id: 'kuru', grup: 'Kuru İnek', ad: 'Kuru inek (doğuma 3 haftadan fazla var)',

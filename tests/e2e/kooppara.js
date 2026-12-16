@@ -156,7 +156,7 @@ await t('Sahte sunucu: 38. dosya yokken Depo ve Finans dosya adını söyler; ö
   await koopGit(sek(s),'Depo');await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
   await sek(s).getByRole('link',{name:'Finans'}).click();await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
   await p.getByRole('button',{name:'Aylık hesaba git'}).click();await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();
-  await sek(s).getByRole('link',{name:'Süt alımı'}).click();await p.getByLabel('Ahmet Yılmaz süt (kg)').waitFor();if(S)await p.screenshot({path:S+'/kooppara-ek-yok.png'})});
+  await sek(s).getByRole('link',{name:'Süt alımı'}).click();await p.getByLabel('Ahmet Yılmaz süt (L)').waitFor();if(S)await p.screenshot({path:S+'/kooppara-ek-yok.png'})});
 await bitir(s);
 
 s=await sayfa({bilgi:YON});

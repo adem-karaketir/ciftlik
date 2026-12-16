@@ -96,7 +96,8 @@ export const DEMO_RASYON: Record<string, Record<string, number>> = {
 };
 
 /** Kooperatif cari hareketleri: açılış, 2 günde bir teslimat, yem alımları, tahsilat, aidat ve stopaj */
-export const KG_L = 1.03;
+/** Sürüm 4.46: süt her yerde litre; eski kg/L katsayısı 1 */
+export const KG_L = 1;
 export const DEMO_KOOP: KoopHareket[] = [];
 (() => {
   let id = 1;
@@ -112,7 +113,7 @@ export const DEMO_KOOP: KoopHareket[] = [];
       if (!L) continue;
       const kg = Math.round(L * KG_L), p = fiyatTarihte(DEMO_FIYAT.sut, d) ?? 0, t = Math.round(kg * p * 100) / 100;
       sut += t;
-      DEMO_KOOP.push({ id: id++, d: new Date(d), tur: 'sut', ac: 'Süt teslimatı', mik: kg, birim: 'kg', bf: p, tutar: t });
+      DEMO_KOOP.push({ id: id++, d: new Date(d), tur: 'sut', ac: 'Süt teslimatı', mik: kg, birim: 'L', bf: p, tutar: t });
     }
     ([[3, 'sutyem', 50], [17, 'sutyem', 48], [5, 'besiyem', 28], [12, 'buzyem', 4]] as [number, FiyatKod, number][]).forEach(([day, k, n]) => {
       const d = new Date(Y, M - m, day);

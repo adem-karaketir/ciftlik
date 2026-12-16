@@ -92,7 +92,7 @@ export function Finans() {
       <div className="kolon">
       <Card title={`${cap(ay.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi`} icon={FileText}>
         {satir('Önceki aydan devreden', k.dev + k.acilis, k.acilis ? 'açılış bakiyesi dahil' : undefined)}
-        {satir('Teslim edilen süt', k.sut, nf(k.sutKg) + ' kg')}
+        {satir('Teslim edilen süt', k.sut, nf(k.sutKg) + ' L')}
         {satir('Alınan yem', k.yem, nf(k.yemTorba) + ' torba')}
         {satir('Kesintiler', k.kesinti, 'aidat, stopaj vb.')}
         {satir('Ayın net sonucu', k.ayNet, 'süt − yem − kesinti')}

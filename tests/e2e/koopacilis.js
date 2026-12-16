@@ -15,7 +15,7 @@ const N=new Date();const bugun=iso(N);const ayBas=iso(new Date(N.getFullYear(),N
 const ayBirMi=N.getDate()===1;
 /** Sayfaları tarayıcıda uygulamanın kendi .xlsx yazıcısıyla dosyaya çevirir */
 const xlsx=async(p,sayfalar)=>Buffer.from(await p.evaluate(async(L)=>Array.from((await import('/src/lib/xlsx.ts')).xlsxKitap(L)),sayfalar));
-const UB=['Üye no','Ad soyad','Telefon','Köy','Borcu (TL)','Alacağı (TL)','Bu ayın sütü (kg)'];
+const UB=['Üye no','Ad soyad','Telefon','Köy','Borcu (TL)','Alacağı (TL)','Bu ayın sütü (L)'];
 const yukle=async(p,ad,sayfalar)=>{await p.locator('.koop-acilis input[type=file]').setInputFiles({name:ad,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:await xlsx(p,sayfalar)});
   await p.locator('.koop-acilis-dosya',{hasText:ad}).waitFor()};
 const ac=async(p)=>{await p.getByRole('button',{name:'Excel ile yükle'}).click();await p.locator('.sheet.show .koop-acilis').waitFor()};
@@ -127,7 +127,7 @@ s=await sayfa();
 await t('Sahte sunucu: bakiye ve ayın sütü doğru bilgiyle tek istekte gider',async()=>{const p=s.p;await git(p,'/kooperatif/uyeler');await p.getByRole('heading',{name:'Üyeler'}).waitFor();
   await ac(p);await yukle(p,'acilis.xlsx',DOSYA);
   await p.getByText(/3 üye\s*okundu: 1 yeni, 2 kayıtlı/).waitFor();await p.getByText(/2 üye borçlu \(₺3\.750,50\)/).waitFor();await p.getByText(/1 üye alacaklı \(₺800,00\)/).waitFor();
-  if(!ayBirMi)await p.getByText(/Ayın sütü \(1–.*\): 1 üye, toplam 1\.300(,0)? kg/).waitFor();
+  if(!ayBirMi)await p.getByText(/Ayın sütü \(1–.*\): 1 üye, toplam 1\.300(,0)? L/).waitFor();
   if(S)await p.locator('.sheet.show').screenshot({path:S+'/koopacilis-ozet.png'});
   await p.getByRole('button',{name:'Kontrol ettim, yükle'}).click();await p.getByText(/Yüklendi: 1 yeni üye, 3 devreden bakiye/).waitFor();
   const g=s.kayit.rpc.koop_acilis_yukle[0];
@@ -139,15 +139,15 @@ if(!ayBirMi)await t('Sahte sunucu: ayın sütü aylık hesaba ve üye kartına e
   await git(p,'/kooperatif/hesap?ay='+ayBas.slice(0,7));await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();
   const r=p.locator('.koop-hesap tbody tr',{hasText:'Mehmet Kaya'});await r.locator('.koop-devir-isaret').waitFor();
   if(!/1\.300/.test(await r.innerText())||!/₺26\.000/.test(await r.innerText()))throw new Error(await r.innerText());
-  await p.getByText(/açılışında girilen ayın önceki günlerinin sütü dahildir \(1\.300(,0)? kg\)/).waitFor();
+  await p.getByText(/açılışında girilen ayın önceki günlerinin sütü dahildir \(1\.300(,0)? L\)/).waitFor();
   if(!/1\.342/.test(await p.locator('.koop-hesap tfoot').innerText()))throw new Error('toplam '+await p.locator('.koop-hesap tfoot').innerText());
-  await git(p,'/kooperatif/uyeler');await p.locator('.koop-uyeler button',{hasText:'Mehmet Kaya'}).getByText(/1\.300(,0)? kg/).waitFor();
-  await p.locator('.koop-uyeler button',{hasText:'Mehmet Kaya'}).click();const d=p.locator('.sheet.show');await d.getByText(/1–.*: 1\.300(,0)? kg/).waitFor();
+  await git(p,'/kooperatif/uyeler');await p.locator('.koop-uyeler button',{hasText:'Mehmet Kaya'}).getByText(/1\.300(,0)? L/).waitFor();
+  await p.locator('.koop-uyeler button',{hasText:'Mehmet Kaya'}).click();const d=p.locator('.sheet.show');await d.getByText(/1–.*: 1\.300(,0)? L/).waitFor();
   if(S)await d.screenshot({path:S+'/koopacilis-uye.png'});
-  await d.getByRole('button',{name:'Düzelt'}).click();await d.getByLabel('Açılış sütü (kg)').fill('1250,5');await d.getByRole('button',{name:'Kaydet'}).click();
+  await d.getByRole('button',{name:'Düzelt'}).click();await d.getByLabel('Açılış sütü (L)').fill('1250,5');await d.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText('Açılış sütü düzeltildi').waitFor();const g=s.kayit.rpc.koop_sut_devir_degistir[0];
   if(JSON.stringify(g)!==JSON.stringify({p_koop:'k1',p_uye:'u2',p_ay:ayBas,p_kg:1250.5}))throw new Error(JSON.stringify(g));
-  await d.getByText(/1\.250,5 kg/).first().waitFor()});
+  await d.getByText(/1\.250,5 L/).first().waitFor()});
 await bitir(s);
 
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

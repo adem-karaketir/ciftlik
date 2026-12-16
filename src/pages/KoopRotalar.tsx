@@ -31,7 +31,7 @@ import { rotaBugunu, VARDIYA_AD } from '../data/koopSagim';
 const RotaHaritasi = lazy(() => import('../components/RotaHaritasi'));
 const RotalarHaritasi = lazy(() => import('../components/RotalarHaritasi'));
 const saat = (d: Date) => d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-const kgM = (n: number) => `${nf(n, Number.isInteger(n) ? 0 : 1)} kg`;
+const kgM = (n: number) => `${nf(n, Number.isInteger(n) ? 0 : 1)} L`;
 const DURUM_AD: Record<string, string> = { bitti: 'Bitti', yolda: 'Yolda', baslamadi: 'Başlamadı' };
 
 /** Rota durum rozeti */

@@ -477,8 +477,8 @@ function KoopOzetSayfa() {
       <ItirazKarti />
       <AyriSutNotu uyeler={uyeler} ayriSut={ayriSut} />
       <div className="yonetim-kutular">
-        <div className="stat"><span className="lbl"><Milk aria-hidden />Bu ay toplanan</span><span className="val num">{nf(o.buAy)} <small>kg</small></span><Degisim a={o.buAy} b={o.gecenAyAyniGun} metin="geçen ayın aynı dönemine göre" /></div>
-        <div className="stat"><span className="lbl"><Milk aria-hidden />Dün toplanan</span><span className="val num">{nf(o.dun)} <small>kg</small></span><Degisim a={o.dun} b={o.onceki} metin="önceki güne göre" /></div>
+        <div className="stat"><span className="lbl"><Milk aria-hidden />Bu ay toplanan</span><span className="val num">{nf(o.buAy)} <small>L</small></span><Degisim a={o.buAy} b={o.gecenAyAyniGun} metin="geçen ayın aynı dönemine göre" /></div>
+        <div className="stat"><span className="lbl"><Milk aria-hidden />Dün toplanan</span><span className="val num">{nf(o.dun)} <small>L</small></span><Degisim a={o.dun} b={o.onceki} metin="önceki güne göre" /></div>
         <button className="stat koop-bugun" onClick={() => nav('/kooperatif/sut')}><span className="lbl"><Check aria-hidden />{vNow ? `Bugün ${VARDIYA_AD[vNow].toLocaleLowerCase('tr-TR')}` : 'Bugün girilen'}</span><span className="val num">{vGiren} <small>/ {o.uye} üye</small></span>
           <span className={kalan > 0 ? 'muted' : 'muted koop-tamam'}>{bugunMetin}</span></button>
         <div className="stat"><span className="lbl"><Users aria-hidden />{yonetici ? 'Üye' : 'Üyelerim'}</span><span className="val num">{o.uye}</span><span className="muted">{o.bagli} üye Agrovia'da bağlı</span></div>
@@ -492,10 +492,10 @@ function KoopOzetSayfa() {
         <Card title="Son 30 gün toplanan süt" icon={BarChart3}>
           <XYChart etiket="Son 30 günde günlük toplanan süt" xEtiketleri={o.son30.map((x) => fmtDs(new Date(x.tarih)))} yBicim={(v) => nf(v)} sifirdan
             seriler={[{ ad: 'Toplanan süt', renk: '--s-total', veri: o.son30.map((x) => x.kg), tip: 'sutun' }]}
-            ipucu={(i) => <><b>{fmtD(new Date(o.son30[i].tarih))}</b><br />{nf(o.son30[i].kg)} kg</>} />
+            ipucu={(i) => <><b>{fmtD(new Date(o.son30[i].tarih))}</b><br />{nf(o.son30[i].kg)} L</>} />
         </Card>
         <Card title={`${ayAd(T)} – en çok süt veren`} icon={Trophy}>
-          <ol className="koop-sira">{o.enCok.map((x, i) => <li key={x.uye.id}><span className="koop-no">{i + 1}</span><span><b>{x.uye.ad}</b><small>{x.uye.koy} • Üye {x.uye.no}</small></span><b className="num">{nf(x.kg)} kg</b></li>)}</ol>
+          <ol className="koop-sira">{o.enCok.map((x, i) => <li key={x.uye.id}><span className="koop-no">{i + 1}</span><span><b>{x.uye.ad}</b><small>{x.uye.koy} • Üye {x.uye.no}</small></span><b className="num">{nf(x.kg)} L</b></li>)}</ol>
         </Card>
       </div>}
     </>
@@ -686,7 +686,7 @@ function KoopSutAlimi() {
     if (h) return toast(h);
     setSor(null);
     setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith(on))));
-    toast(v ? `${fmtD(tarih)} ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')} sütü kaydedildi: ${nf(toplam, 1)} kg` : `${fmtD(tarih)} süt alımı kaydedildi: ${nf(toplam, 1)} kg`);
+    toast(v ? `${fmtD(tarih)} ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')} sütü kaydedildi: ${nf(toplam, 1)} L` : `${fmtD(tarih)} süt alımı kaydedildi: ${nf(toplam, 1)} L`);
     // Toplayıcı "Toplamaya başla" demeden rotadan süt girdiyse rota bugün başlamış sayılır
     if (rota && !yonetici && bugunMu && !rotaSefer) void seferYaz(koop.id, rota.id, true, demo, benim);
   };
@@ -723,7 +723,7 @@ function KoopSutAlimi() {
       <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id) && !yokSet.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
       <Card className="koop-cizelge">
         <table className="sut-gecmis koop-tablo">
-          <thead><tr><th>{rota ? 'Sıra' : 'No'}</th><th>Üye</th><th className="gizle-dar">{v ? `Dün ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}` : toplama === 'iki_gunde' ? 'Önceki toplama' : 'Önceki gün'}</th><th>{v ? `${VARDIYA_AD[v]} (kg)` : 'Süt (kg)'}</th></tr></thead>
+          <thead><tr><th>{rota ? 'Sıra' : 'No'}</th><th>Üye</th><th className="gizle-dar">{v ? `Dün ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}` : toplama === 'iki_gunde' ? 'Önceki toplama' : 'Önceki gün'}</th><th>{v ? `${VARDIYA_AD[v]} (L)` : 'Süt (L)'}</th></tr></thead>
           <tbody>{L.map((u) => (
             <tr key={u.id} className={(taslak[on + u.id] != null ? 'degisti' : '') + (rotaIl && rotaIl.siradaki === u.id ? ' rota-siradaki' : '')}>
               <td className="num">{rota ? <span className={'rota-sira' + (kayitli.has(u.id) ? ' alindi' : '')}>{aktif.indexOf(u) + 1}</span> : u.no}</td>
@@ -731,16 +731,16 @@ function KoopSutAlimi() {
                 ? <button type="button" className="sut-yok-etiket" onClick={() => void yokIsaretle(u, false)} aria-label={`${u.ad}: "süt yok" işaretini kaldır`}>Süt yok ✕</button>
                 : toplamaEki && rotaIl?.siradaki === u.id && !kayitli.has(u.id) && !deger(u.id).trim() && <button type="button" className="sut-yok-dug" onClick={() => void yokIsaretle(u, true)}>Süt yok</button>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}<SagimNotu v={v} diger={diger} s={sh.get(u.id + '|' + t)} gunluk={gunluk.get(u.id)} karisik={karisik(u.id)} /></td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
-              <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (kg)`} value={deger(u.id)} 
+              <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (L)`} value={deger(u.id)} 
                 disabled={kilit(u.id)} title={karisik(u.id) ? (v ? 'Bu günün sütü günlük toplam olarak girilmiş.' : 'Bu günün sütü sabah ve akşam ayrı girilmiş.') : kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
                 onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}
-                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} kg</small>}</td>
+                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} L</small>}</td>
             </tr>))}</tbody>
         </table>
       </Card>
       <TeslimOnay g={teslimSec} kapat={() => setTeslimSec(null)} />
       <div className="koop-alt">
-        <span><b className="num">{nf(toplam, 1)} kg</b> <span className="muted">• {giren} / {aktif.length} üye</span>{v && <small className="muted koop-alt-gun">{VARDIYA_AD[v]} • gün toplamı {nf(gunToplam, 1)} kg</small>}</span>
+        <span><b className="num">{nf(toplam, 1)} L</b> <span className="muted">• {giren} / {aktif.length} üye</span>{v && <small className="muted koop-alt-gun">{VARDIYA_AD[v]} • gün toplamı {nf(gunToplam, 1)} L</small>}</span>
         <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
       </div>
       {yonetici ? <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz, onay sorulduktan sonra o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
@@ -763,7 +763,7 @@ function KoopSutAlimi() {
   );
 }
 
-const kgYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' kg';
+const kgYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' L';
 /** Sürüm 4.02: satırda diğer sağım ("Sabah: 80 kg") veya karışık günün açıklaması */
 function SagimNotu({ v, diger, s, gunluk, karisik }: { v: Vardiya | null; diger: Vardiya; s?: Partial<Record<Vardiya, number>>; gunluk?: number; karisik: boolean }) {
   if (v && karisik && gunluk != null) return <small className="sagim-not muted">Günlük toplam girilmiş: {kgYaz(gunluk)}</small>;
@@ -801,7 +801,7 @@ function ItirazKarti() {
     <Card title={`Açık itirazlar (${acik.length})`} icon={MessageSquareWarning} className="koop-itiraz-kart">
       <ul className="koop-itirazlar">{acik.map((i) => { const u = uyeler.find((x) => x.id === i.uyeId); const k = kg(i); return (
         <li key={i.id}>
-          <div><b>{u?.ad ?? 'Üye'}</b> <span className="muted">• {fmtD(new Date(i.tarih + 'T00:00:00'))} • {k == null ? 'kayıt silinmiş' : nf(k, 1) + ' kg'}</span>
+          <div><b>{u?.ad ?? 'Üye'}</b> <span className="muted">• {fmtD(new Date(i.tarih + 'T00:00:00'))} • {k == null ? 'kayıt silinmiş' : nf(k, 1) + ' L'}</span>
             <div className="koop-itiraz-sebep">{ITIRAZ_SEBEP[i.sebep]}{i.aciklama ? ': ' + i.aciklama : ''}</div></div>
           {yonetici && <div className="koop-itiraz-dugmeler">
             <button className="btn sm" onClick={() => { setNot(''); setCevapla(i); }}><Check aria-hidden />Kayıt doğru</button>
@@ -857,14 +857,14 @@ function KoopHesapIcerik() {
     }
     setOnay(null);
     const e = await fiyatKaydet(ay, yeni);
-    toast(e ?? (yeni != null ? `${ayAd(ayT)} süt fiyatı kaydedildi: ₺${nf(yeni, 2)} / kg` : 'Fiyat silindi'));
+    toast(e ?? (yeni != null ? `${ayAd(ayT)} süt fiyatı kaydedildi: ₺${nf(yeni, 2)} / L` : 'Fiyat silindi'));
   };
   const excel = () => {
     const dz = aydaDuzeltme(gecmis ?? [], ay);
     const dv = h.devirKg > 0;
     const satir = h.satirlar.map((x) => [x.uye.no, x.uye.ad, x.uye.koy ?? '', x.gun, ...(dv ? [x.devirKg || null] : []), x.kg, x.ort, fiyat[ay] ?? null, x.tutar, ...(gecmis ? [dz.get(x.uye.id) ?? 0] : [])]);
     satir.push(['', 'TOPLAM', '', h.gun, ...(dv ? [h.devirKg] : []), h.kg, null, fiyat[ay] ?? null, h.tutar, ...(gecmis ? [[...dz.values()].reduce((a, b) => a + b, 0)] : [])]);
-    xlsxIndir(`kooperatif-sut-hesabi-${ay}`, 'Aylık hesap', ['Üye no', 'Ad soyad', 'Köy', 'Gün', ...(dv ? ['Açılıştan devreden (kg)'] : []), 'Toplam (kg)', 'Ortalama (kg/gün)', 'Fiyat (₺/kg)', 'Tutar (₺)', ...(gecmis ? ['Düzeltilen gün'] : [])], satir);
+    xlsxIndir(`kooperatif-sut-hesabi-${ay}`, 'Aylık hesap', ['Üye no', 'Ad soyad', 'Köy', 'Gün', ...(dv ? ['Açılıştan devreden (L)'] : []), 'Toplam (L)', 'Ortalama (L/gün)', 'Fiyat (₺/L)', 'Tutar (₺)', ...(gecmis ? ['Düzeltilen gün'] : [])], satir);
   };
   return (
     <>
@@ -877,7 +877,7 @@ function KoopHesapIcerik() {
         <div className="field"><label htmlFor="k_ay">Ay</label>
           <select id="k_ay" className="inp" value={ay} onChange={(e) => setAy(e.target.value)}>
             {aylar.map((a) => <option key={ayAnahtar(a)} value={ayAnahtar(a)}>{ayAd(a)}</option>)}</select></div>
-        <div className="field"><label htmlFor="k_fiyat">Süt fiyatı (₺ / kg)</label>
+        <div className="field"><label htmlFor="k_fiyat">Süt fiyatı (₺ / L)</label>
           <div className="koop-fiyat"><input id="k_fiyat" className="inp num" inputMode="decimal" value={fGirdi} placeholder="ör. 18,50"
             onChange={(e) => setFGirdi(e.target.value.replace(/[^\d,.]/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter' && fDegisti) void kaydet(); }} />
             <button className="btn primary" disabled={!fDegisti} onClick={() => void kaydet()}><Check aria-hidden />Kaydet</button></div></div>
@@ -893,23 +893,23 @@ function KoopHesapIcerik() {
       </div>}
       {fiyatYerel && !demo && <Note ton="warn" icon={ShieldAlert}>Fiyat şimdilik yalnız bu cihazda saklanıyor. Hesaba kaydedilmesi için Supabase'te 20261231000002_kooperatif_2.sql dosyasının çalıştırılması gerekir.</Note>}
       <div className="yonetim-kutular">
-        <div className="stat"><span className="lbl"><Milk aria-hidden />Toplanan süt</span><span className="val num">{nf(h.kg, 1)} <small>kg</small></span><span className="muted">{h.gun} gün • {h.uyeSay} üye</span></div>
+        <div className="stat"><span className="lbl"><Milk aria-hidden />Toplanan süt</span><span className="val num">{nf(h.kg, 1)} <small>L</small></span><span className="muted">{h.gun} gün • {h.uyeSay} üye</span></div>
         <div className="stat"><span className="lbl"><Calculator aria-hidden />Ödenecek toplam</span><span className="val num">{h.tutar == null ? '–' : tl(h.tutar)}</span><span className="muted">{fiyat[ay] ? `₺${nf(fiyat[ay], 2)} / kg` : 'Fiyatı yazın, tutarlar hesaplansın'}</span></div>
       </div>
       {yukleniyor && !h.kg ? <p className="muted">Yükleniyor…</p> : !h.satirlar.length ? <EmptyState icon={Calculator} title="Bu ay kayıt yok" text="Seçilen ayda süt alımı girilmemiş." /> :
       <Card className="koop-cizelge">
         <table className="sut-gecmis koop-tablo koop-hesap">
-          <thead><tr><th>No</th><th>Üye</th><th className="gizle-dar">Gün</th><th>Toplam (kg)</th><th className="gizle-dar">Ort. (kg/gün)</th><th>Tutar</th></tr></thead>
+          <thead><tr><th>No</th><th>Üye</th><th className="gizle-dar">Gün</th><th>Toplam (L)</th><th className="gizle-dar">Ort. (L/gün)</th><th>Tutar</th></tr></thead>
           <tbody>{h.satirlar.map((x) => (
             <tr key={x.uye.id} className={x.kg ? '' : 'bos'}>
               <td className="num">{x.uye.no}</td><td><b>{x.uye.ad}</b><small className="muted"> {x.uye.koy}</small></td>
-              <td className="num gizle-dar">{x.gun || '–'}</td><td className="num">{x.kg ? nf(x.kg, 1) : '–'}{x.devirKg > 0 && <sup className="koop-devir-isaret" title={`${nf(x.devirKg, 1)} kg açılıştan devreden`}>*</sup>}</td>
+              <td className="num gizle-dar">{x.gun || '–'}</td><td className="num">{x.kg ? nf(x.kg, 1) : '–'}{x.devirKg > 0 && <sup className="koop-devir-isaret" title={`${nf(x.devirKg, 1)} L açılıştan devreden`}>*</sup>}</td>
               <td className="num gizle-dar">{x.ort ? nf(x.ort, 1) : '–'}</td><td className="num"><b>{x.tutar == null ? '–' : tl(x.tutar)}</b></td>
             </tr>))}</tbody>
           <tfoot><tr><td></td><td><b>Toplam</b></td><td className="num gizle-dar">{h.gun}</td><td className="num"><b>{nf(h.kg, 1)}</b></td><td className="gizle-dar"></td><td className="num"><b>{h.tutar == null ? '–' : tl(h.tutar)}</b></td></tr></tfoot>
         </table>
       </Card>}
-      {h.devirKg > 0 && <p className="muted koop-ipucu">* Toplama, Excel açılışında girilen ayın önceki günlerinin sütü dahildir ({nf(h.devirKg, 1)} kg). Gün ve ortalama yalnız uygulamaya günlük girilen sütten hesaplanır.</p>}
+      {h.devirKg > 0 && <p className="muted koop-ipucu">* Toplama, Excel açılışında girilen ayın önceki günlerinin sütü dahildir ({nf(h.devirKg, 1)} L). Gün ve ortalama yalnız uygulamaya günlük girilen sütten hesaplanır.</p>}
       <p className="muted koop-ipucu koop-yazdirma">Liste o ay sütü olan bütün üyeleri ve sütü olmayan aktif üyeleri gösterir. Kesinti, yem veya avans düşülmemiştir; düşülmüş hali için Finans › Ödeme listesi'ne bakın.</p>
     </>
   );
@@ -946,7 +946,7 @@ function KoopUyeler() {
           <button key={u.id} onClick={() => setSec(u)} className={u.aktif ? '' : 'pasif'}>
             <span className="koop-no">{u.no}</span>
             <span><span className="mt">{u.ad}</span><br /><span className="ms2">{[u.koy, u.telefon, toplayiciAd(u)].filter(Boolean).join(' • ') || '—'}</span></span>
-            <span className="koop-sag"><b className="num">{nf(ay.get(u.id) ?? 0, 1)} kg</b>{!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Bağlı</Badge> : null}</span>
+            <span className="koop-sag"><b className="num">{nf(ay.get(u.id) ?? 0, 1)} L</b>{!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Bağlı</Badge> : null}</span>
           </button>))}</div>
         <p className="muted koop-ipucu">Kilo: {ayAd(T)} toplamı.</p>
       </>}
@@ -999,15 +999,15 @@ function UyeDetay({ u, sut, gecmis, itirazlar, duzenle, toplayici, tank, cari, d
           : <small className="muted">{u.telefon ? 'Telefon numarası hatalı; WhatsApp ile göndermek için üyeyi düzenleyip numarayı düzeltin.' : 'WhatsApp ile göndermek için üyeye telefon numarası ekleyin.'}</small>}
         {yonetici && <> <button className="linkbtn" disabled={yeniliyor} onClick={yenile}><RefreshCw aria-hidden />{yeniliyor ? 'Oluşturuluyor…' : 'Kodu yenile'}</button></>}</Note>)}
       <div className="ozet num koop-uye-ozet">
-        <div><span>{ayAd(T)}</span><b>{nf(bu.t + (devir?.kg ?? 0), 1)} kg</b><small className="muted">{bu.g} gün{bu.g ? ` • ort. ${nf(bu.t / bu.g, 1)} kg` : ''}{devir ? ` • ${nf(devir.kg, 1)} kg açılıştan` : ''}</small></div>
-        <div><span>{ayAd(gAy)}</span><b>{nf(gecen.t, 1)} kg</b><small className="muted">{gecen.g} gün{gecen.g ? ` • ort. ${nf(gecen.t / gecen.g, 1)} kg` : ''}</small></div>
+        <div><span>{ayAd(T)}</span><b>{nf(bu.t + (devir?.kg ?? 0), 1)} L</b><small className="muted">{bu.g} gün{bu.g ? ` • ort. ${nf(bu.t / bu.g, 1)} L` : ''}{devir ? ` • ${nf(devir.kg, 1)} L açılıştan` : ''}</small></div>
+        <div><span>{ayAd(gAy)}</span><b>{nf(gecen.t, 1)} L</b><small className="muted">{gecen.g} gün{gecen.g ? ` • ort. ${nf(gecen.t / gecen.g, 1)} L` : ''}</small></div>
       </div>
       {devir && <DevirSatiri d={devir} />}
       {m.size > 0 && <XYChart etiket={`${u.ad} – son 30 gün süt`} xEtiketleri={son30.map((d) => fmtDs(new Date(d)))} yBicim={(v) => nf(v)} sifirdan yukseklik={150}
         seriler={[{ ad: 'Süt', renk: '--s-total', veri: son30.map((d) => m.get(d) ?? 0), tip: 'sutun' }]}
-        ipucu={(i) => <><b>{fmtD(new Date(son30[i]))}</b><br />{m.has(son30[i]) ? nf(m.get(son30[i])!, 1) + ' kg' : 'Kayıt yok'}</>} />}
+        ipucu={(i) => <><b>{fmtD(new Date(son30[i]))}</b><br />{m.has(son30[i]) ? nf(m.get(son30[i])!, 1) + ' L' : 'Kayıt yok'}</>} />}
       {m.size === 0 ? <p className="muted" style={{ margin: 0 }}>Bu üyenin henüz süt kaydı yok.</p> :
-      <table className="sut-gecmis num"><thead><tr><th>Son 14 gün</th><th>Süt (kg)</th></tr></thead>
+      <table className="sut-gecmis num"><thead><tr><th>Son 14 gün</th><th>Süt (L)</th></tr></thead>
         <tbody>{gun.map((g) => { const d = duz.get(gunAnahtar(u.id, g)); return [
           <tr key={g}><td>{fmtD(new Date(g))}</td><td className={m.has(g) ? '' : 'eksik'}><span className="koop-kg-hucre">{d && <GecmisDugmesi etiket={`${fmtD(new Date(g))} kaydının geçmişi`} onClick={() => setAcik(acik === g ? null : g)} />}{m.has(g) ? nf(m.get(g)!, 1) : '–'}</span></td></tr>,
           acik === g && d ? <tr key={g + 'g'} className="koop-gecmis-satir"><td colSpan={2}><GecmisListesi kooperatif gecmis={d} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === u.id && i.tarih === g)} /></td></tr> : null]; })}</tbody></table>}
@@ -1033,9 +1033,9 @@ function DevirSatiri({ d }: { d: KoopDevir }) {
     setAc(false); toast(n > 0 ? 'Açılış sütü düzeltildi' : 'Açılış sütü silindi');
   };
   return (
-    <Note icon={FileSpreadsheet}><b>{aralik}: {nf(d.kg, 1)} kg</b> (Excel açılışında toplam olarak girildi; günlük grafikte görünmez, aylık hesaba eklenir.)
+    <Note icon={FileSpreadsheet}><b>{aralik}: {nf(d.kg, 1)} L</b> (Excel açılışında toplam olarak girildi; günlük grafikte görünmez, aylık hesaba eklenir.)
       {yonetici && !ac && <><br /><button className="linkbtn" onClick={() => setAc(true)}><Pencil aria-hidden />Düzelt</button></>}
-      {ac && <div className="koop-fiyat" style={{ marginTop: 8 }}><input className="inp num" aria-label="Açılış sütü (kg)" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value.replace(/[^\d,.]/g, ''))} />
+      {ac && <div className="koop-fiyat" style={{ marginTop: 8 }}><input className="inp num" aria-label="Açılış sütü (L)" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value.replace(/[^\d,.]/g, ''))} />
         <button className="btn primary" disabled={bekle} onClick={kaydet}><Check aria-hidden />Kaydet</button></div>}
     </Note>
   );

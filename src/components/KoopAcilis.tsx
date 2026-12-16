@@ -81,7 +81,7 @@ export function KoopAcilis({ kapat, yapistir }: { kapat: (mesaj?: string) => voi
 
   return (
     <div className="form koop-acilis">
-      <p style={{ margin: 0 }}>Üyelerinizi, her üyenin <b>devreden hesabını</b> (borç / alacak){ara ? <> ve bu ayın <b>{ara}</b> arası sütünü (üye başına <b>toplam kg</b>)</> : ''} bir Excel dosyasıyla bir kerede yükleyin. Eski kayıtlar tek tek girilmez; her şey bugünden itibaren uygulamada devam eder.</p>
+      <p style={{ margin: 0 }}>Üyelerinizi, her üyenin <b>devreden hesabını</b> (borç / alacak){ara ? <> ve bu ayın <b>{ara}</b> arası sütünü (üye başına <b>toplam litre</b>)</> : ''} bir Excel dosyasıyla bir kerede yükleyin. Eski kayıtlar tek tek girilmez; her şey bugünden itibaren uygulamada devam eder.</p>
       <ol className="koop-acilis-adim">
         <li><b>Şablonu indirin.</b> Sistemdeki üyeleriniz hazır yazılıdır; yenileri alta ekleyin.
           <button className="btn sm" onClick={indir} style={{ marginTop: 6 }}><Download aria-hidden />Şablonu indir (.xlsx)</button></li>
@@ -99,7 +99,7 @@ export function KoopAcilis({ kapat, yapistir }: { kapat: (mesaj?: string) => voi
         {o.uye > 0 && <Note icon={FileSpreadsheet}>
           <b>{o.uye} üye</b> okundu: {o.yeni} yeni, {o.eslesen} kayıtlı.
           {(o.borclu > 0 || o.alacakli > 0) && <><br />Devreden hesap: {o.borclu > 0 && <>{o.borclu} üye borçlu ({tl(o.borc)})</>}{o.borclu > 0 && o.alacakli > 0 && ', '}{o.alacakli > 0 && <>{o.alacakli} üye alacaklı ({tl(o.alacak)})</>}</>}
-          {o.sutUye > 0 && <><br />Ayın sütü ({ara}): {o.sutUye} üye, toplam {nf(o.sutKg, 1)} kg</>}
+          {o.sutUye > 0 && <><br />Ayın sütü ({ara}): {o.sutUye} üye, toplam {nf(o.sutKg, 1)} L</>}
           {o.yem > 0 && <><br />Depo sayımı: {o.yem} yem</>}
         </Note>}
         {hatalar.length > 0 && <div className="koop-acilis-grup hata" role="alert">

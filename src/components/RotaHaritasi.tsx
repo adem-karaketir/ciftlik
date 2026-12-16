@@ -57,7 +57,7 @@ export default function RotaHaritasi({ duraklar, renk = '#2563eb', yolCizgi }: {
     duraklar.forEach((d) => {
       const sinif = 'rota-durak-isaret' + (d.alindi ? ' alindi' : '') + (d.siradaki ? ' siradaki' : '');
       L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: `<span class="${sinif}" style="--r:${renk}">${d.sira}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }), title: `${d.sira}. ${d.ad}` })
-        .bindPopup(`<b>${d.sira}. ${kac(d.ad)}</b><br>${d.alindi ? `Bugün alındı${d.kg ? ` • ${d.kg.toLocaleString('tr-TR')} kg` : ''}` : d.siradaki ? 'Sıradaki durak' : 'Bugün henüz alınmadı'}`)
+        .bindPopup(`<b>${d.sira}. ${kac(d.ad)}</b><br>${d.alindi ? `Bugün alındı${d.kg ? ` • ${d.kg.toLocaleString('tr-TR')} L` : ''}` : d.siradaki ? 'Sıradaki durak' : 'Bugün henüz alınmadı'}`)
         .addTo(g);
     });
     if (yol.length) {

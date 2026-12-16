@@ -30,7 +30,7 @@ const etiket = (a: Hayvan) => `${kupeKisa(a.kupe)}${a.isim ? ' ' + a.isim : ''}`
 export function ggListesi(v: GGKaynaklar): GGSatir[] {
   const L: GGSatir[] = v.gelirGider.map((g) => ({ id: g.id, d: g.d, tur: g.tur, kategori: g.kategori, tutar: g.tutar, ac: g.ac ?? '', kaynak: 'elle', otomatik: false, hayvanId: g.hayvanId, tedarikci: g.tedarikci, isDemo: g.isDemo }));
   for (const t of v.teslimatlar) if (t.tutar > 0)
-    L.push({ id: 'sut:' + t.id, d: t.d, tur: 'gelir', kategori: 'Süt', tutar: yuvarla(t.tutar), ac: `Süt teslimatı ${Math.round(t.kabulKg)} kg`, kaynak: 'sut', otomatik: true, isDemo: t.isDemo });
+    L.push({ id: 'sut:' + t.id, d: t.d, tur: 'gelir', kategori: 'Süt', tutar: yuvarla(t.tutar), ac: `Süt teslimatı ${Math.round(t.kabulKg)} L`, kaynak: 'sut', otomatik: true, isDemo: t.isDemo });
   const yemAd = new Map(v.yemler.map((y) => [y.id, y.ad]));
   for (const h of v.yemHareket) {
     if (h.tur !== 'alim' || h.iptal || h.tersId) continue;

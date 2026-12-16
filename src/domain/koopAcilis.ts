@@ -14,7 +14,7 @@ import { telefonKontrol } from './telefon';
 
 export const ACILIS_SAYFA = { bilgi: 'Nasıl doldurulur', uye: 'Üyeler', yem: 'Depodaki yem' } as const;
 export const ACILIS_SUTUN = {
-  no: 'Üye no', ad: 'Ad soyad', telefon: 'Telefon', koy: 'Köy', borc: 'Borcu (TL)', alacak: 'Alacağı (TL)', sut: 'Bu ayın sütü (kg)', not: 'Not (sistem yazar, dikkate alınmaz)',
+  no: 'Üye no', ad: 'Ad soyad', telefon: 'Telefon', koy: 'Köy', borc: 'Borcu (TL)', alacak: 'Alacağı (TL)', sut: 'Bu ayın sütü (L)', not: 'Not (sistem yazar, dikkate alınmaz)',
 } as const;
 export const YEM_SUTUN = { yem: 'Yem', birim: 'Birim', miktar: 'Depodaki miktar' } as const;
 export const ACILIS_EN_COK = 5000;
@@ -109,8 +109,8 @@ export function acilisSablonu(d: AcilisDurum): XlsxSayfa[] {
     '   • Telefon ve Köy isteğe bağlıdır.',
     `   • Borcu (TL): üyenin kooperatife borcu. Alacağı (TL): kooperatifin üyeye borcu. Bir satırda yalnız birini yazın, eksi işareti koymayın. Bu tutar ${ad} başındaki hesaptır (bu ayın sütü hariç; bu ay verilen yem ve yapılan ödemeler dahil).`,
     ara
-      ? `   • Bu ayın sütü (kg): üyenin ${ara} arasında teslim ettiği sütün TOPLAMI (günlük değil). Bugünden itibaren süt uygulamaya günlük girilir. Bu sütün parası ayın fiyatıyla aylık hesaba kendiliğinden eklenir.`
-      : '   • Bu ayın sütü (kg): bugün ayın 1\'i olduğu için boş bırakın; süt bugünden itibaren uygulamaya günlük girilir.',
+      ? `   • Bu ayın sütü (L): üyenin ${ara} arasında teslim ettiği sütün TOPLAMI (günlük değil). Bugünden itibaren süt uygulamaya günlük girilir. Bu sütün parası ayın fiyatıyla aylık hesaba kendiliğinden eklenir.`
+      : '   • Bu ayın sütü (L): bugün ayın 1\'i olduğu için boş bırakın; süt bugünden itibaren uygulamaya günlük girilir.',
     '   • "Not" sütununu sistem yazar; yüklerken dikkate alınmaz.',
     '',
     '2) "Depodaki yem" sayfası (isteğe bağlı): depoda şu an kalan miktar. Sayım olarak yazılır, depo stoku bu sayıya eşitlenir. Listede olmayan yemi önce uygulamada Depo bölümünde tanımlayın.',
@@ -299,11 +299,11 @@ export function acilisDenetle(sayfalar: OkunanSayfa[], d: AcilisDurum): AcilisSo
         if (Math.abs(v - s.bakiye) < 0.005) bakiyeVar.push(`${s.no} – ${s.ad}: ${bakiyeYaz(v)}`);
         else bakiyeFarkli.push(`Satır ${s.satir}: ${s.no} – ${s.ad} için sistemde ${bakiyeYaz(v)} yazılı, dosyada ${bakiyeYaz(s.bakiye)}. Sistemdeki değiştirilmez; değiştirmek için Finans'ta eski kaydı iptal edip yeniden yükleyin.`);
       }
-      if (s.sutKg > 0 && d.devir?.has(u.id)) { sutAtla++; devirVar.push(`${s.no} – ${s.ad}: sistemde ${nf(d.devir.get(u.id)!, 1)} kg yazılı${Math.abs(d.devir.get(u.id)! - s.sutKg) >= 0.05 ? `, dosyada ${nf(s.sutKg, 1)} kg (sistemdeki kalır; üyenin sayfasından düzeltilebilir)` : ''}.`); }
+      if (s.sutKg > 0 && d.devir?.has(u.id)) { sutAtla++; devirVar.push(`${s.no} – ${s.ad}: sistemde ${nf(d.devir.get(u.id)!, 1)} L yazılı${Math.abs(d.devir.get(u.id)! - s.sutKg) >= 0.05 ? `, dosyada ${nf(s.sutKg, 1)} L (sistemdeki kalır; üyenin sayfasından düzeltilebilir)` : ''}.`); }
       else if (s.sutKg > 0 && sut0.has(u.id)) sutCakisma.push(`Satır ${s.satir}: ${s.no} – ${s.ad} için ${tarihYaz(sut0.get(u.id)!)} tarihinde uygulamada günlük süt kaydı var; ayın sütü iki kez sayılır. Bu üyenin süt toplamını boş bırakın.`);
     }
     if (Math.abs(s.bakiye) >= BUYUK_BAKIYE) buyuk.push(`Satır ${s.satir}: ${s.no} – ${s.ad}: ${bakiyeYaz(s.bakiye)}`);
-    if (s.sutKg > 0 && T.gun > 0 && s.sutKg / T.gun > GUNLUK_SUT_SINIR) cokSut.push(`Satır ${s.satir}: ${s.no} – ${s.ad}: ${nf(s.sutKg, 1)} kg (günde ortalama ${nf(s.sutKg / T.gun, 0)} kg)`);
+    if (s.sutKg > 0 && T.gun > 0 && s.sutKg / T.gun > GUNLUK_SUT_SINIR) cokSut.push(`Satır ${s.satir}: ${s.no} – ${s.ad}: ${nf(s.sutKg, 1)} L (günde ortalama ${nf(s.sutKg / T.gun, 0)} L)`);
     if (s.telefon) { const n = s.telefon.replace(/\D/g, '').length; if (n < 10 || n > 12) telTuhaf.push(`Satır ${s.satir}: ${s.no} – ${s.ad}: "${s.telefon}"`); }
   }
   const gecerli = tek.filter((s) => !s.uye || adAnahtar(s.uye.ad) === adAnahtar(s.ad));
@@ -382,7 +382,7 @@ export function acilisDenetle(sayfalar: OkunanSayfa[], d: AcilisDurum): AcilisSo
   if (ayniKisi.length) ekle('uyari', 'ayni_kisi', 'Aynı kişi iki kez yazılmış olabilir', ayniKisi, true);
   if (adas.length) ekle('uyari', 'adas', 'Aynı isimde birden çok üye (adaşlar)', [...adas, 'Üyeler numaralarıyla ayrılır. Gerçekten farklı kişilerse doğrudur; ayırt etmek için köylerini yazın.'], true);
   if (buyuk.length) ekle('uyari', 'buyuk', `${tl(BUYUK_BAKIYE, 0)} ve üzeri bakiye`, buyuk, true);
-  if (cokSut.length) ekle('uyari', 'cok_sut', `Günde ortalama ${nf(GUNLUK_SUT_SINIR)} kg'dan fazla süt`, [...cokSut, `Süt toplamı ${sutAraligi(d.bugun)} arasının TOPLAMI olmalı (${T.gun} gün).`], true);
+  if (cokSut.length) ekle('uyari', 'cok_sut', `Günde ortalama ${nf(GUNLUK_SUT_SINIR)} L'den fazla süt`, [...cokSut, `Süt toplamı ${sutAraligi(d.bugun)} arasının TOPLAMI olmalı (${T.gun} gün).`], true);
   if (pasif.length) ekle('uyari', 'pasif', 'Kooperatiften ayrılmış üyeler', pasif, true);
   if (d.finans && paraVar && d.sut.some((s) => s.tarih < T.ayIso)) {
     ekle('uyari', 'eski_sut', 'Uygulamada geçmiş aylara ait süt kaydı var',

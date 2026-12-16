@@ -203,8 +203,8 @@ export function besinOnerileri(r: RasyonBesin, grup: YemGrubu): string[] {
   const h = HEDEF[grup], L: string[] = [];
   const f = (n: number, k = 1) => n.toLocaleString('tr-TR', { maximumFractionDigits: k });
   const km = r.ihtiyac?.km ?? h.km;
-  if (r.ihtiyac && r.durum.nel === 'az') L.push(`Enerji ${f(r.ihtiyac.sutKg, 0)} kg süt için yetmiyor (${f(r.nelMJ, 0)} / ${f(r.ihtiyac.nel, 0)} MJ). Kesif yem, silaj veya tahıl (arpa, mısır) ile artırılabilir.`);
-  if (r.ihtiyac && r.durum.hp === 'az') L.push(`Protein ${f(r.ihtiyac.sutKg, 0)} kg süt için yetmiyor (${f(r.hpG, 0)} / ${f(r.ihtiyac.hp, 0)} g). Yonca, proteinli süt yemi veya küspe ile artırılabilir.`);
+  if (r.ihtiyac && r.durum.nel === 'az') L.push(`Enerji ${f(r.ihtiyac.sutKg, 0)} litre süt için yetmiyor (${f(r.nelMJ, 0)} / ${f(r.ihtiyac.nel, 0)} MJ). Kesif yem, silaj veya tahıl (arpa, mısır) ile artırılabilir.`);
+  if (r.ihtiyac && r.durum.hp === 'az') L.push(`Protein ${f(r.ihtiyac.sutKg, 0)} litre süt için yetmiyor (${f(r.hpG, 0)} / ${f(r.ihtiyac.hp, 0)} g). Yonca, proteinli süt yemi veya küspe ile artırılabilir.`);
   if (r.durum.km === 'az') L.push(`Kuru madde az (${f(r.kmKg)} kg). Bu grup için günde ${f(km[0], 0)}–${f(km[1], 0)} kg kuru madde önerilir: kaba yemi artırın.`);
   if (r.durum.km === 'fazla') L.push(`Kuru madde yüksek (${f(r.kmKg)} kg). Hayvan bu kadarını yiyemeyebilir; artan yemi kontrol edin.`);
   if (!r.ihtiyac && r.durum.nel === 'az') L.push(`Enerji yoğunluğu düşük (${f(r.nelYog, 2)} MJ/kg KM). ${grup === 'Kuru İnek' || grup === 'Düve' ? 'Kaliteli kuru ot veya silaj ekleyin.' : 'Kesif yem, silaj veya tahıl (arpa, mısır) ile artırılabilir.'}`);
@@ -213,6 +213,6 @@ export function besinOnerileri(r: RasyonBesin, grup: YemGrubu): string[] {
   if (r.durum.hp === 'fazla') L.push(`Protein yüksek (%${f(r.hpYuzde)}). Fazla protein boşa gider ve pahalıdır; gebe kalmayı da zorlaştırabilir.`);
   if (r.durum.kaba === 'az') L.push(`Kaba yem payı düşük (%${f(r.kabaPay * 100, 0)}). En az %${h.kaba[0]} olmalı; aksi hâlde işkembe asitlenmesi, ishal, süt yağı düşüşü görülebilir.`);
   if (r.durum.kaba === 'fazla' && grup !== 'Kuru İnek') L.push(`Kaba yem payı yüksek (%${f(r.kabaPay * 100, 0)}); verim için enerji yetmeyebilir.`);
-  if (r.sut && Math.abs(r.sut.enerji - r.sut.protein) > 4) L.push(r.sut.enerji < r.sut.protein ? `Enerji proteinden önce bitiyor (enerji ${f(r.sut.enerji, 0)} kg, protein ${f(r.sut.protein, 0)} kg süte yetiyor): enerjiyi artırmak daha verimli olur.` : `Protein enerjiden önce bitiyor (protein ${f(r.sut.protein, 0)} kg, enerji ${f(r.sut.enerji, 0)} kg süte yetiyor): proteini artırmak daha verimli olur.`);
+  if (r.sut && Math.abs(r.sut.enerji - r.sut.protein) > 4) L.push(r.sut.enerji < r.sut.protein ? `Enerji proteinden önce bitiyor (enerji ${f(r.sut.enerji, 0)} L, protein ${f(r.sut.protein, 0)} L süte yetiyor): enerjiyi artırmak daha verimli olur.` : `Protein enerjiden önce bitiyor (protein ${f(r.sut.protein, 0)} kg, enerji ${f(r.sut.enerji, 0)} kg süte yetiyor): proteini artırmak daha verimli olur.`);
   return L;
 }

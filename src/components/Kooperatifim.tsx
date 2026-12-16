@@ -182,7 +182,7 @@ export function KoopGelenSutKart() {
   const karne = (x: GunSatiri) => {
     if (!teslimT.includes(x.tarih)) return <span className="muted">Yok</span>;
     const t = teslimKg.get(x.tarih) ?? 0, k = x.kg ?? 0;
-    if (Math.abs(t - k) > 0.05) return <span className="koop-fark" title={`Karnenizdeki teslimat (${nf(t, 1)} kg) kooperatifin kaydından farklı`}>Farklı: {nf(t, Number.isInteger(t) ? 0 : 1)} kg</span>;
+    if (Math.abs(t - k) > 0.05) return <span className="koop-fark" title={`Karnenizdeki teslimat (${nf(t, 1)} L) kooperatifin kaydından farklı`}>Farklı: {nf(t, Number.isInteger(t) ? 0 : 1)} L</span>;
     return <span className="ok"><Check aria-hidden /> Var</span>;
   };
   return (
@@ -190,7 +190,7 @@ export function KoopGelenSutKart() {
       {hata ? <Note ton="warn" icon={CircleAlert}>{hata}</Note> : gelen == null ? <p className="muted" style={{ margin: 0 }}>Yükleniyor…</p> : !satirlar.length
         ? <p className="muted" style={{ margin: 0 }}>{d.durum === 'tamam' ? d.uyelikler[0].kooperatif : 'Kooperatif'} henüz sizin için süt kaydı girmedi.</p> : <>
         {yeniler.length > 0 && <Note ton="warn" icon={History}><b>Kooperatif {new Set(yeniler.map((g) => g.tarih)).size} kaydınızı düzeltti.</b> Satırdaki <History aria-hidden style={{ width: 14, height: 14, verticalAlign: -2 }} /> simgesine dokunup ne değiştiğini görebilirsiniz.</Note>}
-        <table className="sut-gecmis num koop-gelen"><thead><tr><th>Tarih</th><th>Süt (kg)</th><th>Karnede</th><th><span className="sr-only">Ayrıntı</span></th></tr></thead>
+        <table className="sut-gecmis num koop-gelen"><thead><tr><th>Tarih</th><th>Süt (L)</th><th>Karnede</th><th><span className="sr-only">Ayrıntı</span></th></tr></thead>
           <tbody>{son.map((x) => <tr key={x.anahtar} className={x.kg == null ? 'silindi' : ''}>
             <td>{fmtDs(new Date(x.tarih))}</td>
             <td>{x.kg != null ? <>{nf(x.kg, 1)}{(() => { const v = sh.get(x.uyeId + '|' + x.tarih); return v ? <small className="koop-sagim muted">Sabah {v.sabah != null ? nf(v.sabah, 1) : '–'} • Akşam {v.aksam != null ? nf(v.aksam, 1) : '–'}</small> : null; })()}</> : <><s>{x.silinen != null ? nf(x.silinen, 1) : '–'}</s> <small className="muted">silindi</small></>}</td>
@@ -208,7 +208,7 @@ export function KoopGelenSutKart() {
         <div className="form">
           <div className="ozet num">
             <div><span>Gün</span><b>{aktarilir.length}</b></div>
-            <div><span>Toplam süt</span><b>{nf(aktarilir.reduce((t, g) => t + g.kg, 0), 1)} kg</b></div>
+            <div><span>Toplam süt</span><b>{nf(aktarilir.reduce((t, g) => t + g.kg, 0), 1)} L</b></div>
             <div><span>Kooperatif alacağı</span><b className="pos">+{tl(aktarilir.reduce((t, g) => t + g.kg * g.bf!, 0), 2)}</b></div>
           </div>
           <span className="muted">Her gün, kooperatifin kaydettiği kilo ve o ayın kooperatif fiyatıyla (yoksa fiyat listenizdeki süt fiyatıyla) süt teslimatı olarak eklenir ve tanktan düşülür. Fiyat henüz girilmemişse süt yine tanktan düşülür, tutarı fiyat girilince yazılır. Kendi girdiğiniz teslimatların olduğu günler atlanır.</span>
@@ -282,7 +282,7 @@ function GunDetay({ x, yonetici, itirazAcik, gonder, sagim }: { x: GunSatiri; yo
   const son = [...x.itiraz].sort((a, b) => b.olusturma.localeCompare(a.olusturma))[0];
   return (
     <div className="form">
-      <div className="ozet num"><div><span>Kooperatifin kaydı</span><b>{x.kg != null ? nf(x.kg, 1) + ' kg' : 'Silindi'}</b></div>
+      <div className="ozet num"><div><span>Kooperatifin kaydı</span><b>{x.kg != null ? nf(x.kg, 1) + ' L' : 'Silindi'}</b></div>
         {sagim && <div><span>Sabah • Akşam</span><b>{sagim.sabah != null ? nf(sagim.sabah, 1) : '–'} • {sagim.aksam != null ? nf(sagim.aksam, 1) : '–'}</b></div>}
         {son && <div><span>İtiraz</span><b className="koop-itiraz-durum">{ITIRAZ_DURUM[son.durum]}</b></div>}</div>
       <GecmisListesi kooperatif={false} gecmis={x.gecmis} itirazlar={x.itiraz} />
@@ -292,7 +292,7 @@ function GunDetay({ x, yonetici, itirazAcik, gonder, sagim }: { x: GunSatiri; yo
       {form && <>
         {sagim && <div className="field"><span className="lbl">Hangi sağım?</span><Segmented label="Hangi sağım" value={hangi} onChange={setHangi} options={[{ v: 'Sabah', l: 'Sabah' }, { v: 'Akşam', l: 'Akşam' }]} /></div>}
         <SecimListesi etiket="İtiraz sebebi" deger={sebep} onChange={(v) => { setSebep(v); setHata(''); }} secenekler={(Object.keys(ITIRAZ_SEBEP) as ItirazSebep[]).map((v) => ({ v, l: ITIRAZ_SEBEP[v] }))} />
-        <MetinAlani etiket={sebep === 'diger' ? 'Açıklama' : 'Açıklama (isteğe bağlı)'} deger={aciklama} onChange={(v) => { setAciklama(v.slice(0, 300)); setHata(''); }} yerTutucu="ör. O gün 120 kg verdim." cokSatir />
+        <MetinAlani etiket={sebep === 'diger' ? 'Açıklama' : 'Açıklama (isteğe bağlı)'} deger={aciklama} onChange={(v) => { setAciklama(v.slice(0, 300)); setHata(''); }} yerTutucu="ör. O gün 120 L verdim." cokSatir />
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <button className="btn block primary" disabled={bekle || !sebep} onClick={async () => {
           if (!sebep) return; setBekle(true); const h = await gonder(sebep, hangi ? `${hangi} sütü: ${aciklama.trim()}`.replace(/: $/, '') : aciklama); setBekle(false);

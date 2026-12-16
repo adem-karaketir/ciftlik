@@ -129,7 +129,7 @@ export interface CariSatir {
 }
 export interface CariToplam { uyeId: string; tur: CariTur; toplam: number; adet: number; son: string }
 export interface SutAy { uyeId: string; ay: string; kg: number }
-/** koop_finans: cari başlangıcı, iptal edilmemiş cari toplamları ve başlangıçtan beri aylık süt (kg) */
+/** koop_finans: cari başlangıcı, iptal edilmemiş cari toplamları ve başlangıçtan beri aylık süt (L) */
 export interface FinansVeri { baslangic: string; baslangicAyarli: boolean; cari: CariToplam[]; sut: SutAy[] }
 
 /** tahsilat/ödeme/avans/kesinti pozitif yazılır, işareti türden gelir; devreden ve düzeltme işaretli yazılır */
@@ -261,7 +261,7 @@ export function cariEkstre(uyeId: string, f: FinansVeri, satirlar: CariSatir[], 
     const ft = fiyat[s.ay], t = aySutTutar(s.kg, ft);
     const ad = ayAd(new Date(Number(s.ay.slice(0, 4)), Number(s.ay.slice(5, 7)) - 1, 1));
     const ek = s.ay === basAy && basGun > 1 ? ` (${basGun}'inden itibaren)` : '';
-    const acik = `${ad} sütü${ek}${s.ay === bAy ? ' (şimdiye kadar)' : ''} – ${nf(s.kg, Number.isInteger(s.kg) ? 0 : 1)} kg` + (t == null ? ' • fiyat girilmemiş' : ` × ₺${nf(ft, 2)}`);
+    const acik = `${ad} sütü${ek}${s.ay === bAy ? ' (şimdiye kadar)' : ''} – ${nf(s.kg, Number.isInteger(s.kg) ? 0 : 1)} L` + (t == null ? ' • fiyat girilmemiş' : ` × ₺${nf(ft, 2)}`);
     L.push({ anahtar: 'sut-' + s.ay, tarih: s.ay === bAy ? bugun : aySonu(s.ay), tur: 'sut', aciklama: acik, tutar: t, sira: 2, zaman: '' });
   }
   for (const c of satirlar) {

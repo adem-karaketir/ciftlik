@@ -170,11 +170,11 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         // işlevsel güncelleme: art arda birkaç teslimat (kooperatiften karneye aktarma) birbirini ezmez
         const no = Date.now() + Math.random();
         setVeri((v) => ({ ...v, teslimatlar: [{ id: 'y' + no, d: t.tarih, teslimKg: t.teslimKg, kabulKg: t.kabulKg, bf: t.bf, tutar, kgL: v.kgL, koop: t.koop || undefined }, ...v.teslimatlar].sort((a, b) => b.d.getTime() - a.d.getTime()),
-          koop: [...v.koop, { id: no, d: t.tarih, tur: 'sut', ac: 'Süt teslimatı (Kooperatif)', mik: t.kabulKg, birim: 'kg', bf: t.bf, tutar }],
+          koop: [...v.koop, { id: no, d: t.tarih, tur: 'sut', ac: 'Süt teslimatı (Kooperatif)', mik: t.kabulKg, birim: 'L', bf: t.bf, tutar }],
           tank: { ...v.tank, litre: v.tank.litre - t.teslimKg / v.kgL } }));
         return null;
       }
-      return calistir(() => sb.from('milk_deliveries').insert({ farm_id: farm, tarih: isoD(t.tarih), teslim_kg: t.teslimKg, kabul_kg: t.kabulKg, kg_l: veri.kgL, birim_fiyat: t.bf }));
+      return calistir(() => sb.from('milk_deliveries').insert({ farm_id: farm, tarih: isoD(t.tarih), teslim_kg: t.teslimKg, kabul_kg: t.kabulKg, kg_l: 1, birim_fiyat: t.bf }));
     },
 
     async teslimatSil(id: string): Promise<string | null> {
@@ -182,7 +182,7 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         const t = veri.teslimatlar.find((x) => x.id === id);
         if (!t) return null;
         setVeri({ ...veri, teslimatlar: veri.teslimatlar.filter((x) => x.id !== id),
-          koop: [...veri.koop, { id: Date.now(), d: t.d, tur: 'sut', ac: 'Süt teslimatı iptali', mik: -t.kabulKg, birim: 'kg', bf: t.bf, tutar: -t.tutar }],
+          koop: [...veri.koop, { id: Date.now(), d: t.d, tur: 'sut', ac: 'Süt teslimatı iptali', mik: -t.kabulKg, birim: 'L', bf: t.bf, tutar: -t.tutar }],
           tank: { ...veri.tank, litre: veri.tank.litre + t.teslimKg / t.kgL } });
         return null;
       }
@@ -208,12 +208,11 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     async tankAyarKaydet(kapasite: number, kgL: number): Promise<string | null> {
       if (!sb) { setVeri({ ...veri, tank: { ...veri.tank, kapasite }, kgL }); return null; }
       return calistir(async () => {
-        const r = await sb.from('farm_settings').update({ tank_kapasite_l: kapasite, kg_l: kgL }).eq('farm_id', farm).select('farm_id');
+        const r = await sb.from('farm_settings').update({ tank_kapasite_l: kapasite, kg_l: 1 }).eq('farm_id', farm).select('farm_id');
         if (r.error) return r;
         if (!r.data?.length) return { error: { code: '42501', message: 'permission' } };
         const gecmis = [] as { farm_id: string; ayar: string; eski_deger: string; yeni_deger: string }[];
         if (kapasite !== veri.tank.kapasite) gecmis.push({ farm_id: farm, ayar: 'Tank kapasitesi (L)', eski_deger: String(veri.tank.kapasite), yeni_deger: String(kapasite) });
-        if (kgL !== veri.kgL) gecmis.push({ farm_id: farm, ayar: 'Süt yoğunluğu (kg/L)', eski_deger: String(veri.kgL), yeni_deger: String(kgL) });
         if (gecmis.length) await sb.from('configuration_history').insert(gecmis);
         return { error: null };
       });

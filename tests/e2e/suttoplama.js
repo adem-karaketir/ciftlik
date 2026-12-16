@@ -25,25 +25,25 @@ const sagim=(p,ad)=>p.getByRole('radiogroup',{name:'Sağım'}).getByRole('radio'
 {const {c,p,er}=await demoAc();
 await t('Deneme: Süt alımı üstünde "Süt toplama: Günde bir kez • Değiştir"; Sağım seçimi yok',async()=>{
   await sutAc(p);await p.locator('.koop-toplama-satir',{hasText:'Süt toplama: Günde bir kez'}).waitFor();
-  if(await p.getByText('Sağım',{exact:true}).count())throw new Error('sağım var');await p.getByRole('columnheader',{name:'Süt (kg)'}).waitFor()});
-await t('Deneme: "Sabah ve akşam"a geçilir – Sağım seçimi ve "Sabah (kg)" / "Akşam (kg)" sütunu',async()=>{
+  if(await p.getByText('Sağım',{exact:true}).count())throw new Error('sağım var');await p.getByRole('columnheader',{name:'Süt (L)'}).waitFor()});
+await t('Deneme: "Sabah ve akşam"a geçilir – Sağım seçimi ve "Sabah (L)" / "Akşam (L)" sütunu',async()=>{
   await duzenSec(p,'Sabah ve akşam');await p.getByText('Süt toplama: sabah ve akşam').first().waitFor();
   await p.locator('.koop-toplama-satir',{hasText:'Sabah ve akşam'}).waitFor();await sagim(p,'Sabah').click();
-  await p.getByRole('columnheader',{name:'Sabah (kg)'}).waitFor();await p.locator('th',{hasText:'Dün sabah'}).waitFor({state:'attached'});
+  await p.getByRole('columnheader',{name:'Sabah (L)'}).waitFor();await p.locator('th',{hasText:'Dün sabah'}).waitFor({state:'attached'});
   if(S)await p.screenshot({path:S+'/suttoplama-sabah.png',fullPage:true})});
-await t('Deneme: sabah 30, akşam 20 girilir – satırda diğer sağım, altta günün toplamı; karne (gün) 50 kg',async()=>{
-  const k=p.getByLabel('Elif Yıldız süt (kg)');await k.fill('30');await p.getByRole('button',{name:'Kaydet (1)'}).click();
+await t('Deneme: sabah 30, akşam 20 girilir – satırda diğer sağım, altta günün toplamı; karne (gün) 50 L',async()=>{
+  const k=p.getByLabel('Elif Yıldız süt (L)');await k.fill('30');await p.getByRole('button',{name:'Kaydet (1)'}).click();
   await p.getByText(/sabah sütü kaydedildi/).waitFor();
-  await sagim(p,'Akşam').click();await p.getByRole('columnheader',{name:'Akşam (kg)'}).waitFor();
-  const sat=p.locator('tr',{has:p.getByLabel('Elif Yıldız süt (kg)')});await sat.getByText('Sabah: 30 kg').waitFor();
+  await sagim(p,'Akşam').click();await p.getByRole('columnheader',{name:'Akşam (L)'}).waitFor();
+  const sat=p.locator('tr',{has:p.getByLabel('Elif Yıldız süt (L)')});await sat.getByText('Sabah: 30 L').waitFor();
   if(await k.inputValue()!=='')throw new Error('akşam dolu: '+await k.inputValue());
   await k.fill('20');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/akşam sütü kaydedildi/).waitFor();
-  await sagim(p,'Sabah').click();await sat.getByText('Akşam: 20 kg').waitFor();if(await k.inputValue()!=='30')throw new Error('sabah '+await k.inputValue());
-  await p.locator('.koop-alt').filter({hasText:/gün toplamı [\d.,]+ kg/}).first().waitFor();
+  await sagim(p,'Sabah').click();await sat.getByText('Akşam: 20 L').waitFor();if(await k.inputValue()!=='30')throw new Error('sabah '+await k.inputValue());
+  await p.locator('.koop-alt').filter({hasText:/gün toplamı [\d.,]+ L/}).first().waitFor();
   if(S)await p.screenshot({path:S+'/suttoplama-aksam.png',fullPage:true})});
-await t('Deneme: günde bire dönülünce o gün kilitli – "Sabah 30 kg + akşam 20 kg", kutuda 50',async()=>{
-  await duzenSec(p,'Günde bir kez');const k=p.getByLabel('Elif Yıldız süt (kg)');if(await k.inputValue()!=='50')throw new Error('toplam '+await k.inputValue());
-  if(!(await k.isDisabled()))throw new Error('kilitli değil');await p.locator('tr',{has:k}).getByText('Sabah 30 kg + akşam 20 kg').waitFor()});
+await t('Deneme: günde bire dönülünce o gün kilitli – "Sabah 30 L + akşam 20 L", kutuda 50',async()=>{
+  await duzenSec(p,'Günde bir kez');const k=p.getByLabel('Elif Yıldız süt (L)');if(await k.inputValue()!=='50')throw new Error('toplam '+await k.inputValue());
+  if(!(await k.isDisabled()))throw new Error('kilitli değil');await p.locator('tr',{has:k}).getByText('Sabah 30 L + akşam 20 L').waitFor()});
 await t('Deneme: iki günde bir – "Önceki toplama" sütunu',async()=>{
   await duzenSec(p,'İki günde bir');await p.locator('th',{hasText:'Önceki toplama'}).waitFor({state:'attached'});await p.locator('.koop-toplama-satir',{hasText:'İki günde bir'}).waitFor()});
 await t('Deneme (önizleme): toplayıcıda düzen yazar, "Değiştir" yok; sabah/akşamda Sağım seçer',async()=>{
@@ -51,7 +51,7 @@ await t('Deneme (önizleme): toplayıcıda düzen yazar, "Değiştir" yok; sabah
   await koopGit(sekme(p),'Çalışanlar');await p.locator('main').getByText('Serkan Aksoy').first().click();
   await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();await p.getByRole('navigation',{name:'Kooperatif bölümleri'}).getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
   await p.locator('.koop-toplama-satir',{hasText:'Sabah ve akşam'}).waitFor();if(await p.locator('.koop-toplama-satir').getByRole('button',{name:'Değiştir'}).count())throw new Error('değiştir var');
-  await sagim(p,'Akşam').click();await p.getByRole('columnheader',{name:'Akşam (kg)'}).waitFor()});
+  await sagim(p,'Akşam').click();await p.getByRole('columnheader',{name:'Akşam (L)'}).waitFor()});
 if(er.length)console.log('HATA',er.join('|'));await c.close();}
 
 // ---------- B) Sahte Supabase ----------
@@ -90,8 +90,8 @@ await t('Sahte sunucu: düzen seçilmemişse yöneticiye kurulumda sorulur; seç
   await d.getByRole('radio',{name:/Sabah ve akşam/}).click();await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Süt toplama: sabah ve akşam').first().waitFor();
   if(JSON.stringify(s.kayit.toplama)!==JSON.stringify([{p_koop:'k1',p_toplama:'sabah_aksam'}]))throw new Error(JSON.stringify(s.kayit.toplama));await atla(p)});
 await t('Sahte sunucu: akşam sütü koop_sut_vardiya_kaydet ile gider (tarih, sağım, satırlar)',async()=>{const p=s.p;
-  await sutAc(p);await sagim(p,'Akşam').click();await p.getByLabel('Mehmet Kaya süt (kg)').fill('92,5');await p.getByRole('button',{name:'Kaydet (1)'}).click();
-  await p.getByText(/akşam sütü kaydedildi: 92,5 kg/).waitFor();const v=s.kayit.vardiya[0];
+  await sutAc(p);await sagim(p,'Akşam').click();await p.getByLabel('Mehmet Kaya süt (L)').fill('92,5');await p.getByRole('button',{name:'Kaydet (1)'}).click();
+  await p.getByText(/akşam sütü kaydedildi: 92,5 L/).waitFor();const v=s.kayit.vardiya[0];
   if(!v||v.p_koop!=='k1'||v.p_tarih!==bugun||v.p_vardiya!=='aksam'||JSON.stringify(v.p_satirlar)!==JSON.stringify([{uye_id:'u2',kg:92.5,gerekce:null}]))throw new Error(JSON.stringify(s.kayit.vardiya));
   if(s.kayit.gunluk.length)throw new Error('günlük de gitti')});
 await bitir(s);
@@ -105,7 +105,7 @@ s=await sayfa({ek:false});
 await t('Sahte sunucu: 45. dosya yoksa soru ve "Süt toplama" satırı yok; günlük kayıt koop_sut_kaydet ile gider',async()=>{const p=s.p;
   await p.goto('http://localhost:5299/kooperatif');await atla(p);await p.waitForTimeout(600);if(await p.getByText('Kooperatif kurulumu: süt toplama').count())throw new Error('soruldu');
   await sutAc(p);if(await p.locator('.koop-toplama-satir').count())throw new Error('satır var');
-  await p.getByLabel('Ahmet Yılmaz süt (kg)').fill('150');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();
+  await p.getByLabel('Ahmet Yılmaz süt (L)').fill('150');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();
   if(s.kayit.gunluk[0]?.p_tarih!==bugun)throw new Error(JSON.stringify(s.kayit.gunluk))});
 await bitir(s);
 

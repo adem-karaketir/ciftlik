@@ -155,7 +155,7 @@ export function inekSutRaporu(K: { hayvanId: string; tarih: string; litre: numbe
 // ---------------- İnek başı süt geliri ve laktasyon günü (Sürüm 4.35) ----------------
 export interface InekGelir { olculenDeger: number; gunlukGelir: number | null }
 /**
- * Her ineğin seçilen aralıkta ölçülen sütünün tahmini değeri: tanka giden (ilaçsız) litre × kg/L × o günkü süt fiyatı (₺/kg).
+ * Her ineğin seçilen aralıkta ölçülen sütünün tahmini değeri: tanka giden (ilaçsız) litre × o günkü süt fiyatı (₺/L; Sürüm 4.46'dan beri kgL = 1).
  * Haftada bir ölçen işletme için anlamlı olan "günlük gelir"dir: ölçülen günlerin değeri ÷ ölçülen gün.
  * Fiyatı bilinmeyen gün değere katılmaz (tahmin yazılmaz). Hiç fiyat yoksa günlük gelir boş kalır.
  */

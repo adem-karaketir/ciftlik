@@ -120,7 +120,7 @@ export function FiyatFormu({ kod0, kapat, kilitli }: { kod0?: FiyatKod; kapat: (
 
   const kaydet = async () => {
     if (Number.isNaN(f) || f <= 0) { setHata('Fiyatı girin.'); return; }
-    if (kalem.birim === '₺/kg' && f > 2000) { setHata('Fiyat ₺/kg olarak girilmeli.'); return; }
+    if ((kalem.birim === '₺/kg' || kalem.birim === '₺/L') && f > 2000) { setHata(`Fiyat ${kalem.birim} olarak girilmeli.`); return; }
     if (kalem.birim === '₺/torba' && f > 20000) { setHata('Torba fiyatı çok yüksek görünüyor.'); return; }
     setK(true);
     const e = await w.fiyatGir({ kod, fiyat: f, tarih, not });

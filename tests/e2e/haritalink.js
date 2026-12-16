@@ -40,7 +40,7 @@ await t('Toplayıcı: Süt alımı rota çubuğunda yol tarifi; süt girilince s
   const li=kart(p,'Bugünkü rotalarım').locator('li',{hasText:'Yeşilova yayla'});await li.getByRole('button',{name:'Toplamaya başla'}).click();
   await p.getByRole('heading',{name:'Süt alımı'}).waitFor();const C=p.locator('.rota-sut-cubuk');
   const L=C.getByRole('link',{name:"Sıradaki durağa Google Haritalar'da yol tarifi"});const h1=await linkKontrol(L,0);
-  await p.getByLabel('Zeynep Aydın süt (kg)').fill('47');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi: 47/).waitFor();await p.waitForTimeout(300);
+  await p.getByLabel('Zeynep Aydın süt (L)').fill('47');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi: 47/).waitFor();await p.waitForTimeout(300);
   const h2=await linkKontrol(L,0);if(h1===h2)throw new Error('sıradaki değişmedi');
   if(await C.getByRole('link',{name:/Kalan durakları/}).count())throw new Error('tek durak kaldı ama kalanlar düğmesi var');
   if(S)await C.screenshot({path:S+'/harita-cubuk.png'});

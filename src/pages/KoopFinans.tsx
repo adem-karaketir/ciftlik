@@ -169,7 +169,7 @@ function UyeEkstre({ x, f, islem }: { x: UyeCari; f: FinansVeri; islem: (tur: Ca
       <div className={'koop-bakiye ' + bakiyeSinif(x.bakiye)}><span>Bakiye</span><b className="num">{tl(x.bakiye)}</b>
         <small>{x.bakiye > 0.004 ? 'Kooperatif üyeye borçlu' : x.bakiye < -0.004 ? 'Üye kooperatife borçlu' : 'Hesap kapalı'}{odenecek > 0 && odenecek !== x.bakiye ? ` • şimdi ödenecek ${tl(odenecek)} (bu ayın sütü ay sonunda)` : ''}</small></div>
       <div className="ozet num koop-uye-ozet koop-cari-ozet">
-        <div><span>Süt bedeli</span><b>{tl(x.sut)}</b><small className="muted">{nf(x.sutKg, 1)} kg</small></div>
+        <div><span>Süt bedeli</span><b>{tl(x.sut)}</b><small className="muted">{nf(x.sutKg, 1)} L</small></div>
         <div><span>Yem</span><b>{tl(x.tur.yem ?? 0)}</b><small className="muted">cariye yazılan satışlar</small></div>
         <div><span>Ödeme ve avans</span><b>{tl((x.tur.odeme ?? 0) + (x.tur.avans ?? 0))}</b><small className="muted">tahsilat {tl(x.tur.tahsilat ?? 0)}</small></div>
         <div><span>Kesinti ve diğer</span><b>{tl((x.tur.kesinti ?? 0) + (x.tur.acilis ?? 0) + (x.tur.duzeltme ?? 0))}</b><small className="muted">devreden dahil</small></div>
@@ -326,7 +326,7 @@ function OdemeListesi({ f }: { f: FinansVeri }) {
   const secili = L.satirlar.filter((s) => s.odenecek > 0 && !haric.has(s.uye.id));
   const secTop = secili.reduce((t, s) => t + s.odenecek, 0);
   const fAy = fiyat[ay];
-  const excel = () => xlsxIndir(`kooperatif-odeme-listesi-${ay}`, 'Ödeme listesi', ['Üye no', 'Ad soyad', 'Köy', 'Telefon', `${ayAdi(ay)} süt (kg)`, 'Fiyat (₺/kg)', 'Süt bedeli (₺)', 'Devreden ve kesintiler (₺)', 'Ödenecek (₺)', 'Borç (₺)'],
+  const excel = () => xlsxIndir(`kooperatif-odeme-listesi-${ay}`, 'Ödeme listesi', ['Üye no', 'Ad soyad', 'Köy', 'Telefon', `${ayAdi(ay)} süt (L)`, 'Fiyat (₺/L)', 'Süt bedeli (₺)', 'Devreden ve kesintiler (₺)', 'Ödenecek (₺)', 'Borç (₺)'],
     [...L.satirlar.map((s) => [s.uye.no, s.uye.ad, s.uye.koy ?? '', s.uye.telefon ?? '', s.ayKg, fAy ?? null, s.aySut, s.devreden, s.odenecek, s.borc || null]),
       ['', 'TOPLAM', '', '', L.kg, null, L.sut, null, L.odenecek, L.borc || null]]);
   const kaydet = async () => {
@@ -356,7 +356,7 @@ function OdemeListesi({ f }: { f: FinansVeri }) {
       {!L.satirlar.length ? <EmptyState icon={Wallet} title="Bu ay için ödenecek yok" text="Seçilen ayda süt veya açık bakiye bulunmuyor." /> : <>
         <div className="card koop-cizelge">
           <table className="sut-gecmis koop-tablo koop-odeme">
-            <thead><tr><th className="koop-yazdirma"><span className="sr-only">Seç</span></th><th>No</th><th>Üye</th><th className="gizle-dar">Süt (kg)</th><th className="gizle-dar">Süt bedeli</th><th className="gizle-dar">Devreden, kesinti</th><th>Ödenecek</th></tr></thead>
+            <thead><tr><th className="koop-yazdirma"><span className="sr-only">Seç</span></th><th>No</th><th>Üye</th><th className="gizle-dar">Süt (L)</th><th className="gizle-dar">Süt bedeli</th><th className="gizle-dar">Devreden, kesinti</th><th>Ödenecek</th></tr></thead>
             <tbody>{L.satirlar.map((s) => (
               <tr key={s.uye.id} className={s.odenecek > 0 ? '' : 'bos'}>
                 <td className="koop-yazdirma">{s.odenecek > 0 && <input type="checkbox" aria-label={`${s.uye.ad} ödenecekler listesinde`} checked={!haric.has(s.uye.id)}

@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.45 • 16 Aralık 2026
+Sürüm 4.46 • 16 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.45'te değişenler (özet)
+## Sürüm 3 – 4.46'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -343,6 +343,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.44:** Dış test raporundan kalan küçük düzeltmeler: sitede "Önce örnekle dene" (uygulamada /ornek adresi), 404 düğmeleri; hayvan sayfasında tek Düzenle, kalıcı silme Sürüden çıkar penceresinin altında; Diğer'den açılan sayfalarda menüde Diğer seçili; yüklenirken iskelet; profilde telefon; örnek modunda yenileme notu (Bölüm 39).
 
 - **Sürüm 4.45:** Belge tutarlılık kontrolünden geçirildi: başa **Konu haritası** (16 konu; ana ve ilgili bölümler, önemli sürümler) ve her ana bölümün altına "İlgili bölümler" satırı eklendi. Düzeltilen çelişkiler: e-Devlet ifadesi (giriş yapılmaz, şifre istenmez; yalnız herkese açık küpe sorgusu), varsayılan tema (Yeşil Vadi), tema sayısı (9 seçenek), yapılmış ama "henüz yapılmadı" yazan 15 madde (internetsiz açılış, site/app adresi, yem teslimi, aşı hatırlatması, UKON grafiği, örnek modu, alan adı, e-Devlet toplu aktarım vb.). Tanıtım sitesinde beta döneminde hâlâ "60 gün ücretsiz deneyin" yazan sayfa sonu çağrısı ve ana sayfa açıklaması beta metnine çevrildi.
+
+- **Sürüm 4.46:** Sütte yalnız litre (sahibin kararı): çiftlikte, teslimatta, kooperatif panelinde, fiyatta (₺/L), karnede, kalite priminde, BSKS icmalinde ve raporlarda süt litre; Süt yoğunluğu (kg/L) ayarı kalktı. 61. veritabanı dosyası (Bölüm 9).
 
 **Sürüm 2'de gelenler:**
 
@@ -1386,6 +1388,8 @@ Hayvan başına süt ölçümü zorunlu değildir. Ana sistem kazan/tank bazlı 
 
 - Ortalama günlük üretim, en yüksek ve en düşük gün.
 
+> **Sürüm 4.46 – uygulamada yapılan (canlı sitede çalışıyor):** **Sütte yalnız litre** (16 Aralık 2026; işletme sahibi: "sütte sadece litre üzerinden hesap yapalım, kooperatifte karışıklık olur"; tank terazisi de litre gösteriyor). Süt her yerde **litre (L)** ile girilir ve gösterilir: Süt sayfası ve tank ("≈ … kg" satırı kalktı), **Tanktaki sütü teslim et** (teslim edilen L, kabul edilen L, süt fiyatı ₺/L), teslimat listesi, karne ve gelir-gider açıklamaları, fiyat listesinde Süt **₺/L**, Raporlar ve Excel (Teslim (L), Kabul (L)), panelde parite ("1 torba süt yemi = … litre süt"), Yem sayfasında **1 litre sütün yem maliyeti**, rasyonda hedef süt L/gün. **Kooperatif paneli:** süt alımı, sabah/akşam sağım, aylık hesap (Süt fiyatı ₺/L, Toplam (L), Ort. (L/gün)), ödeme listesi, üye ekstresi, kalite primi (₺/L), BSKS icmali (Teslim edilen süt (L), L/inek/gün), rotalar ve haritalar, kayıt geçmişi, Excel ile açılış şablonu ("Bu ayın sütü (L)") ve çalışan kartları litre yazar. Ayarlar'daki **Süt yoğunluğu (kg/L)** alanı kaldırıldı; katsayı her işletmede 1'dir. Veritabanında sütun adları (teslim_kg, kabul_kg, kooperatif_sut.kg) geriye uyum için aynı kaldı, içindeki sayı litredir; yem, besi tartımı ve hayvan ağırlığı kg olarak kalır. **61. veritabanı dosyası** 20270129000001_sut_litre.sql: farm_settings.kg_l ve kayıtlı teslimatların kg_l'si 1 yapılır, yeni işletmelerde varsayılan 1; kayıtlı miktar ve fiyatlara dokunulmaz (girilmiş sayılar litre kabul edilir). Önyüz dosya çalıştırılmadan da litre gösterir. Tanıtım sitesinde "litre–kg dönüşümü" ve "Süt ₺/kg" ifadeleri litreye çevrildi. Testler: tsc, vitest 410, e2e tamamı.
+
 # 10. KOOPERATİF KARNESİ
 
 **İlgili bölümler:** 11, 23.6, 23.7, 35, 43 (bkz. Konu haritası).
@@ -2419,6 +2423,8 @@ Bölüm 9.5'teki süt fiyat dönemleri genelleştirilir. Her ürün için ayrı,
 
 - **Litre – kilogram:** Üretim ve tank litre, kooperatif teslimatı ve süt fiyatı kilogram üzerinden tutulur. Dönüşüm katsayısı Ayarlar'da tanımlanır (varsayılan 1 L = 1,03 kg) ve teslimat kaydına o anki değeriyle yazılır.
 
+**Güncelleme (Sürüm 4.46, sahibin kararı):** sütte kilogram kalktı; üretim, tank, teslimat, kooperatif ölçümü, süt fiyatı (₺/L), karne, kalite primi (₺/L), BSKS icmali ve raporlar yalnız **litre** kullanır. Katsayı her işletmede 1'dir ve Ayarlar'daki "Süt yoğunluğu" alanı kaldırıldı (Bölüm 9 sonundaki 4.46 kutusu).
+
 - **Fiyat gir formu (alttan açılan panel):** Ürün çipleri; şu anki fiyat ve geçerlilik başlangıcı; yeni fiyat alanı −/+ düğmeleriyle (süt 0,25 ₺, yem 5 ₺ adım); canlı değişim ("▲ %2,2 değişim (₺15,00)"); geçerlilik tarihi segmenti: Bugün \| Ayın 1'i \| Gelecek ayın 1'i (gerekirse takvim). Kayıttan sonra "Kaydedildi • Geri al" bildirimi.
 
 - **Fiyat listesi ekranı:** Üstte 4 ürün sekmesi (çip). Geçerli fiyat büyük rakamla, birim, ₺/kg karşılığı, 1 yıllık değişim rozeti. Son 13 ayın basamaklı (step) fiyat grafiği. Altında fiyat geçmişi: tarih, fiyat, önceki kayda göre değişim, kaynak; "Geçerli" ve gelecek tarihliler için "Planlı" rozeti. Altta sabit "Yeni fiyat gir" butonu. Diğer menüsünde "Fiyat listesi" satırı ve finans ekranında kısa yol bulunur.
@@ -2452,6 +2458,8 @@ Bölüm 9.5'teki süt fiyat dönemleri genelleştirilir. Her ürün için ayrı,
 - **Süt ekle:** Günlük süt giriş formu (Bölüm 9.1) ekranda kapalı durur; butona basınca açılır, kaydedince veya kapatınca kapanır. Formda "Tanka eklenecek (satışa ayrılan)" miktar, güncel süt fiyatı ve tahmini değer ile "Fiyatı değiştir" kısa yolu bulunur. Kayıttan sonra tank bakiyesi satışa ayrılan süt kadar artar; aynı günün kaydı düzenlenirse yalnızca fark kadar değişir.
 
 - **Tanktaki sütü teslim et (alttan açılan panel):** tanktaki L ve kg; teslim edilen kg (varsayılan tank × katsayı, −/+ 10 kg); kooperatifin kabul ettiği kg (fişteki miktar; boşsa teslim edilen); süt fiyatı ₺/kg (geçerli fiyat, teslimata sabitlenir); canlı tutar = kabul kg × fiyat. Aktif süt bekleme süresi olan hayvan varsa "Bu hayvanların sütü ayrı tutuldu" onayı zorunludur (Bölüm 9.3).
+
+**Güncelleme (Sürüm 4.46, sahibin kararı):** bu panelde tanktaki litre, teslim edilen L, kabul edilen L ve ₺/L fiyat girilir; tutar = kabul edilen litre × fiyat.
 
 - **Doğrulama:** teslim edilen \> tanktaki süt → engel ve açıklama; kabul \> teslim → engel; fiyat ≤ 0 → engel. Hata mesajı alanın altında, sade Türkçe.
 
@@ -3555,7 +3563,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.45 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.46 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3709,6 +3717,8 @@ Bu bölüm, 16 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 - **59.** 20270127000001_adimi_degistir.sql – kişinin kendi adını değiştirmesi: adimi_degistir(p_ad) (security definer; yalnız kendi farm_members.ad_soyad satırları, rol ve yetki değişmez; 2–120 karakter) (Sürüm 4.40, Bölüm 39.2). 58. dosyadan sonra. Tekrar çalıştırılabilir. **Canlı veritabanında 15 Aralık 2026'da çalıştırıldı ve denetlendi** (işlev var, yalnız oturum açmış kullanıcı çağırabilir).
 
 - **60.** 20270128000001_beta_donemi.sql – beta dönemi (Sürüm 4.42, Bölüm 2.3): platform_ayarlari'na 'beta' anahtarı (ilk çalıştırmada açık), beta_acik(), abonelik_etkin'de 'beta' durumu (deneme paketindekiler ücretsiz ve yazabilir), abonelik_bilgisi ve destek_bilgisi'ne beta bilgisi, platform_beta_ayarla(acik) (yalnız platform yöneticisi; kapatınca deneme paketindekilere 60 gün). 59. dosyadan sonra. Tekrar çalıştırılabilir; tekrar çalıştırmak yöneticinin aç/kapat seçimini değiştirmez. **16 Aralık 2026'da canlı veritabanında çalıştırıldı ve denetlendi (beta açık; aç/kapat işlevini yalnız oturum açmış kullanıcı çağırabilir, yönetici denetimi işlevin içinde).**
+
+- **61.** 20270129000001_sut_litre.sql – sütte yalnız litre (Sürüm 4.46, Bölüm 9): farm_settings.kg_l varsayılanı ve bütün değerler 1, kayıtlı teslimatların kg_l'si 1; sütun açıklamaları (miktar sütunları litredir). Tekrar çalıştırılabilir.
 
 1–7 canlı veritabanında çalıştırıldı; 8. ve 9. dosyalar da çalıştırıldı (4 Aralık 2026); 10. ve 11. dosyalar da çalıştırıldı; 12. dosya (Sürüm 3.18) da çalıştırıldı; 13., 14. ve 15. dosyalar (panel düzeni, aşı, sağım sırası) da çalıştırıldı (5 Aralık 2026); 16. dosya 20261217000001_soy.sql (Sürüm 3.28) de çalıştırıldı (5 Aralık 2026); 17. dosya 20261218000001_dogum.sql (Sürüm 3.30) de çalıştırıldı (5 Aralık 2026); 18. dosya 20261219000001_gelir_gider.sql (Sürüm 3.32) de çalıştırıldı (5 Aralık 2026); 19. dosya 20261220000001_kisisel_gorunum.sql (Sürüm 3.38) de çalıştırıldı (5 Aralık 2026); 20. dosya 20261221000001_yem_turleri.sql (Sürüm 3.39, isteğe bağlı) de çalıştırıldı (5 Aralık 2026); 21. ve 22. dosyalar (20261222000001_inek_laktasyon.sql, 20261223000001_ornek_temizle.sql) da çalıştırıldı (7 Aralık 2026); 23. dosya 20261224000001_tartim.sql (Sürüm 3.57) de çalıştırıldı (7 Aralık 2026); 24. dosya 20261225000001_besi_ayar.sql (Sürüm 3.58) de çalıştırıldı (7 Aralık 2026); 25.–28. dosyalar (20261226000001_abonelik.sql, 20261227000001_profil_foto.sql, 20261228000001_kullanici_sil.sql, 20261229000001_yonetim.sql) tek birleşik dosya olarak çalıştırıldı ve platform_kurucu_ayarla ile işletme sahibi platform yöneticisi, işletmesi kurucu işletme yapıldı (8 Aralık 2026); 29. dosya 20261230000001_yem_besin.sql (Sürüm 3.68) de çalıştırıldı (9 Aralık 2026); 30. dosya 20261231000001_kooperatif.sql (Sürüm 3.75) de çalıştırıldı (11 Aralık 2026); 31. dosya 20261231000002_kooperatif_2.sql ve 32. dosya 20261231000003_kooperatif_3.sql (Sürüm 3.77, 3.79) de çalıştırıldı (12 Aralık 2026; dokuz fonksiyonun ve iki tablonun canlıda bulunduğu, giriş yapmamış kişiyi reddettiği denetlendi) (13 çalıştırılmadan düzen yalnız cihazda saklanır; 14 çalıştırılmadan aşı kaydı açılmaz; 15 çalıştırılmadan sağım sırası küpe numarasına göre kalır; 16 çalıştırılmadan baba yalnız işletme dışı ad veya tohumlama kaydından gelir; 17 çalıştırılmadan "Henüz doğmadı" ertelemesi kaydedilmez; 18 çalıştırılmadan elle gelir-gider, alış fiyatı ve satış tutarı kaydedilmez, ama süt, yem, kesinti, tohumlama ve tedavi masrafı gelir-giderde görünür; 19 çalıştırılmadan tema ve görünüm seçimleri yalnız o cihazda, kullanıcıya özel saklanır; 20 çalıştırılmadan eski kaba yemler "Diğer kaba yem" görünür) (önyüz bunlar çalışmadan da diğer işleri bozmadan çalışır; ilgili ekran "SQL eki çalıştırılmamış" der). Test dosyası supabase/tests/rls_testleri.sql: 45 test (yetki, iptal, kapalı ay, yem carisi, tüketim, kullanıcı adı, finans, kayıt, personel, çevrimiçi, görevler, işlem geçmişi, gelişmiş ayarlar ve görev fotoğrafı, hayvan bazlı süt, panel düzeni, aşı, sağım sırası, soy denetimi, doğum ertelemesi ve ikiz/ölü yavru, gelir-gider yetkileri, kişisel görünüm, örnek veri temizleme, tartım, abonelik ve deneme, paket sınırları ve salt okunur, platform yöneticisi, profil fotoğrafı, kullanıcıyı işletmeden çıkarma, yönetim paneli ve duyurular). Tarayıcı testleri tests/e2e klasöründedir: yem (26), finans (7), hava/fotoğraf/kurulum (6), kayıt, onay kutusu, yasal sayfalar ve sihirbazda adım atlama (4), personel/kullanıcılar (4), görevler (5), otomatik hatırlatmalar (4), ertesi gün yaş ilerlemesi ve işlem geçmişi (4), gelişmiş ayarlar, görev fotoğrafı ve üreme süreleri (6), UKON ve konuma göre bölge (4), geniş panel teması (5), hayvan bazlı süt girişi (8), panel düzeni ve süt/yem grafik geçişi (9), aşı ve ilaç (9), üreme ve doğum, hayvan detayında gebelik çubuğu, görünüm seçimi ve listeden boğa seçimi (12), hayvan analizi grafikleri (7), başlangıç rehberi, "Bana göster" işaretçisi ve yardım (11), bilgi bankası (11), çiftçi kullanım denemesi (7), sağım sırası/ölçüm-tank farkı/laktasyon (6), raporlar, fiyat grafiği, gelir-gider, kârlılık ve Excel çıktısı (13), soy ağacı ve tüm işletme görünümü (9), doğum ekranı (7), gelir-gider (6), örnek verileri temizleme (5), boş işletme (17), e-Devlet'ten doldur (6), küpeyi fotoğrafla oku (5), e-Devlet otomatik sorgu (4), besi ve tartım, aç/kapa ayarı (10), besi veritabanı yazımı ve ayar eki – sahte Supabase (5), abonelik şeritleri, Abonelik sayfası ve platform yönetimi – sahte Supabase (10), profil fotoğrafı – deneme modu ve sahte Supabase (4), kullanıcıyı işletmeden çıkarma – deneme modu ve sahte Supabase (4), tanıtım sitesi (11), yönetim girişi, özet, duyurular ve duyuru şeridi – deneme modu ve sahte Supabase (8), kooperatif paneli ve Yönetim \> Kooperatifler (davet mesajı dahil) – deneme modu ve sahte Supabase (15), çiftçinin kooperatife bağlanması, karneye aktarma ve bağlı süt modu – deneme modu ve sahte Supabase (11), hayvan listesi sıralaması (4), kooperatif kayıt geçmişi, gerekçe ve itiraz – deneme modu ve sahte Supabase (18), küpe no alanı (TR + il kodu + küpedeki numara) ve tam ekran fotoğraf (7), hayvanı kalıcı silme (4), kooperatif yem fiyatları ve canlı ekran – deneme modu ve sahte Supabase (8), kooperatif çalışanları ve üye ataması – deneme modu ve sahte Supabase (13), kooperatif depo, yem satışı, cari ve tank doluluğu – deneme modu ve sahte Supabase (12), kooperatif fiyat kilidi ve torba ağırlığı – deneme modu ve sahte Supabase (10), kooperatif mesai saatleri, konum, toplama noktası ve uzak kayıt – deneme modu ve sahte Supabase (15), süt toplama rotaları ve toplayıcının rota ekranı – deneme modu ve sahte Supabase (13), yem teslimi ve teslim fotoğrafı – yönetici, toplayıcı ve çiftçi; deneme modu ve sahte Supabase (19); suttoplama.js – süt toplama düzeni ve sabah/akşam kaydı (10). Birim testleri (vitest): 314. Kooperatif Excel açılışı: koopacilis.js (9).
 
@@ -4037,9 +4047,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.45 KAPSAM KORUMA KURALI
+# SÜRÜM 4.46 KAPSAM KORUMA KURALI
 
-Sürüm 4.45, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.45 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.46, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.46 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

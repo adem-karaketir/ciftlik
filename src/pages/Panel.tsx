@@ -168,7 +168,7 @@ export function Panel() {
           const f = (k: keyof typeof veri.fiyatlar) => fiyatOzet(veri.fiyatlar[k], T)?.fiyat;
           const sut = f('sut'), yem = f('sutyem'), dana = f('dana');
           const ykg = torbaKgTarihte(veri.fiyatlar.sutyem, T, 50);
-          const parca = [yem && sut ? <>1 torba{ykg !== 50 ? ` (${nf(ykg!)} kg)` : ''} süt yemi = <b className="num">{nf(yem / sut, 1)} kg</b> süt</> : null, dana && sut ? <>1 kg dana karkas = <b className="num">{nf(dana / sut, 1)} kg</b> süt</> : null].filter(Boolean);
+          const parca = [yem && sut ? <>1 torba{ykg !== 50 ? ` (${nf(ykg!)} kg)` : ''} süt yemi = <b className="num">{nf(yem / sut, 1)} litre</b> süt</> : null, dana && sut ? <>1 kg dana karkas = <b className="num">{nf(dana / sut, 1)} litre</b> süt</> : null].filter(Boolean);
           if (!sut) return <button className="btn block" onClick={() => nav('/fiyat')}><Scale aria-hidden />Süt fiyatını girin (fiyat listesi)</button>;
           return parca.length ? <div className="parite"><Scale aria-hidden /><span>{parca.map((x, n) => <Fragment key={n}>{n > 0 && ' • '}{x}</Fragment>)}</span></div> : null;
         })()}
@@ -244,7 +244,7 @@ export function Panel() {
     // Sürüm 4.02 (simülasyon): yeni işletmede hep sıfır olan karne ve hayvan kartları gösterilmez (ilk ekran kalabalıklaşmasın)
     karne: finansGorur && [gecen.dev + gecen.acilis, gecen.sut, gecen.yem, gecen.kesinti, gecen.para, gecen.son].some((v) => Math.abs(v) >= 0.005) ? (<Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi (geçen ay)`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>
         {satir('Önceki aydan devreden', gecen.dev + gecen.acilis)}
-        {satir('Teslim edilen süt', gecen.sut, nf(gecen.sutKg) + ' kg')}
+        {satir('Teslim edilen süt', gecen.sut, nf(gecen.sutKg) + ' L')}
         {satir('Alınan yem', gecen.yem, nf(gecen.yemTorba) + ' torba')}
         {satir('Kesintiler', gecen.kesinti)}
         {satir('Ayın net sonucu', gecen.ayNet, 'süt − yem − kesinti')}

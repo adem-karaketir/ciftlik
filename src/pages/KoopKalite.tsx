@@ -88,7 +88,7 @@ function KaliteIcerik() {
   };
 
   const excel = () => {
-    xlsxIndir(`sut-kalitesi-${ay}`, 'Süt kalitesi', ['Üye no', 'Ad soyad', 'Tahlil', 'Yağ (%)', 'Protein (%)', 'Somatik hücre (bin/ml)', 'Bakteri (bin/ml)', 'Süt (kg)', 'Prim (₺/kg)', 'Prim tutarı (₺)'],
+    xlsxIndir(`sut-kalitesi-${ay}`, 'Süt kalitesi', ['Üye no', 'Ad soyad', 'Tahlil', 'Yağ (%)', 'Protein (%)', 'Somatik hücre (bin/ml)', 'Bakteri (bin/ml)', 'Süt (L)', 'Prim (₺/L)', 'Prim tutarı (₺)'],
       satirlar.map((x) => [x.u.no, x.u.ad, x.o.adet, x.o.yag ?? null, x.o.protein ?? null, x.o.shs != null ? Math.round(x.o.shs) : null, x.o.bakteri != null ? Math.round(x.o.bakteri) : null, x.kg, x.p?.toplam ?? null, x.tutar]));
   };
 
@@ -118,7 +118,7 @@ function KaliteIcerik() {
         </div>}
         <Card className="koop-cizelge">
           <table className="sut-gecmis koop-tablo koop-kalite">
-            <thead><tr><th>No</th><th>Üye</th><th>Yağ %</th><th>Protein %</th><th>SHS</th><th>Bakteri</th>{kural && <><th className="gizle-dar">₺/kg</th><th>Prim</th></>}</tr></thead>
+            <thead><tr><th>No</th><th>Üye</th><th>Yağ %</th><th>Protein %</th><th>SHS</th><th>Bakteri</th>{kural && <><th className="gizle-dar">₺/L</th><th>Prim</th></>}</tr></thead>
             <tbody>{satirlar.map((x) => (
               <tr key={x.u.id}>
                 <td className="num">{x.u.no}</td><td><b>{x.u.ad}</b>{x.o.adet > 1 && <small className="muted"> {x.o.adet} tahlil ort.</small>}</td>
@@ -130,7 +130,7 @@ function KaliteIcerik() {
               </tr>))}</tbody>
           </table>
         </Card>
-        <p className="muted koop-ipucu">Somatik hücre ve bakteri bin/ml. Yeşil: prim alan, kırmızı: kesinti sınırının üstü. Prim = ₺/kg × üyenin o ayki sütü. {kural ? `Yağ ${nf(kural.yagRef, 2)}%, protein ${nf(kural.proteinRef, 2)}% referans.` : ''}</p>
+        <p className="muted koop-ipucu">Somatik hücre ve bakteri bin/ml. Yeşil: prim alan, kırmızı: kesinti sınırının üstü. Prim = ₺/L × üyenin o ayki sütü. {kural ? `Yağ ${nf(kural.yagRef, 2)}%, protein ${nf(kural.proteinRef, 2)}% referans.` : ''}</p>
         {kural && (paraEki === false ? <Note ton="warn" icon={CircleAlert}>Primi cariye işlemek için cari hesaplar açık olmalı.</Note>
           : <button className="btn primary block" disabled={!islenecek.length || isleniyor} onClick={cariyeIsle}><Check aria-hidden />
             {isleniyor ? 'İşleniyor…' : islenecek.length ? `Primleri cariye işle (${islenecek.length} üye)` : 'Bu ayın primleri cariye işlendi'}</button>)}
@@ -228,10 +228,10 @@ function KuralFormu({ kural, kapat }: { kural: KaliteKural | null; kapat: (k?: K
     <BottomSheet open title="Kalite prim kuralları" onClose={() => kapat()}>
       <div className="stack">
         <p className="muted" style={{ margin: 0 }}>Kooperatifinizin süt alım sözleşmesindeki rakamları yazın. {kural ? '' : 'Kutulardaki değerler yalnız örnektir.'} Tutarlar süt kilosu başına ₺'dir; prim artı, kesinti eksi olarak hesaplanır.</p>
-        <fieldset className="kq-kural"><legend>Yağ</legend>{A('yagRef', 'Referans', '%')}{A('yagTL', 'Her 0,1 puan için', '₺/kg')}</fieldset>
-        <fieldset className="kq-kural"><legend>Protein</legend>{A('proteinRef', 'Referans', '%')}{A('proteinTL', 'Her 0,1 puan için', '₺/kg')}</fieldset>
-        <fieldset className="kq-kural"><legend>Somatik hücre (bin/ml)</legend>{A('shsIyi', 'Bu ve altı prim', 'bin/ml')}{A('shsIyiTL', 'Prim', '₺/kg')}{A('shsSinir', 'Bunun üstü kesinti', 'bin/ml')}{A('shsKotuTL', 'Kesinti', '₺/kg')}</fieldset>
-        <fieldset className="kq-kural"><legend>Bakteri (bin/ml)</legend>{A('bIyi', 'Bu ve altı prim', 'bin/ml')}{A('bIyiTL', 'Prim', '₺/kg')}{A('bSinir', 'Bunun üstü kesinti', 'bin/ml')}{A('bKotuTL', 'Kesinti', '₺/kg')}</fieldset>
+        <fieldset className="kq-kural"><legend>Yağ</legend>{A('yagRef', 'Referans', '%')}{A('yagTL', 'Her 0,1 puan için', '₺/L')}</fieldset>
+        <fieldset className="kq-kural"><legend>Protein</legend>{A('proteinRef', 'Referans', '%')}{A('proteinTL', 'Her 0,1 puan için', '₺/L')}</fieldset>
+        <fieldset className="kq-kural"><legend>Somatik hücre (bin/ml)</legend>{A('shsIyi', 'Bu ve altı prim', 'bin/ml')}{A('shsIyiTL', 'Prim', '₺/L')}{A('shsSinir', 'Bunun üstü kesinti', 'bin/ml')}{A('shsKotuTL', 'Kesinti', '₺/L')}</fieldset>
+        <fieldset className="kq-kural"><legend>Bakteri (bin/ml)</legend>{A('bIyi', 'Bu ve altı prim', 'bin/ml')}{A('bIyiTL', 'Prim', '₺/L')}{A('bSinir', 'Bunun üstü kesinti', 'bin/ml')}{A('bKotuTL', 'Kesinti', '₺/L')}</fieldset>
         <p className="muted" style={{ margin: 0, fontSize: '.85em' }}>Örnek: yağ referansı 3,6 ve her 0,1 puan için 0,10 ₺ ise yağı 3,9 olan süt kilo başına +0,30 ₺, 3,3 olan −0,30 ₺ alır. İki sınır arasında kalan somatik hücre ve bakteri için prim de kesinti de yoktur.</p>
         <button className="btn primary block" disabled={bekle} onClick={kaydet}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>

@@ -11,7 +11,7 @@ export interface Ozellik { id: string; ikon: LucideIcon; baslik: string; kisa: s
 export const OZELLIKLER: Ozellik[] = [
   { id: 'sut', ikon: Milk, baslik: 'Süt ve tank takibi', ekran: 'sut',
     kisa: 'Günlük sütü saniyeler içinde girin; tanktaki süt, teslimat ve süt parası kendiliğinden hesaplansın.',
-    maddeler: ['Sabah-akşam toplu ya da hayvan hayvan süt girişi', 'Tank, kapasite ve teslimat kaydı; litre–kg dönüşümü', 'Süt fiyat dönemleriyle teslim edilen süt tutarı', 'İlaç bekleme süresindeki hayvanlar için süt uyarısı', 'Günlük, haftalık, aylık ve yıllık süt grafikleri'] },
+    maddeler: ['Sabah-akşam toplu ya da hayvan hayvan süt girişi', 'Tank, kapasite ve teslimat kaydı; süt her yerde litre', 'Süt fiyat dönemleriyle teslim edilen süt tutarı', 'İlaç bekleme süresindeki hayvanlar için süt uyarısı', 'Günlük, haftalık, aylık ve yıllık süt grafikleri'] },
   { id: 'kooperatif', ikon: Handshake, baslik: 'Kooperatif karnesi', ekran: 'finans',
     kisa: 'Verdiğiniz süt, aldığınız yem, kesintiler ve ödemeler; ay ay devreden bakiyeyle kooperatif hesabınız.',
     maddeler: ['Aylık karne: süt alacağı, yem borcu, kesinti, ödeme ve tahsilat', 'Devreden bakiye zinciri ve açılış bakiyesi', 'Kooperatifin ekstresiyle karşılaştırma', 'Aylık süt–yem kâr/zarar', 'Kooperatifiniz de Agrovia kullanıyorsa: davet koduyla bağlanır, kooperatifin ölçtüğü süt (sabah ve akşam ayrı) karnenize kendiliğinden yazılır; yanlış görürseniz itiraz edersiniz', 'Kooperatiften gelen yem ve bırakıldığı yerin fotoğrafı'] },
@@ -38,7 +38,7 @@ export const OZELLIKLER: Ozellik[] = [
     maddeler: ['Hazır raporlar ve grafikler', 'Excel (.xlsx) çıktısı', 'Kayıtlarınız size aittir; her zaman dışa aktarılır'] },
   { id: 'fiyat', ikon: Tag, baslik: 'Fiyat listeleri ve et fiyatı',
     kisa: 'Süt ve yem fiyatlarınızı tarihleriyle tutun; bölgenizin dana karkas fiyatı haftalık grafikte.',
-    maddeler: ['Süt ₺/kg ve yem ₺/torba fiyat listeleri', 'UKON dana karkas fiyatı ve haftalık grafik'] },
+    maddeler: ['Süt ₺/litre ve yem ₺/torba fiyat listeleri', 'UKON dana karkas fiyatı ve haftalık grafik'] },
   { id: 'hava', ikon: CloudSun, baslik: 'Hava durumu ve öneriler',
     kisa: 'Çiftliğinizin konumuna göre 7 günlük hava ve hayvancılığa yönelik kısa uyarılar.',
     maddeler: ['Yağış, don, sıcak stres uyarıları', 'Ana panelde hava kartı'] },

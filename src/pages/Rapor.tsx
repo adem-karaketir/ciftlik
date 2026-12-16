@@ -94,13 +94,13 @@ function SutRaporu({ A, ad }: { A: Aralik; ad: string }) {
     <Card title="Süt üretimi, kullanım ve teslimat" icon={Milk} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Toplam üretim', `${L1(r.toplam.toplam)} L`], ['Günlük ortalama', r.toplam.gunlukOrt == null ? '—' : `${L1(r.toplam.gunlukOrt)} L`], ['Kayıtlı gün', String(r.toplam.gun)],
         ['Tanka / satışa', `${L1(r.toplam.satilan)} L`], ['Buzağıya', `${L1(r.toplam.buzagi)} L`], ['İlaçlı + dökülen', `${L1(r.toplam.ilacli + r.toplam.dokulen)} L`],
-        ['Teslim (kabul)', `${nf(r.toplam.kabulKg)} kg`], ...(veri.isletme.rol !== 'personel' ? [['Teslimat tutarı', tl(r.toplam.tutar, 0)] as [string, string]] : [])]} />
+        ['Teslim (kabul)', `${nf(r.toplam.kabulKg)} L`], ...(veri.isletme.rol !== 'personel' ? [['Teslimat tutarı', tl(r.toplam.tutar, 0)] as [string, string]] : [])]} />
       {r.satirlar.some((s) => s.gun) && <XYChart etiket="Seçilen aralıkta süt üretimi" xEtiketleri={r.satirlar.map((s) => et(s.bas))} yBicim={(v) => nf(v) + ' L'} yukseklik={200} lejant
         seriler={[{ ad: 'Tanka / satışa', renk: '--s-sold', tip: 'sutun', veri: r.satirlar.map((s) => (s.gun ? s.satilan : null)) }, { ad: 'Buzağıya', renk: '--s-calf', tip: 'sutun', veri: r.satirlar.map((s) => (s.gun ? s.buzagi : null)) },
           { ad: 'Diğer (ev, dökülen, ilaçlı)', renk: '--s-other', tip: 'sutun', veri: r.satirlar.map((s) => (s.gun ? Math.max(0, Math.round((s.toplam - s.satilan - s.buzagi) * 10) / 10) : null)) }]} yigilmis
         ipucu={(i) => { const s = r.satirlar[i]; return <><b>{et(s.bas)}</b><br />{s.gun ? `Üretim ${L1(s.toplam)} L • satış ${L1(s.satilan)} L` : 'Kayıt yok'}</>; }} />}
       <div className="rp-tablo"><table className="sut-gecmis num">
-        <thead><tr><th>{r.ayBazli ? 'Ay' : 'Tarih'}</th><th>Üretim</th><th>Satış</th><th>Buzağı</th><th>Teslim kg</th></tr></thead>
+        <thead><tr><th>{r.ayBazli ? 'Ay' : 'Tarih'}</th><th>Üretim</th><th>Satış</th><th>Buzağı</th><th>Teslim L</th></tr></thead>
         <tbody>{[...r.satirlar].reverse().map((s) => <tr key={s.anahtar}><td>{et(s.bas)}</td><td className={s.gun ? '' : 'eksik'}>{s.gun ? L1(s.toplam) : 'kayıt yok'}</td><td>{s.gun ? L1(s.satilan) : '—'}</td><td>{s.gun ? L1(s.buzagi) : '—'}</td><td>{s.kabulKg ? nf(s.kabulKg) : '—'}</td></tr>)}</tbody>
       </table></div>
       <small className="muted">Kaydı olmayan günler sıfır sayılmaz; "kayıt yok" yazılır ve ortalamaya katılmaz.</small>

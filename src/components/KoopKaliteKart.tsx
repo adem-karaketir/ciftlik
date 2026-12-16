@@ -1,6 +1,6 @@
 /**
  * Sürüm 4.17: Süt sayfasında kooperatifin girdiği süt tahlilleri (çiftçi yalnız okur).
- * Son tahlil, ayın ortalaması ve kooperatifin kurallarına göre kalite primi/kesintisi (₺/kg; personel görmez).
+ * Son tahlil, ayın ortalaması ve kooperatifin kurallarına göre kalite primi/kesintisi (₺/L; personel görmez).
  */
 import { useEffect, useState } from 'react';
 import { FlaskConical } from 'lucide-react';
@@ -44,7 +44,7 @@ export function KoopKaliteKart() {
     <Card title="Süt kalitesi (kooperatif tahlili)" icon={FlaskConical}>
       <p className="muted" style={{ margin: '0 0 8px' }}>Son tahlil: <b>{fmtD(new Date(son.tarih + 'T00:00'))}</b>. Somatik hücre (SHS) ve bakteri bin/ml.</p>
       {S.length ? <table className="sut-gecmis koop-kalite">
-        <thead><tr><th>Ay</th><th>Yağ %</th><th>Protein %</th><th>SHS</th><th>Bakteri</th>{k.kural && veri.isletme.rol !== 'personel' && <th>Prim ₺/kg</th>}</tr></thead>
+        <thead><tr><th>Ay</th><th>Yağ %</th><th>Protein %</th><th>SHS</th><th>Bakteri</th>{k.kural && veri.isletme.rol !== 'personel' && <th>Prim ₺/L</th>}</tr></thead>
         <tbody>{S}</tbody></table> : <p className="muted" style={{ margin: 0 }}>Bu ay ve geçen ay tahlil yok.</p>}
       <p className="muted" style={{ margin: '8px 0 0', fontSize: '.85em' }}>Yeşil iyi, kırmızı kesinti sınırının üstü. Somatik hücre yüksekse meme sağlığına (mastitis), bakteri yüksekse sağım ve tank temizliğine bakın.</p>
     </Card>

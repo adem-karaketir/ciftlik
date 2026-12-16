@@ -106,7 +106,7 @@ export function islemMetni(r: DenetimSatiri, c: IslemBaglam): IslemMetni {
     case 'milk_deliveries':
       if (sil) return { tur: 'sut', baslik: `Süt teslimi silindi: ${tarihMetni(v.tarih)}`, geriAlma: true };
       return { tur: 'sut', baslik: `Süt teslim edildi${ekle ? '' : ' (düzeltme)'}: ${tarihMetni(v.tarih)}`,
-        detay: `${sayi(n(v.kabul_kg || v.teslim_kg))} kg${v.tutar ? ' • ' + tl(n(v.tutar)) : ''}${v.alici ? ' • ' + s(v.alici) : ''}` };
+        detay: `${sayi(n(v.kabul_kg || v.teslim_kg))} L${v.tutar ? ' • ' + tl(n(v.tutar)) : ''}${v.alici ? ' • ' + s(v.alici) : ''}` };
     case 'price_entries':
       return { tur: 'fiyat', baslik: `Fiyat ${sil ? 'silindi' : ekle ? 'girildi' : 'düzeltildi'}: ${URUN[s(v.urun)] ?? s(v.urun)}`,
         detay: `${tl(n(v.fiyat))}${v.urun === 'sut' || v.urun === 'dana_bicak' ? '/kg' : '/torba'} • ${tarihMetni(v.gecerlilik)} itibarıyla`, geriAlma: sil };

@@ -147,13 +147,13 @@ await t('Sahte sunucu: toplayıcıya aydınlatma ve onay penceresi açılır; on
   const g=s.kayit.ekle[0];if(!g||g.p_koop!=='k1'||g.p_kaynak!=='ara'||Math.abs(g.p_lat-37.5126)>1e-6||Math.abs(g.p_lng-34.0466)>1e-6||g.p_dogruluk!==12)throw new Error(JSON.stringify(g));
   if(S)await p.screenshot({path:S+'/konum-toplayici.png'})});
 await t('Sahte sunucu: süt kaydı anında konum "süt kaydı" olarak üyesiyle gönderilir',async()=>{const p=s.p;await sek(s).getByRole('link',{name:'Süt alımı'}).click();
-  await p.getByLabel('Mehmet Kaya süt (kg)').fill('40');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();
+  await p.getByLabel('Mehmet Kaya süt (L)').fill('40');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();
   await p.waitForTimeout(500);const g=s.kayit.ekle.find(x=>x.p_kaynak==='kayit');if(!g||g.p_uye!=='u2'||Math.abs(g.p_lat-37.5126)>1e-6)throw new Error(JSON.stringify(s.kayit.ekle))});
 await t('Sahte sunucu: toplayıcı onayını geri alır; şerit "Konum paylaşımı kapalı" olur ve konum gönderilmez',async()=>{const p=s.p;await p.locator('.konum-serit').click();
   const d=p.locator('.sheet.show');await d.getByRole('button',{name:'Onayı geri al'}).click();await p.getByText(/Onay geri alındı/).waitFor();
   if(JSON.stringify(s.kayit.onay[1])!==JSON.stringify({p_koop:'k1',p_onay:false}))throw new Error(JSON.stringify(s.kayit.onay));
   await p.locator('.konum-serit.bekle').getByText('Konum paylaşımı kapalı.').waitFor();const n=s.kayit.ekle.length;
-  await p.getByLabel('Ahmet Yılmaz süt (kg)').fill('30');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();await p.waitForTimeout(500);
+  await p.getByLabel('Ahmet Yılmaz süt (L)').fill('30');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();await p.waitForTimeout(500);
   if(s.kayit.ekle.length!==n)throw new Error('onaysız konum gönderildi')});
 await bitir(s);
 

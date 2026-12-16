@@ -63,7 +63,7 @@ export function Sut() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
 
-  const tankL = Math.max(0, veri.tank.litre), tankKg = tankL * veri.kgL;
+  const tankL = Math.max(0, veri.tank.litre);
   const yuzdeGercek = veri.tank.kapasite > 0 ? (tankL / veri.tank.kapasite) * 100 : 0;
   const doluluk = Math.min(100, yuzdeGercek), tasti = yuzdeGercek > 100.5;
   const bugun = veri.sut[isoD(T)];
@@ -95,8 +95,8 @@ export function Sut() {
         <div className="tank-row">
           <div>
             <div className="tank-buyuk num">{nf(tankL)} L</div>
-            <div className="muted num">≈ {nf(tankKg)} kg • kapasitenin %{nf(yuzdeGercek)}'i</div>
-            <div className="muted" style={{ marginTop: 6 }}>{sonTeslim ? <>Son teslimat: <b>{gunAd(sonTeslim.d).toLocaleLowerCase('tr-TR')}</b>, <span className="num">{nf(sonTeslim.teslimKg)} kg</span></> : 'Henüz teslimat kaydı yok'}</div>
+            <div className="muted num">Kapasitenin %{nf(yuzdeGercek)}'i</div>
+            <div className="muted" style={{ marginTop: 6 }}>{sonTeslim ? <>Son teslimat: <b>{gunAd(sonTeslim.d).toLocaleLowerCase('tr-TR')}</b>, <span className="num">{nf(sonTeslim.teslimKg)} L</span></> : 'Henüz teslimat kaydı yok'}</div>
           </div>
           <div className={'tank-vis' + (tasti ? ' tasti' : '')} aria-hidden><span style={{ height: doluluk + '%' }} /><b className="num">%{nf(yuzdeGercek)}</b></div>
         </div>
@@ -183,7 +183,7 @@ function TeslimatListesi({ setSilinecek }: { setSilinecek: (t: Teslimat) => void
             {veri.teslimatlar.slice(0, 12).map((t) => (
               <div key={t.id} className="grow statik">
                 <span className="g1"><b>{gunAd(t.d)}</b><small className="num">{fmtDs(t.d)}</small>{t.koop && <small className="koop-olcum" title="Kooperatifin girdiği süt kaydından kendiliğinden yazıldı">Kooperatif ölçümü</small>}</span>
-                <span className="g2 num"><b>{nf(t.teslimKg)} kg</b><small>kabul {nf(t.kabulKg)} kg{finans && t.bf > 0 ? ` • ₺${nf(t.bf, 2)}/kg` : ''}</small></span>
+                <span className="g2 num"><b>{nf(t.teslimKg)} L</b><small>kabul {nf(t.kabulKg)} L{finans && t.bf > 0 ? ` • ₺${nf(t.bf, 2)}/L` : ''}</small></span>
                 {finans ? (t.bf > 0 ? <span className="g3 num">{tl(t.tutar, 0)}</span> : <span className="g3 muted"><small>Fiyat bekleniyor</small></span>) : <span />}
                 {veri.isletme.rol === 'sahip' && !t.isDemo && !(t.koop && bagliSut)
                   ? <button className="icon-btn kucuk" aria-label={`${fmtD(t.d)} teslimatını iptal et`} onClick={() => setSilinecek(t)}><Trash2 aria-hidden /></button> : <span />}
@@ -445,7 +445,7 @@ function TeslimFormu({ kapat }: { kapat: () => void }) {
   const ku = useKoopUyelik(veri.isletme.id, veri.kaynak !== 'supabase');
   const bagliSut = ku.durum === 'tamam' && !!ku.uyelikler[0]?.bagliSut;
   const [tarih, setTarih] = useState(today());
-  const tankKg = Math.max(0, veri.tank.litre) * veri.kgL;
+  const tankKg = Math.max(0, veri.tank.litre);
   const [teslim, setTeslim] = useState(tankKg > 0 ? yaz(Math.round(tankKg)) : '');
   const [kabul, setKabul] = useState<string | null>(null); // null = teslimle aynı
   const fiyat0 = fiyatTarihte(veri.fiyatlar.sut, tarih);
@@ -462,18 +462,18 @@ function TeslimFormu({ kapat }: { kapat: () => void }) {
 
   const kaydet = async () => {
     const h: Record<string, string> = {};
-    if (Number.isNaN(tKg) || tKg <= 0) h.teslim = 'Teslim edilen kg miktarını girin.';
-    if (Number.isNaN(kKg) || kKg <= 0) h.kabul = 'Kooperatifin kabul ettiği kg miktarını girin.';
+    if (Number.isNaN(tKg) || tKg <= 0) h.teslim = 'Teslim edilen litreyi girin.';
+    if (Number.isNaN(kKg) || kKg <= 0) h.kabul = 'Kooperatifin kabul ettiği litreyi girin.';
     else if (!h.teslim && kKg > tKg) h.kabul = 'Kabul edilen miktar teslim edilenden fazla olamaz.';
-    if (Number.isNaN(bf) || bf <= 0) h.fiyat = 'Süt fiyatını (₺/kg) girin.';
-    else if (bf > 200) h.fiyat = 'Fiyat çok yüksek görünüyor; ₺/kg olarak girin.';
+    if (Number.isNaN(bf) || bf <= 0) h.fiyat = 'Süt fiyatını (₺/L) girin.';
+    else if (bf > 200) h.fiyat = 'Fiyat çok yüksek görünüyor; litre fiyatını (₺/L) girin.';
     setHatalar(h);
     if (Object.keys(h).length) return;
     setK(true);
     const hata = await y.teslimEt({ tarih, teslimKg: tKg, kabulKg: kKg, bf });
     setK(false);
     if (hata) { setHatalar({ genel: hata }); return; }
-    toast(`Teslimat kaydedildi: ${nf(kKg)} kg${veri.isletme.rol !== 'personel' ? `, cariye +${tl(tutar, 0)}` : ''}`);
+    toast(`Teslimat kaydedildi: ${nf(kKg)} L${veri.isletme.rol !== 'personel' ? `, cariye +${tl(tutar, 0)}` : ''}`);
     kapat();
   };
 
@@ -481,13 +481,13 @@ function TeslimFormu({ kapat }: { kapat: () => void }) {
     <BottomSheet open title="Tanktaki sütü teslim et" onClose={kapat}>
       <div className="form">
         {bagliSut && <Note icon={Info}>Kooperatif sütünüzü kendisi girer ve karnenize kendiliğinden yazılır. Buraya yalnız başka bir alıcıya verdiğiniz sütü girin.</Note>}
-        <div className="ozet num"><div><span>Tankta (hesaplanan)</span><b>{nf(Math.max(0, veri.tank.litre))} L ≈ {nf(tankKg)} kg</b></div></div>
+        <div className="ozet num"><div><span>Tankta (hesaplanan)</span><b>{nf(Math.max(0, veri.tank.litre))} L</b></div></div>
         <TarihAlani etiket="Teslim tarihi" deger={tarih} onChange={(d) => { setTarih(d); const p = fiyatTarihte(veri.fiyatlar.sut, d); if (p) setFiyat(yaz(p, 2)); }} />
-        <SayiAlani etiket="Teslim edilen" birim="kg" deger={teslim} onChange={setTeslim} hata={hatalar.teslim} ipucu="Kooperatifin tartısındaki ya da fişteki miktar" otomatikOdak />
-        <SayiAlani etiket="Kooperatifin kabul ettiği" birim="kg" deger={kabul ?? teslim} onChange={setKabul} hata={hatalar.kabul} ipucu="Ret / fire yoksa teslimle aynı kalır" />
-        <SayiAlani etiket="Süt fiyatı" birim="₺/kg" deger={fiyat} onChange={setFiyat} hata={hatalar.fiyat} ipucu={fiyat0 ? `Fiyat listesindeki güncel fiyat: ₺${nf(fiyat0, 2)}` : 'Fiyat listesinde süt fiyatı yok; elle girin'} />
+        <SayiAlani etiket="Teslim edilen" birim="L" deger={teslim} onChange={setTeslim} hata={hatalar.teslim} ipucu="Kooperatifin fişindeki litre" otomatikOdak />
+        <SayiAlani etiket="Kooperatifin kabul ettiği" birim="L" deger={kabul ?? teslim} onChange={setKabul} hata={hatalar.kabul} ipucu="Ret / fire yoksa teslimle aynı kalır" />
+        <SayiAlani etiket="Süt fiyatı" birim="₺/L" deger={fiyat} onChange={setFiyat} hata={hatalar.fiyat} ipucu={fiyat0 ? `Fiyat listesindeki güncel fiyat: ₺${nf(fiyat0, 2)}` : 'Fiyat listesinde süt fiyatı yok; elle girin'} />
         {tf && <div className="ozet num" aria-live="polite"><div><span>{veri.isletme.ayar.sutTakip === 'hayvan' ? 'Ölçüm/tank farkı' : 'Tanka göre fark'}</span>
-          <b className={`fark ${tf.fark < 0 ? 'eksi' : tf.fark > 0 ? 'arti' : ''}`}>{tf.fark > 0 ? '+' : tf.fark < 0 ? '−' : ''}{nf(Math.abs(tf.fark), 1)} kg{tf.oran != null && tf.fark ? ` (%${nf(Math.abs(tf.oran), 1)})` : ''}</b></div></div>}
+          <b className={`fark ${tf.fark < 0 ? 'eksi' : tf.fark > 0 ? 'arti' : ''}`}>{tf.fark > 0 ? '+' : tf.fark < 0 ? '−' : ''}{nf(Math.abs(tf.fark), 1)} L{tf.oran != null && tf.fark ? ` (%${nf(Math.abs(tf.oran), 1)})` : ''}</b></div></div>}
         {fazla && <Note ton="warn" icon={CircleAlert}>Teslim edilen miktar tanktaki hesaplanan sütten fazla. Girilmemiş süt günü olabilir; kontrol edin.</Note>}
         <div className="ozet num" aria-live="polite">
           <div><span>Kooperatif alacağı</span><b className="pos">+{tl(tutar, 2)}</b></div>
@@ -547,7 +547,7 @@ function TeslimSil({ t, kapat }: { t: Teslimat; kapat: () => void }) {
   return (
     <BottomSheet open title="Teslimatı iptal et" onClose={kapat}>
       <div className="form">
-        <p>{fmtD(t.d)} tarihli <b className="num">{nf(t.teslimKg)} kg</b> teslimat silinecek. Kooperatif carisine <b className="num">−{tl(t.tutar, 2)}</b> ters kayıt atılır; süt tanka geri eklenir.</p>
+        <p>{fmtD(t.d)} tarihli <b className="num">{nf(t.teslimKg)} L</b> teslimat silinecek. Kooperatif carisine <b className="num">−{tl(t.tutar, 2)}</b> ters kayıt atılır; süt tanka geri eklenir.</p>
         <Note icon={Info}>Kayıt silinmez gibi düşünün: cari geçmişinde hem teslimat hem iptali görünür. Kapatılmış bir aydaki teslimat iptal edilemez.</Note>
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <div className="grid2">
@@ -559,22 +559,20 @@ function TeslimSil({ t, kapat }: { t: Teslimat; kapat: () => void }) {
   );
 }
 
-/* ---------- Tank kapasitesi ve süt yoğunluğu (Ayarlar'dan da açılır) ---------- */
+/* ---------- Tank kapasitesi (Ayarlar'dan da açılır; Sürüm 4.46: süt yalnız litre, yoğunluk ayarı kalktı) ---------- */
 export function TankAyarFormu({ kapat }: { kapat: () => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const [kap, setKap] = useState(yaz(veri.tank.kapasite));
-  const [kgl, setKgl] = useState(yaz(veri.kgL, 3));
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
   const [k, setK] = useState(false);
   const kaydet = async () => {
-    const c = sayi(kap, NaN), g = sayi(kgl, NaN), h: Record<string, string> = {};
+    const c = sayi(kap, NaN), h: Record<string, string> = {};
     if (Number.isNaN(c) || c < 50 || c > 100000) h.kap = 'Tank kapasitesini litre olarak girin (ör. 1500).';
-    if (Number.isNaN(g) || g < 0.98 || g > 1.06) h.kgl = '0,980 ile 1,060 arasında olmalı. Bilmiyorsanız 1,030 bırakın.';
     setHatalar(h);
     if (Object.keys(h).length) return;
     setK(true);
-    const e = await y.tankAyarKaydet(c, Math.round(g * 1000) / 1000);
+    const e = await y.tankAyarKaydet(c, 1);
     setK(false);
     if (e) { setHatalar({ genel: e }); return; }
     toast('Tank ayarları kaydedildi');
@@ -584,7 +582,6 @@ export function TankAyarFormu({ kapat }: { kapat: () => void }) {
     <BottomSheet open title="Süt tankı" onClose={kapat}>
       <div className="form">
         <SayiAlani etiket="Tank kapasitesi" birim="L" deger={kap} onChange={setKap} hata={hatalar.kap} otomatikOdak ipucu="Tankın etiketinde yazan hacim. Doluluk yüzdesi buna göre hesaplanır." />
-        <SayiAlani etiket="Süt yoğunluğu" birim="kg/L" deger={kgl} onChange={setKgl} hata={hatalar.kgl} ipucu="Litreyi kilograma çevirmek için. Kooperatif farklı bir katsayı kullanmıyorsa 1,030 kalsın." />
         {hatalar.genel && <Note ton="danger" icon={CircleAlert}>{hatalar.genel}</Note>}
         <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>

@@ -18,8 +18,8 @@ describe('BSKS icmal', () => {
       new Map([['1', { isletmeNo: 'TR420000123456', inekSayisi: 10 }], ['2', { inekSayisi: 5 }], ['4', { isletmeNo: 'TR420000000004', inekSayisi: 10 }], ['5', { inekSayisi: 0 }]]), 30);
     expect(L.map((x) => x.uyeId)).toEqual(['1', '2', '4', '5']);
     expect(L[0]).toMatchObject({ kgInekGun: 20, uyarilar: [] });
-    expect(L[1].uyarilar).toEqual(['İşletme no yok', 'İnek başına günde 60 kg: çok yüksek, inek sayısını kontrol edin']);
-    expect(L[2].uyarilar[0]).toMatch(/1,7 kg: çok düşük/);
+    expect(L[1].uyarilar).toEqual(['İşletme no yok', 'İnek başına günde 60 L: çok yüksek, inek sayısını kontrol edin']);
+    expect(L[2].uyarilar[0]).toMatch(/1,7 L: çok düşük/);
     expect(L[3].uyarilar).toContain('Süt var ama inek sayısı 0');
   });
 });

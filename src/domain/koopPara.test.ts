@@ -141,7 +141,7 @@ describe('hesap ekstresi', () => {
     expect(E.map((x) => x.bakiye)).toEqual([-1250, -2035, 7215, -1785, -1785, 17215, 17215]);
     expect(E[2]).toMatchObject({ tarih: '2026-10-31', tutar: 9250 });
     expect(E[2].aciklama).toContain("(15'inden itibaren)");
-    expect(E[5].aciklama).toContain('1.000 kg × ₺19,00');
+    expect(E[5].aciklama).toContain('1.000 L × ₺19,00');
     expect(E[6]).toMatchObject({ tarih: '2026-12-11', tutar: null });
     expect(E[6].aciklama).toContain('(şimdiye kadar)');
     expect(E[6].aciklama).toContain('fiyat girilmemiş');

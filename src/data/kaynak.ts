@@ -317,7 +317,7 @@ export async function supabaseVeri(): Promise<Veri> {
     sutGun[isoD(tarih(m.tarih))] = { total: num(m.toplam_l), sold: num(m.satisa_ayrilan_l), calf: num(m.buzagi_l), ext: num(m.harici_l), ilacli: num(m.ilacli_l), dokulen: num(m.dokulen_l),
       sabah: numN(m.sabah_l), aksam: numN(m.aksam_l), tek: m.tek_giris, ilacliOnay: m.ilacli_ayri_onay, not: m.notlar ?? undefined };
   });
-  const teslimatlar: Teslimat[] = (tes.data ?? []).map((t) => ({ id: t.id, d: tarih(t.tarih), teslimKg: num(t.teslim_kg), kabulKg: num(t.kabul_kg), bf: num(t.birim_fiyat), tutar: num(t.tutar), kgL: num(t.kg_l), isDemo: t.is_demo, koop: !!t.koop_uye_id || undefined }));
+  const teslimatlar: Teslimat[] = (tes.data ?? []).map((t) => ({ id: t.id, d: tarih(t.tarih), teslimKg: num(t.teslim_kg), kabulKg: num(t.kabul_kg), bf: num(t.birim_fiyat), tutar: num(t.tutar), kgL: 1, isDemo: t.is_demo, koop: !!t.koop_uye_id || undefined }));
   const fiyatlar = { sut: [], sutyem: [], besiyem: [], buzyem: [], dana: [] } as Record<FiyatKod, FiyatKaydi[]>;
   (fiy.data ?? []).forEach((p) => { const k = URUN_KOD[p.urun]; if (k) fiyatlar[k].push({ d: tarih(p.gecerlilik), p: num(p.fiyat), not: p.aciklama ?? undefined, ...(p.kaynak === 'kooperatif_duyurusu' ? { koop: true, ...(k !== 'sut' && k !== 'dana' && p.torba_kg ? { kg: num(p.torba_kg) } : {}) } : {}) }); });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -325,7 +325,7 @@ export async function supabaseVeri(): Promise<Veri> {
   const iptalK = new Set(hamK.filter((h) => h.ters_kayit_id).map((h) => h.ters_kayit_id as string));
   const koopL: KoopHareket[] = hamK.map((h, i) => ({ id: i + 1, uid: h.id, otomatik: !!h.kaynak_tablo, tersId: h.ters_kayit_id ?? undefined, iptal: iptalK.has(h.id), isDemo: h.is_demo,
     d: tarih(h.tarih), tur: h.tur, ac: h.aciklama, tutar: num(h.tutar),
-    mik: h.miktar == null ? undefined : num(h.miktar), birim: h.birim ?? undefined, bf: h.birim_fiyat == null ? undefined : num(h.birim_fiyat), yemKod: h.yem_urunu ? URUN_KOD[h.yem_urunu] : undefined }));
+    mik: h.miktar == null ? undefined : num(h.miktar), birim: h.tur === 'sut' && h.birim === 'kg' ? 'L' : h.birim ?? undefined, bf: h.birim_fiyat == null ? undefined : num(h.birim_fiyat), yemKod: h.yem_urunu ? URUN_KOD[h.yem_urunu] : undefined }));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const hamH = (hrk.data ?? []) as any[];
   const iptalEdilen = new Set(hamH.filter((m) => m.ters_kayit_id).map((m) => m.ters_kayit_id as string));
@@ -408,7 +408,7 @@ export async function supabaseVeri(): Promise<Veri> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     kapanislar: ((kap.data ?? []) as any[]).map((k) => ({ ay: tarih(k.ay), durum: k.durum, kapanis: num(k.kapanis), gerekce: k.gerekce ?? undefined, zaman: k.kapatma_zamani ? new Date(k.kapatma_zamani) : undefined })),
     tank: { litre: Math.round(num(tank.data?.tank_l) * 10) / 10, kapasite: num(ayar.data?.tank_kapasite_l) || 1500, sayim: tank.data?.tank_sayim_zamani ? new Date(tank.data.tank_sayim_zamani) : undefined },
-    kgL: num(ayar.data?.kg_l) || 1.03,
+    kgL: 1, // Sürüm 4.46: süt yalnız litre
   };
 }
 

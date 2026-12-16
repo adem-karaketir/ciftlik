@@ -53,10 +53,10 @@ export const KOOP_REHBER: KoopRehberAdim[] = [
       { s: 'css:.koop-iki .card', m: 'Son 30 günün günlük süt grafiği. Çubuğa dokununca o günün kilosu çıkar.', tikla: false },
     ] },
   { id: 'hesap', baslik: 'Ay sonu: aylık hesap', ozet: 'Ay sonunda her üyenin toplam sütü ve ödenecek tutarı tek listede.',
-    adimlar: ['Aylık hesap sekmesine geçin, ayı seçin.', 'O ayın süt fiyatını (₺/kg) yazıp "Kaydet"e basın; her üyenin tutarı hesaplanır.', '"Excel\'e indir" ile listeyi indirin ya da "Yazdır" ile çıktısını alın.'],
+    adimlar: ['Aylık hesap sekmesine geçin, ayı seçin.', 'O ayın süt fiyatını (₺/L) yazıp "Kaydet"e basın; her üyenin tutarı hesaplanır.', '"Excel\'e indir" ile listeyi indirin ya da "Yazdır" ile çıktısını alın.'],
     goster: [
       { s: 'etiket:Ay', m: 'Hesabını çıkaracağınız ayı seçin.', tikla: false, yol: '/kooperatif/hesap' },
-      { s: 'etiket:Süt fiyatı (₺ / kg)', m: 'O ayın kg fiyatını yazıp Kaydet\'e basın; tutarlar hesaplanır.', tikla: false },
+      { s: 'etiket:Süt fiyatı (₺ / L)', m: 'O ayın litre fiyatını yazıp Kaydet\'e basın; tutarlar hesaplanır.', tikla: false },
       { s: "dugme:Excel'e indir", m: 'Listeyi Excel dosyası olarak indirir. Yanındaki "Yazdır" kâğıda döker.', tikla: false },
     ] },
   { id: 'davet', baslik: 'Davet kodu', ozet: 'Her üyenin bir davet kodu var. Üye bu kodla kendi Agrovia\'sından kooperatife bağlanır.',

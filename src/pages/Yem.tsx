@@ -296,8 +296,8 @@ function BesinDetay({ grup, sec, kapat, duzenle, inekSut }: { grup: YemGrubu; se
         {!(b.kmKg > 0) ? <Note icon={Info}>Bu grubun rasyonunda besin değeri bilinen yem yok.</Note> : <>
           {b.sut && <div className="besin-sut">
             <Flame aria-hidden />
-            <div><b className="num">Bu rasyon yaklaşık {nf(Math.min(b.sut.enerji, b.sut.protein), 0)} kg süte yeter</b>
-              <small className="num">Enerji {nf(b.sut.enerji, 0)} kg • protein {nf(b.sut.protein, 0)} kg süte yetiyor (600 kg inek, %4 yağlı süt; yaşama payı düşüldükten sonra)</small></div>
+            <div><b className="num">Bu rasyon yaklaşık {nf(Math.min(b.sut.enerji, b.sut.protein), 0)} litre süte yeter</b>
+              <small className="num">Enerji {nf(b.sut.enerji, 0)} L • protein {nf(b.sut.protein, 0)} L süte yetiyor (600 kg inek, %4 yağlı süt; yaşama payı düşüldükten sonra)</small></div>
           </div>}
           <div className="ozet num">
             <div><span>Kuru madde (baş başına)</span><b>{f1(b.kmKg)} kg / gün</b></div>
@@ -305,7 +305,7 @@ function BesinDetay({ grup, sec, kapat, duzenle, inekSut }: { grup: YemGrubu; se
             <div><span>Ham protein</span><b>{nf(b.hpG, 0)} g / gün</b></div>
           </div>
           {b.ihtiyac ? <>
-            <small className="muted num">Sürünün ortalama sütü: <b>{nf(b.ihtiyac.sutKg, 1)} kg / inek / gün</b> (son 7 gün). İhtiyaç bu verime göre hesaplandı.</small>
+            <small className="muted num">Sürünün ortalama sütü: <b>{nf(b.ihtiyac.sutKg, 1)} L / inek / gün</b> (son 7 gün). İhtiyaç bu verime göre hesaplandı.</small>
             <HedefCubuk ad="Kuru madde" deger={b.kmKg} birim="kg" hedef={b.ihtiyac.km} durum={b.durum?.km} ust={Math.max(b.ihtiyac.km[1] * 1.4, b.kmKg * 1.1)} />
             <HedefCubuk ad="Enerji (günlük)" deger={b.nelMJ} birim="MJ" hedef={[b.ihtiyac.nel * 0.98, b.ihtiyac.nel * 1.12]} durum={b.durum?.nel} ust={Math.max(b.ihtiyac.nel * 1.5, b.nelMJ * 1.1)} k={0} />
             <HedefCubuk ad="Ham protein (günlük)" deger={b.hpG} birim="g" hedef={[b.ihtiyac.hp * 0.98, b.ihtiyac.hp * 1.15]} durum={b.durum?.hp} ust={Math.max(b.ihtiyac.hp * 1.5, b.hpG * 1.1)} k={0} />
@@ -698,12 +698,12 @@ function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar }: { grup: Yem
       <div className="optim-bas"><Calculator aria-hidden /><b>En ucuz dengeli rasyon</b></div>
       <small className="muted">Elinizdeki yemlerin son alım fiyatı ve besin değerleriyle, {sagmal ? 'hedef süt için gereken' : 'bu grubun ihtiyacı olan'} kuru madde, enerji, protein ve kaba yemi karşılayan en düşük maliyetli rasyon.</small>
       {sagmal && <div className="optim-sut">
-        <SayiAlani etiket="Hedef süt (inek başına)" birim="kg/gün" deger={sut} onChange={(v) => { setSut(v); setS(null); }} ipucu={inekSut ? `Sürünün son 7 gün ortalaması: ${nf(inekSut, 1)} kg` : 'Süt kaydı olmadığı için 25 kg önerildi.'} />
+        <SayiAlani etiket="Hedef süt (inek başına)" birim="L/gün" deger={sut} onChange={(v) => { setSut(v); setS(null); }} ipucu={inekSut ? `Sürünün son 7 gün ortalaması: ${nf(inekSut, 1)} kg` : 'Süt kaydı olmadığı için 25 kg önerildi.'} />
         <button type="button" className="btn primary" onClick={hesapla} disabled={!(sutKg >= 5 && sutKg <= 60)}>Hesapla</button>
       </div>}
       {s?.durum === 'yem-yok' && <Note ton="warn" icon={CircleAlert}>Fiyatı ve besin değeri bilinen yem yok. Yem alımlarını fiyatıyla girin.</Note>}
       {s?.durum === 'yok' && <Note ton="warn" icon={CircleAlert}>
-        <b>Elinizdeki yemlerle {sagmal ? `${nf(sutKg, 0)} kg süt için ` : ''}dengeli rasyon kurulamıyor.</b>{' '}
+        <b>Elinizdeki yemlerle {sagmal ? `${nf(sutKg, 0)} litre süt için ` : ''}dengeli rasyon kurulamıyor.</b>{' '}
         {s.eksik?.length ? <>Yetmeyen: <b>{s.eksik.map((k) => IHTIYAC_AD[k]).join(' veya ')}</b>. {IHTIYAC_ONERI[s.eksik[0]]}</>
           : grup === 'Buzağı' ? 'Buzağı için başlangıç yemi (buzağı yemi) gerekir; ekleyip alımını fiyatıyla girin.' : 'Daha çok yem çeşidi gerekiyor (kaba yem, enerji ve protein kaynağı).'}
         {sagmal && ' Daha düşük bir süt hedefi de deneyebilirsiniz.'}
@@ -764,10 +764,10 @@ function SutMaliyetKarti({ sm }: { sm: SutYemMaliyet }) {
   const H = sm.haftalar.filter((h) => h.kgBasi != null);
   const enC = Math.max(...H.map((h) => h.kgBasi!), sm.suru ?? 0, 0.01);
   return (
-    <Card title="1 kg sütün yem maliyeti" icon={BadgePercent} className="mob-2">
+    <Card title="1 litre sütün yem maliyeti" icon={BadgePercent} className="mob-2">
       {sm.suru == null ? <Note icon={Info}>Hesap için son 7 günün süt kaydı ve rasyonda fiyatı bilinen yem gerekir.</Note> : <>
-        <div className="sm-buyuk num"><b>{tl(sm.suru, 2)}</b><span>/ kg süt</span></div>
-        <small className="muted num">Bugünkü rasyonla bütün sürünün günlük yemi ÷ günde ortalama {nf(sm.gunlukSut, 0)} kg süt (son 7 gün). Kuru inek, düve ve buzağının yemi de sütün maliyetine dahildir.</small>
+        <div className="sm-buyuk num"><b>{tl(sm.suru, 2)}</b><span>/ litre süt</span></div>
+        <small className="muted num">Bugünkü rasyonla bütün sürünün günlük yemi ÷ günde ortalama {nf(sm.gunlukSut, 0)} litre süt (son 7 gün). Kuru inek, düve ve buzağının yemi de sütün maliyetine dahildir.</small>
         <div className="ozet num">
           {sm.sagmal != null && <div><span>Yalnız sağmal ineklerin yemi</span><b>{tl(sm.sagmal, 2)} / kg</b></div>}
           {sm.sutFiyat != null && <>

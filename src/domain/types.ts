@@ -67,7 +67,7 @@ export interface KoopHareket {
   /** işaretli tutar: + alacak artırır (süt, bizim ödememiz), − azaltır (yem, tahsilat, kesinti) */
   tutar: number;
   mik?: number;
-  birim?: 'kg' | 'torba';
+  birim?: 'kg' | 'torba' | 'L';
   bf?: number;
   yemKod?: FiyatKod;
   /** veritabanı kimliği (iptal için) */

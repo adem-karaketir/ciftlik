@@ -425,7 +425,7 @@ export const BILGI: BilgiMakale[] = [
       ] },
       { baslik: 'Uygulamada', maddeler: [
         'Yem ve rasyon sayfasında her grubun rasyonunun altında kuru madde, enerji ve protein görünür; yeşil önerilen aralıkta, turuncu dışında demektir.',
-        '"Enerji, kuru madde ve protein hesabı" düğmesi grup grup ayrıntıyı, önerileri ve sağmal inekte "bu rasyon kaç kg süte yeter" tahminini gösterir.',
+        '"Enerji, kuru madde ve protein hesabı" düğmesi grup grup ayrıntıyı, önerileri ve sağmal inekte "bu rasyon kaç litre süte yeter" tahminini gösterir.',
         'Yem kartında (Yem bilgilerini düzenle) torba etiketindeki değerleri girerseniz hesap daha doğru olur; boşsa tablo değerleri kullanılır.',
       ] },
       { baslik: 'Dikkat', uyari: true, maddeler: [

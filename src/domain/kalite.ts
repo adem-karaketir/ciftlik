@@ -1,7 +1,7 @@
 /**
  * Sürüm 4.17: süt kalitesi ve kalite primi (Bölüm 43; rakip/pazar raporu madde 5).
  * Kooperatif üyelerin süt tahlillerini (yağ %, protein %, somatik hücre bin/ml, bakteri bin kob/ml) girer.
- * Ayın kalitesi o aydaki tahlillerin ortalamasıdır. Prim/kesinti (₺/kg) kooperatifin kurallarıyla hesaplanır:
+ * Ayın kalitesi o aydaki tahlillerin ortalamasıdır. Prim/kesinti (₺/L) kooperatifin kurallarıyla hesaplanır:
  *  - yağ ve protein: referansın her 0,1 puan üstü için +₺, altı için −₺;
  *  - somatik hücre ve bakteri: "iyi" sınırı ve altı +₺, "kesinti" sınırının üstü −₺, arası 0.
  * Hesaplanan tutar kooperatif isterse cariye "düzeltme" olarak işlenir (koop_cari_ekle).
@@ -37,7 +37,7 @@ export function kuralHatasi(k: KaliteKural): string | null {
   for (const [ad, q] of [['Somatik hücre', k.shs], ['Bakteri', k.bakteri]] as const) {
     if (!(q.iyi >= 0 && q.sinir > q.iyi)) return `${ad}: kesinti sınırı, iyi sınırından büyük olmalı.`;
   }
-  if ([k.yagTL, k.proteinTL, k.shs.iyiTL, k.shs.kotuTL, k.bakteri.iyiTL, k.bakteri.kotuTL].some((x) => !(x >= 0 && x < 100))) return 'Prim ve kesinti tutarlarını ₺/kg olarak, eksi işaretsiz yazın.';
+  if ([k.yagTL, k.proteinTL, k.shs.iyiTL, k.shs.kotuTL, k.bakteri.iyiTL, k.bakteri.kotuTL].some((x) => !(x >= 0 && x < 100))) return 'Prim ve kesinti tutarlarını ₺/L olarak, eksi işaretsiz yazın.';
   return null;
 }
 
@@ -58,7 +58,7 @@ const kademe = (v: number | undefined, q: KademeKural) => (v == null ? 0 : v <= 
 const adim = (v: number | undefined, ref: number) => (v == null ? 0 : Math.trunc(r3((v - ref) * 10)));
 
 export interface Prim { yag: number; protein: number; shs: number; bakteri: number; toplam: number }
-/** ₺/kg prim (+) veya kesinti (−) */
+/** ₺/L prim (+) veya kesinti (−) */
 export function primHesap(o: KaliteOrt, k: KaliteKural): Prim {
   const p = { yag: r3(adim(o.yag, k.yagRef) * k.yagTL), protein: r3(adim(o.protein, k.proteinRef) * k.proteinTL), shs: kademe(o.shs, k.shs), bakteri: kademe(o.bakteri, k.bakteri) };
   return { ...p, toplam: r3(p.yag + p.protein + p.shs + p.bakteri) };
@@ -67,7 +67,7 @@ export function primHesap(o: KaliteOrt, k: KaliteKural): Prim {
 export type KaliteDurum = 'iyi' | 'orta' | 'kotu';
 export const kademeDurum = (v: number | undefined, q: KademeKural): KaliteDurum | undefined => (v == null ? undefined : v <= q.iyi ? 'iyi' : v > q.sinir ? 'kotu' : 'orta');
 
-/** Aylık prim tutarı (₺): ₺/kg × ay kilosu, kuruşa yuvarlanır */
+/** Aylık prim tutarı (₺): ₺/L × ayın sütü (L), kuruşa yuvarlanır */
 export const primTutar = (primKg: number, kg: number) => r2(primKg * kg);
 
 /** Cariye işlenen satırın açıklaması; aynı ay iki kez işlenmesin diye bununla aranır */

@@ -66,9 +66,9 @@ function BsksIcerik() {
     const icmal = L.map((x, i) => [i + 1, x.no, x.ad, '', x.isletmeNo ?? '', x.koy ?? '', x.inek ?? null, x.gun, x.kg, x.kgInekGun ?? null, x.uyarilar.join('; ')]);
     icmal.push(['', '', 'TOPLAM', '', '', '', L.reduce((a, x) => a + (x.inek ?? 0), 0), null, Math.round(L.reduce((a, x) => a + x.kg, 0) * 10) / 10, null, '']);
     const b = xlsxKitap([
-      { ad: 'İcmal', basliklar: ['Sıra', 'Üye no', 'Üretici adı soyadı', 'TC kimlik no', 'İşletme no', 'Köy / mahalle', 'Sağmal inek', 'Teslim günü', 'Teslim edilen süt (kg)', 'İnek başına günlük (kg)', 'Kontrol notu'], satirlar: icmal, genislik: [6, 8, 26, 14, 18, 16, 10, 10, 16, 14, 40] },
+      { ad: 'İcmal', basliklar: ['Sıra', 'Üye no', 'Üretici adı soyadı', 'TC kimlik no', 'İşletme no', 'Köy / mahalle', 'Sağmal inek', 'Teslim günü', 'Teslim edilen süt (L)', 'İnek başına günlük (L)', 'Kontrol notu'], satirlar: icmal, genislik: [6, 8, 26, 14, 18, 16, 10, 10, 16, 14, 40] },
       { ad: 'Bilgi', basliklar: ['Bilgi', 'Değer'], satirlar: [['Kooperatif', koop.ad], ['İl / ilçe', [koop.il, koop.ilce].filter(Boolean).join(' / ')], ['Dönem', ayAd(ayT)], ['Süt veren üye', L.length],
-        ['Toplam süt (kg)', Math.round(L.reduce((a, x) => a + x.kg, 0) * 10) / 10], ['Hazırlanma', fmtD(T)],
+        ['Toplam süt (L)', Math.round(L.reduce((a, x) => a + x.kg, 0) * 10) / 10], ['Hazırlanma', fmtD(T)],
         ['Not', 'TC kimlik no sütunu boştur; Agrovia TC kimlik numarası tutmaz. Resmî İcmal-1 formuna aktarmadan önce il/ilçe müdürlüğünün güncel şablonuyla karşılaştırın.']], dondur: false, genislik: [20, 80] },
     ]);
     xlsxBaytIndir(`bsks-icmal-${ay}`, b);
@@ -91,12 +91,12 @@ function BsksIcerik() {
         <button className="btn primary sm" onClick={excel} disabled={!L.length}><Download aria-hidden />Excel'e indir</button>
         <button className="btn sm" onClick={kaydet} disabled={!degisen.length || bekle || bilgi === 'ek-yok'}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Bilgileri kaydet (${degisen.length})` : 'Bilgileri kaydet'}</button>
       </div>
-      {L.length > 0 && (uyariSay ? <Note ton="warn" icon={TriangleAlert}><b>{uyariSay} üyede kontrol gerekiyor.</b> İnek başına günlük süt {BSKS_ALT}–{BSKS_UST} kg dışındaysa veya işletme no / inek sayısı eksikse satırda yazar. Desteğe başvurmadan önce düzeltin.</Note>
+      {L.length > 0 && (uyariSay ? <Note ton="warn" icon={TriangleAlert}><b>{uyariSay} üyede kontrol gerekiyor.</b> İnek başına günlük süt {BSKS_ALT}–{BSKS_UST} L dışındaysa veya işletme no / inek sayısı eksikse satırda yazar. Desteğe başvurmadan önce düzeltin.</Note>
         : <Note icon={Check}>Bütün üyelerin bilgisi tamam; inek başına süt olağan aralıkta.</Note>)}
       {!L.length ? <EmptyState icon={FileSpreadsheet} title="Bu ay süt yok" text="Seçilen ayda süt alımı girilmemiş." /> :
       <Card className="koop-cizelge">
         <table className="sut-gecmis koop-tablo koop-bsks">
-          <thead><tr><th>No</th><th>Üye</th><th>İşletme no</th><th>İnek</th><th>Süt (kg)</th><th className="gizle-dar">kg/inek/gün</th></tr></thead>
+          <thead><tr><th>No</th><th>Üye</th><th>İşletme no</th><th>İnek</th><th>Süt (L)</th><th className="gizle-dar">L/inek/gün</th></tr></thead>
           <tbody>{L.map((x) => { const d = deger(x.uyeId); return (
             <tr key={x.uyeId} className={x.uyarilar.length ? 'bs-uyari' : ''}>
               <td className="num">{x.no}</td>
@@ -109,7 +109,7 @@ function BsksIcerik() {
           <tfoot><tr><td></td><td><b>Toplam ({L.length} üye)</b></td><td></td><td className="num"><b>{L.reduce((a, x) => a + (x.inek ?? 0), 0)}</b></td><td className="num"><b>{nf(L.reduce((a, x) => a + x.kg, 0), 1)}</b></td><td className="gizle-dar"></td></tr></tfoot>
         </table>
       </Card>}
-      <p className="muted koop-ipucu">kg/inek/gün = ayın sütü ÷ inek sayısı ÷ {gun} gün. Excel'de TC kimlik no sütunu boştur (Agrovia TC tutmaz). Resmî şablonun sütun sırası farklıysa il/ilçe müdürlüğünün örneğiyle karşılaştırın.</p>
+      <p className="muted koop-ipucu">L/inek/gün = ayın sütü ÷ inek sayısı ÷ {gun} gün. Excel'de TC kimlik no sütunu boştur (Agrovia TC tutmaz). Resmî şablonun sütun sırası farklıysa il/ilçe müdürlüğünün örneğiyle karşılaştırın.</p>
     </>
   );
 }
