@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.44 • 16 Aralık 2026
+Sürüm 4.45 • 16 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.44'te değişenler (özet)
+## Sürüm 3 – 4.45'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -160,7 +160,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 3.53:** Hiç kaydı olmayan işletmede (yeni kayıt veya bütün kayıtlar silindikten sonra) Ana panelin beyaz ekranda kalması düzeltildi; sayfa hatalarında beyaz ekran yerine açıklayıcı mesaj.
 
-- **Sürüm 3.54:** Hayvan ekle'de **e-Devlet'ten doldur**: küpe numarası kopyalanıp e-Devlet sorgu sayfası açılır; kopyalanan sonuç yapıştırılınca küpe, doğum tarihi, ırk, cinsiyet ve son aşılar forma yazılır, aşılar hayvanın aşı geçmişine kaydedilir; Agrovia e-Devlet'e kendisi bağlanmaz, şifre istemez (Bölüm 7.1).
+- **Sürüm 3.54:** Hayvan ekle'de **e-Devlet'ten doldur**: küpe numarası kopyalanıp e-Devlet sorgu sayfası açılır; kopyalanan sonuç yapıştırılınca küpe, doğum tarihi, ırk, cinsiyet ve son aşılar forma yazılır, aşılar hayvanın aşı geçmişine kaydedilir; Agrovia kullanıcı adına e-Devlet'e giriş yapmaz, şifre istemez (Bölüm 7.1; Sürüm 3.56'dan beri sunucu yalnız herkese açık küpe sorgusunu küpe numarasıyla yapar).
 
 - **Sürüm 3.55:** Hayvan ekle'de **Küpeyi fotoğrafla oku**: küpenin fotoğrafı telefonda okunur (Tesseract, fotoğraf hiçbir yere gönderilmez), numara Küpe no alanına yazılır, farklı okumalar seçenek olarak sunulur, ardından e-Devlet'ten doldur açılır (Bölüm 7.1).
 
@@ -328,9 +328,9 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 4.37:** Telefona bildirim: Ayarlar'dan açılır; her sabah 07:30'da yeni veya acil hatırlatmalar telefona gelir; gizli anahtar Supabase içinde üretildi (58. dosya, Edge Function "bildirim"; Bölüm 18).
 
-- **Sürüm 4.38:** Yeni görünüm **Sakin Çiftlik** (Ayarlar › Görünüm; varsayılan Klasik kalır, kartlar ve grafikler yerinde); Mod ve Güneş modu ayrı; süt girişi her görünümde − / + satır sayaçlarıyla (Bölüm 4.2).
+- **Sürüm 4.38:** Yeni görünüm **Sakin Çiftlik** (Ayarlar › Görünüm; varsayılan eski (Klasik) düzen ve Yeşil Vadi teması kalır, kartlar ve grafikler yerinde); Mod ve Güneş modu ayrı; süt girişi her görünümde − / + satır sayaçlarıyla (Bölüm 4.2).
 
-- **Sürüm 4.39:** Eski tema listesi geri geldi; Sakin Çiftlik ve Sakin Gece listeye eklendi, seçim hesaba kaydedilir; Sakin'de başlık fotoğrafları ve yeşil karşılama kartı korunur; süt girişi dört temada da − / + (Bölüm 4.2).
+- **Sürüm 4.39:** Eski tema listesi geri geldi; Sakin Çiftlik ve Sakin Gece listeye eklendi, seçim hesaba kaydedilir; Sakin'de başlık fotoğrafları ve yeşil karşılama kartı korunur; süt girişi bütün temalarda − / + (Bölüm 4.2).
 
 - **Sürüm 4.40:** Beşinci test raporu ve sahibin iki isteği: Türkçe harf / boşluk duyarsız arama; satın alınan hayvanda doğum tarihi zorunlu; Örnek verileri temizle kartı oturmuş sürüde gizli, "Bütün kayıtlar" için işletme adı yazılır; personel için şifre notu; süt formunda ayrı kapasite onayı; kooperatife bağlı çiftçide Teslim et kapalı; buzağı sütten kesme günü geçince Dana; şifre göster, kayıt formunda bütün hatalar, Adımı / Şifremi değiştir (59. dosya); doğum yaklaştı rozeti; + düğmesi kaydırınca çekilir; Türkçe tarih yazısı; hava hatası yazısı (Bölüm 7.2, 9.2, 39.2).
 
@@ -341,6 +341,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.43:** Kooperatif paneli telefonda: menü altta (en çok 5 düğme; Depo, Rotalar, Çalışanlar "Diğer"de), ad tam yazılır, sayfa en üstten açılır; tablette sekmeler ikinci satıra iner (Bölüm 43).
 
 - **Sürüm 4.44:** Dış test raporundan kalan küçük düzeltmeler: sitede "Önce örnekle dene" (uygulamada /ornek adresi), 404 düğmeleri; hayvan sayfasında tek Düzenle, kalıcı silme Sürüden çıkar penceresinin altında; Diğer'den açılan sayfalarda menüde Diğer seçili; yüklenirken iskelet; profilde telefon; örnek modunda yenileme notu (Bölüm 39).
+
+- **Sürüm 4.45:** Belge tutarlılık kontrolünden geçirildi: başa **Konu haritası** (16 konu; ana ve ilgili bölümler, önemli sürümler) ve her ana bölümün altına "İlgili bölümler" satırı eklendi. Düzeltilen çelişkiler: e-Devlet ifadesi (giriş yapılmaz, şifre istenmez; yalnız herkese açık küpe sorgusu), varsayılan tema (Yeşil Vadi), tema sayısı (9 seçenek), yapılmış ama "henüz yapılmadı" yazan 15 madde (internetsiz açılış, site/app adresi, yem teslimi, aşı hatırlatması, UKON grafiği, örnek modu, alan adı, e-Devlet toplu aktarım vb.). Tanıtım sitesinde beta döneminde hâlâ "60 gün ücretsiz deneyin" yazan sayfa sonu çağrısı ve ana sayfa açıklaması beta metnine çevrildi.
 
 **Sürüm 2'de gelenler:**
 
@@ -364,7 +366,32 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - Önceki sürümdeki tutarsızlıklar düzeltildi: numaralandırma, aşama bağımlılıkları, yem giderinin çift sayılması, mahsup tanımı, süt üretimi ile teslimatın ayrılması, kategori/durum karışıklığı.
 
+# KONU HARİTASI – İLGİLİ BÖLÜMLER BİR ARADA
+
+Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan sürüm kutuları ve kalan işleri farklı bölümlere dağılmıştır. Bölüm numaraları kodda ve belgede yüzlerce yerde anıldığı için bölümler yer değiştirmez; bunun yerine aşağıdaki tablo her konuyu ana bölümü, ilgili bölümleri ve önemli sürümleriyle bir araya getirir. Her ana bölümün başlığının altında da "İlgili bölümler" satırı vardır. Bir konuda çalışmadan önce tablodaki bütün bölümler birlikte okunur; çelişki görülürse en yeni sürüm kutusu ve Bölüm 41 geçerlidir. (Sürüm 4.45'te eklendi.)
+
+| **Konu**                                    | **Ana bölüm**  | **İlgili bölümler**                 | **Önemli sürümler**                                |
+|---------------------------------------------|----------------|-------------------------------------|----------------------------------------------------|
+| Ürün, mimari, roller, güvenlik              | 1, 2, 3        | 30, 33, 20, 43 (kooperatif rolleri) | 3.59, 3.64, 4.12, 4.14, 4.42                       |
+| Tasarım ve arayüz                           | 4, 31          | 36, 6, 23.1                         | 3.42, 4.38, 4.39, 4.40, 4.44                       |
+| Ana panel                                   | 6              | 4, 9, 13, 23.1                      | 3.23, 3.42                                         |
+| Hayvan kayıtları ve soy ağacı               | 7, 8           | 15, 28, 40, 16                      | 3.28, 3.54, 3.56, 3.84, 4.16, 4.44                 |
+| Süt                                         | 9              | 23.4, 23.5, 25.2, 25.3, 10, 43      | 4.09, 4.17, 4.35, 4.38                             |
+| Üreme ve sağlık                             | 12, 15         | 14, 7, 8                            | 3.24, 3.25, 3.30, 3.31                             |
+| Yem                                         | 13, 26         | 23.3, 25.4, 25.5, 43.5              | 3.69, 3.96, 4.00, 4.01                             |
+| Besi, et fiyatı, UKON                       | 16, 27         | 23.2, 28                            | 3.20, 3.27, 4.36                                   |
+| Çiftçi finansı ve kooperatif karnesi        | 10, 11, 35     | 23.6, 23.7, 28                      | 3.32, 3.33, 3.94, 4.13, 4.17, 4.18                 |
+| Kooperatif paneli                           | 43             | 2.2, 9, 10, 35, 13                  | 3.91–4.03, 4.11, 4.14, 4.18, 4.27–4.29, 4.41, 4.43 |
+| Raporlar, görevler, bildirimler             | 14, 17, 18, 29 | 28, 11, 12                          | 3.27, 3.33, 3.34, 4.35, 4.37                       |
+| Ayarlar, kurulum, örnek veriler             | 5, 19, 25, 40  | 7, 9, 13                            | 3.31, 3.52, 3.93, 4.44                             |
+| Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44                                         |
+| Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43                                   |
+| Ticari: abonelik, tanıtım sitesi, yayın     | 2.3, 39, 42    | 33, 37                              | 3.59, 3.62, 3.65, 4.19, 4.42, 4.44, 4.45           |
+| Süreç: aşamalar, testler, talimatlar, durum | 21, 41         | 22, 24, 32, 34, 38, 41.4            | her sürüm: Bölüm 41                                |
+
 # 1. PROJENİN AMACI VE KAPSAMI
+
+**İlgili bölümler:** 2, 21, 32, 41 (bkz. Konu haritası).
 
 Modern, profesyonel, mobil öncelikli, tamamen Türkçe bir büyükbaş hayvancılık yönetim platformu geliştir. Ürün; hayvan kayıtları, süt üretimi, kooperatif muhasebesi, gelir-gider, sağlık, üreme, yem ve stok yönetimini tek merkezde birleştirsin.
 
@@ -387,6 +414,8 @@ Modern, profesyonel, mobil öncelikli, tamamen Türkçe bir büyükbaş hayvanc�
 - İleride farklı büyüklükteki çiftliklere abonelikle sunulabilecek ticari bir ürün oluşturmak.
 
 # 2. MİMARİ, İŞLETME VE KULLANICI YÖNETİMİ
+
+**İlgili bölümler:** 43 (kooperatif rolleri), 30, 33, 39, 42 (abonelik ve site) (bkz. Konu haritası).
 
 ## 2.1 İlk sürüm ve çok işletmeli mimari
 
@@ -498,6 +527,8 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 
 # 3. TEKNİK ALTYAPI VE GÜVENLİK
 
+**İlgili bölümler:** 30, 33, 23.10, 37, 39.3 (bkz. Konu haritası).
+
 ## 3.1 Tercih edilen teknoloji
 
 - Frontend: React + TypeScript.
@@ -590,9 +621,13 @@ Teknoloji seçimi değiştirilirse aynı güvenlik, veri bütünlüğü, erişim
 
 - **Durum (13 Aralık 2026 denetimi):** çevrimdışı kayıt kuyruğu, form taslağının cihazda saklanması ve internetsiz açılış (service worker) henüz yapılmadı. Bağlantı yoksa üst çubukta "Çevrimdışı" yazar; kayıt sunucuya ulaşmadığı için yapılamaz. Önerilen sıra: Bölüm 41.3 madde 8d. (Güncelleme, Sürüm 4.09: internetsiz açılış, verilerin telefondaki kopyası ve süt kayıtları için bekleme listesi yapıldı; form taslağının saklanması henüz yok – aşağıdaki kutu.)
 
+**Güncelleme (Sürüm 4.45 tutarlılık kontrolü):** internetsiz açılış (service worker), son verilerin telefonda gösterilmesi ve süt kayıtlarının çevrimdışı kuyruğu Sürüm 4.09'da yapıldı. Form taslağının cihazda saklanması ve "Yeni sürüm hazır • Yenile" bildirimi hâlâ yapılmadı (Bölüm 39.3, 41.3 madde 8d).
+
 > **Sürüm 4.09 – uygulamada yapılan (canlı sitede çalışıyor):** **İnternetsiz çalışma ve her zaman görünen bağlantı durumu (Bölüm 3.3, 23.10, 39.3; Bölüm 41.3 madde 8d'nin ilk adımı).** İşletme sahibinin onayı (14 Aralık 2026): "olur yapabilirsin, fakat internete bağlı olup olmadığını da bir yerde yazsın". **(1) Bağlantı durumu her zaman yazar:** üst çubukta işletme adının altında yeşil noktayla "Çevrimiçi", internet yoksa kırmızı noktayla "Çevrimdışı"; gönderilmeyi bekleyen kayıt varsa sayısı (telefonda küçük sayı rozeti, geniş ekranda "• N kayıt bekliyor"), gönderilirken "Gönderiliyor…". Kooperatif panelinin üst satırında da aynı yazı. Durum yalnız telefonun "bağlı" bilgisine bakılarak değil, sunucuya giden isteğin cevap alıp almamasına göre belirlenir (Wi-Fi'ye bağlı ama internet yoksa da "Çevrimdışı"); internet yokken 20 saniyede bir küçük bir yoklama yapılır, cevap gelince kendiliğinden "Çevrimiçi" olur. İnternet yokken sayfanın üstünde kırmızı şerit: "İnternet yok. Telefondaki son veriler gösteriliyor (saat). Süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir. Diğer kayıtlar için internet gerekir." **(2) Uygulama internetsiz açılır (service worker, sw/sw.sablon.js):** ilk açılışta uygulama dosyaları, yazı tipleri, simgeler, sayfa başlıklarının fotoğrafları (telefon boyu) ve fiyat kutusu fotoğrafları telefona alınır (toplam yaklaşık 3,5 MB); sonraki açılışlar internet olmadan da çalışır, hiç açılmamış sayfa da fotoğrafıyla açılır. Sayfa açılışı önce internetten, olmazsa telefondaki kopyadan; bilgisayar boyu fotoğraflar görüntülendikçe saklanır. Derlemede dosya listesi ve içerikten üretilen sürüm kodu yazılır; her yayında telefon yeni sürümü alır, eskisi silinir (/sw.js her açılışta yeniden sorulur). Sunucu (Supabase) istekleri service worker'dan geçmez. **(3) Verilerin telefondaki kopyası:** sunucudan her yüklemede veriler telefonda (IndexedDB) saklanır; internet yokken uygulama bu kopyayla açılır (hayvanlar, süt, yem, finans vb. görülebilir). Kopya kullanıcıya özeldir ve çıkış yapınca silinir. Hiç yüklenmemiş telefonda internet yoksa açık mesaj çıkar ve internet gelince kendiliğinden yüklenir. İnternet yokken oturum "bulunamadı" sayılıp çıkış yaptırılmaz. **(4) Süt kayıtları telefonda bekler:** günlük süt (tank) ve hayvan bazlı sağım kaydı internet yokken telefonda saklanır, ekranda hemen görünür (tank, grafikler) ve "İnternet yok: kayıt telefonda saklandı, internet gelince kendiliğinden gönderilecek" bildirimi çıkar. İnternet gelince sırayla gönderilir (her biri sunucudaki güncel veriyle yeniden hesaplanır; aynı gün/sağım için son yazılan geçerli olduğundan iki kez gitmesi zarar vermez) ve "bekleyen süt kaydı gönderildi" bildirimi çıkar; sunucu reddederse sebebi yazılır. Bekleyen liste kullanıcıya ve işletmeye özeldir; çıkış yapınca silinmez, aynı kişi girince gönderilir. Diğer kayıtlar (hayvan, tedavi, yem, teslimat, tank sayımı…) internet yokken kaydedilmiş gibi davranmaz: "İnternet bağlantısı yok gibi görünüyor" der (Bölüm 3.3 kuralı). Kooperatif yetkilisinin rolü telefonda hatırlanır (internet yokken çiftçi ekranına düşmez); kooperatif panelinin verileri için internet gerekir. Henüz yapılmayanlar: yarım formun taslağının saklanması, "Yeni sürüm hazır • Yenile" bildirimi, diğer kayıtların da kuyruğa alınması, çakışma karşılaştırma ekranı. Veritabanı değişikliği yok. Testler: birim testi (bekleyen.test.ts, 4), tests/e2e/cevrimdisi.js 7 senaryo (sahte Supabase: Çevrimiçi yazısı; internet gidince süt kaydı saklanır, ekranda görünür, rozet ve şerit; internet yokken yenilemede kopya açılır; internet gelince kendiliğinden gönderilir; tank sayımı saklanmaz, açık mesaj; çıkışta kopya silinir; hiç yüklenmemiş telefonda mesaj ve otomatik yükleme), tests/e2e/swcevrimdisi.js 4 senaryo (derlenmiş sürümde service worker; internet tamamen kesikken sayfa yenileme ve hiç açılmamış başka sayfa fotoğrafıyla açılır; internet gelince Çevrimiçi).
 
 # 4. TASARIM SİSTEMİ VE ARAYÜZ İLKELERİ
+
+**İlgili bölümler:** 31, 36, 6, 23.1 (bkz. Konu haritası).
 
 Bu bölüm, uygulamanın ahırda, güneş altında, bazen eldivenle ve tek elle kullanılacağı gerçeğine göre yazılmıştır. Arayüz sade, büyük ve hızlı olmalı; profesyonel görünüm bu sadelikten ödün verilerek elde edilmemelidir. Aşağıdaki kurallar tüm ekranlar için bağlayıcıdır.
 
@@ -651,7 +686,7 @@ Renkler, yazı boyutları ve aralıklar kod içinde tek bir yerde (Tailwind tema
 >
 > **Sürüm 4.38 – uygulamada yapılan (canlı sitede çalışıyor):** **Yeni görünüm: Sakin Çiftlik (tasarım v2, Aşama 1)** (15 Aralık 2026; işletme sahibinin verdiği üç temalı tasarım şartnamesi UC_TEMA_PROMPTU.md ve sahibin kararları). Ayarlar › **Görünüm** satırı alttan açılan bir pencere açar: tema kartları (önizlemeli; **Sakin Çiftlik** ve **Klasik**), Klasik için **Renk** (Klasik Çiftlik, Doğal, Yeşil Vadi, Yeşil Vadi – Geniş), **Mod** (Sistem / Açık / Koyu) ve **Güneş modu** anahtarı; seçim anında uygulanır, altta "Tema değişti – Geri al" çıkar. **Kararlar:** (1) Varsayılan **Klasik (Yeşil Vadi)** kalır; Sakin yalnız seçilince açılır; daha önce tema seçmiş herkes Klasik'te kendi renginde sürer (Gece → Klasik + Koyu, Güneş → Klasik + Güneş modu, Sistem → Klasik Çiftlik + cihazın açık/koyu ayarı). (2) Sakin'de **kartlar, tablolar ve grafikler Klasik'teki yerinde** durur (Ana Panel kart düzeni ve Hayvanlar listesi aynı); yalnız renk, yazı, köşe ve çizgiler değişir. Bilgisayarda (≥1100 px) yan menü ve iki sütunlu panel sürer, telefondan farklıdır. (3) **Süt girişi her görünümde satır sayaçlarıyla:** her satırda solda ad ve "Dün: 11 L" ipucu, sağda 48 px − ve + düğmeleri ve ortada yazılabilir büyük rakam; altta "Tanka giden" özeti, Kaydet hep görünür (sahibin isteği). **Sakin renkleri:** bej zemin \#F2F0EA, beyaz yüzey, metin \#1F1E1B, tek vurgu yeşili \#2E6B3A; koyu modda \#141412 zemin; çerçeve rengi okunabilirlik ölçümünde 3:1'i tutması için \#86847C (şartnamede \#8E8C84 idi, 2,98:1 çıktı). Gölge, renk geçişi ve cam efekti yok. **Teknik:** tercih yalnız bu cihazda saklanır (localStorage agrovia_gorunum; veritabanına yazılmaz, yeni SQL yok); \<html\> üzerinde data-gorunum, data-theme (her zaman açık/koyu olarak çözülür), data-gunes; Klasik'te ayrıca eski data-skin. Açılışta yanlış renk görünmesin diye index.html'deki ilk boyama betiği aynı kuralları uygular (CSP özeti güncellendi). Belirteçler src/styles/tokens/ (temel, sakin, klasik, gecis) ve src/styles/v2.css; yeni bileşenler src/components/ui/v2.tsx (Grup, ListeOgesi, Rozet, DurumNoktasi, UyariKutusu, Fis, Iskelet) ve SayacSatiri; bileşen vitrini /vitrin (yalnız geliştirme ve önizleme adreslerinde). Space Grotesk başlık yazı tipi yalnız Klasik'te yüklenir. Sıradaki aşamalar (sahip onaylayınca): Toprak ve Işık, Net Kontrol temaları, sonra sağlamlaştırma ve görsel testler. Testler: gorunum.test (5), kontrast.test, e2e gorunum.js (7; varsayılan Klasik, seçici ve Geri al, Sakin'de kartlar aynı sırada, Hayvanlar satırı, sayaç 48 px, koyu mod kalıcı, bilgisayarda iki sütun); eski panel testleri Klasik'te çalışır.
 >
-> **Sürüm 4.39 – uygulamada yapılan (canlı sitede çalışıyor):** **Eski tema listesi geri geldi; Sakin bu listeye eklendi** (15 Aralık 2026; işletme sahibi: "eski temalarım kaybolmuş, Sakin benim arayüze uyarlanmamış"). 4.38'deki ayrı "Görünüm" penceresi (tema kartları, Renk, Mod, Güneş modu anahtarı, Geri al) **kaldırıldı**. Ayarlar › **Görünüm ve tema** kartı eskisi gibi: Sistem, Klasik Çiftlik, Gece, Güneş, Doğal, Yeşil Vadi (varsayılan), Yeşil Vadi – Geniş ve yeni **Sakin Çiftlik** ile **Sakin Gece** (Sakin'in koyu hâli). Seçim yine **hesaba kaydedilir** (user_preferences, "skin"; başka cihazda da aynı tema; yeni SQL yok); cihazdaki kopya yalnız açılışta doğru rengi boyamak için. **Sakin, işletmenin arayüzüne uyarlandı:** sayfa başlıklarındaki fotoğraflar (Hayvanlar vb.) ve ana paneldeki yeşil karşılama kartı Sakin'de de durur (karşılama kartı düz çiftlik yeşili, gölge ve renk geçişi yok; Sakin Gece'de koyu yeşil); üst çubukta işletme adı kesilmeden görünür. Ekranların yerleşimi bütün temalarda aynıdır. **Süt girişi** dört temada da aynı: − / + satır sayaçları ve altta hep görünen Kaydet (sahip onayladı: "hepsinde bu şekilde kalabilir"). Testler: gorunum.test (6), e2e gorunum.js (7; 9 temanın listede olması, Sakin ve Doğal seçimi, Sakin Gece yenilemede kalıcı), panorama.js eski düğmeyle.
+> **Sürüm 4.39 – uygulamada yapılan (canlı sitede çalışıyor):** **Eski tema listesi geri geldi; Sakin bu listeye eklendi** (15 Aralık 2026; işletme sahibi: "eski temalarım kaybolmuş, Sakin benim arayüze uyarlanmamış"). 4.38'deki ayrı "Görünüm" penceresi (tema kartları, Renk, Mod, Güneş modu anahtarı, Geri al) **kaldırıldı**. Ayarlar › **Görünüm ve tema** kartı eskisi gibi: Sistem, Klasik Çiftlik, Gece, Güneş, Doğal, Yeşil Vadi (varsayılan), Yeşil Vadi – Geniş ve yeni **Sakin Çiftlik** ile **Sakin Gece** (Sakin'in koyu hâli). Seçim yine **hesaba kaydedilir** (user_preferences, "skin"; başka cihazda da aynı tema; yeni SQL yok); cihazdaki kopya yalnız açılışta doğru rengi boyamak için. **Sakin, işletmenin arayüzüne uyarlandı:** sayfa başlıklarındaki fotoğraflar (Hayvanlar vb.) ve ana paneldeki yeşil karşılama kartı Sakin'de de durur (karşılama kartı düz çiftlik yeşili, gölge ve renk geçişi yok; Sakin Gece'de koyu yeşil); üst çubukta işletme adı kesilmeden görünür. Ekranların yerleşimi bütün temalarda aynıdır. **Süt girişi** bütün temalarda aynı: − / + satır sayaçları ve altta hep görünen Kaydet (sahip onayladı: "hepsinde bu şekilde kalabilir"). Testler: gorunum.test (6), e2e gorunum.js (7; 9 temanın listede olması, Sakin ve Doğal seçimi, Sakin Gece yenilemede kalıcı), panorama.js eski düğmeyle.
 
 ## 4.3 Dokunma alanı ve erişilebilirlik ölçüleri
 
@@ -808,6 +843,8 @@ Her aşamanın sonunda uygulama gerçek ortamda (ahırda, gün ışığında, te
 
 # 5. İŞLETME İLK KURULUM SİHİRBAZI
 
+**İlgili bölümler:** 19, 25, 40 (bkz. Konu haritası).
+
 Yeni bir işletme ilk kez kurulduğunda adım adım başlangıç sihirbazı gösterilsin. Bu sihirbaz hem ilk işletmede hem ileride sisteme katılan yeni çiftliklerde kullanılabilsin.
 
 1.  İşletme adı, logo (isteğe bağlı), il/ilçe, adres ve iletişim bilgileri.
@@ -874,6 +911,8 @@ Sihirbaz atlanabilir ve sonradan Ayarlar bölümünden tamamlanabilmelidir. Kull
 
 # 6. ANA PANEL
 
+**İlgili bölümler:** 4, 9, 13, 23.1 (bkz. Konu haritası).
+
 İşletmenin güncel durumunu tek ekranda özetle. Kartlara dokunulduğunda ilgili detay sayfası açılsın.
 
 ## 6.1 Kaydırmalı grafik kartı: Süt ve Yem
@@ -908,7 +947,7 @@ Sihirbaz atlanabilir ve sonradan Ayarlar bölümünden tamamlanabilmelidir. Kull
 
 - Grafiğin üstünde seçili dönemin toplam tüketimi, toplam yem maliyeti ve litre süt başına yem maliyeti yazsın.
 
-> **Sürüm 3.42 – uygulamada yapılan (canlı sitede çalışıyor):** **Kaydırmalı Süt / Yem grafik alanı yapıldı** (işletme sahibinin isteği): Ana paneldeki Süt grafiği sola kaydırılınca (veya alttaki noktalar / sol-sağ oklarla) **Yem alımı** grafiği gelir; son bakılan grafik hatırlanır. Yem grafiğinde **Aylık \| Yıllık** seçimi vardır (varsayılan Aylık): Aylık, geçen ayın haftalık alımlarını (1–7, 8–14, …), Yıllık son 12 ayın aylık alımlarını gösterir. **Süt yemi, Besi yemi, Buzağı yemi ayrı eğri, üçünün toplamı ayrı (kalın) eğri**; lejanttan her eğri gizlenip gösterilir. Üstte dönemin toplam alımı (kg), torba sayısı ve tutarı (₺, personele gizli); ipucunda her grup kg, toplam kg, torba ve tutar. Veri: Yem sayfasındaki alımlar (iptal edilenler hariç); örnek işletmede kooperatif carisindeki yem alımları. Saman, silaj, kuru ot gibi kaba yemler bu grafikte yoktur. Bu sürümde grafik **tüketimi değil alımı** gösterir (işletme sahibinin isteği); kg \| çuval birim seçici ve litre süt başına yem maliyeti henüz yapılmadı.
+> **Sürüm 3.42 – uygulamada yapılan (canlı sitede çalışıyor):** **Kaydırmalı Süt / Yem grafik alanı yapıldı** (işletme sahibinin isteği): Ana paneldeki Süt grafiği sola kaydırılınca (veya alttaki noktalar / sol-sağ oklarla) **Yem alımı** grafiği gelir; son bakılan grafik hatırlanır. Yem grafiğinde **Aylık \| Yıllık** seçimi vardır (varsayılan Aylık): Aylık, geçen ayın haftalık alımlarını (1–7, 8–14, …), Yıllık son 12 ayın aylık alımlarını gösterir. **Süt yemi, Besi yemi, Buzağı yemi ayrı eğri, üçünün toplamı ayrı (kalın) eğri**; lejanttan her eğri gizlenip gösterilir. Üstte dönemin toplam alımı (kg), torba sayısı ve tutarı (₺, personele gizli); ipucunda her grup kg, toplam kg, torba ve tutar. Veri: Yem sayfasındaki alımlar (iptal edilenler hariç); örnek işletmede kooperatif carisindeki yem alımları. Saman, silaj, kuru ot gibi kaba yemler bu grafikte yoktur. Bu sürümde grafik **tüketimi değil alımı** gösterir (işletme sahibinin isteği); kg \| çuval birim seçici ve litre süt başına yem maliyeti Sürüm 3.69'da Yem sayfasında "1 kg sütün yem maliyeti" kartı olarak yapıldı.
 
 ## 6.2 Hayvan dağılımı ve inek durumu
 
@@ -1002,6 +1041,8 @@ Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsi
 
 # 7. HAYVAN KAYITLARI
 
+**İlgili bölümler:** 8, 15, 16, 28, 40 (bkz. Konu haritası).
+
 Her hayvanın benzersiz bir dijital kartı olmalıdır.
 
 ## 7.1 Hayvan ekleme formu
@@ -1038,7 +1079,7 @@ Her hayvanın benzersiz bir dijital kartı olmalıdır.
 >
 > **Sürüm 3.82 – uygulamada yapılan (canlı sitede çalışıyor):** **Küpeyi fotoğrafla okuma gerçek küpelere göre iyileştirildi** (işletme sahibi: "yanımda yok, sen iyileştirebildiğin kadar iyileştir"). Gönderilen gerçek fotoğrafta (uzaktan, küpe fotoğrafın küçük bir parçası, sol yarısı gölgede, "TR 50" / barkod / dar ve uzun rakamlarla "773273") eski yöntem TR75 490044 okuyordu; yeni yöntemle **TR50 0000773273** doğru okunuyor (yaklaşık 3–4 saniye). Yöntem: **(1)** fotoğraf küçültülüp **sarı küpe rengiyle** küpe bölgesi bulunur ve kırpılır (en çok 2 aday bölge; kahverengi tüy sarı sayılmaz); **(2)** küpe içinde gölgeye dayanıklı (yerel ortalamalı) eşikle koyu yazı ayrılır ve **yazı satırları** bulunur; net barkod satırı atlanır; **(3)** yazı eğikse eğiklik ölçülür, düzeltilmiş hâli de okunur; **(4)** her satır ayrı ayrı, **yatayda genişletilerek** okunur (küpe rakamları çok dar basıldığı için okuma motoru genişletilmiş hâli doğru okuyor); farklı boyutlarda en çok 5 okuma yapılır, iki okuma aynı çıkınca durulur, değilse oylanır; **(5)** TR/R harfli ve 2 rakamlı satır il kodudur (01–81), altındaki rakam satırları numaradır. Sarı küpe bulunamazsa eski yöntem (tüm fotoğraf) kullanılır. Yalnız numara okunup il kodu okunamazsa numara kutusu doldurulur ve "il kodu okunamadı, TR'nin yanındaki 2 rakamı yazın" uyarısı çıkar (il kodu boş kalırken kayıt yapılmaz). Okunan numara ekranda "TR50 0000773273" biçiminde gösterilir; kullanıcı küpeyle karşılaştırır. **Not:** tek gerçek fotoğrafla ve çizilmiş küpelerle denendi; farklı ışık ve açılarda gerçek küpe fotoğraflarıyla denemeye devam edilecek. Testler: birim testleri (src/domain/kupeGoruntu.test.ts, 6; kupeOku.test.ts'e il kodu boş durumu), tests/e2e/kupefoto.js (5; gerçeğe benzer küpe resmi eklendi).
 >
-> **Sürüm 4.16 – uygulamada yapılan (canlı sitede çalışıyor):** **e-Devlet hayvan listesinden sürüyü tek seferde yükleme** (14 Aralık 2026; rakip/pazar raporunun 6. maddesi; işletme sahibinin isteği: "e-Devlet'ten belge, içinde Nasıl yaparım butonu ekle, oradan baka baka e-Devlet'ten alsın belgeyi"). Hayvanlar sayfasında "Hayvan ekle"nin yanında **"e-Devlet'ten yükle"** düğmesi; alttan açılan panelde **"Nasıl yaparım?"** adımları (açılıp kapanır): (1) "e-Devlet'te aç" ile "Üzerime Kayıtlı Büyükbaş Hayvan Listelerini Sorgulama" sayfası (turkiye.gov.tr/gtvh-uzerime-kayitli-buyukbas-hayvan-listelerini-sorgulama) açılır, kullanıcı kendi şifresiyle girer; (2) işletmesini seçip sorgular; (3) Yol 1: "Belge oluştur / İndir" ile PDF'i indirir, "Belgeyi seç (PDF)" ile yükler; Yol 2: listeyi Tümünü seç → Kopyala yapıp "Yapıştır"a basar (ya da kutuya yapıştırır); (4) çıkan listeyi kontrol edip "N hayvanı ekle" der. **Okuma (domain/edevletListe.ts):** tablonun sütun sırası bilinmediği için her satırda küpe, tarih, cinsiyet (DİŞİ/DISI/Erkek) ve ırk aranır; satırdaki ilk küpe hayvanın, ikincisi annenin; birden çok tarih varsa en eskisi doğum tarihi. Telefonda hücreler alt alta kopyalanırsa küpe blokları ayrı ayrı okunur. Irk e-Devlet adından Agrovia listesine eşlenir (Siyah Alaca → Holstein); bulunmazsa "Melez". PDF yazısı tarayıcıda pdf.js ile çıkarılır (lib/pdfYazi.ts; yalnız bu ekranda iner, internetsiz önbelleğe alınmaz); taranmış (fotoğraf) PDF okunamaz, o zaman kopyala-yapıştır önerilir. **Liste:** küpe, cinsiyet, ırk, doğum tarihi, anne küpesi; sürüde zaten kayıtlı küpeler ("TR34 0001" = "TR34 0000000001" sayılır) "Zaten kayıtlı" yazar ve seçilemez; doğum tarihi veya cinsiyeti okunamayan satırlar "Bilgi eksik" yazar, seçilemez, "Hayvan ekle" ile tek tek eklenmesi söylenir. **Kayıt (yaz.hayvanTopluEkle):** seçilenler tek seferde eklenir (not: "e-Devlet listesinden eklendi"); annesi sürüde ya da aynı listede olan, dişi ve en az 300 gün büyükse anne bağı kurulur ve giriş "İşletmede doğdu" olur; değilse giriş "Satın alındı", anne küpesi işletme dışı anne alanına yazılır. Kayıtlı küpe ikinci kez eklenmez. Agrovia e-Devlet'e kendisi bağlanmaz, şifre istemez (Sürüm 3.54 kuralı aynen). Veritabanı değişikliği yok. Test: edevletListe.test.ts (5), e2e edevletsuru.js.
+> **Sürüm 4.16 – uygulamada yapılan (canlı sitede çalışıyor):** **e-Devlet hayvan listesinden sürüyü tek seferde yükleme** (14 Aralık 2026; rakip/pazar raporunun 6. maddesi; işletme sahibinin isteği: "e-Devlet'ten belge, içinde Nasıl yaparım butonu ekle, oradan baka baka e-Devlet'ten alsın belgeyi"). Hayvanlar sayfasında "Hayvan ekle"nin yanında **"e-Devlet'ten yükle"** düğmesi; alttan açılan panelde **"Nasıl yaparım?"** adımları (açılıp kapanır): (1) "e-Devlet'te aç" ile "Üzerime Kayıtlı Büyükbaş Hayvan Listelerini Sorgulama" sayfası (turkiye.gov.tr/gtvh-uzerime-kayitli-buyukbas-hayvan-listelerini-sorgulama) açılır, kullanıcı kendi şifresiyle girer; (2) işletmesini seçip sorgular; (3) Yol 1: "Belge oluştur / İndir" ile PDF'i indirir, "Belgeyi seç (PDF)" ile yükler; Yol 2: listeyi Tümünü seç → Kopyala yapıp "Yapıştır"a basar (ya da kutuya yapıştırır); (4) çıkan listeyi kontrol edip "N hayvanı ekle" der. **Okuma (domain/edevletListe.ts):** tablonun sütun sırası bilinmediği için her satırda küpe, tarih, cinsiyet (DİŞİ/DISI/Erkek) ve ırk aranır; satırdaki ilk küpe hayvanın, ikincisi annenin; birden çok tarih varsa en eskisi doğum tarihi. Telefonda hücreler alt alta kopyalanırsa küpe blokları ayrı ayrı okunur. Irk e-Devlet adından Agrovia listesine eşlenir (Siyah Alaca → Holstein); bulunmazsa "Melez". PDF yazısı tarayıcıda pdf.js ile çıkarılır (lib/pdfYazi.ts; yalnız bu ekranda iner, internetsiz önbelleğe alınmaz); taranmış (fotoğraf) PDF okunamaz, o zaman kopyala-yapıştır önerilir. **Liste:** küpe, cinsiyet, ırk, doğum tarihi, anne küpesi; sürüde zaten kayıtlı küpeler ("TR34 0001" = "TR34 0000000001" sayılır) "Zaten kayıtlı" yazar ve seçilemez; doğum tarihi veya cinsiyeti okunamayan satırlar "Bilgi eksik" yazar, seçilemez, "Hayvan ekle" ile tek tek eklenmesi söylenir. **Kayıt (yaz.hayvanTopluEkle):** seçilenler tek seferde eklenir (not: "e-Devlet listesinden eklendi"); annesi sürüde ya da aynı listede olan, dişi ve en az 300 gün büyükse anne bağı kurulur ve giriş "İşletmede doğdu" olur; değilse giriş "Satın alındı", anne küpesi işletme dışı anne alanına yazılır. Kayıtlı küpe ikinci kez eklenmez. Agrovia kullanıcı adına e-Devlet'e giriş yapmaz, şifre istemez; listeyi kullanıcı kendi şifresiyle kendisi indirir (Sürüm 3.54 kuralı aynen; 3.56'daki herkese açık küpe sorgusu bundan ayrıdır). Veritabanı değişikliği yok. Test: edevletListe.test.ts (5), e2e edevletsuru.js.
 >
 > **Sürüm 4.22 – uygulamada yapılan (canlı sitede çalışıyor):** **Hayvan ekle › Toplu kayıt sekmesi** (15 Aralık 2026; işletme sahibinin isteği: "toplu hayvan kaydı için Hayvan ekle kısmına bir sekme yap; siteye tıklasın, tarayıcıda e-Devlet'e girsin, Yazdır'dan PDF alsın, toplu girişe bu PDF'i yüklesin"). Yeni hayvan eklerken formun üstünde **Tek hayvan / Toplu kayıt** seçimi vardır (düzenlemede ve buzağı ekleme gibi dolu açılan formlarda çıkmaz). Toplu kayıt, Sürüm 4.16'daki e-Devlet sürü yükleme ekranını aynı pencerede açar; Hayvanlar sayfasındaki "e-Devlet'ten yükle" düğmesi de durur. **Nasıl yaparım adımları gerçek e-Devlet ekranına göre yenilendi:** (1) "e-Devlet'te aç" ile "Üzerime Kayıtlı Büyükbaş Hayvan Listelerini Sorgulama" sayfası tarayıcıda açılır; (2) "Kimliğimi Şimdi Doğrula" ile e-Devlet şifresi, internet bankacılığı veya mobil imzayla giriş; (3) "Üzerinize Kayıtlı Büyükbaş Hayvanlar" listesi açılınca sağ üstteki **Yazdır**; (4) yazdırma ekranında **PDF olarak kaydet** (iPhone: Paylaş › Dosyalara Kaydet; Android: yazıcı yerine PDF olarak kaydet › indir); (5) Agrovia'da "Belgeyi seç (PDF)"; (6) listeyi kontrol edip Ekle. Kopyala-yapıştır başka yol olarak durur. "e-Devlet'te aç"ın yanında **Paylaş** düğmesi bağlantıyı paylaşır (telefonda paylaşma menüsü, bilgisayarda panoya kopyalama). **Okuma düzeltmesi:** e-Devlet tablosunun ilk sütunu "İşletme No"dur (TR500000020230 gibi) ve küpeyle aynı biçimdedir; satırların çoğunun başında tekrar eden bu numara (alt alta kopyalamada neredeyse her hayvanda bir kez geçen numara) hayvan veya anne sanılmaz, ayıklanır. Veritabanı değişikliği yok. Test: edevletListe.test.ts (7), e2e edevletsuru.js (5).
 >
@@ -1193,6 +1234,8 @@ Her hayvana benzersiz QR kod üretilebilsin. QR okutulduğunda oturum açmış v
 
 # 8. SOY AĞACI
 
+**İlgili bölümler:** 7, 15 (bkz. Konu haritası).
+
 - Ayrı bir sekmede hayvan seçilerek kendisi, annesi, babası, ebeveynlerinin ebeveynleri olmak üzere en az üç nesil görsel ağaç olarak gösterilsin.
 
 - Seçilen hayvanın yavruları (ve yavrularının yavruları) da ağaçta aşağı doğru görülebilsin. Ağaç parmakla kaydırılıp yakınlaştırılabilsin.
@@ -1250,6 +1293,8 @@ Her hayvana benzersiz QR kod üretilebilsin. QR okutulduğunda oturum açmış v
 - Ağaçtaki bağlantı çizgileri kalınlaştırıldı (3,5 px) ve koyulaştırıldı; işletme sahibinin isteği üzerine.
 
 # 9. SÜT TAKİBİ
+
+**İlgili bölümler:** 23.4, 23.5, 25.2, 25.3, 10, 43 (bkz. Konu haritası).
 
 Hayvan başına süt ölçümü zorunlu değildir. Ana sistem kazan/tank bazlı toplam süt girişi ile çalışmalıdır. İlk örnek işletmede iki sağım makinesi vardır; sağımhane yoktur, süt kazana doldurulup soğutma tankına aktarılır.
 
@@ -1343,6 +1388,8 @@ Hayvan başına süt ölçümü zorunlu değildir. Ana sistem kazan/tank bazlı 
 
 # 10. KOOPERATİF KARNESİ
 
+**İlgili bölümler:** 11, 23.6, 23.7, 35, 43 (bkz. Konu haritası).
+
 Kooperatif karnesi, süt ve yem hareketlerinden beslenen ancak ödeme/tahsilat hareketlerini ayrı izleyen bağımsız bir cari hesap ekranı olmalıdır.
 
 ## 10.1 Kooperatife verilen süt
@@ -1408,6 +1455,8 @@ Pozitif bakiye: Kooperatiften alacak. Negatif bakiye: Kooperatife borç. Sıfır
 - Her elle girilen hareket gerekçeyle iptal edilebilir (ters kayıt). Ay kapatma: yönetici, yalnız geçmiş aylar için; kapanan ayın bakiyesi sabitlenir. Yeniden açma: yalnız sahip, gerekçe zorunlu. (20261207000001_finans.sql)
 
 # 11. GELİR-GİDER VE FİNANS
+
+**İlgili bölümler:** 10, 17, 28, 35 (bkz. Konu haritası).
 
 ## 11.1 Kategoriler
 
@@ -1485,6 +1534,8 @@ Pozitif bakiye: Kooperatiften alacak. Negatif bakiye: Kooperatife borç. Sıfır
 
 # 12. AŞI, İLAÇ VE SAĞLIK TAKVİMİ
 
+**İlgili bölümler:** 15, 14 (bkz. Konu haritası).
+
 ## 12.1 Aşı türleri ve aşı kayıtları
 
 - Düzenlenebilir aşı listesi: şap, brucella, solunum yolu, buzağı aşıları ve diğer.
@@ -1557,9 +1608,11 @@ Aşı takvimi ve tekrar aralıkları işletme tarafından tanımlanabilir olmal�
 
 - Veritabanı: 14. dosya 20261215000001_asi.sql (vaccine_types, vaccinations; RLS, denetim kaydı). Çalıştırılmadan sayfa açılır, tedavi ve bekleme süreleri çalışır; aşı bölümü "SQL eki gerekli" der.
 
-- Henüz yapılmayanlar (gereksinim duruyor): yaş koşullu aşı (ör. brusella 4–12 ay) için otomatik yaş kontrolü yalnız açıklama olarak var; çok günlük tedavide günlük uygulama işaretleme; ilaç/veteriner maliyetinin finansa yansıması; tırnak bakımı takvimi; ay/hafta takvim görünümü.
+- Henüz yapılmayanlar (gereksinim duruyor): yaş koşullu aşı (ör. brusella 4–12 ay) için otomatik yaş kontrolü yalnız açıklama olarak var; çok günlük tedavide günlük uygulama işaretleme; ilaç/veteriner maliyetinin finansa yansıması (Sürüm 3.32'de yapıldı); tırnak bakımı takvimi; ay/hafta takvim görünümü.
 
 # 13. YEM STOKU VE RASYON
+
+**İlgili bölümler:** 26, 23.3, 25.4, 25.5, 43.5 (bkz. Konu haritası).
 
 ## 13.1 Yem türleri, gruplar ve birimler
 
@@ -1635,6 +1688,8 @@ Yem ekranında ana paneldeki Yem grafiğinin (Bölüm 6.1) büyük hâli yer als
 
 # 14. GÖREV VE HATIRLATMA SİSTEMİ
 
+**İlgili bölümler:** 18, 12, 15, 26 (bkz. Konu haritası).
+
 - Aşı, ilaç, tohumlama, gebelik kontrolü, doğum, kuruya çıkarma, yem siparişi ve kooperatif ödeme hatırlatmaları otomatik görev olarak oluşsun.
 
 - Elle görev: başlık, açıklama, sorumlu kullanıcı, başlangıç/son tarih, öncelik ve tekrar sıklığı.
@@ -1663,7 +1718,7 @@ Aşama 1'de üreme ve sağlık hatırlatmaları kendi modüllerinde ve ana panel
 
 - Veritabanı: tasks tablosu, RLS (üyeler görür; yalnız yönetici ekler/düzenler), durum yalnız gorev_tamamla / gorev_geri_al / gorev_iptal fonksiyonlarıyla değişir, denetim kaydı, uye_listesi (görev verirken kişi adları) (20261212000001_gorev.sql).
 
-- **Henüz yapılmayan (bu bölümden):** aşı, ilaç, tohumlama, gebelik kontrolü, doğum, kuruya çıkarma, yem siparişi ve kooperatif ödeme hatırlatmalarının otomatik görev olarak oluşması; tamamlarken fotoğraf eki (Bölüm 23); telefona bildirim (Aşama 2, push; Sürüm 4.37'de yapıldı, Bölüm 18).
+- **Henüz yapılmayan (bu bölümden):** aşı, ilaç, tohumlama, gebelik kontrolü, doğum, kuruya çıkarma, yem siparişi ve kooperatif ödeme hatırlatmalarının otomatik görev olarak oluşması (aşı, üreme, doğum, kuruya çıkarma ve yem hatırlatmaları Sürüm 3.24'ten itibaren yapıldı; kooperatif ödeme hatırlatması kalan); tamamlarken fotoğraf eki (Bölüm 23); telefona bildirim (Aşama 2, push; Sürüm 4.37'de yapıldı, Bölüm 18).
 
 > **Sürüm 3.16 – uygulamada yapılan (canlı sitede çalışıyor):** **Otomatik hatırlatmalar uygulandı** (veritabanı değişikliği gerekmez; her açılışta kayıtlardan yeniden hesaplanır, ilgili kayıt girilince kendiliğinden kalkar).
 
@@ -1673,7 +1728,7 @@ Aşama 1'de üreme ve sağlık hatırlatmaları kendi modüllerinde ve ana panel
 
 - **Zil ve ana sayfa:** üst çubuktaki zil simgesinde hatırlatma sayısı görünür, dokununca Görevler açılır. "Bugünkü işlerim" kartında "N otomatik hatırlatma" bağlantısı (acil varsa belirtilir).
 
-- **Henüz yapılmayan:** aşı takvimi ve kooperatif ödeme hatırlatmaları (ilgili kayıtlar henüz yok), görevi tamamlarken fotoğraf eki, telefona bildirim (push; Sürüm 4.37'de yapıldı, Bölüm 18).
+- **Henüz yapılmayan:** kooperatif ödeme hatırlatmaları (aşı takvimi ve hatırlatması Sürüm 3.24'te yapıldı), görevi tamamlarken fotoğraf eki, telefona bildirim (push; Sürüm 4.37'de yapıldı, Bölüm 18).
 
 > **Sürüm 3.18 – uygulamada yapılan (canlı sitede çalışıyor):** **İş bitince fotoğraf uygulandı** (Gelişmiş ayarlar → Görev atama → İş bitince fotoğraf: Kapalı / İsteğe bağlı / Zorunlu).
 
@@ -1688,6 +1743,8 @@ Aşama 1'de üreme ve sağlık hatırlatmaları kendi modüllerinde ve ana panel
 > **Sürüm 3.51 – uygulamada yapılan (canlı sitede çalışıyor):** **Çiftçi denemesinden sonraki üç iyileştirme** (işletme sahibinin onayı: "olur bunları da yap"). (1) **Doğum sonrası hatırlatma:** inek doğurduğu gün (acil) ve sonraki 2 gün "Doğum sonrası kontrol" hatırlatması çıkar: ilk 2 saatte ağız sütü, eşin 12–24 saatte atılması, süt humması ve ketozis belirtileri (Bilgi bankası: Doğum sonrası sorunlar); 3. gün kendiliğinden kalkar. (2) **Küpe tak hatırlatması:** geçici numaralı (küpesi takılmamış) buzağı için doğumdan sonra 20 gün içinde küpe takılıp bildirilmesi hatırlatılır, kalan gün yazar; 20 gün geçince acil olur (6 aylığa kadar). Hayvan düzenlenip gerçek küpe numarası yazılınca "Geçici numara" kendiliğinden kapanır ve hatırlatma kalkar. (3) **Toplu tohumlama listesinin sırası:** önce kızgınlık döneminde olan boşlar, sonra diğer boşlar (boş gün çok olan önce), sorunlular, ardından tohumlanmış ve dinlenmedeki hayvanlar; tohumlanmışların rozeti "Tohumlu • N. gün". (4) **Düzeltme:** aynı gün (veya en çok 4 gün içinde) önce kızgınlık sonra tohumlama girilince tohumlama yanlışlıkla "tutmadı" sayılıp hayvan Boş görünüyordu; artık tohumlamadan en az 5 gün sonra görülen kızgınlık "tutmadı" sayılır. (5) **Örnek veride tank ve yem stoğu:** tank sabit 612 L değil, son teslimattan sonra sağılan süttür; uygulama açıkken gün değişince yem stokları rasyon × grup sayısı kadar azalır (gerçek işletmede bunu sunucudaki günlük tüketim işi yapar). Testler: birim hatirlatma.test.ts (+2), ureme.test.ts (+1); tarayıcı hatirlatma.js (5), ureme.js (13), yem.js (21).
 
 # 15. ÜREME, DOĞUM VE BUZAĞI
+
+**İlgili bölümler:** 7, 8, 12, 14 (bkz. Konu haritası).
 
 > Bu modül Aşama 1'dedir. Aşağıdaki gün sayıları varsayılandır ve Ayarlar \> Üreme bölümünden işletme bazında değiştirilebilir. Uygulama veteriner muayenesinin ve tohumlama teknisyeninin değerlendirmesinin yerine geçmez; yalnızca kayıt, hesaplama ve hatırlatma sağlar.
 
@@ -1897,6 +1954,8 @@ Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kayde
 
 # 16. BESİ VE TARTIM
 
+**İlgili bölümler:** 27, 23.2, 28 (bkz. Konu haritası).
+
 - Hayvanın giriş ağırlığı, tarihli tartım kayıtları ve güncel ağırlığı tutulmalı.
 
 - Günlük canlı ağırlık artışı (GCAA), iki tartım arasındaki kilo farkı / geçen gün olarak hesaplanmalı; tarih aralığı ve ölçüm doğruluğu gösterilmeli.
@@ -1926,6 +1985,8 @@ Tahmini doğum günü gelince "Doğum zamanı" uyarısı çıkar ve doğum kayde
 > **Sürüm 4.36 – uygulamada yapılan (canlı sitede çalışıyor):** **Besi: hedef ağırlık, hedefe kalan gün, grup seçerek toplu tartım** (15 Aralık 2026; işletme sahibi "hepsini yap" dedi). (1) **Hedef (kesim) ağırlığı:** Besi özetinde "Hedef ağırlık: 600 kg • hedefe ulaşan N hayvan"; sahip/yönetici "Hedefi değiştir / Hedef gir" ile 50–2000 kg arası yazar veya "Hedefi kaldır" der (farm_settings.besi_hedef_kg; işletme geneli). (2) **Hedefe kalan gün:** her hayvan için son günlük artışla (iki kantar tartımı; yoksa şerit ölçümü katılarak bulunan tahmini artış) hesaplanır: son ölçümden bugüne aynı hızla büyüdüğü varsayılarak bugünkü tahmini ağırlık bulunur, kalan kilo günlük artışa bölünür ve yukarı yuvarlanır. Listede "Hedefe ~60 gün" veya "Hedefe ulaştı" rozeti; hayvan sayfasındaki Tartım kartında "Hedef ağırlık 600 kg – ~60 gün kaldı (13 Şub civarı)". Tek tartımda veya kilo kaybında gün yazılmaz ("ikinci tartımdan sonra hesaplanır"); tahmin yazılmaz. (3) **Toplu tartımda grup:** Tartım gir formunda "Hangi hayvanlar: Hepsi \| Dana \| Tosun \| 30+ gün" (yalnız boş olmayan ve listeyi gerçekten süzen gruplar; 30+ gün = hiç veya 30 günden fazladır tartılmayan). Başka gruba geçince yazılan ağırlıklar silinmez, hepsi birlikte kaydedilir. (4) **Canlı günlük artış:** kantar tartımında, önceki ölçüm de kantarsa her satırda yazarken "Günde +1,25 kg • hedefe ~45 gün" görünür (olağandışı artış uyarısı varken gösterilmez). İşlem geçmişi "Besi hedef ağırlığı: 600 → 650 kg" yazar. **Veritabanı:** 57. dosya 20270125000001_besi_hedef.sql. Ön yüz geriye uyumlu: dosya yoksa hedef boş görünür, kaydetmeye çalışınca dosya adı söylenir. Testler: besi.test (2), e2e besihedef.js (4), besi.js, besisb.js.
 
 # 17. RAPORLAR VE ANALİZ MERKEZİ
+
+**İlgili bölümler:** 29, 28, 11 (bkz. Konu haritası).
 
 - Hayvan envanteri, kategori dağılımı ve çıkış (ölüm/kesim/satış) raporu.
 
@@ -1983,6 +2044,8 @@ Raporlarda tarih aralığı, kategori, hayvan ve kullanıcı filtreleri bulunsun
 
 # 18. BİLDİRİMLER
 
+**İlgili bölümler:** 14, 39.5 (bkz. Konu haritası).
+
 - Uygulama içi bildirim merkezi bulunsun.
 
 - Kızgınlık penceresi, tekrar kızgınlık kontrolü, sorunlu hayvan, sütten kesme, küpe eksik, tohumlama zamanı, gebelik kontrolü, yaklaşan ve geciken doğum, kuruya çıkarma, yaklaşan/geciken aşı, ilaç uygulama saati, azalan yem stoğu, kooperatif ödeme tarihi ve geciken görevler bildirilsin.
@@ -1996,6 +2059,8 @@ Raporlarda tarih aralığı, kategori, hayvan ve kullanıcı filtreleri bulunsun
 > **Sürüm 4.37 – uygulamada yapılan (canlı sitede çalışıyor):** **Telefona bildirim (web push)** (15 Aralık 2026; işletme sahibi "hepsini yap" dedi). Ayarlar › **Telefona bildirim** kartında "Her sabah hatırlatmaları gönder" anahtarı: açınca telefon izin ister; izin verilince her sabah **07:30'da** (Türkiye) o gün **yeni başlayan veya acil** hatırlatma varsa bildirim gelir ("Bugün 1 acil iş, toplam 5 hatırlatma" – doğuma hazırlık, aşı, kuruya çıkarma, gebelik kontrolü… ilk 3 başlık ve "ve N tane daha"); dokununca Hatırlatmalar sayfası (tek hatırlatmaysa ilgili hayvan) açılır. Her gün aynı yazı gelmez: değişiklik yoksa bildirim gönderilmez. Her telefon ayrı açılır/kapanır; personel yalnız kendi göreceği (yönetici olmayan) hatırlatmaları alır; görev olarak verilmiş hatırlatma tekrar bildirilmez. "Deneme bildirimi gönder" düğmesi sunucudan o hesabın telefonlarına deneme gönderir. iPhone'da önce Safari › Paylaş › Ana Ekrana Ekle gerekir (kart bunu söyler); deneme modunda gönderilmez. **Nasıl çalışır:** hatırlatmalar telefonda, ekrandaki aynı kurallarla önümüzdeki 14 gün için hesaplanıp "bildirim planı" olarak sunucuya yazılır (veri değiştikçe); sunucu yalnız o günün satırını gönderir, gönderileni işaretler (iki kez gitmez). Uygulama 14 günden uzun açılmazsa plan biter (bildirim gelmez). Gönderen: Supabase Edge Function "bildirim" (supabase/functions/bildirim), her sabah pg_cron ile çağrılır. **Gizli anahtar:** bildirim imza anahtarı (VAPID) bu işlevin ilk çalışmasında Supabase içinde üretildi ve yalnız sunucunun okuyabildiği tabloda durur; kimse görmedi, depoda ve Vercel'de yoktur (açık yarısı push_acik_anahtar ile okunur). Bildirim içeriği telefon şirketinin (Google/Apple) sunucusundan şifreli geçer; içerikte yalnız hatırlatma başlıkları bulunur. Kullanılmayan (silinmiş) telefon aboneliği ilk gönderimde kendiliğinden silinir. Henüz yok: sessiz saat ve tür bazında tercih, kooperatif bildirimleri (fiyat değişikliği, yem teslimi vb.), duyuruların telefona gönderilmesi. **Veritabanı:** 58. dosya 20270126000001_telefon_bildirim.sql (push_abonelik, push_plan, push_anahtar, push_plan_yaz, push_kapat, push_acik_anahtar, pg_net ve pg_cron, günlük zamanlama). Testler: bildirimPlan.test (2), e2e bildirim.js (3; service worker'da push olayı, bozuk veri, dış adrese yönlendirmeme), csp.js; canlıda push_plan_yaz yetkileri geri alınan denemede sınandı.
 
 # 19. İŞLETME AYARLARI VE DEMO VERİLERİ
+
+**İlgili bölümler:** 5, 25, 40 (bkz. Konu haritası).
 
 ## 19.1 Ayarlar
 
@@ -2043,6 +2108,8 @@ Demo işletme şu örnek yapıyla gelebilsin: 20 hayvan (15 sağmal inek, 5 besi
 
 - **Durum (13 Aralık 2026 denetimi):** Supabase bağlandıktan sonra "Örnek verilerle incele" ve "Kooperatif panelini incele" düğmeleri yalnız sunucusuz deneme kurulumunda görünür; canlı sitede (app.agrovia.com.tr) yoktur. Yeni açılan işletmeye örnek veri yükleme seçeneği de yoktur. Tanıtım sitesinin SSS sayfası ise giriş ekranındaki "Örnek verilerle incele"den söz eder. Öneri: canlıya veritabanına hiçbir şey yazmayan bir "Örnek modu" eklenmesi veya SSS metninin düzeltilmesi (Bölüm 41.3 madde 8d; karar işletme sahibinde). Sürüm 3.93'te örnek modu yapıldı (aşağıdaki kutu); SSS'teki cümle artık doğrudur.
 
+**Güncelleme (Sürüm 4.45 tutarlılık kontrolü):** bu eksik Sürüm 3.93'te giderildi: canlı sitede de "Örnek verilerle incele" ve "Kooperatif panelini incele (örnek)" çalışır. Sürüm 4.44'ten beri tanıtım sitesi doğrudan app.agrovia.com.tr/ornek ve /ornek/kooperatif adreslerini açar.
+
 > **Sürüm 3.93 – uygulamada yapılan (canlı sitede çalışıyor):** **Örnek modu.** Gerçek sitede de giriş ekranında "Örnek verilerle incele" ve "Kooperatif panelini incele (örnek)" vardır. Basınca o sekme sunucuya hiç bağlanmadan, örnek verilerle baştan açılır; yapılan hiçbir şey veritabanına gitmez. İşaret yalnız o sekmede tutulur, sekme kapanınca biter. Her sayfanın üstünde tek satırlık "Örnek modu: yaptıklarınız hiçbir yere gönderilmez" şeridi ve **Örnekten çık** düğmesi, üst çubukta "Örnek modu" etiketi bulunur (kooperatif panelinde başlığın altında). Çıkış (şerit, Ayarlar veya kooperatif panelindeki çıkış düğmesi) giriş ekranını gerçek modda açar. Cihazdaki gerçek oturuma ve kayıtlı işletme adına dokunulmaz. Örnek modundayken kayıt, giriş veya yönetim girişi sayfası istenirse ya da e-postadaki davet / şifre yenileme bağlantısı açılırsa o sayfa gerçek modda açılır. Giriş ekranında sıra: Giriş yap › Şifremi unuttum › Hesap oluşturun › veya › Örnek verilerle incele › Kooperatif panelini incele › yasal bağlantılar › Yönetim girişi. Sunucusuz deneme kurulumu eskisi gibi çalışır. Kod: src/lib/supabase.ts (ornekModu), src/components/OrnekSeridi.tsx; test: tests/e2e/ornekmodu.js.
 
 - **Sıradaki iş:** Gerçek veritabanındaki örnek (is_demo) kayıtlar ve işletme sahibinin deneme amaçlı girdiği kayıtlar için (Sürüm 3.52'de yapıldı: Ayarlar › Örnek verileri temizle) "örnek verileri temizle" işlemi.
@@ -2052,6 +2119,8 @@ Demo işletme şu örnek yapıyla gelebilsin: 20 hayvan (15 sağmal inek, 5 besi
 > **Sürüm 3.53 – uygulamada yapılan (canlı sitede çalışıyor):** **Boş işletmede beyaz ekran düzeltildi** (işletme sahibinin bildirimi: "Bütün kayıtlar" temizliğinden sonra ekran bembeyaz kaldı). Neden: Ana paneldeki "1 torba süt yemi = … kg süt" oranı fiyat listesinde süt fiyatı olmadığında çöküyordu; bu durum yeni kayıt olup kurulumda süt fiyatı girmeyen işletmeleri de etkiliyordu. Düzeltme: fiyat yoksa oran gösterilmez, yerine "Süt fiyatını girin (fiyat listesi)" düğmesi çıkar; yalnız bir fiyat varsa yalnız o oran yazılır. **Hata sınırı:** bir sayfada beklenmeyen hata olursa bütün uygulama beyaz kalmaz; "Bu sayfa açılamadı – kayıtlarınız etkilenmedi" mesajı, Ana panel ve Yeniden yükle düğmeleri gösterilir; sayfa değişince sıfırlanır. Hiç veri yokken grafik ekseni 0–10 olur (tekrarlayan "1 L, 1 L, 0 L" etiketleri çıkmaz). Test: tests/e2e/bosisletme.js (17; hiç kaydı olmayan işletmede bütün sayfalar ve formlar açılır, sahte sunucuyla).
 
 # 20. KAYIT GEÇMİŞİ, DÜZELTME VE SİLME
+
+**İlgili bölümler:** 30, 33 (bkz. Konu haritası).
 
 - Her kayıtta oluşturan kullanıcı, oluşturulma zamanı, son değiştiren kullanıcı ve son değişiklik zamanı tutulmalı.
 
@@ -2080,6 +2149,8 @@ Demo işletme şu örnek yapıyla gelebilsin: 20 hayvan (15 sağmal inek, 5 besi
 - **Henüz yapılmayan:** hayvan sayfasında o hayvana ait geçmiş, tarih aralığıyla süzme, dışa aktarma.
 
 # 21. GELİŞTİRME AŞAMALARI
+
+**İlgili bölümler:** 22, 32, 34, 41 (bkz. Konu haritası).
 
 > Aşama 1 üç alt parçaya bölünmüştür. Her alt parça bitip test edildikten sonra bir sonrakine geçilir; böylece ilk hafta içinde sahada kullanılabilir bir sürüm ortaya çıkar.
 
@@ -2156,6 +2227,8 @@ Demo işletme şu örnek yapıyla gelebilsin: 20 hayvan (15 sağmal inek, 5 besi
 - SaaS operasyon, faturalama ve ticari yönetim araçları.
 
 # 22. TEST SENARYOLARI VE KABUL KRİTERLERİ
+
+**İlgili bölümler:** 34, 21 (bkz. Konu haritası).
 
 Her modül tamamlandı sayılmadan önce aşağıdaki senaryolar gerçek veritabanı ve gerçek kullanıcı oturumlarıyla test edilmelidir:
 
@@ -2300,6 +2373,8 @@ Her modül tamamlandı sayılmadan önce aşağıdaki senaryolar gerçek veritab
 70. Koyu temada ve güneş modunda grafik çizgileri, eksen yazıları ve bilgi kutusu okunabilir kalmalıdır.
 
 # 23. SÜRÜM 3.2–3.3: ANA PANEL, FİYATLAR, YEM ALIMI, TANK TESLİMATI, KOOPERATİF KARNESİ VE TELEFON UYUMU
+
+**İlgili bölümler:** 6, 9, 10, 13, 27, 3.3 (bkz. Konu haritası).
 
 > **Bu bölümün amacı:** Çiftçinin kooperatifle olan para ilişkisini banka uygulaması kadar kolay izlemesi. Süt fiyatı (₺/kg), yem torba fiyatları, teslim edilen süt, alınan yem ve devreden bakiye tek bakışta görülmeli; her rakam kaynak kaydına bağlı olmalı ve geçmiş tutarlar fiyat değişikliğinden etkilenmemelidir.
 
@@ -2501,6 +2576,8 @@ Bölüm 9.5'teki süt fiyat dönemleri genelleştirilir. Her ürün için ayrı,
 
 # 24. GELİŞTİRME ARACINA SON TALİMAT
 
+**İlgili bölümler:** 38, 41.4 (bkz. Konu haritası).
+
 > **Güncellendi:** Bu talimat Bölüm 38 "Güncellenmiş son talimat" ile genişletilmiştir. Çelişki hâlinde Bölüm 38 geçerlidir; bu bölümdeki çıktı listesi Bölüm 38'deki listeye dahildir.
 
 Önce bu belgeyi analiz et ve aşağıdaki çıktıları hazırla:
@@ -2540,6 +2617,8 @@ Arayüz, veri modeli açıklamaları ve kullanıcıya görünen tüm metinler T�
 > **Sürüm 3.5'te giderilen çelişkiler:** (1) 4.10'daki 500 hayvan hedefi 1.000'e çıkarıldı. (2) 4.11'deki 15 sn süt girişi hedefi yalnız tank bazlı mod içindir; hayvan bazlı mod için ayrı hedef konuldu. (3) 11.5 "Masraf ve Kârlılık" ile 28 "Yaşam Boyu Maliyet" tek sekmede birleşti. (4) Bayiden yem alımı için tedarikçi cari hesabı veri modeline eklendi. (5) Fiyat listesine et fiyatı alanları eklendi. (6) 3.4'te boş kalan takip modu ve aşama tabloları dolduruldu. (7) "Güneş modu" anahtarı Güneş temasına dönüştü. (8) Son talimat tekleştirildi (Bölüm 38). (9) Kooperatif devri ve açılış bakiyesi kuralları netleştirildi (Bölüm 35).
 
 # 25. GELİŞMİŞ AYARLAR VE İŞLETME ÇALIŞMA MODLARI
+
+**İlgili bölümler:** 19, 5, 9, 13 (bkz. Konu haritası).
 
 Ayarlar ekranı iki seviyeli düzenlenir: Temel Ayarlar ve Gelişmiş Ayarlar. Gelişmiş Ayarlar; işletmenin fiilî ekipmanına, kayıt alışkanlığına ve takip ayrıntısına göre modül davranışını belirler. İlk kurulumda sihirbaz (Bölüm 5) bu seçimleri sorar; sonradan değiştirilebilir. Ayar değişiklikleri tarih, kullanıcı, önceki değer ve yeni değerle denetim kaydına (configuration_history) alınır. Gelişmiş Ayarlar'ı yalnızca işletme sahibi ve yetkili yönetici değiştirebilir.
 
@@ -2686,6 +2765,8 @@ Süt ve yem takip modları birbirinden tamamen bağımsızdır. Kullanıcı süt
 
 # 26. YEM STOK, RASYON, TÜKETİM TAHMİNİ VE SİPARİŞ ZAMANI
 
+**İlgili bölümler:** 13, 25.4 (bkz. Konu haritası).
+
 Bu bölüm 13. bölümdeki yem stok ve rasyon kurallarını genişletir; 13. bölümdeki çuval/kg dönüşümü, satın alma, iade, fire ve stok hareketleri ile 23.3'teki torba fiyatıyla alım korunur.
 
 ## 26.1 Yem kartı ve stok kalemleri
@@ -2757,6 +2838,8 @@ Bu bölüm 13. bölümdeki yem stok ve rasyon kurallarını genişletir; 13. bö
 
 # 27. ET KESİM FİYATLARI VE UKON ENTEGRASYONU (İÇ ANADOLU)
 
+**İlgili bölümler:** 16, 23.2 (bkz. Konu haritası).
+
 Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **Dana bıçak (₺/kg, karkas)** fiyatı eklenir. İşletme büyükbaş olduğu için kuzu fiyatı alınmaz ve gösterilmez. Kaynak: Ulusal Kırmızı Et Konseyi (UKON) haftalık fiyat sayfası https://www.ukon.org.tr/fiyatlar. Varsayılan bölge **İç Anadolu Bölgesi**'dir; işletme Ayarlar \> Piyasa fiyatları bölümünden başka bir bölge seçebilir.
 
 > **Doğrulandı (2 Aralık 2026):** Sayfa sunucudan okunabildi. Veri sayfada tek bir HTML tablosu olarak yayınlanır (PDF veya görsel değildir). Tablo başlığı: "Kombinalar ve Kesimhanelerden Alınan Dana ve Kuzu Fiyatları (TL/KG) - 26.11.2026" — rapor tarihi başlığın sonundadır. Sütunlar: "Bölge \| Dana Bıçak TL / KG \| Kuzu Bıçak TL / KG". İç Anadolu satırı: "İç Anadolu Bölgesi \| 594,50 \| 577,00"; uygulama yalnız Dana Bıçak değerini (594,50) okur. Sitede robots.txt dosyası yoktur. Sayfanın altında yıllara göre geçmiş haftalık rapor bağlantıları bulunur; geçmiş veri gerekirse buradan alınabilir. Bu rakamlar yalnız örnek test verisidir; kodda sabit tutulmaz.
@@ -2813,7 +2896,7 @@ Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **D
 
 - **Gösterim:** Fiyat listesinde dana bıçak kartında karkas/peşin/%2 fire açıklaması ve "her gün kendiliğinden kontrol edilir" notu; son veri 10 günden eskiyse "Son alınan veri: gg.aa" uyarısı. Testler: gerçek UKON tablosu örneğiyle okuyucu birim testi, tarayıcı testi (yanıt taklit edilerek).
 
-- **Henüz yapılmayan:** bölge seçimi ekranı (ayar veritabanında var), haftalık fiyat grafiği, ortak market_prices tablosu.
+- **Henüz yapılmayan:** bölge seçimi ekranı (Sürüm 3.20'den beri gerek yok: bölge işletmenin ilinden bulunur), haftalık fiyat grafiği (Sürüm 3.27'de yapıldı), ortak market_prices tablosu.
 
 > **Sürüm 3.20 – uygulamada yapılan (canlı sitede çalışıyor):** **Bölge işletmenin konumundan gelir** (işletme sahibinin isteği). Bölüm 27 girişindeki "Ayarlar \> Piyasa fiyatları bölümünden bölge seçilir" kuralının yerine: UKON bölgesi, işletme bilgilerinde girilen **ilin coğrafi bölgesidir** (Marmara, Ege, Akdeniz, İç Anadolu, Karadeniz, Doğu Anadolu, Güneydoğu Anadolu; 81 ilin tamamı eşlenmiştir, birim testiyle denetlenir). Örnek: Nevşehir → İç Anadolu, İzmir → Ege.
 
@@ -2826,6 +2909,8 @@ Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **D
 > **Sürüm 3.27 – uygulamada yapılan (canlı sitede çalışıyor):** **Fiyat geçmişi grafiği:** Fiyat listesinde her kalemin kartında basamaklı grafik (fiyat bir sonraki değişikliğe kadar geçerli). **Dana bıçak** için son 26 hafta (UKON haftalık tablo), diğerleri için son 12 ay. Deneme modunda dana bıçak için önceki haftalar "Örnek haftalık fiyat" notuyla eklenir; son satır UKON'dan doğrulanmış değerdir.
 
 # 28. HAYVAN MALİYET VE PERFORMANS ANALİZİ (YAŞAM BOYU)
+
+**İlgili bölümler:** 7, 11, 17 (bkz. Konu haritası).
 
 > **Birleştirme:** Bu bölüm ile Bölüm 11.5 tek sekmedir: hayvan kartında "Maliyet ve Performans". Dönem seçici: Bu ay \| Bu yıl \| Yaşam boyu. Sınırlı personel bu sekmeyi göremez.
 
@@ -2845,6 +2930,8 @@ Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **D
 
 # 29. GELİŞMİŞ RAPORLAR, GRUPLAR VE TOPLU İŞLEMLER
 
+**İlgili bölümler:** 17, 7 (bkz. Konu haritası).
+
 - Hayvan grupları kullanıcı tarafından tanımlanabilir; gruba giriş/çıkış tarihçesi tutulur. Aynı hayvan aynı tarihte birden fazla aktif yem grubunda bulunamaz.
 
 - Toplu işlemler: aşı, ilaç uygulaması, tartım, yem rasyonu, görev atama ve hayvan grubu değiştirme. Toplu işlemde her hayvan için ayrı kaynak kayıt oluşur; işlem özeti ve kısmi başarısızlıklar gösterilir.
@@ -2856,6 +2943,8 @@ Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **D
 - Personel görevleri; sorumlu, başlangıç/bitiş, öncelik, tekrar, tamamlanma zamanı, not ve fotoğraf eki ile yönetilir. Otomatik sağlık/üreme hatırlatmaları genel görevlerle bağlantılı çalışır.
 
 # 30. VERİ MODELİ, HESAPLAMA MOTORU VE DENETİM
+
+**İlgili bölümler:** 3, 20, 33 (bkz. Konu haritası).
 
 - Yeni tablolarda standart alanlar: id, farm_id, created_at, created_by, updated_at, updated_by, status, version ve gerektiğinde deleted_at. İşletme içi ilişkiler farm_id tutarlılığıyla yabancı anahtarlar üzerinden korunur.
 
@@ -2897,7 +2986,11 @@ Ana paneldeki Güncel rakamlar şeridine süt ve yem fiyatlarının yanında **D
 
 # 31. TEMA, GÖRSEL DİL, SVG İKON SİSTEMİ VE ERİŞİLEBİLİRLİK
 
+**İlgili bölümler:** 4, 36 (bkz. Konu haritası).
+
 ## 31.1 Dört tema ve Sistem seçeneği
+
+**Güncelleme (Sürüm 4.45 tutarlılık kontrolü):** Bu alt bölüm ilk dört temayı ve Sistem seçeneğini anlatır; tablo o dört tema içindir. Bugün Ayarlar › Görünüm ve tema'da dokuz seçenek vardır: Sistem, Klasik Çiftlik, Gece, Güneş, Doğal, **Yeşil Vadi (varsayılan)**, Yeşil Vadi – Geniş, Sakin Çiftlik ve Sakin Gece (Sürüm 4.39). Seçim hesaba kaydedilir. Eklenen temaların ayrıntısı Bölüm 4'teki sürüm kutularında; sıradaki temalar (Toprak ve Işık, Net Kontrol) Bölüm 41.3 madde 8g'de.
 
 Ayarlar \> Görünüm ve tema bölümünde kullanıcı beş seçenekten birini seçer: **Sistem** (telefonun açık/koyu ayarını izler: açıkta Klasik Çiftlik, koyuda Gece), **Klasik Çiftlik** (açık), **Gece** (koyu), **Güneş** (yüksek kontrast) ve **Doğal** (toprak ve zeytin yeşili). Seçim ekranı 2 sütunlu (geniş ekranda 5 sütunlu) kartlardan oluşur; her kartta temanın küçük önizlemesi (zemin, kart, ana renk, ikincil renk), adı ve bir cümlelik açıklaması bulunur; seçili kartta onay işareti görünür. Seçim dokunur dokunmaz, sayfa yenilenmeden uygulanır.
 
@@ -2983,20 +3076,24 @@ Ayarlar \> Görünüm ve tema bölümünde kullanıcı beş seçenekten birini s
 
 # 32. AŞAMALARIN TEKLEŞTİRİLMESİ VE ÖZELLİK MATRİSİ
 
+**İlgili bölümler:** 21, 41 (bkz. Konu haritası).
+
 Bölüm 21 ve 23.9'da bazı özellikler farklı alt bölümlerde farklı aşamalara atanmıştır. Aşağıdaki tablo tek ve bağlayıcı yol haritasıdır; aynı özelliğin birden fazla aşamada tekrarlanmasını önler. Ayrıntılı gereksinimler ilgili bölümlerde kalır; burada yalnızca aşama ataması birleştirilir. Bölüm 21 ve 23.9 ile çelişki hâlinde bu tablo geçerlidir.
 
-| **Aşama**                   | **Kapsam**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | **İlgili bölümler**                        |
-|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| 1A – Çekirdek               | Proje kurulumu, veritabanı şeması, farm_id ve RLS, kimlik doğrulama, 3 kullanıcı ve roller; tasarım belirteçleri ve 4 tema + Sistem; SVG ikon kataloğu; bileşen kütüphanesi; telefon uyumu ve internetsiz açılış kuralları (internetsiz açılış henüz yapılmadı – Bölüm 41.3 madde 8d); ilk kurulum sihirbazı; Gelişmiş ayarlar ve süt/yem takip modu seçicileri; hayvan kayıtları, fotoğraf, kategoriler, çıkış/arşiv; pasta grafikleri; soy ağacı; süt girişi (tank bazlı ve hayvan bazlı), tank ve teslimat; fiyat listeleri (süt, süt/besi/buzağı yemi); ana panel iskeleti ve Güncel rakamlar şeridi (süt ve yem); ilk açılış turu ve boş durumlar | 3, 4, 5, 7, 8, 9, 23.1–23.5, 23.10, 25, 31 |
-| 1B – Günlük işletme         | Üreme, kızgınlık, tohumlama (toplu dahil), gebelik, kuruya çıkarma, doğum, buzağı ve küpe; aşı, ilaç, bekleme süreleri; yem kartları, torba fiyatıyla alım, grup/hayvan bazlı rasyon, günlük otomatik tüketim, stok yeterlilik ve sipariş uyarıları; ana panel uyarıları; teslim edilen süt tutarı grafiği                                                                                                                                                                                                                                                                                                                                             | 12, 13, 15, 23.3, 23.5, 26, 6.4            |
-| 1C – Finans ve karar destek | Kooperatif karnesi, ekstre, açılış bakiyesi, devir zinciri ve ay kapanışı; gelir–gider, otomatik kaynak bağlantıları; süt–yem kâr/zarar; hayvan maliyet ve performans sekmesi; UKON et fiyatları ve parite; tedarikçi cari hesabı; temel raporlar; demo veri; CSV/Excel; çevrimiçi web sitesi olarak canlıya alma, gerçek veri içe aktarma ve 4 haftalık gerçek kullanım (Bölüm 39–40)                                                                                                                                                                                                                                                                 | 10, 11, 23.6–23.8, 27, 28, 30.1, 35, 37    |
-| 2 – Gelişmiş işletme        | Besi tartım ve performans; genel görev sistemi; push bildirimleri; QR ve küpe okuma; çevrimdışı kayıt kuyruğu; gelişmiş raporlar ve göstergeler; mutabakat dosyası içe aktarma; yardım merkezi ve sözlük; sensör verisi; Android (APK/AAB) ve iOS mobil uygulaması ve mağaza yayını (web sürümü oturduktan sonra; Bölüm 37, 39); ana ekran widget'ı                                                                                                                                                                                                                                                                                                    | 14, 16, 17, 18, 29, 33, 36, 37             |
-| 3 – Ticari (SaaS)           | Çoklu işletme ve davetler; platform yöneticisi; abonelik, deneme, paket ve limitler; ödeme sağlayıcısı; kullanım istatistikleri ve destek                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 2.3, 21                                    |
-| Kooperatif (Bölüm 43)       | Kooperatif paneli ve çiftlik–kooperatif entegrasyonu; adımlar ve sıra Bölüm 43.5.13'tedir (Sürüm 3.91'e kadar 1. ve 2. adım büyük ölçüde, 3. adımdan yem fiyat listesi ve 5. adımdan çalışanlar; Sürüm 3.94'te 4. adımdan depo, yem satışı, üye carisi ve ödeme listesi; Sürüm 3.95'te 3. adımdan kooperatifin süt ve yem fiyatını belirlemesi yapıldı). Kooperatif paketi ve ödeme en sondadır.                                                                                                                                                                                                                                                       | 43, 43.5                                   |
+| **Aşama**                   | **Kapsam**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | **İlgili bölümler**                        |
+|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
+| 1A – Çekirdek               | Proje kurulumu, veritabanı şeması, farm_id ve RLS, kimlik doğrulama, 3 kullanıcı ve roller; tasarım belirteçleri ve 4 tema + Sistem; SVG ikon kataloğu; bileşen kütüphanesi; telefon uyumu ve internetsiz açılış kuralları (internetsiz açılış Sürüm 4.09'da yapıldı – Bölüm 41.3 madde 8d); ilk kurulum sihirbazı; Gelişmiş ayarlar ve süt/yem takip modu seçicileri; hayvan kayıtları, fotoğraf, kategoriler, çıkış/arşiv; pasta grafikleri; soy ağacı; süt girişi (tank bazlı ve hayvan bazlı), tank ve teslimat; fiyat listeleri (süt, süt/besi/buzağı yemi); ana panel iskeleti ve Güncel rakamlar şeridi (süt ve yem); ilk açılış turu ve boş durumlar | 3, 4, 5, 7, 8, 9, 23.1–23.5, 23.10, 25, 31 |
+| 1B – Günlük işletme         | Üreme, kızgınlık, tohumlama (toplu dahil), gebelik, kuruya çıkarma, doğum, buzağı ve küpe; aşı, ilaç, bekleme süreleri; yem kartları, torba fiyatıyla alım, grup/hayvan bazlı rasyon, günlük otomatik tüketim, stok yeterlilik ve sipariş uyarıları; ana panel uyarıları; teslim edilen süt tutarı grafiği                                                                                                                                                                                                                                                                                                                                                   | 12, 13, 15, 23.3, 23.5, 26, 6.4            |
+| 1C – Finans ve karar destek | Kooperatif karnesi, ekstre, açılış bakiyesi, devir zinciri ve ay kapanışı; gelir–gider, otomatik kaynak bağlantıları; süt–yem kâr/zarar; hayvan maliyet ve performans sekmesi; UKON et fiyatları ve parite; tedarikçi cari hesabı; temel raporlar; demo veri; CSV/Excel; çevrimiçi web sitesi olarak canlıya alma, gerçek veri içe aktarma ve 4 haftalık gerçek kullanım (Bölüm 39–40)                                                                                                                                                                                                                                                                       | 10, 11, 23.6–23.8, 27, 28, 30.1, 35, 37    |
+| 2 – Gelişmiş işletme        | Besi tartım ve performans; genel görev sistemi; push bildirimleri; QR ve küpe okuma; çevrimdışı kayıt kuyruğu; gelişmiş raporlar ve göstergeler; mutabakat dosyası içe aktarma; yardım merkezi ve sözlük; sensör verisi; Android (APK/AAB) ve iOS mobil uygulaması ve mağaza yayını (web sürümü oturduktan sonra; Bölüm 37, 39); ana ekran widget'ı                                                                                                                                                                                                                                                                                                          | 14, 16, 17, 18, 29, 33, 36, 37             |
+| 3 – Ticari (SaaS)           | Çoklu işletme ve davetler; platform yöneticisi; abonelik, deneme, paket ve limitler; ödeme sağlayıcısı; kullanım istatistikleri ve destek                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 2.3, 21                                    |
+| Kooperatif (Bölüm 43)       | Kooperatif paneli ve çiftlik–kooperatif entegrasyonu; adımlar ve sıra Bölüm 43.5.13'tedir (Sürüm 3.91'e kadar 1. ve 2. adım büyük ölçüde, 3. adımdan yem fiyat listesi ve 5. adımdan çalışanlar; Sürüm 3.94'te 4. adımdan depo, yem satışı, üye carisi ve ödeme listesi; Sürüm 3.95'te 3. adımdan kooperatifin süt ve yem fiyatını belirlemesi yapıldı). Kooperatif paketi ve ödeme en sondadır.                                                                                                                                                                                                                                                             | 43, 43.5                                   |
 
 > **Önemli:** Tema ve SVG ikon altyapısı ilk çalışan arayüzden itibaren kurulur; 1C'ye ertelenemez. Süt ve yem takip modu seçicileri 1A'da bulunur; kullanıcı yanlış takip modeline göre veri biriktirmeye zorlanmaz. Ürün önce çevrimiçi web sitesi (PWA) olarak yayınlanır; kod ilk günden Capacitor'a uygun yazılır (kamera, dosya, bildirim erişimi soyut bir katmandan yapılır), ancak mobil derleme web sürümü gerçek kullanımda oturduktan sonra yapılır (Bölüm 39).
 
 # 33. HATA DÜZELTME, YEDEKLEME, GÜNCELLEME VE SÜRÜM YÖNETİMİ
+
+**İlgili bölümler:** 30, 20, 39 (bkz. Konu haritası).
 
 - Her veritabanı değişikliği sürümlü migration ile yapılır. Migration öncesi yedek alınır; başarısız migration için geri dönüş planı hazırlanır.
 
@@ -3013,6 +3110,8 @@ Bölüm 21 ve 23.9'da bazı özellikler farklı alt bölümlerde farklı aşamal
 - İşlem hatalarında kullanıcıya Türkçe ve ne yapacağını söyleyen hata mesajı verilir; teknik ayrıntılar güvenli loglarda tutulur. Hassas bilgiler loglara yazılmaz.
 
 # 34. SÜRÜM 3.4–3.5 EK KABUL VE TEST SENARYOLARI
+
+**İlgili bölümler:** 22, 21 (bkz. Konu haritası).
 
 Numaralandırma Bölüm 22'deki 1–70 numaralı testlerin devamıdır.
 
@@ -3098,6 +3197,8 @@ Numaralandırma Bölüm 22'deki 1–70 numaralı testlerin devamıdır.
 
 # 35. KOOPERATİF CARİ DEVİR, AÇILIŞ BAKİYESİ VE AY KAPANIŞI
 
+**İlgili bölümler:** 10, 11, 43 (bkz. Konu haritası).
+
 Amaç: Kooperatif karnesinde her ayın gelir ve giderleri toplandığında ortaya çıkan sonucun bir sonraki aya doğru ve görünür biçimde devretmesi. Bu bölüm Bölüm 10.4 ve 23.6'yı tamamlar ve karne tablosunun düzenini belirler.
 
 ## 35.1 Formül
@@ -3160,6 +3261,8 @@ Amaç: Kooperatif karnesinde her ayın gelir ve giderleri toplandığında ortay
 
 # 36. KULLANILABİLİRLİK İLKELERİ VE ÖNERİLER
 
+**İlgili bölümler:** 4, 31 (bkz. Konu haritası).
+
 Uygulama ahırda, tek elle, eldivenle ve güneş altında kullanılacağı için Bölüm 4'teki kurallara ek olarak aşağıdaki özellikler benimsenmiştir. "Aşama" sütunu Bölüm 32 ile uyumludur.
 
 | **Özellik**                                  | **Ne işe yarar**                                                                | **Aşama** |
@@ -3187,6 +3290,8 @@ Uygulama ahırda, tek elle, eldivenle ve güneş altında kullanılacağı için
 - Önemli rakamlar (bakiye, süt litre, kalan gün) her zaman büyük, birimli ve tarihlidir; tahmin olan her değer "tahmin" etiketi taşır.
 
 # 37. MOBİL UYGULAMA: ANDROID (APK/AAB) VE iOS
+
+**İlgili bölümler:** 39, 3.3, 23.10 (bkz. Konu haritası).
 
 > **Zamanlama (3.6):** Bu bölüm, Bölüm 39'daki web sürümü canlıya alındıktan ve geçiş ölçütleri sağlandıktan sonra uygulanır. Web sürümü geliştirilirken bu bölümdeki kurallar (eklentiye uygun soyut katman, izin metinleri, sürüm numarası) şimdiden dikkate alınır.
 
@@ -3244,6 +3349,8 @@ Nihai ürün Android ve iOS mağaza uygulamasıdır. Tasarım ve iş akışı ko
 
 # 38. GELİŞTİRME ARACINA GÜNCELLENMİŞ SON TALİMAT
 
+**İlgili bölümler:** 24, 41.4 (bkz. Konu haritası).
+
 Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yalnızca son eklenen bölümleri uygulayıp eski modülleri atlama. Önce 1–40. bölümleri analiz et; aynı konudaki hükümleri ilgili modül altında grupla ve çapraz referansları (yeşil kutular) koru. Eski gereksinimlerden hiçbir alanı, ekranı, raporu, hesaplamayı, iş akışını veya kabul testini izinsiz kaldırma.
 
 - **İlk çıktı:** çelişki ve bağımlılık matrisi; veri modeli/ER diyagramı (Bölüm 30.1 dahil); yetki matrisi; merkezi hesaplama kataloğu (formüller ve örnek giriş/çıkış); Bölüm 32'ye göre aşama planı; ekran akışları; test stratejisi (1–126 numaralı testlerin otomatik/manuel ayrımı).
@@ -3263,6 +3370,8 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 - Ürün; profesyonel bir tarım teknolojisi şirketinin yıllardır geliştirdiği ticari yazılım kalitesinde, ancak çiftçinin günlük kullanımında son derece hızlı ve anlaşılır olmalıdır.
 
 # 39. YAYIN SIRASI: ÖNCE ÇEVRİMİÇİ WEB SİTESİ, SONRA MOBİL UYGULAMA
+
+**İlgili bölümler:** 42, 37, 2.3 (bkz. Konu haritası).
 
 Ürün ilk olarak internet tarayıcısından açılan, kullanıcı hesabıyla giriş yapılan bir web sitesi olarak yayınlanır. Aynı site telefonda "Ana ekrana ekle" ile uygulama gibi açılır (PWA). Gerçek veriler yüklenip sistem günlük kullanımda oturduktan sonra aynı koddan Android ve iOS uygulaması üretilir (Bölüm 37).
 
@@ -3346,7 +3455,7 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 
 > **Sürüm 3.8 – uygulamada yapılan (canlı sitede çalışıyor):** Canlı adres: **https://ciftlik-eta.vercel.app** (ileride özel alan adı). Telefonda tarayıcıdan açılıp ana ekrana eklenebilir.
 >
-> **Sürüm 3.61 – plan (henüz yapılmadı):** Adres düzeni değişiyor: www.agrovia.com.tr tanıtım sitesi, app.agrovia.com.tr uygulama olacak; ciftlik-eta.vercel.app çalışmaya devam eder. Ayrıntılar ve yönlendirmeler Bölüm 42'de.
+> **Sürüm 3.61 – plan (Sürüm 3.62–3.65'te yapıldı; site www.agrovia.com.tr'de, uygulama app.agrovia.com.tr'de yayında):** Adres düzeni değişiyor: www.agrovia.com.tr tanıtım sitesi, app.agrovia.com.tr uygulama olacak; ciftlik-eta.vercel.app çalışmaya devam eder. Ayrıntılar ve yönlendirmeler Bölüm 42'de.
 
 ## 39.4 Canlıya alma kontrol listesi
 
@@ -3375,6 +3484,8 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 - Bu ölçütler sağlandığında Bölüm 37 uygulanır: önce Android APK ile iç test, sonra Play Store ve App Store yayını.
 
 # 40. ÖRNEK VERİLER, GEÇİCİ ADLAR VE GERÇEK VERİ GİRİŞİ
+
+**İlgili bölümler:** 19, 5, 7 (bkz. Konu haritası).
 
 Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalışır. İşletme sahibi gerçek verilerini en sonda, canlıya almadan önce girecektir. Bu bölüm geçiş kurallarını tanımlar ve Bölüm 19.2'yi tamamlar.
 
@@ -3444,9 +3555,11 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.44 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.45 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
-Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
+**İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
+
+Bu bölüm, 16 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
 ## 41.1 Çalışan modüller
 
@@ -3613,15 +3726,15 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **5.** Hayvan bazlı süt girişi – Sürüm 3.22'de yapıldı; sağım sırası, ölçüm/tank farkı ve laktasyon eğrisi Sürüm 3.26'da yapıldı; haftalık ölçüm günü, tek sağım girişi ve hayvan başı süt geliri Sürüm 4.35'te yapıldı (56. dosya; Bölüm 25.2).
 
-- **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; Ayarlar \> Üreme süreleri Sürüm 3.31'de yapıldı. Tohumlama ve ilaç masrafının finansa yansıması ve gelir-gider kayıtları Sürüm 3.32'de yapıldı. Gelir-gider ve hayvan başı kârlılık raporları Sürüm 3.33'te, Excel (.xlsx) çıktısı Sürüm 3.34'te yapıldı. Sıradakiler: örnek verilerin temizlenmesi (sahip isteyince), nakit akışı, besi performansı ve buzağı kayıp raporları, Hayvanlar'da kârlılığa göre sıralama.
+- **5b.** Aşı ve ilaç (3.24), üreme ve doğum (3.25), raporlar (3.27), soy ağacı (3.28) ve doğum ekranı (3.30) yapıldı. Kalanlar ilgili bölümlerin "Henüz yapılmayanlar" maddelerindedir; Ayarlar \> Üreme süreleri Sürüm 3.31'de yapıldı. Tohumlama ve ilaç masrafının finansa yansıması ve gelir-gider kayıtları Sürüm 3.32'de yapıldı. Gelir-gider ve hayvan başı kârlılık raporları Sürüm 3.33'te, Excel (.xlsx) çıktısı Sürüm 3.34'te yapıldı. Sıradakiler: örnek verilerin temizlenmesi (Sürüm 3.52'de yapıldı), nakit akışı, besi performansı ve buzağı kayıp raporları, Hayvanlar'da kârlılığa göre sıralama.
 
 - **5c.** Besi ve tartım Sürüm 3.57'de yapıldı (Diğer › Besi; 23. dosya çalıştırıldı); Sürüm 3.58'den beri Gelişmiş ayarlardan açılır, varsayılan kapalı (24. dosya çalıştırıldı). Grup seçerek toplu tartım ve hedef ağırlığa kalan gün Sürüm 4.36'da yapıldı (57. dosya). Kalan: besi performansı raporu, doğum ağırlığının tartım olarak yazılması (Bölüm 16 "Henüz yapılmayanlar").
 
 - **6.** Özel alan adı.
 
-- **6a.** Alan adı **agrovia.com.tr** Natro'dan alındı ve onaylandı (7 Aralık 2026). Vercel'e eklendi; ana adres **www.agrovia.com.tr**, agrovia.com.tr oraya yönlenir (308). Natro'da hosting olmadığı için DNS kayıt ekranı yok; bu yüzden alan adının DNS sunucuları Vercel DNS'e (ns1.vercel-dns.com, ns2.vercel-dns.com) çevrildi, yayılma bekleniyor. Kalan: Vercel'de geçerli yapılandırmanın görülmesi, Supabase › Authentication › URL Configuration'da Site URL'nin https://www.agrovia.com.tr yapılması ve iki alan adının yönlendirme adreslerine eklenmesi (eski vercel.app adresi silinmeden), destek@agrovia.com.tr e-postasının kurulması (Gmail'e yönlendirme veya e-posta kutusu; kayıtlar Vercel DNS'e eklenir) ve uygulamadaki/yasal metinlerdeki adresin güncellenmesi.
+- **6a.** Alan adı **agrovia.com.tr** Natro'dan alındı ve onaylandı (7 Aralık 2026). Vercel'e eklendi; ana adres **www.agrovia.com.tr**, agrovia.com.tr oraya yönlenir (308). Natro'da hosting olmadığı için DNS kayıt ekranı yok; bu yüzden alan adının DNS sunucuları Vercel DNS'e (ns1.vercel-dns.com, ns2.vercel-dns.com) çevrildi, yayılma bekleniyor. Kalan: Vercel'de geçerli yapılandırmanın görülmesi, Supabase › Authentication › URL Configuration'da Site URL'nin https://www.agrovia.com.tr yapılması ve iki alan adının yönlendirme adreslerine eklenmesi (eski vercel.app adresi silinmeden), destek@agrovia.com.tr e-postasının kurulması (Gmail'e yönlendirme veya e-posta kutusu; kayıtlar Vercel DNS'e eklenir) ve uygulamadaki/yasal metinlerdeki adresin güncellenmesi. (Güncelleme, Sürüm 4.45: DNS yayıldı; Site URL ve yönlendirme adresleri Sürüm 3.65'te tamamlandı. Kalan yalnız destek@agrovia.com.tr e-postasının kurulması ve uygulamadaki destek@agrovia.com adresinin .com.tr yapılması – madde 1.)
 
-- **6b.** TÜRKVET / e-Devlet: doğrudan bağlantı şu an yok (açık API yok; e-Devlet şifresi istenmez). Sürüm 3.54'te Hayvan ekle'de (3.84'ten beri Hayvanı düzenle'de de) yarı otomatik "e-Devlet'ten doldur", Sürüm 3.56'da işletme sahibinin kararıyla sunucudan otomatik e-Devlet sorgusu (/api/kupe) yapıldı. Kalan: e-Devlet "Üzerime kayıtlı hayvanlar" listesinden toplu aktarım ve ileride Bakanlıkla protokol başvurusu. 7 Aralık 2026: işletme sahibine "e-Devlet ile giriş yap" düğmesiyle listeyi doğrudan çekmenin şu an mümkün olmadığı anlatıldı (e-Devlet Kapısı kimlik doğrulaması özel uygulamalara kolay verilmez ve yalnız kimliği doğrular; hayvan verisi TÜRKVET'te, Bakanlık izni gerekir; e-Devlet şifresi istenmez). Önerilen yol: listenin ekran görüntüsü veya kopyala–yapıştır ile küpe numaralarının alınıp her birinin /api/kupe ile otomatik sorgulanması; işletme sahibinin kararı bekleniyor. 7 Aralık 2026'da işletme sahibi otomatik küpe sorgusunu canlı sitede denedi, çalışıyor.
+- **6b.** TÜRKVET / e-Devlet: doğrudan bağlantı şu an yok (açık API yok; e-Devlet şifresi istenmez). Sürüm 3.54'te Hayvan ekle'de (3.84'ten beri Hayvanı düzenle'de de) yarı otomatik "e-Devlet'ten doldur", Sürüm 3.56'da işletme sahibinin kararıyla sunucudan otomatik e-Devlet sorgusu (/api/kupe) yapıldı. Kalan: e-Devlet "Üzerime kayıtlı hayvanlar" listesinden toplu aktarım (Sürüm 4.16'da e-Devlet PDF'inden sürü yükleme olarak yapıldı) ve ileride Bakanlıkla protokol başvurusu. 7 Aralık 2026: işletme sahibine "e-Devlet ile giriş yap" düğmesiyle listeyi doğrudan çekmenin şu an mümkün olmadığı anlatıldı (e-Devlet Kapısı kimlik doğrulaması özel uygulamalara kolay verilmez ve yalnız kimliği doğrular; hayvan verisi TÜRKVET'te, Bakanlık izni gerekir; e-Devlet şifresi istenmez). Önerilen yol: listenin ekran görüntüsü veya kopyala–yapıştır ile küpe numaralarının alınıp her birinin /api/kupe ile otomatik sorgulanması; işletme sahibinin kararı bekleniyor. 7 Aralık 2026'da işletme sahibi otomatik küpe sorgusunu canlı sitede denedi, çalışıyor.
 
 - **6c.** Tanıtım sitesi ve uygulama adresinin ayrılması (www.agrovia.com.tr site, app.agrovia.com.tr uygulama): ayrıntılı plan Sürüm 3.61'de Bölüm 42 olarak yazıldı; Site 1 Sürüm 3.62'de hazırlandı (site/ klasörü) ve Sürüm 3.65'te yayına alındı (Vercel projesi ciftlik-site; uygulama app.agrovia.com.tr; Supabase adresleri güncellendi); www ve kök alan adı siteye taşındı (8 Aralık 2026); kalan: destek@agrovia.com.tr e-postası. Sıra: alan adının yayılması → Site 1'in hazırlanması ve işletme sahibine önizlemede gösterilmesi → ikinci Vercel projesi ve alan adlarının dağıtılması → Supabase adresleri → e-posta. İşletme sahibinden beklenenler Bölüm 42.17'de.
 
@@ -3633,19 +3746,19 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **7.** Gerçek verilerle en az 4 hafta kullanımın ardından Android/iOS uygulaması (Capacitor, Bölüm 37).
 
-- **8.** Abonelik (Bölüm 2.3): Faz 1 Sürüm 3.59'da yapıldı (60 gün deneme, paketler, sınırlar, salt okunur, Abonelik ve Platform yönetimi ekranları; 25. dosya 8 Aralık 2026'da çalıştırıldı). Sahibin kararıyla (16 Aralık 2026) uygulama \*\*beta\*\* olarak yayında (Sürüm 4.42, 60. dosya); beta kapatılınca tanıtım sitesindeki beta metinleri de güncellenmeli. Kalan: işletme sahibinin paket fiyatlarını ve şirket durumunu belirlemesi; web sitesinde herkese açık tanıtım ve paketler sayfası (Bölüm 42); mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları; Faz 2 kartla ödeme (iyzico) ve otomatik yenileme, e-Arşiv fatura; Faz 3 mobil uygulama.
+- **8.** Abonelik (Bölüm 2.3): Faz 1 Sürüm 3.59'da yapıldı (60 gün deneme, paketler, sınırlar, salt okunur, Abonelik ve Platform yönetimi ekranları; 25. dosya 8 Aralık 2026'da çalıştırıldı). Sahibin kararıyla (16 Aralık 2026) uygulama \*\*beta\*\* olarak yayında (Sürüm 4.42, 60. dosya); beta kapatılınca tanıtım sitesindeki beta metinleri de güncellenmeli. Kalan: işletme sahibinin paket fiyatlarını ve şirket durumunu belirlemesi; web sitesinde herkese açık tanıtım ve paketler sayfası (Bölüm 42; Sürüm 3.65'te yayında, beta metni 4.42'de, beta dönemi çağrı metinleri 4.45'te); mesafeli satış sözleşmesi, ön bilgilendirme formu ve iade koşulları; Faz 2 kartla ödeme (iyzico) ve otomatik yenileme, e-Arşiv fatura; Faz 3 mobil uygulama.
 
 - **8b.** **Kooperatif paneli (Bölüm 43):** 1. aşama Sürüm 3.75'te yapıldı (30. dosya 11 Aralık 2026'da canlı veritabanında çalıştırıldı). Başlangıç rehberi (3.76), aylık hesap ve 2. aşama – çiftçinin davet koduyla bağlanması, kooperatif sütünün karneye aktarılması (3.77) ile kayıt geçmişi, gerekçe ve itiraz (3.79) 12 Aralık 2026'da canlıya alındı (Sürüm 3.80); 31. ve 32. dosyalar da 12 Aralık 2026'da canlı veritabanında çalıştırıldı. Tek kooperatif sınırı ve bağlı süt modu (43.5.13 adım 1–2) Sürüm 3.88'de yapıldı; 34. dosya 12 Aralık 2026'da canlı veritabanında çalıştırıldı. Türkiye tarihi ve çiftçi fiyatıyla yazma düzeltmesi Sürüm 3.89'da (35. dosya, 13 Aralık 2026'da çalıştırıldı). Kooperatif yem fiyat listesi ve canlı ekranlar Sürüm 3.90'da (36. dosya canlı veritabanında çalıştırıldı). Kooperatif çalışanları (yönetici, süt toplayıcı), üye ataması ve toplayıcının kısıtlı paneli Sürüm 3.91'de (37. dosya); sırada çalışanın konumu ve harita (karar işletme sahibinde; önerilen sıra madde 8d). Kooperatifin parası (depo, yem satışı, üye carisi ve ekstresi, ödeme listesi) ve çiftçinin izniyle tank doluluğu Sürüm 3.94'te (38. dosya; 37'den sonra çalıştırılır; 37. ve 38. dosyalar 13 Aralık 2026'da canlı veritabanında çalıştırıldı). Sürüm 3.95'te bağlı çiftlikte süt ve yem fiyatını kooperatif belirler, çiftçi borsa gibi görür (39. dosya, 13 Aralık 2026'da çalıştırıldı); Sürüm 3.96'da torba ağırlığı da kooperatiften gelir (ör. 40 kg'lık torba), veritabanı değişikliği yok. Sürüm 3.97'de kurulumda mesai saatleri ve süt toplayıcının mesai saatinde konumu, yöneticinin haritası (40. dosya, 13 Aralık 2026'da çalıştırıldı). Sürüm 3.98'de üyenin toplama noktası ve uzak kayıt işareti (41. dosya, 13 Aralık 2026'da çalıştırıldı). Sürüm 3.99'da süt toplama rotaları: yöneticinin Rotalar sekmesi, toplayıcının "Bugünkü rotalarım"ı ve Süt alımı'nda rota sırası (42. dosya, 13 Aralık 2026'da çalıştırıldı). Sürüm 4.00'da yem teslimi: yönetici Depo › Götürülecek'te götürülecek yemi yazar ve çalışana atar, çalışan "Teslim ettim" der, çiftçi Yem sayfasında görür ve stoğuna ekler (43. dosya, 13 Aralık 2026'da çalıştırıldı). Sürüm 4.01'de teslim fotoğrafı: işletme sahibinin kararıyla çiftçi onayı yerine çalışan yemi bıraktığı yerin fotoğrafını çeker (44. dosya, 14 Aralık 2026'da çalıştırıldı). Sürüm 4.02'de süt toplama düzeni: kurulumda günde bir / sabah ve akşam / iki günde bir seçilir; sabah ve akşamda iki sağım ayrı girilir, günün toplamı kendiliğinden yazılır (45. dosya, 14 Aralık 2026'da çalıştırıldı). Sürüm 4.05'te Rotalar sayfasında bütün rotaların tek haritası (her rota kendi renginde, rotaya dokununca öne çıkar). Sürüm 4.07'de kooperatifin "Diğer" ürünleri (yonca, saman…) çiftçinin fiyat şeridinde canlı kutu ve Fiyat sayfasında geçmiş grafiğiyle kart (46. dosya, 14 Aralık 2026'da çalıştırıldı). Sürüm 4.08'de ana paneldeki fiyat kutularına ürüne özel fotoğraf; görünümü (sade, simge, küçük fotoğraf, arka plan, yandan fotoğraf) her kullanıcı kartın sağ üstündeki düğmeden kendisi seçer. Sürüm 4.09'da internetsiz çalışma: uygulama internet yokken açılır ve telefondaki son verileri gösterir, süt kayıtları telefonda bekleyip internet gelince gönderilir, üst çubukta her zaman "Çevrimiçi / Çevrimdışı" yazar. Sürüm 4.10'da Vercel yayın sayısı azaltıldı: yedek dal yayınlanmaz, tanıtım sitesi yalnız kendi dosyaları değişince derlenir (günlük 100 yayın sınırı aşılmasın diye; Bölüm 42). Sürüm 4.11'de kooperatifin Excel ile açılışı (47. dosya, 14 Aralık 2026'da çalıştırıldı). Sürüm 4.12'de güvenlik ve performans sertleştirmesi (48. dosya, 14 Aralık 2026'da çalıştırıldı; canlıda tetikler, yetkiler, dizinler ve politikalar denetlendi; Bölüm 3.2). Sürüm 4.13'te para ve süt doğruluğu (49. dosya; Bölüm 9.2). Sürüm 4.14'te güvenlik – ikinci rapor (50. dosya; Bölüm 3.2). Sürüm 4.15'te kullanım düzeltmeleri – ikinci rapor (Bölüm 4.9) ve tek seferlik TEST kaydı temizleme dosyası. Sürüm 4.16'da e-Devlet hayvan listesinden (PDF veya kopyala-yapıştır) sürüyü tek seferde yükleme, "Nasıl yaparım?" adımlarıyla (Bölüm 7.1). Sürüm 4.17'de süt kalitesi ve kalite primi: tahlil girişi, prim kuralları, primin cariye işlenmesi, çiftçide kalite kartı (51. dosya; Bölüm 43.2). Sürüm 4.18'de BSKS icmal: aylık üye süt listesi, işletme no ve inek sayısı, inek başına süt kontrolü, iki sayfalı Excel (52. dosya; Bölüm 43.2). Sürüm 4.19'da WhatsApp destek hattı: numara Yönetim › Ayarlar'dan girilir; giriş ekranı, yardım panelleri, kooperatif yardımı ve site İletişim sayfasında "WhatsApp'tan yazın" (53. dosya; Bölüm 4.12). Sürüm 4.20'de yavrusu sürüde kayıtlı dişi İnek sayılır (Bölüm 7.2) ve Dana bıçak fiyatı yalnız UKON'dan gelir, elle girilmez (Bölüm 23.2). Sürüm 4.21'de listelerde küpe kısa gösterilir (TR500000503112 → TR50 503112); tam numara hayvanın sayfasında (Bölüm 7.4). Sürüm 4.22'de Hayvan ekle'de Tek hayvan / Toplu kayıt sekmesi: e-Devlet'te Yazdır › PDF olarak kaydet ile alınan liste yüklenir; İşletme No sütunu ayıklanır (Bölüm 7.1). Sürüm 4.23'te bunun e-Devlet uygulamasından değil web sitesinden (tarayıcıdan) yapılacağı uyarısı ve Bağlantıyı kopyala düğmesi (uygulamada Yazdır yok). Sürüm 4.24'te doğal aşımda fotoğraflı tosun kartları, hatırlatma ve listelerde kısa küpe, tohumlama kaydı olmayan inek gebe çıkınca tohumlamanın aynı formda girilmesi (Bölüm 7.3). Sürüm 4.25'te Süt › Sağmal / Kuru ekranı: bilgisi eksik inekler ve kuruya çıkarılması gerekenler öneriyle seçili gelir, tek seferde kaydedilir (Bölüm 7.3). Sürüm 4.26'da toplu kayıt anlatımı ekran görüntülü, kaydırılan 5 karta dönüştü (Bölüm 7.1). Sürüm 4.27'de toplayıcıya ve yöneticiye Google Haritalar'da yol tarifi: sıradaki durağa ve kalan duraklara, üyenin ilk süt kaydındaki konumuna (Bölüm 43; veritabanı değişikliği yok). Sürüm 4.28'de rota km'si ve süresi karayolundan (OSRM, OpenStreetMap yol verisi); harita yol boyunca çizilir; ulaşılamazsa düz mesafe. Sürüm 4.29'da haritada sütü alınan durak ve ona giden yol yeşil, kalan yol rotanın renginde. Sürüm 4.41'de harita, yol ve km yöneticinin Özet'inde ("Bugünkü toplama") ve toplayıcının rota kartında da; Ekranını önizle Özet'i açar. Sürüm 4.30'da dördüncü rapor Paket 4'ün ilk adımı: hayvan bazlı sütte günün toplamı veritabanında, doğum tek işlemde, beş liste daha sayfalı (54. dosya; Bölüm 9.2). Sürüm 4.33'te Paket 4'ün ikinci adımı, kooperatif pilotu hazırlığı: telefon doğrulama, fiyat ve cari başlangıcı değişince etki onayı, güvenli ve 30 gün geçerli davet kodu (yenilenebilir), 125 güvenli fonksiyonun yetki taraması (sorun çıkmadı; 55. dosya; Bölüm 9.2). Sürüm 4.34'te güvenlik başlığı (CSP) ve GitHub'da otomatik test (tip, kod kuralları, birim testleri, derleme). Tanıtım videoları işletme sahibinin kararıyla depodan silindi (geçmişte durur). Paket 4'ten kalan: robot koruması (Turnstile) işletme sahibinin Cloudflare hesabını bekler. Sürüm 4.31'de Raporlar'a Tam rapor: seçilen aralıkta hayvanların bütün ayrıntıları, süt, üreme, sağlık, yem ve isteğe bağlı finans tek PDF veya tek Excel dosyasında (Bölüm 17). Sürüm 4.32'de PDF tasarımı (logolu kapak, özet kutuları, grafikler, numaralı bölümler, renkli tablolar) ve "Tümü" seçenekleri (rapora girecek bölümler; ekranda bütün raporlar). Not: OSRM genel sunucusu yoğun kullanım için değildir; kooperatif sayısı artınca kendi sunucu veya ücretli hizmet gerekir. Not (15 Aralık 2026): Sürüm 4.14–4.21 Vercel'de yayınlanamamıştı (supabase-js 2.120 Node 22 ister); package.json'a "engines": {"node": "22.x"} eklendi, yayın düzeldi. Vercel'deki yayın durumu her gönderimden sonra GitHub commit durumundan kontrol edilir. Sürüm 4.03'te bir haftalık simülasyonla bulunan 15 eksik giderildi ("süt yok" işareti, çiftçiye sabah/akşam ölçümü, fiyat girilmedi uyarısı, rota "Sabah ve akşam" vb.; 45. dosyaya eklendi). Para tarafında sırada: kooperatifin cariye yazdığı yemin çiftçinin karnesine kendiliğinden yazılması, kooperatif ödemelerinin çiftçinin karnesine kendiliğinden yazılması, hakediş pusulası, Depo ve Muhasebe rolleri. Sonraki adımlar ve sırası Bölüm 43.5'te (Sürüm 3.78: 4.2 belgesindeki entegrasyon fikirleri karar olarak işlendi); ödeme en son.
 
 - **8c.** **Küpeyi fotoğrafla okuma – gerçek küpeyle iyileştirme (Sürüm 3.81'de görüldü; 3.82'de büyük ölçüde yapıldı – kalan: farklı ışık/açılarda gerçek fotoğraflarla deneme):** işletme sahibinin gönderdiği gerçek küpe fotoğrafında ("TR 50" / "773273", uzaktan, küpe görüntünün küçük bir parçası) numara doğru okunamadı. Yapılacak: sarı küpe bölgesini bulup kırpma, büyütme ve keskinleştirme; iki satırlı yazımı (üstte TR + il kodu, altta büyük numara) ayrı okuma; okunan numaranın il kodu 01–81 denetimi; kullanıcıya "küpeye yakından çekin" ipucu. Gerçek küpe fotoğraflarıyla test edilecek.
 
-- **8d.** **Tüm sistem değerlendirmesi ve yol haritası (öneri, 13 Aralık 2026):** docs/oneriler/Agrovia_Sistem_Degerlendirmesi_ve_Yol_Haritasi.md – çiftçi, kooperatif, çalışanlar, iş tarafı, güvenlik ve KVKK, aşamalı plan ve işletme sahibinden beklenen kararlar. Öneri belgesidir; kesinleşen kararlar bu belgeye işlenir. Aynı gece yapılan denetimde bulunan açık işler: (a) kayıtta e-posta onayı zorunlu; Supabase'in hazır e-posta servisi yalnız proje ekibindeki adreslere ve saatte birkaç e-posta gönderdiği için kendi e-posta servisinin (SMTP) bağlı olduğu Supabase panelinden doğrulanmalı, değilse dışarıdan kayıt olan kişi onay e-postası alamaz; (b) destek e-postası (madde 1); (c) "Örnek verilerle incele" canlı sitede yok, tanıtım sitesinin SSS sayfası ise bundan söz ediyor (Bölüm 19.2); (d) internetsiz açılış ve "Yeni sürüm hazır" bildirimi yok, service worker yapılmadı; tanıtım sitesi SSS'si "çekmeyen yerde de açılır" diyor (Bölüm 3.3, 23.10, 39.3); (e) uygulama dosyaları (/assets) için uzun süreli önbellek başlığı yok, her açılışta yeniden doğrulanıyor; (f) hata ayrıntısı sunucuya kaydedilmiyor (Bölüm 23.10 C). Önerilen sıra: küçük işler (a, b, c, e) → internetsiz çalışma, hata kaydı ve otomatik testler → saha (vardiya, durak, antibiyotik testi, konum ve harita) → kooperatifin parası (yem satışı, cari, hakediş) → telefona bildirim ve mobil uygulama. Sürüm 3.93'te (c) örnek modu ve (e) önbellek başlığı yapıldı; (d)'deki tanıtım sitesi metinleri gerçeğe uygun düzeltildi (internetsiz açılışın kendisi hâlâ sırada). Sürüm 3.94'te işletme sahibinin isteğiyle kooperatifin parasından depo, yem satışı, cari ve ödeme listesi öne alındı (hakediş pusulası sırada).
+- **8d.** **Tüm sistem değerlendirmesi ve yol haritası (öneri, 13 Aralık 2026):** docs/oneriler/Agrovia_Sistem_Degerlendirmesi_ve_Yol_Haritasi.md – çiftçi, kooperatif, çalışanlar, iş tarafı, güvenlik ve KVKK, aşamalı plan ve işletme sahibinden beklenen kararlar. Öneri belgesidir; kesinleşen kararlar bu belgeye işlenir. Aynı gece yapılan denetimde bulunan açık işler: (a) kayıtta e-posta onayı zorunlu; Supabase'in hazır e-posta servisi yalnız proje ekibindeki adreslere ve saatte birkaç e-posta gönderdiği için kendi e-posta servisinin (SMTP) bağlı olduğu Supabase panelinden doğrulanmalı, değilse dışarıdan kayıt olan kişi onay e-postası alamaz; (b) destek e-postası (madde 1); (c) "Örnek verilerle incele" canlı sitede yok, tanıtım sitesinin SSS sayfası ise bundan söz ediyor (Bölüm 19.2; Sürüm 3.93'te yapıldı); (d) internetsiz açılış ve "Yeni sürüm hazır" bildirimi yok, service worker yapılmadı; tanıtım sitesi SSS'si "çekmeyen yerde de açılır" diyor (Bölüm 3.3, 23.10, 39.3; internetsiz açılış Sürüm 4.09'da yapıldı, "Yeni sürüm hazır" bildirimi kalan); (e) uygulama dosyaları (/assets) için uzun süreli önbellek başlığı yok, her açılışta yeniden doğrulanıyor; (f) hata ayrıntısı sunucuya kaydedilmiyor (Bölüm 23.10 C). Önerilen sıra: küçük işler (a, b, c, e) → internetsiz çalışma, hata kaydı ve otomatik testler → saha (vardiya, durak, antibiyotik testi, konum ve harita) → kooperatifin parası (yem satışı, cari, hakediş) → telefona bildirim ve mobil uygulama. Sürüm 3.93'te (c) örnek modu ve (e) önbellek başlığı yapıldı; (d)'deki tanıtım sitesi metinleri gerçeğe uygun düzeltildi (internetsiz açılışın kendisi hâlâ sırada). Sürüm 3.94'te işletme sahibinin isteğiyle kooperatifin parasından depo, yem satışı, cari ve ödeme listesi öne alındı (hakediş pusulası sırada).
 
 - **8e.** **Dış güvenlik/pazar raporundan kalanlar (Sürüm 4.12'de incelendi):** süt kalitesi alanları (yağ, protein, somatik hücre) ve kaliteye göre prim/kesinti (Sürüm 4.17'de yapıldı); telefona bildirim (web push; Sürüm 4.37'de yapıldı); otomatik test çalıştırma (GitHub Actions ile her gönderimde birim ve SQL testleri; Sürüm 4.34'te birim testleri, tür denetimi, eslint ve derleme için yapıldı, SQL testleri henüz CI'da değil); sızdırılmış şifre koruması (Supabase panel ayarı; yalnız Pro pakette, ücretli pakete geçilince işletme sahibi açar); zamanlanmış işler için pg_cron kurulu değil (Sürüm 4.37'de bildirim için kuruldu). Fiyatlandırma ve ödeme işletme sahibinin kararını bekliyor.
 
 - **8f.** **İkinci rapordan kalan güvenlik işleri (Sürüm 4.14'te incelendi):** React Router 7'ye geçiş (kalan kütüphane uyarıları); içerik güvenlik politikası (CSP) başlığı (Sürüm 4.34'te yapıldı); kayıt güncellemesi yetki yüzünden 0 satıra uyduğunda her ekranda açık uyarı (şimdilik hayvan silmede var).
 
-- **8g.** **Tasarım v2 (UC_TEMA_PROMPTU.md):** Aşama 1 (Sakin Çiftlik + satır sayaçları) Sürüm 4.38'de yapıldı; 4.39'da ayrı Görünüm penceresi kaldırıldı, Sakin Çiftlik ve Sakin Gece eski tema listesine eklendi (sahibin isteği: yeni temalar listeye eklenir, eskiler kalır). Kalan, her biri sahibin onayıyla: Aşama 2 **Toprak ve Işık**, Aşama 3 **Net Kontrol**, Aşama 4 sağlamlaştırma (görsel testler, Lighthouse, Bölüm 4 güncellemesi). Sahibin kararı: yeni temalarda kartların, tabloların ve grafiklerin yeri değişmez; varsayılan Klasik kalır.
+- **8g.** **Tasarım v2 (UC_TEMA_PROMPTU.md):** Aşama 1 (Sakin Çiftlik + satır sayaçları) Sürüm 4.38'de yapıldı; 4.39'da ayrı Görünüm penceresi kaldırıldı, Sakin Çiftlik ve Sakin Gece eski tema listesine eklendi (sahibin isteği: yeni temalar listeye eklenir, eskiler kalır). Kalan, her biri sahibin onayıyla: Aşama 2 **Toprak ve Işık**, Aşama 3 **Net Kontrol**, Aşama 4 sağlamlaştırma (görsel testler, Lighthouse, Bölüm 4 güncellemesi). Sahibin kararı: yeni temalarda kartların, tabloların ve grafiklerin yeri değişmez; varsayılan tema Yeşil Vadi kalır (4.38'deki "Klasik" Sakin'e karşı eski düzen anlamındaydı; Sürüm 4.45 tutarlılık kontrolünde netleştirildi).
 
 - **8h.** **Beşinci dış test raporu (DUET, 15 Aralık 2026 öğleden sonra) – Sürüm 4.40'ta yapılanlar dışında kalanlar:** tanıtım sitesinde 404 sayfası düğme taşması (Sürüm 4.44'te yapıldı), "Önce örnekle dene" düğmesi (Sürüm 4.44'te yapıldı: site, uygulamanın /ornek adresiyle örnek çiftliği açar) ve iletişimde tam adres (sahibin bilgisi gerekir; WhatsApp destek hattı Sürüm 4.19'dan beri iletişim sayfasında); kooperatif panelinin telefona uyarlanması (Sürüm 4.43'te yapıldı: alt menü ve Diğer); hayvan detayında iki Düzenle düğmesinin teke indirilmesi ve "Kalıcı olarak sil"in daha geride durması (Sürüm 4.44'te yapıldı: silme Sürüden çıkar penceresinin altında); sayfa geçişinde tam ekran "Yükleniyor" yerine iskelet (Sürüm 4.44'te yapıldı); profil sayfasında telefon numarası (Sürüm 4.44'te yapıldı); Raporlar'ın yan menüde vurgulanması (Sürüm 4.44'te yapıldı: Diğer seçili görünür); örnek modda yapılan eklemelerin yenilemede silineceğinin söylenmesi (Sürüm 4.44'te yapıldı); KVKK tebligat adresi, hesap silme ve destek telefonu (41.3 madde 1).
 
@@ -3661,9 +3774,11 @@ Bu bölüm, 14 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
+**İlgili bölümler:** 39, 2.3, 19.2 (bkz. Konu haritası).
+
 Bu bölüm, Agrovia'yı tanıtan, herkese açık web sitesinin gereksinimlerini tanımlar. Tanıtım sitesi uygulamadan ayrıdır: ziyaretçiye Agrovia'nın ne olduğunu, kime yaradığını ve nasıl başlanacağını anlatır; "Ücretsiz dene" ve "Giriş yap" düğmeleriyle uygulamaya götürür. Uygulamanın kendisi (giriş, kayıt, panel ve bütün kayıtlar) app.agrovia.com.tr adresinde çalışır.
 
-> **Sürüm 3.61 – plan (henüz yapılmadı):** İşletme sahibi 7 Aralık 2026'da tanıtım sitesinin uygulamadan ayrı yapılmasını istedi. Bu bölüm o isteğe göre hazırlanmış ayrıntılı plandır; madde madde uygulandıkça "uygulamada yapılan" kutuları eklenecektir. Bölüm 2.3 (abonelik), 39 (yayın ve alan adı), 4 ve 31 (tasarım dili), 11 ve 39.2 (KVKK ve koşullar) ile birlikte okunur.
+> **Sürüm 3.61 – plan (Sürüm 3.62–3.65'te yapıldı; site www.agrovia.com.tr'de, uygulama app.agrovia.com.tr'de yayında):** İşletme sahibi 7 Aralık 2026'da tanıtım sitesinin uygulamadan ayrı yapılmasını istedi. Bu bölüm o isteğe göre hazırlanmış ayrıntılı plandır; madde madde uygulandıkça "uygulamada yapılan" kutuları eklenecektir. Bölüm 2.3 (abonelik), 39 (yayın ve alan adı), 4 ve 31 (tasarım dili), 11 ve 39.2 (KVKK ve koşullar) ile birlikte okunur.
 >
 > **Sürüm 3.62 – uygulamada yapılan (kod hazır, henüz yayında değil):** **Tanıtım sitesi – Site 1 hazırlandı** (7 Aralık 2026, işletme sahibinin isteğiyle). Henüz yayında değil: ikinci Vercel projesinin açılması ve alan adlarının dağıtılması bekleniyor (42.14, site/README.md).
 
@@ -3747,6 +3862,8 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 - **1.** **Üst çubuk (sabit):** solda logo ve "Agrovia"; masaüstünde menü (Özellikler, Paketler, Rehber, SSS, İletişim); sağda "Giriş yap" (metin bağlantısı) ve "Ücretsiz dene" (ana renk düğme). Telefonda menü üç çizgi düğmesinin arkasındadır; "Ücretsiz dene" her zaman görünür kalır.
 
 - **2.** **Giriş (hero):** büyük başlık, bir cümlelik açıklama, iki düğme ve telefon çerçevesi içinde uygulamanın ana paneli. Başlık önerileri (işletme sahibi seçer): "Çiftliğinizin defteri artık cebinizde", "Sütü, hayvanı, kooperatifi tek yerden takip edin", "Ahırda tek elle, bir dakikada kayıt". Altında güven satırı: "60 gün ücretsiz • Kart bilgisi istenmez • Verileriniz size ait, Excel'e aktarılır".
+
+**Güncelleme (Sürüm 4.45 tutarlılık kontrolü):** beta döneminde (Sürüm 4.42) sitede "60 gün ücretsiz" yerine beta metni kullanılır: girişte "Beta • şimdilik ücretsiz" rozeti, sayfa sonlarındaki çağrıda "Beta döneminde ücretsiz deneyin – süre ve hayvan sınırı yok, kart bilgisi istenmez" (Sürüm 4.45'te düzeltildi; önceden beş sayfada hâlâ "60 gün ücretsiz deneyin" yazıyordu). Beta kapanınca 60 gün metinleri geri gelir.
 
 - **3.** **Sorun:** "Defter, Excel ve WhatsApp arasında kaybolan kayıtlar" – kızgınlığın kaçması, kooperatif hesabının tutmaması, yem parasının nereye gittiğinin bilinmemesi. Kısa, çiftçinin kendi diliyle; abartısız.
 
@@ -3920,11 +4037,13 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.44 KAPSAM KORUMA KURALI
+# SÜRÜM 4.45 KAPSAM KORUMA KURALI
 
-Sürüm 4.44, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.44 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.45, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.45 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
+
+**İlgili bölümler:** 2.2, 9, 10, 13, 35 (bkz. Konu haritası).
 
 İşletme sahibinin fikri (11 Aralık 2026): Agrovia kooperatiflere de satılsın; kooperatif kullanırsa üyelerine (çiftçilere) hızla yayılır. Bu bölüm kooperatif tarafının gereksinimlerini tanımlar. Ödeme ve paket kararları en sona bırakıldı (Bölüm 2.3, 41.3 madde 8).
 
@@ -4063,7 +4182,7 @@ Kaynak: işletme sahibinin 12 Aralık 2026'da paylaştığı, başka bir sohbett
 
 - Kooperatif yem satışını girer: üye, yem türü (güncel torba fiyatıyla), miktar (torba; kg karşılığı), ödeme (cariye / peşin), teslim şekli (depodan / araçla), not. Tutar satış girildiği anda üyenin carisine borç yazılır. (Sürüm 3.94'te yapıldı; peşin satış cariye yazılmaz.)
 
-- Çiftçinin panelinde ve Yem sayfasında "Yem teslimi onay bekliyor" kartı: yem, miktar, tutar, **Teslim aldım / Sorun var.** Yem stoğa çiftçi "Teslim aldım" deyince eklenir ve yem gideri tek kaynaktan oluşur. "Sorun var" itiraz akışını başlatır; kooperatif kaydı iptal ederse borç geri alınır. 3 gün onaylanmayan teslimat için hatırlatma. (Henüz yapılmadı: Sürüm 3.94'te satış kooperatifte girildiği anda teslim edilmiş sayılır; çiftçinin onayı ve yemin çiftçinin stoğuna kendiliğinden eklenmesi sırada – Bölüm 41.3 madde 8b.)
+- Çiftçinin panelinde ve Yem sayfasında "Yem teslimi onay bekliyor" kartı: yem, miktar, tutar, **Teslim aldım / Sorun var.** Yem stoğa çiftçi "Teslim aldım" deyince eklenir ve yem gideri tek kaynaktan oluşur. "Sorun var" itiraz akışını başlatır; kooperatif kaydı iptal ederse borç geri alınır. 3 gün onaylanmayan teslimat için hatırlatma. (Sahibin kararıyla değişti: Sürüm 4.00'da yemi götüren çalışan "Teslim ettim" der, depodan düşer ve cariye yazılır; çiftçi Yem sayfasında yolda olanı ve teslim edileni görür, "Stoğuma ekle" ile stoğuna ekler. Sürüm 4.01'den beri çiftçi teslimi onaylamaz; onun yerine çalışan yemi bıraktığı yerin fotoğrafını çeker. Bu maddedeki "Teslim aldım / Sorun var" onayı bu karar nedeniyle uygulanmadı.)
 
 - Bağlı kooperatif çiftçinin Yem alımı ekranındaki tedarikçi listesinde görünür ama seçilemez: "Kooperatiften aldığınız yemi kooperatif girer; size onay için gelir."
 

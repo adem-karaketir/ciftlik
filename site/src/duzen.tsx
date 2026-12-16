@@ -124,7 +124,7 @@ function AltBilgi() {
 }
 
 /** Sayfa sonlarındaki çağrı kutusu */
-export function SonCagri({ kaynak, baslik = '60 gün ücretsiz deneyin', metin = 'Kart bilgisi istenmez. Bir dakikada hesabınızı açın, hayvanlarınızı ekleyin.' }: { kaynak: string; baslik?: string; metin?: string }) {
+export function SonCagri({ kaynak, baslik = 'Beta döneminde ücretsiz deneyin', metin = 'Süre ve hayvan sınırı yok, kart bilgisi istenmez. Bir dakikada hesabınızı açın, hayvanlarınızı ekleyin.' }: { kaynak: string; baslik?: string; metin?: string }) {
   return (
     <section className="son-cagri">
       <div className="kap">
