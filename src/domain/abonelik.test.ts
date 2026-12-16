@@ -69,4 +69,11 @@ describe('abonelik', () => {
     expect(bitiyorMu({ durum: 'gecikmede', planKod: 'orta', bitis: gun(-2) }, simdi)).toBe(true);
     expect(bitiyorMu({ durum: 'aktif', planKod: 'kurucu' }, simdi)).toBe(false);
   });
+  it('beta (Sürüm 4.42): durum çevrilir, uyarı yok, bitiyor sayılmaz', () => {
+    const a = abonelikCevir({ plan_kod: 'deneme', plan_ad: 'Deneme', durum: 'beta', yazma: true, bitis: '2026-01-01T00:00:00Z', hayvan: 500, beta: true })!;
+    expect(a.durum).toBe('beta'); expect(a.beta).toBe(true); expect(a.yazma).toBe(true);
+    expect(abonelikUyarisi(a, true, new Date('2026-06-01'))).toBeNull();
+    expect(bitiyorMu({ durum: 'beta', planKod: 'deneme', bitis: new Date('2026-06-02') }, new Date('2026-06-01'))).toBe(false);
+    expect(abonelikCevir({ durum: 'deneme' })!.beta).toBeUndefined();
+  });
 });

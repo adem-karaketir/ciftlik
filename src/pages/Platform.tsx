@@ -21,8 +21,8 @@ export interface PlatformIsletme {
   id: string; ad: string; il?: string; olusturma: Date; sahipAd?: string; sahipEposta?: string; hayvan: number; kullanici: number;
   planKod?: string; kayitDurum?: string; durum: AbonelikDurum; bitis?: Date; donem?: Donem; notlar?: string; sonGiris?: Date;
 }
-type Suzgec = 'hepsi' | 'deneme' | 'aktif' | 'bitiyor' | 'sona_erdi';
-const DURUM_TON: Record<AbonelikDurum, Ton> = { deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
+type Suzgec = 'hepsi' | 'beta' | 'deneme' | 'aktif' | 'bitiyor' | 'sona_erdi';
+const DURUM_TON: Record<AbonelikDurum, Ton> = { beta: 'ok', deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
 
 
 /** Uygulama içindeki eski adres: yönetim paneline gider (Sürüm 3.64) */
@@ -52,7 +52,7 @@ export function PlatformIsletmeler({ paketler }: { paketler: Paket[] }) {
   useEffect(() => { void yukle(); }, [yukle]);
   const say = useMemo(() => {
     const A = L ?? [];
-    return { hepsi: A.length, deneme: A.filter((x) => x.durum === 'deneme').length, aktif: A.filter((x) => x.durum === 'aktif').length,
+    return { hepsi: A.length, beta: A.filter((x) => x.durum === 'beta').length, deneme: A.filter((x) => x.durum === 'deneme').length, aktif: A.filter((x) => x.durum === 'aktif').length,
       bitiyor: A.filter((x) => bitiyorMu(x)).length, sona_erdi: A.filter((x) => x.durum === 'sona_erdi').length };
   }, [L]);
   const G = (L ?? []).filter((x) => (s === 'hepsi' || (s === 'bitiyor' ? bitiyorMu(x) : x.durum === s))
@@ -68,7 +68,7 @@ export function PlatformIsletmeler({ paketler }: { paketler: Paket[] }) {
       <label className="search" htmlFor="pq"><Search aria-hidden /><input id="pq" type="search" placeholder="İşletme, il, sahip veya e-posta" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
       <div style={{ margin: '10px 0', overflowX: 'auto' }}>
         <Segmented label="Durum süzgeci" value={s} onChange={setS} options={[
-          { v: 'hepsi', l: `Tümü (${say.hepsi})` }, { v: 'deneme', l: `Deneme (${say.deneme})` }, { v: 'aktif', l: `Aktif (${say.aktif})` },
+          { v: 'hepsi', l: `Tümü (${say.hepsi})` }, ...(say.beta ? [{ v: 'beta' as const, l: `Beta (${say.beta})` }] : []), { v: 'deneme', l: `Deneme (${say.deneme})` }, { v: 'aktif', l: `Aktif (${say.aktif})` },
           { v: 'bitiyor', l: `Bitiyor (${say.bitiyor})` }, { v: 'sona_erdi', l: `Salt okunur (${say.sona_erdi})` }]} />
       </div>
       {L == null ? <p className="muted">Yükleniyor…</p> : !G.length ? <EmptyState icon={Store} title="İşletme yok" /> : (

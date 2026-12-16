@@ -113,7 +113,7 @@ export const KOOP_SSS: Soru[] = [
   { s: 'Toplayıcı süt fiyatını veya parayı görür mü?', c: 'Hayır. Toplayıcı yalnız sütü girer ve götüreceği yemi görür. Fiyat, tutar ve cari hesaplar yalnız yöneticide görünür. Toplayıcı kaydettiği miktarı sonradan değiştiremez; düzeltmeyi gerekçe yazarak yönetici yapar.' },
   { s: 'Toplayıcının konumu izleniyor mu?', c: 'Yalnız toplayıcı aydınlatma metnini okuyup onay verirse, yalnız kooperatifin mesai saatlerinde ve uygulama açıkken konum paylaşılır. Konumu yalnız kooperatif yöneticisi görür; kayıtlar 90 gün sonra silinir. Toplayıcı onayını istediği an geri alabilir.' },
   { s: 'Üyelerimiz Agrovia kullanmıyorsa ne olur?', c: 'Kooperatif paneli yine çalışır: üyelerin sütü, yemi ve carisi kooperatifte tutulur. Agrovia kullanan çiftçi davet koduyla bağlanınca kooperatifin girdiği süt ve yem onun karnesine de yansır.' },
-  { s: 'Kooperatif paneli ücretli mi?', c: `Agrovia şu an deneme sürümündedir. Kooperatif ve birlikler için Kurumsal paket, üye ve hayvan sayısına göre teklifle hazırlanır.` },
+  { s: 'Kooperatif paneli ücretli mi?', c: `Agrovia şu an beta dönemindedir ve ücretsizdir. Kooperatif ve birlikler için Kurumsal paket, üye ve hayvan sayısına göre teklifle hazırlanır.` },
 ];
 
 export const SSS: { grup: string; sorular: Soru[] }[] = [
@@ -138,7 +138,7 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
   ] },
   { grup: 'Kooperatifler', sorular: KOOP_SSS },
   { grup: 'Paketler ve ödeme', sorular: [
-    { s: 'Ücretli mi?', c: `Agrovia şu an deneme sürümündedir. Yeni açılan her işletme ${DENEME_GUN} gün ücretsiz deneme ile başlar ve kart bilgisi istenmez. Ücretli paketler başladığında önceden haber verilir.` },
+    { s: 'Ücretli mi?', c: `Agrovia şu an beta dönemindedir: bütün özellikler ücretsiz, süre ve hayvan sınırı yok, kart bilgisi istenmez. Beta bitince her işletmeye ${DENEME_GUN} gün ücretsiz deneme süresi verilir ve önceden haber verilir; kayıtlarınız silinmez.` },
     { s: 'Deneme bitince ne olur?', c: 'Kayıtlarınız silinmez. Paket seçmezseniz hesap salt okunur olur: kayıtlarınızı görür ve Excel\'e aktarırsınız, yeni kayıt yapılamaz.' },
     { s: 'Paketler neye göre değişiyor?', c: 'Bütün özellikler bütün paketlerde vardır. Paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.' },
     { s: 'Kooperatif veya birlik olarak toplu kullanabilir miyiz?', c: 'Evet. Süt toplayan kooperatif ve birlikler için ayrı bir kooperatif paneli vardır: yönetici, süt toplayıcı ve üye çiftçi aynı uygulamayı kendi yetkisiyle kullanır (Kooperatifler sayfasına bakın). Kurumsal paket teklif ile hazırlanır; İletişim sayfasından bize yazın.' },

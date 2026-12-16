@@ -6,7 +6,8 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 
-export interface Destek { whatsapp?: string; saatler?: string }
+/** beta: Sürüm 4.42 (60. dosya); dosya yoksa undefined */
+export interface Destek { whatsapp?: string; saatler?: string; beta?: boolean }
 let onbellek: Promise<Destek> | null = null;
 
 export function destekGetir(yenile = false): Promise<Destek> {
@@ -15,8 +16,8 @@ export function destekGetir(yenile = false): Promise<Destek> {
     const sb = supabase;
     onbellek = Promise.resolve(sb.rpc('destek_bilgisi')).then(({ data, error }) => {
       if (error || !data) return {};
-      const d = data as { whatsapp?: string | null; saatler?: string | null };
-      return { whatsapp: d.whatsapp || undefined, saatler: d.saatler || undefined };
+      const d = data as { whatsapp?: string | null; saatler?: string | null; beta?: boolean };
+      return { whatsapp: d.whatsapp || undefined, saatler: d.saatler || undefined, beta: typeof d.beta === 'boolean' ? d.beta : undefined };
     }, () => ({}));
   }
   return onbellek;
@@ -42,8 +43,18 @@ export async function destekAyarla(whatsapp: string, saatler: string): Promise<D
   if (!supabase) throw new Error('Sunucu yok');
   const { data, error } = await supabase.rpc('destek_ayarla', { p_whatsapp: whatsapp, p_saatler: saatler });
   if (error) throw error;
-  const d = data as { whatsapp?: string | null; saatler?: string | null };
-  const x = { whatsapp: d.whatsapp || undefined, saatler: d.saatler || undefined };
+  const d = data as { whatsapp?: string | null; saatler?: string | null; beta?: boolean };
+  const x = { whatsapp: d.whatsapp || undefined, saatler: d.saatler || undefined, beta: typeof d.beta === 'boolean' ? d.beta : undefined };
   onbellek = Promise.resolve(x);
   return x;
+}
+
+/** Sürüm 4.42: beta dönemini aç / kapat (yalnız platform yöneticisi; 60. dosya) */
+export async function betaAyarla(acik: boolean): Promise<{ beta: boolean; denemeVerilen: number }> {
+  if (!supabase) throw new Error('Sunucu yok');
+  const { data, error } = await supabase.rpc('platform_beta_ayarla', { p_acik: acik });
+  if (error) throw new Error(/could not find|does not exist/i.test(error.message) ? "Önce Supabase'te 20270128000001_beta_donemi.sql (60. dosya) çalıştırılmalı." : error.message);
+  const d = data as { beta: boolean; deneme_verilen?: number };
+  onbellek = null;
+  return { beta: d.beta, denemeVerilen: Number(d.deneme_verilen ?? 0) };
 }

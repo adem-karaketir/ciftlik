@@ -42,7 +42,7 @@ await t('Telefon menüsü açılır, sayfaya gider; dışarı dokununca kapanır
 await t('Paket hesaplayıcı: 25 hayvan → Küçük, 30 → Orta (uygulamadaki kural), 500 → Kurumsal',async()=>{const {p,er}=await sayfa();await p.goto(A+'/paketler');
   for(const [n,ad] of [[25,'Küçük'],[30,'Orta'],[500,'Kurumsal']]){await p.getByLabel(/Kaç hayvanınız var/).fill(String(n));await p.getByRole('button',{name:'Göster'}).click();
     await p.getByText(`${n} hayvan için önerilen paket: ${ad}.`).waitFor();if(await p.locator('.paket.uygun').count()!==1||await p.locator('.paket.uygun h3').innerText()!==ad)throw new Error(ad)}
-  await p.getByText(/şu an deneme sürümündedir/).first().waitFor();if(S)await p.screenshot({path:S+'/site-paketler-tel.png',fullPage:true});
+  await p.getByText(/şu an beta dönemindedir/).first().waitFor();if(S)await p.screenshot({path:S+'/site-paketler-tel.png',fullPage:true});
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
 await t('Masaüstü (1280) ekran görüntüsü; geniş menü görünür; telefon gece modunda da site açık renkte kalır',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');

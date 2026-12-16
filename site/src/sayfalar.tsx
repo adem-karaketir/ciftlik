@@ -34,7 +34,7 @@ function AnaSayfa() {
       <section className="hero">
         <div className="kap hero-ic">
           <div className="hero-yazi">
-            <p className="rozet"><Sparkles aria-hidden /> Deneme sürümü • {DENEME_GUN} gün ücretsiz</p>
+            <p className="rozet"><Sparkles aria-hidden /> Beta • şimdilik ücretsiz</p>
             <h1>Çiftliğinizin defteri artık cebinizde</h1>
             <p className="giris-metni">Süt, hayvan, üreme, yem ve kooperatif hesabı tek yerde. Ahırda tek elle, bir dakikada kaydedin; gerisini {MARKA.ad} hesaplasın ve hatırlatsın.</p>
             <div className="dugmeler">
@@ -149,8 +149,8 @@ function AnaSayfa() {
           </div>
           <div className="paket-ozet">
             <p className="ust-yazi">Paketler</p>
-            <h2>Şu an deneme sürümü</h2>
-            <p>Yeni açılan her işletme <b>{DENEME_GUN} gün ücretsiz</b> deneme ile başlar. Bütün özellikler bütün paketlerde var; paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.</p>
+            <h2>Şu an beta: ücretsiz</h2>
+            <p>Beta döneminde <b>bütün özellikler ücretsiz</b>; süre ve hayvan sınırı yok. Beta bitince her işletmeye {DENEME_GUN} gün ücretsiz deneme süresi verilir. Bütün özellikler bütün paketlerde var; paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.</p>
             <a className="btn btn-ana" href="/paketler">Paketlere bakın <ArrowRight aria-hidden /></a>
           </div>
         </div>
@@ -329,7 +329,7 @@ function Paketler() {
       <SayfaBasi ust="Paketler" baslik="Hayvan sayınıza göre paket" metin={<>Bütün özellikler bütün paketlerde. Paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.</>} />
       <section className="bolum">
         <div className="kap">
-          <div className="not-kutu"><Sparkles aria-hidden /><div><b>{MARKA.ad} şu an deneme sürümündedir.</b> Yeni açılan her işletme {DENEME_GUN} gün ücretsiz deneme ile başlar; kart bilgisi istenmez. Fiyatlar belirlendiğinde bu sayfada yayımlanır ve kullanıcılara önceden haber verilir. Kayıtlarınız her durumda korunur.</div></div>
+          <div className="not-kutu"><Sparkles aria-hidden /><div><b>{MARKA.ad} şu an beta dönemindedir: ücretsiz.</b> Süre ve hayvan sınırı yok, kart bilgisi istenmez. Beta bitince her işletmeye {DENEME_GUN} gün ücretsiz deneme süresi verilir. Fiyatlar belirlendiğinde bu sayfada yayımlanır ve kullanıcılara önceden haber verilir. Kayıtlarınız her durumda korunur.</div></div>
 
           <form className="hesaplayici" id="hesaplayici" aria-labelledby="hes-baslik">
             <h2 id="hes-baslik">Hangi paket size uygun?</h2>
@@ -545,7 +545,7 @@ export function sayfalar(): Sayfa[] {
     { b: { yol: '/ozellikler', baslik: 'Özellikler: süt takibi, üreme takvimi, kooperatif karnesi', aciklama: 'Süt ve tank takibi, kooperatif karnesi, kızgınlık ve gebelik takvimi, küpe sorgusu, yem stoku, aşı takvimi, gelir-gider ve Excel raporları.', ld: [izLd([['Ana sayfa', '/'], ['Özellikler', '/ozellikler']])] }, govde: <Ozellikler /> },
     { b: { yol: '/kooperatifler', baslik: 'Kooperatifler için: süt alımı, rota, depo ve cari', aciklama: 'Süt toplayan kooperatifler için panel: günlük süt alımı, rotalar ve harita, depo ve yem teslimi, üye cari hesabı. Yönetici, toplayıcı ve çiftçi tek girişle.',
       ld: [faqLd(KOOP_SSS), izLd([['Ana sayfa', '/'], ['Kooperatifler', '/kooperatifler']])] }, govde: <Kooperatifler /> },
-    { b: { yol: '/paketler', baslik: 'Paketler ve fiyatlar', aciklama: `Hayvan sayınıza göre paketler; bütün özellikler her pakette. Şu an deneme sürümü: ${DENEME_GUN} gün ücretsiz, kart bilgisi istenmez.`, ld: [faqLd(PAKET_SSS)] }, govde: <Paketler /> },
+    { b: { yol: '/paketler', baslik: 'Paketler ve fiyatlar', aciklama: `Hayvan sayınıza göre paketler; bütün özellikler her pakette. Şu an beta: ücretsiz, kart bilgisi istenmez.`, ld: [faqLd(PAKET_SSS)] }, govde: <Paketler /> },
     { b: { yol: '/sss', baslik: 'Sık sorulan sorular', aciklama: 'Agrovia nasıl kullanılır, internetsiz çalışır mı, verilerim güvende mi, ücretli mi? Merak ettiklerinizin cevapları.', ld: [faqLd(SSS.flatMap((g) => g.sorular))] }, govde: <Sss /> },
     { b: { yol: '/hakkimizda', baslik: 'Hakkımızda', aciklama: 'Agrovia, Nevşehir\'de bir aile süt işletmesinin ihtiyacından doğdu. İlkelerimiz: sade Türkçe, kayıtlar kullanıcınındır, veri satılmaz.' }, govde: <Hakkimizda /> },
     { b: { yol: '/iletisim', baslik: 'İletişim', aciklama: 'Agrovia ile iletişim: soru, öneri, hata bildirimi ve kooperatif/birlik teklifleri.' }, govde: <Iletisim /> },

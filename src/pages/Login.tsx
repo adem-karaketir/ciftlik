@@ -8,6 +8,7 @@ import { SifreGirdisi } from '../components/SifreAlani';
 import { demoMode, ornekModunaGir, sunucuVar } from '../lib/supabase';
 import { Foto } from '../components/Foto';
 import { WhatsappDestek } from '../components/WhatsappDestek';
+import { useDestek } from '../lib/destek';
 
 /** Giriş ekranı (Bölüm 39.2). İşletme sahibi "Hesap oluştur" ile kendi hesabını açar; personel hesaplarını sahip açar.
  *  yonetim: en alttaki "Yönetim girişi" ile açılan, yalnız platform yöneticisinin kullandığı giriş (Sürüm 3.64).
@@ -24,6 +25,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
   const [unuttum, setUnuttum] = useState(false);
   const sifirlamaAc = () => { if (eposta.includes('@')) setSEposta(eposta.trim()); setUnuttum(true); };
   const [bekle, setBekle] = useState(false);
+  const beta = useDestek().beta === true;
   /** Örnek verilerle gezinti: sunucusuz sürümde bellekte; gerçek sitede bu sekme sunucuya bağlanmadan baştan açılır (Sürüm 3.93) */
   const ornekAc = (hedef: '/' | '/kooperatif') => {
     if (!sunucuVar) { demoGiris(); nav(hedef, { replace: true }); return; }
@@ -49,6 +51,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
       <Foto ad="giris" className="giris-foto" oncelikli />
       <div className="login-card">
         <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
+        {!yonetim && beta && <p className="giris-beta"><span>Beta</span> Şimdilik bütün özellikler ücretsiz</p>}
         {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />Yönetim girişi</h1> : <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>}
         <form className="form" onSubmit={gonder} noValidate>
           <div className="field"><label htmlFor="lg_mail">E-posta veya kullanıcı adı</label><input className="inp" id="lg_mail" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>

@@ -8,7 +8,8 @@
 import { diffDays } from '../lib/format';
 
 /** Etkin durum (sunucunun hesapladığı) */
-export type AbonelikDurum = 'deneme' | 'aktif' | 'gecikmede' | 'sona_erdi';
+/** beta: Sürüm 4.42 – beta dönemi açıkken deneme paketindeki işletmeler (ücretsiz, süre ve sınır yok) */
+export type AbonelikDurum = 'beta' | 'deneme' | 'aktif' | 'gecikmede' | 'sona_erdi';
 export type Donem = 'aylik' | 'yillik';
 
 export interface Abonelik {
@@ -20,6 +21,8 @@ export interface Abonelik {
   /** aktif, örnek olmayan hayvan sayısı ve aktif kullanıcı sayısı */
   hayvan: number; kullanici: number;
   platformYonetici: boolean;
+  /** beta dönemi açık mı (60. dosya; yoksa undefined) */
+  beta?: boolean;
 }
 export interface Paket { kod: string; ad: string; hayvanLimit?: number; kullaniciLimit?: number; aylik?: number; yillik?: number; aciklama?: string; satista: boolean; sira: number }
 
@@ -33,7 +36,7 @@ export const PAKETLER_BASLANGIC: Paket[] = [
 
 export const DENEME_GUN = 60;
 export const EK_SURE_GUN = 7;
-export const DURUM_AD: Record<AbonelikDurum, string> = { deneme: 'Deneme', aktif: 'Aktif', gecikmede: 'Ödeme bekleniyor', sona_erdi: 'Süresi doldu (salt okunur)' };
+export const DURUM_AD: Record<AbonelikDurum, string> = { beta: 'Beta – ücretsiz', deneme: 'Deneme', aktif: 'Aktif', gecikmede: 'Ödeme bekleniyor', sona_erdi: 'Süresi doldu (salt okunur)' };
 export const DONEM_AD: Record<Donem, string> = { aylik: 'Aylık', yillik: 'Yıllık' };
 export const KAYIT_DURUM_AD: Record<string, string> = { deneme: 'Deneme', aktif: 'Aktif', iptal: 'İptal edildi' };
 
@@ -43,12 +46,12 @@ export function abonelikCevir(j: any): Abonelik | undefined {
   if (!j || typeof j !== 'object' || !j.durum) return undefined;
   const sayi = (x: unknown) => (x == null ? undefined : Number(x));
   const tarih = (x: unknown) => (x ? new Date(String(x)) : undefined);
-  const durum: AbonelikDurum = ['deneme', 'aktif', 'gecikmede', 'sona_erdi'].includes(j.durum) ? j.durum : 'aktif';
+  const durum: AbonelikDurum = ['beta', 'deneme', 'aktif', 'gecikmede', 'sona_erdi'].includes(j.durum) ? j.durum : 'aktif';
   return {
     planKod: String(j.plan_kod ?? 'deneme'), planAd: String(j.plan_ad ?? 'Deneme'), durum, yazma: j.yazma !== false, kayitDurum: j.kayit_durum ?? undefined,
     baslangic: tarih(j.baslangic), bitis: tarih(j.bitis), donem: j.donem === 'aylik' || j.donem === 'yillik' ? j.donem : undefined,
     hayvanLimit: sayi(j.hayvan_limit), kullaniciLimit: sayi(j.kullanici_limit), hayvan: Number(j.hayvan ?? 0), kullanici: Number(j.kullanici ?? 0),
-    platformYonetici: j.platform_yonetici === true,
+    platformYonetici: j.platform_yonetici === true, beta: typeof j.beta === 'boolean' ? j.beta : undefined,
   };
 }
 
@@ -77,7 +80,7 @@ export interface Uyari { ton: 'info' | 'warn' | 'danger'; baslik: string; metin:
  * deneme sonu, ödeme ve sınır hatırlatmaları yalnız sahibe.
  */
 export function abonelikUyarisi(a: Abonelik | undefined, sahip: boolean, simdi = new Date()): Uyari | null {
-  if (!a || a.planKod === 'kurucu') return null;
+  if (!a || a.planKod === 'kurucu' || a.durum === 'beta') return null;
   if (a.durum === 'sona_erdi') return { ton: 'danger', baslik: a.kayitDurum === 'deneme' ? 'Deneme süreniz doldu' : 'Abonelik süreniz doldu',
     metin: sahip ? 'Hesabınız salt okunur: kayıtlarınızı görebilir ve Excel\'e aktarabilirsiniz, yeni kayıt yapılamaz. Devam etmek için bir paket seçin.' : 'Hesap salt okunur; yeni kayıt yapılamaz. İşletme sahibine haber verin.' };
   if (!sahip) return null;
@@ -115,4 +118,4 @@ export const uzatmaBaslangic = (bitis: Date | undefined, simdi = new Date()) => 
 
 /** Platform listesi: 14 gün içinde bitecek (deneme veya ücretli) ya da ek süredeki işletme */
 export const bitiyorMu = (x: { durum: AbonelikDurum; planKod?: string; bitis?: Date }, simdi = new Date()) =>
-  x.durum === 'gecikmede' || (x.durum !== 'sona_erdi' && x.planKod !== 'kurucu' && !!x.bitis && x.bitis.getTime() - simdi.getTime() < 14 * 86400000);
+  x.durum === 'gecikmede' || (x.durum !== 'sona_erdi' && x.durum !== 'beta' && x.planKod !== 'kurucu' && !!x.bitis && x.bitis.getTime() - simdi.getTime() < 14 * 86400000);

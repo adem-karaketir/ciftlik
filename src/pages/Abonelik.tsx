@@ -14,7 +14,7 @@ import { abonelikUyarisi, DONEM_AD, DURUM_AD, kalanGun, onerilenPaket, saltOkunu
 import type { Ton } from '../components/ui';
 
 export const ABONELIK_EK = 'Abonelik bilgisi için Supabase\'de 20261226000001_abonelik.sql dosyasının çalıştırılması gerekiyor.';
-const DURUM_TON: Record<AbonelikT['durum'], Ton> = { deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
+const DURUM_TON: Record<AbonelikT['durum'], Ton> = { beta: 'ok', deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
 const KAPAT_ANAHTAR = 'agrovia.abonelikSeridiKapali';
 
 /** Uygulamanın üstündeki abonelik şeridi (bilgi düzeyindekiler bu oturumda kapatılabilir; salt okunur uyarısı kapanmaz) */
@@ -47,7 +47,7 @@ export function AbonelikOzetKarti() {
   return (
     <Card title="Abonelik" icon={kurucu ? Crown : BadgeCheck} right={<button className="btn sm" onClick={() => nav('/abonelik')}>Ayrıntı<ChevronRight aria-hidden /></button>}>
       <KV rows={[['Paket', <>{a.planAd} <Badge ton={kurucu ? 'earth' : DURUM_TON[a.durum]}>{kurucu ? 'Süresiz' : DURUM_AD[a.durum]}</Badge></>],
-        ...(!kurucu && a.bitis ? [[a.durum === 'deneme' ? 'Deneme bitişi' : 'Bitiş', <>{fmtD(a.bitis)}{k != null && k >= 0 && <span className="muted"> • {k === 0 ? 'bugün' : k + ' gün kaldı'}</span>}</>] as [string, ReactNode]] : []),
+        ...(!kurucu && a.bitis && a.durum !== 'beta' ? [[a.durum === 'deneme' ? 'Deneme bitişi' : 'Bitiş', <>{fmtD(a.bitis)}{k != null && k >= 0 && <span className="muted"> • {k === 0 ? 'bugün' : k + ' gün kaldı'}</span>}</>] as [string, ReactNode]] : []),
         ['Hayvan', a.hayvanLimit != null ? `${nf(a.hayvan)} / ${nf(a.hayvanLimit)}` : nf(a.hayvan)]]} />
     </Card>
   );
@@ -109,7 +109,8 @@ export function Abonelik() {
             <div className="abone-plan"><b>{a.planAd}</b>{a.donem && !kurucu && <span className="muted"> • {DONEM_AD[a.donem]}</span>}</div>
             <KV rows={[
               ...(kurucu ? [['Durum', 'Kurucu işletme: süresiz ücretsiz'] as [string, string]] : []),
-              ...(!kurucu && a.bitis ? [[a.durum === 'deneme' ? 'Deneme bitişi' : a.kayitDurum === 'iptal' ? 'Sona erme' : 'Yenileme tarihi',
+              ...(a.durum === 'beta' ? [['Durum', 'Beta dönemi: ücretsiz, süre ve sınır yok'] as [string, string]] : []),
+              ...(!kurucu && a.bitis && a.durum !== 'beta' ? [[a.durum === 'deneme' ? 'Deneme bitişi' : a.kayitDurum === 'iptal' ? 'Sona erme' : 'Yenileme tarihi',
                 <>{fmtD(a.bitis)}{k != null && k >= 0 && <><br /><span className="muted">{k === 0 ? 'bugün' : k + ' gün kaldı'}</span></>}</>] as [string, ReactNode]] : []),
               ...(a.durum === 'gecikmede' ? [['Ek süre', `${sk === 0 ? 'Bugün' : sk + ' gün sonra'} salt okunur olur`] as [string, string]] : []),
             ]} />
@@ -118,6 +119,7 @@ export function Abonelik() {
             <p className="muted" style={{ margin: '8px 0 0', fontSize: 14 }}>Hayvan sayısına yalnız aktif hayvanlar girer; satılan, ölen ve örnek hayvanlar sayılmaz.</p>
           </Card>
           {a.durum === 'sona_erdi' && <Note ton="danger" icon={ShieldCheck}>Hesabınız salt okunur. Kayıtlarınız <b>silinmez</b>; görebilir ve Raporlar'dan Excel'e aktarabilirsiniz. Abonelik açılınca kaldığınız yerden devam edersiniz.</Note>}
+          {a.durum === 'beta' && <Note icon={CalendarClock}><b>Agrovia beta döneminde.</b> Bütün özellikler ücretsiz; süre ve hayvan sınırı yok. Beta bitince size <b>60 gün</b> ücretsiz deneme süresi başlar ve önceden haber verilir; kayıtlarınız hiçbir durumda silinmez.</Note>}
           {a.durum === 'deneme' && <Note icon={CalendarClock}>Deneme süresince tüm özellikler açıktır. Süre bitince kayıtlarınız silinmez; paket seçerek devam edersiniz.</Note>}
           {sahip && olaylar && olaylar.length > 0 && (
             <Card title="Abonelik geçmişi" icon={History}>

@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { OnayHost } from '../components/Onay';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
-import { Activity, BarChart3, Building2, Check, Copy, LogOut, Megaphone, MessageCircle, PawPrint, Pencil, RefreshCw, Send, Settings, Share2, ShieldAlert, Store, Users } from 'lucide-react';
+import { Activity, BarChart3, Building2, Check, Copy, FlaskConical, LogOut, Megaphone, MessageCircle, PawPrint, Pencil, RefreshCw, Send, Settings, Share2, ShieldAlert, Store, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { hataMesaji } from '../data/yaz';
@@ -22,7 +22,7 @@ import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
 import { paketCevir, PAKETLER_BASLANGIC, type Paket } from '../domain/abonelik';
 import { PlatformIsletmeler } from './Platform';
-import { destekAyarla, destekGetir, numaraGoster, waBag, type Destek } from '../lib/destek';
+import { betaAyarla, destekAyarla, destekGetir, numaraGoster, waBag, type Destek } from '../lib/destek';
 
 export const YONETIM_EK = 'Yönetim eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261229000001_yonetim.sql dosyasını çalıştırın.';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -107,7 +107,7 @@ interface Ozet {
   isletme: number; kullanici: number; sahip: number; hayvan: number; yeni_kullanici_7: number; yeni_kullanici_30: number; yeni_isletme_7: number; yeni_isletme_30: number;
   aktif_1: number; aktif_7: number; aktif_30: number; abonelik: Record<string, number>; aylik: { ay: string; kullanici: number; isletme: number }[];
 }
-const AB_AD: [string, string, 'info' | 'ok' | 'warn' | 'danger' | 'earth'][] = [['deneme', 'Deneme', 'info'], ['aktif', 'Ücretli (aktif)', 'ok'], ['gecikmede', 'Ödeme gecikmede', 'warn'], ['sona_erdi', 'Salt okunur', 'danger'], ['kurucu', 'Kurucu', 'earth']];
+const AB_AD: [string, string, 'info' | 'ok' | 'warn' | 'danger' | 'earth'][] = [['beta', 'Beta (ücretsiz)', 'ok'], ['deneme', 'Deneme', 'info'], ['aktif', 'Ücretli (aktif)', 'ok'], ['gecikmede', 'Ödeme gecikmede', 'warn'], ['sona_erdi', 'Salt okunur', 'danger'], ['kurucu', 'Kurucu', 'earth']];
 const ayEt = (s: string) => new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, 1);
 
 function Kutu({ l, v, alt, I }: { l: string; v: number; alt?: string; I: typeof Users }) {
@@ -377,6 +377,39 @@ function YonetimAyarlar() {
           {d?.whatsapp && <a className="btn block wa-btn" href={waBag(d.whatsapp, 'Deneme mesajı')} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />Bağlantıyı dene</a>}
         </div>
       </Card>
+      <BetaKarti d={d} degisti={setD} />
     </>
+  );
+}
+
+/** Sürüm 4.42: beta dönemi (60. dosya). Açıkken deneme paketindeki herkes ücretsiz, süre ve sınır yok; kapatınca herkese 60 gün deneme. */
+function BetaKarti({ d, degisti }: { d: Destek | null; degisti: (x: Destek) => void }) {
+  const { toast } = useApp();
+  const [sor, setSor] = useState(false);
+  const [bekle, setBekle] = useState(false);
+  if (!d || d.beta === undefined) return d ? <Card title="Beta dönemi" icon={FlaskConical}><p className="muted" style={{ margin: 0 }}>Beta düğmesi için önce Supabase'te 20270128000001_beta_donemi.sql (60. dosya) çalıştırılmalı.</p></Card> : null;
+  const ayarla = async (acik: boolean) => {
+    setBekle(true);
+    try { const x = await betaAyarla(acik); degisti({ ...d, beta: x.beta }); setSor(false); toast(x.beta ? 'Beta açıldı: herkes ücretsiz' : `Beta kapandı; ${x.denemeVerilen} işletmeye 60 gün deneme verildi`); }
+    catch (e) { toast(String((e as { message?: string })?.message ?? '') || 'Kaydedilemedi'); }
+    finally { setBekle(false); }
+  };
+  return (
+    <Card title="Beta dönemi" icon={FlaskConical} right={<Badge ton={d.beta ? 'ok' : 'info'}>{d.beta ? 'Açık' : 'Kapalı'}</Badge>}>
+      <div className="form">
+        <p className="muted" style={{ margin: 0 }}>{d.beta
+          ? 'Beta açık: deneme paketindeki bütün işletmeler ücretsiz kullanır; süre ve hayvan sınırı yok, salt okunur olan olmaz. Giriş sayfasında ve sitede "Beta" yazar.'
+          : 'Beta kapalı: yeni işletmeler 60 gün ücretsiz denemeyle başlar, sonra paket seçer.'}</p>
+        {d.beta ? <button className="btn block" disabled={bekle} onClick={() => setSor(true)}>Betayı kapat</button>
+          : <button className="btn block primary" disabled={bekle} onClick={() => void ayarla(true)}>Betayı aç</button>}
+      </div>
+      <BottomSheet open={sor} title="Beta kapatılsın mı?" onClose={() => setSor(false)}>
+        <div className="form">
+          <p style={{ margin: 0 }}>Beta kapanınca deneme paketindeki <b>bütün işletmelere bugünden 60 gün</b> ücretsiz deneme süresi başlar. Süre bitince paket seçmeyen işletme salt okunur olur (kayıtları silinmez). Ücretli ve kurucu işletmeler etkilenmez.</p>
+          <button className="btn block danger" disabled={bekle} onClick={() => void ayarla(false)}>{bekle ? 'Kaydediliyor…' : 'Evet, betayı kapat'}</button>
+          <button className="btn block" onClick={() => setSor(false)}>Vazgeç</button>
+        </div>
+      </BottomSheet>
+    </Card>
   );
 }
