@@ -7,6 +7,7 @@
 //     dosya varken yönetici gönderisi ve toplayıcı teslimi doğru parametrelerle gider.
 // Kullanım: node tests/e2e/yemteslim.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0],(e.stack.match(/yemteslim\.c?js:(\d+)/)||[])[1]||'')}};
 const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -17,7 +18,7 @@ const yeni=async(w=390)=>{const c=await b.newContext({viewport:{width:w,height:8
   await c.addInitScript(()=>{try{localStorage.setItem('agrovia_rehber_goruldu','1');localStorage.setItem('agrovia_tercih_koopRehber','kapali')}catch{}});
   const p=await c.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>er.push(e.message));await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));return {c,p,er}};
 const demoAc=async()=>{const x=await yeni();await x.p.goto('http://localhost:5199/giris');await x.p.getByText('Kooperatif panelini incele (örnek)').click();await x.p.waitForTimeout(600);return x};
-const gotur=async(p)=>{await sekme(p).getByRole('link',{name:'Depo'}).click();await p.getByRole('heading',{name:'Depo'}).waitFor();await p.getByRole('button',{name:/^Götürülecek/}).click();await p.waitForTimeout(300)};
+const gotur=async(p)=>{await koopGit(sekme(p),'Depo');await p.getByRole('heading',{name:'Depo'}).waitFor();await p.getByRole('button',{name:/^Götürülecek/}).click();await p.waitForTimeout(300)};
 const satir=(p,ad)=>p.locator('.gotur-liste li',{hasText:ad});
 // Sürüm 4.01: teslim fotoğrafı – tarayıcıda çizilen örnek "ahır kapısı" görüntüsü (JPEG) dosyaya yazılır
 const FOTO=require('path').join(require('os').tmpdir(),'agrovia-teslim-foto.jpg');
@@ -37,7 +38,7 @@ await t('Deneme: Depo › Götürülecek (4) – gün, köy ve götürecek kişi
   await p.getByText('1 gönderiye götürecek kişi seçilmedi.').waitFor();await p.getByRole('button',{name:'Yem gönder'}).first().waitFor();
   if(S)await p.screenshot({path:S+'/yemteslim-liste.png',fullPage:true})});
 await t('Deneme: Yem gönder – götürecek kişi üyenin toplayıcısı gelir; kaydedince listeye eklenir (depo değişmez)',async()=>{
-  await sekme(p).getByRole('link',{name:'Depo'}).click();const stok0=await p.locator('.depo-liste li',{hasText:'Süt yemi 19 protein'}).locator('.stok b').innerText();
+  await koopGit(sekme(p),'Depo');const stok0=await p.locator('.depo-liste li',{hasText:'Süt yemi 19 protein'}).locator('.stok b').innerText();
   await p.getByRole('button',{name:/^Götürülecek/}).click();await p.getByRole('button',{name:'Yem gönder'}).first().click();const d=p.locator('.sheet.show');
   await d.getByRole('button',{name:'Götürülecek olarak kaydet'}).click();await d.getByText('Üyeyi seçin.').waitFor();
   await d.getByLabel('Üye').selectOption({label:'104 – Mustafa Çelik (Yeşilova)'});await d.getByLabel('Yem',{exact:true}).selectOption({label:'Süt yemi 19 protein – ₺785,00 / torba'});
@@ -70,7 +71,7 @@ if(er.length)console.log('HATA',er.join('|'));await c.close();}
 await fotoYap();
 {const {c,p,er}=await demoAc();
 await t('Deneme (önizleme): Özet\'te "Götürülecek yem" – yalnız kendisine atananlar, fiyat yok',async()=>{
-  await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
+  await koopGit(sekme(p),'Çalışanlar');await p.locator('main').getByText('Serkan Aksoy').first().click();
   await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();await p.getByRole('navigation',{name:'Kooperatif bölümleri'}).getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
   await sekme(p).getByRole('link',{name:'Özet'}).click();const K=kart(p,'Götürülecek yem');await K.locator('li',{hasText:'Ahmet Yılmaz'}).waitFor();await K.locator('li',{hasText:'Mehmet Kaya'}).waitFor();
   if(await K.getByText('Ayşe Demir').count()||await K.getByText('Hatice Kurt').count())throw new Error('başkasının teslimi');

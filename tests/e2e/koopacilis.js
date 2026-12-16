@@ -7,6 +7,7 @@
 //     ve üye kartına eklenir, yönetici düzeltebilir.
 // Kullanım: node tests/e2e/koopacilis.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -60,7 +61,7 @@ await t('Deneme: adaş uyarısı onaylanmadan yüklenmez; yeni üyeler ve depo s
   await u.getByLabel('Kontrol ettim, doğru').check();await p.getByRole('button',{name:'Kontrol ettim, yükle'}).click();
   await p.getByText(/Yüklendi: 2 yeni üye, 1 yem sayımı/).waitFor();
   await p.locator('.koop-uyeler button',{hasText:'Yeni Üye'}).getByText('0532 123 45 67').waitFor();await p.locator('.koop-uyeler button',{hasText:'201'}).getByText('Akçaşehir').waitFor();
-  await sekme.getByRole('link',{name:'Depo'}).click();const s=p.locator('.depo-liste li',{hasText:'Besi yemi'});await s.waitFor();
+  await koopGit(sekme,'Depo');const s=p.locator('.depo-liste li',{hasText:'Besi yemi'});await s.waitFor();
   if(!/^25\b/.test((await s.locator('.stok b').innerText()).trim()))throw new Error('stok '+await s.locator('.stok b').innerText());
   await sekme.getByRole('link',{name:'Üyeler'}).click();await p.getByRole('heading',{name:'Üyeler'}).waitFor()});
 

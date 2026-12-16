@@ -5,6 +5,7 @@
 //     38. dosya yokken Depo/Finans dosya adını söyler; işlevler doğru bilgilerle çağrılır; toplayıcı depo ve finans istemez.
 // Kullanım: node tests/e2e/kooppara.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -21,7 +22,7 @@ const sekme=p.getByRole('navigation',{name:'Kooperatif bölümleri'});
 const stok=async(ad)=>sayi(await p.locator('.depo-liste li',{hasText:ad}).locator('.stok b').innerText());
 const bakiye=async(ad)=>sayi(await p.locator('.koop-cari tbody tr',{hasText:ad}).locator('td.bakiye b').innerText());
 const finans=async()=>{await sekme.getByRole('link',{name:'Finans'}).click();await p.getByRole('heading',{name:'Cari hesaplar'}).waitFor();await p.locator('.koop-cari tbody tr').first().waitFor()};
-const depo=async()=>{await sekme.getByRole('link',{name:'Depo'}).click();await p.getByRole('heading',{name:'Depo'}).waitFor();await p.locator('.depo-liste li').first().waitFor()};
+const depo=async()=>{await koopGit(sekme,'Depo');await p.getByRole('heading',{name:'Depo'}).waitFor();await p.locator('.depo-liste li').first().waitFor()};
 await p.goto('http://localhost:5199/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.getByRole('heading',{name:'Özet'}).waitFor();
 
 await t('Deneme: Özet – izin veren üyelerin tank doluluğu en dolu üstte; eski kayıt uyarısı; süt alımında küçük gösterge',async()=>{const k=p.locator('.koop-tank-kart');
@@ -152,7 +153,7 @@ const YON={id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'yonetici
 let s=await sayfa({bilgi:YON,para:false});
 await t('Sahte sunucu: 38. dosya yokken Depo ve Finans dosya adını söyler; özet ve süt alımı eskisi gibi',async()=>{const p=s.p;await git(p,'/kooperatif');
   await p.getByRole('heading',{name:'Özet'}).waitFor();await p.waitForTimeout(500);if(await p.locator('.koop-tank-kart').count())throw new Error('tank kartı var');
-  await sek(s).getByRole('link',{name:'Depo'}).click();await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
+  await koopGit(sek(s),'Depo');await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
   await sek(s).getByRole('link',{name:'Finans'}).click();await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
   await p.getByRole('button',{name:'Aylık hesaba git'}).click();await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();
   await sek(s).getByRole('link',{name:'Süt alımı'}).click();await p.getByLabel('Ahmet Yılmaz süt (kg)').waitFor();if(S)await p.screenshot({path:S+'/kooppara-ek-yok.png'})});
@@ -162,7 +163,7 @@ s=await sayfa({bilgi:YON});
 await t('Sahte sunucu: yönetici – tank doluluğu, depo özeti; yem satışı ve tahsilat doğru bilgilerle gönderilir',async()=>{const p=s.p;await git(p,'/kooperatif');
   const k=p.locator('.koop-tank-kart');await k.getByText('1 tank dolmak üzere').waitFor();await k.locator('li',{hasText:'Ahmet Yılmaz'}).getByText('%90').waitFor();
   if(!s.kayit.rpc.koop_uye_tanklari||s.kayit.rpc.koop_uye_tanklari[0].p_koop!=='k1')throw new Error('tank isteği');
-  await sek(s).getByRole('link',{name:'Depo'}).click();const sat=p.locator('.depo-liste li',{hasText:'Süt yemi'});await sat.getByText('Azaldı').waitFor();if(sayi(await sat.locator('.stok b').innerText())!==40)throw new Error('stok');
+  await koopGit(sek(s),'Depo');const sat=p.locator('.depo-liste li',{hasText:'Süt yemi'});await sat.getByText('Azaldı').waitFor();if(sayi(await sat.locator('.stok b').innerText())!==40)throw new Error('stok');
   await p.getByRole('button',{name:'Yem sat'}).first().click();const d=p.locator('.sheet.show');await d.getByLabel('Üye',{exact:true}).selectOption({label:'101 – Ahmet Yılmaz (Yeşilova)'});
   await d.getByLabel(/^Miktar/).fill('3');await d.getByRole('button',{name:'Araçla götürüldü'}).click();await d.getByRole('button',{name:'Satışı kaydet'}).click();await p.getByText(/Ahmet Yılmaz: 3 torba Süt yemi satıldı/).waitFor();
   const g=s.kayit.rpc.koop_yem_sat[0];const bek={p_koop:'k1',p_uye:'u1',p_yem:'a1',p_miktar:3,p_birim_fiyat:780,p_tarih:bugun,p_odeme:'cari',p_teslim:'arac',p_aciklama:null};

@@ -5,6 +5,7 @@
 //  hizmete ulaşılamazsa düz mesafe ve uyarı.
 // Kullanım: node tests/e2e/haritalink.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0],(e.stack.match(/haritalink\.c?js:(\d+)/)||[])[1]||'')}};
 const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mPk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
@@ -22,13 +23,13 @@ const linkKontrol=async(L,araMin)=>{const h=await L.getAttribute('href');
   const ara=(h.match(/waypoints=([^&]*)/)||[,''])[1];const n=ara?ara.split('%7C').length:0;if(n<araMin)throw new Error('ara durak '+n);return h};
 
 await t('Yönetici: Karapınar rotasında "Google Haritalar\'da aç" – kalan duraklar, araçla',async()=>{
-  await sekme(p).getByRole('link',{name:'Rotalar'}).click();await p.getByRole('button',{name:'Karapınar rotasını aç'}).click();
+  await koopGit(sekme(p),'Rotalar');await p.getByRole('button',{name:'Karapınar rotasını aç'}).click();
   const L=kart(p,'Harita').getByRole('link',{name:"Rotayı Google Haritalar'da aç"});await L.waitFor();
   const h=await linkKontrol(L,0);if(!/travelmode=driving/.test(h))throw new Error('araç değil');
   await kart(p,'Harita').getByText('Bugün kalan duraklar sırasıyla açılır',{exact:false}).waitFor();
   if(S)await p.screenshot({path:S+'/harita-yonetici.png'})});
 await t('Toplayıcı önizlemesi: Özet › Bugünkü rotalarım – ilk durağa "Yol tarifi" ve "Kalan duraklar haritada"',async()=>{
-  await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
+  await koopGit(sekme(p),'Çalışanlar');await p.locator('main').getByText('Serkan Aksoy').first().click();
   await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();await p.getByRole('navigation',{name:'Kooperatif bölümleri'}).getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
   await sekme(p).getByRole('link',{name:'Özet'}).click();const li=kart(p,'Bugünkü rotalarım').locator('li',{hasText:'Yeşilova yayla'});
   const tek=li.getByRole('link',{name:"Sıradaki durağa Google Haritalar'da yol tarifi"});await tek.waitFor();await linkKontrol(tek,0);
@@ -54,7 +55,7 @@ await t('Karayolu km: rota kartında "km yol", rota sayfasında karayolu km ve s
   const {c2,q,istek}=await yeni((r)=>{const u=new URL(r.request().url());const k=u.pathname.split('/').pop().split(';').map(x=>x.split(',').map(Number));
     if(u.searchParams.get('geometries')!=='geojson')return r.fulfill({status:400});
     return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({code:'Ok',routes:[{distance:23456,duration:1800,geometry:{type:'LineString',coordinates:[k[0],[k[0][0]+0.01,k[0][1]+0.01],...k.slice(1)]}}]})})});
-  await sekme(q).getByRole('link',{name:'Rotalar'}).click();
+  await koopGit(sekme(q),'Rotalar');
   await q.getByRole('button',{name:'Karapınar rotasını aç'}).getByText('~23,5 km yol (~30 dk)',{exact:false}).waitFor();
   await q.getByRole('button',{name:'Karapınar rotasını aç'}).click();
   await kart(q,'Harita').getByText(/Planlanan yol \(karayolu\): ~23,5 km • araçla ~30 dk/).waitFor();
@@ -68,12 +69,12 @@ await t('Karayolu km: rota kartında "km yol", rota sayfasında karayolu km ve s
   await kart(q,'Harita').getByText('Sütü alındı, gidilen yol').waitFor();
   if(!istek.every(u=>/\/route\/v1\/driving\/[\d.,;-]+\?overview=simplified&geometries=geojson$/.test(u)))throw new Error('istek '+istek[0]);
   const n=istek.length;await q.reload();await q.waitForTimeout(800);
-  await sekme(q).getByRole('link',{name:'Rotalar'}).click();await q.getByRole('button',{name:'Karapınar rotasını aç'}).getByText('~23,5 km yol',{exact:false}).waitFor();
+  await koopGit(sekme(q),'Rotalar');await q.getByRole('button',{name:'Karapınar rotasını aç'}).getByText('~23,5 km yol',{exact:false}).waitFor();
   await q.waitForTimeout(500);if(istek.length!==n)throw new Error('saklanmadı, yeniden soruldu');
   if(S)await q.screenshot({path:S+'/harita-yolkm.png'});await c2.close()});
 await t('Karayolu hizmeti çalışmazsa: düz mesafe ve "karayolu hesaplanamadı", kesik çizgi',async()=>{
   const {c2,q}=await yeni((r)=>r.fulfill({status:503}));
-  await sekme(q).getByRole('link',{name:'Rotalar'}).click();await q.getByRole('button',{name:'Karapınar rotasını aç'}).getByText(/~\d+,\d km planlı/).waitFor();
+  await koopGit(sekme(q),'Rotalar');await q.getByRole('button',{name:'Karapınar rotasını aç'}).getByText(/~\d+,\d km planlı/).waitFor();
   await q.getByRole('button',{name:'Karapınar rotasını aç'}).click();
   await kart(q,'Harita').getByText(/Planlanan yol: ~\d+,\d km.*karayolu hesaplanamadı/).waitFor();
   await kart(q,'Harita').locator('path[stroke-dasharray]').first().waitFor();

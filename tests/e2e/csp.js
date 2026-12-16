@@ -3,6 +3,7 @@
 // Hazırlık: npx vite build --outDir /tmp/claude-0/dist_csp && npx vite preview --outDir /tmp/claude-0/dist_csp --port 5399 --strictPort
 // Kullanım: node tests/e2e/csp.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 const V=JSON.parse(fs.readFileSync(path.join(__dirname,'../../vercel.json'),'utf8'));
 const CSP=V.headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;
 const U='http://localhost:5399';
@@ -29,6 +30,6 @@ await t('Excel raporu',async()=>{const k=p.locator('.card',{hasText:'Tam rapor'}
   const [d]=await Promise.all([p.waitForEvent('download',{timeout:60000}),k.getByRole('button',{name:'Excel raporu al'}).click()]);if(!/\.xlsx$/.test(d.suggestedFilename()))throw new Error(d.suggestedFilename());temiz('excel')});
 await t('Kooperatif: özet, rotalar haritası, aylık hesap',async()=>{const q=await c.newPage();q.setDefaultTimeout(15000);q.on('pageerror',e=>er.push(e.message));
   await q.goto(U+'/giris');await q.getByText('Kooperatif panelini incele (örnek)').click();await q.getByRole('heading',{name:'Özet'}).waitFor();
-  const sekme=q.getByRole('navigation',{name:'Kooperatif bölümleri'});await sekme.getByRole('link',{name:'Rotalar'}).click();await q.locator('.leaflet-container').first().waitFor();
+  const sekme=q.getByRole('navigation',{name:'Kooperatif bölümleri'});await koopGit(sekme,'Rotalar');await q.locator('.leaflet-container').first().waitFor();
   await sekme.getByRole('link',{name:'Finans'}).click();await q.waitForTimeout(800);if(S)await q.screenshot({path:S+'/csp-koop.png'});await q.close();temiz('kooperatif')});
 if(er.length)console.log('SAYFA HATASI',er.join(' | '));console.log(`\n${ok} geçti, ${fail} düştü`);await b.close();process.exit(fail?1:0)})();

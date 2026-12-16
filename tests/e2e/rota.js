@@ -6,6 +6,7 @@
 //     doğru parametrelerle gider; toplayıcı kendi rotasını başlatır (koop_sefer), rotadan süt girer, bitirir.
 // Kullanım: node tests/e2e/rota.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0],(e.stack.match(/rota\.c?js:(\d+)/)||[])[1]||'')}};
 const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -32,7 +33,7 @@ await t('Deneme (4.41): yöneticinin Özet\'inde "Bugünkü toplama" haritası �
   await k.getByRole('button',{name:'Rotalar →'}).click();await p.getByRole('heading',{name:'Rotalar'}).waitFor();
   await sekme(p).getByRole('link',{name:'Özet'}).click();await p.locator('.rotalar-harita-kart').waitFor()});
 await t('Deneme: Rotalar sekmesi – 3 rota, istatistikler, bugünkü ilerleme (Yeşilova merkez tamam, Karapınar 3/4 ve sıradaki durak)',async()=>{
-  await sekme(p).getByRole('link',{name:'Rotalar'}).click();await p.getByRole('heading',{name:'Rotalar'}).waitFor();
+  await koopGit(sekme(p),'Rotalar');await p.getByRole('heading',{name:'Rotalar'}).waitFor();
   for(const a of ['Yeşilova merkez','Yeşilova yayla','Karapınar'])await rotaKart(p,a).waitFor();
   const st=await p.locator('.yonetim-kutular').innerText();if(!/Rotalarda\s*10/.test(st)||!/Rotasız üye\s*4/.test(st))throw new Error('istatistik '+st.replace(/\n/g,' '));
   await rotaKart(p,'Yeşilova merkez').getByText('Tamamlandı').waitFor();await rotaKart(p,'Yeşilova merkez').getByText('4/4').waitFor();
@@ -106,7 +107,7 @@ if(er.length)console.log('HATA',er.join('|'));await c.close();}
 // ---------- A2) Deneme: toplayıcı önizlemesi ----------
 {const {c,p,er}=await demoAc();
 await t('Deneme (önizleme): toplayıcı Özet\'te "Bugünkü rotalarım" – kendi 2 rotası, başkasınınki yok',async()=>{
-  await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
+  await koopGit(sekme(p),'Çalışanlar');await p.locator('main').getByText('Serkan Aksoy').first().click();
   await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();
   if(await sekme(p).getByRole('link',{name:'Rotalar'}).count())throw new Error('toplayıcıda Rotalar sekmesi');
 const K=kart(p,'Bugünkü rotalarım');await K.getByText('Yeşilova merkez').waitFor();await K.getByText('Yeşilova yayla').waitFor();

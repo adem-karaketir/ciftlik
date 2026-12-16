@@ -8,6 +8,7 @@
 //     ve uzak kayıt sınırı – deneme modunda ve sahte sunucuda; 41. dosya yokken not çıkar.
 // Kullanım: node tests/e2e/konum.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -105,7 +106,7 @@ await t('Sahte sunucu: yönetici ilk girişte kurulumda mesai saatlerini girer (
   // kurulumdan sonra başlangıç rehberi önerilir (sırayla, üst üste değil)
   await p.waitForTimeout(600);if(await p.getByText('Kooperatif kurulumu: mesai saatleri').count())throw new Error('kurulum penceresi kapanmadı');
   await p.locator('.sheet.show').getByText('Kooperatif paneline hoş geldiniz!').waitFor();await p.locator('.sheet.show').getByRole('button',{name:'Şimdi değil'}).click();await p.waitForTimeout(400)});
-await t('Sahte sunucu: Çalışanlar\'da toplayıcının onay vermediği yazar; konum yoksa açıklama çıkar',async()=>{const p=s.p;await sek(s).getByRole('link',{name:'Çalışanlar'}).click();
+await t('Sahte sunucu: Çalışanlar\'da toplayıcının onay vermediği yazar; konum yoksa açıklama çıkar',async()=>{const p=s.p;await koopGit(sek(s),'Çalışanlar');
   await kart(p,'Konumlar').getByText('Konum onayı vermedi').waitFor();await kart(p,'Konumlar').getByText(/Konum yalnız mesai saatlerinde alınır|Bugün henüz konum gelmedi|Mesai saatleri girilince/).waitFor();
   // 41. dosya yok (cevapta "uyeler" yok): toplama noktası bölümü yerine dosya notu
   await kart(p,'Konumlar').getByText(/20270109000001_kooperatif_toplama_noktasi\.sql \(41\. dosya\)/).waitFor()});

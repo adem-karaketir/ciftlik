@@ -3,6 +3,7 @@
 //  B) Sahte Supabase (vite :5299): süt toplayıcının kısıtlı paneli, pasif çalışan ekranı, 37. dosya yokken eski davranış, yöneticinin RPC istekleri.
 // Kullanım: node tests/e2e/koopcalisan.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const iso=(d)=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -18,7 +19,7 @@ const sekme=p.getByRole('navigation',{name:'Kooperatif bölümleri'});
 const kisi=(ad)=>p.locator('.koop-calisanlar button',{hasText:ad});
 await p.goto('http://localhost:5199/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.getByRole('heading',{name:'Özet'}).waitFor();
 
-await t('Deneme: Çalışanlar sekmesi; 3 çalışan, atanmamış üye uyarısı, toplayıcının üye ve bugünkü süt sayısı',async()=>{await sekme.getByRole('link',{name:'Çalışanlar'}).click();
+await t('Deneme: Çalışanlar sekmesi; 3 çalışan, atanmamış üye uyarısı, toplayıcının üye ve bugünkü süt sayısı',async()=>{await koopGit(sekme,'Çalışanlar');
   await p.getByRole('heading',{name:'Çalışanlar'}).waitFor();if(await p.locator('.koop-calisanlar button').count()!==3)throw new Error('sayı '+await p.locator('.koop-calisanlar button').count());
   await p.getByText('4 üye hiçbir toplayıcıya atanmamış.').waitFor();await kisi('Deneme Yöneticisi (siz)').getByText('Ana yönetici').waitFor();
   const s=await kisi('Serkan Aksoy').innerText();if(!/6 üye • bugün 4 üye/.test(s)||!/serkan\.aksoy/.test(s)||!/henüz giriş yapmadı/.test(s))throw new Error(s);
@@ -86,7 +87,7 @@ await t('Deneme: Süt alımı\'nda yönetici toplayıcıya göre süzer',async()
   await sel.selectOption({label:'Bütün üyeler'});if(await p.locator('.koop-tablo tbody tr').count()!==14)throw new Error('hepsi');if(await p.locator('.koop-kilit').count())throw new Error('yöneticide kilit var');
   if(await p.getByLabel('Tarih').getAttribute('min'))throw new Error('yöneticide min var')});
 
-await t('Deneme: çalışan kooperatiften kaldırılır; üyeleri atanmamış kalır',async()=>{await sekme.getByRole('link',{name:'Çalışanlar'}).click();await kisi('Rıza Tekin').click();const d=p.locator('.sheet.show');
+await t('Deneme: çalışan kooperatiften kaldırılır; üyeleri atanmamış kalır',async()=>{await koopGit(sekme,'Çalışanlar');await kisi('Rıza Tekin').click();const d=p.locator('.sheet.show');
   await d.getByRole('button',{name:'Kooperatiften kaldır'}).click();await d.getByText('Bu işlem geri alınamaz.').waitFor();await d.getByRole('button',{name:'Evet, kaldır'}).click();
   await p.getByText('Rıza Tekin kaldırıldı').waitFor();await p.waitForTimeout(300);if(await p.locator('.koop-calisanlar button').count()!==3)throw new Error('kaldırılmadı');
   await p.getByText('4 üye hiçbir toplayıcıya atanmamış.').waitFor()});

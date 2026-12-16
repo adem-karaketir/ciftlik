@@ -7,7 +7,7 @@ import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
 import { aramaEslesir } from '../domain/hayvan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, MessageCircle, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, RefreshCw, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
+import { BarChart3, Ellipsis, Building2, Calculator, Download, Eye, IdCard, Landmark, Warehouse, Lock, MessageCircle, Printer, Check, CircleAlert, CircleHelp, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, RefreshCw, LogOut, MessageSquareWarning, Milk, Pencil, Plus, Search, ShieldAlert, Tractor, Trophy, UserPlus, Users, UserX, Wheat, Trash2, Route as RotaIkon, Truck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, neZaman, nf, parseTL, tl as tlB, today } from '../lib/format';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
@@ -89,6 +89,14 @@ function KoopKabuk() {
   const [sut, setSut] = useState<KoopSut[]>([]);
   const [hata, setHata] = useState('');
   const [yardim, setYardim] = useState(false);
+  const [digerAcik, setDigerAcik] = useState(false);
+  useEffect(() => { setDigerAcik(false); window.scrollTo(0, 0); }, [konum.pathname]);
+  useEffect(() => {
+    if (!digerAcik) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setDigerAcik(false); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [digerAcik]);
   const [fiyat, setFiyat] = useState<Record<string, number>>({});
   const [fiyatYerel, setFiyatYerel] = useState(true);
   const [gecmis, setGecmis] = useState<KoopGecmis[] | null>(null);
@@ -389,19 +397,28 @@ function KoopKabuk() {
     para, paraEki, depo, tanklar: gorunenTank, paraSurum, paraYenile: () => { void paraYukle(koop, para); setParaSurum((x) => x + 1); },
     toplama: toplama.toplama, toplamaEki: toplama.ek, toplamaAyarla, sagim: gorunen.sagim, sagimKaydet, sutYok, sutYokIsaretle };
 
+  // Sürüm 4.43: telefonda alt menü – yönetici ve çalışan eki açıkken 7 bölüm olur; Depo, Rotalar, Çalışanlar "Diğer"e girer
+  const fazla = yonetici && calisanEki;
+  const digerAktif = fazla && /^\/kooperatif\/(depo|rotalar|calisanlar)/.test(konum.pathname);
   return (
-    <div className="yonetim koop">
+    <div className={'yonetim koop koop-altmenu' + (digerAcik ? ' diger-acik' : '')}>
       <header className="yonetim-ust">
         <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small><BaglantiEtiketi /></span></div>
         <nav className="yonetim-sekme" aria-label="Kooperatif bölümleri">
           <NavLink to="/kooperatif" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>
           <NavLink to="/kooperatif/uyeler"><Users aria-hidden />{yonetici ? 'Üyeler' : 'Üyelerim'}</NavLink>
-          {yonetici && <NavLink to="/kooperatif/depo"><Warehouse aria-hidden />Depo</NavLink>}
+          {yonetici && !fazla && <NavLink to="/kooperatif/depo"><Warehouse aria-hidden />Depo</NavLink>}
           {yonetici && <NavLink to="/kooperatif/finans" className={({ isActive }) => (isActive || konum.pathname.startsWith('/kooperatif/hesap') || konum.pathname.startsWith('/kooperatif/kalite') || konum.pathname.startsWith('/kooperatif/bsks') ? 'active' : '')}><Landmark aria-hidden />Finans</NavLink>}
-          {yonetici && calisanEki && <NavLink to="/kooperatif/rotalar"><RotaIkon aria-hidden />Rotalar</NavLink>}
-          {yonetici && calisanEki && <NavLink to="/kooperatif/calisanlar"><IdCard aria-hidden />Çalışanlar</NavLink>}
+          {/* Sürüm 4.43: telefonda menü altta; yönetici ve çalışan eki açıkken Depo, Rotalar ve Çalışanlar "Diğer"in içinde (bilgisayarda yan yana) */}
+          {fazla && <div className="koop-diger-menu" id="koop-diger-menu" onClick={() => setDigerAcik(false)}>
+            <NavLink to="/kooperatif/depo"><Warehouse aria-hidden />Depo</NavLink>
+            <NavLink to="/kooperatif/rotalar"><RotaIkon aria-hidden />Rotalar</NavLink>
+            <NavLink to="/kooperatif/calisanlar"><IdCard aria-hidden />Çalışanlar</NavLink>
+          </div>}
+          {fazla && <button type="button" className={'koop-diger' + (digerAktif ? ' active' : '')} aria-expanded={digerAcik} aria-controls="koop-diger-menu" onClick={() => setDigerAcik((x) => !x)}><Ellipsis aria-hidden />Diğer</button>}
         </nav>
+        {digerAcik && <div className="koop-diger-perde" aria-hidden onClick={() => setDigerAcik(false)} />}
         <div className="yonetim-sag"><Badge ton="earth">{personel ? KOOP_ROL_AD.personel : 'Kooperatif'}</Badge>
           <button className="icon-btn" aria-label="Kooperatif paneli yardımı" title="Yardım ve rehber" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
           {!demo && !personel && koop.ana !== false && <button className="icon-btn" aria-label="Çiftlik uygulamasına geç" title="Çiftlik uygulamasına geç" onClick={ciftlik}><Tractor aria-hidden /></button>}

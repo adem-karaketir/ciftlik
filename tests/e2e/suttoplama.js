@@ -6,6 +6,7 @@
 //     doğru parametrelerle gider; 45. dosya yoksa soru ve satır çıkmaz, eski günlük kayıt çalışır.
 // Kullanım: node tests/e2e/suttoplama.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
+const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.isVisible()))await n.getByRole('button',{name:'Diğer'}).click();await l.click()};
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0],(e.stack.match(/suttoplama\.c?js:(\d+)/)||[])[1]||'')}};
 const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -47,7 +48,7 @@ await t('Deneme: iki günde bir – "Önceki toplama" sütunu',async()=>{
   await duzenSec(p,'İki günde bir');await p.locator('th',{hasText:'Önceki toplama'}).waitFor({state:'attached'});await p.locator('.koop-toplama-satir',{hasText:'İki günde bir'}).waitFor()});
 await t('Deneme (önizleme): toplayıcıda düzen yazar, "Değiştir" yok; sabah/akşamda Sağım seçer',async()=>{
   await duzenSec(p,'Sabah ve akşam');
-  await sekme(p).getByRole('link',{name:'Çalışanlar'}).click();await p.locator('main').getByText('Serkan Aksoy').first().click();
+  await koopGit(sekme(p),'Çalışanlar');await p.locator('main').getByText('Serkan Aksoy').first().click();
   await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();await p.getByRole('navigation',{name:'Kooperatif bölümleri'}).getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
   await p.locator('.koop-toplama-satir',{hasText:'Sabah ve akşam'}).waitFor();if(await p.locator('.koop-toplama-satir').getByRole('button',{name:'Değiştir'}).count())throw new Error('değiştir var');
   await sagim(p,'Akşam').click();await p.getByRole('columnheader',{name:'Akşam (kg)'}).waitFor()});
