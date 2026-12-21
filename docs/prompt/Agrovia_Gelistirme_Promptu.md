@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.54 • 21 Aralık 2026
+Sürüm 4.55 • 21 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.54'te değişenler (özet)
+## Sürüm 3 – 4.55'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -361,6 +361,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.53:** Hayvana özel rasyon formunda da "Eldeki yemlerle rasyon öner" (grup önerisinin aynısı: stoktaki yemler, sade ihtiyaç kontrolü, stok günü, "Önerilen rasyonu kullan"); sağmal inekte hedef süt ineğin kendi ölçülen ortalamasından, stok günü sürünün geri kalanının tüketimiyle; rasyon satırında "süte yeter" litre yazılır. Belgede WhatsApp destek numarasıyla ilgili eskimiş madde düzeltildi (numara 16 Aralık 2026'da girildi ve canlıda doğrulandı).
 
 - **Sürüm 4.54:** Belge tutarlılık kontrolünden geçirildi (21 Aralık 2026): 61–66. veritabanı dosyalarının canlıda çalıştırıldığı doğrulandı ve yazıldı; Bölüm 41.1 (Süt, Yem, Görevler, Giriş, Hayvanlar satırları) ve Konu haritası 4.46–4.53'e göre güncellendi; Bölüm 23, 25 ve 43'te sütü hâlâ kg / ₺/kg anlatan 13 yer litreye çevrildi (Sürüm 4.46 kararı); sonradan yapıldığı hâlde "henüz yapılmadı" yazan 7 not ve 43.5.13 uygulama sırası güncellendi; 41.3'te e-Devlet kararı, konum/harita ve yem fikirleri maddeleri düzeltildi; birim testi sayısı 431; 4.53 kutusunda yanlış bölüm atfı (26 → 13.3) düzeltildi.
+
+- **Sürüm 4.55:** Destek e-postası kararı: destek@agrovia.com.tr kurulana kadar adres değiştirilmez; kurulunca yapılacak değişiklik 41.3 madde 1'e yazıldı (sahibin kararı, 21 Aralık 2026).
 
 **Sürüm 2'de gelenler:**
 
@@ -3593,7 +3595,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.54 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.55 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3764,7 +3766,7 @@ Bu bölüm, 21 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 ## 41.3 Sıradaki işler (öncelik sırasıyla)
 
-- **1.** KVKK metnine açık tebligat adresinin eklenmesi, destek@agrovia.com adresinin çalıştığının doğrulanması ve metinlerin hukukçuya kontrol ettirilmesi (veri sorumlusu adı ve e-postası Sürüm 3.12'de eklendi). (Kendi kendine kayıt ve sihirbaz Sürüm 3.10'da, aydınlatma metni, koşullar ve kayıt onayı Sürüm 3.11'de yapıldı.) 13 Aralık 2026 denetimi: agrovia.com alan adı işletmeye ait değil (2016'dan beri başkasına kayıtlı, alan adı satış listesinde, e-posta kabul etmiyor); bu yüzden destek@agrovia.com çalışmıyor. destek@agrovia.com.tr kurulup src/lib/yasal.ts ve site metinleri değiştirilmeli. Hukukçuya ayrıca 2024'te değişen KVKK 9. madde uyarınca yurt dışındaki sunuculara (Supabase, Vercel) aktarımın dayanağı (standart sözleşme ve imzadan sonra 5 iş günü içinde Kurula bildirim vb.) sorulmalı.
+- **1.** KVKK metnine açık tebligat adresinin eklenmesi, destek@agrovia.com adresinin çalıştığının doğrulanması ve metinlerin hukukçuya kontrol ettirilmesi (veri sorumlusu adı ve e-postası Sürüm 3.12'de eklendi). (Kendi kendine kayıt ve sihirbaz Sürüm 3.10'da, aydınlatma metni, koşullar ve kayıt onayı Sürüm 3.11'de yapıldı.) 13 Aralık 2026 denetimi: agrovia.com alan adı işletmeye ait değil (2016'dan beri başkasına kayıtlı, alan adı satış listesinde, e-posta kabul etmiyor); bu yüzden destek@agrovia.com çalışmıyor. destek@agrovia.com.tr kurulup src/lib/yasal.ts ve site metinleri değiştirilmeli. Hukukçuya ayrıca 2024'te değişen KVKK 9. madde uyarınca yurt dışındaki sunuculara (Supabase, Vercel) aktarımın dayanağı (standart sözleşme ve imzadan sonra 5 iş günü içinde Kurula bildirim vb.) sorulmalı. **Bekliyor (21 Aralık 2026, sahibin kararı):** destek@agrovia.com.tr henüz kurulmadı; işletme sahibi kuracak (öneri: Vercel DNS'e MX/TXT kaydıyla ücretsiz yönlendirme, ör. ImprovMX → Gmail). Kurulunca yapılacak iş hazır: src/lib/yasal.ts'teki VERI_SORUMLUSU.eposta 'destek@agrovia.com.tr' yapılır (uygulamada KVKK/Koşullar, Yardım ve Abonelik; sitede İletişim, paket teklifi ve yasal sayfalar buradan okur), AYDINLATMA_SURUM ve KOSUL_SURUM 1.1, YASAL_TARIH güncellenir (kayıtlı kullanıcıdan yeniden onay istenmez). O zamana kadar adres değiştirilmez.
 
 - **2.** Personel hesapları (kullanıcı adı + şifre) – Sürüm 3.13'te yapıldı; işletme sahibi gerçek bir personel hesabıyla denedi, çalışıyor (çevrimiçi durumu da görünüyor).
 
@@ -4095,9 +4097,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.54 KAPSAM KORUMA KURALI
+# SÜRÜM 4.55 KAPSAM KORUMA KURALI
 
-Sürüm 4.54, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.54 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.55, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.55 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
