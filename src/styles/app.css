@@ -2142,6 +2142,7 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .koop-devir-isaret{color:var(--warn);font-weight:700;margin-left:2px}
 .koop .koop-dun{display:none;font-size:12px;margin-top:2px}
 @media (max-width:520px){.koop .koop-dun{display:block}}
+.koop .koop-red{display:block;font-size:12px;font-weight:600;color:var(--danger);margin-top:2px;text-align:right}
 .edevlet-liste{list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
 .edevlet-liste li{border-bottom:1px solid var(--line)}
 .edevlet-liste li:last-child{border-bottom:0}

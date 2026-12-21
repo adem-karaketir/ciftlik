@@ -1,6 +1,6 @@
 /**
  * Kooperatif paneli › Süt alımı (Sürüm 4.59'da Kooperatif.tsx'ten ayrıldı): günlük / sabah-akşam süt girişi, rota kipi,
- * süt yok, gerekçe ve kayıt geçmişi, toplamada kalite (4.58).
+ * süt yok, gerekçe ve kayıt geçmişi, toplamada kalite (4.58), antibiyotik hızlı testi (4.62).
  */
 import { aramaEslesir } from '../domain/hayvan';
 import { useEffect, useMemo, useState } from 'react';
@@ -21,7 +21,7 @@ import { kalanDuraklar, RotaYolDugmeleri, SeferDugmeleri } from '../components/K
 import { TeslimOnay } from '../components/KoopYemGorev';
 import { KaliteAyarFormu, KaliteGirisFormu, KaliteRozeti } from '../components/KoopToplamaKalite';
 import { useToplamaKalite } from '../components/koopToplamaKaliteKanca';
-import { kaliteAnahtar, sinirYaz } from '../domain/toplamaKalite';
+import { kaliteAnahtar, reddedildi, sinirYaz, type ToplamaKalite } from '../domain/toplamaKalite';
 import { useBenimGorevlerim } from '../components/koopYemGorevKanca';
 import type { YemGorev } from '../domain/koopPara';
 import { seferYaz, useRotalar } from '../data/koopRota';
@@ -73,13 +73,16 @@ export function KoopSutAlimi() {
   const karisik = (id: string) => (v ? gunluk.has(id) && !sh.has(id + '|' + t) : sh.has(id + '|' + t));
   // Sürüm 4.02 (simülasyon): "süt yok" işaretli üyeler (sütü girilmediyse) uğranmış sayılır
   const yokSet = useMemo(() => new Set([...yokUyeler(sutYok, t, v)].filter((id) => !kayitli.has(id))), [sutYok, t, v, kayitli]);
+  // Sürüm 4.62: antibiyotik testi pozitif çıkan üyenin sütü reddedildi (girilmez); rotada uğranmış sayılır
+  const redSet = new Set(uyeler.filter((u) => !kayitli.has(u.id) && reddedildi(kalite.harita.get(kaliteAnahtar(u.id, t, v ?? 'gun')))).map((u) => u.id));
+  const ugranan = new Set([...yokSet, ...redSet]);
   const yokIsaretle = async (u: KoopUye, varMi: boolean) => {
     const h = await sutYokIsaretle(u.id, t, v, varMi);
     toast(h ?? (varMi ? `${u.ad}: süt yok olarak işaretlendi` : `${u.ad}: "süt yok" kaldırıldı`));
   };
   const [taslak, setTaslak] = useState<Record<string, string>>({});
   const deger = (id: string) => taslak[on + id] ?? (kayitli.has(id) ? String(kayitli.get(id)).replace('.', ',') : '');
-  const kilit = (id: string) => (!yonetici && kayitli.has(id)) || karisik(id);
+  const kilit = (id: string) => (!yonetici && kayitli.has(id)) || karisik(id) || redSet.has(id);
   // Yönetici toplayıcıya göre süzebilir ('' hepsi, '-' atanmamış)
   const toplayicilar = yonetici && calisanEki ? (calisanlar ?? []).filter((c) => uyeler.some((u) => u.aktif && u.toplayiciId === c.id)) : [];
   const rotaListesi = rotaVeri ? (yonetici ? rotaVeri.rotalar.filter((r) => r.aktif) : benimRotalarim(rotaVeri, benim, t)) : [];
@@ -91,11 +94,11 @@ export function KoopSutAlimi() {
   const temel = uyeler.filter((u) => u.aktif && (rota || !topSec || (topSec === '-' ? !u.toplayiciId : u.toplayiciId === topSec)));
   const aktif = rota ? rota.duraklar.flatMap((id) => { const u = uyeMap.get(id); return u?.aktif ? [u] : []; })
     : rotaSec === '-' && rotaListesi.length ? temel.filter((u) => !rotadaki.has(u.id)) : temel;
-  const rotaIl = rota ? rotaIlerleme({ duraklar: aktif.map((u) => u.id) }, kayitli, yokSet) : undefined;
+  const rotaIl = rota ? rotaIlerleme({ duraklar: aktif.map((u) => u.id) }, kayitli, ugranan) : undefined;
   const bugunMu = t === isoD(today());
   const rotaSefer = rota ? bugunSefer(rotaVeri, rota.id, t) : undefined;
   const L = aktif.filter((u) => aramaEslesir(ara, u.ad, u.no, u.koy)
-    && (!eksikler || !kayitli.has(u.id) || taslak[on + u.id] != null));
+    && (!eksikler || (!kayitli.has(u.id) && !redSet.has(u.id)) || taslak[on + u.id] != null));
   const sayi = (s: string) => { const n = s.trim() === '' ? 0 : parseTL(s); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
   const toplam = aktif.reduce((a, u) => a + (sayi(deger(u.id)) || 0), 0);
   const giren = aktif.filter((u) => sayi(deger(u.id)) > 0).length;
@@ -127,6 +130,22 @@ export function KoopSutAlimi() {
     // Toplayıcı "Toplamaya başla" demeden rotadan süt girdiyse rota bugün başlamış sayılır
     if (rota && !yonetici && bugunMu && !rotaSefer) void seferYaz(koop.id, rota.id, true, demo, benim);
   };
+  // Sürüm 4.62: antibiyotik pozitifse süt reddedilir. Kayıtlı süt varsa önce yönetici adına silinir (gerekçeyle), sonra kalite yazılır.
+  const kaliteKaydet = async (u: KoopUye, k: ToplamaKalite): Promise<string | null> => {
+    const once = kalite.harita.get(kaliteAnahtar(u.id, t, v ?? 'gun'));
+    const red = k.antibiyotik === 'pozitif' && !reddedildi(once);
+    if (red && kayitli.has(u.id)) {
+      if (!yonetici) return 'Bu üyenin sütü kaydedilmiş. Reddetmek için kooperatif yöneticisi kaydı silmeli.';
+      const g = 'Antibiyotik testi pozitif – süt reddedildi';
+      const h0 = v ? await sagimKaydet(t, v, new Map([[u.id, 0]]), g) : await sutKaydet(t, new Map([[u.id, 0]]), g);
+      if (h0) return h0;
+    }
+    const h = await kalite.yaz(k, onizleme ? calisanAdi(onizleme) : koop.calisanAd ?? 'Yönetici');
+    if (h) return h;
+    if (red) setTaslak((x) => { const y = { ...x }; delete y[on + u.id]; return y; });
+    toast(red ? `${u.ad}: antibiyotik testi pozitif – süt reddedildi` : `${u.ad}: kalite kaydedildi`);
+    return null;
+  };
   if (!uyeler.some((u) => u.aktif)) return <><div className="page-title"><h1>Süt alımı</h1></div>
     {yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Süt alımı girmek için önce Üyeler bölümünden üyelerinizi ekleyin (tek tek veya Excel'den)." />
       : <EmptyState icon={Users} title="Size atanmış üye yok" text="Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada görünür." />}</>;
@@ -155,10 +174,10 @@ export function KoopSutAlimi() {
       {rota && rotaIl && <div className="rota-sut-cubuk">
         <span className="rota-kart-ad"><b>{rota.ad}</b><small className="muted">{rotaIl.siradaki && rotaIl.ugranan < rotaIl.toplam ? <>Sıradaki durak: <b>{uyeMap.get(rotaIl.siradaki)?.ad}</b></> : rotaIl.toplam ? 'Bütün duraklar tamam' : 'Bu rotada durak yok'}</small></span>
         <Ilerleme {...rotaIl} />
-        {bugunMu && rotaIl.siradaki && rotaIl.ugranan < rotaIl.toplam && <RotaYolDugmeleri siradaki={rotaIl.siradaki} kalan={kalanDuraklar(aktif.map((u) => u.id).filter((id) => !kayitli.has(id) && !yokSet.has(id)), rotaIl.siradaki)} yerler={rotaYerler} />}
+        {bugunMu && rotaIl.siradaki && rotaIl.ugranan < rotaIl.toplam && <RotaYolDugmeleri siradaki={rotaIl.siradaki} kalan={kalanDuraklar(aktif.map((u) => u.id).filter((id) => !kayitli.has(id) && !ugranan.has(id)), rotaIl.siradaki)} yerler={rotaYerler} />}
         {bugunMu && !yonetici && <SeferDugmeleri r={rota} sefer={rotaSefer} ilerleme={rotaIl} />}
       </div>}
-      <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id) && !yokSet.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
+      <Anahtar etiket={`Yalnız sütü girilmeyenleri göster (${aktif.filter((u) => !kayitli.has(u.id) && !ugranan.has(u.id)).length})`} acik={eksikler} onChange={setEksikler} />
       <Card className="koop-cizelge">
         <table className="sut-gecmis koop-tablo">
           <thead><tr><th>{rota ? 'Sıra' : 'No'}</th><th>Üye</th><th className="gizle-dar">{v ? `Dün ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}` : toplama === 'iki_gunde' ? 'Önceki toplama' : 'Önceki gün'}</th><th>{v ? `${VARDIYA_AD[v]} (L)` : 'Süt (L)'}</th></tr></thead>
@@ -169,10 +188,10 @@ export function KoopSutAlimi() {
                 ? <button type="button" className="sut-yok-etiket" onClick={() => void yokIsaretle(u, false)} aria-label={`${u.ad}: "süt yok" işaretini kaldır`}>Süt yok ✕</button>
                 : toplamaEki && rotaIl?.siradaki === u.id && !kayitli.has(u.id) && !deger(u.id).trim() && <button type="button" className="sut-yok-dug" onClick={() => void yokIsaretle(u, true)}>Süt yok</button>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}<SagimNotu v={v} diger={diger} s={sh.get(u.id + '|' + t)} gunluk={gunluk.get(u.id)} karisik={karisik(u.id)} />{kalite.ayar?.acik && <KaliteRozeti k={kalite.harita.get(kaliteAnahtar(u.id, t, v ?? 'gun'))} sinir={kalite.ayar.sinir} ad={u.ad} onClick={() => setKaliteSec(u)} />}</td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
-              <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (L)`} value={deger(u.id)} 
-                disabled={kilit(u.id)} title={karisik(u.id) ? (v ? 'Bu günün sütü günlük toplam olarak girilmiş.' : 'Bu günün sütü sabah ve akşam ayrı girilmiş.') : kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
+              <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (L)`} value={redSet.has(u.id) ? '' : deger(u.id)} placeholder={redSet.has(u.id) ? 'Red' : undefined}
+                disabled={kilit(u.id)} title={redSet.has(u.id) ? 'Antibiyotik testi pozitif: süt reddedildi. Girmek için kalite kaydındaki antibiyotik sonucunu değiştirin.' : karisik(u.id) ? (v ? 'Bu günün sütü günlük toplam olarak girilmiş.' : 'Bu günün sütü sabah ve akşam ayrı girilmiş.') : kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
                 onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}
-                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} L</small>}</td>
+                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{redSet.has(u.id) && <small className="koop-red" data-test="red-etiket">Reddedildi</small>}{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} L</small>}</td>
             </tr>))}</tbody>
         </table>
       </Card>
@@ -186,7 +205,8 @@ export function KoopSutAlimi() {
       {toplamaAc && <ToplamaFormu deger={toplama} kaydet={toplamaAyarla} kapat={() => setToplamaAc(false)} />}
       {kaliteAyarAc && kalite.ayar && <KaliteAyarFormu ayar={kalite.ayar} kaydet={kalite.ayarKaydet} kapat={() => setKaliteAyarAc(false)} />}
       {kaliteSec && kalite.ayar && <KaliteGirisFormu uye={kaliteSec} tarih={t} vardiya={v ?? 'gun'} k={kalite.harita.get(kaliteAnahtar(kaliteSec.id, t, v ?? 'gun'))} sinir={kalite.ayar.sinir}
-        kaydet={async (k) => { const h = await kalite.yaz(k, onizleme ? calisanAdi(onizleme) : koop.calisanAd ?? 'Yönetici'); if (!h) toast(`${kaliteSec.ad}: kalite kaydedildi`); return h; }} kapat={() => setKaliteSec(null)} />}
+        antibiyotikAcik={!!kalite.ayar.antibiyotik} sutLitre={(sayi(deger(kaliteSec.id)) || kayitli.get(kaliteSec.id)) || undefined} sutKayitli={kayitli.has(kaliteSec.id)} yonetici={yonetici}
+        kaydet={(k) => kaliteKaydet(kaliteSec, k)} kapat={() => setKaliteSec(null)} />}
       <BottomSheet open={!!gSec} title={gSec ? `${gSec.ad} – ${fmtD(tarih)}` : ''} onClose={() => setGSec(null)}>
         {gSec && <GecmisListesi kooperatif gecmis={duz.get(gunAnahtar(gSec.id, t)) ?? []} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === gSec.id && i.tarih === t)} />}
       </BottomSheet>

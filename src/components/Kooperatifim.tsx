@@ -11,14 +11,14 @@ import { useVeri } from '../data/VeriContext';
 import { ayriSutBildir, ayriSutGunleri, ciftciYemleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenKalite, koopGelenSagim, koopGelenSut, koopItirazEt, koopItirazlarim, koopTankPaylas, koopYemGecmisi, useKoopUyelik } from '../data/koopCiftci';
 import { KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { sagimHaritasi, type KoopSagim } from '../data/koopSagim';
-import { kaliteOzet, kaliteSorun, sinirYaz, VARDIYA_KISA, type ToplamaKalite } from '../domain/toplamaKalite';
+import { kaliteOzet, kaliteSorun, reddedildi, sinirYaz, VARDIYA_KISA, type ToplamaKalite } from '../domain/toplamaKalite';
 import { useFiyatKilidi } from '../data/fiyatKilidi';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from './KoopGecmis';
 import { duzeltilenler, gecmisAnahtar, gorulmemisDuzeltmeler, gunAnahtar, ITIRAZ_DURUM, ITIRAZ_SEBEP, karneyeEksikler, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopYem, YEM_BIRIM_AD, yemDegisim, yemGrafikNoktalari, type YemFiyatNokta } from '../domain/kooperatif';
 import { fiyatTarihte } from '../domain/fiyat';
 import { beklemeAktif } from '../domain/hayvan';
 import { useCanli } from '../data/canli';
-import { fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
+import { fmtD, fmtDs, isoD, nf, sutYaz, tl, today } from '../lib/format';
 import { Badge, Card, Note, Segmented } from './ui';
 import { XYChart } from './charts/XYChart';
 import { BottomSheet } from './BottomSheet';
@@ -209,6 +209,7 @@ export function KoopGelenSutKart() {
         {bagliSut && fiyatli.some((g) => g.bf == null) && <Note ton="warn" icon={CircleAlert}><b>{fiyatli.filter((g) => g.bf == null).length} gün süt fiyatı olmadığı için karnenize yazılamadı.</b> <Link to="/fiyat">Fiyat listesine</Link> süt fiyatı girin ya da kooperatifinizden o ayın fiyatını girmesini isteyin; fiyat girilince kendiliğinden yazılır.</Note>}
         {eksik.length > 0 && bagliSut && !fiyatli.some((g) => g.bf == null) && <small className="muted">Bu günler kapatılmış bir aya düştüğü ya da o gün kendiniz teslimat girdiğiniz için kendiliğinden yazılamadı. Sayfayı yenileyince yeni yazılanlar da görünür.</small>}
       </>}
+      <RedListesi L={kalite.kayit} />
       <BottomSheet open={sor} title="Karneye aktar" onClose={() => setSor(false)}>
         <div className="form">
           <div className="ozet num">
@@ -278,7 +279,20 @@ export function KoopAyriSutKart() {
 /** Sürüm 4.58: kooperatifin toplamada ölçtüğü kalite (sorunluysa kırmızı) */
 function KaliteNotu({ L, sinir }: { L?: ToplamaKalite[]; sinir: number }) {
   if (!L?.length) return null;
-  return <>{L.map((k) => { const s = kaliteSorun(k, sinir); return <small key={k.vardiya} className={'koop-kalite' + (s.alkol || s.sicak ? ' sorun' : '')} data-test="ciftci-kalite">{VARDIYA_KISA[k.vardiya] ? VARDIYA_KISA[k.vardiya] + ': ' : ''}{kaliteOzet(k)}</small>; })}</>;
+  return <>{L.map((k) => { const s = kaliteSorun(k, sinir); return <small key={k.vardiya} className={'koop-kalite' + (s.alkol || s.sicak || s.antibiyotik ? ' sorun' : '')} data-test="ciftci-kalite">{VARDIYA_KISA[k.vardiya] ? VARDIYA_KISA[k.vardiya] + ': ' : ''}{kaliteOzet(k)}</small>; })}</>;
+}
+
+/** Sürüm 4.62: antibiyotik testi pozitif çıkıp reddedilen süt (o günün süt kaydı olmayabilir) */
+function RedListesi({ L }: { L: ToplamaKalite[] }) {
+  const R = L.filter(reddedildi).sort((a, b) => b.tarih.localeCompare(a.tarih));
+  if (!R.length) return null;
+  return (
+    <Note ton="danger" icon={CircleAlert}>
+      <b>Reddedilen süt (antibiyotik testi pozitif)</b>
+      <ul className="kalite-uyari-liste" data-test="ciftci-red">{R.slice(0, 10).map((k) => <li key={k.tarih + k.vardiya}>{fmtD(new Date(k.tarih + 'T00:00:00'))}{VARDIYA_KISA[k.vardiya] ? ` ${VARDIYA_KISA[k.vardiya]}` : ''}: {k.redLitre != null ? sutYaz(k.redLitre) : 'süt'} reddedildi{k.numune ? ` • numune ${k.numune}` : ''}</li>)}</ul>
+      <small>Bu süt kaydedilmedi ve ödenmez. İlaç verilen hayvanın sütünü arınma süresi bitene kadar ayrı tutun; Sağlık bölümündeki "süt beklemesi" uyarısına bakın.</small>
+    </Note>
+  );
 }
 
 function GunDetay({ x, yonetici, itirazAcik, gonder, sagim, kalite, sinir = 8 }: { x: GunSatiri; yonetici: boolean; itirazAcik: boolean; gonder: (s: ItirazSebep, a: string) => Promise<string | null>; sagim?: Partial<Record<'sabah' | 'aksam', number>>; kalite?: ToplamaKalite[]; sinir?: number }) {
@@ -297,7 +311,8 @@ function GunDetay({ x, yonetici, itirazAcik, gonder, sagim, kalite, sinir = 8 }:
         {sagim && <div><span>Sabah • Akşam</span><b>{sagim.sabah != null ? nf(sagim.sabah, 1) : '–'} • {sagim.aksam != null ? nf(sagim.aksam, 1) : '–'}</b></div>}
         {son && <div><span>İtiraz</span><b className="koop-itiraz-durum">{ITIRAZ_DURUM[son.durum]}</b></div>}</div>
       {kalite?.length ? <div className="koop-kalite-detay"><span className="lbl">Toplamada kalite (sıcaklık sınırı {sinirYaz(sinir)} °C)</span><KaliteNotu L={kalite} sinir={sinir} />
-        {kalite.some((k) => { const s = kaliteSorun(k, sinir); return s.alkol || s.sicak; }) && <small className="muted">Kırmızı kayıt: alkol testi pozitif ya da süt sınırdan sıcak. Sütün kaydedildi; sağımdan sonra sütü hemen soğutmak ve kapları temiz tutmak bunu önler.</small>}</div> : null}
+        {kalite.some((k) => { const s = kaliteSorun(k, sinir); return s.alkol || s.sicak; }) && <small className="muted">Kırmızı kayıt: alkol testi pozitif ya da süt sınırdan sıcak. Sütün kaydedildi; sağımdan sonra sütü hemen soğutmak ve kapları temiz tutmak bunu önler.</small>}
+        {kalite.some(reddedildi) && <small className="muted">Antibiyotik testi pozitif çıkan süt reddedildi: kaydedilmedi ve ödenmez. İlaçlı hayvanın sütünü arınma süresi bitene kadar ayrı tutun.</small>}</div> : null}
       <GecmisListesi kooperatif={false} gecmis={x.gecmis} itirazlar={x.itiraz} />
       {son?.durum === 'duzeltildi' && <Note icon={Check}>Kooperatif itirazınızdan sonra kaydı düzeltti{son.cevap ? ` (gerekçe: ${son.cevap})` : ''}.</Note>}
       {itirazAcik && yonetici && !acik && !form && <button className="btn block" onClick={() => setForm(true)}><MessageSquareWarning aria-hidden />İtiraz et</button>}

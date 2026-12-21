@@ -1,4 +1,4 @@
-/** Sürüm 4.58: toplamada kalite – ayar ve son 7 günün kayıtları (Süt alımı ve Özet) */
+/** Sürüm 4.58: toplamada kalite – ayar ve son 7 günün kayıtları (Süt alımı ve Özet); 4.62: antibiyotik hızlı testi */
 import { useCallback, useEffect, useState } from 'react';
 import { addDays, isoD, today } from '../lib/format';
 import { kaliteAyarGetir, kaliteAyarKaydet, kaliteKayitlari, kaliteYaz, VARSAYILAN_AYAR } from '../data/koopToplamaKalite';
@@ -15,7 +15,7 @@ export function useToplamaKalite(koopId: string, demo: boolean) {
     try {
       const a = await kaliteAyarGetir(koopId, demo);
       setAyar(a);
-      setKayit(a?.acik ? await kaliteKayitlari(koopId, isoD(addDays(today(), -7)), demo) : []);
+      setKayit(a?.acik ? await kaliteKayitlari(koopId, isoD(addDays(today(), -7)), demo, a.antibiyotik !== undefined) : []);
     } catch { /* gösterilecek bir şey yok; özellik görünmez */ }
     setYuklendi(true);
   }, [koopId, demo]);
@@ -24,7 +24,7 @@ export function useToplamaKalite(koopId: string, demo: boolean) {
     try { await kaliteAyarKaydet(koopId, a, demo); await yenile(); return null; } catch (e) { return hataYazi(e); }
   };
   const yaz = async (k: ToplamaKalite, yazan?: string): Promise<string | null> => {
-    try { await kaliteYaz(koopId, k, demo, yazan); await yenile(); return null; } catch (e) { return hataYazi(e); }
+    try { await kaliteYaz(koopId, k, demo, yazan, ayar?.antibiyotik !== undefined); await yenile(); return null; } catch (e) { return hataYazi(e); }
   };
   return { ayar, kayit, yuklendi, harita: kaliteHaritasi(kayit), ayarKaydet, yaz };
 }
