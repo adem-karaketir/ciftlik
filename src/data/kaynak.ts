@@ -3,6 +3,7 @@
  */
 import { agHatasiMi } from '../lib/baglanti';
 import { grupTuketimi, type HayvanRasyon } from '../domain/yemOzet';
+import type { RasyonDonem } from '../domain/karlilik';
 import { DEMO_FIYAT, DEMO_HAYVANLAR, DEMO_KOOP, DEMO_RASYON, DEMO_SUT, DEMO_TANK, DEMO_YEMLER, KG_L } from './demo';
 import { cowArt, IRK_DESEN } from './cowArt';
 import { supabase } from '../lib/supabase';
@@ -41,6 +42,8 @@ export interface Veri {
   rasyon: Record<string, Record<string, number>>;
   /** Sürüm 4.49 (Bölüm 25.4): hayvana özel rasyonlar (hayvan id → yem id → kg/baş/gün); yalnız hayvan bazlı yem açıkken kullanılır */
   hayvanRasyon?: HayvanRasyon;
+  /** Sürüm 4.60: tarihli rasyonlar (kapanmışlar dahil) – kârlılıkta o gün geçerli rasyon için; deneme verisinde de tutulur */
+  rasyonGecmis?: RasyonDonem[];
   /** son elle girilen yem hareketleri (yeniden eskiye) */
   yemHareket: YemHareket[];
   /** son 35 günün otomatik (rasyon) tüketim satırları; yem sayfasında günlere toplanır (Sürüm 3.40). Örnek veride rasyondan üretilir */
@@ -128,7 +131,9 @@ export function demoVeri(isletmeAdi: string): Veri {
     .map((h) => ({ id: 'd' + h.id, d: h.d, teslimKg: h.mik ?? 0, kabulKg: h.mik ?? 0, bf: h.bf ?? 0, tutar: h.tutar, kgL: KG_L, isDemo: true }));
   return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip', kurulumTamam: true, tipi: 'karma', sutAlici: 'kooperatif', yemTedarik: 'kooperatif',
     konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true, ureme: uremeAyarUygula({}), karkasRandiman: RANDIMAN_VARSAYILAN, besi: false, besiEki: true, personelCikis: false, personelCikisEki: true, sagimSayisi: 2, olcumGunu: null, olcumEki: true, besiHedef: 600, besiHedefEki: true } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
-    koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), hayvanRasyon: {}, yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
+    koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), hayvanRasyon: {},
+    // Sürüm 4.60: örnek rasyonlar baştan beri geçerli sayılır; denemede rasyon değişince eskisi o gün kapanır
+    rasyonGecmis: Object.entries(DEMO_RASYON as Record<string, Record<string, number>>).map(([anahtar, k]) => ({ hedef: 'grup' as const, anahtar, bas: '2000-01-01', kalemler: { ...k } })), yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
     gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true, gelirGider: demoGelirGider(), ggEki: true, tartimlar: demoTartimlar(), tartimEki: true, besinEki: true,
     profilEki: true, paketler: DEMO_PAKETLER, abonelik: { planKod: 'deneme', planAd: 'Deneme', durum: 'deneme', yazma: true, kayitDurum: 'deneme', baslangic: addDays(today(), -12), bitis: addDays(today(), DENEME_GUN - 12),
       hayvan: DEMO_HAYVANLAR.filter((a) => a.yasam === 'Aktif').length, kullanici: DEMO_UYELER.length, platformYonetici: false } };
@@ -289,7 +294,8 @@ export async function supabaseVeri(): Promise<Veri> {
     rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_month_close').select('ay, durum, kapanis, gerekce, kapatma_zamani').eq('farm_id', farm),
     sb.from('v_feed_stock').select('feed_id, ad, grup, torba_kg, balya_kg, fiyat_urunu, min_stok_kg, stok_kg').eq('farm_id', farm),
     // Sürüm 4.49: hayvana özel rasyonlar da (hedef = 'hayvan') aynı sorguyla gelir
-    sb.from('rations').select('grup_adi, hedef, animal_id, bitis, ration_items(feed_id, kg_bas_gun)').eq('farm_id', farm).is('bitis', null),
+    // Sürüm 4.60: kapanmış rasyonlar da gelir (kârlılıkta o gün geçerli rasyon); güncel rasyon bitis'i boş olanlardır
+    hepsiniAl((a, b) => sb.from('rations').select('grup_adi, hedef, animal_id, baslangic, bitis, ration_items(feed_id, kg_bas_gun)').eq('farm_id', farm).order('baslangic').order('id').range(a, b), 20000),
     sb.from('farm_settings').select('*').eq('farm_id', farm).maybeSingle(),
     sb.from('v_tank').select('*').eq('farm_id', farm).maybeSingle(),
     hepsiniAl((a, b) => sb.from('stock_movements').select('*').eq('farm_id', farm).neq('tur', 'tuketim').order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b), 3000),
@@ -358,8 +364,12 @@ export async function supabaseVeri(): Promise<Veri> {
     .filter(([r]) => r.tavan).map(([, ad]) => ad);
   const rasyon: Record<string, Record<string, number>> = {};
   const hayvanRasyon: HayvanRasyon = {};
+  const rasyonGecmis: RasyonDonem[] = [];
   (ras.data ?? []).forEach((r) => {
     const k = Object.fromEntries(((r.ration_items as unknown as { feed_id: string; kg_bas_gun: number }[]) ?? []).map((i) => [i.feed_id, num(i.kg_bas_gun)]));
+    const anahtar = r.hedef === 'hayvan' ? r.animal_id : r.grup_adi;
+    if (anahtar) rasyonGecmis.push({ hedef: r.hedef === 'hayvan' ? 'hayvan' : 'grup', anahtar, bas: String(r.baslangic), bit: r.bitis ? String(r.bitis) : undefined, kalemler: k });
+    if (r.bitis) return;
     if (r.hedef === 'hayvan') { if (r.animal_id) hayvanRasyon[r.animal_id] = k; } else if (r.grup_adi) rasyon[r.grup_adi] = k;
   });
   // Görevler ve kullanıcı adları (görev eki çalıştırılmadıysa boş gelir; uygulama bozulmaz)
@@ -423,7 +433,7 @@ export async function supabaseVeri(): Promise<Veri> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     asilar: ((asiK.data ?? []) as any[]).map((v) => ({ id: v.id, hayvanId: v.animal_id, turId: v.vaccine_type_id ?? undefined, ad: v.asi_adi, tarih: tarih(v.tarih), doz: v.doz ?? undefined,
       lot: v.lot ?? undefined, uygulayan: v.uygulayan ?? undefined, sonraki: tarihV(v.sonraki_tarih), notlar: v.notlar ?? undefined })),
-    inekSut: (ins.data ?? []).map((k) => ({ hayvanId: k.animal_id, tarih: k.tarih, sagim: k.sagim, litre: k.litre == null ? null : num(k.litre), ilacli: !!k.ilacli })), yemler, rasyon, hayvanRasyon, yemHareket, yemTuketim,
+    inekSut: (ins.data ?? []).map((k) => ({ hayvanId: k.animal_id, tarih: k.tarih, sagim: k.sagim, litre: k.litre == null ? null : num(k.litre), ilacli: !!k.ilacli })), yemler, rasyon, hayvanRasyon, rasyonGecmis, yemHareket, yemTuketim,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     kapanislar: ((kap.data ?? []) as any[]).map((k) => ({ ay: tarih(k.ay), durum: k.durum, kapanis: num(k.kapanis), gerekce: k.gerekce ?? undefined, zaman: k.kapatma_zamani ? new Date(k.kapatma_zamani) : undefined })),
     tank: { litre: Math.round(num(tank.data?.tank_l) * 10) / 10, kapasite: num(ayar.data?.tank_kapasite_l) || 1500, sayim: tank.data?.tank_sayim_zamani ? new Date(tank.data.tank_sayim_zamani) : undefined, eksik: tank.data?.eksik_l == null ? undefined : Math.round(num(tank.data.eksik_l) * 10) / 10 },

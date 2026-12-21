@@ -2,6 +2,7 @@
 import { isoD, today } from '../lib/format';
 import { type Veri } from './kaynak';
 import { isimAnahtar } from '../domain/hayvan';
+import { rasyonDonemiYaz } from '../domain/karlilik';
 import type { YemHareket } from '../domain/types';
 import { type YemAlimGirdi, type YemKartGirdi, URUN_DB, bos, fiyatEkleDemo, type YaziciBaglam } from './yazOrtak';
 
@@ -76,7 +77,8 @@ export function yemYazici(c: YaziciBaglam) {
     async rasyonKaydet(grup: string, kalemler: Record<string, number>): Promise<string | null> {
       const temiz = Object.fromEntries(Object.entries(kalemler).filter(([, kg]) => kg > 0));
       if (!sb) {
-        setVeri((v) => { const r = { ...v.rasyon }; if (Object.keys(temiz).length) r[grup] = temiz; else delete r[grup]; return { ...v, rasyon: r }; });
+        setVeri((v) => { const r = { ...v.rasyon }; if (Object.keys(temiz).length) r[grup] = temiz; else delete r[grup];
+          return { ...v, rasyon: r, rasyonGecmis: rasyonDonemiYaz(v.rasyonGecmis ?? [], 'grup', grup, temiz, isoD(today())) }; });
         return null;
       }
       return calistir(() => sb.rpc('rasyon_kaydet', { p_farm: farm, p_grup: grup, p_kalemler: Object.entries(temiz).map(([feed_id, kg]) => ({ feed_id, kg })) }));
@@ -89,7 +91,8 @@ export function yemYazici(c: YaziciBaglam) {
     async hayvanRasyonKaydet(hayvanId: string, kalemler: Record<string, number>): Promise<string | null> {
       const temiz = Object.fromEntries(Object.entries(kalemler).filter(([, kg]) => kg > 0));
       if (!sb) {
-        setVeri((v) => { const r = { ...(v.hayvanRasyon ?? {}) }; if (Object.keys(temiz).length) r[hayvanId] = temiz; else delete r[hayvanId]; return { ...v, hayvanRasyon: r }; });
+        setVeri((v) => { const r = { ...(v.hayvanRasyon ?? {}) }; if (Object.keys(temiz).length) r[hayvanId] = temiz; else delete r[hayvanId];
+          return { ...v, hayvanRasyon: r, rasyonGecmis: rasyonDonemiYaz(v.rasyonGecmis ?? [], 'hayvan', hayvanId, temiz, isoD(today())) }; });
         return null;
       }
       return calistir(() => sb.rpc('rasyon_hayvan_kaydet', { p_farm: farm, p_animal: hayvanId, p_kalemler: Object.entries(temiz).map(([feed_id, kg]) => ({ feed_id, kg })) }));

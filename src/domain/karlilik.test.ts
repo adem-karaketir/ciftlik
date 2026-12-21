@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gununSagmali, karlilikHesapla, type KarKaynak } from './karlilik';
+import { gununRasyonu, gununSagmali, karlilikHesapla, rasyonDonemiYaz, yemFiyatCizelgesi, type KarKaynak } from './karlilik';
 import type { Hayvan } from './types';
 
 const g = (s: string) => new Date(s + 'T00:00:00');
@@ -49,5 +49,52 @@ describe('Hayvana özel rasyon maliyeti (Sürüm 4.49)', () => {
     const k = yem({ ...v, isletme: { ayar: { yemTakip: 'hayvan' } } });
     expect(k.tutar).toBe(-5 * 10 * 10);
     expect(k.not).toMatch(/özel rasyon/);
+  });
+});
+
+describe('Kârlılıkta tarihli rasyon ve yem fiyatı (Sürüm 4.60)', () => {
+  const t = H({ id: 't', kupe: 'T', cins: 'E', dob: g('2024-01-01') }); // Ocak–Şubat 2026'da Tosun
+  const yem = { id: 'f', ad: 'Arpa', grup: 'Kesif', kg: 0, ortKgFiyat: 30 } as never;
+  const alim = (id: string, d: string, kgFiyat: number, o: object = {}) => ({ id, feedId: 'f', d: g(d), tur: 'alim' as const, kg: 1000, kgFiyat, ...o });
+  it('o günkü yem fiyatı: son alım, yoksa fiyat listesi, o da yoksa güncel fiyat; iptal edilen alım sayılmaz', () => {
+    const F = yemFiyatCizelgesi({ yemler: [yem], yemHareket: [alim('b', '2026-02-01', 20), alim('a', '2026-01-01', 10), alim('c', '2026-01-15', 99, { iptal: true })] });
+    expect(F('f', '2025-12-31')).toBe(30);
+    expect(F('f', '2026-01-20')).toBe(10);
+    expect(F('f', '2026-02-01')).toBe(20);
+    const torbali = { id: 'f', ad: 'Süt yemi', grup: 'Süt yemi', kg: 0, ortKgFiyat: 16, torbaKg: 50, fiyatKod: 'sutyem' } as never;
+    const L = yemFiyatCizelgesi({ yemler: [torbali], yemHareket: [], fiyatlar: { sutyem: [{ d: g('2026-01-01'), p: 500 }, { d: g('2026-03-01'), p: 800 }] } });
+    expect(L('f', '2026-02-10')).toBe(10);
+    expect(L('f', '2026-03-05')).toBe(16);
+    expect(L('f', '2025-06-01')).toBe(16);
+  });
+  it('rasyon dönemi: bugün kaydedilen yenisi bugün başlar, eskisi bugün kapanır; aynı gün ikinci kayıt öncekinin yerine geçer', () => {
+    let L = rasyonDonemiYaz([], 'grup', 'Tosun', { f: 2 }, '2026-01-01');
+    L = rasyonDonemiYaz(L, 'grup', 'Tosun', { f: 4 }, '2026-02-01');
+    L = rasyonDonemiYaz(L, 'grup', 'Tosun', { f: 5 }, '2026-02-01');
+    expect(L).toEqual([{ hedef: 'grup', anahtar: 'Tosun', bas: '2026-01-01', bit: '2026-02-01', kalemler: { f: 2 } }, { hedef: 'grup', anahtar: 'Tosun', bas: '2026-02-01', kalemler: { f: 5 } }]);
+    const v = { rasyon: { Tosun: { f: 5 } }, rasyonGecmis: L };
+    expect(gununRasyonu(v, 'grup', 'Tosun', '2026-01-31')).toEqual({ f: 2 });
+    expect(gununRasyonu(v, 'grup', 'Tosun', '2026-02-01')).toEqual({ f: 5 });
+    expect(gununRasyonu(v, 'grup', 'Tosun', '2025-12-31')).toBeUndefined();
+    expect(gununRasyonu({ rasyon: { Tosun: { f: 5 } } }, 'grup', 'Tosun', '2025-12-31')).toEqual({ f: 5 }); // geçmiş yoksa güncel
+    expect(rasyonDonemiYaz(L, 'grup', 'Tosun', {}, '2026-03-01').slice(-1)[0]).toEqual({ hedef: 'grup', anahtar: 'Tosun', bas: '2026-02-01', bit: '2026-03-01', kalemler: { f: 5 } });
+  });
+  it('yem maliyeti: Ocak eski rasyon × Ocak fiyatı, Şubat yeni rasyon × Şubat fiyatı', () => {
+    const v: KarKaynak = { ...bos, hayvanlar: [t], yemler: [yem], rasyon: { Tosun: { f: 4 } },
+      yemHareket: [alim('b', '2026-02-01', 20), alim('a', '2025-12-01', 10)],
+      rasyonGecmis: [{ hedef: 'grup', anahtar: 'Tosun', bas: '2025-01-01', bit: '2026-02-01', kalemler: { f: 2 } }, { hedef: 'grup', anahtar: 'Tosun', bas: '2026-02-01', kalemler: { f: 4 } }] };
+    const K = karlilikHesapla(v, g('2026-01-01'), g('2026-02-28'), g('2026-06-01')).get('t')!;
+    const y = K.kalemler.find((k) => k.ad === 'Yem maliyeti')!;
+    expect(y.tutar).toBe(-(31 * 2 * 10 + 28 * 4 * 20));
+    expect(y.not).toMatch(/o gün geçerli olan/);
+    // eski hesap (geçmiş yok): güncel rasyon × güncel fiyat her güne
+    const E = karlilikHesapla({ ...v, rasyonGecmis: undefined, yemHareket: [] }, g('2026-01-01'), g('2026-02-28'), g('2026-06-01')).get('t')!;
+    expect(E.kalemler.find((k) => k.ad === 'Yem maliyeti')!.tutar).toBe(-(59 * 4 * 30));
+  });
+  it('hayvana özel rasyon geçmişi: yalnız geçerli olduğu günlerde, sonra grup rasyonu', () => {
+    const v: KarKaynak = { ...bos, hayvanlar: [t], yemler: [yem], rasyon: { Tosun: { f: 1 } }, isletme: { ayar: { yemTakip: 'hayvan' } },
+      rasyonGecmis: [{ hedef: 'grup', anahtar: 'Tosun', bas: '2025-01-01', kalemler: { f: 1 } }, { hedef: 'hayvan', anahtar: 't', bas: '2026-01-01', bit: '2026-01-11', kalemler: { f: 3 } }] };
+    const K = karlilikHesapla(v, g('2026-01-01'), g('2026-01-31'), g('2026-06-01')).get('t')!;
+    expect(K.kalemler.find((k) => k.ad === 'Yem maliyeti')!.tutar).toBe(-(10 * 3 * 30 + 21 * 1 * 30));
   });
 });

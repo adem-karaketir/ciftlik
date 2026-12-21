@@ -218,7 +218,7 @@ export function karlilikTablo(v: RaporVeri, A: Aralik, T = today()): Tablo {
   const kalem = (x: (typeof L)[number], ad: string) => x.k.kalemler.filter((k) => k.ad === ad).reduce((t, k) => t + k.tutar, 0);
   return { anahtar: 'karlilik', sayfa: 'Kârlılık', baslik: 'Hayvan başı kârlılık (tahmini)', basliklar: ['Küpe', 'İsim', 'Kategori', 'Durum', 'Gün', 'Süt geliri (TL)', 'Yem maliyeti (TL)', 'Diğer doğrudan (TL)', 'Gelir (TL)', 'Gider (TL)', 'Net (TL)'],
     satirlar: L.map((x) => { const sut = kalem(x, 'Süt geliri'), yem = kalem(x, 'Yem maliyeti'); return [x.a.kupe, x.a.isim, kategori(x.a, T), x.a.yasam, x.k.gun, sut, yem, x.k.net - sut - yem, x.k.gelir, x.k.gider, x.k.net]; }),
-    not: 'Tahminidir: süt geliri o gün sağmal ineklere bölünür, yem maliyeti grubun (varsa hayvana özel) rasyonu × son alım fiyatı. Genel giderler dağıtılmaz.', bos: 'Bu aralıkta hesaplanacak kayıt yok.' };
+    not: 'Tahminidir: süt geliri o gün sağmal ineklere bölünür, yem maliyeti o gün geçerli olan grup (varsa hayvana özel) rasyonu × o günkü yem fiyatı. Genel giderler dağıtılmaz.', bos: 'Bu aralıkta hesaplanacak kayıt yok.' };
 }
 
 /* ---------------- Tam rapor ---------------- */
