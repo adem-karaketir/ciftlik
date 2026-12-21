@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.63 • 21 Aralık 2026
+Sürüm 4.64 • 21 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.63'te değişenler (özet)
+## Sürüm 3 – 4.64'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -379,6 +379,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.62:** Süt toplamada antibiyotik hızlı testi (kooperatifte ayrı gelişmiş ayar, varsayılan kapalı; toplamada kalite açıkken açılır): Kalite formunda Yapılmadı / Negatif / Pozitif; pozitifse süt **reddedilir** – o sağımın (günün) süt kaydı olmaz, tanka alınmaz, ödenmez; reddedilen litre not edilir. Yöneticinin kaydettiği süt pozitifte gerekçeyle silinir; toplayıcı kaydettiği sütü reddedemez (yöneticiye haber verir). Kutu "Reddedildi" olur ve kilitlenir; Özet'te reddedilen süt uyarısı; bağlı çiftçi Süt sayfasında "Reddedilen süt" listesini görür. 69. veritabanı dosyası.
 
 - **Sürüm 4.63:** Yem stok değişim grafiği (41.3 madde 4b): yem ayrıntısında son 30 günün gün sonu stoğu basamaklı çizgiyle, en az stok tanımlıysa yanında en az stok çizgisi; grafiğe dokununca o günün stoğu; altında 30 gün önceki ve bugünkü stok ile alım, tüketim ve sayım/fire/iade toplamları. Stok bugünkü stoktan geriye, sonraki hareketler çıkarılarak hesaplanır; yeni veritabanı dosyası yok.
+
+- **Sürüm 4.64:** Google / Apple ile hızlı giriş (rakip uygulamadaki gibi) değerlendirildi; işletme sahibinin kararıyla şimdilik bekliyor (41.3 madde 8j). Uygulamada değişiklik yok.
 
 **Sürüm 2'de gelenler:**
 
@@ -3617,7 +3619,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.63 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.64 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3843,6 +3845,8 @@ Bu bölüm, 21 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 - **8h.** **Beşinci dış test raporu (DUET, 15 Aralık 2026 öğleden sonra) – Sürüm 4.40'ta yapılanlar dışında kalanlar:** tanıtım sitesinde 404 sayfası düğme taşması (Sürüm 4.44'te yapıldı), "Önce örnekle dene" düğmesi (Sürüm 4.44'te yapıldı: site, uygulamanın /ornek adresiyle örnek çiftliği açar) ve iletişimde tam adres (sahibin bilgisi gerekir; WhatsApp destek hattı Sürüm 4.19'dan beri iletişim sayfasında); kooperatif panelinin telefona uyarlanması (Sürüm 4.43'te yapıldı: alt menü ve Diğer); hayvan detayında iki Düzenle düğmesinin teke indirilmesi ve "Kalıcı olarak sil"in daha geride durması (Sürüm 4.44'te yapıldı: silme Sürüden çıkar penceresinin altında); sayfa geçişinde tam ekran "Yükleniyor" yerine iskelet (Sürüm 4.44'te yapıldı); profil sayfasında telefon numarası (Sürüm 4.44'te yapıldı); Raporlar'ın yan menüde vurgulanması (Sürüm 4.44'te yapıldı: Diğer seçili görünür); örnek modda yapılan eklemelerin yenilemede silineceğinin söylenmesi (Sürüm 4.44'te yapıldı); KVKK tebligat adresi, hesap silme ve destek telefonu (41.3 madde 1).
 
 - **8i.** **Altıncı dış test raporu (DUET, 16 Aralık 2026) – Sürüm 4.48'de yapılan 1. ve 2. grup dışında kalanlar:** **sahibin kararını bekleyenler:** "Hayvan bazlı yem" (Bölüm 25.4) – Sürüm 4.49'da yapıldı: gelişmiş ayar, varsayılan kapalı; "Oturum açık kalsın" varsayılanı ve sınırlı personelin "Sürüden çıkar" yetkisi – Sürüm 4.50'de yapıldı (Bölüm 39.2); üye başına kredi limiti – Sürüm 4.56'da yapıldı (Bölüm 43.5.9; sahibin kararı: genel + üyeye özel limit, aşımda uyarı ve yönetici onayı, yalnız cariye yem satışında). **3. grup (güvenlik ve altyapı, ayrı sürüm):** Sürüm 4.51'de yapıldı (Bölüm 4.10): bildirim tetikleme koruması, search_path, push_plan dizini, küpe sorgusu sınırı, yükleme tavanı uyarısı, sayfaların ayrı yüklenmesi. Kalan "bildirim planının sunucuda üretilmesi" Sürüm 4.52'de pratik çözümle yapıldı (plan 31 gün, işletmede kim açarsa herkesinki yenilenir, plan bitmeden uyarı). **4. grup (büyük işler, sahibin kararıyla):** çevrimdışı kaydın tedavi, tohumlama, kızgınlık ve doğuma genişletilmesi; mağaza uygulaması (Capacitor); banka toplu EFT dosyası ve otomatik stopaj; kendi yol sunucusu veya ücretli servis ve durak sırası önerisi; veteriner rolü; rasyonda Ca/P/NDF kısıtları ve "adım sınırı" mesajı – Sürüm 4.57'de yapıldı (Bölüm 13.3); kârlılıkta tarihli rasyon ve yem fiyatı – Sürüm 4.60’ta yapıldı (Bölüm 11.5); büyük dosyaların (Kooperatif.tsx, Yem.tsx, KoopDepo.tsx, HayvanFormlar.tsx, data/yaz.ts) bölünmesi – Sürüm 4.59’da yapıldı (Bölüm 41.4); toplamada sıcaklık, alkol testi ve numune no – Sürüm 4.58’de yapıldı (Bölüm 43; kooperatifte gelişmiş ayar, varsayılan kapalı); toplamada antibiyotik hızlı testi ve "Reddedildi" akışı Sürüm 4.62'de yapıldı (gelişmiş ayar; 69. dosya canlıda çalıştırıldı); kalan: reddedilen süt için anlık telefon bildirimi (şimdilik uyarı uygulama içinde: yöneticinin Özet'i ve çiftçinin Süt sayfası). **İşletme sahibinin yapacakları (kod değil):** sızdırılmış şifre koruması (Pro pakette); gerçek çiftlikte süt fiyatı, yemler, rasyon, işletme tipi ve e-Devlet tohumlama geçmişi; raporun açtığı TEST kayıtlarının (TEST Personel kullanıcısı, TEST-1 ineği ve olayları) silinmesi.
+
+- **8j.** **Google / Apple ile hızlı giriş – bekliyor (21 Aralık 2026, işletme sahibinin kararı: "şimdilik bekleyelim").** İşletme sahibi rakip bir uygulamanın giriş ekranını (e-posta + telefon + şifre, altında "veya" ile **Google ile Giriş Yap** ve **Apple ile Giriş Yap**) gösterip benzer hızlı kayıt istedi. Yapılan etki analizi: (1) Supabase'in hazır Google girişi kullanılır (signInWithOAuth); Google Cloud'da ücretsiz OAuth istemcisi açılır, istemci kimliği ve gizli anahtarı **işletme sahibi kendisi** Supabase paneline (Authentication › Providers › Google) girer – gizli anahtar istenmez, depoya veya Vercel'e konmaz; Supabase'te yönlendirme adresleri (www.agrovia.com.tr ve uygulama adresi) eklenir. Düğme ayar yapılmadan görünmemeli. (2) Apple ile giriş Apple Geliştirici üyeliği (yılda yaklaşık 99 USD) ister; mobil uygulama aşamasında (madde 7) yapılması uygun, App Store Google girişi olan uygulamada Apple girişini de ister. (3) KVKK: kullanım koşulları onay kutusu Google düğmesinden önce işaretlenmeli, onay sürümü ve zamanı (bugün kayıtta kullanıcı bilgisine yazılan aydinlatma_surum / kosul_surum / onay_zamani) Google ile gelen hesapta da kaydedilmeli; aydınlatma metnine "Google ile giriş: ad ve e-posta Google'dan alınır" eklenmeli. Bölüm 6e'deki "üçüncü taraf servislerine kişisel veri aktarılmaz" kararıyla çelişmez (veri Google'a gönderilmez, kişinin isteğiyle Google'dan alınır) ama metinde açıkça yazılmalı. (4) Ad soyad Google'ın full_name bilgisinden doldurulur. (5) Değişmeyenler: personelin kullanıcı adıyla girişi, kooperatif hesapları, e-posta/şifre girişi; aynı e-postalı mevcut hesap Google ile girince aynı hesaba bağlanır. (6) İçerik güvenlik politikası (CSP) değişmez (yönlendirme sayfa geçişidir). (7) Mobil uygulamada (Capacitor) uygulamaya geri dönüş bağlantısı ayrıca kurulur.
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -4129,9 +4133,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.63 KAPSAM KORUMA KURALI
+# SÜRÜM 4.64 KAPSAM KORUMA KURALI
 
-Sürüm 4.63, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.63 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.64, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.64 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
