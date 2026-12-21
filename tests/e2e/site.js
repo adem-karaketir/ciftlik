@@ -15,8 +15,10 @@ const sunucu=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');let p=d
 (async()=>{await new Promise(c=>sunucu.listen(5399,c));const A='http://localhost:5399';
 const b=await chromium.launch();let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const sayfa=async(o={})=>{const p=await b.newPage({viewport:{width:o.w||390,height:o.h||844},deviceScaleFactor:1,colorScheme:o.koyu?'dark':'light',javaScriptEnabled:o.js!==false});
+  // Canlı Supabase'e bağlanmadan boş destek bilgisiyle siteyi deterministik sınarız.
+  await p.route('**/rest/v1/rpc/destek_bilgisi',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey, content-type','access-control-allow-methods':'POST, OPTIONS'},body:'{}'}));
   p.setDefaultTimeout(6000);const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error')er.push(m.text())});return {p,er}};
-const YOLLAR=['/','/ozellikler','/kooperatifler','/paketler','/sss','/hakkimizda','/iletisim','/kvkk','/kosullar','/gizlilik','/rehber','/rehber/kizginlik'];
+const YOLLAR=['/','/ozellikler','/kooperatifler','/paketler','/sss','/hakkimizda','/iletisim','/kvkk','/kosullar','/gizlilik','/rehber','/rehber/kizginlik','/rehber/telefon-bildirimi'];
 const UYG='https://app.agrovia.com.tr';
 
 await t('Bütün sayfalar 360 px genişlikte yatay kaydırmasız açılır; tek H1, başlık, açıklama, hata yok',async()=>{const {p,er}=await sayfa({w:360});
@@ -78,6 +80,17 @@ await t('Kooperatifler sayfası: menüde, 3 rol, 6 özellik, bilgisayar çerçev
 await t('Rehber: bütün bilgi bankası yazıları listelenir ve açılır; uyarı notu var',async()=>{const {p}=await sayfa();await p.goto(A+'/rehber');
   const n=await p.locator('.rehber-kart').count();if(n<20)throw new Error('yazı sayısı '+n);await p.locator('.rehber-kart').first().click();
   await p.getByText(/veteriner muayenesinin ve resmî aşı programının yerini tutmaz/).first().waitFor();await p.close()});
+
+await t('Telefon bildirimi rehberi: Rehber ve SSS bağlantıları, Android/iPhone adımları ve 4 soru',async()=>{const {p,er}=await sayfa({js:false,w:360});
+  await p.goto(A+'/rehber');await p.getByRole('link',{name:/Telefona bildirim nasıl açılır/}).click();
+  await p.waitForURL(A+'/rehber/telefon-bildirimi');await p.getByRole('heading',{level:1,name:'Telefona bildirim nasıl açılır?'}).waitFor();
+  await p.getByRole('heading',{name:'Android telefonda'}).waitFor();await p.getByRole('heading',{name:/iOS 16.4/}).waitFor();
+  await p.getByText(/Paylaş › Ana Ekrana Ekle seçeneğini seçin/).waitFor();await p.getByText(/Bu telefona anında bildir anahtarını açın/).waitFor();
+  if(await p.locator('main details').count()!==4)throw new Error('SSS sayısı');
+  await p.getByText('Bildirim gelmiyorsa ne yapmalıyım?').click();await p.getByText(/Telefonun Ayarlar › Bildirimler/).waitFor();
+  if(await p.locator('main').getByRole('link',{name:'Agrovia’ya giriş yapın'}).getAttribute('href')!==UYG+'/giris')throw new Error('giriş adresi');
+  await p.goto(A+'/sss');await p.getByRole('link',{name:/Adım adım bildirim rehberi/}).click();await p.waitForURL(A+'/rehber/telefon-bildirimi');
+  if(er.length)throw new Error(er.join(' | '));await p.close()});
 
 await t('Yasal metinler uygulamadakiyle aynı kaynaktan; çerez sayfası; alt bilgide resmî bağ yok notu',async()=>{const {p}=await sayfa();await p.goto(A+'/kvkk');
   await p.getByText(/6698 sayılı Kişisel Verilerin Korunması Kanunu/).waitFor();await p.getByText(/Sürüm \d+\.\d+ •/).waitFor();
