@@ -5,7 +5,8 @@ import { ArrowLeft, Baby, ChevronRight, Heart, History, Landmark, LogOut, Milk, 
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
-import { CikisFormu, FotoDugmesi, HayvanFormu, HayvanSilAlani, OLAY_AD, TedaviFormu, UremeFormu } from './HayvanFormlar';
+import { FotoDugmesi, HayvanFormu, HayvanSilAlani, OLAY_AD } from './HayvanFormlar';
+import { CikisFormu, TedaviFormu, UremeFormu } from './HayvanIslemFormlari';
 import { useEffect as useE } from 'react';
 import type { UremeOlayTuru } from '../domain/types';
 import { useVeri } from '../data/VeriContext';

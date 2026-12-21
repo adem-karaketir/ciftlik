@@ -40,7 +40,7 @@ describe('süt birimi (litre)', () => {
   });
   it('süt başına yem maliyeti kartında birim litre (Sürüm 4.49)', () => {
     // Bu kartta satırlarda "yem" geçtiği için yukarıdaki genel denetim atlıyordu ("₺21,40 / kg" kaçmıştı)
-    const s = HEPSI.find((x) => x.p.endsWith('pages/Yem.tsx'))!.s;
+    const s = HEPSI.find((x) => x.p.endsWith('pages/YemRasyon.tsx'))!.s; // Sürüm 4.59: kart Yem.tsx'ten YemRasyon.tsx'e taşındı
     const i = s.indexOf('function SutMaliyetKarti');
     const kart = s.slice(i, s.indexOf('\n}\n', i));
     expect(i).toBeGreaterThan(0);

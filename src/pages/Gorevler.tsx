@@ -11,7 +11,7 @@ import { benim, filtrele, gecikti, TEKRAR_AD, vadeMetni, type GorevFiltre } from
 import { gorevVerilmis, hatirlatmalar, type Hatirlatma } from '../domain/hatirlatma';
 import { bildirimPlani } from '../domain/bildirimPlan';
 import { isletmePlaniYaz } from '../lib/bildirim';
-import { yemHesap } from './Yem';
+import { yemHesap } from './yemOrtak';
 import { addDays, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, TarihAlani } from '../components/form';

@@ -18,7 +18,7 @@ import { Alan, Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi } from '../compo
 import { HayvanSecici } from '../components/HayvanSecici';
 import { Badge, Card, EmptyState, Note } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
-import { TedaviFormu } from './HayvanFormlar';
+import { TedaviFormu } from './HayvanIslemFormlari';
 import type { Hayvan } from '../domain/types';
 import { kupeKisa } from '../domain/kupeOku';
 
