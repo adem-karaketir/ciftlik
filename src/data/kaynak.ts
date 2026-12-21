@@ -379,7 +379,7 @@ export async function supabaseVeri(): Promise<Veri> {
   if (!bs.error) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const bm = new Map(((bs.data ?? []) as any[]).filter((x) => x.besin && typeof x.besin === 'object').map((x) => [x.id as string, x.besin]));
-    yemler.forEach((y) => { const b = bm.get(y.id); if (b) { const n = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) ? undefined : Number(v)); const o = { km: n(b.km), hp: n(b.hp), me: n(b.me) }; if (o.km != null || o.hp != null || o.me != null) y.besin = o; } });
+    yemler.forEach((y) => { const b = bm.get(y.id); if (b) { const n = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) ? undefined : Number(v)); const o = { km: n(b.km), hp: n(b.hp), me: n(b.me), ca: n(b.ca), p: n(b.p), ndf: n(b.ndf) }; if (Object.values(o).some((v) => v != null)) y.besin = o; } });
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tartimlar: Tartim[] = tw.error ? [] : ((tw.data ?? []) as any[]).map((t) => ({ id: t.id, hayvanId: t.animal_id, tarih: tarih(t.tarih), kg: num(t.kg), yontem: t.yontem === 'serit' ? 'serit' : 'tarti', notlar: t.notlar ?? undefined }));

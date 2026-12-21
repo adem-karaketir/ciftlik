@@ -46,4 +46,32 @@ describe('yem besin değerleri (Sürüm 3.68)', () => {
     const r = rasyonBesin({}, [], 'Düve');
     expect(r.kmKg).toBe(0); expect(r.durum).toBeNull(); expect(besinOnerileri(r, 'Düve')).toEqual([]);
   });
+  it('Sürüm 4.57: lif (NDF), kalsiyum, fosfor; etiketteki Ca/P kuru maddeye çevrilir; mineral türleri', () => {
+    expect(tabloAnahtari({ ad: 'Mermer tozu', grup: 'Mineral / katkı' })).toBe('kirecTasi');
+    expect(tabloAnahtari({ ad: 'Dikalsiyum fosfat', grup: 'Mineral / katkı' })).toBe('dcp');
+    expect(tabloAnahtari({ ad: 'Yalama taşı', grup: 'Mineral / katkı' })).toBe('mineral');
+    const e = besinDegeri(y('1', 'Süt yemi', 'Süt yemi', { km: 88, ca: 0.88, p: 0.44, ndf: 30 }))!;
+    expect(e.ca).toBeCloseTo(1, 2); expect(e.p).toBeCloseTo(0.5, 2); expect(e.ndf).toBe(30);
+    expect(besinDegeri(y('m', 'Premiks', 'Mineral / katkı'))!.ca).toBeUndefined();
+    // saman + arpa + mısır silajı: fosfor ve kalsiyum düşük → DCP ve mermer tozu önerilir
+    const Y = [y('b', 'Buğday samanı', 'Saman'), y('a', 'Arpa', 'Diğer'), y('m', 'Mısır silajı', 'Silaj'), y('p', 'Premiks', 'Mineral / katkı')];
+    const r = rasyonBesin({ b: 3, a: 3, m: 20, p: 0.1 }, Y, 'Düve');
+    expect(r.ndfYuzde).toBeGreaterThan(40);
+    expect(r.mineral.durum?.ca).toBe('az');
+    expect(r.mineral.bilinmeyen).toEqual(['p']);
+    expect(r.mineral.takviye.kirecG).toBeGreaterThan(0);
+    const o = besinOnerileri(r, 'Düve');
+    expect(o.some((x) => x.includes('mermer tozu') && x.includes('girilmediği'))).toBe(true);
+    // mermer tozu eklenince kalsiyum tamamlanır
+    const r2 = rasyonBesin({ b: 3, a: 3, m: 20, k: r.mineral.takviye.kirecG / 1000, d: r.mineral.takviye.dcpG / 1000 }, [...Y, y('k', 'Mermer tozu', 'Mineral / katkı'), y('d', 'DCP', 'Mineral / katkı')], 'Düve');
+    expect(r2.mineral.durum).toMatchObject({ ca: 'uygun', p: 'uygun' });
+    expect(r2.mineral.takviye).toEqual({ kirecG: 0, dcpG: 0 });
+  });
+  it('Sürüm 4.57: yalnız kesif yemle lif düşük uyarısı; saman ağırlıklıda lif yüksek', () => {
+    const az = rasyonBesin({ s: 12, a: 4 }, [y('s', 'Süt yemi', 'Süt yemi'), y('a', 'Arpa', 'Diğer')], 'Sağmal İnek');
+    expect(az.durum?.ndf).toBe('az');
+    expect(besinOnerileri(az, 'Sağmal İnek').some((x) => x.startsWith('Lif (NDF) düşük'))).toBe(true);
+    const cok = rasyonBesin({ b: 10, s: 1 }, [y('b', 'Saman', 'Saman'), y('s', 'Süt yemi', 'Süt yemi')], 'Düve');
+    expect(cok.durum?.ndf).toBe('fazla');
+  });
 });

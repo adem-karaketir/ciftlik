@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BadgePercent, BookOpenText, Calculator, Check, ChevronRight, CircleAlert, ClipboardCheck, Flame, History, Info, Package, Pencil, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { besinDegeri, besinOnerileri, HEDEF, rasyonBesin, tabloAnahtari, BESIN_TABLO, type Durum } from '../domain/besin';
+import { besinDegeri, besinOnerileri, CA_P_ORAN, HEDEF, rasyonBesin, tabloAnahtari, BESIN_TABLO, type Durum } from '../domain/besin';
 import { sutYemMaliyeti, type SutYemMaliyet } from '../domain/yemMaliyet';
 import { ORNEK_RASYON, ornegiEsle, type Eslesme } from '../domain/ornekRasyon';
 import { useApp } from '../state/AppContext';
@@ -336,13 +336,17 @@ function BesinDetay({ grup, sec, kapat, duzenle, inekSut }: { grup: YemGrubu; se
             <HedefCubuk ad="Ham protein" deger={b.hpYuzde} birim="% KM" hedef={h.hp} durum={b.durum?.hp} ust={Math.max(26, b.hpYuzde * 1.1)} />
           </>}
           <HedefCubuk ad="Kaba yem payı" deger={b.kabaPay * 100} birim="% KM" hedef={h.kaba} durum={b.durum?.kaba} ust={100} k={0} />
+          <HedefCubuk ad="Lif (NDF)" deger={b.ndfYuzde} birim="% KM" hedef={h.ndf} durum={b.durum?.ndf} ust={Math.max(80, b.ndfYuzde * 1.1)} k={0} />
+          <HedefCubuk ad="Kalsiyum (Ca)" deger={b.mineral.ca} birim="% KM" hedef={h.ca} durum={b.mineral.durum?.ca} ust={Math.max(h.ca[1] * 1.6, b.mineral.ca * 1.1)} k={2} />
+          <HedefCubuk ad="Fosfor (P)" deger={b.mineral.p} birim="% KM" hedef={h.p} durum={b.mineral.durum?.p} ust={Math.max(h.p[1] * 1.6, b.mineral.p * 1.1)} k={2} />
+          {b.mineral.oran != null && <small className="muted num">Kalsiyum / fosfor oranı: <b>{nf(b.mineral.oran, 1)}</b> (uygun {nf(CA_P_ORAN[0], 1)}–{nf(CA_P_ORAN[1], 1)})</small>}
           {oneriler.length > 0 ? <Note ton="warn" icon={CircleAlert}><b>Öneriler</b><ul className="besin-oneri">{oneriler.map((x) => <li key={x}>{x}</li>)}</ul></Note>
             : <Note icon={Check}>Rasyon bu grup için önerilen aralıklarda.</Note>}
           <div className="lbl-ara">Yem yem dağılım (baş başına, günlük)</div>
           <div className="tablo-k"><table className="ras-tablo besin-tablo">
             <thead><tr><th>Yem</th><th className="r">Verilen</th><th className="r">KM</th><th className="r">Enerji</th><th className="r">Protein</th></tr></thead>
             <tbody>
-              {b.kalemler.map((x) => <tr key={x.id} title={x.d.kaynak}><td><b>{ad(x.id)}</b><small className="muted"> %{f1(x.d.km, 0)} KM • {f1(x.d.nel, 1)} MJ • %{f1(x.d.hp)} HP</small></td>
+              {b.kalemler.map((x) => <tr key={x.id} title={x.d.kaynak}><td><b>{ad(x.id)}</b><small className="muted"> %{f1(x.d.km, 0)} KM • {f1(x.d.nel, 1)} MJ • %{f1(x.d.hp)} HP • %{f1(x.d.ndf, 0)} NDF{x.d.ca != null ? ` • Ca %${f1(x.d.ca, 2)}` : ''}{x.d.p != null ? ` • P %${f1(x.d.p, 2)}` : ''}</small></td>
                 <td className="r num">{kgS(x.kg)} kg</td><td className="r num">{f1(x.km)} kg</td><td className="r num">{nf(x.nel, 0)} MJ</td><td className="r num">{nf(x.hp, 0)} g</td></tr>)}
               <tr className="toplam"><td><b>Toplam</b></td><td className="r num"><b>{kgS(b.kalemler.reduce((t, x) => t + x.kg, 0))} kg</b></td><td className="r num"><b>{f1(b.kmKg)} kg</b></td><td className="r num"><b>{nf(b.nelMJ, 0)} MJ</b></td><td className="r num"><b>{nf(b.hpG, 0)} g</b></td></tr>
             </tbody>
@@ -353,7 +357,7 @@ function BesinDetay({ grup, sec, kapat, duzenle, inekSut }: { grup: YemGrubu; se
         {duzenle && <button className="btn primary block" onClick={() => duzenle(grup, true)}><Calculator aria-hidden />En ucuz dengeli rasyonu hesapla</button>}
         {duzenle && <button className="btn block" onClick={() => duzenle(grup)}><Pencil aria-hidden />{grup} rasyonunu düzenle</button>}
         <button className="btn block" onClick={() => { kapat(); nav('/bilgi/enerji-kuru-madde'); }}><BookOpenText aria-hidden />Bilgi bankası: kuru madde ve enerji nedir?</button>
-        <small className="muted">Değerler yem türüne göre ortalama tablo değerleridir (KM: kuru madde, MJ: megajul net enerji laktasyon / kg kuru madde, HP: ham protein). Kesin sonuç için yem analizi ve zooteknist / veteriner görüşü alın.</small>
+        <small className="muted">Değerler yem türüne göre ortalama tablo değerleridir (KM: kuru madde, MJ: megajul net enerji laktasyon / kg kuru madde, HP: ham protein, NDF: lif, Ca: kalsiyum, P: fosfor). Kesin sonuç için yem analizi ve zooteknist / veteriner görüşü alın.</small>
       </div>
     </BottomSheet>
   );
@@ -414,7 +418,7 @@ function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: number; ka
           </>}
           {yonetici && fiyat != null && <div><span>Liste fiyatı</span><b>{tl(fiyat, 0)} / {fiyatKg && fiyatKg !== y.torbaKg ? `${nf(fiyatKg)} kg torba` : 'torba'}</b></div>}
           {m.tanimli && <div><span>En az stok</span><b className={m.altinda ? 'neg' : undefined}>{kgTorba(m.min, y)}</b></div>}
-          {(() => { const d = besinDegeri(y); return d ? <div title={d.kaynak}><span>Besin değeri (kuru maddede)</span><b>%{nf(d.km, 0)} KM • {nf(d.nel, 1)} MJ • %{nf(d.hp, 1)} HP</b></div>
+          {(() => { const d = besinDegeri(y); return d ? <div title={d.kaynak}><span>Besin değeri (kuru maddede)</span><b>%{nf(d.km, 0)} KM • {nf(d.nel, 1)} MJ • %{nf(d.hp, 1)} HP • %{nf(d.ndf, 0)} NDF{d.ca != null ? ` • Ca %${nf(d.ca, 2)}` : ''}{d.p != null ? ` • P %${nf(d.p, 2)}` : ''}</b></div>
             : <div><span>Besin değeri</span><b className="muted">bilinmiyor</b></div>; })()}
         </div>
         {m.tanimli && <div className="min-cubuk" role="img" aria-label={`Stok ${kgS(Math.max(0, y.kg))} kg, en az ${kgS(m.min)} kg`}>
@@ -611,7 +615,7 @@ function YemKartFormu({ y, kapat }: { y?: YemT; kapat: () => void }) {
   const { toast } = useApp();
   const [f, setF] = useState({ ad: y?.ad ?? '', grup: y?.grup ?? 'Süt yemi', torba: yaz(y?.torbaKg ?? (y ? null : 50)), balya: yaz(y?.balyaKg ?? null),
     fiyatKod: (y ? y.fiyatKod ?? '' : 'sutyem') as FiyatKod | '', min: yaz(y?.minStokKg ?? null),
-    bkm: yaz(y?.besin?.km ?? null), bhp: yaz(y?.besin?.hp ?? null), bme: yaz(y?.besin?.me ?? null), paket: y ? (y.torbaKg ? 'torba' : y.balyaKg ? 'balya' : 'dokme') : 'torba' });
+    bkm: yaz(y?.besin?.km ?? null), bhp: yaz(y?.besin?.hp ?? null), bme: yaz(y?.besin?.me ?? null), bca: yaz(y?.besin?.ca ?? null), bp: yaz(y?.besin?.p ?? null), bndf: yaz(y?.besin?.ndf ?? null), paket: y ? (y.torbaKg ? 'torba' : y.balyaKg ? 'balya' : 'dokme') : 'torba' });
   const [hatalar, setHatalar] = useState<Record<string, string>>({});
   const [k, setK] = useState(false);
   const set = (key: keyof typeof f) => (v: string) => setF({ ...f, [key]: v });
@@ -631,12 +635,17 @@ function YemKartFormu({ y, kapat }: { y?: YemT; kapat: () => void }) {
     if (f.bkm.trim() && !(bkm >= 5 && bkm <= 100)) h.bkm = 'Kuru madde 5 ile 100 arasında olmalı (%).';
     if (f.bhp.trim() && !(bhp >= 0 && bhp <= 70)) h.bhp = 'Ham protein 0 ile 70 arasında olmalı (%).';
     if (f.bme.trim() && !(bme >= 0 && bme <= 4000)) h.bme = 'Metabolik enerji 0 ile 4000 kcal/kg arasında olmalı.';
+    const bca = sayi(f.bca, NaN), bp = sayi(f.bp, NaN), bndf = sayi(f.bndf, NaN);
+    if (f.bca.trim() && !(bca >= 0 && bca <= 40)) h.bca = 'Kalsiyum 0 ile 40 arasında olmalı (%).';
+    if (f.bp.trim() && !(bp >= 0 && bp <= 25)) h.bp = 'Fosfor 0 ile 25 arasında olmalı (%).';
+    if (f.bndf.trim() && !(bndf >= 0 && bndf <= 95)) h.bndf = 'NDF 0 ile 95 arasında olmalı (%).';
     setHatalar(h);
     if (Object.keys(h).length) return;
     setK(true);
     const e = await w.yemKartKaydet({ ad: f.ad, grup: f.grup, torbaKg: f.paket === 'torba' ? torba : undefined, balyaKg: f.paket === 'balya' ? balya : undefined,
       fiyatKod: f.fiyatKod || undefined, minStokKg: f.min.trim() ? min : undefined,
-      besin: { km: f.bkm.trim() ? bkm : undefined, hp: f.bhp.trim() ? bhp : undefined, me: f.bme.trim() ? bme : undefined } }, y?.id);
+      besin: { km: f.bkm.trim() ? bkm : undefined, hp: f.bhp.trim() ? bhp : undefined, me: f.bme.trim() ? bme : undefined,
+        ca: f.bca.trim() ? bca : undefined, p: f.bp.trim() ? bp : undefined, ndf: f.bndf.trim() ? bndf : undefined } }, y?.id);
     setK(false);
     if (e) { setHatalar({ genel: e }); return; }
     toast(y ? 'Yem bilgileri güncellendi' : `${f.ad.trim()} eklendi. Şimdi alım veya stok sayımı girebilirsiniz.`);
@@ -671,13 +680,14 @@ function YemKartFormu({ y, kapat }: { y?: YemT; kapat: () => void }) {
 }
 
 /** Yem kartında etiketteki besin değerleri (isteğe bağlı; Sürüm 3.68) */
-function BesinAlanlari({ f, set, hatalar }: { f: { ad: string; grup: string; bkm: string; bhp: string; bme: string }; set: (k: 'bkm' | 'bhp' | 'bme') => (v: string) => void; hatalar: Record<string, string> }) {
+function BesinAlanlari({ f, set, hatalar }: { f: { ad: string; grup: string; bkm: string; bhp: string; bme: string; bca: string; bp: string; bndf: string }; set: (k: 'bkm' | 'bhp' | 'bme' | 'bca' | 'bp' | 'bndf') => (v: string) => void; hatalar: Record<string, string> }) {
   const { veri } = useVeri();
   const k = tabloAnahtari({ ad: f.ad, grup: f.grup });
   const t = k ? BESIN_TABLO[k] : null;
-  const dolu = !!(f.bkm || f.bhp || f.bme);
+  const dolu = !!(f.bkm || f.bhp || f.bme || f.bca || f.bp || f.bndf);
   const [acik, setAcik] = useState(dolu);
-  const d = besinDegeri({ ad: f.ad, grup: f.grup, besin: { km: f.bkm.trim() ? sayi(f.bkm, NaN) || undefined : undefined, hp: f.bhp.trim() ? sayi(f.bhp, NaN) : undefined, me: f.bme.trim() ? sayi(f.bme, NaN) : undefined } });
+  const sy = (v: string) => (v.trim() ? sayi(v, NaN) : undefined);
+  const d = besinDegeri({ ad: f.ad, grup: f.grup, besin: { km: f.bkm.trim() ? sayi(f.bkm, NaN) || undefined : undefined, hp: sy(f.bhp), me: sy(f.bme), ca: sy(f.bca), p: sy(f.bp), ndf: sy(f.bndf) } });
   return (
     <div className="besin-alan">
       <button type="button" className="linkbtn" aria-expanded={acik} onClick={() => setAcik(!acik)}><Flame aria-hidden />Besin değerleri (enerji hesabı için){dolu ? '' : ' • isteğe bağlı'}<ChevronRight aria-hidden className={acik ? 'don' : ''} /></button>
@@ -691,7 +701,12 @@ function BesinAlanlari({ f, set, hatalar }: { f: { ad: string; grup: string; bkm
             <SayiAlani etiket="Ham protein" birim="%" deger={f.bhp} onChange={set('bhp')} hata={hatalar.bhp} yerTutucu={t ? nf((t.hp * t.km) / 100, 1) : ''} />
             <SayiAlani etiket="Metabolik enerji" birim="kcal/kg" deger={f.bme} onChange={set('bme')} hata={hatalar.bme} yerTutucu="ör. 2700" />
           </div>
-          {d && <small className="muted num">Hesapta kullanılacak (kuru maddede): %{nf(d.km, 0)} KM • {nf(d.nel, 2)} MJ NEL/kg • %{nf(d.hp, 1)} HP</small>}
+          <div className="grid3">
+            <SayiAlani etiket="Kalsiyum (Ca)" birim="%" deger={f.bca} onChange={set('bca')} hata={hatalar.bca} yerTutucu={t?.ca != null ? nf((t.ca * t.km) / 100, 2) : ''} />
+            <SayiAlani etiket="Fosfor (P)" birim="%" deger={f.bp} onChange={set('bp')} hata={hatalar.bp} yerTutucu={t?.p != null ? nf((t.p * t.km) / 100, 2) : ''} />
+            <SayiAlani etiket="NDF (kuru maddede)" birim="%" deger={f.bndf} onChange={set('bndf')} hata={hatalar.bndf} yerTutucu={t ? String(t.ndf) : ''} ipucu="Analiz raporundan" />
+          </div>
+          {d && <small className="muted num">Hesapta kullanılacak (kuru maddede): %{nf(d.km, 0)} KM • {nf(d.nel, 2)} MJ NEL/kg • %{nf(d.hp, 1)} HP • %{nf(d.ndf, 0)} NDF{d.ca != null ? ` • Ca %${nf(d.ca, 2)}` : ''}{d.p != null ? ` • P %${nf(d.p, 2)}` : ''}</small>}
         </>)}
     </div>
   );

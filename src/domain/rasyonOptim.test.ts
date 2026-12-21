@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enUcuzRasyon, kmKapasite, simplex, tahminiFiyat } from './rasyonOptim';
+import { enUcuzRasyon, kmKapasite, simplex, simplexDetay, tahminiFiyat } from './rasyonOptim';
 import { rasyonBesin } from './besin';
 import { sutYemMaliyeti } from './yemMaliyet';
 import { addDays, isoD } from '../lib/format';
@@ -39,10 +39,26 @@ describe('en ucuz dengeli rasyon (Sürüm 3.69)', () => {
   it('kuru inek ve düve: aralıklarda; yalnız saman varsa çözüm yok ve eksik ihtiyaç söylenir', () => {
     for (const g of ['Kuru İnek', 'Düve'] as const) {
       const r = enUcuzRasyon(YEM, g); expect(r.durum).toBe('tamam');
-      const b = rasyonBesin(r.kalem, YEM, g); expect(b.durum).toMatchObject({ km: 'uygun', nel: 'uygun', hp: 'uygun', kaba: 'uygun' });
+      const b = rasyonBesin(r.kalem, YEM, g); expect(b.durum).toMatchObject({ km: 'uygun', nel: 'uygun', hp: 'uygun', kaba: 'uygun', ndf: 'uygun' });
     }
     const r = enUcuzRasyon([YEM[3]], 'Sağmal İnek', 25);
     expect(r.durum).toBe('yok');
+  });
+  it('Sürüm 4.57: önerilen rasyonda lif (NDF) her grupta aralıkta; ucuz kesif yem lifi düşürmez', () => {
+    for (const g of ['Sağmal İnek', 'Kuru İnek', 'Düve', 'Tosun', 'Dana'] as const) {
+      const r = enUcuzRasyon(YEM, g, 28); if (r.durum !== 'tamam') continue;
+      expect(rasyonBesin(r.kalem, YEM, g, g === 'Sağmal İnek' ? 28 : undefined).durum?.ndf).toBe('uygun');
+    }
+    // arpa çok ucuz olsa da tosunda lif alt sınırı korunur
+    const ucuz = YEM.map((x) => (x.id === 'a' ? { ...x, ortKgFiyat: 1 } : x));
+    const t = enUcuzRasyon(ucuz, 'Tosun'); expect(t.durum).toBe('tamam');
+    expect(rasyonBesin(t.kalem, ucuz, 'Tosun').ndfYuzde).toBeGreaterThanOrEqual(20);
+  });
+  it('Sürüm 4.57: adım sınırı aşılınca "sinir", çözümsüzde "yok"', () => {
+    const K = [{ a: [1, 1], tur: '>=' as const, b: 4 }, { a: [1, 0], tur: '<=' as const, b: 3 }];
+    expect(simplexDetay([2, 3], K, 0)).toEqual({ neden: 'sinir' });
+    expect(simplexDetay([1], [{ a: [1], tur: '>=', b: 5 }, { a: [1], tur: '<=', b: 2 }])).toEqual({ neden: 'yok' });
+    expect('x' in simplexDetay([2, 3], K)).toBe(true);
   });
   it('fiyatlı yem yoksa yem-yok', () => {
     expect(enUcuzRasyon([YEM[6]], 'Düve').durum).toBe('yem-yok');

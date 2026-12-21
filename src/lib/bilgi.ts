@@ -405,7 +405,7 @@ export const BILGI: BilgiMakale[] = [
   {
     id: 'enerji-kuru-madde', kat: 'yem', baslik: 'Kuru madde, enerji ve protein nedir?',
     ozet: 'İnek yemin suyundan değil kuru maddesinden beslenir. Rasyonu kg ile değil kuru madde, enerji ve proteinle değerlendirmek gerekir.',
-    etiket: ['kuru madde', 'KM', 'enerji', 'NEL', 'MJ', 'megajul', 'metabolik enerji', 'ME', 'kcal', 'ham protein', 'HP', 'besin değeri', 'etiket'],
+    etiket: ['kuru madde', 'KM', 'enerji', 'NEL', 'MJ', 'megajul', 'metabolik enerji', 'ME', 'kcal', 'ham protein', 'HP', 'besin değeri', 'etiket', 'NDF', 'lif', 'kalsiyum', 'fosfor', 'mermer tozu', 'dikalsiyum fosfat', 'DCP', 'mineral'],
     sayfa: { to: '/yem', ad: 'Yem ve rasyon' },
     bolumler: [
       { baslik: 'Kuru madde (KM)', maddeler: [
@@ -422,6 +422,17 @@ export const BILGI: BilgiMakale[] = [
       { baslik: 'Ham protein (HP)', maddeler: [
         'Kas, süt ve buzağı gelişimi için gereklidir. Etiketteki "%19 HP", yemin (yem hâlinde) %19\'unun ham protein olduğunu gösterir.',
         'Sağmal inek rasyonunda kuru maddenin %15–17,5\'i ham protein olmalıdır. Fazlası boşa gider, pahalıdır ve gebe kalmayı zorlaştırabilir.',
+      ] },
+      { baslik: 'Lif (NDF)', maddeler: [
+        'NDF yemin lifidir; işkembenin çalışması, geviş getirme ve süt yağı için gereklidir. Samanda yaklaşık %78, mısır silajı ve yoncada %45, arpada %20 civarındadır (kuru maddede).',
+        'Sağmal inek rasyonunda kuru maddenin yaklaşık %28–42\'si NDF olmalıdır. Az olursa işkembe asitlenir, süt yağı düşer; çok olursa inek doyar ama yeterince yiyemez.',
+        'Uygulama rasyon önerisinde lifi bu aralıkta tutar; yem kartına analizdeki NDF\'yi girebilirsiniz.',
+      ] },
+      { baslik: 'Kalsiyum ve fosfor', maddeler: [
+        'Kemik, süt ve doğurganlık için gereklidir. Sağmal inek rasyonunda kuru maddenin %0,6–1\'i kalsiyum, %0,32–0,45\'i fosfor olmalı; kalsiyum fosforun yaklaşık 1,5–2 katı olması iyidir (1,2–4 kat arası sorun sayılmaz).',
+        'Yonca kalsiyumca zengin, arpa, kepek ve küspeler fosforca zengindir. Eksik kalırsa uygulama baş başına günde kaç gram mermer tozu (kireç taşı, ~%38 kalsiyum) ve dikalsiyum fosfat (DCP, ~%18 fosfor) ekleneceğini söyler.',
+        'Kuru dönemde fazla kalsiyum doğumdan sonra süt hummasına yol açabilir; kuru inekte yoncayı ve kalsiyumlu minerali sınırlayın.',
+        'Mineral karışım kullanıyorsanız etiketteki kalsiyum ve fosforu yem kartına girin; girilmezse hesaba katılmaz.',
       ] },
       { baslik: 'Uygulamada', maddeler: [
         'Yem ve rasyon sayfasında her grubun rasyonunun altında kuru madde, enerji ve protein görünür; yeşil önerilen aralıkta, turuncu dışında demektir.',
