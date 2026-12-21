@@ -198,3 +198,28 @@ describe('Sürüm 4.33: ortak ayar değişince etki', () => {
     expect(s).toMatchObject({ yeniToplam: null, fark: -7200 });
   });
 });
+
+import { limitKontrol, limitNotu, uyeLimiti } from './koopPara';
+describe('kredi limiti (Sürüm 4.56)', () => {
+  const L = { genel: 20000, uyeler: { u2: 5000 } };
+  it('üyeye özel limit genelin yerine geçer; limit yoksa null', () => {
+    expect(uyeLimiti(L, 'u1')).toEqual({ limit: 20000, ozel: false });
+    expect(uyeLimiti(L, 'u2')).toEqual({ limit: 5000, ozel: true });
+    expect(uyeLimiti({ genel: null, uyeler: {} }, 'u1')).toEqual({ limit: null, ozel: false });
+    expect(uyeLimiti({ genel: null, uyeler: { u2: 100 } }, 'u2').limit).toBe(100);
+    expect(limitKontrol({ genel: null, uyeler: {} }, 'u1', -50000, 1000)).toBeNull();
+  });
+  it('satıştan sonraki borç limiti aşarsa asar; alacaklı üyede alacak önce düşer', () => {
+    const d = limitKontrol(L, 'u1', -18000, 3000)!;
+    expect(d).toMatchObject({ borc: 18000, sonraBorc: 21000, asim: 1000, asar: true, zatenAsik: false });
+    expect(limitKontrol(L, 'u1', -18000, 2000)!.asar).toBe(false); // tam limitte: aşmıyor
+    expect(limitKontrol(L, 'u1', 4000, 22000)!).toMatchObject({ borc: 0, sonraBorc: 18000, asar: false });
+    expect(limitKontrol(L, 'u2', -6000, 0)!).toMatchObject({ zatenAsik: true, asar: true, asim: 1000 });
+  });
+  it('limit notu satış notunun başına eklenir, 200 karakteri geçmez', () => {
+    const d = limitKontrol(L, 'u1', -18000, 3000.5)!;
+    expect(limitNotu(d)).toBe('Kredi limiti aşıldı – yönetici onayıyla (limit ₺20.000, satıştan sonra borç ₺21.000,50)');
+    expect(limitNotu(d, ' araçla ')).toMatch(/\)\. araçla$/);
+    expect(limitNotu(d, 'x'.repeat(300)).length).toBe(200);
+  });
+});

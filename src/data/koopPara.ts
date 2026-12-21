@@ -5,11 +5,12 @@
  */
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
-import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, GonderiGirdi, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
+import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, GonderiGirdi, KrediLimit, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
 import { koopHata } from './koopHata';
 import { hepsiniAl } from './sayfala';
 
 export const PARA_EK = "Depo ve finans için Supabase SQL Editor'de 20270106000001_kooperatif_para.sql (38. dosya) çalıştırılmalı.";
+export const LIMIT_EK = "Kredi limiti için Supabase SQL Editor'de 20270204000001_koop_kredi_limiti.sql (67. dosya) çalıştırılmalı.";
 export const TESLIM_EK = "Yem teslimi için Supabase SQL Editor'de 20270111000001_kooperatif_yem_teslim.sql (43. dosya) çalıştırılmalı.";
 
 export interface HareketGirdi { yemId: string; tur: DepoGirisTur; miktar: number; tarih: string; birimMaliyet?: number; aciklama?: string }
@@ -41,6 +42,10 @@ export interface ParaKaynak {
   baslangic(tarih: string): Promise<void>;
   /** Tank doluluğunu paylaşan üyeler (toplayıcıda yalnız atanan üyeler); null: SQL eki yok */
   tanklar(): Promise<UyeTank[] | null>;
+  /** Sürüm 4.56: kredi limitleri (yalnız yönetici); null: SQL eki (67. dosya) yok */
+  limitler(): Promise<KrediLimit | null>;
+  /** uyeId null: genel limit; limit null: kaldır (üyede genel limite döner) */
+  limitAyarla(uyeId: string | null, limit: number | null): Promise<void>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -50,6 +55,7 @@ const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function paraHata(e: any): string {
   const m = String(e?.message ?? '');
+  if (ekYok(e) && /koop_kredi|kooperatif_kredi/.test(m)) return LIMIT_EK;
   if (ekYok(e) && /koop_yem_(gonder|teslim|gorev)|ciftci_yem_teslim|teslim_calisan/.test(m)) return TESLIM_EK;
   if (ekYok(e) && /koop_(depo|yem_sat|cari|finans|uye_tank)|kooperatif_(cari|yem_satis|depo|ayarlari)/.test(m)) return PARA_EK;
   if (e?.code === '23505' && /acilis/.test(m)) return 'Bu üyenin devreden bakiyesi zaten var. Değiştirmek için önce eskisini iptal edin.';
@@ -155,8 +161,19 @@ export function supabaseParaKaynak(koopId: string): ParaKaynak {
       if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
       return ((r.data ?? []) as unknown[]).map(tankCevir);
     },
+    async limitler() {
+      if (!supabase) return null;
+      const r = await supabase.rpc('koop_kredi_limitleri', { p_koop: koopId });
+      if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
+      return limitCevir(r.data);
+    },
+    limitAyarla: async (uyeId, limit) => { await rpc('koop_kredi_limit_ayarla', { p_koop: koopId, p_uye: uyeId, p_limit: limit }); },
   };
 }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const limitCevir = (j: any): KrediLimit => ({ genel: j?.genel != null ? Number(j.genel) : null,
+  uyeler: Object.fromEntries(Object.entries((j?.uyeler ?? {}) as Record<string, unknown>).map(([k, v]) => [k, Number(v)]).filter(([, v]) => (v as number) > 0)) });
 
 /** Çiftçi tarafı: tank doluluğunu kooperatifle paylaş (yalnız çiftlik sahibi); dönüş: hata metni veya null */
 export async function ciftciTankPaylasRpc(uyeId: string, acik: boolean): Promise<string | null> {

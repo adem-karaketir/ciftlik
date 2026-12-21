@@ -16,7 +16,8 @@ import { MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form
 import { BottomSheet } from '../components/BottomSheet';
 import { xlsxIndir } from '../lib/xlsx';
 import { calisanAdi, type KoopCalisan, type KoopUye, type KoopYem } from '../domain/kooperatif';
-import { cariOzetleri, DEPO_RAHAT_GUN, type FinansVeri } from '../domain/koopPara';
+import { cariOzetleri, DEPO_RAHAT_GUN, limitKontrol, limitNotu, type FinansVeri, type KrediLimit } from '../domain/koopPara';
+import { onayla } from '../components/Onay';
 import { DEPO_DURUM_AD, DEPO_TUR_AD, depoDurum, depoSeyri, kacGunYeter, satisGecerli, satisTutar, type DepoDurum, type DepoGirisTur, type DepoHareket, type DepoKalem, type Odeme, type Teslim, type YemSatis } from '../domain/koopPara';
 import { PARA_EK, paraHata } from '../data/koopPara';
 import { useKoop } from './koopBaglam';
@@ -262,6 +263,9 @@ function SatisFormu({ yemId, yemler, uyeler, kalemler, bitti }: { yemId?: string
   // Sürüm 4.48 (dış test raporu 6, H14): cariye satışta üyenin bakiyesi gösterilir; borçlu üyeye satış uyarıyla yapılır (engellenmez)
   const [finans, setFinans] = useState<FinansVeri | null>(null);
   useEffect(() => { if (!yonetici) return; let iptal = false; para.finans().then((x) => { if (!iptal) setFinans(x); }, () => undefined); return () => { iptal = true; }; }, [para, yonetici]);
+  // Sürüm 4.56: kredi limiti – cariye satış limiti aşarsa kırmızı uyarı; "Yine de kaydet" onayıyla kaydedilir, nota işlenir
+  const [limitler, setLimitler] = useState<KrediLimit | null>(null);
+  useEffect(() => { if (!yonetici) return; let iptal = false; para.limitler().then((x) => { if (!iptal) setLimitler(x); }, () => undefined); return () => { iptal = true; }; }, [para, yonetici]);
   const bakiyeler = useMemo(() => (finans ? new Map(cariOzetleri(uyeler, finans, sutFiyat, today()).map((x) => [x.uye.id, x.bakiye])) : null), [finans, uyeler, sutFiyat]);
   const [uyeId, setUyeId] = useState('');
   const [yId, setYId] = useState(yemId && yemler.some((y) => y.id === yemId) ? yemId : yemler[0]?.id ?? '');
@@ -278,15 +282,17 @@ function SatisFormu({ yemId, yemler, uyeler, kalemler, bitti }: { yemId?: string
   if (!uyeler.length) return <Note ton="warn" icon={CircleAlert}>Aktif üye yok. Önce Üyeler bölümünden üye ekleyin.</Note>;
   const m = sayi(miktar, NaN), f = sayi(fiyat, NaN), stok = y ? kalemler.get(y.id)?.stok ?? 0 : 0;
   const tutar = m > 0 && f > 0 ? satisTutar(m, f) : null;
+  const lim = uyeId && odeme === 'cari' && bakiyeler?.has(uyeId) ? limitKontrol(limitler, uyeId, bakiyeler.get(uyeId)!, tutar ?? 0) : null;
   const gonder = async () => {
     const h: Record<string, string> = {};
     if (!uyeId) h.uye = 'Üyeyi seçin.';
     if (!(m > 0)) h.miktar = 'Miktarı yazın.';
     if (!(f > 0)) h.fiyat = 'Birim fiyatı yazın.';
     setHata(h); if (Object.keys(h).length || !y) return;
+    if (lim?.asar && !(await onayla(`Bu satışla üyenin borcu ${tl(lim.sonraBorc)} olur; kredi limiti ${tl(lim.limit)} (${tl(lim.asim)} fazla). Yönetici olarak yine de kaydetmek istiyor musunuz? Kayda "limit aşıldı" notu düşülür.`, 'Yine de kaydet'))) return;
     setBekle(true);
     try {
-      await para.sat({ uyeId, yemId: y.id, miktar: m, birimFiyat: f, tarih: isoD(tarih), odeme, teslim, aciklama: aciklama.trim() || undefined });
+      await para.sat({ uyeId, yemId: y.id, miktar: m, birimFiyat: f, tarih: isoD(tarih), odeme, teslim, aciklama: lim?.asar ? limitNotu(lim, aciklama) : aciklama.trim() || undefined });
       const u = uyeler.find((x) => x.id === uyeId);
       bitti(`${u?.ad ?? 'Üye'}: ${mk(m, y.birim)} ${y.ad} satıldı (${tl(tutar ?? 0)}${odeme === 'cari' ? ', cariye yazıldı' : ', peşin'})`);
     } catch (e) { setHata({ genel: paraHata(e) }); }
@@ -313,6 +319,9 @@ function SatisFormu({ yemId, yemler, uyeler, kalemler, bitti }: { yemId?: string
       <div className="field"><span className="lbl">Teslim</span><Segmented label="Teslim şekli" value={teslim} onChange={setTeslim} options={[{ v: 'depo', l: 'Depodan aldı' }, { v: 'arac', l: 'Araçla götürüldü' }]} /></div>
       <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} min={addDays(today(), -366)} />
       <MetinAlani etiket="Not (isteğe bağlı)" deger={aciklama} onChange={setAciklama} />
+      {lim && (lim.asar
+        ? <Note ton="danger" icon={CircleAlert}><b>Kredi limiti aşılıyor.</b> Limit {tl(lim.limit)}{lim.ozel ? ' (üyeye özel)' : ''}, satıştan sonra borç {tl(lim.sonraBorc)} ({tl(lim.asim)} fazla). Kaydetmek için yönetici onayı istenir.</Note>
+        : <small className="muted">Kredi limiti {tl(lim.limit)}{lim.ozel ? ' (üyeye özel)' : ''}: satıştan sonra {tl(lim.limit - lim.sonraBorc)} kullanılabilir.</small>)}
       <div className="koop-tutar"><span>Tutar</span><b className="num">{tutar == null ? '–' : tl(tutar)}</b></div>
       {hata.genel && <Note ton="danger" icon={CircleAlert}>{hata.genel}</Note>}
       <button className="btn primary block" disabled={bekle} onClick={gonder}>{teslim === 'arac' ? <Truck aria-hidden /> : <ShoppingCart aria-hidden />}{bekle ? 'Kaydediliyor…' : 'Satışı kaydet'}</button>

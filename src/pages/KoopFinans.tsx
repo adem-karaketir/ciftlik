@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { aramaEslesir } from '../domain/hayvan';
 import { Navigate, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
-import { Ban, CalendarClock, Check, CircleAlert, Download, HandCoins, Landmark, Plus, Printer, Search, Wallet } from 'lucide-react';
+import { Ban, CalendarClock, Check, CircleAlert, Download, Gauge, HandCoins, Landmark, Plus, Printer, Search, Wallet } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, isoD, neZaman, nf, tl, today } from '../lib/format';
 import { Badge, EmptyState, Note, Segmented } from '../components/ui';
@@ -14,8 +14,8 @@ import { MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form
 import { BottomSheet } from '../components/BottomSheet';
 import { xlsxIndir } from '../lib/xlsx';
 import { ayAnahtar } from '../domain/kooperatif';
-import { bakiyeSoz, baslangicEtkisi, CARI_TUR_AD, cariEkstre, cariOzetleri, odemeListesi, type CariGirisTur, type CariSatir, type FinansVeri, type UyeCari } from '../domain/koopPara';
-import { PARA_EK, paraHata } from '../data/koopPara';
+import { bakiyeSoz, baslangicEtkisi, CARI_TUR_AD, cariEkstre, cariOzetleri, limitKontrol, odemeListesi, type CariGirisTur, type CariSatir, type FinansVeri, type KrediLimit, type UyeCari } from '../domain/koopPara';
+import { LIMIT_EK, PARA_EK, paraHata } from '../data/koopPara';
 import { useKoop } from './koopBaglam';
 
 const gun = (t: string) => fmtD(new Date(t + 'T00:00:00'));
@@ -67,8 +67,14 @@ export function KoopFinans() { return <Kapi baslik="Cari hesaplar">{(f) => <Cari
 export function KoopOdemeListesi() { return <Kapi baslik="Ödeme listesi">{(f) => <OdemeListesi f={f} />}</Kapi>; }
 
 function CariHesaplar({ f }: { f: FinansVeri }) {
-  const { uyeler, fiyat, koop } = useKoop();
+  const { uyeler, fiyat, koop, para } = useKoop();
   const [sp, setSp] = useSearchParams();
+  // Sürüm 4.56: kredi limitleri (undefined: yükleniyor, null: SQL eki yok)
+  const [limitler, setLimitler] = useState<KrediLimit | null | undefined>(undefined);
+  const [limSurum, setLimSurum] = useState(0);
+  const [limitForm, setLimitForm] = useState<{ uyeId: string | null } | null>(null);
+  useEffect(() => { let iptal = false; para.limitler().then((x) => { if (!iptal) setLimitler(x); }, () => { if (!iptal) setLimitler(null); }); return () => { iptal = true; }; }, [para, limSurum]);
+  const asik = (x: UyeCari) => !!limitler && !!limitKontrol(limitler, x.uye.id, x.bakiye)?.zatenAsik;
   const [ara, setAra] = useState('');
   const [suz, setSuz] = useState<'hepsi' | 'borclu' | 'alacakli'>('hepsi');
   const [form, setForm] = useState<{ tur?: CariGirisTur; uyeId?: string; oneri?: number } | null>(null);
@@ -97,6 +103,8 @@ function CariHesaplar({ f }: { f: FinansVeri }) {
         <div className="stat"><span className="lbl"><HandCoins aria-hidden />Üyelerin borcu</span><span className="val num">{tl(-top(borc), 0)}</span><span className="muted">{borc.length} üye borçlu</span></div>
       </div>
       <Note icon={CalendarClock}>Cari <b>{gun(f.baslangic)}</b> tarihinde başlıyor. Süt bedeli her ayın fiyatıyla (Aylık hesap) kendiliğinden hesaplanır; yem satışı Depo'dan, ödeme, tahsilat, avans ve kesinti buradan girilir. <button className="linkbtn koop-yazdirma" onClick={() => setBasAc(true)}>Başlangıcı değiştir</button></Note>
+      {limitler === null ? <Note icon={Gauge}>{LIMIT_EK}</Note> : limitler && (() => { const ozelN = Object.keys(limitler.uyeler).length, asikN = ozet.filter(asik).length; return (
+        <Note icon={Gauge} ton={asikN ? 'warn' : undefined}>Kredi limiti (cariye yem satışında): <b>{limitler.genel != null ? tl(limitler.genel, 0) : 'genel limit yok'}</b>{ozelN ? `, ${ozelN} üyeye özel limit` : ''}.{asikN ? <> <b>{asikN} üye limitin üstünde.</b></> : ''} <button className="linkbtn koop-yazdirma" onClick={() => setLimitForm({ uyeId: null })}>Genel limiti değiştir</button></Note>); })()}
       {fiyatsiz.length > 0 && <Note ton="warn" icon={CircleAlert}><b>{fiyatsiz.map(ayAdi).join(', ')}</b> süt fiyatı girilmemiş; o ayların sütü bakiyelere eklenmedi. <NavLink to={`/kooperatif/hesap?ay=${fiyatsiz[0]}`}>Aylık hesap'tan fiyatı girin.</NavLink></Note>}
       <div className="koop-sut-ust koop-yazdirma">
         <div className="field"><label htmlFor="c_ara">Üye ara</label><div className="koop-ara"><Search aria-hidden /><input id="c_ara" className="inp" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div></div>
@@ -113,16 +121,19 @@ function CariHesaplar({ f }: { f: FinansVeri }) {
               <td className="num gizle-dar">{tl(x.sut, 0)}</td>
               <td className="num gizle-dar">{x.tur.yem ? tl(x.tur.yem, 0) : '–'}</td>
               <td className="num gizle-dar">{diger(x) ? isaretli(diger(x)) : '–'}</td>
-              <td className={'num bakiye ' + bakiyeSinif(x.bakiye)}><b>{tl(x.bakiye)}</b><small>{bakiyeSoz(x.bakiye)}</small></td>
+              <td className={'num bakiye ' + bakiyeSinif(x.bakiye)}><b>{tl(x.bakiye)}</b><small>{bakiyeSoz(x.bakiye)}</small>{asik(x) && <Badge ton="danger">Limit aşıldı</Badge>}</td>
             </tr>))}</tbody>
         </table>
       </div>}
       <p className="muted koop-ipucu">Bakiye artıysa kooperatif üyeye borçlu (üye alacaklı), eksiyse üye kooperatife borçlu. Üyeye dokunun: hesap ekstresi, ödeme, tahsilat, avans ve kesinti.</p>
       <BottomSheet open={!!uyeSec} title={uyeSec ? `${uyeSec.uye.ad} – hesap` : ''} onClose={() => setSp({})}>
-        {uyeSec && <UyeEkstre x={uyeSec} f={f} islem={(tur, oneri) => setForm({ tur, uyeId: uyeSec.uye.id, oneri })} />}
+        {uyeSec && <UyeEkstre x={uyeSec} f={f} limitler={limitler} limitDegistir={() => setLimitForm({ uyeId: uyeSec.uye.id })} islem={(tur, oneri) => setForm({ tur, uyeId: uyeSec.uye.id, oneri })} />}
       </BottomSheet>
       <BottomSheet open={!!form} title={form?.tur ? CARI_FORM_BASLIK[form.tur] : 'Cari kayıt ekle'} onClose={() => setForm(null)}>
         {form && <CariFormu key={(form.tur ?? '') + (form.uyeId ?? '')} tur={form.tur} uyeId={form.uyeId} oneri={form.oneri} ozet={ozet} f={f} kapat={() => setForm(null)} />}
+      </BottomSheet>
+      <BottomSheet open={!!limitForm} title={limitForm?.uyeId ? `${uyeler.find((u) => u.id === limitForm.uyeId)?.ad ?? 'Üye'} – kredi limiti` : 'Genel kredi limiti'} onClose={() => setLimitForm(null)}>
+        {limitForm && limitler && <LimitFormu key={limitForm.uyeId ?? ''} uyeId={limitForm.uyeId} limitler={limitler} kapat={() => { setLimitForm(null); setLimSurum((n) => n + 1); }} />}
       </BottomSheet>
       <BottomSheet open={basAc} title="Cari başlangıç tarihi" onClose={() => setBasAc(false)}>
         {basAc && <BaslangicFormu f={f} kapat={() => setBasAc(false)} />}
@@ -141,7 +152,7 @@ const CARI_FORM_ACIKLAMA: Record<CariGirisTur, string> = {
   duzeltme: 'Hatalı bir tutarı düzeltmek için. Nedenini mutlaka yazın.',
 };
 
-function UyeEkstre({ x, f, islem }: { x: UyeCari; f: FinansVeri; islem: (tur: CariGirisTur, oneri?: number) => void }) {
+function UyeEkstre({ x, f, islem, limitler, limitDegistir }: { x: UyeCari; f: FinansVeri; islem: (tur: CariGirisTur, oneri?: number) => void; limitler?: KrediLimit | null; limitDegistir: () => void }) {
   const { para, paraSurum, paraYenile, fiyat } = useKoop();
   const { toast } = useApp();
   const [S, setS] = useState<CariSatir[] | null>(null);
@@ -182,6 +193,9 @@ function UyeEkstre({ x, f, islem }: { x: UyeCari; f: FinansVeri; islem: (tur: Ca
         {!acilisVar && <button className="btn sm" onClick={() => islem('acilis')}>Devreden bakiye</button>}
         <button className="btn sm ghost" onClick={() => islem('duzeltme')}>Düzeltme</button>
       </div>
+      {limitler && (() => { const lk = limitKontrol(limitler, x.uye.id, x.bakiye); return (
+        <div className="koop-limit muted"><Gauge aria-hidden /><span>{lk ? <>Kredi limiti <b>{tl(lk.limit)}</b> ({lk.ozel ? 'üyeye özel' : 'genel'}) • {lk.zatenAsik ? <b className="eksi">{tl(-lk.asim)} aşıldı</b> : <>kullanılabilir <b>{tl(lk.limit - lk.borc)}</b></>}</> : 'Kredi limiti yok'}</span>
+          <button className="linkbtn" onClick={limitDegistir}>Limiti değiştir</button></div>); })()}
       {x.fiyatsizAylar.length > 0 && <Note ton="warn" icon={CircleAlert}>{x.fiyatsizAylar.map(ayAdi).join(', ')} süt fiyatı girilmediği için o ayların sütü bakiyeye eklenmedi.</Note>}
       <h3 className="koop-alt-baslik">Hesap ekstresi <button className="btn sm ghost" onClick={excel} disabled={!E.length}><Download aria-hidden />İndir</button></h3>
       {S == null ? <p className="muted">Yükleniyor…</p> : !E.length ? <p className="muted" style={{ margin: 0 }}>Bu üyenin henüz hesap hareketi yok.</p> :
@@ -198,6 +212,42 @@ function UyeEkstre({ x, f, islem }: { x: UyeCari; f: FinansVeri; islem: (tur: Ca
                   <button className="btn sm danger" disabled={bekle} onClick={() => void iptalEt(e.satir!)}>İptal et</button><button className="btn sm ghost" onClick={() => setIptalSec(null)}>Vazgeç</button></div>
               : <button className="linkbtn" onClick={() => { setIptalSec(e.satir!.id); setGerekce(''); }}>Kaydı iptal et</button>)}
           </li>))}</ul>}
+    </div>
+  );
+}
+
+/** Sürüm 4.56: genel (uyeId null) veya üyeye özel kredi limiti */
+function LimitFormu({ uyeId, limitler, kapat }: { uyeId: string | null; limitler: KrediLimit; kapat: () => void }) {
+  const { para } = useKoop();
+  const { toast } = useApp();
+  const ozelVar = uyeId ? limitler.uyeler[uyeId] != null : false;
+  const [tur, setTur] = useState<'genel' | 'ozel'>(ozelVar ? 'ozel' : 'genel');
+  const ilk = uyeId ? (ozelVar ? limitler.uyeler[uyeId] : null) : limitler.genel;
+  const [tutar, setTutar] = useState(ilk != null ? yaz(ilk, 2) : '');
+  const [hata, setHata] = useState('');
+  const [bekle, setBekle] = useState(false);
+  const genelSoz = limitler.genel != null ? tl(limitler.genel, 0) : 'limit yok';
+  const kaydet = async () => {
+    const t = tutar.trim() ? sayi(tutar, NaN) : null;
+    const ozelSec = !uyeId || tur === 'ozel';
+    if (ozelSec && uyeId && t == null) return setHata('Üyeye özel limiti yazın ya da "Genel limit" seçin.');
+    if (ozelSec && t != null && !(t > 0)) return setHata('Limit sıfırdan büyük olmalı (boş bırakılırsa limit yok).');
+    setBekle(true);
+    try {
+      await para.limitAyarla(uyeId, ozelSec ? t : null);
+      toast(!uyeId ? (t == null ? 'Genel kredi limiti kaldırıldı' : `Genel kredi limiti ${tl(t, 0)}`) : ozelSec ? `Üyeye özel limit ${tl(t ?? 0, 0)}` : 'Üye genel limite döndü');
+      kapat();
+    } catch (e) { setHata(paraHata(e)); }
+    setBekle(false);
+  };
+  return (
+    <div className="form">
+      <p className="muted" style={{ margin: 0 }}>Limit, üyenin kooperatife olan borcu içindir. Cariye yem satışı bu borcu limitin üstüne çıkarırsa kırmızı uyarı çıkar; satış yalnız yönetici "Yine de kaydet" derse kaydedilir ve kayda not düşülür.</p>
+      {uyeId && <div className="field"><span className="lbl">Limit</span><Segmented label="Limit türü" value={tur} onChange={(v) => { setTur(v); setHata(''); }} options={[{ v: 'genel', l: `Genel limit (${genelSoz})` }, { v: 'ozel', l: 'Üyeye özel' }]} /></div>}
+      {(!uyeId || tur === 'ozel') && <SayiAlani etiket={uyeId ? 'Üyeye özel kredi limiti' : 'Genel kredi limiti (bütün üyeler)'} birim="₺" deger={tutar} onChange={(v) => { setTutar(v); setHata(''); }} hata={hata || undefined}
+        ipucu={uyeId ? 'Bu üye için genel limitin yerine geçer.' : 'Boş bırakırsanız genel limit olmaz.'} />}
+      {hata && uyeId && tur === 'genel' && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
+      <button className="btn primary block" disabled={bekle} onClick={kaydet}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Kaydet'}</button>
     </div>
   );
 }

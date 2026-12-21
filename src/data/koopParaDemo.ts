@@ -5,14 +5,14 @@
  */
 import { addDays, ayAd, isoD, today, r2 } from '../lib/format';
 import { ayAnahtar, DEMO_KOOP, demoKoopVeri, demoYemler, type KoopSut, type KoopYem } from '../domain/kooperatif';
-import { cariIsaret, depoOzetHesapla, depoStok, satisTutar, type CariGirisTur, type CariSatir, type CiftciYemTeslim, type DepoHareket, type FinansVeri, type UyeTank, type YemGorev, type YemSatis } from '../domain/koopPara';
+import { cariIsaret, depoOzetHesapla, depoStok, satisTutar, type CariGirisTur, type CariSatir, type CiftciYemTeslim, type DepoHareket, type FinansVeri, type KrediLimit, type UyeTank, type YemGorev, type YemSatis } from '../domain/koopPara';
 import { demoCalisanAdi, demoYemListesi, KOOP_DEMO_OLAY } from './koopDemo';
 import type { HareketGirdi, ParaKaynak } from './koopPara';
 import { fotoKucult } from '../lib/foto';
 import { demoDevirler } from './koopAcilis';
 
 /** s: örnek verinin sürümü (4.00'da yem gönderileri, 4.01'de teslim fotoğrafları eklendi; eski kayıt baştan kurulur) */
-interface ParaDurum { s?: number; ay: string; hareket: DepoHareket[]; satis: YemSatis[]; cari: CariSatir[]; kritik: Record<string, number>; baslangic: string; ayarli: boolean }
+interface ParaDurum { s?: number; ay: string; hareket: DepoHareket[]; satis: YemSatis[]; cari: CariSatir[]; kritik: Record<string, number>; baslangic: string; ayarli: boolean; limit?: KrediLimit }
 const ANAHTAR = 'agrovia_demo_koop_para';
 const SURUM = 3;
 let bellek: ParaDurum | null = null;
@@ -286,8 +286,21 @@ export function demoParaKaynak(sutAl: () => KoopSut[]): ParaKaynak {
       if (tankPaylas) L.unshift({ uyeId: 'u1', litre: Math.round(tankAnlik?.litre ?? 870), kapasite: tankAnlik?.kapasite || 1500, sonKayit: tankAnlik?.zaman ?? once(0.5), sonGun: bugun });
       return L;
     },
+    async limitler() { return limitAl(); },
+    async limitAyarla(uyeId, limit) {
+      const d = durum(), l = limitAl();
+      if (uyeId && !demoKoopVeri().uyeler.some((u) => u.id === uyeId)) throw hata('Üye bu kooperatifte değil.', 'P0002');
+      const v = limit == null ? null : r2(limit);
+      if (v != null && (!Number.isFinite(v) || v <= 0 || v >= 1e8)) throw hata('Kredi limiti sıfırdan büyük olmalı (boş bırakılırsa limit yok).');
+      if (uyeId) { const u = { ...l.uyeler }; if (v == null) delete u[uyeId]; else u[uyeId] = v; d.limit = { genel: l.genel, uyeler: u }; }
+      else d.limit = { genel: v, uyeler: l.uyeler };
+      kaydet();
+    },
   };
 }
+
+/** Deneme kredi limiti (Sürüm 4.56): eski kayıtta yoksa genel ₺15.000 ile başlar */
+const limitAl = (): KrediLimit => { const l = durum().limit; return l ? { genel: l.genel, uyeler: { ...l.uyeler } } : { genel: 15000, uyeler: {} }; }
 
 /** Deneme: yemin depo veya satış kaydı var mı (varsa silinmez; veritabanındaki yabancı anahtar kuralı gibi) */
 export const demoYemKullaniliyor = (yemId: string) => durum().hareket.some((h) => h.yemId === yemId) || durum().satis.some((x) => x.yemId === yemId);

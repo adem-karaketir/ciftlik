@@ -7,7 +7,7 @@
  * − üye kooperatife borçlu ya da alacağı azalır (yem, ödeme, avans, kesinti). Süt bedeli kayıt olarak tutulmaz;
  * her ayın kilosu o ayın fiyatıyla çarpılarak hesaplanır (Aylık hesap ile aynı yuvarlama).
  */
-import { ayAd, r2 } from '../lib/format';
+import { ayAd, r2, tl } from '../lib/format';
 import type { DevirSut, KoopSut, KoopUye, KoopYem } from './kooperatif';
 
 
@@ -293,3 +293,32 @@ export const cubukYuzde = (y: number) => Math.min(100, Math.max(0, y));
 export const tankEski = (t: Pick<UyeTank, 'sonKayit'>, simdi = Date.now()) => !t.sonKayit || simdi - anMs(t.sonKayit) > 36 * 3600_000;
 export type TankSeviye = 'dolu' | 'yuksek' | 'orta' | 'az';
 export const tankSeviye = (yuzde: number): TankSeviye => (yuzde >= 90 ? 'dolu' : yuzde >= 70 ? 'yuksek' : yuzde >= 30 ? 'orta' : 'az');
+
+/**
+ * Sürüm 4.56 (67. dosya): üye başına kredi (borç) limiti. genel: kooperatifin herkese limiti (null: yok);
+ * uyeler: üyeye özel limitler (genelin yerine geçer). Limit üyenin borcu içindir (bakiye eksiye düştüğünde).
+ */
+export interface KrediLimit { genel: number | null; uyeler: Record<string, number> }
+export const LIMIT_YOK: KrediLimit = { genel: null, uyeler: {} };
+/** Üyenin geçerli limiti ve kaynağı */
+export function uyeLimiti(l: KrediLimit | null | undefined, uyeId: string): { limit: number | null; ozel: boolean } {
+  const o = l?.uyeler[uyeId];
+  if (o != null && o > 0) return { limit: o, ozel: true };
+  return { limit: l?.genel != null && l.genel > 0 ? l.genel : null, ozel: false };
+}
+export interface LimitDurum { limit: number; ozel: boolean; /** üyenin şimdiki borcu (≥ 0) */ borc: number; /** işlemden sonraki borç (≥ 0) */ sonraBorc: number;
+  /** işlemden sonra limitin ne kadar üstünde (≤ 0 ise aşmıyor) */ asim: number; asar: boolean; /** işlemden önce de limit aşılmış mı */ zatenAsik: boolean }
+/** bakiye: + üye alacaklı, − üye borçlu; tutar: cariye yazılacak borç (yem satışı). Limit yoksa null. */
+export function limitKontrol(l: KrediLimit | null | undefined, uyeId: string, bakiye: number, tutar = 0): LimitDurum | null {
+  const { limit, ozel } = uyeLimiti(l, uyeId);
+  if (limit == null) return null;
+  const borc = r2(Math.max(0, -bakiye)), sonraBorc = r2(Math.max(0, -(bakiye - Math.max(0, tutar))));
+  const asim = r2(sonraBorc - limit);
+  return { limit, ozel, borc, sonraBorc, asim, asar: asim > 0.004, zatenAsik: borc - limit > 0.004 };
+}
+/** Satış notunun başına eklenen işaret (kayıt geçmişinde görünür; sunucuda 200 karakterle kesilir) */
+export function limitNotu(d: LimitDurum, not?: string): string {
+  const n = `Kredi limiti aşıldı – yönetici onayıyla (limit ${tlKisa(d.limit)}, satıştan sonra borç ${tlKisa(d.sonraBorc)})`;
+  return (not?.trim() ? `${n}. ${not.trim()}` : n).slice(0, 200);
+}
+const tlKisa = (n: number) => tl(n, Number.isInteger(n) ? 0 : 2);
