@@ -46,8 +46,10 @@ self.addEventListener('push', (e) => {
   let m = { baslik: 'Agrovia', metin: 'Yeni hatırlatmanız var.', hedef: '/gorevler' };
   try { if (e.data) m = { ...m, ...e.data.json() }; } catch { /* düz yazı gelirse varsayılan */ }
   const hedef = typeof m.hedef === 'string' && m.hedef.startsWith('/') ? m.hedef : '/gorevler';
+  // Sürüm 4.68: anlık bildirimler (ör. reddedilen süt) kendi etiketiyle gelir, sabah hatırlatmasının yerine geçmez
+  const tag = typeof m.etiket === 'string' && /^agrovia-[\w-]{1,80}$/.test(m.etiket) ? m.etiket : 'agrovia-hatirlatma';
   e.waitUntil(self.registration.showNotification(m.baslik, {
-    body: m.metin, icon: '/brand/icon-192.png', badge: '/brand/icon-48.png', tag: 'agrovia-hatirlatma', data: { hedef }, lang: 'tr',
+    body: m.metin, icon: '/brand/icon-192.png', badge: '/brand/icon-48.png', tag, data: { hedef }, lang: 'tr',
   }));
 });
 

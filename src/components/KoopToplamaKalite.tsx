@@ -3,6 +3,8 @@
  * her üye satırında "Kalite" düğmesi çıkar: sıcaklık, alkol testi, numune no. Alkol pozitif veya sıcak süt kırmızı işaretlenir
  * ve yöneticinin Özet'inde uyarı çıkar; süt yine kaydedilir.
  * Sürüm 4.62: antibiyotik hızlı testi (ayrı gelişmiş ayar). Pozitifse süt reddedilir: süt kaydı olmaz, ödenmez.
+ * Sürüm 4.68: pozitif yazılınca bağlı çiftçiye ve kooperatif yöneticilerine anlık telefon bildirimi (70. dosya); yönetici bu
+ * telefonun bildirimini ayar penceresinden açar.
  */
 import { useState } from 'react';
 import { Ban, Check, FlaskConical, Thermometer, TriangleAlert } from 'lucide-react';
@@ -10,10 +12,11 @@ import { fmtD, isoD, nf, sutYaz, today } from '../lib/format';
 import { Note, Segmented } from './ui';
 import { Anahtar, MetinAlani, SayiAlani, sayi as sayiOku, yaz as yazSayi } from './form';
 import { BottomSheet } from './BottomSheet';
+import { BildirimAnahtari } from './BildirimKarti';
 import { kaliteAnahtar, kaliteOzet, kaliteSorun, kaliteUyarilari, redToplam, sinirYaz, VARDIYA_KISA, type Alkol, type KaliteAyar, type KaliteVardiya, type ToplamaKalite } from '../domain/toplamaKalite';
 
 /** Yönetici: gelişmiş ayar formu */
-export function KaliteAyarFormu({ ayar, kaydet, kapat }: { ayar: KaliteAyar; kaydet: (a: KaliteAyar) => Promise<string | null>; kapat: () => void }) {
+export function KaliteAyarFormu({ ayar, kaydet, kapat, deneme = false }: { ayar: KaliteAyar; kaydet: (a: KaliteAyar) => Promise<string | null>; kapat: () => void; /** deneme/örnek modu: bildirim gönderilmez */ deneme?: boolean }) {
   const [acik, setAcik] = useState(ayar.acik);
   const [sinir, setSinir] = useState(yazSayi(ayar.sinir));
   const [ab, setAb] = useState(!!ayar.antibiyotik);
@@ -34,6 +37,14 @@ export function KaliteAyarFormu({ ayar, kaydet, kapat }: { ayar: KaliteAyar; kay
         {ayar.antibiyotik === undefined
           ? <small className="muted">Antibiyotik hızlı testi için veritabanı güncellemesi (69. dosya) bekleniyor.</small>
           : acik && <Anahtar etiket="Antibiyotik hızlı testi" acik={ab} onChange={setAb} alt={ab ? 'Açık: test pozitifse süt reddedilir (kaydedilmez, ödenmez)' : 'Kapalı (varsayılan)'} />}
+        {/* Sürüm 4.68: reddedilen süt için anlık telefon bildirimi (bu telefon için; kaydet düğmesinden bağımsız hemen açılır) */}
+        {acik && ab && <div className="koop-red-bildirim" data-test="red-bildirim">
+          <span className="lbl">Reddedilen süt bildirimi</span>
+          <BildirimAnahtari deneme={deneme} etiket="Bu telefona anında bildir"
+            acikAlt="Açık: antibiyotik testi pozitif yazılınca (süt toplayıcı girse de) bu telefona hemen bildirim gelir. Bağlı üyeye de kendi telefonunda bildirim gider."
+            kapaliAlt="Kapalı. Açınca telefon izin ister. Bağlı üye, bildirimi açıksa kendi sonucunu yine anında alır."
+            not="Bu açma/kapama bu telefondaki bütün Agrovia bildirimleri içindir; hemen geçerli olur." />
+        </div>}
         {hata && <Note ton="danger" icon={TriangleAlert}>{hata}</Note>}
         <button className="btn primary block" disabled={bekle || gecersiz} onClick={() => void git()}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>

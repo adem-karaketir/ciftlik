@@ -5,6 +5,9 @@
  *  {}                → yalnız bildirim anahtarının hazır olduğunu sağlar (ilk çalışmada üretir).
  *  {"gonder": true}  → pg_cron her sabah 07:30'da "x-agrovia-cron" jetonuyla çağırır (Sürüm 4.51; jetonsuz çağrı reddedilir): bugünün push_plan satırları telefonlara gönderilir.
  *                       Saat 07:00'den önce çalışmaz; gönderilen satır işaretlenir, ikinci çağrı aynı bildirimi yollamaz.
+ *  {"anlik": true}   → Sürüm 4.68 (70. dosya): veritabanı tetikleyicisi aynı jetonla hemen çağırır; push_anlik kuyruğundaki
+ *                       bekleyen bildirimler (ör. antibiyotik pozitif / reddedilen süt) yüksek öncelikle gönderilir.
+ *                       Sabah gönderimi de kuyrukta kalanları yollar. Son 24 saatten eski bekleyen bildirim gönderilmez.
  *  {"deneme": true}  → giriş yapmış kullanıcı (Authorization: Bearer <oturum>) kendi telefonlarına deneme bildirimi alır.
  *
  * Gizli anahtar: VAPID anahtarı ilk çalışmada burada üretilir ve push_anahtar tablosuna yazılır. Bu tabloya yalnız sunucu
@@ -41,12 +44,12 @@ async function vapid(): Promise<CryptoKeyPair> {
 }
 
 interface Abone { id: string; user_id: string; endpoint: string; p256dh: string; auth: string }
-interface Mesaj { baslik: string; metin: string; hedef: string }
+interface Mesaj { baslik: string; metin: string; hedef: string; /** telefonda bildirimin etiketi (aynı etiket öncekinin yerine geçer) */ etiket?: string }
 
-async function gonder(sunucu: webpush.ApplicationServer, a: Abone, m: Mesaj, ttl: number): Promise<"tamam" | "silindi" | "hata"> {
+async function gonder(sunucu: webpush.ApplicationServer, a: Abone, m: Mesaj, ttl: number, acil = false): Promise<"tamam" | "silindi" | "hata"> {
   try {
     const s = sunucu.subscribe({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } });
-    await s.pushTextMessage(JSON.stringify(m), { ttl, urgency: webpush.Urgency.Normal });
+    await s.pushTextMessage(JSON.stringify(m), { ttl, urgency: acil ? webpush.Urgency.High : webpush.Urgency.Normal });
     await rest(`push_abonelik?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ son_basari: new Date().toISOString(), son_hata: null }) });
     return "tamam";
   } catch (e) {
@@ -68,13 +71,39 @@ async function aboneler(kullanicilar: string[]): Promise<Map<string, Abone[]>> {
   return M;
 }
 
+/** Anlık kuyruk (push_anlik): bekleyenleri gönderir, işaretler; 30 günden eski satırları temizler. Tablo yoksa (70. dosya
+ *  çalıştırılmadıysa) sessizce geçer. */
+async function anlikGonder(sunucu: webpush.ApplicationServer) {
+  const once = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const L = await rest<{ id: string; user_id: string; baslik: string; metin: string; hedef: string }[]>(
+    `push_anlik?gonderildi=is.null&olusturma=gt.${once}&select=id,user_id,baslik,metin,hedef&order=olusturma&limit=500`).catch(() => null);
+  if (!L) return { anlik: 0, tamam: 0, silindi: 0, hata: 0 };
+  // Önce işaretlenir: aynı anda gelen ikinci çağrı aynı bildirimi yollamaz
+  const alinan: typeof L = [];
+  for (const p of L) {
+    const r = await rest<{ id: string }[]>(`push_anlik?id=eq.${p.id}&gonderildi=is.null`, {
+      method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) });
+    if (r.length) alinan.push(p);
+  }
+  const A = await aboneler([...new Set(alinan.map((p) => p.user_id))]);
+  let tamam = 0, silindi = 0, hata = 0;
+  for (const p of alinan) {
+    for (const a of A.get(p.user_id) ?? []) {
+      const s = await gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef, etiket: `agrovia-anlik-${p.id}` }, 6 * 3600, true);
+      if (s === "tamam") tamam++; else if (s === "silindi") silindi++; else hata++;
+    }
+  }
+  await rest(`push_anlik?olusturma=lt.${new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString()}`, { method: "DELETE" }).catch(() => undefined);
+  return { anlik: alinan.length, tamam, silindi, hata };
+}
+
 /** Türkiye saati (UTC+3, yaz saati yok) */
 const turkiye = () => new Date(Date.now() + 3 * 3600 * 1000);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ hata: "POST bekleniyor" }, 405);
-  const govde = await req.json().catch(() => ({})) as { gonder?: boolean; deneme?: boolean };
+  const govde = await req.json().catch(() => ({})) as { gonder?: boolean; deneme?: boolean; anlik?: boolean };
   try {
     const anahtar = await vapid();
     const sunucu = await webpush.ApplicationServer.new({ contactInformation: "mailto:destek@agrovia.com.tr", vapidKeys: anahtar });
@@ -90,10 +119,13 @@ Deno.serve(async (req) => {
       return json({ tamam: S.filter((x) => x === "tamam").length, toplam: S.length });
     }
 
-    if (!govde.gonder) return json({ hazir: true });
+    if (!govde.gonder && !govde.anlik) return json({ hazir: true });
     // Sürüm 4.51: gönderimi yalnız zamanlanmış görev tetikler (65. dosyanın ürettiği jeton). Jeton henüz yoksa eski davranış.
     const J = await rest<{ deger: string }[]>("sistem_jeton?ad=eq.bildirim_cron&select=deger").catch(() => []);
     if (J.length && req.headers.get("x-agrovia-cron") !== J[0].deger) return json({ hata: "Yetkisiz." }, 403);
+    // Sürüm 4.68: anlık kuyruk (jeton zorunlu; jeton yoksa anlık gönderim yapılmaz)
+    if (govde.anlik) return J.length ? json(await anlikGonder(sunucu)) : json({ hata: "Yetkisiz." }, 403);
+    const kuyruk = await anlikGonder(sunucu).catch(() => null);
     const t = turkiye();
     if (t.getUTCHours() < 7) return json({ erken: true });
     const gun = t.toISOString().slice(0, 10);
@@ -108,7 +140,7 @@ Deno.serve(async (req) => {
       }
       await rest(`push_plan?user_id=eq.${p.user_id}&farm_id=eq.${p.farm_id}&gun=eq.${gun}`, { method: "PATCH", body: JSON.stringify({ gonderildi: new Date().toISOString() }) });
     }
-    return json({ gun, plan: plan.length, tamam, silindi, hata });
+    return json({ gun, plan: plan.length, tamam, silindi, hata, kuyruk });
   } catch (e) {
     console.error(e);
     return json({ hata: "Bildirim gönderilemedi." }, 500);

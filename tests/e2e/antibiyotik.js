@@ -1,7 +1,7 @@
 // Süt toplamada antibiyotik hızlı testi (Sürüm 4.62, 69. dosya) – deneme modu (vite :5199).
 //  Ayrı gelişmiş ayar (varsayılan kapalı; toplamada kalite açıkken açılır). Pozitifse süt reddedilir:
 //  kayıtlı süt (yönetici) gerekçeyle silinir, kutu "Reddedildi" olup kilitlenir, reddedilen litre not edilir;
-//  Özet'te reddedilen süt uyarısı; sonuç kaldırılınca süt yeniden girilir; bağlı çiftçi reddedilen sütünü görür.
+//  Özet'te reddedilen süt uyarısı; ayarda anlık telefon bildirimi bölümü (4.68); sonuç kaldırılınca süt yeniden girilir; bağlı çiftçi reddedilen sütünü görür.
 // Kullanım: node tests/e2e/antibiyotik.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();let ok=0,fail=0;
@@ -21,7 +21,10 @@ await t('Ayar: antibiyotik seçeneği yalnız kalite açıkken çıkar; açılı
   await p.locator('[data-test=kalite-ayar-ac]').click();const d=p.locator('[data-test=kalite-ayar]');
   if(await d.getByText('Antibiyotik hızlı testi').count())throw new Error('kalite kapalıyken antibiyotik seçeneği var');
   await anahtar(d,'Toplamada kalite kaydı');await d.getByText('Antibiyotik hızlı testi').waitFor();await anahtar(d,'Antibiyotik hızlı testi');
-  await d.getByText(/test pozitifse süt reddedilir/).waitFor();if(S)await p.locator('.sheet.show').screenshot({path:S+'/antibiyotik-ayar.png'});
+  await d.getByText(/test pozitifse süt reddedilir/).waitFor();
+  // Sürüm 4.68: reddedilen süt için bu telefona anlık bildirim (deneme modunda gönderilmez)
+  const rb=d.locator('[data-test=red-bildirim]');await rb.waitFor();await rb.getByText(/Deneme modunda bildirim gönderilmez|desteklemiyor/).waitFor();
+  await anahtar(d,'Antibiyotik hızlı testi');await rb.waitFor({state:'detached'});await anahtar(d,'Antibiyotik hızlı testi');await rb.waitFor();if(S)await p.locator('.sheet.show').screenshot({path:S+'/antibiyotik-ayar.png'});
   await d.getByRole('button',{name:'Kaydet'}).click();await p.locator('.koop-kalite-satir').getByText(/Açık/).waitFor();
   await satir('Mehmet Kaya').locator('[data-test=kalite-rozet]').click();await p.locator('[data-test=kalite-giris] [data-test=antibiyotik]').waitFor();
   await p.locator('.sheet.show').getByRole('button',{name:'Kapat'}).click();await p.locator('[data-test=kalite-giris]').waitFor({state:'detached'})});
