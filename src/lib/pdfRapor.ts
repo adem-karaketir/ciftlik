@@ -1,3 +1,4 @@
+import { dosyaIndir } from './dosyaIndir';
 /**
  * Tam rapor PDF'i (Sürüm 4.31; tasarım Sürüm 4.32). pdfmake yalnız düğmeye basılınca yüklenir (ayrı parça); Türkçe harfler
  * için Roboto (normal + kalın) yazı tipi aynı anda indirilir. Sayfa A4 yatay. Kapak: logo, işletme adı, büyük özet kutuları,
@@ -249,9 +250,5 @@ export async function pdfUret(R: TamRapor): Promise<Blob> {
 }
 
 export function blobIndir(dosyaAdi: string, blob: Blob) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = dosyaAdi;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  dosyaIndir(dosyaAdi, blob, 2000);
 }

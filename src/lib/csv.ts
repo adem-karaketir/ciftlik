@@ -1,3 +1,4 @@
+import { dosyaIndir } from './dosyaIndir';
 /**
  * CSV dışa aktarma (Bölüm 17): Türkçe Excel'in doğrudan açacağı biçim.
  * UTF-8 BOM (Türkçe harfler), ";" ayırıcı, ondalık virgül, tarih GG.AA.YYYY.
@@ -22,9 +23,5 @@ export function csvMetni(basliklar: string[], satirlar: Hucre[][]): string {
 /** Tarayıcıda dosyayı indirir */
 export function csvIndir(dosyaAdi: string, basliklar: string[], satirlar: Hucre[][]) {
   const blob = new Blob([csvMetni(basliklar, satirlar)], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = dosyaAdi.endsWith('.csv') ? dosyaAdi : dosyaAdi + '.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  dosyaIndir(dosyaAdi.endsWith('.csv') ? dosyaAdi : dosyaAdi + '.csv', blob);
 }

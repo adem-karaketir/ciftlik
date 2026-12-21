@@ -1,0 +1,14 @@
+{
+  "appId": "tr.com.agrovia.app",
+  "appName": "Agrovia",
+  "webDir": "www",
+  "server": {
+    "url": "https://app.agrovia.com.tr",
+    "androidScheme": "https",
+    "errorPath": "hata.html"
+  },
+  "android": {
+    "appendUserAgent": "AgroviaAndroid/1",
+    "allowMixedContent": false
+  }
+}

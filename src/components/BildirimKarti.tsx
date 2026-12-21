@@ -9,6 +9,7 @@ import { Anahtar } from './form';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { bildirimAc, bildirimAcikMi, bildirimDestek, bildirimKapat, denemeBildirimi } from '../lib/bildirim';
+import { androidUygulamada } from '../lib/dosyaIndir';
 
 export function BildirimKarti() {
   const app = useApp();
@@ -30,7 +31,9 @@ export function BildirimKarti() {
   return (
     <Card title="Telefona bildirim" icon={BellRing}>
       {destek === 'ios-ekle' ? <Note icon={Info}>iPhone'da bildirim için önce uygulamayı ana ekrana ekleyin: Safari'de <b>Paylaş › Ana Ekrana Ekle</b>. Sonra ana ekrandaki Agrovia'yı açıp buradan bildirimi açın.</Note>
-        : destek === 'yok' ? <p className="muted" style={{ margin: 0 }}>Bu tarayıcı bildirimi desteklemiyor. Telefonda Chrome veya Safari (ana ekrana eklenmiş) kullanın.</p>
+        : destek === 'yok' ? <p className="muted" style={{ margin: 0 }}>{androidUygulamada()
+          ? 'Deneme Android uygulamasında telefona bildirim henüz yok. Bildirim için Agrovia\'yı Chrome\'da açıp ana ekrana ekleyin.'
+          : 'Bu tarayıcı bildirimi desteklemiyor. Telefonda Chrome veya Safari (ana ekrana eklenmiş) kullanın.'}</p>
         : <>
           <Anahtar etiket="Her sabah hatırlatmaları gönder" acik={acik} onChange={(v) => { if (!k) void degistir(v); }}
             alt={acik ? 'Açık: her sabah 07:30\'da yeni veya acil hatırlatma varsa (doğum, aşı, kuruya çıkarma, gebelik kontrolü…) bu telefona bildirim gelir.' : 'Kapalı. Açınca telefon izin ister; izin verince her sabah 07:30\'da o günün hatırlatmaları gelir.'} />

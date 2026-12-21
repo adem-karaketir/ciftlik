@@ -1,0 +1,57 @@
+# Sürüm 4.65: Deneme Android APK'sı (mobil/ – Capacitor kabuğu, canlı uygulamayı açar).
+# Elle (Actions › Android APK › Run workflow) veya mobil/ değişince çalışır. Gizli anahtar kullanılmaz:
+# APK deneme (debug) imzasıyla imzalanır; Play Store için ayrı, sahibin sakladığı imza anahtarı gerekir (Bölüm 37.3).
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobil/**', '.github/workflows/android.yml']
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobil
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobil/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Capacitor eşitleme
+        run: npx cap sync android
+      - name: APK derleme
+        working-directory: mobil/android
+        env:
+          SURUM_KODU: ${{ github.run_number }}
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Dosya adı
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ../agrovia-deneme.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agrovia-deneme-apk
+          path: agrovia-deneme.apk
+          retention-days: 30
+      - name: Sürüm sayfasına koy (deneme-apk)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete deneme-apk --yes --cleanup-tag || true
+          gh release create deneme-apk agrovia-deneme.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Agrovia deneme APK (derleme ${{ github.run_number }})" \
+            --notes "Deneme Android uygulaması. Telefona dosya olarak kurulur; canlı uygulamayı (app.agrovia.com.tr) açar. Kurulum: mobil/README.md"

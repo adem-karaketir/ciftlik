@@ -1,3 +1,4 @@
+import { dosyaIndir } from './dosyaIndir';
 /**
  * Excel (.xlsx) dışa aktarma (Bölüm 17; Sürüm 3.34) – dış kütüphane olmadan.
  * Tek sayfalık çalışma kitabı: başlık satırı kalın ve dondurulmuş, sayılar sayı, tarihler GG.AA.YYYY biçimli tarih,
@@ -127,11 +128,7 @@ export function xlsxDosyasi(sayfaAdi: string, basliklar: string[], satirlar: Huc
 /** Baytları .xlsx dosyası olarak indirir */
 export function xlsxBaytIndir(dosyaAdi: string, b: Uint8Array) {
   const blob = new Blob([b as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = dosyaAdi.endsWith('.xlsx') ? dosyaAdi : dosyaAdi + '.xlsx';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  dosyaIndir(dosyaAdi.endsWith('.xlsx') ? dosyaAdi : dosyaAdi + '.xlsx', blob);
 }
 
 export function xlsxIndir(dosyaAdi: string, sayfaAdi: string, basliklar: string[], satirlar: Hucre[][]) {
