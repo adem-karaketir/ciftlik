@@ -20,3 +20,25 @@ export function stokTahmini(stokKg: number, gunlukKg: number, A: StokAyar = VARS
     oneriKg: Math.max(0, A.hedefGun * gunlukKg - stokKg - siparisteKg),
   };
 }
+
+/** Sürüm 4.63: yemin son günlerdeki stoğu (her günün sonundaki kg). Bugünkü stoktan geriye doğru,
+ *  o günden sonraki hareketler (işaretli kg: alım +, tüketim/fire −, sayım farkı ±) çıkarılarak bulunur.
+ *  İptal edilen hareket ve iptal satırı birbirini götürdüğü için ikisi de hesaba katılır. */
+export function stokGecmisi(stokKg: number, hareketler: { feedId: string; d: Date; kg: number }[], feedId: string, gun = 30, bugun = today()): { d: Date; kg: number }[] {
+  const T = bugun.getTime();
+  const sonra = new Map<number, number>(); // gün indeksi (0 = bugün, 1 = dün …) → o gün yapılan hareket toplamı
+  let gelecek = 0;
+  for (const h of hareketler) {
+    if (h.feedId !== feedId || !Number.isFinite(h.kg)) continue;
+    const i = Math.round((T - h.d.getTime()) / 86400000);
+    if (i < 0) gelecek += h.kg;
+    else if (i < gun) sonra.set(i, (sonra.get(i) ?? 0) + h.kg);
+  }
+  const R: { d: Date; kg: number }[] = [];
+  let kg = stokKg - gelecek;
+  for (let i = 0; i < gun; i++) {
+    R.push({ d: addDays(bugun, -i), kg: Math.round(kg * 10) / 10 });
+    kg -= sonra.get(i) ?? 0;
+  }
+  return R.reverse();
+}

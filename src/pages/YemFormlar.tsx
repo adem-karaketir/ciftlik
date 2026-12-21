@@ -15,6 +15,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
 import { Note, Segmented } from '../components/ui';
 import { type AlimIlk } from '../components/KoopGelenYem';
+import { YemStokGrafik } from '../components/YemStokGrafik';
 import type { FiyatKod, Yem as YemT, YemHareket } from '../domain/types';
 import { YEM_GRUPLARI, FIYAT_KALEMI, TUR_AD, kgTorba } from './yemOrtak';
 
@@ -51,7 +52,7 @@ export function HareketDetay({ x, ad, yonetici, kapat, iptalEt }: { x: HareketSa
 }
 
 /* ---------- Yem ayrıntısı ---------- */
-export function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: number; kapat: () => void; islem: (n: 'alim' | 'sayim' | 'duzenle') => void }) {
+export function YemDetay({ id, gunluk, tuketim, kapat, islem }: { id: string; gunluk: number; /** Sürüm 4.63: stok grafiği için otomatik tüketim satırları */ tuketim: YemHareket[]; kapat: () => void; islem: (n: 'alim' | 'sayim' | 'duzenle') => void }) {
   const { veri } = useVeri();
   const y = veri.yemler.find((x) => x.id === id);
   if (!y) return null;
@@ -61,6 +62,7 @@ export function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: num
   const fiyatKg = y.fiyatKod ? torbaKgTarihte(veri.fiyatlar[y.fiyatKod], today()) : undefined;
   const hareket = veri.yemHareket.filter((h) => h.feedId === id).slice(0, 6);
   const m = minStokDurumu(y, gunluk);
+  const tumHareket = [...veri.yemHareket, ...tuketim];
   return (
     <BottomSheet open title={y.ad} onClose={kapat}>
       <div className="form">
@@ -88,6 +90,7 @@ export function YemDetay({ id, gunluk, kapat, islem }: { id: string; gunluk: num
           <button className="btn" onClick={() => islem('sayim')}><ClipboardCheck aria-hidden />Stok say</button>
         </div>}
         {yonetici && <button className="linkbtn" onClick={() => islem('duzenle')}><Pencil aria-hidden />Yem bilgilerini düzenle</button>}
+        <YemStokGrafik feedId={id} stokKg={y.kg} hareketler={tumHareket} minKg={m.tanimli ? m.min : undefined} />
         {hareket.length > 0 && <>
           <div className="lbl-ara">Son hareketler</div>
           <div className="glist">

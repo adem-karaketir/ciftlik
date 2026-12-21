@@ -203,7 +203,7 @@ export function Yem() {
       </div>
 
       {alim !== null && <AlimFormu feedId0={alim} ilk={alimIlk} kapat={() => { setAlim(null); setAlimIlk(undefined); }} />}
-      {detay && <YemDetay id={detay} gunluk={gunluk[detay] ?? 0} kapat={() => setDetay(null)}
+      {detay && <YemDetay id={detay} gunluk={gunluk[detay] ?? 0} tuketim={tuketim} kapat={() => setDetay(null)}
         islem={(n) => { const id = detay; setDetay(null); if (n === 'alim') setAlim(id); else if (n === 'sayim') setSayim(id); else setKart(veri.yemler.find((y) => y.id === id) ?? null); }} />}
       {sayim && <SayimFormu id={sayim} kapat={() => setSayim(null)} />}
       {kart && <YemKartFormu y={kart === 'yeni' ? undefined : kart} kapat={() => setKart(null)} />}

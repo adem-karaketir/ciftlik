@@ -1,0 +1,27 @@
+const {chromium}=require('playwright');
+// Sürüm 4.63: yem detayında son 30 gün stok grafiği
+const KLASIK=()=>{try{if(!localStorage.getItem("agrovia_gorunum"))localStorage.setItem("agrovia_gorunum",JSON.stringify({gorunum:"klasik",mod:"acik",gunes:false,renk:"vadi"}))}catch(e){}};
+const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});await p.addInitScript(KLASIK);
+const hatalar=[];p.on('pageerror',e=>hatalar.push(e.message));p.on('console',m=>{if(m.type()==='error')hatalar.push(m.text())});
+let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+await p.goto('http://localhost:5199/');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
+await p.goto('http://localhost:5199/yem');await p.getByRole('heading',{name:'Yem ve rasyon'}).waitFor();
+const g=p.locator('[data-test="yem-stok-grafik"]');
+await t('Detayda 30 günlük stok grafiği ve özet',async()=>{await p.getByRole('button',{name:'Süt yemi 19 HP ayrıntıları'}).click();await g.waitFor();
+  await g.locator('svg').waitFor();const o=await g.locator('[data-test="yem-stok-ozet"]').innerText();
+  if(!/bugün 1\.200 kg/.test(o)||!/tüketim −/.test(o))throw new Error(o);
+  await g.scrollIntoViewIfNeeded();if(S)await g.screenshot({path:S+'/yemstok1.png'})});
+await t('En az stok çizgisi lejantta',async()=>{if(!(await g.innerText()).includes('En az stok'))throw new Error('lejant yok')});
+await t('Grafiğe dokununca gün sonu stok görünür',async()=>{await g.scrollIntoViewIfNeeded();const bx=await g.locator('svg').boundingBox();await p.mouse.click(bx.x+bx.width-12,bx.y+bx.height/2);
+  await g.getByText('Gün sonu stok: 1.200 kg',{exact:false}).waitFor()});
+await t('Alımdan sonra bugünkü stok yükselir, alım özette',async()=>{await p.getByRole('button',{name:'Alım gir'}).click();await p.getByLabel('Torba sayısı').fill('10');
+  await p.getByRole('button',{name:'Alımı kaydet'}).click();await p.waitForTimeout(400);
+  await p.getByRole('button',{name:'Süt yemi 19 HP ayrıntıları'}).click();const o=await g.locator('[data-test="yem-stok-ozet"]').innerText();
+  if(!/bugün 1\.700 kg/.test(o)||!/alım \+500 kg/.test(o))throw new Error(o)});
+await t('Rasyonda olmayan, hareketsiz yemde "değişmedi"',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  await p.locator('.card').getByRole('button',{name:'Yem ekle'}).first().click();await p.getByLabel('Yemin adı').fill('Deneme yemi');
+  await p.getByRole('button',{name:'Kaydet'}).click();await p.waitForTimeout(400);
+  await p.getByRole('button',{name:'Deneme yemi ayrıntıları'}).click();await g.getByText('Son 30 günde stok değişmedi.').waitFor()});
+await t('Konsol hatası yok',async()=>{const h=hatalar.filter(x=>!/Failed to load resource/.test(x));if(h.length)throw new Error(h.join(' | '))});
+console.log(`\n${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();
