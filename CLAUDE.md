@@ -27,3 +27,9 @@
 - Uygulamada bir özellik eklendiğinde, değiştiğinde veya bir karar kesinleştiğinde **aynı gönderimde** prompt da güncellenir: ilgili bölümün sonuna "Sürüm X – uygulamada yapılan" kutusu/maddesi eklenir, Bölüm 41 (gerçekleşen durum, veritabanı dosyaları, sıradaki işler) güncellenir, kapakta ve üst bilgide sürüm numarası ve tarih artırılır, "değişenler (özet)" listesine bir madde eklenir. Hiçbir gereksinim silinmez; eskiyen bilgi düzeltilir.
 - Word dosyası `scripts/prompt/prompt_yardimci.py` ile düzenlenir (kullanımı dosyanın başında); ardından `.md` sürümü pandoc ile yeniden üretilir.
 - Ara ara (yaklaşık her birkaç özellikte bir) prompt baştan sona **tutarlılık kontrolünden** geçirilir: bölümler arası çelişki, uygulamayla uyuşmayan bilgi, eksik veya tekrar eden konu, numaralandırma ve konu bütünlüğü. Bulunanlar düzeltilir ve kullanıcıya kısaca bildirilir.
+
+## ChatGPT ile ortak çalışma (sahibin isteği, 21 Aralık 2026)
+
+- Sahip ChatGPT'yi de kullanıyor; doğrudan haberleşme yok. Ortak posta kutusu **`docs/ortak/IS_PANOSU.md`**, ChatGPT'nin kuralları **`AGENTS.md`**.
+- Her işe başlarken panoyu oku, işi "Sürüyor"a yaz; bitince "Biten"e taşı. ChatGPT'nin `codex/...` dallarını sahip isterse kontrol et, testleri çalıştır, prompt'a işle ve main'e al.
+- Veritabanı dosyaları ve Word prompt belgesi yalnız Claude'da.
