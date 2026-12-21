@@ -116,6 +116,38 @@ export const KOOP_SSS: Soru[] = [
   { s: 'Kooperatif paneli ücretli mi?', c: `Agrovia şu an beta dönemindedir ve ücretsizdir. Kooperatif ve birlikler için Kurumsal paket, üye ve hayvan sayısına göre teklifle hazırlanır.` },
 ];
 
+export const BILDIRIM_REHBERI = {
+  yol: '/rehber/telefon-bildirimi',
+  baslik: 'Telefona bildirim nasıl açılır?',
+  ozet: 'Android ve iPhone’da Agrovia bildirimlerini açın; sabah hatırlatmalarını ve reddedilen süt bildirimlerini takip edin.',
+  bolumler: [
+    { baslik: 'Android telefonda', adimlar: [
+      'Chrome’da app.agrovia.com.tr adresini açıp hesabınıza giriş yapın. İsterseniz Agrovia’yı ana ekrana ekleyin.',
+      'Ayarlar › Telefona bildirim bölümüne gidin ve anahtarı açın.',
+      'Telefon bildirim izni istediğinde İzin ver’e dokunun.',
+      'Deneme bildirimi gönder düğmesine dokunarak kontrol edin.',
+    ] },
+    { baslik: 'iPhone’da (iOS 16.4 veya üzeri)', adimlar: [
+      'Safari’de app.agrovia.com.tr adresini açın.',
+      'Paylaş › Ana Ekrana Ekle seçeneğini seçin.',
+      'Ana ekrandaki Agrovia simgesinden açıp hesabınıza giriş yapın.',
+      'Ayarlar › Telefona bildirim anahtarını açın ve İzin ver’e dokunun.',
+      'Deneme bildirimi gönder düğmesine dokunarak kontrol edin.',
+    ] },
+    { baslik: 'Kooperatif yöneticisiyseniz', adimlar: [
+      'Kooperatif panelinde Süt alımı › Gelişmiş ayar bölümünü açın.',
+      'Toplamada kalite kaydı ve Antibiyotik hızlı testi kullanılıyorsa Reddedilen süt bildirimi altında Bu telefona anında bildir anahtarını açın.',
+      'Telefon izin isterse izin verin. Bu anahtar o telefondaki bütün Agrovia bildirimlerini etkiler.',
+    ] },
+  ],
+  sorular: [
+    { s: 'Hangi bildirimler gelir?', c: 'Sabah 07:30’da yeni veya acil hatırlatmalar; bağlı kooperatifiniz sütünüzü antibiyotik testi pozitif olduğu için reddederse anlık bildirim. Bildirimin gelmesi telefonun bağlantısına ve izinlerine bağlıdır.' },
+    { s: 'Bildirim gelmiyorsa ne yapmalıyım?', c: 'Telefonun Ayarlar › Bildirimler bölümünde Agrovia (Android’de Chrome da olabilir) için bildirimlerin açık olduğunu kontrol edin. İnternet bağlantınızı denetleyip uygulamada deneme bildirimi gönderin.' },
+    { s: 'iPhone’da Chrome veya deneme Android APK’sı ile bildirim açabilir miyim?', c: 'iPhone’da Safari’den ana ekrana ekleyerek kullanın; iOS 16.4 veya üzeri gerekir. Deneme Android APK’sı henüz bildirim desteklemiyor; Android’de Chrome üzerinden kullanın.' },
+    { s: 'Her telefon için ayrı açmalı mıyım?', c: 'Evet. Bildirim izni ve abonelik her telefon için ayrı açılır. Örnek modda gerçek bildirim gönderilmez.' },
+  ] satisfies Soru[],
+};
+
 export const SSS: { grup: string; sorular: Soru[] }[] = [
   { grup: 'Başlarken', sorular: [
     { s: 'Agrovia nedir, kimler için?', c: 'Büyükbaş, özellikle süt hayvancılığı yapan işletmeler için çevrimiçi çiftlik defteridir. Süt, hayvan, üreme, sağlık, yem, kooperatif ve para kayıtlarını tek yerde tutar ve hesaplar. 5 baştan 300 başa kadar aile işletmeleri düşünülerek yapıldı. Süt toplayan kooperatifler için ayrıca kooperatif paneli vardır.' },
@@ -143,6 +175,7 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
     { s: 'Paketler neye göre değişiyor?', c: 'Bütün özellikler bütün paketlerde vardır. Paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.' },
     { s: 'Kooperatif veya birlik olarak toplu kullanabilir miyiz?', c: 'Evet. Süt toplayan kooperatif ve birlikler için ayrı bir kooperatif paneli vardır: yönetici, süt toplayıcı ve üye çiftçi aynı uygulamayı kendi yetkisiyle kullanır (Kooperatifler sayfasına bakın). Kurumsal paket teklif ile hazırlanır; İletişim sayfasından bize yazın.' },
   ] },
+  { grup: 'Telefona bildirim', sorular: BILDIRIM_REHBERI.sorular },
 ];
 
 export const PAKET_SSS: Soru[] = SSS.find((g) => g.grup === 'Paketler ve ödeme')!.sorular;

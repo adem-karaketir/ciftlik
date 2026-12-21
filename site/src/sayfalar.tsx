@@ -8,7 +8,7 @@ import { BILGI, BILGI_KAT, type BilgiMakale } from '../../src/lib/bilgi';
 import { DENEME_GUN, PAKETLER_BASLANGIC } from '../../src/domain/abonelik';
 import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, ornekBag, SITE, UYGULAMA } from './ayar';
 import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
-import { AHIR, ANA_SAYFA_SSS, GUVEN, KOOP_OZELLIKLER, KOOP_SSS, ONE_CIKAN, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
+import { AHIR, ANA_SAYFA_SSS, BILDIRIM_REHBERI, GUVEN, KOOP_OZELLIKLER, KOOP_SSS, ONE_CIKAN, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
 
 export interface Sayfa { b: SayfaBilgi; govde: ReactNode }
 
@@ -384,7 +384,7 @@ function Sss() {
       <SayfaBasi ust="Yardım" baslik="Sık sorulan sorular" metin={<>Cevabını bulamadığınız bir soru mu var? <a href="/iletisim">Bize yazın</a>.</>} />
       <section className="bolum">
         <div className="kap dar">
-          {SSS.map((g) => <div key={g.grup} className="soru-grup"><h2>{g.grup}</h2><SoruListesi sorular={g.sorular} /></div>)}
+          {SSS.map((g) => <div key={g.grup} className="soru-grup"><h2>{g.grup}</h2><SoruListesi sorular={g.sorular} />{g.sorular === BILDIRIM_REHBERI.sorular && <p><a href={BILDIRIM_REHBERI.yol}>Adım adım bildirim rehberi <ChevronRight aria-hidden /></a></p>}</div>)}
         </div>
       </section>
       <SonCagri kaynak="sss" />
@@ -482,9 +482,38 @@ function RehberListe() {
               </div>
             );
           })}
+          <div className="rehber-grup">
+            <h2>Agrovia kullanım rehberi</h2>
+            <div className="rehber-izgara">
+              <a className="rehber-kart" href={BILDIRIM_REHBERI.yol}><h3>{BILDIRIM_REHBERI.baslik}</h3><p>{BILDIRIM_REHBERI.ozet}</p></a>
+            </div>
+          </div>
         </div>
       </section>
       <SonCagri kaynak="rehber" baslik={`Bunları ${MARKA.ad} sizin için hatırlasın`} />
+    </>
+  );
+}
+
+function BildirimRehberi() {
+  const r = BILDIRIM_REHBERI;
+  return (
+    <>
+      <SayfaBasi ust="Agrovia kullanım rehberi" baslik={r.baslik} metin={r.ozet} />
+      <section className="bolum">
+        <div className="kap dar metin">
+          <nav className="iz" aria-label="Konum"><a href="/rehber">Rehber</a> <ChevronRight aria-hidden /> <span>Telefona bildirim</span></nav>
+          {r.bolumler.map((b) => (
+            <div key={b.baslik}>
+              <h2>{b.baslik}</h2>
+              <ol>{b.adimlar.map((a) => <li key={a}>{a}</li>)}</ol>
+            </div>
+          ))}
+          <h2>Sık sorulan sorular</h2>
+          <SoruListesi sorular={r.sorular} />
+          <p><a className="btn btn-ana" href={girisBag()}>Agrovia’ya giriş yapın <ArrowRight aria-hidden /></a></p>
+        </div>
+      </section>
     </>
   );
 }
@@ -556,6 +585,8 @@ export function sayfalar(): Sayfa[] {
       govde: <Yasal baslik={KOSUL_BASLIK} surum={KOSUL_SURUM}><KosullarMetni kvkk={<a href="/kvkk">Aydınlatma Metni</a>} /></Yasal> },
     { b: { yol: '/gizlilik', baslik: 'Çerezler ve gizlilik', aciklama: 'Agrovia tanıtım sitesi takip çerezi kullanmaz ve ziyaretçilerden kişisel veri toplamaz.' }, govde: <Gizlilik /> },
     { b: { yol: '/rehber', baslik: 'Süt sığırcılığı rehberi', aciklama: 'Kızgınlık, tohumlama, doğum, buzağı bakımı, yem ve hayvan sağlığı hakkında kısa ve pratik bilgiler.' }, govde: <RehberListe /> },
+    { b: { yol: BILDIRIM_REHBERI.yol, baslik: BILDIRIM_REHBERI.baslik, aciklama: BILDIRIM_REHBERI.ozet,
+      ld: [faqLd(BILDIRIM_REHBERI.sorular), izLd([['Rehber', '/rehber'], [BILDIRIM_REHBERI.baslik, BILDIRIM_REHBERI.yol]])] }, govde: <BildirimRehberi /> },
     ...BILGI.map((m): Sayfa => ({ b: { yol: '/rehber/' + m.id, baslik: m.baslik, aciklama: m.ozet.length > 155 ? m.ozet.slice(0, 152).replace(/\s+\S*$/, '') + '…' : m.ozet,
       ld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: m.baslik, description: m.ozet, inLanguage: 'tr', author: { '@type': 'Organization', name: MARKA.ad }, publisher: { '@type': 'Organization', name: MARKA.ad } },
         izLd([['Rehber', '/rehber'], [m.baslik, '/rehber/' + m.id]])] }, govde: <RehberYazi m={m} /> })),
