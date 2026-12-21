@@ -13,7 +13,7 @@ android {
     defaultConfig {
         applicationId "tr.com.agrovia.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode (System.getenv("SURUM_KODU") ?: "1").toInteger()
+        versionCode = Integer.parseInt(System.getenv("SURUM_KODU") ?: "1")
         versionName "0.1-deneme"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
