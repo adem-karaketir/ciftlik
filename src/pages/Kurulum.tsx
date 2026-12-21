@@ -90,7 +90,6 @@ export function Kurulum() {
   const [sutMod, setSutMod] = useState<'tank' | 'hayvan' | ''>('');
   const [alici, setAlici] = useState<SutAlici | ''>(veri.isletme.sutAlici ?? '');
   const [sutFiyat, setSutFiyat] = useState('');
-  const [yemMod, setYemMod] = useState<'grup' | 'hayvan' | ''>('');
   const [tedarik, setTedarik] = useState<YemTedarik | ''>(veri.isletme.yemTedarik ?? '');
   const [bakiye, setBakiye] = useState('');
   const [bakiyeYon, setBakiyeYon] = useState<'alacak' | 'borc'>('alacak');
@@ -124,7 +123,7 @@ export function Kurulum() {
     if (kod === 'konum') setK({ ulke: 'Türkiye' });
     if (kod === 'faaliyet') setTipi('');
     if (kod === 'sut') { setTank(''); setSutMod(''); setAlici(''); setSutFiyat(''); }
-    if (kod === 'yem') { setYemMod(''); setTedarik(''); }
+    if (kod === 'yem') setTedarik('');
     if (kod === 'koop') { setBakiye(''); setDavet(''); }
     setAdim(adim + 1);
   };
@@ -137,7 +136,7 @@ export function Kurulum() {
       ad, konum: kk, tipi: tipi || undefined,
       tankKapasite: sutVar && tankL > 0 ? tankL : undefined, sutTakip: sutVar ? sutMod || undefined : undefined,
       sutAlici: sutVar ? alici || undefined : undefined, sutFiyati: sutVar && fiyat > 0 ? fiyat : undefined,
-      yemTakip: yemMod || undefined, yemTedarik: tedarik || undefined,
+      yemTedarik: tedarik || undefined,
       acilisBakiye: koopVar && bak > 0 ? (bakiyeYon === 'alacak' ? bak : -bak) : undefined,
     });
     setKay(false);
@@ -202,9 +201,7 @@ export function Kurulum() {
           </>}
           {kod === 'yem' && <>
             <h1 className="kurulum-baslik">Yem</h1>
-            <Alan etiket="Yemi nasıl takip edeceksiniz?">
-              <Segmented label="Yem takip yöntemi" value={yemMod} onChange={setYemMod} options={[{ v: 'grup', l: 'Grup (rasyon)' }, { v: 'hayvan', l: 'Hayvan hayvan' }]} />
-            </Alan>
+            {/* Sürüm 4.49: yem takip yöntemi sorulmaz; grup bazlı başlar. Hayvan bazlı yem Ayarlar › Gelişmiş ayarlar'dadır */}
             <Alan etiket="Yemi nereden alıyorsunuz?">
               <Segmented label="Yem tedariki" value={tedarik} onChange={setTedarik} options={secenek(TEDARIK_AD)} />
             </Alan>

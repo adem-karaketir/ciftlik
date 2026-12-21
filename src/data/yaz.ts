@@ -61,6 +61,8 @@ export type GGGirdi = Omit<GelirGider, 'id' | 'isDemo'>;
 type PgHata = { code?: string; message: string; details?: string | null };
 /** Sunucuya ulaşılamadığında dönen mesaj (Sürüm 4.09: süt kayıtları bu durumda telefonda bekletilir) */
 export const AG_MESAJI = 'İnternet bağlantısı yok gibi görünüyor. Bağlantıyı kontrol edip tekrar deneyin.';
+/** Sürüm 4.49: hayvana özel rasyon için gereken veritabanı dosyası */
+export const HAYVAN_RASYON_EK = 'Hayvana özel rasyonun kaydedilmesi için Supabase\'te 20270131000001_hayvan_rasyon.sql dosyası çalıştırılmalı.';
 /** Veritabanı hatasını çiftçinin anlayacağı dile çevirir */
 export function hataMesaji(e: PgHata): string {
   const m = e.message ?? '';
@@ -69,6 +71,7 @@ export function hataMesaji(e: PgHata): string {
   if (/koop_ay_kapat|koop_ay_ac/.test(m) || (e.code === 'PGRST202' && /koop/.test(m))) return 'Finans eki (SQL) henüz çalıştırılmamış. Supabase\'te finans SQL dosyasını çalıştırın.';
   if ((e.code === 'PGRST202' || e.code === 'PGRST205') && /gorev|tasks/.test(m)) return GOREV_EK;
   if (e.code === 'PGRST205' && /vaccin/.test(m)) return ASI_EK;
+  if (/rasyon_hayvan_kaydet/.test(m)) return HAYVAN_RASYON_EK;
   if (e.code === 'PGRST202' || e.code === 'PGRST204' || /torba_adet|rasyon_kaydet|yem_tuketim_isle/.test(m)) return 'Yem eki (SQL) henüz çalıştırılmamış. Supabase\'te yem SQL dosyasını çalıştırın.';
   if (e.code === 'X') return m;
   if (e.code === '42501' || /permission|row-level/i.test(m)) return 'Bu işlem için yetkiniz yok. İşletme sahibiyle görüşün.';
@@ -715,6 +718,19 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
         return null;
       }
       return calistir(() => sb.rpc('rasyon_kaydet', { p_farm: farm, p_grup: grup, p_kalemler: Object.entries(temiz).map(([feed_id, kg]) => ({ feed_id, kg })) }));
+    },
+
+    /**
+     * Sürüm 4.49 (Bölüm 25.4): hayvana özel rasyon (kg/baş/gün). Boş kalem listesi özel rasyonu kaldırır, hayvan grubunun rasyonuna döner.
+     * Yeni rasyon bugünden geçerlidir; geçmiş tüketim değişmez.
+     */
+    async hayvanRasyonKaydet(hayvanId: string, kalemler: Record<string, number>): Promise<string | null> {
+      const temiz = Object.fromEntries(Object.entries(kalemler).filter(([, kg]) => kg > 0));
+      if (!sb) {
+        setVeri((v) => { const r = { ...(v.hayvanRasyon ?? {}) }; if (Object.keys(temiz).length) r[hayvanId] = temiz; else delete r[hayvanId]; return { ...v, hayvanRasyon: r }; });
+        return null;
+      }
+      return calistir(() => sb.rpc('rasyon_hayvan_kaydet', { p_farm: farm, p_animal: hayvanId, p_kalemler: Object.entries(temiz).map(([feed_id, kg]) => ({ feed_id, kg })) }));
     },
 
     async yemKartKaydet(g: YemKartGirdi, id?: string): Promise<string | null> {

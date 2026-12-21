@@ -35,3 +35,19 @@ describe('Hayvan başı kârlılık (Sürüm 3.33)', () => {
     expect(R.get('a')!.net).toBe(R.get('a')!.gelir - R.get('a')!.gider);
   });
 });
+
+describe('Hayvana özel rasyon maliyeti (Sürüm 4.49)', () => {
+  const t = H({ id: 't', kupe: 'T', cins: 'E', dob: g('2024-01-01') });
+  const v: KarKaynak = { ...bos, hayvanlar: [t], yemler: [{ id: 'f', ad: 'Yem', grup: 'K', kg: 0, ortKgFiyat: 10 } as never],
+    teslimatlar: [{ id: 'x', d: g('2026-01-01'), teslimKg: 1, kabulKg: 1, bf: 1, tutar: 1, kgL: 1 }], rasyon: { Tosun: { f: 2 } }, hayvanRasyon: { t: { f: 5 } } };
+  const yem = (x: KarKaynak) => karlilikHesapla(x, g('2026-01-01'), g('2026-01-10'), g('2026-06-01')).get('t')!.kalemler.find((k) => k.ad === 'Yem maliyeti')!;
+  it('hayvan bazlı yem kapalıyken özel rasyon kullanılmaz (grup rasyonu)', () => {
+    expect(yem(v).tutar).toBe(-2 * 10 * 10);
+    expect(yem({ ...v, isletme: { ayar: { yemTakip: 'grup' } } }).tutar).toBe(-200);
+  });
+  it('açıkken özel rasyon × gün', () => {
+    const k = yem({ ...v, isletme: { ayar: { yemTakip: 'hayvan' } } });
+    expect(k.tutar).toBe(-5 * 10 * 10);
+    expect(k.not).toMatch(/özel rasyon/);
+  });
+});

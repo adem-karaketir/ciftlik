@@ -10,13 +10,16 @@ import type { Hayvan } from './types';
  *    varsa ölçülen litre oranında, yoksa eşit. Sağmal olmak: son doğumdan sonra kuruya çıkarılmamış (olay kaydı yoksa
  *    hayvanın şimdiki süt durumu ve son doğum tarihi kullanılır).
  *  - Yem maliyeti (paylaştırılmış): hayvanın o gün bulunduğu grubun günlük rasyon maliyeti (güncel rasyon × son alım fiyatı).
+ *    Sürüm 4.49: hayvan bazlı yem açıksa ve hayvanın özel rasyonu varsa onun maliyeti (güncel özel rasyon × gün).
  *  - Doğrudan: tohumlama ve tedavi masrafı, alış fiyatı, satış/kesim tutarı, hayvana bağlanan elle gelir/gider.
  */
 export type KalemTur = 'dogrudan' | 'paylastirilmis';
 export interface Kalem { ad: string; tutar: number; tur: KalemTur; not?: string }
 export interface Karlilik { gelir: number; gider: number; net: number; kalemler: Kalem[]; sutL?: number; gun: number }
 
-export interface KarKaynak extends GGKaynaklar { inekSut: InekSut[]; rasyon: Record<string, Record<string, number>> }
+export interface KarKaynak extends GGKaynaklar { inekSut: InekSut[]; rasyon: Record<string, Record<string, number>>;
+  /** Sürüm 4.49: hayvana özel rasyonlar; yalnız hayvan bazlı yem açıkken (isletme.ayar.yemTakip = 'hayvan') kullanılır */
+  hayvanRasyon?: Record<string, Record<string, number>>; isletme?: { ayar: { yemTakip: 'grup' | 'hayvan' } } }
 
 const yuv = (n: number) => Math.round(n * 100) / 100;
 
@@ -85,9 +88,18 @@ export function karlilikHesapla(v: KarKaynak, bas0: Date, bit0: Date, T = today(
   const fiyat = new Map(v.yemler.map((y) => [y.id, y.ortKgFiyat || 0]));
   const grupMaliyet = (g: string) => Object.entries(v.rasyon[g] ?? {}).reduce((t, [id, kg]) => t + kg * (fiyat.get(id) ?? 0), 0);
   const GM = new Map<string, number>();
+  const hr = v.isletme?.ayar.yemTakip === 'hayvan' ? v.hayvanRasyon : undefined;
+  const ozelVar = new Set<string>();
   for (const a of H) {
     const ar = bulundugu(a, bas, bit);
     if (!ar) continue;
+    const oz = hr?.[a.id];
+    const ozM = oz && Object.values(oz).some((kg) => kg > 0) ? Object.entries(oz).reduce((t, [id, kg]) => t + kg * (fiyat.get(id) ?? 0), 0) : undefined;
+    if (ozM != null) {
+      ozelVar.add(a.id);
+      for (let d = ar[0]; d <= ar[1]; d = addDays(d, 1)) { ekle(yem, a.id, ozM); ekle(gun, a.id, 1); }
+      continue;
+    }
     for (let d = ar[0]; d <= ar[1]; d = addDays(d, 1)) {
       const g = gununGrubu(a, d);
       if (!GM.has(g)) GM.set(g, grupMaliyet(g));
@@ -114,7 +126,7 @@ export function karlilikHesapla(v: KarKaynak, bas0: Date, bit0: Date, T = today(
     for (const x of dogrudan.get(a.id) ?? []) grp.set(x.ad, (grp.get(x.ad) ?? 0) + x.tutar);
     for (const [ad, tutar] of grp) kalemler.push({ ad, tutar: yuv(tutar), tur: 'dogrudan' });
     const ym = yem.get(a.id) ?? 0;
-    if (ym > 0) kalemler.push({ ad: 'Yem maliyeti', tutar: -yuv(ym), tur: 'paylastirilmis', not: 'grup rasyonu × gün (tahmini)' });
+    if (ym > 0) kalemler.push({ ad: 'Yem maliyeti', tutar: -yuv(ym), tur: 'paylastirilmis', not: ozelVar.has(a.id) ? 'hayvana özel rasyon × gün (tahmini)' : 'grup rasyonu × gün (tahmini)' });
     const gelir = yuv(kalemler.filter((k) => k.tutar > 0).reduce((t, k) => t + k.tutar, 0));
     const gider = yuv(-kalemler.filter((k) => k.tutar < 0).reduce((t, k) => t + k.tutar, 0));
     R.set(a.id, { gelir, gider, net: yuv(gelir - gider), kalemler, sutL: sutL.get(a.id), gun: gun.get(a.id) ?? 0 });

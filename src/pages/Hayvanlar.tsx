@@ -27,6 +27,7 @@ import { HayvanAsilari } from './Saglik';
 import { DogumFormu } from './DogumFormu';
 import { GebelikCubuguAyrintili } from '../components/GebelikCubugu';
 import { KarlilikKarti } from '../components/KarlilikKarti';
+import { HayvanRasyonKarti } from '../components/HayvanRasyon';
 import { TartimFormu, TartimKarti } from './Besi';
 import type { Hayvan } from '../domain/types';
 import { kupeKisa, hayvanAdi, metinKupeKisa } from '../domain/kupeOku';
@@ -205,6 +206,8 @@ export function HayvanDetay() {
       {a.yasam === 'Aktif' && <HayvanAsilari a={a} />}
 
       {veri.isletme.ayar.besi && <TartimKarti a={a} ekle={() => setAcik('tartim')} />}
+
+      <HayvanRasyonKarti a={a} />
 
       <KarlilikKarti a={a} />
 

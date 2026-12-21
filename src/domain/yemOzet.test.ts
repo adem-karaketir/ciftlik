@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { hareketListesi, minStokDurumu, rasyonOzeti, tedarikciOnerileri, yemSinifi } from './yemOzet';
-import type { Yem, YemHareket } from './types';
+import { grupTuketimi, hareketListesi, hayvaninRasyonu, minStokDurumu, ozelRasyonOzeti, rasyonOzeti, tedarikciOnerileri, yemSinifi } from './yemOzet';
+import type { Hayvan, Yem, YemHareket } from './types';
 
 const Y: Yem[] = [
   { id: 's', ad: 'Süt yemi', grup: 'Süt yemi', kg: 900, torbaKg: 50, ortKgFiyat: 14 },
@@ -52,3 +52,27 @@ describe('Yem özetleri (Sürüm 3.40)', () => {
   });
 });
 
+
+describe('Hayvana özel rasyon (Sürüm 4.49, Bölüm 25.4)', () => {
+  const g = (s: string) => new Date(s + 'T00:00:00');
+  const H = (o: Partial<Hayvan>): Hayvan => ({ id: 'h', kupe: 'TR1', isim: '', cins: 'D', dob: g('2020-01-01'), irk: 'Holstein', yasam: 'Aktif', saglik: 'Sağlıklı', foto: '', isDemo: false, lakt: 'Sağmal', sonDogum: g('2026-10-01'), ...o });
+  const A = [H({ id: 'a' }), H({ id: 'b' }), H({ id: 'c' }), H({ id: 'x', yasam: 'Satıldı' })];
+  const R = { 'Sağmal İnek': { s: 8, j: 12 } };
+  it('özel rasyonu olmayan hayvan grubunun rasyonunu yer', () => {
+    expect(hayvaninRasyonu(A[0], R, { b: { s: 4 } })).toMatchObject({ ozel: false, grup: 'Sağmal İnek', kalem: { s: 8, j: 12 } });
+    expect(hayvaninRasyonu(A[1], R, { b: { s: 4 } })).toMatchObject({ ozel: true, kalem: { s: 4 } });
+    expect(hayvaninRasyonu(A[1], R, { b: { s: 0 } }).ozel).toBe(false); // boş özel rasyon sayılmaz
+    expect(hayvaninRasyonu(A[1], R).ozel).toBe(false); // hr verilmezse (mod kapalı) özel yok
+  });
+  it('tüketim: özel rasyonlu hayvan kendi rasyonuyla, satılan sayılmaz', () => {
+    expect(grupTuketimi(A, R).gunluk).toEqual({ s: 24, j: 36 });
+    const t = grupTuketimi(A, R, { b: { s: 4, m: 1 }, x: { s: 50 } });
+    expect(t.gunluk).toEqual({ s: 8 * 2 + 4, j: 24, m: 1 });
+    expect(t.sayi['Sağmal İnek']).toBe(3); expect(t.ozel['Sağmal İnek']).toBe(1);
+  });
+  it('özel rasyon özeti: kg ve maliyet', () => {
+    const o = ozelRasyonOzeti(A, { b: { s: 4, m: 1 }, a: { s: 0 } }, Y);
+    expect(o.bas).toBe(1); expect(o.kgGun).toBe(5); expect(o.tlGun).toBe(4 * 14 + 40);
+    expect(ozelRasyonOzeti(A, undefined, Y).bas).toBe(0);
+  });
+});

@@ -300,7 +300,7 @@ function KarlilikRaporu({ A, ad }: { A: Aralik; ad: string }) {
       {L.length > 10 && <Card title="En az kazandıran 10 hayvan" icon={TrendingDown}>
         <div className="rp-tablo"><table className="sut-gecmis num">{bas}<tbody>{L.slice(-10).reverse().map(satir)}</tbody></table></div>
       </Card>}
-      <Note icon={Info}>Tahminidir. Süt geliri o gün sağmal olan ineklere (hayvan bazlı ölçüm varsa litre oranında) bölünür; yem maliyeti grubun güncel rasyonu × son alım fiyatı × gün. Uygulamada kaydın başladığı günden öncesi sayılmaz. Tohumlama, tedavi, alış, satış/kesim ve hayvana bağlı elle kayıtlar doğrudan yazılır. Hayvana bağlı olmayan genel giderler (işçilik, elektrik…) dağıtılmaz.</Note>
+      <Note icon={Info}>Tahminidir. Süt geliri o gün sağmal olan ineklere (hayvan bazlı ölçüm varsa litre oranında) bölünür; yem maliyeti grubun güncel rasyonu (hayvan bazlı yem açıksa ve hayvanın özel rasyonu varsa onunki) × son alım fiyatı × gün. Uygulamada kaydın başladığı günden öncesi sayılmaz. Tohumlama, tedavi, alış, satış/kesim ve hayvana bağlı elle kayıtlar doğrudan yazılır. Hayvana bağlı olmayan genel giderler (işçilik, elektrik…) dağıtılmaz.</Note>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BadgePercent, BookOpenText, Calculator, Check, ChevronRight, CircleAlert, ClipboardCheck, Flame, History, Info, Package, Pencil, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { besinDegeri, besinOnerileri, HEDEF, rasyonBesin, tabloAnahtari, BESIN_TABLO, type Durum, type RasyonBesin } from '../domain/besin';
@@ -11,7 +11,7 @@ import { useVeri } from '../data/VeriContext';
 import type { Veri } from '../data/kaynak';
 import type { YemGrubu } from '../domain/hayvan';
 import { stokTahmini, type Seviye } from '../domain/stok';
-import { GRUPLAR, grupTuketimi, hareketListesi, minStokDurumu, rasyonOzeti, SAYIM_NEDEN, tedarikciOnerileri, type HareketFiltre, type HareketSatiri, type MinDurum } from '../domain/yemOzet';
+import { GRUPLAR, grupTuketimi, hareketListesi, minStokDurumu, ozelRasyonOzeti, rasyonOzeti, SAYIM_NEDEN, tedarikciOnerileri, type HareketFiltre, type HareketSatiri, type MinDurum } from '../domain/yemOzet';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { GorunumSecici } from '../components/GorunumSecici';
 import { fiyatTarihte, torbaKgTarihte } from '../domain/fiyat';
@@ -23,6 +23,7 @@ import { Badge, Card, EmptyState, Note, Segmented, type Ton } from '../component
 import { SayfaBanner } from '../components/Foto';
 import { KoopGelenYem, type AlimIlk } from '../components/KoopGelenYem';
 import type { FiyatKod, Yem as YemT, YemHareket } from '../domain/types';
+import { hayvanAdi, kupeKisa } from '../domain/kupeOku';
 
 export { GRUPLAR };
 /** Yem türleri (Sürüm 3.39: kaba yem saman, silaj ve kuru ot olarak ayrıldı; eski "Kaba yem" kayıtları "Diğer kaba yem" olarak sürer) */
@@ -42,8 +43,10 @@ const kgS = (n: number) => nf(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 :
 const kgTorba = (kg: number, y: Pick<YemT, 'torbaKg' | 'balyaKg'>) =>
   `${kgS(kg)} kg` + (y.torbaKg ? ` (${nf(kg / y.torbaKg, kg / y.torbaKg < 10 && kg % y.torbaKg ? 1 : 0)} torba)` : y.balyaKg ? ` (${nf(kg / y.balyaKg)} balya)` : '');
 
-/** Gruplardaki aktif hayvan sayısı ve her yemin günlük tüketimi (rasyon × hayvan sayısı) */
-export const yemHesap = (veri: Veri) => grupTuketimi(veri.hayvanlar, veri.rasyon);
+/** Sürüm 4.49: hayvan bazlı yem açıksa hayvana özel rasyonlar (kapalıyken hiç kullanılmaz) */
+const ozelRasyonlar = (veri: Pick<Veri, 'isletme' | 'hayvanRasyon'>) => (veri.isletme.ayar.yemTakip === 'hayvan' ? veri.hayvanRasyon : undefined);
+/** Gruplardaki aktif hayvan sayısı ve her yemin günlük tüketimi (rasyon × hayvan sayısı; özel rasyonlu hayvan kendi rasyonuyla) */
+export const yemHesap = (veri: Veri) => grupTuketimi(veri.hayvanlar, veri.rasyon, ozelRasyonlar(veri));
 
 export function Yem() {
   const { veri } = useVeri();
@@ -70,12 +73,19 @@ export function Yem() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp]);
 
-  const { sayi: grupSayi, gunluk } = useMemo(() => yemHesap(veri), [veri]);
+  const { sayi: grupSayi, gunluk, ozel: ozelSayi } = useMemo(() => yemHesap(veri), [veri]);
+  // Sürüm 4.49: grup rasyonunu yiyen hayvan sayısı (özel rasyonlular hariç) ve özel rasyonların özeti
+  const hayvanMod = veri.isletme.ayar.yemTakip === 'hayvan';
+  const grupYiyen = useMemo(() => Object.fromEntries(GRUPLAR.map((g) => [g, grupSayi[g] - ozelSayi[g]])) as Record<YemGrubu, number>, [grupSayi, ozelSayi]);
+  const oz = useMemo(() => ozelRasyonOzeti(veri.hayvanlar, ozelRasyonlar(veri), veri.yemler), [veri]);
   const satirlar = veri.yemler.map((y) => ({ y, t: stokTahmini(Math.max(0, y.kg), gunluk[y.id] ?? 0) }));
   const uyarilar = satirlar.filter(({ t }) => !t.yok && (t.seviye === 'Acil' || t.seviye === 'Kritik'));
   const bitenler = satirlar.filter(({ y }) => y.kg < 0);
   const ad = (id: string) => veri.yemler.find((y) => y.id === id)?.ad ?? 'Silinmiş yem';
-  const ras = useMemo(() => rasyonOzeti(GRUPLAR, veri.rasyon, grupSayi, veri.yemler), [veri.rasyon, grupSayi, veri.yemler]);
+  const rasG = useMemo(() => rasyonOzeti(GRUPLAR, veri.rasyon, grupYiyen, veri.yemler), [veri.rasyon, grupYiyen, veri.yemler]);
+  // Toplamlara hayvana özel rasyonlar da katılır
+  const ras = useMemo(() => ({ ...rasG, kgGun: rasG.kgGun + oz.kgGun, tlGun: rasG.tlGun + oz.tlGun, tl30: (rasG.tlGun + oz.tlGun) * 30, bas: rasG.bas + oz.bas,
+    fiyatsiz: [...new Set([...rasG.fiyatsiz, ...oz.satirlar.flatMap((x) => x.fiyatsiz)])] }), [rasG, oz]);
   // Otomatik tüketim satırları: veritabanından son 35 gün; örnek veride rasyondan üretilir
   const tuketim = useMemo<YemHareket[]>(() => {
     if (veri.yemTuketim) return veri.yemTuketim;
@@ -84,7 +94,7 @@ export function Yem() {
     return L;
   }, [veri.yemTuketim, gunluk]);
   // Süt başına yem maliyeti ve sürünün inek başı ortalama sütü (Sürüm 3.69)
-  const sm = useMemo(() => sutYemMaliyeti({ sut: veri.sut, tuketim, yemler: veri.yemler, suruTlGun: ras.tlGun, sagmalTlGun: ras.satirlar.find((r) => r.grup === 'Sağmal İnek')?.tlGun ?? 0,
+  const sm = useMemo(() => sutYemMaliyeti({ sut: veri.sut, tuketim, yemler: veri.yemler, suruTlGun: ras.tlGun, sagmalTlGun: (ras.satirlar.find((r) => r.grup === 'Sağmal İnek')?.tlGun ?? 0) + oz.satirlar.filter((x) => x.grup === 'Sağmal İnek').reduce((t, x) => t + x.tlBas, 0),
     sutFiyat: fiyatTarihte(veri.fiyatlar.sut, today()) ?? undefined, bugun: today() }), [veri.sut, tuketim, veri.yemler, ras, veri.fiyatlar.sut]);
   const inekSut = grupSayi['Sağmal İnek'] > 0 && sm.gunlukSut > 0 ? sm.gunlukSut / grupSayi['Sağmal İnek'] : undefined;
   const sk = (g: string) => (g === 'Sağmal İnek' ? inekSut : undefined);
@@ -169,7 +179,7 @@ export function Yem() {
             const Kap = yonetici ? 'button' : 'div';
             return (
               <Kap key={g} className={`grow ras-grow ${yonetici ? '' : 'statik'}`} onClick={yonetici ? () => setRasyon(g) : undefined} aria-label={yonetici ? `${g} rasyonunu düzenle` : undefined}>
-                <span className="g1"><b>{g}</b><small className="num">{r.bas} baş</small></span>
+                <span className="g1"><b>{g}</b><small className="num">{r.bas} baş{ozelSayi[g] > 0 ? ` (+${ozelSayi[g]} özel)` : ''}</small></span>
                 <span className="g2">{r.kalemler.length
                   ? <><b className="num">{kgS(r.kgBas)} kg/baş</b><small>{r.kalemler.map(([id, kg]) => `${ad(id)} ${kgS(kg)}`).join(' • ')}</small>
                     <small className="ras-mal num">Günde <b>{kgS(r.kgGun)} kg</b>{yonetici && r.tlBas > 0 && <> • baş başı <b>{tl(r.tlBas, 0)}</b> • grup <b>{tl(r.tlGun, 0)}/gün</b></>}</small>
@@ -190,11 +200,13 @@ export function Yem() {
               <td><b>{r.grup}</b>{!r.kalemler.length && <small className="eksik"> rasyon yok</small>}</td><td className="r num">{r.bas}</td><td className="r num">{r.kalemler.length ? kgS(r.kgBas) : '—'}</td><td className="r num">{kgS(r.kgGun)}</td>
               {yonetici && <><td className="r num" title={r.fiyatsiz.length ? 'Fiyatı olmayan yem var: ' + r.fiyatsiz.map(ad).join(', ') : undefined}>{r.tlBas ? nf(r.tlBas, 0) : '—'}{r.fiyatsiz.length > 0 && <span className="ras-yildiz" aria-label="fiyatı eksik">*</span>}</td><td className="r num"><b>{r.tlGun ? nf(r.tlGun, 0) : '—'}</b></td></>}
               <td>{r.kesif + r.kaba > 0 ? <KabaKesif kesif={r.kesif} kaba={r.kaba} kisa /> : <span className="muted">—</span>}</td></tr>)}
+              {oz.bas > 0 && <tr><td><b>Hayvana özel</b></td><td className="r num">{oz.bas}</td><td /><td className="r num">{kgS(oz.kgGun)}</td>{yonetici && <><td /><td className="r num"><b>{oz.tlGun ? nf(oz.tlGun, 0) : '—'}</b></td></>}<td /></tr>}
               <tr className="toplam"><td><b>Toplam</b></td><td className="r num"><b>{ras.bas}</b></td><td /><td className="r num"><b>{kgS(ras.kgGun)}</b></td>{yonetici && <><td /><td className="r num"><b>{tl(ras.tlGun, 0)}</b></td></>}<td /></tr>
             </tbody>
           </table>
           {yonetici && <small className="muted">Satıra tıklayınca o grubun rasyonu düzenlenir.</small>}
         </div>
+        {hayvanMod && <OzelRasyonListesi oz={oz} ad={ad} yonetici={yonetici} />}
         <div className="ozet num ras-toplam" style={{ marginTop: 10 }}>
           <div><span>Günlük toplam yem</span><b>{kgS(ras.kgGun)} kg</b></div>
           {yonetici && ras.tlGun > 0 && <><div><span>Günlük yem maliyeti (tahmini)</span><b>{tl(ras.tlGun, 0)}</b></div><div><span>30 günlük maliyet</span><b>{tl(ras.tl30, 0)}</b></div></>}
@@ -217,11 +229,29 @@ export function Yem() {
         islem={(n) => { const id = detay; setDetay(null); if (n === 'alim') setAlim(id); else if (n === 'sayim') setSayim(id); else setKart(veri.yemler.find((y) => y.id === id) ?? null); }} />}
       {sayim && <SayimFormu id={sayim} kapat={() => setSayim(null)} />}
       {kart && <YemKartFormu y={kart === 'yeni' ? undefined : kart} kapat={() => setKart(null)} />}
-      {rasyon && <RasyonFormu grup={rasyon} adet={grupSayi[rasyon]} inekSut={sk(rasyon)} optimAc={optimAc} kapat={() => { setRasyon(null); setOptimAc(false); }} />}
+      {rasyon && <RasyonFormu grup={rasyon} adet={grupYiyen[rasyon]} inekSut={sk(rasyon)} optimAc={optimAc} kapat={() => { setRasyon(null); setOptimAc(false); }} />}
       {iptal && <IptalOnay h={iptal} ad={ad(iptal.feedId)} kapat={() => setIptal(null)} />}
       {besinG && <BesinDetay grup={besinG} sec={setBesinG} inekSut={sk(besinG)} kapat={() => setBesinG(null)} duzenle={yonetici ? (g, o) => { setBesinG(null); setOptimAc(!!o); setRasyon(g); } : undefined} />}
       {hDetay && <HareketDetay x={hDetay} ad={ad} yonetici={yonetici} kapat={() => setHDetay(null)} iptalEt={(h) => { setHDetay(null); setIptal(h); }} />}
     </>
+  );
+}
+
+/** Sürüm 4.49 (Bölüm 25.4): hayvan bazlı yem açıkken özel rasyonu olan hayvanlar; rasyon hayvanın sayfasından verilir */
+function OzelRasyonListesi({ oz, ad, yonetici }: { oz: ReturnType<typeof ozelRasyonOzeti>; ad: (id: string) => string; yonetici: boolean }) {
+  return (
+    <div className="ozel-ras">
+      <b>Hayvana özel rasyon{oz.bas ? ` (${oz.bas} hayvan)` : ''}</b>
+      {oz.bas ? <div className="glist">{oz.satirlar.map((x) => (
+        <Link key={x.a.id} className="grow" to={'/hayvanlar/' + x.a.id} aria-label={`${hayvanAdi(x.a)} rasyonu`}>
+          <span className="g1"><b>{kupeKisa(x.a.kupe)}</b><small>{x.a.isim || x.grup}</small></span>
+          <span className="g2"><b className="num">{kgS(x.kgBas)} kg/gün</b><small>{x.kalemler.map(([id, kg]) => `${ad(id)} ${kgS(kg)}`).join(' • ')}</small>
+            {yonetici && x.tlBas > 0 && <small className="ras-mal num">Günde <b>{tl(x.tlBas, 0)}</b></small>}</span>
+          <span /><ChevronRight aria-hidden className="chev" />
+        </Link>))}</div>
+        : <small className="muted" style={{ display: 'block' }}>Bütün hayvanlar grubunun rasyonunu yiyor. Bir hayvana ayrı rasyon vermek için hayvanın sayfasındaki <b>Yem (rasyon)</b> kartını kullanın.</small>}
+      {oz.bas > 0 && <small className="muted" style={{ display: 'block', marginTop: 4 }}>Bu hayvanlar grup sayılarına katılmaz; tüketimleri kendi rasyonlarından hesaplanır.</small>}
+    </div>
   );
 }
 
@@ -769,10 +799,10 @@ function SutMaliyetKarti({ sm }: { sm: SutYemMaliyet }) {
         <div className="sm-buyuk num"><b>{tl(sm.suru, 2)}</b><span>/ litre süt</span></div>
         <small className="muted num">Bugünkü rasyonla bütün sürünün günlük yemi ÷ günde ortalama {nf(sm.gunlukSut, 0)} litre süt (son 7 gün). Kuru inek, düve ve buzağının yemi de sütün maliyetine dahildir.</small>
         <div className="ozet num">
-          {sm.sagmal != null && <div><span>Yalnız sağmal ineklerin yemi</span><b>{tl(sm.sagmal, 2)} / kg</b></div>}
+          {sm.sagmal != null && <div><span>Yalnız sağmal ineklerin yemi</span><b>{tl(sm.sagmal, 2)} / L</b></div>}
           {sm.sutFiyat != null && <>
-            <div><span>Süt fiyatı</span><b>{tl(sm.sutFiyat, 2)} / kg</b></div>
-            <div><span>Yemden sonra kalan</span><b className={sm.sutFiyat - sm.suru >= 0 ? 'pos' : 'neg'}>{tl(sm.sutFiyat - sm.suru, 2)} / kg</b></div>
+            <div><span>Süt fiyatı</span><b>{tl(sm.sutFiyat, 2)} / L</b></div>
+            <div><span>Yemden sonra kalan</span><b className={sm.sutFiyat - sm.suru >= 0 ? 'pos' : 'neg'}>{tl(sm.sutFiyat - sm.suru, 2)} / L</b></div>
           </>}
         </div>
         {sm.sutFiyat != null && (() => { const pay = sm.suru / sm.sutFiyat; return (
@@ -792,7 +822,7 @@ function SutMaliyetKarti({ sm }: { sm: SutYemMaliyet }) {
             </div>
           ))}
         </div>
-        <small className="muted">Stoktan düşen yem × son alım fiyatı ÷ o hafta sağılan süt (₺/kg).</small>
+        <small className="muted">Stoktan düşen yem × son alım fiyatı ÷ o hafta sağılan süt (₺/L).</small>
       </>}
     </Card>
   );

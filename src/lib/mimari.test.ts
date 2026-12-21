@@ -38,6 +38,14 @@ describe('süt birimi (litre)', () => {
     });
     expect(bulunan).toEqual([]);
   });
+  it('süt başına yem maliyeti kartında birim litre (Sürüm 4.49)', () => {
+    // Bu kartta satırlarda "yem" geçtiği için yukarıdaki genel denetim atlıyordu ("₺21,40 / kg" kaçmıştı)
+    const s = HEPSI.find((x) => x.p.endsWith('pages/Yem.tsx'))!.s;
+    const i = s.indexOf('function SutMaliyetKarti');
+    const kart = s.slice(i, s.indexOf('\n}\n', i));
+    expect(i).toBeGreaterThan(0);
+    expect(kart.match(/\/ kg\b|₺\/kg|₺ \/ kg/g) ?? []).toEqual([]);
+  });
   it('kooperatif ekranlarında süt fiyatı "/ kg" veya "kilo başına" yazılmaz (Sürüm 4.48)', () => {
     // 4.46'da kaçan "₺21,40 / kg" ve "süt kilosu başına" gibi satırlarda "süt" kelimesi geçmiyordu; kooperatif dosyalarında her satıra bakılır
     const YEM = /yem|Yem|YEM|torba|Torba|rasyon|Rasyon|ağırlık|Ağırlık|tartı|Tartı|karkas|kesim|canlı/;

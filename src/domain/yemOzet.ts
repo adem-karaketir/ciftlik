@@ -4,16 +4,53 @@ import { yemGrubu, type YemGrubu } from './hayvan';
 
 export const GRUPLAR: YemGrubu[] = ['Sağmal İnek', 'Kuru İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'];
 
-/** Gruplardaki aktif hayvan sayısı ve her yemin günlük tüketimi (rasyon × hayvan sayısı) */
-export function grupTuketimi(hayvanlar: Hayvan[], rasyon: Record<string, Record<string, number>>) {
+/** Hayvana özel rasyonlar: hayvan id → { yem id → kg/baş/gün } (yalnız şu an geçerli olanlar; Sürüm 4.49, Bölüm 25.4) */
+export type HayvanRasyon = Record<string, Record<string, number>>;
+
+/**
+ * Hayvanın yediği rasyon (Sürüm 4.49): hayvan bazlı yem açıkken (hr verilince) özel rasyonu olan hayvan kendi rasyonunu,
+ * diğerleri bağlı olduğu grubun rasyonunu ("grup varsayılanı") yer.
+ */
+export function hayvaninRasyonu(a: Hayvan, rasyon: Record<string, Record<string, number>>, hr?: HayvanRasyon): { kalem: Record<string, number>; ozel: boolean; grup: YemGrubu } {
+  const grup = yemGrubu(a);
+  const o = hr?.[a.id];
+  if (o && Object.values(o).some((kg) => kg > 0)) return { kalem: o, ozel: true, grup };
+  return { kalem: rasyon[grup] ?? {}, ozel: false, grup };
+}
+
+/**
+ * Gruplardaki aktif hayvan sayısı ve her yemin günlük tüketimi (rasyon × hayvan sayısı).
+ * hr verilirse (hayvan bazlı yem açık) özel rasyonu olan hayvan kendi rasyonuyla sayılır; ozel: gruptaki özel rasyonlu hayvan sayısı.
+ */
+export function grupTuketimi(hayvanlar: Hayvan[], rasyon: Record<string, Record<string, number>>, hr?: HayvanRasyon) {
   const sayi = Object.fromEntries(GRUPLAR.map((g) => [g, 0])) as Record<YemGrubu, number>;
-  hayvanlar.filter((a) => a.yasam === 'Aktif').forEach((a) => { sayi[yemGrubu(a)]++; });
+  const ozel = Object.fromEntries(GRUPLAR.map((g) => [g, 0])) as Record<YemGrubu, number>;
   const gunluk: Record<string, number> = {};
-  Object.entries(rasyon).forEach(([g, kalem]) => {
-    const n = sayi[g as YemGrubu] ?? 0;
-    Object.entries(kalem).forEach(([id, kg]) => { gunluk[id] = (gunluk[id] ?? 0) + kg * n; });
+  hayvanlar.filter((a) => a.yasam === 'Aktif').forEach((a) => {
+    const r = hayvaninRasyonu(a, rasyon, hr);
+    sayi[r.grup]++;
+    if (r.ozel) ozel[r.grup]++;
+    Object.entries(r.kalem).forEach(([id, kg]) => { if (kg > 0) gunluk[id] = (gunluk[id] ?? 0) + kg; });
   });
-  return { sayi, gunluk };
+  return { sayi, gunluk, ozel };
+}
+
+export interface OzelRasyonSatiri { a: Hayvan; grup: YemGrubu; kgBas: number; tlBas: number; kalemler: [string, number][]; fiyatsiz: string[] }
+/** Özel rasyonu olan aktif hayvanlar, kg ve maliyetleri (Sürüm 4.49) */
+export function ozelRasyonOzeti(hayvanlar: Hayvan[], hr: HayvanRasyon | undefined, yemler: Yem[]) {
+  const Y = new Map(yemler.map((y) => [y.id, y]));
+  const satirlar: OzelRasyonSatiri[] = [];
+  for (const a of hayvanlar) {
+    if (a.yasam !== 'Aktif') continue;
+    const k = hr?.[a.id];
+    if (!k) continue;
+    const kalemler = Object.entries(k).filter(([, kg]) => kg > 0);
+    if (!kalemler.length) continue;
+    let kgBas = 0, tlBas = 0; const fiyatsiz: string[] = [];
+    for (const [id, kg] of kalemler) { const f = Y.get(id)?.ortKgFiyat ?? 0; kgBas += kg; tlBas += kg * f; if (!(f > 0)) fiyatsiz.push(id); }
+    satirlar.push({ a, grup: yemGrubu(a), kgBas, tlBas, kalemler, fiyatsiz });
+  }
+  return { satirlar, bas: satirlar.length, kgGun: satirlar.reduce((t, s) => t + s.kgBas, 0), tlGun: satirlar.reduce((t, s) => t + s.tlBas, 0) };
 }
 
 /**

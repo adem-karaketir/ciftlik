@@ -43,8 +43,9 @@ const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, stri
 const MOD = {
   sut: { ad: 'Süt takip yöntemi', sec: { tank: ['Tank bazlı toplu takip (varsayılan)', 'Sabah/akşam veya günlük toplam süt girilir; hayvan başı verim tutulmaz.'], hayvan: ['Hayvan bazlı takip', 'Her sağmal inek için sabah ve akşam litre girilir; hayvan başı verim raporları açılır.'] },
     etki: { hayvan: ['Süt ekle ekranı sağmal ineklerin listesi olur.', 'Ölçülmeyen inek "ölçülmedi" sayılır, sıfır yazılmaz.', 'İlaçlı ineğin sütü tanktan otomatik ayrılır.', 'Önceki toplam kayıtlar hayvanlara dağıtılmaz.'], tank: ['Süt ekle ekranı toplam girişe döner.', 'Eski hayvan ölçümleri silinmez.', 'İlaçlı süt toplam olarak elle girilir.'] } },
-  yem: { ad: 'Yem takip yöntemi', sec: { grup: ['Grup bazlı (varsayılan)', 'Sağmal, kuru, düve, tosun, dana, buzağı gruplarına kg/baş/gün rasyon.'], hayvan: ['Hayvan bazlı', 'Her hayvana ayrı rasyon; hayvan başı yem maliyeti.'] },
-    etki: { hayvan: ['Her hayvana grubunun rasyonu kopyalanır, düzenlenebilir.', 'Tüketim hayvan rasyonlarının toplamından hesaplanır.', 'Geçmiş grup tüketimi geriye dağıtılmaz.'], grup: ['Tüketim grup rasyonu × hayvan sayısından hesaplanır.', 'Hayvan rasyonları geçmişte kalır.'] } },
+  // Sürüm 4.49: hayvan bazlı yem gelişmiş bir seçenektir, varsayılan kapalı (grup bazlı); kurulum sihirbazında sorulmaz
+  yem: { ad: 'Yem takip yöntemi', sec: { grup: ['Grup bazlı (varsayılan)', 'Sağmal, kuru, düve, tosun, dana, buzağı gruplarına kg/baş/gün rasyon. Çoğu işletme için yeterli.'], hayvan: ['Hayvan bazlı (gelişmiş)', 'Grup rasyonu sürer; istediğiniz hayvana hayvan sayfasından ayrı rasyon verilir. Hayvan başı yem maliyeti.'] },
+    etki: { hayvan: ['Hayvanlar grubunun rasyonunu yemeye devam eder ("grup varsayılanı").', 'Hayvan sayfasında "Yem (rasyon)" kartı çıkar; istediğiniz hayvana özel rasyon verirsiniz.', 'Stok, özel rasyonlu hayvanda kendi rasyonundan, diğerlerinde grup rasyonundan düşer.', 'Geçmiş grup tüketimi geriye dağıtılmaz.'], grup: ['Tüketim grup rasyonu × hayvan sayısından hesaplanır.', 'Hayvana özel rasyonlar silinmez ama kullanılmaz; tekrar açınca geri gelir.'] } },
 } as const;
 
 export function Ayarlar() {
@@ -151,6 +152,7 @@ export function Ayarlar() {
                 </button>
               ))}
             </div>
+            {alan === 'yem' && ayar.yemTakip === 'hayvan' && <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Özel rasyonu olan hayvan: <b>{Object.keys(veri.hayvanRasyon ?? {}).filter((id) => veri.hayvanlar.some((h) => h.id === id && h.yasam === 'Aktif')).length}</b>. Hayvanın sayfasındaki "Yem (rasyon)" kartından verilir; listesi Yem sayfasındadır.</p>}
             {alan === 'sut' && ayar.sutTakip === 'hayvan' && yonetici && <button className="btn sm" style={{ marginTop: 8 }} onClick={() => setSiraAcik(true)}><ListOrdered aria-hidden />Sağım sırası</button>}
             {alan === 'sut' && ayar.sutTakip === 'hayvan' && <div className="ayar-alt">
               <span className="lbl">Günde kaç sağım</span>

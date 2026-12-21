@@ -2251,3 +2251,6 @@ p.konum-uzak-yazi svg{margin-top:3px}
 }
 /* Sürüm 4.43: tablet ve küçük bilgisayar ekranında kooperatif sekmeleri sığmazsa ikinci satıra iner (Çalışanlar kesilmesin) */
 @media (min-width:720px) and (max-width:1359px){.koop .yonetim-ust{flex-wrap:wrap}.koop .yonetim-sekme{order:3;width:100%}}
+/* Sürüm 4.49: hayvana özel rasyon listesi (yem sayfası) */
+.ozel-ras{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.ozel-ras>b{display:block;margin-bottom:6px}
