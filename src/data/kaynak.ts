@@ -23,6 +23,8 @@ export interface Veri {
   isletme: { id: string; ad: string; rol: Rol; konum?: Konum; kurulumTamam: boolean; ayar: IsletmeAyar; tipi?: IsletmeTipi; sutAlici?: SutAlici; yemTedarik?: YemTedarik };
   hayvanlar: Hayvan[];
   sut: Record<string, SutGun | null>;
+  /** Sürüm 4.51: okuma üst sınırına ulaşan kayıt türleri (eski kayıtların bir kısmı yüklenmemiş olabilir) */
+  tavan?: string[];
   /** hayvan bazlı süt ölçümleri (son 120 gün; Bölüm 25.2) */
   inekSut: InekSut[];
   /** aşı türleri ve kayıtları (Bölüm 12; Sürüm 3.24) */
@@ -352,6 +354,8 @@ export async function supabaseVeri(): Promise<Veri> {
       minStokKg: y.min_stok_kg == null ? undefined : num(y.min_stok_kg),
       ortKgFiyat: sonAlim?.kgFiyat ?? (liste ? liste.p / (liste.kg ?? num(y.torba_kg)) : 0) };
   }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  const tavanA = ([[hay, 'hayvan'], [olay, 'üreme olayı'], [ted, 'tedavi'], [tes, 'süt teslimatı'], [koop, 'kooperatif hareketi'], [hrk, 'yem hareketi'], [ins, 'hayvan süt ölçümü'], [asiK, 'aşı kaydı'], [tuk, 'yem tüketimi']] as [{ tavan?: boolean }, string][])
+    .filter(([r]) => r.tavan).map(([, ad]) => ad);
   const rasyon: Record<string, Record<string, number>> = {};
   const hayvanRasyon: HayvanRasyon = {};
   (ras.data ?? []).forEach((r) => {
@@ -400,6 +404,7 @@ export async function supabaseVeri(): Promise<Veri> {
     uyeler.forEach((u) => { const s = u.fotoYolu && pb.get(u.fotoYolu); if (s) u.foto = s; });
   }
   return {
+    tavan: [...tavanA, ...([[gr, 'görev'], [gg, 'gelir-gider kaydı'], [tw, 'tartım']] as [{ tavan?: boolean }, string][]).filter(([r]) => r.tavan).map(([, ad]) => ad)],
     gorevler, uyeler, benId: kul.user.id, gorevEki, gelirGider, ggEki, tartimlar, tartimEki: !tw.error,
     profilEki, besinEki: !bs.error,
     abonelik: ab.error ? undefined : abonelikCevir(ab.data), paketler: pk.error ? [] : (pk.data ?? []).map(paketCevir),

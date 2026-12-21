@@ -59,4 +59,18 @@ function servisCalisani(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [ocrDosyalari(), react(), servisCalisani()],
+  // Sürüm 4.51: kütüphaneler ayrı parçalarda; uygulama güncellense de telefon bunları yeniden indirmez
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'react'
+          if (id.includes('@supabase')) return 'supabase'
+          if (id.includes('lucide-react')) return 'ikon'
+          return undefined
+        },
+      },
+    },
+  },
 })

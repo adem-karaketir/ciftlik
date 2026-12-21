@@ -2279,3 +2279,6 @@ p.konum-uzak-yazi svg{margin-top:3px}
 /* Sürüm 4.49: hayvana özel rasyon listesi (yem sayfası) */
 .ozel-ras{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .ozel-ras>b{display:block;margin-bottom:6px}
+
+/* Sürüm 4.51: okuma üst sınırı uyarısı */
+.tavan-serit{margin:8px 12px 0;padding:8px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px}

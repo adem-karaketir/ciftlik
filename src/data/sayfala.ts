@@ -5,7 +5,7 @@
  */
 export const SAYFA = 1000;
 type Sonuc<T> = { data: T[] | null; error: unknown };
-export async function hepsiniAl<T>(sorgu: (bas: number, son: number) => PromiseLike<Sonuc<T>>, ust = 100_000): Promise<{ data: T[] | null; error: any }> { // eslint-disable-line @typescript-eslint/no-explicit-any
+export async function hepsiniAl<T>(sorgu: (bas: number, son: number) => PromiseLike<Sonuc<T>>, ust = 100_000): Promise<{ data: T[] | null; error: any; tavan?: boolean }> { // eslint-disable-line @typescript-eslint/no-explicit-any
   const out: T[] = [];
   for (let i = 0; i < ust; i += SAYFA) {
     const r = await sorgu(i, Math.min(i + SAYFA, ust) - 1);
@@ -14,5 +14,6 @@ export async function hepsiniAl<T>(sorgu: (bas: number, son: number) => PromiseL
     out.push(...d);
     if (d.length < SAYFA) break;
   }
-  return { data: out, error: null };
+  // Sürüm 4.51: üst sınıra ulaşıldıysa eski kayıtların bir kısmı okunmamış olabilir; uygulama kullanıcıyı uyarır
+  return { data: out, error: null, tavan: out.length >= ust };
 }

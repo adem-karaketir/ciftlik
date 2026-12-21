@@ -3,7 +3,7 @@
  *
  * Çağrı biçimleri (POST, JSON):
  *  {}                → yalnız bildirim anahtarının hazır olduğunu sağlar (ilk çalışmada üretir).
- *  {"gonder": true}  → pg_cron her sabah 07:30'da çağırır: bugünün push_plan satırları telefonlara gönderilir.
+ *  {"gonder": true}  → pg_cron her sabah 07:30'da "x-agrovia-cron" jetonuyla çağırır (Sürüm 4.51; jetonsuz çağrı reddedilir): bugünün push_plan satırları telefonlara gönderilir.
  *                       Saat 07:00'den önce çalışmaz; gönderilen satır işaretlenir, ikinci çağrı aynı bildirimi yollamaz.
  *  {"deneme": true}  → giriş yapmış kullanıcı (Authorization: Bearer <oturum>) kendi telefonlarına deneme bildirimi alır.
  *
@@ -91,6 +91,9 @@ Deno.serve(async (req) => {
     }
 
     if (!govde.gonder) return json({ hazir: true });
+    // Sürüm 4.51: gönderimi yalnız zamanlanmış görev tetikler (65. dosyanın ürettiği jeton). Jeton henüz yoksa eski davranış.
+    const J = await rest<{ deger: string }[]>("sistem_jeton?ad=eq.bildirim_cron&select=deger").catch(() => []);
+    if (J.length && req.headers.get("x-agrovia-cron") !== J[0].deger) return json({ hata: "Yetkisiz." }, 403);
     const t = turkiye();
     if (t.getUTCHours() < 7) return json({ erken: true });
     const gun = t.toISOString().slice(0, 10);

@@ -76,6 +76,17 @@ async function oturumGecerli(yetki: string | null): Promise<boolean> {
   return r.ok;
 }
 
+/** Sorgu hakkı: null = sorgulanabilir; metin = kullanıcıya gösterilecek sınır mesajı */
+async function sorguIzni(yetki: string | null): Promise<string | null> {
+  const e = ortam();
+  const url = e.VITE_SUPABASE_URL ?? e.SUPABASE_URL, anahtar = e.VITE_SUPABASE_ANON_KEY ?? e.SUPABASE_ANON_KEY;
+  if (!url || !anahtar || !yetki) return null;
+  const r = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/kupe_sorgu_izin', { method: 'POST', headers: { apikey: anahtar, Authorization: yetki, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
+  if (!r.ok) return null; // fonksiyon yoksa (dosya çalıştırılmamış) veya geçici hata: sorguyu engelleme
+  const m = (await r.json().catch(() => null)) as string | null;
+  return typeof m === 'string' && m ? m : null;
+}
+
 const json = (v: unknown, durum = 200) => new Response(JSON.stringify(v), { status: durum, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store' } });
 
 export async function GET(istek: Request): Promise<Response> {
@@ -86,6 +97,9 @@ export async function GET(istek: Request): Promise<Response> {
   } catch {
     return json({ hata: 'Oturum doğrulanamadı, biraz sonra yeniden deneyin.' }, 503);
   }
+  // Sürüm 4.51: kullanıcı başına sorgu sınırı (65. dosya, kupe_sorgu_izin). Dosya çalıştırılmamışsa sınır uygulanmaz.
+  const izin = await sorguIzni(istek.headers.get('authorization')).catch(() => null);
+  if (izin) return json({ hata: izin }, 429);
   try {
     const h = await edevletSorgula(no);
     if (!h || !h.kupe) return json({ hata: `e-Devlet'te ${no} numaralı büyükbaş hayvan bulunamadı. Numarayı kontrol edin.` }, 404);

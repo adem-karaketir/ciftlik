@@ -1,30 +1,19 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Sut } from './pages/Sut';
 import { Yem } from './pages/Yem';
-import { Fiyat } from './pages/Fiyat';
-import { Finans } from './pages/Finans';
 import { Kurulum, IsletmeKur } from './pages/Kurulum';
 import { Gorevler } from './pages/Gorevler';
-import { IslemGecmisi } from './pages/IslemGecmisi';
 import { AppProvider, useApp } from './state/AppContext';
 import { VeriProvider } from './data/VeriContext';
-import { SifreBelirle } from './pages/SifreBelirle';
 import { AppShell } from './layout/AppShell';
 import { Login } from './pages/Login';
-import { Kayit } from './pages/Kayit';
-import { Aydinlatma, Kosullar } from './pages/Yasal';
 import { Panel } from './pages/Panel';
 import { Hayvanlar, HayvanDetay } from './pages/Hayvanlar';
-import { Diger } from './pages/Diger';
 import { Saglik } from './pages/Saglik';
 import { Besi } from './pages/Besi';
 import { Abonelik } from './pages/Abonelik';
 import { Platform } from './pages/Platform';
-import { Ureme } from './pages/Ureme';
-import { Rapor } from './pages/Rapor';
-import { Ayarlar } from './pages/Ayarlar';
 import { Yardim } from './pages/Yardim';
-import { Bilgi, BilgiYazi } from './pages/Bilgi';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { ornekModu, ornekModundanCik } from './lib/supabase';
 import { koopAtlandi, useKoopDurum } from './data/koopKaynak';
@@ -38,6 +27,20 @@ const Vitrin = lazy(() => import('./pages/Vitrin'));
 /** Bileşen vitrini yalnız geliştirme ve Vercel önizleme adresinde açılır; canlı adreste yoktur */
 const VITRIN_YOLU = '/vitrin';
 const VITRIN = import.meta.env.DEV || (typeof location !== 'undefined' && location.hostname.endsWith('.vercel.app'));
+// Sürüm 4.51: az kullanılan sayfalar da yalnız açıldığında yüklenir (ilk açılış hızlanır); kabuk içindekiler AppShell'deki Suspense ile
+const Finans = lazy(() => import('./pages/Finans').then((m) => ({ default: m.Finans })));
+const Fiyat = lazy(() => import('./pages/Fiyat').then((m) => ({ default: m.Fiyat })));
+const IslemGecmisi = lazy(() => import('./pages/IslemGecmisi').then((m) => ({ default: m.IslemGecmisi })));
+const Rapor = lazy(() => import('./pages/Rapor').then((m) => ({ default: m.Rapor })));
+const Ureme = lazy(() => import('./pages/Ureme').then((m) => ({ default: m.Ureme })));
+const Ayarlar = lazy(() => import('./pages/Ayarlar').then((m) => ({ default: m.Ayarlar })));
+const Diger = lazy(() => import('./pages/Diger').then((m) => ({ default: m.Diger })));
+const Kayit = lazy(() => import('./pages/Kayit').then((m) => ({ default: m.Kayit })));
+const SifreBelirle = lazy(() => import('./pages/SifreBelirle').then((m) => ({ default: m.SifreBelirle })));
+const Aydinlatma = lazy(() => import('./pages/Yasal').then((m) => ({ default: m.Aydinlatma })));
+const Kosullar = lazy(() => import('./pages/Yasal').then((m) => ({ default: m.Kosullar })));
+const Bilgi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.Bilgi })));
+const BilgiYazi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.BilgiYazi })));
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
 function Korumali({ children }: { children: ReactNode }) {
@@ -78,7 +81,7 @@ function KayitSayfasi() {
   const { oturum, oturumHazir } = useApp();
   if (ornekModu) return <OrnektenCik hedef="/kayit" />;
   if (oturumHazir && oturum) return <Navigate to="/" replace />;
-  return <Kayit />;
+  return <Suspense fallback={yukleniyor}><Kayit /></Suspense>;
 }
 
 
@@ -112,9 +115,9 @@ export default function App() {
           {VITRIN && <Route path={VITRIN_YOLU} element={<Suspense fallback={yukleniyor}><Vitrin /></Suspense>} />}
           <Route path="/giris" element={<GirisSayfasi />} />
           <Route path="/kayit" element={<KayitSayfasi />} />
-          <Route path="/kvkk" element={<Aydinlatma />} />
-          <Route path="/kosullar" element={<Kosullar />} />
-          <Route path="/sifre-belirle" element={<SifreBelirle />} />
+          <Route path="/kvkk" element={<Suspense fallback={yukleniyor}><Aydinlatma /></Suspense>} />
+          <Route path="/kosullar" element={<Suspense fallback={yukleniyor}><Kosullar /></Suspense>} />
+          <Route path="/sifre-belirle" element={<Suspense fallback={yukleniyor}><SifreBelirle /></Suspense>} />
           <Route path="/yonetim/giris" element={<YonetimGirisSayfasi />} />
           <Route path="/yonetim/*" element={<Suspense fallback={yukleniyor}><Yonetim /></Suspense>} />
           <Route path="/kooperatif/*" element={<Suspense fallback={yukleniyor}><Kooperatif /></Suspense>} />
