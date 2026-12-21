@@ -122,3 +122,20 @@ describe('sağım sayısı ve ölçüm günü (Sürüm 4.35)', () => {
     expect(g.aksam).toBeNull();
   });
 });
+
+import { hayvanGunlukSut, suruInekBasiSut } from './inekSut';
+describe('rasyon önerisi için süt (Sürüm 4.53)', () => {
+  const T = new Date(2026, 11, 21);
+  const k = (gun: number, sagim: 'sabah' | 'aksam' | 'tek', litre: number | null, hayvanId = 'a'): InekSut => ({ hayvanId, tarih: isoD(addDays(T, -gun)), sagim, litre, ilacli: false });
+  it('ineğin günlük sütü: yalnız tam ölçülmüş günler, son 14 gün', () => {
+    const K = [k(1, 'sabah', 12), k(1, 'aksam', 10), k(2, 'tek', 20), k(3, 'sabah', 15) /* eksik gün */, k(20, 'tek', 40) /* eski */, k(1, 'tek', 99, 'b')];
+    expect(hayvanGunlukSut(K, 'a', T)).toBe(21);
+    expect(hayvanGunlukSut(K, 'c', T)).toBeNull();
+  });
+  it('sürünün inek başı sütü: son 7 gün ortalaması ÷ sağmal sayısı', () => {
+    const sut = { [isoD(addDays(T, -1))]: { total: 200 } as SutGun, [isoD(addDays(T, -2))]: { total: 100 } as SutGun, [isoD(T)]: { total: 999 } as SutGun };
+    expect(suruInekBasiSut(sut, 10, T)).toBe(15);
+    expect(suruInekBasiSut({}, 10, T)).toBeUndefined();
+    expect(suruInekBasiSut(sut, 0, T)).toBeUndefined();
+  });
+});

@@ -139,3 +139,20 @@ export function sonrakiOlcumGunu(olcumGunu: number | null, tarih: Date): Date {
 /** Formda kullanılacak sağım: tek sağımlı işletmede 'tek', değilse saate göre sabah/akşam */
 export const varsayilanSagim = (sagimSayisi: 1 | 2, saat = new Date().getHours()): Sagim => (sagimSayisi === 1 ? 'tek' : saat < 13 ? 'sabah' : 'aksam');
 export const sagimAdi = (s: Sagim) => (s === 'sabah' ? 'sabah' : s === 'aksam' ? 'akşam' : 'günlük');
+
+/**
+ * Rasyon önerisi için ineğin günlük sütü (Sürüm 4.53): son 14 günde iki sağımı da (veya tek sağımı) ölçülmüş günlerin
+ * en yeni 7'sinin ortalaması (litre); ölçüm yoksa null.
+ */
+export function hayvanGunlukSut(K: InekSut[], hayvanId: string, T = today()): number | null {
+  const sinir = isoD(addDays(T, -14)), bugun = isoD(T);
+  const tam = hayvanSutGecmisi(K, hayvanId).satirlar.filter((s) => !s.eksik && s.tarih >= sinir && s.tarih <= bugun).slice(0, 7);
+  return tam.length ? Math.round((tam.reduce((t, s) => t + s.toplam, 0) / tam.length) * 10) / 10 : null;
+}
+
+/** Sürünün inek başı günlük sütü (litre): son 7 günün (bugün hariç) kayıtlı günlük toplamlarının ortalaması ÷ sağmal inek sayısı */
+export function suruInekBasiSut(sut: Record<string, SutGun | null>, sagmal: number, T = today()): number | undefined {
+  let top = 0, n = 0;
+  for (let i = 1; i <= 7; i++) { const v = sut[isoD(addDays(T, -i))]?.total ?? 0; if (v > 0) { top += v; n++; } }
+  return n && sagmal > 0 ? top / n / sagmal : undefined;
+}

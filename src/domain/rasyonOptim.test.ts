@@ -98,5 +98,14 @@ describe('rasyon önerisi seçenekleri (Sürüm 4.50)', () => {
     const k = enUcuzRasyon(az, 'Sağmal İnek', 25, { eldeki: true, basSayisi: 10 });
     expect(k.durum === 'tamam' ? k.kisaStok : true).toBe(true);
   });
+  it('tek hayvan + başka hayvanların tüketimi (Sürüm 4.53): 7 gün kuralı sürünün tüketimiyle birlikte uygulanır', () => {
+    // süt yemi stoğu 300 kg; sürünün geri kalanı günde 35 kg yiyor → bu ineğe en çok 300/7 − 35 ≈ 7,8 kg kalır
+    const Y = YEM.map((x) => (x.id === 's' ? { ...x, kg: 300 } : x));
+    const r = enUcuzRasyon(Y, 'Sağmal İnek', 25, { eldeki: true, basSayisi: 1, digerTuketim: { s: 35 } });
+    expect(r.durum).toBe('tamam');
+    expect(r.kalem.s ?? 0).toBeLessThanOrEqual(7.8);
+    // sürü stoğu 7 günden önce bitiriyorsa bu yem 7 gün kuralıyla kullanılmaz (çözüm yoksa kisaStok)
+    const t = enUcuzRasyon(Y, 'Sağmal İnek', 25, { eldeki: true, basSayisi: 1, digerTuketim: { s: 50 } });
+    expect(t.durum === 'tamam' ? (t.kalem.s ?? 0) === 0 || t.kisaStok === true : true).toBe(true);
+  });
 });
-

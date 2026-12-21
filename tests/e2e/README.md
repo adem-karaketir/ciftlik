@@ -18,6 +18,7 @@ node tests/e2e/ukon.js /tmp/e2e    # UKON dana bıçak fiyatının otomatik alı
 node tests/e2e/edevlet.js /tmp/e2e  # Hayvan ekle > e-Devlet'ten doldur: sorgu sayfası, yapıştırma, ırk/cinsiyet, aşıların kaydı, uyarılar (6 test)
 node tests/e2e/besi.js /tmp/e2e  # Besi: liste, özet, toplu tartım ve uyarı, hayvan kartı (grafik, silme), tek tartım, karkas randımanı; başta kapalı, Ayarlar'dan açılır (10 test)
 node tests/e2e/kupefoto.js /tmp/e2e  # Küpeyi fotoğrafla oku: çizilmiş küpe resimleri telefonda okunur (Tesseract), numarasız resimde uyarı (4 test)
+node tests/e2e/hayvanoneri.js /tmp/e2e  # Hayvana özel rasyonda "Eldeki yemlerle rasyon öner": hedef süt bu inek, stok günü sürüyle, forma aktar, önerilen rasyonu kullan, düve (7 test; Sürüm 4.53)
 # Sahte Supabase ile (VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299):
 node tests/e2e/besisb.js /tmp/e2e  # Besi: tartım weighings'e (animal_id,tarih) upsert, karkas_randiman, SQL eki yokken uyarı, besi ayarı eki (5 test)
 node tests/e2e/kupesorgu.js /tmp/e2e  # e-Devlet'ten otomatik sorgu (/api/kupe taklit edilir): oturum anahtarı, form, aşıların kaydı, kayıtsız küpe, erişim hatası (4 test)

@@ -128,6 +128,8 @@ export interface OptimSecenek {
   basSayisi?: number;
   /** varsayılan 7 gün; bu sınırla çözüm yoksa sınır kaldırılıp yeniden denenir (sonuçta kisaStok: true) */
   minGun?: number;
+  /** Sürüm 4.53: aynı stoktan başka hayvanların günlük tüketimi (yem id → kg/gün); tek hayvana öneride 7 gün kuralı bununla birlikte uygulanır */
+  digerTuketim?: Record<string, number>;
 }
 
 /** En ucuz dengeli rasyon. sutKg yalnız sağmal inekte kullanılır. */
@@ -147,7 +149,7 @@ export function enUcuzRasyon(yemler: Yem[], grup: YemGrubu, sutKg = 25, o: Optim
       f = tahminiFiyat(yemler, d.sinif); tahmini.push(y.id);
     }
     // eldeki yemle: her yemi stoğu en az minGun (7) gün yetecek kadar kullan
-    if (o.eldeki && (o.basSayisi ?? 0) > 0) ust = Math.min(ust, Math.floor((y.kg / ((o.basSayisi ?? 1) * (o.minGun ?? 7))) * 10) / 10); // 0,1 kg'a aşağı yuvarlanır ki sonuçtaki yukarı yuvarlama sınırı aşmasın
+    if (o.eldeki && (o.basSayisi ?? 0) > 0) ust = Math.min(ust, Math.max(0, Math.floor(((y.kg / (o.minGun ?? 7) - (o.digerTuketim?.[y.id] ?? 0)) / (o.basSayisi ?? 1)) * 10) / 10)); // 0,1 kg'a aşağı yuvarlanır ki sonuçtaki yukarı yuvarlama sınırı aşmasın
     if (ust > 0) F.push({ y, d, ust, f });
   }
   if (!F.length) return { durum: 'yem-yok', kalem: {}, tl: 0, disarida, tahmini };

@@ -2,20 +2,23 @@
  * Hayvana özel rasyon (Bölüm 25.4; Sürüm 4.49). Yalnız Ayarlar › Gelişmiş ayarlar'da "Hayvan bazlı" yem takibi açıkken görünür
  * (varsayılan kapalı). Özel rasyonu olmayan hayvan grubunun rasyonunu yer ("grup varsayılanı"); sahip/yönetici hayvana
  * ayrı rasyon verebilir ya da grup rasyonuna döndürebilir. Yeni rasyon bugünden geçerlidir; geçmiş tüketim değişmez.
+ * Sürüm 4.53: formda grup rasyonundaki gibi "Eldeki yemlerle rasyon öner" (stoktaki yemler, ihtiyaç kontrolü, "Önerilen rasyonu kullan");
+ * sağmal inekte hedef süt ineğin kendi ölçülen ortalamasından (yoksa sürünün), stok günü sürünün geri kalanının tüketimiyle hesaplanır.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, CircleAlert, Pencil, RotateCcw, Utensils } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import { useApp } from '../state/AppContext';
-import { hayvaninRasyonu } from '../domain/yemOzet';
+import { grupTuketimi, hayvaninRasyonu } from '../domain/yemOzet';
+import { yemGrubu } from '../domain/hayvan';
+import { hayvanGunlukSut, suruInekBasiSut } from '../domain/inekSut';
 import type { Hayvan } from '../domain/types';
-import { nf, tl } from '../lib/format';
+import { kgS, tl } from '../lib/format';
 import { BottomSheet } from './BottomSheet';
 import { SayiAlani, sayi, yaz } from './form';
 import { Badge, Card, Note } from './ui';
 import { onayla } from './Onay';
-
-const kgS = (n: number) => nf(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 : 1);
+import { EnUcuzRasyon } from './RasyonOneriKutusu';
 
 export function HayvanRasyonKarti({ a }: { a: Hayvan }) {
   const { veri, yaz: w } = useVeri();
@@ -60,22 +63,38 @@ function HayvanRasyonFormu({ a, kapat }: { a: Hayvan; kapat: () => void }) {
   const kalem = Object.fromEntries(Object.entries(d).map(([id, v]) => [id, sayi(v, 0)]));
   const toplam = Object.values(kalem).reduce((t, x) => t + (Number.isNaN(x) ? 0 : x), 0);
   const maliyet = veri.yemler.reduce((t, y) => t + (kalem[y.id] || 0) * y.ortKgFiyat, 0);
+  // Öneri için: sağmal inekte ineğin kendi ölçülen sütü (yoksa sürünün inek başı ortalaması) ve sürünün geri kalanının günlük tüketimi
+  const oneri = useMemo(() => {
+    const aktif = veri.hayvanlar.filter((h) => h.yasam === 'Aktif');
+    const kendi = r.grup === 'Sağmal İnek' ? hayvanGunlukSut(veri.inekSut, a.id) : null;
+    const inekSut = r.grup === 'Sağmal İnek' ? kendi ?? suruInekBasiSut(veri.sut, aktif.filter((h) => yemGrubu(h) === 'Sağmal İnek').length) : undefined;
+    const { gunluk } = grupTuketimi(veri.hayvanlar, veri.rasyon, veri.hayvanRasyon);
+    const diger = Object.fromEntries(Object.entries(gunluk).map(([id, kg]) => [id, Math.max(0, kg - (r.kalem[id] ?? 0))]));
+    return { inekSut, kendi: kendi != null, diger };
+  }, [veri.hayvanlar, veri.inekSut, veri.sut, veri.rasyon, veri.hayvanRasyon, a.id, r.grup, r.kalem]);
+  const aktar = (k: Record<string, number>) => { setD(Object.fromEntries(veri.yemler.map((y) => [y.id, yaz(k[y.id] ?? null, 2)]))); setHata(''); };
+  const kaydetKalem = async (k: Record<string, number>, mesaj: string) => {
+    const e = await w.hayvanRasyonKaydet(a.id, k);
+    if (e) { setHata(e); return; }
+    toast(mesaj);
+    kapat();
+  };
   const kaydet = async () => {
     if (Object.values(kalem).some((x) => Number.isNaN(x) || x < 0)) { setHata('Miktarları geçerli sayı olarak girin.'); return; }
     if (Object.values(kalem).some((x) => x > 80)) { setHata('Bir yem için günlük 80 kg üzeri girilemez.'); return; }
     if (!(toplam > 0)) { setHata('En az bir yemin miktarını girin. Grubun rasyonuna dönmek için kartta "Grup rasyonuna dön"e basın.'); return; }
     setK(true);
-    const e = await w.hayvanRasyonKaydet(a.id, kalem);
+    await kaydetKalem(kalem, 'Hayvana özel rasyon kaydedildi (bugünden geçerli)');
     setK(false);
-    if (e) { setHata(e); return; }
-    toast('Hayvana özel rasyon kaydedildi (bugünden geçerli)');
-    kapat();
   };
   return (
     <BottomSheet open title={`${a.isim || a.kupe} • özel rasyon`} onClose={kapat}>
       <div className="form">
         <span className="muted">Bu hayvanın günde yediği miktarı girin (kg). {r.ozel ? '' : `Başlangıç olarak ${r.grup} grubunun rasyonu yazıldı; istediğiniz gibi değiştirin.`} Kullanılmayan yemleri boş bırakın.</span>
         {veri.yemler.length === 0 && <Note ton="warn" icon={CircleAlert}>Önce Yem sayfasından kullandığınız yemleri ekleyin.</Note>}
+        {veri.yemler.length > 0 && <EnUcuzRasyon grup={r.grup} adet={1} inekSut={oneri.inekSut} acik0={false} mevcut={maliyet} aktar={aktar}
+          hayvan={{ sutKendi: oneri.kendi }} digerTuketim={oneri.diger}
+          kullan={(k) => kaydetKalem(k, 'Önerilen rasyon bu hayvana kaydedildi (bugünden geçerli)')} />}
         {veri.yemler.map((y, i) => (
           <SayiAlani key={y.id} etiket={y.ad} birim="kg/gün" deger={d[y.id] ?? ''} onChange={(v) => { setD({ ...d, [y.id]: v }); setHata(''); }} otomatikOdak={i === 0} yerTutucu="" />
         ))}

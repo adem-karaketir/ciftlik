@@ -24,6 +24,8 @@ export const SUT_FIYAT_BIRIM = '₺/L';
 /** "120 L" / "92,5 L": tam sayıda ondalık yok, değilse 1 ondalık */
 export const sutYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' ' + SUT_BIRIM;
 /** İşaretli tutar: +₺1.234 / −₺1.234 */
+/** Yem/ağırlık kg'ı: tam sayıysa ondalıksız, değilse 1 ondalık ("12", "7,5"; Sürüm 4.53'te tek yere alındı) */
+export const kgS = (n: number) => nf(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 : 1);
 export const tlSigned = (n: number, d = 0) => (n > 0 ? '+' : n < 0 ? '−' : '') + '₺' + nf(Math.abs(n), d);
 
 export const fmtD = (d: Date) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
