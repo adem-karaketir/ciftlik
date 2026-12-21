@@ -55,6 +55,10 @@ if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close();
 
 // 2) Çıkış, kooperatif örneği, kayıt bağlantısı, yönetim girişi, e-posta bağlantısı
 s=await sayfa();
+await t('Sürüm 4.48: örnek moddayken adres çubuğuna /giris yazılınca örnekten çıkılır, gerçek giriş ekranı açılır (panele dönülmez)',async()=>{await s.p.goto('http://localhost:5299/giris');
+  await s.p.getByRole('button',{name:'Örnek verilerle incele'}).click();await serit(s.p).waitFor();
+  await s.p.goto('http://localhost:5299/giris');await s.p.waitForURL('**/giris');await s.p.getByRole('button',{name:'Giriş yap'}).waitFor();
+  if(await bayrak(s.p)!==null)throw new Error('örnek işareti duruyor');if(await serit(s.p).count())throw new Error('şerit duruyor')});
 await t('Örnekten çık: giriş ekranı gerçek modda açılır, işaret silinir',async()=>{await s.p.goto('http://localhost:5299/giris');
   await s.p.getByRole('button',{name:'Örnek verilerle incele'}).click();await serit(s.p).waitFor();
   await serit(s.p).getByRole('button',{name:'Örnekten çık'}).click();await s.p.waitForURL('**/giris');

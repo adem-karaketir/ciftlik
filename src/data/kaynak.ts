@@ -41,7 +41,8 @@ export interface Veri {
   yemHareket: YemHareket[];
   /** son 35 günün otomatik (rasyon) tüketim satırları; yem sayfasında günlere toplanır (Sürüm 3.40). Örnek veride rasyondan üretilir */
   yemTuketim?: YemHareket[];
-  tank: { litre: number; kapasite: number; sayim?: Date };
+  /** Sürüm 4.48: eksik = teslimatın girilen sütü aştığı litre (62. dosyadan sonra; öncesinde tanımsız, litre eksiye düşebilir) */
+  tank: { litre: number; kapasite: number; sayim?: Date; eksik?: number };
   kgL: number;
   /** iş atamaları (bekleyenler ve son 60 günün tamamlananları) */
   gorevler: Gorev[];
@@ -407,7 +408,7 @@ export async function supabaseVeri(): Promise<Veri> {
     inekSut: (ins.data ?? []).map((k) => ({ hayvanId: k.animal_id, tarih: k.tarih, sagim: k.sagim, litre: k.litre == null ? null : num(k.litre), ilacli: !!k.ilacli })), yemler, rasyon, yemHareket, yemTuketim,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     kapanislar: ((kap.data ?? []) as any[]).map((k) => ({ ay: tarih(k.ay), durum: k.durum, kapanis: num(k.kapanis), gerekce: k.gerekce ?? undefined, zaman: k.kapatma_zamani ? new Date(k.kapatma_zamani) : undefined })),
-    tank: { litre: Math.round(num(tank.data?.tank_l) * 10) / 10, kapasite: num(ayar.data?.tank_kapasite_l) || 1500, sayim: tank.data?.tank_sayim_zamani ? new Date(tank.data.tank_sayim_zamani) : undefined },
+    tank: { litre: Math.round(num(tank.data?.tank_l) * 10) / 10, kapasite: num(ayar.data?.tank_kapasite_l) || 1500, sayim: tank.data?.tank_sayim_zamani ? new Date(tank.data.tank_sayim_zamani) : undefined, eksik: tank.data?.eksik_l == null ? undefined : Math.round(num(tank.data.eksik_l) * 10) / 10 },
     kgL: 1, // Sürüm 4.46: süt yalnız litre
   };
 }

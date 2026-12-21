@@ -5,7 +5,7 @@
  */
 import { kupeKisa } from './kupeOku';
 import type { Gorev, Hayvan, Yem } from './types';
-import { kategori, UREME_AYAR, uremeBilgi } from './hayvan';
+import { kategori, sagilir, UREME_AYAR, uremeBilgi } from './hayvan';
 import { ertelemeBitisi } from './dogum';
 import { stokTahmini } from './stok';
 import { addDays, diffDays, nf, today } from '../lib/format';
@@ -75,7 +75,7 @@ export function hatirlatmalar(hayvanlar: Hayvan[], yemler: Yem[], gunlukYem: Rec
         baslik: `Sütten kes: ${etiket(a)}`, aciklama: `${yas} günlük. Sütten kesince hayvanın sayfasından kaydedin.` });
     }
     // İlaç bekleme süresi bugün/yarın bitiyor (Bölüm 12.2)
-    if (a.bekleme) {
+    if (a.bekleme && sagilir(a, T)) {
       const kal = diffDays(T, a.bekleme.sut);
       if (kal >= 0 && kal <= 1) ekle({ anahtar: `bekleme:${a.id}:${a.bekleme.sut.toDateString()}`, tur: 'bekleme', hayvanId: a.id, vade: a.bekleme.sut, oncelik: 'normal',
         baslik: `İlaç bekleme süresi bitiyor: ${etiket(a)}`, aciklama: `${a.bekleme.ilac} – süt bekleme süresi ${kal === 0 ? 'bugün' : 'yarın'} bitiyor. Bitince sütü tanka katılabilir.` });

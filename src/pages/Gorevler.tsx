@@ -41,6 +41,18 @@ export function useHatirlatmalar() {
 }
 
 /**
+ * Sürüm 4.48 (dış test raporu 6, H8): zil, "Bugün" kartı ve "Tümü (n)" aynı sayıyı göstersin diye tek hesap:
+ * bugünkü / geciken görevlerim + otomatik hatırlatmalar; acil = geciken veya acil görev + acil hatırlatma.
+ */
+export function useBugunSayi() {
+  const { veri } = useVeri();
+  const H = useHatirlatmalar();
+  const gorevAcik = veri.isletme.ayar.gorev && veri.gorevEki;
+  const G = gorevAcik ? filtrele(veri.gorevler.filter((g) => benim(g, veri.benId)), 'bugun') : [];
+  return { G, H, toplam: G.length + H.length, acil: G.filter((g) => gecikti(g) || g.oncelik === 'acil').length + H.filter((h) => h.oncelik === 'acil').length };
+}
+
+/**
  * Telefona bildirim planı (Sürüm 4.37): bildirim bu cihazda açıksa önümüzdeki 14 günün hatırlatma özeti, ekrandakiyle
  * aynı kurallarla hesaplanıp sunucuya yazılır (veri değiştikçe, birkaç saniye bekleyerek).
  */

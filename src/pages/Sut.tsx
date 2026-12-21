@@ -95,15 +95,16 @@ export function Sut() {
         <div className="tank-row">
           <div>
             <div className="tank-buyuk num">{nf(tankL)} L</div>
-            <div className="muted num">Kapasitenin %{nf(yuzdeGercek)}'i</div>
+            <div className="muted num">Doluluk: %{nf(yuzdeGercek)}</div>
             <div className="muted" style={{ marginTop: 6 }}>{sonTeslim ? <>Son teslimat: <b>{gunAd(sonTeslim.d).toLocaleLowerCase('tr-TR')}</b>, <span className="num">{nf(sonTeslim.teslimKg)} L</span></> : 'Henüz teslimat kaydı yok'}</div>
           </div>
           <div className={'tank-vis' + (tasti ? ' tasti' : '')} aria-hidden><span style={{ height: doluluk + '%' }} /><b className="num">%{nf(yuzdeGercek)}</b></div>
         </div>
         {tasti && <Note ton="warn" icon={CircleAlert}>Hesaplanan süt tank kapasitesini aşıyor ({nf(tankL - veri.tank.kapasite)} L fazla). Teslimat girilmemiş olabilir ya da kapasite yanlış yazılmış; teslimatı girin veya tankı sayarak düzeltin.</Note>}
         {/* Sürüm 4.02 (simülasyon): kendi sütünü hiç girmeyen (yalnız kooperatifin ölçtüğü) çiftçiye "eksiye düştü" uyarısı verilmez */}
-        {veri.tank.litre < -5 && (Object.values(veri.sut).some((x) => (x?.total ?? 0) > 0)
-          ? <Note ton="warn" icon={CircleAlert}>Hesaplanan tank eksiye düştü ({nf(veri.tank.litre)} L). Eksik süt girişi olabilir; tankı sayarak düzeltin.</Note>
+        {/* Sürüm 4.48: tank tarih sırasıyla hesaplanır ve sıfırın altına inmez; teslimatın girilen sütü aştığı litre "eksik" olarak gelir */}
+        {(veri.tank.litre < -5 || (veri.tank.eksik ?? 0) > 5) && (Object.values(veri.sut).some((x) => (x?.total ?? 0) > 0)
+          ? <Note ton="warn" icon={CircleAlert}>{veri.tank.litre < -5 ? <>Hesaplanan tank eksiye düştü ({nf(veri.tank.litre)} L).</> : <>Teslimatlar girilen sütten {nf(veri.tank.eksik!)} L fazla.</>} Bazı günlerin sütü girilmemiş olabilir; eksik günleri girin ya da tankı sayarak düzeltin.</Note>
           : <small className="muted">Kendi sağım sütünüzü girmediğiniz için tank hesaplanamıyor. Kooperatifin ölçtüğü süt yine karnenize yazılır.</small>)}
         <div className="grid2" style={{ marginTop: 12 }}>
           <button className="btn primary" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button>

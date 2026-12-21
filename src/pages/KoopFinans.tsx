@@ -350,7 +350,7 @@ function OdemeListesi({ f }: { f: FinansVeri }) {
       {L.fiyatYok ? <Note ton="warn" icon={CircleAlert}><b>{ayAdi(ay)} süt fiyatı girilmemiş.</b> Ödenecek tutarlar fiyat girilince hesaplanır. <NavLink to={`/kooperatif/hesap?ay=${ay}`}>Aylık hesap'tan fiyatı girin.</NavLink></Note>
         : L.oncekiFiyatsiz.length > 0 && <Note ton="warn" icon={CircleAlert}>{L.oncekiFiyatsiz.map(ayAdi).join(', ')} süt fiyatı girilmemiş; o ayların sütü listeye eklenmedi.</Note>}
       <div className="yonetim-kutular">
-        <div className="stat"><span className="lbl"><Wallet aria-hidden />Ödenecek toplam</span><span className="val num">{tl(L.odenecek)}</span><span className="muted">{L.satirlar.filter((s) => s.odenecek > 0).length} üye{fAy ? ` • ${ayAdi(ay)} ₺${nf(fAy, 2)} / kg` : ''}</span></div>
+        <div className="stat"><span className="lbl"><Wallet aria-hidden />Ödenecek toplam</span><span className="val num">{tl(L.odenecek)}</span><span className="muted">{L.satirlar.filter((s) => s.odenecek > 0).length} üye{fAy ? ` • ${ayAdi(ay)} ₺${nf(fAy, 2)} / L` : ''}</span></div>
         <div className="stat"><span className="lbl"><HandCoins aria-hidden />Borçlu üyeler</span><span className="val num">{tl(L.borc)}</span><span className="muted">{L.satirlar.filter((s) => s.borc > 0).length} üyenin borcu sütünden fazla</span></div>
       </div>
       {!L.satirlar.length ? <EmptyState icon={Wallet} title="Bu ay için ödenecek yok" text="Seçilen ayda süt veya açık bakiye bulunmuyor." /> : <>

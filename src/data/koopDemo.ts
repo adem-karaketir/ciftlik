@@ -16,7 +16,9 @@ function durum(): Durum {
   const t5 = isoD(addDays(T, -5));
   d = {
     gecmis,
-    itiraz: [{ id: 'i-demo-1', uyeId: 'u6', tarih: t5, sebep: 'miktar', aciklama: 'O gün 250 L verdim, eksik yazılmış.', durum: 'acik', olusturma: t5 + 'T19:20:00' }],
+    // Sürüm 4.48 (dış test raporu 6, H17): itiraz yalnız Agrovia'ya bağlı üyeden gelir; örnekte de bağlı üye (Mustafa Çelik) itiraz eder,
+    // düzeltmede gerekçe sorulur (önceden bağlı olmayan Hüseyin Arslan'daydı)
+    itiraz: [{ id: 'i-demo-1', uyeId: 'u4', tarih: t5, sebep: 'miktar', aciklama: 'O gün 110 L verdim, eksik yazılmış.', durum: 'acik', olusturma: t5 + 'T19:20:00' }],
     duzelt: new Map(),
     ayri: new Set(),
   };

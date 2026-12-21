@@ -20,7 +20,11 @@ export function HayvanSecici({ hayvanlar, secili, onChange, ek, hizli = [], etik
   const [ara, setAra] = useState('');
   const [kat, setKat] = useState<Kategori | 'Tümü'>('Tümü');
   const kats = useMemo(() => ['Tümü', ...(['İnek', 'Düve', 'Tosun', 'Dana', 'Buzağı'] as Kategori[]).filter((k) => hayvanlar.some((a) => kategori(a) === k))] as (Kategori | 'Tümü')[], [hayvanlar]);
-  const gorunen = hayvanlar.filter((a) => (kat === 'Tümü' || kategori(a) === kat) && aramaEslesir(ara, a.kupe, kupeKisa(a.kupe), a.isim));
+  // Sürüm 4.48 (dış test raporu 6, H12): form açılırken seçili gelen hayvanlar (ör. hayvan kartından açılan aşı) listenin üstünde durur.
+  // Yalnız açılıştaki seçim öne alınır; işaretledikçe satırlar yer değiştirmez.
+  const [ilkSecili] = useState(() => new Set(secili));
+  const gorunen = hayvanlar.filter((a) => (kat === 'Tümü' || kategori(a) === kat) && aramaEslesir(ara, a.kupe, kupeKisa(a.kupe), a.isim))
+    .sort((x, z) => Number(ilkSecili.has(z.id)) - Number(ilkSecili.has(x.id)));
   const S = new Set(secili);
   const hepsiSecili = gorunen.length > 0 && gorunen.every((a) => S.has(a.id));
   const degistir = (id: string) => onChange(S.has(id) ? secili.filter((x) => x !== id) : [...secili, id]);

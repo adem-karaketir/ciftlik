@@ -36,7 +36,10 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
   const [kurtarildi, setKurtarildi] = useState(false);
   const [neden, setNeden] = useState('Doğumda öldü');
   const [not, setNot] = useState('');
-  const [hata, setHata] = useState('');
+  const [hata, setHataYaz] = useState('');
+  // Sürüm 4.48: aynı hata yeniden çıkınca da mesaj yeniden gösterilip ekran ona kaydırılsın (anahtar değişir)
+  const [hataNo, setHataNo] = useState(0);
+  const setHata = (m: string) => { setHataYaz(m); if (m) setHataNo((n) => n + 1); };
   const [k, setK] = useState(false);
 
   const sonucSec = (s: Sonuc) => {
@@ -115,7 +118,7 @@ export function DogumFormu({ a, kapat, tamam }: { a: Hayvan; kapat: () => void; 
           <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir yerTutucu="Son attı, veteriner geldi…" />
           <Note icon={Info}>{sonuc === 'anne_oldu' ? (canli ? `${canli} yavru Buzağı olarak kaydedilir; anne bağlantısı kurulur.` : 'Yalnız annenin ölümü kaydedilir.')
             : <>Anne {a.lakt === 'Sağmal' ? 'sağmalda kalır' : '"Sağmal" olur'}, {UREME_AYAR.dinlenme} gün dinlenmeye geçer.{canli ? ` ${canli} canlı yavru Buzağı olarak eklenir` : ''}{olu ? `${canli ? ',' : ''} ${etkin.filter((x) => !x.canli && x.kaydet).length ? 'ölü yavru arşive "Öldü" olarak eklenir' : 'ölü yavru kayda eklenmez'}` : ''}{canli || olu ? '; anne ve baba bağlantısı kendiliğinden kurulur.' : ''}</>}</Note>
-          {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
+          {hata && <Note key={hataNo} ton="danger" icon={CircleAlert}>{hata}</Note>}
           <button className="btn primary block" onClick={kaydet} disabled={k}><Check aria-hidden />{k ? 'Kaydediliyor…' : sonuc === 'anne_oldu' ? 'Kaydet' : 'Doğumu kaydet'}</button>
         </>}
         {sonuc === 'ertele' && hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}

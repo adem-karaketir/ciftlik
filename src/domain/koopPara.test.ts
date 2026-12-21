@@ -53,6 +53,10 @@ describe('depo stoğu', () => {
     expect(k('d')).toMatchObject({ stok: 18, sayimTarih: '2026-11-25', sayimMiktar: 18 });
     expect(O.map(depoDurum)).toEqual(['yeterli', 'bitti', 'eksi', 'kritik', 'yok']);
     expect(kacGunYeter(k('a'))).toBe(65);
+    // Sürüm 4.48: yöneticinin eşiği geçerli; eşik yoksa da 14 günden az yetiyorsa Azaldı
+    expect(depoDurum({ ...k('a'), kritik: 80 })).toBe('kritik');
+    expect(depoDurum({ ...k('a'), kritik: undefined })).toBe('yeterli');
+    expect(depoDurum({ ...k('a'), kritik: undefined, son30Satis: 150 })).toBe('kritik');
     expect(kacGunYeter(k('b'))).toBeNull();
     expect(kacGunYeter({ ...k('d'), son30Satis: 0 } as DepoKalem)).toBeNull();
     expect(miktarYaz(12, 'torba', nf)).toBe('12 torba');

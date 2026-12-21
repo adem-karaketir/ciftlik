@@ -71,10 +71,16 @@ export function depoOzetHesapla(yemler: KoopYem[], H: DepoHareket[], kritik: Rec
 }
 
 export type DepoDurum = 'yok' | 'eksi' | 'bitti' | 'kritik' | 'yeterli';
+/** Sürüm 4.48: "Azaldı" satış hızına da bakar: yöneticinin yazdığı eşik geçerli kalır, eşik yazılmasa da stok son 30 günün
+ * satışıyla 14 günden az yetecekse "Azaldı". Eşiğin altında ama bir aydan uzun yetiyorsa ekranda bu açıkça yazılır
+ * (önceden aynı yem açıklamasız hem "Azaldı" hem "~75 gün yeter" diyordu). */
+export const DEPO_AZ_GUN = 14, DEPO_RAHAT_GUN = 30;
 export function depoDurum(k: DepoKalem): DepoDurum {
   if (!k.hareket) return 'yok';
   if (k.stok < 0) return 'eksi';
   if (k.stok === 0) return 'bitti';
+  const g = kacGunYeter(k);
+  if (g != null && g < DEPO_AZ_GUN) return 'kritik';
   if (k.kritik != null && k.stok <= k.kritik) return 'kritik';
   return 'yeterli';
 }

@@ -16,6 +16,7 @@ import { MetinAlani, SayiAlani, TarihAlani, sayi, yaz } from '../components/form
 import { BottomSheet } from '../components/BottomSheet';
 import { xlsxIndir } from '../lib/xlsx';
 import { calisanAdi, type KoopCalisan, type KoopUye, type KoopYem } from '../domain/kooperatif';
+import { cariOzetleri, DEPO_RAHAT_GUN, type FinansVeri } from '../domain/koopPara';
 import { DEPO_DURUM_AD, DEPO_TUR_AD, depoDurum, depoSeyri, kacGunYeter, satisGecerli, satisTutar, type DepoDurum, type DepoGirisTur, type DepoHareket, type DepoKalem, type Odeme, type Teslim, type YemSatis } from '../domain/koopPara';
 import { PARA_EK, paraHata } from '../data/koopPara';
 import { useKoop } from './koopBaglam';
@@ -91,7 +92,7 @@ function DepoIcerik() {
           <li key={y.id} className={y.aktif ? '' : 'pasif'}><button type="button" onClick={() => setKalem(y.id)} aria-label={`${y.ad} stok ayrıntısı`}>
             <span className="ad"><b>{y.ad}</b><small>{y.birim === 'torba' && y.torbaKg ? `${nf(y.torbaKg)} kg torba` : y.birim}{!y.aktif ? ' • satışta değil' : ''}{k.sayimTarih ? ` • sayım ${gun(k.sayimTarih)}` : ''}</small></span>
             <span className="stok num"><b className={k.stok < 0 ? 'eksi' : ''}>{nf(k.stok, Number.isInteger(k.stok) ? 0 : 2)}</b><small>{y.birim}</small></span>
-            <span className="durum"><Badge ton={DURUM_TON[d]}>{DEPO_DURUM_AD[d]}</Badge>{g != null && <small className="muted">~{nf(g)} gün yeter</small>}</span>
+            <span className="durum"><Badge ton={DURUM_TON[d]}>{DEPO_DURUM_AD[d]}</Badge>{g != null && <small className="muted">{d === 'kritik' && g > DEPO_RAHAT_GUN ? `belirlediğiniz seviyenin altında; satış hızıyla ~${nf(g)} gün yeter` : `~${nf(g)} gün yeter`}</small>}</span>
           </button></li>); })}</ul>
         <div className="koop-dugmeler koop-yazdirma"><button className="btn sm" onClick={stokExcel}><Download aria-hidden />Stok listesini indir</button></div>
         <p className="muted koop-ipucu">Stok: son sayımda sayılan + sonraki alışlar − satışlar − fire. Bir yeme dokunun: alış, sayım, fire ve düzeltme girin, hareketleri görün. "~gün yeter" son 30 günün satış hızına göredir.</p>
@@ -191,7 +192,7 @@ function KalemDetay({ y, k, hareketEkle, sat }: { y: KoopYem; k?: DepoKalem; har
       <div className="field"><label htmlFor="d_kritik">Kritik seviye ({y.birim})</label>
         <div className="koop-fiyat"><input id="d_kritik" className="inp num" inputMode="decimal" value={kritik} placeholder="ör. 50" onChange={(e) => setKritik(e.target.value.replace(/[^\d,.]/g, ''))} />
           <button className="btn" onClick={kritikKaydet}><Check aria-hidden />Kaydet</button></div>
-        <span className="hint">Stok bu seviyeye inince "Azaldı" uyarısı çıkar.</span></div>
+        <span className="hint">Stok bu seviyeye inince "Azaldı" uyarısı çıkar. Eşik yazmasanız da stok son 30 günün satışıyla 2 haftadan az yetecekse uyarı çıkar.</span></div>
       <h3 className="koop-alt-baslik">Hareketler</h3>
       {H == null ? <p className="muted">Yükleniyor…</p> : !seyir.length ? <p className="muted" style={{ margin: 0 }}>Henüz hareket yok. Depodaki miktarı girmek için önce <b>Sayım</b> yapın; sonra fabrikadan gelenleri <b>Fabrikadan alış</b> ile girin.</p> :
         <ul className="depo-hareketler">{seyir.map(({ h, kalan }) => (
@@ -257,7 +258,11 @@ function HareketFormu({ ilk, yemler, kalemler, bitti }: { ilk: { yemId: string; 
 }
 
 function SatisFormu({ yemId, yemler, uyeler, kalemler, bitti }: { yemId?: string; yemler: KoopYem[]; uyeler: KoopUye[]; kalemler: Map<string, DepoKalem>; bitti: (m: string) => void }) {
-  const { para } = useKoop();
+  const { para, fiyat: sutFiyat, yonetici } = useKoop();
+  // Sürüm 4.48 (dış test raporu 6, H14): cariye satışta üyenin bakiyesi gösterilir; borçlu üyeye satış uyarıyla yapılır (engellenmez)
+  const [finans, setFinans] = useState<FinansVeri | null>(null);
+  useEffect(() => { if (!yonetici) return; let iptal = false; para.finans().then((x) => { if (!iptal) setFinans(x); }, () => undefined); return () => { iptal = true; }; }, [para, yonetici]);
+  const bakiyeler = useMemo(() => (finans ? new Map(cariOzetleri(uyeler, finans, sutFiyat, today()).map((x) => [x.uye.id, x.bakiye])) : null), [finans, uyeler, sutFiyat]);
   const [uyeId, setUyeId] = useState('');
   const [yId, setYId] = useState(yemId && yemler.some((y) => y.id === yemId) ? yemId : yemler[0]?.id ?? '');
   const y = yemler.find((x) => x.id === yId);
@@ -293,6 +298,10 @@ function SatisFormu({ yemId, yemler, uyeler, kalemler, bitti }: { yemId?: string
         <select id="s_uye" className={'inp' + (hata.uye ? ' invalid' : '')} value={uyeId} onChange={(e) => { setUyeId(e.target.value); setHata({}); }} data-autofocus>
           <option value="">Üye seçin</option>{uyeler.map((u) => <option key={u.id} value={u.id}>{u.no} – {u.ad}{u.koy ? ` (${u.koy})` : ''}</option>)}</select>
         {hata.uye && <span className="err" role="alert"><CircleAlert aria-hidden />{hata.uye}</span>}</div>
+      {uyeId && bakiyeler?.has(uyeId) && (() => { const b = bakiyeler.get(uyeId)!; const sonra = b - (tutar ?? 0); return b < -0.004
+        ? <Note ton="warn" icon={CircleAlert}><b>Bu üye borçlu: {tl(b)}.</b> Bu satış cariye yazılırsa borcu {tl(sonra)} olur. Peşin almayı ya da önce tahsilatı düşünün.</Note>
+        : <small className="muted">Cari: {b > 0.004 ? `${tl(b)} alacaklı (kooperatif üyeye borçlu)` : 'borcu yok'}{tutar && odeme === 'cari' ? ` → satıştan sonra ${tl(sonra)}` : ''}</small>; })()}
+
       <div className="field"><label htmlFor="s_yem">Yem</label>
         <select id="s_yem" className="inp" value={yId} onChange={(e) => { setYId(e.target.value); const n = yemler.find((x) => x.id === e.target.value); if (n) setFiyat(yaz(n.fiyat, 2)); }}>
           {yemler.map((x) => <option key={x.id} value={x.id}>{x.ad} – {tl(x.fiyat)} / {x.birim} • stok {mk(kalemler.get(x.id)?.stok ?? 0, x.birim)}</option>)}</select></div>

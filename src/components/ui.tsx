@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 export type Ton = 'ok' | 'warn' | 'danger' | 'info' | 'neutral' | 'earth';
@@ -21,7 +21,17 @@ export function Segmented<T extends string>({ value, options, onChange, label, b
   );
 }
 export function Note({ ton = 'info', icon: I, children }: { ton?: 'info' | 'warn' | 'danger'; icon: LucideIcon; children: ReactNode }) {
-  return <div className={`note ${ton === 'info' ? '' : ton}`}><I aria-hidden /><div>{children}</div></div>;
+  // Sürüm 4.48: alttan açılan formlarda Kaydet düğmesi ekranın altına sabit; kırmızı hata mesajı formun sonunda kalıp
+  // görünmüyordu (dış test raporu 6, H4). Hata çıkınca (ya da metni değişince) ekran mesaja kaydırılır.
+  const ref = useRef<HTMLDivElement>(null);
+  const metin = typeof children === 'string' ? children : undefined;
+  useEffect(() => {
+    const el = ref.current;
+    if (ton !== 'danger' || !el || !el.closest('.sheet')) return;
+    const id = requestAnimationFrame(() => el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }));
+    return () => cancelAnimationFrame(id);
+  }, [ton, metin]);
+  return <div ref={ref} className={`note ${ton === 'info' ? '' : ton}`}><I aria-hidden /><div>{children}</div></div>;
 }
 export function EmptyState({ icon: I, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
   return (

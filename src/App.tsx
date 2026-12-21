@@ -60,9 +60,10 @@ function OrnektenCik({ hedef }: { hedef: '/giris' | '/kayit' | '/yonetim/giris' 
 }
 function GirisSayfasi() {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
+  // Sürüm 4.48: örnek moddayken /giris önce örnek moddan çıkarır (önceden oturum kontrolü önce geldiği için panele dönülüyordu)
+  if (ornekModu) return <OrnektenCik hedef="/giris" />;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
   if (oturumHazir && oturum) return <Navigate to="/" replace />;
-  if (ornekModu) return <OrnektenCik hedef="/giris" />;
   return <Login />;
 }
 function YonetimGirisSayfasi() {

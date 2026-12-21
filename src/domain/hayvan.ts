@@ -43,7 +43,10 @@ export function kategori(a: Pick<Hayvan, 'dob' | 'cins' | 'sonDogum'> & { lakt?:
   return a.sonDogum || a.yavruVar || a.lakt === 'Sağmal' || a.lakt === 'Kuru' ? 'İnek' : 'Düve';
 }
 
-export const beklemeAktif = (a: Hayvan, ref = today()) => !!a.bekleme && a.bekleme.sut >= ref;
+/** Sürüm 4.48: sütü sağılan (ya da sağmal/kuru bilgisi girilmemiş) inek. Düve, dana, buzağı ve kuru inek sağılmaz. */
+export const sagilir = (a: Hayvan, ref = today()) => kategori(a, ref) === 'İnek' && a.lakt !== 'Kuru';
+/** Süt ilaç beklemesi yalnız sağılan inekte anlamlıdır (Sürüm 4.48: düvede "ilaçlı süt" uyarısı çıkmaz) */
+export const beklemeAktif = (a: Hayvan, ref = today()) => !!a.bekleme && a.bekleme.sut >= ref && sagilir(a, ref);
 export const etBeklemeAktif = (a: Hayvan, ref = today()) => !!a.bekleme?.et && a.bekleme.et >= ref;
 /** Sürüm 4.13: bekleme süresinden bugünden sonra kalan gün (bitiş günü dahil; bitiş bugünse 0) – her ekranda aynı hesap ve yazı */
 export const beklemeKalanGun = (bitis: Date, ref = today()) => Math.max(0, diffDays(ref, bitis));

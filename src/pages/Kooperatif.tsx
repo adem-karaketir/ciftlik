@@ -427,7 +427,7 @@ function KoopKabuk() {
       <main className="yonetim-icerik" id="main">
         <OrnekSeridi />
         {!hata && personel && !demo && <KonumPaylas koopId={koop.id} koopAd={koop.ad} />}
-        {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye; fiyat, tutar ve çalışanlar görünmez.
+        {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye. Süt fiyatı, hesaplar, ödemeler ve çalışanlar görünmez; yem fiyat listesini üyeye söyleyebilsin diye yalnız okur.
           <button className="btn sm" onClick={() => { setOnizleme(null); nav('/kooperatif/calisanlar'); }}>Önizlemeden çık</button></div></div>}
         {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note> : <Outlet context={baglam} />}
       </main>
@@ -894,7 +894,7 @@ function KoopHesapIcerik() {
       {fiyatYerel && !demo && <Note ton="warn" icon={ShieldAlert}>Fiyat şimdilik yalnız bu cihazda saklanıyor. Hesaba kaydedilmesi için Supabase'te 20261231000002_kooperatif_2.sql dosyasının çalıştırılması gerekir.</Note>}
       <div className="yonetim-kutular">
         <div className="stat"><span className="lbl"><Milk aria-hidden />Toplanan süt</span><span className="val num">{nf(h.kg, 1)} <small>L</small></span><span className="muted">{h.gun} gün • {h.uyeSay} üye</span></div>
-        <div className="stat"><span className="lbl"><Calculator aria-hidden />Ödenecek toplam</span><span className="val num">{h.tutar == null ? '–' : tl(h.tutar)}</span><span className="muted">{fiyat[ay] ? `₺${nf(fiyat[ay], 2)} / kg` : 'Fiyatı yazın, tutarlar hesaplansın'}</span></div>
+        <div className="stat"><span className="lbl"><Calculator aria-hidden />Ödenecek toplam</span><span className="val num">{h.tutar == null ? '–' : tl(h.tutar)}</span><span className="muted">{fiyat[ay] ? `₺${nf(fiyat[ay], 2)} / L` : 'Fiyatı yazın, tutarlar hesaplansın'}</span></div>
       </div>
       {yukleniyor && !h.kg ? <p className="muted">Yükleniyor…</p> : !h.satirlar.length ? <EmptyState icon={Calculator} title="Bu ay kayıt yok" text="Seçilen ayda süt alımı girilmemiş." /> :
       <Card className="koop-cizelge">

@@ -38,6 +38,16 @@ describe('süt birimi (litre)', () => {
     });
     expect(bulunan).toEqual([]);
   });
+  it('kooperatif ekranlarında süt fiyatı "/ kg" veya "kilo başına" yazılmaz (Sürüm 4.48)', () => {
+    // 4.46'da kaçan "₺21,40 / kg" ve "süt kilosu başına" gibi satırlarda "süt" kelimesi geçmiyordu; kooperatif dosyalarında her satıra bakılır
+    const YEM = /yem|Yem|YEM|torba|Torba|rasyon|Rasyon|ağırlık|Ağırlık|tartı|Tartı|karkas|kesim|canlı/;
+    const KG = /\} \/ kg\b|₺\/kg|₺ \/ kg|kilo başına|kilosu başına/;
+    const bulunan: string[] = [];
+    for (const { p, s } of HEPSI.filter(({ p }) => /(^|\/)(Koop|koop|Kooperatif)/.test(p.split('/').pop()!))) s.split('\n').forEach((l, i) => {
+      if (!YEM.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l) && KG.test(l)) bulunan.push(`${p}:${i + 1}`);
+    });
+    expect(bulunan).toEqual([]);
+  });
 });
 
 describe('katmanlar', () => {

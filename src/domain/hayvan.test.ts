@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aramaEslesir, isimAnahtar, kategori, kupeAnahtar, uremeBilgi } from './hayvan';
+import { aramaEslesir, beklemeAktif, isimAnahtar, kategori, kupeAnahtar, sagilir, uremeBilgi } from './hayvan';
 import type { Hayvan } from './types';
 import { addDays } from '../lib/format';
 
@@ -71,5 +71,17 @@ describe('aramaEslesir (Sürüm 4.40)', () => {
     expect(aramaEslesir('SARIKIZ', 'x', 'Sarıkız')).toBe(true);
     expect(aramaEslesir('', 'x')).toBe(true);
     expect(aramaEslesir('papatya', 'TR34 0004', 'Gözlüklü')).toBe(false);
+  });
+});
+
+describe('süt ilaç beklemesi yalnız sağılan inekte (Sürüm 4.48, dış test raporu 6 H10)', () => {
+  const bek = { bekleme: { sut: addDays(ref, 5), ilac: 'Antibiyotik' } } as Partial<Hayvan>;
+  it('düve, dana ve kuru inekte "ilaçlı süt" yok; sağmal ve bilgisi girilmemiş inekte var', () => {
+    const duve = h(500, 'D', bek), dana = h(200, 'D', bek), kuru = h(1500, 'D', { ...bek, lakt: 'Kuru' });
+    const sagmal = h(1500, 'D', { ...bek, lakt: 'Sağmal' }), bilinmiyor = h(1500, 'D', { ...bek, sonDogum: addDays(ref, -100) });
+    expect([duve, dana, kuru].map((a) => beklemeAktif(a, ref))).toEqual([false, false, false]);
+    expect([sagmal, bilinmiyor].map((a) => beklemeAktif(a, ref))).toEqual([true, true]);
+    expect(sagilir(duve, ref)).toBe(false);
+    expect(beklemeAktif(h(1500, 'D', { bekleme: { sut: addDays(ref, -1), ilac: 'x' }, lakt: 'Sağmal' }), ref)).toBe(false);
   });
 });

@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { OnayHost } from '../components/Onay';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
-import { useBildirimPlani, useHatirlatmalar } from '../pages/Gorevler';
+import { useBildirimPlani, useBugunSayi } from '../pages/Gorevler';
 import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Syringe, Tag, Wallet, Wheat, WifiOff } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { useVeri } from '../data/VeriContext';
-import { aramaEslesir, kategori } from '../domain/hayvan';
+import { aramaEslesir, kategori, uremeBilgi } from '../domain/hayvan';
 import { demoMode, ornekModu, supabase } from '../lib/supabase';
 import { Rehber } from '../components/Rehber';
 import { HataSiniri } from '../components/HataSiniri';
@@ -70,12 +70,13 @@ export function AppShell() {
   const [yardim, setYardim] = useState(false);
   const [q, setQ] = useState('');
   /** Hızlı menüden üreme işlemi seçildiyse arama penceresi yalnız inek ve düveleri listeler */
-  const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum'>(null);
+  const [secim, setSecim] = useState<null | 'tohumlama' | 'dogum' | 'tedavi'>(null);
   const { veri, kopyaZamani } = useVeri();
-  const hat = useHatirlatmalar();
+  // Sürüm 4.48: zildeki sayı "Bugün" kartıyla aynı hesaptan (görevler + hatırlatmalar)
+  const { toplam: hatSay, acil: acilSay } = useBugunSayi();
   useBildirimPlani();
   // Sürüm 3.71: zilde yalnız acil işler sayılır (sürekli kırmızı sayı göz alıştırır); acil yoksa küçük nokta
-  const acilSay = hat.filter((h) => h.oncelik === 'acil').length;
+
   // Sürüm 4.09: bağlantı durumu her zaman yazılır (Çevrimiçi / Çevrimdışı, bekleyen kayıt, gönderiliyor)
   const bag = useBaglanti();
   const demoEtiket = demoMode || veri.hayvanlar.some((a) => a.isDemo);
@@ -94,10 +95,15 @@ export function AppShell() {
   // İşletme sahibi ilk girişte bir kez kurulum sihirbazına yönlendirilir ("Sonra" derse bu oturumda sorulmaz)
   const ertelendi = (() => { try { return sessionStorage.getItem(KURULUM_ERTELE) === '1'; } catch { return false; } })();
   const kurulumGerekli = veri.kaynak === 'supabase' && veri.isletme.rol === 'sahip' && !veri.isletme.kurulumTamam && !ertelendi;
-  const aday = secim ? veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && a.cins === 'D' && ['İnek', 'Düve'].includes(kategori(a)))
-    .sort((x, z) => Number(secim === 'dogum' && z.ureme?.d === 'gebe') - Number(secim === 'dogum' && x.ureme?.d === 'gebe') || x.kupe.localeCompare(z.kupe, 'tr')) : veri.hayvanlar;
+  // Sürüm 4.48 (dış test raporu 6, H5): "Hangi inek doğurdu?" listesinde gebeler doğum tarihine göre en yakın üstte, beklenen doğum yazılır
+  const dogumGunu = (a: (typeof veri.hayvanlar)[number]) => { const u = secim === 'dogum' ? uremeBilgi(a) : null; return u?.durum === 'Gebe' ? u : null; };
+  const aday = secim === 'tedavi' ? veri.hayvanlar.filter((a) => a.yasam === 'Aktif').sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'))
+    : secim ? veri.hayvanlar.filter((a) => a.yasam === 'Aktif' && a.cins === 'D' && ['İnek', 'Düve'].includes(kategori(a)))
+      .map((a) => ({ a, g: dogumGunu(a) }))
+      .sort((x, z) => (x.g ? x.g.dogum.getTime() : Infinity) - (z.g ? z.g.dogum.getTime() : Infinity) || Number(z.a.ureme?.d === 'gebe') - Number(x.a.ureme?.d === 'gebe') || x.a.kupe.localeCompare(z.a.kupe, 'tr'))
+      .map((x) => x.a) : veri.hayvanlar;
   const sonuc = aday.filter((a) => aramaEslesir(q, a.kupe, kupeKisa(a.kupe), a.isim)).slice(0, secim ? 200 : 30);
-  const uremeIcin = (s: 'tohumlama' | 'dogum') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
+  const uremeIcin = (s: 'tohumlama' | 'dogum' | 'tedavi') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
 
   const sekmeler = veri.isletme.rol === 'personel' ? SEKMELER.map((x) => (x.to === '/finans' ? PERSONEL_SEKME : x)) : SEKMELER;
   const digerSecili = !sekmeler.some((x) => x.to !== '/diger' && (x.to === '/' ? loc.pathname === '/' : loc.pathname === x.to || loc.pathname.startsWith(x.to + '/')));
@@ -114,8 +120,8 @@ export function AppShell() {
         </div>
         <button className="icon-btn" aria-label="Bu sayfanın yardımı" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
         <button className="icon-btn" aria-label="Hayvan ara" onClick={() => { setQ(''); setSecim(null); setAra(true); }}><Search aria-hidden /></button>
-        <button className="icon-btn" aria-label={hat.length ? `Hatırlatmalar: ${hat.length}${acilSay ? `, ${acilSay} acil` : ''}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />
-          {acilSay > 0 ? <span className="count" aria-hidden>{acilSay > 99 ? '99+' : acilSay}</span> : hat.length > 0 && <span className="count nokta" aria-hidden />}</button>
+        <button className="icon-btn" aria-label={hatSay ? `Hatırlatmalar: ${hatSay}${acilSay ? `, ${acilSay} acil` : ''}` : 'Hatırlatmalar'} onClick={() => nav('/gorevler')}><Bell aria-hidden />
+          {acilSay > 0 ? <span className="count" aria-hidden>{acilSay > 99 ? '99+' : acilSay}</span> : hatSay > 0 && <span className="count nokta" aria-hidden />}</button>
         <button className={`icon-btn${benFoto ? ' avatar-btn' : ''}`} aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}>{benFoto ? <Avatar ad="" foto={benFoto} boyut={40} /> : <CircleUser aria-hidden />}</button>
       </header>
       <main id="main"><OrnekSeridi />{!bag.cevrimici && <CevrimdisiSerit d={bag} kopya={kopyaZamani} canli={veri.kaynak === 'supabase'} />}<DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Outlet /></HataSiniri></main>
@@ -133,16 +139,17 @@ export function AppShell() {
           <button onClick={() => { setHizli(false); nav('/yem?ekle=1'); }}><span className="qi earth"><Wheat aria-hidden /></span>Yem gir</button>
           <button onClick={() => uremeIcin('tohumlama')}><span className="qi warn"><Dna aria-hidden /></span>Kızgınlık / Tohumlama</button>
           <button onClick={() => uremeIcin('dogum')}><span className="qi info"><Baby aria-hidden /></span>Doğum</button>
+          <button onClick={() => uremeIcin('tedavi')}><span className="qi danger"><Syringe aria-hidden /></span>Tedavi / ilaç</button>
           <button onClick={() => { setHizli(false); nav('/hayvanlar?ekle=1'); }}><span className="qi"><InekIkon arti /></span>Hayvan ekle</button>
           <button onClick={() => { setHizli(false); nav('/fiyat?ekle='); }}><span className="qi info"><Tag aria-hidden /></span>Fiyat gir</button>
         </div>
       </BottomSheet>
-      <BottomSheet open={ara} title={secim === 'tohumlama' ? 'Hangi hayvan tohumlandı / kızgın?' : secim === 'dogum' ? 'Hangi inek doğurdu?' : 'Hayvan bul'} onClose={() => setAra(false)}>
+      <BottomSheet open={ara} title={secim === 'tohumlama' ? 'Hangi hayvan tohumlandı / kızgın?' : secim === 'dogum' ? 'Hangi inek doğurdu?' : secim === 'tedavi' ? 'Hangi hayvan tedavi edildi?' : 'Hayvan bul'} onClose={() => setAra(false)}>
         <label className="search" htmlFor="ara-q" style={{ marginBottom: 10 }}><Search aria-hidden /><input id="ara-q" data-autofocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Küpe no veya isim" autoComplete="off" /></label>
         <div className="picker">
           {sonuc.map((a) => (
             <button key={a.id} className="pick" onClick={() => { setAra(false); nav('/hayvanlar/' + a.id + (secim ? '?islem=' + secim : '')); }}>
-              <img src={a.foto} alt="" /><div style={{ minWidth: 0 }}><b className="num">{kupeKisa(a.kupe)}</b> • {a.isim}<div className="muted">{kategori(a)} • {a.yasam}</div></div><span />
+              <img src={a.foto} alt="" /><div style={{ minWidth: 0 }}><b className="num">{kupeKisa(a.kupe)}</b> • {a.isim}<div className="muted">{kategori(a)} • {(() => { const g = dogumGunu(a); return g ? <>Gebe • doğum {fmtDs(g.dogum)} ({g.kalan < 0 ? `${-g.kalan} gün gecikti` : g.kalan === 0 ? 'bugün' : `${g.kalan} gün kaldı`})</> : a.yasam; })()}</div></div><span />
             </button>
           ))}
           {!sonuc.length && <div className="empty"><b>Sonuç yok</b></div>}

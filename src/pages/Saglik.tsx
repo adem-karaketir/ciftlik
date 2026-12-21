@@ -173,7 +173,12 @@ export function AsiFormu({ turId0, ids0, kapat }: { turId0?: string; ids0?: stri
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const T = today();
-  const turler = veri.asiTurleri.filter((t) => t.aktif);
+  // Sürüm 4.48 (dış test raporu 6, H12): işletmenin listesinde olmayan yaygın aşılar (şap, brusella, LSD…) "Önerilen" olarak seçilebilir;
+  // kaydedince aşı türü de işletmenin listesine eklenir, sonraki aşı tarihi önerilen aralıkla gelir.
+  const kendi = veri.asiTurleri.filter((t) => t.aktif);
+  const varAd = new Set(veri.asiTurleri.map((t) => t.ad.toLocaleLowerCase('tr-TR')));
+  const oneriler: AsiTuru[] = ONERILEN_ASILAR.filter((o) => !varAd.has(o.ad.toLocaleLowerCase('tr-TR'))).map((o, i) => ({ ...o, id: 'oneri:' + i, aktif: true }));
+  const turler = [...kendi, ...oneriler];
   const [turId, setTurId] = useState<string>(turId0 ?? turler[0]?.id ?? '');
   const tur = turler.find((t) => t.id === turId);
   const [ad, setAd] = useState('');
@@ -204,7 +209,9 @@ export function AsiFormu({ turId0, ids0, kapat }: { turId0?: string; ids0?: stri
     setHatalar(h);
     if (Object.keys(h).length) return;
     setK(true);
-    const e = await y.asiKaydet({ turId: tur?.id, ad: asiAdi, tarih, hayvanIds: secili, doz, lot, uygulayan: uyg, sonraki: sonraki ?? undefined, notlar: not });
+    const oneri = tur?.id.startsWith('oneri:');
+    if (oneri && tur) { const { id: _id, ...o } = tur; void _id; const e0 = await y.onerilenAsilariEkle([o]); if (e0) { setK(false); setHatalar({ genel: e0 }); return; } }
+    const e = await y.asiKaydet({ turId: oneri ? undefined : tur?.id, ad: asiAdi, tarih, hayvanIds: secili, doz, lot, uygulayan: uyg, sonraki: sonraki ?? undefined, notlar: not });
     setK(false);
     if (e) { setHatalar({ genel: e }); return; }
     toast(`${asiAdi}: ${secili.length} hayvana aşı kaydedildi`);
@@ -216,7 +223,8 @@ export function AsiFormu({ turId0, ids0, kapat }: { turId0?: string; ids0?: stri
       <div className="form">
         <Alan etiket="Aşı" id="asi-tur">
           <select id="asi-tur" className="inp" value={turId} onChange={(e) => turSec(e.target.value)}>
-            {turler.map((t) => <option key={t.id} value={t.id}>{t.ad} ({tekrarMetni(t)})</option>)}
+            {kendi.length > 0 && <optgroup label="Aşı listem">{kendi.map((t) => <option key={t.id} value={t.id}>{t.ad} ({tekrarMetni(t)})</option>)}</optgroup>}
+            {oneriler.length > 0 && <optgroup label="Yaygın aşılar (seçince listenize eklenir)">{oneriler.map((t) => <option key={t.id} value={t.id}>{t.ad} ({tekrarMetni(t)})</option>)}</optgroup>}
             <option value="">Listede yok – adını yazacağım</option>
           </select>
         </Alan>

@@ -13,7 +13,7 @@ const trTarih=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocal
 {const p=await b.newPage({viewport:{width:1280,height:860},acceptDownloads:true});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('http://localhost:5199/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.getByRole('heading',{name:'Özet'}).waitFor();
 await t('Deneme koop: Özet\'te açık itiraz kartı görünür',async()=>{const k=p.locator('.koop-itiraz-kart');await k.getByText('Açık itirazlar (1)').waitFor();
-  await k.getByText('Hüseyin Arslan').waitFor();await k.getByText(/Miktar yanlış: O gün 250 L verdim/).waitFor();if(S)await p.screenshot({path:S+'/koopgecmis-itiraz-kart.png'})});
+  await k.getByText('Mustafa Çelik').waitFor();await k.getByText(/Miktar yanlış: O gün 110 L verdim/).waitFor();if(S)await p.screenshot({path:S+'/koopgecmis-itiraz-kart.png'})});
 await t('Deneme koop: düzeltilmiş kaydın yanında ↺ simgesi; geçmişte kim, ne zaman, gerekçe görünür',async()=>{await p.getByRole('link',{name:'Süt alımı'}).click();
   await p.getByLabel('Tarih').fill(gun(3));await p.getByLabel('Ahmet Yılmaz kaydının geçmişi').click();const d=p.getByRole('dialog');
   await d.getByText('İlk kayıt').waitFor();await d.getByText('Düzeltildi').waitFor();await d.getByText('Gerekçe: Tartı hatası').waitFor();await d.getByText(/mudur@yesilova\.coop/).waitFor();
@@ -33,9 +33,11 @@ await t('Deneme koop: "Kaydı düzelt" o günü ve üyeyi açar; düzeltince iti
   await p.locator('.koop-itiraz-kart').getByRole('button',{name:'Kaydı düzelt'}).click();await p.waitForURL(/kooperatif\/sut\?tarih=/);
   if(await p.getByLabel('Tarih').inputValue()!==gun(5))throw new Error('tarih '+await p.getByLabel('Tarih').inputValue());
   if(await p.locator('.koop-tablo tbody tr').count()!==1)throw new Error('üye süzülmedi');
-  await p.getByLabel('Hüseyin Arslan süt (L)').fill('250');await p.getByRole('button',{name:'Kaydet (1)'}).click();
-  // Hüseyin bağlı değil: gerekçe sorulmaz ama düzeltme yine geçmişe yazılır ve itiraz kapanır
-  await p.getByText(/süt alımı kaydedildi/).waitFor();await p.getByLabel('Hüseyin Arslan kaydının geçmişi').click();await p.getByRole('dialog').getByText('İtiraz: Miktar yanlış').waitFor();await p.keyboard.press('Escape');
+  await p.getByLabel('Mustafa Çelik süt (L)').fill('110');await p.getByRole('button',{name:'Kaydet (1)'}).click();
+  // Sürüm 4.48: itiraz eden Mustafa bağlı üye; düzeltmede gerekçe sorulur, düzeltme geçmişe yazılır ve itiraz kapanır
+  const gd=p.getByRole('dialog',{name:'Düzeltme gerekçesi'});await gd.getByText(/Mustafa Çelik/).waitFor();
+  await gd.getByRole('radio',{name:'Diğer'}).click();await gd.getByLabel('Gerekçeyi yazın').fill('Üye itiraz etti, fiş doğru');await gd.getByRole('button',{name:'Gerekçeyle kaydet'}).click();
+  await p.getByText(/süt alımı kaydedildi/).waitFor();await p.getByLabel('Mustafa Çelik kaydının geçmişi').click();await p.getByRole('dialog').getByText('İtiraz: Miktar yanlış').waitFor();await p.keyboard.press('Escape');
   await p.getByRole('link',{name:'Özet'}).click();await p.getByText('Bu ay toplanan').waitFor();if(await p.locator('.koop-itiraz-kart').count())throw new Error('itiraz kartı duruyor')});
 await t('Deneme koop: üye detayında düzeltilen gün açılınca geçmiş görünür',async()=>{await p.getByRole('link',{name:'Üyeler'}).click();await p.locator('.koop-uyeler button',{hasText:'Ahmet Yılmaz'}).click();
   const d=p.getByRole('dialog');await d.getByLabel(new RegExp(trTarih(3)+' kaydının geçmişi')).click();await d.getByText('Gerekçe: Tartı hatası').waitFor();

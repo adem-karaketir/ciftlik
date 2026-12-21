@@ -7,8 +7,8 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Baby, CalendarCheck, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Flame, HeartPulse, Milk, Pill, Stethoscope, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
-import { useHatirlatmalar } from '../pages/Gorevler';
-import { benim, filtrele, gecikti, vadeMetni } from '../domain/gorev';
+import { useBugunSayi } from '../pages/Gorevler';
+import { gecikti, vadeMetni } from '../domain/gorev';
 import type { HatirlatmaTur } from '../domain/hatirlatma';
 import { addDays, diffDays, isoD, nf, today } from '../lib/format';
 import { Card } from './ui';
@@ -29,7 +29,7 @@ const EN_COK = 5;
 export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
   const nav = useNavigate();
   const { veri } = useVeri();
-  const H = useHatirlatmalar();
+  const { G, H, toplam, acil: acilSay } = useBugunSayi();
   const T = today();
   const L: Satir[] = [];
 
@@ -38,8 +38,6 @@ export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
     L.push({ k: 'sut', I: Milk, ton: 'normal', baslik: 'Bugünün sütü girilmedi', alt: dun ? `Dün ${nf(dun.total)} L` : 'Sağımdan sonra girin',
       git: () => nav('/sut?ekle=1'), sag: <span className="btn sm primary bg-gir" aria-hidden>Gir</span> });
   }
-  const gorevAcik = veri.isletme.ayar.gorev && veri.gorevEki;
-  const G = gorevAcik ? filtrele(veri.gorevler.filter((g) => benim(g, veri.benId)), 'bugun') : [];
   G.sort((a, b) => Number(gecikti(b)) - Number(gecikti(a)) || Number(b.oncelik === 'acil') - Number(a.oncelik === 'acil'));
   for (const g of G) {
     const h = g.hayvanId ? veri.hayvanlar.find((a) => a.id === g.hayvanId) : undefined;
@@ -53,8 +51,7 @@ export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
   // acil olanlar (süt satırı hariç) en üste
   const sutS = L.filter((x) => x.k === 'sut'), digerleri = L.filter((x) => x.k !== 'sut');
   const sirali = [...digerleri.filter((x) => x.ton === 'acil'), ...sutS, ...digerleri.filter((x) => x.ton !== 'acil')];
-  const toplam = G.length + H.length;
-  const acil = sirali.filter((x) => x.ton === 'acil').length;
+  const acil = acilSay;
 
   return (
     <Card title="Bugün" icon={CalendarCheck} className="bugun-kart"
