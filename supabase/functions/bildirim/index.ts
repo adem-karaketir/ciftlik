@@ -3,7 +3,8 @@
  *
  * Çağrı biçimleri (POST, JSON):
  *  {}                → yalnız bildirim anahtarının hazır olduğunu sağlar (ilk çalışmada üretir).
- *  {"gonder": true}  → pg_cron her sabah 07:30'da "x-agrovia-cron" jetonuyla çağırır (Sürüm 4.51; jetonsuz çağrı reddedilir): bugünün push_plan satırları telefonlara gönderilir.
+ *  {"gonder": true}  → pg_cron her sabah 07:30'da "x-agrovia-cron" jetonuyla çağırır (Sürüm 4.51; jetonsuz çağrı reddedilir,
+ *                      Sürüm 4.69'dan beri jeton okunamazsa da): bugünün push_plan satırları telefonlara gönderilir.
  *                       Saat 07:00'den önce çalışmaz; gönderilen satır işaretlenir, ikinci çağrı aynı bildirimi yollamaz.
  *  {"anlik": true}   → Sürüm 4.68 (70. dosya): veritabanı tetikleyicisi aynı jetonla hemen çağırır; push_anlik kuyruğundaki
  *                       bekleyen bildirimler (ör. antibiyotik pozitif / reddedilen süt) yüksek öncelikle gönderilir.
@@ -86,15 +87,22 @@ async function anlikGonder(sunucu: webpush.ApplicationServer) {
     if (r.length) alinan.push(p);
   }
   const A = await aboneler([...new Set(alinan.map((p) => p.user_id))]);
-  let tamam = 0, silindi = 0, hata = 0;
+  let tamam = 0, silindi = 0, hata = 0, yeniden = 0;
   for (const p of alinan) {
+    let ulasti = 0, gecici = 0;
     for (const a of A.get(p.user_id) ?? []) {
       const s = await gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef, etiket: `agrovia-anlik-${p.id}` }, 6 * 3600, true);
-      if (s === "tamam") tamam++; else if (s === "silindi") silindi++; else hata++;
+      if (s === "tamam") { tamam++; ulasti++; } else if (s === "silindi") silindi++; else { hata++; gecici++; }
+    }
+    // Sürüm 4.69: hiçbir telefona ulaşmadı ve geçici hata varsa işaret geri alınır; sonraki çağrıda (en geç sabah) yeniden
+    // denenir. 24 saatten eski satırlar artık seçilmez, sonsuz deneme olmaz.
+    if (!ulasti && gecici) {
+      await rest(`push_anlik?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }).catch(() => undefined);
+      yeniden++;
     }
   }
   await rest(`push_anlik?olusturma=lt.${new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString()}`, { method: "DELETE" }).catch(() => undefined);
-  return { anlik: alinan.length, tamam, silindi, hata };
+  return { anlik: alinan.length, tamam, silindi, hata, yeniden };
 }
 
 /** Türkiye saati (UTC+3, yaz saati yok) */
@@ -120,11 +128,12 @@ Deno.serve(async (req) => {
     }
 
     if (!govde.gonder && !govde.anlik) return json({ hazir: true });
-    // Sürüm 4.51: gönderimi yalnız zamanlanmış görev tetikler (65. dosyanın ürettiği jeton). Jeton henüz yoksa eski davranış.
-    const J = await rest<{ deger: string }[]>("sistem_jeton?ad=eq.bildirim_cron&select=deger").catch(() => []);
-    if (J.length && req.headers.get("x-agrovia-cron") !== J[0].deger) return json({ hata: "Yetkisiz." }, 403);
-    // Sürüm 4.68: anlık kuyruk (jeton zorunlu; jeton yoksa anlık gönderim yapılmaz)
-    if (govde.anlik) return J.length ? json(await anlikGonder(sunucu)) : json({ hata: "Yetkisiz." }, 403);
+    // Sürüm 4.51: gönderimi yalnız zamanlanmış görev ve veritabanı tetikleyicisi yapar (65. dosyanın ürettiği jeton).
+    // Sürüm 4.69: jeton okunamazsa veya yoksa da reddedilir (eskiden jetonsuz çağrıya açıktı).
+    const J = await rest<{ deger: string }[]>("sistem_jeton?ad=eq.bildirim_cron&select=deger").catch(() => null);
+    const jeton = req.headers.get("x-agrovia-cron");
+    if (!J?.length || !J[0].deger || !jeton || jeton !== J[0].deger) return json({ hata: "Yetkisiz." }, 403);
+    if (govde.anlik) return json(await anlikGonder(sunucu));
     const kuyruk = await anlikGonder(sunucu).catch(() => null);
     const t = turkiye();
     if (t.getUTCHours() < 7) return json({ erken: true });
@@ -134,11 +143,14 @@ Deno.serve(async (req) => {
     const A = await aboneler([...new Set(plan.map((p) => p.user_id))]);
     let tamam = 0, silindi = 0, hata = 0;
     for (const p of plan) {
+      // Sürüm 4.69: önce işaretlenir; aynı anda ikinci bir sabah çağrısı gelirse aynı hatırlatmayı iki kez yollamaz
+      const al = await rest<unknown[]>(`push_plan?user_id=eq.${p.user_id}&farm_id=eq.${p.farm_id}&gun=eq.${gun}&gonderildi=is.null`, {
+        method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) });
+      if (!al.length) continue;
       for (const a of A.get(p.user_id) ?? []) {
         const s = await gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef }, 12 * 3600);
         if (s === "tamam") tamam++; else if (s === "silindi") silindi++; else hata++;
       }
-      await rest(`push_plan?user_id=eq.${p.user_id}&farm_id=eq.${p.farm_id}&gun=eq.${gun}`, { method: "PATCH", body: JSON.stringify({ gonderildi: new Date().toISOString() }) });
     }
     return json({ gun, plan: plan.length, tamam, silindi, hata, kuyruk });
   } catch (e) {

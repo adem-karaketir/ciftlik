@@ -69,15 +69,17 @@ export async function bildirimAc(): Promise<string | null> {
 
 /** Bu cihazda bildirimi kapatır (abonelik silinir; başka telefonlar etkilenmez) */
 export async function bildirimKapat(): Promise<string | null> {
-  isaretle(false);
   try {
     const r = await navigator.serviceWorker.getRegistration();
     const abone = await r?.pushManager.getSubscription();
     if (abone) {
-      await supabase?.from('push_abonelik').delete().eq('endpoint', abone.endpoint);
+      // Sürüm 4.69: sunucudaki kayıt silinemezse "kapatıldı" denmez (telefon bildirim almaya devam ederdi)
+      const sil = await supabase?.from('push_abonelik').delete().eq('endpoint', abone.endpoint);
+      if (sil?.error) return 'Kapatılamadı: sunucuya ulaşılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.';
       await abone.unsubscribe();
     }
     const kalan = await supabase?.from('push_abonelik').select('id', { count: 'exact', head: true });
+    isaretle(false);
     if (kalan && !kalan.error && !kalan.count) await supabase?.rpc('push_kapat');
     return null;
   } catch (e) {

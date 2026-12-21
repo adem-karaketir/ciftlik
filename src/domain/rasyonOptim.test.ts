@@ -76,6 +76,18 @@ describe('süt başına yem maliyeti', () => {
     expect(m.gunlukSut).toBe(400); expect(m.suru).toBe(5); expect(m.sagmal).toBe(4);
     expect(m.haftalar).toHaveLength(4); expect(m.haftalar[3].kgBasi).toBe(3); // 7×100×12 / 7×400
   });
+  it('Sürüm 4.69: geçmiş haftalar o günkü yem fiyatıyla (yeni alım fiyatı geçmişi değiştirmez)', () => {
+    const T = new Date(2026, 11, 9);
+    const sut: Record<string, { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number }> = {};
+    for (let i = 1; i <= 28; i++) sut[isoD(addDays(T, -i))] = { total: 400, sold: 380, calf: 20, ext: 0, ilacli: 0, dokulen: 0 };
+    const tuk: YemHareket[] = [];
+    for (let i = 1; i <= 28; i++) tuk.push({ id: 't' + i, feedId: 's', d: addDays(T, -i), tur: 'tuketim', kg: -100 });
+    const sinir = isoD(addDays(T, -8)); // son haftadan önce 8 ₺, son hafta 12 ₺
+    const m = sutYemMaliyeti({ sut, tuketim: tuk, yemler: [y('s', 'Süt yemi', 'Süt yemi', 12)], suruTlGun: 0, sagmalTlGun: 0, bugun: T,
+      fiyat: (_id, gun) => (gun <= sinir ? 8 : 12) });
+    expect(m.haftalar[3].kgBasi).toBe(3);
+    expect(m.haftalar[0].kgBasi).toBe(2); // 100×8 / 400
+  });
 });
 
 describe('rasyon önerisi seçenekleri (Sürüm 4.50)', () => {

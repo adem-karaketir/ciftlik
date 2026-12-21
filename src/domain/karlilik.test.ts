@@ -98,3 +98,47 @@ describe('Kârlılıkta tarihli rasyon ve yem fiyatı (Sürüm 4.60)', () => {
     expect(K.kalemler.find((k) => k.ad === 'Yem maliyeti')!.tutar).toBe(-(10 * 3 * 30 + 21 * 1 * 30));
   });
 });
+
+describe('Kârlılık düzeltmeleri (Sürüm 4.69, ikinci göz incelemesi)', () => {
+  const yem = { id: 'f', ad: 'Arpa', grup: 'Kesif', kg: 0, ortKgFiyat: 30 } as never;
+  const alim = (id: string, d: string, kgFiyat: number) => ({ id, feedId: 'f', d: g(d), tur: 'alim' as const, kg: 1000, kgFiyat });
+  const tes = (id: string, d: string, tutar: number) => ({ id, d: g(d), teslimKg: 1, kabulKg: 1, bf: 1, tutar, kgL: 1 });
+  const sut = (R: Map<string, { kalemler: { ad: string; tutar: number }[] }>, id: string) => R.get(id)!.kalemler.find((k) => k.ad === 'Süt geliri')?.tutar ?? 0;
+  it('aynı gün iki alımda en yeni alımın fiyatı geçerli (kayıtlar yeniden eskiye gelir)', () => {
+    const F = yemFiyatCizelgesi({ yemler: [yem], yemHareket: [alim('yeni', '2026-01-10', 25), alim('eski', '2026-01-10', 12), alim('once', '2026-01-01', 10)] });
+    expect(F('f', '2026-01-10')).toBe(25);
+    expect(F('f', '2026-01-05')).toBe(10);
+  });
+  it('fiyat listesinde aynı gün ikinci kayıt geçerli; torba kg 0 ise sonsuz fiyat çıkmaz', () => {
+    const torbali = { id: 'f', ad: 'Süt yemi', grup: 'Süt yemi', kg: 0, ortKgFiyat: 16, torbaKg: 50, fiyatKod: 'sutyem' } as never;
+    const L = yemFiyatCizelgesi({ yemler: [torbali], yemHareket: [], fiyatlar: { sutyem: [{ d: g('2026-01-01'), p: 500 }, { d: g('2026-01-01'), p: 600 }, { d: g('2026-02-01'), p: 999, kg: 0 }] } });
+    expect(L('f', '2026-01-15')).toBe(12);
+    expect(Number.isFinite(L('f', '2026-02-15'))).toBe(true);
+    expect(L('f', '2026-02-15')).toBe(999 / 50); // kg 0 → torba kg kullanılır
+  });
+  it('satın alınan inek alış gününden önceki teslimattan gelir almaz', () => {
+    const a = H({ id: 'a', olaylar: [{ olay: 'dogum', tarih: g('2025-10-01') }] });
+    const b = H({ id: 'b', giris: 'Satın alındı', alisTarihi: g('2026-01-20'), olaylar: [{ olay: 'dogum', tarih: g('2025-10-01') }] });
+    const R = karlilikHesapla({ ...bos, hayvanlar: [a, b], teslimatlar: [tes('x', '2026-01-10', 1000), tes('y', '2026-01-25', 1000)] }, g('2026-01-01'), g('2026-01-31'), g('2026-06-01'));
+    expect(sut(R, 'a')).toBe(1500);
+    expect(sut(R, 'b')).toBe(500);
+  });
+  it('aynı gün iki teslimatta ölçülen litre bir kez sayılır; kısmi ölçümde ölçülmeyen sağmal ortalama kadar pay alır', () => {
+    const a = H({ id: 'a', olaylar: [{ olay: 'dogum', tarih: g('2025-10-01') }] });
+    const b = H({ id: 'b', olaylar: [{ olay: 'dogum', tarih: g('2025-10-01') }] });
+    const v: KarKaynak = { ...bos, hayvanlar: [a, b], teslimatlar: [tes('x', '2026-01-10', 600), tes('y', '2026-01-10', 300)],
+      inekSut: [{ hayvanId: 'a', tarih: '2026-01-10', sagim: 'tek', litre: 20, ilacli: false }] };
+    const R = karlilikHesapla(v, g('2026-01-01'), g('2026-01-31'), g('2026-06-01'));
+    expect(R.get('a')!.sutL).toBe(20);
+    expect(sut(R, 'a')).toBe(450);
+    expect(sut(R, 'b')).toBe(450);
+  });
+  it('alış gibi doğrudan kalemler kayıt başlangıcından önce de olsa seçilen aralıkta sayılır', () => {
+    const t = H({ id: 't', cins: 'E', dob: g('2025-01-01'), giris: 'Satın alındı', alisTarihi: g('2026-01-05'), alisFiyati: 50000 });
+    const R = karlilikHesapla({ ...bos, hayvanlar: [t], teslimatlar: [tes('x', '2026-02-01', 10)] }, g('2026-01-01'), g('2026-03-31'), g('2026-06-01'));
+    expect(R.get('t')!.kalemler.find((k) => k.ad === 'Hayvan alımı')?.tutar).toBe(-50000);
+  });
+  it('rasyon geçmişi boş liste ise güncel rasyon kullanılır', () => {
+    expect(gununRasyonu({ rasyon: { Tosun: { f: 5 } }, rasyonGecmis: [] }, 'grup', 'Tosun', '2026-01-01')).toEqual({ f: 5 });
+  });
+});

@@ -36,8 +36,9 @@ export function BildirimAnahtari({ deneme, etiket, acikAlt, kapaliAlt, not }: { 
     setK(true); setHata('');
     const e = v ? await bildirimAc() : await bildirimKapat();
     setK(false);
-    if (e) { setHata(e); if (v) return; }
-    setAcik(v && !e);
+    // Sürüm 4.69: açma da kapatma da hata verirse anahtar eski hâlinde kalır, başarı mesajı gösterilmez
+    if (e) { setHata(e); setAcik(bildirimAcikMi()); return; }
+    setAcik(v);
     app.toast(v ? 'Telefona bildirim açıldı' : 'Bu telefonda bildirim kapatıldı');
   };
   const dene = async () => { setK(true); const e = await denemeBildirimi(); setK(false); if (e) setHata(e); else app.toast('Deneme bildirimi gönderildi'); };

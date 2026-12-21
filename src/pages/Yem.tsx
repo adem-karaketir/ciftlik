@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Calculator, ChevronRight, CircleAlert, Flame, History, Info, Package, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
 import { rasyonBesin } from '../domain/besin';
 import { sutYemMaliyeti } from '../domain/yemMaliyet';
+import { yemFiyatCizelgesi } from '../domain/karlilik';
 import { useVeri } from '../data/VeriContext';
 import type { YemGrubu } from '../domain/hayvan';
 import { stokTahmini } from '../domain/stok';
@@ -71,7 +72,7 @@ export function Yem() {
   }, [veri.yemTuketim, gunluk]);
   // Süt başına yem maliyeti ve sürünün inek başı ortalama sütü (Sürüm 3.69)
   const sm = useMemo(() => sutYemMaliyeti({ sut: veri.sut, tuketim, yemler: veri.yemler, suruTlGun: ras.tlGun, sagmalTlGun: (ras.satirlar.find((r) => r.grup === 'Sağmal İnek')?.tlGun ?? 0) + oz.satirlar.filter((x) => x.grup === 'Sağmal İnek').reduce((t, x) => t + x.tlBas, 0),
-    sutFiyat: fiyatTarihte(veri.fiyatlar.sut, today()) ?? undefined, bugun: today() }), [veri.sut, tuketim, veri.yemler, ras, veri.fiyatlar.sut]);
+    sutFiyat: fiyatTarihte(veri.fiyatlar.sut, today()) ?? undefined, bugun: today(), fiyat: yemFiyatCizelgesi(veri) }), [veri.sut, tuketim, veri.yemler, ras, veri.fiyatlar.sut, veri.yemHareket, veri.fiyatlar]);
   const inekSut = grupSayi['Sağmal İnek'] > 0 && sm.gunlukSut > 0 ? sm.gunlukSut / grupSayi['Sağmal İnek'] : undefined;
   const sk = (g: string) => (g === 'Sağmal İnek' ? inekSut : undefined);
   const hareketler = useMemo(() => hareketListesi([...veri.yemHareket, ...tuketim], filtre, fYem || undefined, donem === 'hepsi' ? undefined : addDays(today(), -Number(donem))),

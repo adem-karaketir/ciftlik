@@ -42,10 +42,12 @@ self.addEventListener('fetch', (e) => {
 });
 
 /* Telefona bildirim (Sürüm 4.37): sunucu her sabah o günün hatırlatma özetini gönderir; dokununca ilgili sayfa açılır. */
+// Sürüm 4.69: hedef yalnız bu sitenin bir sayfası olabilir ("//başka-site", "/\\..." veya tam adres kabul edilmez)
+const icHedef = (h) => (typeof h === 'string' && /^\/(?![\/\\])[^\s\\]*$/.test(h) ? h : '/gorevler');
 self.addEventListener('push', (e) => {
   let m = { baslik: 'Agrovia', metin: 'Yeni hatırlatmanız var.', hedef: '/gorevler' };
   try { if (e.data) m = { ...m, ...e.data.json() }; } catch { /* düz yazı gelirse varsayılan */ }
-  const hedef = typeof m.hedef === 'string' && m.hedef.startsWith('/') ? m.hedef : '/gorevler';
+  const hedef = icHedef(m.hedef);
   // Sürüm 4.68: anlık bildirimler (ör. reddedilen süt) kendi etiketiyle gelir, sabah hatırlatmasının yerine geçmez
   const tag = typeof m.etiket === 'string' && /^agrovia-[\w-]{1,80}$/.test(m.etiket) ? m.etiket : 'agrovia-hatirlatma';
   e.waitUntil(self.registration.showNotification(m.baslik, {
@@ -55,10 +57,11 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const hedef = (e.notification.data && e.notification.data.hedef) || '/gorevler';
+  const hedef = icHedef(e.notification.data && e.notification.data.hedef);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((L) => {
     const acik = L.find((c) => new URL(c.url).origin === self.location.origin);
-    if (acik) { void acik.navigate(hedef).catch(() => undefined); return acik.focus(); }
+    // önce öne getirilir (dokunma izni bu sırada geçerli), sonra sayfaya gidilir
+    if (acik) return acik.focus().then((c) => (c || acik).navigate(hedef)).catch(() => undefined);
     return self.clients.openWindow(hedef);
   }));
 });

@@ -20,13 +20,17 @@ await t('Push gelince bildirim gösterilir (başlık, metin, hedef); bozuk verid
     self.dispatchEvent(new PushEvent('push',{data:JSON.stringify({baslik:'X',metin:'Y',hedef:'https://kotu.site'})}));
     self.dispatchEvent(new PushEvent('push',{data:JSON.stringify({baslik:'Sütünüz reddedildi',metin:'Z',hedef:'/sut',etiket:'agrovia-anlik-1a2b'})}));
     self.dispatchEvent(new PushEvent('push',{data:JSON.stringify({baslik:'K',metin:'Z',hedef:'/sut',etiket:'baska <b>'})}));
+    self.dispatchEvent(new PushEvent('push',{data:JSON.stringify({baslik:'P',metin:'Z',hedef:'//kotu.site/x'})}));
+    self.dispatchEvent(new PushEvent('push',{data:JSON.stringify({baslik:'R',metin:'Z',hedef:'/\\kotu.site'})}));
     await new Promise(r=>setTimeout(r,200));return JSON.stringify(got)}));
-  if(L.length!==5)throw new Error('sayı '+L.length);
+  if(L.length!==7)throw new Error('sayı '+L.length);
   // Sürüm 4.68: anlık bildirim kendi etiketiyle gelir (sabah hatırlatmasının yerine geçmez); geçersiz etiket kullanılmaz
   if(L[0].g!=='agrovia-hatirlatma'||L[3].g!=='agrovia-anlik-1a2b'||L[3].h!=='/sut'||L[4].g!=='agrovia-hatirlatma')throw new Error('etiket '+JSON.stringify(L.map(x=>x.g)));
   if(L[0].t!=='Bugün 2 hatırlatma'||!/Şap/.test(L[0].b)||L[0].h!=='/hayvanlar/5')throw new Error(JSON.stringify(L[0]));
   if(L[1].t!=='Agrovia'||L[1].h!=='/gorevler')throw new Error('bozuk veri '+JSON.stringify(L[1]));
-  if(L[2].h!=='/gorevler')throw new Error('dış adrese gitmemeli '+L[2].h)});
+  if(L[2].h!=='/gorevler')throw new Error('dış adrese gitmemeli '+L[2].h);
+  // Sürüm 4.69: "//site" ve "/\\site" de dış adrestir
+  if(L[5].h!=='/gorevler'||L[6].h!=='/gorevler')throw new Error('dış adres '+L[5].h+' '+L[6].h)});
 await t('Ayarlar: Telefona bildirim kartı; deneme modunda açılmaz, açıklama yazar',async()=>{await p.goto(U+'/ayarlar');const k=p.locator('.card',{has:p.getByRole('heading',{name:'Telefona bildirim'})});
   await k.waitFor();await k.getByText('Deneme modunda bildirim gönderilmez').waitFor();await k.getByRole('switch',{name:'Her sabah hatırlatmaları gönder'}).click();
   await k.getByText(/yalnız gerçek hesapta/).waitFor();await k.screenshot({path:S+'/bildirim-kart.png'})});
