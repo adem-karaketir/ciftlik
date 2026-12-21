@@ -20,7 +20,7 @@ import { koopAtla, koopBilgisiGetir, koopBilgisiYenile, koopCalisanAc, koopCalis
 import { demoAtamalar, demoAyriSut, demoCalisanEkle, demoCalisanGuncelle, demoCalisanListesi, demoCalisanSil, demoGecmisi, demoItirazCevapla, demoItirazlari, demoSutUygula, demoSutYaz, demoUyeAta, demoUyeToplayici, demoYemKaydet, demoYemListesi, demoYemSil, KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { useCanli } from '../data/canli';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from '../components/KoopGecmis';
-import { ornekModu, supabase } from '../lib/supabase';
+import { ornekModu, supabase, toplayiciOturumuSekmeyeTasi } from '../lib/supabase';
 import { OrnekSeridi } from '../components/OrnekSeridi';
 import { xlsxIndir } from '../lib/xlsx';
 import { KoopRehber, KoopYardim } from '../components/KoopRehber';
@@ -80,7 +80,7 @@ export default function Kooperatif() {
 const iskelet = <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
 
 function KoopKabuk() {
-  const { oturum, oturumHazir, sifreGerekli, cikisYap } = useApp();
+  const { oturum, oturumHazir, sifreGerekli, cikisYap, toast } = useApp();
   const nav = useNavigate();
   const konum = useLocation();
   const demo = !!oturum?.demo || !supabase;
@@ -171,6 +171,12 @@ function KoopKabuk() {
     void koopBilgisiGetir(oturum.id ?? '').then((k) => { if (iptal) return; setKoop(k); if (k && !k.kapali) void yukle(k); });
     return () => { iptal = true; };
   }, [oturum, demo, yukle, toplamaYukle]);
+  // Sürüm 4.50 (H9): süt toplayıcısında "oturumum açık kalsın" kendiliğinden kapalı (girişte açtıysa dokunulmaz)
+  const koopRol = koop?.rol;
+  useEffect(() => {
+    if (demo || koopRol !== 'personel') return;
+    if (toplayiciOturumuSekmeyeTasi()) toast('Toplayıcı hesabında oturum uygulama kapanınca kapanır. Açık kalsın isterseniz girişte "oturumum açık kalsın"ı açın.');
+  }, [demo, koopRol, toast]);
   useEffect(() => {
     if (!demo) return;
     const f = () => { setAyriSut(new Set(demoAyriSut())); setYem(demoYemListesi()); setDevir(demoDevirler()); setAtama(demoAtamalar()); setDemoSurum((x) => x + 1); void paraYukle(DEMO_KOOP, para); setParaSurum((x) => x + 1); };

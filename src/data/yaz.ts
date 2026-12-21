@@ -30,6 +30,8 @@ export const GG_EK = 'Gelir-gider kaydı ve tutar alanları için Supabase\'de 2
 export const PROFIL_EK = 'Profil fotoğrafı için Supabase\'de 20261227000001_profil_foto.sql dosyasının çalıştırılması gerekiyor.';
 export const OLCUM_AYAR_EK = 'Bu ayarın kaydedilmesi için Supabase\'de 20270124000001_sut_olcum_ayar.sql dosyasının çalıştırılması gerekiyor.';
 export const BESI_HEDEF_EK = 'Hedef ağırlığın kaydedilmesi için Supabase\'de 20270125000001_besi_hedef.sql dosyasının çalıştırılması gerekiyor.';
+/** Sürüm 4.50 (H18): personelin sürüden çıkarma ayarı için gereken veritabanı dosyası */
+export const PERSONEL_CIKIS_EK = 'Bu ayarın kaydedilmesi için Supabase\'te 20270201000001_personel_cikis.sql dosyası çalıştırılmalı.';
 export const BESI_AYAR_EK = 'Besi takibini açmak için Supabase\'de 20261225000001_besi_ayar.sql dosyasının çalıştırılması gerekiyor.';
 export const TARTIM_EK = 'Tartım kaydı için Supabase\'de 20261224000001_tartim.sql dosyasının çalıştırılması gerekiyor.';
 /** Bir günde bir veya birçok hayvanın tartımı (Sürüm 3.57) */
@@ -806,12 +808,14 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
       if (p.gorev !== undefined) satir.gorev_acik = p.gorev;
       if (p.gorevFoto) satir.gorev_foto = p.gorevFoto;
       if (p.besi !== undefined) satir.besi_acik = p.besi;
+      if (p.personelCikis !== undefined) satir.personel_cikis = p.personelCikis;
       if (p.sagimSayisi) satir.sagim_sayisi = p.sagimSayisi;
       if (p.olcumGunu !== undefined) satir.olcum_gunu = p.olcumGunu;
       if (p.besiHedef !== undefined) satir.besi_hedef_kg = p.besiHedef;
       return calistir(async () => {
         const r = await sb.from('farm_settings').update(satir).eq('farm_id', farm).select('farm_id');
         if (r.error && /besi_acik/.test(r.error.message)) return { error: { code: 'X', message: BESI_AYAR_EK } };
+        if (r.error && /personel_cikis/.test(r.error.message)) return { error: { code: 'X', message: PERSONEL_CIKIS_EK } };
         if (r.error && /besi_hedef/.test(r.error.message)) return { error: { code: 'X', message: BESI_HEDEF_EK } };
         if (r.error && /sagim_sayisi|olcum_gunu/.test(r.error.message)) return { error: { code: 'X', message: OLCUM_AYAR_EK } };
         if (r.error && /gorev_acik|gorev_foto/.test(r.error.message)) return { error: { code: 'X', message: AYAR_EK } };

@@ -6,7 +6,7 @@ import { ArrowLeft, KeyRound, Phone, ArrowRight, ListOrdered, Camera, Check, Cli
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { rehberiBaslat } from '../components/Rehber';
-import { BESI_AYAR_EK, OLCUM_AYAR_EK, PROFIL_EK } from '../data/yaz';
+import { BESI_AYAR_EK, OLCUM_AYAR_EK, PERSONEL_CIKIS_EK, PROFIL_EK } from '../data/yaz';
 import { HAFTA_GUNLERI } from '../domain/inekSut';
 import { useVeri } from '../data/VeriContext';
 import { BottomSheet } from '../components/BottomSheet';
@@ -188,6 +188,12 @@ export function Ayarlar() {
           <Anahtar etiket="Besi takibi" acik={ayar.besi} onChange={(v) => void ayarDegistir({ besi: v }, v ? 'Besi takibi açıldı' : 'Besi takibi kapatıldı')}
             alt={ayar.besi ? 'Açık: Diğer › Besi ekranı, hayvan sayfasında Tartım düğmesi ve kartı görünür.' : 'Kapalı: Besi ekranı ve tartım gizlidir. Açınca tartım, günlük kilo artışı ve tahmini değer takip edilir.'} />
           {!ayar.besiEki && yonetici && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>{BESI_AYAR_EK}</Note>}
+        </div>
+        <div className="field" style={{ marginBottom: 14 }}>
+          <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><LogOut aria-hidden />Personel yetkisi</span>
+          <Anahtar etiket="Personel hayvanı sürüden çıkarabilsin" acik={ayar.personelCikis} onChange={(v) => void ayarDegistir({ personelCikis: v }, v ? 'Personel hayvanı sürüden çıkarabilir' : 'Sürüden çıkarma yalnız sahip ve yöneticide')}
+            alt={ayar.personelCikis ? 'Açık: sınırlı personel hayvanı satıldı, kesildi, öldü… diye sürüden çıkarabilir.' : 'Kapalı: satış, kesim ve ölüm kaydını yalnız işletme sahibi ve yönetici girer; personel "Sürüden çıkar" düğmesini görmez.'} />
+          {!ayar.personelCikisEki && yonetici && veri.kaynak === 'supabase' && <Note ton="warn" icon={CircleAlert}>{PERSONEL_CIKIS_EK} Çalıştırılana kadar personel hayvanı sürüden çıkarabilir.</Note>}
         </div>
         <p className="muted" style={{ margin: 0 }}>Bu ayarlar işletmedeki herkes için geçerlidir. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez. Kim, ne zaman değiştirdi: {sahip ? <Link to="/islem-gecmisi">İşlem geçmişi</Link> : 'İşlem geçmişi'}.</p>
       </Card>

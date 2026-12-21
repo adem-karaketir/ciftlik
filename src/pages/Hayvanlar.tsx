@@ -154,7 +154,8 @@ export function HayvanDetay() {
           <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
           {veri.isletme.ayar.besi && <button className="btn" onClick={() => setAcik('tartim')}><Scale aria-hidden />Tartım</button>}
           <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
-          <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Sürüden çıkar</button>
+          {/* Sürüm 4.50 (H18): sınırlı personel yalnız işletme sahibi izin verdiyse sürüden çıkarır */}
+          {(veri.isletme.rol !== 'personel' || veri.isletme.ayar.personelCikis) && <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Sürüden çıkar</button>}
         </div>
       ) : (
         <Card title="Arşivde" icon={LogOut}>

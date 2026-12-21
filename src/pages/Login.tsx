@@ -5,7 +5,7 @@ import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Note } from '../components/ui';
 import { SifreGirdisi } from '../components/SifreAlani';
-import { demoMode, ornekModunaGir, sunucuVar } from '../lib/supabase';
+import { demoMode, girisKaliciVarsayilan, ornekModunaGir, sunucuVar } from '../lib/supabase';
 import { Foto } from '../components/Foto';
 import { WhatsappDestek } from '../components/WhatsappDestek';
 import { useDestek } from '../lib/destek';
@@ -20,7 +20,9 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
   const nav = useNavigate();
   const [eposta, setE] = useState('');
   const [sifre, setS] = useState('');
-  const [acik, setAcik] = useState(true);
+  // Sürüm 4.50 (H9): anahtar bu cihazdaki son seçimle gelir (toplayıcı hesabından sonra kapalı)
+  const [acik, setAcik] = useState(girisKaliciVarsayilan);
+  const [dokundu, setDokundu] = useState(false);
   const [hata, setHata] = useState('');
   const [unuttum, setUnuttum] = useState(false);
   const sifirlamaAc = () => { if (eposta.includes('@')) setSEposta(eposta.trim()); setUnuttum(true); };
@@ -39,7 +41,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
     if (k.includes('@') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(k)) return setHata('Geçerli bir e-posta adresi yazın.');
     if (sifre.length < 8) return setHata('Şifre en az 8 karakter olmalı.');
     setBekle(true);
-    const h = await girisYap(eposta.trim(), sifre, acik);
+    const h = await girisYap(eposta.trim(), sifre, acik, dokundu);
     setBekle(false);
     setS('');
     if (h) return setHata(h);
@@ -57,7 +59,8 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
           <div className="field"><label htmlFor="lg_mail">E-posta veya kullanıcı adı</label><input className="inp" id="lg_mail" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
           <div className="field"><label htmlFor="lg_pass">Şifre</label><SifreGirdisi id="lg_pass" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
             {hata && <span className="err" role="alert">{hata}</span>}</div>
-          <label className="toggle" style={{ minHeight: 44 }}><span>Bu cihazda oturumum açık kalsın</span><button type="button" className="switch" role="switch" aria-checked={acik} onClick={() => setAcik(!acik)} /></label>
+          <label className="toggle" style={{ minHeight: 44 }}><span>Bu cihazda oturumum açık kalsın</span><button type="button" className="switch" role="switch" aria-checked={acik} onClick={() => { setAcik(!acik); setDokundu(true); }} /></label>
+          <small className="muted" style={{ marginTop: -6 }}>{acik ? 'Açık: çıkış yapana kadar bu cihazda girişli kalırsınız.' : 'Kapalı: uygulama kapanınca oturum biter.'} Ortak kullanılan telefonda kapatın; kooperatif süt toplayıcısında kendiliğinden kapalıdır.</small>
           <button className="btn block primary" type="submit" disabled={bekle}><LogIn aria-hidden />{bekle ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
           <button className="linkbtn" type="button" style={{ alignSelf: 'center' }} onClick={sifirlamaAc}>Şifremi unuttum</button>
         </form>

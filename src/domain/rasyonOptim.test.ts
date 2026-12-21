@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enUcuzRasyon, kmKapasite, simplex } from './rasyonOptim';
+import { enUcuzRasyon, kmKapasite, simplex, tahminiFiyat } from './rasyonOptim';
 import { rasyonBesin } from './besin';
 import { sutYemMaliyeti } from './yemMaliyet';
 import { addDays, isoD } from '../lib/format';
@@ -59,5 +59,32 @@ describe('süt başına yem maliyeti', () => {
     const m = sutYemMaliyeti({ sut, tuketim: tuk, yemler: [y('s', 'Süt yemi', 'Süt yemi', 12)], suruTlGun: 2000, sagmalTlGun: 1600, sutFiyat: 20, bugun: T });
     expect(m.gunlukSut).toBe(400); expect(m.suru).toBe(5); expect(m.sagmal).toBe(4);
     expect(m.haftalar).toHaveLength(4); expect(m.haftalar[3].kgBasi).toBe(3); // 7×100×12 / 7×400
+  });
+});
+
+describe('rasyon önerisi seçenekleri (Sürüm 4.50)', () => {
+  it('eldeki: stokta olmayan yem kullanılmaz, "stok" nedeniyle dışarıda sayılır', () => {
+    const Y = YEM.map((x) => (x.id === 'm' ? { ...x, kg: 0 } : x));
+    const r = enUcuzRasyon(Y, 'Sağmal İnek', 25, { eldeki: true });
+    expect(r.kalem.m).toBeUndefined();
+    expect(r.disarida).toContainEqual({ id: 'm', neden: 'stok' });
+    // seçenek kapalıyken stoksuz yem de hesaba girebilir
+    expect(enUcuzRasyon(Y, 'Sağmal İnek', 25).disarida.some((x) => x.neden === 'stok')).toBe(false);
+  });
+  it('fiyatsizTahmin: fiyatı olmayan yem aynı türün ortanca fiyatıyla katılır; kullanılırsa tahmini listesinde', () => {
+    const r = enUcuzRasyon(YEM, 'Sağmal İnek', 25, { fiyatsizTahmin: true });
+    expect(r.disarida.some((x) => x.id === 'f')).toBe(false);
+    if (r.kalem.f) expect(r.tahmini).toEqual(['f']); else expect(r.tahmini).toEqual([]);
+    expect(r.durum).toBe('tamam');
+  });
+  it('tahmini fiyat: aynı türün ortancası, yoksa varsayılan', () => {
+    expect(tahminiFiyat(YEM, 'kaba')).toBeGreaterThan(0);
+    expect(tahminiFiyat([], 'kaba')).toBe(4);
+    expect(tahminiFiyat([], 'kesif')).toBe(14);
+    expect(tahminiFiyat([], 'bilinmeyen')).toBe(8);
+  });
+  it('yalnız fiyatsız ot varken tahminle de rasyon dışında kalmaz', () => {
+    const r = enUcuzRasyon([y('f', 'Fiyatsız ot', 'Kuru ot / yonca', 0)], 'Düve', 25, { fiyatsizTahmin: true });
+    expect(r.disarida).toEqual([]);
   });
 });

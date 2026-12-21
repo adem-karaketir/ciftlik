@@ -37,7 +37,8 @@ interface AppState {
   oturum: Oturum | null;
   /** Davet veya şifre sıfırlama bağlantısıyla gelindiyse yeni şifre belirlenmeli */
   sifreGerekli: boolean;
-  girisYap: (eposta: string, sifre: string, kalici: boolean) => Promise<string | null>;
+  /** secildi: kullanıcı "oturumum açık kalsın" anahtarını kendisi değiştirdi (Sürüm 4.50) */
+  girisYap: (eposta: string, sifre: string, kalici: boolean, secildi?: boolean) => Promise<string | null>;
   sifreSifirla: (eposta: string) => Promise<string | null>;
   /** E-postayla yeni hesap: onay e-postası gönderilir. Dönen: hata metni veya null */
   kayitOl: (adSoyad: string, eposta: string, sifre: string) => Promise<string | null>;
@@ -108,14 +109,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     skin, setSkin: (s) => { void tercihYaz('skin', s); },
     yazi, setYazi: (y) => { void tercihYaz('yazi', y); },
     gecmis, oturumHazir, oturum, sifreGerekli,
-    girisYap: async (eposta, sifre, kalici) => {
+    girisYap: async (eposta, sifre, kalici, secildi) => {
       if (!supabase) {
         const o = { eposta, demo: true };
         setOturum(o);
         try { sessionStorage.setItem(DEMO_OTURUM, JSON.stringify(o)); } catch { /* yok say */ }
         return null;
       }
-      oturumKaliciAyarla(kalici);
+      oturumKaliciAyarla(kalici, !!secildi);
       // "@" yoksa kullanıcı adıdır: e-posta, şifre doğruysa veritabanından alınır
       if (!eposta.includes('@')) {
         // Sürüm 4.14: "Mehmet.Yılmaz" → "mehmet.yilmaz" (kullanıcı adları Türkçe harfsiz, küçük harf)

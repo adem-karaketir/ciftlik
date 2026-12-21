@@ -101,6 +101,10 @@ export interface IsletmeAyar {
   besi: boolean;
   /** besi ayarı eki (SQL) çalıştırılmış mı */
   besiEki: boolean;
+  /** Sürüm 4.50 (rapor 6, H18): sınırlı personel hayvanı sürüden çıkarabilir mi (satış, kesim, ölüm…); varsayılan kapalı */
+  personelCikis: boolean;
+  /** 64. SQL çalıştırılmış mı (çalışmadıysa eski davranış: personel çıkarabilir) */
+  personelCikisEki: boolean;
   /** hayvan bazlı süt: günde kaç sağım (1 = tek sağım; Sürüm 4.35) */
   sagimSayisi: 1 | 2;
   /** hayvan bazlı süt: inek inek ölçüm günü (null = her gün; 0 Pazar … 6 Cumartesi; Sürüm 4.35) */
@@ -121,7 +125,7 @@ export function demoVeri(isletmeAdi: string): Veri {
   const teslimatlar: Teslimat[] = DEMO_KOOP.filter((h) => h.tur === 'sut').reverse()
     .map((h) => ({ id: 'd' + h.id, d: h.d, teslimKg: h.mik ?? 0, kabulKg: h.mik ?? 0, bf: h.bf ?? 0, tutar: h.tutar, kgL: KG_L, isDemo: true }));
   return { kaynak: 'demo', isletme: { id: 'demo', ad: isletmeAdi, rol: 'sahip', kurulumTamam: true, tipi: 'karma', sutAlici: 'kooperatif', yemTedarik: 'kooperatif',
-    konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true, ureme: uremeAyarUygula({}), karkasRandiman: RANDIMAN_VARSAYILAN, besi: false, besiEki: true, sagimSayisi: 2, olcumGunu: null, olcumEki: true, besiHedef: 600, besiHedefEki: true } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
+    konum: { ulke: 'Türkiye', il: 'Ankara', ilce: 'Polatlı', enlem: 39.5842, boylam: 32.1472 }, ayar: { sutTakip: 'tank', yemTakip: 'grup', gorev: true, gorevFoto: 'istege', ukonBolge: 'İç Anadolu Bölgesi', ek: true, sagimSirasi: [], sagimEki: true, ureme: uremeAyarUygula({}), karkasRandiman: RANDIMAN_VARSAYILAN, besi: false, besiEki: true, personelCikis: false, personelCikisEki: true, sagimSayisi: 2, olcumGunu: null, olcumEki: true, besiHedef: 600, besiHedefEki: true } }, hayvanlar: DEMO_HAYVANLAR, sut: DEMO_SUT, inekSut: demoInekSut(), ...demoAsilar(), teslimatlar, fiyatlar: DEMO_FIYAT,
     koop: DEMO_KOOP.map((h) => ({ ...h, isDemo: true })), kapanislar: [], yemler: DEMO_YEMLER.map((y) => ({ ...y })), rasyon: JSON.parse(JSON.stringify(DEMO_RASYON)), hayvanRasyon: {}, yemHareket: [], tank: { ...DEMO_TANK }, kgL: KG_L,
     gorevler: demoGorevler(), uyeler: DEMO_UYELER, benId: 'd-ben', gorevEki: true, gelirGider: demoGelirGider(), ggEki: true, tartimlar: demoTartimlar(), tartimEki: true, besinEki: true,
     profilEki: true, paketler: DEMO_PAKETLER, abonelik: { planKod: 'deneme', planAd: 'Deneme', durum: 'deneme', yazma: true, kayitDurum: 'deneme', baslangic: addDays(today(), -12), bitis: addDays(today(), DENEME_GUN - 12),
@@ -404,6 +408,8 @@ export async function supabaseVeri(): Promise<Veri> {
       sagimSirasi: Array.isArray(ayar.data?.sagim_sirasi) ? (ayar.data.sagim_sirasi as unknown[]).filter((x): x is string => typeof x === 'string') : [], sagimEki: !!ayar.data && 'sagim_sirasi' in ayar.data, ureme: uremeAyar,
       karkasRandiman: ayar.data?.karkas_randiman == null ? RANDIMAN_VARSAYILAN : num(ayar.data.karkas_randiman),
       besi: !!ayar.data?.besi_acik, besiEki: !!ayar.data && 'besi_acik' in ayar.data,
+      // Sürüm 4.50: sütun yoksa (64. dosya çalışmadı) eski davranış sürer: personel çıkarabilir
+      personelCikis: ayar.data && 'personel_cikis' in ayar.data ? !!ayar.data.personel_cikis : true, personelCikisEki: !!ayar.data && 'personel_cikis' in ayar.data,
       sagimSayisi: ayar.data?.sagim_sayisi === 1 ? 1 : 2, olcumGunu: olcumGunuOku(ayar.data?.olcum_gunu), olcumEki: !!ayar.data && 'sagim_sayisi' in ayar.data,
       besiHedef: ayar.data?.besi_hedef_kg == null ? null : num(ayar.data.besi_hedef_kg), besiHedefEki: !!ayar.data && 'besi_hedef_kg' in ayar.data }, tipi: fr.isletme_tipi ?? undefined, sutAlici: ayar.data?.sut_alici ?? undefined, yemTedarik: ayar.data?.yem_tedarik ?? undefined }, hayvanlar, sut: sutGun, teslimatlar, fiyatlar, koop: koopL,
     asiEki: !asiT.error && !asiK.error,

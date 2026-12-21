@@ -11,7 +11,28 @@ const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 /** "Bu cihazda oturumum açık kalsın" kapalıysa oturum sekme kapanınca biter (sessionStorage), açıksa kalıcıdır (Bölüm 39.2). */
 const KALICI = 'agrovia_kalici';
-export function oturumKaliciAyarla(kalici: boolean) { try { localStorage.setItem(KALICI, kalici ? '1' : '0'); } catch { /* yok say */ } }
+/** Sürüm 4.50 (rapor 6, H9): kullanıcı girişte anahtarı kendisi değiştirdiyse işaretlenir; o zaman seçimine dokunulmaz */
+const SECIM = 'agrovia_kalici_secim';
+export function oturumKaliciAyarla(kalici: boolean, secildi = false) {
+  try { localStorage.setItem(KALICI, kalici ? '1' : '0'); if (secildi) localStorage.setItem(SECIM, '1'); else localStorage.removeItem(SECIM); } catch { /* yok say */ }
+}
+/** Girişteki "oturumum açık kalsın" anahtarının başlangıcı: bu cihazdaki son seçim; hiç giriş yapılmadıysa açık */
+export function girisKaliciVarsayilan(): boolean { try { return localStorage.getItem(KALICI) !== '0'; } catch { return true; } }
+/**
+ * Sürüm 4.50 (H9): kooperatif süt toplayıcısı (ortak telefon olabilir) girişte anahtara dokunmadıysa oturum yalnız bu sekmede tutulur:
+ * kayıtlı oturum localStorage'dan sessionStorage'a taşınır, bir sonraki girişte anahtar kapalı gelir. Toplayıcı açarsa seçimi korunur.
+ * Dönen: taşındı mı.
+ */
+export function toplayiciOturumuSekmeyeTasi(): boolean {
+  try {
+    if (localStorage.getItem(KALICI) === '0' || localStorage.getItem(SECIM) === '1') return false;
+    const L = Object.keys(localStorage).filter((k) => /^sb-.+-auth-token/.test(k));
+    L.forEach((k) => { const v = localStorage.getItem(k); if (v != null) sessionStorage.setItem(k, v); });
+    localStorage.setItem(KALICI, '0');
+    L.forEach((k) => localStorage.removeItem(k));
+    return true;
+  } catch { return false; }
+}
 const depo = () => { try { return localStorage.getItem(KALICI) === '0' ? sessionStorage : localStorage; } catch { return undefined; } };
 const storage = {
   getItem: (k: string) => { try { return depo()?.getItem(k) ?? null; } catch { return null; } },

@@ -102,25 +102,47 @@ export interface OptimSonuc {
   kalem: Record<string, number>;
   /** baş başına günlük maliyet (₺) */
   tl: number;
-  /** fiyatı veya besin değeri olmadığı için kullanılmayan yemler */
-  disarida: { id: string; neden: 'fiyat' | 'besin' | 'mineral' }[];
+  /** fiyatı veya besin değeri olmadığı, stokta bulunmadığı için kullanılmayan yemler */
+  disarida: { id: string; neden: 'fiyat' | 'besin' | 'mineral' | 'stok' }[];
+  /** Sürüm 4.50: fiyatı bilinmediği için aynı türdeki yemlerin ortalama fiyatı varsayılan yemler (maliyet yaklaşıktır) */
+  tahmini: string[];
   /** çözüm yoksa: karşılanamayan ihtiyaç (bu kısıt gevşetilince çözülüyor) */
   eksik?: Ihtiyac[];
 }
 
+/** Fiyatı bilinmeyen yem için varsayılan kg fiyatı (₺): işletmedeki aynı türden yemlerin ortancası, yoksa kaba yaklaşık değer */
+const VARSAYILAN_FIYAT: Record<string, number> = { kaba: 4, kesif: 14, diger: 8 };
+export function tahminiFiyat(yemler: Yem[], sinif: string): number {
+  const L = yemler.filter((y) => y.ortKgFiyat > 0 && besinDegeri(y)?.sinif === sinif).map((y) => y.ortKgFiyat).sort((a, b) => a - b);
+  return L.length ? L[Math.floor(L.length / 2)] : VARSAYILAN_FIYAT[sinif] ?? VARSAYILAN_FIYAT.diger;
+}
+
+export interface OptimSecenek {
+  /** Sürüm 4.50: yalnız stokta olan (kg > 0) yemlerle kur */
+  eldeki?: boolean;
+  /** Sürüm 4.50: fiyatı bilinmeyen yemi dışarıda bırakma; aynı türün ortalama fiyatıyla hesaba kat */
+  fiyatsizTahmin?: boolean;
+}
+
 /** En ucuz dengeli rasyon. sutKg yalnız sağmal inekte kullanılır. */
-export function enUcuzRasyon(yemler: Yem[], grup: YemGrubu, sutKg = 25): OptimSonuc {
+export function enUcuzRasyon(yemler: Yem[], grup: YemGrubu, sutKg = 25, o: OptimSecenek = {}): OptimSonuc {
   const disarida: OptimSonuc['disarida'] = [];
-  const F: { y: Yem; d: BesinDeger; ust: number }[] = [];
+  const tahmini: string[] = [];
+  const F: { y: Yem; d: BesinDeger; ust: number; f: number }[] = [];
   for (const y of yemler) {
     const d = besinDegeri(y);
     if (!d) { disarida.push({ id: y.id, neden: 'besin' }); continue; }
     const ust = ustSinir(y, grup);
     if (tabloAnahtari(y) === 'mineral') { disarida.push({ id: y.id, neden: 'mineral' }); continue; }
-    if (!(y.ortKgFiyat > 0)) { disarida.push({ id: y.id, neden: 'fiyat' }); continue; }
-    if (ust > 0) F.push({ y, d, ust });
+    if (o.eldeki && !(y.kg > 0)) { disarida.push({ id: y.id, neden: 'stok' }); continue; }
+    let f = y.ortKgFiyat;
+    if (!(f > 0)) {
+      if (!o.fiyatsizTahmin) { disarida.push({ id: y.id, neden: 'fiyat' }); continue; }
+      f = tahminiFiyat(yemler, d.sinif); tahmini.push(y.id);
+    }
+    if (ust > 0) F.push({ y, d, ust, f });
   }
-  if (!F.length) return { durum: 'yem-yok', kalem: {}, tl: 0, disarida };
+  if (!F.length) return { durum: 'yem-yok', kalem: {}, tl: 0, disarida, tahmini };
   const a = F.map((f) => f.d.km / 100), nel = F.map((f) => f.d.nel), hp = F.map((f) => f.d.hp), kaba = F.map((f) => (f.d.sinif === 'kaba' ? 1 : 0));
   const h = HEDEF[grup], S = SUT_IHTIYAC;
   const sagmal = grup === 'Sağmal İnek';
@@ -145,16 +167,16 @@ export function enUcuzRasyon(yemler: Yem[], grup: YemGrubu, sutKg = 25): OptimSo
     F.forEach((f, i) => { const r = new Array(F.length).fill(0); r[i] = 1; K.push({ a: r, tur: '<=', b: f.ust }); });
     return K;
   };
-  const c = F.map((f) => f.y.ortKgFiyat);
+  const c = F.map((f) => f.f);
   const r = simplex(c, kurallar());
   if (!r) {
     const eksik = (['protein', 'enerji', 'kaba'] as Ihtiyac[]).filter((k) => simplex(c, kurallar(k)) != null);
-    return { durum: 'yok', kalem: {}, tl: 0, disarida, eksik };
+    return { durum: 'yok', kalem: {}, tl: 0, disarida, eksik, tahmini };
   }
   const kalem: Record<string, number> = {};
   F.forEach((f, i) => { const v = Math.ceil(r.x[i] * 10 - 0.05) / 10; if (v >= 0.1) kalem[f.y.id] = v; });
-  const tl = Object.entries(kalem).reduce((t, [id, kg]) => t + kg * (F.find((f) => f.y.id === id)!.y.ortKgFiyat), 0);
-  return { durum: 'tamam', kalem, tl, disarida };
+  const tl = Object.entries(kalem).reduce((t, [id, kg]) => t + kg * (F.find((f) => f.y.id === id)!.f), 0);
+  return { durum: 'tamam', kalem, tl, disarida, tahmini: tahmini.filter((id) => kalem[id]) };
 }
 
 export const IHTIYAC_AD: Record<Ihtiyac, string> = { km: 'kuru madde (doyurma)', enerji: 'enerji', protein: 'protein', kaba: 'kaba yem (lif)' };
