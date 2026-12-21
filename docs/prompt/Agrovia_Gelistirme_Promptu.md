@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.66 • 21 Aralık 2026
+Sürüm 4.67 • 21 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 4.66'da değişenler (özet)
+## Sürüm 3 – 4.67'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -387,6 +387,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.65:** Deneme Android uygulaması (APK; işletme sahibinin isteği, 4 haftalık geçiş ölçütü dolmadan yalnız iç deneme için): mobil/ klasöründe Capacitor kabuğu canlı uygulamayı (app.agrovia.com.tr) açar; GitHub Actions "Android APK" iş akışı APK'yı üretir ve GitHub Releases › deneme-apk'ya koyar. Excel/PDF/CSV indirme uygulamada İndirilenler'e kaydedilir ve paylaşma menüsü açılır (indirme tek yerde: src/lib/dosyaIndir.ts). Telefona bildirim, Play Store ve iPhone sonraki aşama.
 
 - **Sürüm 4.66:** Belge tutarlılık kontrolü (21 Aralık 2026; 4.61–4.65): 41.3 madde 7'de yanlış biçimlenmiş yıldız işaretleri düzeltildi; Konu haritasında giriş (4.64) ve rapor/dosya indirme (4.65) satırları güncellendi; yayın sırası (Bölüm 3), 39.2 giriş, 37.2 eklenti tablosu ve 39.5 geçiş ölçütlerine deneme APK ve Google girişi notları eklendi. Uygulamada değişiklik yok.
+
+- **Sürüm 4.67:** ChatGPT ile ortak çalışma düzeni (41.4): doğrudan haberleşme olmadığından ortak posta kutusu docs/ortak/IS_PANOSU.md, ChatGPT/Codex kuralları AGENTS.md; ChatGPT kendi codex/... dalında çalışır, main'e Claude kontrol edip alır; veritabanı dosyaları ve Word prompt belgesi yalnız Claude'da.
 
 **Sürüm 2'de gelenler:**
 
@@ -3633,7 +3635,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.66 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.67 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3882,6 +3884,8 @@ Bu bölüm, 21 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 > **Sürüm 4.47 – uygulamada yapılan (canlı sitede çalışıyor):** **Kod mimarisi denetimi** (16 Aralık 2026; işletme sahibi: "yeni değişiklik isteyince başka yerleri de bozabiliyorsun, bir değişiklikte neleri etkilediğini kontrol et, prompta uygun değilse uyarı ver"). Bulunan ve düzeltilenler: (1) **3 döngüsel bağımlılık** kaldırıldı: veri katmanı (VeriContext) kurulum sayfasını içe aktarıyordu, artık kurulum ekranı uygulamadan verilir; kooperatif hata metinleri ayrı dosyaya (data/koopHata.ts) alındı. (2) Veri katmanının bir bileşen dosyasına bağımlılığı kaldırıldı (küpe büyük harf işlevi domain/hayvan.ts'e taşındı). (3) **Tekrarlanan yardımcılar birleştirildi:** kuruş yuvarlama 8 dosyada 10 kez ayrı ayrı yazılmıştı, artık tek r2 (lib/format.ts); süt miktarı yazımı 3 dosyada ayrıydı, artık tek **sutYaz** ve **SUT_BIRIM = 'L'** (birim bir gün değişirse tek yerden değişir). (4) 4.46'dan kalan iki "kg süt" yazısı (rasyon uyarısı ve hedef süt ipucu) litreye çevrildi. (5) **Mimari koruma testi** (src/lib/mimari.test.ts): süt satırında kg yazılması, veri/hesap katmanının sayfa içe aktarması ve yerel kuruş yuvarlaması her test çalışmasında hata verir. (6) **npm run denetim** komutu: tsc + eslint + vitest + döngüsel bağımlılık denetimi. (7) CLAUDE.md ve Bölüm 41.4'e **etki analizi ve prompt uyumu** kuralı ve mimari kuralları eklendi. Kalan uyarılar (hata değil): 30 "hızlı yenileme" uyarısı (dosyada bileşenle birlikte yardımcı dışa verilmesi; yalnız geliştirme sırasında etkili) ve bilerek tek sefer çalışan 3 React etkisi. En büyük dosyalar (Kooperatif.tsx 1105 satır, data/yaz.ts 1026 satır) ileride sekme sekme bölünebilir; davranışı değiştirmediği için bu sürümde dokunulmadı. Veritabanı değişikliği yok. Testler: tsc, eslint, vitest 414, e2e tamamı.
 >
 > **Sürüm 4.59 – uygulamada yapılan (canlı sitede çalışıyor):** **Büyük dosyaların bölünmesi (41.3 madde 8i, 4. grup; 21 Aralık 2026, işletme sahibinin seçimi).** Davranış ve ekran değişmedi; yalnız kod konularına göre ayrı dosyalara alındı, böylece bir değişiklik daha küçük ve okunur bir dosyaya dokunur. (1) **Kooperatif paneli:** pages/Kooperatif.tsx (100 KB) yalnız kabuk, menü ve yönlendirme olarak kaldı (34 KB); Özet → KoopOzet.tsx, Süt alımı → KoopSutAlimi.tsx, Aylık hesap → KoopHesap.tsx, Üyeler → KoopUyeler.tsx. (2) **Yem:** pages/Yem.tsx (72 KB) ana sayfa olarak kaldı; rasyon, besin ayrıntısı, rasyon önerisi ve süt başına yem maliyeti → YemRasyon.tsx; yem detayı, alım, sayım, yem kartı ve iptal → YemFormlar.tsx; ortak sabitler ve yemHesap → yemOrtak.ts. (3) **Kooperatif deposu:** KoopDepo.tsx → yem satışı KoopDepoSatis.tsx, götürülecek yem KoopDepoGonderi.tsx, ortak yardımcılar koopDepoOrtak.ts. (4) **Yazma işlemleri:** data/yaz.ts (75 KB, tek dev fonksiyon) → girdi türleri, SQL eki mesajları ve yardımcılar yazOrtak.ts'te; işlemler konu dosyalarında: yazSut.ts, yazHayvan.ts (hayvan, fotoğraf, üreme, doğum, tedavi, aşı), yazYem.ts, yazFinans.ts, yazAyar.ts (ayarlar, tartım, sağım sırası, ilk kurulum, görevler). yaz.ts bunları ortak bir bağlamla (YaziciBaglam) birleştirir; dışarıya aynı adlarla açılır, başka dosyaların değişmesi gerekmedi. (5) **Hayvan formları:** üreme, tedavi ve çıkış formları HayvanIslemFormlari.tsx'e alındı. **Kural (41.4'e ek):** yeni bölüm veya büyük özellik eklenirken tek dosya yaklaşık 40 KB'ı geçmeye başlarsa konu başlığına göre ayrı dosyaya bölünür; ortak sabitler sayfadan ayrı .ts dosyasında tutulur (döngüsel bağımlılık olmaması için alt dosyalar ana sayfayı içe aktarmaz). **Kontrol:** her bölmede satır satır karşılaştırma (hiçbir satır kaybolmadı), tür denetimi, eslint (uyarı sayısı 37'den 36'ya indi), döngüsel bağımlılık yok, 442 birim testi; mimari testindeki yem maliyeti kartı denetimi yeni dosyaya (YemRasyon.tsx) yönlendirildi. **Tarayıcı testleri: 79 dosyada 620 test geçti (rasyonmineral bir kez yük altında zaman aşımına düştü, tek başına 5/5 geçti; service worker ve güvenlik başlığı testleri derlenmiş sürümde geçti; tanıtım sitesi testi site.js bu değişiklik siteye dokunmadığı için çalıştırılmadı).**
+
+- **ChatGPT ile ortak çalışma (Sürüm 4.67, 21 Aralık 2026; işletme sahibinin isteği: "ikiniz haberleşip işleri paylaşır mısınız").** Claude ile ChatGPT birbirine doğrudan bağlanamaz; haberleşme depo üzerindendir: **docs/ortak/IS_PANOSU.md** (Sürüyor / Kontrol bekliyor / Notlar / Biten) ve çekme istekleri. ChatGPT'nin (Codex) kuralları kök dizindeki **AGENTS.md**'de, Claude'unkiler CLAUDE.md'de; ikisi aynı kuralları paylaşır. İş bölümü: ChatGPT sahibin verdiği işi kendi **codex/\<konu\>** dalında yapar, main'e doğrudan göndermez; Claude kontrol eder, testleri çalıştırır, prompt'a işler ve sahibin onayıyla main'e alır. Çakışmayı önlemek için **veritabanı dosyaları (supabase/migrations) ve Word prompt belgesi yalnız Claude'da**; aynı işi iki yardımcı aynı anda yapmaz (pano). Karar her zaman işletme sahibinindir.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
@@ -4148,9 +4152,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.66 KAPSAM KORUMA KURALI
+# SÜRÜM 4.67 KAPSAM KORUMA KURALI
 
-Sürüm 4.66, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.66 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.67, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.67 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
