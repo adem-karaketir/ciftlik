@@ -44,6 +44,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
+- [21 Aralık 2026] Claude: Sürüm 4.70 – tanıtım sitesi 4.69'a kadarki özelliklerle güncellendi (telefona bildirim özelliği ve SSS grubu, süt kalitesi ve antibiyotik testi, internetsiz süt kaydı, yem stok grafiği). ChatGPT'nin İş 1 metinleri ve yeni SSS'ler uygulamayla karşılaştırılıp kullanıldı (`codex/bildirim-rehberi` dalı gerekmedi). Yayın işletme sahibinin onayını bekliyor.
 - [21 Aralık 2026] Claude: Sürüm 4.69 – ChatGPT'nin ikinci göz incelemesi (kârlılık 15 bulgu, red bildirimi 12 bulgu = İş 3) doğrulandı ve düzeltildi; 71. dosya: 20270208000001_red_bildirim_duzeltme.sql (son dosya artık 71; canlıda çalıştırılması ve sunucu işlevinin yeniden kurulması işletme sahibinin onayını bekliyor).
 - [21 Aralık 2026] Claude: Sürüm 4.68 – reddedilen süt için anlık telefon bildirimi (70. dosya: 20270207000001_red_bildirim.sql; son dosya artık 70). İşletme sahibinin onayıyla sunucu işlevi kuruldu ve 70. dosya canlıda çalıştırıldı. Gerçek iPhone'da (Safari › Ana Ekrana Ekle) anlık bildirim denendi, telefona geldi.
 - [21 Aralık 2026] Claude: Sürüm 4.66 – prompt tutarlılık kontrolü.

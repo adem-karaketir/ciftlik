@@ -55,13 +55,14 @@ await t('Masaüstü (1280) ekran görüntüsü; geniş menü görünür; telefon
   if(S)await k.p.screenshot({path:S+'/site-ana-koyu.png'});if(er.length||k.er.length)throw new Error([...er,...k.er].join(' | '));await p.close();await k.p.close()});
 
 await t('SSS açılır kapanır; JavaScript kapalıyken de içerik ve bağlantılar çalışır',async()=>{const {p}=await sayfa({js:false});await p.goto(A+'/sss');
-  await p.getByText('İnternet olmadan çalışır mı?').click();await p.getByText(/Şimdilik açılış ve kayıt için internet gerekir/).waitFor();
+  await p.getByText('İnternet olmadan çalışır mı?').click();await p.getByText(/Süt kayıtları telefonda saklanır, internet gelince/).waitFor();
+  await p.getByText('Telefona bildirimi nasıl açarım (iPhone)?').click();await p.getByText(/Paylaş › Ana Ekrana Ekle deyin/).waitFor();
   await p.goto(A+'/');await p.getByText('Çiftliğinizin defteri artık cebinizde').waitFor();await p.close()});
 
-await t('Kooperatifler sayfası: menüde, 3 rol, 6 özellik, bilgisayar çerçeveli ekranlar yükleniyor; ana sayfada kooperatif bölümü; SSS\'de Kooperatifler grubu',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
+await t('Kooperatifler sayfası: menüde, 3 rol, 7 özellik, bilgisayar çerçeveli ekranlar yükleniyor; ana sayfada kooperatif bölümü; SSS\'de Kooperatifler grubu',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
   await p.locator('.menu-genis').getByRole('link',{name:'Kooperatifler'}).click();await p.waitForURL(A+'/kooperatifler');
   await p.getByRole('heading',{level:1,name:/Süt toplayan kooperatifin/}).waitFor();
-  if(await p.locator('.rol-kart').count()!==3)throw new Error('rol sayısı');if(await p.locator('article.ozellik-satir').count()!==6)throw new Error('özellik sayısı');
+  if(await p.locator('.rol-kart').count()!==3)throw new Error('rol sayısı');if(await p.locator('article.ozellik-satir').count()!==7)throw new Error('özellik sayısı');
   for(const ad of ['Kooperatif yöneticisi','Süt toplayıcı','Çiftçi (üye)'])await p.locator('.rol-kart h3',{hasText:ad}).waitFor();
   await p.getByText(/Kullanıcı adı ve şifreyle girer/).waitFor();
   const m=await p.locator('.hero').getByRole('link',{name:/İletişime geçin/}).getAttribute('href');if(m!=='/iletisim')throw new Error(m);

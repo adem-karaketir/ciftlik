@@ -204,8 +204,8 @@ function Ozellikler() {
           <div className="yakinda">
             <h2>Yakında</h2>
             <ul className="tik-liste">
-              <li><Clock aria-hidden />Android ve iPhone uygulaması</li>
-              <li><Clock aria-hidden />İnternet yokken kayıt ve sonra otomatik gönderme</li>
+              <li><Clock aria-hidden />Google Play'de Android uygulaması (şu an iç denemede), sonra iPhone uygulaması</li>
+              <li><Clock aria-hidden />İnternet yokken süt dışındaki kayıtlar da (tohumlama, tedavi, doğum); süt kaydı bugün internetsiz çalışıyor</li>
               <li><Clock aria-hidden />e-Devlet listesinden hayvanların toplu aktarımı</li>
               <li><Clock aria-hidden />Kartla ödeme ve otomatik yenileme</li>
             </ul>

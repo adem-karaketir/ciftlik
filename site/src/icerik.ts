@@ -2,7 +2,7 @@
  * Tanıtım sitesinin metinleri (Bölüm 42.4–42.7). Kural: yalnız uygulamada gerçekten çalışan özellikler "var" diye yazılır;
  * planlananlar "Yakında" ile ayrılır. Uydurma yorum, kullanıcı sayısı veya puan yazılmaz.
  */
-import { BookOpen, Calculator, Camera, CloudSun, FileSpreadsheet, Handshake, Heart, Landmark, ListChecks, MapPinned, Milk, Network, Route, ScanLine, Syringe, Tag, Users, Wallet, Wheat, type LucideIcon } from 'lucide-react';
+import { BellRing, BookOpen, Calculator, Camera, CloudSun, FileSpreadsheet, Handshake, Heart, Landmark, ListChecks, MapPinned, Milk, FlaskConical, Network, Route, ScanLine, Syringe, Tag, Users, Wallet, Wheat, type LucideIcon } from 'lucide-react';
 import { DENEME_GUN } from '../../src/domain/abonelik';
 
 export interface Ozellik { id: string; ikon: LucideIcon; baslik: string; kisa: string; maddeler: string[]; ekran?: string }
@@ -23,16 +23,19 @@ export const OZELLIKLER: Ozellik[] = [
     maddeler: ['Küpe numarasıyla otomatik bilgi doldurma (e-Devlet şifresi istenmez)', 'İnek, düve, dana, tosun, buzağı: yaşa göre otomatik kategori', 'Hayvan kartı: süt, üreme, sağlık ve maliyet geçmişi', 'Soy ağacı: anne, baba, yavrular', 'Fotoğraf ve not'] },
   { id: 'yem', ikon: Wheat, baslik: 'Yem stoku ve maliyet', ekran: 'yem',
     kisa: 'Torba fiyatıyla yem alımı, günlük tüketim ve stok; yem ne zaman biter, sipariş ne zaman verilir, görün.',
-    maddeler: ['Torba ve kg ile alım; fiyat listesi', 'Grup ya da hayvan bazlı günlük tüketim, stoktan otomatik düşüm', 'Kaç gün yeteceği ve kritik stok uyarısı', 'Rasyon planlayıcı'] },
+    maddeler: ['Torba ve kg ile alım; fiyat listesi', 'Grup ya da hayvan bazlı günlük tüketim, stoktan otomatik düşüm', 'Kaç gün yeteceği ve kritik stok uyarısı', 'Her yemin son 30 günlük stok grafiği: alım, tüketim, sayım ve fire', 'Rasyon planlayıcı: enerji ve proteinin yanında NDF, kalsiyum ve fosfor sınırları', 'Haftalık yem maliyeti, her haftanın kendi yem fiyatıyla'] },
   { id: 'ekip', ikon: Users, baslik: 'Birden çok kullanıcı ve görevler', ekran: 'gorevler',
     kisa: 'Ailenizi ve çalışanlarınızı ekleyin; herkes yetkisi kadarını görsün. İş verin, yapılınca haber alın.',
     maddeler: ['Sahip, yönetici ve personel rolleri', 'Personele e-postasız, kullanıcı adıyla hesap', 'Görev verme, tekrarlayan işler, isteğe bağlı fotoğraf', 'Kimin neyi ne zaman değiştirdiğini gösteren işlem geçmişi'] },
+  { id: 'bildirim', ikon: BellRing, baslik: 'Telefona bildirim',
+    kisa: 'Uygulama kapalıyken bile önemli işler telefonunuza bildirim olarak gelsin: sabah hatırlatmaları ve kooperatiften süt reddi.',
+    maddeler: ['Her sabah 07:30\'da o günün yeni veya acil hatırlatmaları (doğum, aşı, kuruya çıkarma, gebelik kontrolü…)', 'Kooperatif sütünüzü reddederse (antibiyotik testi pozitif) bildirim hemen gelir', 'Her telefon ayrı açılır; personel yalnız kendi göreceği hatırlatmaları alır', 'Android\'de Chrome, iPhone\'da Safari ile ana ekrana eklenerek çalışır (iOS 16.4 ve üstü)'] },
   { id: 'saglik', ikon: Syringe, baslik: 'Aşı, ilaç ve bekleme süresi', ekran: 'saglik',
     kisa: 'Aşı takvimi, tedavi kayıtları ve süt/et bekleme süreleri; bekleme süresindeki hayvan unutulmaz.',
-    maddeler: ['Aşı türleri ve sürü aşı takvimi', 'Tedavi ve ilaç kayıtları, masrafın finansa yansıması', 'Süt ve et bekleme süresi uyarıları'] },
+    maddeler: ['Aşı türleri ve sürü aşı takvimi', 'Tedavi ve ilaç kayıtları, masrafın finansa yansıması', 'Süt ve et bekleme süresi uyarıları', 'Kooperatif sütünüzü antibiyotik nedeniyle reddederse kayıt karnenize ve telefonunuza gelir'] },
   { id: 'finans', ikon: Wallet, baslik: 'Gelir-gider ve kârlılık',
     kisa: 'Süt, hayvan satışı, yem, veteriner, işçilik… Ay ay gelir-gider ve hayvan başına kârlılık.',
-    maddeler: ['Gelir ve gider kayıtları, otomatik masraf kayıtları', 'Aylık özet ve gelir-gider raporu', 'Hayvan başı maliyet ve kârlılık'] },
+    maddeler: ['Gelir ve gider kayıtları, otomatik masraf kayıtları', 'Aylık özet ve gelir-gider raporu', 'Hayvan başı maliyet ve kârlılık; geçmiş günler o günkü rasyon ve yem fiyatıyla hesaplanır'] },
   { id: 'rapor', ikon: FileSpreadsheet, baslik: 'Raporlar ve Excel',
     kisa: 'Süt, üreme, sağlık ve para raporları; istediğiniz an Excel dosyası olarak indirin.',
     maddeler: ['Hazır raporlar ve grafikler', 'Excel (.xlsx) çıktısı', 'Kayıtlarınız size aittir; her zaman dışa aktarılır'] },
@@ -54,8 +57,8 @@ export const ONE_CIKAN = OZELLIKLER.slice(0, 6);
 /** "Ahır için tasarlandı" maddeleri */
 export const AHIR: { baslik: string; metin: string }[] = [
   { baslik: 'Tek elle, büyük düğmeler', metin: 'Eldivenle bile dokunulabilen düğmeler; en sık işler ana panelde bir dokunuş uzakta.' },
-  { baslik: 'Telefona uygulama gibi', metin: 'Mağazaya gerek yok: tarayıcıdan açıp "Ana ekrana ekle" deyin, simgesiyle açılsın.' },
-  { baslik: 'Az internetle çalışır', metin: 'Ekranlar az veri harcar, fotoğraflar küçültülerek gönderilir; bağlantı koparsa üstte "Çevrimdışı" yazar.' },
+  { baslik: 'Telefona uygulama gibi', metin: 'Mağazaya gerek yok: tarayıcıdan açıp "Ana ekrana ekle" deyin, simgesiyle açılsın; isterseniz sabah hatırlatmaları telefona bildirim olarak gelir.' },
+  { baslik: 'İnternet giderse de süt kaydı sürer', metin: 'Uygulama internetsiz açılır; süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir. Üstte her zaman "Çevrimiçi / Çevrimdışı" yazar.' },
   { baslik: 'Gece ve güneş temaları', metin: 'Akşam sağımında göz yormayan koyu tema, güneş altında okunaklı yüksek kontrast tema.' },
   { baslik: 'Herkes kendi yetkisiyle', metin: 'Sahip her şeyi görür; personel yalnız kendisine açılan günlük işleri yapar.' },
   { baslik: 'Sade Türkçe', metin: 'Yabancı terim yok; çiftçinin kullandığı kelimeler ve anlaşılır uyarılar.' },
@@ -89,15 +92,18 @@ export const KOOP_OZELLIKLER: Ozellik[] = [
   { id: 'sut-alimi', ikon: Milk, baslik: 'Günlük süt alımı', ekran: 'koop-sut',
     kisa: 'Bütün üyelerin sütünü tek çizelgede girin. Önceki günün miktarı yanında soluk yazar; girilmeyen üyeler bir dokunuşla süzülür.',
     maddeler: ['Toplama düzeni: günde bir, sabah ve akşam ayrı ya da iki günde bir', 'Sabah ve akşam girilince günün toplamı kendiliğinden hesaplanır', 'Rota ve toplayıcıya göre süzme', 'Sütü olmayan üye için "Süt yok" işareti', 'Her değişiklik kayıt geçmişinde; düzeltme gerekçeyle yapılır'] },
+  { id: 'kalite', ikon: FlaskConical, baslik: 'Süt kalitesi ve antibiyotik testi',
+    kisa: 'Süt toplarken kalite ve antibiyotik testi sonuçlarını kaydedin; uygun olmayan süt tanka ve ödemeye girmez.',
+    maddeler: ['Sıcaklık, alkol testi ve numune numarası', 'Antibiyotik testi: Yapılmadı, Negatif veya Pozitif', 'Pozitifte süt reddedilir, red litresi kaydedilir; tank ve ödeme hesabına girmez', 'Agrovia kullanan çiftçiye red kaydı ve anlık telefon bildirimi gider', 'Kooperatif yöneticisi gelişmiş ayardan açar; açmayan kooperatifte ekran değişmez'] },
   { id: 'rotalar', ikon: Route, baslik: 'Rotalar ve harita', ekran: 'koop-rotalar',
     kisa: 'Toplama rotalarını uğrama sırasıyla kurun. Bütün rotalar tek haritada, her biri kendi renginde; hangi durağın sütü alındı, hangisi sırada, bir bakışta görün.',
-    maddeler: ['Rotaya toplayıcı, vakit (sabah, akşam, sabah ve akşam) ve gün atanır', 'Planlanan yolun yaklaşık kilometresi', 'Rota kartında ilerleme: "3/4 durak • 443 kg"', 'Son 7 günün toplanan sütü', 'Rotaya dokununca haritada öne çıkar'] },
+    maddeler: ['Rotaya toplayıcı, vakit (sabah, akşam, sabah ve akşam) ve gün atanır', 'Planlanan yolun yaklaşık kilometresi', 'Rota kartında ilerleme: "3/4 durak • 443 L"', 'Son 7 günün toplanan sütü', 'Rotaya dokununca haritada öne çıkar'] },
   { id: 'toplayici', ikon: MapPinned, baslik: 'Süt toplayıcının telefonu', ekran: 'koop-toplayici-sut',
     kisa: 'Toplayıcı "Toplamaya başla" der; çizelge rotanın sırasıyla açılır, her sütü girdikçe sıradaki durak gösterilir.',
     maddeler: ['Yalnız kendi üyelerini ve rotasını görür', 'Kaydettiği miktarı değiştiremez; düzeltmeyi yönetici yapar', 'Süt fiyatını ve para tutarlarını görmez', 'İsterse mesai saatlerinde konumunu paylaşır (onayıyla; yalnız yönetici görür)'] },
   { id: 'yem', ikon: Camera, baslik: 'Depo ve yem teslimi', ekran: 'koop-depo',
     kisa: 'Depodaki yemi, satışları ve götürülecek yemi tek yerden yönetin. Yemi götüren çalışan, bıraktığı yerin fotoğrafını çeker.',
-    maddeler: ['Yem stoku, torba ağırlığı ve azalan yem uyarısı', 'Yem satışı üyenin carisine borç olarak yazılır', 'Götürülecek yem bir çalışana atanır; çalışan "Teslim ettim" der', 'Teslim fotoğrafını yönetici ve çiftçi görür'] },
+    maddeler: ['Yem stoku, torba ağırlığı ve azalan yem uyarısı', 'Yem satışı üyenin carisine borç olarak yazılır', 'İsteğe bağlı kredi limiti: cariye satış limiti aşarsa uyarı ve yönetici onayı', 'Götürülecek yem bir çalışana atanır; çalışan "Teslim ettim" der', 'Teslim fotoğrafını yönetici ve çiftçi görür'] },
   { id: 'cari', ikon: Landmark, baslik: 'Cari hesap ve aylık hesap', ekran: 'koop-finans',
     kisa: 'Her üyenin süt bedeli, yem borcu, ödeme ve kesintileri; kime ne ödenecek, kimin borcu var, tek ekranda.',
     maddeler: ['Ayın süt fiyatıyla aylık hesap kendiliğinden çıkar', 'Üye ekstresi ve ödeme listesi', 'Excel\'e indirme ve yazdırma', 'Süt fiyatı girilmemişse uyarı'] },
@@ -113,6 +119,8 @@ export const KOOP_SSS: Soru[] = [
   { s: 'Toplayıcı süt fiyatını veya parayı görür mü?', c: 'Hayır. Toplayıcı yalnız sütü girer ve götüreceği yemi görür. Fiyat, tutar ve cari hesaplar yalnız yöneticide görünür. Toplayıcı kaydettiği miktarı sonradan değiştiremez; düzeltmeyi gerekçe yazarak yönetici yapar.' },
   { s: 'Toplayıcının konumu izleniyor mu?', c: 'Yalnız toplayıcı aydınlatma metnini okuyup onay verirse, yalnız kooperatifin mesai saatlerinde ve uygulama açıkken konum paylaşılır. Konumu yalnız kooperatif yöneticisi görür; kayıtlar 90 gün sonra silinir. Toplayıcı onayını istediği an geri alabilir.' },
   { s: 'Üyelerimiz Agrovia kullanmıyorsa ne olur?', c: 'Kooperatif paneli yine çalışır: üyelerin sütü, yemi ve carisi kooperatifte tutulur. Agrovia kullanan çiftçi davet koduyla bağlanınca kooperatifin girdiği süt ve yem onun karnesine de yansır.' },
+  { s: 'Antibiyotik testi pozitif çıkarsa ne olur?', c: 'Süt reddedilir ve reddedilen miktar kaydedilir; bu süt tanka ve üyenin ödemesine girmez. Üye Agrovia kullanıyorsa kayıt karnesinde görünür ve telefonuna bildirim gider. Antibiyotik testi kooperatif yöneticisinin gelişmiş ayarından açılır.' },
+  { s: 'Toplayıcı kaydettiği sütü sonradan reddedebilir mi?', c: 'Hayır. Toplayıcı kaydettiği miktarı değiştiremez; yanlışlık varsa yöneticiye bildirir, düzeltmeyi gerekçe yazarak yönetici yapar.' },
   { s: 'Kooperatif paneli ücretli mi?', c: `Agrovia şu an beta dönemindedir ve ücretsizdir. Kooperatif ve birlikler için Kurumsal paket, üye ve hayvan sayısına göre teklifle hazırlanır.` },
 ];
 
@@ -120,14 +128,23 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
   { grup: 'Başlarken', sorular: [
     { s: 'Agrovia nedir, kimler için?', c: 'Büyükbaş, özellikle süt hayvancılığı yapan işletmeler için çevrimiçi çiftlik defteridir. Süt, hayvan, üreme, sağlık, yem, kooperatif ve para kayıtlarını tek yerde tutar ve hesaplar. 5 baştan 300 başa kadar aile işletmeleri düşünülerek yapıldı. Süt toplayan kooperatifler için ayrıca kooperatif paneli vardır.' },
     { s: 'Bilgisayar gerekir mi?', c: 'Hayır. Agrovia telefonda çalışacak şekilde tasarlandı; tablet ve bilgisayardan da aynı hesapla girebilirsiniz.' },
-    { s: 'Telefona nasıl yüklerim?', c: 'Şimdilik mağazadan değil, tarayıcıdan kullanılır. Siteyi telefonunuzda açın, tarayıcı menüsünden "Ana ekrana ekle"ye dokunun; Agrovia simgesiyle uygulama gibi açılır. Android ve iPhone uygulaması ileride gelecek.' },
+    { s: 'Telefona nasıl yüklerim?', c: 'Şimdilik mağazadan değil, tarayıcıdan kullanılır. Siteyi telefonunuzda açın, tarayıcı menüsünden "Ana ekrana ekle"ye dokunun; Agrovia simgesiyle uygulama gibi açılır. Android uygulaması kendi telefonlarımızda deneniyor; Google Play\'e deneme bitince çıkacak. iPhone uygulaması daha sonra gelecek.' },
     { s: 'Kurulum ne kadar sürer?', c: 'Hesap açmak bir dakika sürer. Ardından kısa bir kurulum sihirbazı işletme adınızı, konumunuzu ve çalışma biçiminizi sorar. Hayvanlarınızı küpe numarasıyla tek tek ekleyebilirsiniz.' },
     { s: 'Önce denemeden bakabilir miyim?', c: 'Evet. Giriş ekranındaki "Örnek verilerle incele" ile hesap açmadan, örnek bir çiftlik üzerinde bütün ekranları gezebilirsiniz; kooperatifler için "Kooperatif panelini incele (örnek)" de vardır. Örnekte yaptıklarınız hiçbir yere gönderilmez.' },
   ] },
+  { grup: 'Telefona bildirim', sorular: [
+    { s: 'Telefona bildirimi nasıl açarım (Android)?', c: 'Chrome\'da app.agrovia.com.tr adresini açıp giriş yapın. Diğer › Ayarlar › Telefona bildirim kartındaki anahtarı açın; telefon izin isteyince "İzin ver" deyin. Sonra "Deneme bildirimi gönder" ile deneyin. İsterseniz Chrome menüsünden ana ekrana da ekleyin.' },
+    { s: 'Telefona bildirimi nasıl açarım (iPhone)?', c: 'iOS 16.4 ve üstü gerekir. Safari\'de app.agrovia.com.tr adresini açıp giriş yapın, Paylaş › Ana Ekrana Ekle deyin. Agrovia\'yı ana ekrandaki simgesinden açın, Diğer › Ayarlar › Telefona bildirim anahtarını açın ve "İzin Ver" deyin. iPhone\'da Chrome üzerinden veya ana ekrana eklemeden bildirim açılamaz.' },
+    { s: 'Hangi bildirimler gelir?', c: 'Her sabah 07:30\'da o gün yeni başlayan veya acil hatırlatma varsa (doğuma hazırlık, aşı, kuruya çıkarma, gebelik kontrolü…) bildirim gelir; değişiklik yoksa gönderilmez. Kooperatifiniz sütünüzü antibiyotik testi pozitif olduğu için reddederse bildirim hemen gelir. Kooperatif yöneticisi de Süt alımı ekranındaki "Bu telefona anında bildir" ile red bildirimini kendi telefonuna açabilir.' },
+    { s: 'Agrovia kapalıyken de bildirim gelir mi?', c: 'Evet. İzin verdiyseniz ve telefonda internet varsa uygulama kapalıyken de gelir.' },
+    { s: 'Bildirim gelmiyor, ne yapayım?', c: 'Agrovia\'da Diğer › Ayarlar › Telefona bildirim anahtarı açık mı, telefonun Ayarlar › Bildirimler bölümünde Agrovia\'ya (Android\'de Chrome\'a) izin verilmiş mi bakın. iPhone\'da Agrovia\'yı ana ekrandaki simgesinden açın. Her telefon ayrı açılır: yeni telefonda anahtarı yeniden açın.' },
+    { s: 'Deneme Android uygulamasında bildirim alabilir miyim?', c: 'Henüz hayır. Deneme uygulamasında bildirim yok; bildirim için Agrovia\'yı Chrome\'da açıp ana ekrana ekleyin.' },
+  ] },
   { grup: 'Kayıtlar ve veriler', sorular: [
-    { s: 'İnternet olmadan çalışır mı?', c: 'Şimdilik açılış ve kayıt için internet gerekir. Uygulama az veri harcar; bağlantı koparsa ekranın üstünde "Çevrimdışı" yazar. İnternetsiz açılış ve kayıt sıradaki sürümlerde gelecek.' },
+    { s: 'İnternet olmadan çalışır mı?', c: 'Kısmen. Uygulama bir kez açıldıktan sonra internetsiz de açılır ve telefondaki son verileri gösterir. Süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir. Diğer kayıtlar (tohumlama, tedavi, doğum gibi) için şimdilik internet gerekir. Ekranın üstünde her zaman "Çevrimiçi" ya da "Çevrimdışı" yazar.' },
     { s: 'Excel\'deki eski kayıtlarımı aktarabilir miyim?', c: 'Şu an kayıtlar uygulama içinden girilir. Toplu aktarım için bizimle iletişime geçin; ihtiyaca göre birlikte bakarız.' },
     { s: 'Kayıtlarımı dışarı alabilir miyim?', c: 'Evet. Raporlar ve kayıtlar Excel (.xlsx) dosyası olarak indirilir. Kayıtlarınız size aittir.' },
+    { s: 'Yem stok geçmişimi görebilir miyim?', c: 'Evet. Her yemin detayında son 30 günün stok grafiği vardır: her günün sonundaki stok, en az stok çizgisi, alım ve tüketim toplamları; sayım, fire ve iade de grafiğe yansır.' },
     { s: 'Hesaplamalar ne kadar doğru?', c: 'Gebelik günü, tahmini doğum, süt tutarı, kooperatif bakiyesi gibi bilgiler girdiğiniz kayıtlardan hesaplanır ve nasıl hesaplandığı ekranda yazar. Yine de resmî işlemlerde kooperatif ekstresi, fatura ve veteriner görüşü esastır.' },
   ] },
   { grup: 'Güvenlik ve KVKK', sorular: [
@@ -146,7 +163,8 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
 ];
 
 export const PAKET_SSS: Soru[] = SSS.find((g) => g.grup === 'Paketler ve ödeme')!.sorular;
-export const ANA_SAYFA_SSS: Soru[] = [SSS[0].sorular[1], SSS[1].sorular[0], SSS[2].sorular[0], SSS[2].sorular[2], PAKET_SSS[1]];
+const grupSoru = (grup: string, i: number): Soru => SSS.find((g) => g.grup === grup)!.sorular[i];
+export const ANA_SAYFA_SSS: Soru[] = [grupSoru('Başlarken', 1), grupSoru('Kayıtlar ve veriler', 0), grupSoru('Güvenlik ve KVKK', 0), grupSoru('Güvenlik ve KVKK', 2), PAKET_SSS[1]];
 
 export const HESAPLAYICI_IKON = Calculator;
 export const ADIM_IKON = ListChecks;
