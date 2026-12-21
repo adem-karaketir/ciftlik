@@ -21,6 +21,7 @@ node tests/e2e/kupefoto.js /tmp/e2e  # Küpeyi fotoğrafla oku: çizilmiş küpe
 node tests/e2e/hayvanoneri.js /tmp/e2e  # Hayvana özel rasyonda "Eldeki yemlerle rasyon öner": hedef süt bu inek, stok günü sürüyle, forma aktar, önerilen rasyonu kullan, düve (7 test; Sürüm 4.53)
 node tests/e2e/kredilimit.js /tmp/e2e  # Kooperatif üye kredi limiti: Finans'ta genel ve üyeye özel limit, yem satışında aşım uyarısı, "Yine de kaydet" onayı ve not, "Limit aşıldı" rozeti (5 test; Sürüm 4.56)
 node tests/e2e/rasyonmineral.js /tmp/e2e  # Rasyonda lif (NDF), kalsiyum, fosfor: enerji hesabında çubuklar ve Ca/P oranı, rasyon önerisinde Lif ve Mineral satırları (eksikse gram önerisi), yem kartında Ca/P/NDF (5 test; Sürüm 4.57)
+node tests/e2e/toplamakalite.js /tmp/e2e  # Süt toplamada kalite (gelişmiş ayar): varsayılan kapalı, yönetici açar ve sıcaklık sınırını belirler; üye satırında Kalite (sıcaklık, alkol testi, numune no), alkol pozitif / sıcak süt kırmızı ve Özet uyarısı, boşaltınca silinir, bağlı çiftçi kendi kaydını görür (8 test; Sürüm 4.58)
 # Sahte Supabase ile (VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299):
 node tests/e2e/besisb.js /tmp/e2e  # Besi: tartım weighings'e (animal_id,tarih) upsert, karkas_randiman, SQL eki yokken uyarı, besi ayarı eki (5 test)
 node tests/e2e/kupesorgu.js /tmp/e2e  # e-Devlet'ten otomatik sorgu (/api/kupe taklit edilir): oturum anahtarı, form, aşıların kaydı, kayıtsız küpe, erişim hatası (4 test)

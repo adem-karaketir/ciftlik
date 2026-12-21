@@ -2064,8 +2064,8 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .toplama-secenek .isaret{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;color:#fff}
 .toplama-secenek.secili .isaret{background:var(--primary);border-color:var(--primary)}
 .toplama-secenek .isaret svg{width:14px;height:14px}
-.koop-toplama-satir{margin:-6px 0 8px;font-size:13px;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
-.koop-toplama-satir .linkbtn{min-height:32px;font-size:13px;padding:0 2px}
+.koop-toplama-satir,.koop-kalite-satir{margin:-6px 0 8px;font-size:13px;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.koop-toplama-satir .linkbtn,.koop-kalite-satir .linkbtn{min-height:32px;font-size:13px;padding:0 2px}
 .sagim-not{display:block;font-size:12px;margin-top:1px}
 .koop-alt-gun{display:block;font-size:12px;line-height:1.2}
 .koop-bugun .muted.koop-tamam{color:var(--ok)}
@@ -2284,3 +2284,13 @@ p.konum-uzak-yazi svg{margin-top:3px}
 
 /* Sürüm 4.51: okuma üst sınırı uyarısı */
 .tavan-serit{margin:8px 12px 0;padding:8px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px}
+/* Sürüm 4.58: toplamada kalite */
+.kalite-rozet{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border:var(--bw) solid var(--line);border-radius:99px;background:var(--surface);color:var(--text-2);font:inherit;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;vertical-align:middle}
+.kalite-rozet svg{width:14px;height:14px}
+.kalite-rozet.var{background:var(--surface-2);color:var(--text)}
+.kalite-rozet.sorun{background:var(--danger-soft,#fde8e8);border-color:transparent;color:var(--danger)}
+.kalite-uyari-liste{margin:6px 0 0;padding-left:18px}
+.kalite-uyari-liste li{margin:2px 0}
+.koop-kalite{display:block;font-size:12px;color:var(--text-2)}
+.koop-kalite.sorun{color:var(--danger);font-weight:700}
+.koop-kalite-detay{display:flex;flex-direction:column;gap:2px}

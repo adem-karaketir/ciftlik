@@ -36,6 +36,9 @@ import { Ilerleme, KoopRotalar } from './KoopRotalar';
 import { OzetRotaHaritasi } from './KoopRotalar';
 import { BugunkuRotalarim, kalanDuraklar, RotaYolDugmeleri, SeferDugmeleri } from '../components/KoopRotaToplayici';
 import { TeslimOnay, YemGorevKarti } from '../components/KoopYemGorev';
+import { KaliteAyarFormu, KaliteGirisFormu, KaliteRozeti, KaliteUyariKarti } from '../components/KoopToplamaKalite';
+import { useToplamaKalite } from '../components/koopToplamaKaliteKanca';
+import { kaliteAnahtar, sinirYaz } from '../domain/toplamaKalite';
 import { useBenimGorevlerim } from '../components/koopYemGorevKanca';
 import type { YemGorev } from '../domain/koopPara';
 import { seferYaz, useRotalar } from '../data/koopRota';
@@ -481,6 +484,7 @@ function KoopOzetSayfa() {
       {/* Sürüm 4.02 (simülasyon): bu ay süt alınıyor ama kg fiyatı girilmemişse bağlı üyelerin karnesine süt yazılamaz */}
       {yonetici && o.buAy > 0 && !fiyat[ayAnahtar(T)] && <Note ton="warn" icon={CircleAlert}><b>{ayAd(T)} süt fiyatı girilmedi;</b> bağlı üyelerin karnesine süt yazılamıyor. <button className="linkbtn" onClick={() => nav('/kooperatif/hesap?ay=' + ayAnahtar(T))}>Fiyatı gir →</button></Note>}
       <ItirazKarti />
+      {yonetici && <OzetKaliteUyarisi />}
       <AyriSutNotu uyeler={uyeler} ayriSut={ayriSut} />
       <div className="yonetim-kutular">
         <div className="stat"><span className="lbl"><Milk aria-hidden />Bu ay toplanan</span><span className="val num">{nf(o.buAy)} <small>L</small></span><Degisim a={o.buAy} b={o.gecenAyAyniGun} metin="geçen ayın aynı dönemine göre" /></div>
@@ -601,6 +605,17 @@ function AyriSutNotu({ uyeler, ayriSut }: { uyeler: KoopUye[]; ayriSut: Set<stri
   return <Note ton="warn" icon={CircleAlert}><b>Bugün {L.length} üye "ayrı tutulan süt var" bildirdi:</b> {L.map((u) => `${u.ad} (${u.no})`).join(', ')}. Bu üyelerin ilaçlı ineklerinden sağılan süt ayrı kapta tutuluyor; toplayıcı o sütü almamalı.</Note>;
 }
 
+/** Sürüm 4.58: toplamada kalite açıksa son 3 günün alkol pozitif / sıcak süt kayıtları */
+function OzetKaliteUyarisi() {
+  const { uyeler, koop, demo, toplama, toplamaEki } = useKoop();
+  const nav = useNavigate();
+  const kalite = useToplamaKalite(koop.id, demo);
+  if (!kalite.ayar?.acik) return null;
+  const adi = (id: string) => uyeler.find((u) => u.id === id)?.ad ?? 'Üye';
+  return <KaliteUyariKarti kayit={kalite.kayit} sinir={kalite.ayar.sinir} adi={adi}
+    git={(k) => nav(`/kooperatif/sut?tarih=${k.tarih}&uye=${k.uyeId}${toplamaEki && toplama === 'sabah_aksam' && k.vardiya !== 'gun' ? '&vardiya=' + k.vardiya : ''}`)} />;
+}
+
 function KoopSutAlimi() {
   const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut, yonetici, calisanlar, calisanEki, tanklar, koop, demo, onizleme, toplama, toplamaEki, toplamaAyarla, sagim, sagimKaydet, sutYok, sutYokIsaretle } = useKoop();
   const { toast } = useApp();
@@ -609,6 +624,10 @@ function KoopSutAlimi() {
   const vardiyali = toplama === 'sabah_aksam' && toplamaEki;
   const [vardiya, setVardiya] = useState<Vardiya>(() => { const q = sp.get('vardiya'); return q === 'sabah' || q === 'aksam' ? q : simdikiVardiya(); });
   const [toplamaAc, setToplamaAc] = useState(false);
+  // Sürüm 4.58: toplamada kalite (gelişmiş ayar, varsayılan kapalı)
+  const kalite = useToplamaKalite(koop.id, demo);
+  const [kaliteAyarAc, setKaliteAyarAc] = useState(false);
+  const [kaliteSec, setKaliteSec] = useState<KoopUye | null>(null);
   const sh = useMemo(() => sagimHaritasi(sagim), [sagim]);
   // Sürüm 3.99: rota kipi – üyeler rotanın uğrama sırasıyla, sıradaki durak vurgulu ('' hepsi, '-' rotasız)
   const { veri: rotaVeri, yerler: rotaYerler } = useRotalar(koop.id, demo, yonetici ? !!calisanEki : true);
@@ -703,6 +722,7 @@ function KoopSutAlimi() {
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>Süt alımı</h1></div>
       {toplamaEki && <p className="koop-toplama-satir muted">Süt toplama: <b>{TOPLAMA_AD[toplama]}</b>{yonetici && <> • <button className="linkbtn" onClick={() => setToplamaAc(true)}>Değiştir</button></>}</p>}
+      {yonetici && kalite.ayar && <p className="koop-kalite-satir muted">Gelişmiş ayar – toplamada kalite: <b>{kalite.ayar.acik ? `Açık (sınır ${sinirYaz(kalite.ayar.sinir)} °C)` : 'Kapalı'}</b> • <button className="linkbtn" onClick={() => setKaliteAyarAc(true)} data-test="kalite-ayar-ac">{kalite.ayar.acik ? 'Değiştir' : 'Aç'}</button></p>}
       <div className="koop-sut-ust">
         <TarihAlani etiket="Tarih" deger={tarih} onChange={(d) => setTarih(enEski && d < enEski ? enEski : d)} min={enEski} />
         {v && <div className="field"><span className="lbl">Sağım</span><Segmented label="Sağım" value={vardiya} onChange={setVardiya} options={[{ v: 'sabah', l: 'Sabah' }, { v: 'aksam', l: 'Akşam' }]} /></div>}
@@ -735,7 +755,7 @@ function KoopSutAlimi() {
               <td className="num">{rota ? <span className={'rota-sira' + (kayitli.has(u.id) ? ' alindi' : '')}>{aktif.indexOf(u) + 1}</span> : u.no}</td>
               <td><b>{u.ad}</b><small className="muted"> {rota ? `Üye ${u.no}${u.koy ? ' • ' + u.koy : ''}` : u.koy}</small>{rotaIl?.siradaki === u.id && rotaIl.ugranan < rotaIl.toplam && <span className="rota-sira-etiket">Sıradaki</span>}{yokSet.has(u.id)
                 ? <button type="button" className="sut-yok-etiket" onClick={() => void yokIsaretle(u, false)} aria-label={`${u.ad}: "süt yok" işaretini kaldır`}>Süt yok ✕</button>
-                : toplamaEki && rotaIl?.siradaki === u.id && !kayitli.has(u.id) && !deger(u.id).trim() && <button type="button" className="sut-yok-dug" onClick={() => void yokIsaretle(u, true)}>Süt yok</button>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}<SagimNotu v={v} diger={diger} s={sh.get(u.id + '|' + t)} gunluk={gunluk.get(u.id)} karisik={karisik(u.id)} /></td>
+                : toplamaEki && rotaIl?.siradaki === u.id && !kayitli.has(u.id) && !deger(u.id).trim() && <button type="button" className="sut-yok-dug" onClick={() => void yokIsaretle(u, true)}>Süt yok</button>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}<SagimNotu v={v} diger={diger} s={sh.get(u.id + '|' + t)} gunluk={gunluk.get(u.id)} karisik={karisik(u.id)} />{kalite.ayar?.acik && <KaliteRozeti k={kalite.harita.get(kaliteAnahtar(u.id, t, v ?? 'gun'))} sinir={kalite.ayar.sinir} ad={u.ad} onClick={() => setKaliteSec(u)} />}</td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
               <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (L)`} value={deger(u.id)} 
                 disabled={kilit(u.id)} title={karisik(u.id) ? (v ? 'Bu günün sütü günlük toplam olarak girilmiş.' : 'Bu günün sütü sabah ve akşam ayrı girilmiş.') : kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
@@ -752,6 +772,9 @@ function KoopSutAlimi() {
       {yonetici ? <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz, onay sorulduktan sonra o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
         : <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
       {toplamaAc && <ToplamaFormu deger={toplama} kaydet={toplamaAyarla} kapat={() => setToplamaAc(false)} />}
+      {kaliteAyarAc && kalite.ayar && <KaliteAyarFormu ayar={kalite.ayar} kaydet={kalite.ayarKaydet} kapat={() => setKaliteAyarAc(false)} />}
+      {kaliteSec && kalite.ayar && <KaliteGirisFormu uye={kaliteSec} tarih={t} vardiya={v ?? 'gun'} k={kalite.harita.get(kaliteAnahtar(kaliteSec.id, t, v ?? 'gun'))} sinir={kalite.ayar.sinir}
+        kaydet={async (k) => { const h = await kalite.yaz(k, onizleme ? calisanAdi(onizleme) : koop.calisanAd ?? 'Yönetici'); if (!h) toast(`${kaliteSec.ad}: kalite kaydedildi`); return h; }} kapat={() => setKaliteSec(null)} />}
       <BottomSheet open={!!gSec} title={gSec ? `${gSec.ad} – ${fmtD(tarih)}` : ''} onClose={() => setGSec(null)}>
         {gSec && <GecmisListesi kooperatif gecmis={duz.get(gunAnahtar(gSec.id, t)) ?? []} itirazlar={(itirazlar ?? []).filter((i) => i.uyeId === gSec.id && i.tarih === t)} />}
       </BottomSheet>

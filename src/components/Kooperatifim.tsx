@@ -8,9 +8,10 @@ import { Building2, Check, ChevronRight, CircleAlert, History, KeyRound, Link2, 
 import { Link } from 'react-router-dom';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { ayriSutBildir, ayriSutGunleri, ciftciYemleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenSagim, koopGelenSut, koopItirazEt, koopItirazlarim, koopTankPaylas, koopYemGecmisi, useKoopUyelik } from '../data/koopCiftci';
+import { ayriSutBildir, ayriSutGunleri, ciftciYemleri, koopAyril, koopBaglan, koopBagliSut, koopCiftciHata, koopGecmisCiftci, koopGelenKalite, koopGelenSagim, koopGelenSut, koopItirazEt, koopItirazlarim, koopTankPaylas, koopYemGecmisi, useKoopUyelik } from '../data/koopCiftci';
 import { KOOP_DEMO_OLAY } from '../data/koopDemo';
 import { sagimHaritasi, type KoopSagim } from '../data/koopSagim';
+import { kaliteOzet, kaliteSorun, sinirYaz, VARDIYA_KISA, type ToplamaKalite } from '../domain/toplamaKalite';
 import { useFiyatKilidi } from '../data/fiyatKilidi';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from './KoopGecmis';
 import { duzeltilenler, gecmisAnahtar, gorulmemisDuzeltmeler, gunAnahtar, ITIRAZ_DURUM, ITIRAZ_SEBEP, karneyeEksikler, type ItirazSebep, type KoopGecmis, type KoopGelen, type KoopItiraz, type KoopYem, YEM_BIRIM_AD, yemDegisim, yemGrafikNoktalari, type YemFiyatNokta } from '../domain/kooperatif';
@@ -104,6 +105,7 @@ export function KoopGelenSutKart() {
   const bagli = d.durum === 'tamam' && d.uyelikler.length > 0;
   const [gelen, setGelen] = useState<KoopGelen[] | null>(null);
   const [sagim, setSagim] = useState<KoopSagim[]>([]);
+  const [kalite, setKalite] = useState<{ kayit: ToplamaKalite[]; sinir: number }>({ kayit: [], sinir: 8 });
   const [gecmis, setGecmis] = useState<KoopGecmis[] | null>(null);
   const [itiraz, setItiraz] = useState<KoopItiraz[] | null>(null);
   const [hata, setHata] = useState('');
@@ -119,6 +121,7 @@ export function KoopGelenSutKart() {
     let iptal = false;
     koopGelenSut(farmId, demo).then((g) => { if (!iptal) { setGelen(g); setHata(''); } }, (e) => { if (!iptal) setHata(koopCiftciHata(e)); });
     koopGelenSagim(farmId, demo).then((g) => { if (!iptal) setSagim(g); }, () => { if (!iptal) setSagim([]); });
+    koopGelenKalite(farmId, demo).then((g) => { if (!iptal) setKalite(g); }, () => { if (!iptal) setKalite({ kayit: [], sinir: 8 }); });
     koopGecmisCiftci(farmId, demo).then((g) => { if (!iptal) setGecmis(g); }, () => { if (!iptal) setGecmis(null); });
     koopItirazlarim(farmId, demo).then((g) => { if (!iptal) setItiraz(g); }, () => { if (!iptal) setItiraz(null); });
     return () => { iptal = true; };
@@ -132,6 +135,8 @@ export function KoopGelenSutKart() {
   const yeniler = useMemo(() => gorulmemisDuzeltmeler(gecmis ?? [], gorulen), [gecmis, gorulen]);
   // Sürüm 4.02 (simülasyon): sabah ve akşam ayrı toplanan günlerde günün kilosunun altında iki sağım görünür
   const sh = useMemo(() => sagimHaritasi(sagim), [sagim]);
+  // Sürüm 4.58: toplamada kalite (kooperatif açtıysa) – gün başına kayıtlar
+  const kaliteGun = useMemo(() => { const m = new Map<string, ToplamaKalite[]>(); for (const k of kalite.kayit) m.set(k.tarih, [...(m.get(k.tarih) ?? []), k]); return m; }, [kalite]);
   const satirlar = useMemo((): GunSatiri[] => {
     const m = new Map<string, GunSatiri>();
     for (const g of gelen ?? []) { const k = gunAnahtar(g.uyeId ?? '', g.tarih); m.set(k, { anahtar: k, uyeId: g.uyeId, tarih: g.tarih, kg: g.kg, gecmis: [], itiraz: [] }); }
@@ -193,7 +198,7 @@ export function KoopGelenSutKart() {
         <table className="sut-gecmis num koop-gelen"><thead><tr><th>Tarih</th><th>Süt (L)</th><th>Karnede</th><th><span className="sr-only">Ayrıntı</span></th></tr></thead>
           <tbody>{son.map((x) => <tr key={x.anahtar} className={x.kg == null ? 'silindi' : ''}>
             <td>{fmtDs(new Date(x.tarih))}</td>
-            <td>{x.kg != null ? <>{nf(x.kg, 1)}{(() => { const v = sh.get(x.uyeId + '|' + x.tarih); return v ? <small className="koop-sagim muted">Sabah {v.sabah != null ? nf(v.sabah, 1) : '–'} • Akşam {v.aksam != null ? nf(v.aksam, 1) : '–'}</small> : null; })()}</> : <><s>{x.silinen != null ? nf(x.silinen, 1) : '–'}</s> <small className="muted">silindi</small></>}</td>
+            <td>{x.kg != null ? <>{nf(x.kg, 1)}{(() => { const v = sh.get(x.uyeId + '|' + x.tarih); return v ? <small className="koop-sagim muted">Sabah {v.sabah != null ? nf(v.sabah, 1) : '–'} • Akşam {v.aksam != null ? nf(v.aksam, 1) : '–'}</small> : null; })()}</> : <><s>{x.silinen != null ? nf(x.silinen, 1) : '–'}</s> <small className="muted">silindi</small></>}<KaliteNotu L={kaliteGun.get(x.tarih)} sinir={kalite.sinir} /></td>
             <td>{karne(x)}</td>
             <td className="koop-gelen-btn">{x.gecmis.length ? <GecmisDugmesi etiket={`${fmtD(new Date(x.tarih))} kaydının geçmişi`} yeni={yeniVar(x)} onClick={() => ac(x)} />
               : <button type="button" className="koop-gecmis-btn" aria-label={`${fmtD(new Date(x.tarih))} kaydının ayrıntısı`} onClick={() => ac(x)}><ChevronRight aria-hidden /></button>}
@@ -217,7 +222,7 @@ export function KoopGelenSutKart() {
         </div>
       </BottomSheet>
       <BottomSheet open={!!secili} title={secili ? `Kooperatif kaydı – ${fmtD(new Date(secili.tarih))}` : ''} onClose={() => setGun(null)}>
-        {secili && <GunDetay x={secili} yonetici={yonetici} itirazAcik={itiraz != null} sagim={sh.get(secili.uyeId + '|' + secili.tarih)}
+        {secili && <GunDetay x={secili} yonetici={yonetici} itirazAcik={itiraz != null} sagim={sh.get(secili.uyeId + '|' + secili.tarih)} kalite={kaliteGun.get(secili.tarih)} sinir={kalite.sinir}
           gonder={async (sebep, aciklama) => {
             const h = await koopItirazEt(farmId, secili.uyeId ?? '', secili.tarih, sebep, aciklama, demo);
             if (h) return h;
@@ -270,7 +275,13 @@ export function KoopAyriSutKart() {
   );
 }
 
-function GunDetay({ x, yonetici, itirazAcik, gonder, sagim }: { x: GunSatiri; yonetici: boolean; itirazAcik: boolean; gonder: (s: ItirazSebep, a: string) => Promise<string | null>; sagim?: Partial<Record<'sabah' | 'aksam', number>> }) {
+/** Sürüm 4.58: kooperatifin toplamada ölçtüğü kalite (sorunluysa kırmızı) */
+function KaliteNotu({ L, sinir }: { L?: ToplamaKalite[]; sinir: number }) {
+  if (!L?.length) return null;
+  return <>{L.map((k) => { const s = kaliteSorun(k, sinir); return <small key={k.vardiya} className={'koop-kalite' + (s.alkol || s.sicak ? ' sorun' : '')} data-test="ciftci-kalite">{VARDIYA_KISA[k.vardiya] ? VARDIYA_KISA[k.vardiya] + ': ' : ''}{kaliteOzet(k)}</small>; })}</>;
+}
+
+function GunDetay({ x, yonetici, itirazAcik, gonder, sagim, kalite, sinir = 8 }: { x: GunSatiri; yonetici: boolean; itirazAcik: boolean; gonder: (s: ItirazSebep, a: string) => Promise<string | null>; sagim?: Partial<Record<'sabah' | 'aksam', number>>; kalite?: ToplamaKalite[]; sinir?: number }) {
   // Sürüm 4.02 (simülasyon): sabah ve akşam ayrı ölçülen günde itiraz hangi sağıma olduğunu söyler
   const [hangi, setHangi] = useState<'' | 'Sabah' | 'Akşam'>('');
   const [form, setForm] = useState(false);
@@ -285,6 +296,8 @@ function GunDetay({ x, yonetici, itirazAcik, gonder, sagim }: { x: GunSatiri; yo
       <div className="ozet num"><div><span>Kooperatifin kaydı</span><b>{x.kg != null ? nf(x.kg, 1) + ' L' : 'Silindi'}</b></div>
         {sagim && <div><span>Sabah • Akşam</span><b>{sagim.sabah != null ? nf(sagim.sabah, 1) : '–'} • {sagim.aksam != null ? nf(sagim.aksam, 1) : '–'}</b></div>}
         {son && <div><span>İtiraz</span><b className="koop-itiraz-durum">{ITIRAZ_DURUM[son.durum]}</b></div>}</div>
+      {kalite?.length ? <div className="koop-kalite-detay"><span className="lbl">Toplamada kalite (sıcaklık sınırı {sinirYaz(sinir)} °C)</span><KaliteNotu L={kalite} sinir={sinir} />
+        {kalite.some((k) => { const s = kaliteSorun(k, sinir); return s.alkol || s.sicak; }) && <small className="muted">Kırmızı kayıt: alkol testi pozitif ya da süt sınırdan sıcak. Sütün kaydedildi; sağımdan sonra sütü hemen soğutmak ve kapları temiz tutmak bunu önler.</small>}</div> : null}
       <GecmisListesi kooperatif={false} gecmis={x.gecmis} itirazlar={x.itiraz} />
       {son?.durum === 'duzeltildi' && <Note icon={Check}>Kooperatif itirazınızdan sonra kaydı düzeltti{son.cevap ? ` (gerekçe: ${son.cevap})` : ''}.</Note>}
       {itirazAcik && yonetici && !acik && !form && <button className="btn block" onClick={() => setForm(true)}><MessageSquareWarning aria-hidden />İtiraz et</button>}

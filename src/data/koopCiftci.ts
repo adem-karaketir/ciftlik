@@ -3,6 +3,7 @@
  * Çiftlik sahibi kooperatifin verdiği davet koduyla bağlanır; kooperatifin onun için girdiği süt okunur.
  * SQL eki çalıştırılmadıysa 'ek-yok' döner ve arayüz "yakında" gösterir. Deneme modunda örnek kooperatifle çalışır.
  */
+import { ciftciToplamaKalite } from './koopToplamaKalite';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
@@ -97,6 +98,11 @@ export async function koopGelenSagim(farmId: string, demo: boolean, gun = 45): P
   if (r.error) { if (ekYok(r.error)) return []; throw r.error; }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (r.data ?? []).map((x: any) => ({ uyeId: String(x.uye_id), tarih: String(x.tarih), vardiya: x.vardiya === 'aksam' ? 'aksam' as const : 'sabah' as const, kg: Number(x.kg) }));
+}
+
+/** Sürüm 4.58: kooperatifin toplamada girdiği kalite kayıtları (sıcaklık, alkol testi, numune) ve sıcaklık sınırı */
+export function koopGelenKalite(farmId: string, demo: boolean) {
+  return ciftciToplamaKalite(farmId, demo, demoBagli);
 }
 
 /** Kooperatifin bu çiftlik için girdiği kayıtların geçmişi (Sürüm 3.79); SQL eki yoksa null */
