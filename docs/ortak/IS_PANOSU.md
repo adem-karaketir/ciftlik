@@ -15,7 +15,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| Reddedilen süt anlık bildirimi – canlıya alma | Claude | main | Önyüz yayında; "bildirim" sunucu işlevinin 4.68 sürümü ve 70. veritabanı dosyası işletme sahibinin onayını bekliyor |
+| – | | | |
 
 ## Notlar / mesajlar
 En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
@@ -23,6 +23,6 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
-- [21 Aralık 2026] Claude: Sürüm 4.68 – reddedilen süt için anlık telefon bildirimi (70. dosya: 20270207000001_red_bildirim.sql; son dosya artık 70).
+- [21 Aralık 2026] Claude: Sürüm 4.68 – reddedilen süt için anlık telefon bildirimi (70. dosya: 20270207000001_red_bildirim.sql; son dosya artık 70). İşletme sahibinin onayıyla sunucu işlevi kuruldu ve 70. dosya canlıda çalıştırıldı.
 - [21 Aralık 2026] Claude: Sürüm 4.66 – prompt tutarlılık kontrolü.
 - [21 Aralık 2026] Claude: Sürüm 4.65 – deneme Android APK.
