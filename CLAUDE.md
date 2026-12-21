@@ -12,11 +12,12 @@
 - **Bitirirken:** sahibe "bu değişiklik şunları da etkiledi / şunları kontrol ettim" listesini ver.
 - `npm run denetim` (tsc + eslint + vitest + döngüsel bağımlılık) ve ilgili e2e testleri geçmeden gönderilmez; büyük değişiklikte e2e testlerin tamamı çalıştırılır.
 
-## Kod mimarisi kuralları (Sürüm 4.47)
+## Kod mimarisi kuralları (Sürüm 4.47; dosya bölme kuralı 4.59)
 
 - Katmanlar tek yönlü: `pages`/`components` → `data` → `domain` → `lib`. `data` ve `domain` sayfa/bileşen içe aktarmaz (yalnız `import type`). Döngüsel bağımlılık olmaz (`src/lib/mimari.test.ts` ve madge denetler).
 - Ortak biçim ve birimler **tek yerde**, `src/lib/format.ts`: sayı/para/tarih, kuruş yuvarlama `r2`, süt birimi `SUT_BIRIM` / `SUT_FIYAT_BIRIM` / `sutYaz`. Yerel kopya yazılmaz; yeni bir birim veya kural çıkınca önce buraya eklenir.
 - Süt her yerde litredir (Sürüm 4.46); `mimari.test.ts` süt satırlarında "kg" yazılırsa hata verir. Yem, tartım ve hayvan ağırlığı kg'dır.
+- Bir dosya yaklaşık 40 KB'ı geçmeye başlarsa konu başlığına göre ayrı dosyalara bölünür (Sürüm 4.59); ortak sabitler sayfadan ayrı `.ts` dosyasında tutulur, alt dosyalar ana sayfayı içe aktarmaz.
 - Veritabanı sütun adları geriye uyum için değiştirilmez (ör. `teslim_kg` litre tutar); anlam değişikliği sütun açıklamasına ve prompt'a yazılır.
 
 ## Geliştirme prompt'u – her değişiklikte güncelle

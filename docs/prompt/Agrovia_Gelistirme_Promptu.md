@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.58 • 21 Aralık 2026
+Sürüm 4.59 • 21 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -36,7 +36,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yayın sırası:** Ürün önce hesapla giriş yapılan çevrimiçi web sitesi (telefona ana ekran simgesi olarak eklenebilen PWA) olarak yayınlanır. Gerçek verilerle en az 4 hafta sorunsuz kullanıldıktan sonra aynı React kod tabanından Android (APK/AAB) ve iOS uygulaması üretilir. Tasarım ve iş akışı kontrolleri HTML prototip üzerinden sürdürülür (Bölüm 37, 39).
 
-## Sürüm 3 – 4.58'de değişenler (özet)
+## Sürüm 3 – 4.59'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -348,6 +348,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 4.47:** Kod mimarisi denetimi: 3 döngüsel bağımlılık kaldırıldı, tekrarlanan yuvarlama ve süt birimi yardımcıları tek yerde (lib/format.ts), mimari koruma testi ve npm run denetim eklendi; her istekte etki analizi ve prompt uyumu kuralı (Bölüm 41.4).
 
+> **Sürüm 4.59 – uygulamada yapılan (canlı sitede çalışıyor):** **Büyük dosyaların bölünmesi (41.3 madde 8i, 4. grup; 21 Aralık 2026, işletme sahibinin seçimi).** Davranış ve ekran değişmedi; yalnız kod konularına göre ayrı dosyalara alındı, böylece bir değişiklik daha küçük ve okunur bir dosyaya dokunur. (1) **Kooperatif paneli:** pages/Kooperatif.tsx (100 KB) yalnız kabuk, menü ve yönlendirme olarak kaldı (34 KB); Özet → KoopOzet.tsx, Süt alımı → KoopSutAlimi.tsx, Aylık hesap → KoopHesap.tsx, Üyeler → KoopUyeler.tsx. (2) **Yem:** pages/Yem.tsx (72 KB) ana sayfa olarak kaldı; rasyon, besin ayrıntısı, rasyon önerisi ve süt başına yem maliyeti → YemRasyon.tsx; yem detayı, alım, sayım, yem kartı ve iptal → YemFormlar.tsx; ortak sabitler ve yemHesap → yemOrtak.ts. (3) **Kooperatif deposu:** KoopDepo.tsx → yem satışı KoopDepoSatis.tsx, götürülecek yem KoopDepoGonderi.tsx, ortak yardımcılar koopDepoOrtak.ts. (4) **Yazma işlemleri:** data/yaz.ts (75 KB, tek dev fonksiyon) → girdi türleri, SQL eki mesajları ve yardımcılar yazOrtak.ts'te; işlemler konu dosyalarında: yazSut.ts, yazHayvan.ts (hayvan, fotoğraf, üreme, doğum, tedavi, aşı), yazYem.ts, yazFinans.ts, yazAyar.ts (ayarlar, tartım, sağım sırası, ilk kurulum, görevler). yaz.ts bunları ortak bir bağlamla (YaziciBaglam) birleştirir; dışarıya aynı adlarla açılır, başka dosyaların değişmesi gerekmedi. (5) **Hayvan formları:** üreme, tedavi ve çıkış formları HayvanIslemFormlari.tsx'e alındı. **Kural (41.4'e ek):** yeni bölüm veya büyük özellik eklenirken tek dosya yaklaşık 40 KB'ı geçmeye başlarsa konu başlığına göre ayrı dosyaya bölünür; ortak sabitler sayfadan ayrı .ts dosyasında tutulur (döngüsel bağımlılık olmaması için alt dosyalar ana sayfayı içe aktarmaz). **Kontrol:** her bölmede satır satır karşılaştırma (hiçbir satır kaybolmadı), tür denetimi, eslint (uyarı sayısı 37'den 36'ya indi), döngüsel bağımlılık yok, 442 birim testi; mimari testindeki yem maliyeti kartı denetimi yeni dosyaya (YemRasyon.tsx) yönlendirildi. **Tarayıcı testleri: 79 dosyada 620 test geçti (rasyonmineral bir kez yük altında zaman aşımına düştü, tek başına 5/5 geçti; service worker ve güvenlik başlığı testleri derlenmiş sürümde geçti; tanıtım sitesi testi site.js bu değişiklik siteye dokunmadığı için çalıştırılmadı).**
+
 - **Sürüm 4.48:** Altıncı dış test raporunun 1. ve 2. grubu: örnek moddan girişe dönüş, kalan kooperatif "kg" yazıları, tank tarih sırasıyla (62. dosya) ve "Doluluk: %", ilaçlı süt uyarısı yalnız sağılan inekte, sabit Kaydet'li formlarda hata mesajına kaydırma, doğum listesinde gebeler önde, hızlı işlemde Tedavi, aşı formunda yaygın aşılar, borçlu üyeye satış uyarısı, depoda "Azaldı" satış hızına da bakar, zil ve Bugün kartı aynı sayı, örnek kooperatif itirazı (Bölüm 9).
 
 - **Sürüm 4.49:** Hayvan bazlı yem takibi gelişmiş ayar olarak (varsayılan kapalı): hayvan sayfasında "Yem (rasyon)" kartı, hayvana özel rasyon ver / grup rasyonuna dön, stok ve kârlılık özel rasyonu katar, Yem sayfasında özel rasyon listesi; kurulum yem yöntemini sormaz (63. dosya; Bölüm 25.4). Süt başına yem maliyeti kartında birim litre.
@@ -369,6 +371,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Sürüm 4.57:** Rasyonda lif (NDF), kalsiyum ve fosfor: yem tablosuna NDF/Ca/P, gruplara hedef aralıklar; rasyon önerisi lifi aralıkta tutar, kalsiyum/fosfor eksikse baş başına günde kaç gram mermer tozu ve dikalsiyum fosfat ekleneceğini söyler; enerji hesabında üç yeni çubuk ve Ca/P oranı; yem kartında Ca, P, NDF alanları; hesap adım sınırına takılırsa sade mesaj (Bölüm 13.3; 41.3 madde 8i).
 
 - **Sürüm 4.58:** Süt toplamada kalite (kooperatifte gelişmiş ayar, varsayılan kapalı): yönetici açar ve sıcaklık sınırını belirler (başlangıç 8 °C); Süt alımı'nda her üye satırında Kalite düğmesi – sütün sıcaklığı, alkol testi (yapılmadı / negatif / pozitif), numune no. Alkol pozitif veya sınırdan sıcak süt yine kaydedilir, kayıt kırmızı işaretlenir ve yöneticinin Özet'inde uyarı çıkar; Agrovia kullanan üye kendi sonucunu Süt sayfasında görür. Veritabanı: 68. dosya.
+
+- **Sürüm 4.59:** Büyük kod dosyaları bölündü (ekranda değişiklik yok): Kooperatif.tsx → Özet, Süt alımı, Aylık hesap, Üyeler ayrı dosyalarda; Yem.tsx → rasyon ve formlar ayrı; KoopDepo.tsx → satış ve götürülecek yem ayrı; data/yaz.ts → süt, hayvan, yem, finans, ayar/görev yazma işlemleri ayrı (ortak tanımlar yazOrtak.ts); HayvanFormlar.tsx → üreme, tedavi ve çıkış formları ayrı. En büyük dosya 100 KB'tan 34 KB'a indi.
 
 **Sürüm 2'de gelenler:**
 
@@ -398,7 +402,7 @@ Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan 
 
 | **Konu**                                    | **Ana bölüm**  | **İlgili bölümler**                 | **Önemli sürümler**                                                |
 |---------------------------------------------|----------------|-------------------------------------|--------------------------------------------------------------------|
-| Ürün, mimari, roller, güvenlik              | 1, 2, 3        | 30, 33, 20, 43 (kooperatif rolleri) | 3.59, 3.64, 4.12, 4.14, 4.42, 4.47, 4.51                           |
+| Ürün, mimari, roller, güvenlik              | 1, 2, 3        | 30, 33, 20, 43 (kooperatif rolleri) | 3.59, 3.64, 4.12, 4.14, 4.42, 4.47, 4.51, 4.59                     |
 | Tasarım ve arayüz                           | 4, 31          | 36, 6, 23.1                         | 3.42, 4.38, 4.39, 4.40, 4.44                                       |
 | Ana panel                                   | 6              | 4, 9, 13, 23.1                      | 3.23, 3.42                                                         |
 | Hayvan kayıtları ve soy ağacı               | 7, 8           | 15, 28, 40, 16                      | 3.28, 3.54, 3.56, 3.84, 4.16, 4.44                                 |
@@ -3603,7 +3607,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.58 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.59 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3826,7 +3830,7 @@ Bu bölüm, 21 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **8h.** **Beşinci dış test raporu (DUET, 15 Aralık 2026 öğleden sonra) – Sürüm 4.40'ta yapılanlar dışında kalanlar:** tanıtım sitesinde 404 sayfası düğme taşması (Sürüm 4.44'te yapıldı), "Önce örnekle dene" düğmesi (Sürüm 4.44'te yapıldı: site, uygulamanın /ornek adresiyle örnek çiftliği açar) ve iletişimde tam adres (sahibin bilgisi gerekir; WhatsApp destek hattı Sürüm 4.19'dan beri iletişim sayfasında); kooperatif panelinin telefona uyarlanması (Sürüm 4.43'te yapıldı: alt menü ve Diğer); hayvan detayında iki Düzenle düğmesinin teke indirilmesi ve "Kalıcı olarak sil"in daha geride durması (Sürüm 4.44'te yapıldı: silme Sürüden çıkar penceresinin altında); sayfa geçişinde tam ekran "Yükleniyor" yerine iskelet (Sürüm 4.44'te yapıldı); profil sayfasında telefon numarası (Sürüm 4.44'te yapıldı); Raporlar'ın yan menüde vurgulanması (Sürüm 4.44'te yapıldı: Diğer seçili görünür); örnek modda yapılan eklemelerin yenilemede silineceğinin söylenmesi (Sürüm 4.44'te yapıldı); KVKK tebligat adresi, hesap silme ve destek telefonu (41.3 madde 1).
 
-- **8i.** **Altıncı dış test raporu (DUET, 16 Aralık 2026) – Sürüm 4.48'de yapılan 1. ve 2. grup dışında kalanlar:** **sahibin kararını bekleyenler:** "Hayvan bazlı yem" (Bölüm 25.4) – Sürüm 4.49'da yapıldı: gelişmiş ayar, varsayılan kapalı; "Oturum açık kalsın" varsayılanı ve sınırlı personelin "Sürüden çıkar" yetkisi – Sürüm 4.50'de yapıldı (Bölüm 39.2); üye başına kredi limiti – Sürüm 4.56'da yapıldı (Bölüm 43.5.9; sahibin kararı: genel + üyeye özel limit, aşımda uyarı ve yönetici onayı, yalnız cariye yem satışında). **3. grup (güvenlik ve altyapı, ayrı sürüm):** Sürüm 4.51'de yapıldı (Bölüm 4.10): bildirim tetikleme koruması, search_path, push_plan dizini, küpe sorgusu sınırı, yükleme tavanı uyarısı, sayfaların ayrı yüklenmesi. Kalan "bildirim planının sunucuda üretilmesi" Sürüm 4.52'de pratik çözümle yapıldı (plan 31 gün, işletmede kim açarsa herkesinki yenilenir, plan bitmeden uyarı). **4. grup (büyük işler, sahibin kararıyla):** çevrimdışı kaydın tedavi, tohumlama, kızgınlık ve doğuma genişletilmesi; mağaza uygulaması (Capacitor); banka toplu EFT dosyası ve otomatik stopaj; kendi yol sunucusu veya ücretli servis ve durak sırası önerisi; veteriner rolü; rasyonda Ca/P/NDF kısıtları ve "adım sınırı" mesajı – Sürüm 4.57'de yapıldı (Bölüm 13.3); kârlılıkta tarihli rasyon ve yem fiyatı; büyük dosyaların (Kooperatif.tsx, Yem.tsx, KoopDepo.tsx, HayvanFormlar.tsx, data/yaz.ts) bölünmesi; toplamada sıcaklık, alkol testi ve numune no – Sürüm 4.58’de yapıldı (Bölüm 43; kooperatifte gelişmiş ayar, varsayılan kapalı). **İşletme sahibinin yapacakları (kod değil):** sızdırılmış şifre koruması (Pro pakette); gerçek çiftlikte süt fiyatı, yemler, rasyon, işletme tipi ve e-Devlet tohumlama geçmişi; raporun açtığı TEST kayıtlarının (TEST Personel kullanıcısı, TEST-1 ineği ve olayları) silinmesi.
+- **8i.** **Altıncı dış test raporu (DUET, 16 Aralık 2026) – Sürüm 4.48'de yapılan 1. ve 2. grup dışında kalanlar:** **sahibin kararını bekleyenler:** "Hayvan bazlı yem" (Bölüm 25.4) – Sürüm 4.49'da yapıldı: gelişmiş ayar, varsayılan kapalı; "Oturum açık kalsın" varsayılanı ve sınırlı personelin "Sürüden çıkar" yetkisi – Sürüm 4.50'de yapıldı (Bölüm 39.2); üye başına kredi limiti – Sürüm 4.56'da yapıldı (Bölüm 43.5.9; sahibin kararı: genel + üyeye özel limit, aşımda uyarı ve yönetici onayı, yalnız cariye yem satışında). **3. grup (güvenlik ve altyapı, ayrı sürüm):** Sürüm 4.51'de yapıldı (Bölüm 4.10): bildirim tetikleme koruması, search_path, push_plan dizini, küpe sorgusu sınırı, yükleme tavanı uyarısı, sayfaların ayrı yüklenmesi. Kalan "bildirim planının sunucuda üretilmesi" Sürüm 4.52'de pratik çözümle yapıldı (plan 31 gün, işletmede kim açarsa herkesinki yenilenir, plan bitmeden uyarı). **4. grup (büyük işler, sahibin kararıyla):** çevrimdışı kaydın tedavi, tohumlama, kızgınlık ve doğuma genişletilmesi; mağaza uygulaması (Capacitor); banka toplu EFT dosyası ve otomatik stopaj; kendi yol sunucusu veya ücretli servis ve durak sırası önerisi; veteriner rolü; rasyonda Ca/P/NDF kısıtları ve "adım sınırı" mesajı – Sürüm 4.57'de yapıldı (Bölüm 13.3); kârlılıkta tarihli rasyon ve yem fiyatı; büyük dosyaların (Kooperatif.tsx, Yem.tsx, KoopDepo.tsx, HayvanFormlar.tsx, data/yaz.ts) bölünmesi – Sürüm 4.59’da yapıldı (Bölüm 41.4); toplamada sıcaklık, alkol testi ve numune no – Sürüm 4.58’de yapıldı (Bölüm 43; kooperatifte gelişmiş ayar, varsayılan kapalı). **İşletme sahibinin yapacakları (kod değil):** sızdırılmış şifre koruması (Pro pakette); gerçek çiftlikte süt fiyatı, yemler, rasyon, işletme tipi ve e-Devlet tohumlama geçmişi; raporun açtığı TEST kayıtlarının (TEST Personel kullanıcısı, TEST-1 ineği ve olayları) silinmesi.
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -4109,9 +4113,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.58 KAPSAM KORUMA KURALI
+# SÜRÜM 4.59 KAPSAM KORUMA KURALI
 
-Sürüm 4.58, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.58 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.59, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.59 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
