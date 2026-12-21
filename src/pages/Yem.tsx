@@ -299,6 +299,35 @@ function BesinSatiri({ b }: { b: RasyonBesin }) {
   );
 }
 
+/**
+ * Rasyon önerisinde ihtiyaç kontrolü (Sürüm 4.50): teknik kısaltma yerine sade adlar, ihtiyacın ne kadarının karşılandığını
+ * gösteren çubuk ve "Yeterli / Az / Fazla" durumu. Sayısal ayrıntı küçük yazıyla altta kalır.
+ */
+function IhtiyacKontrol({ b, grup }: { b: RasyonBesin; grup: YemGrubu }) {
+  if (!b.durum) return <BesinSatiri b={b} />;
+  const h = HEDEF[grup], ih = b.ihtiyac;
+  const oran = (v: number, alt: number) => (alt > 0 ? v / alt : 1);
+  const S: { ad: string; acik: string; d: Durum; o: number; detay: string }[] = [
+    { ad: 'Doyurma', acik: 'kuru madde', d: b.durum.km, o: oran(b.kmKg, (ih?.km ?? h.km)[0]), detay: `${f1(b.kmKg)} kg kuru madde` },
+    { ad: 'Enerji', acik: ih ? `${nf(ih.sutKg, 0)} L süt için` : 'büyüme ve bakım için', d: b.durum.nel, o: ih ? oran(b.nelMJ, ih.nel) : oran(b.nelYog, h.nel[0]), detay: ih ? `${nf(b.nelMJ, 0)} / ${nf(ih.nel, 0)} MJ` : `${f1(b.nelYog)} MJ/kg` },
+    { ad: 'Protein', acik: ih ? `${nf(ih.sutKg, 0)} L süt için` : 'gelişme için', d: b.durum.hp, o: ih ? oran(b.hpG, ih.hp) : oran(b.hpYuzde, h.hp[0]), detay: ih ? `${nf(b.hpG, 0)} / ${nf(ih.hp, 0)} g` : `%${f1(b.hpYuzde)}` },
+    { ad: 'Kaba yem', acik: 'işkembe sağlığı', d: b.durum.kaba, o: oran(b.kabaPay * 100, h.kaba[0]), detay: `%${nf(b.kabaPay * 100, 0)} kaba` },
+  ];
+  const AD: Record<Durum, string> = { uygun: 'Yeterli', az: 'Az', fazla: 'Fazla' };
+  return (
+    <div className="ihtiyac" aria-label="İhtiyaç kontrolü">
+      {S.map((x) => (
+        <div key={x.ad} className={`ih d-${x.d}`}>
+          <span className="ih-ik" aria-hidden>{x.d === 'uygun' ? <Check /> : <CircleAlert />}</span>
+          <span className="ih-ad"><b>{x.ad}</b><small>{x.acik}</small></span>
+          <span className="ih-cubuk" aria-hidden><i style={{ width: `${Math.min(100, Math.max(4, x.o * 100))}%` }} /></span>
+          <span className="ih-sag"><b>{AD[x.d]}</b><small className="num">{x.detay}</small></span>
+        </div>))}
+      {b.sut && <small className="ih-sut num">Bu rasyon yaklaşık <b>{nf(Math.min(b.sut.enerji, b.sut.protein), 0)} L</b> süte yeter.</small>}
+    </div>
+  );
+}
+
 /** Değer ve tavsiye edilen aralık çubuğu */
 function HedefCubuk({ ad, deger, birim, hedef, durum, ust, k = 1 }: { ad: string; deger: number; birim: string; hedef: [number, number]; durum?: Durum; ust: number; k?: number }) {
   const yuz = (x: number) => `${Math.max(0, Math.min(100, (x / ust) * 100))}%`;
@@ -718,8 +747,8 @@ function BesinAlanlari({ f, set, hatalar }: { f: { ad: string; grup: string; bkm
  * En ucuz dengeli rasyon önerisi (Sürüm 3.69; 4.50: yalnız stoktaki yemler seçeneği, fiyatı bilinmeyen yem tahmini fiyatla,
  * stok kaç gün yeter, "Önerilen rasyonu kullan" ile tek dokunuşta kaydetme).
  */
-function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar, kullan, aktarAd = 'Bu rasyonu forma aktar' }: { grup: YemGrubu; adet: number; inekSut?: number; acik0: boolean; mevcut: number; aktar: (k: Record<string, number>) => void;
-  /** verilirse "Önerilen rasyonu kullan" düğmesi çıkar ve öneri doğrudan kaydedilir */ kullan?: (k: Record<string, number>) => Promise<void>; aktarAd?: string }) {
+function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar, kullan, aktarAd = 'Bu rasyonu forma aktar', baslik = true }: { grup: YemGrubu; adet: number; inekSut?: number; acik0: boolean; mevcut: number; aktar: (k: Record<string, number>) => void;
+  /** verilirse "Önerilen rasyonu kullan" düğmesi çıkar ve öneri doğrudan kaydedilir */ kullan?: (k: Record<string, number>) => Promise<void>; aktarAd?: string; /** iç başlık (öneri penceresinde pencere başlığı yeterli) */ baslik?: boolean }) {
   const { veri } = useVeri();
   const sagmal = grup === 'Sağmal İnek';
   const [acik, setAcik] = useState(acik0);
@@ -731,7 +760,7 @@ function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar, kullan, aktar
   const [kayit, setKayit] = useState(false);
   const ad = (id: string) => veri.yemler.find((y) => y.id === id)?.ad ?? '';
   const sutKg = sayi(sut, NaN);
-  const hesapla = (el = eldeki) => { setAktarildi(false); setS(enUcuzRasyon(veri.yemler, grup, sagmal ? sutKg : undefined, { eldeki: el, fiyatsizTahmin: true })); };
+  const hesapla = (el = eldeki) => { setAktarildi(false); setS(enUcuzRasyon(veri.yemler, grup, sagmal ? sutKg : undefined, { eldeki: el, fiyatsizTahmin: true, basSayisi: adet })); };
   // açılışta (ör. Enerji hesabından gelince) hemen hesapla
   useEffect(() => { if (acik0) hesapla(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const b = s?.durum === 'tamam' ? rasyonBesin(s.kalem, veri.yemler, grup, sagmal ? sutKg : undefined) : null;
@@ -741,8 +770,8 @@ function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar, kullan, aktar
   if (!acik) return <button type="button" className="btn block optim-dug" onClick={() => { setAcik(true); hesapla(); }}><Calculator aria-hidden />Eldeki yemlerle rasyon öner</button>;
   return (
     <div className="optim">
-      <div className="optim-bas"><Calculator aria-hidden /><b>Rasyon önerisi (en ucuz dengeli)</b></div>
-      <small className="muted">Elinizdeki yemlerin (saman, silaj, yem…) son alım fiyatı ve besin değerleriyle, {sagmal ? 'hedef süt için gereken' : 'bu grubun ihtiyacı olan'} kuru madde, enerji, protein ve kaba yemi karşılayan en düşük maliyetli rasyon.</small>
+      {baslik && <div className="optim-bas"><Calculator aria-hidden /><b>Rasyon önerisi (en ucuz dengeli)</b></div>}
+      <small className="muted">{sagmal ? 'Hedef süt için' : 'Bu grubun'} ihtiyacını karşılayan en ucuz rasyon; yemlerinizin fiyatı ve besin değeriyle hesaplanır.</small>
       {sagmal && <div className="optim-sut">
         <SayiAlani etiket="Hedef süt (inek başına)" birim="L/gün" deger={sut} onChange={(v) => { setSut(v); setS(null); }} ipucu={inekSut ? `Sürünün son 7 gün ortalaması: ${nf(inekSut, 1)} L` : 'Süt kaydı olmadığı için 25 L önerildi.'} />
         <button type="button" className="btn primary" onClick={() => hesapla()} disabled={!(sutKg >= 5 && sutKg <= 60)}>Hesapla</button>
@@ -758,10 +787,19 @@ function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar, kullan, aktar
         {eldeki && ' "Yalnız stokta olan yemler"i kapatıp listenizdeki diğer yemlerle de deneyebilirsiniz.'}
       </Note>}
       {s?.durum === 'tamam' && b && <>
+        <div className="oneri-ozet num" role="status">
+          <span className={b.durum && Object.values(b.durum).every((d) => d === 'uygun') ? 'oo-ok' : 'oo-warn'}>{b.durum && Object.values(b.durum).every((d) => d === 'uygun') ? <Check aria-hidden /> : <CircleAlert aria-hidden />}
+            {b.durum && Object.values(b.durum).every((d) => d === 'uygun') ? 'İhtiyacı karşılıyor' : 'Kontrol edin'}</span>
+          <span><b>{Object.keys(s.kalem).length}</b> yem</span>
+          <span><b>{tl(s.tl, 0)}</b> /baş/gün</span>
+          {mevcut > s.tl + 0.5 && <span className="pos">{adet > 1 ? 'sürüde ' : ''}günde <b>{tl((mevcut - s.tl) * Math.max(1, adet), 0)}</b> tasarruf</span>}
+        </div>
+        {s.kisaStok && <Note ton="warn" icon={CircleAlert}>Stoktaki yemlerle her yem en az 7 gün yetecek şekilde kurulamadı; kırmızı işaretli yemi yakında almanız gerekir.</Note>}
         <div className="glist">
           {Object.entries(s.kalem).map(([id, kg]) => { const y = veri.yemler.find((x) => x.id === id)!; const th = s.tahmini.includes(id);
+            const sinif = besinDegeri(y)?.sinif;
             const gun = adet > 0 && y.kg > 0 ? Math.floor(y.kg / (kg * adet)) : null; return (
-            <div key={id} className="grow statik"><span className="g1"><b>{ad(id)}</b><small className="num">{th ? 'fiyatı yok (tahmini)' : `${tl(y.ortKgFiyat, 2)} / kg`}</small></span>
+            <div key={id} className="grow statik"><span className="g1"><b>{sinif && <i className={`yem-tur ${sinif}`} aria-hidden />}{ad(id)}</b><small className="num">{sinif === 'kaba' ? 'kaba yem · ' : sinif === 'kesif' ? 'kesif yem · ' : ''}{th ? 'fiyatı yok (tahmini)' : `${tl(y.ortKgFiyat, 2)} / kg`}</small></span>
               <span className="g2 num"><b>{kgS(kg)} kg</b><small>{y.kg > 0 ? (gun != null ? <span className={gun < 7 ? 'neg' : undefined}>stok ~{nf(gun)} gün</span> : `stok ${kgS(y.kg)} kg`) : <span className="neg">stokta yok</span>}</small></span></div>); })}
         </div>
         <div className="ozet num">
@@ -771,7 +809,7 @@ function EnUcuzRasyon({ grup, adet, inekSut, acik0, mevcut, aktar, kullan, aktar
           {mevcut > 0 && Math.abs(mevcut - s.tl) >= 0.5 && <div><span>{mevcut > s.tl ? 'Tasarruf' : 'Fark'}</span><b className={mevcut > s.tl ? 'pos' : undefined}>{tl(Math.abs(mevcut - s.tl), 2)} / gün</b></div>}
           {mevcut > s.tl + 0.5 && adet > 0 && <div><span>{adet} hayvanda aylık</span><b className="pos">{tl((mevcut - s.tl) * 30 * adet, 0)}</b></div>}
         </div>
-        <BesinSatiri b={b} />
+        <IhtiyacKontrol b={b} grup={grup} />
         {mevcut > 0 && mevcut < s.tl - 0.5 && <small className="muted">Şu anki rasyonunuz daha ucuz ama ihtiyacı karşılamıyor olabilir; "Enerji hesabı"na bakın.</small>}
         {s.tahmini.length > 0 && <small className="muted">Fiyatı bilinmeyen {s.tahmini.map(ad).join(', ')} için aynı türdeki yemlerin ortalama fiyatı varsayıldı; alımını fiyatıyla girince maliyet kesinleşir.</small>}
         {kullan && <button type="button" className="btn block primary" disabled={kayit} onClick={async () => { setKayit(true); await kullan(s.kalem); setKayit(false); }}><Check aria-hidden />{kayit ? 'Kaydediliyor…' : 'Önerilen rasyonu kullan'}</button>}
@@ -867,7 +905,7 @@ function RasyonOneri({ grup, sec, adet, inekSut, mevcut, kapat, duzenle }: { gru
           <select id="oneri-grup" className="inp" value={grup} onChange={(e) => { setHata(''); sec(e.target.value as YemGrubu); }}>
             {GRUPLAR.map((g) => <option key={g} value={g}>{g} ({adet[g]} baş){Object.values(veri.rasyon[g] ?? {}).some((x) => x > 0) ? '' : ' – rasyon yok'}</option>)}
           </select></div>
-        <EnUcuzRasyon key={grup} grup={grup} adet={adet[grup]} inekSut={inekSut} acik0 mevcut={mevcut} aktar={duzenle} aktarAd="Düzenleyerek kullan"
+        <EnUcuzRasyon key={grup} grup={grup} adet={adet[grup]} inekSut={inekSut} acik0 mevcut={mevcut} aktar={duzenle} aktarAd="Düzenleyerek kullan" baslik={false}
           kullan={async (k) => { const e = await w.rasyonKaydet(grup, k); if (e) { setHata(e); return; } toast(`${grup} için önerilen rasyon kaydedildi (bugünden geçerli)`); kapat(); }} />
         {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
         <span className="muted">Yeni rasyon bugünden geçerli olur, stok her gün buna göre düşer. Geçmiş günlerin tüketimi değişmez.</span>

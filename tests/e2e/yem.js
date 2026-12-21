@@ -93,7 +93,7 @@ await t('Yem kartında etiket değerleri: tablo değeri gösterilir, girilen de�
 await t('En ucuz dengeli rasyon (Sürüm 3.69): enerji hesabından açılır, sağmalda hedef süt, sonuç forma aktarılır; yetmezse neyin eksik olduğu söylenir',async()=>{
   await p.getByRole('button',{name:/Enerji, kuru madde ve protein hesabı/}).click();let d=p.getByRole('dialog');await d.getByRole('button',{name:'En ucuz dengeli rasyonu hesapla'}).click();
   d=p.getByRole('dialog');await d.locator('.optim').getByText('Baş başına maliyet').waitFor();await d.getByText(/Sürünün son 7 gün ortalaması/).waitFor();
-  await d.locator('.optim .besin-satir').getByText(/KM/).waitFor();
+  await d.locator('.optim .ihtiyac').getByText('Doyurma').waitFor();
   await d.getByLabel('Hedef süt (inek başına)').fill('60');await d.getByRole('button',{name:'Hesapla'}).click();await d.getByText(/dengeli rasyon kurulamıyor/).waitFor();
   await d.getByLabel('Hedef süt (inek başına)').fill('20');await d.getByRole('button',{name:'Hesapla'}).click();await d.locator('.optim').getByText('Baş başına maliyet').waitFor();
   await d.getByRole('button',{name:'Bu rasyonu forma aktar'}).click();await d.getByText(/Forma aktarıldı/).waitFor();

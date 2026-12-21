@@ -11,7 +11,7 @@ await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600)
 await t('Yem sayfası: "Eldeki yemlerle rasyon öner" grup seçimli öneriyi açar; enerji/protein ve stok günü gösterilir',async()=>{await git('/yem');
   await p.getByRole('button',{name:'Eldeki yemlerle rasyon öner'}).first().click();const sh=p.locator('.sheet.show');
   await sh.getByRole('heading',{name:'Rasyon önerisi'}).waitFor();await sh.getByLabel('Hangi grup için?').waitFor();
-  await sh.locator('.optim').getByText('Baş başına maliyet').waitFor();await sh.locator('.optim .besin-satir').getByText(/KM/).waitFor();
+  await sh.locator('.optim').getByText('Baş başına maliyet').waitFor();await sh.locator('.optim .ihtiyac').getByText('Enerji').waitFor();await sh.locator('.oneri-ozet').getByText(/İhtiyacı karşılıyor|Kontrol edin/).waitFor();await sh.locator('.yem-tur').first().waitFor();
   await sh.getByText(/stok ~\d+ gün|stokta yok|stok [\d.,]+ kg/).first().waitFor();await sh.getByText('Yalnız stokta olan yemler').waitFor();
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('taşma '+w);
   if(S)await p.screenshot({path:S+'/rasyon450-oneri.png'})});

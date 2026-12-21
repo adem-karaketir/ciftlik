@@ -87,4 +87,16 @@ describe('rasyon önerisi seçenekleri (Sürüm 4.50)', () => {
     const r = enUcuzRasyon([y('f', 'Fiyatsız ot', 'Kuru ot / yonca', 0)], 'Düve', 25, { fiyatsizTahmin: true });
     expect(r.disarida).toEqual([]);
   });
+  it('eldeki + baş sayısı: her yemin stoğu en az 7 gün yeter; yetmiyorsa sınırsız kurulur ve kisaStok söylenir', () => {
+    const Y = YEM.map((x) => (x.id === 's' ? { ...x, kg: 300 } : x));
+    const r = enUcuzRasyon(Y, 'Sağmal İnek', 25, { eldeki: true, basSayisi: 10 });
+    expect(r.durum).toBe('tamam');
+    for (const [id, kg] of Object.entries(r.kalem)) expect(Y.find((x) => x.id === id)!.kg / (kg * 10)).toBeGreaterThanOrEqual(7);
+    expect(r.kisaStok).toBeUndefined();
+    // yalnız çok az stok varken: 7 gün sınırıyla kurulamaz, sınırsız sonuç kisaStok ile döner
+    const az = YEM.map((x) => ({ ...x, kg: x.ortKgFiyat > 0 ? 20 : 0 }));
+    const k = enUcuzRasyon(az, 'Sağmal İnek', 25, { eldeki: true, basSayisi: 10 });
+    expect(k.durum === 'tamam' ? k.kisaStok : true).toBe(true);
+  });
 });
+

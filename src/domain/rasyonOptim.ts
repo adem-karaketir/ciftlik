@@ -106,6 +106,8 @@ export interface OptimSonuc {
   disarida: { id: string; neden: 'fiyat' | 'besin' | 'mineral' | 'stok' }[];
   /** Sürüm 4.50: fiyatı bilinmediği için aynı türdeki yemlerin ortalama fiyatı varsayılan yemler (maliyet yaklaşıktır) */
   tahmini: string[];
+  /** Sürüm 4.50: stok en az 7 gün yetecek şekilde kurulamadı; bazı yemlerin stoğu kısa sürede biter */
+  kisaStok?: boolean;
   /** çözüm yoksa: karşılanamayan ihtiyaç (bu kısıt gevşetilince çözülüyor) */
   eksik?: Ihtiyac[];
 }
@@ -122,6 +124,10 @@ export interface OptimSecenek {
   eldeki?: boolean;
   /** Sürüm 4.50: fiyatı bilinmeyen yemi dışarıda bırakma; aynı türün ortalama fiyatıyla hesaba kat */
   fiyatsizTahmin?: boolean;
+  /** Sürüm 4.50: eldeki yemlerle kurulurken grubun baş sayısı; her yem stoğu en az minGun yetecek kadar kullanılır */
+  basSayisi?: number;
+  /** varsayılan 7 gün; bu sınırla çözüm yoksa sınır kaldırılıp yeniden denenir (sonuçta kisaStok: true) */
+  minGun?: number;
 }
 
 /** En ucuz dengeli rasyon. sutKg yalnız sağmal inekte kullanılır. */
@@ -132,7 +138,7 @@ export function enUcuzRasyon(yemler: Yem[], grup: YemGrubu, sutKg = 25, o: Optim
   for (const y of yemler) {
     const d = besinDegeri(y);
     if (!d) { disarida.push({ id: y.id, neden: 'besin' }); continue; }
-    const ust = ustSinir(y, grup);
+    let ust = ustSinir(y, grup);
     if (tabloAnahtari(y) === 'mineral') { disarida.push({ id: y.id, neden: 'mineral' }); continue; }
     if (o.eldeki && !(y.kg > 0)) { disarida.push({ id: y.id, neden: 'stok' }); continue; }
     let f = y.ortKgFiyat;
@@ -140,6 +146,8 @@ export function enUcuzRasyon(yemler: Yem[], grup: YemGrubu, sutKg = 25, o: Optim
       if (!o.fiyatsizTahmin) { disarida.push({ id: y.id, neden: 'fiyat' }); continue; }
       f = tahminiFiyat(yemler, d.sinif); tahmini.push(y.id);
     }
+    // eldeki yemle: her yemi stoğu en az minGun (7) gün yetecek kadar kullan
+    if (o.eldeki && (o.basSayisi ?? 0) > 0) ust = Math.min(ust, Math.floor((y.kg / ((o.basSayisi ?? 1) * (o.minGun ?? 7))) * 10) / 10); // 0,1 kg'a aşağı yuvarlanır ki sonuçtaki yukarı yuvarlama sınırı aşmasın
     if (ust > 0) F.push({ y, d, ust, f });
   }
   if (!F.length) return { durum: 'yem-yok', kalem: {}, tl: 0, disarida, tahmini };
@@ -169,6 +177,11 @@ export function enUcuzRasyon(yemler: Yem[], grup: YemGrubu, sutKg = 25, o: Optim
   };
   const c = F.map((f) => f.f);
   const r = simplex(c, kurallar());
+  if (!r && o.eldeki && (o.basSayisi ?? 0) > 0) {
+    // stok sınırıyla kurulamadı: sınırsız dene; olursa kısa süren stok ayrıca söylenir
+    const g = enUcuzRasyon(yemler, grup, sutKg, { ...o, basSayisi: undefined });
+    return g.durum === 'tamam' ? { ...g, kisaStok: true } : g;
+  }
   if (!r) {
     const eksik = (['protein', 'enerji', 'kaba'] as Ihtiyac[]).filter((k) => simplex(c, kurallar(k)) != null);
     return { durum: 'yok', kalem: {}, tl: 0, disarida, eksik, tahmini };
