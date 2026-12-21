@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bildirimPlani } from './bildirimPlan';
+import { bildirimPlani, PLAN_GUN, PLAN_SONU } from './bildirimPlan';
 import type { Hatirlatma } from './hatirlatma';
 import { isoD } from '../lib/format';
 
@@ -28,5 +28,14 @@ describe('bildirim planı (Sürüm 4.37)', () => {
     const P = bildirimPlani((d) => (isoD(d) === isoD(T) ? L : []), T, 1);
     expect(P[0].baslik).toBe('Bugün 1 acil iş, toplam 5 hatırlatma');
     expect(P[0].metin).toBe('İş d • İş a • İş b • ve 2 tane daha');
+  });
+  it('Sürüm 4.52: plan 31 gün; bitmeden 3 gün önce "uygulamayı açın" uyarısı (o gün bildirim varsa sonuna eklenir)', () => {
+    expect(PLAN_GUN).toBe(31);
+    const bos = bildirimPlani(() => [], T);
+    expect(bos).toEqual([{ gun: isoD(new Date(2026, 11, 15 + 28)), baslik: 'Agrovia hatırlatmaları', metin: PLAN_SONU, hedef: '/gorevler' }]);
+    const g = new Date(2026, 11, 15 + 28);
+    const dolu = bildirimPlani((d) => (isoD(d) === isoD(g) ? [h('x', 'acil')] : []), T);
+    expect(dolu).toHaveLength(1);
+    expect(dolu[0].metin).toBe('İş x • ' + PLAN_SONU);
   });
 });

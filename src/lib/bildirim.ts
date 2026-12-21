@@ -104,3 +104,17 @@ export async function planYaz(farmId: string, plan: unknown[]): Promise<void> {
   const { error } = await supabase.rpc('push_plan_yaz', { p_farm: farmId, p_plan: plan });
   if (!error) sonPlan = k;
 }
+
+/**
+ * Sürüm 4.52: işletmedeki bildirimi açık herkesin planını yazar (sahip/yönetici yönetici planını, personel personel planını alır).
+ * Bu telefonda bildirim kapalı olsa da çalışır; 66. dosya çalıştırılmamışsa eski yönteme (yalnız kendi planı) düşer.
+ */
+let sonIsletme = '';
+export async function isletmePlaniYaz(farmId: string, yonetici: unknown[], personel: unknown[], kendi: unknown[]): Promise<void> {
+  if (!supabase) return;
+  const k = farmId + JSON.stringify([yonetici, personel]);
+  if (k === sonIsletme) return;
+  const { error } = await supabase.rpc('push_plan_yaz_isletme', { p_farm: farmId, p_yonetici: yonetici, p_personel: personel });
+  if (!error) { sonIsletme = k; return; }
+  await planYaz(farmId, kendi);
+}
