@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.79 • 22 Aralık 2026
+Sürüm 4.80 • 22 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 4.79'da değişenler (özet)
+## Sürüm 3 – 4.80'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -418,6 +418,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 4.79 (incelemede, yayında değil):** Agrovia AI bağımsız inceleme düzeltmeleri: Türkçe maskeleme, ilaç zamanı ve teşhis filtresi, bekletilen sağlık cevabı, ters anlamı yakalayan kaynak denetimi, çağrıdan hemen önce yeniden yetki kontrolü, 10 / 100 / 8.000 / 200.000 servis üst sınırı (Bölüm 4; 74. veritabanı dosyası güncellendi).
 
+- **Sürüm 4.80 (yalnız test aracı, uygulama değişmedi):** Agrovia AI 120B / 20B karşılaştırma aracı: 20 + 20 aşama, kaldığı yerden devam, A/B gizleme, süre ve token ölçümü; kooperatif ve çok adımlı sohbet için ikinci soru listesi. Gerçek servisle henüz çalıştırılmadı (Bölüm 4).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -461,7 +463,7 @@ Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan 
 | Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44, 4.71                                                                 |
 | Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43, 4.65                                                           |
 | Ticari: abonelik, tanıtım sitesi, yayın     | 2.3, 39, 42    | 33, 37                              | 3.59, 3.62, 3.65, 4.19, 4.42, 4.44, 4.45, 4.70                                   |
-| Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74, 4.75, 4.76, 4.77, 4.79                                                     |
+| Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74, 4.75, 4.76, 4.77, 4.79, 4.80                                               |
 | Süreç: aşamalar, testler, talimatlar, durum | 21, 41         | 22, 24, 32, 34, 38, 41.4            | her sürüm: Bölüm 41; tutarlılık kontrolleri 3.87, 3.92, 4.45, 4.54               |
 
 # 1. PROJENİN AMACI VE KAPSAMI
@@ -927,6 +929,8 @@ Her aşamanın sonunda uygulama gerçek ortamda (ahırda, gün ışığında, te
 > **Sürüm 4.77 – kodda yapılan (incelemede, yayında değil):** **Agrovia AI güvenlik ve kota iyileştirmeleri** (22 Aralık 2026; işletme sahibinin 10 maddelik isteği). **DURUM: ayrı dalda, bağımsız kod incelemesi ve işletme sahibinin onayı bekleniyor; canlı sitede, canlı veritabanında ve sunucu işlevinde YOK.** **Servis kotası:** kullanıcı hakkından ayrı olarak gerçek Groq çağrıları ve metin parçaları dakikada ve kayan 24 saatte sınırlanır (8 / 90 çağrı, 7.000 / 180.000 parça; yönetim ekranından değişir). Yer yoksa soru gönderilmez; başka veya ücretli servise geçilmez. **Yetki:** hak ayırma ve kapatma işlevlerini yalnız sunucu çağırır. **Yarım kalan soru:** 3 dakika sonra kapanır, hak geri gelir. **Veteriner güvenliği:** ilaç, doz, uygulama yolu, ev ilacı ve teşhis isteyen soru yapay zekâya gitmez; acil durumda ilk satırda veteriner uyarısı çıkar; cevap da aynı kurallarla denetlenir. **Gizlilik:** ad, telefon, plaka, adres, konum gibi bilgiler gönderilmeden silinir ve ekranda söylenir. **Kaynak:** cevap yazıyla karşılaştırılıp doğrulanırsa kaynak ve yazıdan aynen alıntı gösterilir; doğrulanmazsa "genel bilgi" yazar. **Geçmiş:** yalnız kullanıcının son 2 sorusu gider, yapay zekânın eski cevapları gitmez. **Kota ekranı:** dolan sınırı doğru söyler, gece yarısı kendiliğinden yenilenir. **Genel kullanım kilidi:** Zero Data Retention ve ücretsiz plan sınırları onaylanmadan gerçek servis "Seçili" veya "Herkes" yapılamaz. Model GPT-OSS 120B olarak kalır; 20B ile karşılaştırma planı docs/ortak/agrovia_ai_model_karsilastirma.md. Ayrıntı: docs/ortak/agrovia_ai_plan.md Bölüm 10.
 >
 > **Sürüm 4.79 – kodda yapılan (incelemede, yayında değil):** **Agrovia AI bağımsız inceleme düzeltmeleri** (22 Aralık 2026; ChatGPT incelemesindeki 10 madde). **DURUM: ayrı dalda; canlı sitede, canlı veritabanında ve sunucu işlevinde YOK.** **Maskeleme:** Türkçe harfli e-posta, kişi, çiftlik ve kooperatif adı, mahalle, köy, il ve ilçe de silinir. **İlaç ve teşhis:** kullanım zamanı, sıklığı, süresi ve belirli hayvana teşhis soran sorular ile bunların devamı yapay zekâya gitmez. **Sağlık cevabı bekletilir:** hayvan sağlığına değen cevap, tamamı ve kaynağı denetlenmeden ekrana yazılmaz. **Kaynak:** olumsuzluk, zıt anlam, birimli sayı ve her cümle ayrı denetlenir; desteksiz tek cümle varsa kaynak gösterilmez, yazının tersini söyleyen cevap gösterilmez ve hak geri verilir. **Son kontrol:** gerçek çağrıdan hemen önce yayın durumu, üyelik, abonelik, işletme/kooperatif kapatması ve iki gizlilik onayı yeniden denetlenir. **Servis sınırı:** üst sınır dakikada 10, günde 100 çağrı, dakikada 8.000 ve günde 200.000 parça; varsayılan 8 / 90 / 7.000 / 180.000. Groq hesabı daha düşük sınır bildirirse o uygulanır. **Parça tahmini:** %15 ve sabit pay eklenir. **Kota ekranı:** yönetimde 30 saniyede bir yenilenir, "Son güncelleme" ve "Yenile" vardır. **Devam sorusu:** konu son 6 sorudan bulunur, en çok 2 eski soru gider (4.77'deki "son 2 soru" kuralının yerine). Gerçek modelle 40 soru henüz çalıştırılmadı. Ayrıntı: docs/ortak/agrovia_ai_plan.md Bölüm 10.
+>
+> **Sürüm 4.80 – araçta yapılan (uygulamaya dokunmaz):** **Agrovia AI model karşılaştırma aracı** (22 Aralık 2026; işletme sahibi gerçek denemeyi onayladı). **DURUM: araç hazır, gerçek Groq servisiyle henüz çalıştırılmadı; sonuç yok. Ana model GPT-OSS 120B olarak kalır.** scripts/ai/karsilastir.ts ve karsilastir-cekirdek.ts, uygulamanın arama, talimat, denetim ve kaynak kurallarını kullanır; veritabanına, canlı siteye ve ayarlara dokunmaz. **Aşama:** 40 soru 20 + 20 bölünür; her cevap hemen kaydedilir, yarıda kalan deneme sürer. **Gizleme:** cevaplar A ve B olarak yazılır; hangi model olduğu ayrı dosyadadır, süre ve token puanlamadan sonra açılır. **Sınır:** model başına dakikada 10 istek ve 8.000 parça, günde 100 istek ve 200.000 parça; dolunca durur, ücretli plana geçmez. **İkinci liste:** docs/ortak/agrovia_ai_senaryolar.json, 25 senaryo ve 42 adım (kooperatif yöneticisi, süt toplayıcı, çok adımlı sohbet). Zero Data Retention, sınırlar ve planın ücretsiz olduğu Groq panelinden işletme sahibiyle doğrulanır. Puanlama kuralları: docs/ortak/agrovia_ai_model_karsilastirma.md.
 >
 > **Sürüm 4.19 – uygulamada yapılan (canlı sitede çalışıyor):** **WhatsApp destek hattı** (14 Aralık 2026; rakip/pazar raporunun 7. maddesi). Platform yöneticisi **Yönetim › Ayarlar**'da WhatsApp numarasını (0532…, 532… veya 90532… yazılabilir; ülke kodlu saklanır) ve isteğe bağlı destek saatlerini yazar; "Bağlantıyı dene" ile kontrol eder. Boş bırakılıp kaydedilirse düğmeler kalkar. Numara varken **"WhatsApp'tan yazın"** bağlantısı şuralarda görünür: giriş ekranı ("Yardım mı lazım?"), her sayfadaki yardım paneli (mesaja o sayfanın adı eklenir), Yardım merkezi › Destek ve güvenlik, kooperatif panelinin yardım paneli ve tanıtım sitesinin İletişim sayfası (site.js numarayı okur; numara yoksa kart gizli). Bağlantı wa.me adresine hazır bir mesajla gider; uygulama mesaj göndermez, kişisel veri paylaşmaz. **Veritabanı:** 53. dosya 20270121000001_whatsapp_destek.sql: platform_ayarlari tablosu (doğrudan erişim yok), herkese açık destek_bilgisi() ve yalnız platform yöneticisinin çalıştırabildiği destek_ayarla(). Dosya yoksa düğmeler görünmez, uygulama hatasız çalışır. Site, Supabase'e yalnız yayınlanabilir anahtarla bağlanır (site CSP connect-src'ye Supabase adresi eklendi). Testler: supabase/tests/whatsapp_destek_testleri.sql (3), lib/destek.test.ts (2), e2e whatsapp.js (5).
 
@@ -3684,7 +3688,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.79 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.80 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4220,9 +4224,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.79 KAPSAM KORUMA KURALI
+# SÜRÜM 4.80 KAPSAM KORUMA KURALI
 
-Sürüm 4.79, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.79 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.80, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.80 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
