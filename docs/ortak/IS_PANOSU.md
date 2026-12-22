@@ -15,6 +15,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
+| Agrovia AI 4.85 yeniden inceleme | ChatGPT | `codex/ai-485-inceleme` | 22 Aralık 2026 |
 | Agrovia AI Faz 1 – kuruldu (Sürüm 4.74); 22 Aralık 2026: canlı ayar "Herkes" + "Deneme servisi" açık, sahibin kararıyla böyle kalıyor (Groq'a soru gitmez); gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosya 22 Aralık 2026'da canlıda çalıştırıldı, sunucu işlevi güncellendi | Claude | main | 22 Aralık 2026 |
 | Agrovia AI: 120B / 20B karşılaştırması. ChatGPT'nin 4.80 incelemesindeki kod maddeleri giderildi (4.81): panel doğrulaması olmadan başlamaz, bütün klasörlerde ortak kota defteri, yetki cevabı yönetici yazısıyla karşılaştırılır, eksik veya dengesiz puanda sonuç açıklanmaz. Gerçek servisle çalıştırıldı (22 Aralık 2026): ücretsiz plan, sınırlar ve Zero Data Retention panel görüntüsünden doğrulandı, bütün cevaplar alındı. ChatGPT puanladı; **ikinci bağımsız puanlayan bekleniyor:** `docs/ortak/karsilastirma_2026-12-22/` | Claude | `claude/bold-carson-4lxn71` | 22 Aralık 2026 |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
