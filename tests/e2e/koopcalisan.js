@@ -46,7 +46,7 @@ await t('Deneme: köy adına dokununca o köyün bütün üyeleri seçilir; atam
 
 await t('Deneme: toplayıcı önizlemesi – yalnız onun üyeleri, kaydedilen kilo kilitli, en eski tarih iki gün önce, fiyat/hesap/çalışan yok',async()=>{await kisi('Serkan Aksoy').click();
   await p.locator('.sheet.show').getByRole('button',{name:'Ekranını önizle'}).click();await p.getByRole('heading',{name:/^Merhaba/}).waitFor();await p.getByRole('navigation',{name:'Kooperatif bölümleri'}).getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
-  const o=p.locator('.koop-onizleme');await o.getByText('Serkan Aksoy').waitFor();if(!/5 üye/.test(await o.innerText()))throw new Error(await o.innerText());
+  const o=p.locator('.koop-onizleme');await o.getByText(/Serkan Aksoy \(süt toplayıcı\)/).waitFor();if(!/5 üye/.test(await o.innerText()))throw new Error(await o.innerText());
   if(await sekme.getByRole('link',{name:'Finans'}).count()||await sekme.getByRole('link',{name:'Depo'}).count()||await sekme.getByRole('link',{name:'Çalışanlar'}).count())throw new Error('sekme görünüyor');await sekme.getByRole('link',{name:'Üyelerim'}).waitFor();
   const satir=p.locator('.koop-tablo tbody tr');if(await satir.count()!==5)throw new Error('satır '+await satir.count());
   if(await p.getByLabel('Elif Yıldız süt (L)').count())throw new Error('Elif görünüyor');

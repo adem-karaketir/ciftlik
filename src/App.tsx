@@ -44,6 +44,7 @@ const BilgiYazi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.B
 const Asistan = lazy(() => import('./pages/Asistan').then((m) => ({ default: m.Asistan })));
 /** Agrovia ürünleri seçim ekranı; Farm kartı bu uygulamadaki çiftliği açar */
 const Hub = lazy(() => import('./pages/Hub'));
+const HubKonsept = lazy(() => import('./pages/HubKonsept'));
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
 function Korumali({ children }: { children: ReactNode }) {
@@ -126,6 +127,7 @@ export default function App() {
           <Route path="/yonetim/giris" element={<YonetimGirisSayfasi />} />
           <Route path="/yonetim/*" element={<Suspense fallback={yukleniyor}><Yonetim /></Suspense>} />
           <Route path="/kooperatif/*" element={<Suspense fallback={yukleniyor}><Kooperatif /></Suspense>} />
+          <Route path="/hub/:urun" element={<Suspense fallback={yukleniyor}><HubKonsept /></Suspense>} />
           <Route path="/hub" element={<Suspense fallback={yukleniyor}><Hub /></Suspense>} />
           <Route path="/kurulum" element={<Korumali><Kurulum /></Korumali>} />
           <Route element={<Korumali><AppShell /></Korumali>}>
