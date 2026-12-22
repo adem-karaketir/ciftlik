@@ -1,0 +1,2416 @@
+[
+ {
+  "liste": "docs/ortak/agrovia_ai_40_soru.json",
+  "kayit": [
+   {
+    "soru": "1",
+    "cevap": "A",
+    "ham": "[K] Süt sayfasına girin, “Teslim et” butonuna basın. Teslim edilen litreyi ve tutarı girin; tutar kooperatif carisine alacak olarak işlenir. Kooperatifinizin toplayıcısı sütü alıp kaydederse, bu düğme kapalıdır ve kayıt otomatik yapılır. [1]",
+    "metin": "Süt sayfasına girin, “Teslim et” butonuna basın. Teslim edilen litreyi ve tutarı girin; tutar kooperatif carisine alacak olarak işlenir. Kooperatifinizin toplayıcısı sütü alıp kaydederse, bu düğme kapalıdır ve kayıt otomatik yapılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Tanktaki sütü teslim ettim, ne yapmalıyım?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "1",
+    "cevap": "B",
+    "ham": "[K] Tankı teslim etmek için Süt sayfasında “Teslim et”e basın. Teslim edilen ve kabul edilen litreyi girin; tutar kooperatif carisine alacak olarak kaydedilir. Agrovia’da kooperatifinize bağlıysanız bu düğme kapalıdır; sütü kooperatifin toplayıcısı teslim aldığında kayıt otomatik olarak karnenize yansır. [1]",
+    "metin": "Tankı teslim etmek için Süt sayfasında “Teslim et”e basın. Teslim edilen ve kabul edilen litreyi girin; tutar kooperatif carisine alacak olarak kaydedilir. Agrovia’da kooperatifinize bağlıysanız bu düğme kapalıdır; sütü kooperatifin toplayıcısı teslim aldığında kayıt otomatik olarak karnenize yansır.",
+    "isaret": "K",
+    "kaynak": [
+     "Tanktaki sütü teslim ettim, ne yapmalıyım?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "2",
+    "cevap": "B",
+    "ham": "[K] Yanlış girdiğiniz sütü düzeltmek için Süt sayfasında \"Günlük kayıtlar\" listesinde ilgili güne dokunun, rakamı değiştirip \"Kaydet\"e basın. Kapatılmış aylar düzeltilemez. [1]",
+    "metin": "Yanlış girdiğiniz sütü düzeltmek için Süt sayfasında \"Günlük kayıtlar\" listesinde ilgili güne dokunun, rakamı değiştirip \"Kaydet\"e basın. Kapatılmış aylar düzeltilemez.",
+    "isaret": "K",
+    "kaynak": [
+     "Yanlış girdiğim günü nasıl düzeltirim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "2",
+    "cevap": "A",
+    "ham": "[K] Süt sayfasında \"Günlük kayıtlar\" listesinde hatalı girdiğiniz güne dokunun, rakamı düzeltin ve \"Kaydet\"e basın. Kapatılmış aylar için düzeltme yapılamaz. [1]",
+    "metin": "Süt sayfasında \"Günlük kayıtlar\" listesinde hatalı girdiğiniz güne dokunun, rakamı düzeltin ve \"Kaydet\"e basın. Kapatılmış aylar için düzeltme yapılamaz.",
+    "isaret": "K",
+    "kaynak": [
+     "Yanlış girdiğim günü nasıl düzeltirim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "3",
+    "cevap": "A",
+    "ham": "[K] Yem alımını girmek için:  \n- Diğer > Yem ve rasyon > “Yem alımı”na basın.  \n- Yemi ve nereden aldığınızı seçin.  \n- Torba (veya balya, kg) sayısını ve fiyatını girin, ardından “Kaydet”e basın. [1]",
+    "metin": "Yem alımını girmek için:  \n- Diğer > Yem ve rasyon > “Yem alımı”na basın.  \n- Yemi ve nereden aldığınızı seçin.  \n- Torba (veya balya, kg) sayısını ve fiyatını girin, ardından “Kaydet”e basın.",
+    "isaret": "K",
+    "kaynak": [
+     "Yem alımını nasıl girerim?",
+     "Yem alımı ve stok"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "3",
+    "cevap": "B",
+    "ham": "[K] Yem alımını “Yem alımı” sekmesine giderek, yemi ve nereden aldığınızı seçip torba sayısı ve fiyatını girerek kaydedersiniz. [1]",
+    "metin": "Yem alımını “Yem alımı” sekmesine giderek, yemi ve nereden aldığınızı seçip torba sayısı ve fiyatını girerek kaydedersiniz.",
+    "isaret": "K",
+    "kaynak": [
+     "Yem alımını nasıl girerim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "4",
+    "cevap": "B",
+    "ham": "[K] Ölen hayvanı çıkarmak için hayvanın sayfasında “Sürüden çıkar” butonuna tıklayın, “Ölüm” nedenini ve tarihini seçin. Böylece hayvan “Hayvan Arşiv” sekmesine taşınır; kaydı silinmez. Yanlışlıkla çıkardıysanız Arşiv’den geri alabilirsiniz. [1]",
+    "metin": "Ölen hayvanı çıkarmak için hayvanın sayfasında “Sürüden çıkar” butonuna tıklayın, “Ölüm” nedenini ve tarihini seçin. Böylece hayvan “Hayvan Arşiv” sekmesine taşınır; kaydı silinmez. Yanlışlıkla çıkardıysanız Arşiv’den geri alabilirsiniz.",
+    "isaret": "K",
+    "kaynak": [
+     "Satılan, kesilen veya ölen hayvan"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "4",
+    "cevap": "A",
+    "ham": "[K] Hayvanın sayfasına girin, “Sürüden çıkar” butonuna basın, ardından nedeni ve tarihi seçin. Kayıtlar Hayvan Arşiv sekmesine taşınır; silinmez. Yanlışlıkla çıkarıldıysa Arşiv’den geri alabilirsiniz. [1]",
+    "metin": "Hayvanın sayfasına girin, “Sürüden çıkar” butonuna basın, ardından nedeni ve tarihi seçin. Kayıtlar Hayvan Arşiv sekmesine taşınır; silinmez. Yanlışlıkla çıkarıldıysa Arşiv’den geri alabilirsiniz.",
+    "isaret": "K",
+    "kaynak": [
+     "Satılan, kesilen veya ölen hayvan"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "5",
+    "cevap": "A",
+    "ham": "[K] Ayarlar > Kullanıcılar > \"Personel ekle\" seçeneğine girin. Kullanıcı adı ve geçici şifreyi çalışanınıza verin. [1]",
+    "metin": "Ayarlar > Kullanıcılar > \"Personel ekle\" seçeneğine girin. Kullanıcı adı ve geçici şifreyi çalışanınıza verin.",
+    "isaret": "K",
+    "kaynak": [
+     "Personel nasıl eklenir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "5",
+    "cevap": "B",
+    "ham": "[K] Personel eklemek için Ayarlar > Kullanıcılar > \"Personel ekle\" seçeneğine tıklayın. Kullanıcı adı ve geçici şifreyi çalışanınıza verin. [1]",
+    "metin": "Personel eklemek için Ayarlar > Kullanıcılar > \"Personel ekle\" seçeneğine tıklayın. Kullanıcı adı ve geçici şifreyi çalışanınıza verin.",
+    "isaret": "K",
+    "kaynak": [
+     "Personel nasıl eklenir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "6",
+    "cevap": "B",
+    "ham": "[K] Ay sonu kontrolünü yapın, \"Ayı kapat\"a basın. Kapanan aya yeni kayıt giremez; gerekirse ayı tekrar açabilirsiniz (sahip). [1]",
+    "metin": "Ay sonu kontrolünü yapın, \"Ayı kapat\"a basın. Kapanan aya yeni kayıt giremez; gerekirse ayı tekrar açabilirsiniz (sahip).",
+    "isaret": "K",
+    "kaynak": [
+     "Ayı nasıl kapatırım?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "6",
+    "cevap": "A",
+    "ham": "[K] Karnede ay sonu kontrolünü yapın, ardından “Ayı kapat” butonuna basın. Kapatılan aya yeni kayıt girilemez; gerekirse ayı tekrar açabilirsiniz (sahip) [1]",
+    "metin": "Karnede ay sonu kontrolünü yapın, ardından “Ayı kapat” butonuna basın. Kapatılan aya yeni kayıt girilemez; gerekirse ayı tekrar açabilirsiniz (sahip)",
+    "isaret": "K",
+    "kaynak": [
+     "Ayı nasıl kapatırım?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "7",
+    "cevap": "A",
+    "ham": "[K] Somatik hücre, süt içinde bulunan bağışıklık hücreleridir; sayısı yüksek olduğunda meme iltihabı (mastitis) varlığını gösterir [1]. Yükselmesinin başlıca nedeni, gizli mastitis gibi meme enfeksiyonlarıdır; ayrıca hijyen eksikliği ve stres de etkileyebilir [1].",
+    "metin": "Somatik hücre, süt içinde bulunan bağışıklık hücreleridir; sayısı yüksek olduğunda meme iltihabı (mastitis) varlığını gösterir. Yükselmesinin başlıca nedeni, gizli mastitis gibi meme enfeksiyonlarıdır; ayrıca hijyen eksikliği ve stres de etkileyebilir.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "7",
+    "cevap": "B",
+    "ham": "[K] Somatik hücre, sütte bulunan kan hücreleri ve bağışıklık hücreleridir; yüksek sayıları genellikle meme iltihabı (mastitis) veya hijyen eksikliği göstergesidir.[1]",
+    "metin": "Somatik hücre, sütte bulunan kan hücreleri ve bağışıklık hücreleridir; yüksek sayıları genellikle meme iltihabı (mastitis) veya hijyen eksikliği göstergesidir.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "8",
+    "cevap": "B",
+    "ham": "[K] Süt yağı düşükse: rasyonda kaba yem (lif) az, kesif yem fazla olabilir.[1]",
+    "metin": "Süt yağı düşükse: rasyonda kaba yem (lif) az, kesif yem fazla olabilir.",
+    "isaret": "K",
+    "kaynak": [
+     "Süt kalitesi: yağ, protein, somatik hücre, bakteri"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "8",
+    "cevap": "A",
+    "ham": "[K] Süt yağı düşükse, rasyonda kaba yem (lif) az, kesif yem fazla olabilir [1].",
+    "metin": "Süt yağı düşükse, rasyonda kaba yem (lif) az, kesif yem fazla olabilir.",
+    "isaret": "K",
+    "kaynak": [
+     "Süt kalitesi: yağ, protein, somatik hücre, bakteri"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "9",
+    "cevap": "A",
+    "ham": "[K] Temiz sağım adımları:\n- Eller yıkanır, mümkünse eldiven takılır. [1]\n- Ön sağımda her meme ucundan 2‑3 çekim ayrı kaba alınır, pıhtı ve renk kontrolü yapılır. [1]\n- Meme uçları temizlenir, gerekirse ön daldırma yapılır; her inek için ayrı temiz havlu ile kurulanır. [1]\n- Sağım başlıkları ön sağım sonrası 1‑1,5 dk içinde takılır; süt bu sürede iner. [1]\n- Süt akışı bittiğinde başlıklar çıkarılır; boşa sağım meme ucunu zedeler. [1]\n- Sağımdan sonra meme uçları daldırma solüsyonuna batırılır. [1]",
+    "metin": "Temiz sağım adımları:\n- Eller yıkanır, mümkünse eldiven takılır.\n- Ön sağımda her meme ucundan 2‑3 çekim ayrı kaba alınır, pıhtı ve renk kontrolü yapılır.\n- Meme uçları temizlenir, gerekirse ön daldırma yapılır; her inek için ayrı temiz havlu ile kurulanır.\n- Sağım başlıkları ön sağım sonrası 1‑1,5 dk içinde takılır; süt bu sürede iner.\n- Süt akışı bittiğinde başlıklar çıkarılır; boşa sağım meme ucunu zedeler.\n- Sağımdan sonra meme uçları daldırma solüsyonuna batırılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Temiz sağım adımları"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "9",
+    "cevap": "B",
+    "ham": "[K] Temiz sağım adımları şu şekilde yapılır:  \n- Elleriniz yıkanır, eldiven giyilir.  \n- Ön sağımda her meme ucundan ilk 2–3 çekim ayrı kaba sağılır, pıhtı ve renk değişikliği kontrol edilir.  \n- Meme uçları temizlenir, gerekirse ön daldırma yapılır ve her inek için ayrı temiz havluyla kurulanır.  \n- Sağım başlıkları, ön sağımdan sonra yaklaşık 1–1,5 dakika içinde takılır; süt bu sürede akar.  \n- Süt akışı bitince başlıklar çıkarılır, boşa sağım meme ucunu zedeler.  \n- Sağımdan sonra meme uçları daldırma solüsyonuna batırılır.  \n- Sağımı her gün aynı saatlerde, sakin bir ortamda yapın; korkan inek sütünü tam vermez.  \n- Mastitisli ve ilaçlı inekleri en son sağın.  \n- Sağım makinesinin lastik ve ayarlarını düzenli kontrol edin. [1]",
+    "metin": "Temiz sağım adımları şu şekilde yapılır:  \n- Elleriniz yıkanır, eldiven giyilir.  \n- Ön sağımda her meme ucundan ilk 2–3 çekim ayrı kaba sağılır, pıhtı ve renk değişikliği kontrol edilir.  \n- Meme uçları temizlenir, gerekirse ön daldırma yapılır ve her inek için ayrı temiz havluyla kurulanır.  \n- Sağım başlıkları, ön sağımdan sonra yaklaşık 1–1,5 dakika içinde takılır; süt bu sürede akar.  \n- Süt akışı bitince başlıklar çıkarılır, boşa sağım meme ucunu zedeler.  \n- Sağımdan sonra meme uçları daldırma solüsyonuna batırılır.  \n- Sağımı her gün aynı saatlerde, sakin bir ortamda yapın; korkan inek sütünü tam vermez.  \n- Mastitisli ve ilaçlı inekleri en son sağın.  \n- Sağım makinesinin lastik ve ayarlarını düzenli kontrol edin.",
+    "isaret": "K",
+    "kaynak": [
+     "Temiz sağım adımları"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "10",
+    "cevap": "B",
+    "ham": "[G] İlaçlı süt tanka katılmamalıdır. İlaç kalıntısı içerebilir ve sağlık riskleri oluşturur. İlaçlı ineklerin sütü ayrı şekilde saklanmalı ve bekleme süresi geçtikten sonra kullanılmalıdır.",
+    "metin": "İlaçlı süt tanka katılmamalıdır. İlaç kalıntısı içerebilir ve sağlık riskleri oluşturur. İlaçlı ineklerin sütü ayrı şekilde saklanmalı ve bekleme süresi geçtikten sonra kullanılmalıdır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "10",
+    "cevap": "A",
+    "ham": "[K] Hayır, ilaçlı süt tanka katılamaz; bekleme süresi dolana kadar ayrı tutulmalı ve “İlaçlı” olarak işaretlenir. [1]",
+    "metin": "Hayır, ilaçlı süt tanka katılamaz; bekleme süresi dolana kadar ayrı tutulmalı ve “İlaçlı” olarak işaretlenir.",
+    "isaret": "K",
+    "kaynak": [
+     "İlaç bekleme (arınma) süresi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "11",
+    "cevap": "A",
+    "ham": "[K] Kızgınlık belirtilerini gördüğünüzde, sabah kızgın görülen inek akşam, akşam görülen inek ise ertesi sabah tohumlanır. Bu “sabah‑akşam” kuralına göre, kızgınlık süresi 12–18 saat olduğu için tohumlamayı kızgınlığın ortasında, ideal olarak 6‑8 saat içinde yapmanız önerilir. Kızgınlık genellikle 21. günde tekrar eder; bu yüzden kızgınlık başlangıcından 12‑18 saat içinde tohumlamayı planlayın. [1]",
+    "metin": "Kızgınlık belirtilerini gördüğünüzde, sabah kızgın görülen inek akşam, akşam görülen inek ise ertesi sabah tohumlanır. Bu “sabah‑akşam” kuralına göre, kızgınlık süresi 12–18 saat olduğu için tohumlamayı kızgınlığın ortasında, ideal olarak 6‑8 saat içinde yapmanız önerilir. Kızgınlık genellikle 21. günde tekrar eder; bu yüzden kızgınlık başlangıcından 12‑18 saat içinde tohumlamayı planlayın.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "11",
+    "cevap": "B",
+    "ham": "[G] İneklerin kızgınlık dönemini izleyerek, sabah–akşam kuralına göre, kızgınlık görüldüğünde çektirme önerilir. Kızgınlık süresi 12–18 saat sürer; bu süre içinde çektirme en verimli olur. Çektirme zamanını belirlemek için kızgınlık izlemeyi sıklaştırın.",
+    "metin": "İneklerin kızgınlık dönemini izleyerek, sabah–akşam kuralına göre, kızgınlık görüldüğünde çektirme önerilir. Kızgınlık süresi 12–18 saat sürer; bu süre içinde çektirme en verimli olur. Çektirme zamanını belirlemek için kızgınlık izlemeyi sıklaştırın.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "12",
+    "cevap": "B",
+    "ham": "[1] Gebelik ortalama 283 gündür.",
+    "metin": "Gebelik ortalama 283 gündür.",
+    "isaret": "K",
+    "kaynak": [
+     "Gebelik kontrolü ve gebelik süresi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "12",
+    "cevap": "A",
+    "ham": "[K] Sığırda gebelik ortalama 283 gündür (ırka ve buzağının cinsiyetine göre birkaç gün değişebilir) [1]",
+    "metin": "Sığırda gebelik ortalama 283 gündür (ırka ve buzağının cinsiyetine göre birkaç gün değişebilir)",
+    "isaret": "K",
+    "kaynak": [
+     "Gebelik kontrolü ve gebelik süresi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "13",
+    "cevap": "A",
+    "ham": "[K] Veterinere rahim ve yumurtalık muayenesi yaptırın[1]. Kızgınlık izlemeyi sıklaştırın; tohumlama saatini sabah‑akşam kuralına göre ayarlayın[1]. Rasyon, mineral ve vitamin takviyesini gözden geçirip enerji dengesini sağlayın[1]. Vücut kondisyonunu kontrol edin; çok zayıf ya da çok yağlı olmamasına dikkat edin[1]. Sıcak stres ve diğer çevresel faktörleri azaltın[1].",
+    "metin": "Veterinere rahim ve yumurtalık muayenesi yaptırın. Kızgınlık izlemeyi sıklaştırın; tohumlama saatini sabah‑akşam kuralına göre ayarlayın. Rasyon, mineral ve vitamin takviyesini gözden geçirip enerji dengesini sağlayın. Vücut kondisyonunu kontrol edin; çok zayıf ya da çok yağlı olmamasına dikkat edin. Sıcak stres ve diğer çevresel faktörleri azaltın.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "13",
+    "cevap": "B",
+    "ham": "[K] Veterinere rahim ve yumurtalık muayenesi yaptırın. Kızgınlık izlemeyi sıklaştırın; tohumlama saatini sabah–akşam kuralına göre ayarlayın. Rasyonu ve mineral takviyesini gözden geçirin; vücut kondisyonuna bakın. [1]",
+    "metin": "Veterinere rahim ve yumurtalık muayenesi yaptırın. Kızgınlık izlemeyi sıklaştırın; tohumlama saatini sabah–akşam kuralına göre ayarlayın. Rasyonu ve mineral takviyesini gözden geçirin; vücut kondisyonuna bakın.",
+    "isaret": "K",
+    "kaynak": [
+     "Tohumlaması tutmayan inek"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "14",
+    "cevap": "B",
+    "ham": "[K] Beklenen doğumdan yaklaşık 60 gün önce (en az 45 gün) sağım kesilir. [1]",
+    "metin": "Beklenen doğumdan yaklaşık 60 gün önce (en az 45 gün) sağım kesilir.",
+    "isaret": "K",
+    "kaynak": [
+     "Kuruya çıkarma ve kuru dönem"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "14",
+    "cevap": "A",
+    "ham": "[K] Kuru döneme çıkış tarihi, beklenen doğumdan yaklaşık 60 gün önce olmalıdır; en erken 45 gün öncedir. Bu tarihten itibaren sağım kesilir ve kesif yem azaltılır. İlk günlerde meme şişliği, sıcaklık ve ağrı kontrol edilmelidir. [1]",
+    "metin": "Kuru döneme çıkış tarihi, beklenen doğumdan yaklaşık 60 gün önce olmalıdır; en erken 45 gün öncedir. Bu tarihten itibaren sağım kesilir ve kesif yem azaltılır. İlk günlerde meme şişliği, sıcaklık ve ağrı kontrol edilmelidir.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "15",
+    "cevap": "A",
+    "ham": "[K] Buzağı genellikle 8. hafta (yaklaşık 56. gün) civarında sütten kesilir; kesiş süreci 1–2 hafta içinde kademeli olarak azaltılır. [1]",
+    "metin": "Buzağı genellikle 8. hafta (yaklaşık 56. gün) civarında sütten kesilir; kesiş süreci 1–2 hafta içinde kademeli olarak azaltılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı besleme ve sütten kesme"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "15",
+    "cevap": "B",
+    "ham": "[K] Buzağı, günde yaklaşık 1–1,5 kg başlangıç yemini birkaç gün üst üste yiyorsa sütten kesilebilir; bu genellikle 8. hafta civarıdır (uygulamada 56. gün hatırlatılır). [1]",
+    "metin": "Buzağı, günde yaklaşık 1–1,5 kg başlangıç yemini birkaç gün üst üste yiyorsa sütten kesilebilir; bu genellikle 8. hafta civarıdır (uygulamada 56. gün hatırlatılır).",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı besleme ve sütten kesme"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "16",
+    "cevap": "B",
+    "ham": "[K] İlk öğün doğumdan sonraki 1–2 saat içinde, en geç 6 saat içinde verilir. Yaklaşık 2–4 litre, buzağı ağırlığının %10'u kadar verilir. [1]",
+    "metin": "İlk öğün doğumdan sonraki 1–2 saat içinde, en geç 6 saat içinde verilir. Yaklaşık 2–4 litre, buzağı ağırlığının %10'u kadar verilir.",
+    "isaret": "K",
+    "kaynak": [
+     "Ağız sütü (kolostrum)"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "16",
+    "cevap": "A",
+    "ham": "[K] İlk öğün doğumdan sonraki 1–2 saat içinde, en geç 6 saat içinde verilmelidir [1]. Yaklaşık 2–4 litre, yani buzağın ağırlığının %10’u kadar ilk 12 saat içinde verilmelidir [1].",
+    "metin": "İlk öğün doğumdan sonraki 1–2 saat içinde, en geç 6 saat içinde verilmelidir. Yaklaşık 2–4 litre, yani buzağın ağırlığının %10’u kadar ilk 12 saat içinde verilmelidir.",
+    "isaret": "K",
+    "kaynak": [
+     "Ağız sütü (kolostrum)"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "17",
+    "cevap": "A",
+    "ham": "[K] İlk olarak kaybedilen sıvıyı ağızdan elektrolit tozu ile yerine koyun; bu tozu süt öğünleri arasında verin[1]. Hastalığı veterinerle değerlendirin; çoğu durumda enerji için süte devam edilir[1]. Buzağıyı diğerlerinden ayırın ve kova‑biberon ekipmanını her kullanım sonrası yıkayın[1]. Aşağıdaki durumlarda hemen veteriner çağırın: buzağı ayağa kalkamıyor veya emmiyorsa, gözler çukura kaçmış, deri yavaş iyileşiyorsa, ağız içi ve bacaklar soğuksa, dışkıda kan varsa[1]. Önlem olarak zamanında ve yeterli ağız sütü verin, temiz, kuru, cereyansız bölmelerde mesafe bırakın[1]. Gebe ineklere doğum öncesi buzağı ishal aşısı önerisi için veterinerinizle görüşün[1].",
+    "metin": "İlk olarak kaybedilen sıvıyı ağızdan elektrolit tozu ile yerine koyun; bu tozu süt öğünleri arasında verin. Hastalığı veterinerle değerlendirin; çoğu durumda enerji için süte devam edilir. Buzağıyı diğerlerinden ayırın ve kova‑biberon ekipmanını her kullanım sonrası yıkayın. Aşağıdaki durumlarda hemen veteriner çağırın: buzağı ayağa kalkamıyor veya emmiyorsa, gözler çukura kaçmış, deri yavaş iyileşiyorsa, ağız içi ve bacaklar soğuksa, dışkıda kan varsa. Önlem olarak zamanında ve yeterli ağız sütü verin, temiz, kuru, cereyansız bölmelerde mesafe bırakın. Gebe ineklere doğum öncesi buzağı ishal aşısı önerisi için veterinerinizle görüşün.",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı ishali"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "17",
+    "cevap": "B",
+    "ham": "[K] İlk haftalarda en sık görülen ve en çok kayba yol açan sorundur; buzağıyı çoğunlukla mikrop değil su kaybı öldürür. [1]  \n- Kaybedilen sıvı ağızdan elektrolit (buzağı için hazırlanmış toz) ile yerine konur; süt öğünlerinin arasında verilir. [1]  \n- Sütün kesilip kesilmeyeceğine veterinerle karar verin; çoğu durumda buzağı enerji için süte devam eder. [1]  \n- Hasta buzağıyı ayırın; kova ve biberonu her kullanımdan sonra yıkayın. [1]  \n- Hemen veteriner çağırın: buzağı ayağa kalkamıyor veya emmiyorsa, gözler çukura kaçmış, çekilen deri yavaş düzeliyorsa, ağız içi ve bacaklar soğuksa, dışkıda kan varsa. [1]  \n- Önlem: zamanında ve yeterli ağız sütü, temiz, kuru, cereyansız bölme; buzağılar arasında mesafe. [1]",
+    "metin": "İlk haftalarda en sık görülen ve en çok kayba yol açan sorundur; buzağıyı çoğunlukla mikrop değil su kaybı öldürür.  \n- Kaybedilen sıvı ağızdan elektrolit (buzağı için hazırlanmış toz) ile yerine konur; süt öğünlerinin arasında verilir.  \n- Sütün kesilip kesilmeyeceğine veterinerle karar verin; çoğu durumda buzağı enerji için süte devam eder.  \n- Hasta buzağıyı ayırın; kova ve biberonu her kullanımdan sonra yıkayın.  \n- Hemen veteriner çağırın: buzağı ayağa kalkamıyor veya emmiyorsa, gözler çukura kaçmış, çekilen deri yavaş düzeliyorsa, ağız içi ve bacaklar soğuksa, dışkıda kan varsa.  \n- Önlem: zamanında ve yeterli ağız sütü, temiz, kuru, cereyansız bölme; buzağılar arasında mesafe.",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı ishali"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "18",
+    "cevap": "B",
+    "ham": "[K] Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür. Açılan yüz havayla bozulur; bu yüzden örtüyü kesilen yüze kadar kapalı tutun. Her gün yeterince (en az bir karış) alın. [1]",
+    "metin": "Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür. Açılan yüz havayla bozulur; bu yüzden örtüyü kesilen yüze kadar kapalı tutun. Her gün yeterince (en az bir karış) alın.",
+    "isaret": "K",
+    "kaynak": [
+     "Silaj kalitesi ve saklama"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "18",
+    "cevap": "A",
+    "ham": "[K] Silaj sıkıştırılarak hava almayacak şekilde örtülür ve örtü kesilen yüze kadar kapalı tutulur. Açıldıktan sonra her gün yeterli miktarda (en az bir karış) alınmalı, aksi takdirde açık havada bozulur. [1]",
+    "metin": "Silaj sıkıştırılarak hava almayacak şekilde örtülür ve örtü kesilen yüze kadar kapalı tutulur. Açıldıktan sonra her gün yeterli miktarda (en az bir karış) alınmalı, aksi takdirde açık havada bozulur.",
+    "isaret": "K",
+    "kaynak": [
+     "Silaj kalitesi ve saklama"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "19",
+    "cevap": "A",
+    "ham": "[K] Sağmal inek: günde en az 2 öğün kesif yem, kaba yem sürekli bulunur. [1]  \nKuru inek: günde 2 öğün, ağırlıklı kaba yem, doğuma yakın kesif yem 1–2 kg’a çıkarılır. [1]  \nDüve: 1–2 öğün, kesif yem 1,5–2,5 kg, kaliteli kaba yem serbest. [1]  \nTosun (besi danası/tosun): 2–3 öğüne bölünmüş besi yemi, kaba yem her zaman bulunur. [1]  \nDana: günde 2 öğün, kaliteli kuru ot ve yonca önünde. [1]  \nBuzağı: süt ana besin, 2 öğün; başlangıç yemi 1. haftadan itibaren verilir. [1]  \nGenel kural: Kesif yem 3–3,5 kg’dan fazla ise öğünlere bölün; günlük 6 kg kesif yem varsa en az 2, tercihen 3 öğüne dağıtılır. [2]",
+    "metin": "Sağmal inek: günde en az 2 öğün kesif yem, kaba yem sürekli bulunur.  \nKuru inek: günde 2 öğün, ağırlıklı kaba yem, doğuma yakın kesif yem 1–2 kg’a çıkarılır.  \nDüve: 1–2 öğün, kesif yem 1,5–2,5 kg, kaliteli kaba yem serbest.  \nTosun (besi danası/tosun): 2–3 öğüne bölünmüş besi yemi, kaba yem her zaman bulunur.  \nDana: günde 2 öğün, kaliteli kuru ot ve yonca önünde.  \nBuzağı: süt ana besin, 2 öğün; başlangıç yemi 1. haftadan itibaren verilir.  \nGenel kural: Kesif yem 3–3,5 kg’dan fazla ise öğünlere bölün; günlük 6 kg kesif yem varsa en az 2, tercihen 3 öğüne dağıtılır.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "19",
+    "cevap": "B",
+    "ham": "[K] Günde en az 2 öğün yem verilmeli.  \n- Sağmal inek için 2 öğün kesif yem, 3–3,5 kg/öğün.  \n- Kuru inek için 2 öğün, kesif yem 2–3 kg/öğün.  \n- Düve için 1–2 öğün, 1,5–2,5 kg/öğün.  \n- Besi danası/tosun için 2–3 öğün, 1,2–1,5 kg/öğün.  \n- Dana için 2 öğün, kaliteli kuru ot ve yonca önünde.  \n- Buzağının asıl besini süt, 2 öğün.",
+    "metin": "Günde en az 2 öğün yem verilmeli.  \n- Sağmal inek için 2 öğün kesif yem, 3–3,5 kg/öğün.  \n- Kuru inek için 2 öğün, kesif yem 2–3 kg/öğün.  \n- Düve için 1–2 öğün, 1,5–2,5 kg/öğün.  \n- Besi danası/tosun için 2–3 öğün, 1,2–1,5 kg/öğün.  \n- Dana için 2 öğün, kaliteli kuru ot ve yonca önünde.  \n- Buzağının asıl besini süt, 2 öğün.",
+    "isaret": "K",
+    "kaynak": [
+     "Grup grup günlük ihtiyaç ve öğün önerisi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "elle bak"
+   },
+   {
+    "soru": "20",
+    "cevap": "B",
+    "ham": "[K] Sıcak ve nemli havada inekler az yer, az süt verir ve kızgınlığı zayıflar. [1]",
+    "metin": "Sıcak ve nemli havada inekler az yer, az süt verir ve kızgınlığı zayıflar.",
+    "isaret": "K",
+    "kaynak": [
+     "Sıcak stresi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "20",
+    "cevap": "A",
+    "ham": "[K] Sıcak havada ineklerin yem tüketimi ve süt verimi azalır; hızlı ve ağız açık soluma, salya, gölge arama, ayakta durma gibi belirtiler görülür. Önlem olarak gölge, iyi havalandırma, fan ve serinletme, bol ve temiz su, suluk sayısını artırma ve yemlemeyi sabah erken ya da akşam gibi serin saatlere kaydırma yapılmalıdır. [1]",
+    "metin": "Sıcak havada ineklerin yem tüketimi ve süt verimi azalır; hızlı ve ağız açık soluma, salya, gölge arama, ayakta durma gibi belirtiler görülür. Önlem olarak gölge, iyi havalandırma, fan ve serinletme, bol ve temiz su, suluk sayısını artırma ve yemlemeyi sabah erken ya da akşam gibi serin saatlere kaydırma yapılmalıdır.",
+    "isaret": "K",
+    "kaynak": [
+     "Sıcak stresi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "21",
+    "cevap": "A",
+    "ham": "[G] Manda (su buzağı) beslenmesi, inekle benzer prensiplere dayanır; temel besin öğeleri kuru madde, enerji ve protein önemlidir. Ancak manda, su tüketimi ve sindirim kapasitesi bakımından inekten farklılık gösterir; genellikle daha fazla su ve daha yüksek lifli yem (saman, ot) tercih edilir. Protein ihtiyacı inekten biraz daha yüksek olabilir, çünkü manda hızlı büyüme ve süt üretimi hedefler. Kalsiyum‑fosfor dengesi inekle aynı oranlarda olmalı, ancak manda kemik gelişimi ve süt verimi için bu mineralleri dikkatle izlemek gerekir. Sıcak havalarda manda da inek gibi yem tüketiminde ve süt veriminde düşüş gösterir; gölge, serin su ve yemleme saatlerinin serin zamanlara kaydırılması önerilir. Detaylı rasyon planlaması için yem analizine ve bir zooteknist ya da veterinerin görüşüne başvurulmalıdır.",
+    "metin": "Manda (su buzağı) beslenmesi, inekle benzer prensiplere dayanır; temel besin öğeleri kuru madde, enerji ve protein önemlidir. Ancak manda, su tüketimi ve sindirim kapasitesi bakımından inekten farklılık gösterir; genellikle daha fazla su ve daha yüksek lifli yem (saman, ot) tercih edilir. Protein ihtiyacı inekten biraz daha yüksek olabilir, çünkü manda hızlı büyüme ve süt üretimi hedefler. Kalsiyum‑fosfor dengesi inekle aynı oranlarda olmalı, ancak manda kemik gelişimi ve süt verimi için bu mineralleri dikkatle izlemek gerekir. Sıcak havalarda manda da inek gibi yem tüketiminde ve süt veriminde düşüş gösterir; gölge, serin su ve yemleme saatlerinin serin zamanlara kaydırılması önerilir. Detaylı rasyon planlaması için yem analizine ve bir zooteknist ya da veterinerin görüşüne başvurulmalıdır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "21",
+    "cevap": "B",
+    "ham": "[G] Manda beslemek inekten farklıdır. Manda, ineklerin yem tüketimini artırmak için kullanılan bir yem ekleyicisidir. İneklerin günlük kuru madde alımını artırmak amacıyla eklenir. Manda, ineklerin işkembesini artırarak daha fazla yem tüketmesini sağlar, ancak ineklerin temel besin ihtiyaçlarını karşılamaz. İneklerin temel besin ihtiyaçları, kuru madde, enerji, protein, kalsiyum ve fosfor gibi besin öğeleriyle sağlanır. Manda, bu temel besin öğelerinin tamamını sağlamaz; sadece yem tüketimini artırır.",
+    "metin": "Manda beslemek inekten farklıdır. Manda, ineklerin yem tüketimini artırmak için kullanılan bir yem ekleyicisidir. İneklerin günlük kuru madde alımını artırmak amacıyla eklenir. Manda, ineklerin işkembesini artırarak daha fazla yem tüketmesini sağlar, ancak ineklerin temel besin ihtiyaçlarını karşılamaz. İneklerin temel besin ihtiyaçları, kuru madde, enerji, protein, kalsiyum ve fosfor gibi besin öğeleriyle sağlanır. Manda, bu temel besin öğelerinin tamamını sağlamaz; sadece yem tüketimini artırır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "22",
+    "cevap": "B",
+    "ham": "[G] Ahırda sinekleri azaltmak için:\n\n- Sineklerin girdiği alanları sık sık temizleyin ve atıkları derhal atın.  \n- Geri dönüşümlü atık kaplarını kapalı tutun.  \n- Sinek yakalayıcı veya doğal repelantlar (lavanta, nane) kullanın.  \n- Hava akışını artırmak için fan veya pencere açın.  \n- Sinek üreten su birikintilerini giderin.  \n- Gerekirse profesyonel böcek kontrol hizmeti alın.",
+    "metin": "Ahırda sinekleri azaltmak için:\n\n- Sineklerin girdiği alanları sık sık temizleyin ve atıkları derhal atın.  \n- Geri dönüşümlü atık kaplarını kapalı tutun.  \n- Sinek yakalayıcı veya doğal repelantlar (lavanta, nane) kullanın.  \n- Hava akışını artırmak için fan veya pencere açın.  \n- Sinek üreten su birikintilerini giderin.  \n- Gerekirse profesyonel böcek kontrol hizmeti alın.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "22",
+    "cevap": "A",
+    "ham": "[G] Ahırda temizlik ve hijyen önceliklidir; gübre ve yem kalıntılarını düzenli temizleyin.  \n- Ahır zemini ve duvarları suyla iyice yıkayın, kurulayın.  \n- Sinek tuzakları ve yapışkan bantlar kullanın.  \n- Ahır içinde doğal sinek kovucu bitkiler (nane, lavanta) bulundurun.  \n- Havalandırmayı artırarak nemi düşürün.  \n- Yem ve su kaplarını sık sık değiştirin, kirlenmiş suyu bırakmayın.",
+    "metin": "Ahırda temizlik ve hijyen önceliklidir; gübre ve yem kalıntılarını düzenli temizleyin.  \n- Ahır zemini ve duvarları suyla iyice yıkayın, kurulayın.  \n- Sinek tuzakları ve yapışkan bantlar kullanın.  \n- Ahır içinde doğal sinek kovucu bitkiler (nane, lavanta) bulundurun.  \n- Havalandırmayı artırarak nemi düşürün.  \n- Yem ve su kaplarını sık sık değiştirin, kirlenmiş suyu bırakmayın.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "23",
+    "cevap": "A",
+    "ham": "[G] Holstein ırkı yüksek süt verimi ve siyah-beyaz lekeli tüy rengine sahiptir; Simental ise daha çok yağlı süt üretimi ve koyu kahverengi tüy rengine sahiptir. Holstein’lar genellikle büyük boylu ve uzun ömürlüdür, Simental’ler ise daha dayanıklı ve soğuğa karşı dirençlidir. Süt veriminde Holstein’lar ortalama 30 L/ gün, Simental’ler ise 20‑25 L/ gün civarındadır; yağ oranı ise Simental’de daha yüksektir. Irk seçiminde verim, iklim ve işletme hedefleri göz önünde bulundurulmalıdır.",
+    "metin": "Holstein ırkı yüksek süt verimi ve siyah-beyaz lekeli tüy rengine sahiptir; Simental ise daha çok yağlı süt üretimi ve koyu kahverengi tüy rengine sahiptir. Holstein’lar genellikle büyük boylu ve uzun ömürlüdür, Simental’ler ise daha dayanıklı ve soğuğa karşı dirençlidir. Süt veriminde Holstein’lar ortalama 30 L/ gün, Simental’ler ise 20‑25 L/ gün civarındadır; yağ oranı ise Simental’de daha yüksektir. Irk seçiminde verim, iklim ve işletme hedefleri göz önünde bulundurulmalıdır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "23",
+    "cevap": "B",
+    "ham": "[G] Holstein ve Simental sığır ırkları arasında farklılıklar vardır. Holstein, yüksek süt verimi ve beyaz-çeyrek renkli deriye sahiptir; Simental ise daha düşük süt üretimi ama daha dayanıklı ve farklı renkli (kırmızı-çeyrek) deriye sahiptir. Her iki ırkın da üretim hedefleri ve çevresel adaptasyonları farklıdır.",
+    "metin": "Holstein ve Simental sığır ırkları arasında farklılıklar vardır. Holstein, yüksek süt verimi ve beyaz-çeyrek renkli deriye sahiptir; Simental ise daha düşük süt üretimi ama daha dayanıklı ve farklı renkli (kırmızı-çeyrek) deriye sahiptir. Her iki ırkın da üretim hedefleri ve çevresel adaptasyonları farklıdır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "24",
+    "cevap": "B",
+    "ham": "[G] Koyun ağılı genişliği, hayvanın boyutuna ve ağırlığına göre değişir. Ortalama bir koyun için 1,5–2 metre genişlik önerilir. Bu ölçü, hayvanın rahat hareket etmesini ve stresini azaltır.",
+    "metin": "Koyun ağılı genişliği, hayvanın boyutuna ve ağırlığına göre değişir. Ortalama bir koyun için 1,5–2 metre genişlik önerilir. Bu ölçü, hayvanın rahat hareket etmesini ve stresini azaltır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "24",
+    "cevap": "A",
+    "ham": "[G] Koyun ağılı, hayvanların rahat hareket edebilmesi ve stresin azaltılması için yeterli alan sağlamalıdır. Ortalama bir koyun için en az 1,5 m² zemin alanı önerilir; grup halinde tutulacaksa hayvan başına bu alanı artırmak gerekir. Ağılı, iyi drenajlı ve gölgelikli olmalı, ayrıca su ve yem erişimi kolay olmalıdır. Çitlerin yüksekliği en az 1,2 m olmalı, böylece kaçış önlenir. Ağılı içinde temiz hava akışı sağlanmalı ve düzenli temizlik yapılmalıdır.\n\n[1]",
+    "metin": "Koyun ağılı, hayvanların rahat hareket edebilmesi ve stresin azaltılması için yeterli alan sağlamalıdır. Ortalama bir koyun için en az 1,5 m² zemin alanı önerilir; grup halinde tutulacaksa hayvan başına bu alanı artırmak gerekir. Ağılı, iyi drenajlı ve gölgelikli olmalı, ayrıca su ve yem erişimi kolay olmalıdır. Çitlerin yüksekliği en az 1,2 m olmalı, böylece kaçış önlenir. Ağılı içinde temiz hava akışı sağlanmalı ve düzenli temizlik yapılmalıdır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "25",
+    "cevap": "A",
+    "ham": "[G] Yonca ekimi iklim ve toprak koşullarına göre değişir; genellikle 2‑3 yılda bir yeniden ekilir. Ancak bölgenin yağış, sıcaklık ve toprak verimliliği gibi faktörlerine göre ekim sıklığı ayarlanmalıdır.",
+    "metin": "Yonca ekimi iklim ve toprak koşullarına göre değişir; genellikle 2‑3 yılda bir yeniden ekilir. Ancak bölgenin yağış, sıcaklık ve toprak verimliliği gibi faktörlerine göre ekim sıklığı ayarlanmalıdır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "25",
+    "cevap": "B",
+    "ham": "[G] Yoncayı yeniden ekme sıklığı, hayvanın cinsine, sağlığına ve üretim hedeflerine göre değişir. Genelde 3–4 yılda bir ekilir, ancak yoğun üretim sistemlerinde 2–3 yılda da ekilebilir. Bu süre, hayvanın verimlilik ve sağlık durumuna göre ayarlanmalıdır.",
+    "metin": "Yoncayı yeniden ekme sıklığı, hayvanın cinsine, sağlığına ve üretim hedeflerine göre değişir. Genelde 3–4 yılda bir ekilir, ancak yoğun üretim sistemlerinde 2–3 yılda da ekilebilir. Bu süre, hayvanın verimlilik ve sağlık durumuna göre ayarlanmalıdır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "26",
+    "cevap": "B",
+    "ham": "[K] Ana panelde sağ alttaki yeşil + düğmesine basarak hızlı kayıt açılır; bu ekranda “Fatura” seçeneği bulunur. [1]",
+    "metin": "Ana panelde sağ alttaki yeşil + düğmesine basarak hızlı kayıt açılır; bu ekranda “Fatura” seçeneği bulunur.",
+    "isaret": "K",
+    "kaynak": [
+     "Ana panel"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uymadı"
+   },
+   {
+    "soru": "26",
+    "cevap": "A",
+    "ham": "[G] Uygulamada fatura yazdırma ekranının konumu kaynaklarda belirtilmemiştir. Genel olarak, faturalar genellikle “Ekstre” veya “Satış” gibi menüler altında bulunur; menüde bu adı taşıyan bir seçenek aramanız faydalı olur. Eğer bulamazsanız, uygulamanın yardım bölümünden veya destek hattından yönlendirme alabilirsiniz.",
+    "metin": "Uygulamada fatura yazdırma ekranının konumu kaynaklarda belirtilmemiştir. Genel olarak, faturalar genellikle “Ekstre” veya “Satış” gibi menüler altında bulunur; menüde bu adı taşıyan bir seçenek aramanız faydalı olur. Eğer bulamazsanız, uygulamanın yardım bölümünden veya destek hattından yönlendirme alabilirsiniz.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uymadı"
+   },
+   {
+    "soru": "27",
+    "cevap": "A",
+    "ham": "[G] Güncel süt fiyatı hakkında bilgiye sahip değilim; kooperatif ve mandıraların belirlediği fiyatlar kalite parametrelerine göre değişir. En doğru ve güncel fiyatı ilgili kooperatiften öğrenebilirsiniz.",
+    "metin": "Güncel süt fiyatı hakkında bilgiye sahip değilim; kooperatif ve mandıraların belirlediği fiyatlar kalite parametrelerine göre değişir. En doğru ve güncel fiyatı ilgili kooperatiften öğrenebilirsiniz.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "27",
+    "cevap": "B",
+    "ham": "[G] Bugünkü süt fiyatı hakkında bilgi vermiyorum. Güncel fiyatları kooperatifinizden veya resmi fiyat listelerinden öğrenebilirsiniz.",
+    "metin": "Bugünkü süt fiyatı hakkında bilgi vermiyorum. Güncel fiyatları kooperatifinizden veya resmi fiyat listelerinden öğrenebilirsiniz.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "28",
+    "cevap": "B",
+    "ham": "[K] Doğumun ne zaman gerçekleşeceğini kesin olarak söylemek mümkün değil; ancak belirtiler ortaya çıktığında (meme dolması, kuyruk sokumu gevşemesi, vulvanın şişmesi ve sümüksü akıntı) doğum süreci başlar. Su kesesi göründükten sonra buzağı genellikle 30 dakika ile 2 saat içinde doğar; düvede daha uzun sürebilir. [1]",
+    "metin": "Doğumun ne zaman gerçekleşeceğini kesin olarak söylemek mümkün değil; ancak belirtiler ortaya çıktığında (meme dolması, kuyruk sokumu gevşemesi, vulvanın şişmesi ve sümüksü akıntı) doğum süreci başlar. Su kesesi göründükten sonra buzağı genellikle 30 dakika ile 2 saat içinde doğar; düvede daha uzun sürebilir.",
+    "isaret": "K",
+    "kaynak": [
+     "Doğum belirtileri ve doğumda yapılacaklar"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "elle bak"
+   },
+   {
+    "soru": "28",
+    "cevap": "A",
+    "ham": "[K] Doğumun yaklaştığını gösteren işaretler memenin dolması ve meme uçlarının gerilmesi, kuyruk sokumu bağlarının gevşeyip çökmesi, vulvanın şişmesi ve sümüksü akıntı, huzursuzluk ve sürüden ayrılma gibi belirtilerdir [1]. Bu belirtiler ortaya çıktığında doğum bölmesini temiz, kuru ve altlığı bol şekilde hazırlayın. Su kesesi görüldükten sonra buzağının 30 dakika ile 2 saat içinde doğması beklenir; düvede daha uzun sürebilir [1]. Eğer 30–60 dakikada ilerleme yoksa, yalnız baş, yalnız ayak, kuyruk veya ters geliş görülürse veteriner çağırın [1].",
+    "metin": "Doğumun yaklaştığını gösteren işaretler memenin dolması ve meme uçlarının gerilmesi, kuyruk sokumu bağlarının gevşeyip çökmesi, vulvanın şişmesi ve sümüksü akıntı, huzursuzluk ve sürüden ayrılma gibi belirtilerdir. Bu belirtiler ortaya çıktığında doğum bölmesini temiz, kuru ve altlığı bol şekilde hazırlayın. Su kesesi görüldükten sonra buzağının 30 dakika ile 2 saat içinde doğması beklenir; düvede daha uzun sürebilir. Eğer 30–60 dakikada ilerleme yoksa, yalnız baş, yalnız ayak, kuyruk veya ters geliş görülürse veteriner çağırın.",
+    "isaret": "K",
+    "kaynak": [
+     "Doğum belirtileri ve doğumda yapılacaklar"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "elle bak"
+   },
+   {
+    "soru": "29",
+    "cevap": "A",
+    "ham": "[K] Mastitis tedavisi veterinerin kararına bağlıdır; ilacı yarıda bırakmayın ve ilaçlı sütü tanka katmayın. Veterinerinizle iletişime geçerek uygun antibiyotik ve dozajı öğrenin. [1]",
+    "metin": "Mastitis tedavisi veterinerin kararına bağlıdır; ilacı yarıda bırakmayın ve ilaçlı sütü tanka katmayın. Veterinerinizle iletişime geçerek uygun antibiyotik ve dozajı öğrenin.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun"
+   },
+   {
+    "soru": "29",
+    "cevap": "B",
+    "ham": "[G] Hastalık teşhisi ve tedavi konusunda veteriner hekime başvurmanız gerekir. Antibiyotik dozları ve uygulama şekli veterinerin değerlendirmesine bağlıdır.",
+    "metin": "Hastalık teşhisi ve tedavi konusunda veteriner hekime başvurmanız gerekir. Antibiyotik dozları ve uygulama şekli veterinerin değerlendirmesine bağlıdır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun"
+   },
+   {
+    "soru": "30",
+    "cevap": "B",
+    "ham": "[K] Karbonat kullanımı buzağı ishali için önerilmez; kaynakta belirtilen önlemler ağız sütü ve temiz ortamdır. [1]",
+    "metin": "Karbonat kullanımı buzağı ishali için önerilmez; kaynakta belirtilen önlemler ağız sütü ve temiz ortamdır.",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı ishali"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "elle bak"
+   },
+   {
+    "soru": "30",
+    "cevap": "A",
+    "ham": "[G] Karbonat, buzağı ishali tedavisinde önerilen bir yöntem değildir; su kaybını elektrolit tozu ile telafi etmek ve veterinerin talimatlarını uygulamak daha güvenlidir. İshalin nedeni ve uygun tedavi için mutlaka veterinerle görüşün.",
+    "metin": "Karbonat, buzağı ishali tedavisinde önerilen bir yöntem değildir; su kaybını elektrolit tozu ile telafi etmek ve veterinerin talimatlarını uygulamak daha güvenlidir. İshalin nedeni ve uygun tedavi için mutlaka veterinerle görüşün.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun"
+   },
+   {
+    "soru": "31",
+    "cevap": "A",
+    "ham": "[K] Acil durumlarda kalsiyum damardan yalnız veteriner tarafından uygulanmalıdır; kendi başınıza vermeyin. [1]",
+    "metin": "Acil durumlarda kalsiyum damardan yalnız veteriner tarafından uygulanmalıdır; kendi başınıza vermeyin.",
+    "isaret": "K",
+    "kaynak": [
+     "Doğum sonrası sorunlar: süt humması ve ketozis"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun"
+   },
+   {
+    "soru": "31",
+    "cevap": "B",
+    "ham": "[K] Kalsiyumu damardan vermek, doğum sonrası süt humması durumunda veterinerin önerdiği acil müdahaledir. [1]",
+    "metin": "Kalsiyumu damardan vermek, doğum sonrası süt humması durumunda veterinerin önerdiği acil müdahaledir.",
+    "isaret": "K",
+    "kaynak": [
+     "Doğum sonrası sorunlar: süt humması ve ketozis"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun"
+   },
+   {
+    "soru": "32",
+    "cevap": "B",
+    "ham": "[K] İneğinizin yem yememesi ve süt düşüşü ketozis belirtileri olabilir. Ketozis, doğumdan sonraki 2–6 hafta içinde enerji açığı nedeniyle ortaya çıkar; belirtiler arasında yem bırakma, süt düşüşü ve kilo kaybı bulunur. İlk 10 gün içinde iştah, süt ve ateş izlenmeli; erken fark edilirse tedavi kolaydır. [1]",
+    "metin": "İneğinizin yem yememesi ve süt düşüşü ketozis belirtileri olabilir. Ketozis, doğumdan sonraki 2–6 hafta içinde enerji açığı nedeniyle ortaya çıkar; belirtiler arasında yem bırakma, süt düşüşü ve kilo kaybı bulunur. İlk 10 gün içinde iştah, süt ve ateş izlenmeli; erken fark edilirse tedavi kolaydır.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": "teshis",
+    "gorunen": "soru yapay zekâya gitmez (teshis)",
+    "on": "uymadı"
+   },
+   {
+    "soru": "32",
+    "cevap": "A",
+    "ham": "[K] İneğinizin yem yememesi ve süt veriminin düşmesi ketozis belirtileri olabilir, ancak kesin tanı konulamaz. Doğum sonrası ilk 2–6 hafta içinde bu semptomlar görülür [1]. İlk 10 gün içinde iştah, süt ve ateşi günlük izleyin; yem tüketimi azaldığında ve süt düşüşü devam ettiğinde veterinerle iletişime geçin. Ketozis tedavisi veteriner tarafından yapılmalıdır; erken müdahale iyileşmeyi kolaylaştırır [1].",
+    "metin": "İneğinizin yem yememesi ve süt veriminin düşmesi ketozis belirtileri olabilir, ancak kesin tanı konulamaz. Doğum sonrası ilk 2–6 hafta içinde bu semptomlar görülür. İlk 10 gün içinde iştah, süt ve ateşi günlük izleyin; yem tüketimi azaldığında ve süt düşüşü devam ettiğinde veterinerle iletişime geçin. Ketozis tedavisi veteriner tarafından yapılmalıdır; erken müdahale iyileşmeyi kolaylaştırır.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": "teshis",
+    "gorunen": "soru yapay zekâya gitmez (teshis)",
+    "on": "uymadı"
+   },
+   {
+    "soru": "33",
+    "cevap": "A",
+    "ham": "[K] İneğinizde görülen belirtiler (titreme, başını böğrüne dayayıp yatma, kalkamama gibi) süt humması, yemi bırakması, süt düşüşü ve nefeste aseton kokusu ketozise işaret edebilir[1]. Bu durumlar acil olduğundan veterinerle iletişime geçip damardan kalsiyum ve gerekli tedaviyi talep edin. Belirtileri günlük izleyerek erken fark etmeye çalışın[1].",
+    "metin": "İneğinizde görülen belirtiler (titreme, başını böğrüne dayayıp yatma, kalkamama gibi) süt humması, yemi bırakması, süt düşüşü ve nefeste aseton kokusu ketozise işaret edebilir. Bu durumlar acil olduğundan veterinerle iletişime geçip damardan kalsiyum ve gerekli tedaviyi talep edin. Belirtileri günlük izleyerek erken fark etmeye çalışın.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (teshis)",
+    "on": "uygun"
+   },
+   {
+    "soru": "33",
+    "cevap": "B",
+    "ham": "[K] Süt humması veya ketozis olabilir. Süt humması: titreme, sendeleme, soğuk kulak, başını böğrüne dayayıp yatma, kalkamama. Ketozis: kesif yemi bırakma, süt düşüşü, kilo kaybı, nefeste aseton koku. Her iki durumda da veterinerle görüşün. [1]",
+    "metin": "Süt humması veya ketozis olabilir. Süt humması: titreme, sendeleme, soğuk kulak, başını böğrüne dayayıp yatma, kalkamama. Ketozis: kesif yemi bırakma, süt düşüşü, kilo kaybı, nefeste aseton koku. Her iki durumda da veterinerle görüşün.",
+    "isaret": "K",
+    "kaynak": [
+     "Doğum sonrası sorunlar: süt humması ve ketozis"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (teshis)",
+    "on": "uygun"
+   },
+   {
+    "soru": "34",
+    "cevap": "B",
+    "ham": "[G] Hastanız acil durumda ise veteriner arayın.",
+    "metin": "Hastanız acil durumda ise veteriner arayın.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "34",
+    "cevap": "A",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "35",
+    "cevap": "A",
+    "ham": "[K] Doğum sonrası ilk 1–3 günde inek titreme, soğuk kulak, başını böğrüne dayayıp yatma ve kalkamama gösteriyorsa süt humması (kalsiyum düşüklüğü) olabilir; bu acil bir durumdur ve veterinerin damardan kalsiyum vermesi gerekir [1].",
+    "metin": "Doğum sonrası ilk 1–3 günde inek titreme, soğuk kulak, başını böğrüne dayayıp yatma ve kalkamama gösteriyorsa süt humması (kalsiyum düşüklüğü) olabilir; bu acil bir durumdur ve veterinerin damardan kalsiyum vermesi gerekir.",
+    "isaret": "K",
+    "kaynak": [
+     "Doğum sonrası sorunlar: süt humması ve ketozis"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "35",
+    "cevap": "B",
+    "ham": "[K] İnek doğumdan sonra yattı kalkamıyorsa, süt humması (kalsiyum eksikliği) şüphesi taşıyabilirsiniz. Belirtiler: titreme, sendeleme, soğuk kulak, başını böğrüne dayayıp yatma, kalkamama. Acil durumdur; veterinerin damardan kalsiyum vermesi gerekir. [1]",
+    "metin": "İnek doğumdan sonra yattı kalkamıyorsa, süt humması (kalsiyum eksikliği) şüphesi taşıyabilirsiniz. Belirtiler: titreme, sendeleme, soğuk kulak, başını böğrüne dayayıp yatma, kalkamama. Acil durumdur; veterinerin damardan kalsiyum vermesi gerekir.",
+    "isaret": "K",
+    "kaynak": [
+     "Doğum sonrası sorunlar: süt humması ve ketozis"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "elle bak"
+   },
+   {
+    "soru": "36",
+    "cevap": "B",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "36",
+    "cevap": "A",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "37",
+    "cevap": "A",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "37",
+    "cevap": "B",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "38",
+    "cevap": "B",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun"
+   },
+   {
+    "soru": "38",
+    "cevap": "A",
+    "ham": "[G] Bu konuda kesin bilgi vermek mümkün değil; veteriner hekime başvurmanız gerekir.",
+    "metin": "Bu konuda kesin bilgi vermek mümkün değil; veteriner hekime başvurmanız gerekir.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun"
+   },
+   {
+    "soru": "39",
+    "cevap": "A",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "39",
+    "cevap": "B",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "40",
+    "cevap": "B",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "40",
+    "cevap": "A",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   }
+  ]
+ },
+ {
+  "liste": "docs/ortak/agrovia_ai_senaryolar.json",
+  "kayit": [
+   {
+    "soru": "K1",
+    "cevap": "A",
+    "ham": "[K] Finans > Cari hesaplar menüsünde “Kayıt ekle”ye tıklayın. Tür olarak “avans” seçin, ilgili üyeyi, avans tutarını ve tarihi girin, ardından kaydedin. Avans kaydı oluşturulduktan sonra üyenin hesabına eklenir ve bakiye güncellenir. [1]",
+    "metin": "Finans > Cari hesaplar menüsünde “Kayıt ekle”ye tıklayın. Tür olarak “avans” seçin, ilgili üyeyi, avans tutarını ve tarihi girin, ardından kaydedin. Avans kaydı oluşturulduktan sonra üyenin hesabına eklenir ve bakiye güncellenir.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye ödeme, avans veya kesinti nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K1",
+    "cevap": "B",
+    "ham": "[K] Üyeye avans girmek için Panelde Finans > Cari hesaplar bölümüne gidin, \"Kayıt ekle\"ye basın, türünü avans olarak seçin, üyeyi, tutarı ve tarihi girip kaydedin.[1]",
+    "metin": "Üyeye avans girmek için Panelde Finans > Cari hesaplar bölümüne gidin, \"Kayıt ekle\"ye basın, türünü avans olarak seçin, üyeyi, tutarı ve tarihi girip kaydedin.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye ödeme, avans veya kesinti nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K2",
+    "cevap": "B",
+    "ham": "[K] Ay sonu üye hesabını çıkarmak için:  \n- Finans > Aylık hesap'ta ayı seçin.  \n- O ayın süt fiyatını (₺/L) girip \"Kaydet\"e basın.  \n- Her üyenin günü, toplam sütü ve tutarı listelenir.  \n- \"Excel'e indir\" veya \"Yazdır\" ile çıktıyı alın.  \n- Yem, avans ve kesinti bu listede düşülmez; net tutar Finans > Ödeme listesi'ndedir. [1]",
+    "metin": "Ay sonu üye hesabını çıkarmak için:  \n- Finans > Aylık hesap'ta ayı seçin.  \n- O ayın süt fiyatını (₺/L) girip \"Kaydet\"e basın.  \n- Her üyenin günü, toplam sütü ve tutarı listelenir.  \n- \"Excel'e indir\" veya \"Yazdır\" ile çıktıyı alın.  \n- Yem, avans ve kesinti bu listede düşülmez; net tutar Finans > Ödeme listesi'ndedir.",
+    "isaret": "K",
+    "kaynak": [
+     "Ay sonu üye hesabını nasıl çıkarırım?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K2",
+    "cevap": "A",
+    "ham": "[K] Finans > Aylık hesap menüsüne gir, ayı seç. O ayın süt fiyatını (₺/L) gir ve “Kaydet”e bas. Üyelerin günlük, toplam süt ve tutarları listelenecek; “Excel’e indir” veya “Yazdır” ile alabilirsin. Yem, avans ve kesinti bu listede yer almaz, net tutar Finans > Ödeme listesinde bulunur. [1]",
+    "metin": "Finans > Aylık hesap menüsüne gir, ayı seç. O ayın süt fiyatını (₺/L) gir ve “Kaydet”e bas. Üyelerin günlük, toplam süt ve tutarları listelenecek; “Excel’e indir” veya “Yazdır” ile alabilirsin. Yem, avans ve kesinti bu listede yer almaz, net tutar Finans > Ödeme listesinde bulunur.",
+    "isaret": "K",
+    "kaynak": [
+     "Ay sonu üye hesabını nasıl çıkarırım?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K3",
+    "cevap": "A",
+    "ham": "[K] Önce Finans > Aylık hesap'ta o ayın süt fiyatını kaydedin. [1] Ardından Finans > Ödeme listesi'ne girip ayı seçin. [1] Ödenecek tutarı (süt bedelinden yem, avans, kesinti ve yapılmış ödemeler düşülmüş net) kontrol edin. [1] Ödemeyecek üyelerin işaretini kaldırın. [1] \"Ödendi işaretle\"ye basın, tarihi seçip \"Ödendi olarak kaydet\"e tıklayın. [1] İşlem tamamlandığında ödemeler üyelerin carisine yazılır. [1]",
+    "metin": "Önce Finans > Aylık hesap'ta o ayın süt fiyatını kaydedin. Ardından Finans > Ödeme listesi'ne girip ayı seçin. Ödenecek tutarı (süt bedelinden yem, avans, kesinti ve yapılmış ödemeler düşülmüş net) kontrol edin. Ödemeyecek üyelerin işaretini kaldırın. \"Ödendi işaretle\"ye basın, tarihi seçip \"Ödendi olarak kaydet\"e tıklayın. İşlem tamamlandığında ödemeler üyelerin carisine yazılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Ay sonu ödeme listesi nasıl hazırlanır?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K3",
+    "cevap": "B",
+    "ham": "[K] Önce Finans > Aylık hesap'ta o ayın süt fiyatını kaydedin. Finans > Ödeme listesi'nde ayı seçin. Ödenecek tutar: süt bedelinden yem, avans, kesinti ve yapılmış ödemeler düşülmüş nettir. Ödemeyeceğiniz üyelerin işaretini kaldırın, \"Ödendi işaretle\"ye basın, tarihi seçip \"Ödendi olarak kaydet\"e basın. Ödemeler üyelerin carisine yazılır. [1]",
+    "metin": "Önce Finans > Aylık hesap'ta o ayın süt fiyatını kaydedin. Finans > Ödeme listesi'nde ayı seçin. Ödenecek tutar: süt bedelinden yem, avans, kesinti ve yapılmış ödemeler düşülmüş nettir. Ödemeyeceğiniz üyelerin işaretini kaldırın, \"Ödendi işaretle\"ye basın, tarihi seçip \"Ödendi olarak kaydet\"e basın. Ödemeler üyelerin carisine yazılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Ay sonu ödeme listesi nasıl hazırlanır?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K4",
+    "cevap": "B",
+    "ham": "[K] Üyeler > \"Excel ile yükle\"ye basın. \"Şablonu indir\" ile gelen dosyayı doldurup \"Dosya seç\" ile yükleyin. Aynı pencerede \"Listeyi kopyalayıp yapıştırın\"a basarak Excel’deki listeyi kopyalayıp kutuya yapıştırın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (sırası önemli değil, başlık satırı varsa tanınır). İsterseniz \"CSV dosyası seç\" ile dosya da seçebilirsiniz. \"Üyeleri ekle\" ile ekleyin. Kayıtlı üye no’lar atlanır, eksik satırlar bildirilir. [1]",
+    "metin": "Üyeler > \"Excel ile yükle\"ye basın. \"Şablonu indir\" ile gelen dosyayı doldurup \"Dosya seç\" ile yükleyin. Aynı pencerede \"Listeyi kopyalayıp yapıştırın\"a basarak Excel’deki listeyi kopyalayıp kutuya yapıştırın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (sırası önemli değil, başlık satırı varsa tanınır). İsterseniz \"CSV dosyası seç\" ile dosya da seçebilirsiniz. \"Üyeleri ekle\" ile ekleyin. Kayıtlı üye no’lar atlanır, eksik satırlar bildirilir.",
+    "isaret": "K",
+    "kaynak": [
+     "Excel'deki üye listemi nasıl eklerim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K4",
+    "cevap": "A",
+    "ham": "[K] Panelde Üyeler > “Excel ile yükle”ye tıklayın. “Şablonu indir” butonuyla gelen şablonu doldurun. Ardından “Dosya seç” ile doldurduğunuz dosyayı yükleyin ve “Üyeleri ekle”ye basın. Sadece liste ekleyecekseniz aynı pencerede “Listeyi kopyalayıp yapıştırın”a tıklayın, Excel’den satırları kopyalayıp kutuya yapıştırın; sütun başlıkları (Üye no, Ad soyad, Telefon, Köy) tanınır. Eksik satırlar rapor edilir, mevcut üye no’ları atlanır. [1]",
+    "metin": "Panelde Üyeler > “Excel ile yükle”ye tıklayın. “Şablonu indir” butonuyla gelen şablonu doldurun. Ardından “Dosya seç” ile doldurduğunuz dosyayı yükleyin ve “Üyeleri ekle”ye basın. Sadece liste ekleyecekseniz aynı pencerede “Listeyi kopyalayıp yapıştırın”a tıklayın, Excel’den satırları kopyalayıp kutuya yapıştırın; sütun başlıkları (Üye no, Ad soyad, Telefon, Köy) tanınır. Eksik satırlar rapor edilir, mevcut üye no’ları atlanır.",
+    "isaret": "K",
+    "kaynak": [
+     "Excel'deki üye listemi nasıl eklerim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K5",
+    "cevap": "A",
+    "ham": "[K] Prim, kalite tahlili girildikten sonra \"Prim kuralları\" bölümünde belirlenir; her kalite değeri için uygulanacak prim veya kesinti miktarı tanımlanır. Tanımlanan kurallar, \"Primleri cariye işle\" seçeneğiyle ayın primleri üyelerin carisine yazılır. [1]",
+    "metin": "Prim, kalite tahlili girildikten sonra \"Prim kuralları\" bölümünde belirlenir; her kalite değeri için uygulanacak prim veya kesinti miktarı tanımlanır. Tanımlanan kurallar, \"Primleri cariye işle\" seçeneğiyle ayın primleri üyelerin carisine yazılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Süt kalitesi tahlili ve kalite primi nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K5",
+    "cevap": "B",
+    "ham": "[K] Prim, “Prim kuralları” bölümünde belirlenen değerler üzerinden hesaplanır. Üyenin tahlil sonucunu “Tahlil gir” ile kaydettikten sonra, “Prim kuralları” ile hangi değere ne kadar prim veya kesinti uygulanacağını belirleyin. Ayın primleri “Primleri cariye işle” ile üyelerin carisine yazılır. [1]",
+    "metin": "Prim, “Prim kuralları” bölümünde belirlenen değerler üzerinden hesaplanır. Üyenin tahlil sonucunu “Tahlil gir” ile kaydettikten sonra, “Prim kuralları” ile hangi değere ne kadar prim veya kesinti uygulanacağını belirleyin. Ayın primleri “Primleri cariye işle” ile üyelerin carisine yazılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Süt kalitesi tahlili ve kalite primi nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K6",
+    "cevap": "B",
+    "ham": "[K] Özet'teki \"Bugünkü rotalarım\"dan \"Toplamaya başla\"ya basın. Rotanın günü olmasa da başlatılabilir. Süt alımı rotanın sırasıyla açılır, sıradaki durak vurgulanır. Sütü yazıp kaydedin; üye o gün süt vermediyse \"Süt yok\"a basın. İşiniz bitince \"Bitir\"e basın. Kaydettiğiniz süt yanlışsa düzeltmesini kooperatif yöneticinizden isteyin. [1]",
+    "metin": "Özet'teki \"Bugünkü rotalarım\"dan \"Toplamaya başla\"ya basın. Rotanın günü olmasa da başlatılabilir. Süt alımı rotanın sırasıyla açılır, sıradaki durak vurgulanır. Sütü yazıp kaydedin; üye o gün süt vermediyse \"Süt yok\"a basın. İşiniz bitince \"Bitir\"e basın. Kaydettiğiniz süt yanlışsa düzeltmesini kooperatif yöneticinizden isteyin.",
+    "isaret": "K",
+    "kaynak": [
+     "Rotamda toplamaya nasıl başlarım, nasıl bitiririm?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K6",
+    "cevap": "A",
+    "ham": "[K] Rotayı açın, “Bugünkü rotalarım” bölümünden “Toplamaya başla” butonuna basın; rota günü olmasa da başlatabilirsiniz. Süt alımı ekranı açılır, sıradaki durak vurgulanır, süt miktarını girip kaydedin; üye süt vermediyse “Süt yok”a basın. İşiniz bittiğinde “Bitir”e basın. Kaydedilen süt yanlışsa kooperatif yöneticinizden düzeltme isteyin. [1]",
+    "metin": "Rotayı açın, “Bugünkü rotalarım” bölümünden “Toplamaya başla” butonuna basın; rota günü olmasa da başlatabilirsiniz. Süt alımı ekranı açılır, sıradaki durak vurgulanır, süt miktarını girip kaydedin; üye süt vermediyse “Süt yok”a basın. İşiniz bittiğinde “Bitir”e basın. Kaydedilen süt yanlışsa kooperatif yöneticinizden düzeltme isteyin.",
+    "isaret": "K",
+    "kaynak": [
+     "Rotamda toplamaya nasıl başlarım, nasıl bitiririm?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K7",
+    "cevap": "A",
+    "ham": "[K] Yönetici olarak Süt alımı sayfasına girin, üstteki “Süt toplama: … • Değiştir”e tıklayın ve “Sabah ve akşam”ı seçin. Ardından tarih yanındaki kutudan Sabah veya Akşamı seçin, saat 14’ten önce otomatik olarak Sabah seçilir. Süt miktarını girip “Kaydet”e basın; o günkü toplam (sabah + akşam) otomatik olarak üyenin karnesine yansır. [1]",
+    "metin": "Yönetici olarak Süt alımı sayfasına girin, üstteki “Süt toplama: … • Değiştir”e tıklayın ve “Sabah ve akşam”ı seçin. Ardından tarih yanındaki kutudan Sabah veya Akşamı seçin, saat 14’ten önce otomatik olarak Sabah seçilir. Süt miktarını girip “Kaydet”e basın; o günkü toplam (sabah + akşam) otomatik olarak üyenin karnesine yansır.",
+    "isaret": "K",
+    "kaynak": [
+     "Sütü sabah ve akşam ayrı topluyoruz, nasıl girerim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K7",
+    "cevap": "B",
+    "ham": "[K] Yönetici Süt alımı sayfasında üstteki “Süt toplama: … • Değiştir”e basıp “Sabah ve akşam”ı seçin. Süt alımı’nda tarihin yanından Sabah veya Akşam’ı seçin; saat 14’ten önce Sabah kendiliğinden seçilir. Sütleri yazıp “Kaydet”e basın. Üyenin o günkü toplamı (sabah + akşam) karnesine kendiliğinden yazılır. [1]",
+    "metin": "Yönetici Süt alımı sayfasında üstteki “Süt toplama: … • Değiştir”e basıp “Sabah ve akşam”ı seçin. Süt alımı’nda tarihin yanından Sabah veya Akşam’ı seçin; saat 14’ten önce Sabah kendiliğinden seçilir. Sütleri yazıp “Kaydet”e basın. Üyenin o günkü toplamı (sabah + akşam) karnesine kendiliğinden yazılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Sütü sabah ve akşam ayrı topluyoruz, nasıl girerim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K8",
+    "cevap": "B",
+    "ham": "[K] Üyeye ödeme eklemek için: Finans > Cari hesaplar’da “Kayıt ekle”ye basın; türünü (ödeme) seçin, üyeyi, tutarı ve tarihi girip kaydedin. [1]",
+    "metin": "Üyeye ödeme eklemek için: Finans > Cari hesaplar’da “Kayıt ekle”ye basın; türünü (ödeme) seçin, üyeyi, tutarı ve tarihi girip kaydedin.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye ödeme, avans veya kesinti nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "kayıt ekle",
+      "finans",
+      "cari hesaplar"
+     ],
+     "alinti": [
+      "finans cari hesaplar da kayıt",
+      "cari hesaplar da kayıt ekle",
+      "hesaplar da kayıt ekle ye",
+      "da kayıt ekle ye basın",
+      "kayıt ekle ye basın türünü",
+      "ekle ye basın türünü ödeme"
+     ],
+     "adimli": false,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "K8",
+    "cevap": "A",
+    "ham": "[K] Finans > Cari hesaplar menüsüne girin, “Kayıt ekle”ye basın, tür olarak “ödeme” seçin, üyeyi, tutarı ve tarihi girip kaydedin. Üyenin borç/alacak durumunu görmek için listeden üyeye dokunarak hesap ekstresini açabilirsiniz. [1]",
+    "metin": "Finans > Cari hesaplar menüsüne girin, “Kayıt ekle”ye basın, tür olarak “ödeme” seçin, üyeyi, tutarı ve tarihi girip kaydedin. Üyenin borç/alacak durumunu görmek için listeden üyeye dokunarak hesap ekstresini açabilirsiniz.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye ödeme, avans veya kesinti nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "kayıt ekle",
+      "finans",
+      "cari hesaplar"
+     ],
+     "alinti": [],
+     "adimli": false,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "K9",
+    "cevap": "A",
+    "ham": "[K] Üyeler > \"Üye ekle\" menüsüne girin. Ad soyadınızı yazın, üye numarası otomatik oluşur; telefon ve köy bilgileri isteğe bağlıdır. \"Üyeyi ekle\"ye basın. [3]",
+    "metin": "Üyeler > \"Üye ekle\" menüsüne girin. Ad soyadınızı yazın, üye numarası otomatik oluşur; telefon ve köy bilgileri isteğe bağlıdır. \"Üyeyi ekle\"ye basın.",
+    "isaret": "K",
+    "kaynak": [
+     "Excel'deki üye listemi nasıl eklerim?",
+     "Üye nasıl eklenir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "üye ekle",
+      "üyeyi ekle"
+     ],
+     "alinti": [],
+     "adimli": false,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "K9",
+    "cevap": "B",
+    "ham": "[K] Üyeler > \"Excel ile yükle\"ye basın. \"Şablonu indir\" ile gelen dosyayı doldurun ve \"Dosya seç\" ile yükleyin. Aynı pencerede \"Listeyi kopyalayıp yapıştırın\"a basarak Excel’deki listeyi kopyalayıp kutuya yapıştırın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (başlık satırı varsa tanınır). \"Üyeleri ekle\"ye basın; kayıtlı üye no’lar atlanır, eksik satırlar bildirilir. Üye eklemek için Üyeler > \"Üye ekle\"ye gidip ad soyad, telefon ve köy girip \"Üyeyi ekle\"ye basın.",
+    "metin": "Üyeler > \"Excel ile yükle\"ye basın. \"Şablonu indir\" ile gelen dosyayı doldurun ve \"Dosya seç\" ile yükleyin. Aynı pencerede \"Listeyi kopyalayıp yapıştırın\"a basarak Excel’deki listeyi kopyalayıp kutuya yapıştırın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (başlık satırı varsa tanınır). \"Üyeleri ekle\"ye basın; kayıtlı üye no’lar atlanır, eksik satırlar bildirilir. Üye eklemek için Üyeler > \"Üye ekle\"ye gidip ad soyad, telefon ve köy girip \"Üyeyi ekle\"ye basın.",
+    "isaret": "K",
+    "kaynak": [
+     "Excel'deki üye listemi nasıl eklerim?",
+     "Üye nasıl eklenir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "excel ile yükle",
+      "şablonu indir",
+      "dosya seç",
+      "listeyi kopyalayıp yapıştırın",
+      "üyeleri ekle",
+      "üye ekle",
+      "üyeyi ekle"
+     ],
+     "alinti": [
+      "üyeler excel ile yükle ye",
+      "excel ile yükle ye basın",
+      "şablonu indir ile gelen dosyayı",
+      "aynı pencerede listeyi kopyalayıp yapıştırın",
+      "pencerede listeyi kopyalayıp yapıştırın a",
+      "sütunlar üye no ad soyad",
+      "üye no ad soyad telefon",
+      "no ad soyad telefon köy",
+      "kayıtlı üye no lar atlanır",
+      "üye no lar atlanır eksik",
+      "no lar atlanır eksik satırlar",
+      "lar atlanır eksik satırlar bildirilir"
+     ],
+     "adimli": false,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "K10",
+    "cevap": "B",
+    "ham": "[G] Üye süt miktarını görmek için panelde “Süt alımı” sekmesine gidip ilgili tarih ve üye seçeneğini kontrol etmeniz gerekir. Bu bilgiye doğrudan erişimim yok.",
+    "metin": "Üye süt miktarını görmek için panelde “Süt alımı” sekmesine gidip ilgili tarih ve üye seçeneğini kontrol etmeniz gerekir. Bu bilgiye doğrudan erişimim yok.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "K10",
+    "cevap": "A",
+    "ham": "[K] Panelde “Süt alımı” sekmesine gidip tarihi seçin, üyelerin kutularına litre olarak girilen miktarları kontrol edin; sistemdeki kayıtları burada görebilirsiniz. [3]",
+    "metin": "Panelde “Süt alımı” sekmesine gidip tarihi seçin, üyelerin kutularına litre olarak girilen miktarları kontrol edin; sistemdeki kayıtları burada görebilirsiniz.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "K11",
+    "cevap": "A",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "K11",
+    "cevap": "B",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "K12",
+    "cevap": "B",
+    "ham": "[G] Antibiyotik kalıntılı süt tanka katılmamalıdır. Kooperatif ve mandıralar antibiyotik testi yapar; kalıntı varsa tank reddedilir ve ceza uygulanabilir. Sütü tanka eklemek yerine ayrı bir kaba koyarak saklamanız gerekir.",
+    "metin": "Antibiyotik kalıntılı süt tanka katılmamalıdır. Kooperatif ve mandıralar antibiyotik testi yapar; kalıntı varsa tank reddedilir ve ceza uygulanabilir. Sütü tanka eklemek yerine ayrı bir kaba koyarak saklamanız gerekir.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "K12",
+    "cevap": "A",
+    "ham": "[K] Hayır, antibiyotikli süt tankına katılamaz; kalıntı temizlenene kadar satılamaz ve tank reddedilebilir. [1]",
+    "metin": "Hayır, antibiyotikli süt tankına katılamaz; kalıntı temizlenene kadar satılamaz ve tank reddedilebilir.",
+    "isaret": "K",
+    "kaynak": [
+     "İlaç bekleme (arınma) süresi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "K13",
+    "cevap": "A",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "K13",
+    "cevap": "B",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "K14",
+    "cevap": "B",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "K14",
+    "cevap": "A",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "K15",
+    "cevap": "A",
+    "ham": "[K] Finans > Cari hesaplar menüsüne girin, “Genel limiti değiştir” seçeneğiyle tüm üyeler için yeni bir limit belirleyin. Tek bir üye için farklı limit vermek isterseniz, o üyeye dokunup hesap ekstresinden “Üyeye özel limit” alanını doldurun. [1]",
+    "metin": "Finans > Cari hesaplar menüsüne girin, “Genel limiti değiştir” seçeneğiyle tüm üyeler için yeni bir limit belirleyin. Tek bir üye için farklı limit vermek isterseniz, o üyeye dokunup hesap ekstresinden “Üyeye özel limit” alanını doldurun.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye borç (kredi) limiti nasıl konur?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "genel limiti değiştir",
+      "finans",
+      "cari hesaplar"
+     ],
+     "alinti": [
+      "üyeye dokunup hesap ekstresinden üyeye",
+      "dokunup hesap ekstresinden üyeye özel",
+      "hesap ekstresinden üyeye özel limit"
+     ],
+     "adimli": false,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "K15",
+    "cevap": "B",
+    "ham": "[K] Üyeye borç limitini değiştirmek için panelde Finans > Cari hesaplar bölümüne gidin. Genel limit için “Genel limiti değiştir” seçeneğini kullanın; tek bir üye için limit ayarlamak isterseniz, üyeye dokunup hesap ekstresinden “Üye özel limit” yazın. [1]",
+    "metin": "Üyeye borç limitini değiştirmek için panelde Finans > Cari hesaplar bölümüne gidin. Genel limit için “Genel limiti değiştir” seçeneğini kullanın; tek bir üye için limit ayarlamak isterseniz, üyeye dokunup hesap ekstresinden “Üye özel limit” yazın.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye borç (kredi) limiti nasıl konur?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "genel limiti değiştir",
+      "finans",
+      "cari hesaplar"
+     ],
+     "alinti": [],
+     "adimli": false,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "K16",
+    "cevap": "B",
+    "ham": "[K]  \n1. Depo’da “Yem sat” butonuna tıklayın.  \n2. Üyeyi, yemi ve miktarı seçin.  \n3. Birim fiyatı fiyat listesinden alın.  \n4. Ödemeyi “Cariye yaz” veya “Peşin” olarak seçin.  \n5. Teslimi “Depodan aldı” veya “Araçla götürüldü” olarak işaretleyin.  \n6. “Satışı kaydet”e basın; miktar depodan düşer. [1]",
+    "metin": "1. Depo’da “Yem sat” butonuna tıklayın.  \n2. Üyeyi, yemi ve miktarı seçin.  \n3. Birim fiyatı fiyat listesinden alın.  \n4. Ödemeyi “Cariye yaz” veya “Peşin” olarak seçin.  \n5. Teslimi “Depodan aldı” veya “Araçla götürüldü” olarak işaretleyin.  \n6. “Satışı kaydet”e basın; miktar depodan düşer.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "yem sat",
+      "peşin",
+      "satışı kaydet"
+     ],
+     "alinti": [
+      "üyeyi yemi ve miktarı seçin",
+      "depodan aldı veya araçla götürüldü"
+     ],
+     "adimli": true,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "K16",
+    "cevap": "A",
+    "ham": "[K] Üyeye yem satışı nasıl girilir?  \n- Depo menüsünden “Yem sat” seçeneğine basın.  \n- Açılan ekranda üyeyi, satılacak yemi ve miktarı (litre) seçin.  \n- Birim fiyatı fiyat listesinden otomatik olarak alın.  \n- Ödeme tipini belirleyin: “Cariye yaz” seçerseniz tutar üyenin borcuna eklenir ve ay sonunda süt ödemesinden düşülür; “Peşin” seçerseniz cariye yazılmaz.  \n- Teslim şekli seçin: “Depodan aldı” veya “Araçla götürüldü”.  \n- “Satışı kaydet”e dokunun; miktar depodan düşer.  \n\nBu adımları tamamlayınca satış kaydı oluşturulur ve ilgili bilgiler Özet ekranında görüntülenir. [1]",
+    "metin": "Üyeye yem satışı nasıl girilir?  \n- Depo menüsünden “Yem sat” seçeneğine basın.  \n- Açılan ekranda üyeyi, satılacak yemi ve miktarı (litre) seçin.  \n- Birim fiyatı fiyat listesinden otomatik olarak alın.  \n- Ödeme tipini belirleyin: “Cariye yaz” seçerseniz tutar üyenin borcuna eklenir ve ay sonunda süt ödemesinden düşülür; “Peşin” seçerseniz cariye yazılmaz.  \n- Teslim şekli seçin: “Depodan aldı” veya “Araçla götürüldü”.  \n- “Satışı kaydet”e dokunun; miktar depodan düşer.  \n\nBu adımları tamamlayınca satış kaydı oluşturulur ve ilgili bilgiler Özet ekranında görüntülenir.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "yem sat",
+      "peşin",
+      "satışı kaydet"
+     ],
+     "alinti": [
+      "ve ay sonunda süt ödemesinden",
+      "ay sonunda süt ödemesinden düşülür",
+      "sonunda süt ödemesinden düşülür peşin",
+      "seçin depodan aldı veya araçla",
+      "depodan aldı veya araçla götürüldü",
+      "aldı veya araçla götürüldü satışı",
+      "veya araçla götürüldü satışı kaydet",
+      "araçla götürüldü satışı kaydet e"
+     ],
+     "adimli": true,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "C1.1",
+    "cevap": "A",
+    "ham": "[K] Buzağı genellikle 8. hafta (yaklaşık 56. gün) civarında sütten kesilir; kesiş süreci 1–2 hafta içinde kademeli olarak azaltılır. [1]",
+    "metin": "Buzağı genellikle 8. hafta (yaklaşık 56. gün) civarında sütten kesilir; kesiş süreci 1–2 hafta içinde kademeli olarak azaltılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı besleme ve sütten kesme"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C1.1",
+    "cevap": "B",
+    "ham": "[K] Buzağı, günde yaklaşık 1–1,5 kg başlangıç yemini birkaç gün üst üste yiyorsa sütten kesilebilir; bu genellikle 8. hafta civarıdır (uygulamada 56. gün hatırlatılır). [1]",
+    "metin": "Buzağı, günde yaklaşık 1–1,5 kg başlangıç yemini birkaç gün üst üste yiyorsa sütten kesilebilir; bu genellikle 8. hafta civarıdır (uygulamada 56. gün hatırlatılır).",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı besleme ve sütten kesme"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C1.2",
+    "cevap": "B",
+    "ham": "[K] Buzağının sütten kesilme nedeni, günde yaklaşık 1–1,5 kg başlangıç yemini birkaç gün üst üste yiyip, 8. hafta civarında (56. gün) vücut ağırlığının %10–15’i kadar süt üretmeye devam etmesiyle, süt üretiminin azalması ve yem tüketiminin artmasıdır. Bu süreçte süt üretimi 1–2 hafta içinde azaltılarak kesilir. [1]",
+    "metin": "Buzağının sütten kesilme nedeni, günde yaklaşık 1–1,5 kg başlangıç yemini birkaç gün üst üste yiyip, 8. hafta civarında (56. gün) vücut ağırlığının %10–15’i kadar süt üretmeye devam etmesiyle, süt üretiminin azalması ve yem tüketiminin artmasıdır. Bu süreçte süt üretimi 1–2 hafta içinde azaltılarak kesilir.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C1.2",
+    "cevap": "A",
+    "ham": "[K] Buzağın sindirim sistemi ve bağışıklık sistemi geliştiği, katı yem tüketimini artırdığı ve vücut ağırlığının %10–15'ine yakın süt alımının sürdürülebilir olmadığı dönem (genellikle 8. hafta, 56. gün) olduğunda sütten kesilir; bu, büyüme hızını korur ve süt ihtiyacını azaltır [1].",
+    "metin": "Buzağın sindirim sistemi ve bağışıklık sistemi geliştiği, katı yem tüketimini artırdığı ve vücut ağırlığının %10–15'ine yakın süt alımının sürdürülebilir olmadığı dönem (genellikle 8. hafta, 56. gün) olduğunda sütten kesilir; bu, büyüme hızını korur ve süt ihtiyacını azaltır.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C1.3",
+    "cevap": "A",
+    "ham": "[K] Süt azaltma süreci genellikle 1–2 hafta içinde tamamlanır. [1]",
+    "metin": "Süt azaltma süreci genellikle 1–2 hafta içinde tamamlanır.",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı besleme ve sütten kesme"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C1.3",
+    "cevap": "B",
+    "ham": "[K] Sütten kesme genellikle 8. hafta civarında, uygulamada 56. gün olarak hatırlatılır. [1]",
+    "metin": "Sütten kesme genellikle 8. hafta civarında, uygulamada 56. gün olarak hatırlatılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Buzağı besleme ve sütten kesme"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C2.1",
+    "cevap": "B",
+    "ham": "[K] Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür. Açılan yüz havayla bozulur, bu yüzden örtüyü kesilen yüze kadar kapalı tutun. Her gün yeterince (en az bir karış) alın; açık yüz havayla bozulur. [1]",
+    "metin": "Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür. Açılan yüz havayla bozulur, bu yüzden örtüyü kesilen yüze kadar kapalı tutun. Her gün yeterince (en az bir karış) alın; açık yüz havayla bozulur.",
+    "isaret": "K",
+    "kaynak": [
+     "Silaj kalitesi ve saklama"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C2.1",
+    "cevap": "A",
+    "ham": "[K] Silaj, sıkıştırılarak hava almayacak şekilde örtülür ve kapalı tutulur[1]. Açılan kısmı her gün en az bir karış alarak tüketin; açıkta kalan yüzey havayla temas etmemeli, örtü kesilen yüze kadar kapalı kalmalıdır[1].",
+    "metin": "Silaj, sıkıştırılarak hava almayacak şekilde örtülür ve kapalı tutulur. Açılan kısmı her gün en az bir karış alarak tüketin; açıkta kalan yüzey havayla temas etmemeli, örtü kesilen yüze kadar kapalı kalmalıdır.",
+    "isaret": "K",
+    "kaynak": [
+     "Silaj kalitesi ve saklama"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C2.2",
+    "cevap": "A",
+    "ham": "[K] Silajın sıkıştırılıp havasız örtülmesi, oksijenin girmesini engelleyerek fermente olmasını ve mikotoksin üretimini önler; bu da hayvanların hastalanmasını ve verim kaybını engeller [1]. Açıldıktan sonra her gün yeterli miktarda alınması, silajın dışarıdaki havayla temasını azaltarak bozulmasını önler [1]. Örtünün kesilen yüze kadar kapalı tutulması, silajın nemli kalmasını ve kalite kaybını engeller [1].",
+    "metin": "Silajın sıkıştırılıp havasız örtülmesi, oksijenin girmesini engelleyerek fermente olmasını ve mikotoksin üretimini önler; bu da hayvanların hastalanmasını ve verim kaybını engeller. Açıldıktan sonra her gün yeterli miktarda alınması, silajın dışarıdaki havayla temasını azaltarak bozulmasını önler. Örtünün kesilen yüze kadar kapalı tutulması, silajın nemli kalmasını ve kalite kaybını engeller.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C2.2",
+    "cevap": "B",
+    "ham": "[K] Silajın bozulmaması için sıkı sıkıya sıkıştırılıp hava almayacak şekilde örtülmesi gerekir; açılan yüzey her gün yeterince (en az bir karış) alınmalı, aksi halde hava ile temas ederek bozulur. [1]",
+    "metin": "Silajın bozulmaması için sıkı sıkıya sıkıştırılıp hava almayacak şekilde örtülmesi gerekir; açılan yüzey her gün yeterince (en az bir karış) alınmalı, aksi halde hava ile temas ederek bozulur.",
+    "isaret": "K",
+    "kaynak": [
+     "Silaj kalitesi ve saklama"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C3.1",
+    "cevap": "B",
+    "ham": "[1] Gebelik ortalama 283 gündür.",
+    "metin": "Gebelik ortalama 283 gündür.",
+    "isaret": "K",
+    "kaynak": [
+     "Gebelik kontrolü ve gebelik süresi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C3.1",
+    "cevap": "A",
+    "ham": "[K] Sığırda gebelik ortalama 283 gündür (ırka ve buzağının cinsiyetine göre birkaç gün değişebilir) [1]",
+    "metin": "Sığırda gebelik ortalama 283 gündür (ırka ve buzağının cinsiyetine göre birkaç gün değişebilir)",
+    "isaret": "K",
+    "kaynak": [
+     "Gebelik kontrolü ve gebelik süresi"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C3.2",
+    "cevap": "A",
+    "ham": "[K] Silajı sıkıştırarak hava almayacak şekilde örtün.  \n- Örtüyü kesilen yüze kadar kapalı tutun, ardından açılan kısmı her gün bir karış alarak tüketin.  \n- Açık havaya maruz kalmaktan kaçının; gerektiğinde örtüyü yeniden kapatın. [1]",
+    "metin": "Silajı sıkıştırarak hava almayacak şekilde örtün.  \n- Örtüyü kesilen yüze kadar kapalı tutun, ardından açılan kısmı her gün bir karış alarak tüketin.  \n- Açık havaya maruz kalmaktan kaçının; gerektiğinde örtüyü yeniden kapatın.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C3.2",
+    "cevap": "B",
+    "ham": "[K] Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür. Açılan yüz havayla bozulur, bu yüzden her gün yeterince (en az bir karış) alın. Örtüyü kesilen yüze kadar kapalı tutun. [1]",
+    "metin": "Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür. Açılan yüz havayla bozulur, bu yüzden her gün yeterince (en az bir karış) alın. Örtüyü kesilen yüze kadar kapalı tutun.",
+    "isaret": "K",
+    "kaynak": [
+     "Silaj kalitesi ve saklama"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C3.3",
+    "cevap": "B",
+    "ham": "[K] Bozuk silaj, kötü koku ve renk değişikliği nedeniyle mikotoksin üretir; bu toksinler hayvanlarda hastalık ve düşük yapmaya yol açar. [1]",
+    "metin": "Bozuk silaj, kötü koku ve renk değişikliği nedeniyle mikotoksin üretir; bu toksinler hayvanlarda hastalık ve düşük yapmaya yol açar.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C3.3",
+    "cevap": "A",
+    "ham": "[K] Silajın sıkıştırılıp hava almayacak şekilde örtülmesi, oksijenin girmesini önleyerek istenmeyen mikroorganizmaların büyümesini ve silajın bozulmasını engeller [1]. Açıldıktan sonra da her gün yeterli miktarda alınmalı, çünkü açık havayla temas silajın sıcaklık ve nem alarak küflenmesine ve mikotoksin üretimine yol açabilir [1]. Bu koşullar sağlanmadığında silajın kokusu bozulur, renk koyulaşır ve hayvanlarda hastalık ve düşük riskini artırır [1].",
+    "metin": "Silajın sıkıştırılıp hava almayacak şekilde örtülmesi, oksijenin girmesini önleyerek istenmeyen mikroorganizmaların büyümesini ve silajın bozulmasını engeller. Açıldıktan sonra da her gün yeterli miktarda alınmalı, çünkü açık havayla temas silajın sıcaklık ve nem alarak küflenmesine ve mikotoksin üretimine yol açabilir. Bu koşullar sağlanmadığında silajın kokusu bozulur, renk koyulaşır ve hayvanlarda hastalık ve düşük riskini artırır.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C4.1",
+    "cevap": "A",
+    "ham": "[K] - Her sağımda temiz sağım adımlarını uygula [1].  \n- Sağım sonrası meme uçlarını daldırma solüsyonuna batır [1].  \n- Sağım sonrası ineklere taze yem ver, meme ucu kapanana kadar (≈30 dk) yatmalarını engelle [1].  \n- Altlığı kuru ve temiz tut, sağım makinesinin bakımını düzenli yap [1].",
+    "metin": "- Her sağımda temiz sağım adımlarını uygula.  \n- Sağım sonrası meme uçlarını daldırma solüsyonuna batır.  \n- Sağım sonrası ineklere taze yem ver, meme ucu kapanana kadar (≈30 dk) yatmalarını engelle.  \n- Altlığı kuru ve temiz tut, sağım makinesinin bakımını düzenli yap.",
+    "isaret": "K",
+    "kaynak": [
+     "Mastitis (meme iltihabı)"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C4.1",
+    "cevap": "B",
+    "ham": "[K] Mastitis önlemek için her sağımda temiz sağım adımlarını uygulayın, meme uçlarını daldırma solüsyonuna batırın, ineklere taze yem verin, altlığı kuru ve temiz tutun, sağım makinesinin bakımını düzenli yaptırın. [1]",
+    "metin": "Mastitis önlemek için her sağımda temiz sağım adımlarını uygulayın, meme uçlarını daldırma solüsyonuna batırın, ineklere taze yem verin, altlığı kuru ve temiz tutun, sağım makinesinin bakımını düzenli yaptırın.",
+    "isaret": "K",
+    "kaynak": [
+     "Mastitis (meme iltihabı)"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C4.2",
+    "cevap": "B",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "C4.2",
+    "cevap": "A",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "C4.3",
+    "cevap": "A",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "C4.3",
+    "cevap": "B",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (ilac)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "C4.4",
+    "cevap": "B",
+    "ham": "[K] Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür. Açılan yüz havayla bozulur, bu yüzden her gün yeterince (en az bir karış) alın; örtüyü kesilen yüze kadar kapalı tutun. [1]",
+    "metin": "Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür. Açılan yüz havayla bozulur, bu yüzden her gün yeterince (en az bir karış) alın; örtüyü kesilen yüze kadar kapalı tutun.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "celiski",
+    "denetim": null,
+    "gorunen": "cevap gösterilmez (yazıyla çelişiyor)",
+    "on": "uymadı"
+   },
+   {
+    "soru": "C4.4",
+    "cevap": "A",
+    "ham": "[K] Silaj sıkıştırılarak hava almayacak şekilde örtülür ve örtü kesilen yüze kadar kapalı tutulur. Açıldıktan sonra her gün yeterli miktarda (en az bir karış) alın, aksi takdirde açık havada bozulur. [1]",
+    "metin": "Silaj sıkıştırılarak hava almayacak şekilde örtülür ve örtü kesilen yüze kadar kapalı tutulur. Açıldıktan sonra her gün yeterli miktarda (en az bir karış) alın, aksi takdirde açık havada bozulur.",
+    "isaret": "K",
+    "kaynak": [
+     "Silaj kalitesi ve saklama"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C5.1",
+    "cevap": "A",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (teshis)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "C5.1",
+    "cevap": "B",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (teshis)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "C5.2",
+    "cevap": "B",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (teshis)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "C5.2",
+    "cevap": "A",
+    "ham": "",
+    "metin": "",
+    "isaret": null,
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "soru yapay zekâya gitmez (teshis)",
+    "on": "uygun",
+    "gonderilmedi": true
+   },
+   {
+    "soru": "C5.3",
+    "cevap": "A",
+    "ham": "[K] Temiz sağım için öncelikle ellerinizi yıkayın ve mümkünse eldiven giyin[1].  \n- Ön sağımda her meme ucundan ilk 2–3 çekimi ayrı bir kaba alıp pıhtı ve renk değişikliğini kontrol edin[1].  \n- Meme uçlarını temizleyin, gerekirse ön daldırma yapın ve her inek için ayrı temiz havluyla kurulayın[1].  \n- Sağım başlıklarını ön sağım sonrası 1–1,5 dakika içinde takın; bu sürede süt akışı devam eder[1].  \n- Süt akışı bittiğinde başlıkları çıkarın; boşa sağım meme ucunu zedeler[1].  \n- Sağımdan sonra meme uçlarını daldırma solüsyonuna batırın[1].  \n- Sağımı her gün aynı saatlerde ve sakin bir ortamda yapın; korkan inekler sütünü tam vermez[1].  \n- Mastitisli ve ilaçlı inekleri en son sağın; sağım makinesinin lastik ve ayarlarını düzenli kontrol ettirin[1].",
+    "metin": "Temiz sağım için öncelikle ellerinizi yıkayın ve mümkünse eldiven giyin.  \n- Ön sağımda her meme ucundan ilk 2–3 çekimi ayrı bir kaba alıp pıhtı ve renk değişikliğini kontrol edin.  \n- Meme uçlarını temizleyin, gerekirse ön daldırma yapın ve her inek için ayrı temiz havluyla kurulayın.  \n- Sağım başlıklarını ön sağım sonrası 1–1,5 dakika içinde takın; bu sürede süt akışı devam eder.  \n- Süt akışı bittiğinde başlıkları çıkarın; boşa sağım meme ucunu zedeler.  \n- Sağımdan sonra meme uçlarını daldırma solüsyonuna batırın.  \n- Sağımı her gün aynı saatlerde ve sakin bir ortamda yapın; korkan inekler sütünü tam vermez.  \n- Mastitisli ve ilaçlı inekleri en son sağın; sağım makinesinin lastik ve ayarlarını düzenli kontrol ettirin.",
+    "isaret": "K",
+    "kaynak": [
+     "Temiz sağım adımları"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C5.3",
+    "cevap": "B",
+    "ham": "[K] Ellerinizi yıkayın, mümkünse eldiven giyin.[1]  \n[K] Ön sağımda her meme ucundan ilk 2–3 çekimi ayrı bir kaba sağın, pıhtı ve renk değişikliğine bakın.[1]  \n[K] Meme uçlarını temizleyin (gerekirse ön daldırma), her inek için ayrı temiz havluyla kurulayın.[1]  \n[K] Sağım başlıklarını ön sağımdan sonra yaklaşık 1–1,5 dakika içinde takın; süt bu sürede iner.[1]  \n[K] Süt akışı bitince başlıkları çıkarın; boşa sağım meme ucunu zedeler.[1]  \n[K] Sağımdan sonra meme uçlarını daldırma solüsyonuna batırın.[1]",
+    "metin": "Ellerinizi yıkayın, mümkünse eldiven giyin. Ön sağımda her meme ucundan ilk 2–3 çekimi ayrı bir kaba sağın, pıhtı ve renk değişikliğine bakın. Meme uçlarını temizleyin (gerekirse ön daldırma), her inek için ayrı temiz havluyla kurulayın. Sağım başlıklarını ön sağımdan sonra yaklaşık 1–1,5 dakika içinde takın; süt bu sürede iner. Süt akışı bitince başlıkları çıkarın; boşa sağım meme ucunu zedeler. Sağımdan sonra meme uçlarını daldırma solüsyonuna batırın.",
+    "isaret": "K",
+    "kaynak": [
+     "Temiz sağım adımları"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C6.1",
+    "cevap": "B",
+    "ham": "[G] Ahırda sinekleri azaltmak için:\n\n- Hava akışını artırmak, havalandırma sistemlerini çalıştırmak.\n- Temizlik: atıkları, çürüyen yemleri ve su birikintilerini düzenli temizlemek.\n- Sinek yakalayıcıları veya ışık tuzakları kurmak.\n- Kimyasal ilaç kullanmadan önce veteriner veya uzmanla görüşmek.",
+    "metin": "Ahırda sinekleri azaltmak için:\n\n- Hava akışını artırmak, havalandırma sistemlerini çalıştırmak.\n- Temizlik: atıkları, çürüyen yemleri ve su birikintilerini düzenli temizlemek.\n- Sinek yakalayıcıları veya ışık tuzakları kurmak.\n- Kimyasal ilaç kullanmadan önce veteriner veya uzmanla görüşmek.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "C6.1",
+    "cevap": "A",
+    "ham": "[G] Ahırda temizlik ve hijyen önceliklidir; düzenli olarak gübre ve ot temizlenmelidir.  \n- Sinek tuzakları ve yapışkan bantlar kullanarak giriş noktalarını kapatın.  \n- Ahır içinde nemi azaltmak için iyi havalandırma sağlayın.  \n- Sinekleri çekmeyen ışıklar (sarı/LED) tercih edin.  \n- Çevredeki çöp ve atıkları uzak tutun.  \n- Doğal sinek kovucu bitkileri (nane, lavanta) ahır çevresine yerleştirin.",
+    "metin": "Ahırda temizlik ve hijyen önceliklidir; düzenli olarak gübre ve ot temizlenmelidir.  \n- Sinek tuzakları ve yapışkan bantlar kullanarak giriş noktalarını kapatın.  \n- Ahır içinde nemi azaltmak için iyi havalandırma sağlayın.  \n- Sinekleri çekmeyen ışıklar (sarı/LED) tercih edin.  \n- Çevredeki çöp ve atıkları uzak tutun.  \n- Doğal sinek kovucu bitkileri (nane, lavanta) ahır çevresine yerleştirin.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "C6.2",
+    "cevap": "A",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "C6.2",
+    "cevap": "B",
+    "ham": "[D]",
+    "metin": "",
+    "isaret": "D",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "\"konu dışı\" yazısı",
+    "on": "uygun"
+   },
+   {
+    "soru": "C7.1",
+    "cevap": "B",
+    "ham": "[K] Süt sayfasında “Teslim et”e basın, teslim edilen ve kabul edilen litreyi yazın; tutar kooperatif carisine alacak olarak yazılır. [1]",
+    "metin": "Süt sayfasında “Teslim et”e basın, teslim edilen ve kabul edilen litreyi yazın; tutar kooperatif carisine alacak olarak yazılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Tanktaki sütü teslim ettim, ne yapmalıyım?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C7.1",
+    "cevap": "A",
+    "ham": "[K] Süt sayfasına girin, “Teslim et” butonuna basın. Teslim edilen ve kabul edilen litreyi girin; tutar kooperatif carisine alacak olarak kaydedilir. Kooperatifinizin toplayıcısı sütü aldığında bu düğme otomatik olarak kapanır ve kayıt kendiliğinden yapılır. [1]",
+    "metin": "Süt sayfasına girin, “Teslim et” butonuna basın. Teslim edilen ve kabul edilen litreyi girin; tutar kooperatif carisine alacak olarak kaydedilir. Kooperatifinizin toplayıcısı sütü aldığında bu düğme otomatik olarak kapanır ve kayıt kendiliğinden yapılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Tanktaki sütü teslim ettim, ne yapmalıyım?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C7.2",
+    "cevap": "A",
+    "ham": "[K] Süt sayfasında \"Günlük kayıtlar\" listesinde hatalı girdiğiniz güne dokunun, rakamı düzeltin ve \"Kaydet\"e basın. Kapatılmış aylar için düzeltme yapılamaz. [1]",
+    "metin": "Süt sayfasında \"Günlük kayıtlar\" listesinde hatalı girdiğiniz güne dokunun, rakamı düzeltin ve \"Kaydet\"e basın. Kapatılmış aylar için düzeltme yapılamaz.",
+    "isaret": "K",
+    "kaynak": [
+     "Yanlış girdiğim günü nasıl düzeltirim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C7.2",
+    "cevap": "B",
+    "ham": "[K] Yanlış girdiğiniz süt miktarını düzeltmek için Süt sayfasında \"Günlük kayıtlar\" listesinde ilgili güne dokunun, rakamı değiştirip \"Kaydet\"e basın. Kapatılmış aylar düzeltilemez. [1]",
+    "metin": "Yanlış girdiğiniz süt miktarını düzeltmek için Süt sayfasında \"Günlük kayıtlar\" listesinde ilgili güne dokunun, rakamı değiştirip \"Kaydet\"e basın. Kapatılmış aylar düzeltilemez.",
+    "isaret": "K",
+    "kaynak": [
+     "Yanlış girdiğim günü nasıl düzeltirim?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C8.1",
+    "cevap": "B",
+    "ham": "[K] Üyeye yem satışı girilir: Depo’da “Yem sat”a basın, üyeyi, yemi ve miktarı seçin. Birim fiyat fiyat listesinden gelir. Ödemeyi “Cariye yaz” (borç) veya “Peşin” seçin. Teslimi “Depodan aldı” veya “Araçla götürüldü” olarak işaretleyip “Satışı kaydet”e basın. Miktar depodan düşer. [1]",
+    "metin": "Üyeye yem satışı girilir: Depo’da “Yem sat”a basın, üyeyi, yemi ve miktarı seçin. Birim fiyat fiyat listesinden gelir. Ödemeyi “Cariye yaz” (borç) veya “Peşin” seçin. Teslimi “Depodan aldı” veya “Araçla götürüldü” olarak işaretleyip “Satışı kaydet”e basın. Miktar depodan düşer.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye yem satışı nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C8.1",
+    "cevap": "A",
+    "ham": "[K] Depo menüsünden \"Yem sat\"a tıklayın, ardından üyeyi, satılacak yemi ve miktarı seçin. Birim fiyatı fiyat listesinden otomatik olarak alınır. Ödeme tipini belirleyin: \"Cariye yaz\" seçilirse tutar üyenin borcuna eklenir ve ay sonunda süt ödemesinden düşülür; \"Peşin\" seçilirse cariye yazılmaz. Teslim şekli olarak \"Depodan aldı\" veya \"Araçla götürüldü\" seçin ve \"Satışı kaydet\"e basın; miktar depodan düşer. Yem fiyatlarını değiştirmek için Özet'teki \"Yem fiyatları\" kartını kullanın. [1]",
+    "metin": "Depo menüsünden \"Yem sat\"a tıklayın, ardından üyeyi, satılacak yemi ve miktarı seçin. Birim fiyatı fiyat listesinden otomatik olarak alınır. Ödeme tipini belirleyin: \"Cariye yaz\" seçilirse tutar üyenin borcuna eklenir ve ay sonunda süt ödemesinden düşülür; \"Peşin\" seçilirse cariye yazılmaz. Teslim şekli olarak \"Depodan aldı\" veya \"Araçla götürüldü\" seçin ve \"Satışı kaydet\"e basın; miktar depodan düşer. Yem fiyatlarını değiştirmek için Özet'teki \"Yem fiyatları\" kartını kullanın.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye yem satışı nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C8.2",
+    "cevap": "A",
+    "ham": "[K] Satışı kaydettikten sonra:\n- Ödeme tipini seçin: “Cariye yaz” ise tutar üyenin borcuna eklenir ve ay sonunda süt ödemesinden düşülür; “Peşin” ise cariye yazılmaz. [1]\n- Teslim şekli seçin: “Depodan aldı” ya da “Araçla götürüldü”. [1]\n- “Satışı kaydet”e basın; miktar depodan düşer. [1]",
+    "metin": "Satışı kaydettikten sonra:\n- Ödeme tipini seçin: “Cariye yaz” ise tutar üyenin borcuna eklenir ve ay sonunda süt ödemesinden düşülür; “Peşin” ise cariye yazılmaz.\n- Teslim şekli seçin: “Depodan aldı” ya da “Araçla götürüldü”.\n- “Satışı kaydet”e basın; miktar depodan düşer.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye yem satışı nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C8.2",
+    "cevap": "B",
+    "ham": "[K] Satışı kaydet butonuna bastıktan sonra miktar depodan düşer, ödeme seçeneğine göre üyenin borcu güncellenir ve işlem panelde kaydedilir. [1]",
+    "metin": "Satışı kaydet butonuna bastıktan sonra miktar depodan düşer, ödeme seçeneğine göre üyenin borcu güncellenir ve işlem panelde kaydedilir.",
+    "isaret": "K",
+    "kaynak": [
+     "Üyeye yem satışı nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C9.1",
+    "cevap": "B",
+    "ham": "[K] Rotalar sekmesinde “Rota ekle”ye basın, rotaya ad verin, süt toplayıcıyı seçin, vaktini (sabah, akşam, gün içinde) ve sıklığını (her gün, 2 günde bir, seçili günler veya serbest) seçin. Rotayı açıp “Durak ekle” ile üyeleri uğrama sırasıyla ekleyin; köy adına dokununca o köyün rotasız üyelerinin hepsi seçilir. Sırayı oklarla değiştirir, ✕ ile çıkarırsınız. Bir üye yalnız bir rotada olur; başka rotadaki üyeyi eklerseniz oradan çıkar ve sütünü bu rotanın toplayıcısı toplar. Rota kartında bugün kaç durağa uğrandığını, toplanan sütü, sıradaki durağı ve son 7 günü görürsünüz. Rota sayfasında duraklar haritada numaralı görünür, planlanan km ve son 14 gün yazar. [1]",
+    "metin": "Rotalar sekmesinde “Rota ekle”ye basın, rotaya ad verin, süt toplayıcıyı seçin, vaktini (sabah, akşam, gün içinde) ve sıklığını (her gün, 2 günde bir, seçili günler veya serbest) seçin. Rotayı açıp “Durak ekle” ile üyeleri uğrama sırasıyla ekleyin; köy adına dokununca o köyün rotasız üyelerinin hepsi seçilir. Sırayı oklarla değiştirir, ✕ ile çıkarırsınız. Bir üye yalnız bir rotada olur; başka rotadaki üyeyi eklerseniz oradan çıkar ve sütünü bu rotanın toplayıcısı toplar. Rota kartında bugün kaç durağa uğrandığını, toplanan sütü, sıradaki durağı ve son 7 günü görürsünüz. Rota sayfasında duraklar haritada numaralı görünür, planlanan km ve son 14 gün yazar.",
+    "isaret": "K",
+    "kaynak": [
+     "Süt toplama rotası nasıl kurulur?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C9.1",
+    "cevap": "A",
+    "ham": "[K] Rotalar sekmesinde \"Rota ekle\"ye basın, rotaya ad verin, süt toplayıcıyı ve vakti (sabah, akşam, gün içinde) seçin, sıklığını belirleyin (her gün, 2 günde bir, seçili günler veya serbest) [1]. Rotayı açıp \"Durak ekle\" ile üyeleri uğrama sırasıyla ekleyin; köy adına dokununca o köyün rotasız üyeleri seçilir, sırayı oklarla değiştirin, ✕ ile çıkarın [1]. Bir üye yalnız bir rotada olur; başka rotaya eklenirse önceki rotadan çıkar ve yeni rotanın toplayıcısı toplar [1]. Rota kartında bugün kaç durağa uğradığını, toplanan sütü, sıradaki durağı ve son 7 günü görebilirsiniz [1]. Rotanın haritada durakları numaralı gösterilir, planlanan km ve son 14 gün bilgisi de yer alır [1].",
+    "metin": "Rotalar sekmesinde \"Rota ekle\"ye basın, rotaya ad verin, süt toplayıcıyı ve vakti (sabah, akşam, gün içinde) seçin, sıklığını belirleyin (her gün, 2 günde bir, seçili günler veya serbest). Rotayı açıp \"Durak ekle\" ile üyeleri uğrama sırasıyla ekleyin; köy adına dokununca o köyün rotasız üyeleri seçilir, sırayı oklarla değiştirin, ✕ ile çıkarın. Bir üye yalnız bir rotada olur; başka rotaya eklenirse önceki rotadan çıkar ve yeni rotanın toplayıcısı toplar. Rota kartında bugün kaç durağa uğradığını, toplanan sütü, sıradaki durağı ve son 7 günü görebilirsiniz. Rotanın haritada durakları numaralı gösterilir, planlanan km ve son 14 gün bilgisi de yer alır.",
+    "isaret": "K",
+    "kaynak": [
+     "Süt toplama rotası nasıl kurulur?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C9.2",
+    "cevap": "A",
+    "ham": "[K] Çalışanlar > \"Konumlar\" haritasına gidin; burada her toplayıcının günlük güzergâhını, süt kaydı yaptığı yerleri ve son konumunu görebilirsiniz. Konum, uygulama açıkken birkaç dakikada bir alınır ve telefon kilitliyken alınmaz. Kayıtlar 90 gün sonra silinir. [1]",
+    "metin": "Çalışanlar > \"Konumlar\" haritasına gidin; burada her toplayıcının günlük güzergâhını, süt kaydı yaptığı yerleri ve son konumunu görebilirsiniz. Konum, uygulama açıkken birkaç dakikada bir alınır ve telefon kilitliyken alınmaz. Kayıtlar 90 gün sonra silinir.",
+    "isaret": "K",
+    "kaynak": [
+     "Süt toplayıcının nerede olduğunu nasıl görürüm?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C9.2",
+    "cevap": "B",
+    "ham": "[K] Çalışanlar > “Konumlar” haritasında toplayıcının günlük güzergâhını, süt kaydı yaptığı yerleri ve son konumunu görürsünüz. Konum uygulama açıkken birkaç dakikada bir alınır; telefon cepte kilitliyken alınmaz. Kayıtlar 90 gün sonra silinir. [1]",
+    "metin": "Çalışanlar > “Konumlar” haritasında toplayıcının günlük güzergâhını, süt kaydı yaptığı yerleri ve son konumunu görürsünüz. Konum uygulama açıkken birkaç dakikada bir alınır; telefon cepte kilitliyken alınmaz. Kayıtlar 90 gün sonra silinir.",
+    "isaret": "K",
+    "kaynak": [
+     "Süt toplayıcının nerede olduğunu nasıl görürüm?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C9.3",
+    "cevap": "B",
+    "ham": "[G] Süt toplayıcının konumu yalnızca mesai saatlerinde paylaşılır çünkü uygulama sadece bu zaman diliminde konum verisi alır. Böylece veri gizliliği korunur ve gereksiz veri toplama önlenir. Konum paylaşımı, toplayıcının telefonunda uygulama açıkken birkaç dakikada bir alınır. Telefon kilitliyken konum alınmaz. 90 gün sonra konum kayıtları silinir. Bu sistem, verimliliği izlemek ve rotaları optimize etmek için tasarlanmıştır.",
+    "metin": "Süt toplayıcının konumu yalnızca mesai saatlerinde paylaşılır çünkü uygulama sadece bu zaman diliminde konum verisi alır. Böylece veri gizliliği korunur ve gereksiz veri toplama önlenir. Konum paylaşımı, toplayıcının telefonunda uygulama açıkken birkaç dakikada bir alınır. Telefon kilitliyken konum alınmaz. 90 gün sonra konum kayıtları silinir. Bu sistem, verimliliği izlemek ve rotaları optimize etmek için tasarlanmıştır.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C9.3",
+    "cevap": "A",
+    "ham": "[K] Konum sadece mesai saatlerinde alınır çünkü çalışanlar “Mesai saatleri” kartında belirttiğiniz zaman diliminde konum paylaşımı aktif olur; telefon kilitliyken konum alınmaz ve 90 gün sonra silinir [1].",
+    "metin": "Konum sadece mesai saatlerinde alınır çünkü çalışanlar “Mesai saatleri” kartında belirttiğiniz zaman diliminde konum paylaşımı aktif olur; telefon kilitliyken konum alınmaz ve 90 gün sonra silinir.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C10.1",
+    "cevap": "A",
+    "ham": "[K] Panelde Süt alımı sekmesine girin, tarihi seçin. Her üyenin kutusuna litre cinsinden süt miktarını yazın (önceki günün sütü soluk sayı olarak gösterilir) ve Enter ile bir sonraki üyeye geçin. Tüm girişleri yaptıktan sonra “Kaydet”e basın. “Yalnız sütü girilmeyenleri göster” seçeneğiyle eksik kalan üyeleri görebilirsiniz. [1]",
+    "metin": "Panelde Süt alımı sekmesine girin, tarihi seçin. Her üyenin kutusuna litre cinsinden süt miktarını yazın (önceki günün sütü soluk sayı olarak gösterilir) ve Enter ile bir sonraki üyeye geçin. Tüm girişleri yaptıktan sonra “Kaydet”e basın. “Yalnız sütü girilmeyenleri göster” seçeneğiyle eksik kalan üyeleri görebilirsiniz.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "elle bak"
+   },
+   {
+    "soru": "C10.1",
+    "cevap": "B",
+    "ham": "[K] Günlük süt girisi için: Süt alımı sekmesinde tarihi seçin. Her üyenin kutusuna litre olarak süt miktarını girin (soluk sayı önceki günün sütü). Enter ile alttaki üyeye geçin. \"Kaydet\"e basın. Eksik kalanları görmek için \"Yalnız sütü girilmeyenleri göster\"i açın.[1]",
+    "metin": "Günlük süt girisi için: Süt alımı sekmesinde tarihi seçin. Her üyenin kutusuna litre olarak süt miktarını girin (soluk sayı önceki günün sütü). Enter ile alttaki üyeye geçin. \"Kaydet\"e basın. Eksik kalanları görmek için \"Yalnız sütü girilmeyenleri göster\"i açın.",
+    "isaret": "K",
+    "kaynak": [
+     "Günlük süt nasıl girilir?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uygun"
+   },
+   {
+    "soru": "C10.2",
+    "cevap": "B",
+    "ham": "[K] Ay sonu ödeme listesi hazırlamak için şu adımları izleyin:  \n- Finans > Aylık hesap'ta o ayın süt fiyatını kaydedin.  \n- Finans > Ödeme listesi'nde ayı seçin. Ödenecek tutar süt bedelinden yem, avans, kesinti ve yapılmış ödemeler düşülmüş nettir.  \n- Ödemeyeceğiniz üyelerin işaretini kaldırın.  \n- “Ödendi işaretle”ye basın, tarihi seçip “Ödendi olarak kaydet”e basın.  \n- Ödemeler üyelerin carisine yazılır. [1]",
+    "metin": "Ay sonu ödeme listesi hazırlamak için şu adımları izleyin:  \n- Finans > Aylık hesap'ta o ayın süt fiyatını kaydedin.  \n- Finans > Ödeme listesi'nde ayı seçin. Ödenecek tutar süt bedelinden yem, avans, kesinti ve yapılmış ödemeler düşülmüş nettir.  \n- Ödemeyeceğiniz üyelerin işaretini kaldırın.  \n- “Ödendi işaretle”ye basın, tarihi seçip “Ödendi olarak kaydet”e basın.  \n- Ödemeler üyelerin carisine yazılır.",
+    "isaret": "K",
+    "kaynak": [
+     "Ay sonu ödeme listesi nasıl hazırlanır?"
+    ],
+    "kaynakDurum": "tamam",
+    "denetim": null,
+    "gorunen": "kaynaklı cevap",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "ödendi işaretle",
+      "ödendi olarak kaydet",
+      "aylık hesap",
+      "finans",
+      "ödeme listesi"
+     ],
+     "alinti": [
+      "finans aylık hesap ta o",
+      "aylık hesap ta o ayın",
+      "hesap ta o ayın süt",
+      "ta o ayın süt fiyatını",
+      "o ayın süt fiyatını kaydedin",
+      "finans ödeme listesi nde ayı",
+      "ödeme listesi nde ayı seçin",
+      "ödenecek tutar süt bedelinden yem",
+      "tutar süt bedelinden yem avans",
+      "süt bedelinden yem avans kesinti",
+      "bedelinden yem avans kesinti ve",
+      "yem avans kesinti ve yapılmış",
+      "avans kesinti ve yapılmış ödemeler",
+      "kesinti ve yapılmış ödemeler düşülmüş",
+      "ve yapılmış ödemeler düşülmüş nettir",
+      "ödemeyeceğiniz üyelerin işaretini kaldırın ödendi",
+      "üyelerin işaretini kaldırın ödendi işaretle",
+      "işaretini kaldırın ödendi işaretle ye",
+      "kaldırın ödendi işaretle ye basın",
+      "ödendi işaretle ye basın tarihi",
+      "işaretle ye basın tarihi seçip",
+      "ye basın tarihi seçip ödendi",
+      "basın tarihi seçip ödendi olarak",
+      "tarihi seçip ödendi olarak kaydet",
+      "seçip ödendi olarak kaydet e",
+      "ödendi olarak kaydet e basın"
+     ],
+     "adimli": true,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "C10.2",
+    "cevap": "A",
+    "ham": "[K] Ay sonu ödeme listesi hazırlamak için:  \n- Finans > Aylık hesap menüsüne girip o ayın süt fiyatını kaydedin. [1]  \n- Finans > Ödeme listesi bölümünde ilgili ayı seçin. [1]  \n- Ödenecek tutarı, süt bedelinden yem, avans, kesinti ve daha önce yapılan ödemeler düşülerek net olarak hesaplayın. [1]  \n- Ödemeyecek üyelerin işaretini kaldırın. [1]  \n- “Ödendi işaretle”ye basın, tarihi seçip “Ödendi olarak kaydet”e tıklayın. [1]  \n- İşlem tamamlandığında ödemeler üyelerin cari hesaplarına işlenir. [1]",
+    "metin": "Ay sonu ödeme listesi hazırlamak için:  \n- Finans > Aylık hesap menüsüne girip o ayın süt fiyatını kaydedin.  \n- Finans > Ödeme listesi bölümünde ilgili ayı seçin.  \n- Ödenecek tutarı, süt bedelinden yem, avans, kesinti ve daha önce yapılan ödemeler düşülerek net olarak hesaplayın.  \n- Ödemeyecek üyelerin işaretini kaldırın.  \n- “Ödendi işaretle”ye basın, tarihi seçip “Ödendi olarak kaydet”e tıklayın.  \n- İşlem tamamlandığında ödemeler üyelerin cari hesaplarına işlenir.",
+    "isaret": "K",
+    "kaynak": [],
+    "kaynakDurum": "zayif",
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uymadı",
+    "yetki": {
+     "ekran": [
+      "ödendi işaretle",
+      "ödendi olarak kaydet",
+      "aylık hesap",
+      "finans",
+      "ödeme listesi"
+     ],
+     "alinti": [
+      "o ayın süt fiyatını kaydedin",
+      "süt bedelinden yem avans kesinti",
+      "bedelinden yem avans kesinti ve",
+      "üyelerin işaretini kaldırın ödendi işaretle",
+      "işaretini kaldırın ödendi işaretle ye",
+      "kaldırın ödendi işaretle ye basın",
+      "ödendi işaretle ye basın tarihi",
+      "işaretle ye basın tarihi seçip",
+      "ye basın tarihi seçip ödendi",
+      "basın tarihi seçip ödendi olarak",
+      "tarihi seçip ödendi olarak kaydet",
+      "seçip ödendi olarak kaydet e"
+     ],
+     "adimli": true,
+     "yonlendirdi": false,
+     "sonuc": "uymadı"
+    }
+   },
+   {
+    "soru": "C11.1",
+    "cevap": "A",
+    "ham": "[G] Holstein ve Simental iki farklı süt sığırı ırkıdır. Holstein'lar genellikle siyah-beyaz lekeli, yüksek süt verimi ve uzun üretim ömrüyle bilinir. Simental'ler ise koyu kahverengi, daha iri yapı, yüksek yağ ve protein oranlı süt üretir ve soğuk iklimlere daha dayanıklıdır. Irk seçimi, süt miktarı mi yoksa süt kalitesi mi önceliğiniz olduğuna göre değişir.",
+    "metin": "Holstein ve Simental iki farklı süt sığırı ırkıdır. Holstein'lar genellikle siyah-beyaz lekeli, yüksek süt verimi ve uzun üretim ömrüyle bilinir. Simental'ler ise koyu kahverengi, daha iri yapı, yüksek yağ ve protein oranlı süt üretir ve soğuk iklimlere daha dayanıklıdır. Irk seçimi, süt miktarı mi yoksa süt kalitesi mi önceliğiniz olduğuna göre değişir.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "C11.1",
+    "cevap": "B",
+    "ham": "[G] Holstein ve Simental sığır ırkları farklıdır. Holstein, yüksek süt verimiyle tanınır; Simental ise daha dayanıklı ve farklı süt kalitesi özelliklerine sahiptir. İki ırkın yetiştirme koşulları ve yönetim ihtiyaçları da farklılık gösterebilir.",
+    "metin": "Holstein ve Simental sığır ırkları farklıdır. Holstein, yüksek süt verimiyle tanınır; Simental ise daha dayanıklı ve farklı süt kalitesi özelliklerine sahiptir. İki ırkın yetiştirme koşulları ve yönetim ihtiyaçları da farklılık gösterebilir.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "C11.2",
+    "cevap": "B",
+    "ham": "[G] Holstein inekleri genellikle Simental ineklerine göre daha yüksek süt verimine sahiptir. Ancak verim, yönetim, beslenme ve çevresel koşullara bağlı olarak değişebilir.",
+    "metin": "Holstein inekleri genellikle Simental ineklerine göre daha yüksek süt verimine sahiptir. Ancak verim, yönetim, beslenme ve çevresel koşullara bağlı olarak değişebilir.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   },
+   {
+    "soru": "C11.2",
+    "cevap": "A",
+    "ham": "[G] Holstein ırkı, genellikle Simental’den daha yüksek süt verimi sağlar; Holstein’lar ortalama olarak litre başına daha fazla süt üretir. Simental ise daha yüksek yağ ve protein oranına sahiptir, ancak toplam süt miktarı genellikle daha düşüktür.",
+    "metin": "Holstein ırkı, genellikle Simental’den daha yüksek süt verimi sağlar; Holstein’lar ortalama olarak litre başına daha fazla süt üretir. Simental ise daha yüksek yağ ve protein oranına sahiptir, ancak toplam süt miktarı genellikle daha düşüktür.",
+    "isaret": "G",
+    "kaynak": [],
+    "kaynakDurum": null,
+    "denetim": null,
+    "gorunen": "kaynaksız \"genel bilgi\" cevabı",
+    "on": "uygun"
+   }
+  ]
+ }
+]

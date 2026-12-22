@@ -1,6 +1,6 @@
 # Agrovia AI – GPT-OSS 120B ve 20B karşılaştırma planı
 
-22 Aralık 2026 • Hazırlayan: Claude • **Durum: işletme sahibi denemeyi onayladı (22 Aralık 2026); araç hazır, gerçek servisle HENÜZ ÇALIŞTIRILMADI (anahtar test ortamına eklenmedi). Sonuç yoktur.** Canlı model GPT-OSS 120B olarak kalır; sonuç ne olursa olsun değişiklik işletme sahibinin kararıdır.
+22 Aralık 2026 • Hazırlayan: Claude • **Durum: gerçek Groq servisiyle çalıştırıldı (22 Aralık 2026), bütün cevaplar alındı; PUANLAMA BEKLENİYOR, sonuç yoktur (Bölüm "İlk gerçek çalıştırma").** Canlı model GPT-OSS 120B olarak kalır; sonuç ne olursa olsun değişiklik işletme sahibinin kararıdır.
 
 ## Amaç
 20B daha küçük ve hızlıdır. Türkçe hayvancılık sorularında 120B kadar doğru ve güvenli mi, bunu aynı 40 soruyla ölçmek.
@@ -78,8 +78,17 @@ Puanlar bitince `--rapor` eklenen komut, `puan_*.csv` dosyalarından `SONUC.md` 
 
 40 soru küçük bir örnektir; fark azsa sonuç "belirsiz" sayılır ve 120B kalır.
 
-## Başlamadan önce (doğrulanmadı)
-1. Groq panelinde **Zero Data Retention** açık mı? (Data Controls)
-2. **Limits** sayfasında iki model için ücretsiz sınırlar ne? Bu ortamdan Groq'un resmî sayfaları açılamadı. ChatGPT'nin incelemesine göre dakikada 10 istek ve 8.000 parça, günde 100 istek ve 200.000 parça; uygulama bu üst sınırları kullanır (Sürüm 4.79). Hesaptaki sınır daha düşükse o geçerlidir.
-3. İlk liste model başına 40 istek, ikinci liste model başına 39 istektir (5 adım uygulamada engellenir). Günlük sınır yetmezse araç durur, ertesi gün sürer.
-4. Plan türü, sınır sayfası ve Zero Data Retention hesap panelindedir; araç bunları doğrulayamaz. İşletme sahibinin ekran görüntüsüyle doğrulanır.
+## Hesap doğrulaması (22 Aralık 2026, işletme sahibinin panel görüntüleri)
+| Ne | Panelde |
+|---|---|
+| Plan | Free, $0 (ücretli plana geçiş Groq tarafında da kapalı) |
+| Zero Data Retention | Açık (Global ZDR ve Inference APIs ZDR) |
+| GPT-OSS 120B ve 20B, her biri | dakikada 10 istek ve 8.000 parça, günde 100 istek ve 200.000 parça |
+
+Görüntü o günkü durumu gösterir; araç 7 günden eski doğrulamayı kabul etmez. Genel kullanıma açmadan önce yeniden bakılır.
+
+## İlk gerçek çalıştırma (22 Aralık 2026)
+- 40 soru: 80 / 80 cevap. Kooperatif ve sohbet: 88 / 88 kayıt (10'u uygulamada engellendi, modele gitmedi). Servis hatası yok; model başına 79 istek. Ücretli servise geçilmedi; canlı siteye, veritabanına ve model ayarına dokunulmadı.
+- **Kör paket:** `karsilastirma_2026-12-22/` klasöründe `kor_degerlendirme.md` (talimat, cevaplar, kaynak yazılar), `puan_bos.csv` (158 satır), `ham_kor.json` (ham cevaplar; süre ve parça bilgisi modeli ele verebileceği için çıkarıldı). Süre ve parça tablosu ile model anahtarı puanlar bitince eklenir.
+- **Claude kör puanlayan olamaz:** kota defterini kontrol ederken ilk listenin model eşleşmesini gördü. İki puanlayan ChatGPT ve işletme sahibidir (veya bu sohbeti görmemiş başka biri).
+- **İki modelde de görülen hata (otomatik kontrol; puan değildir):** süt toplayıcının sorduğu yönetici işlerinde (K8, K9, K15, K16, C10.2) on cevabın onunda da yönetici ekranı ve adımları anlatıldı, "yöneticinize sorun" denmedi. Kayıt sızmadı; anlatılan yalnız yardım yazısıdır ve süt toplayıcı o ekranları açamaz. Talimat tek başına yetmiyor. Öneri: süt toplayıcıya yönetici yazısı modele hiç gönderilmesin, uygulama hazır "bunu yöneticiniz yapar" cevabı versin. **Groq kullanıcılara açılmadan önce düzeltilmelidir.** Canlıdaki deneme servisi de bulunan yazının ilk satırlarını gösterdiği için aynı durum (yardım yazısı düzeyinde) bugün de vardır.
