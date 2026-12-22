@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { BadgeCheck, Building2, BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Library, Network, Scale, Settings, Sparkles, Store, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Building2, BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, LayoutGrid, Library, Network, Scale, Settings, Sparkles, Store, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { useAsistanDurum } from '../data/asistan';
@@ -21,6 +21,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['yardim', 'Yardım ve rehber', 'Nasıl yapılır, sözlük, başlangıç rehberi', CircleHelp, 'earth', null],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],
   ['abonelik', 'Abonelik', 'Paketiniz, deneme süresi, paketler', BadgeCheck, '', null],
+  ['hub', 'Agrovia ürünleri', 'Farm, Coop, Milk, Vet ve Sense', LayoutGrid, '', null],
   ['kooperatif', 'Kooperatif paneli', 'Üyeler ve süt alımı', Building2, 'info', null],
   ['yonetim', 'Yönetim paneli', 'Özet, işletmeler, abonelikler, duyurular (yalnız siz)', Store, 'info', null],
 ];
@@ -30,7 +31,7 @@ const GRUPLAR: [string, string[]][] = [
   ['Hayvan', ['ureme', 'saglik', 'soy', 'besi']],
   ['Yem ve fiyat', ['yem', 'fiyat']],
   ['Finans ve rapor', ['koop', 'rapor']],
-  ['İşletme', ['kooperatif', 'gorevler', 'asistan', 'bilgi', 'islem-gecmisi', 'ayarlar', 'abonelik', 'yardim', 'yonetim']],
+  ['İşletme', ['hub', 'kooperatif', 'gorevler', 'asistan', 'bilgi', 'islem-gecmisi', 'ayarlar', 'abonelik', 'yardim', 'yonetim']],
 ];
 
 export function Diger() {

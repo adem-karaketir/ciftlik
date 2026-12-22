@@ -2334,3 +2334,8 @@ p.konum-uzak-yazi svg{margin-top:3px}
 @media (min-width:720px){.koop .ai-yaz{bottom:16px}.koop .ai-son{scroll-margin-bottom:140px}}
 @media (min-width:960px){.ai-yaz{bottom:16px}.ai-son{scroll-margin-bottom:140px}.ai-sayfa{width:100%;max-width:860px}}
 .yd-konu{scroll-margin-top:calc(84px + env(safe-area-inset-top,0px));min-width:0}
+/* Üst çubuktaki amblem Agrovia ürünlerini (Hub) açan düğmedir; dokunma alanı 44 px */
+button.farm-logo,button.marka-dugme{position:relative;cursor:pointer;font:inherit}
+button.farm-logo{overflow:visible}
+button.farm-logo::after,button.marka-dugme::after{content:"";position:absolute;inset:50% auto auto 50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+button.marka-dugme{display:grid;place-items:center;flex:none;padding:0;border:0;background:none}

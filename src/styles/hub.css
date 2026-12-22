@@ -1,0 +1,37 @@
+/* Agrovia Hub: ürün seçim ekranı */
+body:has(>#root>.hub){margin:0}
+.hub{min-height:100dvh;color:var(--text)}
+.hub-ust{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--surface);border-bottom:var(--bw) solid var(--line);font-family:var(--font-head);font-size:19px}
+.hub-ust img{object-fit:contain;background:#fff;border-radius:10px;padding:2px}
+.hub main{display:block;max-width:1240px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.hub h1{font-size:26px;margin:0}
+.hub-soru{margin:4px 0 16px;color:var(--text-2)}
+.hub-kartlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hub-kart{--r:#0F7A4D;position:relative;overflow:hidden;display:flex;align-items:flex-end;min-height:200px;padding:0;border:0;border-bottom:4px solid var(--r);border-radius:16px;background:#1c2320;color:#fff;text-align:left;font:inherit}
+.hub-kart.coop{--r:#1F4F9E}.hub-kart.milk{--r:#B34E08}.hub-kart.vet{--r:#6D3FB0}.hub-kart.sense{--r:#0B7480;grid-column:1/-1;min-height:140px}
+button.hub-kart{cursor:pointer}
+button.hub-kart:focus-visible{outline:3px solid var(--r);outline-offset:3px}
+.hub-kart>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hub-kart.kapali>img{filter:grayscale(.75)}
+.hub-kart::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.08) 15%,rgba(0,0,0,.72) 58%,rgba(0,0,0,.88))}
+.hub-yazi{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;width:100%;padding:12px;font-size:15px;font-weight:600;line-height:1.3}
+.hub-yazi small{display:none;font-size:14px;font-weight:400}
+.hub-ad{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:17px;line-height:1.15}
+.hub-ikon{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--r)}
+.hub-ikon svg{width:19px;height:19px}
+.hub-ok{margin-left:auto;display:none}
+.hub-durum{position:absolute;z-index:1;top:10px;left:10px;max-width:calc(100% - 20px);padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.78);font-size:13px;font-weight:600;line-height:1.25}
+.hub-kart.sense .hub-durum{left:auto;right:10px}
+@media (min-width:760px){
+  .hub main{padding:28px 28px 36px}
+  .hub h1{font-size:30px}
+  .hub-kartlar{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+  .hub-kart{grid-column:span 2;min-height:215px}
+  .hub-kart.farm,.hub-kart.coop{grid-column:span 3;min-height:285px}
+  .hub-kart.sense{grid-column:span 2;min-height:215px}
+  .hub-yazi{padding:16px}.hub-yazi small{display:block}.hub-ok{display:block}.hub-ad{font-size:20px}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){button.hub-kart>img{transition:transform .3s}button.hub-kart:hover>img{transform:scale(1.03)}}
+/* Dar telefonda büyük yazı: ürün adları kesilmesin diye kartlar alt alta */
+@media (max-width:480px){:root[data-yazi="cokbuyuk"] .hub-kartlar{grid-template-columns:minmax(0,1fr)}:root[data-yazi="cokbuyuk"] .hub-kart{min-height:150px}
+  :root[data-yazi="buyuk"] .hub-ad{font-size:15px;gap:6px}}

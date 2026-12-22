@@ -94,6 +94,11 @@
       "permanent": false
     },
     {
+      "source": "/hub",
+      "destination": "https://app.agrovia.com.tr/hub",
+      "permanent": false
+    },
+    {
       "source": "/abonelik",
       "destination": "https://app.agrovia.com.tr/abonelik",
       "permanent": false
