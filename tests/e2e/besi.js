@@ -9,6 +9,7 @@ await t('Başlangıçta kapalı: Diğer\'de Besi yok, /besi "kapalı" der, hayva
   if(await p.getByRole('button',{name:/^Besi/}).count())throw new Error('menüde var');await p.goto('http://localhost:5199/besi');await p.getByText('Besi takibi kapalı').waitFor();
   await p.goto('http://localhost:5199/hayvanlar/18');await p.locator('.islemler').waitFor();if(await p.locator('.islemler').getByRole('button',{name:'Tartım'}).count())throw new Error('Tartım düğmesi var');
   if(await p.getByRole('heading',{name:'Tartım ve kilo artışı'}).count())throw new Error('kart var')});
+await t('Raporlar\'da kapalıyken Besi seçeneği yok (4.90)',async()=>{await p.goto('http://localhost:5199/rapor?r=besi');await p.getByRole('heading',{name:'Süt üretimi, kullanım ve teslimat'}).waitFor();if(await p.getByRole('button',{name:'Besi',exact:true}).count())throw new Error('kapalıyken var')});
 await t('Ayarlar > Gelişmiş ayarlar > Besi takibi açılır',async()=>{await git('/ayarlar');const s=p.getByRole('switch',{name:'Besi takibi'});
   if(await s.getAttribute('aria-checked')!=='false')throw new Error('kapalı değil');await s.click();await p.getByText('Besi takibi açıldı').waitFor()});
 await t('Diğer > Besi açılır (Aşama 2 yazmaz)',async()=>{await git('/diger');const m=p.getByRole('button',{name:/^Besi/});
@@ -17,6 +18,15 @@ await t('Özet ve liste: Paşa, kg/gün, tahmini değer; damızlık Karakaş lis
   await liste.getByText(/kg\/gün/).first().waitFor();await liste.getByText(/Değer ~₺/).first().waitFor();
   if(await liste.getByText(/Karakaş/).count())throw new Error('damızlık listede');
   await p.locator('.besi-ozet').getByText(/kg\/gün/).waitFor();await p.screenshot({path:S+'/besi.png',fullPage:true})});
+await t('Besi raporu (4.90): sıralama, yem maliyeti, aylar tutar, CSV, tam rapor bölümü, taşma yok',async()=>{await p.getByRole('link',{name:'Besi raporu'}).click();await p.waitForURL('**/rapor?r=besi');
+  const k=p.locator('.card').filter({has:p.getByRole('heading',{name:'Besi performansı'})});await k.getByText('1 kg artışın yemi').waitFor();const sayi=x=>Number(x.replace('−','-').replace(/\./g,'').replace(',','.'));
+  const g=(await k.locator('.besi-rapor tbody tr td:nth-child(4)').allInnerTexts()).map(sayi);if(g.length<3||g.some((x,i)=>i&&x>g[i-1]))throw new Error('sıra '+g);
+  if(!/₺/.test(await k.locator('.rp-kpi > div',{hasText:'1 kg artışın yemi'}).innerText()))throw new Error('yem yok');
+  const ay=(await k.locator('.rp-tablo').first().locator('tbody tr td:nth-child(3)').allInnerTexts()).map(sayi).reduce((a,b)=>a+b,0),top=sayi((await k.locator('.rp-kpi > div',{hasText:'Toplam kilo artışı'}).locator('b').innerText()).replace(' kg',''));if(Math.abs(ay-top)>1)throw new Error('aylar tutmuyor '+ay+' '+top);
+  const [dl]=await Promise.all([p.waitForEvent('download'),k.getByRole('button',{name:'CSV',exact:true}).click()]);const m=require('fs').readFileSync(await dl.path(),'utf8');if(!dl.suggestedFilename().startsWith('agrovia_besi_')||!m.includes('Günlük artış (kg/gün)')||!m.includes('Paşa'))throw new Error('csv '+m.slice(0,200));
+  await p.getByRole('group',{name:'Rapora girecek bölümler'}).getByRole('button',{name:'Besi',exact:true}).waitFor();await p.getByRole('heading',{name:'Satılan ve kesilen besi hayvanları'}).waitFor();
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w);if(await p.locator('.rp-tablo').evaluateAll(L=>L.some(e=>e.scrollWidth>e.clientWidth+1)))throw new Error('tablo kesiliyor');
+  await p.screenshot({path:S+'/rapor-besi.png',fullPage:true});await git('/besi')});
 await t('Şerit metre ölçümü "tahmini" yazar',async()=>{await liste.getByText(/tahmini •/).first().waitFor()});
 await t('Toplu tartım: boşken kaydetmez; aşırı artış uyarısı; iki hayvan kaydedilir',async()=>{await p.getByRole('button',{name:'Tartım gir'}).click();await d.waitFor();
   await d.getByRole('button',{name:'Kaydet (0 hayvan)'}).click();await d.getByText('En az bir hayvanın ağırlığını girin.').waitFor();

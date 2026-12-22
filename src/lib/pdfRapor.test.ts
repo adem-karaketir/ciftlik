@@ -9,6 +9,8 @@ describe('PDF raporu (Sürüm 4.31)', () => {
     expect(pdfHucre(new Date(2026, 11, 5))).toBe('05.12.2026');
     expect(pdfHucre(12.345, 'Tutar (TL)')).toBe('12,35');
     expect(pdfHucre(12.34, 'Üretim (L)')).toBe('12,3');
+    expect(pdfHucre(1.35, 'Günlük artış (kg/gün)')).toBe('1,35');
+    expect(pdfHucre(1, 'Günlük artış (kg/gün)')).toBe('1,00');
     expect(pdfHucre(1500, 'Tutar (TL)')).toBe('1.500');
     expect(pdfHucre(null)).toBe('');
   });

@@ -20,11 +20,12 @@ import { XYChart } from '../components/charts/XYChart';
 import type { KoopTur } from '../domain/types';
 import { hayvanAdi } from '../domain/kupeOku';
 import { Indir, Kpi } from '../components/RaporParca';
+import { BesiRaporu } from './RaporBesi';
 import { BuzagiRaporu } from './RaporBuzagi';
 import { NakitRaporu } from './RaporNakit';
 import { etiket, tabloIndir, type Bicim } from './raporOrtak';
 
-type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'buzagi' | 'saglik' | 'cari' | 'gelirgider' | 'nakit' | 'karlilik' | 'yem';
+type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'buzagi' | 'besi' | 'saglik' | 'cari' | 'gelirgider' | 'nakit' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
 const L1 = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1);
@@ -34,7 +35,7 @@ export function Rapor() {
   const T = today();
   const [sp, setSp] = useSearchParams();
   const finans = veri.isletme.rol !== 'personel';
-  const turlar: Tur[] = ['tumu', 'sut', 'inek', 'hayvan', 'ureme', 'buzagi', 'saglik', ...(finans ? (['cari', 'gelirgider', 'nakit', 'karlilik'] as Tur[]) : []), 'yem'];
+  const turlar: Tur[] = ['tumu', 'sut', 'inek', 'hayvan', 'ureme', 'buzagi', ...(veri.isletme.ayar.besi ? (['besi'] as Tur[]) : []), 'saglik', ...(finans ? (['cari', 'gelirgider', 'nakit', 'karlilik'] as Tur[]) : []), 'yem'];
   const tur = (turlar.includes(sp.get('r') as Tur) ? sp.get('r') : 'sut') as Tur;
   const [hazir, setHazir] = useState<Hazir>('son_3_ay');
   const [ozel, setOzel] = useState<Aralik>(() => hazirAralik('bu_ay', T));
@@ -44,11 +45,11 @@ export function Rapor() {
 
   return (
     <>
-      <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, buzağı, sağlık, cari, gelir-gider, nakit akışı, kârlılık ve yem raporları" />
+      <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, buzağı, besi, sağlık, cari, gelir-gider, nakit akışı, kârlılık ve yem raporları" />
       <Card title="Rapor ve tarih aralığı" icon={ChartColumn}>
         <div className="rp-sec">
           <Segmented label="Rapor" value={tur} onChange={(r) => setSp(r === 'sut' ? {} : { r }, { replace: true })}
-            options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', buzagi: 'Buzağı', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', nakit: 'Nakit akışı', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
+            options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', buzagi: 'Buzağı', besi: 'Besi', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', nakit: 'Nakit akışı', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
           <div className="chips sar" role="group" aria-label="Tarih aralığı">
             {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
           </div>
@@ -65,6 +66,7 @@ export function Rapor() {
       {(tur === 'hayvan' || tur === 'tumu') && <HayvanRaporu A={A} ad={ad} />}
       {(tur === 'ureme' || tur === 'tumu') && <UremeRaporu A={A} ad={ad} />}
       {(tur === 'buzagi' || tur === 'tumu') && <BuzagiRaporu A={A} ad={ad} />}
+      {(tur === 'besi' || tur === 'tumu') && veri.isletme.ayar.besi && <BesiRaporu A={A} ad={ad} />}
       {(tur === 'saglik' || tur === 'tumu') && <SaglikRaporu A={A} ad={ad} />}
       {(tur === 'cari' || tur === 'tumu') && finans && <CariRaporu A={A} ad={ad} />}
       {(tur === 'gelirgider' || tur === 'tumu') && finans && <GelirGiderRaporu A={A} ad={ad} />}
@@ -280,7 +282,7 @@ function KarlilikRaporu({ A, ad }: { A: Aralik; ad: string }) {
 /** Tam rapor (Sürüm 4.31): seçilen aralık için bütün raporlar tek PDF ya da tek Excel dosyasında; finans isteğe bağlı */
 function TamRaporKarti({ A, ad, finansYetki }: { A: Aralik; ad: string; finansYetki: boolean }) {
   const { veri } = useVeri();
-  const secenek: BolumAd[] = BOLUMLER.filter((b) => b !== 'Finans' || finansYetki);
+  const secenek: BolumAd[] = BOLUMLER.filter((b) => (b !== 'Finans' || finansYetki) && (b !== 'Besi' || veri.isletme.ayar.besi));
   const [secili, setSecili] = useState<BolumAd[]>(secenek);
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState('');

@@ -17,7 +17,7 @@ import type { FiyatKaydi, FiyatKod, Hayvan } from './types';
  */
 export type KalemTur = 'dogrudan' | 'paylastirilmis';
 export interface Kalem { ad: string; tutar: number; tur: KalemTur; not?: string }
-export interface Karlilik { gelir: number; gider: number; net: number; kalemler: Kalem[]; sutL?: number; gun: number }
+export interface Karlilik { gelir: number; gider: number; net: number; kalemler: Kalem[]; sutL?: number; gun: number; /** Sürüm 4.90: yem maliyeti hesaplanabilen gün (rasyonu ve fiyatı olan) */ yemGun?: number }
 
 export interface KarKaynak extends GGKaynaklar { inekSut: InekSut[]; rasyon: Record<string, Record<string, number>>;
   /** Sürüm 4.49: hayvana özel rasyonlar; yalnız hayvan bazlı yem açıkken (isletme.ayar.yemTakip = 'hayvan') kullanılır */
@@ -128,8 +128,9 @@ export function karlilikHesapla(v: KarKaynak, bas0: Date, bit0: Date, T = today(
   // gün karşılaştırması (kayıt tarihinde saat olsa da bitiş günü dahil)
   const basG = isoD(bas), bitG = isoD(bit), bas0G = isoD(bas0);
   const H = v.hayvanlar;
-  const sut = new Map<string, number>(), sutL = new Map<string, number>(), yem = new Map<string, number>(), gun_ = new Map<string, number>();
+  const sut = new Map<string, number>(), sutL = new Map<string, number>(), yem = new Map<string, number>(), gun_ = new Map<string, number>(), yemGun = new Map<string, number>();
   const ekle = (m: Map<string, number>, k: string, n: number) => m.set(k, (m.get(k) ?? 0) + n);
+  const yemEkle = (id: string, tl: number) => { ekle(yem, id, tl); if (tl > 0) ekle(yemGun, id, 1); };
 
   // Süt geliri: teslimat günü sağmal olanlara. O gün ölçülen inekler ölçülen litre oranında; ölçülmeyen sağmal inekler
   // ölçülenlerin ortalaması kadar sayılır (kısmi ölçümde gelir yalnız ölçülenlere yığılmaz). O gün işletmede olmayan
@@ -172,11 +173,11 @@ export function karlilikHesapla(v: KarKaynak, bas0: Date, bit0: Date, T = today(
     for (let d = ar[0]; d <= ar[1]; d = addDays(d, 1)) {
       const gun = isoD(d);
       const oz = ozelAcik ? gununRasyonu(v, 'hayvan', a.id, gun) : undefined;
-      if (oz && Object.values(oz).some((kg) => kg > 0)) { ozelVar.add(a.id); ekle(yem, a.id, maliyet(oz, gun)); ekle(gun_, a.id, 1); continue; }
+      if (oz && Object.values(oz).some((kg) => kg > 0)) { ozelVar.add(a.id); yemEkle(a.id, maliyet(oz, gun)); ekle(gun_, a.id, 1); continue; }
       const g = gununGrubu(a, d);
       const k = g + '|' + gun;
       if (!GM.has(k)) GM.set(k, maliyet(gununRasyonu(v, 'grup', g, gun), gun));
-      ekle(yem, a.id, GM.get(k)!);
+      yemEkle(a.id, GM.get(k)!);
       ekle(gun_, a.id, 1);
     }
   }
@@ -204,7 +205,7 @@ export function karlilikHesapla(v: KarKaynak, bas0: Date, bit0: Date, T = today(
     if (ym > 0) kalemler.push({ ad: 'Yem maliyeti', tutar: -yuv(ym), tur: 'paylastirilmis', not: (ozelVar.has(a.id) ? 'hayvana özel rasyon' : 'grup rasyonu') + (v.rasyonGecmis ? ' (o gün geçerli olan)' : '') + ' × o günkü yem fiyatı × gün (tahmini)' });
     const gelir = yuv(kalemler.filter((k) => k.tutar > 0).reduce((t, k) => t + k.tutar, 0));
     const gider = yuv(-kalemler.filter((k) => k.tutar < 0).reduce((t, k) => t + k.tutar, 0));
-    R.set(a.id, { gelir, gider, net: yuv(gelir - gider), kalemler, sutL: sutL.get(a.id), gun: gun_.get(a.id) ?? 0 });
+    R.set(a.id, { gelir, gider, net: yuv(gelir - gider), kalemler, sutL: sutL.get(a.id), gun: gun_.get(a.id) ?? 0, yemGun: yemGun.get(a.id) ?? 0 });
   }
   return R;
 }

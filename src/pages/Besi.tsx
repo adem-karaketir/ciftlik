@@ -83,6 +83,7 @@ export function Besi() {
           <div><span className="muted">Toplam canlı ağırlık</span><b className="num">{S.toplamKg ? kgYaz(S.toplamKg) : '—'}</b></div>
           {para && <div><span className="muted">Tahmini değer</span><b className="num">{fiyat && toplamDeger ? tl(toplamDeger, 0) : '—'}</b></div>}
         </div>
+        {S.tartilan > 0 && <Link className="btn sm ghost" to="/rapor?r=besi">Besi raporu<ChevronRight aria-hidden /></Link>}
         <small className="muted">Günlük artış (GCAA) yalnız iki kantar tartımı arasından hesaplanır; şerit metre ölçümü "tahmini" yazar.
           {S.tartilan < S.sayi ? ` ${S.sayi - S.tartilan} hayvan henüz tartılmadı.` : ''}</small>
         <div className="row-between besi-hedef" style={{ gap: 8, flexWrap: 'wrap', marginTop: 10 }}>

@@ -237,9 +237,11 @@ export const YARDIM: YardimKonu[] = [
     { soru: 'Hatırlatmalar nereden geliyor?', adimlar: ['Üreme, sağlık ve yem kayıtlarından kendiliğinden çıkar (ör. doğuma 10 gün kaldı, yem 5 gün yetecek).', 'İşi yapınca ilgili kaydı girin; hatırlatma kendiliğinden kalkar.'] },
     { soru: 'Personele nasıl iş veririm?', adimlar: ['Görevler > "Görev ver"e basın.', 'İşi yazın, kişiyi veya "Herkes"i seçin, tarih verin. Personel "Yapıldı" deyince size görünür.'] },
   ] },
-  { id: 'rapor', yol: '/rapor', baslik: 'Raporlar', ozet: 'Süt, hayvan, üreme, buzağı, sağlık, cari, yem ve kârlılık raporları.', nasil: [
+  { id: 'rapor', yol: '/rapor', baslik: 'Raporlar', ozet: 'Süt, hayvan, üreme, buzağı, besi, sağlık, cari, nakit akışı, yem ve kârlılık raporları.', nasil: [
     { soru: 'Raporu nasıl alırım?', adimlar: ['Rapor türünü ve tarih aralığını seçin.', '"Excel" veya "CSV" ile dosyayı indirin.'] },
     { soru: 'Buzağı kayıplarını nerede görürüm?', adimlar: ['Diğer > Raporlar > Buzağı\'yı seçin, tarih aralığını belirleyin.', 'Kayıp oranı, ölüm nedenleri, sütten kesme yaşı ve küpesi eksik buzağılar burada görünür.'] },
+    { soru: 'Elime gerçekten ne kadar para geçti?', adimlar: ['Diğer > Raporlar > Nakit akışı\'nı seçin, tarih aralığını belirleyin (yalnız sahip ve yönetici görür).', 'Giren, çıkan ve elde kalan para ile kârın neden farklı olduğu burada yazar.', 'Kooperatiften aldığınız para Finans sayfasına "Tahsilat" olarak girilmelidir; girilmezse rapor eksik kalır.'] },
+    { soru: 'Besideki hayvanların kilo artışını nerede görürüm?', adimlar: ['Önce Ayarlar > Gelişmiş ayarlar\'dan "Besi takibi"ni açın ve hayvanları Besi sayfasından en az iki kez kantarla tartın.', 'Diğer > Raporlar > Besi\'yi seçin, tarih aralığını belirleyin.', 'Günlük artış, geride kalan hayvanlar ve tartısı eksik olanlar burada görünür; 1 kg artışın yem maliyetini yalnız sahip ve yönetici görür.'] },
   ] },
   { id: 'ayarlar', yol: '/ayarlar', baslik: 'Ayarlar', ozet: 'İşletme bilgileri, tema, kullanıcılar ve gelişmiş ayarlar.', nasil: [
     { soru: 'Personel nasıl eklenir?', adimlar: ['Ayarlar > Kullanıcılar > "Personel ekle" (yalnız sahip).', 'Kullanıcı adı ve geçici şifreyi çalışanınıza verin.'] },

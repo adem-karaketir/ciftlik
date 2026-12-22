@@ -47,6 +47,23 @@ describe('rapor tabloları (Sürüm 4.31)', () => {
   });
 });
 
+describe('besi tabloları (Sürüm 4.90)', () => {
+  const acik = { ...v, isletme: { ...v.isletme, ayar: { ...v.isletme.ayar, besi: true } } };
+  it('besi takibi açıkken tam raporda Besi bölümü var; satır genişliği başlıkla aynı; personelde TL yok', () => {
+    for (const finans of [true, false]) {
+      const R = tamRapor(acik, A, finans), b = R.bolumler.find((x) => x.baslik === 'Besi')!;
+      expect(R.bolumler.map((x) => x.baslik).slice(0, 5)).toEqual(['Hayvanlar', 'Süt', 'Üreme', 'Besi', 'Sağlık']);
+      expect(b.tablolar.map((t) => t.sayfa)).toEqual(['Besi', 'Satılan kesilen besi']);
+      expect(b.tablolar[0].satirlar.length).toBeGreaterThan(2);
+      for (const t of b.tablolar) {
+        expect(t.satirlar.every((r) => r.length === t.basliklar.length)).toBe(true);
+        expect((t.pdf ?? []).every((i) => i < t.basliklar.length)).toBe(true);
+        expect(/TL|₺|Yem maliyeti/.test(JSON.stringify([t.basliklar, t.not]))).toBe(finans);
+      }
+    }
+  });
+});
+
 describe('buzağı tablosu (Sürüm 4.73)', () => {
   it('önce doğup dönemde sütten kesilen de tabloda; aynı buzağı bir kez yazılır; satır genişliği başlıkla aynı', async () => {
     const { buzagiTablo } = await import('./raporTablo');

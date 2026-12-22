@@ -9,6 +9,7 @@ import { ayAd, diffDays, fmtD, isoD, nf, tl, today, yasStr } from '../lib/format
 import { kategori, uremeBilgi } from './hayvan';
 import { buzagiKayip, cariRaporu, envanterRaporu, inekSutGeliri, inekSutRaporu, laktasyonGunu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from './rapor';
 import { buzagiRaporu } from './buzagiRapor';
+import { besiRaporu, type OlcumEksik } from './besiRapor';
 import { aralikta, ggListesi, ggOzet } from './gelirGider';
 import { karlilikHesapla } from './karlilik';
 import { nakitRaporu } from './nakit';
@@ -168,6 +169,25 @@ export function buzagiTablo(v: RaporVeri, A: Aralik, T = today()): Tablo {
     not: 'Dönemde işletmede doğanlar ile daha önce doğup bu dönemde sütten kesilen veya 6 aylık olmadan ölenler.', bos: 'Bu aralıkta doğum yok.' };
 }
 
+/* ---------------- Besi (Sürüm 4.90) ---------------- */
+export const OLCUM_EKSIK_AD: Record<OlcumEksik, string> = { yok: 'Kantar tartımı yok', tek: 'Tek tartım var, ikincisi gerekir', donem: 'Bu döneme denk gelen iki tartım yok' };
+export function besiTablo(v: RaporVeri, A: Aralik, finans: boolean, T = today()): Tablo {
+  const r = besiRaporu(v, A, finans, T);
+  return { anahtar: 'besi', sayfa: 'Besi', baslik: 'Besi performansı (kilo artışı)',
+    basliklar: ['Küpe', 'İsim', 'Kategori', 'Irk', 'Durum', 'Ölçülen gün', 'Kilo artışı (kg)', 'Günlük artış (kg/gün)', 'Son tartım (kg)', 'Son tartım tarihi', ...(finans ? ['Yem maliyeti (TL)', '1 kg artışın yemi (TL)'] : []), 'Açıklama'],
+    satirlar: [...r.satirlar.map((x) => [x.a.kupe, x.a.isim, kategori(x.a, T), x.a.irk, x.a.yasam, x.gun, x.kg, x.gcaa, x.sonKg, x.sonTarih, ...(finans ? [x.yem ?? null, x.yemKg ?? null] : []), x.geride ? 'Ortalamanın gerisinde' : ''] as Hucre[]),
+      ...r.eksik.map((x) => [x.a.kupe, x.a.isim, kategori(x.a, T), x.a.irk, x.a.yasam, null, null, null, null, x.sonTarih ?? null, ...(finans ? [null, null] : []), OLCUM_EKSIK_AD[x.neden]] as Hucre[])],
+    pdf: [0, 1, 2, 5, 6, 7, 8, ...(finans ? [11, 12] : [10])],
+    not: 'Yalnız kantar tartımları sayılır. İki tartım arasında her gün eşit kilo aldığı kabul edilir.' + (finans ? ' Yem maliyeti tahminidir (o gün geçerli rasyon × o günkü fiyat).' : ''), bos: 'Besideki hayvan yok.' };
+}
+export function besiCikisTablo(v: RaporVeri, A: Aralik, finans: boolean, T = today()): Tablo {
+  const r = besiRaporu(v, A, finans, T);
+  return { anahtar: 'besi_cikis', sayfa: 'Satılan kesilen besi', baslik: 'Satılan ve kesilen besi hayvanları',
+    basliklar: ['Küpe', 'İsim', 'Durum', 'Tarih', 'İşletmede kaldığı gün', 'İlk tartım (kg)', 'Çıkış ağırlığı (kg)', 'Günlük artış (kg/gün)', ...(finans ? ['Tutar (TL)', 'Canlı kg fiyatı (TL)', 'Net (TL)'] : [])],
+    satirlar: r.cikislar.map((x) => [x.a.kupe, x.a.isim, x.a.yasam, x.tarih, x.besiGun, x.ilkKg ?? null, x.sonKg ?? null, x.gcaa ?? null, ...(finans ? [x.tutar ?? null, x.kgFiyat ?? null, x.net ?? null] : [])]),
+    not: 'Çıkış ağırlığı, çıkıştan en çok 30 gün önceki son kantar tartımıdır.' + (finans ? ' Net tahminidir; alış, yem, ilaç ve satış kayıtlarından hesaplanır, genel giderler dağıtılmaz.' : ''), bos: 'Bu aralıkta satılan veya kesilen besi hayvanı yok.' };
+}
+
 /* ---------------- Sağlık ---------------- */
 export function saglikTablo(v: RaporVeri, A: Aralik, T = today()): Tablo {
   const r = saglikRaporu(v.hayvanlar, v.asiTurleri, v.asilar, A, T);
@@ -263,7 +283,7 @@ export interface RaporGrafik {
 export interface TamRapor { isletme: string; aralik: string; hazirlanma: string; finans: boolean; ozet: OzetGrup[]; kartlar: Kart[]; grafik: RaporGrafik; bolumler: { baslik: string; aciklama: string; tablolar: Tablo[] }[] }
 
 /** Tam raporun bölümleri (Sürüm 4.32: kullanıcı seçer; "Tümü" hepsi) */
-export const BOLUMLER = ['Hayvanlar', 'Süt', 'Üreme', 'Sağlık', 'Yem', 'Finans'] as const;
+export const BOLUMLER = ['Hayvanlar', 'Süt', 'Üreme', 'Besi', 'Sağlık', 'Yem', 'Finans'] as const;
 export type BolumAd = (typeof BOLUMLER)[number];
 
 /** secili verilmezse bütün bölümler; Finans yalnız finans=true iken */
@@ -297,6 +317,7 @@ export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), 
     { baslik: 'Yem', aciklama: 'Alım, tüketim ve şu anki stok', tablolar: [yemTablo(v, A)] },
   ];
   if (finans) bolumler.push({ baslik: 'Finans', aciklama: 'Gelir, gider, nakit akışı, kooperatif hesabı ve hayvan başı kârlılık', tablolar: [ggAylikTablo(v, A), ggKategoriTablo(v, A), ggTablo(v, A), nakitAylikTablo(v, A), nakitTablo(v, A), ...(v.koop.length ? [cariTablo(v, A)] : []), karlilikTablo(v, A, T)] });
+  if (v.isletme.ayar.besi) bolumler.splice(3, 0, { baslik: 'Besi', aciklama: 'Kilo artışı, satılan ve kesilen besi hayvanları', tablolar: [besiTablo(v, A, finans, T), besiCikisTablo(v, A, finans, T)] });
   const secilen = bolumler.filter((b) => !secili || secili.includes(b.baslik as BolumAd));
   const kisaAy = (d: Date) => d.toLocaleDateString('tr-TR', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2);
   const grafik: RaporGrafik = {

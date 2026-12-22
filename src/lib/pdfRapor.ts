@@ -23,6 +23,7 @@ export function pdfHucre(v: Hucre, baslik = ''): string {
   if (typeof v === 'number') {
     if (!Number.isFinite(v)) return '';
     if (/%/.test(baslik)) return nf(v, 1);
+    if (/kg\/gün/.test(baslik)) return nf(v, 2);
     return nf(v, Number.isInteger(v) ? 0 : /TL/.test(baslik) ? 2 : 1);
   }
   return String(v);

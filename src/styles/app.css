@@ -831,6 +831,8 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .sut-gecmis td.eksik{color:var(--text-2)}
 /* Nakit akışı: beş sütun telefonda sığsın */
 .nakit-ay .sut-gecmis{font-size:14px}.nakit-ay .sut-gecmis th,.nakit-ay .sut-gecmis td{padding:7px 3px}
+.besi-rapor .sut-gecmis th,.besi-rapor .sut-gecmis td{padding:7px 4px}
+:root[data-yazi="cokbuyuk"] .besi-rapor .sut-gecmis th,:root[data-yazi="cokbuyuk"] .besi-rapor .sut-gecmis td{padding:7px 2px}
 
 /* ===== Sürüm 3.23: panel düzeni (kart taşıma, sütun, gizleme) ===== */
 .pd-ac{display:flex;justify-content:flex-end;margin:-6px 0 -8px}
@@ -963,6 +965,7 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .rp-kpi small{color:var(--text-2);font-size:13px}
 .rp-kpi b{font-size:18px}
 .rp-tablo{overflow-x:auto;margin-top:8px;max-height:440px;overflow-y:auto}
+.rp-tablo td a{color:var(--text);font-weight:600}
 .rp-tablo td.eksik{color:var(--text-2);font-style:italic}
 @media (max-width:420px){.rp-kpi{grid-template-columns:1fr 1fr}}
 .rp-sec .seg button{padding:0 10px;font-size:14px;min-width:max-content}

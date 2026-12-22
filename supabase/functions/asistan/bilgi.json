@@ -1266,6 +1266,40 @@
   ]
  },
  {
+  "id": "yardim-rapor-3",
+  "tur": "yardim",
+  "baslik": "Elime gerçekten ne kadar para geçti?",
+  "adres": "/yardim?konu=rapor",
+  "konu": "Raporlar",
+  "etiket": [
+   "Raporlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Diğer > Raporlar > Nakit akışı'nı seçin, tarih aralığını belirleyin (yalnız sahip ve yönetici görür).\nGiren, çıkan ve elde kalan para ile kârın neden farklı olduğu burada yazar.\nKooperatiften aldığınız para Finans sayfasına \"Tahsilat\" olarak girilmelidir; girilmezse rapor eksik kalır."
+   }
+  ]
+ },
+ {
+  "id": "yardim-rapor-4",
+  "tur": "yardim",
+  "baslik": "Besideki hayvanların kilo artışını nerede görürüm?",
+  "adres": "/yardim?konu=rapor",
+  "konu": "Raporlar",
+  "etiket": [
+   "Raporlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Önce Ayarlar > Gelişmiş ayarlar'dan \"Besi takibi\"ni açın ve hayvanları Besi sayfasından en az iki kez kantarla tartın.\nDiğer > Raporlar > Besi'yi seçin, tarih aralığını belirleyin.\nGünlük artış, geride kalan hayvanlar ve tartısı eksik olanlar burada görünür; 1 kg artışın yem maliyetini yalnız sahip ve yönetici görür."
+   }
+  ]
+ },
+ {
   "id": "yardim-ayarlar-1",
   "tur": "yardim",
   "baslik": "Personel nasıl eklenir?",
