@@ -1,7 +1,11 @@
 # Agrovia AI – etki analizi, teknik mimari ve Faz 1 planı
 
 22 Aralık 2026 • Hazırlayan: Claude • İstek: `docs/ortak/agrovia_ai_istek.md`
-**Durum: işletme sahibinin onayını bekliyor. Hiç kod yazılmadı, sunucuda hiçbir şey değişmedi.**
+**Durum (22 Aralık 2026): işletme sahibi planı ve önerilen kararları onayladı; yalnız 1–4. adımlar için. Bu adımlar `claude/agrovia-ai-faz1` dalında yazıldı. Canlıda hiçbir şey değişmedi. 5. adım (canlıya kurulum) için ayrıca onay gerekir.**
+
+Kesinleşen kararlar: soru metni Groq'a (ABD) gidebilir, gerçek kullanıcılara açmadan önce KVKK metni güncellenir ve avukat görüşü alınır • önce yalnız platform yöneticisi, sonra kendi işletmesi, en son herkes • Faz 1'de kooperatif paneli yok • günlük sınır kişi 10, işletme 25, platform 45 • soru ve cevap metni sunucuda saklanmaz • paket kararı denemeden sonra.
+
+Uygulamada küçük farklar: sohbet yalnız bellekte durur; kaynak yazıya gidip dönünce kaybolmaz, uygulama kapanınca veya "Yeni sohbet" ile silinir. İlaç/doz sorusu, selam ve bilgi bankasında olmayan konu yapay zekâya hiç gönderilmez ve haktan düşmez.
 
 ## 1. Kısaca
 

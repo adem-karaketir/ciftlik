@@ -1,0 +1,25 @@
+/**
+ * Örnek moddaki Agrovia AI: internete ve yapay zekâya bağlanmadan, aynı arama ve aynı ilaç/doz kuralıyla bilgi bankasından cevap verir.
+ * Yalnız örnek modda, soru sorulunca yüklenir.
+ */
+import { ara, type Belge } from '../../supabase/functions/asistan/arama.ts';
+import { ilacSorusuMu, temizle } from '../../supabase/functions/asistan/denetim.ts';
+import { HAZIR, selamMi } from '../../supabase/functions/asistan/talimat.ts';
+import { bilgiUret } from './asistanBilgi';
+
+let bilgi: Belge[] | null = null;
+export interface OrnekCevap { metin: string; tur: 'cevap' | 'hazir' | 'ilac' | 'bulunamadi'; kaynaklar: { baslik: string; adres: string }[] }
+
+export function ornekCevap(ham: string, onceki?: string): OrnekCevap {
+  bilgi ??= bilgiUret();
+  const soru = temizle(ham).metin;
+  if (selamMi(soru)) return { metin: HAZIR.selam, tur: 'hazir', kaynaklar: [] };
+  if (ilacSorusuMu(soru)) return { metin: HAZIR.ilac, tur: 'ilac', kaynaklar: bilgi.filter((b) => b.id === 'bilgi-bekleme').map((b) => ({ baslik: b.baslik, adres: b.adres })) };
+  let L = ara(bilgi, soru);
+  if (!L.length && onceki && !ilacSorusuMu(onceki)) L = ara(bilgi, onceki + ' ' + soru);
+  if (!L.length) return { metin: HAZIR.bulunamadi, tur: 'bulunamadi', kaynaklar: [] };
+  const b = L[0].belge;
+  const satir = b.bolumler[0].metin.split('\n').filter(Boolean).slice(0, 5);
+  const metin = [b.ozet, ...(satir.length > 1 ? satir.map((s, i) => (b.tur === 'bilgi' ? '- ' : `${i + 1}. `) + s) : satir)].filter(Boolean).join('\n');
+  return { metin, tur: 'cevap', kaynaklar: L.map((x) => ({ baslik: x.belge.baslik, adres: x.belge.adres })) };
+}

@@ -21,6 +21,7 @@ import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
 import { KullanicilarKarti } from './Kullanicilar';
+import { AsistanAyar } from '../components/AsistanAyar';
 import { BildirimKarti } from '../components/BildirimKarti';
 import { Avatar } from '../components/Avatar';
 import { FotoDugmesi } from './HayvanFormlar';
@@ -197,6 +198,7 @@ export function Ayarlar() {
         </div>
         <p className="muted" style={{ margin: 0 }}>Bu ayarlar işletmedeki herkes için geçerlidir. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez. Kim, ne zaman değiştirdi: {sahip ? <Link to="/islem-gecmisi">İşlem geçmişi</Link> : 'İşlem geçmişi'}.</p>
       </Card>
+      <AsistanAyar />
       <OrnekTemizleKarti />
 
       </div>

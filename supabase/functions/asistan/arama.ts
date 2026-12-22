@@ -99,25 +99,28 @@ function metinSec(d: Dizin, K: Map<string, string[]>, x: ReturnType<typeof dizin
   return (d.belge.ozet ? d.belge.ozet + '\n' : '') + L.join('\n');
 }
 
-export const EN_AZ_KAPSAM = 0.45;
+/** Uzun soruda konu dışı kelime çok olur; daha düşük kapsam yeter ama başlık veya etikette en az iki kelime eşleşmelidir */
+const enAzKapsam = (kelime: number) => (kelime <= 5 ? 0.45 : 0.22);
 /** En ilgili en çok `adet` yazı. Soru bilgi bankasıyla ilgisizse boş döner. */
 export function ara(B: Belge[], soru: string, adet = 3, metinSiniri = 1800): Bulgu[] {
-  const K = soruKokleri(soru);
+  const K = soruKokleri(soru.replace(/\[[^\]]*\]/g, ' ')); // [telefon] gibi silinmiş numaralar aranmaz
   if (!K.size) return [];
+  const esik = enAzKapsam(K.size);
   const x = dizinle(B);
   const toplam = [...K.keys()].reduce((s, k) => s + seyreklik(k, x), 0) || 1;
   const L = x.D.map((d) => {
-    let puan = 0, bulunan = 0;
+    let puan = 0, bulunan = 0, baslikta = 0;
     for (const [k, es] of K) {
       const b = deger(k, es, d.baslik, x), e = deger(k, es, d.etiket, x), g = deger(k, es, d.govde, x);
       puan += 3 * b + 1.6 * e + g;
+      if (b > 0 || e > 0) baslikta++;
       const s = seyreklik(k, x);
       const esVar = es.some((q) => enUyum(q, d.baslik) === 1 || enUyum(q, d.etiket) === 1);
       bulunan += Math.min(s, Math.max(b, e, g, esVar ? 0.9 * s : 0));
     }
     if (d.belge.tur === 'sozluk') puan *= 0.8; else if (d.belge.tur === 'rehber') puan *= 0.7;
-    return { d, puan, kapsam: Math.min(1, bulunan / toplam) };
-  }).filter((r) => r.kapsam >= EN_AZ_KAPSAM && r.puan > 0).sort((a, b) => b.puan - a.puan);
+    return { d, puan, baslikta, kapsam: Math.min(1, bulunan / toplam) };
+  }).filter((r) => r.kapsam >= esik && r.puan > 0 && (r.baslikta >= 2 || K.size <= 5)).sort((a, b) => b.puan - a.puan);
   const enIyi = L[0]?.puan ?? 0;
   return L.filter((r) => r.puan >= enIyi * 0.5).slice(0, adet).map((r) => ({ belge: r.d.belge, puan: r.puan, kapsam: r.kapsam, metin: metinSec(r.d, K, x, metinSiniri) }));
 }

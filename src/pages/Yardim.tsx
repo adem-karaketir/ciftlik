@@ -2,12 +2,14 @@
  * Yardım merkezi (Bölüm 4.12; Sürüm 3.44): arama, konulara göre "nasıl yapılır", sözlük, başlangıç rehberi, iletişim.
  * YardimPaneli: üst çubuktaki ? simgesiyle açılan, o sayfanın yardımı.
  */
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, GraduationCap, Library, Mail, Play, Search, ShieldCheck } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, GraduationCap, Library, Mail, Play, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import { Card, Note } from '../components/ui';
 import { BottomSheet } from '../components/BottomSheet';
 import { rehberiBaslat } from '../components/Rehber';
+import { useVeri } from '../data/VeriContext';
+import { useAsistanDurum } from '../data/asistan';
 import { useTercihHam } from '../lib/tercih';
 import { sayfaBilgileri } from '../lib/bilgi';
 import { rehberOku, SOZLUK, YARDIM, yardimKonusu, type YardimKonu } from '../lib/yardim';
@@ -52,6 +54,11 @@ export function YardimPaneli({ open, kapat, yol }: { open: boolean; kapat: () =>
 export function Yardim() {
   const nav = useNavigate();
   const [q, setQ] = useState('');
+  const { veri: { isletme } } = useVeri();
+  const ai = useAsistanDurum(isletme.id);
+  // /yardim?konu=sut: o konunun kartı açılır (Agrovia AI kaynak düğmeleri)
+  const konu = useSearchParams()[0].get('konu');
+  useEffect(() => { if (konu) document.getElementById('konu-' + konu)?.scrollIntoView({ block: 'start' }); }, [konu]);
   const r = rehberOku(useTercihHam('rehber'));
   const a = kucuk(q.trim());
   const konular = useMemo(() => (a ? YARDIM.map((k) => ({ ...k, nasil: k.nasil.filter((n) => kucuk(k.baslik + ' ' + n.soru + ' ' + n.adimlar.join(' ')).includes(a)) })).filter((k) => k.nasil.length) : YARDIM), [a]);
@@ -67,6 +74,11 @@ export function Yardim() {
         <button className="btn primary" onClick={() => void rehberiBaslat()}><Play aria-hidden />{r.durum === 'aktif' ? 'Baştan başlat' : 'Rehberi başlat'}</button>
       </Card>
 
+      {ai?.gorunur && <Card title="Agrovia AI" icon={Sparkles}>
+        <p style={{ marginTop: 0 }}>Sorunuzu kendi sözlerinizle yazın; bilgi bankası ve yardım yazılarından cevap verir.</p>
+        <button className="btn" onClick={() => nav('/asistan')}><Sparkles aria-hidden />Soru sor</button>
+      </Card>}
+
       <Card title="Bilgi bankası" icon={Library}>
         <p style={{ marginTop: 0 }}>Kızgınlık, doğum, ağız sütü, buzağı ishali, mastitis, ilaç bekleme süresi, sağım, rasyon, silaj… İşletmede sık gereken pratik bilgiler.</p>
         <button className="btn" onClick={() => nav('/bilgi')}><Library aria-hidden />Bilgi bankasını aç</button>
@@ -75,15 +87,15 @@ export function Yardim() {
       <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz? (ör. tohumlama, ilaçlı süt)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
 
       {konular.map((k) => (
-        <Card key={k.id} title={k.baslik} icon={CircleHelp} right={<button className="btn sm" onClick={() => nav(k.yol)}>Sayfaya git<ChevronRight aria-hidden /></button>}>
+        <div key={k.id} id={'konu-' + k.id} className="yd-konu"><Card title={k.baslik} icon={CircleHelp} right={<button className="btn sm" onClick={() => nav(k.yol)}>Sayfaya git<ChevronRight aria-hidden /></button>}>
           <p className="muted" style={{ marginTop: 0 }}>{k.ozet}</p>
-          <KonuSorulari k={k} acik0={!!a} />
-        </Card>
+          <KonuSorulari k={k} acik0={!!a || konu === k.id} />
+        </Card></div>
       ))}
 
-      <Card title="Sözlük" icon={BookOpen}>
+      <div id="konu-sozluk" className="yd-konu"><Card title="Sözlük" icon={BookOpen}>
         {sozluk.length ? <dl className="yd-sozluk">{sozluk.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl> : <p className="muted">Sözlükte "{q}" yok.</p>}
-      </Card>
+      </Card></div>
 
       {a && !konular.length && !sozluk.length && <Note icon={Search}>"{q}" için sonuç bulunamadı. Daha kısa bir kelime deneyin (ör. "süt", "aşı").</Note>}
 

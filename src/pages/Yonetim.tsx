@@ -21,6 +21,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
 import { paketCevir, PAKETLER_BASLANGIC, type Paket } from '../domain/abonelik';
+import { YonetimAsistan } from './YonetimAsistan';
 import { PlatformIsletmeler } from './Platform';
 import { betaAyarla, destekAyarla, destekGetir, numaraGoster, waBag, type Destek } from '../lib/destek';
 
@@ -378,6 +379,7 @@ function YonetimAyarlar() {
         </div>
       </Card>
       <BetaKarti d={d} degisti={setD} />
+      <YonetimAsistan />
     </>
   );
 }

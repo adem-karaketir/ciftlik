@@ -41,6 +41,7 @@ const Aydinlatma = lazy(() => import('./pages/Yasal').then((m) => ({ default: m.
 const Kosullar = lazy(() => import('./pages/Yasal').then((m) => ({ default: m.Kosullar })));
 const Bilgi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.Bilgi })));
 const BilgiYazi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.BilgiYazi })));
+const Asistan = lazy(() => import('./pages/Asistan').then((m) => ({ default: m.Asistan })));
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
 function Korumali({ children }: { children: ReactNode }) {
@@ -89,7 +90,7 @@ function KayitSayfasi() {
 const SAYFA_ADI: Record<string, string> = {
   '': 'Ana sayfa', sut: 'Süt', hayvanlar: 'Hayvanlar', finans: 'Finans', yem: 'Yem', fiyat: 'Fiyatlar', gorevler: 'Hatırlatmalar',
   'islem-gecmisi': 'İşlem geçmişi', rapor: 'Raporlar', ureme: 'Üreme ve doğum', soy: 'Soy ağacı', saglik: 'Sağlık', besi: 'Besi',
-  abonelik: 'Abonelik', platform: 'Platform', diger: 'Diğer', ayarlar: 'Ayarlar', yardim: 'Yardım', bilgi: 'Bilgi köşesi', kurulum: 'Kurulum',
+  abonelik: 'Abonelik', platform: 'Platform', diger: 'Diğer', ayarlar: 'Ayarlar', yardim: 'Yardım', bilgi: 'Bilgi köşesi', asistan: 'Agrovia AI', kurulum: 'Kurulum',
   giris: 'Giriş', kayit: 'Kayıt ol', kvkk: 'Aydınlatma metni', kosullar: 'Kullanım koşulları', 'sifre-belirle': 'Şifre belirle', yonetim: 'Yönetim',
 };
 const GIRISSIZ = new Set(['giris', 'kayit', 'kvkk', 'kosullar', 'sifre-belirle', 'yonetim']);
@@ -144,6 +145,7 @@ export default function App() {
             <Route path="diger" element={<Diger />} />
             <Route path="ayarlar" element={<Ayarlar />} />
             <Route path="yardim" element={<Yardim />} />
+            <Route path="asistan" element={<Asistan />} />
             <Route path="bilgi" element={<Bilgi />} />
             <Route path="bilgi/:id" element={<BilgiYazi />} />
             <Route path="*" element={<Navigate to="/" replace />} />

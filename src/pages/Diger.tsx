@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { BadgeCheck, Building2, BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Library, Network, Scale, Settings, Store, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Building2, BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, Library, Network, Scale, Settings, Sparkles, Store, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
+import { useAsistanDurum } from '../data/asistan';
 import { koopAtla, koopOnbellek } from '../data/koopKaynak';
 
 const MENU: [string, string, string, LucideIcon, string, string | null][] = [
@@ -15,6 +16,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],
   ['islem-gecmisi', 'İşlem geçmişi', 'Kim, ne zaman, ne yaptı (yalnız sahip)', History, 'earth', null],
   ['rapor', 'Raporlar', 'Süt, hayvan, üreme, buzağı, sağlık, cari, yem • Excel', ChartColumn, '', null],
+  ['asistan', 'Agrovia AI', 'Soru sorun, bilgi bankasından cevap alın', Sparkles, '', null],
   ['bilgi', 'Bilgi bankası', 'Kızgınlık, doğum, buzağı, mastitis, sağım, rasyon', Library, '', null],
   ['yardim', 'Yardım ve rehber', 'Nasıl yapılır, sözlük, başlangıç rehberi', CircleHelp, 'earth', null],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],
@@ -28,16 +30,17 @@ const GRUPLAR: [string, string[]][] = [
   ['Hayvan', ['ureme', 'saglik', 'soy', 'besi']],
   ['Yem ve fiyat', ['yem', 'fiyat']],
   ['Finans ve rapor', ['koop', 'rapor']],
-  ['İşletme', ['kooperatif', 'gorevler', 'bilgi', 'islem-gecmisi', 'ayarlar', 'abonelik', 'yardim', 'yonetim']],
+  ['İşletme', ['kooperatif', 'gorevler', 'asistan', 'bilgi', 'islem-gecmisi', 'ayarlar', 'abonelik', 'yardim', 'yonetim']],
 ];
 
 export function Diger() {
   const nav = useNavigate();
   const { toast } = useApp();
-  const { veri: { isletme: { rol, ayar: { gorev, besi } }, abonelik } } = useVeri();
+  const { veri: { isletme: { id, rol, ayar: { gorev, besi } }, abonelik } } = useVeri();
+  const ai = useAsistanDurum(id);
   const { oturum } = useApp();
   const koopVar = !!koopOnbellek(oturum?.id);
-  const gorunur = MENU.filter(([k]) => (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'koop' || rol !== 'personel') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici) && (k !== 'kooperatif' || koopVar))
+  const gorunur = MENU.filter(([k]) => (k !== 'asistan' || !!ai?.gorunur) && (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'koop' || rol !== 'personel') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici) && (k !== 'kooperatif' || koopVar))
     .map((m): typeof m => (m[0] === 'gorevler' && !gorev ? ['gorevler', 'Hatırlatmalar', 'Doğum, gebelik kontrolü, sütten kesme, yem siparişi', BellRing, '', null] : m));
   return (
     <>

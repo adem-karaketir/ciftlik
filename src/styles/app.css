@@ -2299,3 +2299,31 @@ p.konum-uzak-yazi svg{margin-top:3px}
 /* Sürüm 4.68: kalite ayarında reddedilen süt bildirimi */
 .koop-red-bildirim{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
 .koop-red-bildirim>.lbl{font-weight:700}
+/* Agrovia AI sohbeti */
+.ai-sayfa{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ai-karsila{text-align:center;padding:14px 0 0}.ai-karsila>svg{width:38px;height:38px;color:var(--primary)}
+.ai-karsila h2{margin:6px 0 4px;font-size:21px}.ai-karsila p{margin:0}
+.ai-liste{display:flex;flex-direction:column;gap:12px}.ai-liste:empty{display:none}
+.ai-msj{border-radius:18px;padding:12px 14px;overflow-wrap:anywhere;min-width:0;line-height:1.5}
+.ai-msj.ben{align-self:flex-end;max-width:85%;background:var(--primary);color:var(--primary-ink);border-bottom-right-radius:6px;white-space:pre-wrap}
+.ai-msj.asistan{background:var(--surface);border:var(--bw) solid var(--line);border-bottom-left-radius:6px;display:flex;flex-direction:column;gap:8px}
+.ai-msj p,.ai-msj ul,.ai-msj ol{margin:0}.ai-msj ul,.ai-msj ol{padding-left:22px;display:flex;flex-direction:column;gap:4px}
+.ai-kim{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--primary)}.ai-kim svg{width:16px;height:16px}
+.ai-kucuk{font-size:14px}
+.ai-yaziyor{display:flex;gap:5px;padding:4px 0}.ai-yaziyor i{width:8px;height:8px;border-radius:50%;background:var(--primary);animation:ai-nokta 1.2s infinite}
+.ai-yaziyor i:nth-child(2){animation-delay:.2s}.ai-yaziyor i:nth-child(3){animation-delay:.4s}
+@keyframes ai-nokta{0%,60%,100%{opacity:.25}30%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ai-yaziyor i{animation:none}}
+.ai-hata{display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--danger);font-weight:600}
+.ai-kaynak{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.ai-kaynak button,.ai-oneri button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:14px;border:var(--bw) solid var(--line-strong);background:var(--surface-2);text-align:left;font-weight:600;color:inherit}
+.ai-kaynak button svg{width:16px;height:16px;flex:none;color:var(--primary)}
+.ai-oneri{display:flex;flex-wrap:wrap;gap:8px}
+.ai-son{scroll-margin-bottom:calc(210px + env(safe-area-inset-bottom,0px))}
+.ai-yaz{position:sticky;z-index:5;bottom:calc(78px + env(safe-area-inset-bottom,0px));background:var(--surface);border:var(--bw) solid var(--line-strong);border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+.ai-kutu{display:flex;gap:8px;align-items:flex-end}
+.ai-kutu textarea.inp{flex:1;min-width:0;min-height:52px;max-height:160px;resize:none;field-sizing:content}
+.ai-gonder{width:52px;min-height:52px;padding:0;flex:none;display:grid;place-items:center}
+.ai-engel{margin:0;display:flex;gap:6px;align-items:center;font-weight:600}.ai-engel svg{width:18px;height:18px;flex:none}
+@media (min-width:960px){.ai-yaz{bottom:16px}.ai-son{scroll-margin-bottom:140px}.ai-sayfa{width:100%;max-width:860px}}
+.yd-konu{scroll-margin-top:calc(84px + env(safe-area-inset-top,0px));min-width:0}
