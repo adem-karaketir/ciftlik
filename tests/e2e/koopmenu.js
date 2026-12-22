@@ -1,7 +1,7 @@
 // Kooperatif paneli telefonda (Sürüm 4.43): menü altta, en çok 5 düğme; yöneticide Depo, Rotalar, Çalışanlar, Agrovia AI "Diğer" menüsünde.
 // Bilgisayarda bütün sekmeler üstte yan yana. Deneme modu (vite :5199). Kullanım: node tests/e2e/koopmenu.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const ac=async(gen)=>{const c=await b.newContext({viewport:{width:gen,height:780}});await c.addInitScript(()=>{try{localStorage.setItem('agrovia_rehber_goruldu','1');localStorage.setItem('agrovia_tercih_koopRehber','kapali')}catch{}});
   const p=await c.newPage();p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));

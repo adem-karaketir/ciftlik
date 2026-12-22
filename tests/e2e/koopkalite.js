@@ -2,7 +2,7 @@
 // aylık ortalama, primin cariye işlenmesi (iki kez işlenmez); çiftçinin Süt sayfasında kooperatif tahlili kartı.
 // Kullanım: node tests/e2e/koopkalite.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;const er=[];
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;const er=[];
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;if(S)await p.screenshot({path:S+'/koopkalite-hata'+fail+'.png'});console.log('✗',ad,e.message.split('\n')[0])}};
 const c=await b.newContext({viewport:{width:1280,height:900}});
 await c.addInitScript(()=>{try{if(!sessionStorage.getItem('t_bas')){sessionStorage.setItem('t_bas','1');localStorage.clear();

@@ -3,7 +3,7 @@
 //  yılın geri kalanı eski rasyonla kalır (eskiden bütün yıl yeni rasyonla yeniden hesaplanıyordu). Rapor notu ve kart notu yeni hesabı anlatır.
 // Kullanım: node tests/e2e/karrasyon.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const p=await b.newPage({viewport:{width:390,height:844}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));

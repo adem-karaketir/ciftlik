@@ -2,7 +2,7 @@
 // Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
 // Kullanım: node tests/e2e/besisb.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const U={id:'00000000-0000-4000-8000-0000000000a1',email:'sahip@ornek.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
 const iso=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
 const hayvan={id:'h1',farm_id:'f1',kupe:'TR06 0001',isim:'Duman',cinsiyet:'E',dogum_tarihi:iso(500),irk:'Simental',yasam:'Aktif',saglik:'Sağlıklı',amac:'Besi',kupe_gecici:false,is_demo:false};

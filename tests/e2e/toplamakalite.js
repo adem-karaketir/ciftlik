@@ -4,7 +4,7 @@
 //  kooperatife bağlı çiftçi (Ahmet Yılmaz, u1) kendi kalite kaydını görür.
 // Kullanım: node tests/e2e/toplamakalite.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const c=await b.newContext({viewport:{width:1280,height:900}});const er=[];
 await c.addInitScript(()=>{try{if(!sessionStorage.getItem('t_bas')){sessionStorage.setItem('t_bas','1');localStorage.clear();

@@ -2,7 +2,7 @@
 // grafikler Klasik'teki yerinde durur (yalnız renk/yazı değişir). Seçici, Geri al, koyu mod, Süt girişi sayaçları.
 // Deneme modu (vite :5199). Kullanım: node tests/e2e/gorunum.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;const er=[];
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;const er=[];
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const ac=async(init,w=390)=>{const c=await b.newContext({viewport:{width:w,height:900},deviceScaleFactor:1});if(init)await c.addInitScript(init);const p=await c.newPage();p.setDefaultTimeout(10000);
   p.on('pageerror',e=>er.push(e.message));await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));

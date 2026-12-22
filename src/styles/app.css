@@ -1314,7 +1314,6 @@ button.ha-satir:hover{background:var(--surface-2)}
 .yd-liste{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 /* dar telefonda üst çubuk: 4 simge (yardım, ara, zil, profil) çiftlik adını ezmesin (Sürüm 3.44) */
 @media (max-width:440px){.topbar{gap:6px;padding-left:12px;padding-right:10px}.topbar .icon-btn{width:42px;height:42px;border-radius:12px}.topbar .farm{gap:8px}.topbar .farm-logo{width:34px;height:34px}.topbar .farm-logo img{width:34px;height:34px}.topbar .farm-name{font-size:16px}}
-@media (max-width:370px){.topbar .farm-logo{display:none}}
 /* "Bana göster" işaretçisi (Sürüm 3.45) */
 .isr-halka{position:fixed;z-index:58;border-radius:16px;pointer-events:none;box-shadow:0 0 0 4px var(--primary),0 0 0 9999px rgba(10,20,12,.55);transition:left .2s,top .2s,width .2s,height .2s}
 .isr-halka.bas::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:3px solid var(--primary);animation:isrNabiz 1.3s ease-out infinite}
@@ -2340,3 +2339,17 @@ button.farm-logo,button.marka-dugme{position:relative;cursor:pointer;font:inheri
 button.farm-logo{overflow:visible}
 button.farm-logo::after,button.marka-dugme::after{content:"";position:absolute;inset:50% auto auto 50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 button.marka-dugme{display:grid;place-items:center;flex:none;padding:0;border:0;background:none}
+/* Üstteki amblem: Agrovia ürünleri arasında geçiş menüsü */
+.urun-gecis{position:relative;flex:none}
+.urun-gecis>button{position:relative}
+.urun-ok{position:absolute;right:-5px;bottom:-4px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--primary);color:var(--primary-ink);border:1px solid var(--surface)}
+.urun-ok svg{width:12px;height:12px}
+.urun-menu{position:absolute;top:calc(100% + 10px);left:0;z-index:60;width:min(300px,calc(100vw - 24px));padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.22);font-family:var(--font-body,inherit)}
+.urun-menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.urun-menu button:hover,.urun-menu button[aria-current]{background:var(--surface-2)}
+.urun-menu button:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+.urun-menu button+button{border-top:1px solid var(--line)}
+.urun-menu svg,.urun-menu .inek-ikon{flex:none;width:24px;height:24px}
+.urun-menu button>span:not(.inek-ikon){flex:1;min-width:0;display:flex;flex-direction:column}
+.urun-menu small{font-size:14px;color:var(--text-2)}
+@media (max-width:370px){.topbar .demo-tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

@@ -7,7 +7,7 @@ const koopGit=async(n,ad)=>{const l=n.getByRole('link',{name:ad});if(!(await l.i
 const V=JSON.parse(fs.readFileSync(path.join(__dirname,'../../vercel.json'),'utf8'));
 const CSP=V.headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;
 const U='http://localhost:5399';
-(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const c=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const ihlal=[];await c.exposeFunction('__csp',(s)=>ihlal.push(s));
 await c.addInitScript(()=>{document.addEventListener('securitypolicyviolation',e=>window.__csp(e.violatedDirective+' '+e.blockedURI));

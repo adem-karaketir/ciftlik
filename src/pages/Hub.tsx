@@ -3,55 +3,26 @@
  * Milk kartı kooperatifteki süt toplayıcının (sütçü) ekranını açar; yönetici bu ekranı toplayıcı önizlemesiyle görür. Vet ve Sense konsept sayfasına gider.
  * Süt ve besi ayrı çiftlik değildir; ikisi de aynı çiftliğin içindedir (sahibin kararı, 22 Aralık 2026).
  * Kart yalnız yönlendirir, yetki vermez: ne görüleceğine her zaman o ekranın kendi kontrolleri ve veritabanı (RLS) karar verir.
- * Yeni ürün eklemek için URUNLER dizisine bir satır yazılır.
+ * Yeni ürün eklemek için components/urunler.ts içindeki URUNLER dizisine bir satır yazılır.
+ * Uygulama açılınca ve girişten sonra ilk bu ekran görünür (lib/urunSecim.ts).
  */
-import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { ArrowRight, Building2, Cpu, Stethoscope, Tractor, Truck, type LucideIcon } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
-import { koopAtla, koopBilgisiGetir } from '../data/koopKaynak';
 import { OrnekSeridi } from '../components/OrnekSeridi';
 import { SayfaIskeleti } from '../components/SayfaIskeleti';
-import type { Kooperatif } from '../domain/kooperatif';
+import { URUNLER, urunEngeli, useUrunler } from '../components/urunler';
 import '../styles/hub.css';
-
-/** Yönetici ve deneme modunda paneli sütçünün gözünden açar (Kooperatif.tsx) */
-const MILK_YOLU = '/kooperatif?milk=1';
-type Yol = '/' | '/kooperatif' | typeof MILK_YOLU | '/hub/vet' | '/hub/sense';
-type UrunId = 'farm' | 'coop' | 'milk' | 'vet' | 'sense';
-const URUNLER: { id: UrunId; ad: string; alt: string; ne: string; I: LucideIcon; foto: string; yol: Yol; yakinda?: true }[] = [
-  { id: 'farm', ad: 'Agrovia Farm', alt: 'Çiftlik Yönetimi', ne: 'Süt, besi, hayvan, yem, sağlık ve finans', I: Tractor, foto: 'hub-farm', yol: '/' },
-  { id: 'coop', ad: 'Agrovia Coop', alt: 'Kooperatif Yönetimi', ne: 'Üyeler, süt alımı, depo ve hesaplar', I: Building2, foto: 'hub-coop', yol: '/kooperatif' },
-  { id: 'milk', ad: 'Agrovia Milk', alt: 'Süt Toplama Yönetimi', ne: 'Güzergâh, süt alımı ve teslimat', I: Truck, foto: 'hub-milk', yol: MILK_YOLU },
-  { id: 'vet', ad: 'Agrovia Vet', alt: 'Veteriner Yönetimi', ne: 'Muayene, tedavi ve aşı takibi', I: Stethoscope, foto: 'hub-vet', yol: '/hub/vet', yakinda: true },
-  { id: 'sense', ad: 'Agrovia Sense', alt: 'Akıllı Çiftlik Teknolojileri', ne: 'Sensör ve cihaz yönetimi', I: Cpu, foto: 'hub-sense', yol: '/hub/sense', yakinda: true },
-];
 
 export default function Hub() {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
-  const nav = useNavigate();
-  const [koop, setKoop] = useState<Kooperatif | null | undefined>(undefined);
-  const demo = !!oturum?.demo, uid = oturum?.id;
-  useEffect(() => {
-    if (!uid || demo) return;
-    let iptal = false;
-    void koopBilgisiGetir(uid).then((k) => { if (!iptal) setKoop(k); });
-    return () => { iptal = true; };
-  }, [uid, demo]);
+  const { koop, demo, git } = useUrunler();
   if (!oturumHazir) return <SayfaIskeleti kabuk={false} />;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
   if (!oturum) return <Navigate to="/giris" replace />;
   if (!demo && koop === undefined) return <SayfaIskeleti kabuk={false} />;
   if (koop?.kapali) return <Navigate to="/kooperatif" replace />;
-  // Kooperatif panelindeki "Çiftlik uygulamasına geç" düğmesiyle aynı kural: çalışan hesabı çiftliğe geçmez
-  const ciftlikVar = !koop || (koop.rol === 'yonetici' && koop.ana !== false);
-  // Kooperatifin yönetimi yöneticinindir (Coop); sütçünün işi Milk'tir. İkisi de aynı kooperatif kayıtlarını kullanır.
-  const engel: Partial<Record<UrunId, string | false>> = {
-    farm: !ciftlikVar && 'Çiftlik hesabı gerekli',
-    coop: !demo && (!koop ? 'Kooperatif hesabı gerekli' : koop.rol !== 'yonetici' && 'Yönetici hesabı gerekli'),
-    milk: !demo && !koop && 'Kooperatif hesabı gerekli',
-  };
-  const git = (yol: Yol) => { if (koop && !yol.startsWith('/hub')) koopAtla(yol === '/'); nav(yol); };
+  const engel = urunEngeli(koop ?? null, demo);
   return (
     <div className="hub">
       <header className="hub-ust"><img src={MARKA.amblem} alt="" width={40} height={40} /><b>{MARKA.ad}</b></header>

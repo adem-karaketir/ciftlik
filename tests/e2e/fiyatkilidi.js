@@ -9,7 +9,7 @@ const KLASIK=()=>{try{if(!localStorage.getItem("agrovia_gorunum"))localStorage.s
 //  Sürüm 3.96: torba ağırlığı kooperatifin torbasından gelir (kart, şerit, yem alımı önerisi).
 // Kullanım: node tests/e2e/fiyatkilidi.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const iso=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const bugun=iso(new Date());const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];

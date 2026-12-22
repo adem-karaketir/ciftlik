@@ -24,7 +24,7 @@ Aşı Tarihi	Aşı Grubu
 16/09/2026	BRUCELLA
 15/04/2019	BRUCELLA
 Bu hizmeti e-Devlet Kapısı mobil uygulamasından kullanmak ister misiniz?`;
-(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,permissions:['clipboard-read','clipboard-write']});
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,permissions:['clipboard-read','clipboard-write']});
 const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
 await c.route('https://www.turkiye.gov.tr/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<h1>e-Devlet (taklit)</h1>'}));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));

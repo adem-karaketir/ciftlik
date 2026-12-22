@@ -2,7 +2,7 @@
 // Deneme modu (port 5199: npx vite --port 5199) ve sahte Supabase (port 5299: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299).
 // Kullanım: node tests/e2e/yonetim.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const U={id:'00000000-0000-4000-8000-0000000000a1',email:'kurucu@ornek.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
 const OZET={isletme:14,kullanici:23,sahip:14,hayvan:812,yeni_kullanici_7:3,yeni_kullanici_30:9,yeni_isletme_7:2,yeni_isletme_30:5,aktif_1:6,aktif_7:17,aktif_30:21,
   abonelik:{deneme:9,aktif:3,sona_erdi:1,kurucu:1},aylik:Array.from({length:12},(_,i)=>({ay:`2026-${String(i+1).padStart(2,'0')}`,kullanici:i,isletme:Math.floor(i/2)}))};

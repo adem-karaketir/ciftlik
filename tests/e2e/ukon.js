@@ -1,6 +1,6 @@
 // UKON dana bıçak fiyatının otomatik alınması (deneme modu; /api/ukon yanıtı taklit edilir). Kullanım: node tests/e2e/ukon.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 let istek=0;
 await p.route('**/api/ukon',r=>{istek++;r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({kaynak:'UKON',url:'https://www.ukon.org.tr/fiyatlar',raporTarihi:'2026-12-03',

@@ -2,7 +2,7 @@
 // Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
 // Kullanım: node tests/e2e/abonelik.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const U={id:'00000000-0000-4000-8000-0000000000a1',email:'sahip@ornek.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
 const gun=(n)=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(23,0,0,0);return d.toISOString()};
 const PLAN=[{kod:'deneme',ad:'Deneme',hayvan_limit:null,kullanici_limit:null,satista:false,sira:0,aciklama:'60 gün'},{kod:'kucuk',ad:'Küçük',hayvan_limit:30,kullanici_limit:2,satista:true,sira:1,aciklama:'30 hayvana kadar'},

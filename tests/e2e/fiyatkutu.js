@@ -3,7 +3,7 @@
 const KLASIK=()=>{try{if(!localStorage.getItem("agrovia_gorunum"))localStorage.setItem("agrovia_gorunum",JSON.stringify({gorunum:"klasik",mod:"acik",gunes:false,renk:"vadi"}))}catch(e){}};
 // Kullanım: node tests/e2e/fiyatkutu.js <ekran-görüntüsü-klasörü>   (vite :5199 deneme modu)
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const c=await b.newContext({viewport:{width:390,height:900}});await c.addInitScript(KLASIK);const er=[];
 await c.addInitScript(()=>{try{localStorage.setItem('agrovia_rehber_goruldu','1')}catch{}});

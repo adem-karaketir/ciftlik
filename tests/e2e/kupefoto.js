@@ -5,7 +5,7 @@ const kupe=(ust,alt,buyuk,aci=0)=>`<html><body style="margin:0;background:#6b7d4
 <div style="transform:rotate(${aci}deg);width:520px;height:600px;background:#f2c21b;border-radius:120px 120px 60px 60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-weight:bold;color:#111;box-shadow:inset 0 0 40px rgba(0,0,0,.25)">
 <div style="width:70px;height:70px;border-radius:50%;background:#c9a010;margin-bottom:30px"></div>
 <div style="font-size:64px">${ust}</div><div style="font-size:64px">${alt}</div><div style="font-size:120px;letter-spacing:4px">${buyuk}</div></div></body></html>`;
-(async()=>{const b=await chromium.launch();
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);
 const r=await b.newPage({viewport:{width:900,height:900}});
 for(const [ad,h] of [['k1',kupe('TR 50','0000','5429 86')],['k2',kupe('TR 06','1234','5678 90',-8)],['bos',kupe('','','')]]){await r.setContent(h);await r.screenshot({path:S+'/'+ad+'.png'})}await r.close();
 const rb=await b.newPage({viewport:{width:900,height:900},deviceScaleFactor:3});await rb.setContent(kupe('TR 50','0000','5429 86',4));await rb.screenshot({path:S+'/k3.jpg',type:'jpeg',quality:80});await rb.close();

@@ -16,6 +16,7 @@ import { Platform } from './pages/Platform';
 import { Yardim } from './pages/Yardim';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { ornekModu, ornekModundanCik } from './lib/supabase';
+import { urunSecildi, urunSecimiYaz } from './lib/urunSecim';
 import { koopAtlandi, useKoopDurum } from './data/koopKaynak';
 import { SayfaIskeleti } from './components/SayfaIskeleti';
 // Yönetim paneli yalnız açıldığında yüklenir (kullanıcıların uygulamasını büyütmez)
@@ -51,9 +52,12 @@ function Korumali({ children }: { children: ReactNode }) {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
   // Hesabı bir kooperatife tanımlıysa çiftlik yerine kooperatif paneli açılır (Sürüm 3.75)
   const koop = useKoopDurum(oturumHazir ? oturum : null);
+  const { pathname, search } = useLocation();
   if (!oturumHazir) return <SayfaIskeleti />;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
   if (!oturum) return <Navigate to="/giris" replace />;
+  // Uygulama açılınca önce ürün seçimi görünür; bağlantıyla açılan başka sayfalara dokunulmaz (22 Aralık 2026)
+  if (pathname === '/' && !search && !urunSecildi()) return <Navigate to="/hub" replace />;
   if (koop === 'bekle') return <SayfaIskeleti />;
   if (koop === 'koop' && !koopAtlandi()) return <Navigate to="/kooperatif" replace />;
   // Sürüm 3.91: pasifleştirilmiş kooperatif çalışanı (çiftliği yok) kooperatif sayfasında "hesabınız kapatıldı" görür
@@ -101,6 +105,11 @@ function SayfaBasligi() {
   const { pathname } = useLocation();
   const { isletmeAdi, oturum } = useApp();
   const bolum = pathname.split('/')[1] ?? '';
+  // Bir ürünün içindeki sayfa açıldıysa seçim yapılmıştır; giriş/kayıt ekranına dönülünce yeni giriş ürün seçimiyle başlar
+  useEffect(() => {
+    if (bolum === 'giris' || bolum === 'kayit') urunSecimiYaz(false);
+    else if (bolum && !GIRISSIZ.has(bolum)) urunSecimiYaz(true);
+  }, [bolum]);
   useEffect(() => {
     if (bolum === 'kooperatif') return;
     const ad = SAYFA_ADI[bolum] ?? 'Agrovia';

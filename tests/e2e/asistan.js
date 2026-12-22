@@ -8,7 +8,7 @@ const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'asistan-')),'k.cjs');
 require(path.join(KOK,'node_modules/esbuild')).buildSync({stdin:{contents:"export {isle} from './isle.ts';export {taklit,SaglayiciHatasi} from './saglayici.ts';",resolveDir:path.join(KOK,'supabase/functions/asistan'),loader:'ts'},bundle:true,format:'cjs',platform:'node',outfile:tmp});
 const {isle,taklit,SaglayiciHatasi}=require(tmp);fs.rmSync(path.dirname(tmp),{recursive:true});
 const bilgi=JSON.parse(fs.readFileSync(path.join(KOK,'supabase/functions/asistan/bilgi.json'),'utf8'));
-const b=await chromium.launch();let ok=0,fail=0;// PARCA=1/2 veya 2/2: testlerin yarısı (aynı anda iki süreçte çalıştırmak için)
+const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;// PARCA=1/2 veya 2/2: testlerin yarısı (aynı anda iki süreçte çalıştırmak için)
 const [pn,pt]=(process.env.PARCA||'1/1').split('/').map(Number);let sira=0;const t=async(ad,fn)=>{if(sira++%pt!==pn-1)return;try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n').slice(0,3).join(' '))}};
 const F='10000000-0000-4000-8000-000000000001',K='20000000-0000-4000-8000-000000000001';
 const U={id:'00000000-0000-4000-8000-0000000000a1',email:'sahip@ornek.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};const SERVIS={gun_istek:3,gun_parca:9000,dk_istek:1,dk_parca:3000,belirsiz:0,bekle_son:null,gozlem:null};
