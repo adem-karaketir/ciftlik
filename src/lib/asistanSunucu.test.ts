@@ -96,11 +96,32 @@ describe('asistan: güvenli cevap', () => {
     expect(c.metin).toMatch(/veterinerinizi arayın/); expect(c.son).toMatchObject({ tur: 'ilac', kalan: 8, kaynaklar: [{ adres: '/bilgi/bekleme' }] });
     expect(k.istekler).toEqual([]); expect(k.bitis()[0]).toMatchObject({ p_sonuc: 'hazir' });
   });
-  it('bilgi bankasında olmayan soru: uydurma yok, yapay zekâya gitmez', async () => {
-    const k = kurulum();
-    const c = await k.sor({ farm: F, soru: 'galatasaray maçı kaçta' });
-    expect(c.metin).toMatch(/yazı yok/); expect(c.son).toMatchObject({ tur: 'bulunamadi', kaynaklar: [], kalan: 8 });
-    expect(k.istekler).toEqual([]); expect(k.bitis()[0]).toMatchObject({ p_sonuc: 'bulunamadi' });
+  it('bilgi bankasında olmayan hayvancılık sorusu: genel bilgi, kaynak gösterilmez, işaret görünmez, hak düşer', async () => {
+    const k = kurulum({ parcalar: ['[', 'G', '] Manda ', 'suyu sever [1]. ', 'Tamam.'] });
+    const c = await k.sor({ farm: F, soru: 'manda yetiştiriciliği karlı mı' });
+    expect(k.istekler[0].mesajlar[1].metin).toContain('KAYNAKLAR:\n(yok)');
+    expect(c.metin).toBe('Manda suyu sever. Tamam.'); expect(JSON.stringify(c.L)).not.toMatch(/\[G|\[1/);
+    expect(c.son).toMatchObject({ tur: 'genel', kaynaklar: [], kalan: 7 }); expect(k.bitis()[0]).toMatchObject({ p_sonuc: 'tamam' });
+  });
+  it('kaynak yoksa model "kaynaktan" dese de genel bilgi sayılır; kaynak varken [G] derse kaynak gösterilmez', async () => {
+    expect((await kurulum({ parcalar: ['[K] Olur.'] }).sor({ farm: F, soru: 'manda yetiştiriciliği karlı mı' })).son).toMatchObject({ tur: 'genel', kaynaklar: [] });
+    expect((await kurulum({ parcalar: ['İşaretsiz cevap.'] }).sor({ farm: F, soru: 'manda yetiştiriciliği karlı mı' })).son).toMatchObject({ tur: 'genel' });
+    expect((await kurulum({ parcalar: ['[G] Olur.'] }).sor({ farm: F, soru: S })).son).toMatchObject({ tur: 'genel', kaynaklar: [] });
+    expect((await kurulum({ parcalar: ['**[K]** Olur.'] }).sor({ farm: F, soru: S }))).toMatchObject({ metin: 'Olur.', son: { tur: 'cevap' } });
+  });
+  it('konu dışı ve yardım yazısı olmayan soru: sabit cevap, modelin yazdığı gösterilmez', async () => {
+    const d = kurulum({ parcalar: ['[D] Maç ', 'saat 20.00. '] }), cd = await d.sor({ farm: F, soru: 'galatasaray maçı kaçta' });
+    expect(cd.metin).toMatch(/yalnız hayvancılık/); expect(cd.metin).not.toMatch(/20\.00/); expect(cd.son).toMatchObject({ tur: 'hazir', kalan: 7 });
+    const y = kurulum({ parcalar: ['[Y]'] }), cy = await y.sor({ farm: F, soru: 'uygulamadan fatura yazdırma ekranı nerede' });
+    expect(cy.metin).toMatch(/yardım yazılarında/); expect(cy.son).toMatchObject({ tur: 'bulunamadi', kalan: 8 }); expect(y.bitis()[0]).toMatchObject({ p_sonuc: 'bulunamadi' });
+  });
+  it.each(['Günde 5 mg verin.', 'Eritromisin işe yarar.', 'Danofloksasin kullanın.', 'Yarım ampul yapın.'])('genel bilgide de ilaç adı ve doz engellenir: %s', async (m) => {
+    const c = await kurulum({ parcalar: ['[G] Dikkat edin. ', m] }).sor({ farm: F, soru: 'mandada solunum sorunu olur mu' });
+    expect(JSON.stringify(c.L)).not.toContain(m.split(' ')[0]); expect(c.metin).toMatch(/veterinerinizi arayın/);
+  });
+  it('"silinir", "yeşilin" gibi kelimeler ilaç sanılmaz; yalnız işaret yazan cevap hatadır', async () => {
+    expect((await kurulum({ parcalar: ['[G] Memeler silinir, temizlenmesi gerekir. Yeşilin tonu önemlidir.'] }).sor({ farm: F, soru: S })).son.tur).toBe('genel');
+    expect((await kurulum({ parcalar: ['[G]'] }).sor({ farm: F, soru: S })).son).toMatchObject({ t: 'hata' });
   });
   it('devam sorusu önceki soruyla birlikte aranır', async () => {
     const k = kurulum();

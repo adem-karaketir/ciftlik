@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.74 • 22 Aralık 2026
+Sürüm 4.75 • 22 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 4.74'te değişenler (özet)
+## Sürüm 3 – 4.75'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -408,6 +408,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 4.74:** Agrovia AI Faz 1: Türkçe soru-cevap yardımcısı (bilgi bankası ve yardım yazılarından, kaynak göstererek). Şimdilik yalnız platform yöneticisine açık (Bölüm 4, 41.3 madde 8m; 72. veritabanı dosyası).
 
+- **Sürüm 4.75:** Agrovia AI, bilgi bankasında olmayan hayvancılık sorularını yapay zekânın genel bilgisiyle cevaplar; altında "Genel bilgidir, Agrovia kaynağı yok." yazar (Bölüm 4).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -451,7 +453,7 @@ Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan 
 | Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44, 4.71                                                                 |
 | Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43, 4.65                                                           |
 | Ticari: abonelik, tanıtım sitesi, yayın     | 2.3, 39, 42    | 33, 37                              | 3.59, 3.62, 3.65, 4.19, 4.42, 4.44, 4.45, 4.70                                   |
-| Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74                                                                             |
+| Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74, 4.75                                                                       |
 | Süreç: aşamalar, testler, talimatlar, durum | 21, 41         | 22, 24, 32, 34, 38, 41.4            | her sürüm: Bölüm 41; tutarlılık kontrolleri 3.87, 3.92, 4.45, 4.54               |
 
 # 1. PROJENİN AMACI VE KAPSAMI
@@ -909,6 +911,8 @@ Her aşamanın sonunda uygulama gerçek ortamda (ahırda, gün ışığında, te
 > **Sürüm 3.68 – uygulamada yapılan (canlı sitede çalışıyor):** **Bilgi bankasına fotoğraflar ve yem yazıları.** Konu süzgeci fotoğraflı kutulara dönüştü (6 konu, yazı sayısıyla); liste sayfasında her konu fotoğraflı başlıkla, yazı sayfasında üstte konu fotoğrafı. Fotoğraflar Pexels Lisansı ile (ticari kullanım serbest, atıf zorunlu değil) yüksek çözünürlüklü kaynaktan alınıp uygulamaya gömüldü (public/foto/bb-\*.webp; kaynak sayfaları public/foto/KAYNAKLAR.md). Yazılarda tablo desteği eklendi (uygulamada ve tanıtım sitesi rehberinde). Yeni 4 yazı (toplam 24): **Kuru madde, enerji ve protein nedir?**; **Grup grup günlük ihtiyaç ve öğün önerisi** (tavsiye edilen değerler tablosu ve süte göre enerji/protein ihtiyacı tablosu; uygulamadaki hesapla aynı kaynaktan üretilir); **Yaygın yemlerin besin değerleri** (tablo); **Yemleme düzeni ve öğünler** (öğün başına en çok 3–3,5 kg kesif yem, önce kaba yem, karışık yemleme, artık yem %3–5). Testler: tests/e2e/bilgi.js (10).
 >
 > **Sürüm 4.74 – uygulamada yapılan (canlı sitede çalışıyor):** **Agrovia AI – Faz 1** (22 Aralık 2026; işletme sahibinin onayı; ayrıntı docs/ortak/agrovia_ai_plan.md, istek docs/ortak/agrovia_ai_istek.md). Diğer › Agrovia AI: çiftçi Türkçe soru sorar, cevap bilgi bankası ve yardım yazılarından gelir ve kaynağı gösterilir. **Yapmadıkları:** çiftlik kayıtlarını görmez, hiçbir kaydı değiştirmez, teşhis koymaz, ilaç adı ve doz söylemez (soru ve cevap ayrı ayrı denetlenir, veterinere yönlendirir). **Gizlilik:** ilk açılışta bilgilendirme ("Sohbet, Groq yapay zekâ hizmeti ile yürütülür. Ad, telefon, küpe numarası gibi bilgileri yazmayın."); telefon, küpe, e-posta gibi numaralar gönderilmeden silinir; soru ve cevap metni sunucuda saklanmaz, yalnız sayı, süre ve sonuç tutulur (90 gün); sohbet yalnız bellektedir. **Sınır:** günde kişi 10, işletme 25, bütün platform 45 soru; hata olursa hak geri verilir. **Açma-kapama:** Yönetim panelinde kapalı / yalnız ben / seçili işletmeler / herkes; işletme sahibi Ayarlar'dan kendi işletmesinde kapatır. Örnek modda hazır cevaplar vardır, dışarı bağlanmaz. **Gizli anahtar** yalnız Supabase Edge Functions › Secrets içindedir (GROQ_API_KEY; işletme sahibi kendisi yazar). Faz 1'de kooperatif paneli yoktur. **Gerçek müşterilere açmadan önce** KVKK metni yurt dışına (ABD) aktarımla güncellenir ve avukat görüşü alınır.
+>
+> **Sürüm 4.75 – uygulamada yapılan (canlı sitede çalışıyor):** **Agrovia AI genel bilgiyle de cevap verir** (22 Aralık 2026; işletme sahibinin kararı; 4.74'teki "yalnız bilgi bankasından cevap" kuralı **değişti**). Bilgi bankasında yazı varsa cevap oradan ve kaynağıyla verilir. Yoksa hayvancılık sorusu yapay zekânın genel bilgisiyle cevaplanır; kaynak gösterilmez, "Genel bilgidir, Agrovia kaynağı yok." yazılır ve haktan düşer. Hayvancılık dışı soruya cevap verilmez. Agrovia'nın kullanımı hakkında yardım yazısı yoksa tahmin yürütülmez, WhatsApp desteğine yönlendirilir ve hak geri verilir. Güncel fiyat, destek tutarı ve mevzuat için rakam vermez. Teşhis, ilaç adı ve doz yasağı aynen geçerlidir; listede olmayan etken maddeler de sonlarından tanınıp engellenir. Örnek mod yalnız bilgi bankasını kullanır. Veritabanı değişikliği yok.
 >
 > **Sürüm 4.19 – uygulamada yapılan (canlı sitede çalışıyor):** **WhatsApp destek hattı** (14 Aralık 2026; rakip/pazar raporunun 7. maddesi). Platform yöneticisi **Yönetim › Ayarlar**'da WhatsApp numarasını (0532…, 532… veya 90532… yazılabilir; ülke kodlu saklanır) ve isteğe bağlı destek saatlerini yazar; "Bağlantıyı dene" ile kontrol eder. Boş bırakılıp kaydedilirse düğmeler kalkar. Numara varken **"WhatsApp'tan yazın"** bağlantısı şuralarda görünür: giriş ekranı ("Yardım mı lazım?"), her sayfadaki yardım paneli (mesaja o sayfanın adı eklenir), Yardım merkezi › Destek ve güvenlik, kooperatif panelinin yardım paneli ve tanıtım sitesinin İletişim sayfası (site.js numarayı okur; numara yoksa kart gizli). Bağlantı wa.me adresine hazır bir mesajla gider; uygulama mesaj göndermez, kişisel veri paylaşmaz. **Veritabanı:** 53. dosya 20270121000001_whatsapp_destek.sql: platform_ayarlari tablosu (doğrudan erişim yok), herkese açık destek_bilgisi() ve yalnız platform yöneticisinin çalıştırabildiği destek_ayarla(). Dosya yoksa düğmeler görünmez, uygulama hatasız çalışır. Site, Supabase'e yalnız yayınlanabilir anahtarla bağlanır (site CSP connect-src'ye Supabase adresi eklendi). Testler: supabase/tests/whatsapp_destek_testleri.sql (3), lib/destek.test.ts (2), e2e whatsapp.js (5).
 
@@ -3664,7 +3668,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.74 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.75 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3905,7 +3909,7 @@ Bu bölüm, 22 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **8l.** **Tanıtım sitesi güncellemesi (Sürüm 4.70, Bölüm 42):** 22 Aralık 2026'da yayınlandı. Destek e-postası kararı (22 Aralık 2026, işletme sahibi): destek@agrovia.com.tr. Aynı gün DNS'e bakıldı: agrovia.com.tr'de MX kaydı yok, yani adres henüz posta alamıyor; metinler değiştirilmedi, değişikliğin adımları madde 1'de. Açık soru: iletişim/KVKK için açık adres (şimdilik yalnız "Nevşehir"). Beta kapanınca ve Google Play yayınında site metinleri yeniden güncellenir.
 
-- **8m.** **Agrovia AI – akıllı çiftlik asistanı – Faz 1 yayında, yalnız platform yöneticisine açık (Sürüm 4.74, 22 Aralık 2026).** Tam metin: docs/ortak/agrovia_ai_istek.md. Sıradaki: (a) işletme sahibi GROQ_API_KEY'i Supabase'e yazar ve Groq'ta veri saklamayı kapatır; (b) gerçek servisle deneme soruları; (c) kendi işletmesine açma; (d) herkese açmadan önce KVKK metni ve avukat görüşü; (e) paket kararı denemeden sonra. Faz 2 ve sonrası için ayrıca onay gerekir. Anahtar yalnız sunucu işlevinde durur; tedavi teşhisi ve reçete verilmez; KVKK ve dış servise aktarım onayı gerekir.
+- **8m.** **Agrovia AI – akıllı çiftlik asistanı – Faz 1 yayında, yalnız platform yöneticisine açık (Sürüm 4.74, 22 Aralık 2026).** Tam metin: docs/ortak/agrovia_ai_istek.md. Sıradaki: (a) Groq anahtarı girildi, gerçek servis çalışıyor (22 Aralık 2026); Groq'ta veri saklama kapatılacak; (b) genel bilgi dahil deneme soruları sürüyor; (c) kendi işletmesine açma; (d) herkese açmadan önce KVKK metni ve avukat görüşü; (e) paket kararı denemeden sonra. Faz 2 ve sonrası için ayrıca onay gerekir. Anahtar yalnız sunucu işlevinde durur; tedavi teşhisi ve reçete verilmez; KVKK ve dış servise aktarım onayı gerekir.
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -4196,9 +4200,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.74 KAPSAM KORUMA KURALI
+# SÜRÜM 4.75 KAPSAM KORUMA KURALI
 
-Sürüm 4.74, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.74 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.75, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.75 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

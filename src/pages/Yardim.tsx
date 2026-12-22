@@ -75,7 +75,7 @@ export function Yardim() {
       </Card>
 
       {ai?.gorunur && <Card title="Agrovia AI" icon={Sparkles}>
-        <p style={{ marginTop: 0 }}>Sorunuzu kendi sözlerinizle yazın; bilgi bankası ve yardım yazılarından cevap verir.</p>
+        <p style={{ marginTop: 0 }}>Sorunuzu kendi sözlerinizle yazın; bilgi bankasından, orada yoksa genel hayvancılık bilgisinden cevap verir.</p>
         <button className="btn" onClick={() => nav('/asistan')}><Sparkles aria-hidden />Soru sor</button>
       </Card>}
 

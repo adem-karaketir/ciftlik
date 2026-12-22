@@ -1,6 +1,8 @@
 /** Agrovia AI ekranının sabit yazıları, önerilen sorular ve cevabın düz yazıdan paragraf/listeye çevrilmesi. */
 
 export const AI_AD = 'Agrovia AI';
+/** Bilgi bankasında karşılığı olmayan, yapay zekânın kendi bilgisiyle verdiği cevap (işletme sahibinin kararı, 22 Aralık 2026) */
+export const AI_GENEL = 'Genel bilgidir, Agrovia kaynağı yok.';
 export const AI_UYARI = 'Yanlış olabilir. Önemli kararda veterinerinize veya uzmanına danışın.';
 /** İşletme sahibinin isteği (22 Aralık 2026): hizmet adıyla yazılır. Yurt dışına aktarımın ayrıntısı KVKK metninde yer alır (açılmadan önce güncellenecek). */
 export const AI_GIZLILIK = 'Sohbet, Groq yapay zekâ hizmeti ile yürütülür. Ad, telefon, küpe numarası gibi bilgileri yazmayın.';

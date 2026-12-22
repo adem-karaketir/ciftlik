@@ -104,7 +104,7 @@ export function Asistan() {
     <Card title="Başlamadan önce" icon={ShieldCheck}>
       <ul className="yd-liste">
         <li>{AI_GIZLILIK}</li>
-        <li>Agrovia AI çiftliğinizin kayıtlarını görmez ve hiçbir kaydı değiştirmez. Bilgi bankası ve yardım yazılarından cevap verir.</li>
+        <li>Agrovia AI çiftliğinizin kayıtlarını görmez ve hiçbir kaydı değiştirmez. Önce bilgi bankası ve yardım yazılarına bakar; orada yoksa genel hayvancılık bilgisiyle cevap verir ve bunu belirtir.</li>
         <li>Teşhis koymaz, ilaç ve doz söylemez. {AI_UYARI}</li>
         <li>Soru ve cevaplarınız Agrovia'da saklanmaz.</li>
       </ul>

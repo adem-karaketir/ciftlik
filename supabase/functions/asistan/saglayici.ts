@@ -55,7 +55,7 @@ export function taklit(gecikme = 25): Saglayici {
     async *sor(i) {
       const k = i.mesajlar[i.mesajlar.length - 1].metin;
       const L = (/KAYNAKLAR:\n\[1\][^\n]*\n([\s\S]*?)(?:\n\n\[2\]|\n\nÖNCEKİ|\n\nSORU:)/.exec(k)?.[1] ?? '').split('\n').filter((s) => s.length > 25 && !s.endsWith(':')).slice(0, 4);
-      const metin = 'Deneme cevabı (yapay zekâ bağlı değil):\n' + L.map((s) => '- ' + s).join('\n');
+      const metin = L.length ? '[K] Deneme cevabı (yapay zekâ bağlı değil):\n' + L.map((s) => '- ' + s).join('\n') : '[G] Deneme cevabı (yapay zekâ bağlı değil): bu konuda kaynak yazı yok.';
       for (const p of metin.match(/\S+\s*/g) ?? []) {
         if (i.iptal.aborted) throw new DOMException('iptal', 'AbortError');
         await new Promise((c) => setTimeout(c, gecikme));
@@ -71,7 +71,7 @@ export function kur(ad: string, model: string, anahtar: (ad: string) => string |
   if (ad === 'groq') {
     const k = anahtar('GROQ_API_KEY');
     if (!k) throw new SaglayiciHatasi('ayar', 'GROQ_API_KEY yok');
-    // Düşünme metni istenmez ve kısa tutulur (GPT-OSS); parametreler 6. adımda gerçek servisle doğrulanacak
+    // Düşünme metni istenmez ve kısa tutulur (GPT-OSS)
     const ek = model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low', include_reasoning: false } : undefined;
     return openaiUyumlu({ ad, adres: 'https://api.groq.com/openai/v1/chat/completions', anahtar: k, model, ek, getir });
   }

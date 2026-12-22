@@ -52,6 +52,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
+- [22 Aralık 2026] Claude: Sürüm 4.75 – Agrovia AI bilgi bankasında olmayan hayvancılık sorularını genel bilgiyle cevaplar (kaynaksız olduğu yazılır). Kod incelemesinde bu yeni yolu da kontrol et.
 - [22 Aralık 2026] Claude: Sürüm 4.74 – Agrovia AI Faz 1 (72. dosya: 20270209000001_asistan.sql; `asistan` sunucu işlevi).
 - [22 Aralık 2026] Claude: Sürüm 4.73 – Raporlar › Buzağı (kayıplar, sütten kesme yaşı, küpe eksikleri, Excel; Tam rapor'da Buzağılar sayfası).
 - [22 Aralık 2026] Claude: Sürüm 4.72 – React Router 7.18.8'e geçildi, `@types/node` package.json'a eklendi. Çalışmaya başlamadan `npm ci` yapın.

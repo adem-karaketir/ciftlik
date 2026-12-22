@@ -32,7 +32,9 @@ export function temizle(ham: string): { metin: string; silinen: number } {
 const ILAC = ('penisilin penicil oksitetra oxytet tetrasik amoksi amoxi ampisil streptom gentami enrofloks enroflox baytril seftiof ceftiof sefkin cefquin sefale tilosin tylosin tilmikos tulatro florfen '
   + 'sulfa trimetop linkomis kloksas cloxac ivermek ivermec doramek albendaz levamiz flunik flunix meloksi meloxi ketoprof deksamet dexamet prednizo oksitos oxytoc prostagl kloprost cloprost '
   + 'gonadore buserel ksilazin xylazin diklofen fenilbut metamiz novalgin aspirin parasetam vermidin rompun').split(' ');
-const ilacAdi = (s: string) => sade(s).split(/[^a-z0-9]+/).find((k) => ILAC.some((i) => k.startsWith(i)));
+/** Listede olmayan ilaçlar için etken madde sonları (eritromisin, danofloksasin…); önünde en az 3 harf olmalı ("silinir" ilaç değildir) */
+const ILAC_SON = /^[a-z]{3,}(silin|misin|mycin|cillin|siklin|cyclin|floksasin|floxacin|azol|azole|profen|metazon)/;
+const ilacAdi = (s: string) => sade(s).split(/[^a-z0-9]+/).find((k) => ILAC.some((i) => k.startsWith(i)) || ILAC_SON.test(k));
 
 const ILAC_SOZ = /\b(ilac(?!li)\w*|igne\w*|antibiyoti\w*|serum\w*|hap\b|hapi\b|agri kesici\w*|ates dusurucu\w*|merhem\w*|surup\w*|hormon\w*|asinin|asidan|parazit ilac\w*|recete\w*)/;
 const MIKTAR = /\b(doz\w*|kac (cc|ml|mg|gram|mililitre|miligram|unite|ampul|tablet|sise|igne|hap)\b|ne kadar (vur|ver|yap|cek)\w*|kac (tane )?(vur|yap)\w*)/;

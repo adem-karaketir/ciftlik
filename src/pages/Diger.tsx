@@ -16,7 +16,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],
   ['islem-gecmisi', 'İşlem geçmişi', 'Kim, ne zaman, ne yaptı (yalnız sahip)', History, 'earth', null],
   ['rapor', 'Raporlar', 'Süt, hayvan, üreme, buzağı, sağlık, cari, yem • Excel', ChartColumn, '', null],
-  ['asistan', 'Agrovia AI', 'Soru sorun, bilgi bankasından cevap alın', Sparkles, '', null],
+  ['asistan', 'Agrovia AI', 'Hayvancılık ve uygulama hakkında soru sorun', Sparkles, '', null],
   ['bilgi', 'Bilgi bankası', 'Kızgınlık, doğum, buzağı, mastitis, sağım, rasyon', Library, '', null],
   ['yardim', 'Yardım ve rehber', 'Nasıl yapılır, sözlük, başlangıç rehberi', CircleHelp, 'earth', null],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],

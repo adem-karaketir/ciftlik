@@ -11,7 +11,7 @@
  */
 import { ara, type Belge, type Bulgu } from './arama.ts';
 import { cevapTemizle, dozVarMi, ilacSorusuMu, SORU_SINIRI, temizle } from './denetim.ts';
-import { HAZIR, mesajKur, selamMi, type Gecmis } from './talimat.ts';
+import { HAZIR, isaretBul, isaretSil, mesajKur, selamMi, type Gecmis, type Isaret } from './talimat.ts';
 import { type Saglayici, SaglayiciHatasi } from './saglayici.ts';
 
 export interface Ortam {
@@ -116,7 +116,7 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
     // Devam sorusu ("peki düvede?"): bir önceki soruyla birlikte aranır
     const once = [...gecmis].reverse().find((x) => x.kim === 'ben');
     if (!bulgu.length && once && !ilacSorusuMu(once.metin)) bulgu = ara(o.bilgi, once.metin + ' ' + soru);
-    if (!bulgu.length) hazir = { m: HAZIR.bulunamadi, tur: 'bulunamadi', bulgu: [] };
+    // Yazı bulunmazsa da yapay zekâya gider: hayvancılık sorusunu genel bilgisiyle, kaynaksız olduğu belirtilerek cevaplar
   }
 
   const durdur = new AbortController();
@@ -127,7 +127,7 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
       const yolla = (x: unknown) => { try { c.enqueue(kodla.encode(`data: ${JSON.stringify(x)}\n\n`)); } catch { /* bağlantı kapandı */ } };
       const kapat = () => { try { c.close(); } catch { /* zaten kapalı */ } };
       if (hazir) {
-        await bitir(hazir.tur === 'bulunamadi' ? 'bulunamadi' : 'hazir');
+        await bitir('hazir');
         yolla({ t: 'parca', m: hazir.m });
         yolla({ t: 'bitti', kaynaklar: kaynaklar(hazir.bulgu), kalan: kalan + 1, tur: hazir.tur });
         return kapat();
@@ -146,8 +146,12 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
         sagla = o.saglayici(ayar.saglayici, ayar.model);
         const kaynakMetin = bulgu.map((b) => b.belge.baslik + '\n' + b.metin).join('\n');
         // Cevap cümle cümle gönderilir: ilaç/doz denetiminden geçmeyen cümle ekrana hiç çıkmaz
+        let isaret = null as Isaret | null;
         const ilerlet = (son: boolean): boolean => {
-          const t = cevapTemizle(tam);
+          const ham = cevapTemizle(tam);
+          isaret ??= isaretBul(ham, bulgu.length > 0, son);
+          if (!isaret || isaret === 'Y' || isaret === 'D') return true;
+          const t = isaretSil(ham);
           if (dozVarMi(t, kaynakMetin)) return false;
           let n = t.length;
           if (!son) { n = 0; for (const m of t.matchAll(/[.!?:](?=\s)|\n/g)) n = m.index! + 1; }
@@ -165,7 +169,7 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
           clearTimeout(ilk); ilk = undefined;
           tam += p.metin;
           uygun = ilerlet(false);
-          if (!uygun) { durdur.abort(); break; }
+          if (!uygun || isaret === 'Y' || isaret === 'D') { durdur.abort(); break; }
           if (tam.length > CEVAP_HARF) { kesildi = true; durdur.abort(); break; }
         }
         if (uygun) uygun = ilerlet(true);
@@ -173,12 +177,19 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
           await bitir('denetim', { model: sagla.model, giris, cikis });
           yolla({ t: 'degistir', m: HAZIR.ilac });
           yolla({ t: 'bitti', kaynaklar: kaynaklar(bulgu), kalan, tur: 'ilac' });
-        } else if (!tam.trim()) throw new SaglayiciHatasi('saglayici', 'boş cevap');
+        } else if (isaret === 'Y') { // yardım yazısı eksikliği bizdendir: hak geri verilir
+          await bitir('bulunamadi', { model: sagla.model, giris, cikis });
+          yolla({ t: 'parca', m: HAZIR.kullanim });
+          yolla({ t: 'bitti', kaynaklar: [], kalan: kalan + 1, tur: 'bulunamadi' });
+        } else if (isaret === 'D') {
+          await bitir('tamam', { model: sagla.model, giris, cikis });
+          yolla({ t: 'parca', m: HAZIR.konudisi });
+          yolla({ t: 'bitti', kaynaklar: [], kalan, tur: 'hazir' });
+        } else if (!isaretSil(cevapTemizle(tam)).trim()) throw new SaglayiciHatasi('saglayici', 'boş cevap');
         else {
           if (kesildi) yolla({ t: 'parca', m: ' …' });
           await bitir('tamam', { model: sagla.model, giris, cikis });
-          const yok = /bilgi bankamda yazı yok/i.test(tam);
-          yolla({ t: 'bitti', kaynaklar: yok ? [] : kaynaklar(bulgu), kalan, tur: yok ? 'bulunamadi' : 'cevap' });
+          yolla({ t: 'bitti', kaynaklar: isaret === 'K' ? kaynaklar(bulgu) : [], kalan, tur: isaret === 'K' ? 'cevap' : 'genel' });
         }
       } catch (e) {
         const kod = doldu ? 'zaman' : e instanceof SaglayiciHatasi ? e.kod : 'saglayici';

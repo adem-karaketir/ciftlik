@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase';
 
 export interface AsistanDurum { gorunur: boolean; isletmeKapali: boolean; sebep: string | null; kalan: number; sinir: number }
 export interface Kaynak { baslik: string; adres: string }
-export type CevapTuru = 'cevap' | 'hazir' | 'ilac' | 'bulunamadi';
+export type CevapTuru = 'cevap' | 'genel' | 'hazir' | 'ilac' | 'bulunamadi';
 export type Olay =
   | { t: 'parca'; m: string }
   | { t: 'degistir'; m: string }

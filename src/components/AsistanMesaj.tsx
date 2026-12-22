@@ -1,7 +1,7 @@
 /** Agrovia AI sohbetindeki tek mesaj. Metin düz yazı olarak basılır; HTML ve bağlantı çalıştırılmaz (kaynak düğmelerini sunucu verir). */
 import { BookOpen, RotateCcw, Sparkles } from 'lucide-react';
 import type { CevapTuru, Kaynak } from '../data/asistan';
-import { AI_AD, AI_UYARI, bloklar } from '../lib/asistanMetin';
+import { AI_AD, AI_GENEL, AI_UYARI, bloklar } from '../lib/asistanMetin';
 import { WhatsappDestek } from './WhatsappDestek';
 
 export interface Mesaj { no: number; kim: 'ben' | 'asistan'; metin: string; durum?: 'yaziyor' | 'bitti' | 'durdu' | 'hata'; tur?: CevapTuru; kaynaklar?: Kaynak[]; hata?: string; tekrar?: boolean }
@@ -21,7 +21,7 @@ export function AsistanMesaj({ m, ac, yenidenDene }: { m: Mesaj; ac: (adres: str
         {m.kaynaklar.map((k) => <button key={k.adres + k.baslik} onClick={() => ac(k.adres)}><BookOpen aria-hidden />{k.baslik}</button>)}
       </div>}
       {m.durum === 'bitti' && m.tur === 'bulunamadi' && <WhatsappDestek ince />}
-      {m.durum === 'bitti' && m.tur === 'cevap' && <p className="muted ai-kucuk">{AI_UYARI}</p>}
+      {m.durum === 'bitti' && (m.tur === 'cevap' || m.tur === 'genel') && <p className="muted ai-kucuk">{m.tur === 'genel' && <b>{AI_GENEL} </b>}{AI_UYARI}</p>}
     </div>
   );
 }
