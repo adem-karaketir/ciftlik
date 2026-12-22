@@ -109,7 +109,9 @@ function SayfaBasligi() {
 export default function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
+      {/* Sürüm 4.72: React Router 7 geçişi varsayılan olarak erteler; ertelenirse giriş/çıkış sırasında oturum kontrolü önce
+          çalışıp yanlış sayfaya yönlendirir (ör. girişten kooperatif paneline geçilemez). Geçişler hemen yapılır. */}
+      <BrowserRouter useTransitions={false}>
         <SayfaBasligi />
         <Routes>
           {VITRIN && <Route path={VITRIN_YOLU} element={<Suspense fallback={yukleniyor}><Vitrin /></Suspense>} />}

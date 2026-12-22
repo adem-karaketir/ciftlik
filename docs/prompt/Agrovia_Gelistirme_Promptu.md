@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.71 • 22 Aralık 2026
+Sürüm 4.72 • 22 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 4.71'te değişenler (özet)
+## Sürüm 3 – 4.72'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -402,6 +402,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 4.71:** Kaydedilmeyen değişiklikte açık uyarı: yetki kuralı bir düzeltmeyi veya silmeyi engellerse ya da kayıt başka telefondan silinmişse ekran artık "kaydedildi" demez, "Kaydedilmedi…" der (hayvan düzenleme, sürüden çıkarma ve geri alma, fotoğraf, Sağmal/Kuru, doğum, aşı silme ve aşı türü, işletme adı, kooperatif yem fiyatı ve üye düzenleme) (Bölüm 20).
 
+- **Sürüm 4.72:** Sayfa geçiş kütüphanesi (React Router) 6'dan 7'ye geçirildi; bilinen güvenlik uyarıları kapandı, ekranlarda değişiklik yok (Bölüm 3.2).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -430,7 +432,7 @@ Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan 
 
 | **Konu**                                    | **Ana bölüm**  | **İlgili bölümler**                 | **Önemli sürümler**                                                              |
 |---------------------------------------------|----------------|-------------------------------------|----------------------------------------------------------------------------------|
-| Ürün, mimari, roller, güvenlik              | 1, 2, 3        | 30, 33, 20, 43 (kooperatif rolleri) | 3.59, 3.64, 4.12, 4.14, 4.42, 4.47, 4.51, 4.59, 4.64                             |
+| Ürün, mimari, roller, güvenlik              | 1, 2, 3        | 30, 33, 20, 43 (kooperatif rolleri) | 3.59, 3.64, 4.12, 4.14, 4.42, 4.47, 4.51, 4.59, 4.64, 4.72                       |
 | Tasarım ve arayüz                           | 4, 31          | 36, 6, 23.1                         | 3.42, 4.38, 4.39, 4.40, 4.44                                                     |
 | Ana panel                                   | 6              | 4, 9, 13, 23.1                      | 3.23, 3.42                                                                       |
 | Hayvan kayıtları ve soy ağacı               | 7, 8           | 15, 28, 40, 16                      | 3.28, 3.54, 3.56, 3.84, 4.16, 4.44                                               |
@@ -662,6 +664,8 @@ Teknoloji seçimi değiştirilirse aynı güvenlik, veri bütünlüğü, erişim
 > **Sürüm 4.12 – uygulamada yapılan (canlı sitede çalışıyor):** **Güvenlik ve performans sertleştirmesi** (14 Aralık 2026; başka bir yapay zekânın yazdığı güvenlik/pazar raporu canlı veritabanıyla karşılaştırıldı, işletme sahibi "hepsini yap" dedi). (1) **Başka işletmenin kaydına bağlama engeli:** tedavi, üreme, inek sütü, rasyon, görev, küpe geçmişi, gelir-gider ve aşı kaydında hayvan; yem hareketinde ve rasyon kaleminde yem; aşıda aşı türü; görevde önceki görev aynı işletmede olmalı (veritabanı tetiği; "Seçilen hayvan bu işletmede kayıtlı değil."). Önceden yalnız tartım ve yeni aşı kaydında vardı; aşı düzeltmede yoktu. (2) **Kullanıcı adıyla girişte kilit kullanıcı adı + bağlantı adresi (IP) başına:** aynı adresten 15 dakikada 5 hatalı denemede kilitlenir; başkası yanlış şifre deneyerek sahibini kilitleyemez, sahibi kendi telefonundan girebilir. Ayrıca bir kullanıcı adına toplam 30, bir adresten 50 hatalı deneme sınırı. (3) Giriş yapmamış (anon) kişi yalnız kullanıcı adıyla giriş fonksiyonunu çağırabilir; tetik fonksiyonları kimseye açık değil (tetikler çalışmaya devam eder); yetki fonksiyonları (uye_mi, rol_var_mi, platform_yonetici_mi) yalnız giriş yapana açık. (4) Arama yolu (search_path) sabitlenmemiş 15 fonksiyon sabitlendi; artık bütün fonksiyonlarda sabit. (5) **Hayvanın alış fiyatını ve alış tarihini yalnız sahip/yönetici girer veya değiştirir** (ekranda personele zaten gösterilmiyordu; artık veritabanı da engeller; personel hayvanın diğer bilgilerini düzeltmeye devam eder). (6) **"Bütün kayıtları sil" artık işlem geçmişini (denetim kaydı) silmez;** temizlik tek özet satırı ekler. (7) Performans: yabancı anahtarı olan 22 sütuna dizin; 7 politikada auth.uid() sorgu başına bir kez hesaplanır; 6 tabloda okuma politikasıyla üst üste binen "hepsi" politikası ekle/güncelle/sil olarak ayrıldı (yetki aynı); kooperatif_yetkilileri'nde tekrarlanan dizin kaldırıldı (bağlı yabancı anahtarlar birincil anahtara taşındı); giris_denemeleri ve kooperatif_kod_denemeleri'ne birincil anahtar. Bilerek politikasız bırakılan tablolar (yalnız güvenli fonksiyonlar erişir; istemciden doğrudan erişim yok): deneme sayaçları ve kooperatifin iç ayar/geçmiş tabloları. **Kural (bundan sonra):** her yeni fonksiyonda set search_path yazılır; güvenli (security definer) fonksiyon public ve anon'dan geri alınıp yalnız authenticated'a verilir; tetik fonksiyonu kimseye açılmaz. **İşletme sahibinin panelden yapacağı:** Supabase › Authentication › Sign In / Providers › Email › "Prevent use of leaked passwords" (sızdırılmış şifre koruması). 14 Aralık 2026'da denendi: yalnız Pro (ücretli) pakette açılıyor; ücretsiz pakette şifre için en az 8 karakter ve harf + rakam kuralı panelden önerildi. Pro'ya geçilince açılacak. Raporun yanlış bulunan iddiaları: veritabanı şeması sürümlüdür (numaralı dosyalar), çevrimdışı çalışma (4.09), soy ağacı (3.28), rasyon besin hesabı (3.68), ilaç bekleme hatırlatması ve testler (birim, tarayıcı, SQL) vardır. Raporda doğru bulunan eksikler 41.3'e yazıldı. **Veritabanı:** 48. dosya 20270116000001_guvenlik_sertlestirme.sql; önyüzde değişiklik gerekmedi. Testler: supabase/tests/guvenlik_testleri.sql (9); rls_testleri.sql'de 3 test yeni davranışa göre güncellendi (başka işletmeye yazma artık daha önce reddedilir; temizlik denetim kaydını korur).
 >
 > **Sürüm 4.14 – uygulamada yapılan (canlı sitede çalışıyor):** **Güvenlik – ikinci rapor** (14 Aralık 2026; başka bir yapay zekânın ikinci test raporu, Paket 2). (1) **İlk girişte şifre değiştirme artık atlanamaz:** sahip/kooperatif yöneticisinin geçici şifreyle açtığı hesapta "şifreni değiştir" işareti kişinin kendisinin değiştiremediği yere (app_metadata) yazılır ve veritabanında uygulanır: şifre değişmeden işletme ve kooperatif verisi (hayvan, süt, üye…) görünmez. İşaret yalnız şifre gerçekten değişince (eski şifre özetiyle karşılaştırılır) kalkar; ekran yeni şifreden sonra oturumu yeniler. Önceki yerde (user_metadata) duran işaretler taşındı. (2) **Geçici şifre daha güçlü:** iki kelime + 4 rakam (ör. "yonca-tarla-4827", 40 kelimelik liste, en az 12 karakter); şifre özeti bcrypt 10 tur. (3) **Davet kodu yalnız kooperatif yöneticisinde:** süt toplayıcı üyenin davet kodunu göremez (kodla bir çiftlik üyeye bağlanıp sütünü görebilirdi). Sütun doğrudan okunamaz (sütun yetkisi), yönetici koop_davet_kodlari fonksiyonuyla alır. **Kural:** kooperatif_uyeleri'ne yeni sütun eklenirse authenticated'a o sütunun select yetkisi ayrıca verilir. (4) **İlaç bekleme tarihleri:** tedavinin süt/et bekleme bitişini yalnız kaydı giren kişi veya sahip/yönetici değiştirir (personel başkasının girdiği beklemeyi kısaltamaz). (5) **Hayvan silinince görev kalır:** görevin hayvan bağı veritabanında kendiliğinden boşalır; ekran önce silmeyi dener (önceden bağı önce koparıyordu, silme olmazsa görev bağsız kalıyordu). (6) **Kullanıcı adıyla girişte Türkçe harf:** "Mehmet.Yılmaz" yazılsa da "mehmet.yilmaz" olarak aranır. (7) **Güvenlik başlıkları** (vercel.json): X-Content-Type-Options, Referrer-Policy, X-Frame-Options (başka sitede çerçeve içinde açılamaz), Permissions-Policy (kamera ve konum yalnız uygulamada), HSTS. İçerik güvenlik politikası (CSP) dış kaynaklar (Supabase, hava, harita, UKON) dikkatle listelenince eklenecek. (8) **Kütüphaneler:** supabase-js 2.120 (auth-js güvenlik açığı kapandı), react-router-dom 6.30.6. React Router'ın kalan uyarıları yalnız 7. sürümde kapanıyor (çoğu sunucu tarafı ve dış adrese yönlendirme ile ilgili; uygulama kullanıcı girdisiyle yönlendirme yapmıyor); 7'ye geçiş 41.3'te. Raporda zaten yapılmış bulunan: başka işletmeye kayıt bağlama engeli, anon yetkileri, arama yolu (4.12). **Veritabanı:** 50. dosya 20270118000001_guvenlik_2.sql. Önyüz geriye uyumlu (dosya çalıştırılmadan da çalışır: davet kodu eski yoldan okunur, işaret eski yerden de okunur). Testler: supabase/tests/guvenlik_2_testleri.sql (7); kooperatif_testleri.sql davet kodunu yeni fonksiyonla okur; yerel taklide auth.jwt() eklendi.
+>
+> **Sürüm 4.72 – uygulamada yapılan (canlı sitede çalışıyor):** **React Router 7'ye geçiş** (22 Aralık 2026; işletme sahibinin seçimi: "Güvenlik güncellemesi"; 41.3 madde 8f'nin son işi). react-router-dom 6.30.6 → 7.18.8; canlıya giden kütüphanelerde npm audit uyarısı 2'den 0'a indi. **Etkisi incelendi:** uyarılar dışarıdan gelen adrese yönlendirme, sunucuda sayfa üretme ve çok uzun adreslerle yavaşlatma üzerineydi; uygulamada yönlendirme adresleri kodda sabittir ve sunucuda sayfa üretilmez, yani bilinen bir açık kullanılabilir durumda değildi. Yeni sürüm sayfa geçişini varsayılan olarak erteliyor; bu yüzden giriş ekranından kooperatif paneli açılmıyordu (tarayıcı testleri yakaladı). Çözüm: App.tsx'te BrowserRouter useTransitions={false}; bu ayar kaldırılmaz. Başka sayfa kodu değişmedi. **@types/node** artık package.json'da açıkça yazılıdır (önceden dolaylı geliyordu; güncellemede düşünce derleme kırılıyordu). Yalnız geliştirme araçlarında kalan uyarılar (vite/esbuild/vitest) yayınlanan uygulamaya girmez; büyük sürüm geçişi ayrı iştir. Test: temiz kurulumla derleme, npm run denetim ve bütün tarayıcı testleri.
 
 ## 3.3 Mobil ve çevrimdışı kullanım
 
@@ -3651,7 +3655,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.71 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.72 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3875,7 +3879,7 @@ Bu bölüm, 22 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **8e.** **Dış güvenlik/pazar raporundan kalanlar (Sürüm 4.12'de incelendi):** süt kalitesi alanları (yağ, protein, somatik hücre) ve kaliteye göre prim/kesinti (Sürüm 4.17'de yapıldı); telefona bildirim (web push; Sürüm 4.37'de yapıldı); otomatik test çalıştırma (GitHub Actions ile her gönderimde birim ve SQL testleri; Sürüm 4.34'te birim testleri, tür denetimi, eslint ve derleme için yapıldı, SQL testleri henüz CI'da değil); sızdırılmış şifre koruması (Supabase panel ayarı; yalnız Pro pakette, ücretli pakete geçilince işletme sahibi açar); zamanlanmış işler için pg_cron kurulu değil (Sürüm 4.37'de bildirim için kuruldu). Fiyatlandırma ve ödeme işletme sahibinin kararını bekliyor.
 
-- **8f.** **İkinci rapordan kalan güvenlik işleri (Sürüm 4.14'te incelendi):** React Router 7'ye geçiş (kalan kütüphane uyarıları); içerik güvenlik politikası (CSP) başlığı (Sürüm 4.34'te yapıldı); kayıt güncellemesi yetki yüzünden 0 satıra uyduğunda her ekranda açık uyarı (Sürüm 4.71'de yapıldı; Bölüm 20). Kalan yalnız React Router 7'ye geçiş.
+- **8f.** **İkinci rapordan kalan güvenlik işleri (Sürüm 4.14'te incelendi):** React Router 7'ye geçiş (kalan kütüphane uyarıları); içerik güvenlik politikası (CSP) başlığı (Sürüm 4.34'te yapıldı); kayıt güncellemesi yetki yüzünden 0 satıra uyduğunda her ekranda açık uyarı (Sürüm 4.71'de yapıldı; Bölüm 20). React Router 7'ye geçiş Sürüm 4.72'de yapıldı (Bölüm 3.2). Kalan: yalnız geliştirme araçlarının (vite, vitest) büyük sürüm güncellemesi.
 
 - **8g.** **Tasarım v2 (UC_TEMA_PROMPTU.md):** Aşama 1 (Sakin Çiftlik + satır sayaçları) Sürüm 4.38'de yapıldı; 4.39'da ayrı Görünüm penceresi kaldırıldı, Sakin Çiftlik ve Sakin Gece eski tema listesine eklendi (sahibin isteği: yeni temalar listeye eklenir, eskiler kalır). Kalan, her biri sahibin onayıyla: Aşama 2 **Toprak ve Işık**, Aşama 3 **Net Kontrol**, Aşama 4 sağlamlaştırma (görsel testler, Lighthouse, Bölüm 4 güncellemesi). Sahibin kararı: yeni temalarda kartların, tabloların ve grafiklerin yeri değişmez; varsayılan tema Yeşil Vadi kalır (4.38'deki "Klasik" Sakin'e karşı eski düzen anlamındaydı; Sürüm 4.45 tutarlılık kontrolünde netleştirildi).
 
@@ -4178,9 +4182,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.71 KAPSAM KORUMA KURALI
+# SÜRÜM 4.72 KAPSAM KORUMA KURALI
 
-Sürüm 4.71, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.71 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.72, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.72 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
