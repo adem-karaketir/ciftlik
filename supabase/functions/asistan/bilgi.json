@@ -1,0 +1,1799 @@
+[
+ {
+  "id": "bilgi-kizginlik",
+  "tur": "bilgi",
+  "baslik": "Kızgınlık belirtileri ve tohumlama zamanı",
+  "adres": "/bilgi/kizginlik",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "kızgın",
+   "östrus",
+   "tohum",
+   "aşım",
+   "boğa",
+   "döngü",
+   "akıntı",
+   "atlama"
+  ],
+  "ozet": "Kızgınlığı kaçırmak bir döngüyü, yani yaklaşık 21 günlük süt ve buzağı kaybını demektir.",
+  "bolumler": [
+   {
+    "baslik": "Belirtiler",
+    "metin": "En kesin belirti: başka bir hayvan üzerine atladığında kaçmadan durması.\nBaşka hayvanların üzerine atlama, huzursuzluk, sık böğürme.\nDişilik organında (vulva) şişme, kızarıklık; berrak, ipeksi, uzayan akıntı.\nSüt veriminde ve iştahta kısa süreli düşüş."
+   },
+   {
+    "baslik": "Süre ve döngü",
+    "metin": "Kızgınlık yaklaşık 12–18 saat sürer; çoğu gece ve sabaha karşı başlar.\nTutmazsa 18–24 gün sonra (ortalama 21. gün) tekrar kızgınlık gelir. Uygulama bu günleri \"izlenecekler\" listesinde gösterir.\nKızgınlıktan 1–3 gün sonra görülen kanlı akıntı, kızgınlığın kaçırıldığını gösterir; 18–19 gün sonra dikkatle izleyin."
+   },
+   {
+    "baslik": "Ne zaman tohumlanır?",
+    "metin": "Sabah–akşam kuralı: sabah kızgın görülen inek akşam, akşam görülen ertesi sabah tohumlanır.\nGünde en az 2–3 kez, her seferinde 20–30 dakika hayvanları izleyin (sağım ve yemleme dışında).\nDoğumdan sonra rahmin toparlanması için yaklaşık 60 gün beklenir (Ayarlar > Üreme süreleri).\nDüveler, yaşına ek olarak yetişkin ağırlığının yaklaşık %55–60'ına ulaşınca (genelde 15 ay civarı) tohumlanır."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-gebelik",
+  "tur": "bilgi",
+  "baslik": "Gebelik kontrolü ve gebelik süresi",
+  "adres": "/bilgi/gebelik",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "gebe",
+   "boş",
+   "muayene",
+   "ultrason",
+   "283",
+   "doğum tarihi"
+  ],
+  "ozet": "Gebeliği erken öğrenmek, boş kalan ineği hemen yeniden tohumlamayı sağlar.",
+  "bolumler": [
+   {
+    "baslik": "Kontrol",
+    "metin": "Veteriner, tohumlamadan yaklaşık 30–45 gün sonra elle (rektal) veya ultrasonla gebeliği anlayabilir. Uygulama 40. günde hatırlatır.\n21. günde kızgınlık göstermemesi iyi bir işarettir ama kesin değildir; kontrolü yine yaptırın.\nGebe değilse kaydı \"Gebe değil\" olarak girin; uygulama hayvanı yeniden izleme listesine alır."
+   },
+   {
+    "baslik": "Süre",
+    "metin": "Sığırda gebelik ortalama 283 gündür (ırka ve buzağının cinsiyetine göre birkaç gün oynar).\nUygulama doğum tarihini tohumlama tarihinden hesaplar ve doğumdan 60 gün önce kuruya çıkarmayı hatırlatır.\nHedef her inekten yılda bir buzağıdır (iki doğum arası yaklaşık 12–13 ay)."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-tutmayan",
+  "tur": "bilgi",
+  "baslik": "Tohumlaması tutmayan inek",
+  "adres": "/bilgi/tutmayan",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "sorunlu",
+   "tutmuyor",
+   "gebe kalmıyor",
+   "kısırlık",
+   "repeat"
+  ],
+  "ozet": "Üç ve daha fazla tohumlamada gebe kalmayan inek \"sorunlu\" sayılır; nedeni bulunmadan tekrar tohumlamak masrafı artırır.",
+  "bolumler": [
+   {
+    "baslik": "Sık nedenler",
+    "metin": "Tohumlamanın erken veya geç yapılması (kızgınlığın geç fark edilmesi).\nRahim enfeksiyonu, özellikle zor doğum veya eşin geç düşmesinden sonra.\nDoğumdan sonra hızlı kilo kaybı, enerji açığı; mineral ve vitamin eksikliği.\nÇok zayıf veya çok yağlı olmak; sıcak stresi."
+   },
+   {
+    "baslik": "Ne yapmalı?",
+    "metin": "Veterinere rahim ve yumurtalık muayenesi yaptırın.\nKızgınlık izlemeyi sıklaştırın; tohumlama saatini sabah–akşam kuralına göre ayarlayın.\nRasyonu ve mineral takviyesini gözden geçirin; vücut kondisyonuna bakın."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-kuruya",
+  "tur": "bilgi",
+  "baslik": "Kuruya çıkarma ve kuru dönem",
+  "adres": "/bilgi/kuruya",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "kuru",
+   "kuruya ayırma",
+   "meme",
+   "tıkaç",
+   "geçiş dönemi"
+  ],
+  "ozet": "Meme dokusu doğumdan önce dinlenip yenilenir; kuru dönemi iyi geçen inek bir sonraki laktasyonda daha çok süt verir.",
+  "bolumler": [
+   {
+    "baslik": "Zamanı",
+    "metin": "Beklenen doğumdan yaklaşık 60 gün önce (en az 45 gün) sağım kesilir.\nUygulama gebe ineklerde kuruya çıkarma tarihini hatırlatır."
+   },
+   {
+    "baslik": "Nasıl?",
+    "metin": "Kuru dönem meme tedavisi ve meme ucu tıkacı için veterinerinize danışın.\nKuruya çıkmadan birkaç gün önce kesif yemi azaltmak süt üretimini düşürür.\nİlk günlerde memeyi şişlik, sıcaklık ve ağrı için kontrol edin."
+   },
+   {
+    "baslik": "Kuru dönemde besleme",
+    "metin": "İnek aşırı yağlanmamalıdır; yağlı inekte doğum sonrası sorunlar artar.\nDoğumdan 2–3 hafta önce geçiş rasyonuna başlanır; işkembe doğum sonrası yeme alışır."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-dogum",
+  "tur": "bilgi",
+  "baslik": "Doğum belirtileri ve doğumda yapılacaklar",
+  "adres": "/bilgi/dogum",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "doğum",
+   "buzağılama",
+   "su kesesi",
+   "eş",
+   "son",
+   "güç doğum",
+   "ters gelme"
+  ],
+  "ozet": "Doğumların çoğu yardımsız olur; asıl önemli olan, ne zaman yardım gerektiğini bilmektir.",
+  "bolumler": [
+   {
+    "baslik": "Yaklaşan doğumun belirtileri",
+    "metin": "Memenin dolması ve meme uçlarının gerilmesi.\nKuyruk sokumu iki yanındaki bağların gevşeyip çökmesi.\nVulvanın şişmesi, sümüksü akıntı; huzursuzluk, sürüden ayrılma."
+   },
+   {
+    "baslik": "Doğum sırasında",
+    "metin": "Temiz, kuru, altlığı bol bir doğum bölmesi hazırlayın.\nSu kesesi göründükten sonra buzağı genellikle 30 dakika ile 2 saat içinde doğar (düvede daha uzun sürebilir).\nNormal geliş: önce iki ön ayak (tabanları aşağı), üstlerinde baş.\nMüdahale gerekirse eller ve aletler temiz olmalı; zorla ve hızlı çekilmez."
+   },
+   {
+    "baslik": "Hemen veteriner çağırın",
+    "metin": "Güçlü ıkınmaya rağmen 30–60 dakikada ilerleme yoksa.\nYalnız baş, yalnız bir ayak, kuyruk veya ters geliş görülüyorsa.\nEş (son) 12–24 saatte düşmezse (kendiniz çekmeyin).\nDoğumdan sonraki günlerde inek titriyor, sendeliyor, yatıp kalkamıyorsa (süt humması olabilir)."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-agiz-sutu",
+  "tur": "bilgi",
+  "baslik": "Ağız sütü (kolostrum)",
+  "adres": "/bilgi/agiz-sutu",
+  "konu": "Buzağı",
+  "etiket": [
+   "kolostrum",
+   "ilk süt",
+   "ağız",
+   "göbek",
+   "yeni doğan"
+  ],
+  "ozet": "Buzağı bağışıklıkla doğmaz; hastalıklara karşı korumayı ilk saatlerde içtiği ağız sütünden alır.",
+  "bolumler": [
+   {
+    "baslik": "Ne zaman ve ne kadar?",
+    "metin": "İlk öğün doğumdan sonraki ilk 1–2 saat içinde, en geç 6 saatte verilmelidir.\nİlk öğünde yaklaşık 2–4 litre (buzağı ağırlığının yaklaşık %10'u ilk 12 saatte).\nBağırsağın ağız sütünü emme yeteneği hızla azalır, yaklaşık 24 saatte biter; geç verilen ağız sütü işe yaramaz."
+   },
+   {
+    "baslik": "İpuçları",
+    "metin": "Göbek kordonunu doğumdan hemen sonra iyotlu solüsyonla dezenfekte edin.\nFazla ağız sütü dondurulup saklanabilir; ılık suda yavaşça çözülür (kaynatılmaz, mikrodalgada ısıtılmaz).\nBuzağı ememiyorsa biberonla veya veterinerin göstereceği şekilde sonda ile verilir."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-buzagi-besleme",
+  "tur": "bilgi",
+  "baslik": "Buzağı besleme ve sütten kesme",
+  "adres": "/bilgi/buzagi-besleme",
+  "konu": "Buzağı",
+  "etiket": [
+   "buzağı yemi",
+   "başlangıç yemi",
+   "sütten kesme",
+   "mama",
+   "biberon"
+  ],
+  "ozet": "İyi büyüyen buzağı erken yem yer, sağlıklı sütten kesilir ve düve olarak erken tohumlanır.",
+  "bolumler": [
+   {
+    "baslik": "Süt dönemi",
+    "metin": "Günde vücut ağırlığının yaklaşık %10–15'i kadar süt veya süt ikame yemi, en az iki öğüne bölünerek verilir.\nSüt her gün aynı saatte ve aynı sıcaklıkta (vücut sıcaklığına yakın) verilir.\nUygulamada buzağılara içirilen sütü günlük süt kaydında ayrıca yazabilirsiniz."
+   },
+   {
+    "baslik": "Yem ve su",
+    "metin": "İlk haftadan itibaren buzağı başlangıç yemi ve temiz su önünde bulunsun; işkembe yemle gelişir.\nKaliteli, yumuşak kuru ot az miktarda verilebilir."
+   },
+   {
+    "baslik": "Sütten kesme",
+    "metin": "Buzağı günde yaklaşık 1–1,5 kg başlangıç yemini birkaç gün üst üste yiyorsa sütten kesilebilir; bu genellikle 8. hafta civarıdır (uygulamada 56. gün hatırlatılır).\nSüt birden değil, 1–2 hafta içinde azaltılarak kesilir."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-buzagi-ishal",
+  "tur": "bilgi",
+  "baslik": "Buzağı ishali",
+  "adres": "/bilgi/buzagi-ishal",
+  "konu": "Buzağı",
+  "etiket": [
+   "ishal",
+   "sürgün",
+   "elektrolit",
+   "su kaybı",
+   "yeni doğan"
+  ],
+  "ozet": "İlk haftalarda en sık görülen ve en çok kayba yol açan sorundur; buzağıyı çoğunlukla mikrop değil su kaybı öldürür.",
+  "bolumler": [
+   {
+    "baslik": "İlk yapılacaklar",
+    "metin": "Kaybedilen sıvı ağızdan elektrolit (buzağı için hazırlanmış toz) ile yerine konur; süt öğünlerinin arasında verilir.\nSütün kesilip kesilmeyeceğine veterinerle karar verin; çoğu durumda buzağı enerji için süte devam eder.\nHasta buzağıyı ayırın; kova ve biberonu her kullanımdan sonra yıkayın."
+   },
+   {
+    "baslik": "Hemen veteriner çağırın",
+    "metin": "Buzağı ayağa kalkamıyor veya emmiyorsa.\nGözler çukura kaçmış, çekilen deri yavaş düzeliyorsa.\nAğız içi ve bacaklar soğuksa, dışkıda kan varsa."
+   },
+   {
+    "baslik": "Önlem",
+    "metin": "Zamanında ve yeterli ağız sütü.\nTemiz, kuru, cereyansız bölme; buzağılar arasında mesafe.\nVeterinerinizin önerisiyle gebe ineklere doğumdan önce buzağı ishali aşısı."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-mastitis",
+  "tur": "bilgi",
+  "baslik": "Mastitis (meme iltihabı)",
+  "adres": "/bilgi/mastitis",
+  "konu": "Sağlık",
+  "etiket": [
+   "meme",
+   "iltihap",
+   "pıhtı",
+   "CMT",
+   "somatik hücre",
+   "mastit"
+  ],
+  "ozet": "Süt sığırcılığında en pahalı hastalıktır: süt kaybı, atılan ilaçlı süt ve düşen süt fiyatı.",
+  "bolumler": [
+   {
+    "baslik": "Belirtiler",
+    "metin": "Sütte pıhtı, topak, sulanma veya renk değişikliği (ön sağımda görülür).\nMeme lobunda şişlik, sıcaklık, sertlik, ağrı.\nAğır durumda ateş, iştahsızlık, halsizlik.\nGizli (belirtisiz) mastitis gözle görülmez: CMT testi ile veya somatik hücre sayısının yükselmesiyle anlaşılır."
+   },
+   {
+    "baslik": "Önlem",
+    "metin": "Her sağımda temiz sağım adımlarını uygulayın (bkz. \"Temiz sağım adımları\").\nSağımdan sonra meme uçlarını daldırma solüsyonuna batırın.\nSağımdan sonra ineklere taze yem verin; meme ucu kapanana kadar (yaklaşık 30 dakika) yatmasınlar.\nAltlığı kuru ve temiz tutun; sağım makinesinin bakımını düzenli yaptırın."
+   },
+   {
+    "baslik": "Tedavi",
+    "metin": "Tedaviye veteriner karar verir; ilacı yarıda bırakmayın.\nİlaçlı sütü tanka katmayın; uygulamada tedavi girildiğinde bekleme süresi bitene kadar uyarı gösterilir."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-bekleme",
+  "tur": "bilgi",
+  "baslik": "İlaç bekleme (arınma) süresi",
+  "adres": "/bilgi/bekleme",
+  "konu": "Sağlık",
+  "etiket": [
+   "arınma",
+   "kalıntı",
+   "antibiyotik",
+   "ilaçlı süt",
+   "karantina",
+   "bekleme"
+  ],
+  "ozet": "İlaç verilen hayvanın sütü ve eti, ilaç kalıntısı temizlenene kadar satılamaz.",
+  "bolumler": [
+   {
+    "baslik": "Neden önemli?",
+    "metin": "Kooperatif ve mandıralar tank sütünde antibiyotik testi yapar; kalıntı çıkarsa bütün tank reddedilebilir ve ceza kesilebilir.\nKalıntılı süt insan sağlığı için de risklidir ve ilaç direncine yol açar."
+   },
+   {
+    "baslik": "Nasıl uygulanır?",
+    "metin": "Süt ve et için bekleme süreleri ilacın prospektüsünde ve veteriner reçetesinde yazar; ilaca göre farklıdır.\nSüre son ilaç uygulamasından itibaren sayılır.\nİlaçlı inek en son sağılır veya ayrı kaba sağılır; bu süt tanka katılmaz.\nİlaçlı sütün buzağılara içirilip içirilmeyeceğini veterinerinize sorun.\nUygulamada \"Tedavi / ilaç\" kaydına süt ve et bekleme gününü yazdığınızda bitiş tarihi kendiliğinden hesaplanır."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-asi",
+  "tur": "bilgi",
+  "baslik": "Aşılar: genel bilgi",
+  "adres": "/bilgi/asi",
+  "konu": "Sağlık",
+  "etiket": [
+   "aşı",
+   "şap",
+   "brusella",
+   "şarbon",
+   "LSD",
+   "nodüler",
+   "karma aşı",
+   "IBR",
+   "BVD",
+   "enterotoksemi"
+  ],
+  "ozet": "Aşı, hastalık çıkmadan önce yapıldığında işe yarar. Takvim bölgeye ve işletmeye göre değişir.",
+  "bolumler": [
+   {
+    "baslik": "Sık yapılan aşılar",
+    "metin": "Şap: resmi aşılama kampanyalarıyla, genellikle yılda iki kez.\nBrusella: dişi buzağılara belirli yaşta, resmi program kapsamında yapılır.\nSığır nodüler ekzantemi (LSD), şarbon, yanıkara ve enterotoksemi: bölgenin durumuna göre.\nSolunum ve üreme hastalıklarına karşı karma aşılar (IBR, BVD vb.) ile gebe ineklere buzağı ishali aşısı: veteriner önerisiyle."
+   },
+   {
+    "baslik": "Dikkat",
+    "metin": "Kesin takvim için ilçe tarım ve orman müdürlüğüne ve veterinerinize danışın.\nAşıyı soğuk zinciri bozmadan saklayın; aşı tarihini ve seri numarasını kaydedin.\nUygulamada \"Önerilen aşıları ekle\" ile başlangıç listesi kurulur; tekrar aralığı girildiğinde sonraki aşı hatırlatılır."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-dogum-sonrasi",
+  "tur": "bilgi",
+  "baslik": "Doğum sonrası sorunlar: süt humması ve ketozis",
+  "adres": "/bilgi/dogum-sonrasi",
+  "konu": "Sağlık",
+  "etiket": [
+   "süt humması",
+   "kalsiyum",
+   "ketozis",
+   "aseton",
+   "yatıp kalkamama",
+   "eş düşmemesi",
+   "abomasum"
+  ],
+  "ozet": "Doğumdan sonraki ilk haftalar ineğin en kırılgan dönemidir; erken fark etmek hayat kurtarır.",
+  "bolumler": [
+   {
+    "baslik": "Süt humması (kan kalsiyumu düşüklüğü)",
+    "metin": "Çoğunlukla yaşlı ve yüksek verimli ineklerde, doğumdan sonraki 1–3 günde görülür.\nBelirtiler: titreme, sendeleme, soğuk kulak, başını böğrüne dayayıp yatma, kalkamama.\nAcil durumdur; veteriner damardan kalsiyum verir."
+   },
+   {
+    "baslik": "Ketozis (enerji açığı)",
+    "metin": "Doğumdan sonraki ilk 2–6 haftada görülür.\nBelirtiler: kesif yemi bırakma, süt düşüşü, kilo kaybı; bazen nefeste aseton (meyvemsi) koku.\nVeteriner tedavi eder; erken fark edilirse kolay düzelir."
+   },
+   {
+    "baslik": "Önlem",
+    "metin": "Kuru dönemde aşırı yağlanmayı önleyin, geçiş rasyonu uygulayın.\nDoğumdan sonraki ilk 10 gün ineğin iştahını, sütünü ve ateşini her gün izleyin."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-topallik",
+  "tur": "bilgi",
+  "baslik": "Tırnak bakımı ve topallık",
+  "adres": "/bilgi/topallik",
+  "konu": "Sağlık",
+  "etiket": [
+   "tırnak",
+   "topal",
+   "ayak",
+   "ayak banyosu",
+   "tırnak kesimi"
+  ],
+  "ozet": "Topal inek az yer, az süt verir ve geç gebe kalır.",
+  "bolumler": [
+   {
+    "baslik": "Önlem",
+    "metin": "Tırnakları yılda 1–2 kez (örneğin kuruya çıkarken) ehil kişiye kestirin.\nZemin kuru ve temiz olsun; gübre birikmesin.\nGerekirse veterinerin önerdiği solüsyonla ayak banyosu uygulayın."
+   },
+   {
+    "baslik": "Belirtiler",
+    "metin": "Sırtını kamburlaştırarak yürüme, bir ayağına basmama, kısa adım.\nTırnak arasında şişlik, kötü koku veya yara.\nErken tedavi edilen topallık daha kısa sürede iyileşir."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-sagim",
+  "tur": "bilgi",
+  "baslik": "Temiz sağım adımları",
+  "adres": "/bilgi/sagim",
+  "konu": "Süt ve sağım",
+  "etiket": [
+   "sağım",
+   "makine",
+   "ön sağım",
+   "daldırma",
+   "hijyen",
+   "başlık"
+  ],
+  "ozet": "Her sağımda aynı sırayı uygulamak hem mastitisi azaltır hem sütün daha hızlı ve tam sağılmasını sağlar.",
+  "bolumler": [
+   {
+    "baslik": "Sıra",
+    "metin": "Ellerinizi yıkayın, mümkünse eldiven giyin.\nÖn sağım: her meme ucundan ilk 2–3 çekimi ayrı bir kaba sağın, pıhtı ve renk değişikliğine bakın.\nMeme uçlarını temizleyin (gerekirse ön daldırma), her inek için ayrı temiz havluyla kurulayın.\nSağım başlıklarını ön sağımdan sonra yaklaşık 1–1,5 dakika içinde takın; süt bu sürede iner.\nSüt akışı bitince başlıkları çıkarın; boşa sağım meme ucunu zedeler.\nSağımdan sonra meme uçlarını daldırma solüsyonuna batırın."
+   },
+   {
+    "baslik": "İpuçları",
+    "metin": "Sağımı her gün aynı saatlerde ve sakin bir ortamda yapın; korkan inek sütünü tam vermez.\nMastitisli ve ilaçlı inekleri en son sağın.\nSağım makinesinin lastik ve ayarlarını düzenli kontrol ettirin."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-sut-kalite",
+  "tur": "bilgi",
+  "baslik": "Süt kalitesi: yağ, protein, somatik hücre, bakteri",
+  "adres": "/bilgi/sut-kalite",
+  "konu": "Süt ve sağım",
+  "etiket": [
+   "kalite",
+   "yağ",
+   "protein",
+   "somatik",
+   "bakteri",
+   "soğutma",
+   "tank",
+   "prim"
+  ],
+  "ozet": "Kooperatif ve mandıralar süt fiyatını bu değerlere göre belirleyebilir; düşük kalite doğrudan para kaybıdır.",
+  "bolumler": [
+   {
+    "baslik": "Ne anlama gelir?",
+    "metin": "Somatik hücre yüksekse: memede (çoğu zaman gizli) mastitis var demektir.\nBakteri sayısı yüksekse: sağım hijyeni, ekipman temizliği veya soğutma yetersizdir.\nSüt yağı düşükse: rasyonda kaba yem (lif) az, kesif yem fazla olabilir."
+   },
+   {
+    "baslik": "İyileştirmek için",
+    "metin": "Sütü sağımdan sonra en kısa sürede soğutun ve tankta yaklaşık +4 °C'de tutun.\nTankı ve sağım ekipmanını her kullanımdan sonra yıkayın.\nKooperatifin gönderdiği analiz sonuçlarını takip edin; yükselen somatik hücrede ineklere CMT testi yapın."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-rasyon",
+  "tur": "bilgi",
+  "baslik": "Rasyonun temelleri: kaba ve kesif yem",
+  "adres": "/bilgi/rasyon",
+  "konu": "Yem ve besleme",
+  "etiket": [
+   "rasyon",
+   "kaba yem",
+   "kesif",
+   "fabrika yemi",
+   "saman",
+   "yonca",
+   "asidoz",
+   "su",
+   "tuz",
+   "mineral"
+  ],
+  "ozet": "İnek önce işkembesindeki mikropları besler; işkembe sağlıklıysa süt ve sağlık gelir.",
+  "bolumler": [
+   {
+    "baslik": "Temel kurallar",
+    "metin": "Kaba yem (kuru ot, yonca, saman, silaj) rasyonun temelidir; kuru madde olarak yaklaşık yarısı kaba yem olmalıdır.\nKesif (fabrika) yemi süt verimine göre verilir; fazlası işkembe asitlenmesine (asidoz), ishale ve topallığa yol açar.\nYem değişikliği birden değil, 7–10 gün içinde yavaş yavaş yapılır.\nTuz ve mineral (yalama taşı veya karışım) eksik edilmez."
+   },
+   {
+    "baslik": "Su",
+    "metin": "Sağmal inek günde 60–100 litre ve daha fazla su içer; her litre süt için yaklaşık 3–4 litre su gerekir.\nSu temiz, sürekli ve rahat ulaşılır olmalı; yazın tüketim artar."
+   },
+   {
+    "baslik": "Uygulamada",
+    "metin": "Yem ve rasyon sayfasında grup grup günlük yemi girersiniz; stok, kalan gün ve maliyet hesaplanır."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-silaj",
+  "tur": "bilgi",
+  "baslik": "Silaj kalitesi ve saklama",
+  "adres": "/bilgi/silaj",
+  "konu": "Yem ve besleme",
+  "etiket": [
+   "silaj",
+   "mısır silajı",
+   "küf",
+   "koku",
+   "fermantasyon"
+  ],
+  "ozet": "İyi silaj ucuz ve verimli yemdir; bozuk silaj ise hastalık ve düşük yapma sebebi olabilir.",
+  "bolumler": [
+   {
+    "baslik": "İyi silaj",
+    "metin": "Hoş, hafif ekşi koku; sarımsı yeşil renk; küf yok."
+   },
+   {
+    "baslik": "Bozuk silaj",
+    "metin": "Kokuşmuş, keskin sirke veya tereyağı acılığı gibi koku; koyu kahverengi-siyah renk; küflü veya ısınmış kısımlar.\nKüflü silaj hayvana verilmez; küfler zehirli madde (mikotoksin) üretebilir."
+   },
+   {
+    "baslik": "Saklama",
+    "metin": "Silaj iyice sıkıştırılıp hava almayacak şekilde örtülür.\nAçılan yüzden her gün yeterince (en az bir karış) alın; açık yüz havayla bozulur.\nÖrtüyü kesilen yüze kadar kapalı tutun."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-sicak-stresi",
+  "tur": "bilgi",
+  "baslik": "Sıcak stresi",
+  "adres": "/bilgi/sicak-stresi",
+  "konu": "Yem ve besleme",
+  "etiket": [
+   "sıcak",
+   "yaz",
+   "nem",
+   "havalandırma",
+   "gölge",
+   "serinletme"
+  ],
+  "ozet": "Sıcak ve nemli havada inek az yer, az süt verir ve kızgınlığı zayıflar.",
+  "bolumler": [
+   {
+    "baslik": "Belirtiler",
+    "metin": "Hızlı ve ağız açık soluma, salya, gölge arama, ayakta durma.\nYem tüketiminde ve süt veriminde düşüş; kızgınlığın zor fark edilmesi."
+   },
+   {
+    "baslik": "Önlem",
+    "metin": "Gölge, iyi havalandırma; mümkünse fan ve serinletme.\nBol, serin ve temiz su; suluk sayısını artırın.\nYemlemeyi serin saatlere (sabah erken, akşam) kaydırın.\nUygulamadaki hava durumu kartı sıcak günleri önceden gösterir."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-enerji-kuru-madde",
+  "tur": "bilgi",
+  "baslik": "Kuru madde, enerji ve protein nedir?",
+  "adres": "/bilgi/enerji-kuru-madde",
+  "konu": "Yem ve besleme",
+  "etiket": [
+   "kuru madde",
+   "KM",
+   "enerji",
+   "NEL",
+   "MJ",
+   "megajul",
+   "metabolik enerji",
+   "ME",
+   "kcal",
+   "ham protein",
+   "HP",
+   "besin değeri",
+   "etiket",
+   "NDF",
+   "lif",
+   "kalsiyum",
+   "fosfor",
+   "mermer tozu",
+   "dikalsiyum fosfat",
+   "DCP",
+   "mineral"
+  ],
+  "ozet": "İnek yemin suyundan değil kuru maddesinden beslenir. Rasyonu kg ile değil kuru madde, enerji ve proteinle değerlendirmek gerekir.",
+  "bolumler": [
+   {
+    "baslik": "Kuru madde (KM)",
+    "metin": "Yemden suyu çıkarınca kalan kısımdır. 10 kg mısır silajında yaklaşık 3,2 kg, 10 kg samanda yaklaşık 9 kg kuru madde vardır.\nİneğin işkembesi ancak belli miktarda kuru madde alabilir: sağmal inek günde canlı ağırlığının yaklaşık %3–3,5'i (600 kg inekte 18–22 kg).\nBu yüzden sulu yem (silaj, yaş posa) çok verilse de inek doymuş görünür ama yeterince beslenmemiş olabilir."
+   },
+   {
+    "baslik": "Enerji (NEL, MJ)",
+    "metin": "Süt ineğinde enerji \"net enerji laktasyon\" (NEL) ile ölçülür; birimi megajuldür (MJ). Uygulama 1 kg kuru maddedeki enerjiyi gösterir (MJ/kg KM).\n600 kg bir inek yalnız yaşamak için günde yaklaşık 37 MJ ister; her 1 kg süt (%4 yağlı) için yaklaşık 3,2 MJ daha gerekir. 25 kg süt veren inek: 37 + 25 × 3,2 ≈ 117 MJ.\nYem torbalarında genellikle \"metabolik enerji (ME) kcal/kg\" yazar. Uygulama bunu yaklaşık olarak NEL'e çevirir (NEL ≈ 0,6 × ME).\nEnerji, sütün en çok yetmeyen besinidir; enerji açığı süt düşüşüne, zayıflamaya ve gebe kalmamaya yol açar."
+   },
+   {
+    "baslik": "Ham protein (HP)",
+    "metin": "Kas, süt ve buzağı gelişimi için gereklidir. Etiketteki \"%19 HP\", yemin (yem hâlinde) %19'unun ham protein olduğunu gösterir.\nSağmal inek rasyonunda kuru maddenin %15–17,5'i ham protein olmalıdır. Fazlası boşa gider, pahalıdır ve gebe kalmayı zorlaştırabilir."
+   },
+   {
+    "baslik": "Lif (NDF)",
+    "metin": "NDF yemin lifidir; işkembenin çalışması, geviş getirme ve süt yağı için gereklidir. Samanda yaklaşık %78, mısır silajı ve yoncada %45, arpada %20 civarındadır (kuru maddede).\nSağmal inek rasyonunda kuru maddenin yaklaşık %28–42'si NDF olmalıdır. Az olursa işkembe asitlenir, süt yağı düşer; çok olursa inek doyar ama yeterince yiyemez.\nUygulama rasyon önerisinde lifi bu aralıkta tutar; yem kartına analizdeki NDF'yi girebilirsiniz."
+   },
+   {
+    "baslik": "Kalsiyum ve fosfor",
+    "metin": "Kemik, süt ve doğurganlık için gereklidir. Sağmal inek rasyonunda kuru maddenin %0,6–1'i kalsiyum, %0,32–0,45'i fosfor olmalı; kalsiyum fosforun yaklaşık 1,5–2 katı olması iyidir (1,2–4 kat arası sorun sayılmaz).\nYonca kalsiyumca zengin, arpa, kepek ve küspeler fosforca zengindir. Eksik kalırsa uygulama baş başına günde kaç gram mermer tozu (kireç taşı, ~%38 kalsiyum) ve dikalsiyum fosfat (DCP, ~%18 fosfor) ekleneceğini söyler.\nKuru dönemde fazla kalsiyum doğumdan sonra süt hummasına yol açabilir; kuru inekte yoncayı ve kalsiyumlu minerali sınırlayın.\nMineral karışım kullanıyorsanız etiketteki kalsiyum ve fosforu yem kartına girin; girilmezse hesaba katılmaz."
+   },
+   {
+    "baslik": "Uygulamada",
+    "metin": "Yem ve rasyon sayfasında her grubun rasyonunun altında kuru madde, enerji ve protein görünür; yeşil önerilen aralıkta, turuncu dışında demektir.\n\"Enerji, kuru madde ve protein hesabı\" düğmesi grup grup ayrıntıyı, önerileri ve sağmal inekte \"bu rasyon kaç litre süte yeter\" tahminini gösterir.\nYem kartında (Yem bilgilerini düzenle) torba etiketindeki değerleri girerseniz hesap daha doğru olur; boşsa tablo değerleri kullanılır."
+   },
+   {
+    "baslik": "Dikkat",
+    "metin": "Tablo değerleri ortalamadır; özellikle kaba yemin (silaj, kuru ot) kalitesi çok değişir. Kesin rasyon için yem analizi yaptırın ve zooteknist veya veterinere danışın."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-gunluk-ihtiyac",
+  "tur": "bilgi",
+  "baslik": "Grup grup günlük ihtiyaç ve öğün önerisi",
+  "adres": "/bilgi/gunluk-ihtiyac",
+  "konu": "Yem ve besleme",
+  "etiket": [
+   "ihtiyaç",
+   "öğün",
+   "yemleme",
+   "kaç kg yem",
+   "günlük yem",
+   "tavsiye",
+   "norm",
+   "besi",
+   "düve",
+   "kuru dönem"
+  ],
+  "ozet": "Sağmal inek, kuru inek, düve, besi ve buzağının günlük kuru madde, enerji ve protein ihtiyacı; kaç öğün ve nasıl yemlenmeli.",
+  "bolumler": [
+   {
+    "baslik": "Tavsiye edilen değerler (baş başına, günlük)",
+    "metin": "KM: kuru madde. Enerji: MJ NEL / kg kuru madde. Protein ve kaba yem payı kuru maddeye göredir.\nSağmal İnek, Kuru madde 16–24 kg, Enerji 6,6–7,2 MJ, Ham protein %15–17,5, Kaba yem payı %40–65\nKuru İnek, Kuru madde 10–14 kg, Enerji 5,3–6,2 MJ, Ham protein %12–14, Kaba yem payı %65–100\nDüve, Kuru madde 7–11 kg, Enerji 5,6–6,4 MJ, Ham protein %13–15, Kaba yem payı %60–90\nTosun, Kuru madde 8–12 kg, Enerji 6,6–7,4 MJ, Ham protein %12–14, Kaba yem payı %15–40\nDana, Kuru madde 4–7 kg, Enerji 6,4–7,2 MJ, Ham protein %14–17, Kaba yem payı %20–50\nBuzağı, Kuru madde 0,5–3 kg, Enerji 7,2–8,2 MJ, Ham protein %18–22, Kaba yem payı %0–15"
+   },
+   {
+    "baslik": "Sağmal inekte süte göre enerji",
+    "metin": "Yaşama payı (600 kg): yaklaşık 37 MJ NEL ve 450 g ham protein.\nHer 1 kg süt (%4 yağlı) için: yaklaşık 3,2 MJ NEL ve 90 g ham protein.\n10 kg, Enerji ihtiyacı 69 MJ, Protein ihtiyacı 1.350 g, Kuru madde (yaklaşık) 14 kg\n15 kg, Enerji ihtiyacı 85 MJ, Protein ihtiyacı 1.800 g, Kuru madde (yaklaşık) 16 kg\n20 kg, Enerji ihtiyacı 101 MJ, Protein ihtiyacı 2.250 g, Kuru madde (yaklaşık) 17 kg\n25 kg, Enerji ihtiyacı 117 MJ, Protein ihtiyacı 2.700 g, Kuru madde (yaklaşık) 19 kg\n30 kg, Enerji ihtiyacı 133 MJ, Protein ihtiyacı 3.150 g, Kuru madde (yaklaşık) 20 kg\n35 kg, Enerji ihtiyacı 149 MJ, Protein ihtiyacı 3.600 g, Kuru madde (yaklaşık) 22 kg"
+   },
+   {
+    "baslik": "Sağmal İnek: öğün",
+    "metin": "Günde en az 2 öğün kesif yem (sağımla birlikte); kaba yem önünde sürekli bulunsun. Kesif yem 3 kg'dan fazlaysa öğünlere bölün (bir öğünde en çok 3–3,5 kg).\n600 kg canlı ağırlık için. Verim arttıkça kuru madde ve enerji ihtiyacı artar."
+   },
+   {
+    "baslik": "Kuru İnek: öğün",
+    "metin": "Ağırlıklı kaba yem, günde 2 öğün. Doğuma son 2–3 hafta kala kesif yem yavaş yavaş 2–3 kg'a çıkarılır (geçiş dönemi).\nYağlanmasın; kondisyon 3–3,5 hedeflenir."
+   },
+   {
+    "baslik": "Düve: öğün",
+    "metin": "Kaliteli kaba yem serbest, kesif yem günde 1,5–2,5 kg, 1–2 öğün.\n15 ayda tohumlamaya hazır olması için günde yaklaşık 0,7–0,8 kg artış hedeflenir."
+   },
+   {
+    "baslik": "Tosun: öğün",
+    "metin": "Besi yemi günde 2–3 öğüne bölünür; kaba yem (saman, silaj) her zaman bulunsun ki işkembe asitlenmesin.\nBesi danası/tosun için (yaklaşık 350–500 kg, günde 1,2–1,5 kg artış)."
+   },
+   {
+    "baslik": "Dana: öğün",
+    "metin": "Günde 2 öğün; kaliteli kuru ot ve yonca önünde bulunsun, temiz su sürekli.\n6–12 aylık genç hayvanlar için."
+   },
+   {
+    "baslik": "Buzağı: öğün",
+    "metin": "Asıl besin süt (günde vücut ağırlığının yaklaşık %10–15'i, 2 öğün). Başlangıç yemi 1. haftadan önüne konur, her gün tazelenir; su sürekli.\nBuzağının asıl besini süttür; buradaki hesap yalnız başlangıç yemi ve kaba yemi kapsar."
+   },
+   {
+    "baslik": "Unutmayın",
+    "metin": "Bu değerler ortalama bir hayvan içindir. Irk, canlı ağırlık, verim, gebelik dönemi ve hava (sıcak / soğuk) ihtiyacı değiştirir.\nRasyon değişikliği 7–10 günde yavaş yavaş yapılır."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-yem-degerleri",
+  "tur": "bilgi",
+  "baslik": "Yaygın yemlerin besin değerleri",
+  "adres": "/bilgi/yem-degerleri",
+  "konu": "Yem ve besleme",
+  "etiket": [
+   "arpa",
+   "mısır",
+   "yonca",
+   "saman",
+   "silaj",
+   "soya",
+   "küspe",
+   "kepek",
+   "posa",
+   "besin değeri",
+   "tablo"
+  ],
+  "ozet": "Arpa, mısır, silaj, yonca, saman ve küspelerin ortalama kuru madde, enerji ve protein değerleri. Uygulama hesapta bu tabloyu kullanır.",
+  "bolumler": [
+   {
+    "baslik": "Ortalama değerler",
+    "metin": "KM: yemin yüzde kaçı kuru madde. Enerji ve protein kuru maddeye göredir; parantez içi yem hâlindeki ham proteindir (etikette yazan).\nSüt yemi (%18–19 HP), Kuru madde %88, Enerji (MJ NEL/kg KM) 7,4, Ham protein (% KM) %21 (yem hâlinde %18,5)\nBesi yemi (%14 HP), Kuru madde %88, Enerji (MJ NEL/kg KM) 7,2, Ham protein (% KM) %16 (yem hâlinde %14,1)\nBuzağı başlangıç yemi (%19–20 HP), Kuru madde %88, Enerji (MJ NEL/kg KM) 7,8, Ham protein (% KM) %22 (yem hâlinde %19,4)\nBuğday / arpa samanı, Kuru madde %90, Enerji (MJ NEL/kg KM) 3,5, Ham protein (% KM) %3,5 (yem hâlinde %3,2)\nMısır silajı, Kuru madde %32, Enerji (MJ NEL/kg KM) 6,4, Ham protein (% KM) %8 (yem hâlinde %2,6)\nÇayır otu silajı, Kuru madde %35, Enerji (MJ NEL/kg KM) 5,6, Ham protein (% KM) %14 (yem hâlinde %4,9)\nYonca silajı, Kuru madde %35, Enerji (MJ NEL/kg KM) 5,4, Ham protein (% KM) %19 (yem hâlinde %6,7)\nYonca kuru otu, Kuru madde %89, Enerji (MJ NEL/kg KM) 5,3, Ham protein (% KM) %18 (yem hâlinde %16)\nÇayır kuru otu, Kuru madde %88, Enerji (MJ NEL/kg KM) 5, Ham protein (% KM) %11 (yem hâlinde %9,7)\nFiğ kuru otu, Kuru madde %88, Enerji (MJ NEL/kg KM) 5, Ham protein (% KM) %16 (yem hâlinde %14,1)\nKuru ot (karışık), Kuru madde %88, Enerji (MJ NEL/kg KM) 5,1, Ham protein (% KM) %13 (yem hâlinde %11,4)\nDiğer kaba yem, Kuru madde %88, Enerji (MJ NEL/kg KM) 4,5, Ham protein (% KM) %8 (yem hâlinde %7)\nArpa (ezme / kırma), Kuru madde %88, Enerji (MJ NEL/kg KM) 8,1, Ham protein (% KM) %12,5 (yem hâlinde %11)\nMısır (dane / kırma), Kuru madde %88, Enerji (MJ NEL/kg KM) 8,4, Ham protein (% KM) %9,5 (yem hâlinde %8,4)\nBuğday (kırma), Kuru madde %88, Enerji (MJ NEL/kg KM) 8,5, Ham protein (% KM) %14 (yem hâlinde %12,3)\nBuğday kepeği, Kuru madde %88, Enerji (MJ NEL/kg KM) 6,6, Ham protein (% KM) %17 (yem hâlinde %15)\nSoya küspesi, Kuru madde %89, Enerji (MJ NEL/kg KM) 8,6, Ham protein (% KM) %50 (yem hâlinde %44,5)\nAyçiçeği küspesi, Kuru madde %90, Enerji (MJ NEL/kg KM) 5,9, Ham protein (% KM) %33 (yem hâlinde %29,7)\nPamuk tohumu küspesi, Kuru madde %90, Enerji (MJ NEL/kg KM) 6,5, Ham protein (% KM) %30 (yem hâlinde %27)\nKuru şeker pancarı posası, Kuru madde %90, Enerji (MJ NEL/kg KM) 7,4, Ham protein (% KM) %10 (yem hâlinde %9)\nYaş şeker pancarı posası, Kuru madde %22, Enerji (MJ NEL/kg KM) 7,4, Ham protein (% KM) %10 (yem hâlinde %2,2)"
+   },
+   {
+    "baslik": "Okurken",
+    "metin": "Saman enerjisi düşük ama işkembe için gerekli lif kaynağıdır; tek başına sağmal ineğe yetmez.\nMısır silajı enerji bakımından iyi, protein bakımından zayıftır; yanına yonca veya proteinli yem gerekir.\nSoya ve ayçiçeği küspesi protein kaynağıdır; az miktarda karıştırılır.\nKendi yeminizin değerleri farklıysa yem kartına etiket değerlerini girin."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-ornek-rasyonlar",
+  "tur": "bilgi",
+  "baslik": "Örnek rasyonlar",
+  "adres": "/bilgi/ornek-rasyonlar",
+  "konu": "Yem ve besleme",
+  "etiket": [
+   "örnek rasyon",
+   "rasyon örneği",
+   "hazır rasyon",
+   "ne kadar yem",
+   "kaç kg",
+   "silajsız",
+   "besi rasyonu",
+   "düve rasyonu",
+   "kuru dönem rasyonu"
+  ],
+  "ozet": "Sağmal inek (silajlı, silajsız, yüksek verim), kuru inek, düve, besi tosunu, dana ve buzağı için yaygın yemlerle hazır başlangıç rasyonları.",
+  "bolumler": [
+   {
+    "baslik": "Nasıl kullanılır?",
+    "metin": "Miktarlar bir hayvanın günlük yediği yem hâlindeki kg'dır (baş başına). Ortalama besin değerleriyle hesaplanmış ve uygulamanın önerdiği aralıklara uyar.\nUygulamada: Yem → grubun rasyonunu düzenle → \"Örnek rasyondan başla\". Örnek sizin yemlerinize eşlenir; elinizde olmayan yem için benzeri kullanılır ya da eksik olarak söylenir.\nSonra \"En ucuz dengeli rasyonu hesapla\" ile kendi fiyatlarınıza göre en ucuz karşılığını da görebilirsiniz."
+   },
+   {
+    "baslik": "Sağmal inek – mısır silajlı (25 litre süt)",
+    "metin": "Silajı olan işletmeler için en yaygın düzen. Silaj enerjiyi, yonca proteini taşır.\nBaş başına: 18,8 kg kuru madde, 122 MJ enerji (6,47 MJ/kg KM), %14,5 ham protein, kaba yem payı %60.\nMısır silajı, kg / gün 20, Kuru madde 6,4 kg\nYonca kuru otu, kg / gün 4,5, Kuru madde 4,01 kg\nBuğday / arpa samanı, kg / gün 1, Kuru madde 0,9 kg\nSüt yemi (%18–19 HP), kg / gün 7, Kuru madde 6,16 kg\nArpa (ezme / kırma), kg / gün 1,5, Kuru madde 1,32 kg\nToplam, kg / gün 34, Kuru madde 18,79 kg"
+   },
+   {
+    "baslik": "Sağmal inek – silajsız (20 litre süt)",
+    "metin": "Silajı olmayan küçük işletmeler için: kuru ot, saman, süt yemi ve arpa.\nBaş başına: 16,8 kg kuru madde, 105 MJ enerji (6,25 MJ/kg KM), %16,5 ham protein, kaba yem payı %48.\nYonca kuru otu, kg / gün 6,5, Kuru madde 5,79 kg\nBuğday / arpa samanı, kg / gün 2,5, Kuru madde 2,25 kg\nSüt yemi (%18–19 HP), kg / gün 7,5, Kuru madde 6,6 kg\nArpa (ezme / kırma), kg / gün 2,5, Kuru madde 2,2 kg\nToplam, kg / gün 19, Kuru madde 16,84 kg"
+   },
+   {
+    "baslik": "Sağmal inek – yüksek verim (32 litre süt)",
+    "metin": "Laktasyon başındaki yüksek verimli inekler için. Kesif yem en az 3 öğüne bölünmeli.\nBaş başına: 22,3 kg kuru madde, 149 MJ enerji (6,68 MJ/kg KM), %16,2 ham protein, kaba yem payı %53.\nMısır silajı, kg / gün 22, Kuru madde 7,04 kg\nYonca kuru otu, kg / gün 5, Kuru madde 4,45 kg\nBuğday / arpa samanı, kg / gün 0,5, Kuru madde 0,45 kg\nSüt yemi (%18–19 HP), kg / gün 9, Kuru madde 7,92 kg\nArpa (ezme / kırma), kg / gün 2, Kuru madde 1,76 kg\nSoya küspesi, kg / gün 0,8, Kuru madde 0,71 kg\nToplam, kg / gün 39,3, Kuru madde 22,33 kg"
+   },
+   {
+    "baslik": "Kuru inek (doğuma 3 haftadan fazla var)",
+    "metin": "Ağırlıklı kaba yem; yağlanmaması için kesif yem az. Doğuma son 2–3 hafta kala süt yemi yavaş yavaş 2–3 kg'a çıkarılır.\nBaş başına: 11 kg kuru madde, 60 MJ enerji (5,47 MJ/kg KM), %12,5 ham protein, kaba yem payı %88.\nKuru ot (karışık), kg / gün 3, Kuru madde 2,64 kg\nYonca kuru otu, kg / gün 3, Kuru madde 2,67 kg\nBuğday / arpa samanı, kg / gün 2, Kuru madde 1,8 kg\nMısır silajı, kg / gün 8, Kuru madde 2,56 kg\nSüt yemi (%18–19 HP), kg / gün 1,5, Kuru madde 1,32 kg\nToplam, kg / gün 17,5, Kuru madde 10,99 kg"
+   },
+   {
+    "baslik": "Düve (yaklaşık 12–15 aylık)",
+    "metin": "Kaliteli kaba yem ağırlıklı; 15 ayda tohumlanacak ağırlığa ulaşması için ölçülü kesif yem.\nBaş başına: 8,6 kg kuru madde, 50 MJ enerji (5,82 MJ/kg KM), %13,2 ham protein, kaba yem payı %74.\nYonca kuru otu, kg / gün 3, Kuru madde 2,67 kg\nKuru ot (karışık), kg / gün 1, Kuru madde 0,88 kg\nMısır silajı, kg / gün 6, Kuru madde 1,92 kg\nBuğday / arpa samanı, kg / gün 1, Kuru madde 0,9 kg\nBesi yemi (%14 HP), kg / gün 2,5, Kuru madde 2,2 kg\nToplam, kg / gün 13,5, Kuru madde 8,57 kg"
+   },
+   {
+    "baslik": "Besi tosunu (yaklaşık 350–500 kg)",
+    "metin": "Kesif yem ağırlıklı besi; işkembe asitlenmesin diye saman ve silaj her gün bulunmalı.\nBaş başına: 11 kg kuru madde, 73 MJ enerji (6,67 MJ/kg KM), %12,2 ham protein, kaba yem payı %36.\nMısır silajı, kg / gün 8, Kuru madde 2,56 kg\nBuğday / arpa samanı, kg / gün 1,5, Kuru madde 1,35 kg\nBesi yemi (%14 HP), kg / gün 6,5, Kuru madde 5,72 kg\nArpa (ezme / kırma), kg / gün 1,5, Kuru madde 1,32 kg\nToplam, kg / gün 17,5, Kuru madde 10,95 kg"
+   },
+   {
+    "baslik": "Dana (6–12 aylık)",
+    "metin": "Büyüme dönemi: kaliteli kuru ot ve yonca, yanında besi yemi.\nBaş başına: 5,5 kg kuru madde, 37 MJ enerji (6,72 MJ/kg KM), %15,3 ham protein, kaba yem payı %36.\nYonca kuru otu, kg / gün 1,5, Kuru madde 1,34 kg\nMısır silajı, kg / gün 2, Kuru madde 0,64 kg\nBesi yemi (%14 HP), kg / gün 3,5, Kuru madde 3,08 kg\nArpa (ezme / kırma), kg / gün 0,5, Kuru madde 0,44 kg\nToplam, kg / gün 7,5, Kuru madde 5,5 kg"
+   },
+   {
+    "baslik": "Buzağı (sütten kesmeye yakın)",
+    "metin": "Asıl besin süttür (günde vücut ağırlığının %10–15'i). Başlangıç yemi ilk haftadan önüne konur; az miktar yonca verilebilir.\nBaş başına: 1,6 kg kuru madde, 12 MJ enerji (7,46 MJ/kg KM), %21,5 ham protein, kaba yem payı %14.\nBuzağı başlangıç yemi (%19–20 HP), kg / gün 1,6, Kuru madde 1,41 kg\nYonca kuru otu, kg / gün 0,3, Kuru madde 0,22 kg\nToplam, kg / gün 1,9, Kuru madde 1,63 kg"
+   },
+   {
+    "baslik": "Unutmayın",
+    "metin": "Mineral karışımı, tuz (yalama taşı) ve temiz su her rasyonda ayrıca bulunur.\nYeminizin besin değeri tablodan farklı olabilir (özellikle silaj ve kuru ot); kesin rasyon için yem analizi ve zooteknist / veteriner görüşü alın.\nRasyon değişikliği 7–10 günde yavaş yavaş yapılır; kesif yem bir öğünde 3–3,5 kg'ı geçmesin."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-ogun-duzeni",
+  "tur": "bilgi",
+  "baslik": "Yemleme düzeni ve öğünler",
+  "adres": "/bilgi/ogun-duzeni",
+  "konu": "Yem ve besleme",
+  "etiket": [
+   "öğün",
+   "yemleme",
+   "sıra",
+   "TMR",
+   "karışık yem",
+   "yemlik",
+   "artık yem",
+   "saat"
+  ],
+  "ozet": "Aynı yem, doğru sırayla ve doğru öğünle verildiğinde daha çok süt ve daha az hastalık demektir.",
+  "bolumler": [
+   {
+    "baslik": "Temel kurallar",
+    "metin": "Yemleme her gün aynı saatlerde yapılır; düzen bozulursa yem tüketimi ve süt düşer.\nKesif yem tek seferde çok verilmez: bir öğünde en çok 3–3,5 kg. Günlük kesif yem 6 kg ise en az 2, tercihen 3 öğüne bölünür.\nMümkünse önce kaba yem (kuru ot, saman), sonra kesif yem verilir; işkembe asitlenmesi azalır.\nKaba yem ve su önünde sürekli bulunmalıdır; yemlik hiç boş kalmamalı."
+   },
+   {
+    "baslik": "Karışık yemleme (TMR)",
+    "metin": "Kaba ve kesif yemin karıştırılarak verilmesidir; hayvan seçerek yiyemez, işkembe daha dengeli çalışır.\nKarışım çok kuru (tozlu) ya da çok ıslak olmamalı; yaklaşık %40–50 kuru madde uygundur."
+   },
+   {
+    "baslik": "Artık yem",
+    "metin": "Ertesi sabah yemlikte verilenin yaklaşık %3–5'i kalmalıdır. Hiç kalmıyorsa yem yetmiyordur; çok kalıyorsa yem bozuk ya da fazladır.\nArtık yem her gün temizlenir; ısınmış, küflenmiş yem verilmez."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-kondisyon",
+  "tur": "bilgi",
+  "baslik": "Vücut kondisyonu (zayıflık–yağlılık)",
+  "adres": "/bilgi/kondisyon",
+  "konu": "Ahır ve genel",
+  "etiket": [
+   "kondisyon",
+   "BCS",
+   "zayıf",
+   "yağlı",
+   "kilo",
+   "puan"
+  ],
+  "ozet": "İneğin ne zayıf ne yağlı olması; doğumu, sütü ve gebe kalmayı doğrudan etkiler.",
+  "bolumler": [
+   {
+    "baslik": "Nasıl bakılır?",
+    "metin": "Kondisyon 1 (çok zayıf) ile 5 (çok yağlı) arasında puanlanır; bel kemiği, kalça kemikleri ve kuyruk sokumuna bakılır.\nDoğumda yaklaşık 3–3,5 puan hedeflenir.\nDoğumdan sonra ilk aylarda 1 puandan fazla kayıp, gebe kalmayı zorlaştırır."
+   },
+   {
+    "baslik": "Ne yapmalı?",
+    "metin": "Ayda bir sürüye bu gözle bakın; çok zayıf veya çok yağlı inekler için rasyonu gözden geçirin.\nKuru dönemde yağlanmayı önleyin."
+   }
+  ]
+ },
+ {
+  "id": "bilgi-yeni-hayvan",
+  "tur": "bilgi",
+  "baslik": "Yeni hayvan alırken",
+  "adres": "/bilgi/yeni-hayvan",
+  "konu": "Ahır ve genel",
+  "etiket": [
+   "satın alma",
+   "karantina",
+   "pazar",
+   "küpe",
+   "kulak küpesi",
+   "sağlık raporu",
+   "biyogüvenlik"
+  ],
+  "ozet": "Dışarıdan alınan hayvan, sürüye görünmeyen bir hastalık getirebilir.",
+  "bolumler": [
+   {
+    "baslik": "Almadan önce",
+    "metin": "Küpe ve kayıtların resmi sistemle uyumlu olduğunu, hayvan pasaportunu kontrol edin.\nAşı geçmişini ve sağlık durumunu (özellikle brusella ve tüberküloz) sorun; gerekiyorsa veterinere muayene ettirin.\nGebe ise tohumlama tarihini öğrenin."
+   },
+   {
+    "baslik": "Getirdikten sonra",
+    "metin": "İlk 2–3 hafta sürüden ayrı tutun ve izleyin.\nUygulamada \"Hayvan ekle\"de \"Satın alındı\" seçip alış fiyatını yazarsanız gider olarak işlenir."
+   }
+  ]
+ },
+ {
+  "id": "yardim-panel-1",
+  "tur": "yardim",
+  "baslik": "Panelin düzenini nasıl değiştiririm?",
+  "adres": "/yardim?konu=panel",
+  "konu": "Ana panel",
+  "etiket": [
+   "Ana panel"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Panelin sağ üstündeki \"Paneli düzenle\"ye basın.\nKartları ▲ ▼ ile sıralayın (bilgisayarda sürükleyebilir, sola/sağa da taşıyabilirsiniz); istemediğiniz kartı ✕ ile kaldırın.\nEn alttaki \"Kart ekle\" listesinden istediğiniz kartı (ör. Hava durumu, Hızlı işlem düğmeleri) ekleyin; karşılamanın hemen altına gelir.\n\"Kaydet\"e basın. Telefon ve bilgisayar düzeni ayrı saklanır."
+   }
+  ]
+ },
+ {
+  "id": "yardim-panel-2",
+  "tur": "yardim",
+  "baslik": "Yem grafiğini nasıl görürüm?",
+  "adres": "/yardim?konu=panel",
+  "konu": "Ana panel",
+  "etiket": [
+   "Ana panel"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Süt grafiğini parmağınızla sola kaydırın veya altındaki oka basın.\nAylık (haftalık alım) veya Yıllık (12 ay) seçin."
+   }
+  ]
+ },
+ {
+  "id": "yardim-sut-1",
+  "tur": "yardim",
+  "baslik": "Günlük sütü nasıl girerim?",
+  "adres": "/yardim?konu=sut",
+  "konu": "Süt",
+  "etiket": [
+   "Süt"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "+ düğmesine basıp \"Süt gir\"i seçin.\nSabah ve akşam litreyi, buzağılara ve eve ayrılanı yazın.\n\"Kaydet\"e basın."
+   }
+  ]
+ },
+ {
+  "id": "yardim-sut-2",
+  "tur": "yardim",
+  "baslik": "Tanktaki sütü teslim ettim, ne yapmalıyım?",
+  "adres": "/yardim?konu=sut",
+  "konu": "Süt",
+  "etiket": [
+   "Süt"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Süt sayfasında \"Teslim et\"e basın.\nTeslim edilen ve kabul edilen litreyi yazın; tutar kooperatif carisine alacak olarak yazılır.\nAgrovia'da kooperatifinize bağlıysanız bu düğme kapalıdır: sütü kooperatifin toplayıcısı teslim alınca kaydeder, karnenize kendiliğinden yazılır."
+   }
+  ]
+ },
+ {
+  "id": "yardim-sut-3",
+  "tur": "yardim",
+  "baslik": "Yanlış girdiğim günü nasıl düzeltirim?",
+  "adres": "/yardim?konu=sut",
+  "konu": "Süt",
+  "etiket": [
+   "Süt"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Süt sayfasında \"Günlük kayıtlar\" listesinde o güne dokunun.\nRakamı düzeltip \"Kaydet\"e basın. Kapatılmış aylar düzeltilemez."
+   }
+  ]
+ },
+ {
+  "id": "yardim-sut-4",
+  "tur": "yardim",
+  "baslik": "İnek inek süt nasıl girilir?",
+  "adres": "/yardim?konu=sut",
+  "konu": "Süt",
+  "etiket": [
+   "Süt"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Ayarlar > Gelişmiş ayarlar > Süt takibi: \"Hayvan bazlı\"yı seçin (yalnız sahip/yönetici).\nSüt ekle formunda inekler sağım sırasıyla listelenir; her birinin litresini yazın."
+   }
+  ]
+ },
+ {
+  "id": "yardim-hayvanlar-1",
+  "tur": "yardim",
+  "baslik": "Yeni hayvan nasıl eklenir?",
+  "adres": "/yardim?konu=hayvanlar",
+  "konu": "Hayvanlar",
+  "etiket": [
+   "Hayvanlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "\"Hayvan ekle\"ye basın.\nKüpe no, doğum tarihi, cinsiyet ve ırkı girin; \"Kaydet\"e basın."
+   }
+  ]
+ },
+ {
+  "id": "yardim-hayvanlar-2",
+  "tur": "yardim",
+  "baslik": "Hayvanı nasıl bulurum?",
+  "adres": "/yardim?konu=hayvanlar",
+  "konu": "Hayvanlar",
+  "etiket": [
+   "Hayvanlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Üstteki büyüteçle küpe no veya isim yazın.\nYa da Hayvanlar sayfasında hızlı filtreleri (Sağmal, Gebe, Boş…) kullanın."
+   }
+  ]
+ },
+ {
+  "id": "yardim-hayvanlar-3",
+  "tur": "yardim",
+  "baslik": "Satılan, kesilen veya ölen hayvan",
+  "adres": "/yardim?konu=hayvanlar",
+  "konu": "Hayvanlar",
+  "etiket": [
+   "Hayvanlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Hayvanın sayfasında \"Sürüden çıkar\"a basın, nedenini ve tarihini seçin.\nHayvan Arşiv sekmesine geçer; kayıtları silinmez. Yanlışlıkla çıkardıysanız Arşiv'den geri alabilirsiniz."
+   }
+  ]
+ },
+ {
+  "id": "yardim-hayvanlar-4",
+  "tur": "yardim",
+  "baslik": "Grafikleri nasıl eklerim?",
+  "adres": "/yardim?konu=hayvanlar",
+  "konu": "Hayvanlar",
+  "etiket": [
+   "Hayvanlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Hayvanlar > Analiz sekmesine geçin.\n\"Grafik ekle / çıkar\"a basın, istediğiniz grafikleri açın, oklarla sıralayın.\nSeçim yalnız sizin içindir."
+   }
+  ]
+ },
+ {
+  "id": "yardim-ureme-1",
+  "tur": "yardim",
+  "baslik": "Tohumlamayı nasıl girerim?",
+  "adres": "/yardim?konu=ureme",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "Üreme ve doğum"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "+ düğmesi > \"Kızgınlık / Tohumlama\", ineği seçin.\nTohumlamayı seçip tarihini girin. Suni tohumlamada sperma adını yazın; boğa ile aşımda işletmedeki tosunu listeden seçin, dışarıdan gelen boğa için \"Diğer\"i seçip adını yazın. Kaydedin."
+   }
+  ]
+ },
+ {
+  "id": "yardim-ureme-2",
+  "tur": "yardim",
+  "baslik": "Gebelik kontrolü sonucunu nasıl girerim?",
+  "adres": "/yardim?konu=ureme",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "Üreme ve doğum"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "İneğin sayfasında \"Üreme kaydı\" > \"Gebelik kontrolü\".\nSonucu (gebe / boş) seçin. Gebe ise doğum ve kuruya çıkarma tarihleri hesaplanır."
+   }
+  ]
+ },
+ {
+  "id": "yardim-ureme-3",
+  "tur": "yardim",
+  "baslik": "Doğumu nasıl kaydederim?",
+  "adres": "/yardim?konu=ureme",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "Üreme ve doğum"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "+ düğmesi > \"Doğum\", ineği seçin.\nBuzağının cinsiyetini ve küpe no'sunu girin (ikiz veya ölü doğum da seçilebilir)."
+   }
+  ]
+ },
+ {
+  "id": "yardim-ureme-4",
+  "tur": "yardim",
+  "baslik": "Süreleri (gebelik, kuruya çıkarma…) değiştirebilir miyim?",
+  "adres": "/yardim?konu=ureme",
+  "konu": "Üreme ve doğum",
+  "etiket": [
+   "Üreme ve doğum"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Ayarlar > Üreme süreleri > \"Düzenle\" (sahip/yönetici)."
+   }
+  ]
+ },
+ {
+  "id": "yardim-saglik-1",
+  "tur": "yardim",
+  "baslik": "Toplu aşı nasıl girilir?",
+  "adres": "/yardim?konu=saglik",
+  "konu": "Aşı ve ilaç",
+  "etiket": [
+   "Aşı ve ilaç"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Aşı ve ilaç sayfasında \"Aşı kaydet\"e basın, aşıyı seçin.\nAşı yapılan hayvanları işaretleyip \"Kaydet\"e basın."
+   }
+  ]
+ },
+ {
+  "id": "yardim-saglik-2",
+  "tur": "yardim",
+  "baslik": "İlaçlı süt nasıl takip edilir?",
+  "adres": "/yardim?konu=saglik",
+  "konu": "Aşı ve ilaç",
+  "etiket": [
+   "Aşı ve ilaç"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Hayvanın sayfasında \"Tedavi / ilaç\"a basıp süt bekleme gününü yazın.\nBekleme bitene kadar hayvanın üstünde \"İlaçlı\" yazar; süt girişinde bu inekler ayrı gösterilir."
+   }
+  ]
+ },
+ {
+  "id": "yardim-yem-1",
+  "tur": "yardim",
+  "baslik": "Yem alımını nasıl girerim?",
+  "adres": "/yardim?konu=yem",
+  "konu": "Yem ve rasyon",
+  "etiket": [
+   "Yem ve rasyon"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "\"Yem alımı\"na basın, yemi ve nereden aldığınızı seçin.\nTorba (veya balya, kg) sayısını ve fiyatını yazın."
+   }
+  ]
+ },
+ {
+  "id": "yardim-yem-2",
+  "tur": "yardim",
+  "baslik": "Depoda kalan yemi nasıl düzeltirim?",
+  "adres": "/yardim?konu=yem",
+  "konu": "Yem ve rasyon",
+  "etiket": [
+   "Yem ve rasyon"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Yemin satırına dokunun, \"Stok say\"a basın.\nDepoda gerçekte kalanı yazın, farkın nedenini seçin."
+   }
+  ]
+ },
+ {
+  "id": "yardim-yem-3",
+  "tur": "yardim",
+  "baslik": "Rasyonu nasıl değiştiririm?",
+  "adres": "/yardim?konu=yem",
+  "konu": "Yem ve rasyon",
+  "etiket": [
+   "Yem ve rasyon"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Rasyon kartında gruba (ör. Sağmal İnek) dokunun.\nHer yemden baş başına günlük kg'ı yazın; günlük tüketim buna göre stoktan düşer."
+   }
+  ]
+ },
+ {
+  "id": "yardim-yem-4",
+  "tur": "yardim",
+  "baslik": "Rasyon maliyeti nereden hesaplanıyor?",
+  "adres": "/yardim?konu=yem",
+  "konu": "Yem ve rasyon",
+  "etiket": [
+   "Yem ve rasyon"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Her yemin kg fiyatı son alımınızdan gelir; alım yoksa fiyat listesinden.\nHiç alımı ve fiyatı olmayan yemin maliyeti 0 sayılır."
+   }
+  ]
+ },
+ {
+  "id": "yardim-finans-1",
+  "tur": "yardim",
+  "baslik": "Kooperatiften aldığım parayı nasıl girerim?",
+  "adres": "/yardim?konu=finans",
+  "konu": "Finans ve kooperatif",
+  "etiket": [
+   "Finans ve kooperatif"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Finans > \"Tahsilat / ödeme\"ye basın.\nTutarı ve tarihi yazın; bakiye güncellenir."
+   }
+  ]
+ },
+ {
+  "id": "yardim-finans-2",
+  "tur": "yardim",
+  "baslik": "Diğer masrafları nereye yazarım?",
+  "adres": "/yardim?konu=finans",
+  "konu": "Finans ve kooperatif",
+  "etiket": [
+   "Finans ve kooperatif"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Finans > \"Gelir / gider\" görünümüne geçin.\nEkle düğmesiyle türünü (veteriner, elektrik, işçilik…) ve tutarı girin; isterseniz hayvana bağlayın."
+   }
+  ]
+ },
+ {
+  "id": "yardim-finans-3",
+  "tur": "yardim",
+  "baslik": "Ayı nasıl kapatırım?",
+  "adres": "/yardim?konu=finans",
+  "konu": "Finans ve kooperatif",
+  "etiket": [
+   "Finans ve kooperatif"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Karnede ay sonu kontrolünü yapın, \"Ayı kapat\"a basın.\nKapanan aya yeni kayıt giremez; gerekirse ayı tekrar açabilirsiniz (sahip)."
+   }
+  ]
+ },
+ {
+  "id": "yardim-gorevler-1",
+  "tur": "yardim",
+  "baslik": "Hatırlatmalar nereden geliyor?",
+  "adres": "/yardim?konu=gorevler",
+  "konu": "Görevler ve hatırlatmalar",
+  "etiket": [
+   "Görevler ve hatırlatmalar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Üreme, sağlık ve yem kayıtlarından kendiliğinden çıkar (ör. doğuma 10 gün kaldı, yem 5 gün yetecek).\nİşi yapınca ilgili kaydı girin; hatırlatma kendiliğinden kalkar."
+   }
+  ]
+ },
+ {
+  "id": "yardim-gorevler-2",
+  "tur": "yardim",
+  "baslik": "Personele nasıl iş veririm?",
+  "adres": "/yardim?konu=gorevler",
+  "konu": "Görevler ve hatırlatmalar",
+  "etiket": [
+   "Görevler ve hatırlatmalar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Görevler > \"Görev ver\"e basın.\nİşi yazın, kişiyi veya \"Herkes\"i seçin, tarih verin. Personel \"Yapıldı\" deyince size görünür."
+   }
+  ]
+ },
+ {
+  "id": "yardim-rapor-1",
+  "tur": "yardim",
+  "baslik": "Raporu nasıl alırım?",
+  "adres": "/yardim?konu=rapor",
+  "konu": "Raporlar",
+  "etiket": [
+   "Raporlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Rapor türünü ve tarih aralığını seçin.\n\"Excel\" veya \"CSV\" ile dosyayı indirin."
+   }
+  ]
+ },
+ {
+  "id": "yardim-rapor-2",
+  "tur": "yardim",
+  "baslik": "Buzağı kayıplarını nerede görürüm?",
+  "adres": "/yardim?konu=rapor",
+  "konu": "Raporlar",
+  "etiket": [
+   "Raporlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Diğer > Raporlar > Buzağı'yı seçin, tarih aralığını belirleyin.\nKayıp oranı, ölüm nedenleri, sütten kesme yaşı ve küpesi eksik buzağılar burada görünür."
+   }
+  ]
+ },
+ {
+  "id": "yardim-ayarlar-1",
+  "tur": "yardim",
+  "baslik": "Personel nasıl eklenir?",
+  "adres": "/yardim?konu=ayarlar",
+  "konu": "Ayarlar",
+  "etiket": [
+   "Ayarlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Ayarlar > Kullanıcılar > \"Personel ekle\" (yalnız sahip).\nKullanıcı adı ve geçici şifreyi çalışanınıza verin."
+   }
+  ]
+ },
+ {
+  "id": "yardim-ayarlar-2",
+  "tur": "yardim",
+  "baslik": "Başlangıç rehberini tekrar nasıl açarım?",
+  "adres": "/yardim?konu=ayarlar",
+  "konu": "Ayarlar",
+  "etiket": [
+   "Ayarlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Ayarlar > Yardım ve rehber > \"Rehberi baştan başlat\".\nRehberde \"Tüm adımlar\" ile istediğiniz adıma atlayabilirsiniz."
+   }
+  ]
+ },
+ {
+  "id": "yardim-ayarlar-3",
+  "tur": "yardim",
+  "baslik": "Yazılar küçük geliyor",
+  "adres": "/yardim?konu=ayarlar",
+  "konu": "Ayarlar",
+  "etiket": [
+   "Ayarlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Ayarlar > Görünüm ve tema > Yazı boyutu: \"Büyük\" veya \"Çok büyük\"."
+   }
+  ]
+ },
+ {
+  "id": "rehber-panel",
+  "tur": "rehber",
+  "baslik": "Ana panel",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Çiftliğin bugünkü durumu tek ekranda.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Üstteki yeşil kartta kooperatif bakiyesi, dünkü süt, tank ve hayvan sayısı var.\nHızlı işlemler (Süt gir, Yem gir, Fiyat gir, Ekstre) en çok yapılan işlere tek dokunuşla götürür.\nSağ alttaki yeşil + düğmesi her yerden hızlı kayıt açar.\nZil simgesi bugün yapılacak işleri (hatırlatmaları) gösterir.\nSüt grafiğini sola kaydırınca yem alım grafiği gelir."
+   }
+  ]
+ },
+ {
+  "id": "rehber-hayvan",
+  "tur": "rehber",
+  "baslik": "Hayvan kaydı",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Her şey hayvan kaydıyla başlar: süt, üreme, aşı hep hayvana bağlanır.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Alttaki \"Hayvanlar\"a, sonra \"Hayvan ekle\"ye basın (\"Bana göster\" yerini gösterir).\nKüpe numarasını yazın (küpe yoksa \"Geçici numara\"yı açın).\nİsim isteğe bağlıdır; doğum tarihini, cinsiyetini ve ırkını seçin.\n\"Nereden geldi?\" sorusunu cevaplayın (işletmede doğdu / satın alındı).\n\"Kaydet\"e basın. Hayvan listede görünür; üstüne dokununca ayrıntısı açılır."
+   }
+  ]
+ },
+ {
+  "id": "rehber-sut",
+  "tur": "rehber",
+  "baslik": "Günlük süt girişi",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Süt her gün girilirse grafikler, karne ve kâr hesabı doğru çıkar.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Sağ alttaki + düğmesine basıp \"Süt gir\"i seçin; \"Süt ekle\" formu açılır (tarih bugündür).\nSabah ve akşam sağılan litreyi yazın.\nBuzağılara içirilen ve evde kullanılan sütü ayrıca yazın; satılan süt kendiliğinden hesaplanır.\n\"Kaydet\"e basın. Aynı günü sonra düzeltmek için Süt sayfasında o güne dokunun.\nİsterseniz Ayarlar > Gelişmiş ayarlar'dan inek inek (hayvan bazlı) süt girişine geçebilirsiniz."
+   }
+  ]
+ },
+ {
+  "id": "rehber-yem",
+  "tur": "rehber",
+  "baslik": "Yem alımı ve stok",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Aldığınız yem stoğa eklenir, kooperatiften alınca cariye borç yazılır.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Diğer > Yem ve rasyon > \"Yem alımı\"na basın.\nYemi seçin (listede yoksa önce Yem sayfasında \"Yem ekle\" ile tanımlayın).\nNereden aldığınızı seçin: Kooperatif seçerseniz tutar kooperatif carisine yazılır.\nTorba sayısını ve torba fiyatını yazın, \"Kaydet\"e basın.\nYem sayfasında stok, kaç gün yeteceği ve rasyon görünür."
+   }
+  ]
+ },
+ {
+  "id": "rehber-ureme",
+  "tur": "rehber",
+  "baslik": "Kızgınlık ve tohumlama",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Kayıt girilince gebelik kontrolü, doğum ve kuruya çıkarma günleri kendiliğinden hatırlatılır.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Sağ alttaki + düğmesine basın, \"Kızgınlık / Tohumlama\"yı seçin.\nListeden ineği seçin.\nKızgınlık mı, tohumlama mı olduğunu ve tarihini seçin; suni tohumlamada sperma adını yazın, boğa ile aşımda işletmedeki tosunu listeden seçin (dışarıdan gelen boğa için \"Diğer\").\n\"Kaydet\"e basın. 21. gün tekrar kızgınlık, 40. gün gebelik kontrolü hatırlatılır.\nÜreme ve doğum sayfasında gebe, boş ve tohumlanmış inekleri ayrı ayrı görürsünüz."
+   }
+  ]
+ },
+ {
+  "id": "rehber-saglik",
+  "tur": "rehber",
+  "baslik": "Aşı ve ilaç",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "İlaçlı hayvanın sütü bekleme süresi bitene kadar ayrı tutulur; uygulama bunu sizin yerinize hatırlar.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Diğer > Aşı ve ilaç > \"Aşı kaydet\"e basın.\nAşıyı ve hangi hayvanlara yapıldığını seçin (hepsini birden seçebilirsiniz).\nTarihi kontrol edip \"Kaydet\"e basın; bir sonraki aşı zamanı hatırlatılır.\nİlaç (tedavi) için hayvanın sayfasına girip \"Tedavi / ilaç\"a basın; süt ve et bekleme süresini yazın."
+   }
+  ]
+ },
+ {
+  "id": "rehber-finans",
+  "tur": "rehber",
+  "baslik": "Kooperatif carisi ve gelir-gider",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Süt teslimatı alacak, yem alımı borç olarak kendiliğinden işlenir; ay sonunda karne çıkar.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Finans sayfasında bakiye, aylık karne ve ekstre (tüm hareketler) var.\nTahsilat veya ödeme için \"Tahsilat / ödeme\"ye basın.\n\"Gelir-gider\" sekmesinde (\"Gelir / gider\" düğmesiyle) veteriner, elektrik gibi diğer masrafları ve satışları girersiniz.\nAy bitince \"Ayı kapat\" ile o ayın kayıtları kilitlenir."
+   }
+  ]
+ },
+ {
+  "id": "rehber-gorev",
+  "tur": "rehber",
+  "baslik": "Hatırlatmalar ve görevler",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Bugün ne yapılacağını uygulama söyler; isterseniz personele iş verirsiniz.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Üstteki zil simgesine basın: doğumu yaklaşanlar, gebelik kontrolü, sütten kesme, yem siparişi burada.\nBir işe dokununca ilgili hayvan veya sayfa açılır.\nGörev atama açıksa \"Görev ver\" ile kişiye veya herkese iş verip \"Yapıldı\" olarak takip edersiniz."
+   }
+  ]
+ },
+ {
+  "id": "rehber-personel",
+  "tur": "rehber",
+  "baslik": "Personel hesabı",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Çalışanlarınız kendi kullanıcı adıyla girer; parayla ilgili ekranları görmez.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Ayarlar sayfasında \"Kullanıcılar\" kartına gidin.\n\"Personel ekle\"ye basın; kullanıcı adı ve geçici şifre belirleyin.\nKullanıcı adını ve şifreyi çalışanınıza siz verin; ilk girişte kendi şifresini belirler.\nKim ne zaman ne yaptı: Diğer > İşlem geçmişi."
+   }
+  ]
+ },
+ {
+  "id": "rehber-analiz",
+  "tur": "rehber",
+  "baslik": "Grafikler, raporlar ve görünüm",
+  "adres": "/yardim",
+  "konu": "Başlangıç rehberi",
+  "etiket": [],
+  "ozet": "Kayıtlar biriktikçe sürünüzü grafiklerle takip edersiniz.",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Hayvanlar > Analiz sekmesinde \"Grafik ekle / çıkar\" ile istediğiniz grafikleri açın.\nDiğer > Raporlar'da süt, üreme, sağlık, yem ve kârlılık raporları ve Excel çıktısı var.\nAyarlar > Görünüm ve tema'dan tema ve yazı boyutunu kendinize göre seçin.\nTakıldığınızda üstteki ? simgesine basın: o sayfanın yardımı açılır."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-1",
+  "tur": "sozluk",
+  "baslik": "Buzağı",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "0–6 aylık yavru."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-2",
+  "tur": "sozluk",
+  "baslik": "Buzağılama aralığı",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Bir ineğin iki doğumu arasındaki gün sayısı. İdeali 365–400 gün."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-3",
+  "tur": "sozluk",
+  "baslik": "Cari bakiye",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Kooperatifle aranızdaki hesabın son durumu: artıysa kooperatiften alacaklısınız, eksiyse borçlusunuz."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-4",
+  "tur": "sozluk",
+  "baslik": "Dana",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "6–12 aylık genç hayvan."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-5",
+  "tur": "sozluk",
+  "baslik": "Dinlenme",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Doğumdan sonra ineğin tekrar tohumlanmadan önce beklediği süre (genelde 60 gün)."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-6",
+  "tur": "sozluk",
+  "baslik": "Düve",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Henüz doğurmamış dişi sığır (12 aydan büyük)."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-7",
+  "tur": "sozluk",
+  "baslik": "Gebelik kontrolü",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Tohumlamadan yaklaşık 40 gün sonra veterinerin ineğin gebe olup olmadığına bakması."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-8",
+  "tur": "sozluk",
+  "baslik": "Gebelik oranı",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Üreme çağındaki inek ve düvelerin yüzde kaçının gebe olduğu."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-9",
+  "tur": "sozluk",
+  "baslik": "İlaçlı süt / bekleme süresi",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "İlaç verilen hayvanın sütünün veya etinin satılamayacağı gün sayısı. Süre bitene kadar süt ayrı tutulur."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-10",
+  "tur": "sozluk",
+  "baslik": "Kaba yem",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Saman, silaj, kuru ot, yonca gibi lifli yemler."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-11",
+  "tur": "sozluk",
+  "baslik": "Karne",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Kooperatifle bir ayın özeti: teslim edilen süt, alınan yem, kesintiler ve devreden bakiye."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-12",
+  "tur": "sozluk",
+  "baslik": "Kesif yem",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Süt yemi, besi yemi, buzağı yemi gibi enerjisi ve proteini yüksek torbalı yemler."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-13",
+  "tur": "sozluk",
+  "baslik": "Kızgınlık",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "İneğin tohumlanmaya hazır olduğu dönem; yaklaşık 21 günde bir tekrarlar."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-14",
+  "tur": "sozluk",
+  "baslik": "Kuruya çıkarma",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Doğumdan yaklaşık 60 gün önce ineğin sağımının kesilmesi; inek doğuma dinlenerek girer."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-15",
+  "tur": "sozluk",
+  "baslik": "Laktasyon",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "İneğin doğumdan sonra süt verdiği dönem (yaklaşık 305 gün). Süt önce artar, 40–60. günde en yükseğe çıkar, sonra yavaşça azalır."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-16",
+  "tur": "sozluk",
+  "baslik": "Mahsup",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Kooperatifin alacağınızı borcunuzdan düşmesi (ör. süt parasından yem borcunun kesilmesi)."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-17",
+  "tur": "sozluk",
+  "baslik": "Rasyon",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Bir hayvan grubuna günde verilen yemlerin listesi ve miktarı (kg / baş / gün)."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-18",
+  "tur": "sozluk",
+  "baslik": "Sağmal",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Şu an sağılan, süt veren inek."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-19",
+  "tur": "sozluk",
+  "baslik": "Sorunlu inek",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Üst üste birkaç tohumlamada gebe kalmayan inek; veterinere gösterilmesi önerilir."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-20",
+  "tur": "sozluk",
+  "baslik": "Sütten kesme",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "Buzağının süt içmeyi bırakıp yalnız yemle beslenmeye geçmesi (genelde 56. gün)."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-21",
+  "tur": "sozluk",
+  "baslik": "Tohumlama",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "İneğin suni tohumlama veya boğa ile gebe bırakılması."
+   }
+  ]
+ },
+ {
+  "id": "sozluk-22",
+  "tur": "sozluk",
+  "baslik": "Tosun",
+  "adres": "/yardim?konu=sozluk",
+  "konu": "Sözlük",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Anlamı",
+    "metin": "12 aydan büyük erkek sığır."
+   }
+  ]
+ }
+]
