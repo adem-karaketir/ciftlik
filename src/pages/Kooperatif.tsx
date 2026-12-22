@@ -449,6 +449,7 @@ function KoopKabuk() {
       </header>
       <main className="yonetim-icerik" id="main">
         <OrnekSeridi />
+        {!hata && /^\/kooperatif\/?$/.test(konum.pathname) && <UrunMenusu serit simdi={personel || onizleme ? 'milk' : 'coop'} once={() => setOnizleme(null)} />}
         {!hata && personel && !demo && <KonumPaylas koopId={koop.id} koopAd={koop.ad} />}
         {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye. Süt fiyatı, hesaplar, ödemeler ve çalışanlar görünmez; yem fiyat listesini üyeye söyleyebilsin diye yalnız okur.
           {onizlenebilir.length > 1 && <label className="koop-onizle-sec">Sütçü: <select value={onizleme.id} onChange={(e) => setOnizleme(onizlenebilir.find((c) => c.id === e.target.value) ?? onizleme)}>
