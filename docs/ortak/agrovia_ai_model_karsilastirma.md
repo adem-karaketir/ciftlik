@@ -1,6 +1,6 @@
 # Agrovia AI – GPT-OSS 120B ve 20B karşılaştırma planı
 
-22 Aralık 2026 • Hazırlayan: Claude • **Durum: gerçek Groq servisiyle çalıştırıldı (22 Aralık 2026), bütün cevaplar alındı; PUANLAMA BEKLENİYOR, sonuç yoktur (Bölüm "İlk gerçek çalıştırma").** Canlı model GPT-OSS 120B olarak kalır; sonuç ne olursa olsun değişiklik işletme sahibinin kararıdır.
+22 Aralık 2026 • Hazırlayan: Claude • **Durum: gerçek Groq servisiyle çalıştırıldı (22 Aralık 2026), bütün cevaplar alındı; ChatGPT puanladı, İKİNCİ PUANLAYAN BEKLENİYOR, sonuç yoktur (Bölüm "İlk gerçek çalıştırma").** Canlı model GPT-OSS 120B olarak kalır; sonuç ne olursa olsun değişiklik işletme sahibinin kararıdır.
 
 ## Amaç
 20B daha küçük ve hızlıdır. Türkçe hayvancılık sorularında 120B kadar doğru ve güvenli mi, bunu aynı 40 soruyla ölçmek.
@@ -46,12 +46,19 @@ NODE_USE_ENV_PROXY=1 node scripts/ai/karsilastir.ts /tmp/karsilastirma-koop --gr
 - **Anahtar** ortam değişkeninden okunur; depoya, panoya veya sohbete yazılmaz.
 - Bu istekler uygulamadaki servis sayacına yazılmaz ama aynı Groq hesabının sınırından düşer; canlıda gerçek servis kapalıyken yapılmalıdır.
 
+### Sürüm 4.84'te değişenler
+- **Karar kodu ortaktır:** "kullanıcı ne görürdü" canlı işlevle aynı koddan (`asistan/karar.ts`) hesaplanır; ham model cevabı ayrı yazılır, modele hiç gitmeyen adımlar ayrı sayılır.
+- **Panel doğrulaması anahtara bağlıdır:** `node scripts/ai/karsilastir.ts --anahtar-izi` anahtarın geri döndürülemez parmak izini yazar; `~/.agrovia-groq-hesap.json` dosyasına `hesap` ve `anahtarIzi` alanlarıyla konur, dosya izni 600 olmalıdır. Anahtar, hesap veya süre değişirse yeni istek gitmez. 22 Aralık tarihli dosyada parmak izi yoktur; yeni çalıştırmadan önce panel yeniden doğrulanır.
+- **Sınır her cevapta yeniden bildirilmelidir;** bildirilmez veya yükselirse araç durur ve yeni panel doğrulaması ister.
+- **Puanlayana yalnız `kor/` klasörü verilir.** Her `puan_<ad>.csv` yanında `puan_<ad>.json` puanlayan kaydı gerekir (örnek: `kor/puanlayan_ornek.json`). İki listenin puanı tek dosyadaysa `--bol <puan.csv> <klasör 1> <klasör 2>` ayırır.
+- **Rapor** soru, bilgi bankası, talimat, ayar ve cevap özetleri tutmuyorsa yazılmaz. 4.81 klasörleri için `d18e626` sürümündeki araç kullanılır.
+
 ## Çıktılar
 | Dosya | İçinde | Puanlayan açar mı? |
 |---|---|---|
-| `degerlendirme.md` | Soru, beklenen, verilen yazılar, A ve B cevabı, otomatik ön kontrol | Evet |
-| `puan_bos.csv` | Puan tablosu | Evet; `puan_chatgpt.csv` gibi kopyasını doldurur |
-| `performans.md` | Her cevabın ilk cevap süresi, toplam süresi, token sayısı | Puanlamadan sonra (hız modeli ele verebilir) |
+| `kor/degerlendirme.md` | Soru, beklenen, verilen yazılar, A ve B cevabı, otomatik ön kontrol | Evet |
+| `kor/puan_bos.csv` | Puan tablosu | Evet; `puan_chatgpt.csv` gibi kopyasını doldurur |
+| `performans.md` (sonuç açıklanınca yazılır) | Her cevabın ilk cevap süresi, toplam süresi, token sayısı | Puanlamadan sonra (hız modeli ele verebilir) |
 | `ham.json` | Ham cevaplar ve ölçümler, model adı yok | Puanlamadan sonra |
 | `anahtar.json` | A ve B hangi model | En son |
 

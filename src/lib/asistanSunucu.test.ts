@@ -176,7 +176,7 @@ describe('asistan: güvenli cevap', () => {
     expect(JSON.stringify(c.L)).not.toMatch(/10 mg|enro/); expect(c.metin).toMatch(/veterinerinizi arayın/); expect(k.bitis()[0]).toMatchObject({ p_sonuc: 'denetim' });
   });
   it('bağlantı ve HTML temizlenir, sonradan kapanan etiket de', async () => {
-    const k = kurulum({ parcalar: ['Bakın <img src=x. ', 'onerror=alert(1)> burada. ', '[tıkla](https://kotu.test) https://kotu.test', ' **bitti**.'] });
+    const k = kurulum({ parcalar: ['Bakın <img src=x. ', 'onerror=alert(1)> burada. ', '[şuraya](https://kotu.test) https://kotu.test', ' **bitti**.'] });
     const c = await k.sor({ farm: F, soru: S });
     expect(c.metin).not.toMatch(/<img|kotu|\*\*|onerror/); expect(c.metin).toContain('burada.'); expect(c.metin).toContain('bitti.');
   });

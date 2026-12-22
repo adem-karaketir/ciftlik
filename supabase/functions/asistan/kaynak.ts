@@ -84,13 +84,41 @@ const sozler = (c: string): Anlam[] => { const P = parcala(c).map(anlam), b = an
 /** Bilgi iddiası olmayan yönlendirme: "Veterinerinizi arayın." */
 const YONLENDIRME = /\bveteriner\w*\b[^.]{0,40}\b(ara|cagir|danis|goster|basvur|sor|haber ver|gorus)\w*|\b(emin degil|bilmiyorum|goremem|goremiyorum|yardim yazilari)/;
 
+/* ---------- Günlük / öğün başına miktar ---------- */
+const MIKTAR_N = '(\\d+(?:[.,]\\d+)?)(?:\\s*[-–]\\s*(\\d+(?:[.,]\\d+)?))?\\s*(?:kg|kilo|litre|lt)\\b';
+const OLCEK: [('ogun' | 'gun'), RegExp][] = [['ogun', new RegExp(`${MIKTAR_N}['’]?\\w*\\s*(?:/|her|bir)\\s*ogun`, 'g')], ['ogun', new RegExp(`\\b(?:(?:bir|her|tek) ogunde|ogun basina|ogun basi)[^.;\\n\\d]{0,25}${MIKTAR_N}`, 'g')],
+  ['gun', new RegExp(`${MIKTAR_N}['’]?\\w*\\s*/\\s*gun`, 'g')], ['gun', new RegExp(`\\b(?:gunde|gunluk)\\b[^.;\\n\\d]{0,25}${MIKTAR_N}`, 'g')]];
+const olcekler = (m: string): { n: string; o: 'ogun' | 'gun' }[] => OLCEK.flatMap(([o, r]) => [...sade(m).matchAll(r)].flatMap((x) => [x[1], x[2]].filter(Boolean).map((n) => ({ n: n.replace(',', '.'), o }))));
+/** "Günde 6 kg" yazısından "öğünde 6 kg" (veya tersi) çıkarılmış mı? Yemi iki üç katına çıkarır; bu yüzden cevap gösterilmez. */
+export function olcekKarisik(cevap: string, kaynak: string): boolean {
+  const K = olcekler(kaynak), S = new Set(sayilar(kaynak).map(([n]) => n));
+  return olcekler(cevap).some(({ n, o }) => { const A = K.filter((k) => k.n === n); return !A.some((k) => k.o === o) && (A.length > 0 || o === 'ogun' && S.has(n)); });
+}
+
+const TIRNAK = /["“”«]([^"“”«»\n]{2,40})["“”»]/g;
+/** Tırnaklı söz ekran veya düğme adı mı? ("Ölüm" nedenini seçin → değil) */
+const AD_SONRASI = /^['’]?\w{0,4}\s*(?:\w+\s+)?(?:menu|ekran|sekme|dugme|buton|secene|sayfa|bolum|panel|tikla|bas|dokun|gir|ac)/;
+/** Cevapta tırnak içinde yazılan, verilen yazılarda geçmeyen ekran veya düğme adları */
+export function uydurmaAd(cevap: string, kaynak: string): string[] {
+  const K = sozlesme(kaynak).split(' '), L: string[] = [];
+  for (const c of cevap.split(/(?<=[.!?])\s|\n/)) {
+    if (/\b(yok|yoktur|bulunm\w+|gecmiyor|goremedim)\b/.test(sade(c))) continue;
+    // Ad, çekimi ve sırası değişmiş olabilir ("Hayvan Arşiv" ↔ "hayvan ... Arşiv"): her kelimesi yazılarda aranır
+    for (const m of c.matchAll(TIRNAK)) if (AD_SONRASI.test(sade(c.slice(m.index! + m[0].length))) && !sozlesme(m[1]).split(' ').every((w) => !w || K.some((k) => k.startsWith(w.slice(0, Math.max(4, w.length - 2)))))) L.push(m[1]);
+  }
+  return L;
+}
+const sozlesme = (s: string) => sade(s).split(/[^a-z0-9]+/).filter(Boolean).join(' ');
+
 export type Dogrulama = { durum: 'tamam'; kaynaklar: Kaynak[] } | { durum: 'zayif' | 'celiski' };
 export function kaynakDenetle(ham: string, bulgular: Bulgu[], soru: string): Dogrulama {
   const Y = bulgular.map((b) => {
     const C = cumleler(b.metin), D = C.map((c, i) => { const yakin = [b.belge.baslik, C[i - 1] ?? '', c, C[i + 1] ?? ''].join('\n'); return { c, kok: new Set(anlamliKokler(c)), yakin: new Set(anlamliKokler(yakin)), sayi: sayilar(yakin) }; });
     return { b, kok: new Set(anlamliKokler(b.belge.baslik + '\n' + b.metin)), cumle: D, soz: C.flatMap(sozler), alinti: '', puan: 0 };
   });
-  const soruSayi = sayilar(soru);
+  const soruSayi = sayilar(soru), hepsi = bulgular.map((b) => b.belge.baslik + '\n' + b.metin).join('\n');
+  if (olcekKarisik(ham, hepsi)) return { durum: 'celiski' };
+  if (uydurmaAd(ham, hepsi).length) return { durum: 'zayif' };
   let desteklenen = 0, zayif = false;
   for (const c of cumleler(ham.replace(/^\s*(?:\*\*)?\[[KGYD]\](?:\*\*)?/i, '').replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1'))) {
     const atif = [...c.matchAll(/\[(\d)\]/g)].map((m) => Number(m[1])), metin = c.replace(/\s*\[\d\]/g, '');

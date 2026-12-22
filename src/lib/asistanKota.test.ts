@@ -8,7 +8,7 @@ import { kotaAc } from '../../scripts/ai/karsilastir-kota.ts';
 let k = '', yol = '';
 beforeEach(() => { k = mkdtempSync(join(tmpdir(), 'kota-')); yol = join(k, 'defter.json'); });
 afterEach(() => rmSync(k, { recursive: true, force: true }));
-const S = 1e12;
+const S = Date.UTC(2026, 5, 1);
 
 it('iki ayrı deneme aynı sayaçtan düşer; modeller karışmaz', () => {
   const a = kotaAc(yol); for (let i = 0; i < 60; i++) a.bitir(a.ayir('m120', 3000, S - 7200_000 + i), 1500); a.kapat();

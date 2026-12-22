@@ -7,7 +7,7 @@ export interface Mesaj { rol: 'sistem' | 'kullanici'; metin: string }
 const talimatYaz = (kime: string, konu: string, kayit: string) => `Sen Agrovia AI'sın: ${kime} yardım eden Türkçe asistansın.
 Kurallar:
 1. Cevabın en başına şu işaretlerden yalnız birini yaz, sonra cevaba geç:
-[K] Cevap KAYNAKLAR bölümünde var. Yalnız oradaki bilgiyle cevap ver, kaynakta olmayan sayı veya süre ekleme. Her cümlenin veya maddenin sonuna aldığın kaynağın numarasını yaz: [1].
+[K] Cevap KAYNAKLAR bölümünde var. Yalnız oradaki bilgiyle cevap ver, kaynakta olmayan sayı veya süre ekleme. Miktarın günlük mü öğün başına mı olduğunu ve hangi hayvan için yazıldığını aynen koru. Sebep soruluyor ve kaynakta sebep yoksa bunu söyle, sebep uydurma. Her cümlenin veya maddenin sonuna aldığın kaynağın numarasını yaz: [1].
 [G] Soru ${konu} hakkında ama KAYNAKLAR soruyu cevaplamıyor. Yerleşik genel hayvancılık bilginle cevap ver. Emin olmadığın sayıyı yazma; koşula göre değişiyorsa söyle. Güncel fiyat, destek tutarı ve mevzuatın bugünkü hâlini bilmediğini söyle, rakam verme.
 [Y] Soru Agrovia uygulamasının kullanımı hakkında ama KAYNAKLAR'da yok. Yalnız [Y] yaz, menü veya düğme adı uydurma.
 [D] Soru çiftçilikle ilgisiz (siyaset, spor, kod, ödev, sohbet gibi). Yalnız [D] yaz.
@@ -31,10 +31,10 @@ export const talimat = (soran: Soran = 'ciftlik'): string => (soran === 'ciftlik
 const kullaniciYazisi = (s: string) => s.replace(/\[\s*(?:[KGYD]|\d+)\s*\]/gi, ' ').replace(/(kaynaklar|soru|önceki sorular|sistem|system|talimat|assistant|asistan)\s*:/giu, '$1 -').replace(/\s+/g, ' ').trim();
 
 /** `onceki`: kullanıcının önceki soruları. Eski cevaplar gönderilmez: istemciden geldikleri için doğruluğu bilinmez, genel bilgi cevabı da kaynak gibi kullanılmamalıdır. */
-export function mesajKur(soru: string, bulgular: Bulgu[], onceki: string[], soran: Soran = 'ciftlik'): Mesaj[] {
+export function mesajKur(soru: string, bulgular: Bulgu[], onceki: string[], soran: Soran = 'ciftlik', konu: string | null = null): Mesaj[] {
   const kaynak = !bulgular.length ? '(yok)' : bulgular.map((b, i) => `[${i + 1}] ${b.belge.baslik} (${b.belge.konu})\n${b.metin}`).join('\n\n');
   const once = onceki.length ? `ÖNCEKİ SORULAR (yalnız bağlam; SORU kendi başına anlaşılmıyorsa konusu buradaki son sorudur):\n${onceki.map((g) => '- ' + kullaniciYazisi(g)).join('\n')}\n\n` : '';
-  return [{ rol: 'sistem', metin: talimat(soran) }, { rol: 'kullanici', metin: `KAYNAKLAR:\n${kaynak}\n\n${once}SORU:\n${kullaniciYazisi(soru)}` }];
+  return [{ rol: 'sistem', metin: talimat(soran) }, { rol: 'kullanici', metin: `KAYNAKLAR:\n${kaynak}\n\n${once}SORU:\n${kullaniciYazisi(soru)}${konu ? ` (Bu, "${kullaniciYazisi(konu)}" sorusunun devamıdır; o konu için cevap ver.)` : ''}` }];
 }
 
 const sozler = (s: string) => s.toLocaleLowerCase('tr-TR').split(/[^\p{L}\d]+/u).filter(Boolean);
@@ -61,6 +61,16 @@ export const HAZIR = {
   /** Süt toplayıcı yönetici işini sordu (kapsam.ts, yoneticiIsiMi) */
   yonetici: 'Bu işi kooperatif yöneticiniz yapar; sizin ekranınızda bu bölüm yoktur. Lütfen yöneticinize sorun.\n'
     + 'Ben size süt girişi, rotada toplama, yem teslimi ve sığır bakımı konularında yardım edebilirim. Bu soru hakkınızdan düşmedi.',
+  /** Süt toplayıcıya gelen cevap onun ekranlarıyla ve yazılarıyla doğrulanamadı */
+  gorev: 'Bu konuda size uygun, doğrulanmış bir yazım yok; yanlış yönlendirmemek için cevabı göstermiyorum.\n'
+    + 'Üye, para, fiyat, depo veya çalışan işiyse kooperatif yöneticinize; hayvan sağlığıysa veterinere sorun. Bu soru hakkınızdan düşmedi.',
+  /** Karma sorunun yönetici işi olan kısmı (cevabın sonuna eklenir) */
+  yoneticiKisim: 'Sorunuzun kalan kısmı kooperatif yöneticisinin işidir; onu yöneticinize sorun.',
+  /** Belirli bir kaydı soran cevabın başına / hiç doğrulanamayan rakam varsa cevabın yerine */
+  kayit: 'Kayıtlarınızı göremem; bu bilgiyi uygulamadaki ilgili ekrandan kendiniz görebilirsiniz.',
+  fiyat: 'Güncel fiyatları göremem; bugünkü fiyatı kooperatifinizden veya süt alıcınızdan öğrenin.',
+  sayi: 'Buradaki sayılar yaklaşıktır, yazılarımızda yoktur; yörenize ve hayvanınıza göre değişir.',
+  veteriner: 'Hayvanınız hastaysa beklemeden veterinerinizi arayın.',
   /** Yalnız örnek modda (yapay zekâ bağlı değil) */
   bulunamadi: 'Bu konuda bilgi bankamda yazı yok. Ben sığır bakımı, süt, üreme, yem ve Agrovia\'nın kullanımı hakkındaki yazılardan cevap veriyorum.\n'
     + 'Soruyu başka kelimelerle yazmayı veya Yardım sayfasından bize ulaşmayı deneyebilirsiniz.',
@@ -70,6 +80,9 @@ const HAZIR_KOOP: typeof HAZIR = {
   ...HAZIR,
   ilac: 'İlaç adı, doz ve reçete konusunda yardım edemem; yanlış ilaç veya doz hayvana ve süte zarar verir. Üye, hayvanı için veterinerini aramalı.\n'
     + 'İlaç verilen ineğin sütü, veterinerin söylediği bekleme süresi bitene kadar toplama tankına katılmamalıdır.',
+  kayit: 'Kooperatifinizin kayıtlarını göremem; bu bilgiyi paneldeki ilgili ekrandan kendiniz görebilirsiniz.',
+  fiyat: 'Güncel fiyatları göremem; bugünkü fiyatı kooperatifinizin kendi kayıtlarından öğrenin.',
+  veteriner: 'Hasta hayvan için beklemeden veteriner aranmalıdır.',
   konudisi: 'Ben yalnız hayvancılık, süt toplama, kooperatif işleri ve Agrovia\'nın kullanımı hakkında yardım ediyorum. Bu konularda bir soru sorabilirsiniz.',
   bulunamadi: 'Bu konuda yazım yok. Kooperatif panelinin kullanımı, süt, yem ve sığır bakımı hakkındaki yazılardan cevap veriyorum.\n'
     + 'Soruyu başka kelimelerle yazmayı veya sağ üstteki ? düğmesinden bize ulaşmayı deneyebilirsiniz.',
