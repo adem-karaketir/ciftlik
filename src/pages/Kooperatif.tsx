@@ -7,7 +7,7 @@ import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BarChart3, Ellipsis, Eye, IdCard, Landmark, Warehouse, CircleHelp, LogOut, Milk, ShieldAlert, Tractor, Sparkles, Users, UserX, Route as RotaIkon } from 'lucide-react';
-import { MARKA, useApp } from '../state/AppContext';
+import { useApp } from '../state/AppContext';
 import { addDays, fmtD, isoD, today } from '../lib/format';
 import { Badge, EmptyState, Note } from '../components/ui';
 import { ToastHost } from '../components/Toast';
@@ -17,6 +17,7 @@ import { demoAtamalar, demoAyriSut, demoCalisanEkle, demoCalisanGuncelle, demoCa
 import { useCanli } from '../data/canli';
 import { ornekModu, supabase, toplayiciOturumuSekmeyeTasi } from '../lib/supabase';
 import { OrnekSeridi } from '../components/OrnekSeridi';
+import { UrunMenusu } from '../components/UrunMenusu';
 import { KoopRehber, KoopYardim } from '../components/KoopRehber';
 import { MesaiKurulum } from '../components/KoopMesai';
 import { ToplamaKurulum } from '../components/KoopToplama';
@@ -419,13 +420,11 @@ function KoopKabuk() {
   const onizlenebilir = (calisanlar ?? []).filter((c) => c.rol === 'personel' && (c.aktif || c.id === onizleme?.id));
   const fazla = yonetici && calisanEki;
   const aiAcik = !onizleme && !!ai?.gorunur;
-  // Çiftliğe geçebilen yönetici (ve deneme modu) amblemden Agrovia ürünlerine gider; toplayıcının tek ekranı budur
-  const hubVar = demo || (!personel && koop.ana !== false);
   const digerAktif = fazla && /^\/kooperatif\/(depo|rotalar|calisanlar|asistan|bilgi)/.test(konum.pathname);
   return (
     <div className={'yonetim koop koop-altmenu' + (digerAcik ? ' diger-acik' : '')}>
       <header className="yonetim-ust">
-        <div className="yonetim-marka">{hubVar ? <button type="button" className="marka-dugme" aria-label="Agrovia ürünleri" title="Agrovia ürünleri" onClick={() => nav('/hub')}><img src={MARKA.amblem} alt="" width={36} height={36} /></button> : <img src={MARKA.amblem} alt="" width={36} height={36} />}<span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small><BaglantiEtiketi /></span></div>
+        <div className="yonetim-marka"><UrunMenusu simdi={personel || onizleme ? 'milk' : 'coop'} className="marka-dugme" boyut={36} once={() => setOnizleme(null)} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small><BaglantiEtiketi /></span></div>
         <nav className="yonetim-sekme" aria-label="Kooperatif bölümleri">
           <NavLink to="/kooperatif" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>

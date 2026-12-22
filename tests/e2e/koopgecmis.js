@@ -3,7 +3,7 @@
 //  B) Sahte Supabase (vite :5299, VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte)
 // Kullanım: node tests/e2e/koopgecmis.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const {execSync}=require('child_process');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const iso=(d)=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const gun=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};

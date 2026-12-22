@@ -4,7 +4,7 @@ const KLASIK=()=>{try{if(!localStorage.getItem("agrovia_gorunum"))localStorage.s
 // İnek durumu grafiğinde tüm inek+düveler, doğum kaydı olmadan sağmal girilen inek, tedavide ineğin düveye dönmemesi, "Dünkü süt: Girilmedi", ilaç bekleme metni.
 // Kullanım: node tests/e2e/ciftci.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});await p.addInitScript(KLASIK);const er=[];p.on('pageerror',e=>er.push(e.message));
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});await p.addInitScript(KLASIK);const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const go=async u=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(500)};

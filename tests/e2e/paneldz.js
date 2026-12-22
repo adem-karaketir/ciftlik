@@ -2,7 +2,7 @@
 // Bu dosya eski (Klasik) ana paneli sınar: görünüm Klasik başlatılır.
 const KLASIK=()=>{try{if(!localStorage.getItem("agrovia_gorunum"))localStorage.setItem("agrovia_gorunum",JSON.stringify({gorunum:"klasik",mod:"acik",gunes:false,renk:"vadi"}))}catch(e){}};
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1600,height:2000},deviceScaleFactor:1});await c.addInitScript(KLASIK);const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const c=await b.newContext({viewport:{width:1600,height:2000},deviceScaleFactor:1});await c.addInitScript(KLASIK);const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const kol=async(i)=>p.locator(`.pd-kol[data-kolon="${i}"] > [data-kart]`).evaluateAll(e=>e.map(x=>x.dataset.kart));

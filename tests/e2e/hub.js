@@ -7,11 +7,30 @@ const {chromium}=require('playwright');const S=process.argv[2];
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const esit=(a,c)=>{if(a!==c)throw new Error(`${a} ≠ ${c}`)};
 const yol=(p)=>new URL(p.url()).pathname;
+const menu=(p)=>p.getByRole('navigation',{name:'Agrovia ürünleri arasında geçiş'});
+const ac=async(p)=>{await p.getByRole('button',{name:'Agrovia ürünleri'}).click();await menu(p).waitFor()};
+const urunler=async(p)=>{await ac(p);await menu(p).getByRole('button',{name:'Agrovia ana sayfa'}).click();await p.locator('.hub-kartlar').waitFor()};
 
 {const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const p=await c.newPage();p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
-await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.locator('.bottomnav').waitFor();
-await t('Deneme: girişte çiftlik doğrudan açılır, amblem ürün seçimini açar',async()=>{esit(yol(p),'/');await p.getByRole('button',{name:'Agrovia ürünleri'}).click();await p.getByRole('heading',{name:'Agrovia ürünleri'}).waitFor();
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();
+await t('Deneme: girişten sonra önce ürün seçimi görünür; ürüne girince yenilemede yeniden sorulmaz, yeni açılışta sorulur',async()=>{await p.locator('.hub-kartlar').waitFor();esit(yol(p),'/hub');
+  await p.getByRole('button',{name:'Agrovia Farm'}).click();await p.locator('.bottomnav').waitFor();esit(yol(p),'/');await p.reload();await p.locator('.bottomnav').waitFor();await p.waitForTimeout(400);esit(yol(p),'/');
+  const yeni=()=>p.evaluate(()=>sessionStorage.removeItem('agrovia_urun_secildi'));
+  await yeni();await p.goto('http://localhost:5199/');await p.locator('.hub-kartlar').waitFor();esit(yol(p),'/hub');
+  await yeni();await p.goto('http://localhost:5199/sut');await p.locator('.bottomnav').waitFor();esit(yol(p),'/sut');await p.goto('http://localhost:5199/');await p.locator('.bottomnav').waitFor();esit(yol(p),'/')});
+await t('Deneme: üstteki amblemden ürün değiştirilir: Farm → Coop → Milk → Coop → Farm → ana sayfa; menü sığar, Escape kapatır',async()=>{
+  for(const [w,z] of [[360,'normal'],[360,'cokbuyuk'],[390,'normal'],[1440,'normal']]){await p.setViewportSize({width:w,height:800});await p.evaluate(z=>document.documentElement.dataset.yazi=z,z);await ac(p);await p.waitForTimeout(150);
+    const k=await menu(p).boundingBox();if(k.x<0||k.x+k.width>w||await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw new Error('taşma '+w+z);if(S)await p.screenshot({path:`${S}/menu-farm-${w}-${z}.png`});
+    await p.keyboard.press('Escape');esit(await menu(p).count(),0)}
+  await p.evaluate(()=>{delete document.documentElement.dataset.yazi});await p.setViewportSize({width:390,height:844});
+  await ac(p);await menu(p).getByRole('button',{name:'Agrovia Farm Şu an buradasınız'}).waitFor();esit(await menu(p).getByRole('button').count(),4);
+  await menu(p).getByRole('button',{name:'Agrovia Coop'}).click();await p.locator('.yonetim.koop').waitFor();esit(yol(p),'/kooperatif');await p.waitForTimeout(500);await p.evaluate(()=>document.querySelectorAll('.sheet.show,.scrim.show').length);
+  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await menu(p).getByRole('button',{name:'Agrovia Milk'}).evaluate(e=>e.click());await p.locator('.koop-onizleme').waitFor();
+  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await menu(p).getByRole('button',{name:'Agrovia Milk Şu an buradasınız'}).waitFor();if(S)await p.screenshot({path:S+'/menu-milk.png'});
+  await menu(p).getByRole('button',{name:'Agrovia Coop'}).evaluate(e=>e.click());await p.waitForTimeout(400);esit(await p.locator('.koop-onizleme').count(),0);
+  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await menu(p).getByRole('button',{name:'Agrovia Farm'}).evaluate(e=>e.click());await p.locator('.bottomnav').waitFor();esit(yol(p),'/')});
+await t('Deneme: amblemden ürün seçimine dönülür',async()=>{await urunler(p);await p.getByRole('heading',{name:'Agrovia ürünleri'}).waitFor();
   esit(yol(p),'/hub');esit(await p.locator('.hub-kart').count(),5);esit(await p.locator('.hub-kart').filter({hasText:'Yakında'}).count(),2)});
 await t('Deneme: Vet ve Sense konsept sayfasını açar: Yakında, örnek ekran uyarısı, taşma yok; geri ürünlere döner',async()=>{
   for(const [x,y] of [['Vet','/hub/vet'],['Sense','/hub/sense']]){await p.getByRole('button',{name:'Agrovia '+x}).click();await p.getByRole('heading',{level:1,name:'Agrovia '+x}).waitFor();esit(yol(p),y);
@@ -34,15 +53,15 @@ await t('Deneme: Farm mevcut çiftliği açar; süt ve besi hayvanları aynı ç
   await p.getByRole('link',{name:'Hayvanlar'}).first().click();await p.getByText('Paşa').first().waitFor();await p.getByText('Sarıkız').first().waitFor()});
 await t('Deneme: Diğer menüsünden de açılır; Coop kooperatif panelini, oradaki amblem yine ürün seçimini açar',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Agrovia ürünleri'}).click();
   await p.getByRole('button',{name:'Agrovia Coop'}).click();await p.locator('.yonetim.koop').waitFor();esit(yol(p),'/kooperatif');await p.waitForTimeout(500);
-  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await p.locator('.hub').waitFor();esit(yol(p),'/hub')});
+  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await menu(p).getByRole('button',{name:'Agrovia ana sayfa'}).evaluate(e=>e.click());await p.locator('.hub').waitFor();esit(yol(p),'/hub')});
 await t('Deneme: Milk sütçünün ekranını açar: yalnız kendi üyeleri, yönetici bölümleri yok; başka sütçü seçilebilir',async()=>{await p.getByRole('button',{name:'Agrovia Milk'}).click();
   const o=p.locator('.koop-onizleme');await o.waitFor();esit(yol(p),'/kooperatif');esit(new URL(p.url()).search,'');
   for(const x of ['Finans','Çalışanlar','Depo'])esit(await p.locator('.yonetim-sekme').getByRole('link',{name:x}).count(),0);
   const sec=o.locator('select');if(await sec.count()){const once=await o.locator('b').first().evaluate(e=>e.parentElement.textContent);const v=await sec.locator('option').evaluateAll(l=>l.map(x=>x.value));await sec.selectOption(v[1]);esit(await sec.inputValue(),v[1]);if(once===await o.locator('b').first().evaluate(e=>e.parentElement.textContent))throw new Error('sütçü değişmedi')}
   if(S)await p.screenshot({path:S+'/milk-390.png'});
   await p.locator('.yonetim-sekme').getByRole('link',{name:'Süt alımı'}).click();await p.getByRole('heading',{name:'Süt alımı'}).waitFor();
-  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await p.getByRole('button',{name:'Agrovia Coop'}).click();await p.locator('.yonetim.koop').waitFor();await p.waitForTimeout(400);esit(await o.count(),0);
-  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await p.locator('.hub').waitFor()});
+  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await menu(p).getByRole('button',{name:'Agrovia Coop'}).evaluate(e=>e.click());await p.locator('.yonetim.koop').waitFor();await p.waitForTimeout(400);esit(await o.count(),0);
+  await p.evaluate(()=>document.querySelector('.marka-dugme').click());await menu(p).getByRole('button',{name:'Agrovia ana sayfa'}).evaluate(e=>e.click());await p.locator('.hub').waitFor()});
 await t('Deneme: tarayıcı geri tuşu bir önceki ekrana döner',async()=>{await p.goBack();await p.locator('.yonetim.koop').waitFor()});
 if(er.length){fail++;console.log('✗ sayfa hatası',er.join(' | '))}await c.close()}
 
@@ -62,10 +81,12 @@ await t('Sahte sunucu: çiftçiye Coop ve Milk kapalıdır, nedeni yazar',async(
   await p.getByRole('button',{name:'Agrovia Farm'}).click();await p.waitForTimeout(800);esit(yol(p),'/');await p.close()});
 await t('Sahte sunucu: kooperatif yöneticisi Farm seçince çiftlikte kalır, Coop seçince panele döner',async()=>{const p=await sayfa(YON);await p.getByRole('button',{name:'Agrovia Farm'}).click();await p.waitForTimeout(1200);esit(yol(p),'/');
   await p.goto('http://localhost:5299/hub');await p.getByRole('button',{name:'Agrovia Coop'}).click();await p.waitForTimeout(800);esit(yol(p),'/kooperatif');
-  await p.goto('http://localhost:5299/');await p.waitForURL('**/kooperatif');await p.close()});
-await t('Sahte sunucu: sütçü çiftliğe ve yönetime geçemez, Milk kendi ekranını açar; panelinde ürün seçimi düğmesi yok',async()=>{const p=await sayfa({...YON,rol:'personel',ana:false});await p.locator('.hub-kart.farm',{hasText:'Çiftlik hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Farm'}).count(),0);
+  await p.goto('http://localhost:5299/');await p.waitForURL('**/kooperatif');
+  await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('.marka-dugme').click());await menu(p).getByRole('button',{name:'Agrovia Farm'}).evaluate(e=>e.click());await p.waitForTimeout(800);esit(yol(p),'/');await p.close();
+  const y=await sayfa(YON);await y.goto('http://localhost:5299/');await y.waitForURL('**/hub');await y.close()});
+await t('Sahte sunucu: sütçü çiftliğe ve yönetime geçemez, Milk kendi ekranını açar; amblem menüsünde yalnız Milk ve ana sayfa var',async()=>{const p=await sayfa({...YON,rol:'personel',ana:false});await p.locator('.hub-kart.farm',{hasText:'Çiftlik hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Farm'}).count(),0);
   await p.locator('.hub-kart.coop',{hasText:'Yönetici hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Coop'}).count(),0);
-  await p.getByRole('button',{name:'Agrovia Milk'}).click();await p.locator('.yonetim.koop').waitFor();await p.waitForTimeout(500);esit(new URL(p.url()).search,'');esit(await p.locator('.koop-onizleme').count(),0);esit(await p.locator('.marka-dugme').count(),0);await p.close()});
+  await p.getByRole('button',{name:'Agrovia Milk'}).click();await p.locator('.yonetim.koop').waitFor();await p.waitForTimeout(500);esit(new URL(p.url()).search,'');esit(await p.locator('.koop-onizleme').count(),0);await ac(p);esit(await menu(p).getByRole('button').count(),2);await p.keyboard.press('Escape');await p.close()});
 await t('Sahte sunucu: sütçüsü olmayan kooperatifte Milk, yöneticiye Süt alımını açar',async()=>{const p=await sayfa(YON);await p.getByRole('button',{name:'Agrovia Milk'}).click();await p.waitForURL('**/kooperatif/sut');await p.getByRole('heading',{name:'Süt alımı'}).waitFor();esit(await p.locator('.koop-onizleme').count(),0);await p.close()});
 await t('Sahte sunucu: giriş yapmamış kişi giriş ekranına gider',async()=>{const c=await b.newContext();const p=await c.newPage();await p.goto('http://localhost:5299/hub');await p.waitForURL('**/giris',{timeout:10000});await c.close()});
 console.log(`${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

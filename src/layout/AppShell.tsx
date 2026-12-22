@@ -19,6 +19,7 @@ import { AbonelikSeridi } from '../pages/Abonelik';
 import { Avatar } from '../components/Avatar';
 import { DuyuruSeridi } from '../components/DuyuruSeridi';
 import { OrnekSeridi } from '../components/OrnekSeridi';
+import { UrunMenusu } from '../components/UrunMenusu';
 import { DemoKoopFiyatEsitle } from '../data/fiyatKilidi';
 import { useBaglanti, type BaglantiDurumu } from '../lib/baglanti';
 import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
@@ -113,7 +114,7 @@ export function AppShell() {
     <div className={`shell${['/', '/sut', '/hayvanlar'].includes(loc.pathname) ? ' fab-var' : ''}`}>
       <header className="topbar">
         <div className="farm">
-          <button type="button" className="farm-logo brand" aria-label="Agrovia ürünleri" title="Agrovia ürünleri" onClick={() => nav('/hub')}><img src={MARKA.amblem} alt="" width={40} height={40} /></button>
+          <UrunMenusu simdi="farm" className="farm-logo brand" boyut={40} />
           <div style={{ minWidth: 0 }}>
             <div className="farm-name">{isletmeAdi}</div>
             <div className="farm-sub"><BaglantiEtiketi d={bag} />{demoEtiket && <span className="demo-tag">{ornekModu ? 'Örnek modu' : demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>

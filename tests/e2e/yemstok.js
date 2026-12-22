@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 // Sürüm 4.63: yem detayında son 30 gün stok grafiği
 const KLASIK=()=>{try{if(!localStorage.getItem("agrovia_gorunum"))localStorage.setItem("agrovia_gorunum",JSON.stringify({gorunum:"klasik",mod:"acik",gunes:false,renk:"vadi"}))}catch(e){}};
 const S=process.argv[2];
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});await p.addInitScript(KLASIK);
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});await p.addInitScript(KLASIK);
 const hatalar=[];p.on('pageerror',e=>hatalar.push(e.message));p.on('console',m=>{if(m.type()==='error')hatalar.push(m.text())});
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);

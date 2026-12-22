@@ -4,7 +4,7 @@
 // Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
 // Kullanım: node tests/e2e/islemsb.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const U={id:'00000000-0000-4000-8000-0000000000a1',email:'sahip@ornek.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
 const iso=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
 const H=[{id:'c1',farm_id:'f1',kupe:'TR060000000001',isim:'Sarı',cinsiyet:'D',dogum_tarihi:iso(1800),irk:'Holstein',yasam:'Aktif',saglik:'Sağlıklı',laktasyon:'Sağmal',kupe_gecici:false,is_demo:false},

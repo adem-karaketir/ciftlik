@@ -4,7 +4,7 @@
 //     kooperatife tanımlı hesap girişte panele yönlenir, çiftçi yönlenmez, kayıtlar doğru gönderilir, yönetimde Kooperatifler.
 // Kullanım: node tests/e2e/kooperatif.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
-(async()=>{const b=await chromium.launch();let ok=0,fail=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 
 // ---------- A) Deneme modu ----------

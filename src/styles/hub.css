@@ -25,6 +25,7 @@ button.hub-kart:focus-visible{outline:3px solid var(--r);outline-offset:3px}
 .hub-ad{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:17px;line-height:1.15}
 .hub-ikon{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--r)}
 .hub-ikon svg{width:19px;height:19px}
+.hub-ikon .inek-ikon{width:24px;height:24px}
 .hub-ok{margin-left:auto;display:none}
 .hub-durum{position:absolute;z-index:1;top:10px;left:10px;max-width:calc(100% - 20px);padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.78);font-size:13px;font-weight:600;line-height:1.25}
 .hub-kart.sense .hub-durum{left:auto;right:10px}

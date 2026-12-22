@@ -3,7 +3,7 @@
 // Hazırlık: npx vite build --outDir /tmp/claude-0/dist_csp && npx vite preview --outDir /tmp/claude-0/dist_csp --port 5399 --strictPort
 // Kullanım: node tests/e2e/bildirim.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];const U='http://localhost:5399';
-(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});await c.grantPermissions(['notifications'],{origin:U});
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const c=await b.newContext({viewport:{width:390,height:844}});await c.grantPermissions(['notifications'],{origin:U});
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await c.addInitScript(()=>{try{localStorage.setItem('agrovia_rehber_goruldu','1')}catch{}});
 await c.route(/open-meteo|project-osrm|tile\.openstreetmap/,r=>r.fulfill({status:503,body:''}));
