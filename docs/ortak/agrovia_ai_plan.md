@@ -215,7 +215,7 @@ Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı 
 | 6 | Kaynak | Cevap cümle cümle yazıyla karşılaştırılır; yazıda olmayan sayı varsa veya cümlelerin yarısı desteklenmiyorsa kaynak gösterilmez, "genel bilgi" yazılır. Kaynağın altında yazıdan aynen alıntı durur |
 | 7 | Sohbet geçmişi | Yalnız kullanıcının son 2 sorusu gider. Yapay zekânın eski cevapları (genel bilgi dahil) ve ilaç/teşhis soruları gitmez |
 | 8 | Kota ekranı | Cevapla gelen kalan hak hemen yazılır; hangi sınırın dolduğu doğru söylenir; 5 dakikada, uygulamaya dönünce ve Türkiye'de gece yarısı tazelenir; kullanıcı değişince silinir |
-| 9 | 120B / 20B | `agrovia_ai_model_karsilastirma.md`, 40 soru, 25 kooperatif / sohbet senaryosu ve kaldığı yerden süren araç hazır (4.80); gerçek servisle çalıştırılmadı |
+| 9 | 120B / 20B | `agrovia_ai_model_karsilastirma.md`, 40 soru, 27 kooperatif / sohbet senaryosu ve kaldığı yerden süren, ortak kotalı araç hazır (4.80, 4.81); gerçek servisle çalıştırılmadı |
 | 10 | Genel kullanım kilidi | Gerçek servis, "Zero Data Retention açık" ve "Ücretsiz plan sınırlarına baktım" onayları olmadan "Seçili" veya "Herkes" yapılamaz; veritabanı da reddeder. İkisi de **henüz doğrulanmadı** |
 
 **Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Aşağıdaki 4.79 bölümünün sonunda.

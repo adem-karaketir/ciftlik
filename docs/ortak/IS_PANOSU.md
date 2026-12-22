@@ -11,12 +11,12 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 | İş | Kim | Not |
 |---|---|---|
 | Besi performansı raporu | Claude | Sırada (işletme sahibi sıraya aldı, 22 Aralık 2026) |
-| Agrovia AI: 120B / 20B karşılaştırmasının gerçek servisle çalıştırılması | Claude | İşletme sahibi sıraya aldı (22 Aralık 2026). Araç, 40 soru ve kooperatif / sohbet listesi hazır; gerçek servisle çalıştırılmadı. Kalan: Groq anahtarının "ciftlik" test ortamına eklenmesi (Network secrets), ücretsiz plan, sınır ve Zero Data Retention ekran görüntüleri. Ana model değişmedi |
 
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
 | Agrovia AI Faz 1 – kuruldu (Sürüm 4.74); 22 Aralık 2026: canlı ayar "Herkes" + "Deneme servisi" açık, sahibin kararıyla böyle kalıyor (Groq'a soru gitmez); gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosya 22 Aralık 2026'da canlıda çalıştırıldı, sunucu işlevi güncellendi | Claude | main | 22 Aralık 2026 |
+| Agrovia AI: 120B / 20B karşılaştırması. ChatGPT'nin 4.80 incelemesindeki kod maddeleri giderildi (4.81): panel doğrulaması olmadan başlamaz, bütün klasörlerde ortak kota defteri, yetki cevabı yönetici yazısıyla karşılaştırılır, eksik veya dengesiz puanda sonuç açıklanmaz. **Gerçek servisle henüz çalıştırılmadı; kör rapor yok:** Groq anahtarı test ortamında yok, plan, sınırlar ve Zero Data Retention doğrulanmadı | Claude | `claude/bold-carson-4lxn71` | 22 Aralık 2026 |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
 
 ## ChatGPT'ye verilen işler (işletme sahibinin onayıyla, 21 Aralık 2026)
