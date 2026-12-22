@@ -1,6 +1,6 @@
 # Agrovia Hub – kısa analiz, test raporu ve öneriler (22 Aralık 2026)
 
-**Durum: yalnız önizleme. Uygulama kodu, veritabanı ve canlı ayarlar değişmedi. Bütünleştirme işletme sahibinin onayını bekliyor.**
+**Durum: Sürüm 4.89 olarak uygulamaya eklendi ve 23 Aralık 2026'da yayınlandı. Veritabanı ve canlı ayarlar değişmedi. Aşağıdaki inceleme, ilk önizleme içindir; geçerli kararlar hemen altındadır.**
 Dosya: `agrovia-hub-onizleme.html` (tek dosya, internete bağlanmaz). Kaynağı ve denemeleri: `kaynak/` (`python3 yap.py` üretir, `node dene.cjs` dener).
 
 > **Karar (işletme sahibi, 22 Aralık 2026):** Farm, mevcut Agrovia çiftlik uygulamasına doğrudan bağlanır; **süt ve besi ayrı çiftlik olmaz**, ikisi aynı çiftliğin içindedir. Bu nedenle önizlemedeki "Süt Çiftliği / Besi Çiftliği" ayrımı geçerli değildir ve bölüm 9'daki ilk sıra değişti: önce Hub ekranı ve Farm bağlantısı yapıldı (`/hub`, `src/pages/Hub.tsx`; yalnız çalışma dalında, canlıda değil). Coop mevcut kooperatif panelini açar; Milk, Vet ve Sense "Yakında" görünür. Açılışta davranış değişmedi: çiftçi doğrudan çiftliğini, kooperatif yetkilisi panelini görür.

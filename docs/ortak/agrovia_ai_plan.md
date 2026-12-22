@@ -203,7 +203,7 @@ Her adım bitince pano güncellenir. **Durak** yazan yerde onayınız olmadan il
 
 Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı görüş varsa gerekçesiyle belirtilir.
 
-## 10. Sürüm 4.77 – iyileştirmeler (incelemede, yayında değil)
+## 10. Sürüm 4.77 – iyileştirmeler (23 Aralık 2026'da yayınlandı)
 
 | # | Konu | Yapılan |
 |---|---|---|
@@ -220,7 +220,7 @@ Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı 
 
 **Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Aşağıdaki 4.79 bölümünün sonunda.
 
-### Sürüm 4.79 – ChatGPT incelemesinden sonra (aynı dal, yayında değil)
+### Sürüm 4.79 – ChatGPT incelemesinden sonra (23 Aralık 2026'da yayınlandı)
 
 | # | Bulgu | Yapılan |
 |---|---|---|
@@ -237,7 +237,7 @@ Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı 
 
 **Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Listede olmayan ve küçük harfle yazılan kişi veya çiftlik adları silinemeyebilir. İlaç, teşhis ve kaynak denetimi kalıp, kelime ve sayı karşılaştırmasıdır; her anlatımı yakalayacağı garanti değildir. Kaynak denetimi şüphede kaynağı göstermez, bu yüzden bazı doğru cevaplar da "genel bilgi" görünebilir. Sağlık cevapları bekletildiği için birkaç saniye geç görünür. Gerçek modelle 40 soru henüz çalıştırılmadı.
 
-**Yayın sırası (işletme sahibi 4.77'yi 22 Aralık 2026'da onayladı; inceleme geldi, 4.79 düzeltmeleri için kısa onay bekleniyor):**
+**Yayın sırası (işletme sahibi 4.77'yi 22 Aralık 2026'da onayladı; 4.79 ve 4.83 de onaylandı; 23 Aralık 2026'da bu sırayla yayınlandı):**
 1. Önyüz main'e alınır (74. dosya yokken de çalışır).
 2. 74. dosya çalıştırılır ve `asistan` sunucu işlevi **hemen ardından** kurulur. Arada sorular "ulaşılamadı" der, hak düşmez.
 3. Oturumsuz istek 401 mi, "Deneme servisi" ile bir soru cevaplanıyor mu bakılır. Canlı ayar ("Herkes" + "Deneme servisi") değişmez.
