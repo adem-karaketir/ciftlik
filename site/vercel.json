@@ -94,6 +94,11 @@
       "permanent": false
     },
     {
+      "source": "/hub/:urun",
+      "destination": "https://app.agrovia.com.tr/hub/:urun",
+      "permanent": false
+    },
+    {
       "source": "/hub",
       "destination": "https://app.agrovia.com.tr/hub",
       "permanent": false

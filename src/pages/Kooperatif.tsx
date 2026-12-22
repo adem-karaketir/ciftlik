@@ -210,6 +210,21 @@ function KoopKabuk() {
     return { uyeler: L, sut: sut.filter((x) => S.has(x.uyeId)), itirazlar: itirazlar?.filter((i) => S.has(i.uyeId)) ?? null, sagim: sagim.filter((x) => S.has(x.uyeId)) };
   }, [tumUyeler, sut, itirazlar, onizleme, sagim]);
 
+  // Agrovia ürünleri › Milk (?milk=1): yönetici paneli bir süt toplayıcının gözünden açar; toplayıcı yoksa sütü kendisi girer.
+  // Toplayıcı hesabında önizleme gerekmez, zaten kendi ekranı açılır.
+  const milk = sp.get('milk') === '1';
+  useEffect(() => {
+    if (!milk || !koop || koop.kapali) return;
+    if (koop.rol === 'yonetici') {
+      if (demo ? !tumUyeler.length : !!koop.calisanId && !calisanlar) return;
+      const L = (calisanlar ?? []).filter((c) => c.rol === 'personel' && c.aktif);
+      const c = L.find((x) => tumUyeler.some((u) => u.toplayiciId === x.id)) ?? L[0];
+      if (!c) { nav('/kooperatif/sut', { replace: true }); return; }
+      setOnizleme(c);
+    }
+    setSp((x) => { x.delete('milk'); return x; }, { replace: true });
+  }, [milk, koop, demo, tumUyeler, calisanlar, nav, setSp]);
+
   const gorunenTank = onizleme ? new Map([...tanklar].filter(([id]) => gorunen.uyeler.some((u) => u.id === id))) : tanklar;
   const koopAdi = koop?.ad;
   useEffect(() => { document.title = koopAdi ? `${koopAdi} • Kooperatif paneli • Agrovia` : 'Kooperatif paneli • Agrovia'; }, [koopAdi]);
@@ -401,6 +416,7 @@ function KoopKabuk() {
     toplama: toplama.toplama, toplamaEki: toplama.ek, toplamaAyarla, sagim: gorunen.sagim, sagimKaydet, sutYok, sutYokIsaretle };
 
   // Sürüm 4.43: telefonda alt menü – yönetici ve çalışan eki açıkken 7 bölüm olur; Depo, Rotalar, Çalışanlar "Diğer"e girer
+  const onizlenebilir = (calisanlar ?? []).filter((c) => c.rol === 'personel' && (c.aktif || c.id === onizleme?.id));
   const fazla = yonetici && calisanEki;
   const aiAcik = !onizleme && !!ai?.gorunur;
   // Çiftliğe geçebilen yönetici (ve deneme modu) amblemden Agrovia ürünlerine gider; toplayıcının tek ekranı budur
@@ -436,6 +452,8 @@ function KoopKabuk() {
         <OrnekSeridi />
         {!hata && personel && !demo && <KonumPaylas koopId={koop.id} koopAd={koop.ad} />}
         {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye. Süt fiyatı, hesaplar, ödemeler ve çalışanlar görünmez; yem fiyat listesini üyeye söyleyebilsin diye yalnız okur.
+          {onizlenebilir.length > 1 && <label className="koop-onizle-sec">Sütçü: <select value={onizleme.id} onChange={(e) => setOnizleme(onizlenebilir.find((c) => c.id === e.target.value) ?? onizleme)}>
+            {onizlenebilir.map((c) => <option key={c.id} value={c.id}>{calisanAdi(c)}</option>)}</select></label>}
           <button className="btn sm" onClick={() => { setOnizleme(null); nav('/kooperatif/calisanlar'); }}>Önizlemeden çık</button></div></div>}
         {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note> : <Outlet context={baglam} />}
       </main>

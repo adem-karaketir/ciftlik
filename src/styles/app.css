@@ -1840,6 +1840,7 @@ button.ha-satir:hover{background:var(--surface-2)}
 .koop-tablo input:disabled{opacity:1;background:var(--surface-2,transparent);color:var(--text);border-style:dashed}
 .koop-onizleme{align-items:center}
 .koop-onizleme .btn{margin-left:8px;vertical-align:middle}
+.koop-onizle-sec{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0 8px;font-weight:600}.koop-onizle-sec select{min-height:44px;max-width:220px;padding:4px 8px;font:inherit}
 .koop-yem-liste.salt li>div{display:flex;align-items:center;gap:12px;padding:10px 4px}
 /* Sürüm 3.94 – kooperatif depo, yem satışı, üye carisi ve tank doluluğu */
 .koop-alt-sekme{display:flex;gap:4px;margin:0 0 12px;padding:4px;background:var(--surface-2);border:var(--bw) solid var(--line);border-radius:12px;overflow-x:auto}

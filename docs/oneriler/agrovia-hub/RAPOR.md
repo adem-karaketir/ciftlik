@@ -4,6 +4,8 @@
 Dosya: `agrovia-hub-onizleme.html` (tek dosya, internete bağlanmaz). Kaynağı ve denemeleri: `kaynak/` (`python3 yap.py` üretir, `node dene.cjs` dener).
 
 > **Karar (işletme sahibi, 22 Aralık 2026):** Farm, mevcut Agrovia çiftlik uygulamasına doğrudan bağlanır; **süt ve besi ayrı çiftlik olmaz**, ikisi aynı çiftliğin içindedir. Bu nedenle önizlemedeki "Süt Çiftliği / Besi Çiftliği" ayrımı geçerli değildir ve bölüm 9'daki ilk sıra değişti: önce Hub ekranı ve Farm bağlantısı yapıldı (`/hub`, `src/pages/Hub.tsx`; yalnız çalışma dalında, canlıda değil). Coop mevcut kooperatif panelini açar; Milk, Vet ve Sense "Yakında" görünür. Açılışta davranış değişmedi: çiftçi doğrudan çiftliğini, kooperatif yetkilisi panelini görür.
+>
+> **İkinci karar (22 Aralık 2026):** Milk, kooperatifte çalışan sütçünün (süt toplayıcı, `personel`) mevcut ekranını açar; ayrı sistem ve ayrı kayıt yoktur. Yönetici bu ekranı var olan toplayıcı önizlemesiyle görür, sütçü tanımlı değilse Süt alımına gider. Sütçü hesabında Coop kapalıdır ("Yönetici hesabı gerekli"). Vet ve Sense tıklanınca "Yakında" konsept sayfası açılır; örnek ekran uydurmadır, kayıt okumaz ve yazmaz.
 
 ## 1. Bugün ne var, ne eksik?
 
