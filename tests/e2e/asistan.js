@@ -86,9 +86,12 @@ await t('Yardım kaynağı: /yardim?konu=… o konunun kartını açık gösteri
   await sonCevap(p).locator('.ai-kaynak button',{hasText:'Günlük sütü nasıl girerim'}).click();await p.waitForURL('**/yardim?konu=sut');const k=p.locator('#konu-sut');await k.locator('details[open]').waitFor();
   await p.waitForTimeout(300);const y=(await k.boundingBox()).y;if(y<0||y>300)throw new Error('konu ekranda değil '+y);await kapat()});
 
-await t('Durdur: cevap kesilir, sunucuya "iptal" yazılır, yeniden sorulabilir',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:taklit(150)});await p.goto('http://localhost:5299/asistan');await sor('İyi silaj nasıl anlaşılır?');
+await t('Durdur: cevap kesilir, sunucuya "iptal" yazılır, yeniden sorulabilir',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:taklit(150)});await p.goto('http://localhost:5299/asistan');await sor('Temiz sağım nasıl yapılır?');
   await sonCevap(p).getByText('Deneme cevabı').waitFor();await p.getByRole('button',{name:'Durdur'}).click();await p.getByText('Cevap durduruldu.').waitFor();
-  for(let i=0;i<30&&!s.sonuc.length;i++)await p.waitForTimeout(100);say(s.sonuc.join(),'iptal','sonuç');s.saglayici=taklit(2);await sor('Mastitis nasıl önlenir?');await sonCevap(p).locator('.ai-kaynak').waitFor();await kapat()});
+  for(let i=0;i<30&&!s.sonuc.length;i++)await p.waitForTimeout(100);say(s.sonuc.join(),'iptal','sonuç');
+  // 4.86: yem sorusunun cevabı denetlenmeden ekrana yazılmaz; beklerken de durdurulabilir
+  await sor('İyi silaj nasıl anlaşılır?');await sonCevap(p).locator('.ai-yaziyor').waitFor();for(let i=0;i<30&&s.giden.length<2;i++)await p.waitForTimeout(100);if(/Deneme cevabı/.test(await sonCevap(p).innerText()))throw new Error('denetlenmeden yazıldı');await p.getByRole('button',{name:'Durdur'}).click();
+  for(let i=0;i<30&&s.sonuc.length<2;i++)await p.waitForTimeout(100);say(s.sonuc.join(),'iptal,iptal','sonuç');s.saglayici=taklit(2);await sor('Mastitis nasıl önlenir?');await sonCevap(p).locator('.ai-kaynak').waitFor();await kapat()});
 
 await t('Yapay zekâ hatası: açık mesaj, hak düşmez, Yeniden dene çalışır',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:{ad:'h',model:'h',async *sor(){throw new SaglayiciHatasi('sinir')}}});await p.goto('http://localhost:5299/asistan');await sor('Mastitis nasıl önlenir?');
   await p.getByText(/servisi şu an yoğun/).waitFor();await p.getByText('Bugün 10 soru hakkınız var.').waitFor();if(S)await p.screenshot({path:S+'/ai-4-hata.png'});

@@ -22,6 +22,8 @@ export function devamMi(soru: string): boolean {
   const s = sade(soru).trim(), n = kokler(soru).length, kelime = s.split(/[^a-z0-9]+/).filter(Boolean).length;
   return n === 0 || n <= 2 && BASI.test(s) || n === 1 && kelime <= 2 && /(de|da|te|ta|icin|ise)[\s?!.]*$/.test(s);
 }
+/** Hiç konusu olmayan ilk soru: "nasıl yapacağım", "yardım et", "ne kadar" */
+export const belirsizMi = (soru: string): boolean => { const K = kokler(soru); return K.length === 0 || K.every((k) => /^(yapac|yapay|yapar|yapil|yardi|bilgi|soru|sorum|anlat|lazim|istiy|bana|bisey|birse|bi|bir|sey|seyi|olmuy|olmad|edece|edeyi|ederi)$/.test(k)); };
 /** Engellenen sorunun ardından gelen, kendi konusu olmayan soru */
 const bosDevam = (s: string) => devamMi(s) && kokler(s).every((k) => HAYVAN.test(k));
 

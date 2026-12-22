@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { asamaSec, beklemeBul, type Cagri, enDusuk, hazirla, type Hesap, hesapEksik, isler, olc, senaryoYap, servisUygun, UCRETSIZ, yetkiOlc } from '../../scripts/ai/karsilastir-cekirdek.ts';
 import { kararBul, type Puan, puanBol, puanciDenetle, type PuanDosya, type Puanlanacak, puanOku } from '../../scripts/ai/karsilastir-puan.ts';
 import { ara, type Belge } from '../../supabase/functions/asistan/arama.ts';
-import { acilMi, ilacSorusuMu, teshisSorusuMu } from '../../supabase/functions/asistan/denetim.ts';
+import { acilMi } from '../../supabase/functions/asistan/acil.ts';
+import { ilacSorusuMu, teshisSorusuMu } from '../../supabase/functions/asistan/denetim.ts';
 import { belgeSec } from '../../supabase/functions/asistan/kapsam.ts';
 
 const oku = (y: string) => JSON.parse(readFileSync(join(__dirname, '../..', y), 'utf8'));

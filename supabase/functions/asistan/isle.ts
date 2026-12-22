@@ -16,7 +16,7 @@ import type { Belge } from './arama.ts';
 import { SORU_SINIRI } from './denetim.ts';
 import { sizintiVar, temizle } from './gizlilik.ts';
 import type { Soran } from './kapsam.ts';
-import { CevapAkisi } from './cevapakisi.ts';
+import { akisOku, CevapAkisi, sureKur } from './cevapakisi.ts';
 import { onKarar } from './karar.ts';
 import type { Kaynak } from './kaynak.ts';
 import { type HataKodu, parcaTahmin, type Saglayici, SaglayiciHatasi } from './saglayici.ts';
@@ -153,7 +153,7 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
   // 3) Yapay zekâya gider mi, hangi yazılarla gider (karar.ts); gitmeyen cevapta hak geri verilir
   const K = onKarar(o.bilgi, soran, soru, eski), { hazir, bulgu, onceki: gecmis, acil } = K;
 
-  const durdur = new AbortController();
+  const S0 = sureKur({ toplam: o.sure, ilk: o.ilkSure });
   const kodla = new TextEncoder();
   const akis = new ReadableStream<Uint8Array>({
     async start(c) {
@@ -161,21 +161,18 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
       const kapat = () => { try { c.close(); } catch { /* zaten kapalı */ } };
       const bitti = (kaynaklar: Kaynak[], tur: string) => yolla({ t: 'bitti', kaynaklar, kalan, dolu, tur, silinen });
       if (hazir) {
+        S0.kapat();
         await bitir('hazir');
         yolla({ t: 'parca', m: hazir.metin });
         bitti(hazir.kaynaklar, hazir.tur);
         return kapat();
       }
       if (acil) yolla({ t: 'parca', m: acil });
-      let doldu = false;
-      const sureDoldu = () => { doldu = true; durdur.abort(); };
-      const toplam = setTimeout(sureDoldu, o.sure ?? 45_000);
-      let ilk: ReturnType<typeof setTimeout> | undefined = setTimeout(sureDoldu, o.ilkSure ?? 20_000);
       try {
         const mesajlar = mesajKur(K.giden, bulgu, gecmis, soran, K.konu);
         if (sizintiVar([soru, ...gecmis], [yer, jeton, o.servis, o.anon])) throw new SaglayiciHatasi('saglayici', 'gizlilik denetimi');
         // 4) Servis yeri ayrılır; hangi servisin kullanılacağı da yalnız buradan gelir
-        const r = await cagir('ai_servis_ayir', { p_id: id, p_parca: parcaTahmin(mesajlar, CEVAP_SINIRI), p_kim }, durdur.signal);
+        const r = await cagir('ai_servis_ayir', { p_id: id, p_parca: parcaTahmin(mesajlar, CEVAP_SINIRI), p_kim }, S0.signal);
         const yerSonuc = r.ok ? await r.json() as { izin?: boolean; sebep?: string; saglayici?: string; model?: string } : null;
         if (!r.ok) await r.body?.cancel();
         if (!yerSonuc?.izin || !yerSonuc.saglayici || !yerSonuc.model) {
@@ -188,32 +185,27 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
         // Cevap cümle cümle gönderilir: ilaç/doz denetiminden geçmeyen cümle ekrana hiç çıkmaz (cevapakisi.ts).
         // Sağlık, miktar, kayıt, ekran tarifi ve süt toplayıcı cevaplarında hiçbir cümle beklemeden gösterilmez: önce bütünü denetlenir (sonKarar).
         const A = new CevapAkisi(K, yolla);
-        if (durdur.signal.aborted) throw new SaglayiciHatasi('iptal');
+        if (S0.signal.aborted) throw new SaglayiciHatasi('iptal');
         servisDurum = 'belirsiz';
-        for await (const p of sagla.sor({ mesajlar, enFazlaCevap: CEVAP_SINIRI, iptal: durdur.signal })) {
+        await akisOku(A, sagla.sor({ mesajlar, enFazlaCevap: CEVAP_SINIRI, iptal: S0.signal }), S0, (p) => {
           olcu.giris = p.giris ?? olcu.giris; olcu.cikis = p.cikis ?? olcu.cikis;
           olcu.sinirIstek = p.sinirIstek ?? olcu.sinirIstek; olcu.sinirParca = p.sinirParca ?? olcu.sinirParca;
           if (olcu.giris !== undefined && olcu.cikis !== undefined) servisDurum = 'bitti';
-          if (p.kesildi) A.kesildi = true;
-          if (!p.metin) continue;
-          clearTimeout(ilk); ilk = undefined;
-          // [Y]/[D] cevabı kısadır: gerçek kullanım öğrenilsin diye sonu beklenir, metni gösterilmez
-          if (!A.ekle(p.metin)) { durdur.abort(); break; }
-        }
+        });
         const S = A.sonuc();
         if (S.sonuc === 'hata') throw new SaglayiciHatasi('saglayici', 'boş cevap');
         await bitir(S.sonuc, S.kod);
         bitti(S.kaynaklar, S.tur);
       } catch (e) {
-        const kod = doldu ? 'zaman' : e instanceof SaglayiciHatasi ? e.kod : 'saglayici';
+        const kod = S0.neden() === 'zaman' ? 'zaman' : e instanceof SaglayiciHatasi ? e.kod : 'saglayici';
         if (e instanceof SaglayiciHatasi) { if (e.ret) servisDurum = 'ret'; olcu.bekle = e.bekle;
           olcu.sinirIstek = e.sinir?.gunIstek ?? olcu.sinirIstek; olcu.sinirParca = e.sinir?.dkParca ?? olcu.sinirParca; olcu.sinirDkIstek = e.sinir?.dkIstek; olcu.sinirGunParca = e.sinir?.gunParca; }
         await bitir(kod === 'iptal' ? 'iptal' : 'hata', kod);
         yolla({ t: 'hata', kod, mesaj: YETKI.includes(kod) ? (koop && SEBEP_KOOP[kod]) || SEBEP[kod][1] : SERVIS_HATA[kod] ?? GENEL_HATA, kalan, dolu });
-      } finally { clearTimeout(toplam); clearTimeout(ilk); kapat(); }
+      } finally { S0.kapat(); kapat(); }
     },
     /** Kullanıcı "Durdur"a bastı veya ekranı kapattı: sağlayıcı isteği kesilir, hak geri verilmez */
-    cancel() { void bitir('iptal'); durdur.abort(); },
+    cancel() { void bitir('iptal'); S0.iptal(); },
   });
   return new Response(akis, { headers: { ...CORS, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' } });
 }

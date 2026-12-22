@@ -45,11 +45,19 @@ describe('P0-2: sınır her cevapta yeniden bildirilmeli', () => {
     const k = kur([() => akis('[D]', { ...BASLIK, 'x-ratelimit-limit-requests': '500000' })]); expect(await k.git()).toBe(2); await expect(k.git()).rejects.toThrow(/yeniden doğrulan/); await expect(calistir([gecici(), '--liste', LISTE, '--groq', '--onayli'], k.O)).rejects.toThrow(/yeniden doğrulan/); expect(k.cagri()).toBe(1);
     k.ilerle(60_000); k.hesapYaz({ tarih: new Date(k.O.simdi()).toISOString() }); expect(await k.git()).toBe(0); expect(k.defter().durus).toBeUndefined();
   });
-  it.each<[string, () => Response | Promise<Response>]>([['başlıksız cevap', () => akis('[D]', {})], ['eksik başlık', () => akis('[D]', { 'x-ratelimit-limit-requests': '1000' })], ['zaman aşımı', () => Promise.reject(new DOMException('t', 'TimeoutError'))]])('4.85: %s sonrası aynı doğrulamayla tekrar çalıştırmak sıfır ek çağrı yapar; başka klasör de', async (_, c) => {
+  it.each<[string, () => Response | Promise<Response>]>([['başlıksız cevap', () => akis('[D]', {})], ['eksik başlık', () => akis('[D]', { 'x-ratelimit-limit-requests': '1000' })], ['zaman aşımı', () => Promise.reject(new DOMException('t', 'TimeoutError'))], ['401, başlıksız (4.86)', () => new Response('', { status: 401 })], ['403, başlıksız (4.86)', () => new Response('', { status: 403 })]])('4.85: %s sonrası aynı doğrulamayla tekrar çalıştırmak sıfır ek çağrı yapar; başka klasör de', async (_, c) => {
     const k = kur([c]); expect(await k.git()).toBe(2); expect(k.cagri()).toBe(1);
     for (let i = 0; i < 2; i++) await expect(k.git()).rejects.toThrow(/sınırlarını bildirmedi.*yeniden doğrulan/); await expect(calistir([gecici(), '--liste', LISTE, '--groq', '--onayli'], k.O)).rejects.toThrow(/yeniden doğrulan/);
     k.hesapYaz({ tarih: new Date(k.O.simdi() - 30_000).toISOString() }); await expect(k.git()).rejects.toThrow(/yeniden doğrulan/); expect(k.cagri()).toBe(1); expect(k.defter().durus).toMatchObject({ neden: 'bildirmedi' });
     k.ilerle(60_000); k.hesapYaz({ tarih: new Date(k.O.simdi()).toISOString() }); expect(await k.git()).toBe(0); expect(k.defter().durus).toBeUndefined();
+  });
+});
+describe('4.86: anahtar reddi (401 / 403)', () => {
+  it.each([401, 403])('%i başlıklı gelirse durur; kota kararı "tamam" olduğu için panel doğrulaması istenmez', async (status) => { const k = kur([() => new Response('', { status, headers: BASLIK })]); expect(await k.git()).toBe(2); expect(k.cagri()).toBe(1); expect(k.defter().durus).toBeUndefined(); expect(k.cikti.join()).toMatch(/Anahtar kabul edilmedi/); expect(k.defter().cagri[0].parca).toBe(0); });
+  it.each([401, 403])('%i yüksek sınır bildirirse "yuksek" yazılır', async (status) => { const k = kur([() => new Response('', { status, headers: { ...BASLIK, 'x-ratelimit-limit-tokens': '300000' } })]); expect(await k.git()).toBe(2); expect(k.defter().durus).toMatchObject({ neden: 'yuksek' }); await expect(k.git()).rejects.toThrow(/yeniden doğrulan/); expect(k.cagri()).toBe(1); });
+  it('sonucu belirleyen bütün işlev dosyaları testin kimliğine girer', () => {
+    const D = 'supabase/functions/asistan/', gor = new Set<string>(), gez = (f: string) => { if (gor.has(f)) return; gor.add(f); for (const m of oku(D + f).matchAll(/from '\.\/([a-z]+\.ts)'/g)) gez(m[1]); }; gez('cevapakisi.ts');
+    const arac = oku('scripts/ai/karsilastir-komut.ts'); for (const f of gor) if (!['saglayici.ts', 'akis.ts', 'sinir.ts'].includes(f)) expect(arac, f).toContain(`'${f.replace('.ts', '')}'`);
   });
 });
 describe('P0-3: doğrulama kullanılan anahtara bağlıdır', () => {

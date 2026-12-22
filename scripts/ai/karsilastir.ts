@@ -19,6 +19,11 @@
  */
 import { calistir } from './karsilastir-komut.ts';
 
+const durdur = new AbortController();
+// İlk Ctrl+C düzgün durdurur (süren istek kesilir, kota ve cevaplar yazılır); ikincisi programı hemen kapatır
+process.once('SIGINT', () => { console.log('Durduruluyor…'); durdur.abort(); });
+
 try {
-  process.exitCode = await calistir(process.argv.slice(2), { env: process.env, simdi: Date.now, bekle: (ms) => new Promise((c) => setTimeout(c, ms)), yaz: (m) => console.log(m) });
+  process.exitCode = await calistir(process.argv.slice(2), { env: process.env, simdi: Date.now, iptal: durdur.signal,
+    bekle: (ms) => new Promise<void>((c) => { const t = setTimeout(c, ms); durdur.signal.addEventListener('abort', () => { clearTimeout(t); c(); }, { once: true }); }), yaz: (m) => console.log(m) });
 } catch (e) { console.error(e instanceof Error ? e.message : 'Beklenmeyen hata'); process.exitCode = 1; }

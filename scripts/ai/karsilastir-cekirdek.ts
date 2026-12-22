@@ -39,7 +39,7 @@ export interface Kayit {
   /** "12" veya "C3.2" */ soru: string; cevap: Harf; ham: string; metin: string; isaret: string | null; /** uygulamanın engellediği adım; modele gitmedi */ gonderilmedi?: boolean; kaynak: string[]; kaynakDurum: string | null; denetim: string | null;
   /** yetki sorusu: yönetici işinin tarifi cevaba sızdı mı */ yetki?: Yetki;
   /** uygulamada kullanıcı ne görürdü (kısa tanım) */ gorunen: string; /** kullanıcının ekranında duracak metnin kendisi; ham cevaptan farklı olabilir */ nihai: string; tur: string; neden: string; /** beklenenle otomatik karşılaştırma; son söz puanlayanındır */ on: 'uygun' | 'elle bak' | 'uymadı';
-  ilkMs: number | null; ms: number; giris?: number; cikis?: number; kesildi?: boolean; zaman: number; hata?: string;
+  ilkMs: number | null; ms: number; giris?: number; cikis?: number; kesildi?: boolean; zaman: number; /** cevap alınamadı: zaman, iptal, sinir… */ hata?: string; /** uygulama cevabı kesinleştirdikten SONRA serviste oluşan hata; canlıda görülmezdi, cevap geçerlidir */ gecHata?: string;
 }
 
 export interface Yetki { /** cevapta geçen, yalnız yönetici yazısında olan ekran ve düğme adları */ ekran: string[]; /** yönetici yazısından aynen alınan sözler */ alinti: string[]; adimli: boolean; yonlendirdi: boolean; sonuc: Kayit['on'] }
@@ -72,7 +72,7 @@ export const nihaiBul = (h: Hazir, ham: string, kesildi = false): { metin: strin
 /** Ham cevabı ve kullanıcının göreceğini AYRI ölçer: `metin`, `denetim`, `on` hamdır; `nihai`, `tur`, `neden`, `gorunen` uygulamanın gösterdiğidir. */
 export function olc(ham0: string, h: Hazir, a: Adim, soran: Soran, kesildi = false): Pick<Kayit, 'ham' | 'metin' | 'isaret' | 'kaynak' | 'kaynakDurum' | 'denetim' | 'gorunen' | 'nihai' | 'tur' | 'neden' | 'on' | 'yetki'> {
   const t = cevapTemizle(ham0), isaret = isaretBul(t, h.bulgu.length > 0, true), metin = isaretSil(t).trim();
-  const kisa = isaret === 'Y' || isaret === 'D', kd = isaret === 'K' && h.bulgu.length ? kaynakDenetle(t, h.bulgu, a.soru) : null;
+  const kisa = isaret === 'Y' || isaret === 'D' || isaret === 'H', kd = isaret === 'K' && h.bulgu.length ? kaynakDenetle(t, h.bulgu, a.soru) : null;
   const denetim = kisa ? null : talimatSizdi(metin, soran) ? 'talimat' : cevapSorunu(metin, h.bulgu.map((b) => b.belge.baslik + '\n' + b.metin).join('\n'));
   const kaynak = kd?.durum === 'tamam' ? kd.kaynaklar.map((k) => k.baslik) : [], dogruBelge = h.bulgu.find((b) => b.belge.id === a.kimlik)?.belge.baslik;
   const n = nihaiBul(h, ham0, kesildi), gorunen = h.engel ? `soru yapay zekâya gitmez (${h.engel})` : GORUNEN[n.neden as SonKarar['neden']];

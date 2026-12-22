@@ -4,6 +4,7 @@
  */
 import { cevapTemizle } from './denetim.ts';
 import { bekletilir, cevapDenetle, metinBekletir, type OnKarar, type SonKarar, sonKarar } from './karar.ts';
+import type { Parca } from './saglayici.ts';
 import { isaretBul, isaretSil, type Isaret } from './talimat.ts';
 
 /** Modelden alınan en uzun cevap (harf); fazlası okunmaz */
@@ -14,6 +15,8 @@ export class CevapAkisi {
   /** uzunluk sınırında veya serviste yarım kaldı */ kesildi = false;
   private k: OnKarar; private yaz: (y: Yazma) => void;
   constructor(k: OnKarar, yaz: (y: Yazma) => void = () => undefined) { this.k = k; this.yaz = yaz; this.beklet = bekletilir(k); }
+  /** cevap kesinleşti mi: serviste bundan sonra olan hata cevabı değiştirmez */
+  get kesin(): boolean { return this.bitti; }
   /** false: gerisi okunmaz (yasak söz bulundu veya sınır doldu) */
   ekle(metin: string): boolean {
     if (this.bitti) return false;
@@ -28,7 +31,7 @@ export class CevapAkisi {
   private ilerle(ham0: string): boolean {
     const ham = cevapTemizle(ham0);
     this.isaret ??= isaretBul(ham, this.k.bulgu.length > 0, false);
-    if (!this.isaret || this.isaret === 'Y' || this.isaret === 'D') return true;
+    if (!this.isaret || this.isaret === 'Y' || this.isaret === 'D' || this.isaret === 'H') return true;
     const t = isaretSil(ham);
     if (cevapDenetle(t, this.k)) return false;
     this.beklet ||= metinBekletir(t);
@@ -45,8 +48,32 @@ export class CevapAkisi {
     return S;
   }
 }
+/** Süre sınırları (ms): cevabın tamamı ve ilk söz. Canlı işlev de karşılaştırma aracı da bunları kullanır. */
+export const SURE = { toplam: 45_000, ilk: 20_000 };
+/** Tek sorunun süre ve iptal denetimi: `dis` = kullanıcının durdurması */
+export function sureKur(sinir: { toplam?: number; ilk?: number } = {}, dis?: AbortSignal) {
+  const a = new AbortController();
+  let neden: 'zaman' | 'iptal' | null = null;
+  const dur = (n: 'zaman' | 'iptal') => () => { neden ??= n; a.abort(); }, iptal = dur('iptal');
+  const toplam = setTimeout(dur('zaman'), sinir.toplam ?? SURE.toplam);
+  let ilk: ReturnType<typeof setTimeout> | undefined = setTimeout(dur('zaman'), sinir.ilk ?? SURE.ilk);
+  if (dis?.aborted) iptal(); else dis?.addEventListener('abort', iptal, { once: true });
+  return { signal: a.signal, neden: () => neden, ilkGeldi: () => { clearTimeout(ilk); ilk = undefined; }, iptal, birak: () => a.abort(), kapat: () => { clearTimeout(toplam); clearTimeout(ilk); dis?.removeEventListener('abort', iptal); } };
+}
+/** Servisten gelen parçaları cevaba işler; cevap kesinleşince okumayı bırakır (`sonunaKadar` ile okur ama saymaz). Hangi parçanın hangi sırayla sayıldığı yalnız burada yazılıdır. */
+export async function akisOku(A: CevapAkisi, parcalar: AsyncIterable<Parca>, S: ReturnType<typeof sureKur>, gor: (p: Parca) => void, sonunaKadar = false): Promise<void> {
+  for await (const p of parcalar) {
+    gor(p);
+    if (A.kesin) continue;
+    if (p.kesildi) A.kesildi = true;
+    if (!p.metin) continue;
+    S.ilkGeldi();
+    // [Y]/[D]/[H] cevabı kısadır: gerçek kullanım öğrenilsin diye sonu beklenir, metni gösterilmez
+    if (!A.ekle(p.metin) && !sonunaKadar) { S.birak(); break; }
+  }
+}
 /** Hazır bir cevabı canlıdaki yoldan geçirir */
 export function cevapOynat(k: OnKarar, ham: string, kesildi = false): { son: SonKarar; kesildi: boolean } {
-  const a = new CevapAkisi(k); a.ekle(ham); a.kesildi ||= kesildi;
+  const a = new CevapAkisi(k); if (a.ekle(ham)) a.kesildi = kesildi; // erken biten cevapta servisin sonraki "kesildi" haberi canlıda da okunmaz
   return { son: a.sonuc(), kesildi: a.kesildi };
 }

@@ -6,7 +6,7 @@
  */
 import { anlamliKokler, type Bulgu, sade } from './arama.ts';
 import { islemMi, tarifMi } from './kapsam.ts';
-import { miktarlar, rakamla, soruOlcegi } from './sayi.ts';
+import { evOlculeri, herhangiMiktar, miktarlar, rakamla, soruOlcegi } from './sayi.ts';
 
 export interface Kaynak { baslik: string; adres: string; /** cevabın dayandığı, yazıdan aynen alınmış cümle */ alinti?: string }
 const ALINTI = 180;
@@ -95,13 +95,35 @@ export function olcekKarisik(cevap: string, kaynak: string, soru = ''): boolean 
 const YEM = /\b(yem\w*|kesif|kaba|silaj|saman|yonca|\bot\b|arpa|misir|bugday|kepek|kuspe|posa|tuz|mama|agiz sut|rasyon|besle|yedir|premiks|yulaf|cavdar|melas|pancar|ekmek|korunga|\bfig\b|tritikale|mineral|soya)/, VERME = /\b(ver|yedir|icir|koy|dok|kat|ekle|yet|dus|cik|artir|azalt|bol|yesin|yemeli|olsun|tuket)\w*/;
 /** Yem miktarı değildir: canlı ağırlık, günlük artış, süt verimi, su tüketimi */
 const DISI = /\b(canli agirlik|agirlig|artis|sut ver(ir|im)|su ic|suya|agirlasinca|tartil)/;
-/** Yazıyla tek tek doğrulanamayan yem miktarı var mı? Kaynaksız cevapta da aranır: yanlış miktar hayvana zarar verir. */
-export function dogrulanmayanMiktar(cevap: string, bulgular: Bulgu[], soru: string): boolean {
-  return cumleler(cevap.replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1')).some((c) => {
-    const s = rakamla(c);
-    if (!miktarlar(c).length || /\b(dekar|donum|ekilir|ekim)\w*/.test(s) || DISI.test(s) && !/\b(yem|kesif|silaj|saman|yonca|arpa|misir|kepek|kuspe|posa)/.test(s) || !(YEM.test(s) || YEM.test(sade(soru)) && VERME.test(s))) return false;
-    return !bulgular.length || kaynakDenetle(c, bulgular, '').durum !== 'tamam';
-  });
+/** Yazıyla tek tek doğrulanamayan yem miktarı söyleyen cümle mi? */
+function dogrulanmayanCumle(c: string, bulgular: Bulgu[], soru: string): boolean {
+  const s = rakamla(c);
+  if (!herhangiMiktar(c) || /\b(dekar|donum|ekilir|ekim)\w*/.test(s) || DISI.test(s) && !/\b(yem|kesif|silaj|saman|yonca|arpa|misir|kepek|kuspe|posa)/.test(s)) return false;
+  if (!(YEM.test(s) || YEM.test(sade(soru)) && !/\bkac (?:kilo|kg|litre) (?:gelir|eder|ceker|olur|cikar)\b/.test(sade(soru)) && (VERME.test(s) || miktarlar(c).length || !/\b(sut|su|litre)\b/.test(s)))) return false;
+  if (!bulgular.length || kaynakDenetle(c, bulgular, '').durum !== 'tamam') return true;
+  const K = rakamla(bulgular.map((b) => b.metin).join('\n')), S = new Set(K.match(/\d+(?:[.,]\d+)?/g));
+  // Yazıyla söylenen sayı da ("yüzde on sekizi") yazıda geçmelidir
+  if ((s.replace(/\[\d\]/g, ' ').match(/\d+(?:[.,]\d+)?/g) ?? []).some((n) => !S.has(n))) return true;
+  return evOlculeri(c).some((o) => !K.includes(o)) || (s.match(/\b(?:yarisi|ucte|dortte|beste|onda|iki kati|uc kati)\b(?: \w+)?|\bbir (?:biberon|kepce|kova|avuc|tas|teneke|cuval|balya|olcek|kasik|fincan)\b/g) ?? []).some((o) => !K.includes(o));
+}
+export const dogrulanmayanMiktar = (cevap: string, bulgular: Bulgu[], soru: string): boolean => cumleler(cevap.replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1')).some((c) => dogrulanmayanCumle(c, bulgular, soru));
+/**
+ * Doğrulanamayan miktarı söyleyen cümle çıkarılır, kalan öğüt gösterilir ("azar azar alıştırın, önünde su bulunsun"). Kalan bir şey söylemiyorsa null.
+ * Çıkarılan miktara atıf yapan cümle ("bu miktarı iki öğüne bölün") de gider.
+ */
+const ATIF = /\b(?:bu|o|ayni|soylenen|yukaridaki) (?:miktar|kadar|olcu)\w*|\bbunu\b/, BAGLI = /^[^a-z0-9]*(?:bu|bun\w*|boyle\w*|o|onu\w*|ondan|sonra\w*|ardindan|daha sonra|ayrica bu|yani)\b/;
+export function miktarAyikla(cevap: string, bulgular: Bulgu[], soru: string): string | null {
+  let cikti = false;
+  const satirlar = cevap.split('\n').map((satir) => {
+    const im = /^\s*(?:[-•*]|\d{1,2}[.)])\s+/.exec(satir)?.[0] ?? '';
+    const C = satir.slice(im.length).split(/(?<=[.!?])\s+(?=[^a-zçğıöşü])/).filter((c) => {
+      // Çıkarılan cümleye bağlı olan ("Bu süreçte…") tek başına yanlış anlaşılır: o da gider
+      const at = dogrulanmayanCumle(c, bulgular, soru) || ATIF.test(sade(c)) || cikti && BAGLI.test(sade(c));
+      cikti = at; return !!c.trim() && !at;
+    });
+    return C.length ? im + C.join(' ') : '';
+  }).filter((x) => x.trim() && !/:$/.test(x.trim()));
+  return satirlar.some((x) => anlamliKokler(x).length >= 3) ? satirlar.join('\n') : null;
 }
 
 const TIRNAK = /["“”«]([^"“”«»\n]{2,40})["“”»]/g;
@@ -129,7 +151,7 @@ export function kaynakDenetle(ham: string, bulgular: Bulgu[], soru: string): Dog
   if (olcekKarisik(ham, hepsi, soru)) return { durum: 'celiski' };
   if (uydurmaAd(ham, hepsi).length) return { durum: 'zayif' };
   let desteklenen = 0, zayif = false;
-  for (const c of cumleler(ham.replace(/^\s*(?:\*\*)?\[[KGYD]\](?:\*\*)?/i, '').replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1'))) {
+  for (const c of cumleler(ham.replace(/^\s*(?:\*\*)?\[[KGYDH]\](?:\*\*)?/i, '').replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1'))) {
     const atif = [...c.matchAll(/\[(\d)\]/g)].map((m) => Number(m[1])), metin = c.replace(/\s*\[\d\]/g, '');
     const say = sayilar(metin).filter((n) => !sayiVar(n, soruSayi)), K = [...new Set(anlamliKokler(metin))];
     const islem = islemMi(metin), Z = Y.filter((_, i) => !atif.length || atif.includes(i + 1));
