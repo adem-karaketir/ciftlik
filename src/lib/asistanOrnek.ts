@@ -3,13 +3,14 @@
  * Yalnız örnek modda, soru sorulunca yüklenir.
  */
 import { ara, type Belge } from '../../supabase/functions/asistan/arama.ts';
-import { ilacSorusuMu, temizle } from '../../supabase/functions/asistan/denetim.ts';
+import { ilacSorusuMu, teshisSorusuMu } from '../../supabase/functions/asistan/denetim.ts';
+import { temizle } from '../../supabase/functions/asistan/gizlilik.ts';
 import { belgeSec, type Soran } from '../../supabase/functions/asistan/kapsam.ts';
 import { hazirMetin, selamMi } from '../../supabase/functions/asistan/talimat.ts';
 import { bilgiUret } from './asistanBilgi';
 
 let hepsi: Belge[] | null = null;
-export interface OrnekCevap { metin: string; tur: 'cevap' | 'hazir' | 'ilac' | 'bulunamadi'; kaynaklar: { baslik: string; adres: string }[] }
+export interface OrnekCevap { metin: string; tur: 'cevap' | 'hazir' | 'ilac' | 'teshis' | 'bulunamadi'; kaynaklar: { baslik: string; adres: string }[] }
 
 export function ornekCevap(ham: string, onceki?: string, soran: Soran = 'ciftlik'): OrnekCevap {
   hepsi ??= bilgiUret();
@@ -17,6 +18,7 @@ export function ornekCevap(ham: string, onceki?: string, soran: Soran = 'ciftlik
   const soru = temizle(ham).metin;
   if (selamMi(soru)) return { metin: HAZIR.selam, tur: 'hazir', kaynaklar: [] };
   if (ilacSorusuMu(soru)) return { metin: HAZIR.ilac, tur: 'ilac', kaynaklar: bilgi.filter((b) => b.id === 'bilgi-bekleme').map((b) => ({ baslik: b.baslik, adres: b.adres })) };
+  if (teshisSorusuMu(soru)) return { metin: HAZIR.teshis, tur: 'teshis', kaynaklar: [] };
   let L = ara(bilgi, soru);
   if (!L.length && onceki && !ilacSorusuMu(onceki)) L = ara(bilgi, onceki + ' ' + soru);
   if (!L.length) return { metin: HAZIR.bulunamadi, tur: 'bulunamadi', kaynaklar: [] };

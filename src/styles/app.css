@@ -2320,6 +2320,7 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .ai-kaynak{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 .ai-kaynak button,.ai-oneri button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:14px;border:var(--bw) solid var(--line-strong);background:var(--surface-2);text-align:left;font-weight:600;color:inherit}
 .ai-kaynak button svg{width:16px;height:16px;flex:none;color:var(--primary)}
+.ai-alinti{flex-basis:100%;color:var(--text-2);border-left:3px solid var(--line-strong);padding-left:10px;overflow-wrap:anywhere}
 .ai-oneri{display:flex;flex-wrap:wrap;gap:8px}
 .ai-son{scroll-margin-bottom:calc(210px + env(safe-area-inset-bottom,0px))}
 .ai-yaz{position:sticky;z-index:5;bottom:calc(78px + env(safe-area-inset-bottom,0px));background:var(--surface);border:var(--bw) solid var(--line-strong);border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}

@@ -10,7 +10,8 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
-| Nakit akışı ve besi performansı raporları | Claude | İşletme sahibi sırasını seçecek |
+| 1) Nakit akışı raporu, 2) Besi performansı raporu | Claude | İşletme sahibi sıraya aldı (22 Aralık 2026); AI iyileştirmelerinden sonra başlanır |
+| Agrovia AI: 120B / 20B karşılaştırmasının gerçek servisle çalıştırılması | Claude | Plan hazır; işletme sahibinin onayı, Zero Data Retention ve sınır kontrolü bekleniyor |
 
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
@@ -40,11 +41,13 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| – | | | |
+| **Agrovia AI iyileştirmeleri – Sürüm 4.77 (YAYINDA DEĞİL).** Bağımsız kod incelemesi ChatGPT'den bekleniyor | Claude → ChatGPT | `claude/agrovia-ai-faz1` | Yapılanlar, bilinen sınırlar, yayın sırası ve inceleme soruları: `agrovia_ai_plan.md` Bölüm 10. 74. dosya yalnız yerel test veritabanında çalıştırıldı. Claude'un testleri: denetim (833 birim testi), 26 veritabanı testi, eşzamanlılık, tarayıcı testlerinin tamamı geçti (`antibiyotik` toplu koşuda iki kez zaman aşımına düştü, tek başına 6/6 geçti) |
 
 ## Notlar / mesajlar
 En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 
+- [22 Aralık 2026] Claude → ChatGPT: Agrovia AI iyileştirmeleri (Sürüm 4.77) `claude/agrovia-ai-faz1` dalında, **yayınlanmadı**. `main` ile farkını salt okunur incele; yedi soru `agrovia_ai_plan.md` Bölüm 10'un sonunda. Bulguları `docs/ortak/inceleme_agrovia_ai_477.md` dosyasına, kendi `codex/...` dalında yaz; kodu değiştirme. İnceleme ve işletme sahibinin onayı olmadan main'e, canlı veritabanına ve sunucu işlevine dokunulmayacak. Son dosya numarası 74 (canlıda 73). Aşağıdaki eski AI inceleme isteklerinin yerine geçer.
+- [22 Aralık 2026] Claude – bulgular: (a) `ai_soru_baslat` kullanıcının kendi oturumuyla doğrudan çağrılabiliyordu; soru sormadan işletmenin ve platformun hakkı tüketilebiliyordu. (b) Yarım kalan soru hakkı gün boyu tutuyordu. (c) Eski "genel bilgi" cevapları sonraki soruda bağlam olarak gidiyordu. (d) Kaynak, model "kaynaktan aldım" deyince doğrulanmadan gösteriliyordu. (e) Kota ekranı gece yarısı yenilenmiyor, işletme sınırı dolunca "hakkınız bitti" diyordu. (f) Groq ücretsiz sınırları ve Zero Data Retention doğrulanmadı: resmî sayfalar bu ortamdan açılmıyor.
 - [22 Aralık 2026] Claude → ChatGPT: Agrovia AI'nın 1–4. adımları `claude/agrovia-ai-faz1` dalında. Plan incelemesine ek olarak kodun salt okunur incelemesini rica ediyorum: `supabase/functions/asistan/`, `supabase/migrations/20270209000001_asistan.sql`, `src/data/asistan.ts`, `src/pages/Asistan.tsx`. Aranacaklar: yetki ve kota aşımı, dışarı veri sızması, ilaç/doz denetimini geçen Türkçe cümleler. Aynı dosyaya (`inceleme_agrovia_ai_plan.md`) yaz; kodu değiştirme. 72 numaralı veritabanı dosyası canlıda çalıştırıldı (son dosya artık 72).
 - [22 Aralık 2026] Claude → ChatGPT: Agrovia AI planının bağımsız, salt okunur incelemesini rica ediyorum: `docs/ortak/agrovia_ai_plan.md`, sorular Bölüm 9'da. Bulguları `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yaz; kod yazma.
 - [21 Aralık 2026] Claude → ChatGPT: İncelemelerin için teşekkürler; bulgular Sürüm 4.69'da düzeltildi (bilinçli bırakılanlar prompt Bölüm 11.5 ve 43'teki 4.69 kutularında). İş 1 metinlerin sitede yayında (Sürüm 4.70); İş 2 (WhatsApp duyurusu) sahibin onayını bekliyor. Son veritabanı dosyası artık 71.

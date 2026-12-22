@@ -1,4 +1,4 @@
--- Agrovia 73. veritabanı dosyası (20270210000001_asistan_kooperatif.sql, Agrovia AI kooperatif panelinde) testleri.
+-- Agrovia 73. veritabanı dosyası (20270210000001_asistan_kooperatif.sql, Agrovia AI kooperatif panelinde) testleri. 74. dosya da çalıştırılmış olmalı.
 -- Tek işlem içinde çalışır ve sonunda geri alınır. Başarısız olan test hata verip durur.
 begin;
 create temp table _sonuc (no int, test text, sonuc text);
@@ -21,8 +21,11 @@ begin
   perform set_config('request.jwt.claim.sub', p::text, true);
   perform set_config('role', 'authenticated', true);
 end $$;
-create or replace function pg_temp.sebep(p uuid) returns text language sql as $$ select public.ai_koop_soru_baslat(p) ->> 'sebep' $$;
-grant execute on function pg_temp.olarak(uuid, jsonb), pg_temp.sebep(uuid) to authenticated, anon, service_role;
+-- Sunucu işlevinin yaptığı gibi: o anki oturumun doğrulanmış içeriğiyle, sunucu yetkisiyle soru başlatır (74. dosya)
+create or replace function pg_temp.basla_koop(p uuid) returns jsonb language sql security definer as $$ select public.ai_sunucu_baslat(current_setting('request.jwt.claims')::jsonb, null, p) $$;
+create or replace function pg_temp.basla(p uuid) returns jsonb language sql security definer as $$ select public.ai_sunucu_baslat(current_setting('request.jwt.claims')::jsonb, p) $$;
+create or replace function pg_temp.sebep(p uuid) returns text language sql as $$ select pg_temp.basla_koop(p) ->> 'sebep' $$;
+grant execute on function pg_temp.olarak(uuid, jsonb), pg_temp.basla(uuid), pg_temp.basla_koop(uuid), pg_temp.sebep(uuid) to authenticated, anon, service_role;
 
 -- 1: kapalıyken görünmez; tablo ve iç işlev istemciye kapalı
 update public.ai_ayar set durum = 'kapali', kisi_sinir = 10, isletme_sinir = 25, genel_sinir = 45;
@@ -38,7 +41,7 @@ do $$ declare j jsonb; begin
 reset role; set local role anon;
 do $$ begin
   begin perform public.ai_koop_durum('b2000000-0000-0000-0000-000000000001'); raise exception 'T2'; exception when insufficient_privilege then null; end;
-  begin perform public.ai_koop_soru_baslat('b2000000-0000-0000-0000-000000000001'); raise exception 'T2'; exception when insufficient_privilege then null; end;
+  begin perform public.ai_sunucu_baslat('{}', null, 'b2000000-0000-0000-0000-000000000001'); raise exception 'T2'; exception when insufficient_privilege then null; end;
   begin perform public.ai_koop_kapat('b2000000-0000-0000-0000-000000000001', true); raise exception 'T2'; exception when insufficient_privilege then null; end;
   insert into _sonuc values (2, 'Giriş yapmamış ziyaretçi kooperatif AI işlevlerini çağıramaz', 'geçti'); end $$;
 reset role;
@@ -62,10 +65,10 @@ do $$ declare j jsonb; begin
      or not exists (select 1 from jsonb_array_elements(j -> 'kooperatifler') x where x ->> 'ad' = 'AIK Koop 2' and not (x ->> 'secili')::boolean)
      or jsonb_array_length(j -> 'isletmeler') < 1 then raise exception 'T4 özet %', j; end if; end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000b102');
-do $$ declare j jsonb; begin j := public.ai_koop_soru_baslat('b2000000-0000-0000-0000-000000000001');
+do $$ declare j jsonb; begin j := pg_temp.basla_koop('b2000000-0000-0000-0000-000000000001');
   if not (j ->> 'izin')::boolean or j ->> 'rol' <> 'yonetici' or (j ->> 'kalan')::int <> 9 then raise exception 'T4 yönetici %', j; end if; end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000b103');
-do $$ declare j jsonb; begin j := public.ai_koop_soru_baslat('b2000000-0000-0000-0000-000000000001');
+do $$ declare j jsonb; begin j := pg_temp.basla_koop('b2000000-0000-0000-0000-000000000001');
   if not (j ->> 'izin')::boolean or j ->> 'rol' <> 'personel' then raise exception 'T4 toplayıcı %', j; end if; end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000b103', '{"sifre_degistir": true}');
 do $$ begin if pg_temp.sebep('b2000000-0000-0000-0000-000000000001') <> 'uye_degil' then raise exception 'T4 geçici şifre'; end if; end $$;
@@ -82,7 +85,7 @@ do $$ begin
   if pg_temp.sebep('b1000000-0000-0000-0000-000000000001') <> 'uye_degil' then raise exception 'T4 çiftlik kimliği kooperatif gibi'; end if;
   insert into _sonuc values (4, 'Yalnız seçilen kooperatifin aktif yetkilisi sorar; başka kooperatif, pasif çalışan, çiftçi, geçici şifre reddedilir; rol sunucudan gelir', 'geçti'); end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000b103');
-do $$ begin if public.ai_soru_baslat('b2000000-0000-0000-0000-000000000001') ->> 'sebep' <> 'uye_degil' then raise exception 'T4 kooperatif kimliği çiftlik gibi'; end if; end $$;
+do $$ begin if pg_temp.basla('b2000000-0000-0000-0000-000000000001') ->> 'sebep' <> 'uye_degil' then raise exception 'T4 kooperatif kimliği çiftlik gibi'; end if; end $$;
 
 -- 5: sınırlar
 reset role;

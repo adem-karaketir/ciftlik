@@ -5,13 +5,21 @@
 import { olaylar } from './akis.ts';
 import type { Mesaj } from './talimat.ts';
 
-export interface Parca { metin?: string; giris?: number; cikis?: number; /** cevap uzunluk sınırında kesildi */ kesildi?: boolean }
+export interface Parca { metin?: string; giris?: number; cikis?: number; /** cevap uzunluk sınırında kesildi */ kesildi?: boolean;
+  /** servisin bildirdiği hesap sınırları: günlük istek, dakikalık metin parçası */ sinirIstek?: number; sinirParca?: number }
 export interface Istek { mesajlar: Mesaj[]; enFazlaCevap: number; iptal: AbortSignal }
 export interface Saglayici { ad: string; model: string; sor(i: Istek): AsyncIterable<Parca> }
-export type HataKodu = 'sinir' | 'yetki' | 'zaman' | 'saglayici' | 'ayar';
-export class SaglayiciHatasi extends Error { constructor(public kod: HataKodu, mesaj = kod as string) { super(mesaj); } }
+export type HataKodu = 'sinir' | 'yetki' | 'zaman' | 'saglayici' | 'ayar' | 'servis_buyuk' | 'servis_bekle' | 'servis_dk' | 'servis_gun' | 'iptal';
+/** `ret`: servis cevap üretmeden reddetti (metin parçası harcanmadı) • `bekle`: kaç saniye sonra denenebilir */
+export class SaglayiciHatasi extends Error {
+  kod: HataKodu; ret: boolean; bekle?: number;
+  constructor(kod: HataKodu, mesaj: string = kod, ek: { ret?: boolean; bekle?: number } = {}) { super(mesaj); this.kod = kod; this.ret = ek.ret ?? false; this.bekle = ek.bekle; }
+}
 
 type Getir = typeof fetch;
+const sayiOku = (s: string | null): number | undefined => { const n = Math.ceil(Number(s)); return s && Number.isFinite(n) && n > 0 ? n : undefined; };
+/** İsteğin en çok kaç metin parçası (token) tutabileceği: Türkçede 2,5 harf bir parça sayılır (güvenli yönde), artı cevap sınırı */
+export const parcaTahmin = (M: Mesaj[], enFazlaCevap: number): number => Math.ceil(M.reduce((t, m) => t + m.metin.length, 0) / 2.5) + 100 + enFazlaCevap;
 
 /** OpenAI biçimiyle konuşan servisler (Groq; ileride Cloudflare, Gemini, Ollama) */
 export function openaiUyumlu(a: { ad: string; adres: string; anahtar: string; model: string; ek?: Record<string, unknown>; getir?: Getir }): Saglayici {
@@ -27,12 +35,15 @@ export function openaiUyumlu(a: { ad: string; adres: string; anahtar: string; mo
       if (!r.ok || !r.body) {
         await r.body?.cancel().catch(() => undefined);
         // Sağlayıcının hata metni kullanıcıya veya kayda geçmez (içinde istek bilgisi olabilir)
-        throw new SaglayiciHatasi(r.status === 429 ? 'sinir' : r.status === 401 || r.status === 403 ? 'yetki' : 'saglayici', `durum ${r.status}`);
+        throw new SaglayiciHatasi(r.status === 429 ? 'sinir' : r.status === 401 || r.status === 403 ? 'yetki' : 'saglayici', `durum ${r.status}`,
+          { ret: r.status >= 400 && r.status < 500, bekle: r.status === 429 ? sayiOku(r.headers.get('retry-after')) ?? 60 : undefined });
       }
+      const sinirIstek = sayiOku(r.headers.get('x-ratelimit-limit-requests')), sinirParca = sayiOku(r.headers.get('x-ratelimit-limit-tokens'));
+      if (sinirIstek || sinirParca) yield { sinirIstek, sinirParca };
       let bitti = false;
       for await (const s of olaylar(r.body)) {
         if (s === '[DONE]') { bitti = true; break; }
-        let j: { choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[]; usage?: { prompt_tokens?: number; completion_tokens?: number }; error?: unknown };
+        let j: { choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } | null; error?: unknown };
         try { j = JSON.parse(s); } catch { continue; }
         if (j.error) throw new SaglayiciHatasi('saglayici', 'akışta hata');
         const c = j.choices?.[0];
@@ -55,7 +66,7 @@ export function taklit(gecikme = 25): Saglayici {
     async *sor(i) {
       const k = i.mesajlar[i.mesajlar.length - 1].metin;
       const L = (/KAYNAKLAR:\n\[1\][^\n]*\n([\s\S]*?)(?:\n\n\[2\]|\n\nÖNCEKİ|\n\nSORU:)/.exec(k)?.[1] ?? '').split('\n').filter((s) => s.length > 25 && !s.endsWith(':')).slice(0, 4);
-      const metin = L.length ? '[K] Deneme cevabı (yapay zekâ bağlı değil):\n' + L.map((s) => '- ' + s).join('\n') : '[G] Deneme cevabı (yapay zekâ bağlı değil): bu konuda kaynak yazı yok.';
+      const metin = L.length ? '[K] Deneme cevabı (yapay zekâ bağlı değil):\n' + L.map((s) => '- ' + s + ' [1]').join('\n') : '[G] Deneme cevabı (yapay zekâ bağlı değil): bu konuda kaynak yazı yok.';
       for (const p of metin.match(/\S+\s*/g) ?? []) {
         if (i.iptal.aborted) throw new DOMException('iptal', 'AbortError');
         await new Promise((c) => setTimeout(c, gecikme));

@@ -1,4 +1,4 @@
--- Agrovia 72. veritabanı dosyası (20270209000001_asistan.sql, Agrovia AI Faz 1) testleri. 73. dosya da çalıştırılmış olmalı (T10 sütun listesi).
+-- Agrovia 72. veritabanı dosyası (20270209000001_asistan.sql, Agrovia AI Faz 1) testleri. 73. ve 74. dosyalar da çalıştırılmış olmalı.
 -- Tek işlem içinde çalışır ve sonunda geri alınır. Başarısız olan test hata verip durur.
 -- Aynı anda iki istek testi ayrıdır: supabase/tests/asistan_es_zaman.sh
 begin;
@@ -21,8 +21,10 @@ begin
   perform set_config('request.jwt.claim.sub', p::text, true);
   perform set_config('role', 'authenticated', true);
 end $$;
-create or replace function pg_temp.sebep(p_farm uuid) returns text language sql as $$ select public.ai_soru_baslat(p_farm) ->> 'sebep' $$;
-grant execute on function pg_temp.olarak(uuid, jsonb), pg_temp.sebep(uuid) to authenticated, anon, service_role;
+-- Sunucu işlevinin yaptığı gibi: o anki oturumun doğrulanmış içeriğiyle, sunucu yetkisiyle soru başlatır (74. dosya)
+create or replace function pg_temp.basla(p uuid) returns jsonb language sql security definer as $$ select public.ai_sunucu_baslat(current_setting('request.jwt.claims')::jsonb, p) $$;
+create or replace function pg_temp.sebep(p_farm uuid) returns text language sql as $$ select pg_temp.basla(p_farm) ->> 'sebep' $$;
+grant execute on function pg_temp.olarak(uuid, jsonb), pg_temp.basla(uuid), pg_temp.sebep(uuid) to authenticated, anon, service_role;
 
 -- 1: kapalı gelir
 do $$ begin
@@ -42,7 +44,7 @@ do $$ declare t text; begin
   end loop;
   begin insert into public.ai_isletme (farm_id, secili) values ('a1000000-0000-0000-0000-000000000001', true); raise exception 'T2 yazıldı'; exception when insufficient_privilege then null; end;
   begin perform public._ai_denetle('a1000000-0000-0000-0000-000000000001'); raise exception 'T2 iç işlev'; exception when insufficient_privilege then null; end;
-  begin perform public.ai_soru_bitir(gen_random_uuid(), 'hata'); raise exception 'T2 bitir'; exception when insufficient_privilege then null; end;
+  begin perform public.ai_sunucu_bitir(gen_random_uuid(), 'hata'); raise exception 'T2 bitir'; exception when insufficient_privilege then null; end;
   begin perform public.ai_ayarla('acik', 'groq', 'x', 500, 500, 500); raise exception 'T2 ayarla'; exception when insufficient_privilege then null; end;
   begin perform public.ai_yonetim_ozet(); raise exception 'T2 özet'; exception when insufficient_privilege then null; end;
   begin perform public.ai_isletme_sec('a1000000-0000-0000-0000-000000000001', true); raise exception 'T2 seç'; exception when insufficient_privilege then null; end;
@@ -51,7 +53,7 @@ reset role;
 set local role anon;
 do $$ begin
   begin perform public.ai_durum('a1000000-0000-0000-0000-000000000001'); raise exception 'T3'; exception when insufficient_privilege then null; end;
-  begin perform public.ai_soru_baslat('a1000000-0000-0000-0000-000000000001'); raise exception 'T3'; exception when insufficient_privilege then null; end;
+  begin perform public.ai_sunucu_baslat('{}', 'a1000000-0000-0000-0000-000000000001'); raise exception 'T3'; exception when insufficient_privilege then null; end;
   insert into _sonuc values (3, 'Giriş yapmamış ziyaretçi hiçbir AI işlevini çağıramaz', 'geçti'); end $$;
 reset role;
 
@@ -60,9 +62,9 @@ select pg_temp.olarak('00000000-0000-0000-0000-00000000a101');
 do $$ begin perform public.ai_ayarla('yalniz_yonetici', 'taklit', 'taklit', 2, 5, 6);
   if pg_temp.sebep('a1000000-0000-0000-0000-000000000001') is not null then raise exception 'T4 yönetici soramadı'; end if;
   if pg_temp.sebep('a1000000-0000-0000-0000-000000000002') <> 'uye_degil' then raise exception 'T4 yönetici üye olmadığı işletme adına sordu'; end if;
-  begin perform public.ai_ayarla('acik', 'baska', 'x', 1, 1, 1); raise exception 'T4 sağlayıcı'; exception when check_violation then null; end;
-  begin perform public.ai_ayarla('acik', 'groq', 'x y;', 1, 1, 1); raise exception 'T4 model'; exception when check_violation then null; end;
-  begin perform public.ai_ayarla('acik', 'groq', 'x', -1, 1, 1); raise exception 'T4 sınır'; exception when check_violation then null; end; end $$;
+  begin perform public.ai_ayarla('yalniz_yonetici', 'baska', 'x', 1, 1, 1); raise exception 'T4 sağlayıcı'; exception when check_violation then null; end;
+  begin perform public.ai_ayarla('yalniz_yonetici', 'groq', 'x y;', 1, 1, 1); raise exception 'T4 model'; exception when check_violation then null; end;
+  begin perform public.ai_ayarla('yalniz_yonetici', 'groq', 'x', -1, 1, 1); raise exception 'T4 sınır'; exception when check_violation then null; end; end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000a102');
 do $$ begin if pg_temp.sebep('a1000000-0000-0000-0000-000000000001') <> 'kapali' then raise exception 'T4 sahip sordu'; end if;
   insert into _sonuc values (4, '"Yalnız yönetici" durumunda yalnız platform yöneticisi, o da üyesi olduğu işletmede sorar; hatalı ayar reddedilir', 'geçti'); end $$;
@@ -84,21 +86,21 @@ do $$ begin if pg_temp.sebep('a1000000-0000-0000-0000-000000000001') <> 'uye_deg
 -- 6: hak sayımı ve geri verme
 select pg_temp.olarak('00000000-0000-0000-0000-00000000a103');
 do $$ declare j jsonb; begin
-  j := public.ai_soru_baslat('a1000000-0000-0000-0000-000000000001');
+  j := pg_temp.basla('a1000000-0000-0000-0000-000000000001');
   if not (j ->> 'izin')::boolean or (j ->> 'kalan')::int <> 1 then raise exception 'T6 ilk %', j; end if;
   insert into _k values ('p1', (j ->> 'id')::uuid); end $$;
 reset role; set local role service_role;
 do $$ begin
-  if not public.ai_soru_bitir((select id from _k where ad = 'p1'), 'hata', 'zaman', 'm', null, null, 900) then raise exception 'T6 bitmedi'; end if;
-  if public.ai_soru_bitir((select id from _k where ad = 'p1'), 'tamam') then raise exception 'T6 ikinci kez kapandı'; end if;
-  begin perform public.ai_soru_bitir((select id from _k where ad = 'p1'), 'bekliyor'); raise exception 'T6 bekliyor'; exception when sqlstate '22023' then null; end; end $$;
+  if not (public.ai_sunucu_bitir((select id from _k where ad = 'p1'), 'hata', 'zaman', 'm', null, null, 900) ->> 'kapandi')::boolean then raise exception 'T6 bitmedi'; end if;
+  if (public.ai_sunucu_bitir((select id from _k where ad = 'p1'), 'tamam') ->> 'kapandi')::boolean then raise exception 'T6 ikinci kez kapandı'; end if;
+  begin perform public.ai_sunucu_bitir((select id from _k where ad = 'p1'), 'bekliyor'); raise exception 'T6 bekliyor'; exception when sqlstate '22023' then null; end; end $$;
 reset role;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000a103');
 do $$ declare j jsonb; begin
   if (public.ai_durum('a1000000-0000-0000-0000-000000000001') ->> 'kalan')::int <> 2 then raise exception 'T6 hatada hak geri verilmedi'; end if;
-  j := public.ai_soru_baslat('a1000000-0000-0000-0000-000000000001'); insert into _k values ('p2', (j ->> 'id')::uuid); end $$;
+  j := pg_temp.basla('a1000000-0000-0000-0000-000000000001'); insert into _k values ('p2', (j ->> 'id')::uuid); end $$;
 reset role; set local role service_role;
-do $$ begin perform public.ai_soru_bitir((select id from _k where ad = 'p2'), 'iptal'); end $$;
+do $$ begin perform public.ai_sunucu_bitir((select id from _k where ad = 'p2'), 'iptal'); end $$;
 reset role;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000a103');
 do $$ begin if (public.ai_durum('a1000000-0000-0000-0000-000000000001') ->> 'kalan')::int <> 1 then raise exception 'T6 iptalde hak geri verildi'; end if;
@@ -163,7 +165,7 @@ do $$ declare j jsonb; begin
 reset role;
 insert into public.ai_kullanim (user_id, farm_id, sonuc, zaman) values ('00000000-0000-0000-0000-00000000a102', 'a1000000-0000-0000-0000-000000000001', 'tamam', now() - interval '91 days');
 select pg_temp.olarak('00000000-0000-0000-0000-00000000a102');
-do $$ begin perform public.ai_soru_baslat('a1000000-0000-0000-0000-000000000001'); end $$;
+do $$ begin perform pg_temp.basla('a1000000-0000-0000-0000-000000000001'); end $$;
 reset role;
 do $$ begin
   if exists (select 1 from public.ai_kullanim where zaman < now() - interval '90 days') then raise exception 'T10 eski satır silinmedi'; end if;

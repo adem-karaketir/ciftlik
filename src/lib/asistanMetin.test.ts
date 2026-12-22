@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ara } from '../../supabase/functions/asistan/arama.ts';
-import { ilacSorusuMu } from '../../supabase/functions/asistan/denetim.ts';
+import { cevapSorunu, ilacSorusuMu, teshisSorusuMu } from '../../supabase/functions/asistan/denetim.ts';
 import { belgeSec } from '../../supabase/functions/asistan/kapsam.ts';
 import { bilgiUret } from './asistanBilgi';
 import { bloklar, ilgiliOneriler, KOOP_ILK, KOOP_TUM_ONERILER, TUM_ONERILER } from './asistanMetin';
@@ -29,6 +29,18 @@ describe('Agrovia AI ekran yazıları', () => {
     expect(ilgiliOneriler(undefined, [])).toEqual([]);
   });
   it('örnek mod: ilaç sorusu ve bilinmeyen soru', () => {
-    expect(ornekCevap('kaç cc penisilin vurayım').tur).toBe('ilac'); expect(ornekCevap('galatasaray maçı kaçta')).toMatchObject({ tur: 'bulunamadi', kaynaklar: [] });
+    expect(ornekCevap('kaç cc penisilin vurayım').tur).toBe('ilac'); expect(ornekCevap('ineğimin nesi var').tur).toBe('teshis'); expect(ornekCevap('galatasaray maçı kaçta')).toMatchObject({ tur: 'bulunamadi', kaynaklar: [] });
+  });
+});
+
+describe('denetim: son yoklamada bulunanlar', () => {
+  it('ev ilacı cevabı ve kısa teşhis sorusu yakalanır', () => {
+    expect(cevapSorunu('Suya bir yemek kaşığı karbonat karıştırıp verin.', '')).toBe('ilac');
+    expect(teshisSorusuMu('ketoz mu olmuş')).toBe(true);
+    expect(teshisSorusuMu('ketoz nedir')).toBe(false);
+  });
+  it('tohum dozu ve ilaçlama makinesi engellenmez, aşı dozu engellenir', () => {
+    for (const s of ['sperma dozu kaç lira', 'boğa sperması kaç doz alayım', 'iyi bir ilaçlama makinesi']) expect(ilacSorusuMu(s), s).toBe(false);
+    expect(ilacSorusuMu('kaç doz aşı gerekir')).toBe(true);
   });
 });

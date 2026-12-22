@@ -7,6 +7,8 @@ Kesinleşen kararlar: soru metni Groq'a (ABD) gidebilir, gerçek kullanıcılara
 
 **Değişen karar (22 Aralık 2026, Sürüm 4.75):** işletme sahibi, bilgi bankasında olmayan hayvancılık sorularının yapay zekânın genel bilgisiyle cevaplanmasını onayladı. Kaynaksız olduğu cevapta yazılır; ilaç, doz ve teşhis yasağı aynen kalır.
 
+**Sürüm 4.77 (22 Aralık 2026) – incelemede, YAYINDA DEĞİL:** servis kotası, güvenlik, gizlilik ve kaynak doğrulama iyileştirmeleri. Ayrıntı Bölüm 10. Canlıda 72–73. dosyalar ve eski sunucu işlevi çalışmayı sürdürüyor.
+
 Uygulamada küçük farklar: sohbet yalnız bellekte durur; kaynak yazıya gidip dönünce kaybolmaz, uygulama kapanınca veya "Yeni sohbet" ile silinir. İlaç/doz sorusu ve selam yapay zekâya hiç gönderilmez ve haktan düşmez.
 
 ## 1. Kısaca
@@ -200,6 +202,40 @@ Her adım bitince pano güncellenir. **Durak** yazan yerde onayınız olmadan il
 3. Bölüm 5'teki rakamların Groq'un resmî sayfalarıyla karşılaştırılması.
 
 Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı görüş varsa gerekçesiyle belirtilir.
+
+## 10. Sürüm 4.77 – iyileştirmeler (incelemede, yayında değil)
+
+| # | Konu | Yapılan |
+|---|---|---|
+| 1 | Servis kotası | 74. dosya: gerçek çağrıdan hemen önce `ai_servis_ayir` yer ayırır; dakika ve kayan 24 saat için çağrı ve metin parçası sınırı (8 / 90 / 7.000 / 180.000). Kullanıcı hakkından ayrı deftere (`ai_servis_cagri`) yazılır. Yer yoksa çağrı yapılmaz, başka servise geçilmez |
+| 2 | Rezervasyonun kötüye kullanımı | `ai_soru_baslat`, `ai_koop_soru_baslat`, `ai_soru_bitir` kaldırıldı. Yeni işlevleri (`ai_sunucu_baslat`, `ai_servis_ayir`, `ai_sunucu_bitir`) yalnız sunucu çağırır; kişi, Supabase Auth'un doğruladığı oturumdan alınır |
+| 3 | Yarım kalan istekler | Kapanış tek seferliktir, yazılamazsa 3 kez denenir; hiç yazılamazsa 3 dakika sonra sayılmaz ve hak geri gelir. Kullanımı bilinmeyen çağrıda ayrılan parça harcanmış sayılır |
+| 4 | Veteriner güvenliği | Geniş ilaç listesi, uygulama yolu, iğne yapma, ev ilacı, teşhis sorusu ve ilaç sorusunun devamı yapay zekâya gitmez. Acil durumda ilk satırı sunucu yazar. Cevapta ilaç, doz, yol, ev ilacı ve teşhis denetlenir |
+| 5 | Gizlilik | Ad, plaka, adres, konum, bağlantı, sözle yazılmış numara da silinir; göndermeden önce son bir denetim var, geçmezse istek gitmez |
+| 6 | Kaynak | Cevap cümle cümle yazıyla karşılaştırılır; yazıda olmayan sayı varsa veya cümlelerin yarısı desteklenmiyorsa kaynak gösterilmez, "genel bilgi" yazılır. Kaynağın altında yazıdan aynen alıntı durur |
+| 7 | Sohbet geçmişi | Yalnız kullanıcının son 2 sorusu gider. Yapay zekânın eski cevapları (genel bilgi dahil) ve ilaç/teşhis soruları gitmez |
+| 8 | Kota ekranı | Cevapla gelen kalan hak hemen yazılır; hangi sınırın dolduğu doğru söylenir; 5 dakikada, uygulamaya dönünce ve Türkiye'de gece yarısı tazelenir; kullanıcı değişince silinir |
+| 9 | 120B / 20B | `agrovia_ai_model_karsilastirma.md`, 40 soru ve araç hazır; gerçek servisle çalıştırılmadı |
+| 10 | Genel kullanım kilidi | Gerçek servis, "Zero Data Retention açık" ve "Ücretsiz plan sınırlarına baktım" onayları olmadan "Seçili" veya "Herkes" yapılamaz; veritabanı da reddeder. İkisi de **henüz doğrulanmadı** |
+
+**Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Listede olmayan kişi adları ve çiftlik adları silinemeyebilir. Kaynak doğrulama kelime ve sayı karşılaştırmasıdır; yazıyla aynı kelimeleri kullanan ama anlamı ters bir cümleyi ("yapın" / "yapmayın") yakalamaz. Teşhis ve ilaç denetimi kalıplarla çalışır, her anlatımı yakalayacağı garanti değildir.
+
+**Yayın sırası (ChatGPT incelemesi ve işletme sahibinin onayından sonra):**
+1. Önyüz main'e alınır (74. dosya yokken de çalışır).
+2. 74. dosya çalıştırılır ve `asistan` sunucu işlevi **hemen ardından** kurulur. Arada sorular "ulaşılamadı" der, hak düşmez.
+3. Oturumsuz istek 401 mi, "Deneme servisi" ile bir soru cevaplanıyor mu bakılır. Canlı ayar ("Herkes" + "Deneme servisi") değişmez.
+
+72 veya 73. dosya yeniden çalıştırılırsa ardından 74 de çalıştırılmalıdır.
+
+### ChatGPT'den istenen inceleme
+`main` ile `claude/agrovia-ai-faz1` dalının farkına salt okunur bakılması; bulgular `docs/ortak/inceleme_agrovia_ai_477.md` dosyasına (dosya, satır, önem, öneri):
+1. 74. dosya: istemciye açık kalan işlev veya tablo, kilit ve yarış durumu, sayaçtan kaçma yolu var mı?
+2. `isle.ts`: her çıkış yolunda soru kapanıyor mu; servis çağrısı yer ayrılmadan yapılabilir mi; dışarı kişisel bilgi veya kimlik gidebilir mi?
+3. `denetim.ts`: denetimden geçen ilaç, doz, ev ilacı ve teşhis cümleleri; haksız engellenen günlük sorular.
+4. `gizlilik.ts`: silinmeyen kişisel bilgi, yanlışlıkla silinen hayvancılık ifadesi.
+5. `kaynak.ts`: yanlış kaynak gösteren cevap örneği.
+6. `src/data/asistan.ts`: önbellekte başka kullanıcının veya eski günün hakkı kalabilir mi?
+7. Groq'un resmî ücretsiz sınırları ve Zero Data Retention açıklaması (buradan açılamadı).
 
 ## Kaynaklar
 - Groq: [modeller](https://console.groq.com/docs/models), [sınırlar](https://console.groq.com/docs/rate-limits), [veri saklama](https://console.groq.com/docs/your-data), [veri işleme sözleşmesi](https://console.groq.com/docs/legal/customer-data-processing-addendum), [güven merkezi](https://trust.groq.com/faq), [fonksiyon çağırma](https://console.groq.com/docs/tool-use/overview)

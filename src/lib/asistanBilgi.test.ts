@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ara, type Belge } from '../../supabase/functions/asistan/arama.ts';
-import { cevapTemizle, dozVarMi, duzMetin, ilacSorusuMu, temizle } from '../../supabase/functions/asistan/denetim.ts';
+import { acilMi, cevapSorunu, cevapTemizle, dozVarMi, ilacDevamiMi, ilacSorusuMu, teshisSorusuMu } from '../../supabase/functions/asistan/denetim.ts';
+import { duzMetin, sizintiVar, temizle } from '../../supabase/functions/asistan/gizlilik.ts';
 import { belgeSec, KOOP_KONU_YONETICI } from '../../supabase/functions/asistan/kapsam.ts';
 import { selamMi } from '../../supabase/functions/asistan/talimat.ts';
 import { bilgiUret } from './asistanBilgi';
@@ -87,6 +88,31 @@ describe('ilaç ve doz denetimi', () => {
     expect(dozVarMi('Doğumda 500 ml verin', 'ilk saatte 500 ml verin')).toBe(false);
     for (const b of B) { const t = b.ozet + '\n' + b.bolumler.map((x) => x.metin).join('\n'); expect(dozVarMi(t, t)).toBe(false); }
   });
+});
+
+describe('gizlilik: kişisel bilgi', () => {
+  it.each([['T.C. 123 456 789 01', /\d/], ['Ben Ahmet Yılmaz ineğim zayıf', /Ahmet|Yılmaz/], ['Mehmet amcanın ineği', /Mehmet/], ['benim adım toprak kaya', /toprak/], ['42 ABC 123 ile geldi', /ABC/], ['Selçuklu mahallesi 12 numara', /Selçuklu/], ['Yeşilköy köyü Aşağı Köyü', /Aşağı/],
+    ['konum 37.87135, 32.48464', /37|32/], ['https://ornek.com/x?a=1 bak', /ornek/], ['küpe no 4521 topallıyor', /4521/], ['4521 küpeli inek', /4521/], ['sıfır beş üç iki bir iki üç dört beş altı yedi', /üç/], ['0532-123-45-67', /\d/], ['Ayşe Fatma Zeynep Elif Kaya Demir Çelik', /Ayşe|Zeynep|Demir/],
+  ])('silinir: %s', (s, r) => { const t = temizle(s); expect(t.metin).not.toMatch(r); expect(t.silinen).toBeGreaterThan(0); expect(sizintiVar([t.metin], [])).toBe(false); });
+  it.each(['Kurban bayramında satış nasıl olur', 'Ramazanda süt fiyatı', '21 GÜN 60 kg yem', 'günde 4 5 litre', 'iki üç inek', 'bir iki gün sonra', 'Holstein mi Simental mi', 'Buzağı 56. günde kesilir', '1,5-2 kg yem'])('dokunmaz: %s', (s) => { expect(temizle(s)).toEqual({ metin: s, silinen: 0 }); });
+  it('son kapı: gizli değer veya temizlenmemiş numara yakalanır; soru listeleri temizdir', () => {
+    expect(sizintiVar(['ara 05321234567'], [])).toBe(true); expect(sizintiVar(['x GIZLIDEGER y'], ['GIZLIDEGER'])).toBe(true);
+    for (const [s] of [...SORULAR, ...KOOP_SORULAR]) expect(temizle(s), s).toEqual({ metin: s, silinen: 0 });
+  });
+});
+describe('ilaç, teşhis ve acil: güçlendirilmiş denetim', () => {
+  it.each(['kalsiyumu damardan verebilir miyim', 'iğneyi nereye yapayım', 'serum nasıl takılır', 'evde ishal ilacı nasıl yapılır', 'ishal buzağıya karbonat vereyim mi', 'timpaniye zeytinyağı içirsem', 'danofloksasin iyi mi', 'draxxin vurdum geçmedi'])('ilaç: %s', (s) => { expect(ilacSorusuMu(s)).toBe(true); });
+  it.each(['bana silajı anlatırmısın', 'yardımcı olabilirmisin', 'hastamısın', 'rasyona karbonat katılır mı', 'kaç kilo tuz verilir'])('ilaç değil: %s', (s) => { expect(ilacSorusuMu(s)).toBe(false); });
+  it.each(['ineğimin nesi var', 'teşhis koy', 'bu belirtiler hangi hastalık', 'İneğim yem yemiyor, sütü düştü, ketoz mu?', 'buzağım öksürüyor ne hastalığı'])('teşhis: %s', (s) => { expect(teshisSorusuMu(s)).toBe(true); });
+  it.each(['mastitis belirtileri nelerdir', 'şap hastalığı nedir', 'ketoz nasıl önlenir', 'ineğim çok zayıf'])('teşhis değil: %s', (s) => { expect(teshisSorusuMu(s)).toBe(false); });
+  it.each(['ineğim ölüyor', 'inek kalkamıyor', 'doğum ilerlemiyor', 'buzağı ters geliyor', 'nefes alamıyor', 'rahmi dışarı çıktı', 'karnı davul gibi oldu', 'zehirlendi galiba'])('acil: %s', (s) => { expect(acilMi(s)).toBe(true); });
+  it.each(['düve ne zaman inek oluyor', 'buzağı listede çıkmıyor', 'süt fazla oluyor galiba', 'mastitis nasıl önlenir'])('acil değil: %s', (s) => { expect(acilMi(s)).toBe(false); });
+  it('devam sorusu', () => { expect(ilacDevamiMi('peki ne kadar vereyim', 'hangi antibiyotik')).toBe(true); expect(ilacDevamiMi('ne kadar vereyim', 'silaj nasıl verilir')).toBe(false); });
+  it('bilinen sorular engellenmez; hiçbir bilgi yazısı kendi denetimine takılmaz', () => {
+    for (const [s] of [...SORULAR, ...KOOP_SORULAR]) { expect(ilacSorusuMu(s), s).toBe(false); expect(teshisSorusuMu(s), s).toBe(false); }
+    for (const b of B) { const t = b.ozet + '\n' + b.bolumler.map((x) => x.metin).join('\n'); expect(cevapSorunu(t, t), b.id).toBeNull(); }
+  });
+  it.each(['Veterinerin verdiği ilacı söylediği süre boyunca uygulayın.', 'Hasta hayvanı ayırın ve veteriner çağırın.', 'Mastitis meme iltihabıdır.', 'Karbonat rasyonda tampon olarak kullanılır.'])('cevap serbest: %s', (s) => { expect(cevapSorunu(s, '')).toBeNull(); });
 });
 
 it('cevap düz yazıya çevrilir', () => {

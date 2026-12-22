@@ -6,6 +6,7 @@ import { aiAyarla, aiOzetGetir, aiYerSec, type AiOzet, type AiYayin } from '../d
 import { Badge, Card, KV } from '../components/ui';
 import { Anahtar, MetinAlani, sayi, SayiAlani } from '../components/form';
 import { nf } from '../lib/format';
+import { YonetimAsistanServis } from './YonetimAsistanServis';
 
 const YAYIN: Record<AiYayin, [string, string]> = {
   kapali: ['Kapalı', 'Kimse görmez.'],
@@ -24,6 +25,10 @@ export function YonetimAsistan() {
   if (o === undefined) return null;
   if (o === null) return <Card title="Agrovia AI" icon={Sparkles}><p className="muted" style={{ margin: 0 }}>Bu bölüm için önce Supabase'te 20270209000001_asistan.sql (72. dosya) çalıştırılmalı.</p></Card>;
   const kaydet = async (p: Partial<AiOzet['ayar']>, mesaj: string) => {
+    const y = { ...o.ayar, ...p };
+    if (o.servis && y.saglayici === 'groq' && (y.durum === 'secili' || y.durum === 'acik') && !(y.zdr_onay && y.sinir_onay)) {
+      toast('Groq başkalarına açılmadan önce aşağıdaki iki onay işaretlenmeli'); return;
+    }
     setBekle(true);
     try { al(await aiAyarla({ ...o.ayar, ...p })); toast(mesaj); } catch { toast('Kaydedilemedi. Değerleri kontrol edin.'); } finally { setBekle(false); }
   };
@@ -51,6 +56,7 @@ export function YonetimAsistan() {
         </>}
         <Anahtar etiket="Deneme servisi" acik={o.ayar.saglayici === 'taklit'} onChange={(v) => void kaydet({ saglayici: v ? 'taklit' : 'groq' }, v ? 'Deneme servisi seçildi' : 'Groq seçildi')}
           alt={o.ayar.saglayici === 'taklit' ? 'Açık: dışarı bağlanmaz, "deneme cevabı" yazar.' : 'Kapalı: sorular Groq servisine gider (GROQ_API_KEY Supabase panelinde tanımlı olmalı).'} />
+        <YonetimAsistanServis o={o} al={al} toast={toast} />
         <SayiAlani etiket="Kişi başı günlük soru" deger={f.kisi} onChange={(v) => setF({ ...f, kisi: v })} />
         <SayiAlani etiket="İşletme / kooperatif başı günlük soru" deger={f.isletme} onChange={(v) => setF({ ...f, isletme: v })} />
         <SayiAlani etiket="Bütün platform günlük soru" deger={f.genel} onChange={(v) => setF({ ...f, genel: v })} />

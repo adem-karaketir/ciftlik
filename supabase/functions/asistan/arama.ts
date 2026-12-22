@@ -33,6 +33,9 @@ const ES: [RegExp, string[]][] = [
 export const kok = (k: string) => k.slice(0, 5);
 export function kelimeler(s: string): string[] { return sade(s).split(/[^a-z0-9]+/).filter((k) => k.length >= 2); }
 
+/** Metindeki anlamlı kelimelerin kökleri (soru ve bağlaç kelimeleri sayılmaz) */
+export const anlamliKokler = (s: string): string[] => kelimeler(s).filter((k) => k.length >= 3 && !DURAK.has(k) && !/^\d+$/.test(k)).map(kok);
+
 /** Sorudaki anlamlı kökler ve her birinin eş anlamlıları */
 export function soruKokleri(soru: string): Map<string, string[]> {
   const M = new Map<string, string[]>();

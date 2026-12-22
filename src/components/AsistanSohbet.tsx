@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, MessageSquarePlus, Send, ShieldCheck, Sparkles, Square, WifiOff } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { asistanDurumGetir, asistanSor, useAsistanDurum, type Gecmis, type Yer } from '../data/asistan';
+import { asistanDurumYenile, asistanSor, useAsistanDurum, type Yer } from '../data/asistan';
 import { AsistanMesaj, type Mesaj } from './AsistanMesaj';
 import { Card, EmptyState, Note } from './ui';
 import { AI_AD, AI_GIZLILIK, AI_UYARI, ILK_ONERILER, ilgiliOneriler, KOOP_ILK, SORU_EN_COK } from '../lib/asistanMetin';
@@ -19,7 +19,7 @@ const BILGI_ANAHTAR = 'agrovia_ai_bilgi';
 let sohbet: { kime: string; L: Mesaj[] } = { kime: '', L: [] };
 let sayac = 0;
 /** Bu hatalarda yeniden denemek işe yaramaz */
-const TEKRARSIZ = new Set(['giris', 'uye_degil', 'kapali', 'isletme_kapali', 'abonelik', 'kota_kisi', 'kota_isletme', 'kota_genel', 'uzun', 'bos', 'istek']);
+const TEKRARSIZ = new Set(['giris', 'uye_degil', 'kapali', 'isletme_kapali', 'abonelik', 'kota_kisi', 'kota_isletme', 'kota_genel', 'servis_gun', 'servis_buyuk', 'uzun', 'bos', 'istek']);
 const KOTA: Record<string, string> = {
   kota_kisi: 'Bugünkü soru hakkınız bitti. Gece yarısı yenilenir.',
   kota_isletme: 'İşletmenizin bugünkü soru hakkı bitti. Gece yarısı yenilenir.',
@@ -47,8 +47,6 @@ export function AsistanSohbet({ yer, soran, ac, alt }: { yer: Yer; soran: Soran;
   const kime = `${oturum?.id ?? ''}/${yer.koop ? 'k' : ''}${yer.id}`;
   const [L, setL] = useState<Mesaj[]>(() => (sohbet.kime === kime ? sohbet.L : []));
   const [soru, setSoru] = useState('');
-  const [kalan, setKalan] = useState<number | null>(null);
-  const [dolu, setDolu] = useState<string | null>(null);
   const [onay, setOnay] = useState(() => { try { return demoMode || localStorage.getItem(BILGI_ANAHTAR) === '1'; } catch { return demoMode; } });
   const durdur = useRef<AbortController | null>(null);
   const son = useRef<HTMLDivElement>(null);
@@ -80,7 +78,7 @@ export function AsistanSohbet({ yer, soran, ac, alt }: { yer: Yer; soran: Soran;
     if (metin.length < 2 || durdur.current) return;
     const c = new AbortController();
     durdur.current = c;
-    const gecmis: Gecmis[] = onceki.filter((m) => m.kim === 'ben' || (m.durum === 'bitti' && (m.tur === 'cevap' || m.tur === 'genel'))).map((m) => ({ kim: m.kim, metin: m.metin }));
+    const gecmis = onceki.filter((m) => m.kim === 'ben').map((m) => m.metin);
     const no = ++sayac;
     const yaz = (f: (m: Mesaj) => Mesaj) => setL((x) => x.map((m) => (m.no === no ? f(m) : m)));
     setL([...onceki, { no: ++sayac, kim: 'ben', metin }, { no, kim: 'asistan', metin: '', durum: 'yaziyor' }]);
@@ -91,14 +89,14 @@ export function AsistanSohbet({ yer, soran, ac, alt }: { yer: Yer; soran: Soran;
         if (c.signal.aborted) break;
         if (o.t === 'parca') yaz((m) => ({ ...m, metin: m.metin + o.m }));
         else if (o.t === 'degistir') yaz((m) => ({ ...m, metin: o.m }));
-        else if (o.t === 'bitti') { yaz((m) => ({ ...m, durum: 'bitti', kaynaklar: o.kaynaklar, tur: o.tur })); setKalan(o.kalan); if (o.kalan === 0) setDolu(KOTA.kota_kisi); }
-        else { yaz((m) => ({ ...m, durum: 'hata', hata: o.mesaj, tekrar: !TEKRARSIZ.has(o.kod) })); if (o.kalan !== undefined) setKalan(o.kalan); const dl = kota(o.kod); if (dl) setDolu(dl); }
+        else if (o.t === 'bitti') yaz((m) => ({ ...m, durum: 'bitti', kaynaklar: o.kaynaklar, tur: o.tur, silinen: o.silinen }));
+        else yaz((m) => ({ ...m, durum: 'hata', hata: o.mesaj, tekrar: !TEKRARSIZ.has(o.kod) }));
       }
     } finally {
       if (c.signal.aborted) yaz((m) => (m.durum === 'yaziyor' ? { ...m, durum: 'durdu' } : m));
       if (durdur.current === c) durdur.current = null;
-      // Diğer ekranlara dönülünce kalan hak güncel olsun
-      if (!demoMode) void asistanDurumGetir(yer, true);
+      // Durdurulan veya kopan soruda da kalan hak sunucudan güncellenir
+      if (!demoMode) asistanDurumYenile(yer);
     }
   };
   const yeni = () => { durdur.current?.abort(); durdur.current = null; setL([]); setSoru(''); kutu.current?.focus(); };
@@ -117,14 +115,14 @@ export function AsistanSohbet({ yer, soran, ac, alt }: { yer: Yer; soran: Soran;
       <ul className="yd-liste">
         <li>{AI_GIZLILIK}</li>
         <li>{Y.kayit} ve hiçbir kaydı değiştirmez. Önce bilgi bankası ve yardım yazılarına bakar; orada yoksa genel hayvancılık bilgisiyle cevap verir ve bunu belirtir.</li>
-        <li>Teşhis koymaz, ilaç ve doz söylemez. {AI_UYARI}</li>
+        <li>Teşhis koymaz, ilaç, doz ve ev ilacı söylemez. {AI_UYARI}</li>
         <li>Soru ve cevaplarınız Agrovia'da saklanmaz.</li>
       </ul>
       <button className="btn primary block" style={{ marginTop: 12 }} onClick={onayla}>Anladım, başla</button>
     </Card></>;
 
-  const engel = dolu ?? (d?.sebep ? kota(d.sebep) ?? null : null);
-  const hak = kalan ?? d?.kalan ?? null;
+  const engel = d?.sebep ? kota(d.sebep) ?? null : null;
+  const hak = d?.kalan ?? null;
   const sonMesaj = L[L.length - 1];
   const oneri = !L.length ? (soran === 'ciftlik' ? ILK_ONERILER : KOOP_ILK[soran]) : sonMesaj.durum === 'bitti' ? ilgiliOneriler(sonMesaj.kaynaklar?.[0]?.adres, L.filter((m) => m.kim === 'ben').map((m) => m.metin), soran) : [];
   const kapali = !!engel || !cevrimici;

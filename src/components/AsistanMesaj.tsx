@@ -4,7 +4,7 @@ import type { CevapTuru, Kaynak } from '../data/asistan';
 import { AI_AD, AI_GENEL, AI_UYARI, bloklar } from '../lib/asistanMetin';
 import { WhatsappDestek } from './WhatsappDestek';
 
-export interface Mesaj { no: number; kim: 'ben' | 'asistan'; metin: string; durum?: 'yaziyor' | 'bitti' | 'durdu' | 'hata'; tur?: CevapTuru; kaynaklar?: Kaynak[]; hata?: string; tekrar?: boolean }
+export interface Mesaj { no: number; kim: 'ben' | 'asistan'; metin: string; durum?: 'yaziyor' | 'bitti' | 'durdu' | 'hata'; tur?: CevapTuru; kaynaklar?: Kaynak[]; hata?: string; tekrar?: boolean; /** gönderilmeden silinen kişisel bilgi sayısı */ silinen?: number }
 
 export function AsistanMesaj({ m, ac, yenidenDene }: { m: Mesaj; ac: (adres: string) => void; yenidenDene?: () => void }) {
   if (m.kim === 'ben') return <div className="ai-msj ben"><span className="sr-only">Siz: </span>{m.metin}</div>;
@@ -19,7 +19,9 @@ export function AsistanMesaj({ m, ac, yenidenDene }: { m: Mesaj; ac: (adres: str
       {m.durum === 'bitti' && !!m.kaynaklar?.length && <div className="ai-kaynak" role="group" aria-label="Kaynak yazılar">
         <span className="muted">Kaynak:</span>
         {m.kaynaklar.map((k) => <button key={k.adres + k.baslik} onClick={() => ac(k.adres)}><BookOpen aria-hidden />{k.baslik}</button>)}
+        {m.kaynaklar.filter((k) => k.alinti).map((k) => <q key={k.adres + k.baslik} className="ai-alinti">{k.alinti}</q>)}
       </div>}
+      {m.durum === 'bitti' && !!m.silinen && <p className="muted ai-kucuk">Sorunuzdaki kişisel bilgi (ad, numara, adres gibi) gönderilmeden silindi.</p>}
       {m.durum === 'bitti' && m.tur === 'bulunamadi' && <WhatsappDestek ince />}
       {m.durum === 'bitti' && (m.tur === 'cevap' || m.tur === 'genel') && <p className="muted ai-kucuk">{m.tur === 'genel' && <b>{AI_GENEL} </b>}{AI_UYARI}</p>}
     </div>
