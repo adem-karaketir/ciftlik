@@ -43,7 +43,7 @@ const sayfa=async({w=390,h=844,durum=DURUM,saglayici=taklit(5),rol='sahip',onay=
     if(u.pathname==='/rest/v1/rpc/ai_isletme_kapat'){s.kapat.push(g());s.durum={...s.durum,gorunur:!g().p_kapali,isletme_kapali:g().p_kapali};return js(true)}
     if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return js(yonetici);
     if(u.pathname==='/rest/v1/rpc/destek_bilgisi')return js({whatsapp:'905321234567',beta:true});
-    if(/\/rpc\/ai_(yonetim_ozet|ayarla|servis_ayarla|onayla)$/.test(u.pathname)){if(u.pathname.endsWith('/ai_ayarla'))s.ayar.push(g());if(u.pathname.endsWith('servis_ayarla'))s.servis=g();if(u.pathname.endsWith('onayla'))s.onay={...s.onay,[g().p_tur]:g().p_onay};const a=s.ayar[s.ayar.length-1];
+    if(/\/rpc\/ai_(yonetim_ozet|ayarla|servis_ayarla|onayla)$/.test(u.pathname)){s.ozet=(s.ozet||0)+(u.pathname.endsWith('ozet')?1:0);if(u.pathname.endsWith('/ai_ayarla'))s.ayar.push(g());if(u.pathname.endsWith('servis_ayarla'))s.servis=g();if(u.pathname.endsWith('onayla'))s.onay={...s.onay,[g().p_tur]:g().p_onay};const a=s.ayar[s.ayar.length-1];
       return js({ayar:{durum:a?a.p_durum:'kapali',saglayici:a?a.p_saglayici:'groq',model:'openai/gpt-oss-120b',kisi_sinir:a?a.p_kisi:10,isletme_sinir:25,genel_sinir:45,...(s.eski?{}:{servis_dk_istek:s.servis?s.servis.p_dk_istek:8,servis_gun_istek:90,servis_dk_parca:7000,servis_gun_parca:180000,zdr_onay:s.onay?.zdr?'2026-12-22T10:00:00Z':null,sinir_onay:s.onay?.sinir?'2026-12-22T10:00:00Z':null})},...(s.eski?{}:{servis:SERVIS}),bugun:{soru:3,hak:2,hata:1},hafta:{soru:12,tamam:8,hata:1,bulunamadi:2,denetim:1,kisi:2,parca:31000,ort_ms:2400},isletmeler:[{id:F,ad:'Test Çiftliği',secili:false,kapali:false}],...(s.eski?{}:{kooperatifler:[{id:K,ad:'Test Kooperatifi',secili:false,kapali:false}]})})}
     if(u.pathname==='/rest/v1/user_preferences'){const x={gorunum:{rehber:'atlandi',koopRehber:'atlandi',...(yazi?{yazi}:{}),...(tema?{skin:tema}:{})}};return js(tek?x:[x])}
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
@@ -86,7 +86,7 @@ await t('Yardım kaynağı: /yardim?konu=… o konunun kartını açık gösteri
   await sonCevap(p).locator('.ai-kaynak button',{hasText:'Günlük sütü nasıl girerim'}).click();await p.waitForURL('**/yardim?konu=sut');const k=p.locator('#konu-sut');await k.locator('details[open]').waitFor();
   await p.waitForTimeout(300);const y=(await k.boundingBox()).y;if(y<0||y>300)throw new Error('konu ekranda değil '+y);await kapat()});
 
-await t('Durdur: cevap kesilir, sunucuya "iptal" yazılır, yeniden sorulabilir',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:taklit(150)});await p.goto('http://localhost:5299/asistan');await sor('Kızgınlık belirtileri nelerdir?');
+await t('Durdur: cevap kesilir, sunucuya "iptal" yazılır, yeniden sorulabilir',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:taklit(150)});await p.goto('http://localhost:5299/asistan');await sor('İyi silaj nasıl anlaşılır?');
   await sonCevap(p).getByText('Deneme cevabı').waitFor();await p.getByRole('button',{name:'Durdur'}).click();await p.getByText('Cevap durduruldu.').waitFor();
   for(let i=0;i<30&&!s.sonuc.length;i++)await p.waitForTimeout(100);say(s.sonuc.join(),'iptal','sonuç');s.saglayici=taklit(2);await sor('Mastitis nasıl önlenir?');await sonCevap(p).locator('.ai-kaynak').waitFor();await kapat()});
 
@@ -176,6 +176,15 @@ await t('Kooperatif görünümü: dar telefon, tablet, gece ve bilgisayarda taş
   for(const [ad,o] of [['dar',{w:320,h:568}],['tablet',{w:800,h:1000}],['gece',{tema:'gece'}],['bilgisayar',{w:1280,h:800}]]){const {p,sor,kapat}=await sayfa({...o,koop:'yonetici'});await p.goto(PANEL+'/asistan');await sor('Süt kalitesi nasıl artar?');await sonCevap(p).locator('.ai-kaynak').waitFor();await p.waitForTimeout(500);
     const r=await p.evaluate(()=>{const y=document.querySelector('.ai-yaz').getBoundingClientRect(),n=document.querySelector('.yonetim-sekme').getBoundingClientRect(),k=[...document.querySelectorAll('.ai-kaynak button')].pop().getBoundingClientRect();return {kayar:document.documentElement.scrollHeight>innerHeight+200,tasma:document.documentElement.scrollWidth-innerWidth,alt:y.bottom,ust:y.top,nav:n.top>innerHeight/2?n.top:innerHeight,kaynak:k.bottom,h:innerHeight}});
     if(S)await p.screenshot({path:S+`/ai-k8-${ad}.png`});if(r.tasma>0||r.alt>r.nav+1||(r.kayar&&r.nav-r.alt>40)||r.kaynak>r.ust+1)throw new Error(ad+' '+JSON.stringify(r));await kapat()}});
+
+await t('Kota ekranları kendiliğinden yenilenir; yazılan alan silinmez',async()=>{
+  const {p,s,kapat}=await sayfa({yonetici:true});await p.clock.install();await p.goto('http://localhost:5299/yonetim/ayarlar');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
+  await k.getByText(/Son güncelleme: \d\d:\d\d/).waitFor();const kutu=k.getByLabel('Dakikada en çok çağrı');await kutu.fill('6');const n=s.ozet;await p.clock.runFor(31000);for(let i=0;i<40&&s.ozet<=n;i++)await new Promise(r=>setTimeout(r,50));if(s.ozet<=n)throw new Error('yenilenmedi');
+  say(await kutu.inputValue(),'6','yazılan alan');const m=s.ozet;await k.getByRole('button',{name:'Yenile'}).click();for(let i=0;i<40&&s.ozet<=m;i++)await new Promise(r=>setTimeout(r,50));if(s.ozet<=m)throw new Error('düğme yenilemedi');if(S)await k.screenshot({path:S+'/ai-13-yenile.png'});await kapat();
+  const c=await sayfa();await c.p.clock.install();await c.p.goto('http://localhost:5299/asistan');await c.p.getByText('Bugün 10 soru hakkınız var.').waitFor();c.s.kalan=4;await c.p.clock.runFor(302000);await c.p.getByText('Bugün 4 soru hakkınız var.').waitFor();await c.kapat()});
+
+await t('Çağrıdan hemen önce yetki alınmışsa cevap gelmez, servise istek gitmez',async()=>{const {p,s,sor,kapat}=await sayfa();await p.goto('http://localhost:5299/asistan');await sor('silaj nasıl saklanır');await sonCevap(p).locator('.ai-kaynak').waitFor();const n=s.giden.length;s.ayir={izin:false,sebep:'kapali'};await sor('mastitis nasıl önlenir');
+  await p.getByRole('alert').or(p.locator('.ai-msj.hata')).or(p.getByText(/kapalı|kapatıldı|açık değil/)).first().waitFor();say(s.giden.length,n,'servis isteği');await kapat()});
 
 await t('Örnek mod: sunucusuz çalışır, "örnek" olduğunu yazar',async()=>{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:S?2:1});p.setDefaultTimeout(8000);const er=[];p.on('pageerror',e=>er.push(e.message));const dis=[];p.on('request',r=>{if(/groq|functions\/v1/.test(r.url()))dis.push(r.url())});
   await p.addInitScript(()=>localStorage.setItem('agrovia_rehber_goruldu','1'));await p.goto('http://localhost:5199/ornek');await p.getByRole('navigation',{name:'Ana gezinme'}).waitFor();await p.getByRole('link',{name:'Diğer'}).click();await p.getByRole('button',{name:'Agrovia AI'}).click();

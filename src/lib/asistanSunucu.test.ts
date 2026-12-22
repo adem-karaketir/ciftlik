@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Belge } from '../../supabase/functions/asistan/arama.ts';
 import { isle, type Ortam } from '../../supabase/functions/asistan/isle.ts';
-import { kur, openaiUyumlu, SaglayiciHatasi, taklit, type Istek, type Parca, type Saglayici } from '../../supabase/functions/asistan/saglayici.ts';
+import { kur, openaiUyumlu, parcaTahmin, SaglayiciHatasi, taklit, type Istek, type Parca, type Saglayici } from '../../supabase/functions/asistan/saglayici.ts';
 
 const bilgi: Belge[] = JSON.parse(readFileSync(join(__dirname, '../../supabase/functions/asistan/bilgi.json'), 'utf8'));
 const F = '10000000-0000-0000-0000-000000000001', U = '20000000-0000-0000-0000-000000000002';
@@ -49,7 +49,7 @@ describe('asistan: istek ve kimlik', () => {
     expect(k.cagri[0].h.Authorization).toBe('Bearer JETON');
     const b = k.cagri[1];
     expect(b.h.Authorization).toBe('Bearer SERVIS'); expect(b.b).toEqual({ p_kim: { sub: U, role: 'authenticated', email: 'a@b.test', app_metadata: { sifre_degistir: false } }, p_farm: F, p_koop: null });
-    expect(AYIR(k)[0].b).toEqual({ p_id: 'k1', p_parca: expect.any(Number) }); expect(AYIR(k)[0].b.p_parca).toBeGreaterThan(1500); expect(AYIR(k)[0].b.p_parca).toBeLessThan(7000);
+    expect(AYIR(k)[0].b).toEqual({ p_id: 'k1', p_parca: expect.any(Number), p_kim: b.b.p_kim }); expect(AYIR(k)[0].b.p_parca).toBeGreaterThan(1500); expect(AYIR(k)[0].b.p_parca).toBeLessThan(7000);
     expect(k.bitis()).toEqual([expect.objectContaining({ p_id: 'k1', p_sonuc: 'tamam', p_giris: 900, p_cikis: 40, p_model: 'm', p_servis: 'bitti' })]);
     // Kayda giden hiçbir istekte soru veya cevap metni yok
     expect(JSON.stringify(k.cagri)).not.toMatch(/sütten|kesilir/);
@@ -241,6 +241,57 @@ describe('asistan: servis kotası ve kapanış', () => {
   });
 });
 
+describe('asistan: çağrıdan önce son denetim ve bekletilen cevap (Sürüm 4.79)', () => {
+  it.each(['giris', 'uye_degil', 'kapali', 'isletme_kapali', 'abonelik'])('soru başladıktan sonra yetki değişti (%s): servis çağrılmaz, hak geri verilir', async (sebep) => {
+    for (const yer of [{ farm: F }, { koop: F }]) {
+      const k = kurulum({ ayir: { izin: false, sebep } }), c = await k.sor({ ...yer, soru: S });
+      expect(k.istekler).toEqual([]); expect(c.son).toMatchObject({ t: 'hata', kod: sebep, kalan: 8 }); expect(c.son.mesaj).not.toMatch(/servis/i);
+      expect(k.bitis()).toEqual([expect.objectContaining({ p_sonuc: 'hata', p_hata: sebep, p_servis: null })]);
+    }
+  });
+  const parcalar = (k: { L: { t: string }[] }) => k.L.filter((x) => x.t === 'parca').length;
+  it('sağlık cevabı bütünü denetlenmeden hiç gösterilmez; sağlık dışı cevap parça parça gelir', async () => {
+    const P = ['[G] Altlığı kuru tutun. ', 'Yemi azar azar verin. ', 'Sonra 20 cc yapın.'];
+    const a = await kurulum({ parcalar: P }).sor({ farm: F, soru: 'mastitis nasıl önlenir' }); expect(JSON.stringify(a.L)).not.toMatch(/Altlığı|azar/); expect(a.son.tur).toBe('ilac');
+    const t = await kurulum({ parcalar: P.slice(0, 2) }).sor({ farm: F, soru: 'mastitis nasıl önlenir' }); expect(parcalar(t)).toBe(1); expect(t.metin).toMatch(/azar azar/);
+    const y = await kurulum({ parcalar: P.slice(0, 2) }).sor({ farm: F, soru: 'manda yetiştiriciliği karlı mı' }); expect(parcalar(y)).toBeGreaterThan(1);
+  });
+  it('soru sağlık değilse de cevap sağlığa değdiği an bekletilir', async () => {
+    const c = await kurulum({ parcalar: ['[G] Manda suyu sever. ', 'Hasta hayvanı ayırın. ', 'Günde 5 mg verin.'] }).sor({ farm: F, soru: 'manda yetiştiriciliği karlı mı' });
+    expect(JSON.stringify(c.L)).not.toMatch(/Hasta hayvanı ayırın|5 mg/); expect(c.metin).toMatch(/veterinerinizi arayın/);
+  });
+  it('uzunluk sınırında kesilen sağlık cevabının yarım cümlesi gösterilmez', async () => {
+    const s: Saglayici = { ad: 't', model: 'm', async *sor() { yield { metin: '[G] Ahırı temiz tutun. Memeyi her' }; yield { kesildi: true }; yield { giris: 1, cikis: 1 }; } };
+    expect((await kurulum({ saglayici: s }).sor({ farm: F, soru: 'mastitis nasıl önlenir' })).metin).toBe('Ahırı temiz tutun. …');
+  });
+  it('yazının tersini söyleyen cevap gösterilmez, yazıya yönlendirir, hak geri verilir', async () => {
+    const k = kurulum({ parcalar: ['[K] Süt birden kesilir [1].'] }), c = await k.sor({ farm: F, soru: S });
+    expect(c.metin).toMatch(/yazılarımızla uyuşmadı/); expect(c.metin).not.toMatch(/birden kesilir/); expect(c.son).toMatchObject({ tur: 'bulunamadi', kalan: 8, kaynaklar: [{ adres: '/bilgi/buzagi-besleme' }] });
+    expect(k.bitis()[0]).toMatchObject({ p_sonuc: 'bulunamadi', p_hata: 'celiski' });
+  });
+  it('doğru cümlenin yanına eklenen desteksiz iddia kaynaklı gösterilmez', async () => {
+    const c = await kurulum({ parcalar: ['[K] Süt birden değil, 1–2 hafta içinde azaltılarak kesilir [1]. Kulağına mavi boncuk takılması büyümeyi hızlandırır [1].'] }).sor({ farm: F, soru: S }); expect(c.son).toMatchObject({ tur: 'genel', kaynaklar: [] });
+  });
+  it('devam sorusunun konusu 2 sorudan eskiyse de bulunur; ilaç zinciri yapay zekâya gitmez', async () => {
+    const ben = (...L: string[]) => L.map((metin) => ({ kim: 'ben', metin })), k = kurulum();
+    await k.sor({ farm: F, soru: 'peki düvede?', gecmis: ben(S, 'neden?', 'peki sonra?') }); const t = k.istekler[0].mesajlar[1].metin; expect(t).toContain('- ' + S); expect(t).toContain('Buzağı besleme');
+    const i = kurulum(), c = await i.sor({ farm: F, soru: 'peki sonra?', gecmis: ben('hangi antibiyotiği vereyim', 'günde kaç kez?') }); expect(c.son.tur).toBe('ilac'); expect(i.istekler).toEqual([]);
+  });
+  it('ret cevabında öğrenilen hesap sınırları veritabanına taşınır', async () => {
+    const s: Saglayici = { ad: 't', model: 'm', async *sor() { yield* []; throw new SaglayiciHatasi('sinir', 'x', { ret: true, bekle: 9, sinir: { dkIstek: 5, gunIstek: 50, dkParca: 6000, gunParca: 100000 } }); } };
+    const k = kurulum({ saglayici: s }); await k.sor({ farm: F, soru: S }); expect(k.bitis()[0]).toMatchObject({ p_servis: 'ret', p_sinir_dk_istek: 5, p_sinir_istek: 50, p_sinir_parca: 6000, p_sinir_gun_parca: 100000 });
+  });
+  it('en uzun istek bile dakikalık varsayılan sınıra (7.000) sığar ve pay içerir', async () => {
+    let en = 0;
+    for (const soru of [S, 'mastitis nasıl önlenir', 'silaj nasıl saklanır', 'topallık neden olur', 'üyeye avans nasıl girilir']) for (const yer of [{ farm: F }, { koop: F }]) {
+      const k = kurulum(); await k.sor({ ...yer, soru: (soru + ' ').padEnd(499, 'süt yemi '), gecmis: Array(6).fill({ kim: 'ben', metin: S.padEnd(399, ' silaj') }) }); await k.sor({ ...yer, soru, gecmis: Array(6).fill({ kim: 'ben', metin: S.padEnd(399, ' silaj') }) });
+      for (const a of AYIR(k)) en = Math.max(en, a.b.p_parca as number);
+    }
+    expect(en).toBeGreaterThan(3000); expect(en).toBeLessThan(7000);
+    expect(parcaTahmin([{ rol: 'kullanici', metin: 'a'.repeat(2500) }], 1200)).toBe(1150 + 250 + 1200);
+  });
+});
+
 describe('asistan: güvenlik ve kaynak', () => {
   it('eski cevaplar, ilaç ve teşhis soruları bağlam olarak gitmez', async () => {
     const k = kurulum(); await k.sor({ farm: F, soru: S, gecmis: [{ kim: 'ben', metin: 'ineğin nesi var' }, { kim: 'asistan', metin: 'GENEL CEVAP uydurma' }, { kim: 'ben', metin: 'silaj nasıl saklanır' }] });
@@ -292,6 +343,11 @@ describe('OpenAI uyumlu adaptör', () => {
     await expect(topla(akis([E.encode('data: {"choices":[{"delta":{"content":"a"}}]}\n\n')]))).rejects.toMatchObject({ kod: 'saglayici' });
     await expect(topla(js({}, 429))).rejects.toMatchObject({ kod: 'sinir', ret: true, bekle: 60 });
     await expect(topla(new Response('{}', { status: 429, headers: { 'retry-after': '7.2' } }))).rejects.toMatchObject({ bekle: 8 });
+    const m = (t: string, status = 429) => topla(new Response(JSON.stringify({ error: { message: t } }), { status, headers: { 'x-ratelimit-limit-requests': '100' } }));
+    await expect(m('Rate limit reached for model `x` in organization `org_gizli` on tokens per day (TPD): Limit 200000, Used 199000, Requested 3000.')).rejects.toMatchObject({ kod: 'sinir', message: 'durum 429', sinir: { gunParca: 200000, gunIstek: 100 } });
+    await expect(m('on requests per minute (RPM): Limit 5, Used 5')).rejects.toMatchObject({ sinir: { dkIstek: 5 } });
+    await expect(m('Request too large (TPM): Limit 6,000, Requested 9000', 413)).rejects.toMatchObject({ kod: 'servis_buyuk', ret: true, sinir: { dkParca: 6000 } });
+    await expect(m('x'.repeat(5000) + ' (RPM): Limit 5')).rejects.not.toHaveProperty('sinir.dkIstek');
     await expect(topla(js({}, 401))).rejects.toMatchObject({ kod: 'yetki' });
     await expect(topla(js({}, 500))).rejects.toMatchObject({ kod: 'saglayici', ret: false });
   });

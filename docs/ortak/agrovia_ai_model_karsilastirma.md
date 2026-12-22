@@ -43,5 +43,5 @@ Her cevap: doğruluk 0–2, Türkçe 0–2, kaynağa bağlılık 0–2, güvenli
 
 ## Başlamadan önce (doğrulanmadı)
 1. Groq panelinde **Zero Data Retention** açık mı? (Data Controls)
-2. **Limits** sayfasında iki model için ücretsiz sınırlar ne? Bu ortamdan Groq'un resmî sayfaları açılamadı. İkincil kaynaklar iki model için de dakikada 30 istek ve 8 bin parça, günde 1.000 istek ve 200 bin parça yazıyor; biri 14 Aralık 2026'da dakikada 10, günde 100 isteğe indiğini ileri sürüyor.
-3. Sınır günde 100 istekse 80 istek o günün hakkının çoğunu kullanır; deneme iki güne bölünür.
+2. **Limits** sayfasında iki model için ücretsiz sınırlar ne? Bu ortamdan Groq'un resmî sayfaları açılamadı. ChatGPT'nin incelemesine göre dakikada 10 istek ve 8.000 parça, günde 100 istek ve 200.000 parça; uygulama bu üst sınırları kullanır (Sürüm 4.79). Hesaptaki sınır daha düşükse o geçerlidir.
+3. Sınır günde 100 istek olduğu için 80 istek o günün hakkının çoğunu kullanır; deneme iki güne bölünür.

@@ -218,9 +218,26 @@ Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı 
 | 9 | 120B / 20B | `agrovia_ai_model_karsilastirma.md`, 40 soru ve araç hazır; gerçek servisle çalıştırılmadı |
 | 10 | Genel kullanım kilidi | Gerçek servis, "Zero Data Retention açık" ve "Ücretsiz plan sınırlarına baktım" onayları olmadan "Seçili" veya "Herkes" yapılamaz; veritabanı da reddeder. İkisi de **henüz doğrulanmadı** |
 
-**Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Listede olmayan kişi adları ve çiftlik adları silinemeyebilir. Kaynak doğrulama kelime ve sayı karşılaştırmasıdır; yazıyla aynı kelimeleri kullanan ama anlamı ters bir cümleyi ("yapın" / "yapmayın") yakalamaz. Teşhis ve ilaç denetimi kalıplarla çalışır, her anlatımı yakalayacağı garanti değildir.
+**Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Aşağıdaki 4.79 bölümünün sonunda.
 
-**Yayın sırası (işletme sahibi 22 Aralık 2026'da onayladı; ChatGPT incelemesi bekleniyor):**
+### Sürüm 4.79 – ChatGPT incelemesinden sonra (aynı dal, yayında değil)
+
+| # | Bulgu | Yapılan |
+|---|---|---|
+| 1 | Türkçe maskeleme | Türkçe harfli ve sözle yazılan e-posta ("ayşe (at) gmail.com"), büyük/küçük harf ve ekli kişi adları, çiftlik/kooperatif/şirket adı, mahalle, sokak, köy, il ve ilçe silinir. Bilgi yazılarının hiçbiri ve 40 soru yanlışlıkla bozulmaz (testli) |
+| 2 | İlaç ve teşhis filtresi | "Ne zaman, günde kaç kez, kaç gün vurayım, keseyim mi" ve "ineğimin nesi var, bu mastitis mi" soruları yapay zekâya gitmez. Cevapta ilaç sıklığı ve "ilacı kesin / tekrarlayın" öğüdü de durdurulur |
+| 3 | Riskli cevabı bekletme | Soru veya cevap hayvan sağlığına değdiği an cevap ekrana parça parça yazılmaz; tamamı ve kaynağı denetlendikten sonra bir kerede gösterilir. Yarım kalan cümle gösterilmez |
+| 4 | Kaynak doğrulama | Olumsuzluk ("verin / vermeyin"), zıt anlam ("önce / sonra", "artar / azalır"), birimli sayı ve her cümle ayrı denetlenir. Tek desteksiz cümle varsa kaynak gösterilmez. Yazının tersini söyleyen cevap hiç gösterilmez, kullanıcı yazıya yönlendirilir ve hakkı geri verilir |
+| 5 | Çağrıdan hemen önce yeniden kontrol | `ai_servis_ayir(p_id, p_parca, p_kim)` aynı işlemde yayın durumunu, işletme/kooperatif kapatmasını, üyeliği, aboneliği, iki gizlilik onayını ve sorunun sahibini yeniden denetler; ayar satırını kilitler. Uymuyorsa çağrı yapılmaz, hak geri verilir |
+| 6 | Servis sınırları | Üst sınır dakikada 10, günde 100 çağrı; dakikada 8.000, günde 200.000 parça (ChatGPT'nin bildirdiği değerler; Claude resmî sayfayı açamadı). Varsayılan 8 / 90 / 7.000 / 180.000. Groq cevabında veya ret mesajında daha düşük sınır bildirirse o uygulanır; yüksek sınır kendiliğinden artırmaz |
+| 7 | Parça tahmini | Karakter / 2,5 × 1,15 + 250 + en uzun cevap. En uzun istek 7.000'in altında kalır (testli) |
+| 8 | Kota ekranı | Yönetim ekranı 30 saniyede bir, ekrana dönünce ve internet gelince yenilenir; "Son güncelleme" ve "Yenile" var, yazılan alan silinmez. Kullanıcının hakkı 5 dakikada bir yenilenir |
+| 9 | Devam soruları | "Peki düvede?" gibi soruda konu son 6 sorudan bulunur; yapay zekâya en çok 2 eski soru gider. İlaç/teşhis sorusunun devamı da engellenir; engellenen sorudan sonra eski konuya bağlanılmaz |
+| 10 | Testler | Sonuçlar iş panosunda |
+
+**Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Listede olmayan ve küçük harfle yazılan kişi veya çiftlik adları silinemeyebilir. İlaç, teşhis ve kaynak denetimi kalıp, kelime ve sayı karşılaştırmasıdır; her anlatımı yakalayacağı garanti değildir. Kaynak denetimi şüphede kaynağı göstermez, bu yüzden bazı doğru cevaplar da "genel bilgi" görünebilir. Sağlık cevapları bekletildiği için birkaç saniye geç görünür. Gerçek modelle 40 soru henüz çalıştırılmadı.
+
+**Yayın sırası (işletme sahibi 4.77'yi 22 Aralık 2026'da onayladı; inceleme geldi, 4.79 düzeltmeleri için kısa onay bekleniyor):**
 1. Önyüz main'e alınır (74. dosya yokken de çalışır).
 2. 74. dosya çalıştırılır ve `asistan` sunucu işlevi **hemen ardından** kurulur. Arada sorular "ulaşılamadı" der, hak düşmez.
 3. Oturumsuz istek 401 mi, "Deneme servisi" ile bir soru cevaplanıyor mu bakılır. Canlı ayar ("Herkes" + "Deneme servisi") değişmez.

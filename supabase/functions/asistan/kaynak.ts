@@ -1,37 +1,119 @@
 /**
- * Agrovia AI – kaynak doğrulama. Modelin "bunu şu yazıdan aldım" demesi yetmez: cevaptaki cümleler verilen yazıyla karşılaştırılır.
- * Yalnız gerçekten desteklenen yazılar, dayandıkları cümleyle birlikte kaynak diye gösterilir; yazıda olmayan sayı varsa cevap "genel bilgi" sayılır.
+ * Agrovia AI – kaynak doğrulama. Modelin "bunu şu yazıdan aldım" demesi yetmez: cevaptaki her cümle verilen yazıyla karşılaştırılır.
+ * - Yazıda karşılığı olmayan tek bir iddia veya sayı varsa kaynak gösterilmez, cevap "genel bilgi" sayılır.
+ * - Cümle yazıdakinin tersini söylüyorsa ("yapın" / "yapmayın", "önce" / "sonra", "sıcak" / "soğuk") sonuç "celiski"dir.
+ * Karşılaştırma kelime, sayı, olumsuzluk ve karşıt anlam üzerindendir; anlamı bütünüyle kavramaz. Şüphede kaynak gösterilmez.
  */
 import { anlamliKokler, type Bulgu, sade } from './arama.ts';
 
 export interface Kaynak { baslik: string; adres: string; /** cevabın dayandığı, yazıdan aynen alınmış cümle */ alinti?: string }
 const ALINTI = 180;
 const cumleler = (s: string) => s.split(/(?<=[.!?:])\s+(?=[^a-zçğıöşü])|\n+/).map((x) => x.replace(/^\s*(?:[-•*]|\d{1,2}[.)])\s+/, '').trim()).filter(Boolean);
-const sayilar = (s: string) => (sade(s).match(/\d+(?:[.,]\d+)*/g) ?? []).map((x) => x.replace(',', '.'));
-const oran = (K: string[], S: Set<string>) => { let n = 0; for (const k of K) if (S.has(k)) n++; return n / K.length; };
+/** Virgül ve bağlaçlarla ayrılan parçalar: "soğuk süt vermeyin, ılık süt verin" iki ayrı sözdür */
+const parcala = (c: string) => c.split(/\s*[,;:()]\s*|\s+(?:ama|fakat|ancak|ise|ve)\s+/).map((x) => x.trim()).filter((x) => anlamliKokler(x).length > 0);
+/** Sayı, varsa birimiyle: "56. günde" → 56|gun; "1–2 hafta" → 1|hafta, 2|hafta */
+const BIRIM = 'gun|hafta|ay|yil|saat|dakika|litre|kilo|kg|gram|gr|derece|cm|metre|kez|kere|ogun|yuzde|santim';
+const sayilar = (m: string): [string, string][] => {
+  const s = sade(m).replace(/%\s*(\d)/g, 'yuzde $1').replace(/\blt\b/g, 'litre').replace(/\bkilo\w*/g, 'kg').replace(/\bgr\b/g, 'gram');
+  return [...s.matchAll(/(yuzde\s+)?(\d+(?:[.,]\d+)*)(?=(?:\s*(?:[-–]|ile|ila|veya)\s*\d+(?:[.,]\d+)*)?[.'’]?\s*°?([a-z]*))/g)]
+    .map((x) => [x[2].replace(',', '.'), x[1] ? 'yuzde' : new RegExp(`^(?:${BIRIM})`).exec(x[3])?.[0] ?? '']);
+};
+const sayiVar = (n: [string, string], L: [string, string][]) => L.some((y) => y[0] === n[0] && (!y[1] || !n[1] || y[1] === n[1]));
+const oran = (K: string[], S: Set<string>) => { let n = 0; for (const k of K) if (S.has(k) || k.length === 5 && S.has(k.slice(0, 4))) n++; return K.length ? n / K.length : 0; };
 
-/** null: cevap kaynaklarla doğrulanamadı (genel bilgi sayılır) */
-export function kaynakDogrula(ham: string, bulgular: Bulgu[], soru: string): Kaynak[] | null {
-  const Y = bulgular.map((b) => {
-    const metin = b.belge.baslik + '\n' + b.metin;
-    return { b, kok: new Set(anlamliKokler(metin)), sayi: new Set(sayilar(metin)), cumle: cumleler(b.metin).map((c) => ({ c, kok: new Set(anlamliKokler(c)) })), alinti: '', puan: 0 };
+/* ---------- Olumsuzluk ---------- */
+/** "yapmayın, yapılmaz, yapmamalı, yapmıyor, yapamaz, yapmadı" → fiilin kökü; olumlu sözde null */
+const OLUMSUZ = /^([a-z]{2,}?)(?:y?[ae])?m(?:[ae]y(?:in(?:iz)?|[ae]n\w*|[ae]c[ae]\w*|[iu]p|ip)|[ae]z\w*|[ae]m[ae](?:l[iı]\w*|k|s[iı]\w*|n[iı]z)|[ae]s[iu]n(?:l[ae]r)?|[ae]d[iu]\w*|[iu]yor\w*)$/;
+const EYLEM = /(?:[iu]n(?:[iu]z)?|[iu]r|[ae]r|m[ae]l[iı]\w*|[ae]b[iu]l\w*|[iu]yor\w*|s[iu]n|[ae]c[ae][gk]\w*|[iu]l[iu]r)$/;
+/** Edilgen eki atılır: "kesil", "verili" → "kes", "ver" */
+const govde = (g: string) => (g.length > 4 ? g.replace(/(?:[iu]l|[iu]n|l|n)$/, '') : g);
+const TEK_OLUMSUZ = new Set(['degil', 'degildir', 'yok', 'yoktur', 'olmaz', 'olmamali', 'hayir', 'yasak', 'yasaktir', 'sakincali', 'sakincalidir', 'zararli', 'zararlidir', 'gerekmez', 'gereksiz', 'gereksizdir', 'asla', 'sakin']);
+interface Anlam { eksi: Set<string>; /** "birden değil" → birden */ degil: string[]; arti: string[]; tek: boolean; kel: Set<string>; kok: Set<string>; sade: string }
+function anlam(m: string): Anlam {
+  const W = sade(m).split(/[^a-z0-9]+/).filter(Boolean), eksi = new Set<string>(), arti: string[] = [], degil: string[] = [];
+  let tek = false;
+  W.forEach((w, i) => {
+    const o = OLUMSUZ.exec(w);
+    if (o && w !== 'olmaz') eksi.add(govde(o[1]));
+    else if (TEK_OLUMSUZ.has(w)) {
+      // "asla yapmayın" tek olumsuzdur
+      if (!((w === 'asla' || w === 'sakin') && W.some((x) => OLUMSUZ.test(x)))) tek = true;
+      if (/^(degil|yok|olmaz|olmamali)/.test(w) && i > 0) degil.push(W[i - 1].slice(0, 5));
+    } else if (w.length > 3 && EYLEM.test(w)) arti.push(w);
   });
-  const soruSayi = new Set(sayilar(soru));
-  let bakilan = 0, desteklenen = 0;
+  return { eksi, degil, arti, tek, kel: new Set(W), kok: new Set(anlamliKokler(m)), sade: W.join(' ') };
+}
+const ayni = (g: string, w: string) => g.length >= 3 && (w.startsWith(g) || g.length >= 4 && g.startsWith(w.slice(0, 4)) && w.length >= 4);
+
+/* ---------- Karşıt anlam ---------- */
+const KARSIT: [RegExp, RegExp][] = ([['artir|artar|artis|artmas|arttir|coga|yuksel|yukselt', 'azalt|azalir|azalma|azalis|dusur|duser\\b|dusus'], ['once\\b|oncesi|oncesinde', 'sonra\\b|sonrasi'], ['sicak|ilik', 'soguk'],
+  ['yuksek', 'dusuk'], ['erken', 'gec\\b|gecik'], ['fazla|cok\\b|bol\\b', 'az\\b|azar'], ['kuru\\b|kurula|kurut', 'islak|islat|nemli'], ['ilk\\b|en once', 'son\\b'], ['uzun|uzat', 'kisa'], ['buyuk', 'kucuk'], ['hizli|birden|aniden|ansizin', 'yavas|kademeli|azar azar|alistir'],
+  ['basla', 'birak|bitir|sonlan|durdur'], ['ekle|kat(?:in|ilir|abil)|koy', 'cikar(?!in tank)|uzaklastir'], ['yararli|faydali|guvenli|uygun(?!suz)', 'zararli|tehlikeli|sakincali|uygunsuz'], ['serbest', 'yasak'], ['sabah', 'aksam'], ['gunduz', 'gece\\b'],
+  ['acik|acin\\b|acik tut', 'kapali|kapat|kapali tut'], ['taze', 'bayat|kuflu|bozuk'], ['temiz', 'kirli'], ['zayif', 'sisman|yagli'], ['agir', 'hafif'], ['kolay', 'zor\\b'], ['yeterli', 'yetersiz'], ['en az|asgari|en dusuk', 'en cok|en fazla|azami'],
+  ['ayir|ayri', 'birlikte|bir arada|karistir'], ['alt', 'ust\\b|ustu'], ['ic\\b|iceri', 'dis\\b|disari']] as [string, string][]).map(([a, b]) => [new RegExp(`\\b(?:${a})`), new RegExp(`\\b(?:${b})`)]);
+/** Birinde yalnız "önce", ötekinde yalnız "sonra" geçen karşıt çift sayısı */
+const karsitSay = (a: string, b: string) => { let n = 0; for (const [x, y] of KARSIT) { const [ax, ay, bx, by] = [x.test(a), y.test(a), x.test(b), y.test(b)]; if (ax && !ay && by && !bx || ay && !ax && bx && !by) n++; } return n; };
+
+/** İki söz aynı konuda ters şey mi söylüyor? İki tersleme birbirini götürür: "az verin" = "fazla vermeyin" */
+function tersMi(c: Anlam, k: Anlam): boolean {
+  const karsit = karsitSay(c.sade, k.sade);
+  // "birden değil" diyen yazıya karşı "birden kesilir" (ya da tersi)
+  const olumluVar = (d: string[], x: Anlam) => d.some((w) => [...x.kel].some((y) => y.startsWith(w)) && !x.degil.includes(w) && !x.tek && !x.eksi.size);
+  if (olumluVar(k.degil, c) || olumluVar(c.degil, k)) return karsit % 2 === 0;
+  let eylem: boolean | null = null; // aynı fiil: true ters, false aynı yönde
+  for (const g of c.eksi) { if ([...k.eksi].some((x) => ayni(g, x) || ayni(x, g))) eylem = false; else if (k.arti.some((w) => ayni(g, w))) eylem ??= true; }
+  for (const w of c.arti) { const e = [...k.eksi].some((g) => ayni(g, w)), a = k.arti.some((x) => x.slice(0, 4) === w.slice(0, 4)); if (e && !a) eylem ??= true; else if (a) eylem ??= false; }
+  const tek = c.tek !== k.tek && c.eksi.size === 0 && k.eksi.size === 0;
+  const olumsuz = eylem ?? (tek || karsit > 0 && (c.eksi.size > 0 || c.tek) !== (k.eksi.size > 0 || k.tek));
+  return ((olumsuz ? 1 : 0) + karsit) % 2 === 1;
+}
+
+const ortak = (a: Anlam, b: Anlam) => { let n = 0; for (const k of a.kok) if (b.kok.has(k) || k.length === 5 && b.kok.has(k.slice(0, 4))) n++; return n; };
+/** Cevap parçası, yazıdaki en benzer söz(ler)in tersi mi? Aynı yönde eşit benzer bir söz varsa ters sayılmaz. */
+function celisir(c: Anlam, S: Anlam[]): boolean {
+  if (!c.kok.size) return false;
+  const P = S.map((k) => { const n = ortak(c, k); return { k, n, puan: n / c.kok.size + 0.3 * n / Math.max(1, k.kok.size) }; }).filter((x) => x.n >= Math.min(2, c.kok.size) && x.n / c.kok.size >= 0.5).sort((a, b) => b.puan - a.puan);
+  if (!P.length) return false;
+  const T = P.filter((x) => x.puan >= P[0].puan - 0.1);
+  return T.every((x) => tersMi(c, x.k));
+}
+
+/** Cümle hem olumlu hem olumsuz söz taşıyorsa bütünü karşılaştırılmaz, parçalarına bakılır */
+const sozler = (c: string): Anlam[] => { const P = parcala(c).map(anlam), b = anlam(c); return P.length > 1 && (b.eksi.size || b.tek) && P.some((p) => !p.eksi.size && !p.tek) ? P : [b, ...P]; };
+
+/** Bilgi iddiası olmayan yönlendirme: "Veterinerinizi arayın." */
+const YONLENDIRME = /\bveteriner\w*\b[^.]{0,40}\b(ara|cagir|danis|goster|basvur|sor|haber ver|gorus)\w*|\b(emin degil|bilmiyorum|goremem|goremiyorum|yardim yazilari)/;
+
+export type Dogrulama = { durum: 'tamam'; kaynaklar: Kaynak[] } | { durum: 'zayif' | 'celiski' };
+export function kaynakDenetle(ham: string, bulgular: Bulgu[], soru: string): Dogrulama {
+  const Y = bulgular.map((b) => {
+    const C = cumleler(b.metin), D = C.map((c, i) => { const yakin = [b.belge.baslik, C[i - 1] ?? '', c, C[i + 1] ?? ''].join('\n'); return { c, kok: new Set(anlamliKokler(c)), yakin: new Set(anlamliKokler(yakin)), sayi: sayilar(yakin) }; });
+    return { b, kok: new Set(anlamliKokler(b.belge.baslik + '\n' + b.metin)), cumle: D, soz: C.flatMap(sozler), alinti: '', puan: 0 };
+  });
+  const soruSayi = sayilar(soru);
+  let desteklenen = 0, zayif = false;
   for (const c of cumleler(ham.replace(/^\s*(?:\*\*)?\[[KGYD]\](?:\*\*)?/i, '').replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1'))) {
     const atif = [...c.matchAll(/\[(\d)\]/g)].map((m) => Number(m[1])), metin = c.replace(/\s*\[\d\]/g, '');
-    const say = sayilar(metin).filter((n) => !soruSayi.has(n)), K = [...new Set(anlamliKokler(metin))];
-    // Yazıda olmayan sayı: cevap kaynağa dayandırılamaz
-    if (say.length && !Y.some((y) => say.every((n) => y.sayi.has(n)))) return null;
-    if (K.length < 2) continue;
-    bakilan++;
-    const aday = Y.filter((_, i) => !atif.length || atif.includes(i + 1)).filter((y) => say.every((n) => y.sayi.has(n)) && oran(K, y.kok) >= 0.5);
-    if (!aday.length) continue;
+    const say = sayilar(metin).filter((n) => !sayiVar(n, soruSayi)), K = [...new Set(anlamliKokler(metin))];
+    const Z = Y.filter((_, i) => !atif.length || atif.includes(i + 1));
+    const S = Z.flatMap((y) => y.soz);
+    if (sozler(metin).some((p) => celisir(p, S))) return { durum: 'celiski' };
+    if (K.length < 2 && !say.length || YONLENDIRME.test(sade(metin)) && !say.length || /:$/.test(metin) && !say.length) continue;
+    // Sayı, yazıda aynı konunun geçtiği yerde ve aynı birimle bulunmalı
+    const aday = Z.map((y) => {
+      let en = 0;
+      for (const x of y.cumle) if (say.every((n) => sayiVar(n, x.sayi))) en = Math.max(en, oran(K, x.yakin));
+      if (!say.length && oran(K, y.kok) >= 0.75) en = Math.max(en, 0.5);
+      return { y, en };
+    }).filter((x) => x.en >= 0.5).sort((p, q) => q.en - p.en);
+    if (!aday.length) { zayif = true; continue; }
     desteklenen++;
-    const y = aday.sort((p, q) => oran(K, q.kok) - oran(K, p.kok))[0];
+    const y = aday[0].y;
     for (const x of y.cumle) { const p = oran(K, x.kok) * Math.min(1, x.kok.size / 3); if (p > y.puan) { y.puan = p; y.alinti = x.c; } }
     y.puan ||= 0.01;
   }
-  if (!desteklenen || desteklenen * 2 < bakilan) return null;
-  return Y.filter((y) => y.puan > 0).map((y) => ({ baslik: y.b.belge.baslik, adres: y.b.belge.adres, ...(y.puan >= 0.4 && { alinti: y.alinti.length > ALINTI ? y.alinti.slice(0, ALINTI).replace(/\s+\S*$/, '') + ' …' : y.alinti }) }));
+  if (zayif || !desteklenen) return { durum: 'zayif' };
+  return { durum: 'tamam', kaynaklar: Y.filter((y) => y.puan > 0).map((y) => ({ baslik: y.b.belge.baslik, adres: y.b.belge.adres, ...(y.puan >= 0.4 && { alinti: y.alinti.length > ALINTI ? y.alinti.slice(0, ALINTI).replace(/\s+\S*$/, '') + ' …' : y.alinti }) })) };
 }
+/** null: cevap kaynaklarla doğrulanamadı (genel bilgi sayılır) */
+export const kaynakDogrula = (ham: string, bulgular: Bulgu[], soru: string): Kaynak[] | null => { const d = kaynakDenetle(ham, bulgular, soru); return d.durum === 'tamam' ? d.kaynaklar : null; };

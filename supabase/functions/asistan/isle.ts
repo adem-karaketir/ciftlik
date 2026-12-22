@@ -8,15 +8,18 @@
  *
  * Güvenlik (74. dosya ile): oturum Supabase Auth'a doğrulatılır; soru hakkı ve servis yeri yalnız sunucu anahtarıyla, o doğrulanmış kişi adına ayrılır
  * (kullanıcı bu işlevleri kendisi çağıramaz). İşletme veya kooperatif kimliği yalnız üyelik denetiminden geçerse kabul edilir; görev de oradan gelir.
- * Gerçek servis çağrısından hemen önce ai_servis_ayir ile yer ayrılır; yer yoksa çağrı yapılmaz, başka (ücretli) servise geçilmez.
+ * Gerçek servis çağrısından hemen önce ai_servis_ayir yayın ayarını, kişinin yetkisini ve gizlilik onaylarını YENİDEN denetler ve yer ayırır; olmazsa çağrı
+ * yapılmaz, başka (ücretli) servise geçilmez. Hayvan sağlığına değen cevap parça parça değil, bütünü ve kaynağı denetlendikten sonra gösterilir.
  * Dışarı giden tek şey temizlenmiş soru, en çok 2 eski SORU ve bilgi bankası yazısıdır; istemciden gelen eski cevaplar kullanılmaz. Metinler kayda yazılmaz.
  */
 import { ara, type Belge, type Bulgu } from './arama.ts';
-import { acilMi, cevapSorunu, cevapTemizle, ilacDevamiMi, ilacSorusuMu, SORU_SINIRI, teshisSorusuMu } from './denetim.ts';
+import { baglamKur } from './devam.ts';
+import { acilMi, cevapSorunu, cevapTemizle, saglikKonusu, SORU_SINIRI } from './denetim.ts';
 import { sizintiVar, temizle, yerTutucusuz } from './gizlilik.ts';
 import { belgeSec, type Soran } from './kapsam.ts';
-import { type Kaynak, kaynakDogrula } from './kaynak.ts';
-import { parcaTahmin, type Saglayici, SaglayiciHatasi } from './saglayici.ts';
+import { type Kaynak, kaynakDenetle } from './kaynak.ts';
+import { type HataKodu, parcaTahmin, type Saglayici, SaglayiciHatasi } from './saglayici.ts';
+import { GECMIS_ADET } from './sinir.ts';
 import { hazirMetin, isaretBul, isaretSil, mesajKur, selamMi, talimatSizdi, type Isaret } from './talimat.ts';
 
 export interface Ortam {
@@ -52,6 +55,8 @@ export const SEBEP_KOOP: Record<string, string> = {
   isletme_kapali: 'Agrovia AI bu kooperatifte kapatılmış. Kooperatif yöneticisi açabilir.',
   kota_isletme: 'Kooperatifinizin bugünkü soru hakkı bitti. Gece yarısı yenilenir.',
 };
+/** Soru başladıktan sonra yetki veya yayın değiştiyse dönen sebepler */
+const YETKI = ['giris', 'uye_degil', 'kapali', 'isletme_kapali', 'abonelik'];
 const SERVIS_HATA: Record<string, string> = {
   sinir: 'Yapay zekâ servisi şu an yoğun. Biraz sonra yeniden deneyin.',
   servis_dk: 'Yapay zekâ servisi şu an yoğun. Bir dakika sonra yeniden deneyin.',
@@ -61,7 +66,7 @@ const SERVIS_HATA: Record<string, string> = {
   zaman: 'Cevap gelmesi çok uzun sürdü. Yeniden deneyin.',
 };
 const GENEL_HATA = 'Yapay zekâ servisine ulaşılamadı. Biraz sonra yeniden deneyin. Uygulamanın geri kalanı çalışıyor.';
-const GOVDE_SINIRI = 12_000, GECMIS_ADET = 2, GECMIS_HARF = 400, CEVAP_SINIRI = 1200, CEVAP_HARF = 4000;
+const GOVDE_SINIRI = 12_000, GECMIS_HARF = 400, CEVAP_SINIRI = 1200, CEVAP_HARF = 4000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Gövdeyi sınıra kadar okur; aşarsa null (büyük istek belleğe alınmaz) */
@@ -96,22 +101,22 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
   if (g.soru.length > SORU_SINIRI) return hata('uzun', `Soru en çok ${SORU_SINIRI} harf olabilir.`, 400);
   const { metin: soru, silinen } = temizle(g.soru);
   if (soru.length < 2) return hata('bos', 'Sorunuzu yazın.', 400);
-  // Yalnız kullanıcının kendi eski soruları; ilaç ve teşhis soruları bağlam olarak da gitmez
-  const sorular = (Array.isArray(g.gecmis) ? g.gecmis : []).filter((x): x is { metin: string } => !!x && x.kim === 'ben' && typeof x.metin === 'string')
+  // Yalnız kullanıcının kendi eski soruları; ilaç ve teşhis soruları bağlam olarak da gitmez (devam.ts)
+  const eski = (Array.isArray(g.gecmis) ? g.gecmis : []).filter((x): x is { metin: string } => !!x && x.kim === 'ben' && typeof x.metin === 'string')
     .slice(-GECMIS_ADET).map((x) => temizle(x.metin.slice(0, GECMIS_HARF)).metin);
-  const once = sorular[sorular.length - 1];
-  const gecmis = sorular.filter((x) => !ilacSorusuMu(x) && !teshisSorusuMu(x));
+  const { engel, konu, onceki: gecmis } = baglamKur(eski, soru);
 
   const servis = { apikey: o.servis, Authorization: `Bearer ${o.servis}`, 'Content-Type': 'application/json' };
   const cagir = (ad: string, b: unknown, signal?: AbortSignal) => getir(`${o.url}/rest/v1/rpc/${ad}`, { method: 'POST', headers: servis, body: JSON.stringify(b), signal });
-  let id: string, kalan: number, dolu: string | null = null, soran: Soran = 'ciftlik';
+  let id: string, kalan: number, p_kim: unknown, dolu: string | null = null, soran: Soran = 'ciftlik';
   try {
     const u = await getir(`${o.url}/auth/v1/user`, { headers: { apikey: o.servis, Authorization: `Bearer ${jeton}` } });
     if (!u.ok) { await u.body?.cancel(); return hata('giris', SEBEP.giris[1], 401); }
     const kim = await u.json() as { id?: string; role?: string; email?: string; app_metadata?: unknown };
     if (!kim?.id || !UUID.test(kim.id)) return hata('giris', SEBEP.giris[1], 401);
     // 2) İzin ve kota: sunucu anahtarıyla, doğrulanmış kişi adına
-    const b = await cagir('ai_sunucu_baslat', { p_kim: { sub: kim.id, role: kim.role, email: kim.email, app_metadata: kim.app_metadata ?? {} }, p_farm: koop ? null : yer, p_koop: koop ? yer : null });
+    p_kim = { sub: kim.id, role: kim.role, email: kim.email, app_metadata: kim.app_metadata ?? {} };
+    const b = await cagir('ai_sunucu_baslat', { p_kim, p_farm: koop ? null : yer, p_koop: koop ? yer : null });
     if (!b.ok) { await b.body?.cancel(); return hata('sunucu', GENEL_HATA, 503); }
     const j = await b.json() as { izin?: boolean; id?: string; sebep?: string; kalan?: number; rol?: string };
     if (!j?.izin || !j.id) { const [d, m] = SEBEP[j?.sebep ?? ''] ?? SEBEP.kapali; return hata(j?.sebep ?? 'kapali', (koop && SEBEP_KOOP[j?.sebep ?? '']) || m, d, j?.kalan ?? 0); }
@@ -123,12 +128,13 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
   let kapanis: Promise<void> | null = null;
   // Servis tarafı: null = yer ayrılmadı • ret = ayrıldı ama harcanmadı • belirsiz = çağrıldı, kullanım bilinmiyor • bitti = kullanım bildirildi
   let servisDurum: 'ret' | 'belirsiz' | 'bitti' | null = null;
-  const olcu: { model?: string; giris?: number; cikis?: number; bekle?: number; sinirIstek?: number; sinirParca?: number } = {};
+  const olcu: { model?: string; giris?: number; cikis?: number; bekle?: number; sinirIstek?: number; sinirParca?: number; sinirDkIstek?: number; sinirGunParca?: number } = {};
   /** Soruyu bir kez kapatır; yazılamazsa yeniden dener (veritabanında ikinci kapanış etkisizdir). Hiç yazılamazsa 3 dakika sonra veritabanı kapatır. */
   const bitir = (sonuc: string, hataKod?: string): Promise<void> => {
     if (kapanis) return kapanis;
     const b = { p_id: id, p_sonuc: sonuc, p_hata: hataKod ?? null, p_model: olcu.model ?? null, p_giris: olcu.giris ?? null, p_cikis: olcu.cikis ?? null, p_sure: Date.now() - bas,
-      p_servis: servisDurum, p_bekle: olcu.bekle ?? null, p_sinir_istek: olcu.sinirIstek ?? null, p_sinir_parca: olcu.sinirParca ?? null };
+      p_servis: servisDurum, p_bekle: olcu.bekle ?? null, p_sinir_istek: olcu.sinirIstek ?? null, p_sinir_parca: olcu.sinirParca ?? null,
+      p_sinir_dk_istek: olcu.sinirDkIstek ?? null, p_sinir_gun_parca: olcu.sinirGunParca ?? null };
     kapanis = (async () => {
       for (const ara of [0, ...(o.tekrar ?? [300, 1500])]) {
         if (ara) await new Promise((c) => setTimeout(c, ara));
@@ -151,13 +157,13 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
   const acil = acilMi(soru) ? HAZIR.acil + '\n' : '';
   const kisa = (L: Belge[]): Kaynak[] => L.map((b) => ({ baslik: b.baslik, adres: b.adres }));
   if (selamMi(soru)) hazir = { m: HAZIR.selam, tur: 'hazir', kaynaklar: [] };
-  else if (ilacSorusuMu(soru) || once && ilacDevamiMi(soru, once)) hazir = { m: HAZIR.ilac, tur: 'ilac', kaynaklar: kisa(bilgi.filter((b) => b.id === 'bilgi-bekleme')) };
-  else if (teshisSorusuMu(soru)) hazir = { m: HAZIR.teshis, tur: 'teshis', kaynaklar: [] };
+  else if (engel === 'ilac') hazir = { m: HAZIR.ilac, tur: 'ilac', kaynaklar: kisa(bilgi.filter((b) => b.id === 'bilgi-bekleme')) };
+  else if (engel === 'teshis') hazir = { m: HAZIR.teshis, tur: 'teshis', kaynaklar: [] };
   else {
-    const S = yerTutucusuz(soru), son = gecmis[gecmis.length - 1];
-    bulgu = ara(bilgi, S);
-    // Devam sorusu ("peki düvede?"): bir önceki soruyla birlikte aranır
-    if (!bulgu.length && son) bulgu = ara(bilgi, yerTutucusuz(son) + ' ' + S);
+    const S = yerTutucusuz(soru);
+    // Devam sorusu ("peki düvede?"): konusu olan eski soruyla birlikte aranır
+    if (konu) bulgu = ara(bilgi, yerTutucusuz(konu) + ' ' + S);
+    if (!bulgu.length) bulgu = ara(bilgi, S);
     // Yazı bulunmazsa da yapay zekâya gider: hayvancılık sorusunu genel bilgisiyle, kaynaksız olduğu belirtilerek cevaplar
   }
 
@@ -184,18 +190,20 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
         const mesajlar = mesajKur(soru, bulgu, gecmis, soran);
         if (sizintiVar([soru, ...gecmis], [yer, jeton, o.servis, o.anon])) throw new SaglayiciHatasi('saglayici', 'gizlilik denetimi');
         // 4) Servis yeri ayrılır; hangi servisin kullanılacağı da yalnız buradan gelir
-        const r = await cagir('ai_servis_ayir', { p_id: id, p_parca: parcaTahmin(mesajlar, CEVAP_SINIRI) }, durdur.signal);
+        const r = await cagir('ai_servis_ayir', { p_id: id, p_parca: parcaTahmin(mesajlar, CEVAP_SINIRI), p_kim }, durdur.signal);
         const yerSonuc = r.ok ? await r.json() as { izin?: boolean; sebep?: string; saglayici?: string; model?: string } : null;
         if (!r.ok) await r.body?.cancel();
         if (!yerSonuc?.izin || !yerSonuc.saglayici || !yerSonuc.model) {
           const k = yerSonuc?.sebep;
-          throw new SaglayiciHatasi(k === 'servis_dk' || k === 'servis_gun' || k === 'servis_bekle' || k === 'servis_buyuk' ? k : 'ayar', 'servis yeri yok');
+          throw new SaglayiciHatasi(k === 'servis_dk' || k === 'servis_gun' || k === 'servis_bekle' || k === 'servis_buyuk' || k && YETKI.includes(k) ? k as HataKodu : 'ayar', 'servis yeri yok');
         }
         servisDurum = 'ret';
         const sagla: Saglayici = o.saglayici(yerSonuc.saglayici, yerSonuc.model);
         olcu.model = sagla.model;
         const kaynakMetin = bulgu.map((b) => b.belge.baslik + '\n' + b.metin).join('\n');
-        // Cevap cümle cümle gönderilir: ilaç/doz denetiminden geçmeyen cümle ekrana hiç çıkmaz
+        // Cevap cümle cümle gönderilir: ilaç/doz denetiminden geçmeyen cümle ekrana hiç çıkmaz.
+        // Konu hayvan sağlığıysa (soru, konu, yazı veya cevabın kendisi) hiçbir cümle beklemeden gösterilmez: önce bütünü denetlenir.
+        let beklet = !!acil || saglikKonusu([soru, konu ?? '', ...bulgu.map((b) => b.belge.baslik)].join('\n'));
         let isaret = null as Isaret | null, sorun = null as 'ilac' | 'teshis' | 'konu' | null;
         const ilerlet = (son: boolean): boolean => {
           const ham = cevapTemizle(tam);
@@ -204,8 +212,11 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
           const t = isaretSil(ham);
           sorun = cevapSorunu(t, kaynakMetin) ?? (talimatSizdi(t, soran) ? 'konu' : null);
           if (sorun) return false;
+          beklet ||= saglikKonusu(t);
+          if (beklet && !son) return true;
           let n = t.length;
-          if (!son) { n = 0; for (const m of t.matchAll(/[.!?:](?=\s)|\n/g)) n = m.index! + 1; }
+          // Uzunluk sınırında kesilen sağlık cevabının yarım cümlesi gösterilmez
+          if (!son || beklet && kesildi) { n = 0; for (const m of t.matchAll(/[.!?:](?=\s)|\n/g)) n = m.index! + 1; }
           // Temizlik sonradan metnin başını değiştirdiyse (ör. geç kapanan bir etiket) tümü yeniden yazılır
           if (!t.startsWith(giden)) { giden = t.slice(0, n); yolla({ t: 'degistir', m: acil + giden }); }
           else if (n > giden.length) { yolla({ t: 'parca', m: t.slice(giden.length, n) }); giden = t.slice(0, n); }
@@ -227,11 +238,19 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
           if (!uygun) { durdur.abort(); break; }
           if (tam.length > CEVAP_HARF) { kesildi = true; durdur.abort(); break; }
         }
-        if (uygun) uygun = ilerlet(true);
+        // Kaynak denetimi son cümleler gösterilmeden yapılır: yazının tersini söyleyen cevap gösterilmez
+        const tum = cevapTemizle(tam), sonIsaret = isaret ?? isaretBul(tum, bulgu.length > 0, true);
+        const dogru = uygun && bulgu.length && (sonIsaret === 'K' || sonIsaret === 'G' && saglikKonusu(soru + '\n' + tum)) ? kaynakDenetle(tum, bulgu, soru) : null;
+        const celiski = dogru?.durum === 'celiski' && !cevapSorunu(isaretSil(tum), kaynakMetin) && !talimatSizdi(isaretSil(tum), soran);
+        if (uygun && !celiski) uygun = ilerlet(true);
         if (!uygun) {
           await bitir('denetim', sorun ?? undefined);
           yolla({ t: 'degistir', m: acil + (sorun === 'teshis' ? HAZIR.teshis : sorun === 'konu' ? HAZIR.konudisi : HAZIR.ilac) });
           bitti(sorun === 'ilac' ? kisa(bilgi.filter((b) => b.id === 'bilgi-bekleme')) : [], sorun === 'konu' ? 'hazir' : sorun ?? 'ilac');
+        } else if (celiski) { // cevap bizim yazımızla çelişiyor: hak geri verilir
+          await bitir('bulunamadi', 'celiski');
+          yolla({ t: 'degistir', m: acil + HAZIR.celiski });
+          bitti(kisa(bulgu.slice(0, 1).map((b) => b.belge)), 'bulunamadi');
         } else if (isaret === 'Y') { // yardım yazısı eksikliği bizdendir: hak geri verilir
           await bitir('bulunamadi');
           yolla({ t: 'parca', m: HAZIR.kullanim });
@@ -244,15 +263,16 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
         else {
           if (kesildi) yolla({ t: 'parca', m: ' …' });
           await bitir('tamam');
-          // Kaynak yalnız cevap yazıyla karşılaştırılıp doğrulanırsa gösterilir
-          const kaynaklar = isaret === 'K' ? kaynakDogrula(cevapTemizle(tam), bulgu, soru) : null;
+          // Kaynak yalnız cevabın bütün iddiaları yazıda bulunursa gösterilir
+          const kaynaklar = isaret === 'K' && dogru?.durum === 'tamam' ? dogru.kaynaklar : null;
           bitti(kaynaklar ?? [], kaynaklar ? 'cevap' : 'genel');
         }
       } catch (e) {
         const kod = doldu ? 'zaman' : e instanceof SaglayiciHatasi ? e.kod : 'saglayici';
-        if (e instanceof SaglayiciHatasi) { if (e.ret) servisDurum = 'ret'; olcu.bekle = e.bekle; }
+        if (e instanceof SaglayiciHatasi) { if (e.ret) servisDurum = 'ret'; olcu.bekle = e.bekle;
+          olcu.sinirIstek = e.sinir?.gunIstek ?? olcu.sinirIstek; olcu.sinirParca = e.sinir?.dkParca ?? olcu.sinirParca; olcu.sinirDkIstek = e.sinir?.dkIstek; olcu.sinirGunParca = e.sinir?.gunParca; }
         await bitir(kod === 'iptal' ? 'iptal' : 'hata', kod);
-        yolla({ t: 'hata', kod, mesaj: SERVIS_HATA[kod] ?? GENEL_HATA, kalan, dolu });
+        yolla({ t: 'hata', kod, mesaj: YETKI.includes(kod) ? (koop && SEBEP_KOOP[kod]) || SEBEP[kod][1] : SERVIS_HATA[kod] ?? GENEL_HATA, kalan, dolu });
       } finally { clearTimeout(toplam); clearTimeout(ilk); kapat(); }
     },
     /** Kullanıcı "Durdur"a bastı veya ekranı kapattı: sağlayıcı isteği kesilir, hak geri verilmez */

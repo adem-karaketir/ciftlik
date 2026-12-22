@@ -7,11 +7,12 @@
 -- 1) Yapay zekâ servisine giden GERÇEK çağrılar ve metin parçaları (token), kullanıcı soru hakkından ayrı bir sayaçla sınırlanır (ai_servis_cagri).
 -- 2) Soru başlatma ve servis yeri ayırma yalnız sunucu işlevinindir; kullanıcı kendi oturumuyla doğrudan çağırıp ortak hakları tüketemez.
 -- 3) Yarım kalan sorular 3 dakika sonra kapatılır, hak geri verilir; servis tarafında belirsiz çağrı ayrılan miktar kadar SAYILIR.
--- 4) "Seçili işletmeler" veya "Herkes" + gerçek servis, Zero Data Retention ve ücretsiz plan sınırları onaylanmadan açılamaz.
+-- 4) Servis çağrısından hemen önce yayın ayarı, üyelik, abonelik ve gizlilik onayları yeniden denetlenir (ai_servis_ayir).
+-- 5) "Seçili işletmeler" veya "Herkes" + gerçek servis, Zero Data Retention ve ücretsiz plan sınırları onaylanmadan açılamaz.
 
 /* ---------- Ayarlar ---------- */
--- Varsayılanlar bilerek düşüktür: ücretsiz planın sınırları resmî sayfadan doğrulanamadı (22 Aralık 2026). Üst sınırlar da ücretsiz planın bilinen
--- en geniş hâlidir; yönetici ekranından aşılamaz.
+-- Üst sınırlar ücretsiz planın sınırlarıdır (dakikada 10 istek, günde 100 istek, dakikada 8.000, günde 200.000 metin parçası; 22 Aralık 2026 incelemesi) ve
+-- yönetici ekranından aşılamaz. Varsayılanlar bilerek biraz altındadır. Hesaba özel daha düşük sınır servisten öğrenilir (ai_servis_durum) ve o uygulanır.
 alter table public.ai_ayar add column if not exists servis_dk_istek int not null default 8;
 alter table public.ai_ayar add column if not exists servis_gun_istek int not null default 90;
 alter table public.ai_ayar add column if not exists servis_dk_parca int not null default 7000;
@@ -19,7 +20,11 @@ alter table public.ai_ayar add column if not exists servis_gun_parca int not nul
 alter table public.ai_ayar add column if not exists zdr_onay timestamptz;     -- Groq'ta Zero Data Retention açık: yönetici baktı
 alter table public.ai_ayar add column if not exists sinir_onay timestamptz;   -- Groq ücretsiz plan sınırlarına yönetici baktı
 alter table public.ai_ayar drop constraint if exists ai_ayar_servis;
-alter table public.ai_ayar add constraint ai_ayar_servis check (servis_dk_istek between 0 and 30 and servis_gun_istek between 0 and 1000
+-- Bu dosyanın eski hâliyle daha yüksek yazılmış değer varsa üst sınıra indirilir
+update public.ai_ayar set servis_dk_istek = least(servis_dk_istek, 10), servis_gun_istek = least(servis_gun_istek, 100),
+  servis_dk_parca = least(servis_dk_parca, 8000), servis_gun_parca = least(servis_gun_parca, 200000)
+  where servis_dk_istek > 10 or servis_gun_istek > 100 or servis_dk_parca > 8000 or servis_gun_parca > 200000;
+alter table public.ai_ayar add constraint ai_ayar_servis check (servis_dk_istek between 0 and 10 and servis_gun_istek between 0 and 100
   and servis_dk_parca between 0 and 8000 and servis_gun_parca between 0 and 200000);
 
 /* ---------- Servis sayacı ---------- */
@@ -45,6 +50,8 @@ create table if not exists public.ai_servis_durum (
   dk_parca int,
   gozlem timestamptz
 );
+alter table public.ai_servis_durum add column if not exists dk_istek int;
+alter table public.ai_servis_durum add column if not exists gun_parca int;
 alter table public.ai_servis_cagri enable row level security;
 alter table public.ai_servis_durum enable row level security;
 revoke all on public.ai_servis_cagri, public.ai_servis_durum from public, anon, authenticated;
@@ -62,22 +69,39 @@ language sql stable security definer set search_path = public, pg_temp as $$
   select a.durum not in ('secili', 'acik') or a.saglayici = 'taklit' or (a.zdr_onay is not null and a.sinir_onay is not null) or public.platform_yonetici_mi()
 $$;
 
+-- Yayın ayarı, üyelik, kapatma ve abonelik: soru başlarken ve servis çağrısından hemen önce AYNI denetim yapılır. null: izin var
+create or replace function public._ai_yetki(p_farm uuid, p_koop uuid) returns text
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare a public.ai_ayar; v_secili boolean; v_kapali boolean;
+begin
+  if auth.uid() is null then return 'giris'; end if;
+  if num_nonnulls(p_farm, p_koop) <> 1 then return 'uye_degil'; end if;
+  if p_farm is not null then
+    if not coalesce(public.uye_mi(p_farm), false) then return 'uye_degil'; end if;
+    select secili, kapali into v_secili, v_kapali from public.ai_isletme where farm_id = p_farm;
+  else
+    if not coalesce(public.kooperatif_yetkili_mi(p_koop), false) then return 'uye_degil'; end if;
+    select secili, kapali into v_secili, v_kapali from public.ai_kooperatif where kooperatif_id = p_koop;
+  end if;
+  select * into a from public.ai_ayar where id = 1;
+  if a.durum is null or a.durum = 'kapali'
+     or (a.durum = 'yalniz_yonetici' and not public.platform_yonetici_mi())
+     or (a.durum = 'secili' and not coalesce(v_secili, false))
+     or not public._ai_genel_uygun(a) then return 'kapali'; end if;
+  if coalesce(v_kapali, false) then return 'isletme_kapali'; end if;
+  if p_farm is not null and not coalesce((select e.yazma from public.abonelik_etkin(p_farm) e), false) then return 'abonelik'; end if;
+  return null;
+end $$;
+
 create or replace function public._ai_denetle(p_farm uuid, out sebep text, out kalan int, out sinir int)
 language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare a public.ai_ayar; i public.ai_isletme; g timestamptz := public._ai_gun_basi(); v uuid := auth.uid();
+declare a public.ai_ayar; g timestamptz := public._ai_gun_basi(); v uuid := auth.uid();
   k int; f int; t int; deneme int;
 begin
   kalan := 0; sinir := 0;
-  if v is null then sebep := 'giris'; return; end if;
-  if p_farm is null or not public.uye_mi(p_farm) then sebep := 'uye_degil'; return; end if;
+  sebep := public._ai_yetki(p_farm, null);
+  if sebep is not null then return; end if;
   select * into a from public.ai_ayar where id = 1;
-  select * into i from public.ai_isletme where farm_id = p_farm;
-  if a.durum is null or a.durum = 'kapali'
-     or (a.durum = 'yalniz_yonetici' and not public.platform_yonetici_mi())
-     or (a.durum = 'secili' and not coalesce(i.secili, false)) 
-     or not public._ai_genel_uygun(a) then sebep := 'kapali'; return; end if;
-  if coalesce(i.kapali, false) then sebep := 'isletme_kapali'; return; end if;
-  if not (select e.yazma from public.abonelik_etkin(p_farm) e) then sebep := 'abonelik'; return; end if;
   sinir := a.kisi_sinir;
   select count(*) filter (where user_id = v and public._ai_sayilir(sonuc, zaman)),
          count(*) filter (where farm_id = p_farm and public._ai_sayilir(sonuc, zaman)),
@@ -95,19 +119,13 @@ end $$;
 
 create or replace function public._ai_denetle_koop(p_koop uuid, out sebep text, out kalan int, out sinir int)
 language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare a public.ai_ayar; i public.ai_kooperatif; g timestamptz := public._ai_gun_basi(); v uuid := auth.uid();
+declare a public.ai_ayar; g timestamptz := public._ai_gun_basi(); v uuid := auth.uid();
   k int; f int; t int; deneme int;
 begin
   kalan := 0; sinir := 0;
-  if v is null then sebep := 'giris'; return; end if;
-  if p_koop is null or not public.kooperatif_yetkili_mi(p_koop) then sebep := 'uye_degil'; return; end if;
+  sebep := public._ai_yetki(null, p_koop);
+  if sebep is not null then return; end if;
   select * into a from public.ai_ayar where id = 1;
-  select * into i from public.ai_kooperatif where kooperatif_id = p_koop;
-  if a.durum is null or a.durum = 'kapali'
-     or (a.durum = 'yalniz_yonetici' and not public.platform_yonetici_mi())
-     or (a.durum = 'secili' and not coalesce(i.secili, false)) 
-     or not public._ai_genel_uygun(a) then sebep := 'kapali'; return; end if;
-  if coalesce(i.kapali, false) then sebep := 'isletme_kapali'; return; end if;
   sinir := a.kisi_sinir;
   select count(*) filter (where user_id = v and public._ai_sayilir(sonuc, zaman)),
          count(*) filter (where kooperatif_id = p_koop and public._ai_sayilir(sonuc, zaman)),
@@ -166,34 +184,47 @@ begin
 end $$;
 
 /* ---------- Servis yeri ayır: gerçek çağrıdan hemen önce, yalnız sunucu işlevi ---------- */
--- sebep: soru (geçersiz/bitmiş/ikinci kez) | servis_buyuk | servis_bekle | servis_dk | servis_gun. bekle: kaç saniye sonra denenebilir.
-create or replace function public.ai_servis_ayir(p_id uuid, p_parca int) returns jsonb
+-- p_kim: sorunun başındaki doğrulanmış kişi (ai_sunucu_baslat ile aynı içerik); sorunun sahibi değilse yer ayrılmaz.
+-- Soru başladıktan sonra AI kapatıldıysa, üyelik/abonelik bittiyse veya onay geri alındıysa çağrı yapılmaz.
+-- sebep: soru (geçersiz/bitmiş/ikinci kez) | giris | uye_degil | kapali | isletme_kapali | abonelik | servis_buyuk | servis_bekle | servis_dk | servis_gun. bekle: kaç saniye sonra denenebilir.
+drop function if exists public.ai_servis_ayir(uuid, int);
+create or replace function public.ai_servis_ayir(p_id uuid, p_parca int, p_kim jsonb) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
-declare a public.ai_ayar; g public.ai_servis_durum; s record; v_dk int; v_gun int;
+declare a public.ai_ayar; q public.ai_kullanim; g public.ai_servis_durum; s record; v_user uuid; v_sebep text;
+  v_dki int; v_guni int; v_dkp int; v_gunp int;
+  e1 text := current_setting('request.jwt.claims', true); e2 text := current_setting('request.jwt.claim.sub', true); e3 text := current_setting('request.jwt.claim', true);
 begin
   if p_parca is null or p_parca < 1 then raise exception 'Geçersiz miktar' using errcode = '22023'; end if;
+  begin v_user := (p_kim ->> 'sub')::uuid; exception when others then v_user := null; end;
   perform pg_advisory_xact_lock(hashtext('agrovia_ai_kota'));
-  select * into a from public.ai_ayar where id = 1;
-  if not exists (select 1 from public.ai_kullanim where id = p_id and sonuc = 'bekliyor' and zaman > now() - interval '2 minutes')
-     or exists (select 1 from public.ai_servis_cagri where soru_id = p_id) then return jsonb_build_object('izin', false, 'sebep', 'soru'); end if;
+  -- Ayar satırı kilitlenir: aynı anda "kapat"a basılırsa ya kapanış beklenir ya da çağrı ondan önce sayılır
+  select * into a from public.ai_ayar where id = 1 for share;
+  select * into q from public.ai_kullanim where id = p_id and sonuc = 'bekliyor' and zaman > now() - interval '2 minutes';
+  if not found or exists (select 1 from public.ai_servis_cagri where soru_id = p_id) then return jsonb_build_object('izin', false, 'sebep', 'soru'); end if;
+  if v_user is null or q.user_id is distinct from v_user or p_kim ->> 'role' is distinct from 'authenticated' then return jsonb_build_object('izin', false, 'sebep', 'giris'); end if;
+  perform set_config('request.jwt.claims', p_kim::text, true), set_config('request.jwt.claim', p_kim::text, true), set_config('request.jwt.claim.sub', v_user::text, true);
+  v_sebep := public._ai_yetki(q.farm_id, q.kooperatif_id);
+  perform set_config('request.jwt.claims', coalesce(e1, ''), true), set_config('request.jwt.claim', coalesce(e3, ''), true), set_config('request.jwt.claim.sub', coalesce(e2, ''), true);
+  if v_sebep is not null then return jsonb_build_object('izin', false, 'sebep', v_sebep); end if;
   -- Deneme servisi dışarı bağlanmaz: sayaca yazılmaz
   if a.saglayici = 'taklit' then return jsonb_build_object('izin', true, 'saglayici', a.saglayici, 'model', a.model); end if;
   select * into g from public.ai_servis_durum where model = a.model;
   if g.bekle_son > now() then return jsonb_build_object('izin', false, 'sebep', 'servis_bekle', 'bekle', ceil(extract(epoch from g.bekle_son - now()))::int); end if;
-  -- Servisin bildirdiği sınır bizimkinden düşükse o geçerlidir; yüksekse bizimki kalır (kendiliğinden artmaz)
-  v_dk := least(a.servis_dk_parca, coalesce(g.dk_parca, a.servis_dk_parca)); v_gun := least(a.servis_gun_istek, coalesce(g.gun_istek, a.servis_gun_istek));
-  if p_parca > v_dk then return jsonb_build_object('izin', false, 'sebep', 'servis_buyuk'); end if;
+  -- Servisin bildirdiği hesaba özel sınır bizimkinden düşükse o geçerlidir; yüksekse bizimki kalır (kendiliğinden artmaz). least() boş değeri atlar.
+  v_dki := least(a.servis_dk_istek, g.dk_istek); v_guni := least(a.servis_gun_istek, g.gun_istek); v_dkp := least(a.servis_dk_parca, g.dk_parca); v_gunp := least(a.servis_gun_parca, g.gun_parca);
+  if p_parca > v_dkp then return jsonb_build_object('izin', false, 'sebep', 'servis_buyuk'); end if;
   select * into s from public._ai_servis_sayac();
-  if s.gun_istek + 1 > v_gun or s.gun_parca + p_parca > a.servis_gun_parca then return jsonb_build_object('izin', false, 'sebep', 'servis_gun'); end if;
-  if s.dk_istek + 1 > a.servis_dk_istek or s.dk_parca + p_parca > v_dk then return jsonb_build_object('izin', false, 'sebep', 'servis_dk', 'bekle', 60); end if;
+  if s.gun_istek + 1 > v_guni or s.gun_parca + p_parca > v_gunp then return jsonb_build_object('izin', false, 'sebep', 'servis_gun'); end if;
+  if s.dk_istek + 1 > v_dki or s.dk_parca + p_parca > v_dkp then return jsonb_build_object('izin', false, 'sebep', 'servis_dk', 'bekle', 60); end if;
   insert into public.ai_servis_cagri (soru_id, model, ayrilan) values (p_id, a.model, p_parca);
   return jsonb_build_object('izin', true, 'saglayici', a.saglayici, 'model', a.model);
 end $$;
 
 /* ---------- Soru bitir: hak ve servis sayacı TEK işlemde kapanır; tekrar çağrılması zararsızdır ---------- */
+drop function if exists public.ai_sunucu_bitir(uuid, text, text, text, int, int, int, text, int, int, int);
 create or replace function public.ai_sunucu_bitir(p_id uuid, p_sonuc text, p_hata text default null, p_model text default null,
   p_giris int default null, p_cikis int default null, p_sure int default null, p_servis text default null, p_bekle int default null,
-  p_sinir_istek int default null, p_sinir_parca int default null) returns jsonb
+  p_sinir_istek int default null, p_sinir_parca int default null, p_sinir_dk_istek int default null, p_sinir_gun_parca int default null) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_kapandi boolean; q public.ai_kullanim; a public.ai_ayar; c public.ai_servis_cagri; g timestamptz := public._ai_gun_basi(); k int; f int; t int;
 begin
@@ -207,12 +238,15 @@ begin
   update public.ai_servis_cagri set giris = p_giris, cikis = p_cikis,
       durum = case when p_servis = 'bitti' and p_giris is not null and p_cikis is not null then 'bitti' when p_servis = 'ret' then 'ret' else 'belirsiz' end
     where soru_id = p_id and (durum = 'acik' or (durum = 'belirsiz' and p_servis = 'bitti')) returning * into c;
-  if c.id is not null and (p_bekle > 0 or p_sinir_istek > 0 or p_sinir_parca > 0) then
-    insert into public.ai_servis_durum as d (model, bekle_son, gun_istek, dk_parca, gozlem)
+  -- p_sinir_istek: günlük istek • p_sinir_parca: dakikalık parça (cevap başlıkları) • ötekiler yalnız servis reddettiğinde öğrenilir
+  if c.id is not null and (p_bekle > 0 or p_sinir_istek > 0 or p_sinir_parca > 0 or p_sinir_dk_istek > 0 or p_sinir_gun_parca > 0) then
+    insert into public.ai_servis_durum as d (model, bekle_son, gun_istek, dk_parca, dk_istek, gun_parca, gozlem)
       values (c.model, case when p_bekle > 0 then now() + make_interval(secs => least(p_bekle, 86400)) end, nullif(greatest(p_sinir_istek, 0), 0), nullif(greatest(p_sinir_parca, 0), 0),
-              case when p_sinir_istek > 0 or p_sinir_parca > 0 then now() end)
+              nullif(greatest(p_sinir_dk_istek, 0), 0), nullif(greatest(p_sinir_gun_parca, 0), 0),
+              case when p_sinir_istek > 0 or p_sinir_parca > 0 or p_sinir_dk_istek > 0 or p_sinir_gun_parca > 0 then now() end)
       on conflict (model) do update set bekle_son = greatest(d.bekle_son, excluded.bekle_son), gun_istek = coalesce(excluded.gun_istek, d.gun_istek),
-        dk_parca = coalesce(excluded.dk_parca, d.dk_parca), gozlem = coalesce(excluded.gozlem, d.gozlem);
+        dk_parca = coalesce(excluded.dk_parca, d.dk_parca), dk_istek = coalesce(excluded.dk_istek, d.dk_istek), gun_parca = coalesce(excluded.gun_parca, d.gun_parca),
+        gozlem = coalesce(excluded.gozlem, d.gozlem);
   end if;
   select * into q from public.ai_kullanim where id = p_id;
   if not found then return jsonb_build_object('kapandi', false); end if;
@@ -229,7 +263,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object('gun_istek', s.gun_istek, 'gun_parca', s.gun_parca, 'dk_istek', s.dk_istek, 'dk_parca', s.dk_parca,
     'belirsiz', (select count(*) from public.ai_servis_cagri where durum = 'belirsiz' and zaman > now() - interval '24 hours'),
     'bekle_son', (select bekle_son from public.ai_servis_durum d join public.ai_ayar a on a.model = d.model where bekle_son > now()),
-    'gozlem', (select jsonb_build_object('gun_istek', d.gun_istek, 'dk_parca', d.dk_parca, 'zaman', d.gozlem) from public.ai_servis_durum d join public.ai_ayar a on a.model = d.model where d.gozlem is not null))
+    'gozlem', (select jsonb_build_object('gun_istek', d.gun_istek, 'dk_parca', d.dk_parca, 'dk_istek', d.dk_istek, 'gun_parca', d.gun_parca, 'zaman', d.gozlem) from public.ai_servis_durum d join public.ai_ayar a on a.model = d.model where d.gozlem is not null))
   from public._ai_servis_sayac() s
 $$;
 
@@ -291,11 +325,11 @@ drop function if exists public.ai_soru_baslat(uuid);
 drop function if exists public.ai_koop_soru_baslat(uuid);
 drop function if exists public.ai_soru_bitir(uuid, text, text, text, int, int, int);
 
-revoke all on function public._ai_sayilir(text, timestamptz), public._ai_genel_uygun(public.ai_ayar), public._ai_denetle(uuid), public._ai_denetle_koop(uuid),
-  public._ai_servis_sayac(), public._ai_yarim_kapat(), public._ai_servis_ozet(), public.ai_sunucu_baslat(jsonb, uuid, uuid), public.ai_servis_ayir(uuid, int),
-  public.ai_sunucu_bitir(uuid, text, text, text, int, int, int, text, int, int, int), public.ai_yonetim_ozet(), public.ai_ayarla(text, text, text, int, int, int),
+revoke all on function public._ai_sayilir(text, timestamptz), public._ai_genel_uygun(public.ai_ayar), public._ai_yetki(uuid, uuid), public._ai_denetle(uuid), public._ai_denetle_koop(uuid),
+  public._ai_servis_sayac(), public._ai_yarim_kapat(), public._ai_servis_ozet(), public.ai_sunucu_baslat(jsonb, uuid, uuid), public.ai_servis_ayir(uuid, int, jsonb),
+  public.ai_sunucu_bitir(uuid, text, text, text, int, int, int, text, int, int, int, int, int), public.ai_yonetim_ozet(), public.ai_ayarla(text, text, text, int, int, int),
   public.ai_servis_ayarla(int, int, int, int), public.ai_onayla(text, boolean) from public, anon, authenticated;
 grant execute on function public.ai_yonetim_ozet(), public.ai_ayarla(text, text, text, int, int, int), public.ai_servis_ayarla(int, int, int, int), public.ai_onayla(text, boolean) to authenticated;
-grant execute on function public.ai_sunucu_baslat(jsonb, uuid, uuid), public.ai_servis_ayir(uuid, int), public.ai_sunucu_bitir(uuid, text, text, text, int, int, int, text, int, int, int) to service_role;
+grant execute on function public.ai_sunucu_baslat(jsonb, uuid, uuid), public.ai_servis_ayir(uuid, int, jsonb), public.ai_sunucu_bitir(uuid, text, text, text, int, int, int, text, int, int, int, int, int) to service_role;
 
 notify pgrst, 'reload schema';

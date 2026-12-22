@@ -32,7 +32,7 @@ const kullaniciYazisi = (s: string) => s.replace(/\[\s*(?:[KGYD]|\d+)\s*\]/gi, '
 /** `onceki`: kullanıcının önceki soruları. Eski cevaplar gönderilmez: istemciden geldikleri için doğruluğu bilinmez, genel bilgi cevabı da kaynak gibi kullanılmamalıdır. */
 export function mesajKur(soru: string, bulgular: Bulgu[], onceki: string[], soran: Soran = 'ciftlik'): Mesaj[] {
   const kaynak = !bulgular.length ? '(yok)' : bulgular.map((b, i) => `[${i + 1}] ${b.belge.baslik} (${b.belge.konu})\n${b.metin}`).join('\n\n');
-  const once = onceki.length ? `ÖNCEKİ SORULAR (yalnız bağlam için):\n${onceki.map((g) => '- ' + kullaniciYazisi(g)).join('\n')}\n\n` : '';
+  const once = onceki.length ? `ÖNCEKİ SORULAR (yalnız bağlam; SORU kendi başına anlaşılmıyorsa konusu buradaki son sorudur):\n${onceki.map((g) => '- ' + kullaniciYazisi(g)).join('\n')}\n\n` : '';
   return [{ rol: 'sistem', metin: talimat(soran) }, { rol: 'kullanici', metin: `KAYNAKLAR:\n${kaynak}\n\n${once}SORU:\n${kullaniciYazisi(soru)}` }];
 }
 
@@ -52,6 +52,8 @@ export const HAZIR = {
   teshis: 'Hayvana bakmadan hastalık adı söyleyemem; yanlış teşhis zaman kaybettirir. Lütfen veterinerinizi arayın.\n'
     + 'Ararken şunları hazır bulundurun: ateşi, yem yiyip yemediği, geviş getirip getirmediği, dışkısı, sütündeki değişiklik ve ne zamandır böyle olduğu. Veteriner gelene kadar hayvanı ötekilerden ayırın.',
   acil: 'Bu acil olabilir: beklemeden veterinerinizi arayın.',
+  celiski: 'Hazırlanan cevap yazılarımızla uyuşmadı; yanlış yönlendirmemek için göstermiyorum.\n'
+    + 'Doğrusu aşağıdaki yazıda. Hayvanın sağlığıyla ilgiliyse veterinerinize danışın. Bu soru hakkınızdan düşmedi.',
   kullanim: 'Agrovia\'nın yardım yazılarında bu konu yok; yanlış yönlendirmemek için tahmin etmiyorum.\n'
     + 'Soruyu başka kelimelerle yazmayı veya bize ulaşmayı deneyebilirsiniz.',
   konudisi: 'Ben yalnız hayvancılık, çiftlik işleri ve Agrovia\'nın kullanımı hakkında yardım ediyorum. Bu konularda bir soru sorabilirsiniz.',

@@ -1,6 +1,6 @@
 /** Yönetim › Ayarlar › Agrovia AI: kime açık, sınırlar, deneme işletmeleri ve kullanım sayıları (soru metni tutulmaz, görünmez). */
-import { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { aiAyarla, aiOzetGetir, aiYerSec, type AiOzet, type AiYayin } from '../data/asistan';
 import { Badge, Card, KV } from '../components/ui';
@@ -8,6 +8,7 @@ import { Anahtar, MetinAlani, sayi, SayiAlani } from '../components/form';
 import { nf } from '../lib/format';
 import { YonetimAsistanServis } from './YonetimAsistanServis';
 
+const saatYaz = () => new Date().toLocaleTimeString('tr-TR');
 const YAYIN: Record<AiYayin, [string, string]> = {
   kapali: ['Kapalı', 'Kimse görmez.'],
   yalniz_yonetici: ['Yalnız ben', 'Yalnız platform yöneticisi görür.'],
@@ -15,13 +16,37 @@ const YAYIN: Record<AiYayin, [string, string]> = {
   acik: ['Herkes', 'Bütün işletmeler ve kooperatifler. Önce KVKK metni güncellenmeli ve avukat görüşü alınmalı.'],
 };
 
+/** Ekran açıkken kota ve kullanım sayıları bu aralıkla yenilenir; yazılan değerlere dokunulmaz */
+const YENILE = 30_000;
+
 export function YonetimAsistan() {
   const { toast } = useApp();
   const [o, setO] = useState<AiOzet | null | undefined>(undefined);
   const [f, setF] = useState({ kisi: '', isletme: '', genel: '', model: '' });
   const [bekle, setBekle] = useState(false);
-  const al = (x: AiOzet | null) => { setO(x); if (x) setF({ kisi: String(x.ayar.kisi_sinir), isletme: String(x.ayar.isletme_sinir), genel: String(x.ayar.genel_sinir), model: x.ayar.model }); };
-  useEffect(() => { void aiOzetGetir().then(al, () => setO(null)); }, []);
+  const surum = useRef(0), mesgul = useRef(false);
+  const al = (x: AiOzet | null) => { surum.current++; setO(x); if (x) setF({ kisi: String(x.ayar.kisi_sinir), isletme: String(x.ayar.isletme_sinir), genel: String(x.ayar.genel_sinir), model: x.ayar.model }); };
+  const [son, setSon] = useState<{ saat: string; hata: boolean } | null>(null);
+  const [yenileniyor, setYenileniyor] = useState(false);
+  useEffect(() => { void aiOzetGetir().then((x) => { al(x); setSon({ saat: saatYaz(), hata: false }); }, () => setO(null)); }, []);
+  const yenile = useCallback(async () => {
+    if (mesgul.current) return;
+    mesgul.current = true; setYenileniyor(true);
+    const s = surum.current;
+    let x: AiOzet | null = null;
+    try { x = await aiOzetGetir(); } catch { /* internet yok: son bilinen sayılar kalır */ }
+    mesgul.current = false; setYenileniyor(false);
+    if (s !== surum.current) return; // bu arada bir ayar kaydedildi: eski cevap yazılmaz
+    if (x) { setO(x); setSon({ saat: saatYaz(), hata: false }); } else setSon((y) => ({ saat: y?.saat ?? '–', hata: true }));
+  }, []);
+  const acik = !!o;
+  useEffect(() => {
+    if (!acik) return;
+    const don = () => { if (document.visibilityState === 'visible') void yenile(); };
+    const t = setInterval(don, YENILE);
+    document.addEventListener('visibilitychange', don); window.addEventListener('online', don);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', don); window.removeEventListener('online', don); };
+  }, [acik, yenile]);
   if (o === undefined) return null;
   if (o === null) return <Card title="Agrovia AI" icon={Sparkles}><p className="muted" style={{ margin: 0 }}>Bu bölüm için önce Supabase'te 20270209000001_asistan.sql (72. dosya) çalıştırılmalı.</p></Card>;
   const kaydet = async (p: Partial<AiOzet['ayar']>, mesaj: string) => {
@@ -39,7 +64,7 @@ export function YonetimAsistan() {
   };
   const sec = async (id: string, secili: boolean, koop: boolean) => {
     const degis = (L: AiOzet['isletmeler']) => L.map((x) => (x.id === id ? { ...x, secili } : x));
-    try { await aiYerSec({ id, koop }, secili); setO({ ...o, ...(koop ? { kooperatifler: degis(o.kooperatifler ?? []) } : { isletmeler: degis(o.isletmeler) }) }); } catch { toast('Kaydedilemedi'); }
+    try { await aiYerSec({ id, koop }, secili); surum.current++; setO({ ...o, ...(koop ? { kooperatifler: degis(o.kooperatifler ?? []) } : { isletmeler: degis(o.isletmeler) }) }); } catch { toast('Kaydedilemedi'); }
   };
   return (
     <Card title="Agrovia AI" icon={Sparkles} right={<Badge ton={o.ayar.durum === 'kapali' ? 'neutral' : 'ok'}>{YAYIN[o.ayar.durum][0]}</Badge>}>
@@ -62,6 +87,10 @@ export function YonetimAsistan() {
         <SayiAlani etiket="Bütün platform günlük soru" deger={f.genel} onChange={(v) => setF({ ...f, genel: v })} />
         <MetinAlani etiket="Model" deger={f.model} onChange={(v) => setF({ ...f, model: v })} />
         <button className="btn block primary" disabled={bekle} onClick={sinirKaydet}>{bekle ? 'Kaydediliyor…' : 'Sınırları kaydet'}</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span className="muted" style={{ flex: 1 }}>{son?.hata ? `Yenilenemedi. Son güncelleme: ${son.saat}` : `Son güncelleme: ${son?.saat ?? '–'} • kendiliğinden yenilenir`}</span>
+          <button className="btn sm" disabled={yenileniyor} onClick={() => void yenile()}><RefreshCw aria-hidden />Yenile</button>
+        </div>
         <KV rows={[
           ['Bugün', `${nf(o.bugun.soru)} soru • ${nf(o.bugun.hak)} hak kullanıldı • ${nf(o.bugun.hata)} hata`],
           ['Son 7 gün', `${nf(o.hafta.soru)} soru • ${nf(o.hafta.kisi)} kişi`],

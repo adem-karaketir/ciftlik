@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { olaylar } from '../../supabase/functions/asistan/akis.ts';
+import { GECMIS_ADET } from '../../supabase/functions/asistan/sinir.ts';
 import type { Soran } from '../../supabase/functions/asistan/kapsam.ts';
 import { supabase } from '../lib/supabase';
 
@@ -73,12 +74,14 @@ export function useAsistanDurum({ id, koop }: Yer): AsistanDurum | null | undefi
   useEffect(() => {
     if (!id) return;
     let sira = 0, gece: ReturnType<typeof setTimeout>;
+    // Ekran açık kaldıkça hak bilgisi düzenli yenilenir (ör. başka telefondan soru soruldu, yönetici AI'yı kapattı)
+    const duzenli = setInterval(() => { if (document.visibilityState === 'visible') al(); }, TAZE + 1000);
     const al = () => { const n = ++sira; void asistanDurumGetir({ id, koop }).then((x) => { if (n === sira) setD((o) => x ?? o ?? null); }); };
     const geceKur = () => { gece = setTimeout(() => { al(); geceKur(); }, geceYarisinaKalan()); };
     const don = () => { if (document.visibilityState === 'visible') al(); };
     setD(undefined); al(); geceKur(); dinleyen.add(al);
     document.addEventListener('visibilitychange', don); window.addEventListener('online', don);
-    return () => { sira = -1; clearTimeout(gece); dinleyen.delete(al); document.removeEventListener('visibilitychange', don); window.removeEventListener('online', don); };
+    return () => { sira = -1; clearTimeout(gece); clearInterval(duzenli); dinleyen.delete(al); document.removeEventListener('visibilitychange', don); window.removeEventListener('online', don); };
   }, [id, koop]);
   return d;
 }
@@ -101,7 +104,7 @@ const YOK = 'Agrovia AI\'ya ulaşılamadı. İnternetinizi kontrol edip yeniden 
 export async function* asistanSor(yer: Yer, soran: Soran, soru: string, onceki: string[], iptal: AbortSignal): AsyncGenerator<Olay> {
   if (!supabase) {
     const { ornekCevap } = await import('../lib/asistanOrnek');
-    const c = ornekCevap(soru, onceki[onceki.length - 1], soran);
+    const c = ornekCevap(soru, onceki, soran);
     for (const p of c.metin.match(/\S+\s*/g) ?? []) {
       await new Promise((r) => setTimeout(r, 18));
       if (iptal.aborted) return;
@@ -111,7 +114,7 @@ export async function* asistanSor(yer: Yer, soran: Soran, soru: string, onceki: 
     return;
   }
   try {
-    const { data, error } = await supabase.functions.invoke('asistan', { body: { ...(yer.koop ? { koop: yer.id } : { farm: yer.id }), soru, gecmis: onceki.slice(-2).map((x) => ({ kim: 'ben', metin: x.slice(0, 400) })) }, signal: iptal });
+    const { data, error } = await supabase.functions.invoke('asistan', { body: { ...(yer.koop ? { koop: yer.id } : { farm: yer.id }), soru, gecmis: onceki.slice(-GECMIS_ADET).map((x) => ({ kim: 'ben', metin: x.slice(0, 400) })) }, signal: iptal });
     if (iptal.aborted) return;
     if (error) {
       const r = (error as { context?: unknown }).context;
@@ -140,7 +143,7 @@ export interface AiServisSinir { servis_dk_istek: number; servis_gun_istek: numb
 export interface AiOzet {
   ayar: { durum: AiYayin; saglayici: 'groq' | 'taklit'; model: string; kisi_sinir: number; isletme_sinir: number; genel_sinir: number } & Partial<AiServisSinir> & { zdr_onay?: string | null; sinir_onay?: string | null };
   /** gerçek servis çağrıları (son 1 dakika ve 24 saat); yoksa 74. dosya çalıştırılmamış */
-  servis?: { gun_istek: number; gun_parca: number; dk_istek: number; dk_parca: number; belirsiz: number; bekle_son: string | null; gozlem: { gun_istek: number | null; dk_parca: number | null; zaman: string } | null };
+  servis?: { gun_istek: number; gun_parca: number; dk_istek: number; dk_parca: number; belirsiz: number; bekle_son: string | null; gozlem: { gun_istek: number | null; dk_parca: number | null; dk_istek?: number | null; gun_parca?: number | null; zaman: string } | null };
   bugun: { soru: number; hak: number; hata: number };
   hafta: { soru: number; tamam: number; hata: number; bulunamadi: number; denetim: number; kisi: number; parca: number; ort_ms: number | null };
   isletmeler: { id: string; ad: string; secili: boolean; kapali: boolean }[];

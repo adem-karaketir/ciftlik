@@ -7,19 +7,36 @@ import type { Mesaj } from './talimat.ts';
 
 export interface Parca { metin?: string; giris?: number; cikis?: number; /** cevap uzunluk sınırında kesildi */ kesildi?: boolean;
   /** servisin bildirdiği hesap sınırları: günlük istek, dakikalık metin parçası */ sinirIstek?: number; sinirParca?: number }
+/** Hesaba özel sınırlar: dakikalık/günlük istek ve metin parçası */
+export interface Sinir { dkIstek?: number; gunIstek?: number; dkParca?: number; gunParca?: number }
 export interface Istek { mesajlar: Mesaj[]; enFazlaCevap: number; iptal: AbortSignal }
 export interface Saglayici { ad: string; model: string; sor(i: Istek): AsyncIterable<Parca> }
-export type HataKodu = 'sinir' | 'yetki' | 'zaman' | 'saglayici' | 'ayar' | 'servis_buyuk' | 'servis_bekle' | 'servis_dk' | 'servis_gun' | 'iptal';
-/** `ret`: servis cevap üretmeden reddetti (metin parçası harcanmadı) • `bekle`: kaç saniye sonra denenebilir */
+export type HataKodu = 'sinir' | 'yetki' | 'zaman' | 'saglayici' | 'ayar' | 'servis_buyuk' | 'servis_bekle' | 'servis_dk' | 'servis_gun' | 'iptal'
+  | 'giris' | 'uye_degil' | 'kapali' | 'isletme_kapali' | 'abonelik';
+/** `ret`: servis cevap üretmeden reddetti (metin parçası harcanmadı) • `bekle`: kaç saniye sonra denenebilir • `sinir`: ret cevabında yazan hesap sınırları */
 export class SaglayiciHatasi extends Error {
-  kod: HataKodu; ret: boolean; bekle?: number;
-  constructor(kod: HataKodu, mesaj: string = kod, ek: { ret?: boolean; bekle?: number } = {}) { super(mesaj); this.kod = kod; this.ret = ek.ret ?? false; this.bekle = ek.bekle; }
+  kod: HataKodu; ret: boolean; bekle?: number; sinir?: Sinir;
+  constructor(kod: HataKodu, mesaj: string = kod, ek: { ret?: boolean; bekle?: number; sinir?: Sinir } = {}) { super(mesaj); this.kod = kod; this.ret = ek.ret ?? false; this.bekle = ek.bekle; this.sinir = ek.sinir; }
 }
 
 type Getir = typeof fetch;
 const sayiOku = (s: string | null): number | undefined => { const n = Math.ceil(Number(s)); return s && Number.isFinite(n) && n > 0 ? n : undefined; };
-/** İsteğin en çok kaç metin parçası (token) tutabileceği: Türkçede 2,5 harf bir parça sayılır (güvenli yönde), artı cevap sınırı */
-export const parcaTahmin = (M: Mesaj[], enFazlaCevap: number): number => Math.ceil(M.reduce((t, m) => t + m.metin.length, 0) / 2.5) + 100 + enFazlaCevap;
+/** Tahmine eklenen güvenlik payı: girişin %15'i ve sabit 250 parça (mesaj kalıbı, servisin kendi eklediği talimat) */
+const PAY = 1.15, SABIT = 250;
+/** İsteğin en çok kaç metin parçası (token) tutabileceği: Türkçede 2,5 harf bir parça sayılır (güvenli yönde), artı pay ve cevap sınırı */
+export const parcaTahmin = (M: Mesaj[], enFazlaCevap: number): number => Math.ceil(M.reduce((t, m) => t + m.metin.length, 0) / 2.5 * PAY) + SABIT + enFazlaCevap;
+
+const RET_OKU = 2048;
+/** Ret cevabından yalnız sınır sayıları okunur ("… per day (TPD): Limit 200000 …"); metnin kendisi saklanmaz ve gösterilmez */
+async function retSinir(r: Response): Promise<Sinir> {
+  const sinir: Sinir = {}, o = r.body?.getReader(), c = new TextDecoder();
+  let t = '';
+  try { while (o && t.length < RET_OKU) { const { done, value } = await o.read(); if (done) break; t += c.decode(value, { stream: true }); } } catch { /* okunamadı */ }
+  await o?.cancel().catch(() => undefined);
+  const AD = { RPM: 'dkIstek', RPD: 'gunIstek', TPM: 'dkParca', TPD: 'gunParca' } as const;
+  for (const m of t.slice(0, RET_OKU).matchAll(/\b(RPM|RPD|TPM|TPD)\)?\s*:?\s*Limit:?\s*([\d,]{1,12})/g)) { const n = Number(m[2].replace(/,/g, '')); if (n > 0) sinir[AD[m[1] as keyof typeof AD]] = n; }
+  return sinir;
+}
 
 /** OpenAI biçimiyle konuşan servisler (Groq; ileride Cloudflare, Gemini, Ollama) */
 export function openaiUyumlu(a: { ad: string; adres: string; anahtar: string; model: string; ek?: Record<string, unknown>; getir?: Getir }): Saglayici {
@@ -33,10 +50,12 @@ export function openaiUyumlu(a: { ad: string; adres: string; anahtar: string; mo
           messages: i.mesajlar.map((m) => ({ role: m.rol === 'sistem' ? 'system' : 'user', content: m.metin })), ...a.ek }),
       });
       if (!r.ok || !r.body) {
-        await r.body?.cancel().catch(() => undefined);
+        const oku = r.status === 429 || r.status === 413, sinir = oku ? await retSinir(r) : {};
+        if (!oku) await r.body?.cancel().catch(() => undefined);
+        sinir.gunIstek ??= sayiOku(r.headers.get('x-ratelimit-limit-requests')); sinir.dkParca ??= sayiOku(r.headers.get('x-ratelimit-limit-tokens'));
         // Sağlayıcının hata metni kullanıcıya veya kayda geçmez (içinde istek bilgisi olabilir)
-        throw new SaglayiciHatasi(r.status === 429 ? 'sinir' : r.status === 401 || r.status === 403 ? 'yetki' : 'saglayici', `durum ${r.status}`,
-          { ret: r.status >= 400 && r.status < 500, bekle: r.status === 429 ? sayiOku(r.headers.get('retry-after')) ?? 60 : undefined });
+        throw new SaglayiciHatasi(r.status === 429 ? 'sinir' : r.status === 413 ? 'servis_buyuk' : r.status === 401 || r.status === 403 ? 'yetki' : 'saglayici', `durum ${r.status}`,
+          { ret: r.status >= 400 && r.status < 500, bekle: r.status === 429 ? sayiOku(r.headers.get('retry-after')) ?? 60 : undefined, sinir });
       }
       const sinirIstek = sayiOku(r.headers.get('x-ratelimit-limit-requests')), sinirParca = sayiOku(r.headers.get('x-ratelimit-limit-tokens'));
       if (sinirIstek || sinirParca) yield { sinirIstek, sinirParca };
