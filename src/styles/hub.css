@@ -12,6 +12,7 @@ body:has(>#root>.hub){margin:0}
 button.hub-kart{cursor:pointer}
 button.hub-kart:focus-visible{outline:3px solid var(--r);outline-offset:3px}
 .hub-kart>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hub-kart.farm>img{object-position:14% 68%}
 .hub-kart.kapali>img{filter:grayscale(.75)}
 .hub-kart::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.08) 15%,rgba(0,0,0,.72) 58%,rgba(0,0,0,.88))}
 .hub-yazi{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;width:100%;padding:12px;font-size:15px;font-weight:600;line-height:1.3}
