@@ -1,17 +1,18 @@
 /**
  * Agrovia AI – isteğin işlenmesi. Ortam (adres, anahtar, sağlayıcı) dışarıdan verilir; böylece aynı kod Deno'da ve testte çalışır.
  *
- * İstek (POST, JSON): { farm, soru, gecmis?: [{ kim: 'ben'|'asistan', metin }] } + Authorization: Bearer <oturum>
+ * İstek (POST, JSON): { farm veya koop (yalnız biri), soru, gecmis?: [{ kim: 'ben'|'asistan', metin }] } + Authorization: Bearer <oturum>
  * Cevap: hata varsa JSON { kod, mesaj, kalan }; yoksa olay akışı (SSE), her satır bir JSON:
  *   { t: 'parca', m } metnin devamı • { t: 'degistir', m } o ana kadarki metin yerine bu gösterilir
  *   { t: 'bitti', kaynaklar: [{ baslik, adres }], kalan, tur } • { t: 'hata', kod, mesaj, kalan }
  *
- * Güvenlik: oturum sunucuda doğrulanır; işletme kimliği yalnız üyelik denetiminden geçerse kabul edilir (ai_soru_baslat, kullanıcının
- * kendi oturumuyla). Dışarı giden tek şey temizlenmiş soru, en çok 4 eski mesaj ve bilgi bankası yazısıdır. Metinler kayda yazılmaz.
+ * Güvenlik: oturum sunucuda doğrulanır; işletme veya kooperatif kimliği yalnız üyelik denetiminden geçerse kabul edilir
+ * (ai_soru_baslat / ai_koop_soru_baslat, kullanıcının kendi oturumuyla); kooperatifteki görevi de oradan gelir. Dışarı giden tek şey temizlenmiş soru, en çok 4 eski mesaj ve bilgi bankası yazısıdır. Metinler kayda yazılmaz.
  */
 import { ara, type Belge, type Bulgu } from './arama.ts';
 import { cevapTemizle, dozVarMi, ilacSorusuMu, SORU_SINIRI, temizle } from './denetim.ts';
-import { HAZIR, isaretBul, isaretSil, mesajKur, selamMi, type Gecmis, type Isaret } from './talimat.ts';
+import { belgeSec, type Soran } from './kapsam.ts';
+import { hazirMetin, isaretBul, isaretSil, mesajKur, selamMi, type Gecmis, type Isaret } from './talimat.ts';
 import { type Saglayici, SaglayiciHatasi } from './saglayici.ts';
 
 export interface Ortam {
@@ -38,6 +39,12 @@ export const SEBEP: Record<string, [number, string]> = {
   kota_kisi: [429, 'Bugünkü soru hakkınız bitti. Gece yarısı yenilenir.'],
   kota_isletme: [429, 'İşletmenizin bugünkü soru hakkı bitti. Gece yarısı yenilenir.'],
   kota_genel: [429, 'Agrovia AI bugün çok yoğun, günlük sınır doldu. Yarın yeniden deneyin.'],
+};
+/** Kooperatif panelinde farklı yazılan sebepler */
+export const SEBEP_KOOP: Record<string, string> = {
+  uye_degil: 'Bu kooperatif için yetkiniz yok.',
+  isletme_kapali: 'Agrovia AI bu kooperatifte kapatılmış. Kooperatif yöneticisi açabilir.',
+  kota_isletme: 'Kooperatifinizin bugünkü soru hakkı bitti. Gece yarısı yenilenir.',
 };
 const SERVIS_HATA: Record<string, string> = {
   sinir: 'Yapay zekâ servisi şu an yoğun. Biraz sonra yeniden deneyin.',
@@ -71,9 +78,11 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
   if (!jeton) return hata('giris', SEBEP.giris[1], 401);
   const ham = await govdeOku(req);
   if (ham === null) return hata('uzun', 'Soru çok uzun.', 413);
-  let g: { farm?: unknown; soru?: unknown; gecmis?: unknown };
+  let g: { farm?: unknown; koop?: unknown; soru?: unknown; gecmis?: unknown };
   try { g = JSON.parse(ham); } catch { return hata('istek', 'İstek okunamadı.', 400); }
-  if (!g || typeof g !== 'object' || typeof g.farm !== 'string' || !UUID.test(g.farm) || typeof g.soru !== 'string') return hata('istek', 'İstek okunamadı.', 400);
+  if (!g || typeof g !== 'object' || (g.farm === undefined) === (g.koop === undefined)) return hata('istek', 'İstek okunamadı.', 400);
+  const koop = g.koop !== undefined, yer = koop ? g.koop : g.farm;
+  if (typeof yer !== 'string' || !UUID.test(yer) || typeof g.soru !== 'string') return hata('istek', 'İstek okunamadı.', 400);
   if (g.soru.length > SORU_SINIRI) return hata('uzun', `Soru en çok ${SORU_SINIRI} harf olabilir.`, 400);
   const soru = temizle(g.soru).metin;
   if (soru.length < 2) return hata('bos', 'Sorunuzu yazın.', 400);
@@ -81,17 +90,18 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
     .filter((x): x is Gecmis => !!x && (x.kim === 'ben' || x.kim === 'asistan') && typeof x.metin === 'string')
     .map((x) => ({ kim: x.kim, metin: temizle(x.metin.slice(0, GECMIS_HARF)).metin }));
 
-  let id: string, kalan: number, ayar: { saglayici: string; model: string };
+  let id: string, kalan: number, soran: Soran = 'ciftlik', ayar: { saglayici: string; model: string };
   try {
     const u = await getir(`${o.url}/auth/v1/user`, { headers: { apikey: o.servis, Authorization: `Bearer ${jeton}` } });
     await u.body?.cancel();
     if (!u.ok) return hata('giris', SEBEP.giris[1], 401);
     // 2) İzin ve kota: kullanıcının kendi oturumuyla
-    const b = await getir(`${o.url}/rest/v1/rpc/ai_soru_baslat`, { method: 'POST', headers: { apikey: o.anon, Authorization: `Bearer ${jeton}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_farm: g.farm }) });
+    const b = await getir(`${o.url}/rest/v1/rpc/${koop ? 'ai_koop_soru_baslat' : 'ai_soru_baslat'}`, { method: 'POST', headers: { apikey: o.anon, Authorization: `Bearer ${jeton}`, 'Content-Type': 'application/json' }, body: JSON.stringify(koop ? { p_koop: yer } : { p_farm: yer }) });
     if (!b.ok) { await b.body?.cancel(); return b.status === 401 ? hata('giris', SEBEP.giris[1], 401) : hata('sunucu', GENEL_HATA, 503); }
-    const j = await b.json() as { izin?: boolean; id?: string; sebep?: string; kalan?: number };
-    if (!j?.izin || !j.id) { const [d, m] = SEBEP[j?.sebep ?? ''] ?? SEBEP.kapali; return hata(j?.sebep ?? 'kapali', m, d, j?.kalan ?? 0); }
+    const j = await b.json() as { izin?: boolean; id?: string; sebep?: string; kalan?: number; rol?: string };
+    if (!j?.izin || !j.id) { const [d, m] = SEBEP[j?.sebep ?? ''] ?? SEBEP.kapali; return hata(j?.sebep ?? 'kapali', (koop && SEBEP_KOOP[j?.sebep ?? '']) || m, d, j?.kalan ?? 0); }
     id = j.id; kalan = j.kalan ?? 0;
+    if (koop) soran = j.rol === 'yonetici' ? 'yonetici' : 'personel'; // bilinmeyen görev: en dar yetki
   } catch { return hata('sunucu', GENEL_HATA, 503); }
 
   const bas = Date.now();
@@ -107,15 +117,16 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
   };
 
   // 3) Yapay zekâya gitmeyen cevaplar: hak geri verilir
+  const HAZIR = hazirMetin(soran), bilgi = belgeSec(o.bilgi, soran);
   let hazir: { m: string; tur: string; bulgu: Bulgu[] } | null = null;
   let bulgu: Bulgu[] = [];
   if (selamMi(soru)) hazir = { m: HAZIR.selam, tur: 'hazir', bulgu: [] };
-  else if (ilacSorusuMu(soru)) hazir = { m: HAZIR.ilac, tur: 'ilac', bulgu: o.bilgi.filter((b) => b.id === 'bilgi-bekleme').map((belge) => ({ belge, puan: 1, kapsam: 1, metin: '' })) };
+  else if (ilacSorusuMu(soru)) hazir = { m: HAZIR.ilac, tur: 'ilac', bulgu: bilgi.filter((b) => b.id === 'bilgi-bekleme').map((belge) => ({ belge, puan: 1, kapsam: 1, metin: '' })) };
   else {
-    bulgu = ara(o.bilgi, soru);
+    bulgu = ara(bilgi, soru);
     // Devam sorusu ("peki düvede?"): bir önceki soruyla birlikte aranır
     const once = [...gecmis].reverse().find((x) => x.kim === 'ben');
-    if (!bulgu.length && once && !ilacSorusuMu(once.metin)) bulgu = ara(o.bilgi, once.metin + ' ' + soru);
+    if (!bulgu.length && once && !ilacSorusuMu(once.metin)) bulgu = ara(bilgi, once.metin + ' ' + soru);
     // Yazı bulunmazsa da yapay zekâya gider: hayvancılık sorusunu genel bilgisiyle, kaynaksız olduğu belirtilerek cevaplar
   }
 
@@ -161,7 +172,7 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
           return true;
         };
         let uygun = true;
-        for await (const p of sagla.sor({ mesajlar: mesajKur(soru, bulgu, gecmis), enFazlaCevap: CEVAP_SINIRI, iptal: durdur.signal })) {
+        for await (const p of sagla.sor({ mesajlar: mesajKur(soru, bulgu, gecmis, soran), enFazlaCevap: CEVAP_SINIRI, iptal: durdur.signal })) {
           if (p.giris !== undefined) giris = p.giris;
           if (p.cikis !== undefined) cikis = p.cikis;
           if (p.kesildi) kesildi = true;

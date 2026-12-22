@@ -37,7 +37,7 @@ export function Diger() {
   const nav = useNavigate();
   const { toast } = useApp();
   const { veri: { isletme: { id, rol, ayar: { gorev, besi } }, abonelik } } = useVeri();
-  const ai = useAsistanDurum(id);
+  const ai = useAsistanDurum({ id });
   const { oturum } = useApp();
   const koopVar = !!koopOnbellek(oturum?.id);
   const gorunur = MENU.filter(([k]) => (k !== 'asistan' || !!ai?.gorunur) && (k !== 'islem-gecmisi' || rol === 'sahip') && (k !== 'koop' || rol !== 'personel') && (k !== 'besi' || besi) && (k !== 'abonelik' || (!!abonelik && rol !== 'personel')) && (k !== 'yonetim' || !!abonelik?.platformYonetici) && (k !== 'kooperatif' || koopVar))

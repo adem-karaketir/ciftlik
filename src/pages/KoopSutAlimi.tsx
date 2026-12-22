@@ -109,7 +109,7 @@ export function KoopSutAlimi() {
   const gunToplam = v ? aktif.reduce((a, u) => a + (sh.get(u.id + '|' + t)?.[diger] ?? 0) + (sayi(deger(u.id)) || 0), 0) : toplam;
   const kaydet = async () => {
     const hatali = degisen.map((k) => k.slice(on.length)).filter((id) => { const v = deger(id); return v.trim() !== '' && !(sayi(v) >= 0 && sayi(v) < 100000); });
-    if (hatali.length) return toast(`Kilo hatalı: ${hatali.map((id) => uyeler.find((u) => u.id === id)?.ad).join(', ')}`);
+    if (hatali.length) return toast(`Süt miktarı hatalı: ${hatali.map((id) => uyeler.find((u) => u.id === id)?.ad).join(', ')}`);
     // Sürüm 4.13: kayıtlı sütü boşaltmak kaydı siler; bir kez sorulur
     const silinecek = [...yeniDegerler()].filter(([id, kg]) => !(kg > 0) && (kayitli.get(id) ?? 0) > 0).map(([id]) => uyeler.find((u) => u.id === id)).filter((u): u is KoopUye => !!u);
     if (silinecek.length && !silOnay) return setSilOnay(silinecek);

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useApp } from '../state/AppContext';
-import { aiAyarla, aiIsletmeSec, aiOzetGetir, type AiOzet, type AiYayin } from '../data/asistan';
+import { aiAyarla, aiOzetGetir, aiYerSec, type AiOzet, type AiYayin } from '../data/asistan';
 import { Badge, Card, KV } from '../components/ui';
 import { Anahtar, MetinAlani, sayi, SayiAlani } from '../components/form';
 import { nf } from '../lib/format';
@@ -10,8 +10,8 @@ import { nf } from '../lib/format';
 const YAYIN: Record<AiYayin, [string, string]> = {
   kapali: ['Kapalı', 'Kimse görmez.'],
   yalniz_yonetici: ['Yalnız ben', 'Yalnız platform yöneticisi görür.'],
-  secili: ['Seçili işletmeler', 'Aşağıda açtığınız işletmeler ve siz.'],
-  acik: ['Herkes', 'Bütün işletmeler. Önce KVKK metni güncellenmeli ve avukat görüşü alınmalı.'],
+  secili: ['Seçili işletmeler', 'Yalnız aşağıda açtığınız işletme ve kooperatifler.'],
+  acik: ['Herkes', 'Bütün işletmeler ve kooperatifler. Önce KVKK metni güncellenmeli ve avukat görüşü alınmalı.'],
 };
 
 export function YonetimAsistan() {
@@ -32,8 +32,9 @@ export function YonetimAsistan() {
     if (![k, i, g].every((n) => Number.isFinite(n) && n >= 1) || !f.model.trim()) { toast('Sınırlar en az 1 olmalı, model adı boş olamaz'); return; }
     void kaydet({ kisi_sinir: k, isletme_sinir: i, genel_sinir: g, model: f.model.trim() }, 'Agrovia AI ayarı kaydedildi');
   };
-  const sec = async (id: string, secili: boolean) => {
-    try { await aiIsletmeSec(id, secili); setO({ ...o, isletmeler: o.isletmeler.map((x) => (x.id === id ? { ...x, secili } : x)) }); } catch { toast('Kaydedilemedi'); }
+  const sec = async (id: string, secili: boolean, koop: boolean) => {
+    const degis = (L: AiOzet['isletmeler']) => L.map((x) => (x.id === id ? { ...x, secili } : x));
+    try { await aiYerSec({ id, koop }, secili); setO({ ...o, ...(koop ? { kooperatifler: degis(o.kooperatifler ?? []) } : { isletmeler: degis(o.isletmeler) }) }); } catch { toast('Kaydedilemedi'); }
   };
   return (
     <Card title="Agrovia AI" icon={Sparkles} right={<Badge ton={o.ayar.durum === 'kapali' ? 'neutral' : 'ok'}>{YAYIN[o.ayar.durum][0]}</Badge>}>
@@ -43,11 +44,15 @@ export function YonetimAsistan() {
             <button key={k} className="modecard" aria-pressed={o.ayar.durum === k} disabled={bekle} onClick={() => { if (o.ayar.durum !== k) void kaydet({ durum: k }, `Agrovia AI: ${YAYIN[k][0]}`); }}>
               <span className="rd" /><span><b>{YAYIN[k][0]}</b><small>{YAYIN[k][1]}</small></span></button>))}</div>
         </div>
-        {o.ayar.durum === 'secili' && <div className="ayar-alt">{o.isletmeler.map((x) => <Anahtar key={x.id} etiket={x.ad} acik={x.secili} onChange={(v) => void sec(x.id, v)} alt={x.kapali ? 'İşletme sahibi kapatmış; açsanız da görünmez.' : undefined} />)}</div>}
+        {o.ayar.durum === 'secili' && <>
+          <div className="ayar-alt" role="group" aria-label="Kooperatifler"><b>Kooperatifler</b>{!o.kooperatifler ? <p className="muted" style={{ margin: 0 }}>Kooperatif paneli için Supabase'te 20270210000001_asistan_kooperatif.sql (73. dosya) çalıştırılmalı.</p>
+            : o.kooperatifler.map((x) => <Anahtar key={x.id} etiket={x.ad} acik={x.secili} onChange={(v) => void sec(x.id, v, true)} alt={x.kapali ? 'Kooperatif yöneticisi kapatmış; açsanız da görünmez.' : undefined} />)}</div>
+          <div className="ayar-alt" role="group" aria-label="İşletmeler"><b>İşletmeler</b>{o.isletmeler.map((x) => <Anahtar key={x.id} etiket={x.ad} acik={x.secili} onChange={(v) => void sec(x.id, v, false)} alt={x.kapali ? 'İşletme sahibi kapatmış; açsanız da görünmez.' : undefined} />)}</div>
+        </>}
         <Anahtar etiket="Deneme servisi" acik={o.ayar.saglayici === 'taklit'} onChange={(v) => void kaydet({ saglayici: v ? 'taklit' : 'groq' }, v ? 'Deneme servisi seçildi' : 'Groq seçildi')}
           alt={o.ayar.saglayici === 'taklit' ? 'Açık: dışarı bağlanmaz, "deneme cevabı" yazar.' : 'Kapalı: sorular Groq servisine gider (GROQ_API_KEY Supabase panelinde tanımlı olmalı).'} />
         <SayiAlani etiket="Kişi başı günlük soru" deger={f.kisi} onChange={(v) => setF({ ...f, kisi: v })} />
-        <SayiAlani etiket="İşletme başı günlük soru" deger={f.isletme} onChange={(v) => setF({ ...f, isletme: v })} />
+        <SayiAlani etiket="İşletme / kooperatif başı günlük soru" deger={f.isletme} onChange={(v) => setF({ ...f, isletme: v })} />
         <SayiAlani etiket="Bütün platform günlük soru" deger={f.genel} onChange={(v) => setF({ ...f, genel: v })} />
         <MetinAlani etiket="Model" deger={f.model} onChange={(v) => setF({ ...f, model: v })} />
         <button className="btn block primary" disabled={bekle} onClick={sinirKaydet}>{bekle ? 'Kaydediliyor…' : 'Sınırları kaydet'}</button>

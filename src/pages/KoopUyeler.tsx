@@ -52,7 +52,7 @@ export function KoopUyeler() {
             <span><span className="mt">{u.ad}</span><br /><span className="ms2">{[u.koy, u.telefon, toplayiciAd(u)].filter(Boolean).join(' • ') || '—'}</span></span>
             <span className="koop-sag"><b className="num">{nf(ay.get(u.id) ?? 0, 1)} L</b>{!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Bağlı</Badge> : null}</span>
           </button>))}</div>
-        <p className="muted koop-ipucu">Kilo: {ayAd(T)} toplamı.</p>
+        <p className="muted koop-ipucu">Süt: {ayAd(T)} toplamı.</p>
       </>}
       <BottomSheet open={!!sec} title={sec?.ad ?? ''} onClose={() => setSec(null)}>
         {sec && <UyeDetay u={uyeler.find((x) => x.id === sec.id) ?? sec} sut={sut} devir={devir.find((d) => d.uyeId === sec.id && d.ay.startsWith(ayAnahtar(T)))} gecmis={gecmis} itirazlar={itirazlar} toplayici={toplayiciAd(uyeler.find((x) => x.id === sec.id) ?? sec)}
@@ -131,7 +131,7 @@ function DevirSatiri({ d }: { d: KoopDevir }) {
   const aralik = `1–${new Date(d.bitis + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
   const kaydet = async () => {
     const n = kg.trim() === '' ? 0 : parseTL(kg);
-    if (!(n >= 0 && n < 100000)) return toast('Kiloyu doğru yazın (silmek için 0).');
+    if (!(n >= 0 && n < 100000)) return toast('Süt miktarını doğru yazın (silmek için 0).');
     setBekle(true); const e = await devirDegistir(d.uyeId, d.ay, Math.round(n * 10) / 10); setBekle(false);
     if (e) return toast(e);
     setAc(false); toast(n > 0 ? 'Açılış sütü düzeltildi' : 'Açılış sütü silindi');

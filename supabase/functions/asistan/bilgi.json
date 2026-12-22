@@ -1795,5 +1795,350 @@
     "metin": "12 aydan büyük erkek sığır."
    }
   ]
+ },
+ {
+  "id": "koop-aylik-hesap",
+  "tur": "koop",
+  "baslik": "Ay sonu üye hesabını nasıl çıkarırım?",
+  "adres": "/kooperatif/asistan?yardim=aylik-hesap",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Finans > Aylık hesap'ta ayı seçin.\nO ayın süt fiyatını (₺/L) yazıp \"Kaydet\"e basın.\nHer üyenin günü, toplam sütü ve tutarı listelenir. \"Excel'e indir\" veya \"Yazdır\" ile alın. Yem, avans ve kesinti bu listede düşülmez; onlar düşülmüş net tutar Finans > Ödeme listesi'ndedir."
+   }
+  ]
+ },
+ {
+  "id": "koop-uye-ekle",
+  "tur": "koop",
+  "baslik": "Üye nasıl eklenir?",
+  "adres": "/kooperatif/asistan?yardim=uye-ekle",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Üyeler > \"Üye ekle\".\nAd soyadı yazın (üye no hazır gelir; telefon ve köy isteğe bağlı).\n\"Üyeyi ekle\"ye basın."
+   }
+  ]
+ },
+ {
+  "id": "koop-excel",
+  "tur": "koop",
+  "baslik": "Excel'deki üye listemi nasıl eklerim?",
+  "adres": "/kooperatif/asistan?yardim=excel",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Üyeler > \"Excel ile yükle\"ye basın. \"Şablonu indir\" ile gelen dosyayı doldurup \"Dosya seç\" ile yükleyin.\nYalnız üye listesi ekleyecekseniz aynı pencerede \"Listeyi kopyalayıp yapıştırın\"a basın: Excel'de listeyi kopyalayıp kutuya yapıştırın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (sırası önemli değil, başlık satırı varsa tanınır). İsterseniz \"CSV dosyası seç\" ile dosya da seçebilirsiniz.\n\"Üyeleri ekle\". Kayıtlı üye no'lar atlanır, eksik satırlar bildirilir."
+   }
+  ]
+ },
+ {
+  "id": "koop-sut-gir",
+  "tur": "koop",
+  "baslik": "Günlük süt nasıl girilir?",
+  "adres": "/kooperatif/asistan?yardim=sut-gir",
+  "konu": "Kooperatif paneli",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Süt alımı sekmesinde tarihi seçin.\nHer üyenin kutusuna sütünü litre olarak yazın (soluk sayı önceki günün sütü). Enter alttaki üyeye geçer.\n\"Kaydet\"e basın.\nKimin eksik kaldığını görmek için \"Yalnız sütü girilmeyenleri göster\"i açın."
+   }
+  ]
+ },
+ {
+  "id": "koop-sabah-aksam",
+  "tur": "koop",
+  "baslik": "Sütü sabah ve akşam ayrı topluyoruz, nasıl girerim?",
+  "adres": "/kooperatif/asistan?yardim=sabah-aksam",
+  "konu": "Kooperatif paneli",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Yönetici Süt alımı sayfasının üstündeki \"Süt toplama: … • Değiştir\"e basıp \"Sabah ve akşam\"ı seçer (iki günde bir toplanıyorsa onu seçer).\nSüt alımı'nda tarihin yanından Sabah veya Akşam'ı seçin; saat 14'ten önce Sabah kendiliğinden seçilir.\nSütleri yazıp \"Kaydet\"e basın. Üyenin o günkü toplamı (sabah + akşam) karnesine kendiliğinden yazılır.\nÇiftçi kendi sağımını yine kendi uygulamasına girer; kooperatifin girdiği süt teslimat olarak görünür."
+   }
+  ]
+ },
+ {
+  "id": "koop-sut-duzelt",
+  "tur": "koop",
+  "baslik": "Yanlış girdiğim sütü nasıl düzeltirim veya silerim?",
+  "adres": "/kooperatif/asistan?yardim=sut-duzelt",
+  "konu": "Kooperatif paneli",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Süt alımı'nda o günün tarihini seçin.\nKutudaki miktarı düzeltin; silmek için kutuyu boşaltın.\n\"Kaydet\"e basın.\nSüt toplayıcı kaydettiği sütü değiştiremez; düzeltmeyi kooperatif yöneticisi yapar."
+   }
+  ]
+ },
+ {
+  "id": "koop-uye-kapat",
+  "tur": "koop",
+  "baslik": "Kooperatiften ayrılan üyeyi nasıl kapatırım?",
+  "adres": "/kooperatif/asistan?yardim=uye-kapat",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Üyeler'de üyeye dokunun > \"Bilgilerini düzenle\".\n\"Üye aktif\"i kapatıp kaydedin. Geçmiş kayıtları kalır, süt alımı listesinde görünmez.\nListede görmek için \"Ayrılan üyeleri de göster\"i açın."
+   }
+  ]
+ },
+ {
+  "id": "koop-davet",
+  "tur": "koop",
+  "baslik": "Davet kodu ne işe yarar?",
+  "adres": "/kooperatif/asistan?yardim=davet",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Her üyenin bir davet kodu vardır (üyeye dokununca görünür).\nÜye bu kodu kendi Agrovia'sında Ayarlar > Kooperatifim'e yazar; bağlanınca girdiğiniz süt onun uygulamasında görünür. Üye listesinde \"Bağlı\" yazar."
+   }
+  ]
+ },
+ {
+  "id": "koop-cari",
+  "tur": "koop",
+  "baslik": "Üyeye ödeme, avans veya kesinti nasıl girilir?",
+  "adres": "/kooperatif/asistan?yardim=cari",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Finans > Cari hesaplar'da \"Kayıt ekle\"ye basın; türünü (ödeme, avans, kesinti, tahsilat), üyeyi, tutarı ve tarihi seçip kaydedin.\nÜyenin borcunu ve alacağını görmek için listede üyeye dokunun; hesap ekstresi açılır. Artı bakiye kooperatifin üyeye borçlu olduğunu, eksi bakiye üyenin kooperatife borçlu olduğunu gösterir.\nSüt bedeli Finans > Aylık hesap'ta girdiğiniz fiyattan, yem satışları Depo'dan kendiliğinden gelir; bunları elle yazmayın."
+   }
+  ]
+ },
+ {
+  "id": "koop-odeme-listesi",
+  "tur": "koop",
+  "baslik": "Ay sonu ödeme listesi nasıl hazırlanır?",
+  "adres": "/kooperatif/asistan?yardim=odeme-listesi",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Önce Finans > Aylık hesap'ta o ayın süt fiyatını kaydedin.\nFinans > Ödeme listesi'nde ayı seçin. Ödenecek tutar: süt bedelinden yem, avans, kesinti ve yapılmış ödemeler düşülmüş nettir.\nŞimdi ödemeyeceğiniz üyelerin işaretini kaldırın, \"Ödendi işaretle\"ye basın, tarihi seçip \"Ödendi olarak kaydet\"e basın. Ödemeler üyelerin carisine yazılır."
+   }
+  ]
+ },
+ {
+  "id": "koop-kredi-limiti",
+  "tur": "koop",
+  "baslik": "Üyeye borç (kredi) limiti nasıl konur?",
+  "adres": "/kooperatif/asistan?yardim=kredi-limiti",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Finans > Cari hesaplar'da \"Genel limiti değiştir\" ile bütün üyeler için tek limit yazın.\nBir üyeye farklı limit vermek için üyeye dokunup hesap ekstresinden üyeye özel limit yazın.\nCariye yem satışı limiti aşarsa kırmızı uyarı çıkar; satış yalnız yönetici onaylarsa kaydedilir."
+   }
+  ]
+ },
+ {
+  "id": "koop-yem-sat",
+  "tur": "koop",
+  "baslik": "Üyeye yem satışı nasıl girilir?",
+  "adres": "/kooperatif/asistan?yardim=yem-sat",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Depo'da \"Yem sat\"a basın; üyeyi, yemi ve miktarı seçin. Birim fiyat fiyat listesinden gelir.\nÖdemeyi seçin: \"Cariye yaz\" üyenin borcuna yazar ve ay sonunda süt ödemesinden düşülür; \"Peşin\" cariye yazmaz.\nTeslimi seçin (Depodan aldı veya Araçla götürüldü), \"Satışı kaydet\"e basın. Miktar depodan düşer.\nYem fiyatlarını Özet'teki \"Yem fiyatları\" kartından değiştirirsiniz."
+   }
+  ]
+ },
+ {
+  "id": "koop-depo-stok",
+  "tur": "koop",
+  "baslik": "Depodaki yem stoğu nasıl tutulur?",
+  "adres": "/kooperatif/asistan?yardim=depo-stok",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Depo > Stok'ta yeme dokunun ve ilk iş olarak \"Sayım\" ile depodaki miktarı girin.\nFabrikadan yem gelince \"Fabrikadan alış\", bozulan veya kaybolan için \"Fire / kayıp\" girin. Satışlar kendiliğinden düşer.\nAynı yerde kritik seviyeyi yazarsanız stok o seviyeye inince \"Azaldı\" uyarısı çıkar."
+   }
+  ]
+ },
+ {
+  "id": "koop-kalite",
+  "tur": "koop",
+  "baslik": "Süt kalitesi tahlili ve kalite primi nasıl girilir?",
+  "adres": "/kooperatif/asistan?yardim=kalite",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Finans > Süt kalitesi'nde \"Tahlil gir\"e basıp üyenin tahlil sonucunu ve tarihini yazın.\n\"Prim kuralları\" ile hangi değere ne kadar prim veya kesinti uygulanacağını belirleyin.\n\"Primleri cariye işle\" ile ayın primleri üyelerin carisine yazılır."
+   }
+  ]
+ },
+ {
+  "id": "koop-bsks",
+  "tur": "koop",
+  "baslik": "BSKS icmali nasıl hazırlanır?",
+  "adres": "/kooperatif/asistan?yardim=bsks",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Finans > BSKS icmal'de ayı seçin; üyelerin süt miktarları kendiliğinden gelir.\nHer üyenin işletme numarasını ve sağmal inek sayısını bir kez yazıp \"Bilgileri kaydet\"e basın.\n\"Excel'e indir\" ile listeyi alın. TC kimlik numarası Agrovia'da tutulmaz; dosyaya siz eklersiniz."
+   }
+  ]
+ },
+ {
+  "id": "koop-calisan",
+  "tur": "koop",
+  "baslik": "Süt toplayıcı veya çalışan nasıl eklenir?",
+  "adres": "/kooperatif/asistan?yardim=calisan",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Çalışanlar > \"Çalışan ekle\"ye basın; adını yazın, kullanıcı adını ve görevini (süt toplayıcı veya yönetici) seçin, \"Hesabı aç\"a basın.\nEkranda çıkan kullanıcı adını ve geçici şifreyi çalışana verin; ilk girişte kendi şifresini belirler.\nÇalışana dokunup \"Üyelerini ata\" ile hangi üyelerin sütünü toplayacağını seçin. \"Ekranını önizle\" ile onun ne gördüğüne bakabilirsiniz.\nİşten ayrılan çalışanı aynı yerden \"Pasifleştir\" ile kapatın; girdiği kayıtlar kalır."
+   }
+  ]
+ },
+ {
+  "id": "koop-itiraz",
+  "tur": "koop",
+  "baslik": "Üye süt kaydına itiraz etti, nasıl cevap veririm?",
+  "adres": "/kooperatif/asistan?yardim=itiraz",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Özet'te \"Açık itirazlar\" kartını açın; itiraz yoksa kart görünmez.\nKayıt doğruysa \"Kayıt doğru\"ya basın, isterseniz üyeye not yazın. Yanlışsa \"Kaydı düzelt\" ile Süt alımı'nda o gün ve üye açılır.\nSonuç üyenin kendi uygulamasında görünür."
+   }
+  ]
+ },
+ {
+  "id": "koop-konum",
+  "tur": "koop",
+  "baslik": "Süt toplayıcının nerede olduğunu nasıl görürüm?",
+  "adres": "/kooperatif/asistan?yardim=konum",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Çalışanlar > \"Mesai saatleri\" kartında mesai günlerini ve saatlerini girin (kurulumda da sorulur). Konum yalnız bu saatlerde alınır.\nToplayıcı kendi telefonunda uygulamayı açınca konum paylaşımını okuyup onaylar; mesai boyunca ekranında \"Konumunuz paylaşılıyor\" yazar.\nÇalışanlar > \"Konumlar\" haritasında her toplayıcının günlük güzergâhını, süt kaydı yaptığı yerleri ve son konumunu görürsünüz. Konum uygulama açıkken birkaç dakikada bir alınır; telefon cepte kilitliyken alınmaz. Kayıtlar 90 gün sonra silinir."
+   }
+  ]
+ },
+ {
+  "id": "koop-uzak-kayit",
+  "tur": "koop",
+  "baslik": "\"Uzak kayıt\" ne demek, toplama noktası nasıl onaylanır?",
+  "adres": "/kooperatif/asistan?yardim=uzak-kayit",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Toplayıcı bir üyenin sütünü ilk kez kaydettiği yer, o üyenin toplama noktası olarak önerilir. Çalışanlar > Konumlar kartının altındaki \"Toplama noktaları\" bölümünde öneriyi Onayla (doğruysa) veya Kaldır (yanlışsa; sonraki süt kaydı yeniden önerir).\nNokta onaylandıktan sonra süt kaydı bu noktaya seçtiğiniz sınırdan (varsayılan 1 km) uzakta yapılırsa kayıt \"uzak kayıt\" olarak işaretlenir: haritada kırmızı halkalı görünür ve toplayıcının satırında yazar. Konum doğruluğu payı düşülür; süt kaydı engellenmez.\nÜye gerçekten başka yerde süt veriyorsa uzak kaydın yanındaki \"Noktayı buraya taşı\" ile toplama noktasını yeni yere alın."
+   }
+  ]
+ },
+ {
+  "id": "koop-rota",
+  "tur": "koop",
+  "baslik": "Süt toplama rotası nasıl kurulur?",
+  "adres": "/kooperatif/asistan?yardim=rota",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Rotalar sekmesinde \"Rota ekle\"ye basın: rotaya ad verin, süt toplayıcıyı seçin, vaktini (sabah, akşam, gün içinde) ve sıklığını (her gün, 2 günde bir, seçili günler veya serbest) seçin.\nRotayı açıp \"Durak ekle\" ile üyeleri uğrama sırasıyla ekleyin; köy adına dokununca o köyün rotasız üyelerinin hepsi seçilir. Sırayı oklarla değiştirir, ✕ ile çıkarırsınız. Bir üye yalnız bir rotada olur; başka rotadaki üyeyi eklerseniz oradan çıkar ve sütünü bu rotanın toplayıcısı toplar.\nRota kartında bugün kaç durağa uğrandığını, toplanan sütü, sıradaki durağı ve son 7 günü görürsünüz. Rota sayfasında duraklar haritada numaralı görünür, planlanan km ve son 14 gün yazar."
+   }
+  ]
+ },
+ {
+  "id": "koop-rota-topla",
+  "tur": "koop",
+  "baslik": "Rotamda toplamaya nasıl başlarım, nasıl bitiririm?",
+  "adres": "/kooperatif/asistan?yardim=rota-topla",
+  "konu": "Kooperatif paneli",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Özet'teki \"Bugünkü rotalarım\"dan \"Toplamaya başla\"ya basın; rotanın günü olmasa da başlatılabilir.\nSüt alımı rotanın sırasıyla açılır, sıradaki durak vurgulanır. Sütü yazıp kaydedin; üye o gün süt vermediyse \"Süt yok\"a basın.\nİşiniz bitince \"Bitir\"e basın. Kaydettiğiniz süt yanlışsa düzeltmesini kooperatif yöneticinizden isteyin."
+   }
+  ]
+ },
+ {
+  "id": "koop-yem-goturme",
+  "tur": "koop",
+  "baslik": "Üyeye yem nasıl götürülür, teslim nasıl işaretlenir?",
+  "adres": "/kooperatif/asistan?yardim=yem-goturme",
+  "konu": "Kooperatif paneli",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Yönetici Depo > Götürülecek bölümünde \"Yem gönder\"e basar: üyeyi, yemi, kaç torba olduğunu, kimin götüreceğini (önce üyenin süt toplayıcısı gelir) ve hangi gün götürüleceğini seçer. Bu kayıt bekler: depodan düşmez, cariye yazılmaz.\nGötürecek çalışan telefonunda Özet'teki \"Götürülecek yem\" kartında listeyi görür (fiyat görmez). Süt alımında da o üyenin satırında \"yem\" rozeti çıkar. Yemi bırakınca \"Teslim ettim\" der ve yemi bıraktığı yerin fotoğrafını çeker (fotoğrafsız teslim olmaz).\nTeslim edilince bugünün tarihiyle depodan düşer; \"Cariye yaz\" seçildiyse üyenin carisine borç olur ve gönderi Satışlar'a geçer. Çalışan işaretleyemezse yönetici gönderiye dokunup \"Teslim edildi\" diyebilir. Götüreni değiştirmek veya iptal etmek de oradan yapılır.\nÜye, çiftlik uygulamasının Yem sayfasında yemin yolda olduğunu ve kimin getireceğini, teslim edilince de teslimi ve bırakıldığı yerin fotoğrafını görür; \"Stoğuma ekle\" ile kendi yem stoğuna tek dokunuşla ekler."
+   }
+  ]
+ },
+ {
+  "id": "koop-ciftlige-gec",
+  "tur": "koop",
+  "baslik": "Çiftliğim de var, ona nasıl geçerim?",
+  "adres": "/kooperatif/asistan?yardim=ciftlige-gec",
+  "konu": "Kooperatif paneli",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Panelin sağ üstündeki traktör düğmesine basın; çiftlik uygulaması açılır.\nGeri dönmek için çiftlik uygulamasında Diğer > Kooperatif paneli."
+   }
+  ]
  }
 ]

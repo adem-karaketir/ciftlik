@@ -19,6 +19,7 @@ describe('kooperatif rehberi', () => {
   });
   it('yardım soruları dolu', () => {
     expect(KOOP_YARDIM.length).toBeGreaterThan(4);
+    expect(new Set(KOOP_YARDIM.map((s) => s.id)).size).toBe(KOOP_YARDIM.length);
     for (const s of KOOP_YARDIM) expect(s.adimlar.length).toBeGreaterThan(0);
   });
 });

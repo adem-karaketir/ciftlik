@@ -4,7 +4,7 @@
  * Durum hesaba özel tercih 'koopRehber' içinde saklanır. Gerçek hesapta ilk girişte bir kez önerilir; deneme modunda ? düğmesinden başlar.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, GraduationCap, ListChecks, MousePointerClick, PartyPopper, Play, RotateCcw, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, GraduationCap, ListChecks, MousePointerClick, PartyPopper, Play, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { tercihYaz, useTercihHam, useTercihHazir } from '../lib/tercih';
 import { rehberOku, rehberYazim } from '../lib/yardim';
@@ -122,19 +122,24 @@ export function KoopRehber({ sayim, demo }: { sayim: KoopSayim; demo: boolean })
   );
 }
 
-/** Sağ üstteki ? düğmesinin açtığı yardım: sık sorulanlar ve rehberi baştan başlatma */
-export function KoopYardim({ open, kapat }: { open: boolean; kapat: () => void }) {
-  const [acik, setAcik] = useState<number | null>(null);
+/** Sağ üstteki ? düğmesinin açtığı yardım: sık sorulanlar ve rehberi baştan başlatma. `soru`: açık gelecek sorunun kimliği (adresteki ?yardim=…); `ai`: Agrovia AI'yı açar (kapalıysa verilmez) */
+export function KoopYardim({ open, kapat, soru, ai }: { open: boolean; kapat: () => void; soru?: string | null; ai?: () => void }) {
+  const [acik, setAcik] = useState<string | null>(null);
+  const satir = useRef<HTMLLIElement>(null);
+  useEffect(() => { if (open && soru) setAcik(soru); }, [open, soru]);
+  // Pencere açılış hareketini bitirince ilgili soruya kayar
+  useEffect(() => { if (!open || !soru || acik !== soru) return; const z = setTimeout(() => satir.current?.scrollIntoView({ block: 'nearest' }), 350); return () => clearTimeout(z); }, [open, soru, acik]);
   return (
     <BottomSheet open={open} title="Kooperatif paneli nasıl kullanılır?" onClose={kapat}>
       <div className="form">
-        <button className="btn block primary" onClick={() => { kapat(); void koopRehberiBaslat(); }}><RotateCcw aria-hidden />Başlangıç rehberini baştan başlat</button>
+        {ai && <button className="btn block primary" onClick={ai}><Sparkles aria-hidden />Agrovia AI'ya sor</button>}
+        <button className={'btn block' + (ai ? '' : ' primary')} onClick={() => { kapat(); void koopRehberiBaslat(); }}><RotateCcw aria-hidden />Başlangıç rehberini baştan başlat</button>
         <WhatsappDestek metin="Merhaba, Agrovia kooperatif paneli hakkında yardım istiyorum." />
         <ul className="koop-sss">
-          {KOOP_YARDIM.map((x, i) => (
-            <li key={x.soru}>
-              <button aria-expanded={acik === i} onClick={() => setAcik(acik === i ? null : i)}>{x.soru}{acik === i ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}</button>
-              {acik === i && <ol>{x.adimlar.map((a) => <li key={a}>{a}</li>)}</ol>}
+          {KOOP_YARDIM.map((x) => (
+            <li key={x.id} ref={x.id === soru ? satir : undefined}>
+              <button aria-expanded={acik === x.id} onClick={() => setAcik(acik === x.id ? null : x.id)}>{x.soru}{acik === x.id ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}</button>
+              {acik === x.id && <ol>{x.adimlar.map((a) => <li key={a}>{a}</li>)}</ol>}
             </li>
           ))}
         </ul>

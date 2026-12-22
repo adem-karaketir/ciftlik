@@ -15,7 +15,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
-| Agrovia AI Faz 1 – kuruldu, yalnız platform yöneticisine açık (Sürüm 4.74); gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi | Claude | main | 22 Aralık 2026 |
+| Agrovia AI Faz 1 – kuruldu, yalnız platform yöneticisine açık (Sürüm 4.74); gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosyanın canlıda çalıştırılması bekleniyor | Claude | main | 22 Aralık 2026 |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
 
 ## ChatGPT'ye verilen işler (işletme sahibinin onayıyla, 21 Aralık 2026)
@@ -52,6 +52,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
+- [22 Aralık 2026] Claude: Sürüm 4.76 – Agrovia AI kooperatif panelinde (73. dosya: 20270210000001_asistan_kooperatif.sql; sohbet `src/components/AsistanSohbet.tsx`e taşındı, yeni `supabase/functions/asistan/kapsam.ts`). Kod incelemesine bunlar da dahil.
 - [22 Aralık 2026] Claude: Sürüm 4.75 – Agrovia AI bilgi bankasında olmayan hayvancılık sorularını genel bilgiyle cevaplar (kaynaksız olduğu yazılır). Kod incelemesinde bu yeni yolu da kontrol et.
 - [22 Aralık 2026] Claude: Sürüm 4.74 – Agrovia AI Faz 1 (72. dosya: 20270209000001_asistan.sql; `asistan` sunucu işlevi).
 - [22 Aralık 2026] Claude: Sürüm 4.73 – Raporlar › Buzağı (kayıplar, sütten kesme yaşı, küpe eksikleri, Excel; Tam rapor'da Buzağılar sayfası).

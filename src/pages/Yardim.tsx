@@ -55,7 +55,7 @@ export function Yardim() {
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const { veri: { isletme } } = useVeri();
-  const ai = useAsistanDurum(isletme.id);
+  const ai = useAsistanDurum({ id: isletme.id });
   // /yardim?konu=sut: o konunun kartı açılır (Agrovia AI kaynak düğmeleri)
   const konu = useSearchParams()[0].get('konu');
   useEffect(() => { if (konu) document.getElementById('konu-' + konu)?.scrollIntoView({ block: 'start' }); }, [konu]);

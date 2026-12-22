@@ -54,15 +54,16 @@ export function Bilgi() {
   );
 }
 
-export function BilgiYazi() {
+/** `koop`: kooperatif panelindeki Agrovia AI'nın kaynak yazısı; çiftlik uygulamasına giden düğmeler gösterilmez */
+export function BilgiYazi({ koop }: { koop?: boolean }) {
   const nav = useNavigate();
   const { id = '' } = useParams();
   const m = bilgiBul(id);
   if (!m) return (
     <>
-      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav('/bilgi')}><ArrowLeft aria-hidden /></button><h1>Bilgi bankası</h1></div>
+      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(koop ? '/kooperatif' : '/bilgi')}><ArrowLeft aria-hidden /></button><h1>Bilgi bankası</h1></div>
       <Note icon={CircleAlert}>Bu yazı bulunamadı.</Note>
-      <button className="btn" onClick={() => nav('/bilgi')}><Library aria-hidden />Tüm yazılar</button>
+      {!koop && <button className="btn" onClick={() => nav('/bilgi')}><Library aria-hidden />Tüm yazılar</button>}
     </>
   );
   const ayni = BILGI.filter((x) => x.kat === m.kat && x.id !== m.id);
@@ -83,12 +84,12 @@ export function BilgiYazi() {
           </section>
         ))}
       </article>
-      {m.sayfa && <button className="btn block primary" onClick={() => nav(m.sayfa!.to)}>Uygulamada aç: {m.sayfa.ad}<ArrowRight aria-hidden /></button>}
+      {!koop && m.sayfa && <button className="btn block primary" onClick={() => nav(m.sayfa!.to)}>Uygulamada aç: {m.sayfa.ad}<ArrowRight aria-hidden /></button>}
       <Note icon={Info}>{UYARI}</Note>
       {ayni.length > 0 && <Card title={'Diğer yazılar: ' + bilgiKatAd(m.kat)} icon={BookOpenText}>
-        <div className="bb-liste">{ayni.map((x) => <BilgiSatiri key={x.id} m={x} onClick={() => nav('/bilgi/' + x.id)} />)}</div>
+        <div className="bb-liste">{ayni.map((x) => <BilgiSatiri key={x.id} m={x} onClick={() => nav((koop ? '/kooperatif' : '') + '/bilgi/' + x.id)} />)}</div>
       </Card>}
-      <button className="btn block" onClick={() => nav('/bilgi')}><Library aria-hidden />Tüm yazılar</button>
+      {!koop && <button className="btn block" onClick={() => nav('/bilgi')}><Library aria-hidden />Tüm yazılar</button>}
     </>
   );
 }

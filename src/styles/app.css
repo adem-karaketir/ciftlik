@@ -2280,6 +2280,8 @@ p.konum-uzak-yazi svg{margin-top:3px}
 }
 /* Sürüm 4.43: tablet ve küçük bilgisayar ekranında kooperatif sekmeleri sığmazsa ikinci satıra iner (Çalışanlar kesilmesin) */
 @media (min-width:720px) and (max-width:1359px){.koop .yonetim-ust{flex-wrap:wrap}.koop .yonetim-sekme{order:3;width:100%}}
+/* Sürüm 4.76: 8 sekme (Agrovia AI) tablette alt satıra iner, sağdan kesilmez */
+@media (min-width:720px) and (max-width:959px){.koop .yonetim-sekme{flex-wrap:wrap}}
 /* Sürüm 4.49: hayvana özel rasyon listesi (yem sayfası) */
 .ozel-ras{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .ozel-ras>b{display:block;margin-bottom:6px}
@@ -2325,5 +2327,7 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .ai-kutu textarea.inp{flex:1;min-width:0;min-height:52px;max-height:160px;resize:none;field-sizing:content}
 .ai-gonder{width:52px;min-height:52px;padding:0;flex:none;display:grid;place-items:center}
 .ai-engel{margin:0;display:flex;gap:6px;align-items:center;font-weight:600}.ai-engel svg{width:18px;height:18px;flex:none}
+/* Kooperatif panelinde alt menü yalnız 720 pikselin altındadır */
+@media (min-width:720px){.koop .ai-yaz{bottom:16px}.koop .ai-son{scroll-margin-bottom:140px}}
 @media (min-width:960px){.ai-yaz{bottom:16px}.ai-son{scroll-margin-bottom:140px}.ai-sayfa{width:100%;max-width:860px}}
 .yd-konu{scroll-margin-top:calc(84px + env(safe-area-inset-top,0px));min-width:0}

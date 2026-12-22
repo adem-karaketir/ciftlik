@@ -19,6 +19,7 @@ function kurulum(p: { parcalar?: string[]; saglayici?: Saglayici; izin?: unknown
     cagri.push({ yol, h: (i?.headers ?? {}) as Record<string, string>, b: i?.body ? JSON.parse(i.body as string) : {} });
     if (yol === '/auth/v1/user') return js({}, p.oturum === false ? 401 : 200);
     if (yol.endsWith('ai_soru_baslat')) return js(p.izin ?? { izin: true, id: 'k1', kalan: 7 });
+    if (yol.endsWith('ai_koop_soru_baslat')) return js(p.izin ?? { izin: true, id: 'k1', kalan: 7, rol: 'yonetici' });
     if (yol.endsWith('ai_soru_bitir')) return js(true);
     if (yol.includes('/ai_ayar')) return js([{ saglayici: 'taklit', model: 'm' }]);
     return js({}, 404);
@@ -52,7 +53,7 @@ describe('asistan: istek ve kimlik', () => {
   it('oturumsuz, geçersiz oturum, bozuk istek: kota düşmeden reddedilir', async () => {
     const k = kurulum();
     expect((await k.sor({ farm: F, soru: S }, {})).d).toBe(401);
-    for (const b of ['{', '[]', 'null', {}, { farm: 'x', soru: S }, { farm: F + "'--", soru: S }, { farm: F, soru: 5 }, { farm: F, soru: ' ' }]) expect((await k.sor(b)).d).toBe(400);
+    for (const b of ['{', '[]', 'null', {}, { farm: 'x', soru: S }, { farm: F + "'--", soru: S }, { farm: F, soru: 5 }, { farm: F, koop: F, soru: S }, { koop: 'x', soru: S }, { koop: null, soru: S }, { farm: F, soru: ' ' }]) expect((await k.sor(b)).d).toBe(400);
     expect((await k.sor({ farm: F, soru: 'a'.repeat(501) })).j).toMatchObject({ kod: 'uzun' });
     expect((await k.sor({ farm: F, soru: S, gecmis: [{ kim: 'ben', metin: 'x'.repeat(20000) }] })).d).toBe(413);
     expect(k.cagri).toEqual([]);
@@ -65,6 +66,34 @@ describe('asistan: istek ve kimlik', () => {
     const c = await k.sor({ farm: F, soru: S });
     expect(c.d).toBe(d); expect(c.j.kod).toBe(sebep); expect(c.j.mesaj.length).toBeGreaterThan(10);
     expect(k.istekler).toEqual([]); expect(k.bitis()).toEqual([]);
+  });
+});
+
+describe('asistan: kooperatif paneli', () => {
+  const A = 'üyeye avans nasıl girilir';
+  it('kooperatif yetkisi sorulur, çiftlik sayacı çağrılmaz; kaynak panelin içindedir', async () => {
+    const k = kurulum(), c = await k.sor({ koop: F, soru: A });
+    const y = k.cagri.filter((x) => x.yol.endsWith('soru_baslat'));
+    expect(y).toHaveLength(1); expect(y[0].yol).toMatch(/ai_koop_soru_baslat$/); expect(y[0].b).toEqual({ p_koop: F }); expect(y[0].h.Authorization).toBe('Bearer JETON');
+    expect(c.son).toMatchObject({ tur: 'cevap', kalan: 7 }); expect(c.son.kaynaklar[0].adres).toBe('/kooperatif/asistan?yardim=cari');
+    expect(k.istekler[0].mesajlar[0].metin).toMatch(/kooperatif yöneticisidir/); expect(JSON.stringify(k.istekler)).not.toContain(F);
+  });
+  it('görev istemciden değil veritabanından gelir; bilinmeyen görev en dar yetkidir', async () => {
+    for (const izin of [{ izin: true, id: 'k1', kalan: 7, rol: 'personel' }, { izin: true, id: 'k1', kalan: 7 }]) {
+      const k = kurulum({ izin }); await k.sor({ koop: F, soru: A, rol: 'yonetici' });
+      const m = k.istekler[0].mesajlar; expect(m[0].metin).toMatch(/süt toplayıcıdır/); expect(m[0].metin).not.toMatch(/kooperatif yöneticisidir/); expect(m[1].metin).toContain('Kooperatif paneli – yalnız yönetici');
+    }
+  });
+  it('çiftlik kullanıcısına kooperatif yazısı gitmez', async () => {
+    const k = kurulum(); await k.sor({ farm: F, soru: A });
+    expect(k.istekler[0].mesajlar[1].metin).not.toContain('Kooperatif paneli'); expect(k.istekler[0].mesajlar[0].metin).toMatch(/süt sığırı çiftçilerine/);
+  });
+  it('kapalı, yetkisiz ve kota yazıları kooperatife göre', async () => {
+    for (const sebep of ['uye_degil', 'isletme_kapali', 'kota_isletme']) { const k = kurulum({ izin: { izin: false, sebep } }), c = await k.sor({ koop: F, soru: A }); expect(c.j.mesaj).toMatch(/kooperatif/i); expect(c.j.mesaj).not.toMatch(/işletme/i); expect(k.istekler).toEqual([]); }
+  });
+  it('ilaç sorusu panelde de sabit cevap alır; olmayan ekranı tarif etmez', async () => {
+    const k = kurulum(), c = await k.sor({ koop: F, soru: 'Mastitise hangi antibiyotiği kaç cc vurayım?' });
+    expect(c.metin).toMatch(/veteriner/); expect(c.metin).not.toMatch(/Tedavi/); expect(c.son).toMatchObject({ tur: 'ilac', kaynaklar: [{ adres: '/kooperatif/bilgi/bekleme' }] }); expect(k.istekler).toEqual([]);
   });
 });
 

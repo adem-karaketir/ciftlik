@@ -3,7 +3,7 @@
 22 Aralık 2026 • Hazırlayan: Claude • İstek: `docs/ortak/agrovia_ai_istek.md`
 **Durum (22 Aralık 2026): işletme sahibi planı ve önerilen kararları onayladı; yalnız 1–4. adımlar için. Aynı gün işletme sahibi canlıya kurulup açılmasını da onayladı: 72. dosya ve `asistan` sunucu işlevi canlıda, ekran Sürüm 4.74 ile yayında. Şimdilik yalnız platform yöneticisine açık; gerçek Groq servisi aynı gün bağlandı ve ilk soruyu cevapladı (adım 6'nın kalite denemesi sürüyor). Gerçek müşterilere açmadan önce KVKK metni ve avukat görüşü şart.**
 
-Kesinleşen kararlar: soru metni Groq'a (ABD) gidebilir, gerçek kullanıcılara açmadan önce KVKK metni güncellenir ve avukat görüşü alınır • önce yalnız platform yöneticisi, sonra kendi işletmesi, en son herkes • Faz 1'de kooperatif paneli yok • günlük sınır kişi 10, işletme 25, platform 45 • soru ve cevap metni sunucuda saklanmaz • paket kararı denemeden sonra.
+Kesinleşen kararlar: soru metni Groq'a (ABD) gidebilir, gerçek kullanıcılara açmadan önce KVKK metni güncellenir ve avukat görüşü alınır • önce yalnız platform yöneticisi, sonra kendi işletmesi, en son herkes • Faz 1'de kooperatif paneli yok (22 Aralık 2026'da değişti: Sürüm 4.76'da kooperatif paneline de eklendi, 73. dosya) • günlük sınır kişi 10, işletme 25, platform 45 • soru ve cevap metni sunucuda saklanmaz • paket kararı denemeden sonra.
 
 **Değişen karar (22 Aralık 2026, Sürüm 4.75):** işletme sahibi, bilgi bankasında olmayan hayvancılık sorularının yapay zekânın genel bilgisiyle cevaplanmasını onayladı. Kaynaksız olduğu cevapta yazılır; ilaç, doz ve teşhis yasağı aynen kalır.
 
@@ -25,7 +25,7 @@ Faz 1'de Agrovia'ya "Agrovia AI" adlı bir sohbet ekranı eklenir. Çiftçi "Buz
 |---|---|---|
 | 1 | Yazılan soru yurt dışındaki bir şirkete (Groq, ABD) gidecek. Kabul mü? | Evet, ama gerçek kullanıcılara açmadan önce KVKK metni güncellensin ve avukat baksın |
 | 2 | Kim kullansın? | Önce yalnız siz, sonra çiftliğinizin kullanıcıları, en son herkes |
-| 3 | Kooperatif panelinde de olsun mu? | Faz 1'de hayır; kooperatif Faz 3'te |
+| 3 | Kooperatif panelinde de olsun mu? | Faz 1'de hayır; kooperatif Faz 3'te → **değişti:** Sürüm 4.76'da eklendi (kayıt görmeden, yalnız yardım ve bilgi yazıları) |
 | 4 | Günlük soru sınırı | Kişi 10, işletme 25, bütün platform 45 (ücretsiz katmana göre) |
 | 5 | Sorular sunucumuzda saklansın mı? | Hayır; yalnız sayı, süre ve hata saklansın |
 | 6 | Ücretli sürümde AI her pakette olsun mu? | Şimdi karar gerekmez; deneme bitince gerçek maliyete bakarız |
@@ -49,7 +49,7 @@ Faz 1'de Agrovia'ya "Agrovia AI" adlı bir sohbet ekranı eklenir. Çiftçi "Buz
 | Sunucu işlevi | Yeni `asistan` işlevi | `bildirim` işlevine dokunulmaz |
 | Yetkiler (RLS) | Yeni tablolar istemciye tamamen kapalı | Üyelik `uye_mi()` ile denetlenir; şifre değiştirme zorunluluğu da bunun içindedir |
 | Abonelik | Süresi bitmiş işletmede AI kapalı | `abonelik_etkin()` kullanılır; beta döneminde herkese açık sayılır |
-| Kooperatif ↔ çiftçi | Faz 1'de yok | Kooperatif hesabı menüyü görmez |
+| Kooperatif ↔ çiftçi | Sürüm 4.76'da eklendi | Kooperatif hesabının kendi yetki, sayaç ve açma/kapama kaydı var; çiftlik ile kooperatif yazıları birbirine karışmaz |
 | Raporlar / Excel | Yok | – |
 | Örnek veriler | Örnek modda sunucu yoktur | Hazır örnek sorular bilgi bankasından cevaplanır; "örnek cevap" yazar, dışarı istek gitmez |
 | Güvenlik başlığı (CSP) | Yok | Tarayıcı yalnız Supabase'e bağlanır, bu zaten izinli |

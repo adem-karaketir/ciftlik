@@ -4,7 +4,7 @@
  * Kelimeler Türkçe harflerden arındırılıp ilk 5 harfiyle karşılaştırılır (ekler büyük ölçüde düşer: "kızgınlığı" = "kizgi").
  */
 export interface Belge {
-  id: string; tur: 'bilgi' | 'yardim' | 'rehber' | 'sozluk'; baslik: string; adres: string; konu: string;
+  id: string; tur: 'bilgi' | 'yardim' | 'rehber' | 'sozluk' | 'koop'; baslik: string; adres: string; konu: string;
   etiket: string[]; ozet: string; bolumler: { baslik: string; metin: string }[];
 }
 export interface Bulgu { belge: Belge; puan: number; /** sorudaki anlamlı kelimelerin ağırlıkça ne kadarı bulundu (0–1) */ kapsam: number; metin: string }

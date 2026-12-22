@@ -1,5 +1,7 @@
 /** Agrovia AI ekranının sabit yazıları, önerilen sorular ve cevabın düz yazıdan paragraf/listeye çevrilmesi. */
 
+import type { Soran } from '../../supabase/functions/asistan/kapsam.ts';
+
 export const AI_AD = 'Agrovia AI';
 /** Bilgi bankasında karşılığı olmayan, yapay zekânın kendi bilgisiyle verdiği cevap (işletme sahibinin kararı, 22 Aralık 2026) */
 export const AI_GENEL = 'Genel bilgidir, Agrovia kaynağı yok.';
@@ -19,9 +21,25 @@ const KONULAR: { ilgili: string[]; sorular: string[] }[] = [
 export const ILK_ONERILER = ['Buzağı ne zaman sütten kesilir?', 'Kızgınlık belirtileri nelerdir?', 'Mastitis nasıl önlenir?', 'İyi silaj nasıl anlaşılır?', 'Yeni hayvan nasıl eklenir?', 'Yem alımını nasıl girerim?'];
 export const TUM_ONERILER = [...new Set([...ILK_ONERILER, ...KONULAR.flatMap((k) => k.sorular)])];
 
-/** Son cevabın kaynağına göre, daha önce sorulmamış en çok 3 soru */
-export function ilgiliOneriler(kaynakAdres: string | undefined, sorulan: string[]): string[] {
-  const k = KONULAR.find((x) => kaynakAdres !== undefined && x.ilgili.includes(kaynakAdres));
+/** Kooperatif panelindeki öneriler (Sürüm 4.76). */
+const KA = (id: string) => '/kooperatif/asistan?yardim=' + id;
+const KOOP_KONULAR: typeof KONULAR = [
+  { ilgili: ['aylik-hesap', 'odeme-listesi', 'cari', 'kredi-limiti'].map(KA), sorular: ['Ay sonu ödeme listesi nasıl hazırlanır?', 'Üyeye avans nasıl girilir?', 'Üyeye borç limiti nasıl konur?', 'Ay sonu üye hesabını nasıl çıkarırım?'] },
+  { ilgili: ['yem-sat', 'depo-stok', 'yem-goturme'].map(KA), sorular: ['Üyeye yem satışı nasıl girilir?', 'Depodaki yem stoğu nasıl tutulur?', 'Üyeye yem nasıl götürülür?'] },
+  { ilgili: ['calisan', 'rota', 'konum', 'uzak-kayit', 'uye-ekle', 'excel', 'davet', 'uye-kapat'].map(KA), sorular: ['Süt toplama rotası nasıl kurulur?', 'Süt toplayıcı nasıl eklenir?', 'Davet kodu ne işe yarar?', 'Üye listemi Excel\'den nasıl eklerim?'] },
+  { ilgili: ['kalite', 'bsks', 'sut-gir', 'sabah-aksam', 'sut-duzelt', 'itiraz'].map(KA), sorular: ['Süt kalitesi tahlili nasıl girilir?', 'Yanlış girdiğim sütü nasıl düzeltirim?', 'BSKS icmali nasıl hazırlanır?', 'Süt kalitesi nasıl artar?'] },
+  { ilgili: ['/kooperatif/bilgi/sut-kalite', '/kooperatif/bilgi/mastitis', '/kooperatif/bilgi/sagim', '/kooperatif/bilgi/bekleme'], sorular: ['Somatik hücre nedir?', 'Temiz sağım nasıl yapılır?', 'İlaçlı süt tanka katılır mı?', 'Süt kalitesi nasıl artar?'] },
+];
+export const KOOP_ILK = {
+  yonetici: ['Ay sonu ödeme listesi nasıl hazırlanır?', 'Üyeye yem satışı nasıl girilir?', 'Üyeye avans nasıl girilir?', 'Süt toplama rotası nasıl kurulur?', 'Süt kalitesi tahlili nasıl girilir?', 'Süt kalitesi nasıl artar?'],
+  personel: ['Günlük süt nasıl girilir?', 'Rotamda toplamaya nasıl başlarım?', 'Yem teslimini nasıl işaretlerim?', 'Yanlış girdiğim sütü nasıl düzeltirim?', 'Süt kalitesi nasıl artar?', 'İlaçlı süt tanka katılır mı?'],
+} as const;
+export const KOOP_TUM_ONERILER = [...new Set([...KOOP_ILK.yonetici, ...KOOP_ILK.personel, ...KOOP_KONULAR.flatMap((k) => k.sorular)])];
+
+/** Son cevabın kaynağına göre, daha önce sorulmamış en çok 3 soru. Süt toplayıcıya yöneticinin işleri önerilmez. */
+export function ilgiliOneriler(kaynakAdres: string | undefined, sorulan: string[], soran: Soran = 'ciftlik'): string[] {
+  if (soran === 'personel') return kaynakAdres ? KOOP_ILK.personel.filter((s) => !sorulan.includes(s)).slice(0, 3) : [];
+  const k = (soran === 'ciftlik' ? KONULAR : KOOP_KONULAR).find((x) => kaynakAdres !== undefined && x.ilgili.includes(kaynakAdres));
   return (k?.sorular ?? []).filter((s) => !sorulan.includes(s)).slice(0, 3);
 }
 

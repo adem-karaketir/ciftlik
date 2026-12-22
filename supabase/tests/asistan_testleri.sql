@@ -1,4 +1,4 @@
--- Agrovia 72. veritabanı dosyası (20270209000001_asistan.sql, Agrovia AI Faz 1) testleri.
+-- Agrovia 72. veritabanı dosyası (20270209000001_asistan.sql, Agrovia AI Faz 1) testleri. 73. dosya da çalıştırılmış olmalı (T10 sütun listesi).
 -- Tek işlem içinde çalışır ve sonunda geri alınır. Başarısız olan test hata verip durur.
 -- Aynı anda iki istek testi ayrıdır: supabase/tests/asistan_es_zaman.sh
 begin;
@@ -168,7 +168,7 @@ reset role;
 do $$ begin
   if exists (select 1 from public.ai_kullanim where zaman < now() - interval '90 days') then raise exception 'T10 eski satır silinmedi'; end if;
   if (select array_agg(column_name::text order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'ai_kullanim')
-     <> array['cikis_parca', 'farm_id', 'giris_parca', 'hata_kod', 'id', 'model', 'sonuc', 'sure_ms', 'user_id', 'zaman'] then raise exception 'T10 beklenmeyen sütun (soru/cevap metni saklanmamalı)'; end if; end $$;
+     <> array['cikis_parca', 'farm_id', 'giris_parca', 'hata_kod', 'id', 'kooperatif_id', 'model', 'sonuc', 'sure_ms', 'user_id', 'zaman'] then raise exception 'T10 beklenmeyen sütun (soru/cevap metni saklanmamalı)'; end if; end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000a101');
 do $$ declare j jsonb; begin j := public.ai_yonetim_ozet();
   if (j -> 'bugun' ->> 'soru')::int <> 1 or j -> 'ayar' ->> 'durum' <> 'acik' or jsonb_array_length(j -> 'isletmeler') < 2 then raise exception 'T10 özet %', j; end if;
