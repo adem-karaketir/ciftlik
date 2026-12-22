@@ -58,21 +58,27 @@ const DEGIL = new RegExp('^(?:holstein|simental|montofon|jersey|angus|sarole|lim
   + '^(?:brown|esmer|siyah|alaca|yerli|cins|irk|dana|boga|manda|mandi|keci|kuzu|sut|yem|arpa|misir|stok|ne|niye|kac|hangi|pdf|bu|su|o|bir|her|en|cok|az|iyi|guzel|yeni|eski|buyuk|bey|hanim|evet|hayir|acil|gunde|sabah|aksam|kuru|asi|ilac|kupe|sap)$');
 /** Çiftlik, kooperatif ve köy sözünün önünde geldiğinde ad sayılmayan genel kelimeler */
 const GENEL = new RegExp('^(?:sut|besi|damizlik|inek|sigir|manda|buzagi|hayvan|hayvancilik|aile|koyun|keci|tavuk|organik|modern|ornek|deneme|buyuk|kucuk|orta|yeni|eski|kendi|bir|bu|su|o|hangi|her|diger|baska|benim|bizim|sizin|onun|tarim|tarimsal|kalkinma|kredi|sulama|uretim|uretici|entegre|iyi|guzel|karli|ayni|butun|tum|ve|veya|ile|icin|gibi|olan|olarak|dag|orman|ova|ilk|son|ciftci|baglama|baskasinin|tek|ortak|komsu|yan|kac|kendine|islak|temiz|bos|dolu|satilik|kiralik|nasil|ne|birlik|merkez|uye|agrovia|surdurulebilir|akilli|dijital|turk|turkiye|avrupa)$|(?:[aeiou]n[iu]n|[^aeiou][iu]n|[iu]m)$');
-interface Katli { r: RegExp; y: string; /** eşleşen kısım gerçekten ad mı? asıl yazı ve sade yazı verilir */ uygun?: (asil: string, k: string) => boolean; /** ikinci kelime ad değilse yalnız ilki silinir */ ilk?: boolean }
+interface Katli { r: RegExp; y: string; /** eşleşen kısım gerçekten ad mı? asıl yazı ve sade yazı verilir */ uygun?: (asil: string, k: string) => boolean; /** ikinci kelime ad değilse yalnız ilki silinir */ ilk?: boolean; /** eşleşmenin başındaki, ada ait olmayan harf sayısı (silinmez) */ basla?: (asil: string, k: string) => number }
 const buyuk = (w: string) => /^\p{Lu}/u.test(w), sozluk = (s: string) => s.split(/\s+/);
 const kisiMi = (asil: string, k: string) => { const A = sozluk(asil), L = sozluk(k); return A.every(buyuk) && !DEGIL.test(L[0]); };
 const kf = (x: string) => new RegExp(x, 'gu');
 /** Sözün hemen önünde özel ad var mı? Genel kelimeler atlanır: "Yeşilova Süt" → Yeşilova; "Artı bakiye kooperatifin" → yok */
 const ozelAdVar = (asil: string, k: string) => { const A = sozluk(asil), L = sozluk(k); let i = L.length - 1; while (i >= 0 && GENEL.test(L[i])) i--; return i >= 0 && buyuk(A[i]) && !DEGIL.test(L[i]); };
+/** Mahalle, sokak gibi bir yerin adı değil kendisi anlatılıyor: "yeni bir mahalle", "her sokak". Numara veya kısaltma varsa gerçek adrestir. */
+const YER_BELIRSIZ = /(?:^|\s)(?:bir|bu|su|o|hangi|her|diger|baska|ayni|butun|tum|kac|herhangi|birkac)\s+(?:mahalle|sokak|sokag|cadde|apartman)[a-z]*$/;
+/** İki kelimelik adın ilk kelimesi ad olamaz: "götürürken Yeşil mahalle" → yalnız "Yeşil mahalle" silinir, sorunun fiili kalır */
+const FIIL = /^(?:[a-z]+(?:[ae]rken|[iu]rken|[iu]yorum|[iu]yoruz|[ae]c[ae]g[iu]m|[iu]nca|[iu]nce)|icin|bir|bu|su|her|ve|ile|yem|sut)$/;
 const IL = 'adana|adiyaman|afyon|afyonkarahisar|agri|aksaray|amasya|ankara|antalya|ardahan|artvin|aydin|balikesir|bartin|batman|bayburt|bilecik|bingol|bitlis|bolu|burdur|bursa|canakkale|cankiri|corum|denizli|diyarbakir|duzce|edirne|elazig|erzincan|erzurum|eskisehir|gaziantep|giresun|gumushane|hakkari|hatay|igdir|isparta|istanbul|izmir|kahramanmaras|karabuk|karaman|kars|kastamonu|kayseri|kilis|kirikkale|kirklareli|kirsehir|kocaeli|konya|kutahya|malatya|manisa|mardin|mersin|mugla|mus|nevsehir|nigde|ordu|osmaniye|rize|sakarya|samsun|sanliurfa|siirt|sinop|sivas|sirnak|tekirdag|tokat|trabzon|tunceli|usak|van|yalova|yozgat|zonguldak';
 const KATLI: Katli[] = [
   // Adres: "Selçuklu Mah. Lale Sk. No:5 D:3", "Çumra ilçesi", "Karatay/Konya"
-  { r: kf(`${B_}(?:[a-z\\d.]+\\s+){1,2}(?:mahalle(?:si)?|mah\\b\\.?|mh\\.|sokag[i]|sokak|sok\\.|sk\\.|cadde(?:si)?|cad\\b\\.?|cd\\.|bulvari|blv\\b\\.?|apartmani|apt\\b\\.?|sitesi(?=[\\s,]+(?:[a-z]\\s*blok|no|kat|daire)))[a-z]{0,5}(?:[\\s,]*(?:(?:kapi\\s*)?no|daire|kat|blok|d|k)?\\s*[:.]?\\s*\\d+[a-z]?(?:\\s*/\\s*[a-z\\d]+)*)*${_B}`), y: '[adres]' },
+  { r: kf(`${B_}(?:[a-z\\d.]+\\s+){1,2}(?:mahalle(?:si)?|mah\\b\\.?|mh\\.|sokag[i]|sokak|sok\\.|sk\\.|cadde(?:si)?|cad\\b\\.?|cd\\.|bulvari|blv\\b\\.?|apartmani|apt\\b\\.?|sitesi(?=[\\s,]+(?:[a-z]\\s*blok|no|kat|daire)))[a-z]{0,5}(?:[\\s,]*(?:(?:kapi\\s*)?no|daire|kat|blok|d|k)?\\s*[:.]?\\s*\\d+[a-z]?(?:\\s*/\\s*[a-z\\d]+)*)*${_B}`), y: '[adres]', uygun: (_a, k) => !YER_BELIRSIZ.test(k),
+    basla: (a, k) => { const L = sozluk(k); return L.length > 2 && FIIL.test(L[0]) && !/^(?:mah|mh|sok|sk|cad|cd|blv|bulvar|apart|apt|site)/.test(L[1]) ? a.search(/\s\S+\s/) + 1 : 0; } },
   { r: kf(`${B_}(?:kapi\\s*no|daire|adresim|posta kodu)\\s*[:.]?\\s*\\d+(?:/[a-z\\d]+)*${_B}`), y: '[adres]' },
   { r: kf(`(?<=${B_}adres(?:im|imiz|i)?\\s*:\\s*)[^\\s][^\\n]{3,}`), y: '[adres]' },
   { r: kf(`${B_}${K2}\\s+(?:koyu(?:n[a-z]{1,4})?|ilcesi[a-z]{0,4}|beldesi[a-z]{0,4}|kasabasi[a-z]{0,4}|mevkii?[a-z]{0,4}|yaylasi[a-z]{0,4})${_B}`), y: '[adres]',
     // "koyu renkli" ile karışmasın: Türkçe harfsiz yazımda yalnız büyük harfle başlayan ad silinir
-    uygun: (a, k) => !GENEL.test(sozluk(k)[0]) && !DEGIL.test(sozluk(k)[0]) && (buyuk(a) || !/\skoyu/.test(k) || /\s[Kk]öy/.test(a)) && !(/\skoyu$/.test(k) && !/[ÖöKk]öy|KÖY/.test(a) && !/\sKo?/.test(a)) },
+    // "Koyunum, koyunumuzun" yer adı değil, kişinin koyunudur
+    uygun: (a, k) => !/\skoyunum/.test(k) && !GENEL.test(sozluk(k)[0]) && !DEGIL.test(sozluk(k)[0]) && (buyuk(a) || !/\skoyu/.test(k) || /\s[Kk]öy/.test(a)) && !(/\skoyu$/.test(k) && !/[ÖöKk]öy|KÖY/.test(a) && !/\sKo?/.test(a)) },
   { r: kf(`${B_}${K2}\\s*/\\s*(?:${IL})${_B}`), y: '[adres]', uygun: (a) => buyuk(a) }, { r: kf(`${B_}(?:${IL})\\s*/\\s*${K2}${_B}`), y: '[adres]', uygun: (a) => buyuk(a) },
   // Çiftlik, firma ve kooperatif adı
   { r: kf(`(?<=${B_}(?:ciftligim|isletmem|firmam|sirketim|kooperatifim|mandiram)(?:iz)?in\\s+(?:adi|ismi)\\s*:?\\s+)(?!ne${_B}|nasil|nere|degis|yanlis|yok|var)${K2}(?:\\s+${K2})?`), y: '[çiftlik adı]' },
@@ -92,7 +98,7 @@ const KATLI: Katli[] = [
 ];
 const katliSil = (metin: string): { metin: string; silinen: number } => {
   let silinen = 0;
-  for (const { r, y, uygun, ilk: tekAd } of KATLI) {
+  for (const { r, y, uygun, ilk: tekAd, basla } of KATLI) {
     const K = katla(metin);
     let o = '', son = 0;
     for (const m of K.matchAll(r)) {
@@ -107,7 +113,8 @@ const katliSil = (metin: string): { metin: string; silinen: number } => {
         if (!tekAd || !uygun(i, j)) continue;
         k = k.slice(0, i.length);
       }
-      o += metin.slice(son, m.index) + y; son = m.index + k.length; silinen++;
+      const bas = m.index + (basla?.(asil, k) ?? 0);
+      o += metin.slice(son, bas) + y; son = m.index + k.length; silinen++;
     }
     metin = o + metin.slice(son);
   }

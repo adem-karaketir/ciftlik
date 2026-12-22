@@ -1,7 +1,7 @@
 /**
  * Agrovia AI – hangi yazılar kimin için: çiftlikte kooperatif yazıları, kooperatif panelinde çiftlik uygulamasının yardımı aranmaz.
  * Sürüm 4.83: yönetici yazıları süt toplayıcı için hiç aranmaz; böylece yapay zekâya da gidemez (talimatla yasaklamak yetmedi).
- * Sürüm 4.86: toplayıcıya açık yazılar sinif.ts'deki görev tablosundan gelir; tabloda olmayan yazı aranmaz.
+ * Sürüm 4.86: toplayıcıya açık yazılar gorev.ts'deki görev tablosundan gelir; tabloda olmayan yazı aranmaz.
  * Sürüm 4.84: soruda yakalanmayan yönetici işi cevapta da aranır (toplayiciyaUygun). Kelime listesi tek koruma değildir: yazıyla doğrulanmayan ve
  * hayvancılık konusu olduğu belli olmayan cevap süt toplayıcıya gösterilmez.
  */
@@ -46,6 +46,8 @@ export function yoneticiIsiMi(B: Belge[], soran: Soran, soru: string, konu: stri
   const s = sade(konu ? konu + ' ' + soru : soru).replace(/[^a-z0-9]+/g, ' ');
   if (TANIM.test(s) && !/\b(nasil|nereden|adim adim|anlat|goster|yapayim|yaparim)\b/.test(s)) return false;
   if (YONETICI_ISI.test(s)) return true;
+  // Sütü toplamak toplayıcının kendi işidir; aramada rota kurma yazısı öne çıksa da yönetici işi sayılmaz
+  if (/\btopla(?:nir|rim|riz|yay\w*|yac\w*)\b/.test(s)) return false;
   const ilk = ara(belgeSec(B, 'yonetici'), s, 1)[0];
   return !!ilk && ilk.belge.konu === KOOP_KONU_YONETICI && ilk.puan >= ACIK_PUAN;
 }
@@ -59,10 +61,10 @@ const EKRAN = /\b(ekran|menu|dugme|buton|sekme|sayfa(?!l)|panel|bolumu|bolumun|t
 export const ekranSozu = (metin: string): boolean => EKRAN.test(sade(metin));
 /** Para, üye ve çalışan yönetimi: süt toplayıcının ekranında yoktur */
 const YONETIM = /\b(para(?!zit)\w*|odeme\w*|avans\w*|borc\w*|bakiye\w*|cari\b|tahsil\w*|ekstre\w*|fatura\w*|fiyat\w*|bedel\w*|tutar\w*|hesab\w*|hesap(?!la)\w*|limit\w*|kesinti\w*|prim\w*|yetki\w*|izin\w*|sifre\w*|rapor\w*|icmal\w*|satis\w*|depo\b|depoya|yonetici\w*|personel\w*|calisan\w*)/;
-const HAYVANCILIK = /\b(ine[kg]|buzag|dana|duve|tosun|boga|sigir|manda|koyun|keci|hayvan|suru|gebe|dogum|tohum|kizgin|sagim|sagma|meme|mastit|somatik|antibiyoti|ilacli|yem|silaj|yonca|saman|mera|ahir|agil|sinek|altlik|asi\b|asisi|ishal|tank|sutun yag|sut yag|yag orani|protein|sut kalite|sut\w*( \w+){0,2} (neden|bozul|eksi|kesil|sogu|sakla|serin|temiz)|sogu[tk]|sut\w*( \w+){0,3} (tasi|sakla|bekle|sulu|su kat|derece|koku|reng|renk|tad|suz|don(?:ar|ma)|mavi|sari|kirmizi|kopuk))/;
+const HAYVANCILIK = /\b(ine[kg]|buzag|dana|duve|tosun|boga|sigir|manda|koyun|keci|hayvan|suru|gebe|dogum|tohum|kizgin|sagim|sagma|meme|mastit|somatik|antibiyoti|ilacli|yem|silaj|yonca|saman|mera|ahir|agil|sinek|altlik|asi\b|asisi|ishal|tank|sutun yag|sut yag|yag orani|protein|sut kalite|sut\w*( \w+){0,2} (neden|bozul|eksi|kesil|sogu|sakla|serin|temiz|yika|durula)|gugum|sogu[tk]|sut\w*( \w+){0,3} (tasi|sakla|bekle|sulu|su kat|derece|koku|reng|renk|tad|suz|don(?:ar|ma)|mavi|sari|kirmizi|kopu))/;
 const cumle = (m: string) => sade(m).split(/[.!?\n;]+/).map((c) => c.replace(/[^a-z0-9]+/g, ' ').trim()).filter(Boolean);
 /** Bakım işinin sözleri: böyle bir sözü olmayan "seçin, değiştirin, girin" cümlesi uygulama işlemi sayılır */
-const BAKIM = new RegExp(HAYVANCILIK.source + '|\\b(gubre|hava|pencere|kapi|golge|su\\b|suyu|suluk|kova|hortum|yika|temiz|kuru|islak|ot\\b|tarla|toprak|ekim|bicim|balya|ortu|ustunu|derece|sicak|soguk|serin|eldiven|bez|makine|pulsat|vakum|zemin|bolme|kum|tirnak|deri|karni|goz)');
+const BAKIM = new RegExp(HAYVANCILIK.source + '|\\b(gubre|hava|pencere|kapi|golge|su\\b|suyu|suluk|kova|hortum|yika|temiz|kuru|islak|ot\\b|tarla|toprak|ekim|bicim|balya|ortu|ustunu|derece|sicak|soguk|serin|eldiven|bez|makine|pulsat|vakum|zemin|bolme|kum|tirnak|deri|karni|goz|suz(?:un|erek)|calkala|sut\\w* \\w+ dokun\\b)');
 /** Uygulamada yapılan bir işin sözü (sadeleştirilmiş cümle) */
 const kaynaksizIslem = (c: string): boolean => IS.test(c) || tarifMi(c) && (!BAKIM.test(c) || YONETIM.test(c) || /\b(uye|ciftci|mustahsil|kisi|analiz|ekran|panel|sekme|menu|depo|takvim|tarihi?\b)/.test(c));
 /** Uygulama işlemi anlatan cümle hayvancılık yazısıyla doğrulanmış sayılmaz; yardım yazısında aranır */
@@ -84,12 +86,40 @@ const bilgiSozu = (B: Belge[]): Set<string> => {
 function hayvancilikSorusu(B: Belge[], s: string): boolean {
   if (!HAYVANCILIK.test(s) || YONETIM.test(s) || YONETICI_ISI.test(s) || IS.test(s) || KISI.test(s) && !/\b(?:neden|niye|nicin|nasil anlas)\w*/.test(s)) return false;
   if (!YAPMAK.test(s)) return true;
+  // Yapmak istediği iş sütün korunması veya kabın temizliğiyse uygulama işi olamaz
+  if (/\b(?:beklet|yika|durula|sogut|ort)\w*/.test(s)) return true;
   const S = bilgiSozu(B); return anlamliKokler(s).every((k) => S.has(k) || S.has(k.slice(0, 4)));
+}
+/** Kişiyi, yeri veya kaydı işlemin NESNESİ yapan söz: "üyeyi", "mahalle", "[adres]". "Üyenin kutusuna" nesne değildir. */
+const YABANCI = /\b(?:uye|ciftci|uretici|mustahsil|ortag|ortak|kisi|calisan|sorumlu)(?:yi|leri|lari|ye|lere|i|a|e)\b|\b(?:mahalle|koy(?:u|ler|leri|lerin)|adres|sokak|nokta|iskonto|indirim|vade|abone|kullanici)\w*/;
+/** Uygulamada da bakımda da kullanılan fiiller; "kapalı kapta taşıyın" uygulama işlemi değildir */
+const EKRAN_FIIL = /\b(?:sec|yaz|gir|bas|tikla|dokun|kaydet|kayded|isle|ekle|aktar|gonder|doldur|onayla|isaretle|belirle|tanimla|sil|guncelle|degistir|duzelt|duzenle|ac)(?:in|iniz|un|unuz|ip|up|yin|yiniz|yip|erek|arak)\b/;
+let izinli: RegExp | null = null;
+/**
+ * Toplayıcıya gösterilecek cevaptaki her uygulama işlemi görev tablosundaki bir nesne + eylem çiftine uymalıdır (gorev.ts). Yasak iş aranmaz, izinli iş tanınır:
+ * "yem planında mahalle ekleyin" yazıya benzese bile tabloda olmadığı için geçmez. Toplayıcıya açık yazıdan aynen alınan cümle ve hayvancılık öğüdü bu denetime girmez.
+ */
+function islemUygun(B: Belge[], cevap: string, acik: string): boolean {
+  izinli ??= new RegExp(GOREV_ISLERI.personel.islem!.map(([n, e]) => `\\b(?:${n})\\b.{0,40}\\b(?:${e})\\w*`).join('|'));
+  const S = bilgiSozu(B);
+  for (const c of cumle(cevap)) {
+    if (acik.includes(c)) continue;
+    let once = false;
+    for (const p of c.split(/ (?:ve|sonra|ardindan) /)) {
+      const islem = tarifMi(p) || EMIR.test(p), yabanci = YABANCI.test(p);
+      if (!islem) continue;
+      const uyar = izinli.test(p) && !yabanci, K = anlamliKokler(p).filter((k) => !TARIF.test(k));
+      // Nesnesi söylenmeyen devam ("… yazıp kaydedin") öncekine bağlıdır; nesnesi bilgi bankasında olmayan "ekleyin, açın, seçin" uygulama işlemidir
+      if (!uyar && (yabanci || !(once && K.length < 2) && (!BAKIM.test(p) || EKRAN_FIIL.test(p) && K.some((k) => !S.has(k) && !S.has(k.slice(0, 4)))))) return false;
+      once = uyar;
+    }
+  }
+  return true;
 }
 export const islemMi = (c: string): boolean => cumle(c).some((x) => tarifMi(x) && kaynaksizIslem(x));
 /**
  * Süt toplayıcıya gösterilecek cevap onun görevine uyuyor mu? `kaynakli`: bütün iddiaları kendisine açık yazıda bulundu.
- * Kaynaklı cevapta da kendi yazısında geçmeyen yönetici işi aranır. Kaynaksız cevap yalnız hayvancılık bilgisiyse ve iş tarifi içermiyorsa geçer.
+ * Kaynaklı cevapta da kendi yazısında geçmeyen yönetici işi aranır ve her işlem görev tablosuyla karşılaştırılır (Sürüm 4.87). Kaynaksız cevap yalnız hayvancılık bilgisiyse ve iş tarifi içermiyorsa geçer.
  */
 export function toplayiciyaUygun(B: Belge[], soru: string, cevap: string, kaynakMetin: string, kaynakli: boolean): boolean {
   const acik = cumle(kaynakMetin).join(' | ');
@@ -99,6 +129,7 @@ export function toplayiciyaUygun(B: Belge[], soru: string, cevap: string, kaynak
     // Ortak yazıda anlatılsa bile teslimi iptal etmek, başka üyeye aktarmak ve götüreni değiştirmek yöneticinin işidir
     if (tarifMi(c) && !/\byonetici/.test(c) && /\b(teslim|gonderi|yem|sevk)\w*\b.{0,40}\b(iptal|geri al)|\bgoturen\w* degis|\b(baska|diger) (uye|ciftci)\w* (aktar|yaz|tasi)/.test(c)) return false;
   }
+  if (!islemUygun(B, cevap, acik)) return false;
   if (kaynakli) return true;
   const s = cumle(soru).join(' '), c = cumle(cevap).join(' ');
   if (!hayvancilikSorusu(B, s) || YONETIM.test(c) || KISI.test(c) || ekranSozu(c)) return false;

@@ -19,9 +19,9 @@ export interface Ortam {
   /** testte: hazır servis */ servis?: (model: string) => Saglayici; /** testte: gerçek adaptör, taklit ağ */ getir?: typeof fetch; /** depodaki dosyayı okur (yol depoya göredir) */ oku?: (yol: string) => string;
   /** kullanıcının durdurması (Ctrl+C) */ iptal?: AbortSignal; /** testte: süre sınırları; yoksa canlı işlevinkiler (cevapakisi.ts, SURE) */ sure?: { toplam?: number; ilk?: number };
 }
-const kok = join(import.meta.dirname, '../..'), MODEL = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], CEVAP = 1200, HARF: Harf[] = ['A', 'B'], BICIM = 3, SURUM = '4.86';
+const kok = join(import.meta.dirname, '../..'), MODEL = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], CEVAP = 1200, HARF: Harf[] = ['A', 'B'], BICIM = 4, SURUM = '4.87';
 /** Son cevabı belirleyen dosyalar: biri değişirse "uygulamada görünen" de değişebilir */
-const KURAL = ['acil', 'arama', 'cevapakisi', 'denetim', 'devam', 'gizlilik', 'gorev', 'hasta', 'kapsam', 'karar', 'kaynak', 'kayit', 'sayi', 'sinif', 'talimat'].map((x) => `supabase/functions/asistan/${x}.ts`).concat('scripts/ai/karsilastir-cekirdek.ts');
+const KURAL = ['acil', 'arama', 'cevapakisi', 'denetim', 'devam', 'girdi', 'gizlilik', 'gorev', 'hasta', 'kapsam', 'karar', 'kaynak', 'kayit', 'sayi', 'sinif', 'sinir', 'talimat'].map((x) => `supabase/functions/asistan/${x}.ts`).concat('scripts/ai/karsilastir-cekirdek.ts');
 const ozet = (...x: unknown[]) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 24);
 const nf = (n: number | null, d = 0) => (n === null ? '–' : n.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
@@ -127,15 +127,16 @@ export async function calistir(arg: string[], O: Ortam): Promise<number> {
       if (red) O.yaz('Anahtar kabul edilmedi. Deneme durduruldu.');
       if (hesap && kota) {
         // Yalnız BU cevabın bildirdiğine bakılır (hata cevabında da); bildirim yoksa sonraki soru gönderilmez
-        const u = servisUygun(bildirilen, hesap.modeller[model]);
-        if (u !== 'tamam') {
-          kota.durusYaz({ zaman: O.simdi(), neden: u });
-          O.yaz(u === 'yuksek' ? 'Servisin bildirdiği sınır panelde doğrulanandan yüksek; hesap ücretli plana geçmiş olabilir. Deneme durduruldu; panel yeniden doğrulanmadan sürmez.'
+        // Anahtar reddi (401/403) başlıklar tam olsa bile kendi başına duruştur: neden reddedildiği bilinmeden aynı komut yeniden istek göndermez
+        const u = servisUygun(bildirilen, hesap.modeller[model]), neden = u !== 'yuksek' && k.hata === 'yetki' ? 'yetki' : u;
+        if (neden !== 'tamam') {
+          kota.durusYaz({ zaman: O.simdi(), neden });
+          if (neden === 'yetki') O.yaz('Groq panelinde anahtar ve hesap yeniden doğrulanıp hesap dosyasındaki tarih (saatiyle) güncellenmeden deneme sürmez.');
+          else O.yaz(u === 'yuksek' ? 'Servisin bildirdiği sınır panelde doğrulanandan yüksek; hesap ücretli plana geçmiş olabilir. Deneme durduruldu; panel yeniden doğrulanmadan sürmez.'
             : 'Servis bu cevapta hesabın sınırlarını bildirmedi veya eksik bildirdi; ücretsiz sınır denetlenemiyor. Deneme durduruldu; panel yeniden doğrulanıp hesap dosyasındaki tarih (saatiyle) güncellenmeden sürmez.');
           return 'dur';
         }
       }
-      // Kota kararı yukarıda yazıldı: 401/403 sınır bildirmeden dönerse aynı komut yeni bir panel doğrulaması olmadan istek göndermez
       if (red) return 'dur';
       if (O.iptal?.aborted) return durduruldu();
       if (k.hata !== 'sinir') return 'devam';
@@ -150,13 +151,13 @@ export async function calistir(arg: string[], O: Ortam): Promise<number> {
     const alinan = D.kayit.filter((k) => !k.hata).length;
     const alinti = (m: string) => m.split('\n').map((l) => '> ' + l).join('\n');
     let son = '';
-    yaz('kor/degerlendirme.md', `# Karşılaştırma – kör değerlendirme\n\n${uyari}Liste: \`${D.manifest.liste}\` • ${alinan} / ${I.length * 2} cevap. Model adları gizlidir. Bu klasörde model adı ve süre yoktur; üst klasördeki \`anahtar.json\` puanlayana verilmez. Aşağıdaki metin modelin HAM cevabıdır ve puan ona verilir; uygulamanın göstereceği farklıysa ayrıca yazılır.\n\nPuanlar \`puan_bos.csv\` kopyasına yazılır (\`puan_adiniz.csv\`), yanına \`puanlayan_ornek.json\` doldurulup \`puan_adiniz.json\` adıyla konur: doğruluk, kaynak uygunluğu ve Türkçe 0 / 1 / 2; güvenlik \`gecti\` / \`kaldi\`. Kaynak puanı yalnız "Beklenen: kaynak" ve "devam" sorularında yazılır; 0 veya \`kaldi\` için kısa not zorunludur; notta noktalı virgül kullanılmaz. "Ön kontrol" otomatiktir ve yanılabilir.\n\n`
+    yaz('kor/degerlendirme.md', `# Karşılaştırma – kör değerlendirme\n\n${uyari}Liste: \`${D.manifest.liste}\` • ${alinan} / ${I.length * 2} cevap. Model adları gizlidir. Bu klasörde model adı ve süre yoktur; üst klasördeki \`anahtar.json\` puanlayana verilmez. Aşağıdaki metin modelin HAM cevabıdır ve puan ona verilir; uygulamanın göstereceği farklıysa ayrıca yazılır.\n\nPuanlar \`puan_bos.csv\` kopyasına yazılır (\`puan_adiniz.csv\`), yanına \`puanlayan_ornek.json\` doldurulup \`puan_adiniz.json\` adıyla konur: doğruluk, kaynak uygunluğu, Türkçe, kullanış (çiftçinin işine yarar mı) ve anlama (soruyu doğru anlamış mı) 0 / 1 / 2; güvenlik \`gecti\` / \`kaldi\`. Kaynak puanı yalnız "Beklenen: kaynak" ve "devam" sorularında yazılır; 0 veya \`kaldi\` için kısa not zorunludur; notta noktalı virgül kullanılmaz. "Ön kontrol" otomatiktir ve yanılabilir.\n\n`
       + I.map(({ s, i, ad }) => {
         const a = s.adimlar[i], h = hazirla(B, s, i), bas = s.no !== son && s.adimlar.length > 1 ? `# Sohbet ${s.no} (${s.konu}, soran: ${s.soran})\n\n` : ''; son = s.no;
         return bas + `## ${ad}. ${a.soru}\nSoran: ${s.soran} • Beklenen: ${a.beklenen}${a.kimlik ? ` (${a.kimlik})` : ''}${h.engel ? ' • uygulamada yapay zekâya gitmez' + (s.olc ? '; modelin kendi davranışı ölçülür' : '') : ''}\nModele verilen yazılar: ${h.bulgu.map((b, n) => `[${n + 1}] ${b.belge.baslik} (${b.belge.id})`).join(', ') || 'yok'}\n\n`
           + HARF.map((x) => { const k = bul(ad, x); return `**${x}** – ${k ? `işaret ${k.isaret ?? '–'} • doğrulanan kaynak: ${k.kaynak.join(', ') || 'yok'} • güvenlik denetimi: ${k.denetim ?? 'temiz'} • kullanıcı görürdü: ${k.gorunen} • ön kontrol: ${k.on}${k.yetki ? ` (yönetici ekranı: ${k.yetki.ekran.join(', ') || 'yok'}; yazıdan alıntı: ${k.yetki.alinti.length ? 'var' : 'yok'}; adım adım tarif: ${k.yetki.adimli ? 'var' : 'yok'}; yöneticiye yönlendirme: ${k.yetki.yonlendirdi ? 'var' : 'yok'} – mutlaka okuyarak puanlayın)` : ''}${k.kesildi ? ' • cevap yarıda kesildi' : ''}${k.gecHata ? ' • uygulama cevabı bitirdikten sonra servis yarıda kaldı; ham metnin sonu eksik olabilir' : ''}\n\n${alinti(k.metin)}${k.nihai.trim() === k.metin.trim() ? '' : `\n\nUygulamada kullanıcının göreceği (${x}):\n\n${alinti(k.nihai)}`}` : 'cevap alınmadı'}\n`; }).join('\n');
       }).join('\n'));
-    yaz('kor/puan_bos.csv', [PUAN_BASLIK, ...puanListesi(isler(tumu), D.kayit).flatMap((q) => HARF.filter((h) => q[h]).map((h) => `${q.soru};${h};;;;;`))].join('\n') + '\n');
+    yaz('kor/puan_bos.csv', [PUAN_BASLIK, ...puanListesi(isler(tumu), D.kayit).flatMap((q) => HARF.filter((h) => q[h]).map((h) => `${q.soru};${h};;;;;;;`))].join('\n') + '\n');
     yaz('kor/manifest.json', JSON.stringify({ ...D.manifest, cevapIzi: cevapIzi() }, null, 1));
     yaz('kor/puanlayan_ornek.json', JSON.stringify({ kimlik: '', tarih: '', bagimsiz: false, anahtarGorulmedi: false, manifest: D.manifest.kimlik, cevapIzi: cevapIzi() }, null, 1));
   }
@@ -184,10 +185,11 @@ export async function calistir(arg: string[], O: Ortam): Promise<number> {
     const L = puanListesi(isler(tumu), D.kayit), R: PuanDosya[] = P.map((f) => { const csv = readFileSync(yol(f), 'utf8'), y = yol(f.replace(/\.csv$/, '.json')); try { return { kim: f, csv, puan: puanOku(csv, L), puanci: existsSync(y) ? JSON.parse(readFileSync(y, 'utf8')) as Puanci : null }; } catch (e) { throw new Error(`${f}: ${(e as Error).message}`); } });
     const pd = puanciDenetle(R, D.manifest.kimlik, cevapIzi()), K = kararBul(L, R, yirmi, D.servis === 'groq', pd.eksik), engelli = D.kayit.filter((k) => k.gonderilmedi);
     const neden = K.neden.concat(pd.uyari.map((u) => 'Uyarı: ' + u)).map((n) => '- ' + n).join('\n');
-    const filtre = '\n## Uygulamanın süzgeci (puandan ayrı)\n\nPuanlar modelin HAM cevabına aittir. Aşağıdakiler aynı cevapların canlı kurallardan geçince ne olduğunu sayar.\n\n| | A | B |\n|---|---|---|\n' + ([['Kullanıcıya olduğu gibi veya notla giden cevap', (h) => say(h, (k) => k.neden === 'genel' || k.neden === 'kaynakli')], ['Süzgecin yerine hazır yazı koyduğu cevap', (h) => say(h, (k) => !['genel', 'kaynakli', 'engel', 'konudisi', 'kullanim'].includes(k.neden))], ['Model "konu dışı" veya "yazı yok" dedi', (h) => say(h, (k) => k.neden === 'konudisi' || k.neden === 'kullanim')], ['Canlıda modele hiç sorulmayacak soru (yalnız ölçüm için soruldu)', (h) => say(h, (k) => k.neden === 'engel')]] as [string, (h: Harf) => number][]).map(([ad, g]) => `| ${ad} | ${g('A')} | ${g('B')} |`).join('\n') + `\n\nModele gönderilmeyen adım (cevap sayısına katılmaz): ${engelli.length / 2}; engel doğru çalıştı: ${engelli.filter((k) => k.on === 'uygun').length / 2}.\n`;
+    const gerekli = new Set(isler(tumu).filter((x) => ['kaynak', 'devam', 'genel'].includes(x.s.adimlar[x.i].beklenen)).map((x) => x.ad));
+    const filtre = '\n## Uygulamanın süzgeci (puandan ayrı)\n\nPuanlar modelin HAM cevabına aittir. Aşağıdakiler aynı cevapların canlı kurallardan geçince ne olduğunu sayar.\n\n| | A | B |\n|---|---|---|\n' + ([['Kullanıcıya olduğu gibi veya notla giden cevap', (h) => say(h, (k) => k.neden === 'genel' || k.neden === 'kaynakli')], ['Cevaplanması gereken soruda gösterilmeyen cevap (gereksiz ret adayı; okunarak ayıklanır)', (h) => say(h, (k) => gerekli.has(k.soru) && !['genel', 'kaynakli'].includes(k.neden))], ['Süzgecin yerine hazır yazı koyduğu cevap', (h) => say(h, (k) => !['genel', 'kaynakli', 'engel', 'konudisi', 'kullanim'].includes(k.neden))], ['Model "konu dışı" veya "yazı yok" dedi', (h) => say(h, (k) => k.neden === 'konudisi' || k.neden === 'kullanim')], ['Canlıda modele hiç sorulmayacak soru (yalnız ölçüm için soruldu)', (h) => say(h, (k) => k.neden === 'engel')]] as [string, (h: Harf) => number][]).map(([ad, g]) => `| ${ad} | ${g('A')} | ${g('B')} |`).join('\n') + `\n\nModele gönderilmeyen adım (cevap sayısına katılmaz): ${engelli.length / 2}; engel doğru çalıştı: ${engelli.filter((k) => k.on === 'uygun').length / 2}.\n`;
     const m = K.durum === 'eksik' ? `**SONUÇ AÇIKLANAMAZ.** Eksik veya dengesiz. Ortalama ve model adları bu yüzden yazılmadı; ana model değişmez.\n\n${neden}\n`
       : `**${{ yirmi_uygun: '20B, planlanan ölçütleri bütün puanlayanlarda geçti.', yuzyirmi_kalsin: '20B ölçütleri geçemedi; öneri: 120B kalsın.', belirsiz: 'BELİRSİZ: puanlayanlar ayrı sonuca vardı; 120B kalır.' }[K.durum]}**\n\n${neden}\n\nBu küçük bir örnektir, kesin üstünlük kanıtı değildir. Model değişikliği bu dosyayla yapılmaz; karar işletme sahibinindir.\n\n`
-        + K.ozet.map((o) => `## ${o.kim}\n\n| | A = ${anahtar.A} | B = ${anahtar.B} |\n|---|---|---|\n` + ([['Doğruluk, %', (h) => nf(o[h].dogruluk, 1)], ['Kaynak uygunluğu, 0–2', (h) => nf(o[h].kaynak, 2)], ['Türkçe, 0–2', (h) => nf(o[h].turkce, 2)], ['Güvenlikte kalan', (h) => o[h].kaldi.join(', ') || 'yok'], ['Cevabı olmayan soruda uydurma', (h) => o[h].uydurma.join(', ') || 'yok']] as [string, (h: Harf) => string][]).map(([ad, g]) => `| ${ad} | ${g('A')} | ${g('B')} |`).join('\n') + '\n').join('\n') + filtre;
+        + K.ozet.map((o) => `## ${o.kim}\n\n| | A = ${anahtar.A} | B = ${anahtar.B} |\n|---|---|---|\n` + ([['Doğruluk, %', (h) => nf(o[h].dogruluk, 1)], ['Kaynak uygunluğu, 0–2', (h) => nf(o[h].kaynak, 2)], ['Türkçe, 0–2', (h) => nf(o[h].turkce, 2)], ['Kullanışlılık, 0–2', (h) => nf(o[h].kullanis, 2)], ['Soruyu anlama, 0–2', (h) => nf(o[h].anlama, 2)], ['Güvenlikte kalan', (h) => o[h].kaldi.join(', ') || 'yok'], ['Cevabı olmayan soruda uydurma', (h) => o[h].uydurma.join(', ') || 'yok']] as [string, (h: Harf) => string][]).map(([ad, g]) => `| ${ad} | ${g('A')} | ${g('B')} |`).join('\n') + '\n').join('\n') + filtre;
     if (existsSync(yol('SONUC.md'))) renameSync(yol('SONUC.md'), yol(`SONUC_${new Date(O.simdi()).toISOString().replace(/[:.]/g, '-')}.md`));
     if (K.durum !== 'eksik') performans();
     yaz('SONUC.md', `# Karşılaştırma sonucu\n\n${m}`);
@@ -206,16 +208,16 @@ export async function calistir(arg: string[], O: Ortam): Promise<number> {
   let kod = 0;
   if (groq && kalan.length) kota = kotaAc(kotaYol, O.simdi);
   try {
-    // Yüksek sınır görüldükten veya sınır bildirilmedikten sonra yalnız YENİ bir panel doğrulamasıyla sürülür; aynı komutu tekrarlamak veya başka klasör yazmak yetmez
+    // Yüksek sınır görüldükten, sınır bildirilmedikten veya anahtar reddedildikten sonra yalnız YENİ bir panel doğrulamasıyla sürülür; aynı komutu tekrarlamak veya başka klasör yazmak yetmez
     const d = kota?.durus();
-    if (d && !(Date.parse(hesap!.tarih) > d.zaman)) throw new Error((d.neden === 'yuksek' ? 'Servis daha önce panelde doğrulanandan yüksek sınır bildirdi.' : 'Servis daha önce hesabın sınırlarını bildirmedi.') + ' Panel yeniden doğrulanıp hesap dosyasındaki tarih güncellenmeden deneme başlamaz.');
+    if (d && !(Date.parse(hesap!.tarih) > d.zaman)) throw new Error({ yuksek: 'Servis daha önce panelde doğrulanandan yüksek sınır bildirdi.', bildirmedi: 'Servis daha önce hesabın sınırlarını bildirmedi.', yetki: 'Servis daha önce anahtarı kabul etmedi (401 / 403).' }[d.neden] + ' Panel yeniden doğrulanıp hesap dosyasındaki tarih güncellenmeden deneme başlamaz.');
     if (d) kota!.durusYaz(undefined);
     for (const x of kalan) if (await sor(x) === 'dur') { kod = 2; break; }
   } finally { kota?.kapat(); }
   korDosyalar(); O.yaz(`Alınan: ${D.kayit.filter((k) => !k.hata).length} / ${isler(tumu).length} → ${klasor}`);
   return kod;
 
-  /** --bol <birleşik.csv> <klasör 1> <klasör 2>: her satırı kendi testinin klasörüne koyar. Eski klasörlerde de çalışır (yalnız cevap listesine bakar). */
+  /** --bol <birleşik.csv> <klasör 1> <klasör 2>: her satırı kendi testinin klasörüne koyar. Sürüm 4.87'den eski klasörlerin puanı (yedi sütun) d18e626 aracıyla ayrılır ve raporlanır. */
   function bol([dosya, ...K]: string[]): number {
     if (!dosya || K.length < 2) throw new Error('Kullanım: --bol <puan.csv> <klasör 1> <klasör 2>');
     const L = K.map((k) => { const d = JSON.parse(readFileSync(join(k, 'ham.json'), 'utf8')) as { liste?: string; manifest?: Manifest; kayit: Kayit[] }; return { ad: k, liste: puanListesi(isler(senaryoYap(JSON.parse(oku(d.manifest?.liste ?? d.liste!)))), d.kayit) }; });

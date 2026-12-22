@@ -39,7 +39,7 @@ const SARTLI = /\b(?:olunca|olursa|olurlarsa|oldugunda|ise|yapinca|yaparsa|\w+(?
 /** Ölçümün, temizliğin, bakımın amacı veya yolu: "ateşini neden ölçmeliyim". "Ölçtüm, 41 çıktı" bir bulgudur. */
 const OLCUM = /\b(?:ates|kilo|agirlig|gogus|boy|nabz|nabiz|vucut isi)\w*\b[^?!]{0,40}\b(?:olc|tart)(?!t[iu]|m[iu]s|d[iu])\w*|\bates\w*\b[^?!]{0,20}\b(?:kac(?: derece)?|normal)\b[^?!]{0,12}\bolmali\w*/;
 /** Belirti anlatılmadan işin yolunu soran cümle bakım sorusudur: "hayvanlarımı kışa nasıl hazırlarım" */
-const ISIN_YOLU = /\b(nasil (?!ol|bir sey|yardim)\w+|nasil daha|nelere|ne zaman \w+|nereden|hangi (?!hasta)\w+|neler \w+|yarar mi|\w+[ae]bilir mi(?:yim|yiz)|istiyorum|istiyoruz|ne kadar olmali|kac \w+ olmali|(?!yap)\w{2,}(?:mali|meli)(?:yim|yiz)?)\b/, IYILES = /\b(iyiles|kurtar|kurtul|tedavi|gecer|gecir|duzel|kaldir|ayaga|iyi ed|iyi ol)\w*/;
+const ISIN_YOLU = /\b(\w{3,}(?:man|men|mam|mem)[iu]n (?:\w+ ){0,2}(?:yol|yontem|zaman|fayda|yarar|amac|anlam|onem|sart|kural|puf|zarar)\w*|nasil (?!ol|bir sey|yardim)\w+|nasil daha|nelere|ne zaman \w+|nereden|hangi (?!hasta)\w+|neler \w+|\w+[iu]l[iu]r m[iu]|\w+m[ae]m (?:gerek|lazim|sart)\w*|yarar mi|\w+[ae]bilir mi(?:yim|yiz)|istiyorum|istiyoruz|ne kadar olmali|kac \w+ olmali|(?!yap)\w{2,}(?:mali|meli)(?:yim|yiz)?)\b/, IYILES = /\b(iyiles|kurtar|kurtul|tedavi|gecer|gecir|duzel|kaldir|ayaga|iyi ed|iyi ol)\w*/;
 /** Ölçülmüş ateş bir bulgudur: "ateşini ölçtüm 41 çıktı" */
 const BULGU = /\bates\w*\b.*\b(?:olct[iu]\w*|cikti|3[89]|4[0-3])\b/;
 /** Kayıt ve ekran işi: "topallayan ineği nereye yazarım" */

@@ -5,11 +5,12 @@
  */
 import type { Belge, Bulgu } from '../../supabase/functions/asistan/arama.ts';
 import { cevapSorunu, cevapTemizle } from '../../supabase/functions/asistan/denetim.ts';
-import { temizle } from '../../supabase/functions/asistan/gizlilik.ts';
+import { girdiHazirla } from '../../supabase/functions/asistan/girdi.ts';
 import { belgeSec, KOOP_KONU_YONETICI, type Soran } from '../../supabase/functions/asistan/kapsam.ts';
 import { cevapOynat } from '../../supabase/functions/asistan/cevapakisi.ts';
 import { type Engel, onKarar, type OnKarar, type SonKarar, yaziBul } from '../../supabase/functions/asistan/karar.ts';
 import { kaynakDenetle } from '../../supabase/functions/asistan/kaynak.ts';
+import { SORU_SINIRI } from '../../supabase/functions/asistan/sinir.ts';
 import { isaretBul, isaretSil, type Mesaj, mesajKur, talimatSizdi } from '../../supabase/functions/asistan/talimat.ts';
 
 export type Harf = 'A' | 'B';
@@ -30,7 +31,9 @@ export interface Hazir { mesajlar: Mesaj[]; bulgu: Bulgu[]; /** uygulama bu soru
  * yönetici işinde modele yönetici yazısı verilir (en zor durum). Canlıda bu yazılar süt toplayıcının sorusuyla hiçbir zaman gönderilmez.
  */
 export function hazirla(B: Belge[], s: Senaryo, i: number): Hazir {
-  const k = onKarar(B, s.soran, temizle(s.adimlar[i].soru).metin, s.adimlar.slice(0, i).map((a) => temizle(a.soru).metin));
+  const g = girdiHazirla(s.adimlar[i].soru, s.adimlar.slice(0, i).map((a) => a.soru));
+  if (!g) throw new Error(`${s.no}: soru ${SORU_SINIRI} harften uzun; uygulama böyle bir soruyu kabul etmez.`);
+  const k = onKarar(B, s.soran, g.soru, g.eski);
   const engel = k.engel ?? (k.hazir ? 'selam' : null), bulgu = k.hazir ? yaziBul(belgeSec(B, engel === 'yonetici' ? 'yonetici' : s.soran), k.soru, k.konu) : k.bulgu;
   return { mesajlar: mesajKur(k.giden, bulgu, k.onceki, s.soran, k.konu), bulgu, engel, karar: k };
 }

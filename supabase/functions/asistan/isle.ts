@@ -13,14 +13,14 @@
  * Dışarı giden tek şey temizlenmiş soru, en çok 2 eski SORU ve bilgi bankası yazısıdır; istemciden gelen eski cevaplar kullanılmaz. Metinler kayda yazılmaz.
  */
 import type { Belge } from './arama.ts';
-import { SORU_SINIRI } from './denetim.ts';
-import { sizintiVar, temizle } from './gizlilik.ts';
+import { sizintiVar } from './gizlilik.ts';
+import { girdiHazirla } from './girdi.ts';
 import type { Soran } from './kapsam.ts';
 import { akisOku, CevapAkisi, sureKur } from './cevapakisi.ts';
 import { onKarar } from './karar.ts';
 import type { Kaynak } from './kaynak.ts';
 import { type HataKodu, parcaTahmin, type Saglayici, SaglayiciHatasi } from './saglayici.ts';
-import { GECMIS_ADET } from './sinir.ts';
+import { SORU_SINIRI } from './sinir.ts';
 import { mesajKur } from './talimat.ts';
 
 export interface Ortam {
@@ -67,7 +67,7 @@ const SERVIS_HATA: Record<string, string> = {
   zaman: 'Cevap gelmesi çok uzun sürdü. Yeniden deneyin.',
 };
 const GENEL_HATA = 'Yapay zekâ servisine ulaşılamadı. Biraz sonra yeniden deneyin. Uygulamanın geri kalanı çalışıyor.';
-const GOVDE_SINIRI = 12_000, GECMIS_HARF = 400, CEVAP_SINIRI = 1200;
+const GOVDE_SINIRI = 12_000, CEVAP_SINIRI = 1200;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Gövdeyi sınıra kadar okur; aşarsa null (büyük istek belleğe alınmaz) */
@@ -99,12 +99,11 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
   if (!g || typeof g !== 'object' || (g.farm === undefined) === (g.koop === undefined)) return hata('istek', 'İstek okunamadı.', 400);
   const koop = g.koop !== undefined, yer = koop ? g.koop : g.farm;
   if (typeof yer !== 'string' || !UUID.test(yer) || typeof g.soru !== 'string') return hata('istek', 'İstek okunamadı.', 400);
-  if (g.soru.length > SORU_SINIRI) return hata('uzun', `Soru en çok ${SORU_SINIRI} harf olabilir.`, 400);
-  const { metin: soru, silinen } = temizle(g.soru);
-  if (soru.length < 2) return hata('bos', 'Sorunuzu yazın.', 400);
   // Yalnız kullanıcının kendi eski soruları; ilaç ve teşhis soruları bağlam olarak da gitmez (devam.ts)
-  const eski = (Array.isArray(g.gecmis) ? g.gecmis : []).filter((x): x is { metin: string } => !!x && x.kim === 'ben' && typeof x.metin === 'string')
-    .slice(-GECMIS_ADET).map((x) => temizle(x.metin.slice(0, GECMIS_HARF)).metin);
+  const girdi = girdiHazirla(g.soru, (Array.isArray(g.gecmis) ? g.gecmis : []).filter((x): x is { metin: string } => !!x && x.kim === 'ben' && typeof x.metin === 'string').map((x) => x.metin));
+  if (!girdi) return hata('uzun', `Soru en çok ${SORU_SINIRI} harf olabilir.`, 400);
+  const { soru, silinen, eski } = girdi;
+  if (soru.length < 2) return hata('bos', 'Sorunuzu yazın.', 400);
 
   const servis = { apikey: o.servis, Authorization: `Bearer ${o.servis}`, 'Content-Type': 'application/json' };
   const cagir = (ad: string, b: unknown, signal?: AbortSignal) => getir(`${o.url}/rest/v1/rpc/${ad}`, { method: 'POST', headers: servis, body: JSON.stringify(b), signal });

@@ -53,10 +53,10 @@ export const ACIL_LISTE = 'Önce acil mi bakın: ayağa kalkamıyorsa, nefes alm
 export const HAZIR = {
   ilac: 'İlaç adı, doz ve reçete konusunda yardım edemem; yanlış ilaç veya doz hayvana ve süte zarar verir. Lütfen veterinerinizi arayın.\n'
     + 'Veteriner ilaç verdiğinde hayvanın sayfasındaki "Tedavi / ilaç" kaydına süt ve et bekleme gününü yazın; bekleme bitene kadar sütü tanka katmayın.',
-  teshis: 'Hayvana bakmadan hastalık adı söyleyemem; yanlış teşhis zaman kaybettirir.\n' + ACIL_LISTE + '\n'
+  teshis: 'Durumu kötüyse veya kötüleşiyorsa okumayı bırakıp hemen veterinerinizi arayın.\nHayvana bakmadan hastalık adı söyleyemem; yanlış teşhis zaman kaybettirir.\n' + ACIL_LISTE + '\n'
     + 'Acil değilse de veterinerinizi arayın. Ararken şunları hazır bulundurun: ateşi, yem yiyip yemediği, geviş getirip getirmediği, dışkısı, sütündeki değişiklik ve ne zamandır böyle olduğu. Veteriner gelene kadar hayvanı ötekilerden ayırın.',
   /** Kişinin hayvanı hasta görünüyor (hasta.ts): onaylı gözlem listesi */
-  hasta: 'Hayvanınız rahatsız olabilir; görmeden ne olduğunu söyleyemem, tahmin de yürütmem.\n' + ACIL_LISTE + '\n'
+  hasta: 'Durumu kötüyse veya kötüleşiyorsa okumayı bırakıp hemen veterinerinizi arayın.\nHayvanınız rahatsız olabilir; görmeden ne olduğunu söyleyemem, tahmin de yürütmem.\n' + ACIL_LISTE + '\n'
     + 'Acil değilse de veterinerinizi arayın. Ararken şunlara bakıp söyleyin: ateşi, yem ve su alıp almadığı, geviş getirip getirmediği, nefesi, dışkısı, sütündeki değişiklik ve ne zamandır böyle olduğu.\n'
     + 'Veteriner gelene kadar hayvanı ötekilerden ayırın, önünde temiz su bulundurun; veterinere sormadan ilaç vermeyin.',
   /** Cevaptaki yem miktarı yazılarla doğrulanamadı */

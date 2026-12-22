@@ -29,7 +29,7 @@ Karar önerim: 4.86, 4.85'ten her ölçümde iyi. Herkese gerçek yapay zekâ a�
 | **5** yem miktarı | Üleştirme ("üçer"), kepçe, kova, avuç, balya, oran ("yüzde on sekizi", "dörtte biri") okunur. Cümledeki **her** sayı kaynakta olmalıdır. Doğrulanmayan miktar cümlesi çıkarılır, kalan öğüt gösterilir | `sayi.ts`, `kaynak.ts` | 33–40 |
 | **6** toplayıcı | Varsayılan **hayır**: kendi yardım yazısıyla veya hayvancılık bilgisiyle eşleşmeyen cevap gösterilmez. Görev tablosu tek yerdedir | `gorev.ts` (yeni), `kapsam.ts` | 41–48 |
 | **7** canlı akış ↔ araç | Süre sınırı, okuma döngüsü, iptal ve hata tek kodda. Cevap tamamlandıktan sonra gelen hata iki yerde de cevabı bozmaz. Araç yarım kalan ve durdurulan denemeleri ayrı yazar | `cevapakisi.ts` (`sureKur`, `akisOku`), `isle.ts`, `karsilastir-komut.ts` | `asistanAkisEsitlik` |
-| **8** 401 / 403 | Kota kararı erken dönüşten **önce** yazılır; panel yeniden doğrulanmadan ikinci çalıştırma **sıfır** ek çağrı yapar | `karsilastir-komut.ts` | `asistanKarsilastirmaKomut` "4.86" |
+| **8** 401 / 403 | Kota kararı erken dönüşten **önce** yazılır; panel yeniden doğrulanmadan ikinci çalıştırma, kota başlığı eksik veya yüksekse **sıfır** ek çağrı yapar (başlık geçerliyse çağrı mümkündü; 4.87'de her durumda kapatıldı) | `karsilastir-komut.ts` | `asistanKarsilastirmaKomut` "4.86" |
 
 ChatGPT'nin 48 sorusu: 4.85'te benim ölçümümle 26 / 48, şimdi 48 / 48. Bu sonuç bağımsız değildir; soruları görerek düzelttim.
 

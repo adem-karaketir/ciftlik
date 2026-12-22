@@ -3,9 +3,10 @@
  * Yalnız örnek modda, soru sorulunca yüklenir.
  */
 import type { Belge } from '../../supabase/functions/asistan/arama.ts';
-import { temizle } from '../../supabase/functions/asistan/gizlilik.ts';
+import { girdiHazirla } from '../../supabase/functions/asistan/girdi.ts';
 import type { Soran } from '../../supabase/functions/asistan/kapsam.ts';
 import { onKarar } from '../../supabase/functions/asistan/karar.ts';
+import { SORU_SINIRI } from '../../supabase/functions/asistan/sinir.ts';
 import { hazirMetin } from '../../supabase/functions/asistan/talimat.ts';
 import { bilgiUret } from './asistanBilgi';
 
@@ -14,7 +15,7 @@ export interface OrnekCevap { metin: string; tur: 'cevap' | 'hazir' | 'ilac' | '
 
 export function ornekCevap(ham: string, onceki: string[] = [], soran: Soran = 'ciftlik'): OrnekCevap {
   hepsi ??= bilgiUret();
-  const k = onKarar(hepsi, soran, temizle(ham).metin, onceki.map((q) => temizle(q).metin)), L = k.bulgu;
+  const kes = (q: string) => q.slice(0, SORU_SINIRI), g = girdiHazirla(kes(ham), onceki.map(kes))!, k = onKarar(hepsi, soran, g.soru, g.eski), L = k.bulgu;
   if (k.hazir) return { ...k.hazir, tur: k.hazir.tur as OrnekCevap['tur'] };
   if (!L.length) return { metin: k.acil + hazirMetin(soran).bulunamadi, tur: 'bulunamadi', kaynaklar: [] };
   const b = L[0].belge;

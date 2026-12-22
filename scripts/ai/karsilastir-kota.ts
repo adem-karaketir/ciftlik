@@ -7,7 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, linkSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { type Cagri, DEFTER_SURE, enDusuk, type Hesap, type Sinirlar } from './karsilastir-cekirdek.ts';
 
-export interface Durus { zaman: number; neden: 'yuksek' | 'bildirmedi' }
+export interface Durus { zaman: number; neden: 'yuksek' | 'bildirmedi' | 'yetki' }
 interface Defter { cagri: (Cagri & { id: number })[]; sinir: Record<string, Partial<Sinirlar>>; durus?: Durus }
 const yasiyor = (pid: number): boolean => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; } };
 const nesne = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -28,7 +28,7 @@ export function defterHatasi(d: unknown, simdi: number): string[] {
     if (!tam(c.parca, 0)) E.push(`çağrı ${i + 1}: parça sayısı bozuk`);
   });
   for (const [m, s] of Object.entries(d.sinir)) if (!MODEL.test(m) || !nesne(s) || Object.entries(s).some(([k, v]) => !ALAN.has(k) || !tam(v, 1))) E.push(`${m}: sınır bilgisi bozuk`);
-  if (d.durus !== undefined && (!nesne(d.durus) || !zamanli(d.durus.zaman, simdi) || d.durus.neden !== 'yuksek' && d.durus.neden !== 'bildirmedi')) E.push('duruş kaydı bozuk');
+  if (d.durus !== undefined && (!nesne(d.durus) || !zamanli(d.durus.zaman, simdi) || !['yuksek', 'bildirmedi', 'yetki'].includes(d.durus.neden as string))) E.push('duruş kaydı bozuk');
   return E;
 }
 

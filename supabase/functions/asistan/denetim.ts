@@ -7,8 +7,6 @@
  */
 import { sade } from './arama.ts';
 
-export const SORU_SINIRI = 500;
-
 /** Sık kullanılan etken madde / ilaç adları (sadeleştirilmiş kök). Liste tam değildir; asıl koruma doz kalıbı ve talimattır. */
 const ILAC = ('penisilin penicil oksitetra oxytet tetrasik amoksi amoxi ampisil streptom gentami enrofloks enroflox baytril seftiof ceftiof sefkin cefquin sefale tilosin tylosin tilmikos tulatro florfen '
   + 'sulfa trimetop linkomis kloksas cloxac ivermek ivermec doramek albendaz levamiz flunik flunix meloksi meloxi ketoprof deksamet dexamet prednizo oksitos oxytoc prostagl kloprost cloprost '

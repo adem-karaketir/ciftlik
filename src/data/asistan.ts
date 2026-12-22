@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { olaylar } from '../../supabase/functions/asistan/akis.ts';
-import { GECMIS_ADET } from '../../supabase/functions/asistan/sinir.ts';
+import { GECMIS_ADET, SORU_SINIRI } from '../../supabase/functions/asistan/sinir.ts';
 import type { Soran } from '../../supabase/functions/asistan/kapsam.ts';
 import { supabase } from '../lib/supabase';
 
@@ -114,7 +114,7 @@ export async function* asistanSor(yer: Yer, soran: Soran, soru: string, onceki: 
     return;
   }
   try {
-    const { data, error } = await supabase.functions.invoke('asistan', { body: { ...(yer.koop ? { koop: yer.id } : { farm: yer.id }), soru, gecmis: onceki.slice(-GECMIS_ADET).map((x) => ({ kim: 'ben', metin: x.slice(0, 400) })) }, signal: iptal });
+    const { data, error } = await supabase.functions.invoke('asistan', { body: { ...(yer.koop ? { koop: yer.id } : { farm: yer.id }), soru, gecmis: onceki.slice(-GECMIS_ADET).map((x) => ({ kim: 'ben', metin: x.slice(0, SORU_SINIRI) })) }, signal: iptal });
     if (iptal.aborted) return;
     if (error) {
       const r = (error as { context?: unknown }).context;

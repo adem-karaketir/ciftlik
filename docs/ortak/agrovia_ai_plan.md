@@ -250,6 +250,9 @@ Bütün bulgular, ölçümler ve kalan riskler: `agrovia_ai_485_inceleme.md`. Ö
 ### Sürüm 4.86 – mimari iyileştirme (yayında değil)
 Ayrıntı: `agrovia_ai_486_inceleme.md`. Özet: soru, cevap üretilmeden önce on sınıfa ayrılır ve riskli sınıf geçerli olur (`sinif.ts`); acil, kayıt ve görev kuralları ayrı dosyalardadır (`acil.ts`, `kayit.ts`, `gorev.ts`); hasta hayvan metni acil belirtilerle başlar; model aynı cevapta `[H]` işaretiyle hasta hayvan bildirebilir ve bu yalnız sıkılaştırır; doğrulanmayan yem miktarı cümlesi çıkarılır; toplayıcıda varsayılan hayırdır; canlı akış ile araç süre, iptal ve hata kodunu paylaşır. İkinci yapay zekâ çağrısı yoktur. Gerçek kayıt sorgusu yalnız tasarımdır (bölüm 6). Sağlık metinleri uzman onayı bekliyor: `agrovia_ai_uzman_listesi.md`. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir.
 
+### Sürüm 4.87 – güvenlik düzeltmeleri ve gerçek değerlendirmeye hazırlık (yayında değil)
+Ayrıntı ve değerlendirme planı: `agrovia_ai_487_inceleme.md`. Özet: soru ve geçmiş tek yerde hazırlanır (`girdi.ts`, sınır 500 karakter); gizlilik temizliği belirsiz sözleri adres saymaz; toplayıcıda görev denetimi kaynak eşleşse de çalışır; hasta hayvan metni veterinere yönlendirmeyle başlar; araçta her 401 / 403 yeni panel doğrulamasına kadar durdurur; kör puana kullanışlılık ve soruyu anlama eklendi. Gerçek değerlendirme işletme sahibinin açık onayını bekler. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir.
+
 ### ChatGPT'den istenen inceleme
 `main` ile `claude/agrovia-ai-faz1` dalının farkına salt okunur bakılması; bulgular `docs/ortak/inceleme_agrovia_ai_477.md` dosyasına (dosya, satır, önem, öneri):
 1. 74. dosya: istemciye açık kalan işlev veya tablo, kilit ve yarış durumu, sayaçtan kaçma yolu var mı?

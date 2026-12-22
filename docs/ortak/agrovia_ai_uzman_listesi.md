@@ -1,4 +1,4 @@
-# Agrovia AI – uzman onayı bekleyen içerikler (Sürüm 4.86)
+# Agrovia AI – uzman onayı bekleyen içerikler (Sürüm 4.87)
 
 22 Aralık 2026 • Hazırlayan: Claude • Bu liste bir onay belgesi **değildir**; hiçbir satır henüz bir veteriner veya ziraat mühendisi tarafından onaylanmadı.
 
@@ -13,6 +13,7 @@ Kullanıcı bunları yapay zekâ olmadan, birebir görür. Yer: `supabase/functi
 |---|---|---|
 | `ACIL_LISTE` – "Önce acil mi bakın…" | Liste eksiksiz mi? Çiftçinin anlayacağı başka acil belirti eklenmeli mi? | bekliyor |
 | `hasta` – hasta hayvan yönlendirmesi | "Ötekilerden ayırın, temiz su bulundurun" her durumda uygun mu (örneğin doğum, boğulma, şişkinlik)? | bekliyor |
+| `hasta` ve `teshis` – yeni ilk cümle (4.87): "Durumu kötüyse veya kötüleşiyorsa okumayı bırakıp hemen veterinerinizi arayın." | Her hasta hayvan sorusunun başında durması uygun mu, sözü doğru mu? | bekliyor |
 | `teshis` – teşhis istenince | Aranırken hazırlanacak bilgiler doğru ve yeterli mi? | bekliyor |
 | `ilac` – ilaç sorulunca | Bekleme süresi cümlesi doğru mu? | bekliyor |
 | `acil` – "Bu acil olabilir: beklemeden veterinerinizi arayın." | Hangi durumlarda çıkmalı? Tanınan durumlar `acil.ts` içindedir | bekliyor |
