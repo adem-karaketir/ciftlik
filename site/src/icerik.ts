@@ -35,7 +35,7 @@ export const OZELLIKLER: Ozellik[] = [
     maddeler: ['Aşı türleri ve sürü aşı takvimi', 'Tedavi ve ilaç kayıtları, masrafın finansa yansıması', 'Süt ve et bekleme süresi uyarıları', 'Kooperatif sütünüzü antibiyotik nedeniyle reddederse kayıt karnenize ve telefonunuza gelir'] },
   { id: 'finans', ikon: Wallet, baslik: 'Gelir-gider ve kârlılık',
     kisa: 'Süt, hayvan satışı, yem, veteriner, işçilik… Ay ay gelir-gider ve hayvan başına kârlılık.',
-    maddeler: ['Gelir ve gider kayıtları, otomatik masraf kayıtları', 'Aylık özet ve gelir-gider raporu', 'Hayvan başı maliyet ve kârlılık; geçmiş günler o günkü rasyon ve yem fiyatıyla hesaplanır'] },
+    maddeler: ['Gelir ve gider kayıtları, otomatik masraf kayıtları', 'Aylık özet, gelir-gider ve nakit akışı raporu', 'Hayvan başı maliyet ve kârlılık; geçmiş günler o günkü rasyon ve yem fiyatıyla hesaplanır'] },
   { id: 'rapor', ikon: FileSpreadsheet, baslik: 'Raporlar ve Excel',
     kisa: 'Süt, üreme, buzağı, sağlık ve para raporları; istediğiniz an Excel dosyası olarak indirin.',
     maddeler: ['Hazır raporlar ve grafikler', 'Excel (.xlsx) çıktısı', 'Kayıtlarınız size aittir; her zaman dışa aktarılır'] },

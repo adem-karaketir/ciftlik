@@ -21,9 +21,10 @@ import type { KoopTur } from '../domain/types';
 import { hayvanAdi } from '../domain/kupeOku';
 import { Indir, Kpi } from '../components/RaporParca';
 import { BuzagiRaporu } from './RaporBuzagi';
+import { NakitRaporu } from './RaporNakit';
 import { etiket, tabloIndir, type Bicim } from './raporOrtak';
 
-type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'buzagi' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
+type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'buzagi' | 'saglik' | 'cari' | 'gelirgider' | 'nakit' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
 const L1 = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1);
@@ -33,7 +34,7 @@ export function Rapor() {
   const T = today();
   const [sp, setSp] = useSearchParams();
   const finans = veri.isletme.rol !== 'personel';
-  const turlar: Tur[] = ['tumu', 'sut', 'inek', 'hayvan', 'ureme', 'buzagi', 'saglik', ...(finans ? (['cari', 'gelirgider', 'karlilik'] as Tur[]) : []), 'yem'];
+  const turlar: Tur[] = ['tumu', 'sut', 'inek', 'hayvan', 'ureme', 'buzagi', 'saglik', ...(finans ? (['cari', 'gelirgider', 'nakit', 'karlilik'] as Tur[]) : []), 'yem'];
   const tur = (turlar.includes(sp.get('r') as Tur) ? sp.get('r') : 'sut') as Tur;
   const [hazir, setHazir] = useState<Hazir>('son_3_ay');
   const [ozel, setOzel] = useState<Aralik>(() => hazirAralik('bu_ay', T));
@@ -43,11 +44,11 @@ export function Rapor() {
 
   return (
     <>
-      <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, buzağı, sağlık, cari, gelir-gider, kârlılık ve yem raporları" />
+      <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, buzağı, sağlık, cari, gelir-gider, nakit akışı, kârlılık ve yem raporları" />
       <Card title="Rapor ve tarih aralığı" icon={ChartColumn}>
         <div className="rp-sec">
           <Segmented label="Rapor" value={tur} onChange={(r) => setSp(r === 'sut' ? {} : { r }, { replace: true })}
-            options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', buzagi: 'Buzağı', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
+            options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', buzagi: 'Buzağı', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', nakit: 'Nakit akışı', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
           <div className="chips sar" role="group" aria-label="Tarih aralığı">
             {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
           </div>
@@ -67,6 +68,7 @@ export function Rapor() {
       {(tur === 'saglik' || tur === 'tumu') && <SaglikRaporu A={A} ad={ad} />}
       {(tur === 'cari' || tur === 'tumu') && finans && <CariRaporu A={A} ad={ad} />}
       {(tur === 'gelirgider' || tur === 'tumu') && finans && <GelirGiderRaporu A={A} ad={ad} />}
+      {(tur === 'nakit' || tur === 'tumu') && finans && <NakitRaporu A={A} ad={ad} />}
       {(tur === 'karlilik' || tur === 'tumu') && finans && <KarlilikRaporu A={A} ad={ad} />}
       {(tur === 'yem' || tur === 'tumu') && <YemRaporu A={A} ad={ad} />}
     </>
@@ -247,7 +249,7 @@ function GelirGiderRaporu({ A, ad }: { A: Aralik; ad: string }) {
           {oz.gelirK.map(([k, v]) => <tr key={'g' + k}><td>{k}</td><td>Gelir</td><td>{nf(v)}</td><td>%{nf(oz.gelir ? (v / oz.gelir) * 100 : 0, 0)}</td></tr>)}
           {oz.giderK.map(([k, v]) => <tr key={'c' + k}><td>{k}</td><td>Gider</td><td>{nf(v)}</td><td>%{nf(oz.gider ? (v / oz.gider) * 100 : 0, 0)}</td></tr>)}
         </tbody></table></div>
-      <small className="muted">Tahakkuk esasına göredir: süt geliri teslimat günü, yem gideri alım günü yazılır (tüketim ayrıca gider sayılmaz). Kooperatif cari bakiyesi kâr değildir. Kayıt eklemek için <Link to="/finans?g=gg">Finans › Gelir-gider</Link>.</small>
+      <small className="muted">Tahakkuk esasına göredir: süt geliri teslimat günü, yem gideri alım günü yazılır (tüketim ayrıca gider sayılmaz). Kooperatif cari bakiyesi kâr değildir. Elinize gerçekten geçen para <Link to="/rapor?r=nakit">Nakit akışı</Link> raporunda. Kayıt eklemek için <Link to="/finans?g=gg">Finans › Gelir-gider</Link>.</small>
     </Card>
   );
 }

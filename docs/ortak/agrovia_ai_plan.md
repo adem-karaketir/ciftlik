@@ -220,7 +220,7 @@ Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı 
 
 **Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Listede olmayan kişi adları ve çiftlik adları silinemeyebilir. Kaynak doğrulama kelime ve sayı karşılaştırmasıdır; yazıyla aynı kelimeleri kullanan ama anlamı ters bir cümleyi ("yapın" / "yapmayın") yakalamaz. Teşhis ve ilaç denetimi kalıplarla çalışır, her anlatımı yakalayacağı garanti değildir.
 
-**Yayın sırası (ChatGPT incelemesi ve işletme sahibinin onayından sonra):**
+**Yayın sırası (işletme sahibi 22 Aralık 2026'da onayladı; ChatGPT incelemesi bekleniyor):**
 1. Önyüz main'e alınır (74. dosya yokken de çalışır).
 2. 74. dosya çalıştırılır ve `asistan` sunucu işlevi **hemen ardından** kurulur. Arada sorular "ulaşılamadı" der, hak düşmez.
 3. Oturumsuz istek 401 mi, "Deneme servisi" ile bir soru cevaplanıyor mu bakılır. Canlı ayar ("Herkes" + "Deneme servisi") değişmez.
