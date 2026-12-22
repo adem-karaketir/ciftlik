@@ -50,4 +50,5 @@ Uygulama paketine küçültülmüş WebP olarak gömülüdür (800 ve 1280 px); 
 | hub-farm | Pexels; işletme sahibi seçip gönderdi (22 Aralık 2026, sayfa bağlantısı yok) |
 | hub-coop | https://www.pexels.com/photo/person-pouring-white-liquid-in-a-stainless-steel-container-8064104/ |
 | hub-milk | https://www.pexels.com/photo/white-tank-truck-on-road-16023092/ |
+| hub-vet | https://www.pexels.com/photo/4910780/ |
 | hub-sense | https://www.pexels.com/photo/a-cow-with-an-ear-tag-10936222/ |

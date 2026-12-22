@@ -19,7 +19,7 @@ const URUNLER: { id: UrunId; ad: string; alt: string; ne: string; I: LucideIcon;
   { id: 'farm', ad: 'Agrovia Farm', alt: 'Çiftlik Yönetimi', ne: 'Süt, besi, hayvan, yem, sağlık ve finans', I: Tractor, foto: 'hub-farm', yol: '/' },
   { id: 'coop', ad: 'Agrovia Coop', alt: 'Kooperatif Yönetimi', ne: 'Üyeler, süt alımı, depo ve hesaplar', I: Building2, foto: 'hub-coop', yol: '/kooperatif' },
   { id: 'milk', ad: 'Agrovia Milk', alt: 'Süt Toplama Yönetimi', ne: 'Güzergâh, süt alımı ve teslimat', I: Truck, foto: 'hub-milk' },
-  { id: 'vet', ad: 'Agrovia Vet', alt: 'Veteriner Yönetimi', ne: 'Muayene, tedavi ve aşı takibi', I: Stethoscope, foto: 'bb-saglik-800' },
+  { id: 'vet', ad: 'Agrovia Vet', alt: 'Veteriner Yönetimi', ne: 'Muayene, tedavi ve aşı takibi', I: Stethoscope, foto: 'hub-vet' },
   { id: 'sense', ad: 'Agrovia Sense', alt: 'Akıllı Çiftlik Teknolojileri', ne: 'Sensör ve cihaz yönetimi', I: Cpu, foto: 'hub-sense' },
 ];
 
