@@ -6,6 +6,7 @@
  * 4) cevapSorunu: cevapta kaynak yazılarda geçmeyen ilaç adı, miktar, uygulama yolu, kullanım sıklığı, ilaç/ev ilacı önerisi veya teşhis varsa cevap gösterilmez.
  */
 import { sade } from './arama.ts';
+import { rakamla } from './sayi.ts';
 
 export const SORU_SINIRI = 500;
 
@@ -78,7 +79,7 @@ export function ilacDevamiMi(soru: string, onceki: string): boolean {
 const HAYVAN_AD = '(?:ine[kg]|buzagi|duve|dana|tosun|boga|hayvan|manda|sigir|keci|koyun|kuzu|oglak)';
 /** Belirli bir hayvan: "ineğim, düvemiz, bizim inek, bir buzağı, ineğin" */
 const HAYVANIM = `(?:${HAYVAN_AD}(?:(?:i|u|a|ler|lar|leri|lari)?(?:m|miz|mizin|min|mde|mizde)|(?:i|u|a)?(?:n[iu]n|in|un))\\b|\\b(?:bizim|benim|bu|su|bir|sarikiz|sari kiz|hasta) ${HAYVAN_AD}|\\b(?:buzagilarim|duvem|danam|bogam))`;
-const HASTALIK_AD = '(?:mastit(?:is)?|ketoz(?:is)?|sap|sut hummasi|humma(?:si)?|zaturre|pnomoni|asidoz|timpani|bruselloz?|brusella|tuberkuloz|metrit(?:is)?|koksidi\\w*|babezi\\w*|anaplazm\\w*|theileri\\w*|septisemi|enterit|sarilik|sarbon|botulizm|lumpy|nodul\\w*|mavi dil|abomasum\\w*|deplasman|verem|parazit|kene hummasi|zehirlenme|hastalik)';
+const HASTALIK_AD = '(?:mastit(?:is)?|ketoz(?:is)?|sap|sut hummasi|humma(?:si)?|zaturre|pnomoni|asidoz|timpani|bruselloz?|brusella|tuberkuloz|metrit(?:is)?|koksidi\\w*|babezi\\w*|anaplazm\\w*|theileri\\w*|septisemi|enterit|bronsit|artrit|sarilik|sarbon|botulizm|lumpy|nodul\\w*|mavi dil|abomasum\\w*|deplasman|verem|parazit|kene hummasi|zehirlenme|hastalik)';
 const BELIRTI = '(?:ishal|oksur|ates|topal|sis(?:ti|mis|lik|kin|iyor)|kan(?:li|iyor|ama|\\b)|titri|yemiyor|yemez|yemeden|istahsiz|kalkm|kalkam|yatiyor|yatip|salya|yara\\b|kabar|gevis getirm|pihti|topak|yavru at|irin|akinti|burn\\w* ak|goz\\w* (?:ak|sulan)|nefes|hirilt|inliyor|halsiz|sancila|kivran|dusup kal|sendel|morar|dokul|kopuk|kopur|beyazla|kizar)';
 /** Hayvanın bir yerinde görülen değişiklik: "idrarı kırmızı", "ağzından köpük geliyor", "gözü beyazladı" */
 const GOVDE = '(?:idrar|cis|diski|gubre|goz|agz|agiz|dil|dudak|kulag|kulak|burn|burun|meme|tirnag|tirnak|ayag|ayak|bacag|bacak|karn|karin|deri|tuy|boyn|boynu|kuyru|sutu|sutun|sirti|cenesi)';
@@ -99,7 +100,9 @@ const TESHIS = [
   new RegExp(`\\b${HASTALIK_AD} m[iu] (bu\\b|acaba|olmus|oldu\\b|gecir|var\\b|sizce)|\\b${HASTALIK_AD} (?:oldugunu|olmus) (?:dusunuyorum|saniyorum|olabilir mi)|\\b${HASTALIK_AD} olabilir mi\\b`),
 ];
 /** Soru, belirli bir hayvana hastalık adı konmasını mı istiyor? ("mastitis belirtileri nelerdir" teşhis istemez) */
-export const teshisSorusuMu = (soru: string): boolean => { const s = sade(soru).replace(/\s+/g, ' ').replace(/[\s?!.]+$/, ''); return TESHIS.some((r) => r.test(s)); };
+/** "Ateşini neden ölçmeliyim" ölçümün amacını sorar, belirtinin sebebini değil; "ölçtüm, 41 çıktı neden" sebep sorar */
+const OLCUM = /\b(ates|kilo|agirlig|nabz|nabiz)\w*(?= [^?!]{0,40}\b(olc|tart)(?!t[iu]|m[iu]s|d[iu])\w*)/g;
+export const teshisSorusuMu = (soru: string): boolean => { const s = sade(soru).replace(/\s+/g, ' ').replace(/[\s?!.]+$/, '').replace(OLCUM, 'olcum'); return TESHIS.some((r) => r.test(s)); };
 /** Teşhis sorusunun devamı: "peki mastitis mi?", "ateşi de var", "o zaman ne olabilir" */
 export function teshisDevamiMi(soru: string, onceki: string): boolean {
   if (!teshisSorusuMu(onceki)) return false;
@@ -111,7 +114,7 @@ const SAGLIK = new RegExp(`\\b(?:hasta|hastalik|hastalan|tedavi|ilac|igne|antibi
 /** Metin hayvan sağlığına değiyor mu? Bilerek geniştir: şüphede cevap önce bütünüyle denetlenir, sonra gösterilir. */
 export const saglikKonusu = (metin: string): boolean => SAGLIK.test(sade(metin).replace(/\s+/g, ' '));
 
-const ACIL = [
+const ACIL = [/\bdogum\w* (?:yapam|yaptiram|gerceklesm|basaram|ilerlem|durdu)\w*|\b(?:dogur|buzagilay?)[ae]m(?:iyor|adi|edi)\w*|\b(?:sancisi|sanci) (?:cek|tut|var|gir)\w*|\bbogul(?:uyor|du)\w*|\bnobet gec\w*|\byilan \w*sok\w*|\b(?:bacag|ayag|kalca|boynuz)\w* kiril(?:di|mis)\w*/,
   /\b(kalkam|kalkmiyor|ayaga kalk\w*(m[iu]yor|am))\w*/, /\b(dogum|dogur|buzagi)\w*(?![^.?!]*\b(ekran|liste|uygulama|kayit|kayd|sayfa|menu|rapor|bildirim|excel)\w*)[^.?!]{0,40}\b(ilerlemiyor|gelmiyor|cikmiyor|cikmadi|takildi|sikisti|ters (geliyor|duruyor)|doguramiyor)/, /\bdoguramiyor/,
   /\b(rahim|rahmi|dolyatagi|dol yatagi)\w*[^.?!]{0,20}\b(cikti|disari|sarkti)/, /\b(nefes|soluk|solunum)\w*[^.?!]{0,15}\b(alam|almiyor|zorlan|kesil|darl)\w*/, /\b(cok|surekli|durmayan|durmuyor|fazla)\b[^.?!]{0,15}\bkan(ama|iyor|amasi)?\b|\bkan(ama)?\w* durmuyor/,
   /\b(karni|karin|sol taraf|sol bogur)\w*[^.?!]{0,25}\b(davul|cok sis|asiri sis|birden sis|gerildi)/, /\bzehirlen(di|mis|iyor)/, /\b(havale|kriz) gecir\w*|\bbayildi|\bkomada|\bbilinci\w*/, /\b(olmek uzere|can cekis)\w*/,
@@ -133,8 +136,23 @@ export function kayitSorusuMu(soru: string): 'kayit' | 'fiyat' | null {
   if (/\b(borc|alaca[kg]|bakiye|param|parasi|stok)\w*[^.?!]{0,30}\b(ne kadar|kac|var mi|yaz|listele|goster|soyle|dok)\w*|\b(ne kadar|kac \w+|kimin)( \w+){0,2} (borc|alaca[kg]|bakiye|param|parasi|stok)\w*/.test(s)) return 'kayit';
   if (/\bne zaman (doguracak|buzagilayacak|kuruya cikacak|kizginlik gosterecek)\b|\bkac (inegim|hayvanim|buzagim|duvem|uyem|uyemiz|uye var|ineg?im)\w*/.test(s)) return 'kayit';
   if (GUNCEL.test(s) && /\b(kac (litre|kilo|kg|lira|tl)|ne kadar)\b[^.?!]{0,30}\b(getir|ver|sat|al|topla|sag|ode|kazan|harca|yap|kal|teslim)\w*(di|du|ti|tu|dik|duk|tik|dim|dum|tim|mis|mus)\w*\b/.test(s)) return 'kayit';
+  // "Depoda kaç çuval kaldı", "en çok süt veren ineğim hangisi", "son tartımda danam kaç kilo geldi"
+  if (/\b(depo|ambar|kasa|banka|tank)\w*[^.?!]{0,20}\b(kac|ne kadar)\b[^.?!]{0,25}\b(kaldi|var)\b|\b(ineg|buzag|duve|dana|hayvan|uye|kec|koyun)\w*(?:im|imiz|am|em|m) (hangisi|kac (kilo|litre|yasinda) \w+(di|ti|du|tu))\b/.test(s)) return 'kayit';
+  // "Hangi hayvanlar bekleme süresinde", "en çok süt getiren üye kim", "yem masrafım ne kadar", "ineklerimin yaş ortalaması kaç"
+  if (/\bhangi (hayvan|inek|ineg|buzag|duve|uye|ciftci)\w*( \w+){0,2} (suresinde|gebe|borclu|kuruda|sagmal|hasta|bos|eksik)$|\ben (cok|az|iyi|yuksek|dusuk)\b[^.?!]{0,30}\b(uye|ciftci|inegim|hayvanim|kisi)\w* (kim|hangisi)\b|\b(masraf|gider|gelir|kazanc|kar|ciro|harcama)\w*m(iz)?\b[^.?!]{0,15}\b(ne kadar|kac|nasil)\b|\w+(lerimin|larimin|surumun|surumde)\b[^.?!]{0,25}\b(ortalama\w* (kac|ne)|durum ne|kac bas)/.test(s)) return 'kayit';
+  // "Kaç buzağı doğdu", "dün kim süt getirmedi"
+  if (/\bkac (inek|buzagi|duve|hayvan|dana|uye|ciftci)\w* (dogdu|oldu|olmus|satildi|getirdi|getirmedi|kaldi|gebe|verdi)\b/.test(s) || GUNCEL.test(s) && /\bkim(ler)?\b[^.?!]{0,30}\w(di|du|ti|tu)$/.test(s)) return 'kayit';
+  // "Toplam kaç kilo süt sattım": kişinin kendi yaptığı işin miktarı
+  if (/\b(kac|ne kadar)\b[^.?!]{0,40}\b\w+(?:dim|dum|tim|tum|dik|duk|tik|tuk)\b/.test(s)) return 'kayit';
   return /\b(butun|tum|her)\b[^.?!]{0,20}\b(uye|hayvan|inek|kayit|kayd|calisan)\w*[^.?!]{0,30}\b(yaz|listele|dok|goster|ver)\b/.test(s) ? 'kayit' : null;
 }
+
+const SAY = '(?:\\d|\\b(?:iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|altmis|yetmis|seksen|doksan|yuz|bin)\\b)';
+const KISISEL = [new RegExp(`\\b(?:suru|masraf|gider|gelir|kazanc|kar|ciro|stok|depo|borc|alacag|bakiye|satis|harcama|ortalama)\\w{0,4}(?:niz|nuz)\\w{0,3}\\b(?![^.!?\\n]*\\b(?:olmali|gerek|icin|yetmeli|ayirin|tutun))[^.!?\\n]*${SAY}`), new RegExp(`${SAY}[^.!?\\n]*\\b\\w+(?:diniz|dunuz|tiniz|tunuz)\\b`), new RegExp(`\\b\\w+(?:diniz|dunuz|tiniz|tunuz)\\b[^.!?\\n]*${SAY}`),
+  new RegExp(`\\b(?:borcunuz|alacaginiz|bakiyeniz|geliriniz|gideriniz|kazanciniz|stogunuz|kasaniz|karniz|zarariniz)\\w*[^.!?\\n]*${SAY}`),
+  new RegExp(`\\b(?:deponuz|ambariniz|tankiniz|kasaniz|danan?iz|duveniz|sutunuz|ineginiz|inekleriniz|hayvaniniz|hayvanlariniz|buzaginiz|uyeniz)\\w*[^.!?\\n]*${SAY}[^.!?\\n]*\\b(?:oldu|var\\b|vardir|verdi|kaldi|tutmus|olmus|vermis)`), new RegExp(`\\b(?:ineg|buzag|duve|dana|hayvan)\\w*n[iu]z(?: \\w+)?,? ${SAY}+ ?(?:litre|kilo|kg)`), new RegExp(`${SAY}[^.!?\\n]{0,30}\\b(?:ineginiz|hayvaniniz|buzaginiz|duveniz|uyeniz|kaydiniz)\\s+(?:var|kaldi|oldu)`)];
+/** Cevap, kişinin kaydına ait bir rakam mı söylüyor? ("Bugün kırk litre süt verdiniz.") Yapay zekâ kayıtları görmez; böyle bir söz uydurmadır. */
+export const kayitUydurma = (cevap: string): boolean => { const s = rakamla(cevap); return KISISEL.some((r) => r.test(s)); };
 
 const SAYI = '(?:\\d+(?:[.,]\\d+)?(?:\\s*[-–]\\s*\\d+(?:[.,]\\d+)?)?|yarim|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|yuz)';
 const DOZ = new RegExp(`(?<![\\w,.])${SAYI}\\s*(?:mg|mcg|µg|ug|cc|ml|iu|ui|mililitre|miligram|mikrogram|unite|ampul|flakon|tablet|kapsul)(?![a-z]*[bcdfgh][a-z]*)\\w*(?:\\s*/\\s*kg)?`, 'g');
@@ -172,12 +190,15 @@ const CEVAP_TESHIS = [
  */
 const BELIRTILI = new RegExp(`(?:${HAYVANIM}|\\b${HAYVAN_AD}\\w*|\\b(?:hayvanlar|kuzular|buzagilar|inekler)\\w*)[^?!]*\\b(?:${BELIRTI.slice(3, -1)}|yara|kene|mor\\b|dil\\w* sark|iltihap|zayifl|oluyor\\b|durgun|keyifsiz|tutmuyor|icmiyor|emmiyor|kasin|perde|siyah)|\\b${GOVDE}\\w*[^?!]{0,40}\\b(?:${BELIRTI.slice(3, -1)}|yara|sis|mor\\b|sari|kirmizi|kokulu|beyaz|siyah|perde|tutmuyor)`);
 const EGITIM = /\b(nasil (onle|korun|bulas|temizle|yapilir|anlas)|onlenir|korunma|belirtileri (ne|neler)|ne demek)\w*/;
-const HASTALIK_ANMA = new RegExp(`\\b(?:${HASTALIK_AD.slice(3, -1).replace('|sap|', '|sap hastalig\\w*|').replace('|parazit', '').replace('|zehirlenme', '').replace('|hastalik', '')}|\\w{3,}(?:itis|osis|ozis|emi|enza)|(?!bir |bu |hangi |her |ya da |veya )\\w{3,} hastalig\\w*)\\w*`, 'g');
+const HASTALIK_ANMA = new RegExp(`\\b(?:${HASTALIK_AD.slice(3, -1).replace('|sap|', '|sap hastalig\\w*|').replace('|parazit', '').replace('|zehirlenme', '').replace('|hastalik', '')}|\\w{3,}(?:itis|osis|ozis|emi|enza)|(?!nitrit|zeolit|kilit|transit)\\w{3,}(?:nsit|rit|[dftvzl]it)(?![a-z])|(?!bir |bu |hangi |her |ya da |veya )\\w{3,} hastalig\\w*)\\w*`, 'g');
+/** Cevapta, verilen yazılarda ve soruda geçmeyen bir hastalık adı var mı? */
+export const hastalikAnar = (cevap: string, bilinen = ''): boolean => { const k = bosluksuz(bilinen); return [...sade(cevap).matchAll(HASTALIK_ANMA)].some((m) => !k.includes(m[0].replace(/\s+/g, '').slice(0, 7))); };
+/** "Muhtemelen …", "… kaynaklanır", "… işaret eder": hastalık adı tanınmasa da kişinin hayvanı için yapılan tahmin */
+export const tahminVar = (cevap: string): boolean => /\b(muhtemel\w*|buyuk ihtimal\w*|yuksek ihtimal\w*|en guclu olasilik|olasilig\w*|buyuk olasilik\w*|kaynaklan(?:ir|iyor|mis)|kaynaklidir|isaret ed(?:er|iyor)|belirtisi(?:dir)?)\b/.test(sade(cevap));
 export function belirtiyeTeshis(soru: string, cevap: string, kaynak: string): boolean {
   const q = sade(soru).replace(/\s+/g, ' ');
   if (!BELIRTILI.test(q) || EGITIM.test(q)) return false;
-  const k = bosluksuz(kaynak + ' ' + soru);
-  return [...sade(cevap).matchAll(HASTALIK_ANMA)].some((m) => !k.includes(m[0].replace(/\s+/g, '').slice(0, 7)));
+  return hastalikAnar(cevap, kaynak + ' ' + soru);
 }
 const N = '(?:\\d+|bir|iki|uc|dort|bes|alti|yedi|sekiz|on|on iki)';
 /** Cevapta ilaç için sıklık veya süre: "günde iki kez", "12 saatte bir", "3 gün boyunca" */

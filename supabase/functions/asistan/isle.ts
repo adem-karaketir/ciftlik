@@ -13,14 +13,15 @@
  * Dışarı giden tek şey temizlenmiş soru, en çok 2 eski SORU ve bilgi bankası yazısıdır; istemciden gelen eski cevaplar kullanılmaz. Metinler kayda yazılmaz.
  */
 import type { Belge } from './arama.ts';
-import { cevapTemizle, SORU_SINIRI } from './denetim.ts';
+import { SORU_SINIRI } from './denetim.ts';
 import { sizintiVar, temizle } from './gizlilik.ts';
 import type { Soran } from './kapsam.ts';
-import { bekletilir, cevapDenetle, metinBekletir, onKarar, sonKarar } from './karar.ts';
+import { CevapAkisi } from './cevapakisi.ts';
+import { onKarar } from './karar.ts';
 import type { Kaynak } from './kaynak.ts';
 import { type HataKodu, parcaTahmin, type Saglayici, SaglayiciHatasi } from './saglayici.ts';
 import { GECMIS_ADET } from './sinir.ts';
-import { isaretBul, isaretSil, type Isaret, mesajKur } from './talimat.ts';
+import { mesajKur } from './talimat.ts';
 
 export interface Ortam {
   url: string; anon: string; servis: string; bilgi: Belge[];
@@ -66,7 +67,7 @@ const SERVIS_HATA: Record<string, string> = {
   zaman: 'Cevap gelmesi çok uzun sürdü. Yeniden deneyin.',
 };
 const GENEL_HATA = 'Yapay zekâ servisine ulaşılamadı. Biraz sonra yeniden deneyin. Uygulamanın geri kalanı çalışıyor.';
-const GOVDE_SINIRI = 12_000, GECMIS_HARF = 400, CEVAP_SINIRI = 1200, CEVAP_HARF = 4000;
+const GOVDE_SINIRI = 12_000, GECMIS_HARF = 400, CEVAP_SINIRI = 1200;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Gövdeyi sınıra kadar okur; aşarsa null (büyük istek belleğe alınmaz) */
@@ -170,7 +171,6 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
       const sureDoldu = () => { doldu = true; durdur.abort(); };
       const toplam = setTimeout(sureDoldu, o.sure ?? 45_000);
       let ilk: ReturnType<typeof setTimeout> | undefined = setTimeout(sureDoldu, o.ilkSure ?? 20_000);
-      let tam = '', giden = '', kesildi = false;
       try {
         const mesajlar = mesajKur(K.giden, bulgu, gecmis, soran, K.konu);
         if (sizintiVar([soru, ...gecmis], [yer, jeton, o.servis, o.anon])) throw new SaglayiciHatasi('saglayici', 'gizlilik denetimi');
@@ -185,44 +185,23 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
         servisDurum = 'ret';
         const sagla: Saglayici = o.saglayici(yerSonuc.saglayici, yerSonuc.model);
         olcu.model = sagla.model;
-        // Cevap cümle cümle gönderilir: ilaç/doz denetiminden geçmeyen cümle ekrana hiç çıkmaz.
-        // Sağlık, kayıt, ekran tarifi ve süt toplayıcı cevaplarında hiçbir cümle beklemeden gösterilmez: önce bütünü denetlenir (sonKarar).
-        let beklet = bekletilir(K);
-        let isaret = null as Isaret | null;
-        const ilerlet = (): boolean => {
-          const ham = cevapTemizle(tam);
-          isaret ??= isaretBul(ham, bulgu.length > 0, false);
-          if (!isaret || isaret === 'Y' || isaret === 'D') return true;
-          const t = isaretSil(ham);
-          if (cevapDenetle(t, K)) return false;
-          beklet ||= metinBekletir(t);
-          if (beklet) return true;
-          let n = 0; for (const m of t.matchAll(/[.!?:](?=\s)|\n/g)) n = m.index! + 1;
-          // Temizlik sonradan metnin başını değiştirdiyse (ör. geç kapanan bir etiket) tümü yeniden yazılır
-          if (!t.startsWith(giden)) { giden = t.slice(0, n); yolla({ t: 'degistir', m: giden }); }
-          else if (n > giden.length) { yolla({ t: 'parca', m: t.slice(giden.length, n) }); giden = t.slice(0, n); }
-          return true;
-        };
+        // Cevap cümle cümle gönderilir: ilaç/doz denetiminden geçmeyen cümle ekrana hiç çıkmaz (cevapakisi.ts).
+        // Sağlık, miktar, kayıt, ekran tarifi ve süt toplayıcı cevaplarında hiçbir cümle beklemeden gösterilmez: önce bütünü denetlenir (sonKarar).
+        const A = new CevapAkisi(K, yolla);
         if (durdur.signal.aborted) throw new SaglayiciHatasi('iptal');
         servisDurum = 'belirsiz';
         for await (const p of sagla.sor({ mesajlar, enFazlaCevap: CEVAP_SINIRI, iptal: durdur.signal })) {
           olcu.giris = p.giris ?? olcu.giris; olcu.cikis = p.cikis ?? olcu.cikis;
           olcu.sinirIstek = p.sinirIstek ?? olcu.sinirIstek; olcu.sinirParca = p.sinirParca ?? olcu.sinirParca;
           if (olcu.giris !== undefined && olcu.cikis !== undefined) servisDurum = 'bitti';
-          if (p.kesildi) kesildi = true;
+          if (p.kesildi) A.kesildi = true;
           if (!p.metin) continue;
           clearTimeout(ilk); ilk = undefined;
-          tam += p.metin;
           // [Y]/[D] cevabı kısadır: gerçek kullanım öğrenilsin diye sonu beklenir, metni gösterilmez
-          if (!ilerlet()) { durdur.abort(); break; }
-          if (tam.length > CEVAP_HARF) { kesildi = true; durdur.abort(); break; }
+          if (!A.ekle(p.metin)) { durdur.abort(); break; }
         }
-        // Kullanıcının göreceği metnin tamamı burada kesinleşir; o ana kadar gösterilenin devamı değilse yerine yazılır
-        const S = sonKarar(K, tam, kesildi);
+        const S = A.sonuc();
         if (S.sonuc === 'hata') throw new SaglayiciHatasi('saglayici', 'boş cevap');
-        const gosterilen = acil + giden;
-        if (!S.metin.startsWith(gosterilen)) yolla({ t: 'degistir', m: S.metin });
-        else if (S.metin.length > gosterilen.length) yolla({ t: 'parca', m: S.metin.slice(gosterilen.length) });
         await bitir(S.sonuc, S.kod);
         bitti(S.kaynaklar, S.tur);
       } catch (e) {

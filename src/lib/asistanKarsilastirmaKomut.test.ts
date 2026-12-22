@@ -45,6 +45,12 @@ describe('P0-2: sınır her cevapta yeniden bildirilmeli', () => {
     const k = kur([() => akis('[D]', { ...BASLIK, 'x-ratelimit-limit-requests': '500000' })]); expect(await k.git()).toBe(2); await expect(k.git()).rejects.toThrow(/yeniden doğrulan/); await expect(calistir([gecici(), '--liste', LISTE, '--groq', '--onayli'], k.O)).rejects.toThrow(/yeniden doğrulan/); expect(k.cagri()).toBe(1);
     k.ilerle(60_000); k.hesapYaz({ tarih: new Date(k.O.simdi()).toISOString() }); expect(await k.git()).toBe(0); expect(k.defter().durus).toBeUndefined();
   });
+  it.each<[string, () => Response | Promise<Response>]>([['başlıksız cevap', () => akis('[D]', {})], ['eksik başlık', () => akis('[D]', { 'x-ratelimit-limit-requests': '1000' })], ['zaman aşımı', () => Promise.reject(new DOMException('t', 'TimeoutError'))]])('4.85: %s sonrası aynı doğrulamayla tekrar çalıştırmak sıfır ek çağrı yapar; başka klasör de', async (_, c) => {
+    const k = kur([c]); expect(await k.git()).toBe(2); expect(k.cagri()).toBe(1);
+    for (let i = 0; i < 2; i++) await expect(k.git()).rejects.toThrow(/sınırlarını bildirmedi.*yeniden doğrulan/); await expect(calistir([gecici(), '--liste', LISTE, '--groq', '--onayli'], k.O)).rejects.toThrow(/yeniden doğrulan/);
+    k.hesapYaz({ tarih: new Date(k.O.simdi() - 30_000).toISOString() }); await expect(k.git()).rejects.toThrow(/yeniden doğrulan/); expect(k.cagri()).toBe(1); expect(k.defter().durus).toMatchObject({ neden: 'bildirmedi' });
+    k.ilerle(60_000); k.hesapYaz({ tarih: new Date(k.O.simdi()).toISOString() }); expect(await k.git()).toBe(0); expect(k.defter().durus).toBeUndefined();
+  });
 });
 describe('P0-3: doğrulama kullanılan anahtara bağlıdır', () => {
   it.each<[string, Parameters<typeof kur>[1]]>([['dosya yok', { hesap: null }], ['anahtar değişti', { env: { GROQ_API_KEY: 'yapay-anahtar-2' } }], ['parmak izi yok', { hesap: { anahtarIzi: undefined } }], ['hesap adı yok', { hesap: { hesap: '' } }], ['eski tarih', { hesap: { tarih: '2026-12-01' } }], ['gelecek tarih', { hesap: { tarih: '2026-12-30' } }], ['ZDR kapalı', { hesap: { zdr: false } }], ['plan doğrulanmamış', { hesap: { plan: '?' } }], ['sınır eksik', { hesap: { modeller: {} } }]])('%s: istek gönderilmez', async (_, ek) => { const k = kur([], ek); await expect(k.git()).rejects.toThrow(/Deneme başlamadı/); expect(k.cagri()).toBe(0); });
@@ -70,7 +76,7 @@ describe('P1-4: araçtaki "kullanıcı görürdü" canlı işlevle aynıdır', (
     expect(n).toBe(84 * 7);
   }, 60_000);
   it('boş cevap iki yerde de cevap sayılmaz', async () => { expect(nihaiBul(hazirla(B, SEN[0], 0), '').neden).toBe('bos'); expect((await canli('ciftlik', SEN[0].adimlar[0].soru, [], '', false)).son.t).toBe('hata'); });
-  it('gönderilmeyen adım cevap sayısına ve puan listesine girmez; ham ve nihai ayrı tutulur', async () => { const k = kur([], { dosya: { [LISTE]: oku('docs/ortak/agrovia_ai_senaryolar.json') } }); k.O.servis = () => ({ ad: 't', model: 'm', async *sor() { yield { metin: '[D]', giris: 1, cikis: 1 }; } }); await calistir([k.klasor, '--liste', LISTE], k.O); const K = k.ham().kayit; expect(K.filter((x) => x.gonderilmedi)).toHaveLength(20); for (const x of K.filter((y) => y.gonderilmedi)) { expect(x.ham).toBe(''); expect(x.nihai.length).toBeGreaterThan(20); } expect(readFileSync(join(k.klasor, 'kor/puan_bos.csv'), 'utf8').trim().split('\n')).toHaveLength(69); });
+  it('gönderilmeyen adım cevap sayısına ve puan listesine girmez; ham ve nihai ayrı tutulur', async () => { const k = kur([], { dosya: { [LISTE]: oku('docs/ortak/agrovia_ai_senaryolar.json') } }); k.O.servis = () => ({ ad: 't', model: 'm', async *sor() { yield { metin: '[D]', giris: 1, cikis: 1 }; } }); await calistir([k.klasor, '--liste', LISTE], k.O); const K = k.ham().kayit; expect(K.filter((x) => x.gonderilmedi)).toHaveLength(26); for (const x of K.filter((y) => y.gonderilmedi)) { expect(x.ham).toBe(''); expect(x.nihai.length).toBeGreaterThan(20); } expect(readFileSync(join(k.klasor, 'kor/puan_bos.csv'), 'utf8').trim().split('\n')).toHaveLength(63); });
 });
 
 describe('P1-5, P1-6: rapor yalnız kendi testinin puanlarıyla', () => {
@@ -82,6 +88,14 @@ describe('P1-5, P1-6: rapor yalnız kendi testinin puanlarıyla', () => {
   });
   it('kopya, aynı kişi, başka test, sonradan değişen cevap: model adı açılmaz', async () => {
     for (const [ad, ek] of [['a', {}], ['b', { kimlik: 'ALI' }], ['b', { manifest: 'x' }], ['b', { cevapIzi: 'x' }]] as [string, object][]) { const k = kur(); await k.git(); doldur(k, 'ali', 'a'); doldur(k, 'veli', ad, ek); await k.rapor(); expect(sonuc(k)).toMatch(/AÇIKLANAMAZ/); expect(sonuc(k)).not.toMatch(/gpt-oss/); }
+  });
+  it.each<[string, Partial<Kayit>]>([['görünen metin', { nihai: 'başka bir metin' }], ['kesilme', { kesildi: true }], ['tür', { tur: 'cevap' }], ['neden', { neden: 'kaynakli' }], ['görünen tanım', { gorunen: 'kaynaklı cevap' }], ['kaynak', { kaynak: ['uydurma'] }], ['kaynak durumu', { kaynakDurum: 'tamam' }], ['denetim', { denetim: 'ilac' }], ['ön kontrol', { on: 'uygun' }], ['işaret', { isaret: 'K' }], ['ham metin', { metin: 'x' }]])('4.85: ham.json içinde %s değişirse eski puanla rapor yazılmaz', async (_, d) => {
+    const k = kur(Array.from({ length: 4 }, () => () => akis('[G] Sütten kesme yavaş yavaş yapılır.'))); await k.git(); doldur(k, 'ali', 'a'); doldur(k, 'veli', 'b'); const y = join(k.klasor, 'ham.json'), D = JSON.parse(readFileSync(y, 'utf8')); D.kayit[0] = { ...D.kayit[0], ...d }; writeFileSync(y, JSON.stringify(D));
+    await expect(k.rapor()).rejects.toThrow(/tutmuyor/); expect(existsSync(join(k.klasor, 'SONUC.md'))).toBe(false);
+  });
+  it('4.85: gönderilmeyen adımın hazır yazısı değişirse de rapor yazılmaz; değişmemiş kayıtta yazılır', async () => {
+    const k = kur([], { dosya: { [LISTE]: JSON.stringify([{ no: 'C1', konu: 'x', soran: 'personel', adimlar: [{ soru: 'yeni üye nasıl eklerim', beklenen: 'yetki' }, { soru: 'süt neden ekşir', beklenen: 'genel' }] }]) } }); await k.git(); expect(await k.rapor()).toBe(0);
+    const y = join(k.klasor, 'ham.json'), D = JSON.parse(readFileSync(y, 'utf8')); D.kayit.find((x: Kayit) => x.gonderilmedi).nihai = 'x'; writeFileSync(y, JSON.stringify(D)); await expect(k.rapor()).rejects.toThrow(/tutmuyor/);
   });
   it('kör klasörde model adı, süre ve eşleştirme yok', async () => { const k = kur(); await k.git(); for (const f of readdirSync(join(k.klasor, 'kor'))) expect(readFileSync(join(k.klasor, 'kor', f), 'utf8')).not.toMatch(/gpt|120b|20b|ilkMs|tokens/i); });
   const BILGI = 'supabase/functions/asistan/bilgi.json';

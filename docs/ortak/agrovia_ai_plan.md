@@ -244,6 +244,9 @@ Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı 
 
 72 veya 73. dosya yeniden çalıştırılırsa ardından 74 de çalıştırılmalıdır.
 
+### Sürüm 4.85 – bağımsız incelemeden sonra (yayında değil)
+Bütün bulgular, ölçümler ve kalan riskler: `agrovia_ai_485_inceleme.md`. Özet: kişinin kendi hasta hayvanı, kendi kaydı ve güncel fiyat yapay zekâya sorulmaz, sabit yazı çıkar; yazıyla doğrulanmayan yem miktarı gösterilmez; toplayıcıya uygulama işlemi yalnız kendi yazısından anlatılır; canlı akış ile karşılaştırma aracı aynı akış kodunu kullanır. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir.
+
 ### ChatGPT'den istenen inceleme
 `main` ile `claude/agrovia-ai-faz1` dalının farkına salt okunur bakılması; bulgular `docs/ortak/inceleme_agrovia_ai_477.md` dosyasına (dosya, satır, önem, öneri):
 1. 74. dosya: istemciye açık kalan işlev veya tablo, kilit ve yarış durumu, sayaçtan kaçma yolu var mı?

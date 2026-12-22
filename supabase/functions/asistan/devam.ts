@@ -5,6 +5,7 @@
 import { soruKokleri, sade } from './arama.ts';
 import { ilacDevamiMi, ilacSorusuMu, teshisDevamiMi, teshisSorusuMu } from './denetim.ts';
 import { yerTutucusuz } from './gizlilik.ts';
+import { hastaDevamiMi, hastaMi } from './hasta.ts';
 import { GECMIS_ADET } from './sinir.ts';
 
 /** Yapay zekâya en çok bu kadar eski soru gider */
@@ -27,6 +28,7 @@ const bosDevam = (s: string) => devamMi(s) && kokler(s).every((k) => HAYVAN.test
 export interface Baglam {
   /** soru (veya devamı olduğu soru) ilaç/teşhis istiyor: yapay zekâya gitmez */ engel: 'ilac' | 'teshis' | null;
   /** devam sorusunun konusu olan eski soru; konu değiştiyse veya soru kendi başına anlaşılıyorsa null */ konu: string | null;
+  /** bir önceki soru hasta hayvanı anlatıyordu: bu cevapta da hastalık adı aranır */ hastaSonrasi: boolean;
   /** yapay zekâya bağlam olarak giden eski sorular (ilaç ve teşhis soruları gitmez) */ onceki: string[];
 }
 export function baglamKur(eski: string[], soru: string): Baglam {
@@ -35,13 +37,13 @@ export function baglamKur(eski: string[], soru: string): Baglam {
   let durum: 'ilac' | 'teshis' | null = null, bas = '';
   const tur = [...L, soru].map((q) => {
     if (ilacSorusuMu(q)) { durum = 'ilac'; bas = q; }
-    else if (teshisSorusuMu(q)) { durum = 'teshis'; bas = q; }
-    else if (!(durum === 'ilac' && ilacDevamiMi(q, bas) || durum === 'teshis' && teshisDevamiMi(q, bas) || durum && bosDevam(q))) durum = null;
+    else if (teshisSorusuMu(q) || hastaMi(q)) { durum = 'teshis'; bas = q; }
+    else if (!(durum === 'ilac' && ilacDevamiMi(q, bas) || durum === 'teshis' && (teshisDevamiMi(q, bas) || hastaDevamiMi(q)) || durum && bosDevam(q))) durum = null;
     return durum;
   });
   const engel = tur[L.length], temiz = L.map((q, i) => ({ q, i })).filter(({ i }) => !tur[i]);
   // Bir önceki soru engellendiyse daha eski bir konuya bağlanılmaz
   const konu = !engel && L.length && !tur[L.length - 1] && devamMi(soru) ? temiz.filter(({ q }) => !devamMi(q)).pop()?.q ?? null : null;
   const son = temiz.slice(-GIDEN).map(({ q }) => q);
-  return { engel, konu, onceki: konu && !son.includes(konu) ? [konu, ...son.slice(-(GIDEN - 1))] : son };
+  return { engel, konu, hastaSonrasi: tur[L.length - 1] === 'teshis', onceki: konu && !son.includes(konu) ? [konu, ...son.slice(-(GIDEN - 1))] : son };
 }

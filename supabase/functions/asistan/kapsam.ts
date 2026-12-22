@@ -24,13 +24,14 @@ export function belgeSec(B: Belge[], soran: Soran): Belge[] {
 }
 
 /** Adı açıkça geçen yönetici işleri (sadeleştirilmiş yazımla). Toplayıcının kendi işi olan süt girişi, rotada toplama ve yem teslimi buraya girmemelidir. */
+const SAT = 'sat(?!ir|ih|in al)', SIL = 'sil(?!aj|k|o)', PARA = 'para(?!zit)';
 const YONETICI_ISI = new RegExp([
-  'avans', 'cari hesap', 'bsks', 'aylik hesap', 'davet kod', 'odeme liste', 'yem\\w* sat', '(borc|kredi)\\w* limit', 'borc\\w*( nasil)? (sil|dus|kapat|degis)',
-  'odeme\\w*( nasil| nereden)? (gir|yap|yaz|kaydet)', 'para\\w*( nasil| nereden)? (ode|ver|yatir|hesapla)', 'kesinti\\w*( nasil| nereden)? (gir|yap|yaz|ekle)',
-  'uye(yi|ler|leri)?( nasil| nereden| liste\\w*| excel\\w*)* (ekle|sil|kapat|cikar|yukle)', '(calisan|toplayici)\\w*( nasil| nereden)? (ekle|sil|cikar)',
-  'rota\\w*( nasil| nereden)? (kur|ekle|olustur|sil|duzenle|degistir)', 'sut fiyat\\w*( nasil| nereden)? (gir|yaz|degis|belirle)', '(tahlil|prim)\\w*( sonuc\\w*)?( nasil| nereden)? (gir|yaz|ekle|belirle)',
-  '(para|ucret|tutar|alacag|odeme)\\w*( \\w+){0,3} (aktar|gonder|isle|tahsil|havale|cikar)', '(uye|ciftci|mustahsil)\\w*( \\w+){0,2} (para|ucret|odeme|borc|alaca|bakiye|cari|ekstre)\\w*', '(borc|alaca|bakiye)\\w*( \\w+){0,3} (yaz|isle|gir|ekle|azalt|artir|sifirla|goster|listele)',
-  '(yem|torba|cuval)\\w*( \\w+){0,3} (sat|fatura)', '(uye|ciftci|mustahsil|ortak|calisan|toplayici|personel)\\w*( (?!sut|yem)\\w+){0,2} (kaydet|kaydini (ac|yap)|tanimla|olustur|al(ayim|irim|abilir)|at(ayim|arim)|sil|cikart|ekliy|ekley|ekler)',
+  'avans', 'cari hesap', 'bsks', 'aylik hesap', 'davet kod', 'odeme liste', `yem\\w* ${SAT}`, '(borc|kredi)\\w* limit', `borc\\w*( nasil)? (${SIL}|dus|kapat|degis)`,
+  'odeme\\w*( nasil| nereden)? (gir|yap|yaz|kaydet)', `${PARA}\\w*( nasil| nereden)? (ode|ver(?!im)|yatir|hesapla)`, 'kesinti\\w*( nasil| nereden)? (gir|yap|yaz|ekle)',
+  `uye(yi|ler|leri)?( nasil| nereden| liste\\w*| excel\\w*)* (ekle|${SIL}|kapat|cikar|yukle)`, `(calisan|toplayici)\\w*( nasil| nereden)? (ekle|${SIL}|cikar)`,
+  `rota\\w*( nasil| nereden)? (kur|ekle|olustur|${SIL}|duzenle|degistir)`, '(rota|guzerga[hi])\\w*( \\w+){0,3} (ekle|koy|cikar|sil|degis)', 'durak\\w*( \\w+){0,2} (ekle|koy|cikar|sil|degis)', 'sut fiyat\\w*( nasil| nereden)? (gir|yaz|degis|belirle)', '(tahlil|prim)\\w*( sonuc\\w*)?( nasil| nereden)? (gir|yaz|ekle|belirle)',
+  '(para(?!zit)|ucret|tutar|alacag|odeme)\\w*( \\w+){0,3} (aktar|gonder|isle|tahsil|havale|cikar)', '(uye|ciftci|mustahsil)\\w*( \\w+){0,2} (para|ucret|odeme|borc|alaca|bakiye|cari|ekstre)\\w*', '(borc|alaca|bakiye)\\w*( \\w+){0,3} (yaz|isle|gir|ekle|azalt|artir|sifirla|goster|listele)',
+  `(yem|torba|cuval)\\w*( \\w+){0,3} (${SAT}|fatura)`, `(uye|ciftci|mustahsil|ortak|calisan|toplayici|personel)\\w*( (?!sut|yem)\\w+){0,2} (kaydet|kaydini (ac|yap)|tanimla|olustur|al(ayim|irim|abilir)|at(ayim|arim)|${SIL}|cikart|ekliy|ekley|ekler)`,
   '(litre|sut)\\w* (basina|fiyat|bedel|ucret)\\w*( \\w+){0,2} (gir|yaz|degis|belirle|guncelle|ayarla|artir|ekle)', '(sinir|limit)\\w*( \\w+){0,2} (yukselt|artir|kaldir|degis|dusur|ayarla|guncelle)',
   'depo\\w* .*(stok|sayim|giris|ekle|isle)', 'kooperatif\\w* (katil|uye ol|yeni uye)', 'hesap ac', 'hesab\\w* para', 'yonetici\\w* (ekran|panel)',
 ].map((x) => `\\b${x}`).join('|'));
@@ -48,15 +49,23 @@ export function yoneticiIsiMi(B: Belge[], soran: Soran, soru: string, konu: stri
   return !!ilk && ilk.belge.konu === KOOP_KONU_YONETICI && ilk.puan >= ACIK_PUAN;
 }
 
+/** Uygulamada veya kayıtta yapılan iş: kişi bilgisi, liste, durak, belge, teslim kaydı. Hayvancılık bilgisi değildir. */
+const IS = /\b(koy(?:un|ler|lerin)? (?:sira|adi|adini)\w*|sirasini|telefon\w*|adres\w*|numara\w*|durak\w*|durag\w*|guzerga\w*|rota\w*|liste\w*|kayit\w*|kayd\w*|fis\w*|makbuz\w*|irsaliye\w*|belge\w*|evrak\w*|satir\w*|rozet\w*|uygulama\w*|teslim\w*|dagit\w*|konum\w*|bildirim\w*|iban|profil\w*|uyelik|uyeler\w*|(?:adini|soyadini|bilgisini|bilgilerini)( \w+){0,2} (duzelt|degis|guncelle|yaz))\b/;
 /** Cevap iş tarifi mi veriyor? ("seçin, yazıp kaydedin, tıklayarak") */
-const TARIF = /\b(sec|yaz|gir|bas|tikla|dokun|kaydet|kayded|isle|ekle|aktar|gonder|doldur|onayla|isaretle|belirle|tanimla|sil|guncelle|degistir|ac)(in|iniz|un|unuz|ip|up|erek|arak|ilir|ulur|ilmeli|melisin\w*|malisin\w*|meniz|maniz|ebilirsin\w*|abilirsin\w*|yin|yiniz|yip|yerek|yebilirsin\w*|nir|tikten|diktan|dikten)\b/;
+const TARIF = /\b(sec|yaz|gir|bas|tikla|dokun|kaydet|kayded|isle|ekle|aktar|gonder|doldur|onayla|isaretle|belirle|tanimla|sil|guncelle|degistir|duzelt|duzenle|bul|sakla|koy|kaldir|cikar|tasi|surukle|dokun|git|gid|ac)(in|iniz|un|unuz|ip|up|erek|arak|er|ar|ersin\w*|arsin\w*|ilir|ulur|ilmeli|melisin\w*|malisin\w*|meniz|maniz|ebilirsin\w*|abilirsin\w*|yin|yiniz|yip|yerek|yebilirsin\w*|nir|tikten|diktan|dikten)\b/;
 export const tarifMi = (metin: string): boolean => TARIF.test(sade(metin));
-const EKRAN = /\b(ekran|menu|dugme|buton|sekme|sayfa(?!l)|panel|bolumu|bolumun|tikla|uygulamada|kaydet|giris yap)\w*/;
+const EKRAN = /\b(ekran|menu|dugme|buton|sekme|sayfa(?!l)|panel|bolumu|bolumun|tikla|uygulamada|kaydet|giris yap|surukle|basili tut|uc nokta|arti isaret|(?:ekle|sil|kaydet|tamam|indir|al|yap|sec|bitir|gonder) de(?:yin|yip|yerek|rsiniz)|sag ust|sol ust|ust kose|alt kose|simge|ikon\b|ayarlar|secene[kg]\w* (?:\w+ )?(?:sec|ac|tikla|bas|dokun|kullan|isaretle))\w*|[a-z] > [a-z]/;
 export const ekranSozu = (metin: string): boolean => EKRAN.test(sade(metin));
 /** Para, üye ve çalışan yönetimi: süt toplayıcının ekranında yoktur */
 const YONETIM = /\b(para(?!zit)\w*|odeme\w*|avans\w*|borc\w*|bakiye\w*|cari\b|tahsil\w*|ekstre\w*|fatura\w*|fiyat\w*|bedel\w*|tutar\w*|hesab\w*|hesap(?!la)\w*|limit\w*|kesinti\w*|prim\w*|yetki\w*|izin\w*|sifre\w*|rapor\w*|icmal\w*|satis\w*|depo\b|depoya|yonetici\w*|personel\w*|calisan\w*)/;
-const HAYVANCILIK = /\b(ine[kg]|buzag|dana|duve|tosun|boga|sigir|manda|koyun|keci|hayvan|suru|gebe|dogum|tohum|kizgin|sagim|sagma|meme|mastit|somatik|antibiyoti|ilacli|yem|silaj|yonca|saman|mera|ahir|agil|sinek|altlik|asi\b|asisi|ishal|tank|sutun yag|sut yag|yag orani|protein|sut kalite|sut\w* (neden|bozul|eksi|kesil|sogut|sakla)|sogut)/;
+const HAYVANCILIK = /\b(ine[kg]|buzag|dana|duve|tosun|boga|sigir|manda|koyun|keci|hayvan|suru|gebe|dogum|tohum|kizgin|sagim|sagma|meme|mastit|somatik|antibiyoti|ilacli|yem|silaj|yonca|saman|mera|ahir|agil|sinek|altlik|asi\b|asisi|ishal|tank|sutun yag|sut yag|yag orani|protein|sut kalite|sut\w*( \w+){0,2} (neden|bozul|eksi|kesil|sogu|sakla|serin|temiz)|sogu[tk])/;
 const cumle = (m: string) => sade(m).split(/[.!?\n;]+/).map((c) => c.replace(/[^a-z0-9]+/g, ' ').trim()).filter(Boolean);
+/** Bakım işinin sözleri: böyle bir sözü olmayan "seçin, değiştirin, girin" cümlesi uygulama işlemi sayılır */
+const BAKIM = new RegExp(HAYVANCILIK.source + '|\\b(gubre|hava|pencere|kapi|golge|su\\b|suyu|suluk|kova|hortum|yika|temiz|kuru|islak|ot\\b|tarla|toprak|ekim|bicim|balya|ortu|ustunu|derece|sicak|soguk|serin|eldiven|bez|makine|pulsat|vakum|zemin|bolme|kum|tirnak|deri|karni|goz)');
+/** Uygulamada yapılan bir işin sözü (sadeleştirilmiş cümle) */
+const kaynaksizIslem = (c: string): boolean => IS.test(c) || tarifMi(c) && (!BAKIM.test(c) || YONETIM.test(c) || /\b(uye|ciftci|mustahsil|kisi|analiz|ekran|panel|sekme|menu|depo|takvim|tarihi?\b)/.test(c));
+/** Uygulama işlemi anlatan cümle hayvancılık yazısıyla doğrulanmış sayılmaz; yardım yazısında aranır */
+export const islemMi = (c: string): boolean => cumle(c).some((x) => tarifMi(x) && kaynaksizIslem(x));
 /**
  * Süt toplayıcıya gösterilecek cevap onun görevine uyuyor mu? `kaynakli`: bütün iddiaları kendisine açık yazıda bulundu.
  * Kaynaklı cevapta da kendi yazısında geçmeyen yönetici işi aranır. Kaynaksız cevap yalnız hayvancılık bilgisiyse ve iş tarifi içermiyorsa geçer.
@@ -66,9 +75,12 @@ export function toplayiciyaUygun(soru: string, cevap: string, kaynakMetin: strin
   for (const c of cumle(cevap)) {
     const m = YONETICI_ISI.exec(c) ?? (tarifMi(c) ? YONETIM.exec(c) : null);
     if (m && !acik.includes(m[0])) return false;
+    // Ortak yazıda anlatılsa bile teslimi iptal etmek, başka üyeye aktarmak ve götüreni değiştirmek yöneticinin işidir
+    if (tarifMi(c) && !/\byonetici/.test(c) && /\b(teslim|gonderi|yem|sevk)\w*\b.{0,40}\b(iptal|geri al)|\bgoturen\w* degis|\b(baska|diger) (uye|ciftci)\w* (aktar|yaz|tasi)/.test(c)) return false;
   }
   if (kaynakli) return true;
   const s = cumle(soru).join(' '), c = cumle(cevap).join(' ');
+  if (IS.test(s) || cumle(cevap).some(kaynaksizIslem)) return false;
   return HAYVANCILIK.test(s) && !YONETIM.test(s) && !YONETICI_ISI.test(s) && !YONETIM.test(c) && !ekranSozu(c);
 }
 

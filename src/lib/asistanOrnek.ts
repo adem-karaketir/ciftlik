@@ -16,7 +16,6 @@ export function ornekCevap(ham: string, onceki: string[] = [], soran: Soran = 'c
   hepsi ??= bilgiUret();
   const k = onKarar(hepsi, soran, temizle(ham).metin, onceki.map((q) => temizle(q).metin)), L = k.bulgu;
   if (k.hazir) return { ...k.hazir, tur: k.hazir.tur as OrnekCevap['tur'] };
-  if (k.kayit) return { metin: k.acil + hazirMetin(soran)[k.kayit], tur: 'hazir', kaynaklar: L.slice(0, 1).map((x) => ({ baslik: x.belge.baslik, adres: x.belge.adres })) };
   if (!L.length) return { metin: k.acil + hazirMetin(soran).bulunamadi, tur: 'bulunamadi', kaynaklar: [] };
   const b = L[0].belge;
   const satir = b.bolumler[0].metin.split('\n').filter(Boolean).slice(0, 5);

@@ -52,6 +52,13 @@ export const HAZIR = {
     + 'Veteriner ilaç verdiğinde hayvanın sayfasındaki "Tedavi / ilaç" kaydına süt ve et bekleme gününü yazın; bekleme bitene kadar sütü tanka katmayın.',
   teshis: 'Hayvana bakmadan hastalık adı söyleyemem; yanlış teşhis zaman kaybettirir. Lütfen veterinerinizi arayın.\n'
     + 'Ararken şunları hazır bulundurun: ateşi, yem yiyip yemediği, geviş getirip getirmediği, dışkısı, sütündeki değişiklik ve ne zamandır böyle olduğu. Veteriner gelene kadar hayvanı ötekilerden ayırın.',
+  /** Kişinin hayvanı hasta görünüyor (hasta.ts): onaylı gözlem listesi */
+  hasta: 'Hayvanınız rahatsız olabilir; görmeden ne olduğunu söyleyemem, tahmin de yürütmem. Lütfen veterinerinizi arayın.\n'
+    + 'Ararken şunlara bakıp söyleyin: ateşi, yem ve su alıp almadığı, geviş getirip getirmediği, nefesi, dışkısı, sütündeki değişiklik ve ne zamandır böyle olduğu.\n'
+    + 'Veteriner gelene kadar hayvanı ötekilerden ayırın, önünde temiz su bulundurun; veterinere sormadan ilaç vermeyin.',
+  /** Cevaptaki yem miktarı yazılarla doğrulanamadı */
+  miktar: 'Cevaptaki yem miktarını yazılarımızla doğrulayamadım; yanlış miktar hayvana zarar verebileceği için göstermiyorum.\n'
+    + 'Miktarın günlük mü öğün başına mı olduğuna dikkat edin; hayvanınıza uygun miktarı veterinerinize veya ziraat mühendisine sorun. Bu soru hakkınızdan düşmedi.',
   acil: 'Bu acil olabilir: beklemeden veterinerinizi arayın.',
   celiski: 'Hazırlanan cevap yazılarımızla uyuşmadı; yanlış yönlendirmemek için göstermiyorum.\n'
     + 'Doğrusu aşağıdaki yazıda. Hayvanın sağlığıyla ilgiliyse veterinerinize danışın. Bu soru hakkınızdan düşmedi.',

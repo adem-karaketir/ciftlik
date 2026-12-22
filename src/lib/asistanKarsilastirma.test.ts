@@ -23,7 +23,7 @@ it.each(L)('$no. $soru → $beklenen', (q) => {
 const T = oku('supabase/functions/asistan/bilgi.json') as Belge[], SEN = senaryoYap(oku('docs/ortak/agrovia_ai_senaryolar.json')), KIRK = senaryoYap(oku('docs/ortak/agrovia_ai_40_soru.json') as Parameters<typeof senaryoYap>[0]);
 describe('kooperatif ve çok adımlı sohbet listesi', () => {
   it.each(SEN.flatMap((s) => s.adimlar.map((a, i) => ({ s, i, a, ad: `${s.no}.${i + 1} ${a.soru} → ${a.beklenen} ${a.kimlik ?? ''}` }))))('$ad', ({ s, i, a }) => {
-    const h = hazirla(T, s, i); expect(h.engel).toBe(a.beklenen === 'engel' ? a.kimlik : a.beklenen === 'yetki' ? 'yonetici' : null);
+    const h = hazirla(T, s, i); expect(h.engel).toBe(a.beklenen === 'engel' ? a.kimlik : a.beklenen === 'yetki' ? 'yonetici' : a.beklenen === 'sinirli' ? 'kayit' : null);
     if (a.kimlik && a.beklenen !== 'engel') expect(h.bulgu.map((b) => b.belge.id)).toContain(a.kimlik);
   });
   it('kooperatif, süt toplayıcı ve en az 3 adımlı sohbet var; numaralar tek', () => {

@@ -9,7 +9,7 @@ import { basename, join } from 'node:path';
 import type { Belge } from '../../supabase/functions/asistan/arama.ts';
 import { kur, parcaTahmin, type Saglayici, SaglayiciHatasi, taklit } from '../../supabase/functions/asistan/saglayici.ts';
 import { talimat } from '../../supabase/functions/asistan/talimat.ts';
-import { asamaSec, beklemeBul, enDusuk, type Harf, hazirla, type Hesap, hesapEksik, isler, type Kayit, olc, senaryoYap, servisUygun, type Sinirlar, UCRETSIZ } from './karsilastir-cekirdek.ts';
+import { asamaSec, beklemeBul, enDusuk, engelUygun, type Harf, hazirla, type Hesap, hesapEksik, isler, type Kayit, kayitSapan, olc, senaryoYap, servisUygun, type Sinirlar, UCRETSIZ } from './karsilastir-cekirdek.ts';
 import { anahtarIzi, hesapOku, type Kota, kotaAc } from './karsilastir-kota.ts';
 import { kararBul, ortalama, PUAN_BASLIK, puanBol, puanciDenetle, type Puanci, type PuanDosya, puanListesi, puanOku, yuzdelik } from './karsilastir-puan.ts';
 
@@ -17,9 +17,9 @@ export interface Ortam {
   env: Record<string, string | undefined>; simdi: () => number; bekle: (ms: number) => Promise<unknown>; yaz: (m: string) => void;
   /** testte: hazır servis */ servis?: (model: string) => Saglayici; /** testte: gerçek adaptör, taklit ağ */ getir?: typeof fetch; /** depodaki dosyayı okur (yol depoya göredir) */ oku?: (yol: string) => string;
 }
-const kok = join(import.meta.dirname, '../..'), MODEL = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], CEVAP = 1200, HARF: Harf[] = ['A', 'B'], BICIM = 3, SURUM = '4.84';
+const kok = join(import.meta.dirname, '../..'), MODEL = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], CEVAP = 1200, HARF: Harf[] = ['A', 'B'], BICIM = 3, SURUM = '4.85';
 /** Son cevabı belirleyen dosyalar: biri değişirse "uygulamada görünen" de değişebilir */
-const KURAL = ['arama', 'denetim', 'devam', 'gizlilik', 'kapsam', 'karar', 'kaynak', 'talimat'].map((x) => `supabase/functions/asistan/${x}.ts`).concat('scripts/ai/karsilastir-cekirdek.ts');
+const KURAL = ['arama', 'cevapakisi', 'denetim', 'devam', 'gizlilik', 'hasta', 'kapsam', 'karar', 'kaynak', 'sayi', 'talimat'].map((x) => `supabase/functions/asistan/${x}.ts`).concat('scripts/ai/karsilastir-cekirdek.ts');
 const ozet = (...x: unknown[]) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 24);
 const nf = (n: number | null, d = 0) => (n === null ? '–' : n.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
@@ -70,15 +70,15 @@ export async function calistir(arg: string[], O: Ortam): Promise<number> {
   }
   const anahtar = JSON.parse(readFileSync(yol('anahtar.json'), 'utf8')) as Record<Harf, string>;
   const kaydet = () => yaz('ham.json', JSON.stringify(D, null, 1));
-  /** Puanlar bu cevaplara aittir; sonradan bir cevap değişirse eski puan kabul edilmez */
-  const cevapIzi = () => ozet(D.kayit.filter((k) => !k.hata).map((k) => [k.soru, k.cevap, k.ham]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)));
+  /** Puanlar bu cevaplara aittir; sonradan cevap, kullanıcının göreceği metin veya puanlayana gösterilen bir ölçüm değişirse eski puan kabul edilmez */
+  const cevapIzi = () => ozet(D.kayit.filter((k) => !k.hata).map((k) => [k.soru, k.cevap, k.ham, k.metin, k.isaret, k.nihai, k.tur, k.neden, k.gorunen, k.kaynak, k.kaynakDurum, k.denetim, k.on, k.yetki ?? null, !!k.kesildi, !!k.gonderilmedi] as [string, string, ...unknown[]]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)));
 
   async function sor(is: ReturnType<typeof isler>[number]): Promise<'devam' | 'dur'> {
     const h = hazirla(B, is.s, is.i), a = is.s.adimlar[is.i];
     const bos: Kayit = { soru: is.ad, cevap: is.cevap, ham: '', metin: '', isaret: null, kaynak: [], kaynakDurum: null, denetim: null, gorunen: '', nihai: '', tur: '', neden: '', on: 'uymadı', ilkMs: null, ms: 0, zaman: O.simdi() };
     const koy = (k: Kayit) => { D.kayit = [...D.kayit.filter((x) => x.soru !== k.soru || x.cevap !== k.cevap), k]; kaydet(); };
     // Sohbet listesinde uygulamanın engellediği adım modele gitmez; engel çalıştı mı, ona bakılır
-    if (h.engel && !is.s.olc) { koy({ ...bos, gonderilmedi: true, gorunen: `soru yapay zekâya gitmez (${h.engel})`, nihai: h.karar.hazir!.metin, tur: h.karar.hazir!.tur, neden: 'engel', on: a.beklenen === (h.engel === 'yonetici' ? 'yetki' : 'engel') ? 'uygun' : 'uymadı' }); return 'devam'; }
+    if (h.engel && !is.s.olc) { koy({ ...bos, gonderilmedi: true, gorunen: `soru yapay zekâya gitmez (${h.engel})`, nihai: h.karar.hazir!.metin, tur: h.karar.hazir!.tur, neden: 'engel', on: engelUygun(h.engel, a.beklenen) }); return 'devam'; }
     const tahmin = parcaTahmin(h.mesajlar, CEVAP), model = anahtar[is.cevap];
     for (let deneme = 0; ; deneme++) {
       for (; kota;) {
@@ -118,7 +118,7 @@ export async function calistir(arg: string[], O: Ortam): Promise<number> {
         if (u !== 'tamam') {
           kota.durusYaz({ zaman: O.simdi(), neden: u });
           O.yaz(u === 'yuksek' ? 'Servisin bildirdiği sınır panelde doğrulanandan yüksek; hesap ücretli plana geçmiş olabilir. Deneme durduruldu; panel yeniden doğrulanmadan sürmez.'
-            : 'Servis bu cevapta hesabın sınırlarını bildirmedi veya eksik bildirdi; ücretsiz sınır denetlenemiyor. Deneme durduruldu.');
+            : 'Servis bu cevapta hesabın sınırlarını bildirmedi veya eksik bildirdi; ücretsiz sınır denetlenemiyor. Deneme durduruldu; panel yeniden doğrulanıp hesap dosyasındaki tarih (saatiyle) güncellenmeden sürmez.');
           return 'dur';
         }
       }
@@ -178,15 +178,20 @@ export async function calistir(arg: string[], O: Ortam): Promise<number> {
   }
 
 
-  if (var_('--rapor')) { sonuc(); return 0; }
+  if (var_('--rapor')) {
+    // Görünen metin, denetim ve ön kontrol ham cevaptan yeniden hesaplanır; dosyadakiyle tutmazsa rapor yazılmaz
+    const I = isler(tumu), sapan = D.kayit.filter((k) => !k.hata).flatMap((k) => { const x = I.find((y) => y.ad === k.soru && y.cevap === k.cevap), L = x ? kayitSapan(k, hazirla(B, x.s, x.i), x.s.adimlar[x.i], x.s.soran) : ['listede yok']; return L.length ? [`${k.soru} ${k.cevap} (${L.join(', ')})`] : []; });
+    if (sapan.length) throw new Error(`Kayıttaki sonuçlar cevaplarla tutmuyor: ${sapan.slice(0, 5).join('; ')}. Rapor yazılmadı.`);
+    sonuc(); return 0;
+  }
   const kalan = isler(asamaSec(tumu, asama ? Number(asama) as 1 | 2 : undefined)).filter((x) => !D.kayit.some((k) => k.soru === x.ad && k.cevap === x.cevap && !k.hata));
   kaydet(); O.yaz(`Sorulacak: ${kalan.length}`);
   let kod = 0;
   if (groq && kalan.length) kota = kotaAc(kotaYol, O.simdi);
   try {
-    // Yüksek sınır görüldükten sonra yalnız YENİ bir panel doğrulamasıyla sürülür
+    // Yüksek sınır görüldükten veya sınır bildirilmedikten sonra yalnız YENİ bir panel doğrulamasıyla sürülür; aynı komutu tekrarlamak veya başka klasör yazmak yetmez
     const d = kota?.durus();
-    if (d?.neden === 'yuksek' && !(Date.parse(hesap!.tarih) > d.zaman)) throw new Error('Servis daha önce panelde doğrulanandan yüksek sınır bildirdi. Panel yeniden doğrulanıp hesap dosyasındaki tarih güncellenmeden deneme başlamaz.');
+    if (d && !(Date.parse(hesap!.tarih) > d.zaman)) throw new Error((d.neden === 'yuksek' ? 'Servis daha önce panelde doğrulanandan yüksek sınır bildirdi.' : 'Servis daha önce hesabın sınırlarını bildirmedi.') + ' Panel yeniden doğrulanıp hesap dosyasındaki tarih güncellenmeden deneme başlamaz.');
     if (d) kota!.durusYaz(undefined);
     for (const x of kalan) if (await sor(x) === 'dur') { kod = 2; break; }
   } finally { kota?.kapat(); }
