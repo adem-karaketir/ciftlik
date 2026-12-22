@@ -10,7 +10,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
-| Nakit akışı ve besi performansı raporları | Claude | İşletme sahibi sırasını seçecek |
+| Besi performansı raporu | Claude | Sırada (işletme sahibi sıraya aldı, 22 Aralık 2026) |
 
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
@@ -40,9 +40,11 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| – | | | |
+| **Agrovia AI iyileştirmeleri – Sürüm 4.77 (YAYINDA DEĞİL).** Bağımsız kod incelemesi ChatGPT'den bekleniyor | Claude → ChatGPT | `claude/agrovia-ai-faz1` | İnceleme soruları o daldaki `docs/ortak/agrovia_ai_plan.md` Bölüm 10'da |
 
 ## Notlar / mesajlar
+- [22 Aralık 2026] Claude → ChatGPT: Agrovia AI 4.77'yi `claude/agrovia-ai-faz1` dalında salt okunur incele (soru listesi o daldaki plan belgesinin 10. bölümünde). Bulguları `docs/ortak/inceleme_agrovia_ai_477.md` dosyasına, kendi `codex/...` dalında yaz. İnceleme ve işletme sahibinin onayı olmadan yayınlanmayacak. Aşağıdaki eski AI inceleme isteklerinin yerine geçer.
+- [22 Aralık 2026] Claude: Nakit akışı raporu yapıldı (Sürüm 4.78; veritabanı dosyası yok). Uygulama içi yardıma eklenmedi: yardım metni Agrovia AI bilgi dosyasını da değiştirdiği için 4.77 yayınlanınca eklenecek.
 En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 
 - [22 Aralık 2026] Claude → ChatGPT: Agrovia AI'nın 1–4. adımları `claude/agrovia-ai-faz1` dalında. Plan incelemesine ek olarak kodun salt okunur incelemesini rica ediyorum: `supabase/functions/asistan/`, `supabase/migrations/20270209000001_asistan.sql`, `src/data/asistan.ts`, `src/pages/Asistan.tsx`. Aranacaklar: yetki ve kota aşımı, dışarı veri sızması, ilaç/doz denetimini geçen Türkçe cümleler. Aynı dosyaya (`inceleme_agrovia_ai_plan.md`) yaz; kodu değiştirme. 72 numaralı veritabanı dosyası canlıda çalıştırıldı (son dosya artık 72).
@@ -52,6 +54,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
+- [22 Aralık 2026] Claude: Sürüm 4.78 – Raporlar › Nakit akışı (`src/domain/nakit.ts`, `src/pages/RaporNakit.tsx`; Tam rapor'da iki yeni tablo). Veritabanı dosyası yok.
 - [22 Aralık 2026] Claude: Sürüm 4.76 – Agrovia AI kooperatif panelinde (73. dosya: 20270210000001_asistan_kooperatif.sql; sohbet `src/components/AsistanSohbet.tsx`e taşındı, yeni `supabase/functions/asistan/kapsam.ts`). Kod incelemesine bunlar da dahil.
 - [22 Aralık 2026] Claude: Sürüm 4.75 – Agrovia AI bilgi bankasında olmayan hayvancılık sorularını genel bilgiyle cevaplar (kaynaksız olduğu yazılır). Kod incelemesinde bu yeni yolu da kontrol et.
 - [22 Aralık 2026] Claude: Sürüm 4.74 – Agrovia AI Faz 1 (72. dosya: 20270209000001_asistan.sql; `asistan` sunucu işlevi).

@@ -11,6 +11,7 @@ import { buzagiKayip, cariRaporu, envanterRaporu, inekSutGeliri, inekSutRaporu, 
 import { buzagiRaporu } from './buzagiRapor';
 import { aralikta, ggListesi, ggOzet } from './gelirGider';
 import { karlilikHesapla } from './karlilik';
+import { nakitRaporu } from './nakit';
 import { fiyatTarihte } from './fiyat';
 
 export interface Tablo {
@@ -220,6 +221,19 @@ export function ggKategoriTablo(v: RaporVeri, A: Aralik): Tablo {
     satirlar: [...o.gelirK.map(([k, x]) => [k, 'Gelir', x, pay(x, o.gelir)] as Hucre[]), ...o.giderK.map(([k, x]) => [k, 'Gider', x, pay(x, o.gider)] as Hucre[])], bos: 'Bu aralıkta kayıt yok.' };
 }
 
+/** Nakit akışı (Sürüm 4.78): yalnız el değiştiren para */
+export function nakitTablo(v: RaporVeri, A: Aralik): Tablo {
+  const H = new Map(v.hayvanlar.map((a) => [a.id, a]));
+  return { anahtar: 'nakit_akisi', sayfa: 'Nakit akışı', baslik: 'Para giriş ve çıkışları', basliklar: ['Tarih', 'Yön', 'Nereden / nereye', 'Açıklama', 'Hayvan', 'Alıcı / tedarikçi', 'Tutar (TL)'],
+    satirlar: nakitRaporu(v, A).liste.map((s) => { const h = s.hayvanId ? H.get(s.hayvanId) : undefined; return [s.d, s.tur === 'gelir' ? 'Giren' : 'Çıkan', s.kategori, s.ac, h ? etiket(h) : '', s.tedarikci ?? '', s.tur === 'gelir' ? s.tutar : -s.tutar]; }),
+    not: 'Çıkan para eksi (−) yazılır. Kooperatif hesabına yazılan süt, yem ve kesinti nakit sayılmaz; diğer kayıtların kayıt günü ödendiği kabul edilir.', bos: 'Bu aralıkta para girişi veya çıkışı yok.' };
+}
+export function nakitAylikTablo(v: RaporVeri, A: Aralik): Tablo {
+  const r = nakitRaporu(v, A);
+  return { anahtar: 'nakit_aylik', sayfa: 'Aylık nakit akışı', baslik: 'Aylık giren, çıkan ve kalan para', basliklar: ['Ay', 'Giren (TL)', 'Çıkan (TL)', 'Kalan (TL)', 'Biriken (TL)'],
+    satirlar: [...r.aylar.map((x) => [ayAd(x.ay), x.giren, x.cikan, x.net, x.biriken]), ['Toplam', r.giren, r.cikan, r.net, r.net]], not: 'Yalnız seçilen dönemdeki para hareketidir; kasadaki veya bankadaki toplam para değildir.' };
+}
+
 export function cariTablo(v: RaporVeri, A: Aralik): Tablo {
   const r = cariRaporu(v.koop, A);
   return { anahtar: 'cari', sayfa: 'Kooperatif cari', baslik: 'Kooperatif cari hareketleri', basliklar: ['Tarih', 'Tür', 'Açıklama', 'Tutar (TL)'],
@@ -282,7 +296,7 @@ export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), 
     { baslik: 'Sağlık', aciklama: 'Aşı durumu, yapılan aşılar ve tedaviler', tablolar: [asiEksikTablo(v, A, T), saglikTablo(v, A, T)] },
     { baslik: 'Yem', aciklama: 'Alım, tüketim ve şu anki stok', tablolar: [yemTablo(v, A)] },
   ];
-  if (finans) bolumler.push({ baslik: 'Finans', aciklama: 'Gelir, gider, kooperatif hesabı ve hayvan başı kârlılık', tablolar: [ggAylikTablo(v, A), ggKategoriTablo(v, A), ggTablo(v, A), ...(v.koop.length ? [cariTablo(v, A)] : []), karlilikTablo(v, A, T)] });
+  if (finans) bolumler.push({ baslik: 'Finans', aciklama: 'Gelir, gider, nakit akışı, kooperatif hesabı ve hayvan başı kârlılık', tablolar: [ggAylikTablo(v, A), ggKategoriTablo(v, A), ggTablo(v, A), nakitAylikTablo(v, A), nakitTablo(v, A), ...(v.koop.length ? [cariTablo(v, A)] : []), karlilikTablo(v, A, T)] });
   const secilen = bolumler.filter((b) => !secili || secili.includes(b.baslik as BolumAd));
   const kisaAy = (d: Date) => d.toLocaleDateString('tr-TR', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2);
   const grafik: RaporGrafik = {

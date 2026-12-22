@@ -829,6 +829,8 @@ span.gorev-kutu:not(.dolu){color:var(--text-2);cursor:default}
 .sut-gecmis th:first-child,.sut-gecmis td:first-child{text-align:left}
 .sut-gecmis th{font-size:13px;color:var(--text-2);font-weight:700}
 .sut-gecmis td.eksik{color:var(--text-2)}
+/* Nakit akışı: beş sütun telefonda sığsın */
+.nakit-ay .sut-gecmis{font-size:14px}.nakit-ay .sut-gecmis th,.nakit-ay .sut-gecmis td{padding:7px 3px}
 
 /* ===== Sürüm 3.23: panel düzeni (kart taşıma, sütun, gizleme) ===== */
 .pd-ac{display:flex;justify-content:flex-end;margin:-6px 0 -8px}

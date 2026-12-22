@@ -42,6 +42,12 @@ await t('Gelir-gider raporu: özet, aylar, kategoriler, CSV',async()=>{await p.g
 await t('Excel indir: .xlsx dosyası (ZIP imzası, sayfa adı)',async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Excel indir'}).click()]);
   if(!dl.suggestedFilename().endsWith('.xlsx'))throw new Error(dl.suggestedFilename());const buf=fs.readFileSync(await dl.path());
   if(buf[0]!==0x50||buf[1]!==0x4b)throw new Error('zip değil');if(!buf.toString('latin1').includes('xl/worksheets/sheet1.xml'))throw new Error('sayfa yok');fs.copyFileSync(await dl.path(),S+'/gelirgider.xlsx')});
+await t('Nakit akışı raporu (Sürüm 4.78): köprü tutar, kooperatif parası, CSV, taşma yok',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Nakit akışı',exact:true}).click();
+  await p.getByRole('heading',{name:'Nakit akışı'}).waitFor();await p.locator('.rp-tablo td',{hasText:'Kooperatiften alınan para'}).first().waitFor();if(await p.locator('.rp-tablo td',{hasText:/^Süt$/}).count())throw new Error('süt nakit sayılmış');
+  const sayi=x=>Number(x.replace(/[−-]/,'-').replace(/[^\d-]/g,''));const kt=await p.locator('.nakit-kopru td:last-child').allInnerTexts();const v=kt.map(sayi);const son=v.pop();
+  if(Math.abs(v.reduce((a,b)=>a+b,0)-son)>3)throw new Error('köprü tutmuyor '+kt);
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);const m=fs.readFileSync(await dl.path(),'utf8');if(!dl.suggestedFilename().startsWith('agrovia_nakit_akisi_')||!m.includes('Giren')||!m.includes('Çıkan'))throw new Error('csv');
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w);if(await p.locator('.rp-tablo').evaluateAll(L=>L.some(e=>e.scrollWidth>e.clientWidth+1)))throw new Error('tablo kesiliyor '+await p.locator('.rp-tablo').evaluateAll(L=>L.map(e=>e.scrollWidth+'>'+e.clientWidth).join()));await p.screenshot({path:S+'/rapor-nakit.png',fullPage:true})});
 await t('Kârlılık raporu: en çok / en az kazandıran 10 hayvan',async()=>{await p.getByRole('button',{name:'Kârlılık'}).click();await p.getByRole('heading',{name:'En çok kazandıran 10 hayvan'}).waitFor();
   await p.getByRole('heading',{name:'En az kazandıran 10 hayvan'}).waitFor();if(await p.locator('.rp-tablo').first().locator('tbody tr').count()!==10)throw new Error('10 satır yok');
   await p.screenshot({path:S+'/rapor-kar.png',fullPage:true})});
