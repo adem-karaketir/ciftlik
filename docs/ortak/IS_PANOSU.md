@@ -15,7 +15,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
-| Agrovia AI Faz 1 – kuruldu, yalnız platform yöneticisine açık (Sürüm 4.74); sırada gerçek Groq servisiyle deneme (anahtarı işletme sahibi girer) | Claude | main | 22 Aralık 2026 |
+| Agrovia AI Faz 1 – kuruldu, yalnız platform yöneticisine açık (Sürüm 4.74); gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi | Claude | main | 22 Aralık 2026 |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
 
 ## ChatGPT'ye verilen işler (işletme sahibinin onayıyla, 21 Aralık 2026)

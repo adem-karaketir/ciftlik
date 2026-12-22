@@ -1,7 +1,7 @@
 # Agrovia AI – etki analizi, teknik mimari ve Faz 1 planı
 
 22 Aralık 2026 • Hazırlayan: Claude • İstek: `docs/ortak/agrovia_ai_istek.md`
-**Durum (22 Aralık 2026): işletme sahibi planı ve önerilen kararları onayladı; yalnız 1–4. adımlar için. Aynı gün işletme sahibi canlıya kurulup açılmasını da onayladı: 72. dosya ve `asistan` sunucu işlevi canlıda, ekran Sürüm 4.74 ile yayında. Şimdilik yalnız platform yöneticisine açık; gerçek Groq servisi anahtar girilince denenecek. Gerçek müşterilere açmadan önce KVKK metni ve avukat görüşü şart.**
+**Durum (22 Aralık 2026): işletme sahibi planı ve önerilen kararları onayladı; yalnız 1–4. adımlar için. Aynı gün işletme sahibi canlıya kurulup açılmasını da onayladı: 72. dosya ve `asistan` sunucu işlevi canlıda, ekran Sürüm 4.74 ile yayında. Şimdilik yalnız platform yöneticisine açık; gerçek Groq servisi aynı gün bağlandı ve ilk soruyu cevapladı (adım 6'nın kalite denemesi sürüyor). Gerçek müşterilere açmadan önce KVKK metni ve avukat görüşü şart.**
 
 Kesinleşen kararlar: soru metni Groq'a (ABD) gidebilir, gerçek kullanıcılara açmadan önce KVKK metni güncellenir ve avukat görüşü alınır • önce yalnız platform yöneticisi, sonra kendi işletmesi, en son herkes • Faz 1'de kooperatif paneli yok • günlük sınır kişi 10, işletme 25, platform 45 • soru ve cevap metni sunucuda saklanmaz • paket kararı denemeden sonra.
 
