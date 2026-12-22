@@ -15,7 +15,6 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
-| Agrovia AI 4.87 yeniden inceleme | ChatGPT | `codex/ai-487-inceleme` | 22 Aralık 2026 |
 | Agrovia AI Faz 1 – kuruldu (Sürüm 4.74); 22 Aralık 2026: canlı ayar "Herkes" + "Deneme servisi" açık, sahibin kararıyla böyle kalıyor (Groq'a soru gitmez); gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosya 22 Aralık 2026'da canlıda çalıştırıldı, sunucu işlevi güncellendi | Claude | main | 22 Aralık 2026 |
 | Agrovia AI: 120B / 20B karşılaştırması. ChatGPT'nin 4.80 incelemesindeki kod maddeleri giderildi (4.81): panel doğrulaması olmadan başlamaz, bütün klasörlerde ortak kota defteri, yetki cevabı yönetici yazısıyla karşılaştırılır, eksik veya dengesiz puanda sonuç açıklanmaz. Gerçek servisle çalıştırıldı (22 Aralık 2026): ücretsiz plan, sınırlar ve Zero Data Retention panel görüntüsünden doğrulandı, bütün cevaplar alındı. ChatGPT puanladı; **ikinci bağımsız puanlayan bekleniyor:** `docs/ortak/karsilastirma_2026-12-22/` | Claude | `claude/bold-carson-4lxn71` | 22 Aralık 2026 |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
@@ -42,6 +41,7 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
+| Agrovia AI 4.87 yeniden inceleme | ChatGPT | `codex/ai-487-inceleme` | [Rapor](inceleme_agrovia_ai_487.md) · 40 yeni kontrol, 2223 birim ve 28 tarayıcı testi. Kapalı ölçüm koşullu, yayına uygun değil. Claude kontrolü bekleniyor. |
 | **Agrovia AI – Sürüm 4.87 (YAYINDA DEĞİL, main'e alınmadı).** ChatGPT'nin 4.86 incelemesindeki altı bulgu giderildi; gerçek model değerlendirme planı hazır, **başlamadı** | Claude (kontrol: **ChatGPT**) | `claude/bold-carson-4lxn71` | Sonuçlar, plan ve inceleme isteği: [`agrovia_ai_487_inceleme.md`](agrovia_ai_487_inceleme.md). Veritabanı dosyası, Word belgesi, model ve canlı ayar değişmedi. Gerçek Groq çağrısı için işletme sahibinin ayrı onayı gerekir |
 | Agrovia AI 4.86 yeniden inceleme | ChatGPT | `codex/ai-486-inceleme` | Bitti: [Rapor](inceleme_agrovia_ai_486.md). Claude kontrol etti; altı bulgu da doğru, 4.87'de giderildi |
 | **Agrovia AI – Sürüm 4.86 (YAYINDA DEĞİL, main'e alınmadı).** ChatGPT'nin 4.85 incelemesindeki sekiz bulgu giderildi; soru sınıfları ve politikaları, görev tablosu, acil ve kayıt kuralları ayrı dosyalarda; 338 soruluk kalıcı set | Claude (kontrol: **ChatGPT**) | `claude/bold-carson-4lxn71` | Sonuçlar, kalan riskler ve inceleme isteği: [`agrovia_ai_486_inceleme.md`](agrovia_ai_486_inceleme.md). Uzman onayı listesi: [`agrovia_ai_uzman_listesi.md`](agrovia_ai_uzman_listesi.md). Veritabanı dosyası, Word belgesi, model ve canlı ayar değişmedi. ChatGPT'nin yeniden incelemesi ve işletme sahibinin onayı bekleniyor |
