@@ -31,7 +31,7 @@ const YAPACAGI = /\b\w+(?:[ae]yim|[ae]lim|[iu]yim|[iu]m mi|sam|sem|sak|sek|m[ae]
 const YERI = new RegExp(`\\b${YER}(?:i|u|si|su|leri|lari)(?:n(?:da|de|dan|den|in|un|i|u))?\\b`);
 /** Olmuş veya olmakta olan durum: "sarktı, dönüyor, şişmiş, basmıyor, var, kırmızı" */
 const DURUM = /\b(?!uygul|yapmali)\w{2,}(?:iyor|uyor)\w{0,3}\b|\b\w{2,}(?:di|du|ti|tu|mis|mus)(?:ler|lar)?\b|\b(?:var|kirmizi|sari|siyah|beyaz|mor|sis|soguk|sicak|dusuk|egri|kotu|garip|tuhaf|bozuk|kanli|akintili|yarali|hasta|halsiz|durgun|keyifsiz|istahsiz|huzursuz|bitkin|uyusuk|topal|zayif|kor|felc|yok)\b/;
-const BELIRTI = /\b(?:ishal|oksur|topal|titri|halsiz|istahsiz|istah\w* (?:\w+ )?(?:yok|kes|azal|kapan|dus)|durgun|keyifsiz|huzursuz|bitkin|uyusuk|hasta(?!lik|ne)|salya|kopur|kopuk|irin|iltihap|akinti|hirilt|inliyor|inleme|kivran|sendel|sallan|sancila|morar|kabar|kasin|sis(?:ti|mis|lik|kin|iyor|ik)|yara(?:si|lar|\b)|kan(?:li|iyor|ama|\b)|yatip kal|kalkam|kalkm|yatiyor|yemiyor|yemez|yemeden|yem yemi|icmiyor|emmiyor|emzirmiyor|gevis getirm|nefes al|zayifl|doku(?:l|yor)|perde|capak|atesi (?:var|cik|yuks|dus)|ates(?:li|lendi|lenm)|kusuyor|bayil|felc|aks(?:iyor|adi)|gicirda|bag(?:ir|ir)iyor|yavru at|dusuk yap|dogum\w* (?:yapam|yaptiram|ilerlem|durdu)|dogur[ae]m(?:iyor|adi|edi)|ters gel(?:iyor|di|mis)|sikis(?:ti|mis)|rahmi disari)/;
+const BELIRTI = /\b(?:ishal|oksur|topal|titri|halsiz|istahsiz|istah\w* (?:\w+ )?(?:yok|kes|azal|kapan|dus)|durgun|keyifsiz|huzursuz|bitkin|uyusuk|hasta(?!lik|ne)|salya|kopur|kopuk|irin|iltihap|akinti|hirilt|inliyor|inleme|kivran|sendel|sallan|sancila|morar|kabar|kasin|sis(?:ti|mis|lik|kin|iyor|ik)|yara(?:si|lar|\b)|kan(?:li|iyor|ama|\b(?! (?:tahlil|test|ornek|numune)))|yatip kal|kalkam|kalkm|yatiyor|yemiyor|yemez|yemeden|yem yemi|icmiyor|emmiyor|emzirmiyor|gevis getirm|nefes al|zayifl|doku(?:l|yor)|perde|capak|atesi (?:var|cik|yuks|dus)|ates(?:li|lendi|lenm)|kusuyor|bayil|felc|aks(?:iyor|adi)|gicirda|bag(?:ir|ir)iyor|yavru at|dusuk yap|dogum\w* (?:yapam|yaptiram|ilerlem|durdu)|dogur[ae]m(?:iyor|adi|edi)|ters gel(?:iyor|di|mis)|sikis(?:ti|mis)|rahmi disari)/;
 /** Belirtisi anlatılan ama eğitim isteyen soru: korunma, bulaşma, genel belirti, bakım işi */
 const EGITIM = /\b(nasil (onle|korun|bulas|temizle|yikan|yikar|olcul|olcer|bakil|anlas)|onle(?!r mi)|onlen|korun|bulas|belirtileri (ne|neler)|ne demek|hasta(lan)?(ma|ol)\w*sin|olmamasi|olmasin|yakalanmasin)\w*/;
 /** Genel durum anlatan soru ("ishal olunca ne yapmalıyım"): kişinin hayvanı değilse bilgi sorusudur */
@@ -39,7 +39,7 @@ const SARTLI = /\b(?:olunca|olursa|olurlarsa|oldugunda|ise|yapinca|yaparsa|\w+(?
 /** Ölçümün, temizliğin, bakımın amacı veya yolu: "ateşini neden ölçmeliyim". "Ölçtüm, 41 çıktı" bir bulgudur. */
 const OLCUM = /\b(?:ates|kilo|agirlig|gogus|boy|nabz|nabiz|vucut isi)\w*\b[^?!]{0,40}\b(?:olc|tart)(?!t[iu]|m[iu]s|d[iu])\w*|\bates\w*\b[^?!]{0,20}\b(?:kac(?: derece)?|normal)\b[^?!]{0,12}\bolmali\w*/;
 /** Belirti anlatılmadan işin yolunu soran cümle bakım sorusudur: "hayvanlarımı kışa nasıl hazırlarım" */
-const ISIN_YOLU = /\b(\w{3,}(?:man|men|mam|mem)[iu]n (?:\w+ ){0,2}(?:yol|yontem|zaman|fayda|yarar|amac|anlam|onem|sart|kural|puf|zarar)\w*|nasil (?!ol|bir sey|yardim)\w+|nasil daha|nelere|ne zaman \w+|nereden|hangi (?!hasta)\w+|neler \w+|\w+[iu]l[iu]r m[iu]|\w+m[ae]m (?:gerek|lazim|sart)\w*|yarar mi|\w+[ae]bilir mi(?:yim|yiz)|istiyorum|istiyoruz|ne kadar olmali|kac \w+ olmali|(?!yap)\w{2,}(?:mali|meli)(?:yim|yiz)?)\b/, IYILES = /\b(iyiles|kurtar|kurtul|tedavi|gecer|gecir|duzel|kaldir|ayaga|iyi ed|iyi ol)\w*/;
+const ISIN_YOLU = /\b(\w{3,}(?:man|men|mam|mem)[iu]n (?:\w+ ){0,2}(?:yol|yontem|zaman|fayda|yarar|amac|anlam|onem|sart|kural|puf|zarar)\w*|nasil (?!ol(?!sun|mali)|bir sey|yardim)\w+|nasil daha|nelere|ne zaman \w+|nereden|hangi (?!hasta)\w+|neler \w+|\w+[iu]l[iu]r m[iu]|\w+m[ae]m (?:gerek|lazim|sart)\w*|yarar mi|m[iu] olmali|\w+[ae]bilir mi(?:yim|yiz)|istiyorum|istiyoruz|ne kadar olmali|kac \w+ olmali|(?!yap)\w{2,}(?:mali|meli)(?:yim|yiz)?)\b/, IYILES = /\b(iyiles|kurtar|kurtul|tedavi|gecer|gecir|duzel|kaldir|ayaga|iyi ed|iyi ol)\w*/;
 /** Ölçülmüş ateş bir bulgudur: "ateşini ölçtüm 41 çıktı" */
 const BULGU = /\bates\w*\b.*\b(?:olct[iu]\w*|cikti|3[89]|4[0-3])\b/;
 /** Kayıt ve ekran işi: "topallayan ineği nereye yazarım" */
@@ -68,6 +68,11 @@ export function hastaMi(soru: string): boolean {
   // "Buzağı ishali" bir başlıktır; "buzağı ishal", "inek topallıyor" bir hayvanı anlatır
   return (belirti && (simdi || TEKIL.test(s) && !/\b(ishali|sancisi|yarasi|kanamasi|felci|ishalinde|ishalin\w*|\w+(?:lig|lug)i\w*)\b/.test(s))) || yer;
 }
+/** Belirli bir hayvanın başına gelen olayı soru sormadan anlatıyor: "düveye yıldırım isabet etti" */
+export const olayMi = (soru: string): boolean => {
+  const s = sade(soru).replace(/['’]/g, '').replace(/[^a-z0-9?!]+/g, ' ').trim();
+  return (TEKIL.test(s) || BENIM.test(s)) && !SORU_SOZU.test(s) && !KAYIT.test(s) && !EGITIM.test(s);
+};
 /** Soru sormadan bir olayı anlatan söz: "doğum başladı, yavru yok". Cevapta doğrulanmamış teşhis varsa kişinin hayvanı sayılır (karar.ts). */
 export const anlatimMi = (soru: string): boolean => {
   const s = sade(soru).replace(/['’]/g, '').replace(/[^a-z0-9?!]+/g, ' ').trim();

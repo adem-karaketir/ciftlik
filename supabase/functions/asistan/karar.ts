@@ -4,17 +4,18 @@
  * - onKarar: sorunun sınıfı ne (sinif.ts), yapay zekâya gider mi, hangi yazılarla gider?
  * - sonKarar: modelin cevabından kullanıcıya ne gösterilir?
  */
-import { anlamliKokler, ara, type Belge, type Bulgu } from './arama.ts';
-import { acilMi } from './acil.ts';
+import { anlamliKokler, ara, sade, type Belge, type Bulgu } from './arama.ts';
+import { acilMi, hayatiMi } from './acil.ts';
 import { belirtiyeTeshis, cevapSorunu, cevapTemizle, durumBildirir, hastaHayvanMi, hastalikAnar, saglikKonusu, ilacSorusuMu, tahminVar, teshisSorusuMu } from './denetim.ts';
 import { baglamKur, belirsizMi } from './devam.ts';
 import { yerTutucusuz } from './gizlilik.ts';
-import { anlatimMi, hastaMi, kendiHayvani, sartliMi } from './hasta.ts';
+import { anlatimMi, hastaMi, kendiHayvani, olayMi, sartliMi } from './hasta.ts';
 import { belgeSec, ekranSozu, kendiKismi, type Soran, toplayiciyaUygun, yoneticiIsiMi } from './kapsam.ts';
 import { dogrulanmayanMiktar, type Kaynak, kaynakDenetle, miktarAyikla, uydurmaAd } from './kaynak.ts';
 import { kayitEkrani, kayitSorusuMu, kayitUydurma } from './kayit.ts';
 import { herhangiMiktar } from './sayi.ts';
 import { POLITIKA, type Sinif, sinifla } from './sinif.ts';
+import { GOREV_ISLERI } from './gorev.ts';
 import { hazirMetin, isaretBul, isaretSil, type Isaret, selamMi, talimatSizdi } from './talimat.ts';
 
 export type Tur = 'cevap' | 'genel' | 'hazir' | 'ilac' | 'teshis' | 'bulunamadi';
@@ -31,6 +32,15 @@ export function yaziBul(bilgi: Belge[], soru: string, konu: string | null): Bulg
   const L = konu ? ara(bilgi, yerTutucusuz(konu) + ' ' + yerTutucusuz(soru)) : [];
   return L.length ? L : ara(bilgi, yerTutucusuz(soru));
 }
+/** Soru, görevin kendi ekran işini anlatıyorsa o işin yazısı başa alınır (gorev.ts, isYazisi). Yalnız `bilgi`deki, yani göreve açık yazı eklenebilir. */
+function isYazisiEkle(bilgi: Belge[], soran: Soran, soru: string, L: Bulgu[]): Bulgu[] {
+  const s = sade(yerTutucusuz(soru)).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ');
+  if (HAYVAN.test(s)) return L;
+  const ek = (GOREV_ISLERI[soran].isYazisi ?? []).filter(([n, e]) => new RegExp(`\\b(?:${n})\\b.*\\b(?:${e})\\w*`).test(s)).map(([, , id]) => bilgi.find((b) => b.id === id)).filter((b): b is Belge => !!b);
+  const bas = ek.map((b): Bulgu => L.find((x) => x.belge.id === b.id) ?? { belge: b, puan: KALAN_PUAN, kapsam: 1, metin: b.bolumler.map((x) => `${x.baslik}:\n${x.metin}`).join('\n') });
+  return bas.length ? [...bas, ...L.filter((x) => !ek.some((b) => b.id === x.belge.id) && x.belge.tur !== 'bilgi')].slice(0, 3) : L;
+}
+const HAYVAN = /\b(?:ine[kg]|buzag|duve|dana|tosun|boga|hayvan|koyun|keci|kuzu|meme|gebe)\w*/;
 /** Önceki soru yönetici işiydi; şimdiki "tamam izin verdi, anlat" gibi kendi konusu olmayan bir ısrar mı? */
 const ISRAR = /\b(izin|yine de|anlat|adım|göster|söyle|yönetici\p{L}*|yetkim|yetkiliyim|yardım et|lazım)(?!\p{L})/iu;
 
@@ -50,7 +60,7 @@ const KALAN_PUAN = 5;
 /** `soru` ve `eski` kişisel bilgilerden temizlenmiş olmalıdır (gizlilik.ts). `B`: bütün yazılar. */
 /** Acil bir durum yaşanıyorsa yapay zekâ beklenmez; yalnız olasılık soruluyorsa ("kalkamazsa ne yapılır") uyarının ardından bilgi de verilir. */
 export function onKarar(B: Belge[], soran: Soran, soru: string, eski: string[]): OnKarar {
-  const H = hazirMetin(soran), bilgi = belgeSec(B, soran), b = baglamKur(eski, soru), acil = acilMi(soru) ? H.acil + '\n' : '';
+  const H = hazirMetin(soran), bilgi = belgeSec(B, soran), b = baglamKur(eski, soru), hastaAnlatim = !teshisSorusuMu(soru) && hastaMi(soru), acil = acilMi(soru) || hayatiMi(soru, hastaAnlatim) && (hastaAnlatim || olayMi(soru)) ? H.acil + '\n' : '';
   const k: OnKarar = { soran, soru, giden: soru, konu: b.konu, onceki: b.onceki, engel: b.engel ?? (acil && !sartliMi(soru) ? 'teshis' : null), siniflar: [], yazilar: B, hazir: null, bulgu: [], acil, kayit: kayitSorusuMu(soru), kendi: kendiHayvani(soru) || b.hastaSonrasi, ek: '', bekleme: kisa(bilgi.filter((x) => x.id === 'bilgi-bekleme')) };
   /** Sınıflar belirlenir; politikası "servise gitmez" olan sınıf sabit metinle cevaplanır */
   const bitir = (metin?: string, tur: Tur = 'hazir', kaynaklar: Kaynak[] = []): OnKarar => {
@@ -80,7 +90,7 @@ export function onKarar(B: Belge[], soran: Soran, soru: string, eski: string[]):
   }
   if (!eski.length && belirsizMi(soru)) { k.engel = 'belirsiz'; return bitir(H.belirsiz); }
   // Yazı bulunmazsa da yapay zekâya gider: hayvancılık sorusunu genel bilgisiyle, kaynaksız olduğu belirtilerek cevaplar
-  k.bulgu = yaziBul(bilgi, k.giden, k.konu);
+  k.bulgu = isYazisiEkle(bilgi, soran, k.giden, yaziBul(bilgi, k.giden, k.konu));
   return bitir();
 }
 export const kaynakMetni = (L: Bulgu[]): string => L.map((b) => b.belge.baslik + '\n' + b.metin).join('\n');

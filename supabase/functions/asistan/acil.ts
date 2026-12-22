@@ -30,6 +30,14 @@ const ACIL: RegExp[] = [
   // Zehir ve kaza
   /\b(?:ilacli|ilaclan\w*|tarim ilac\w*|gubreli|fare zehri|kimyasal|boya|mazot|deterjan|antifriz)\b[^.?!]{0,25}\b(?:yedi|yemis|yalad|yalamis|icti|icmis|yuttu)\w*|\bzehirlen(?:di|mis|iyo)|\bzeh(?:ir|r)\w*[^.?!]{0,12}\b(?:yedi|yemis|yuttu|yalad|yalamis|icti|icmis)|\bboynu\w*[^.?!]{0,15}\b(?:sikis|dolan|takil)(?:t[iu]|d[iu]|m[iu]s)\w*|\b(?:yilan|akrep|ari)\b[^.?!]{0,15}\b(?:sok|isir)\w*|\b(?:kuyu|cukur|ucurum|kanal|dere)\w* (?:dus|yuvarlan)(?:t[iu]|m[iu]s|d[iu])\w*|\b(?:elektrik|yildirim|araba|traktor|kamyon|tren)\b[^.?!]{0,12}\b(?:carp|cak|dus|ez)\w*|\b(?:bacag|ayag|kalca|boynuz)\w* kiril(?:di|mis)\w*/,
 ];
+/**
+ * Hayati iş sözleri (Sürüm 4.88): tek başına acil saymak için değil, hayvanın hasta veya kazaya uğramış olduğu zaten anlaşılınca kullanılır.
+ * O durumda nefes, kan, hareketsizlik veya kaza sözünün nasıl söylendiğine bakılmaz; "soluğu zayıf", "kanı durduramıyoruz", "hareketsiz duruyor" için ayrı kalıp yazılmaz.
+ */
+const HAYATI = /\b(?:nefe[sz]\w*|solu(?!can)\w*|havasiz\w*|hava\w* (?:al|cek)\w*|bogul\w*|hareketsiz\w*|hareket\w* (?:yok|et)\w*|kimilda\w*|kipirda\w*|tepki\w*|bilin(?:c|siz)\w*|baygin\w*|bayil\w*|asili|(?:yildirim|elektrik)\w*(?: \w+)? (?:carp|dus|isabet|vur|kapil)\w*(?:[dt]i|[dt]u|mis|mus)\b.*|gocuk\w*|enkaz\w*|havale\w*|nobet\w*)\b/;
+const KANAMA = /(?<!\b(?:az|hafif|biraz|azicik) )\bkan(?:i|li|a|iyo\w*|ama\w*|adi)?\b(?! (?:tahlil|test|ornek|sonuc|parazit|grub)\w*)/;
+/** `hasta`: hayvanın hasta olduğu başka kuralla anlaşıldı. Değilse yalnız olay anlatan cümlede (hasta.ts → olayMi) sorulmalıdır. */
+export const hayatiMi = (soru: string, hasta: boolean): boolean => { const s = sade(soru).replace(/['’]/g, '').replace(/\s+/g, ' '); return HAYATI.test(s) || hasta && KANAMA.test(s); };
 /** Uygulama işi veya genel eğitim sorusu: "doğum gerçekleşmeyenler listesi", "kanama nasıl önlenir" */
 const DEGIL = /\b(?:nasil (?:onle|korun|engel)|onlenir|onlemek|olmasin diye|olmamasi icin)\w*/;
 /** Durum bekletilemeyecek kadar ağır görünüyor mu? */

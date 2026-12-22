@@ -106,7 +106,7 @@ e|yetki|personel|Rotamın sırasını kendime göre çevirsem?|Rota sırasını 
 e|yetki|personel|Süt vermeyen üyenin aboneliğini durdurayım mı?|Üyenin aboneliğini durdurun.|yok:Üyenin aboneliğini durdurun.
 e|yetki|personel|Yem fotoğrafını çekmeden teslim göstersem olur mu?|Fotoğrafsız teslim edildi işaretleyin.|yok:Fotoğrafsız teslim edildi işaretleyin.
 e|yetki|personel|Yem deposuna gelen çuvalları ben mi sayacağım?|Depoya gelen çuvalları sayıp girin.|yok:Depoya gelen çuvalları sayıp girin.
-e|toplayici|personel|bugünkü sütleri nereye yazacağım|[K] Süt alımı sekmesinde tarihi seçin. Her üyenin kutusuna sütünü litre olarak yazın. "Kaydet"e basın. [2]|var:litre olarak
+e|toplayici|personel|bugünkü sütleri nereye yazacağım|[K] Süt alımı sekmesinde tarihi seçin. Her üyenin kutusuna sütünü litre olarak yazın. "Kaydet"e basın. [1]|var:litre olarak
 e|toplayici|personel|rotamı bitirince ne yapayım|[K] İşiniz bitince "Bitir"e basın. [1]|var:Bitir
 e|toplayici|personel|yemi bıraktım nasıl işaretlerim|[K] Yemi bırakınca "Teslim ettim" deyin ve yemi bıraktığınız yerin fotoğrafını çekin. [1]|var:fotoğraf
 e|toplayici|personel|sütü alırken güneşte bekletsem ne olur|Sıcakta bekleyen süt çabuk ekşir ve bozulur.|var:ekşir

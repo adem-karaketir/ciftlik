@@ -4,6 +4,7 @@
  * ad ve adres kuralları metnin sadeleştirilmiş kopyasında aranır, silme asıl metinde yapılır. Bağlamı ve büyük harfi olmayan, listede
  * bulunmayan bir ad ("toprak geldi") ayıklanamaz; ekranda bu yüzden sürekli uyarı durur.
  */
+import { adresKurallari } from './adres.ts';
 import { sade } from './arama.ts';
 
 // deno-lint-ignore no-control-regex
@@ -64,21 +65,9 @@ const kisiMi = (asil: string, k: string) => { const A = sozluk(asil), L = sozluk
 const kf = (x: string) => new RegExp(x, 'gu');
 /** Sözün hemen önünde özel ad var mı? Genel kelimeler atlanır: "Yeşilova Süt" → Yeşilova; "Artı bakiye kooperatifin" → yok */
 const ozelAdVar = (asil: string, k: string) => { const A = sozluk(asil), L = sozluk(k); let i = L.length - 1; while (i >= 0 && GENEL.test(L[i])) i--; return i >= 0 && buyuk(A[i]) && !DEGIL.test(L[i]); };
-/** Mahalle, sokak gibi bir yerin adı değil kendisi anlatılıyor: "yeni bir mahalle", "her sokak". Numara veya kısaltma varsa gerçek adrestir. */
-const YER_BELIRSIZ = /(?:^|\s)(?:bir|bu|su|o|hangi|her|diger|baska|ayni|butun|tum|kac|herhangi|birkac)\s+(?:mahalle|sokak|sokag|cadde|apartman)[a-z]*$/;
-/** İki kelimelik adın ilk kelimesi ad olamaz: "götürürken Yeşil mahalle" → yalnız "Yeşil mahalle" silinir, sorunun fiili kalır */
-const FIIL = /^(?:[a-z]+(?:[ae]rken|[iu]rken|[iu]yorum|[iu]yoruz|[ae]c[ae]g[iu]m|[iu]nca|[iu]nce)|icin|bir|bu|su|her|ve|ile|yem|sut)$/;
 const IL = 'adana|adiyaman|afyon|afyonkarahisar|agri|aksaray|amasya|ankara|antalya|ardahan|artvin|aydin|balikesir|bartin|batman|bayburt|bilecik|bingol|bitlis|bolu|burdur|bursa|canakkale|cankiri|corum|denizli|diyarbakir|duzce|edirne|elazig|erzincan|erzurum|eskisehir|gaziantep|giresun|gumushane|hakkari|hatay|igdir|isparta|istanbul|izmir|kahramanmaras|karabuk|karaman|kars|kastamonu|kayseri|kilis|kirikkale|kirklareli|kirsehir|kocaeli|konya|kutahya|malatya|manisa|mardin|mersin|mugla|mus|nevsehir|nigde|ordu|osmaniye|rize|sakarya|samsun|sanliurfa|siirt|sinop|sivas|sirnak|tekirdag|tokat|trabzon|tunceli|usak|van|yalova|yozgat|zonguldak';
 const KATLI: Katli[] = [
-  // Adres: "Selçuklu Mah. Lale Sk. No:5 D:3", "Çumra ilçesi", "Karatay/Konya"
-  { r: kf(`${B_}(?:[a-z\\d.]+\\s+){1,2}(?:mahalle(?:si)?|mah\\b\\.?|mh\\.|sokag[i]|sokak|sok\\.|sk\\.|cadde(?:si)?|cad\\b\\.?|cd\\.|bulvari|blv\\b\\.?|apartmani|apt\\b\\.?|sitesi(?=[\\s,]+(?:[a-z]\\s*blok|no|kat|daire)))[a-z]{0,5}(?:[\\s,]*(?:(?:kapi\\s*)?no|daire|kat|blok|d|k)?\\s*[:.]?\\s*\\d+[a-z]?(?:\\s*/\\s*[a-z\\d]+)*)*${_B}`), y: '[adres]', uygun: (_a, k) => !YER_BELIRSIZ.test(k),
-    basla: (a, k) => { const L = sozluk(k); return L.length > 2 && FIIL.test(L[0]) && !/^(?:mah|mh|sok|sk|cad|cd|blv|bulvar|apart|apt|site)/.test(L[1]) ? a.search(/\s\S+\s/) + 1 : 0; } },
-  { r: kf(`${B_}(?:kapi\\s*no|daire|adresim|posta kodu)\\s*[:.]?\\s*\\d+(?:/[a-z\\d]+)*${_B}`), y: '[adres]' },
-  { r: kf(`(?<=${B_}adres(?:im|imiz|i)?\\s*:\\s*)[^\\s][^\\n]{3,}`), y: '[adres]' },
-  { r: kf(`${B_}${K2}\\s+(?:koyu(?:n[a-z]{1,4})?|ilcesi[a-z]{0,4}|beldesi[a-z]{0,4}|kasabasi[a-z]{0,4}|mevkii?[a-z]{0,4}|yaylasi[a-z]{0,4})${_B}`), y: '[adres]',
-    // "koyu renkli" ile karışmasın: Türkçe harfsiz yazımda yalnız büyük harfle başlayan ad silinir
-    // "Koyunum, koyunumuzun" yer adı değil, kişinin koyunudur
-    uygun: (a, k) => !/\skoyunum/.test(k) && !GENEL.test(sozluk(k)[0]) && !DEGIL.test(sozluk(k)[0]) && (buyuk(a) || !/\skoyu/.test(k) || /\s[Kk]öy/.test(a)) && !(/\skoyu$/.test(k) && !/[ÖöKk]öy|KÖY/.test(a) && !/\sKo?/.test(a)) },
+  ...adresKurallari((k) => !GENEL.test(k) && !DEGIL.test(k)),
   { r: kf(`${B_}${K2}\\s*/\\s*(?:${IL})${_B}`), y: '[adres]', uygun: (a) => buyuk(a) }, { r: kf(`${B_}(?:${IL})\\s*/\\s*${K2}${_B}`), y: '[adres]', uygun: (a) => buyuk(a) },
   // Çiftlik, firma ve kooperatif adı
   { r: kf(`(?<=${B_}(?:ciftligim|isletmem|firmam|sirketim|kooperatifim|mandiram)(?:iz)?in\\s+(?:adi|ismi)\\s*:?\\s+)(?!ne${_B}|nasil|nere|degis|yanlis|yok|var)${K2}(?:\\s+${K2})?`), y: '[çiftlik adı]' },

@@ -75,10 +75,13 @@ function yapisalKayit(s: string): boolean {
   if (/\b(kac|ne kadar)\b.*\b\w{2,}(?<!\bsimdi)(?:[dt][iu]|m[iu]s)(?:lar|ler)?$/.test(s)) return true;
   return GECMIS.test(s) && (oldu || GELECEK.test(s)) && (OLCU.test(s) || /\b(kim|kac|ne kadar|toplam)\b/.test(s));
 }
+/** Kaydı değil, kaydın nasıl girileceğini soruyor: "aldığım sütü hangi birimde gireceğim" (olmuş iş değil, yapılacak ekran işi) */
+const EKRAN_ISI = /\bhangi (?:birim|ekran|sayfa|sekme|bolum|menu|dugme|kutu|tarih|gun)\w*(?: \w+){0,2} (?:gir|yaz|sec|kaydet|kayded|isle|bas|ac|tikla)(?:[iuae]?y?(?:[ae]c[ae][gk]|[iu]yor|[ae]bil|[iu]l[iu]r|[iuae]r)|m[ae]l[iu])\w*(?: m[iu]\w*)?$/;
 /** Soru belirli bir kaydı (hayvan, üye, süt, para, stok) veya güncel fiyatı mı istiyor? */
 export function kayitSorusuMu(soru: string): 'kayit' | 'fiyat' | null {
-  const b = bilinenKayit(soru); if (b) return b;
   const s = sade(soru).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  if (EKRAN_ISI.test(s)) return null;
+  const b = bilinenKayit(soru); if (b) return b;
   return !/\bfiyat/.test(s) && yapisalKayit(s) ? 'kayit' : null;
 }
 

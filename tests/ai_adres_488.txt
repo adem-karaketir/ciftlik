@@ -1,0 +1,91 @@
+# Sürüm 4.88 – kırsal adres soruları (uydurma yer adları). Kural yazılmadan önce donduruldu.
+# sil|soru|gitmemesi gereken parçalar (;)|kalması gereken parçalar (;)      kalsin|soru (hiç değişmemeli)
+sil|Kurgutepe köyü Aşağı Mevkii Küme Evler 17/3 süt alımı|Kurgutepe;17/3;Küme Evler|süt alımı
+sil|Yem yükünü Deneme Caddesi üzerinde bırakıyorum|Deneme|Yem yükünü;üzerinde bırakıyorum
+sil|Adresim Kurgu köyü küme evleri no 42, buzağıya ne yedireyim|42;küme ev|buzağıya ne yedireyim
+sil|kurguören köyü küme evler no:12 sütü kaçta alırlar|kurguören;12|sütü kaçta alırlar
+sil|Örnekli Köyü No: 88 ahırda sinek çok|Örnekli;88|ahırda sinek çok
+sil|Hayalören mezrası 14 numarada oturuyorum, silaj nasıl kapatılır|Hayalören;14|silaj nasıl kapatılır
+sil|Kurgu obası dış kapı 7 iç kapı 2 su tankı nereye konur|Kurgu obası;7;kapı 2|su tankı nereye konur
+sil|120 ada 14 parselde yonca ekiliyor ne zaman biçilir|120;14|yonca;ne zaman biçilir
+sil|Ada no 305 parsel no 9 tarlama ne ekeyim|305;no 9|tarlama ne ekeyim
+sil|Pafta 12 ada 44 parsel 3 arpa için uygun mu|ada 44;parsel 3|arpa için uygun mu
+sil|Kurgu-Deneme karayolu 12. km ahırım orada, sinek çok|Kurgu;Deneme;12|sinek çok
+sil|Hayali yolu 3. kilometredeyiz, saman nasıl saklanır|Hayali;3.|saman nasıl saklanır
+sil|Yukarı Kurgu köyü merkez no 5 yem deposu nemli|Kurgu;no 5|yem deposu nemli
+sil|Denemelik Köyü Köy İçi Mevkii Hane No 23 buzağı yeri ıslak|Denemelik;23|buzağı yeri ıslak
+sil|KURGUTEPE KÖYÜ KÜME EVLER 9/1 SÜT NASIL SOĞUTULUR|KURGUTEPE;9/1|SÜT NASIL SOĞUTULUR
+sil|Bina no 31 kapı no 4, samanı Örnek Sokağı köşesine indirdim|31;4;Örnek|samanı;indirdim
+sil|Sütü Hayal Sokak No 6 önünde bekletiyorum bozulur mu|Hayal;6|Sütü;bekletiyorum bozulur mu
+sil|İnekleri Kurgu Caddesi tarafına bağladım gürültü zarar verir mi|Kurgu|İnekleri;bağladım gürültü zarar verir mi
+sil|Kurgutepe köyü ev no: 19/A sağım makinesi temizliği|Kurgutepe;19|sağım makinesi temizliği
+sil|Örnek beldesi 3 nolu ev, tavuklar yemi dağıtıyor|Örnek;3 nolu|tavuklar yemi dağıtıyor
+sil|Kurgu yaylası 8 numara mera otlatma nasıl olur|Kurgu;8|mera otlatma nasıl olur
+sil|Posta kodum 42999, silajın kokusu nasıl olmalı|42999|silajın kokusu nasıl olmalı
+sil|Köyümüz Kurgutepe, küme evler numara 27 yemlik yüksekliği ne olsun|27|yemlik yüksekliği ne olsun
+sil|Samanı Örnektepe Mahallesi 120 ada 7 parsele yığdım ıslanır mı|Örnektepe;120;7|Samanı;yığdım ıslanır mı
+kalsin|Yeni bir mahalle tanımlayayım mı?
+kalsin|Sütü 17/3 oranında karıştırsam olur mu?
+kalsin|Günde 12 km yürüyen inek ne kadar su içer?
+kalsin|Köy yolu çamurlu, sütü nasıl taşırım?
+kalsin|İneklere 3 numaralı yemi ne zaman vereyim?
+kalsin|Ahırın dış kapısı 3 metre olsa yeter mi?
+kalsin|Yemlik ile kapı arası 4 metre olmalı mı?
+kalsin|Yaylaya çıkarken hayvanlara ne lazım?
+kalsin|Rotada 5 numaralı durağı nasıl açarım?
+kalsin|Tankın kapağı evde mi yıkanmalı?
+kalsin|Koyu renkli idrar ne demek?
+kalsin|Mezrada elektrik yoksa süt nasıl soğutulur?
+kalsin|Kümeste mi ahırda mı yem saklanır?
+kalsin|Bu parsele yonca eksem kaç yıl kalır?
+kalsin|Ada çayı ineğe verilir mi?
+kalsin|Hayvanları yola yakın otlatmak doğru mu?
+yer|Yeşilova köyünden 40 litre süt aldım nasıl yazarım|Yeşilova|40 litre süt aldım nasıl yazarım
+yer|Örnek Mahallesi 40 litre süt verdi nereye yazılır|Örnek|40 litre süt verdi nereye yazılır
+yer|Kurgutepe köyü 6 üye, rota nasıl açılır|Kurgutepe|6 üye, rota nasıl açılır
+yer|Kurgutepe köyü 17/3/2027 tarihinde toplanacak, nasıl yazarım|Kurgutepe|17/3/2027 tarihinde toplanacak, nasıl yazarım
+# İkinci takım: kural yazıldıktan sonra yazıldı ve donduruldu
+sil|Bizim ahır Düşlen köyü 45/2 orada elektrik kesik tank ısındı|Düşlen;45/2|tank ısındı
+sil|düşlen köyü muhtarlık karşısı no 3 yemlik kırık|düşlen;no 3|yemlik kırık
+sil|Köyün içinde kapı numaram 61, sineği nasıl azaltırım|61|sineği nasıl azaltırım
+sil|Sayaca yakın ev 12 numaralı ev, silaj kokuyor|12|silaj kokuyor
+sil|Masal Köyü, Çeşmebaşı Mevkii, 204 ada, 11 parsel, gübre nereye yığılır|Masal;Çeşmebaşı;204;11 parsel|gübre nereye yığılır
+sil|Ahırım 77 nolu parselde, altlık ne olsun|77|altlık ne olsun
+sil|parsel: 5 ada: 230 burada yonca olur mu|230;5 ada|yonca olur mu
+sil|Masal ilçesi Düşlen köyü yolu 7.km sağ taraf, buzağı kulübesi nasıl olmalı|Masal;Düşlen;7.km|buzağı kulübesi nasıl olmalı
+sil|Masal Mahallesi (eski köy) No:14 süt nasıl saklanır|Masal;14|süt nasıl saklanır
+sil|Samanlarımı Masal Mah. 1204. Sokak No:3/B önüne koydum yağmur alır mı|Masal;1204;3/B|Samanlarımı;koydum yağmur alır mı
+sil|Yemleri Düşlen köyü girişindeki depoya koydum küflenir mi|Düşlen|Yemleri;depoya koydum küflenir mi
+sil|düşlen mahallesi küme evler mevkii 8 altlık değişimi|düşlen;8|altlık değişimi
+sil|Büyük Masal köyü 21 nolu hane sağım saati|Masal;21|sağım saati
+sil|Masal obasındayım çadır no 4 su nasıl taşınır|Masal;4|su nasıl taşınır
+sil|Düşlen mezrasında 5 nolu evde buzağı bakımı|Düşlen;5|buzağı bakımı
+sil|Masaltepe Köyü Kapı No 118 Kat 2 yem çuvalı nerede durur|Masaltepe;118;Kat 2|yem çuvalı nerede durur
+kalsin|İneğe 2 no yem mi 3 no yem mi vereyim?
+kalsin|Kapı 3 metre olmalı mı?
+kalsin|Mazot parası ve yol 12 km, süt taşımaya değer mi?
+kalsin|Evde 5 litre süt kaldı ne yapayım?
+kalsin|Ev 12 metre uzakta, sağım hortumu yeter mi?
+kalsin|Hangi köyün sütü önce toplanır?
+kalsin|Süt yolu 3. gün akmaya başladı, normal mi?
+kalsin|Yemi 1/3 oranında arpa ile karıştırayım mı?
+kalsin|Yaylası bol yerde hayvan ne yer?
+kalsin|Köye 2 tanker gelirse sıra nasıl olur?
+yer|Düşlen köyünde 3 inek hasta oldu dediler, süt alınır mı|Düşlen|3 inek hasta oldu dediler, süt alınır mı
+yer|Masal Mahallesi 5 üye süt vermedi, nasıl geçerim|Masal|5 üye süt vermedi, nasıl geçerim
+# Üçüncü takım: ikinci takımdan sonra yazıldı; ilk denemede 11/15
+sil|Pınarlık köyü camii yanı 14 numara ahır, sinek ilacı değil kapan olur mu|Pınarlık;14|kapan olur mu
+sil|Sütümü Pınarlık Sokağı başında bekletiyorum ısınır mı|Pınarlık|Sütümü;ısınır mı
+sil|pinarlik koyu kume evler 33 yemlik yuksekligi|pinarlik;33|yemlik yuksekligi
+sil|Mevki: Taşlıbayır, parsel 88, yonca olur mu|Taşlıbayır;88|yonca olur mu
+sil|Taşlıbayır Köyü Hacılar Mahallesi No 7/A buzağı altlığı|Taşlıbayır;Hacılar;7/A|buzağı altlığı
+sil|Evim Pınarlık-Taşlı yolunun 4. kilometresinde, saman nerede dursun|Pınarlık;Taşlı;4.|saman nerede dursun
+sil|Tapuda ada 1012 parsel 6 yazıyor, mısır ekilir mi|1012;parsel 6|mısır ekilir mi
+sil|Traktörü Taşlıbayır Caddesi kenarına çektim, balya ıslandı|Taşlıbayır|Traktörü;balya ıslandı
+sil|Taşlıbayır yaylasında 11 numaralı ağıldayız, su nasıl taşınır|Taşlıbayır;11|su nasıl taşınır
+sil|Pınarlık beldesi Kapı:6 silaj örtüsü|Pınarlık;Kapı:6|silaj örtüsü
+kalsin|11 numaralı ineğin kulübesi nereye?
+kalsin|Silajı 2 parsele ayırsam olur mu?
+kalsin|Rotanın 3. km'sinde süt ısınıyor, ne yapayım?
+kalsin|Kapıdan 6 metre içeride yemlik olur mu?
+kalsin|Yarım 1/2 torba yem yeter mi?

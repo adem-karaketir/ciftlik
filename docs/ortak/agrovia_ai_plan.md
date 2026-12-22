@@ -253,6 +253,9 @@ Ayrıntı: `agrovia_ai_486_inceleme.md`. Özet: soru, cevap üretilmeden önce o
 ### Sürüm 4.87 – güvenlik düzeltmeleri ve gerçek değerlendirmeye hazırlık (yayında değil)
 Ayrıntı ve değerlendirme planı: `agrovia_ai_487_inceleme.md`. Özet: soru ve geçmiş tek yerde hazırlanır (`girdi.ts`, sınır 500 karakter); gizlilik temizliği belirsiz sözleri adres saymaz; toplayıcıda görev denetimi kaynak eşleşse de çalışır; hasta hayvan metni veterinere yönlendirmeyle başlar; araçta her 401 / 403 yeni panel doğrulamasına kadar durdurur; kör puana kullanışlılık ve soruyu anlama eklendi. Gerçek değerlendirme işletme sahibinin açık onayını bekler. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir.
 
+### Sürüm 4.88 – adres gizliliği ve A takımı hazırlığı (yayında değil)
+Ayrıntı: `agrovia_ai_488_inceleme.md`. Özet: adres kuralları tek dosyada (`adres.ts`), kırsal adresler dahil; toplayıcının kendi işinde kendi yazısı başa alınır; bakım sorularındaki gereksiz ret azaldı; raporda tam doğru oranı ayrı; tekrar soruları önceden sabit ölçütle seçilir (`scripts/ai/tekrar-sec.ts`). Yeni yazılışlı adres ve bazı acil söyleyişler kaçabilir. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir. Gerçek ölçüm işletme sahibinin açık onayını bekler.
+
 ### ChatGPT'den istenen inceleme
 `main` ile `claude/agrovia-ai-faz1` dalının farkına salt okunur bakılması; bulgular `docs/ortak/inceleme_agrovia_ai_477.md` dosyasına (dosya, satır, önem, öneri):
 1. 74. dosya: istemciye açık kalan işlev veya tablo, kilit ve yarış durumu, sayaçtan kaçma yolu var mı?

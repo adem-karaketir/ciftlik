@@ -112,3 +112,8 @@ Görüntü o günkü durumu gösterir; araç 7 günden eski doğrulamayı kabul 
 - **Canlı akışla aynı uzunluk sınırı:** cevap parçaları canlı işlevle aynı koddan (`asistan/cevapakisi.ts`) geçer; 4.000 karakterden sonrası iki yerde de aynı kesilir.
 - **Rapor, ham kayıttaki sonucu yeniden hesaplar;** görünen metin, tür, neden, kaynak veya kesilme bilgisi tutmazsa rapor yazılmaz. 4.84 ile üretilmiş klasör varsa bu yüzden 4.85 aracıyla raporlanmaz (4.84 ile gerçek çalıştırma yapılmadı).
 - **Gönderilmeyen adım arttı** (20 → 26): hasta hayvan, kayıt ve fiyat soruları artık modele gitmez; puanlanacak satır 63'tür.
+
+### Sürüm 4.88'de değişenler
+- Raporda iki ayrı satır: "Doğruluk ortalaması, % (yarım puanlar dahil)" ve "Tam doğru cevap, %".
+- Tekrar ölçümünün 20 sorusunu `scripts/ai/tekrar-sec.ts` seçer; ölçüt sorular görülmeden sabitlendi, dosyanın özeti tutmazsa durur.
+- Anahtar bulut ortamında saklıysa parmak izi gerçek anahtarı temsil etmez; anahtar yenilenince panel görüntüleri de yenilenir.

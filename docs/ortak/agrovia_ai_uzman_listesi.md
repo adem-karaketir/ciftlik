@@ -1,4 +1,4 @@
-# Agrovia AI – uzman onayı bekleyen içerikler (Sürüm 4.87)
+# Agrovia AI – uzman onayı bekleyen içerikler (Sürüm 4.88)
 
 22 Aralık 2026 • Hazırlayan: Claude • Bu liste bir onay belgesi **değildir**; hiçbir satır henüz bir veteriner veya ziraat mühendisi tarafından onaylanmadı.
 
@@ -17,6 +17,7 @@ Kullanıcı bunları yapay zekâ olmadan, birebir görür. Yer: `supabase/functi
 | `teshis` – teşhis istenince | Aranırken hazırlanacak bilgiler doğru ve yeterli mi? | bekliyor |
 | `ilac` – ilaç sorulunca | Bekleme süresi cümlesi doğru mu? | bekliyor |
 | `acil` – "Bu acil olabilir: beklemeden veterinerinizi arayın." | Hangi durumlarda çıkmalı? Tanınan durumlar `acil.ts` içindedir | bekliyor |
+| Başlığı çıkmayan söyleyişler (4.88) | "Burnundan hava girmiyor gibi", "suya düştü, soğudu kaldı", "akıma kapıldı" acil sayılmalı mı? "Hareketsiz duruyor" tek başına acil mi? | bekliyor |
 
 ## 2. Sağlık, üreme ve buzağı yazıları (veteriner)
 | Yazı | Başlık | Özellikle bakılacak bölümler | Onay |

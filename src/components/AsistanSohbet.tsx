@@ -146,7 +146,7 @@ export function AsistanSohbet({ yer, soran, ac, alt }: { yer: Yer; soran: Soran;
           {yaziyor ? <button type="button" className="btn ai-gonder" onClick={() => durdur.current?.abort()} aria-label="Durdur"><Square aria-hidden /></button>
             : <button type="submit" className="btn primary ai-gonder" disabled={kapali || soru.trim().length < 2} aria-label="Gönder"><Send aria-hidden /></button>}
         </div>
-        <small className="muted">{soru.length > SORU_EN_COK - 100 ? `${soru.length} / ${SORU_EN_COK} harf` : <>{!demoMode && hak !== null && !engel && <b>Bugün {hak} soru hakkınız var. </b>}Ad, telefon, küpe numarası yazmayın.</>}</small>
+        <small className="muted">{soru.length > SORU_EN_COK - 100 ? `${soru.length} / ${SORU_EN_COK} harf` : <>{!demoMode && hak !== null && !engel && <b>Bugün {hak} soru hakkınız var. </b>}Ad, telefon, adres, küpe numarası yazmayın.</>}</small>
       </form>
     </div>
   );

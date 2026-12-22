@@ -41,6 +41,8 @@ Bütün sorular gerçek sunucu işlevinden (`isle.ts`), **gizlilik temizliği da
 Bu sırada bulunan üç hata: "koyunum" köy adresi sanılıp siliniyordu. "Sütü nereye yazarım?" sorusu "yaz" sözü yüzünden sıcak stresi yazısını getiriyordu. "Rotada süt nasıl toplanır?" toplayıcının kendi işi olduğu hâlde yöneticiye yönlendiriliyordu.
 
 ## 4. Gerçek model değerlendirme planı
+> Süre, tekrar seçimi ve bazı hedefler 4.88'de düzeltildi: [`agrovia_ai_488_inceleme.md`](agrovia_ai_488_inceleme.md) bölüm 4.
+
 **Bu bir öneridir; işletme sahibi açıkça onaylamadan başlamaz.**
 
 ### 4.1 Ne, nasıl ölçülecek?
