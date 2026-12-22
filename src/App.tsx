@@ -42,6 +42,8 @@ const Kosullar = lazy(() => import('./pages/Yasal').then((m) => ({ default: m.Ko
 const Bilgi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.Bilgi })));
 const BilgiYazi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.BilgiYazi })));
 const Asistan = lazy(() => import('./pages/Asistan').then((m) => ({ default: m.Asistan })));
+/** Agrovia ürünleri seçim ekranı; Farm kartı bu uygulamadaki çiftliği açar */
+const Hub = lazy(() => import('./pages/Hub'));
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
 function Korumali({ children }: { children: ReactNode }) {
@@ -91,9 +93,9 @@ const SAYFA_ADI: Record<string, string> = {
   '': 'Ana sayfa', sut: 'Süt', hayvanlar: 'Hayvanlar', finans: 'Finans', yem: 'Yem', fiyat: 'Fiyatlar', gorevler: 'Hatırlatmalar',
   'islem-gecmisi': 'İşlem geçmişi', rapor: 'Raporlar', ureme: 'Üreme ve doğum', soy: 'Soy ağacı', saglik: 'Sağlık', besi: 'Besi',
   abonelik: 'Abonelik', platform: 'Platform', diger: 'Diğer', ayarlar: 'Ayarlar', yardim: 'Yardım', bilgi: 'Bilgi köşesi', asistan: 'Agrovia AI', kurulum: 'Kurulum',
-  giris: 'Giriş', kayit: 'Kayıt ol', kvkk: 'Aydınlatma metni', kosullar: 'Kullanım koşulları', 'sifre-belirle': 'Şifre belirle', yonetim: 'Yönetim',
+  hub: 'Agrovia ürünleri', giris: 'Giriş', kayit: 'Kayıt ol', kvkk: 'Aydınlatma metni', kosullar: 'Kullanım koşulları', 'sifre-belirle': 'Şifre belirle', yonetim: 'Yönetim',
 };
-const GIRISSIZ = new Set(['giris', 'kayit', 'kvkk', 'kosullar', 'sifre-belirle', 'yonetim']);
+const GIRISSIZ = new Set(['hub', 'giris', 'kayit', 'kvkk', 'kosullar', 'sifre-belirle', 'yonetim']);
 function SayfaBasligi() {
   const { pathname } = useLocation();
   const { isletmeAdi, oturum } = useApp();
@@ -124,6 +126,7 @@ export default function App() {
           <Route path="/yonetim/giris" element={<YonetimGirisSayfasi />} />
           <Route path="/yonetim/*" element={<Suspense fallback={yukleniyor}><Yonetim /></Suspense>} />
           <Route path="/kooperatif/*" element={<Suspense fallback={yukleniyor}><Kooperatif /></Suspense>} />
+          <Route path="/hub" element={<Suspense fallback={yukleniyor}><Hub /></Suspense>} />
           <Route path="/kurulum" element={<Korumali><Kurulum /></Korumali>} />
           <Route element={<Korumali><AppShell /></Korumali>}>
             <Route index element={<Panel />} />

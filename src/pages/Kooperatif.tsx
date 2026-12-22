@@ -403,11 +403,13 @@ function KoopKabuk() {
   // Sürüm 4.43: telefonda alt menü – yönetici ve çalışan eki açıkken 7 bölüm olur; Depo, Rotalar, Çalışanlar "Diğer"e girer
   const fazla = yonetici && calisanEki;
   const aiAcik = !onizleme && !!ai?.gorunur;
+  // Çiftliğe geçebilen yönetici (ve deneme modu) amblemden Agrovia ürünlerine gider; toplayıcının tek ekranı budur
+  const hubVar = demo || (!personel && koop.ana !== false);
   const digerAktif = fazla && /^\/kooperatif\/(depo|rotalar|calisanlar|asistan|bilgi)/.test(konum.pathname);
   return (
     <div className={'yonetim koop koop-altmenu' + (digerAcik ? ' diger-acik' : '')}>
       <header className="yonetim-ust">
-        <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small><BaglantiEtiketi /></span></div>
+        <div className="yonetim-marka">{hubVar ? <button type="button" className="marka-dugme" aria-label="Agrovia ürünleri" title="Agrovia ürünleri" onClick={() => nav('/hub')}><img src={MARKA.amblem} alt="" width={36} height={36} /></button> : <img src={MARKA.amblem} alt="" width={36} height={36} />}<span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small><BaglantiEtiketi /></span></div>
         <nav className="yonetim-sekme" aria-label="Kooperatif bölümleri">
           <NavLink to="/kooperatif" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>

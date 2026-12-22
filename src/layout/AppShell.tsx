@@ -113,7 +113,7 @@ export function AppShell() {
     <div className={`shell${['/', '/sut', '/hayvanlar'].includes(loc.pathname) ? ' fab-var' : ''}`}>
       <header className="topbar">
         <div className="farm">
-          <div className="farm-logo brand"><img src={MARKA.amblem} alt={MARKA.ad} width={40} height={40} /></div>
+          <button type="button" className="farm-logo brand" aria-label="Agrovia ürünleri" title="Agrovia ürünleri" onClick={() => nav('/hub')}><img src={MARKA.amblem} alt="" width={40} height={40} /></button>
           <div style={{ minWidth: 0 }}>
             <div className="farm-name">{isletmeAdi}</div>
             <div className="farm-sub"><BaglantiEtiketi d={bag} />{demoEtiket && <span className="demo-tag">{ornekModu ? 'Örnek modu' : demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>

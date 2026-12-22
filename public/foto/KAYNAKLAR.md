@@ -47,3 +47,6 @@ Uygulama paketine küçültülmüş WebP olarak gömülüdür (800 ve 1280 px); 
 | urun/misir | https://www.pexels.com/photo/yellow-maize-seeds-on-green-surface-4389688/ |
 | urun/kepek | https://www.pexels.com/photo/1296262/ |
 | urun/yem | https://www.pexels.com/photo/corn-kernel-209389/ |
+| hub-coop | https://www.pexels.com/photo/milk-processing-in-a-factory-2889347/ |
+| hub-milk | https://www.pexels.com/photo/white-tank-truck-on-road-16023092/ |
+| hub-sense | https://www.pexels.com/photo/a-cow-with-an-ear-tag-10936222/ |
