@@ -12,6 +12,8 @@ export function koopHata(e: any): string {
   if (e?.code === 'PGRST202' || e?.code === 'PGRST205' || /kooperatif_/.test(m) && /does not exist|schema cache/.test(m)) return KOOP_EK;
   if (/gerekçe|İtiraz bulunamadı/.test(m)) return m;
   if (e?.code === '23505') return 'Bu üye no zaten kayıtlı. Başka bir numara yazın.';
+  // Sürüm 4.71: güncellenen/silinen satır yok (yetki kuralı engelledi ya da kayıt başka yerden silindi)
+  if (e?.code === 'PGRST116') return 'Kaydedilmedi. Bu işlem için yetkiniz olmayabilir ya da kayıt silinmiş olabilir. Sayfayı yenileyip bakın.';
   if (/row-level|permission denied/i.test(m)) return 'Bu işlem için yetkiniz yok.';
   // Veritabanının Türkçe açıklamalı hataları olduğu gibi gösterilir (Sürüm 3.91: toplayıcı ve çalışan kuralları)
   if (['42501', 'P0001', 'P0002', '22023', '23503', '54000'].includes(e?.code) && m && !/violates|constraint|function|column/i.test(m)) return m;

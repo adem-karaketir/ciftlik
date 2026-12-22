@@ -170,8 +170,8 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
 
   const isletmeAdiDegistir = async (ad: string) => {
     if (supabase && veri) {
-      const { error } = await supabase.from('farms').update({ ad }).eq('id', veri.isletme.id);
-      if (error) return 'Ad kaydedilemedi: yalnız işletme sahibi değiştirebilir.';
+      const { data, error } = await supabase.from('farms').update({ ad }).eq('id', veri.isletme.id).select('id');
+      if (error || !data?.length) return 'Ad kaydedilemedi: yalnız işletme sahibi değiştirebilir.';
       setVeri({ ...veri, isletme: { ...veri.isletme, ad } });
     }
     app.setIsletmeAdi(ad);

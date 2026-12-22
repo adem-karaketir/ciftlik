@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.70 • 21 Aralık 2026
+Sürüm 4.71 • 22 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 4.70'te değişenler (özet)
+## Sürüm 3 – 4.71'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -400,6 +400,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 4.70:** Tanıtım sitesi (www.agrovia.com.tr) 4.69'a kadarki özelliklerle güncellendi: yeni "Telefona bildirim" özelliği ve SSS grubu (Android, iPhone, hangi bildirimler, gelmezse ne yapılır), kooperatif sayfasında "Süt kalitesi ve antibiyotik testi", kredi limiti, yem stok grafiği, rasyonda NDF/Ca/P, tarihli kârlılık; eskiyen "internetsiz çalışmaz" ve "Android uygulaması ileride" bilgileri düzeltildi. Metinlerin bir kısmı ChatGPT taslağından (docs/ortak/chatgpt_metinler_taslak.md), uygulamayla karşılaştırılarak.
 
+- **Sürüm 4.71:** Kaydedilmeyen değişiklikte açık uyarı: yetki kuralı bir düzeltmeyi veya silmeyi engellerse ya da kayıt başka telefondan silinmişse ekran artık "kaydedildi" demez, "Kaydedilmedi…" der (hayvan düzenleme, sürüden çıkarma ve geri alma, fotoğraf, Sağmal/Kuru, doğum, aşı silme ve aşı türü, işletme adı, kooperatif yem fiyatı ve üye düzenleme) (Bölüm 20).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -440,7 +442,7 @@ Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan 
 | Kooperatif paneli                           | 43             | 2.2, 9, 10, 35, 13                  | 3.91–4.03, 4.11, 4.14, 4.18, 4.27–4.29, 4.41, 4.43, 4.56, 4.58, 4.62, 4.68, 4.69 |
 | Raporlar, görevler, bildirimler             | 14, 17, 18, 29 | 28, 11, 12                          | 3.27, 3.33, 3.34, 4.35, 4.37, 4.52, 4.60, 4.65, 4.68, 4.69                       |
 | Ayarlar, kurulum, örnek veriler             | 5, 19, 25, 40  | 7, 9, 13                            | 3.31, 3.52, 3.93, 4.44, 4.49, 4.50                                               |
-| Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44                                                                       |
+| Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44, 4.71                                                                 |
 | Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43, 4.65                                                           |
 | Ticari: abonelik, tanıtım sitesi, yayın     | 2.3, 39, 42    | 33, 37                              | 3.59, 3.62, 3.65, 4.19, 4.42, 4.44, 4.45, 4.70                                   |
 | Süreç: aşamalar, testler, talimatlar, durum | 21, 41         | 22, 24, 32, 34, 38, 41.4            | her sürüm: Bölüm 41; tutarlılık kontrolleri 3.87, 3.92, 4.45, 4.54               |
@@ -2218,6 +2220,8 @@ Demo işletme şu örnek yapıyla gelebilsin: 20 hayvan (15 sağmal inek, 5 besi
 
 - **Henüz yapılmayan:** hayvan sayfasında o hayvana ait geçmiş, tarih aralığıyla süzme, dışa aktarma.
 
+> **Sürüm 4.71 – uygulamada yapılan (canlı sitede çalışıyor):** **Kaydedilmeyen değişiklikte açık uyarı** (22 Aralık 2026; 41.3 madde 8f'nin kalan işi). Veritabanındaki yetki kuralı bir güncellemeyi veya silmeyi engellediğinde hata dönmez, yalnız 0 satır etkilenir; kayıt başka bir telefondan silinmişse de böyle olur. Önceden bazı ekranlar bu durumda "kaydedildi" diyordu. **Şimdi:** işlem etkilenen satırı geri ister; satır yoksa "Kaydedilmedi. Bu işlem için yetkiniz olmayabilir ya da kayıt başka bir telefondan silinmiş olabilir…" uyarısı çıkar. **Kapsam:** hayvan düzenleme, sürüden çıkarma ve geri alma, hayvan ve profil fotoğrafı (işlem olmazsa eski fotoğraf dosyası da silinmez), Sağmal/Kuru toplu ayarı (eksik kalan hayvan varsa uyarır), üreme olayı ve doğum sonrası sağım durumu, aşı kaydı silme, aşı türü düzeltme, işletme adı; kooperatifte yem fiyatı düzenleme/silme ve üye düzenleme (İngilizce veritabanı hatası yerine Türkçe uyarı). Yem, görev, gelir-gider, teslimat, tartım ve ayarlarda bu denetim önceden vardı. **Bilinçli dışta kalanlar:** boşaltılan süt, tahlil ve aylık fiyat satırlarının silinmesi (silinecek satır olmaması normaldir), hayvan silmeden önce görev bağının kaldırılması, yeni hayvana sonradan anne bağlanması. Kural: veri katmanında yeni bir güncelleme yazılırken satirDenetle (data/yazOrtak.ts) kullanılır; satirDenetle.test.ts etkilenen satırı istemeyen güncellemeyi yakalar. Veritabanı dosyası yok.
+
 # 21. GELİŞTİRME AŞAMALARI
 
 **İlgili bölümler:** 22, 32, 34, 41 (bkz. Konu haritası).
@@ -3647,11 +3651,11 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.70 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.71 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
-Bu bölüm, 21 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
+Bu bölüm, 22 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, veritabanı dosyalarını ve sıradaki işleri tek yerde toplar. Geliştirme aracı yeni bir oturumda bu bölümden başlayarak kaldığı yerden devam edebilmelidir.
 
 ## 41.1 Çalışan modüller
 
@@ -3871,7 +3875,7 @@ Bu bölüm, 21 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **8e.** **Dış güvenlik/pazar raporundan kalanlar (Sürüm 4.12'de incelendi):** süt kalitesi alanları (yağ, protein, somatik hücre) ve kaliteye göre prim/kesinti (Sürüm 4.17'de yapıldı); telefona bildirim (web push; Sürüm 4.37'de yapıldı); otomatik test çalıştırma (GitHub Actions ile her gönderimde birim ve SQL testleri; Sürüm 4.34'te birim testleri, tür denetimi, eslint ve derleme için yapıldı, SQL testleri henüz CI'da değil); sızdırılmış şifre koruması (Supabase panel ayarı; yalnız Pro pakette, ücretli pakete geçilince işletme sahibi açar); zamanlanmış işler için pg_cron kurulu değil (Sürüm 4.37'de bildirim için kuruldu). Fiyatlandırma ve ödeme işletme sahibinin kararını bekliyor.
 
-- **8f.** **İkinci rapordan kalan güvenlik işleri (Sürüm 4.14'te incelendi):** React Router 7'ye geçiş (kalan kütüphane uyarıları); içerik güvenlik politikası (CSP) başlığı (Sürüm 4.34'te yapıldı); kayıt güncellemesi yetki yüzünden 0 satıra uyduğunda her ekranda açık uyarı (şimdilik hayvan silmede var).
+- **8f.** **İkinci rapordan kalan güvenlik işleri (Sürüm 4.14'te incelendi):** React Router 7'ye geçiş (kalan kütüphane uyarıları); içerik güvenlik politikası (CSP) başlığı (Sürüm 4.34'te yapıldı); kayıt güncellemesi yetki yüzünden 0 satıra uyduğunda her ekranda açık uyarı (Sürüm 4.71'de yapıldı; Bölüm 20). Kalan yalnız React Router 7'ye geçiş.
 
 - **8g.** **Tasarım v2 (UC_TEMA_PROMPTU.md):** Aşama 1 (Sakin Çiftlik + satır sayaçları) Sürüm 4.38'de yapıldı; 4.39'da ayrı Görünüm penceresi kaldırıldı, Sakin Çiftlik ve Sakin Gece eski tema listesine eklendi (sahibin isteği: yeni temalar listeye eklenir, eskiler kalır). Kalan, her biri sahibin onayıyla: Aşama 2 **Toprak ve Işık**, Aşama 3 **Net Kontrol**, Aşama 4 sağlamlaştırma (görsel testler, Lighthouse, Bölüm 4 güncellemesi). Sahibin kararı: yeni temalarda kartların, tabloların ve grafiklerin yeri değişmez; varsayılan tema Yeşil Vadi kalır (4.38'deki "Klasik" Sakin'e karşı eski düzen anlamındaydı; Sürüm 4.45 tutarlılık kontrolünde netleştirildi).
 
@@ -4174,9 +4178,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.70 KAPSAM KORUMA KURALI
+# SÜRÜM 4.71 KAPSAM KORUMA KURALI
 
-Sürüm 4.70, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.70 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.71, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.71 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

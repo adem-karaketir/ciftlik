@@ -9,7 +9,7 @@ import { soyKontrol } from '../domain/soy';
 import { dogumBabasi, dogumKontrol, dogumNotu, geciciKupeler, type DogumGirdi } from '../domain/dogum';
 import type { Asi, AsiTuru } from '../domain/asi';
 import type { Cinsiyet, Hayvan } from '../domain/types';
-import { type AsiGirdi, DOGUM_EK, SOY_EK, GG_EK, PROFIL_EK, ASI_EK, type HayvanGirdi, type CikisGirdi, type UremeGirdi, type TedaviGirdi, type PgHata, hataMesaji, fonksiyonYok, d, bos, fotoHatasi, type YaziciBaglam } from './yazOrtak';
+import { type AsiGirdi, DOGUM_EK, SOY_EK, GG_EK, PROFIL_EK, ASI_EK, type HayvanGirdi, type CikisGirdi, type UremeGirdi, type TedaviGirdi, type PgHata, hataMesaji, satirDenetle, fonksiyonYok, d, bos, fotoHatasi, type YaziciBaglam } from './yazOrtak';
 
 export function hayvanYazici(c: YaziciBaglam) {
   const { veri, setVeri, tazele, sb, farm, calistir, hayvanDegistir, yenidenTuret } = c;
@@ -47,10 +47,11 @@ export function hayvanYazici(c: YaziciBaglam) {
       let yeniId = id;
       const hata = await calistir(async () => {
         if (eski) {
-          const r = await sb.from('animals').update(satir).eq('id', eski.id);
+          const r = await sb.from('animals').update(satir).eq('id', eski.id).select('id');
           if (r.error && /baba_id/.test(r.error.message)) return { error: { code: 'X', message: SOY_EK } };
           if (r.error && /alis_/.test(r.error.message)) return { error: { code: 'X', message: GG_EK } };
-          if (r.error) return r;
+          const s = satirDenetle(r);
+          if (s.error) return s;
           if (eski.kupe !== satir.kupe) await sb.from('ear_tag_history').insert({ farm_id: farm, animal_id: eski.id, eski: eski.kupe, yeni: satir.kupe, gerekce: bos(g.kupeGerekce) });
           return { error: null };
         }
@@ -128,7 +129,7 @@ export function hayvanYazici(c: YaziciBaglam) {
       return calistir(async () => {
         const up = await sb.storage.from('hayvan-foto').upload(yol, blob, { contentType: 'image/jpeg', upsert: false });
         if (up.error) return { error: { code: 'P0001', message: fotoHatasi(up.error.message) } };
-        const r = await sb.from('animals').update({ foto_yolu: yol }).eq('id', id);
+        const r = satirDenetle(await sb.from('animals').update({ foto_yolu: yol }).eq('id', id).select('id'));
         if (r.error) { await sb.storage.from('hayvan-foto').remove([yol]); return r; }
         if (eski) await sb.storage.from('hayvan-foto').remove([eski]);
         return { error: null };
@@ -172,7 +173,7 @@ export function hayvanYazici(c: YaziciBaglam) {
       const eski = veri.uyeler.find((u) => u.id === ben)?.fotoYolu;
       if (!sb) { setVeri((v) => ({ ...v, uyeler: v.uyeler.map((u) => (u.id === ben ? { ...u, foto: undefined, fotoYolu: undefined } : u)) })); return null; }
       return calistir(async () => {
-        const r = await sb.from('user_preferences').update({ profil_foto: null, updated_at: new Date().toISOString() }).eq('user_id', ben);
+        const r = satirDenetle(await sb.from('user_preferences').update({ profil_foto: null, updated_at: new Date().toISOString() }).eq('user_id', ben).select('user_id'));
         if (!r.error && eski) await sb.storage.from('profil-foto').remove([eski]);
         return r;
       });
@@ -182,7 +183,7 @@ export function hayvanYazici(c: YaziciBaglam) {
       const a = veri.hayvanlar.find((h) => h.id === id);
       if (!sb) { hayvanDegistir(id, (h) => ({ ...h, foto: hayvanFoto(h.id, h.irk, h.dob), fotoYolu: undefined })); return null; }
       return calistir(async () => {
-        const r = await sb.from('animals').update({ foto_yolu: null }).eq('id', id);
+        const r = satirDenetle(await sb.from('animals').update({ foto_yolu: null }).eq('id', id).select('id'));
         if (!r.error && a?.fotoYolu) await sb.storage.from('hayvan-foto').remove([a.fotoYolu]);
         return r;
       });
@@ -214,7 +215,7 @@ export function hayvanYazici(c: YaziciBaglam) {
         }
         for (const [ids, lakt] of [[[...kuruyaCik, ...sadeKuru], 'Kuru'], [sagmal, 'Sağmal']] as const) {
           if (!ids.length) continue;
-          const r = await sb.from('animals').update({ laktasyon: lakt }).in('id', ids);
+          const r = satirDenetle(await sb.from('animals').update({ laktasyon: lakt }).in('id', ids).select('id'), ids.length);
           if (r.error) return r;
         }
         return { error: null };
@@ -227,8 +228,8 @@ export function hayvanYazici(c: YaziciBaglam) {
       const satir: Record<string, unknown> = { yasam: c.yasam, cikis_tarihi: isoD(c.tarih), cikis_nedeni: bos(c.neden), cikis_notu: bos(c.not) };
       if (tutar || veri.ggEki) satir.cikis_tutari = tutar ?? null;
       return calistir(async () => {
-        const r = await sb.from('animals').update(satir).eq('id', id);
-        return r.error && /cikis_tutari/.test(r.error.message) ? { error: { code: 'X', message: GG_EK } } : r;
+        const r = await sb.from('animals').update(satir).eq('id', id).select('id');
+        return r.error && /cikis_tutari/.test(r.error.message) ? { error: { code: 'X', message: GG_EK } } : satirDenetle(r);
       });
     },
 
@@ -262,7 +263,7 @@ export function hayvanYazici(c: YaziciBaglam) {
 
     async hayvanGeriAl(id: string): Promise<string | null> {
       if (!sb) { hayvanDegistir(id, (a) => ({ ...a, yasam: 'Aktif', cikis: undefined })); return null; }
-      return calistir(() => sb.from('animals').update({ yasam: 'Aktif', cikis_tarihi: null, cikis_nedeni: null, cikis_notu: null, ...(veri.ggEki ? { cikis_tutari: null } : {}) }).eq('id', id));
+      return calistir(async () => satirDenetle(await sb.from('animals').update({ yasam: 'Aktif', cikis_tarihi: null, cikis_nedeni: null, cikis_notu: null, ...(veri.ggEki ? { cikis_tutari: null } : {}) }).eq('id', id).select('id')));
     },
 
     async uremeEkle(id: string, o: UremeGirdi): Promise<string | null> {
@@ -274,7 +275,7 @@ export function hayvanYazici(c: YaziciBaglam) {
       return calistir(async () => {
         const r = await sb.from('breeding_events').insert({ farm_id: farm, animal_id: id, olay: o.olay, tarih: isoD(o.tarih), sonuc: o.sonuc ?? null, boga: bos(o.boga), yontem: o.yontem ?? null, notlar: bos(o.notlar), maliyet: o.maliyet && o.maliyet > 0 ? o.maliyet : null });
         if (r.error || !lakt) return r;
-        return sb.from('animals').update({ laktasyon: lakt }).eq('id', id);
+        return satirDenetle(await sb.from('animals').update({ laktasyon: lakt }).eq('id', id).select('id'));
       });
     },
 
@@ -335,9 +336,9 @@ export function hayvanYazici(c: YaziciBaglam) {
           if (x.error) return x;
           if (!r.yasam) yavruIds.push(x.data.id as string);
         }
-        return g.sonuc === 'anne_oldu'
-          ? sb.from('animals').update({ yasam: 'Öldü', cikis_tarihi: isoD(g.tarih), cikis_nedeni: g.anneNeden?.trim() || 'Doğumda öldü' }).eq('id', anne.id)
-          : sb.from('animals').update({ laktasyon: 'Sağmal' }).eq('id', anne.id);
+        return satirDenetle(await (g.sonuc === 'anne_oldu'
+          ? sb.from('animals').update({ yasam: 'Öldü', cikis_tarihi: isoD(g.tarih), cikis_nedeni: g.anneNeden?.trim() || 'Doğumda öldü' }).eq('id', anne.id).select('id')
+          : sb.from('animals').update({ laktasyon: 'Sağmal' }).eq('id', anne.id).select('id')));
       });
       return { hata, yavruIds };
     },
@@ -390,7 +391,7 @@ export function hayvanYazici(c: YaziciBaglam) {
     },
     async asiSil(id: string): Promise<string | null> {
       if (!sb) { setVeri((v) => ({ ...v, asilar: v.asilar.filter((x) => x.id !== id) })); return null; }
-      return calistir(() => sb.from('vaccinations').delete().eq('id', id));
+      return calistir(async () => satirDenetle(await sb.from('vaccinations').delete().eq('id', id).select('id')));
     },
     /** Aşı türü ekle/düzelt (yalnız yönetici/sahip) */
     async asiTuruKaydet(t: Omit<AsiTuru, 'id'> & { id?: string }): Promise<string | null> {
@@ -402,7 +403,7 @@ export function hayvanYazici(c: YaziciBaglam) {
       }
       if (!veri.asiEki) return ASI_EK;
       const satir = { farm_id: farm, ad: t.ad.trim(), tekrar_gun: t.tekrarGun ?? null, hatirlatma_gun: t.hatirlatmaGun, kimlere: t.kimlere, notlar: bos(t.notlar), aktif: t.aktif };
-      return calistir(() => (t.id ? sb.from('vaccine_types').update(satir).eq('id', t.id) : sb.from('vaccine_types').insert(satir)));
+      return calistir(async () => (t.id ? satirDenetle(await sb.from('vaccine_types').update(satir).eq('id', t.id).select('id')) : sb.from('vaccine_types').insert(satir)));
     },
     async onerilenAsilariEkle(L: Omit<AsiTuru, 'id'>[]): Promise<string | null> {
       const var_ = new Set(veri.asiTurleri.map((t) => t.ad.toLocaleLowerCase('tr-TR')));

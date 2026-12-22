@@ -261,17 +261,21 @@ export async function koopYemGetir(koopId: string): Promise<KoopYem[] | null> {
   if (r.error) { if (tabloYok(r.error)) return null; throw r.error; }
   return (r.data ?? []).map(yemCevir);
 }
+/** Sürüm 4.71: 0 satır etkilendi (koopHata anlaşılır mesaja çevirir) */
+const SATIR_YOK = { code: 'PGRST116', message: 'satır yok' };
 export async function koopYemKaydet(koopId: string, y: { id?: string; ad: string; urun?: string; birim: string; torbaKg?: number; fiyat: number; aktif: boolean }) {
   if (!supabase) return;
   const satir = { ad: y.ad.trim(), urun: y.urun || null, birim: y.birim, torba_kg: y.birim === 'torba' ? y.torbaKg ?? null : null, fiyat: y.fiyat, aktif: y.aktif };
-  const r = y.id ? await supabase.from('kooperatif_yem_fiyatlari').update(satir).eq('id', y.id)
-    : await supabase.from('kooperatif_yem_fiyatlari').insert({ ...satir, kooperatif_id: koopId });
+  const r = y.id ? await supabase.from('kooperatif_yem_fiyatlari').update(satir).eq('id', y.id).select('id')
+    : await supabase.from('kooperatif_yem_fiyatlari').insert({ ...satir, kooperatif_id: koopId }).select('id');
   if (r.error) throw r.error;
+  if (!r.data?.length) throw SATIR_YOK;
 }
 export async function koopYemSil(id: string) {
   if (!supabase) return;
-  const r = await supabase.from('kooperatif_yem_fiyatlari').delete().eq('id', id);
+  const r = await supabase.from('kooperatif_yem_fiyatlari').delete().eq('id', id).select('id');
   if (r.error) throw r.error;
+  if (!r.data?.length) throw SATIR_YOK;
 }
 
 // ---------------- Sürüm 3.91: çalışanlar ve üye ataması (20270105000001_kooperatif_calisan.sql) ----------------

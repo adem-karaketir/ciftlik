@@ -55,6 +55,14 @@ export type PgHata = { code?: string; message: string; details?: string | null }
 export const AG_MESAJI = 'İnternet bağlantısı yok gibi görünüyor. Bağlantıyı kontrol edip tekrar deneyin.';
 /** Sürüm 4.49: hayvana özel rasyon için gereken veritabanı dosyası */
 export const HAYVAN_RASYON_EK = 'Hayvana özel rasyonun kaydedilmesi için Supabase\'te 20270131000001_hayvan_rasyon.sql dosyası çalıştırılmalı.';
+/**
+ * Sürüm 4.71: yetki kuralı bir güncelleme/silmeyi engellerse veritabanı hata vermez, yalnız 0 satır etkilenir; kayıt başka
+ * telefondan silinmişse de böyle olur. İşlem .select(...) ile yapılır ve sonucu buradan geçirilir: ekran "kaydedildi" demez.
+ */
+export const KAYIT_DEGISMEDI = 'Kaydedilmedi. Bu işlem için yetkiniz olmayabilir ya da kayıt başka bir telefondan silinmiş olabilir. Sayfayı yenileyip bakın; sürerse işletme sahibiyle görüşün.';
+export function satirDenetle<T extends { error: PgHata | null; data: unknown[] | null }>(r: T, beklenen = 1): { error: PgHata | null } {
+  return !r.error && (r.data?.length ?? 0) < beklenen ? { error: { code: 'X', message: KAYIT_DEGISMEDI } } : r;
+}
 /** Veritabanı hatasını çiftçinin anlayacağı dile çevirir */
 export function hataMesaji(e: PgHata): string {
   const m = e.message ?? '';
