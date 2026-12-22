@@ -138,7 +138,7 @@ Bazı kaynaklar GPT-OSS için daha düşük, eski fiyatları yazıyor; hesapta y
 
 - Groq verileri ABD'de işliyor. Belgelerine göre istekler varsayılan olarak saklanmıyor, müşteri verisi eğitimde kullanılmıyor; panelde ayrıca "Zero Data Retention" açılabiliyor. **Bu ayar açılmadan deneme başlamaz.**
 - Groq'un sözleşmesi Avrupa Birliği'nin standart maddelerine dayanıyor. Türkiye'nin kendi standart sözleşmesi ayrıdır ve imzadan sonra 5 iş günü içinde KVKK Kurumu'na bildirilir. Hangi yolun uygun olduğuna **avukat karar vermelidir**; ben hukukçu değilim.
-- Yapılacaklar: aydınlatma metnine sağlayıcının eklenmesi, ilk açılışta kısa bilgilendirme ekranı ("Sorunuz yurt dışındaki bir yapay zekâ hizmetine gönderilir; ad, telefon, küpe yazmayın"), yazı kutusunun altında sürekli kısa uyarı.
+- Yapılacaklar: aydınlatma metnine sağlayıcının eklenmesi, ilk açılışta kısa bilgilendirme ekranı (işletme sahibinin 22 Aralık 2026 kararıyla: "Sohbet, Groq yapay zekâ hizmeti ile yürütülür. Ad, telefon, küpe numarası gibi bilgileri yazmayın."; yurt dışına (ABD) aktarım ayrıntısı KVKK aydınlatma metninde yazılır), yazı kutusunun altında sürekli kısa uyarı.
 - Yalnız sizin hesabınızdaki deneme bu metinleri beklemeden yapılabilir.
 
 ## 7. Faz 1 uygulama planı

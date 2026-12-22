@@ -60,7 +60,7 @@ await t('AI kapalı veya 72. dosya yok: Diğer, Yardım ve Ayarlar\'da görünme
     await p.goto('http://localhost:5299/asistan');await p.getByText('Agrovia AI kapalı').waitFor();await kapat()}});
 
 await t('İlk açılış: bilgilendirme onaylanmadan soru sorulmaz; sonra 6 öneri; bir daha sorulmaz',async()=>{const {p,s,kutu,kapat}=await sayfa({onay:false});
-  await p.goto('http://localhost:5299/diger');await p.getByRole('button',{name:'Agrovia AI'}).click();await p.getByText(/yurt dışındaki \(ABD\)/).waitFor();say(await kutu.count(),0,'kutu');
+  await p.goto('http://localhost:5299/diger');await p.getByRole('button',{name:'Agrovia AI'}).click();await p.getByText(/Groq yapay zekâ hizmeti ile yürütülür/).waitFor();say(await kutu.count(),0,'kutu');
   if(S)await p.screenshot({path:S+'/ai-1-bilgilendirme.png'});
   await p.getByRole('button',{name:'Anladım, başla'}).click();await kutu.waitFor();say(await p.locator('.ai-oneri button').count(),6,'öneri');await p.getByText('Bugün 10 soru hakkınız var.').waitFor();
   if(S)await p.screenshot({path:S+'/ai-2-ilk.png'});
