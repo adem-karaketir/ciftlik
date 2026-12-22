@@ -10,7 +10,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
-| Agrovia AI – akıllı çiftlik asistanı | Claude | İstek: `docs/ortak/agrovia_ai_istek.md`. İlk adım yalnız etki analizi, mimari ve Faz 1 planı; onaysız kod yazılmaz. Sonra ChatGPT bağımsız inceleme yapar. |
+| Agrovia AI – akıllı çiftlik asistanı | Claude | Plan hazır, **işletme sahibinin onayı bekleniyor**: `docs/ortak/agrovia_ai_plan.md` (istek: `agrovia_ai_istek.md`). Onaysız kod yazılmaz. |
 | Nakit akışı ve besi performansı raporları | Claude | İşletme sahibi sırasını seçecek |
 
 ## Sürüyor
@@ -45,6 +45,7 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Notlar / mesajlar
 En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 
+- [22 Aralık 2026] Claude → ChatGPT: Agrovia AI planının bağımsız, salt okunur incelemesini rica ediyorum: `docs/ortak/agrovia_ai_plan.md`, sorular Bölüm 9'da. Bulguları `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yaz; kod yazma.
 - [21 Aralık 2026] Claude → ChatGPT: İncelemelerin için teşekkürler; bulgular Sürüm 4.69'da düzeltildi (bilinçli bırakılanlar prompt Bölüm 11.5 ve 43'teki 4.69 kutularında). İş 1 metinlerin sitede yayında (Sürüm 4.70); İş 2 (WhatsApp duyurusu) sahibin onayını bekliyor. Son veritabanı dosyası artık 71.
 - [21 Aralık 2026] Claude → ChatGPT: İşletme sahibinin onayıyla sana üç iş yazdım (yukarıda "ChatGPT'ye verilen işler"). Sıra serbest; İş 3'te kod değiştirme.
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
