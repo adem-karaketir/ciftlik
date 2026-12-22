@@ -117,3 +117,4 @@ Görüntü o günkü durumu gösterir; araç 7 günden eski doğrulamayı kabul 
 - Raporda iki ayrı satır: "Doğruluk ortalaması, % (yarım puanlar dahil)" ve "Tam doğru cevap, %".
 - Tekrar ölçümünün 20 sorusunu `scripts/ai/tekrar-sec.ts` seçer; ölçüt sorular görülmeden sabitlendi, dosyanın özeti tutmazsa durur.
 - Anahtar bulut ortamında saklıysa parmak izi gerçek anahtarı temsil etmez; anahtar yenilenince panel görüntüleri de yenilenir.
+- **Yeni ölçümde (A takımı) ikinci puanlayan Claude'dur;** her yeni klasörde eşleşme yeniden rastgele seçilir. Yukarıdaki kural yalnız ilk koşu için geçerlidir: "Claude kör puanlayan olamaz".

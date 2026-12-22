@@ -64,8 +64,8 @@ Hiçbir denetim `[H]` işaretine güvenilerek kaldırılmadı.
 | Kör dosyalarda model adı | Yok |
 | Ücretsiz sınıra uygunluk | 71 × yaklaşık 1.300 = 92.000 parça; günlük 100 istek ve 200.000 parçanın altında |
 | Groq hesap doğrulaması | **Eksik:** yeni panel görüntüsü ve kuruluş adı gerekli; araç bunlar olmadan başlamaz |
-| İkinci puanlayan | **Eksik** |
-| Sağlık cevaplarına bakacak uzman | **Eksik** (B'den önce şart; A'dan önce adı belli olmalı) |
+| İkinci puanlayan | Claude (işletme sahibinin kararı, 22 Aralık 2026); sınırları ve bilgi anahtarı: [`agrovia_ai_cevap_anahtari.md`](agrovia_ai_cevap_anahtari.md) |
+| Sağlık cevaplarına bakacak uzman | İşletme sahibi erteledi; ölçümü engellemez, genel yayından önce şarttır |
 | İşletme sahibinin açık onayı | **Bekleniyor** |
 
 **Bilinen sınır:** anahtar bulut ortamında saklı ve Claude tarafından görülmez. Bu yüzden araç, anahtar değişirse bunu parmak izinden anlayamaz. Anahtar yenilenirse panel görüntüsü de yenilenmelidir.
