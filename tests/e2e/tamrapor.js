@@ -11,7 +11,7 @@ await t('Raporlar sayfasında Tam rapor kartı: PDF ve Excel düğmesi, bölüm 
   await kart.getByRole('button',{name:'PDF raporu al'}).waitFor();await kart.getByRole('button',{name:'Excel raporu al'}).waitFor();
   if(await chip('Tümü').getAttribute('aria-pressed')!=='true')throw new Error('Tümü seçili değil');await kart.screenshot({path:S+'/tamrapor-kart.png'})});
 await t('Excel raporu: Özet + hayvan ayrıntıları + finans sayfaları',async()=>{const {ad,f}=await indir('Excel raporu al');if(!/^agrovia_tam_rapor_.*\.xlsx$/.test(ad))throw new Error(ad);
-  const m=fs.readFileSync(f).toString('utf8');for(const s of ['name="Özet"','name="Hayvanlar"','name="Süt"','name="Üreme"','name="Sağlık"','name="Yem"','name="Gelir-gider"','name="Kârlılık"','Beklenen doğum','Nazlı'])if(!m.includes(s))throw new Error('yok: '+s)});
+  const m=fs.readFileSync(f).toString('utf8');for(const s of ['name="Özet"','name="Hayvanlar"','name="Süt"','name="Üreme"','name="Buzağılar"','name="Sağlık"','name="Yem"','name="Gelir-gider"','name="Kârlılık"','Beklenen doğum','Nazlı'])if(!m.includes(s))throw new Error('yok: '+s)});
 await t('Finans kapalı: Excel\'de gelir-gider ve TL yok',async()=>{await finanssiz();const {f}=await indir('Excel raporu al');
   const m=fs.readFileSync(f).toString('utf8');if(m.includes('name="Gelir-gider"')||m.includes('Alış fiyatı (TL)'))throw new Error('finans var');if(!m.includes('name="Hayvanlar"'))throw new Error('hayvan yok');
   await chip('Tümü').click()});
@@ -26,7 +26,7 @@ await t('Yalnız Süt seçilince Excel\'de yalnız süt sayfaları; hiçbiri se�
   const {f}=await indir('Excel raporu al');const m=fs.readFileSync(f).toString('utf8');if(!m.includes('name="Süt"')||m.includes('name="Hayvanlar"')||m.includes('name="Gelir-gider"'))throw new Error('bölüm seçimi');
   await chip('Süt').click();if(await kart.getByRole('button',{name:'PDF raporu al'}).isEnabled())throw new Error('boşken açık');await kart.getByText('En az bir bölüm seçin.').waitFor();await chip('Tümü').click()});
 await t('Rapor seçiminde Tümü: bütün raporlar alt alta',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Tümü',exact:true}).click();
-  for(const h of ['Süt üretimi, kullanım ve teslimat','Hayvan envanteri ve çıkışlar','Üreme raporu','Sağlık: aşılar, eksikler, tedaviler','Gelir-gider','Yem alım, tüketim ve stok'])await p.getByRole('heading',{name:h}).waitFor();
+  for(const h of ['Süt üretimi, kullanım ve teslimat','Hayvan envanteri ve çıkışlar','Üreme raporu','Buzağı kayıpları','Sağlık: aşılar, eksikler, tedaviler','Gelir-gider','Yem alım, tüketim ve stok'])await p.getByRole('heading',{name:h}).waitFor();
   await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Süt',exact:true}).click()});
 await t('Tek tek indirme de çalışıyor (hayvan Excel: yeni ayrıntı sütunları)',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Hayvan',exact:true}).click();
   const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);const m=fs.readFileSync(await d.path(),'utf8');

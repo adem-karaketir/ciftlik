@@ -237,8 +237,9 @@ export const YARDIM: YardimKonu[] = [
     { soru: 'Hatırlatmalar nereden geliyor?', adimlar: ['Üreme, sağlık ve yem kayıtlarından kendiliğinden çıkar (ör. doğuma 10 gün kaldı, yem 5 gün yetecek).', 'İşi yapınca ilgili kaydı girin; hatırlatma kendiliğinden kalkar.'] },
     { soru: 'Personele nasıl iş veririm?', adimlar: ['Görevler > "Görev ver"e basın.', 'İşi yazın, kişiyi veya "Herkes"i seçin, tarih verin. Personel "Yapıldı" deyince size görünür.'] },
   ] },
-  { id: 'rapor', yol: '/rapor', baslik: 'Raporlar', ozet: 'Süt, hayvan, üreme, sağlık, cari, yem ve kârlılık raporları.', nasil: [
+  { id: 'rapor', yol: '/rapor', baslik: 'Raporlar', ozet: 'Süt, hayvan, üreme, buzağı, sağlık, cari, yem ve kârlılık raporları.', nasil: [
     { soru: 'Raporu nasıl alırım?', adimlar: ['Rapor türünü ve tarih aralığını seçin.', '"Excel" veya "CSV" ile dosyayı indirin.'] },
+    { soru: 'Buzağı kayıplarını nerede görürüm?', adimlar: ['Diğer > Raporlar > Buzağı\'yı seçin, tarih aralığını belirleyin.', 'Kayıp oranı, ölüm nedenleri, sütten kesme yaşı ve küpesi eksik buzağılar burada görünür.'] },
   ] },
   { id: 'ayarlar', yol: '/ayarlar', baslik: 'Ayarlar', ozet: 'İşletme bilgileri, tema, kullanıcılar ve gelişmiş ayarlar.', nasil: [
     { soru: 'Personel nasıl eklenir?', adimlar: ['Ayarlar > Kullanıcılar > "Personel ekle" (yalnız sahip).', 'Kullanıcı adı ve geçici şifreyi çalışanınıza verin.'] },

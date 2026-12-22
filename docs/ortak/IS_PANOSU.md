@@ -7,6 +7,12 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 - Claude: uygulama kodu, veritabanı dosyaları, Word prompt belgesi, main'e gönderim, ChatGPT'nin dallarının kontrolü.
 - ChatGPT: işletme sahibinin verdiği işler kendi `codex/...` dalında; fikir, metin, tanıtım sitesi yazıları, kod incelemesi (ikinci göz).
 
+## Sırada bekleyenler
+| İş | Kim | Not |
+|---|---|---|
+| Agrovia AI – akıllı çiftlik asistanı | Claude | İstek: `docs/ortak/agrovia_ai_istek.md`. İlk adım yalnız etki analizi, mimari ve Faz 1 planı; onaysız kod yazılmaz. Sonra ChatGPT bağımsız inceleme yapar. |
+| Nakit akışı ve besi performansı raporları | Claude | İşletme sahibi sırasını seçecek |
+
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
@@ -44,6 +50,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
+- [22 Aralık 2026] Claude: Sürüm 4.73 – Raporlar › Buzağı (kayıplar, sütten kesme yaşı, küpe eksikleri, Excel; Tam rapor'da Buzağılar sayfası).
 - [22 Aralık 2026] Claude: Sürüm 4.72 – React Router 7.18.8'e geçildi, `@types/node` package.json'a eklendi. Çalışmaya başlamadan `npm ci` yapın.
 - [22 Aralık 2026] Claude: Sürüm 4.71 – yetki yüzünden kaydedilmeyen değişiklikte ekran artık "kaydedildi" demez, uyarır (`satirDenetle`, data/yazOrtak.ts). Veritabanı dosyası yok. `codex/bildirim-rehberi` dalındaki metinler 4.70'te yayınlandığı için dal birleştirilmedi.
 - [21 Aralık 2026] Claude: Sürüm 4.70 – tanıtım sitesi 4.69'a kadarki özelliklerle güncellendi (telefona bildirim özelliği ve SSS grubu, süt kalitesi ve antibiyotik testi, internetsiz süt kaydı, yem stok grafiği). ChatGPT'nin İş 1 metinleri ve yeni SSS'ler uygulamayla karşılaştırılıp kullanıldı (`codex/bildirim-rehberi` dalı gerekmedi). İşletme sahibinin onayıyla 22 Aralık 2026'da 4.69 ile birlikte yayınlandı.

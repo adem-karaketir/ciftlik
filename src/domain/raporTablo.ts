@@ -5,9 +5,10 @@
 import type { Veri } from '../data/kaynak';
 import type { Hucre } from '../lib/csv';
 import type { Hayvan, KoopTur } from './types';
-import { ayAd, fmtD, isoD, nf, tl, today, yasStr } from '../lib/format';
+import { ayAd, diffDays, fmtD, isoD, nf, tl, today, yasStr } from '../lib/format';
 import { kategori, uremeBilgi } from './hayvan';
 import { buzagiKayip, cariRaporu, envanterRaporu, inekSutGeliri, inekSutRaporu, laktasyonGunu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from './rapor';
+import { buzagiRaporu } from './buzagiRapor';
 import { aralikta, ggListesi, ggOzet } from './gelirGider';
 import { karlilikHesapla } from './karlilik';
 import { fiyatTarihte } from './fiyat';
@@ -139,7 +140,7 @@ export function inekTablo(v: RaporVeri, A: Aralik, finans = false, T = today()):
 
 /* ---------------- Üreme ---------------- */
 const OLAY_AD: Record<string, string> = { kizginlik: 'Kızgınlık', tohumlama: 'Tohumlama', gebelik_kontrol: 'Gebelik kontrolü', dogum: 'Doğum', yavru_atma: 'Yavru atma', kuruya_cikarma: 'Kuruya çıkarma', sutten_kesme: 'Sütten kesme', veteriner_muayene: 'Veteriner muayenesi', dogum_erteleme: 'Doğum tarihi düzeltme' };
-const SONUC_AD: Record<string, string> = { gebe: 'Gebe', gebe_degil: 'Gebe değil', tutmadi: 'Tutmadı', anne_oldu: 'Anne doğumda öldü', olu: 'Ölü doğum', dogum: 'Canlı doğum' };
+const SONUC_AD: Record<string, string> = { gebe: 'Gebe', gebe_degil: 'Gebe değil', tutmadi: 'Tutmadı', anne_oldu: 'Anne doğumda öldü', olu: 'Ölü doğum', olu_dogum: 'Ölü doğum', dogum: 'Canlı doğum' };
 export function uremeTablo(v: RaporVeri, A: Aralik): Tablo {
   const S = v.hayvanlar.flatMap((a) => (a.olaylar ?? []).filter((o) => icinde(o.tarih, A)).map((o) => ({ a, o }))).sort((p, q) => p.o.tarih.getTime() - q.o.tarih.getTime());
   return { anahtar: 'ureme', sayfa: 'Üreme', baslik: 'Üreme olayları', basliklar: ['Küpe', 'İsim', 'Olay', 'Tarih', 'Sonuç', 'Boğa', 'Not'],
@@ -150,6 +151,20 @@ export function beklenenDogumTablo(v: RaporVeri, A: Aralik, T = today()): Tablo 
   const r = uremeRaporu(v.hayvanlar, A, T);
   return { anahtar: 'beklenen', sayfa: 'Beklenen doğumlar', baslik: 'Önümüzdeki 30 günde beklenen doğumlar', basliklar: ['Küpe', 'İsim', 'Beklenen doğum', 'Durum'],
     satirlar: r.yaklasan.map(({ a, u }) => [a.kupe, a.isim, u.dogum, u.kalan < 0 ? `${-u.kalan} gün gecikti` : `${u.kalan} gün kaldı`]), bos: 'Beklenen doğum yok.' };
+}
+
+/** Dönemde işletmede doğan bütün buzağılar + daha önce doğup dönemde sütten kesilen veya ölenler (Sürüm 4.73) */
+export function buzagiTablo(v: RaporVeri, A: Aralik, T = today()): Tablo {
+  const r = buzagiRaporu(v.hayvanlar, A, T);
+  const H = new Map(v.hayvanlar.map((a) => [a.id, a]));
+  const ebeveyn = (id: string | undefined, metin: string | undefined) => { const h = id ? H.get(id) : undefined; return h ? etiket(h) : metin ?? ''; };
+  const L = [...new Set([...r.oncekiOlenler.map((x) => x.a), ...r.kesilen.map((x) => x.a), ...r.dogan])].sort((p, q) => p.dob.getTime() - q.dob.getTime());
+  return { anahtar: 'buzagi', sayfa: 'Buzağılar', baslik: 'Buzağılar: doğum, sütten kesme ve kayıplar',
+    basliklar: ['Küpe', 'İsim', 'Cinsiyet', 'Doğum tarihi', 'Irk', 'Anne', 'Baba', 'Durum', 'Küpe durumu', 'Sütten kesme', 'Sütten kesme yaşı (gün)', 'Çıkış tarihi', 'Çıkış yaşı (gün)', 'Çıkış nedeni', 'Not'],
+    satirlar: L.map((a) => [a.kupe, a.isim, cinsAd(a), a.dob, a.irk, ebeveyn(a.anne, a.anneMetin), ebeveyn(a.baba, a.babaMetin), a.yasam, a.kupeGecici ? 'Eksik' : 'Takılı',
+      a.sutKesildi ?? null, a.sutKesildi ? diffDays(a.dob, a.sutKesildi) : null, a.cikis?.tarih ?? null, a.cikis ? diffDays(a.dob, a.cikis.tarih) : null, a.cikis?.neden ?? '', a.notlar ?? '']),
+    pdf: [0, 1, 2, 3, 5, 7, 8, 10, 11, 12, 13],
+    not: 'Dönemde işletmede doğanlar ile daha önce doğup bu dönemde sütten kesilen veya 6 aylık olmadan ölenler.', bos: 'Bu aralıkta doğum yok.' };
 }
 
 /* ---------------- Sağlık ---------------- */
@@ -263,7 +278,7 @@ export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), 
   const bolumler: TamRapor['bolumler'] = [
     { baslik: 'Hayvanlar', aciklama: 'Sürünün yapısı ve her hayvanın ayrıntılı kaydı', tablolar: [kategoriTablo(v, A, T), hayvanTablo(v, A, finans, T), cikisTablo(v, A, finans, T)] },
     { baslik: 'Süt', aciklama: 'Üretim, kullanım, teslimat ve hayvan başı süt', tablolar: [sutTablo(v, A, finans), inekTablo(v, A, finans)] },
-    { baslik: 'Üreme', aciklama: 'Beklenen doğumlar ve dönemdeki üreme olayları', tablolar: [beklenenDogumTablo(v, A, T), uremeTablo(v, A)] },
+    { baslik: 'Üreme', aciklama: 'Beklenen doğumlar, üreme olayları ve buzağılar', tablolar: [beklenenDogumTablo(v, A, T), uremeTablo(v, A), buzagiTablo(v, A, T)] },
     { baslik: 'Sağlık', aciklama: 'Aşı durumu, yapılan aşılar ve tedaviler', tablolar: [asiEksikTablo(v, A, T), saglikTablo(v, A, T)] },
     { baslik: 'Yem', aciklama: 'Alım, tüketim ve şu anki stok', tablolar: [yemTablo(v, A)] },
   ];

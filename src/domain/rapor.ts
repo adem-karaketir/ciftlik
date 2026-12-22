@@ -180,13 +180,15 @@ export const laktasyonGunu = (a: Pick<Hayvan, 'sonDogum' | 'lakt'>, ref: Date) =
   a.sonDogum && a.lakt !== 'Kuru' && a.sonDogum <= ref ? Math.round((ref.getTime() - a.sonDogum.getTime()) / 86400000) : null;
 
 // ---------------- Buzağı kayıp raporu (Sürüm 3.77; Bölüm 17) ----------------
+/** İşletmede doğan hayvan (satın alınanlar buzağı raporlarına girmez) */
+export const isletmedeDogdu = (a: Pick<Hayvan, 'alisTarihi' | 'giris'>) => !a.alisTarihi && a.giris !== 'Satın alındı';
 export interface BuzagiKayip { dogan: number; olen: number; oran: number | null; ilkGun: number; ilkAy: number; sonra: number; nedenler: [string, number][]; olenler: { a: Hayvan; gun: number }[] }
 /**
  * Seçilen aralıkta doğan (doğum tarihi aralıkta, işletmede doğmuş) buzağılardan 6 aylık olmadan ölenler.
  * Dilimler: ilk 24 saat (ölü doğum dahil), 2–30 gün, 31–180 gün. Satılan/kesilen kayıp sayılmaz.
  */
 export function buzagiKayip(hayvanlar: Hayvan[], A: Aralik): BuzagiKayip {
-  const dogan = hayvanlar.filter((a) => icinde(a.dob, A) && !a.alisTarihi);
+  const dogan = hayvanlar.filter((a) => icinde(a.dob, A) && isletmedeDogdu(a));
   const olenler = dogan.filter((a) => a.yasam === 'Öldü' && a.cikis?.tarih)
     .map((a) => ({ a, gun: Math.max(0, Math.round((a.cikis!.tarih.getTime() - a.dob.getTime()) / 86400000)) }))
     .filter((x) => x.gun <= 180).sort((x, y) => x.gun - y.gun);

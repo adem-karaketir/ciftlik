@@ -37,7 +37,7 @@ export const OZELLIKLER: Ozellik[] = [
     kisa: 'Süt, hayvan satışı, yem, veteriner, işçilik… Ay ay gelir-gider ve hayvan başına kârlılık.',
     maddeler: ['Gelir ve gider kayıtları, otomatik masraf kayıtları', 'Aylık özet ve gelir-gider raporu', 'Hayvan başı maliyet ve kârlılık; geçmiş günler o günkü rasyon ve yem fiyatıyla hesaplanır'] },
   { id: 'rapor', ikon: FileSpreadsheet, baslik: 'Raporlar ve Excel',
-    kisa: 'Süt, üreme, sağlık ve para raporları; istediğiniz an Excel dosyası olarak indirin.',
+    kisa: 'Süt, üreme, buzağı, sağlık ve para raporları; istediğiniz an Excel dosyası olarak indirin.',
     maddeler: ['Hazır raporlar ve grafikler', 'Excel (.xlsx) çıktısı', 'Kayıtlarınız size aittir; her zaman dışa aktarılır'] },
   { id: 'fiyat', ikon: Tag, baslik: 'Fiyat listeleri ve et fiyatı',
     kisa: 'Süt ve yem fiyatlarınızı tarihleriyle tutun; bölgenizin dana karkas fiyatı haftalık grafikte.',

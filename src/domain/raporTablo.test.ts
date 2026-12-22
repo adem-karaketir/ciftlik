@@ -47,6 +47,19 @@ describe('rapor tabloları (Sürüm 4.31)', () => {
   });
 });
 
+describe('buzağı tablosu (Sürüm 4.73)', () => {
+  it('önce doğup dönemde sütten kesilen de tabloda; aynı buzağı bir kez yazılır; satır genişliği başlıkla aynı', async () => {
+    const { buzagiTablo } = await import('./raporTablo');
+    const T = new Date(2026, 11, 22), B = { bas: new Date(2026, 9, 1), bit: T };
+    const h = (id: string, dob: Date, p = {}) => ({ id, kupe: id, isim: '', cins: 'D', irk: '', yasam: 'Aktif', dob, ...p }) as never;
+    const t = buzagiTablo({ ...v, hayvanlar: [h('a', new Date(2026, 8, 20), { sutKesildi: new Date(2026, 10, 15) }), h('b', new Date(2026, 9, 5), { sutKesildi: new Date(2026, 11, 1) }), h('c', new Date(2026, 8, 20))] }, B, T);
+    expect(t.satirlar.map((r) => r[0])).toEqual(['a', 'b']);
+    expect(t.satirlar.map((r) => r[t.basliklar.indexOf('Sütten kesme yaşı (gün)')])).toEqual([56, 57]);
+    expect(t.satirlar.every((r) => r.length === t.basliklar.length)).toBe(true);
+    expect(t.pdf!.every((i) => i < t.basliklar.length)).toBe(true);
+  });
+});
+
 describe('inek başı süt tablosu (Sürüm 4.35)', () => {
   it('finans açıkken gelir sütunları var, kapalıyken yok; doğumdan geçen gün her zaman', async () => {
     const { inekTablo } = await import('./raporTablo');

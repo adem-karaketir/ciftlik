@@ -2,51 +2,38 @@
  * Raporlar (Bölüm 17; Sürüm 3.27): süt, hayvan envanteri, üreme, sağlık, kooperatif cari ve yem.
  * Tarih aralığı seçilir; her rapor Excel (.xlsx, Sürüm 3.34) ya da CSV (Türkçe Excel'in açacağı biçimde) olarak indirilebilir.
  */
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChartColumn, Download, FileSpreadsheet, FileText, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
+import { ChartColumn, FileSpreadsheet, FileText, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
 import { aralikta, ggListesi, ggOzet } from '../domain/gelirGider';
 import { karlilikHesapla } from '../domain/karlilik';
 import { useVeri } from '../data/VeriContext';
-import { buzagiKayip, cariRaporu, envanterRaporu, hazirAralik, inekSutGeliri, inekSutRaporu, laktasyonGunu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
+import { cariRaporu, envanterRaporu, hazirAralik, inekSutGeliri, inekSutRaporu, laktasyonGunu, saglikRaporu, sutRaporu, uremeRaporu, yemRaporu, type Aralik } from '../domain/rapor';
 import { ayAd, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { fiyatTarihte } from '../domain/fiyat';
-import { csvIndir } from '../lib/csv';
-import { xlsxBaytIndir, xlsxIndir, xlsxKitap } from '../lib/xlsx';
-import { BOLUMLER, type BolumAd, cariTablo, ggTablo, hayvanTablo, inekTablo, karlilikTablo, saglikTablo, sutTablo, tamRapor, tamRaporSayfalari, KOOP_TUR_AD, uremeTablo, yemTablo, type Tablo } from '../domain/raporTablo';
+import { xlsxBaytIndir, xlsxKitap } from '../lib/xlsx';
+import { BOLUMLER, type BolumAd, cariTablo, ggTablo, hayvanTablo, inekTablo, karlilikTablo, saglikTablo, sutTablo, tamRapor, tamRaporSayfalari, KOOP_TUR_AD, uremeTablo, yemTablo } from '../domain/raporTablo';
 import { TarihAlani } from '../components/form';
 import { Card, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 import { XYChart } from '../components/charts/XYChart';
-import type { Hayvan, KoopTur } from '../domain/types';
-import { hayvanAdi, kupeKisa } from '../domain/kupeOku';
+import type { KoopTur } from '../domain/types';
+import { hayvanAdi } from '../domain/kupeOku';
+import { Indir, Kpi } from '../components/RaporParca';
+import { BuzagiRaporu } from './RaporBuzagi';
+import { etiket, tabloIndir, type Bicim } from './raporOrtak';
 
-type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
+type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'buzagi' | 'saglik' | 'cari' | 'gelirgider' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
-const etiket = (a: Hayvan) => kupeKisa(a.kupe) + (a.isim ? ` • ${a.isim}` : '');
 const L1 = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1);
-
-function Kpi({ rows }: { rows: [string, ReactNode][] }) {
-  return <div className="rp-kpi">{rows.map(([a, b]) => <div key={a}><small>{a}</small><b className="num">{b}</b></div>)}</div>;
-}
-type Bicim = 'csv' | 'xlsx';
-/** Tablo nesnesini indirir (Sürüm 4.31: tablolar raporTablo.ts'te, tam raporla ortak) */
-function tabloIndir(b: Bicim, t: Tablo, ad: string) {
-  const dosya = `agrovia_${t.anahtar}_${ad}`;
-  if (b === 'csv') return csvIndir(dosya, t.basliklar, t.satirlar);
-  xlsxIndir(dosya, t.sayfa, t.basliklar, t.satirlar);
-}
-function Indir({ onClick }: { onClick: (b: Bicim) => void }) {
-  return <span className="rp-indir"><button className="btn sm" onClick={() => onClick('xlsx')}><FileSpreadsheet aria-hidden />Excel indir</button><button className="btn sm" onClick={() => onClick('csv')}><Download aria-hidden />CSV</button></span>;
-}
 
 export function Rapor() {
   const { veri } = useVeri();
   const T = today();
   const [sp, setSp] = useSearchParams();
   const finans = veri.isletme.rol !== 'personel';
-  const turlar: Tur[] = ['tumu', 'sut', 'inek', 'hayvan', 'ureme', 'saglik', ...(finans ? (['cari', 'gelirgider', 'karlilik'] as Tur[]) : []), 'yem'];
+  const turlar: Tur[] = ['tumu', 'sut', 'inek', 'hayvan', 'ureme', 'buzagi', 'saglik', ...(finans ? (['cari', 'gelirgider', 'karlilik'] as Tur[]) : []), 'yem'];
   const tur = (turlar.includes(sp.get('r') as Tur) ? sp.get('r') : 'sut') as Tur;
   const [hazir, setHazir] = useState<Hazir>('son_3_ay');
   const [ozel, setOzel] = useState<Aralik>(() => hazirAralik('bu_ay', T));
@@ -56,11 +43,11 @@ export function Rapor() {
 
   return (
     <>
-      <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, sağlık, cari, gelir-gider, kârlılık ve yem raporları" />
+      <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, buzağı, sağlık, cari, gelir-gider, kârlılık ve yem raporları" />
       <Card title="Rapor ve tarih aralığı" icon={ChartColumn}>
         <div className="rp-sec">
           <Segmented label="Rapor" value={tur} onChange={(r) => setSp(r === 'sut' ? {} : { r }, { replace: true })}
-            options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
+            options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', buzagi: 'Buzağı', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
           <div className="chips sar" role="group" aria-label="Tarih aralığı">
             {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
           </div>
@@ -76,6 +63,7 @@ export function Rapor() {
       {(tur === 'inek' || tur === 'tumu') && <InekRaporu A={A} ad={ad} />}
       {(tur === 'hayvan' || tur === 'tumu') && <HayvanRaporu A={A} ad={ad} />}
       {(tur === 'ureme' || tur === 'tumu') && <UremeRaporu A={A} ad={ad} />}
+      {(tur === 'buzagi' || tur === 'tumu') && <BuzagiRaporu A={A} ad={ad} />}
       {(tur === 'saglik' || tur === 'tumu') && <SaglikRaporu A={A} ad={ad} />}
       {(tur === 'cari' || tur === 'tumu') && finans && <CariRaporu A={A} ad={ad} />}
       {(tur === 'gelirgider' || tur === 'tumu') && finans && <GelirGiderRaporu A={A} ad={ad} />}
@@ -178,27 +166,9 @@ function UremeRaporu({ A, ad }: { A: Aralik; ad: string }) {
       {r.yaklasan.length ? <div className="glist">{r.yaklasan.map(({ a, u }) => (
         <Link key={a.id} to={'/hayvanlar/' + a.id} className="grow"><span className="g1"><b>{etiket(a)}</b><small>{fmtD(u.dogum)}</small></span><span className="g2"><small>{u.kalan < 0 ? `${-u.kalan} gün gecikti` : `${u.kalan} gün kaldı`}</small></span></Link>
       ))}</div> : <p className="muted" style={{ margin: 0 }}>Beklenen doğum yok.</p>}
+      <small className="muted">Buzağı kayıpları, sütten kesme ve küpe eksikleri <Link to="/rapor?r=buzagi">Buzağı</Link> raporunda.</small>
     </Card>
-    <BuzagiKayipKart A={A} />
     </>
-  );
-}
-
-/** Buzağı kayıpları (Sürüm 3.77): dönemde doğan buzağılardan 6 aylık olmadan ölenler */
-function BuzagiKayipKart({ A }: { A: Aralik }) {
-  const { veri } = useVeri();
-  const r = useMemo(() => buzagiKayip(veri.hayvanlar, A), [veri.hayvanlar, A]);
-  return (
-    <Card title="Buzağı kayıpları" icon={Heart}>
-      <Kpi rows={[['Dönemde doğan', String(r.dogan)], ['6 ayda ölen', String(r.olen)], ['Kayıp oranı', r.oran == null ? '—' : `%${nf(r.oran, 1)}`],
-        ['İlk 24 saat', String(r.ilkGun)], ['2–30 gün', String(r.ilkAy)], ['31–180 gün', String(r.sonra)]]} />
-      {r.oran != null && r.oran > 10 && <Note ton="warn" icon={Info}>Kayıp oranı %10'un üzerinde. İlk 24 saatteki kayıplar doğum güçlüğü ve ağız sütüne, ilk ay kayıpları ishal ve zatürreye işaret edebilir; veterinerinizle görüşün.</Note>}
-      {r.olenler.length > 0 ? <div className="glist">{r.olenler.map(({ a, gun }) => (
-        <Link key={a.id} to={'/hayvanlar/' + a.id} className="grow"><span className="g1"><b>{etiket(a)}</b><small>Doğum {fmtD(a.dob)}</small></span>
-          <span className="g2"><small>{gun <= 1 ? 'İlk 24 saatte' : `${gun}. günde`}{a.cikis?.neden ? ` • ${a.cikis.neden}` : ''}</small></span></Link>))}</div>
-        : <p className="muted" style={{ margin: 0 }}>{r.dogan ? 'Bu dönemde doğan buzağılardan kayıp yok.' : 'Bu dönemde doğum yok.'}</p>}
-      <small className="muted">İşletmede doğan buzağılar sayılır (satın alınanlar hariç). Satılan veya kesilen buzağı kayıp sayılmaz. Ölüm nedeni hayvanın çıkış kaydından gelir.</small>
-    </Card>
   );
 }
 

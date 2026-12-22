@@ -14,7 +14,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['besi', 'Besi', 'Tartım, günlük kilo artışı, tahmini değer', Scale, 'earth', null],
   ['gorevler', 'Görevler', 'İş ver, yapılanları takip et', ClipboardList, '', null],
   ['islem-gecmisi', 'İşlem geçmişi', 'Kim, ne zaman, ne yaptı (yalnız sahip)', History, 'earth', null],
-  ['rapor', 'Raporlar', 'Süt, hayvan, üreme, sağlık, cari, yem • CSV', ChartColumn, '', null],
+  ['rapor', 'Raporlar', 'Süt, hayvan, üreme, buzağı, sağlık, cari, yem • Excel', ChartColumn, '', null],
   ['bilgi', 'Bilgi bankası', 'Kızgınlık, doğum, buzağı, mastitis, sağım, rasyon', Library, '', null],
   ['yardim', 'Yardım ve rehber', 'Nasıl yapılır, sözlük, başlangıç rehberi', CircleHelp, 'earth', null],
   ['ayarlar', 'Ayarlar', 'İşletme, tema, takip modları', Settings, 'earth', null],

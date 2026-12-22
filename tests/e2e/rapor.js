@@ -17,8 +17,12 @@ await t('İnek başı süt raporu: sıralı liste, değişim, Excel (Sürüm 3.7
   const o=await p.locator('.rp-tablo tbody tr td:nth-child(3)').allInnerTexts();const v=o.map(x=>Number(x.replace(/\./g,'').replace(',','.')));if(v.some((x,i)=>i&&x>v[i-1]))throw new Error('sıra yanlış '+o);
   const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Excel indir'}).click()]);if(!/agrovia_inek_/.test(d.suggestedFilename()))throw new Error(d.suggestedFilename());
   await p.screenshot({path:S+'/rapor-inek.png',fullPage:true})});
-await t('Üreme raporunda buzağı kayıpları kartı (Sürüm 3.77)',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Üreme',exact:true}).click();await p.getByRole('heading',{name:'Buzağı kayıpları'}).waitFor();
-  await p.locator('.card',{hasText:'Buzağı kayıpları'}).getByText('Kayıp oranı').waitFor()});
+await t('Buzağı raporu (Sürüm 4.73): kayıplar, sütten kesme, küpe eksikleri, Excel; Üreme\'den bağlantı',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Üreme',exact:true}).click();await p.getByRole('link',{name:'Buzağı',exact:true}).click();await p.getByRole('heading',{name:'Buzağı kayıpları'}).waitFor();
+  await p.locator('.card',{hasText:'Buzağı kayıpları'}).getByText('Kayıp oranı').waitFor();
+  await p.getByRole('button',{name:'Son 3 ay',exact:true}).click();const kart=ad=>p.locator('.card').filter({has:p.getByRole('heading',{name:ad})});
+  await kart('Sütten kesme').locator('.grow',{hasText:'Tarçın'}).getByText('56 günlükken').waitFor();await kart('Küpesi eksik buzağılar').locator('.grow',{hasText:'Badem'}).getByText('doldu').waitFor();
+  const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);const m=fs.readFileSync(await d.path(),'utf8');if(!d.suggestedFilename().startsWith('agrovia_buzagi_')||!m.includes('Sütten kesme yaşı (gün)')||!m.includes('Tarçın'))throw new Error('csv '+m.slice(0,200));
+  const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w);await p.screenshot({path:S+'/rapor-buzagi.png',fullPage:true});await p.getByRole('button',{name:'Bu ay',exact:true}).click()});
 await t('Hayvan raporu: kategoriler ve CSV',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Hayvan',exact:true}).click();await p.getByRole('heading',{name:'Hayvan envanteri ve çıkışlar'}).waitFor();
   if(+(await kpi('Aktif hayvan').innerText())<20)throw new Error('aktif');await p.locator('.rp-tablo td',{hasText:'İnek'}).waitFor();
   const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);const m=fs.readFileSync(await dl.path(),'utf8');if(!m.includes('Sarıkız'))throw new Error('Sarıkız yok')});
