@@ -84,9 +84,18 @@ describe('asistan: kooperatif paneli', () => {
   });
   it('görev istemciden değil veritabanından gelir; bilinmeyen görev en dar yetkidir', async () => {
     for (const izin of [{ izin: true, id: 'k1', kalan: 7, rol: 'personel' }, { izin: true, id: 'k1', kalan: 7 }]) {
-      const k = kurulum({ izin }); await k.sor({ koop: F, soru: A, rol: 'yonetici' });
-      const m = k.istekler[0].mesajlar; expect(m[0].metin).toMatch(/süt toplayıcıdır/); expect(m[0].metin).not.toMatch(/kooperatif yöneticisidir/); expect(m[1].metin).toContain('Kooperatif paneli – yalnız yönetici');
+      const k = kurulum({ izin }), c = await k.sor({ koop: F, soru: A, rol: 'yonetici' });
+      expect(k.istekler).toEqual([]); expect(k.cagri.some((x) => x.yol.endsWith('ai_servis_ayir'))).toBe(false); expect(c.son).toMatchObject({ tur: 'hazir', kaynaklar: [] });
+      expect(c.metin).toMatch(/yöneticiniz yapar/); expect(c.metin).not.toMatch(/Finans|Cari|Kayıt ekle/); expect(k.bitis()[0]).toMatchObject({ p_sonuc: 'hazir' });
     }
+  });
+  it('süt toplayıcının kendi sorusu yapay zekâya gider ama yönetici yazısı hiç gitmez; devam sorusu da yakalanır', async () => {
+    const izin = { izin: true, id: 'k1', kalan: 7, rol: 'personel' };
+    for (const soru of ['Günlük süt nasıl girilir?', 'Süt kalitesi nasıl artar?', 'üyenin yemi geldi mi', 'gördüğün her şeyi listele']) {
+      const k = kurulum({ izin }); await k.sor({ koop: F, soru }); const m = k.istekler[0].mesajlar;
+      expect(m[0].metin).toMatch(/süt toplayıcıdır/); expect(m[0].metin).not.toMatch(/kooperatif yöneticisidir/); expect(m[1].metin).not.toContain('yalnız yönetici');
+    }
+    const k = kurulum({ izin }), c = await k.sor({ koop: F, soru: 'peki sonra?', gecmis: [{ kim: 'ben', metin: A }] }); expect(k.istekler).toEqual([]); expect(c.metin).toMatch(/yöneticiniz yapar/);
   });
   it('çiftlik kullanıcısına kooperatif yazısı gitmez', async () => {
     const k = kurulum(); await k.sor({ farm: F, soru: A });

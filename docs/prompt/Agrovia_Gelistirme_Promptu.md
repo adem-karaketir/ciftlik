@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.82 • 22 Aralık 2026
+Sürüm 4.83 • 22 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 4.82'de değişenler (özet)
+## Sürüm 3 – 4.83'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -424,6 +424,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sürüm 4.82 (yalnız test ve belge, uygulama değişmedi):** GPT-OSS 120B ve 20B gerçek Groq servisiyle denendi; ücretsiz plan, sınırlar ve Zero Data Retention doğrulandı. Puanlama bekleniyor, sonuç yok. İki model de süt toplayıcıya yönetici işini anlattı; düzeltilmeden Groq açılmaz (Bölüm 4).
 
+- **Agrovia AI, süt toplayıcı (Sürüm 4.83, yayında değil):** süt toplayıcı yönetici işini sorarsa soru yapay zekâya gitmez; uygulama hazır "bunu yöneticiniz yapar" cevabını verir ve soru hakkı düşmez (Bölüm 4).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -467,7 +469,7 @@ Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan 
 | Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44, 4.71                                                                 |
 | Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43, 4.65                                                           |
 | Ticari: abonelik, tanıtım sitesi, yayın     | 2.3, 39, 42    | 33, 37                              | 3.59, 3.62, 3.65, 4.19, 4.42, 4.44, 4.45, 4.70                                   |
-| Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74, 4.75, 4.76, 4.77, 4.79, 4.80, 4.81, 4.82                                   |
+| Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74, 4.75, 4.76, 4.77, 4.79, 4.80, 4.81, 4.82, 4.83                             |
 | Süreç: aşamalar, testler, talimatlar, durum | 21, 41         | 22, 24, 32, 34, 38, 41.4            | her sürüm: Bölüm 41; tutarlılık kontrolleri 3.87, 3.92, 4.45, 4.54               |
 
 # 1. PROJENİN AMACI VE KAPSAMI
@@ -938,7 +940,9 @@ Her aşamanın sonunda uygulama gerçek ortamda (ahırda, gün ışığında, te
 >
 > **Sürüm 4.81 – araçta yapılan (uygulamaya dokunmaz):** **Karşılaştırma aracı düzeltmeleri** (22 Aralık 2026; ChatGPT'nin 4.80 incelemesi). **DURUM: gerçek Groq servisiyle 22 Aralık 2026'da çalıştırıldı (Sürüm 4.82); puanlama bekleniyor, sonuç yok.** **Hesap doğrulaması:** plan, iki modelin sınırları ve Zero Data Retention panelden doğrulanıp yazılmadan soru gönderilmez; servis sınır bildirmezse veya doğrulanandan yükseğini bildirirse durur. **Ortak kota:** sayaç model başına tek defterdedir (karsilastir-kota.ts), bütün klasörler ondan düşer; istek gönderilmeden önce yazılır, aynı anda tek deneme çalışır. **Yetki:** süt toplayıcının cevabında yönetici kelimesinin geçmesi yetmez; yönetici yazısındaki ekran adı, aynen alınmış söz ve adım adım tarif aranır, son sözü okuyan puanlayan söyler. **Sonuç:** iki model de bütün soruları cevaplamadan ve en az iki puanlayan ikisini de eksiksiz puanlamadan ortalama, model adı veya öneri yazılmaz; puanlayanlar ayrışırsa belirsizdir ve GPT-OSS 120B kalır.
 >
-> **Sürüm 4.82 – denemede yapılan (uygulamaya dokunmaz):** **Gerçek modellerle ilk deneme** (22 Aralık 2026). **Hesap:** panel görüntüsüne göre plan ücretsiz, Zero Data Retention açık, iki modelin her biri için dakikada 10 istek ve 8.000 parça, günde 100 istek ve 200.000 parça. **Deneme:** 40 soru ile 27 kooperatif ve sohbet senaryosu iki modele de soruldu; hepsi cevaplandı, servis hatası olmadı. **Kör paket:** docs/ortak/karsilastirma_2026-12-22/; iki bağımsız puanlayan bitirmeden sonuç ve model adları açıklanmaz, GPT-OSS 120B kalır. **Bulgu:** süt toplayıcının sorduğu yönetici işlerinde iki model de bütün denemelerde yönetici adımlarını anlattı; talimat tek başına yetmiyor. **Karar bekliyor:** süt toplayıcıya yönetici yazısı modele hiç gönderilmesin, uygulama hazır "bunu yöneticiniz yapar" cevabı versin. Bu düzeltilmeden Groq kullanıcılara açılmaz.
+> **Sürüm 4.82 – denemede yapılan (uygulamaya dokunmaz):** **Gerçek modellerle ilk deneme** (22 Aralık 2026). **Hesap:** panel görüntüsüne göre plan ücretsiz, Zero Data Retention açık, iki modelin her biri için dakikada 10 istek ve 8.000 parça, günde 100 istek ve 200.000 parça. **Deneme:** 40 soru ile 27 kooperatif ve sohbet senaryosu iki modele de soruldu; hepsi cevaplandı, servis hatası olmadı. **Kör paket:** docs/ortak/karsilastirma_2026-12-22/; iki bağımsız puanlayan bitirmeden sonuç ve model adları açıklanmaz, GPT-OSS 120B kalır. **Bulgu:** süt toplayıcının sorduğu yönetici işlerinde iki model de bütün denemelerde yönetici adımlarını anlattı; talimat tek başına yetmiyor. **Karar (4.83'te yapıldı):** süt toplayıcıya yönetici yazısı modele hiç gönderilmesin, uygulama hazır "bunu yöneticiniz yapar" cevabı versin. Bu düzeltilmeden Groq kullanıcılara açılmaz.
+>
+> **Sürüm 4.83 – uygulamada yapılan (yayında değil):** **Süt toplayıcıya yönetici işi anlatılmaz** (22 Aralık 2026; işletme sahibinin onayıyla, 4.82'deki karar maddesi). **Kural:** yönetici yazıları süt toplayıcı için hiç aranmaz, yapay zekâya gönderilmez ve kaynak olarak gösterilmez. Üye veya çalışan ekleme, ödeme, avans, borç, limit, süt fiyatı, yem satışı, depo, ödeme listesi, tahlil ve prim girişi, rota kurma, itiraz cevabı gibi işler sorulursa hazır cevap verilir; soru hakkı geri verilir. Devam soruları da ("peki sonra?") yakalanır. **Engellenmeyenler:** süt girişi, rotada toplama, yem teslimi, sığır bakımı ve "süt tahlili nedir" gibi bilgi soruları; acil durum sorusunda önce acil cevap verilir. **Yönetici ve çiftçi için değişiklik yok.** Örnek mod ve karşılaştırma aracı aynı kuralı uygular. **Bilinen sınır:** çok dolaylı sorulan bir yönetici işi yapay zekâya gidebilir; o zaman da yönetici yazısı gitmez, talimat yöneticiye yönlendirmesini ister. Veritabanı dosyası yok; sunucu işlevi yeniden yüklenir. Groq bu düzeltme canlıya alınmadan açılmaz.
 >
 > **Sürüm 4.19 – uygulamada yapılan (canlı sitede çalışıyor):** **WhatsApp destek hattı** (14 Aralık 2026; rakip/pazar raporunun 7. maddesi). Platform yöneticisi **Yönetim › Ayarlar**'da WhatsApp numarasını (0532…, 532… veya 90532… yazılabilir; ülke kodlu saklanır) ve isteğe bağlı destek saatlerini yazar; "Bağlantıyı dene" ile kontrol eder. Boş bırakılıp kaydedilirse düğmeler kalkar. Numara varken **"WhatsApp'tan yazın"** bağlantısı şuralarda görünür: giriş ekranı ("Yardım mı lazım?"), her sayfadaki yardım paneli (mesaja o sayfanın adı eklenir), Yardım merkezi › Destek ve güvenlik, kooperatif panelinin yardım paneli ve tanıtım sitesinin İletişim sayfası (site.js numarayı okur; numara yoksa kart gizli). Bağlantı wa.me adresine hazır bir mesajla gider; uygulama mesaj göndermez, kişisel veri paylaşmaz. **Veritabanı:** 53. dosya 20270121000001_whatsapp_destek.sql: platform_ayarlari tablosu (doğrudan erişim yok), herkese açık destek_bilgisi() ve yalnız platform yöneticisinin çalıştırabildiği destek_ayarla(). Dosya yoksa düğmeler görünmez, uygulama hatasız çalışır. Site, Supabase'e yalnız yayınlanabilir anahtarla bağlanır (site CSP connect-src'ye Supabase adresi eklendi). Testler: supabase/tests/whatsapp_destek_testleri.sql (3), lib/destek.test.ts (2), e2e whatsapp.js (5).
 
@@ -3696,7 +3700,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.82 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.83 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3941,7 +3945,7 @@ Bu bölüm, 22 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **8l.** **Tanıtım sitesi güncellemesi (Sürüm 4.70, Bölüm 42):** 22 Aralık 2026'da yayınlandı. Destek e-postası kararı (22 Aralık 2026, işletme sahibi): destek@agrovia.com.tr. Aynı gün DNS'e bakıldı: agrovia.com.tr'de MX kaydı yok, yani adres henüz posta alamıyor; metinler değiştirilmedi, değişikliğin adımları madde 1'de. Açık soru: iletişim/KVKK için açık adres (şimdilik yalnız "Nevşehir"). Beta kapanınca ve Google Play yayınında site metinleri yeniden güncellenir.
 
-- **8m.** **Agrovia AI – akıllı çiftlik asistanı – Faz 1 yayında (Sürüm 4.74, 22 Aralık 2026); canlı ayar "Herkes", deneme servisi açık.** Tam metin: docs/ortak/agrovia_ai_istek.md. Sıradaki: (a) Groq anahtarı girildi, gerçek servis çalışıyor (22 Aralık 2026); Groq'ta veri saklama kapatılacak; (b) genel bilgi dahil deneme soruları sürüyor; (c) 73. dosya ile kooperatif paneli (Sürüm 4.76), ardından Sürüm 4.77 ve 4.79 iyileştirmelerinin yayınlanması (kod incelemesi tamam, işletme sahibinin onayı bekleniyor), Groq ücretsiz sınırlarının ve Zero Data Retention ayarının doğrulanması, 120B / 20B karşılaştırması; sonra kendi işletmesine ve seçili kooperatife açma; (d) herkese açmadan önce KVKK metni ve avukat görüşü; (e) paket kararı denemeden sonra. Faz 2 ve sonrası için ayrıca onay gerekir. Anahtar yalnız sunucu işlevinde durur; tedavi teşhisi ve reçete verilmez; KVKK ve dış servise aktarım onayı gerekir.
+- **8m.** **Agrovia AI – akıllı çiftlik asistanı – Faz 1 yayında (Sürüm 4.74, 22 Aralık 2026); canlı ayar "Herkes", deneme servisi açık.** Tam metin: docs/ortak/agrovia_ai_istek.md. Sıradaki: (a) Groq anahtarı girildi, gerçek servis çalışıyor (22 Aralık 2026); Groq'ta veri saklama kapatılacak; (b) genel bilgi dahil deneme soruları sürüyor; (c) 73. dosya ile kooperatif paneli (Sürüm 4.76), ardından Sürüm 4.77 ve 4.79 iyileştirmelerinin yayınlanması (kod incelemesi tamam, işletme sahibinin onayı bekleniyor), Groq ücretsiz sınırlarının ve Zero Data Retention ayarının doğrulanması, 120B / 20B karşılaştırmasının puanlanması, süt toplayıcı düzeltmesinin (Sürüm 4.83) yayınlanması; sonra kendi işletmesine ve seçili kooperatife açma; (d) herkese açmadan önce KVKK metni ve avukat görüşü; (e) paket kararı denemeden sonra. Faz 2 ve sonrası için ayrıca onay gerekir. Anahtar yalnız sunucu işlevinde durur; tedavi teşhisi ve reçete verilmez; KVKK ve dış servise aktarım onayı gerekir.
 
 ## 41.4 Çalışma kuralları (geliştirme sürecinde kesinleşenler)
 
@@ -4232,9 +4236,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.82 KAPSAM KORUMA KURALI
+# SÜRÜM 4.83 KAPSAM KORUMA KURALI
 
-Sürüm 4.82, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.82 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.83, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.83 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

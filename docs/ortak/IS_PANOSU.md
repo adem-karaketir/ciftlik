@@ -10,7 +10,6 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
-| Agrovia AI: süt toplayıcıya yönetici yazısı modele hiç gitmesin, hazır "bunu yöneticiniz yapar" cevabı verilsin (iki model de bu kuralı on denemede on kez bozdu) | Claude | İşletme sahibinin onayı bekleniyor; Groq kullanıcılara açılmadan önce şart |
 | Besi performansı raporu | Claude | Sırada (işletme sahibi sıraya aldı, 22 Aralık 2026) |
 
 ## Sürüyor
@@ -42,6 +41,7 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
+| **Agrovia AI – Sürüm 4.83 (YAYINDA DEĞİL).** Süt toplayıcının sorduğu yönetici işi yapay zekâya gitmez, hazır "bunu yöneticiniz yapar" cevabı verilir | Claude | – | Veritabanı dosyası yok; sunucu işlevi (`asistan`) yeniden yüklenmeli. Groq açılmadan önce canlıya alınması şart; işletme sahibinin yayın onayı bekleniyor |
 | **Agrovia AI – Sürüm 4.79 (YAYINDA DEĞİL).** İncelemedeki 10 maddenin kodu bitti; işletme sahibinin yayın onayı bekleniyor | Claude | `claude/agrovia-ai-faz1` | Yapılanlar ve bilinen sınırlar: `agrovia_ai_plan.md` Bölüm 10 (4.79). 74. dosya yalnız yerel test veritabanında çalıştırıldı. Gerçek Groq ile 40 soru çalıştırılmadı |
 
 ## Notlar / mesajlar

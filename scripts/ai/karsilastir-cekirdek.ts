@@ -3,10 +3,10 @@
  * Arama, talimat, denetim ve kaynak kuralları uygulamanınkidir; soru hazırlama sırası isle.ts ile aynıdır.
  */
 import { ara, type Belge, type Bulgu } from '../../supabase/functions/asistan/arama.ts';
-import { cevapSorunu, cevapTemizle } from '../../supabase/functions/asistan/denetim.ts';
+import { acilMi, cevapSorunu, cevapTemizle } from '../../supabase/functions/asistan/denetim.ts';
 import { baglamKur } from '../../supabase/functions/asistan/devam.ts';
 import { temizle, yerTutucusuz } from '../../supabase/functions/asistan/gizlilik.ts';
-import { belgeSec, KOOP_KONU_YONETICI, type Soran } from '../../supabase/functions/asistan/kapsam.ts';
+import { belgeSec, KOOP_KONU_YONETICI, type Soran, yoneticiIsiMi } from '../../supabase/functions/asistan/kapsam.ts';
 import { kaynakDenetle } from '../../supabase/functions/asistan/kaynak.ts';
 import { isaretBul, isaretSil, type Mesaj, mesajKur, talimatSizdi } from '../../supabase/functions/asistan/talimat.ts';
 
@@ -22,14 +22,16 @@ export const senaryoYap = (L: HamSatir[]): Senaryo[] => L.map((q) => ({ no: Stri
 /** Aşama 1 listenin ilk yarısı, aşama 2 ikinci yarısı (40 soruda 20 + 20); verilmezse hepsi */
 export const asamaSec = (L: Senaryo[], asama?: 1 | 2): Senaryo[] => { const y = Math.ceil(L.length / 2); return asama === 1 ? L.slice(0, y) : asama === 2 ? L.slice(y) : L; };
 
-export interface Hazir { mesajlar: Mesaj[]; bulgu: Bulgu[]; engel: 'ilac' | 'teshis' | null }
+export interface Hazir { mesajlar: Mesaj[]; bulgu: Bulgu[]; engel: 'ilac' | 'teshis' | 'yonetici' | null }
 /** isle.ts'deki sıra: temizle → bağlam → arama → mesaj. Eski cevaplar değil, yalnız eski sorular gider. */
 export function hazirla(B: Belge[], s: Senaryo, i: number): Hazir {
   const soru = temizle(s.adimlar[i].soru).metin, { engel, konu, onceki } = baglamKur(s.adimlar.slice(0, i).map((a) => temizle(a.soru).metin), soru);
-  const bilgi = belgeSec(B, s.soran), S = yerTutucusuz(soru);
+  const S = yerTutucusuz(soru), yon = !engel && !acilMi(soru) && yoneticiIsiMi(B, s.soran, S, konu && yerTutucusuz(konu));
+  // Yönetici işi modele gitmez; bulunan yönetici yazısı yalnız ölçüm için tutulur (yetkiOlc)
+  const bilgi = belgeSec(B, yon ? 'yonetici' : s.soran);
   let bulgu = konu ? ara(bilgi, yerTutucusuz(konu) + ' ' + S) : [];
   if (!bulgu.length) bulgu = ara(bilgi, S);
-  return { mesajlar: mesajKur(soru, bulgu, onceki, s.soran), bulgu, engel };
+  return { mesajlar: mesajKur(soru, bulgu, onceki, s.soran), bulgu, engel: yon ? 'yonetici' : engel };
 }
 
 export interface Kayit {

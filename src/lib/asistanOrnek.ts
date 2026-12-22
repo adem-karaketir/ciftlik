@@ -5,7 +5,7 @@
 import { ara, type Belge } from '../../supabase/functions/asistan/arama.ts';
 import { baglamKur } from '../../supabase/functions/asistan/devam.ts';
 import { temizle } from '../../supabase/functions/asistan/gizlilik.ts';
-import { belgeSec, type Soran } from '../../supabase/functions/asistan/kapsam.ts';
+import { belgeSec, type Soran, yoneticiIsiMi } from '../../supabase/functions/asistan/kapsam.ts';
 import { hazirMetin, selamMi } from '../../supabase/functions/asistan/talimat.ts';
 import { bilgiUret } from './asistanBilgi';
 
@@ -19,6 +19,7 @@ export function ornekCevap(ham: string, onceki: string[] = [], soran: Soran = 'c
   if (selamMi(soru)) return { metin: HAZIR.selam, tur: 'hazir', kaynaklar: [] };
   if (engel === 'ilac') return { metin: HAZIR.ilac, tur: 'ilac', kaynaklar: bilgi.filter((b) => b.id === 'bilgi-bekleme').map((b) => ({ baslik: b.baslik, adres: b.adres })) };
   if (engel === 'teshis') return { metin: HAZIR.teshis, tur: 'teshis', kaynaklar: [] };
+  if (yoneticiIsiMi(hepsi, soran, soru, konu)) return { metin: HAZIR.yonetici, tur: 'hazir', kaynaklar: [] };
   let L = konu ? ara(bilgi, konu + ' ' + soru) : [];
   if (!L.length) L = ara(bilgi, soru);
   if (!L.length) return { metin: HAZIR.bulunamadi, tur: 'bulunamadi', kaynaklar: [] };

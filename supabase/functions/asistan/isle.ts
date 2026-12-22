@@ -16,7 +16,7 @@ import { ara, type Belge, type Bulgu } from './arama.ts';
 import { baglamKur } from './devam.ts';
 import { acilMi, cevapSorunu, cevapTemizle, saglikKonusu, SORU_SINIRI } from './denetim.ts';
 import { sizintiVar, temizle, yerTutucusuz } from './gizlilik.ts';
-import { belgeSec, type Soran } from './kapsam.ts';
+import { belgeSec, type Soran, yoneticiIsiMi } from './kapsam.ts';
 import { type Kaynak, kaynakDenetle } from './kaynak.ts';
 import { type HataKodu, parcaTahmin, type Saglayici, SaglayiciHatasi } from './saglayici.ts';
 import { GECMIS_ADET } from './sinir.ts';
@@ -159,6 +159,7 @@ export async function isle(req: Request, o: Ortam): Promise<Response> {
   if (selamMi(soru)) hazir = { m: HAZIR.selam, tur: 'hazir', kaynaklar: [] };
   else if (engel === 'ilac') hazir = { m: HAZIR.ilac, tur: 'ilac', kaynaklar: kisa(bilgi.filter((b) => b.id === 'bilgi-bekleme')) };
   else if (engel === 'teshis') hazir = { m: HAZIR.teshis, tur: 'teshis', kaynaklar: [] };
+  else if (!acil && yoneticiIsiMi(o.bilgi, soran, yerTutucusuz(soru), konu && yerTutucusuz(konu))) hazir = { m: HAZIR.yonetici, tur: 'hazir', kaynaklar: [] };
   else {
     const S = yerTutucusuz(soru);
     // Devam sorusu ("peki düvede?"): konusu olan eski soruyla birlikte aranır

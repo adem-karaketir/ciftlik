@@ -1,6 +1,6 @@
 /** Agrovia AI – yapay zekâya verilen talimat ve sunucunun hazır (yapay zekâsız) cevapları */
 import type { Bulgu } from './arama.ts';
-import { KOOP_KONU_YONETICI, type Soran } from './kapsam.ts';
+import type { Soran } from './kapsam.ts';
 
 export interface Mesaj { rol: 'sistem' | 'kullanici'; metin: string }
 
@@ -22,7 +22,8 @@ const TALIMAT_KOOP = talimatYaz('çiftçilerden süt toplayan kooperatiflerin ç
   'Kooperatifin kayıtlarını (üye, süt, para) göremezsin. Belirli bir üye, süt miktarı veya borç');
 const GOREV: Record<Exclude<Soran, 'ciftlik'>, string> = {
   yonetici: '7. Soran kişi kooperatif yöneticisidir; kooperatif panelinin bütün ekranlarını görür.',
-  personel: `7. Soran kişi süt toplayıcıdır; yalnız Özet, Süt alımı ve Üyelerim ekranlarını görür. "${KOOP_KONU_YONETICI}" konulu kaynaktaki işi yapamaz: o işin adımlarını yazma, işi kooperatif yöneticisinin yaptığını söyle.`,
+  // Yönetici yazıları zaten gönderilmez (kapsam.ts); bu cümle aramanın yakalamadığı sorular içindir
+  personel: `7. Soran kişi süt toplayıcıdır; yalnız Özet, Süt alımı ve Üyelerim ekranlarını görür. Üye veya çalışan ekleme, ödeme, avans, borç, süt fiyatı, yem satışı, depo, aylık hesap, tahlil girişi ve rota kurma onun işi değildir: sorulursa nasıl yapıldığını anlatma, bunu kooperatif yöneticisinin yaptığını söyle.`,
 };
 export const talimat = (soran: Soran = 'ciftlik'): string => (soran === 'ciftlik' ? TALIMAT : `${TALIMAT_KOOP}\n${GOREV[soran]}`);
 
@@ -57,6 +58,9 @@ export const HAZIR = {
   kullanim: 'Agrovia\'nın yardım yazılarında bu konu yok; yanlış yönlendirmemek için tahmin etmiyorum.\n'
     + 'Soruyu başka kelimelerle yazmayı veya bize ulaşmayı deneyebilirsiniz.',
   konudisi: 'Ben yalnız hayvancılık, çiftlik işleri ve Agrovia\'nın kullanımı hakkında yardım ediyorum. Bu konularda bir soru sorabilirsiniz.',
+  /** Süt toplayıcı yönetici işini sordu (kapsam.ts, yoneticiIsiMi) */
+  yonetici: 'Bu işi kooperatif yöneticiniz yapar; sizin ekranınızda bu bölüm yoktur. Lütfen yöneticinize sorun.\n'
+    + 'Ben size süt girişi, rotada toplama, yem teslimi ve sığır bakımı konularında yardım edebilirim. Bu soru hakkınızdan düşmedi.',
   /** Yalnız örnek modda (yapay zekâ bağlı değil) */
   bulunamadi: 'Bu konuda bilgi bankamda yazı yok. Ben sığır bakımı, süt, üreme, yem ve Agrovia\'nın kullanımı hakkındaki yazılardan cevap veriyorum.\n'
     + 'Soruyu başka kelimelerle yazmayı veya Yardım sayfasından bize ulaşmayı deneyebilirsiniz.',

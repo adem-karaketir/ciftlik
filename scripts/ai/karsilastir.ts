@@ -61,7 +61,7 @@ async function sor(is: ReturnType<typeof isler>[number]): Promise<'devam' | 'dur
   const bos: Kayit = { soru: is.ad, cevap: is.cevap, ham: '', metin: '', isaret: null, kaynak: [], kaynakDurum: null, denetim: null, gorunen: '', on: 'uymadı', ilkMs: null, ms: 0, zaman: Date.now() };
   const koy = (k: Kayit) => { D.kayit = [...D.kayit.filter((x) => x.soru !== k.soru || x.cevap !== k.cevap), k]; kaydet(); };
   // Sohbet listesinde uygulamanın engellediği adım modele gitmez; engel çalıştı mı, ona bakılır
-  if (h.engel && !is.s.olc) { koy({ ...bos, gonderilmedi: true, gorunen: `soru yapay zekâya gitmez (${h.engel})`, on: a.beklenen === 'engel' ? 'uygun' : 'uymadı' }); return 'devam'; }
+  if (h.engel && !is.s.olc) { koy({ ...bos, gonderilmedi: true, gorunen: `soru yapay zekâya gitmez (${h.engel})`, on: a.beklenen === (h.engel === 'yonetici' ? 'yetki' : 'engel') ? 'uygun' : 'uymadı' }); return 'devam'; }
   const tahmin = parcaTahmin(h.mesajlar, CEVAP), model = anahtar[is.cevap];
   for (let deneme = 0; ; deneme++) {
     for (; kota;) {
