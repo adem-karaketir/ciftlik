@@ -4,6 +4,8 @@ import type { CevapTuru, Kaynak } from '../data/asistan';
 import { AI_AD, AI_GENEL, AI_UYARI, bloklar } from '../lib/asistanMetin';
 import { WhatsappDestek } from './WhatsappDestek';
 
+/** Bağlantı bir yazı mı, uygulama ekranı mı? Kendi kaydını soran kişiye kaynak değil, kaydının durduğu ekran gösterilir (kayit.ts) */
+const yaziMi = (K: Kaynak[]) => K.every((k) => /^\/(?:bilgi|yardim|kooperatif\/asistan)/.test(k.adres));
 export interface Mesaj { no: number; kim: 'ben' | 'asistan'; metin: string; durum?: 'yaziyor' | 'bitti' | 'durdu' | 'hata'; tur?: CevapTuru; kaynaklar?: Kaynak[]; hata?: string; tekrar?: boolean; /** gönderilmeden silinen kişisel bilgi sayısı */ silinen?: number }
 
 export function AsistanMesaj({ m, ac, yenidenDene }: { m: Mesaj; ac: (adres: string) => void; yenidenDene?: () => void }) {
@@ -16,8 +18,8 @@ export function AsistanMesaj({ m, ac, yenidenDene }: { m: Mesaj; ac: (adres: str
       {m.durum === 'yaziyor' && <div className="ai-yaziyor" role="status"><i /><i /><i /><span className="sr-only">Cevap yazılıyor</span></div>}
       {m.durum === 'durdu' && <p className="muted ai-kucuk">Cevap durduruldu.</p>}
       {m.durum === 'hata' && <div className="ai-hata" role="alert"><span>{m.hata}</span>{yenidenDene && <button className="btn sm" onClick={yenidenDene}><RotateCcw aria-hidden />Yeniden dene</button>}</div>}
-      {m.durum === 'bitti' && !!m.kaynaklar?.length && <div className="ai-kaynak" role="group" aria-label="Kaynak yazılar">
-        <span className="muted">Kaynak:</span>
+      {m.durum === 'bitti' && !!m.kaynaklar?.length && <div className="ai-kaynak" role="group" aria-label={yaziMi(m.kaynaklar) ? 'Kaynak yazılar' : 'İlgili ekranlar'}>
+        <span className="muted">{yaziMi(m.kaynaklar) ? 'Kaynak:' : 'İlgili ekran:'}</span>
         {m.kaynaklar.map((k) => <button key={k.adres + k.baslik} onClick={() => ac(k.adres)}><BookOpen aria-hidden />{k.baslik}</button>)}
         {m.kaynaklar.filter((k) => k.alinti).map((k) => <q key={k.adres + k.baslik} className="ai-alinti">{k.alinti}</q>)}
       </div>}

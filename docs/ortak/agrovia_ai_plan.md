@@ -215,7 +215,7 @@ Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı 
 | 6 | Kaynak | Cevap cümle cümle yazıyla karşılaştırılır; yazıda olmayan sayı varsa veya cümlelerin yarısı desteklenmiyorsa kaynak gösterilmez, "genel bilgi" yazılır. Kaynağın altında yazıdan aynen alıntı durur |
 | 7 | Sohbet geçmişi | Yalnız kullanıcının son 2 sorusu gider. Yapay zekânın eski cevapları (genel bilgi dahil) ve ilaç/teşhis soruları gitmez |
 | 8 | Kota ekranı | Cevapla gelen kalan hak hemen yazılır; hangi sınırın dolduğu doğru söylenir; 5 dakikada, uygulamaya dönünce ve Türkiye'de gece yarısı tazelenir; kullanıcı değişince silinir |
-| 9 | 120B / 20B | `agrovia_ai_model_karsilastirma.md`, 40 soru, 27 kooperatif / sohbet senaryosu ve kaldığı yerden süren, ortak kotalı araç (4.80, 4.81); 22 Aralık 2026 gerçek servisle çalıştırıldı, puanlama bekleniyor (4.82). İki model de süt toplayıcıya yönetici işini anlattı; Sürüm 4.83'te düzeltildi: yönetici yazısı toplayıcı için modele gitmez, hazır cevap verilir (yayında değil) |
+| 9 | 120B / 20B | `agrovia_ai_model_karsilastirma.md`, 40 soru, 27 kooperatif / sohbet senaryosu ve kaldığı yerden süren, ortak kotalı araç (4.80, 4.81); 22 Aralık 2026 gerçek servisle çalıştırıldı, puanlama bekleniyor (4.82). İki model de süt toplayıcıya yönetici işini anlattı; Sürüm 4.83'te düzeltildi: yönetici yazısı toplayıcı için modele gitmez, hazır cevap verilir (yayında değil). Sürüm 4.84: ChatGPT'nin sekiz bulgusu, `agrovia_ai_484_inceleme.md` |
 | 10 | Genel kullanım kilidi | Gerçek servis, "Zero Data Retention açık" ve "Ücretsiz plan sınırlarına baktım" onayları olmadan "Seçili" veya "Herkes" yapılamaz; veritabanı da reddeder. İkisi de **henüz doğrulanmadı** |
 
 **Bilinen sınırlar:** Ücretsiz plan dakikada yaklaşık 1–2, günde yaklaşık 45–50 gerçek soruya yeter. Aşağıdaki 4.79 bölümünün sonunda.
@@ -243,6 +243,18 @@ Bulgular `docs/ortak/inceleme_agrovia_ai_plan.md` dosyasına yazılır. Karşı 
 3. Oturumsuz istek 401 mi, "Deneme servisi" ile bir soru cevaplanıyor mu bakılır. Canlı ayar ("Herkes" + "Deneme servisi") değişmez.
 
 72 veya 73. dosya yeniden çalıştırılırsa ardından 74 de çalıştırılmalıdır.
+
+### Sürüm 4.85 – bağımsız incelemeden sonra (yayında değil)
+Bütün bulgular, ölçümler ve kalan riskler: `agrovia_ai_485_inceleme.md`. Özet: kişinin kendi hasta hayvanı, kendi kaydı ve güncel fiyat yapay zekâya sorulmaz, sabit yazı çıkar; yazıyla doğrulanmayan yem miktarı gösterilmez; toplayıcıya uygulama işlemi yalnız kendi yazısından anlatılır; canlı akış ile karşılaştırma aracı aynı akış kodunu kullanır. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir.
+
+### Sürüm 4.86 – mimari iyileştirme (yayında değil)
+Ayrıntı: `agrovia_ai_486_inceleme.md`. Özet: soru, cevap üretilmeden önce on sınıfa ayrılır ve riskli sınıf geçerli olur (`sinif.ts`); acil, kayıt ve görev kuralları ayrı dosyalardadır (`acil.ts`, `kayit.ts`, `gorev.ts`); hasta hayvan metni acil belirtilerle başlar; model aynı cevapta `[H]` işaretiyle hasta hayvan bildirebilir ve bu yalnız sıkılaştırır; doğrulanmayan yem miktarı cümlesi çıkarılır; toplayıcıda varsayılan hayırdır; canlı akış ile araç süre, iptal ve hata kodunu paylaşır. İkinci yapay zekâ çağrısı yoktur. Gerçek kayıt sorgusu yalnız tasarımdır (bölüm 6). Sağlık metinleri uzman onayı bekliyor: `agrovia_ai_uzman_listesi.md`. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir.
+
+### Sürüm 4.87 – güvenlik düzeltmeleri ve gerçek değerlendirmeye hazırlık (yayında değil)
+Ayrıntı ve değerlendirme planı: `agrovia_ai_487_inceleme.md`. Özet: soru ve geçmiş tek yerde hazırlanır (`girdi.ts`, sınır 500 karakter); gizlilik temizliği belirsiz sözleri adres saymaz; toplayıcıda görev denetimi kaynak eşleşse de çalışır; hasta hayvan metni veterinere yönlendirmeyle başlar; araçta her 401 / 403 yeni panel doğrulamasına kadar durdurur; kör puana kullanışlılık ve soruyu anlama eklendi. Gerçek değerlendirme işletme sahibinin açık onayını bekler. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir.
+
+### Sürüm 4.88 – adres gizliliği ve A takımı hazırlığı (yayında değil)
+Ayrıntı: `agrovia_ai_488_inceleme.md`. Özet: adres kuralları tek dosyada (`adres.ts`), kırsal adresler dahil; toplayıcının kendi işinde kendi yazısı başa alınır; bakım sorularındaki gereksiz ret azaldı; raporda tam doğru oranı ayrı; tekrar soruları önceden sabit ölçütle seçilir (`scripts/ai/tekrar-sec.ts`). Yeni yazılışlı adres ve bazı acil söyleyişler kaçabilir. Veritabanı dosyası yok; `asistan` sunucu işlevi yeniden yüklenmelidir. Gerçek ölçüm işletme sahibinin açık onayını bekler.
 
 ### ChatGPT'den istenen inceleme
 `main` ile `claude/agrovia-ai-faz1` dalının farkına salt okunur bakılması; bulgular `docs/ortak/inceleme_agrovia_ai_477.md` dosyasına (dosya, satır, önem, öneri):

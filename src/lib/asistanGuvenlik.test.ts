@@ -74,12 +74,12 @@ describe('devam sorusunun bağlamı', () => {
   it.each<[string[], string, string | null, string[]]>([
     [[S], 'peki neden?', S, [S]], [[S, 'peki neden?'], 'peki düvede?', S, [S, 'peki neden?']], [[S, 'neden?', 'peki sonra?'], 'ya düvede?', S, [S, 'peki sonra?']],
     [[S], 'silaj nasıl saklanır', null, [S]], [[S, 'silaj nasıl saklanır'], 'peki kaç gün sürer?', 'silaj nasıl saklanır', [S, 'silaj nasıl saklanır']], [[], 'peki neden?', null, []],
-  ])('%j → %s', (eski, soru, konu, onceki) => { expect(baglamKur(eski, soru)).toEqual({ engel: null, konu, onceki }); });
+  ])('%j → %s', (eski, soru, konu, onceki) => { expect(baglamKur(eski, soru)).toMatchObject({ engel: null, konu, onceki }); });
   it('ilaç ve teşhis zinciri kopmaz; engellenen soru bağlam olarak gitmez ve daha eski konuya bağlanmaz', () => {
-    expect(baglamKur([S, I], 'günde kaç kez?')).toEqual({ engel: 'ilac', konu: null, onceki: [S] });
+    expect(baglamKur([S, I], 'günde kaç kez?')).toMatchObject({ engel: 'ilac', konu: null, onceki: [S] });
     expect(baglamKur([I, 'günde kaç kez?'], 'peki sonra?').engel).toBe('ilac'); expect(baglamKur([S, I], 'peki düvede?').engel).toBe('ilac');
     expect(baglamKur(['ineğimin nesi var'], 'ateşi de var').engel).toBe('teshis');
-    expect(baglamKur([I], 'silaj nasıl saklanır')).toEqual({ engel: null, konu: null, onceki: [] }); expect(baglamKur([I, 'silaj nasıl saklanır'], 'peki neden?')).toMatchObject({ engel: null, konu: 'silaj nasıl saklanır' });
+    expect(baglamKur([I], 'silaj nasıl saklanır')).toMatchObject({ engel: null, konu: null, onceki: [] }); expect(baglamKur([I, 'silaj nasıl saklanır'], 'peki neden?')).toMatchObject({ engel: null, konu: 'silaj nasıl saklanır' });
   });
   it.each(['ayrıştırma nedir', 'ay çiçeği küspesi', 'devam sütü nedir', 'günlük süt'])('konusu olan soru devam sayılmaz: %s', (s) => { expect(baglamKur([I], s).engel).toBeNull(); expect(baglamKur([S], s).konu).toBeNull(); });
   it('en çok son 6 soruya bakılır', () => { expect(baglamKur([S, ...Array(6).fill('neden?')], 'peki?').konu).toBeNull(); });

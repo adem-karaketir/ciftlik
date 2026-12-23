@@ -7,7 +7,7 @@ export const AI_AD = 'Agrovia AI';
 export const AI_GENEL = 'Genel bilgidir, Agrovia kaynağı yok.';
 export const AI_UYARI = 'Yanlış olabilir. Önemli kararda veterinerinize veya uzmanına danışın.';
 /** İşletme sahibinin isteği (22 Aralık 2026): hizmet adıyla yazılır. Yurt dışına aktarımın ayrıntısı KVKK metninde yer alır (açılmadan önce güncellenecek). */
-export const AI_GIZLILIK = 'Sohbet, Groq yapay zekâ hizmeti ile yürütülür. Ad, telefon, küpe numarası gibi bilgileri yazmayın.';
+export const AI_GIZLILIK = 'Sohbet, Groq yapay zekâ hizmeti ile yürütülür. Ad, telefon, adres, küpe numarası gibi bilgileri yazmayın.';
 export const SORU_EN_COK = 500;
 
 /** Konuya göre önerilen sorular. `ilgili`: cevabın kaynağı bu adreslerden biriyse aynı konunun öteki soruları önerilir. */

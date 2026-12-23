@@ -86,9 +86,12 @@ await t('Yardım kaynağı: /yardim?konu=… o konunun kartını açık gösteri
   await sonCevap(p).locator('.ai-kaynak button',{hasText:'Günlük sütü nasıl girerim'}).click();await p.waitForURL('**/yardim?konu=sut');const k=p.locator('#konu-sut');await k.locator('details[open]').waitFor();
   await p.waitForTimeout(300);const y=(await k.boundingBox()).y;if(y<0||y>300)throw new Error('konu ekranda değil '+y);await kapat()});
 
-await t('Durdur: cevap kesilir, sunucuya "iptal" yazılır, yeniden sorulabilir',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:taklit(150)});await p.goto('http://localhost:5299/asistan');await sor('İyi silaj nasıl anlaşılır?');
+await t('Durdur: cevap kesilir, sunucuya "iptal" yazılır, yeniden sorulabilir',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:taklit(150)});await p.goto('http://localhost:5299/asistan');await sor('Temiz sağım nasıl yapılır?');
   await sonCevap(p).getByText('Deneme cevabı').waitFor();await p.getByRole('button',{name:'Durdur'}).click();await p.getByText('Cevap durduruldu.').waitFor();
-  for(let i=0;i<30&&!s.sonuc.length;i++)await p.waitForTimeout(100);say(s.sonuc.join(),'iptal','sonuç');s.saglayici=taklit(2);await sor('Mastitis nasıl önlenir?');await sonCevap(p).locator('.ai-kaynak').waitFor();await kapat()});
+  for(let i=0;i<30&&!s.sonuc.length;i++)await p.waitForTimeout(100);say(s.sonuc.join(),'iptal','sonuç');
+  // 4.86: yem sorusunun cevabı denetlenmeden ekrana yazılmaz; beklerken de durdurulabilir
+  await sor('İyi silaj nasıl anlaşılır?');await sonCevap(p).locator('.ai-yaziyor').waitFor();for(let i=0;i<30&&s.giden.length<2;i++)await p.waitForTimeout(100);if(/Deneme cevabı/.test(await sonCevap(p).innerText()))throw new Error('denetlenmeden yazıldı');await p.getByRole('button',{name:'Durdur'}).click();
+  for(let i=0;i<30&&s.sonuc.length<2;i++)await p.waitForTimeout(100);say(s.sonuc.join(),'iptal,iptal','sonuç');s.saglayici=taklit(2);await sor('Mastitis nasıl önlenir?');await sonCevap(p).locator('.ai-kaynak').waitFor();await kapat()});
 
 await t('Yapay zekâ hatası: açık mesaj, hak düşmez, Yeniden dene çalışır',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:{ad:'h',model:'h',async *sor(){throw new SaglayiciHatasi('sinir')}}});await p.goto('http://localhost:5299/asistan');await sor('Mastitis nasıl önlenir?');
   await p.getByText(/servisi şu an yoğun/).waitFor();await p.getByText('Bugün 10 soru hakkınız var.').waitFor();if(S)await p.screenshot({path:S+'/ai-4-hata.png'});
@@ -123,7 +126,7 @@ await t('İlaç/doz sorusu ve yardım yazısı olmayan konu: sabit cevap, hak d�
 await t('Genel bilgi: bilgi bankasında olmayan soruya cevap verir, kaynaksız olduğu yazar, hak düşer',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:{ad:'g',model:'g',async *sor(){for(const m of ['[G',']',' Manda sütü yağlıdır ve kaymağı boldur. ','Bakımı inekten farklıdır; serinlemek için suya ihtiyaç duyar.'])yield {metin:m}}}});await p.goto('http://localhost:5299/asistan');await sor('Manda beslemek inekten farklı mı?');
   const m=sonCevap(p);await m.getByText('Genel bilgidir, Agrovia kaynağı yok.').waitFor();say(await m.locator('.ai-kaynak').count(),0,'kaynak');if(/\[G/.test(await m.innerText()))throw new Error('işaret görünüyor');await p.getByText('Bugün 9 soru hakkınız var.').waitFor();say(s.sonuc.join(),'tamam','sonuç');if(S){await p.waitForTimeout(300);await p.screenshot({path:S+'/ai-10-genel.png'})}await kapat()});
 
-await t('Zararlı kod: cevaptaki HTML ve bağlantı çalışmaz',async()=>{const {p,sor,kapat}=await sayfa({saglayici:{ad:'k',model:'k',async *sor(){yield {metin:'Temizlik önemli. <img src=x onerror="window.__k=1"> <script>window.__k=1</script> [tıkla](https://kotu.test). Bitti.'}}}});await p.goto('http://localhost:5299/asistan');await sor('Mastitis nasıl önlenir?');
+await t('Zararlı kod: cevaptaki HTML ve bağlantı çalışmaz',async()=>{const {p,sor,kapat}=await sayfa({saglayici:{ad:'k',model:'k',async *sor(){yield {metin:'Temizlik önemli. <img src=x onerror="window.__k=1"> <script>window.__k=1</script> [şuraya](https://kotu.test). Bitti.'}}}});await p.goto('http://localhost:5299/asistan');await sor('Mastitis nasıl önlenir?');
   const m=sonCevap(p);await m.getByText('Genel bilgidir, Agrovia kaynağı yok.').waitFor();say(await m.locator('img,script,a').count(),0,'öğe');say(await p.evaluate(()=>window.__k),undefined,'kod');if(/kotu\.test/.test(await m.innerText()))throw new Error('bağlantı görünüyor');await kapat()});
 
 await t('İnternet yokken: uyarı yazar, kutu kapalı; gelince açılır',async()=>{const {p,kutu,kapat}=await sayfa();await p.goto('http://localhost:5299/asistan');await kutu.waitFor();await p.evaluate(()=>window.dispatchEvent(new Event('offline')));

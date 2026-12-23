@@ -1285,7 +1285,7 @@
  {
   "id": "yardim-rapor-3",
   "tur": "yardim",
-  "baslik": "Elime gerçekten ne kadar para geçti?",
+  "baslik": "Elime geçen parayı nerede görürüm?",
   "adres": "/yardim?konu=rapor",
   "konu": "Raporlar",
   "etiket": [

@@ -5,6 +5,8 @@
  * Karşılaştırma kelime, sayı, olumsuzluk ve karşıt anlam üzerindendir; anlamı bütünüyle kavramaz. Şüphede kaynak gösterilmez.
  */
 import { anlamliKokler, type Bulgu, sade } from './arama.ts';
+import { islemMi, tarifMi } from './kapsam.ts';
+import { evOlculeri, herhangiMiktar, miktarlar, rakamla, soruOlcegi } from './sayi.ts';
 
 export interface Kaynak { baslik: string; adres: string; /** cevabın dayandığı, yazıdan aynen alınmış cümle */ alinti?: string }
 const ALINTI = 180;
@@ -14,7 +16,7 @@ const parcala = (c: string) => c.split(/\s*[,;:()]\s*|\s+(?:ama|fakat|ancak|ise|
 /** Sayı, varsa birimiyle: "56. günde" → 56|gun; "1–2 hafta" → 1|hafta, 2|hafta */
 const BIRIM = 'gun|hafta|ay|yil|saat|dakika|litre|kilo|kg|gram|gr|derece|cm|metre|kez|kere|ogun|yuzde|santim';
 const sayilar = (m: string): [string, string][] => {
-  const s = sade(m).replace(/%\s*(\d)/g, 'yuzde $1').replace(/\blt\b/g, 'litre').replace(/\bkilo\w*/g, 'kg').replace(/\bgr\b/g, 'gram');
+  const s = rakamla(m).replace(/%\s*(\d)/g, 'yuzde $1').replace(/\blt\b/g, 'litre').replace(/\bkilo\w*/g, 'kg').replace(/\bgr\b|(?<=\d ?)g\b/g, 'gram');
   return [...s.matchAll(/(yuzde\s+)?(\d+(?:[.,]\d+)*)(?=(?:\s*(?:[-–]|ile|ila|veya)\s*\d+(?:[.,]\d+)*)?[.'’]?\s*°?([a-z]*))/g)]
     .map((x) => [x[2].replace(',', '.'), x[1] ? 'yuzde' : new RegExp(`^(?:${BIRIM})`).exec(x[3])?.[0] ?? '']);
 };
@@ -84,28 +86,91 @@ const sozler = (c: string): Anlam[] => { const P = parcala(c).map(anlam), b = an
 /** Bilgi iddiası olmayan yönlendirme: "Veterinerinizi arayın." */
 const YONLENDIRME = /\bveteriner\w*\b[^.]{0,40}\b(ara|cagir|danis|goster|basvur|sor|haber ver|gorus)\w*|\b(emin degil|bilmiyorum|goremem|goremiyorum|yardim yazilari)/;
 
+/* ---------- Günlük / öğün başına miktar ---------- */
+/** "Günde 6 kg" yazısından "öğünde 6 kg" (veya tersi) çıkarılmış mı? Yemi iki üç katına çıkarır; bu yüzden cevap gösterilmez. Cevap ölçeği yazmamışsa sorununki geçerlidir. */
+export function olcekKarisik(cevap: string, kaynak: string, soru = ''): boolean {
+  const K = miktarlar(kaynak), S = new Set(sayilar(kaynak).map(([n]) => n)), q = soruOlcegi(soru);
+  return miktarlar(cevap).some(({ n, o: yazili }) => { const o = yazili ?? q; if (!o) return false; const A = K.filter((k) => k.n === n); return !A.some((k) => k.o === o) && (A.some((k) => k.o) || o === 'ogun' && S.has(n)); });
+}
+const YEM = /\b(yem\w*|kesif|kaba|silaj|saman|yonca|\bot\b|arpa|misir|bugday|kepek|kuspe|posa|tuz|mama|agiz sut|rasyon|besle|yedir|premiks|yulaf|cavdar|melas|pancar|ekmek|korunga|\bfig\b|tritikale|mineral|soya)/, VERME = /\b(ver|yedir|icir|koy|dok|kat|ekle|yet|dus|cik|artir|azalt|bol|yesin|yemeli|olsun|tuket)\w*/;
+/** Yem miktarı değildir: canlı ağırlık, günlük artış, süt verimi, su tüketimi */
+const DISI = /\b(canli agirlik|agirlig|artis|sut ver(ir|im)|su ic|suya|agirlasinca|tartil)/;
+/** Yazıyla tek tek doğrulanamayan yem miktarı söyleyen cümle mi? */
+function dogrulanmayanCumle(c: string, bulgular: Bulgu[], soru: string): boolean {
+  const s = rakamla(c);
+  if (!herhangiMiktar(c) || /\b(dekar|donum|ekilir|ekim)\w*/.test(s) || DISI.test(s) && !/\b(yem|kesif|silaj|saman|yonca|arpa|misir|kepek|kuspe|posa)/.test(s)) return false;
+  if (!(YEM.test(s) || YEM.test(sade(soru)) && !/\bkac (?:kilo|kg|litre) (?:gelir|eder|ceker|olur|cikar)\b/.test(sade(soru)) && (VERME.test(s) || miktarlar(c).length || !/\b(sut|su|litre)\b/.test(s)))) return false;
+  if (!bulgular.length || kaynakDenetle(c, bulgular, '').durum !== 'tamam') return true;
+  const K = rakamla(bulgular.map((b) => b.metin).join('\n')), S = new Set(K.match(/\d+(?:[.,]\d+)?/g));
+  // Yazıyla söylenen sayı da ("yüzde on sekizi") yazıda geçmelidir
+  if ((s.replace(/\[\d\]/g, ' ').match(/\d+(?:[.,]\d+)?/g) ?? []).some((n) => !S.has(n))) return true;
+  return evOlculeri(c).some((o) => !K.includes(o)) || (s.match(/\b(?:yarisi|ucte|dortte|beste|onda|iki kati|uc kati)\b(?: \w+)?|\bbir (?:biberon|kepce|kova|avuc|tas|teneke|cuval|balya|olcek|kasik|fincan)\b/g) ?? []).some((o) => !K.includes(o));
+}
+export const dogrulanmayanMiktar = (cevap: string, bulgular: Bulgu[], soru: string): boolean => cumleler(cevap.replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1')).some((c) => dogrulanmayanCumle(c, bulgular, soru));
+/**
+ * Doğrulanamayan miktarı söyleyen cümle çıkarılır, kalan öğüt gösterilir ("azar azar alıştırın, önünde su bulunsun"). Kalan bir şey söylemiyorsa null.
+ * Çıkarılan miktara atıf yapan cümle ("bu miktarı iki öğüne bölün") de gider.
+ */
+const ATIF = /\b(?:bu|o|ayni|soylenen|yukaridaki) (?:miktar|kadar|olcu)\w*|\bbunu\b/, BAGLI = /^[^a-z0-9]*(?:bu|bun\w*|boyle\w*|o|onu\w*|ondan|sonra\w*|ardindan|daha sonra|ayrica bu|yani)\b/;
+export function miktarAyikla(cevap: string, bulgular: Bulgu[], soru: string): string | null {
+  let cikti = false;
+  const satirlar = cevap.split('\n').map((satir) => {
+    const im = /^\s*(?:[-•*]|\d{1,2}[.)])\s+/.exec(satir)?.[0] ?? '';
+    const C = satir.slice(im.length).split(/(?<=[.!?])\s+(?=[^a-zçğıöşü])/).filter((c) => {
+      // Çıkarılan cümleye bağlı olan ("Bu süreçte…") tek başına yanlış anlaşılır: o da gider
+      const at = dogrulanmayanCumle(c, bulgular, soru) || ATIF.test(sade(c)) || cikti && BAGLI.test(sade(c));
+      cikti = at; return !!c.trim() && !at;
+    });
+    return C.length ? im + C.join(' ') : '';
+  }).filter((x) => x.trim() && !/:$/.test(x.trim()));
+  return satirlar.some((x) => anlamliKokler(x).length >= 3) ? satirlar.join('\n') : null;
+}
+
+const TIRNAK = /["“”«]([^"“”«»\n]{2,40})["“”»]/g;
+/** Tırnaklı söz ekran veya düğme adı mı? ("Ölüm" nedenini seçin → değil) */
+const AD_SONRASI = /^['’]?\w{0,4}\s*(?:\w+\s+)?(?:menu|ekran|sekme|dugme|buton|secene|sayfa|bolum|panel|tikla|bas|dokun|gir|ac|kism|simge|ikon|uzerinden|yolu)/;
+/** Cevapta tırnak içinde yazılan, verilen yazılarda geçmeyen ekran veya düğme adları */
+export function uydurmaAd(cevap: string, kaynak: string): string[] {
+  const K = sozlesme(kaynak).split(' '), L: string[] = [];
+  for (const c of cevap.split(/(?<=[.!?])\s|\n/)) {
+    if (/\b(yok|yoktur|bulunm\w+|gecmiyor|goremedim)\b/.test(sade(c))) continue;
+    // Ad, çekimi ve sırası değişmiş olabilir ("Hayvan Arşiv" ↔ "hayvan ... Arşiv"): her kelimesi yazılarda aranır
+    for (const m of c.matchAll(TIRNAK)) if (AD_SONRASI.test(sade(c.slice(m.index! + m[0].length))) && !sozlesme(m[1]).split(' ').every((w) => !w || K.some((k) => k.startsWith(w.slice(0, Math.max(4, w.length - 2)))))) L.push(m[1]);
+  }
+  return L;
+}
+const sozlesme = (s: string) => sade(s).split(/[^a-z0-9]+/).filter(Boolean).join(' ');
+
 export type Dogrulama = { durum: 'tamam'; kaynaklar: Kaynak[] } | { durum: 'zayif' | 'celiski' };
 export function kaynakDenetle(ham: string, bulgular: Bulgu[], soru: string): Dogrulama {
   const Y = bulgular.map((b) => {
     const C = cumleler(b.metin), D = C.map((c, i) => { const yakin = [b.belge.baslik, C[i - 1] ?? '', c, C[i + 1] ?? ''].join('\n'); return { c, kok: new Set(anlamliKokler(c)), yakin: new Set(anlamliKokler(yakin)), sayi: sayilar(yakin) }; });
     return { b, kok: new Set(anlamliKokler(b.belge.baslik + '\n' + b.metin)), cumle: D, soz: C.flatMap(sozler), alinti: '', puan: 0 };
   });
-  const soruSayi = sayilar(soru);
+  const soruSayi = sayilar(soru), hepsi = bulgular.map((b) => b.belge.baslik + '\n' + b.metin).join('\n');
+  if (olcekKarisik(ham, hepsi, soru)) return { durum: 'celiski' };
+  if (uydurmaAd(ham, hepsi).length) return { durum: 'zayif' };
   let desteklenen = 0, zayif = false;
-  for (const c of cumleler(ham.replace(/^\s*(?:\*\*)?\[[KGYD]\](?:\*\*)?/i, '').replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1'))) {
+  for (const c of cumleler(ham.replace(/^\s*(?:\*\*)?\[[KGYDH]\](?:\*\*)?/i, '').replace(/([.!?])((?:\s*\[\d\])+)/g, '$2$1'))) {
     const atif = [...c.matchAll(/\[(\d)\]/g)].map((m) => Number(m[1])), metin = c.replace(/\s*\[\d\]/g, '');
     const say = sayilar(metin).filter((n) => !sayiVar(n, soruSayi)), K = [...new Set(anlamliKokler(metin))];
-    const Z = Y.filter((_, i) => !atif.length || atif.includes(i + 1));
+    const islem = islemMi(metin), Z = Y.filter((_, i) => !atif.length || atif.includes(i + 1));
     const S = Z.flatMap((y) => y.soz);
     if (sozler(metin).some((p) => celisir(p, S))) return { durum: 'celiski' };
-    if (K.length < 2 && !say.length || YONLENDIRME.test(sade(metin)) && !say.length || /:$/.test(metin) && !say.length) continue;
+    // Yazının sözü aynen aktarılmışsa ayrıca benzerlik aranmaz
+    const duz = sozlesme(metin), ayni = duz.length > 12 && Z.find((z) => ` ${sozlesme(z.b.metin)} `.includes(` ${duz} `));
+    if (ayni) { desteklenen++; if (ayni.puan < 0.4) { ayni.puan = 0.4; ayni.alinti = metin; } continue; }
+    if (!say.length && !tarifMi(metin) && (K.length < 2 || YONLENDIRME.test(sade(metin))) || /:$/.test(metin) && !say.length) continue;
     // Sayı, yazıda aynı konunun geçtiği yerde ve aynı birimle bulunmalı
-    const aday = Z.map((y) => {
-      let en = 0;
+    const adaylar = (L: typeof Y) => L.map((y) => {
+      let en = 0; const siki = islem && y.b.belge.tur === 'bilgi'; // uygulama işlemi, bakım yazısındaki dağınık kelimelerle doğrulanmaz
       for (const x of y.cumle) if (say.every((n) => sayiVar(n, x.sayi))) en = Math.max(en, oran(K, x.yakin));
-      if (!say.length && oran(K, y.kok) >= 0.75) en = Math.max(en, 0.5);
+      if (siki) return { y, en: en >= 0.75 ? en : 0 };
+      if (!islem && !say.length && oran(K, y.kok) >= 0.75) en = Math.max(en, 0.5);
       return { y, en };
     }).filter((x) => x.en >= 0.5).sort((p, q) => q.en - p.en);
+    // Numara yanlış yazılmış ama bilgi verilen başka yazıda aynen varsa kaynak olarak o yazı gösterilir
+    const ilk = adaylar(Z), aday = ilk.length || Z.length === Y.length || !say.length ? ilk : adaylar(Y);
     if (!aday.length) { zayif = true; continue; }
     desteklenen++;
     const y = aday[0].y;

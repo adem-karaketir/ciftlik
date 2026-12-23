@@ -18,14 +18,14 @@ const DURAK = new Set(('ve veya ile de da ki mi mu ne neler nedir nasil neden ni
   + 'var yok olur olmali olan olarak olsun ben biz siz sen bana benim bizim sizin once sonra kadar gore ise ama fakat zaman lazim gerek gerekir gerekli miyim miyiz misin musun '
   + 'yapmali yapmaliyim yapilir yaparim yapayim yapsam yapacagim edilir ederim edeyim etmeli etmeliyim vermeli olacak oldu oluyor hakkinda bilgi anlat soyle acikla lutfen merhaba selam '
   + 'yapmaliyiz veririm vermeliyim verilir verilmeli veriyim anlarim anlariz anlasilir bakayim bakmali istiyorum istiyor isterim basladi katsam yapiliyor bulurum ediyor ediyorum demek diyor soyler ogren kisaca '
-  + 'agrovia uygulama uygulamada mu mudur midir yani hem her hic sey seyi ya yada bile diye simdi bugun acaba').split(' '));
+  + 'agrovia uygulama uygulamada mu mudur midir yani hem her hic sey seyi ya yada bile diye simdi bugun bugunku acaba').split(' '));
 
 /** Çiftçinin kullandığı kelime → bilgi bankasındaki karşılığı (sadeleştirilmiş kök) */
 const ES: [RegExp, string[]][] = [
   [/^(kolostrum|ilk sut)/, ['agiz', 'sutu']], [/^(cektir|asim|asil|toh|sperma|boga)/, ['tohumlama']], [/^(boga|cektir|ister|azgin|kizistir|kosnu|gelen|boganin)/, ['kizginlik']],
   [/^(hamile|gebe)/, ['gebelik']], [/^(danaya|dana)/, ['dana']], [/^(buzala|buzagila|dogur|dogum|dogac)/, ['dogum']], [/^(meme|memesi|topak|pihti)/, ['mastitis', 'meme']],
   [/^(ishal|surgun|amel)/, ['ishal']], [/^(memeden|sutten)/, ['kesme', 'sutten']], [/^(yatip|kalkam|yatan)/, ['hummasi', 'yatip']], [/^(topal|aksi|aksa|tirnak)/, ['topallik', 'tirnak']],
-  [/^(kupe|kupes)/, ['kupe']], [/^(sil|silaj|slaj|misir)/, ['silaj']], [/^(sicak|yaz|bunal|serin)/, ['sicak', 'stresi']], [/^(zayif|sisman|yagl)/, ['kondisyon']],
+  [/^(kupe|kupes)/, ['kupe']], [/^(sil|silaj|slaj|misir)/, ['silaj']], [/^(sicak|yaz(in|da|lari|i)?$|bunal|serin)/, ['sicak', 'stresi']], [/^(yaz(ar|ac|ay|il|di|mak|iyo)|gir(er|ec|ey|il|mek|iyo))/, ['girisi', 'yazin']], [/^(zayif|sisman|yagl)/, ['kondisyon']],
   [/^(ilacl|antib|kalint)/, ['bekleme']], [/^(calisan|isci|bakici|coban)/, ['personel']], [/^(borc|alacak|hesap)/, ['cari', 'bakiye']], [/^(kuru|kuruya)/, ['kuruya']],
   [/^(yuzde|yag|protein|kalite)/, ['kalitesi']], [/^(satin|almak|yeni)/, ['yeni']], [/^(parola)/, ['sifre']], [/^(olen|oldu|kesil|satil|sattim)/, ['surud', 'cikar']],
 ];
