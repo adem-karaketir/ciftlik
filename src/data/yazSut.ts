@@ -1,13 +1,15 @@
 /** Süt, teslimat ve tank – yazma işlemleri (Sürüm 4.59'da yaz.ts'ten ayrıldı). */
 import { isoD, sutYaz } from '../lib/format';
-import { gunToplami, type InekSut, type Sagim } from '../domain/inekSut';
-import { ayrimBirlestir, cakismaMesaji, cakismaMi, gunBirlestir, gunOnceki, olcumBirlestir, type SutOnceki } from '../domain/sutBirlestir';
+import { gunHesapla, type InekSut, type Sagim } from '../domain/inekSut';
+import { ayrimBirlestir, cakismaMesaji, cakismaMi, gunBirlestir, gunOnceki, olcumBirlestir, type OlcumCakisma, type SutOnceki } from '../domain/sutBirlestir';
 import { hayvanAdi } from '../domain/kupeOku';
 import type { SutGun } from '../domain/types';
+import { hepsiniAl } from './sayfala';
 import { type InekSutGirdi, type PgHata, type SutGirdi, type TeslimGirdi, fonksiyonYok, bos, KAYIT_DEGISMEDI, type YaziciBaglam } from './yazOrtak';
 
 const AYRIM_FAZLA = 'Ayrılan süt toplamı, günün toplam sütünden fazla olamaz.';
 const ayrilan = (g: SutOnceki) => g.buzagi + g.harici + g.dokulen + g.ilacli;
+const farkli = (a: unknown, b: number | null) => Math.abs(Number(a ?? 0) - (b ?? 0)) > 0.05;
 const gunYap = (g: SutOnceki): SutGun => ({ total: g.toplam, sold: g.toplam - ayrilan(g), calf: g.buzagi, ext: g.harici, dokulen: g.dokulen, ilacli: g.ilacli, sabah: g.sabah, aksam: g.aksam, tek: g.tek, ilacliOnay: g.ilacliOnay, not: g.not });
 
 export function sutYazici(c: YaziciBaglam) {
@@ -45,11 +47,13 @@ export function sutYazici(c: YaziciBaglam) {
         if (r.hata) return r.hata;
         const yeni = gunYap(r.yeni);
         setVeri({ ...veri, sut: { ...veri.sut, [t]: yeni }, tank: { ...veri.tank, litre: veri.tank.litre + yeni.sold - (eski?.sold ?? 0) } });
+        g.kaydedilen?.(r.yeni);
         return null;
       }
       return calistir(() => surumluYaz(t, async (s) => {
         const r = birlestir(s.gun);
         if (r.hata) return { error: { code: 'X', message: r.hata } };
+        g.kaydedilen?.(r.yeni);
         if (r.ayni) return { error: null }; // aynı kayıt ikinci kez gönderildi ya da değişiklik yok
         const satir = { sabah_l: r.yeni.sabah, aksam_l: r.yeni.aksam, toplam_l: r.yeni.toplam, buzagi_l: r.yeni.buzagi, harici_l: r.yeni.harici,
           dokulen_l: r.yeni.dokulen, ilacli_l: r.yeni.ilacli, tek_giris: r.yeni.tek, ilacli_ayri_onay: r.yeni.ilacliOnay, notlar: bos(r.yeni.not) };
@@ -65,11 +69,15 @@ export function sutYazici(c: YaziciBaglam) {
     /** Hayvan bazlı sağım: her inek için ayrı kayıt (cow_milk_records), günün toplamı milk_days'e yeniden hesaplanarak yazılır */
     async inekSutKaydet(g: InekSutGirdi): Promise<string | null> {
       const t = isoD(g.tarih);
+      const l = (n: number | null) => (n == null ? 'boş' : sutYaz(n));
+      const satir = (c: OlcumCakisma) => { const h = veri.hayvanlar.find((x) => x.id === c.hayvanId); return `${h ? hayvanAdi(h) : 'İnek'}: sizinki ${l(c.benim)}, kayıtlı olan ${l(c.kayitli)}`; };
       const birlestir = (sunucu: SutOnceki | null, K: InekSut[]) => {
-        const o = olcumBirlestir(K, g.tarih, g.sagim, g.olcumler, g.zorla), a = ayrimBirlestir(sunucu, g);
-        const cakisma = [...o.cakisma.map((c) => { const h = veri.hayvanlar.find((x) => x.id === c.hayvanId); const l = (n: number | null) => (n == null ? 'boş' : sutYaz(n)); return `${h ? hayvanAdi(h) : 'İnek'}: sizinki ${l(c.benim)}, kayıtlı olan ${l(c.kayitli)}`; }), ...a.cakisma];
-        const gt = gunToplami(o.kayitlar, g.tarih, sunucu && gunYap(sunucu));
-        const yeni: SutOnceki = { ...a.yeni, sabah: gt.sabah, aksam: gt.aksam, toplam: gt.toplam, ilacli: gt.ilacli, tek: false };
+        const o = olcumBirlestir(K, g.tarih, g.sagim, g.olcumler, (c) => !!g.onay?.includes(satir(c))), a = ayrimBirlestir(sunucu, g);
+        const gt = gunHesapla(K, o.kayitlar, g.tarih, g.sagim, sunucu && gunYap(sunucu));
+        // Sürüm 4.93: toplu girilmiş miktarın yerine ölçümler ancak kullanıcı iki miktarı görüp onaylarsa geçer (80 L sessizce 12 L olmasın)
+        const toplu = gt.toplu ? [`${gt.toplu.ad}: sizinki ${sutYaz(gt.toplu.yeni)}, kayıtlı olan ${sutYaz(gt.toplu.kayitli)}`].filter((x) => !g.onay?.includes(x)) : [];
+        const cakisma = [...o.cakisma.map(satir), ...toplu, ...a.cakisma];
+        const yeni: SutOnceki = { ...a.yeni, sabah: gt.sabah, aksam: gt.aksam, toplam: gt.toplam, ilacli: gt.ilacli, tek: gt.tek };
         return { o, yeni, hata: cakisma.length ? cakismaMesaji(cakisma) : ayrilan(yeni) > yeni.toplam + 0.001 ? AYRIM_FAZLA : null };
       };
       if (!sb) {
@@ -77,10 +85,12 @@ export function sutYazici(c: YaziciBaglam) {
         if (r.hata) return r.hata;
         const gun = gunYap(r.yeni);
         setVeri((v) => ({ ...v, inekSut: r.o.kayitlar, sut: { ...v.sut, [t]: gun }, tank: { ...v.tank, litre: v.tank.litre + gun.sold - (v.sut[t]?.sold ?? 0) } }));
+        g.kaydedilen?.(r.yeni, r.o.kayitlar);
         return null;
       }
       return calistir(() => surumluYaz(t, async (s) => {
-        const k = await sb.from('cow_milk_records').select('animal_id, sagim, litre, ilacli').eq('farm_id', farm).eq('tarih', t).limit(5000);
+        // Bir istekte en çok 1000 satır döner: sayfa sayfa sonuna kadar okunur (eksik okunan inek "boş" sanılmasın)
+        const k = await hepsiniAl((a, b) => sb.from('cow_milk_records').select('animal_id, sagim, litre, ilacli').eq('farm_id', farm).eq('tarih', t).order('sagim').order('animal_id').range(a, b));
         if (k.error) return k;
         const r = birlestir(s.gun, (k.data ?? []).map((x) => ({ hayvanId: String(x.animal_id), tarih: t, sagim: x.sagim as Sagim, litre: x.litre == null ? null : Number(x.litre), ilacli: !!x.ilacli })));
         if (r.hata) return { error: { code: 'X', message: r.hata } };
@@ -88,20 +98,39 @@ export function sutYazici(c: YaziciBaglam) {
         const satirlar = r.o.degisen.map((o) => ({ animal_id: o.hayvanId, litre: o.litre, ilacli: o.ilacli }));
         const arg = { p_farm: farm, p_tarih: t, p_sagim: g.sagim, p_olcumler: satirlar, p_buzagi: r.yeni.buzagi, p_harici: r.yeni.harici, p_dokulen: r.yeni.dokulen,
           p_ilacli_onay: r.yeni.ilacliOnay, p_not: bos(r.yeni.not) };
+        /**
+         * 76. dosya çalışıyorsa günün toplamını veritabanı bu dosyayla aynı kuralla kurmuştur. Yoksa 54. dosyanın eski kuralı son ölçüm
+         * silinince toplamı bırakır, "günlük toplam"ı ezer: fark varsa gün, az önce yazılan sürüm koşuluyla düzeltilir.
+         */
+        const bitir = async (y: { error: PgHata | null; data?: unknown }): Promise<{ error: PgHata | null }> => {
+          if (y.error) return y;
+          const d = (y.data ?? {}) as { sabah?: number | null; aksam?: number | null; toplam?: number; ilacli?: number; tek?: boolean; kural?: number }, n = r.yeni;
+          if (d.kural) g.kaydedilen?.({ ...n, sabah: d.sabah ?? null, aksam: d.aksam ?? null, toplam: Number(d.toplam), ilacli: Number(d.ilacli), tek: !!d.tek }, r.o.kayitlar);
+          else {
+            if (d.toplam != null && (n.tek || farkli(d.toplam, n.toplam) || farkli(d.sabah, n.sabah) || farkli(d.aksam, n.aksam) || farkli(d.ilacli, n.ilacli))) {
+              const u = await sb.from('milk_days').update({ sabah_l: n.sabah, aksam_l: n.aksam, toplam_l: n.toplam, ilacli_l: n.ilacli, tek_giris: n.tek }).eq('farm_id', farm).eq('tarih', t).eq('version', s.surum + 1).select('id');
+              if (u.error) return u;
+              if (!u.data?.length) return { error: { code: 'X', message: 'İneklerin ölçümleri yazıldı ama günün toplamı bu arada başka bir telefondan değişti. Günü açıp toplamı kontrol edin.' } };
+            }
+            g.kaydedilen?.(n, r.o.kayitlar);
+          }
+          return y;
+        };
         // 75. dosya: gün okunduktan sonra değiştiyse veritabanı yazmaz (PT409), yeniden okunup birleştirilir
         const y = await sb.rpc('inek_sut_kaydet_surumlu', { ...arg, p_surum: s.surum });
         if (y.error?.code === 'PT409') return 'yeniden';
-        if (!fonksiyonYok(y.error)) return y;
+        if (!fonksiyonYok(y.error)) return bitir(y);
         // Sürüm 4.30 (rapor 4, H-01): 75. dosya yoksa 54. dosyadaki işlev; o da yoksa eski yol (toplamı telefon hesaplar)
         const rpc = await sb.rpc('inek_sut_kaydet', arg);
-        if (!fonksiyonYok(rpc.error)) return rpc;
+        if (!fonksiyonYok(rpc.error)) return bitir(rpc);
         if (satirlar.length) {
           const c = await sb.from('cow_milk_records').upsert(satirlar.map((x) => ({ ...x, farm_id: farm, tarih: t, sagim: g.sagim })), { onConflict: 'animal_id,tarih,sagim' });
           if (c.error) return c;
         }
+        g.kaydedilen?.(r.yeni, r.o.kayitlar);
         return sb.from('milk_days').upsert({
           farm_id: farm, tarih: t, sabah_l: r.yeni.sabah, aksam_l: r.yeni.aksam, toplam_l: r.yeni.toplam, buzagi_l: r.yeni.buzagi, harici_l: r.yeni.harici,
-          dokulen_l: r.yeni.dokulen, ilacli_l: r.yeni.ilacli, tek_giris: false, ilacli_ayri_onay: r.yeni.ilacliOnay, notlar: bos(r.yeni.not),
+          dokulen_l: r.yeni.dokulen, ilacli_l: r.yeni.ilacli, tek_giris: r.yeni.tek, ilacli_ayri_onay: r.yeni.ilacliOnay, notlar: bos(r.yeni.not),
         }, { onConflict: 'farm_id,tarih' });
       }));
     },

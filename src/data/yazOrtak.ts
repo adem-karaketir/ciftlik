@@ -5,16 +5,18 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { isoD, today, addDays } from '../lib/format';
 import { type IsletmeTipi, type Konum, type SutAlici, type Veri, type YemTedarik } from './kaynak';
-import { type Sagim } from '../domain/inekSut';
-import type { AyrimAlanlari, Olcum, SutOnceki } from '../domain/sutBirlestir';
+import type { InekSut, Sagim } from '../domain/inekSut';
+import type { Olcum, SutOnceki } from '../domain/sutBirlestir';
 import { type TartimYontem } from '../domain/besi';
 import type { Cinsiyet, FiyatKod, GelirGider, GorevTekrar, Hayvan, KoopTur, UremeOlayTuru, YasamDurumu } from '../domain/types';
 import { URUN_KOD } from './kaynak';
 /**
  * Hayvan bazlı bir sağımın girişi (Bölüm 25.2). olcumler: litre = null → ölçülmedi.
- * Sürüm 4.92: `onceki` formun açılırken gösterdiği değerlerdir (null/yok: boştu); yalnız değişenler yazılır. `zorla`: çakışmada kullanıcının değeri yazılır.
+ * Sürüm 4.92: `onceki` formun açılırken gösterdiği değerlerdir (null/yok: boştu); yalnız değişenler yazılır.
  */
-export interface InekSutGirdi { tarih: Date; sagim: Sagim; olcumler: Olcum[]; buzagi: number; harici: number; dokulen: number; ilacliOnay: boolean; not?: string; onceki?: AyrimAlanlari | null; zorla?: boolean }
+/** onay: kullanıcının görüp "Benimkini yaz" dediği çakışma satırları (sutBirlestir). kaydedilen: birleşen, yazılmış son hâl (ekran mesajı için) */
+export interface SutOrtak { onay?: string[]; kaydedilen?: (gun: SutOnceki, olcumler?: InekSut[]) => void }
+export type InekSutGirdi = { tarih: Date; sagim: Sagim; olcumler: Olcum[]; buzagi: number; harici: number; dokulen: number; ilacliOnay: boolean; not?: string; onceki?: SutOnceki | null } & SutOrtak
 /** Toplu aşı: seçilen her hayvana ayrı kayıt (Bölüm 12.1) */
 export interface AsiGirdi { turId?: string; ad: string; tarih: Date; hayvanIds: string[]; doz?: string; lot?: string; uygulayan?: string; sonraki?: Date; notlar?: string }
 export const DOGUM_EK = 'Doğumu ertelemek için Supabase\'de 20261218000001_dogum.sql dosyasının çalıştırılması gerekiyor.';
@@ -31,7 +33,7 @@ export const TARTIM_EK = 'Tartım kaydı için Supabase\'de 20261224000001_tarti
 /** Bir günde bir veya birçok hayvanın tartımı (Sürüm 3.57) */
 export interface TartimGirdi { tarih: Date; yontem: TartimYontem; olcumler: { hayvanId: string; kg: number }[]; notlar?: string }
 export const ASI_EK = 'Aşı kaydı için Supabase\'de 20261215000001_asi.sql dosyasının çalıştırılması gerekiyor.';
-export interface SutGirdi { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string; onceki?: SutOnceki | null; zorla?: boolean; /** kutuya dünkünden öneri olarak gelen buzağı sütü */ buzagiOneri?: number }
+export type SutGirdi = { tarih: Date; sabah: number | null; aksam: number | null; toplam: number; buzagi: number; harici: number; dokulen: number; ilacli: number; tek: boolean; ilacliOnay: boolean; not?: string; onceki?: SutOnceki | null; /** kutuya dünkünden öneri olarak gelen buzağı sütü */ buzagiOneri?: number } & SutOrtak
 /** koop: yalnız deneme modunda, bağlı süt modunun kendiliğinden yazdığı teslimatı taklit eder (Sürüm 3.88) */
 export interface TeslimGirdi { tarih: Date; teslimKg: number; kabulKg: number; bf: number; koop?: boolean }
 export interface HayvanGirdi {

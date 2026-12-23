@@ -18,6 +18,7 @@ import { bakiyeSoz, baslangicEtkisi, CARI_TUR_AD, cariEkstre, cariOzetleri, limi
 import { LIMIT_EK, PARA_EK, paraHata } from '../data/koopPara';
 import { sonucBelirsizMi } from '../data/tekSefer';
 import { useKoop } from './koopBaglam';
+import { cariGonder, YAZILMADI } from '../components/cariGonder';
 
 const gun = (t: string) => fmtD(new Date(t + 'T00:00:00'));
 const ayAdi = (a: string) => ayAd(new Date(Number(a.slice(0, 4)), Number(a.slice(5, 7)) - 1, 1));
@@ -281,7 +282,8 @@ function CariFormu({ tur: ilkTur, uyeId: sabitUye, oneri, ozet, f, kapat }: { tu
     const L = toplu ? aktif.map((u) => ({ uyeId: u.id, tutar: t })) : [{ uyeId: uye, tutar: deger }];
     setBekle(true);
     try {
-      const n = await para.cariEkle(tur, isoD(tarih), aciklama.trim(), L);
+      const n = await cariGonder(para, tur, isoD(tarih), aciklama.trim(), L);
+      if (n == null) { toast(YAZILMADI); paraYenile(); kapat(); return; }
       toast(toplu ? `${n} üyeye ${CARI_TUR_AD[tur].toLocaleLowerCase('tr-TR')} yazıldı (${tl(t)})` : `${uyeler.find((u) => u.id === uye)?.ad ?? 'Üye'}: ${CARI_TUR_AD[tur].toLocaleLowerCase('tr-TR')} kaydedildi (${tl(Math.abs(t))})`);
       paraYenile(); kapat();
     } catch (e) { setHata({ genel: paraHata(e) }); if (sonucBelirsizMi(e)) paraYenile(); }
@@ -383,7 +385,8 @@ function OdemeListesi({ f }: { f: FinansVeri }) {
   const kaydet = async () => {
     setBekle(true);
     try {
-      const n = await para.cariEkle('odeme', isoD(tarih), aciklama.trim() || `${ayAdi(ay)} süt ödemesi`, secili.map((s) => ({ uyeId: s.uye.id, tutar: s.odenecek })));
+      const n = await cariGonder(para, 'odeme', isoD(tarih), aciklama.trim() || `${ayAdi(ay)} süt ödemesi`, secili.map((s) => ({ uyeId: s.uye.id, tutar: s.odenecek })));
+      if (n == null) { toast(YAZILMADI); setOnay(false); setBekle(false); paraYenile(); return; }
       toast(`${n} üyenin ödemesi kaydedildi (${tl(secTop)})`); setOnay(false); paraYenile();
     } catch (e) { toast(paraHata(e)); if (sonucBelirsizMi(e)) paraYenile(); }
     setBekle(false);

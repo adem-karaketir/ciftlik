@@ -1,31 +1,55 @@
-/** Yalnız testler için: milk_days (sürümlü), cow_milk_records ve ilgili işlevleri bellekte taklit eden küçük sunucu (Sürüm 4.92) */
+/** Yalnız testler için: milk_days (sürümlü), cow_milk_records ve ilgili işlevleri bellekte taklit eden küçük sunucu (Sürüm 4.92; 4.93'te SQL ile aynı kural) */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Satir = Record<string, any>;
-export interface SahteAyar { surumluVar: boolean; hata: { message: string; code?: string } | null; /** yazıldıktan sonra cevap kaybolur */ cevapKaybi: boolean; /** okuma ile yazma arasına giren başka telefon */ araya: (() => void) | null }
+export interface SahteAyar { surumluVar: boolean; /** 76. dosya çalıştırılmış */ kural76: boolean; /** bir istekte dönen en çok satır */ satirSiniri: number; hata: { message: string; code?: string } | null; /** yazıldıktan sonra cevap kaybolur */ cevapKaybi: boolean; /** okuma ile yazma arasına giren başka telefon */ araya: (() => void) | null }
 
 export function sahteSunucu() {
-  const gun: Satir[] = [], olcum: Satir[] = [], cagri: string[] = [];
-  const ayar: SahteAyar = { surumluVar: true, hata: null, cevapKaybi: false, araya: null };
+  const gun: Satir[] = [], olcum: Satir[] = [], tedavi: Satir[] = [], cagri: string[] = [];
+  const ayar: SahteAyar = { surumluVar: true, kural76: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null };
   const VARSAYILAN = { sabah_l: null, aksam_l: null, toplam_l: 0, buzagi_l: 0, harici_l: 0, dokulen_l: 0, ilacli_l: 0, tek_giris: false, ilacli_ayri_onay: false, notlar: null };
   const gunBul = (t: string) => gun.find((x) => x.tarih === t);
   const gunYaz = (s: Satir) => { const e = gunBul(s.tarih); if (e) Object.assign(e, s, { version: e.version + 1 }); else gun.push({ ...VARSAYILAN, ...s, version: 1 }); };
   const olcumYaz = (L: Satir[]) => L.forEach((s) => { const e = olcum.find((x) => x.animal_id === s.animal_id && x.tarih === s.tarih && x.sagim === s.sagim); if (e) Object.assign(e, s); else olcum.push({ ...s }); });
   const bitir = (data: any = null) => { if (ayar.cevapKaybi) { ayar.cevapKaybi = false; return { data: null, error: { message: 'TypeError: Failed to fetch' } }; } return { data, error: null }; };
+  /** 76. dosyadaki kural (kural76) ya da 54. dosyanın eski kuralı. SQL ile aynılığı supabase/tests/kayit_kaybi_2_testleri.sql'deki aynı örneklerle denetlenir. */
   const inekYaz = (a: Satir) => {
-    olcumYaz(a.p_olcumler.map((o: Satir) => ({ ...o, tarih: a.p_tarih, sagim: a.p_sagim })));
-    const L = olcum.filter((x) => x.tarih === a.p_tarih && x.litre != null), e = gunBul(a.p_tarih);
-    const top = (s: string) => (L.some((x) => x.sagim === s) ? L.filter((x) => x.sagim === s).reduce((t, x) => t + x.litre, 0) : e && !e.tek_giris ? (s === 'sabah' ? e.sabah_l : e.aksam_l) : null);
-    const sabah = top('sabah'), aksam = top('aksam');
-    gunYaz({ tarih: a.p_tarih, sabah_l: sabah, aksam_l: aksam, toplam_l: (sabah ?? 0) + (aksam ?? 0), buzagi_l: a.p_buzagi, harici_l: a.p_harici, dokulen_l: a.p_dokulen, ilacli_l: 0, tek_giris: false, ilacli_ayri_onay: a.p_ilacli_onay, notlar: a.p_not });
+    const r1 = (n: number) => Math.round(n * 10) / 10, t = a.p_tarih, e = gunBul(t);
+    const say = () => { const L = olcum.filter((x) => x.tarih === t && x.litre != null), top = (f: (x: Satir) => boolean): number | null => (L.some(f) ? r1(L.filter(f).reduce((n, x) => n + x.litre, 0)) : null);
+      return { n: L.length, sabah: top((x) => x.sagim === 'sabah'), aksam: top((x) => x.sagim === 'aksam'), tek: top((x) => x.sagim === 'tek') ?? 0, ilacli: top((x) => x.ilacli) ?? 0 }; };
+    const o = say(), kayitli = (id: string) => olcum.find((x) => x.animal_id === id && x.tarih === t && x.sagim === a.p_sagim)?.litre ?? null;
+    const degisti = a.p_olcumler.some((x: Satir) => kayitli(x.animal_id) !== (x.litre ?? null));
+    const tedavili = (id: string) => ayar.kural76 && tedavi.some((x) => x.animal_id === id && x.baslangic <= t && x.sut_bekleme_bitis >= t);
+    olcumYaz(a.p_olcumler.map((x: Satir) => ({ ...x, ilacli: !!x.ilacli || tedavili(x.animal_id), tarih: t, sagim: a.p_sagim })));
+    const y = say(), ortak = { tarih: t, buzagi_l: a.p_buzagi, harici_l: a.p_harici, dokulen_l: a.p_dokulen, ilacli_ayri_onay: a.p_ilacli_onay, notlar: a.p_not };
+    if (!ayar.kural76) {
+      const eski = (s: 'sabah' | 'aksam') => y[s] ?? (e && !e.tek_giris ? e[s + '_l'] : null), sabah = eski('sabah'), aksam = eski('aksam');
+      const d = { sabah, aksam, toplam: r1((sabah ?? 0) + (aksam ?? 0) + y.tek), ilacli: y.n ? y.ilacli : e?.ilacli_l ?? 0 };
+      gunYaz({ ...ortak, sabah_l: d.sabah, aksam_l: d.aksam, toplam_l: d.toplam, ilacli_l: d.ilacli, tek_giris: false });
+      return d;
+    }
+    const tekEski = !!e && (e.tek_giris || (e.sabah_l == null && e.aksam_l == null && e.toplam_l > 0 && Math.abs(e.toplam_l - o.tek) > 0.05));
+    let toplu = false, kalan = false;
+    const yeni = (s: 'sabah' | 'aksam') => {
+      const k = !e || tekEski ? null : e[s + '_l'], elle = k != null && (o[s] == null || Math.abs(k - o[s]!) > 0.05);
+      if (elle && !(a.p_sagim === s && degisti && y[s] != null)) { kalan ||= k > 0; return k; }
+      toplu ||= elle && k > 0 && y[s] != null;
+      return y[s];
+    };
+    const sabah = yeni('sabah'), aksam = yeni('aksam'), tek = tekEski && (!degisti || !y.n), ei = e?.ilacli_l ?? 0;
+    toplu ||= tekEski && !tek && e!.toplam_l > 0;
+    const d = { sabah, aksam, toplam: tek ? e!.toplam_l : r1((sabah ?? 0) + (aksam ?? 0) + y.tek), ilacli: !toplu ? r1(y.ilacli + Math.max(0, ei - o.ilacli)) : kalan ? Math.max(y.ilacli, ei) : y.ilacli, tek, kural: 76 };
+    gunYaz({ ...ortak, sabah_l: sabah, aksam_l: aksam, toplam_l: d.toplam, ilacli_l: d.ilacli, tek_giris: tek });
+    return d;
   };
   const girdi = () => { const f = ayar.araya; ayar.araya = null; f?.(); };
   const sorgu = (t: string) => {
     const kosul: [string, any][] = [];
+    let aralik: [number, number] = [0, Infinity];
     let is: 'oku' | 'insert' | 'update' | 'upsert' = 'oku', veri: any = null;
     const uy = (x: Satir) => kosul.every(([k, v]) => k === 'farm_id' || x[k] === v);
     const kos = () => {
       cagri.push(`${t}:${is}`);
-      if (is === 'oku') return { data: (t === 'milk_days' ? gun : olcum).filter(uy).map((x) => ({ ...x })), error: null };
+      if (is === 'oku') return { data: (t === 'milk_days' ? gun : olcum).filter(uy).slice(aralik[0], Math.min(aralik[1] + 1, aralik[0] + ayar.satirSiniri)).map((x) => ({ ...x })), error: null };
       girdi();
       if (ayar.hata) return { data: null, error: ayar.hata };
       if (t === 'cow_milk_records') { olcumYaz(veri); return bitir(); }
@@ -34,7 +58,7 @@ export function sahteSunucu() {
       const L = gun.filter(uy); L.forEach((x) => gunYaz({ tarih: x.tarih, ...veri })); return bitir(L.map((x) => ({ id: x.tarih })));
     };
     const q: any = {
-      select: () => q, limit: () => q, eq: (k: string, v: any) => { kosul.push([k, v]); return q; },
+      select: () => q, limit: () => q, order: () => q, range: (a: number, b: number) => { aralik = [a, b]; return q; }, eq: (k: string, v: any) => { kosul.push([k, v]); return q; },
       insert: (v: any) => { is = 'insert'; veri = v; return q; }, update: (v: any) => { is = 'update'; veri = v; return q; }, upsert: (v: any) => { is = 'upsert'; veri = v; return q; },
       then: (f: any, r: any) => Promise.resolve().then(kos).then(f, r),
     };
@@ -47,11 +71,11 @@ export function sahteSunucu() {
       girdi();
       if (ayar.hata) return { data: null, error: ayar.hata };
       if ((gunBul(a.p_tarih)?.version ?? 0) !== a.p_surum) return { data: null, error: { code: 'PT409', message: 'değişti' } };
-      inekYaz(a); return bitir();
+      return bitir(inekYaz(a));
     }
-    if (fn === 'inek_sut_kaydet') { girdi(); if (ayar.hata) return { data: null, error: ayar.hata }; inekYaz(a); return bitir(); }
+    if (fn === 'inek_sut_kaydet') { girdi(); if (ayar.hata) return { data: null, error: ayar.hata }; return bitir(inekYaz(a)); }
     return { data: null, error: { code: 'PGRST202', message: 'yok' } };
   };
-  const sifirla = () => { gun.length = 0; olcum.length = 0; cagri.length = 0; Object.assign(ayar, { surumluVar: true, hata: null, cevapKaybi: false, araya: null }); };
-  return { istemci: { from: sorgu, rpc } as any, gun, olcum, cagri, ayar, gunYaz, olcumYaz, inekYaz, sifirla };
+  const sifirla = () => { gun.length = 0; olcum.length = 0; cagri.length = 0; tedavi.length = 0; Object.assign(ayar, { surumluVar: true, kural76: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null }); };
+  return { istemci: { from: sorgu, rpc } as any, gun, olcum, tedavi, cagri, ayar, gunYaz, olcumYaz, inekYaz, sifirla };
 }

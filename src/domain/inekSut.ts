@@ -40,21 +40,49 @@ export function kayitlariBirlestir(K: InekSut[], tarih: Date, sagim: Sagim, yeni
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Günün süt toplamı: hayvan ölçümleri + (ölçülmeyen sağım için) önceki toplu değer */
-export function gunToplami(K: InekSut[], tarih: Date, mevcut: SutGun | null | undefined) {
+const AD = { sabah: 'Sabah', aksam: 'Akşam' } as const;
+/** Bir sağıma elle (toplu) girilmiş miktarın yerine ineklerin ölçüm toplamının geçmesi */
+export interface TopluDegisim { ad: string; kayitli: number; yeni: number }
+
+/**
+ * Hayvan ölçümü değişince günün süt toplamı (veritabanındaki inek_sut_kaydet ile aynı kural; Sürüm 4.93):
+ *  - Bir sağımın toplamı ölçümlerin toplamına eşitse ölçümlerden gelmiştir; ölçüm değişince ya da silinince o da değişir.
+ *  - Eşit değilse ELLE girilmiştir. Yalnız o sağımın ölçümü değişirse yerini ölçümler alır (`toplu` döner, kayıttan önce kullanıcıya sorulur);
+ *    başka sağımın ölçümü elle girilen miktara dokunmaz.
+ *  - İlaçlı sütün ölçümlerden gelmeyen (elle yazılan) bölümü de korunur.
+ * once / sonra: günün ölçümleri, kayıttan önce ve sonra. sagim: değiştirilen sağım.
+ */
+export function gunHesapla(once: InekSut[], sonra: InekSut[], tarih: Date, sagim: Sagim, mevcut: SutGun | null | undefined) {
   const t = isoD(tarih);
-  const gun = K.filter((k) => k.tarih === t && k.litre != null);
-  const top = (s: InekSut['sagim'], ilac?: boolean) => r1(gun.filter((k) => k.sagim === s && (ilac === undefined || k.ilacli === ilac)).reduce((a, k) => a + (k.litre ?? 0), 0));
-  const var_ = (s: InekSut['sagim']) => gun.some((k) => k.sagim === s);
-  // Önceki kayıt "günlük toplam" ise sabah/akşam ayrımı bilinmez; hayvan ölçümü girilince günün toplamı ölçümlerden kurulur
-  const eskiSabah = mevcut && !mevcut.tek ? mevcut.sabah ?? null : null;
-  const eskiAksam = mevcut && !mevcut.tek ? mevcut.aksam ?? null : null;
-  const sabah = var_('sabah') ? top('sabah') : eskiSabah;
-  const aksam = var_('aksam') ? top('aksam') : eskiAksam;
-  const tek = var_('tek') ? top('tek') : 0;
-  const toplam = r1((sabah ?? 0) + (aksam ?? 0) + tek);
-  const ilacli = gun.length ? r1(top('sabah', true) + top('aksam', true) + top('tek', true)) : mevcut?.ilacli ?? 0;
-  return { sabah, aksam, toplam, ilacli, olculenSagim: (['sabah', 'aksam'] as const).filter(var_), topluSiliniyor: !!mevcut?.tek && mevcut.total > 0 };
+  const say = (K: InekSut[]) => {
+    const g = K.filter((k) => k.tarih === t && k.litre != null);
+    const top = (f: (k: InekSut) => boolean) => r1(g.filter(f).reduce((a, k) => a + (k.litre ?? 0), 0));
+    return { n: g.length, var_: (s: Sagim) => g.some((k) => k.sagim === s), top: (s: Sagim) => top((k) => k.sagim === s), ilacli: top((k) => k.ilacli) };
+  };
+  const o = say(once), s = say(sonra), fark = (a: number, b: number) => Math.abs(a - b) > 0.05;
+  const anahtar = (K: InekSut[]) => K.filter((k) => k.tarih === t && k.sagim === sagim && k.litre != null).map((k) => `${k.hayvanId}:${k.litre}`).sort().join();
+  const degisti = anahtar(once) !== anahtar(sonra);
+  // Yalnız günün toplamı elle girilmiş: "günlük toplam" kaydı ya da ölçümlerle açıklanamayan, sabah/akşam ayrımı olmayan toplam
+  const eskiTek = !!mevcut && (!!mevcut.tek || (mevcut.sabah == null && mevcut.aksam == null && mevcut.total > 0 && fark(mevcut.total, o.top('tek'))));
+  const kayit = { sabah: mevcut && !eskiTek ? mevcut.sabah ?? null : null, aksam: mevcut && !eskiTek ? mevcut.aksam ?? null : null };
+  let toplu: TopluDegisim | null = null, elleKaldi = false;
+  const hesap = (x: 'sabah' | 'aksam'): number | null => {
+    const e = kayit[x], elle = e != null && (!o.var_(x) || fark(e, o.top(x)));
+    if (elle && !(x === sagim && degisti && s.var_(x))) { elleKaldi = elleKaldi || e > 0; return e; }
+    const yeni = s.var_(x) ? s.top(x) : null;
+    if (elle && e > 0 && yeni != null) toplu = { ad: `${AD[x]} (toplu girilen)`, kayitli: e, yeni };
+    return yeni;
+  };
+  const sabah = hesap('sabah'), aksam = hesap('aksam');
+  // "Günlük toplam" kaydında sabah/akşam ayrımı bilinmez: ölçüm değişmedikçe (ya da hiç ölçüm kalmayınca) toplam kalır,
+  // değişince günün toplamı ölçümlerden kurulur
+  const tekKaldi = eskiTek && (!degisti || s.n === 0);
+  const toplam = tekKaldi ? mevcut!.total : r1((sabah ?? 0) + (aksam ?? 0) + s.top('tek'));
+  if (eskiTek && !tekKaldi && mevcut!.total > 0) toplu = { ad: 'Günün toplamı (toplu girilen)', kayitli: mevcut!.total, yeni: toplam };
+  const eskiIlacli = mevcut?.ilacli ?? 0;
+  const ilacli = toplu ? (elleKaldi ? Math.max(s.ilacli, eskiIlacli) : s.ilacli) : r1(s.ilacli + Math.max(0, eskiIlacli - o.ilacli));
+  const td = toplu as TopluDegisim | null;
+  return { sabah, aksam, toplam, ilacli, tek: tekKaldi, toplu: td && fark(td.kayitli, td.yeni) ? td : null };
 }
 
 /** Sağım ekranının canlı özeti */

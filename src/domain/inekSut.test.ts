@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gunToplami, hayvanSutGecmisi, kayitlariBirlestir, sagimOzeti, sagmallar, type InekSut } from './inekSut';
+import { gunHesapla, hayvanSutGecmisi, kayitlariBirlestir, sagimOzeti, sagmallar, type InekSut } from './inekSut';
 import type { Hayvan, SutGun } from './types';
 import { addDays, isoD } from '../lib/format';
 
@@ -26,22 +26,40 @@ describe('hayvan bazlı süt', () => {
     K = kayitlariBirlestir(K, T, 'sabah', [{ hayvanId: a.id, litre: 12, ilacli: false }, { hayvanId: b.id, litre: null, ilacli: false }, { hayvanId: ilacli.id, litre: 8, ilacli: true }]);
     expect(K).toHaveLength(2);
     K = kayitlariBirlestir(K, T, 'aksam', [{ hayvanId: a.id, litre: 10.5, ilacli: false }, { hayvanId: b.id, litre: 11, ilacli: false }, { hayvanId: ilacli.id, litre: 7, ilacli: true }]);
-    const g = gunToplami(K, T, null);
+    const g = gunHesapla([], K, T, 'aksam', null);
     expect(g).toMatchObject({ sabah: 20, aksam: 28.5, toplam: 48.5, ilacli: 15 });
   });
 
   it('aynı sağım yeniden kaydedilince eski ölçümlerin yerine geçer (çift sayılmaz)', () => {
     let K = kayitlariBirlestir([], T, 'sabah', [{ hayvanId: a.id, litre: 12, ilacli: false }]);
     K = kayitlariBirlestir(K, T, 'sabah', [{ hayvanId: a.id, litre: 13, ilacli: false }]);
-    expect(gunToplami(K, T, null).toplam).toBe(13);
+    expect(gunHesapla([], K, T, 'sabah', null).toplam).toBe(13);
   });
 
-  it('ölçülmeyen sağımda daha önce toplu girilen değer korunur; günlük toplam kaydı ölçümlerle değişir', () => {
+  it('ölçülmeyen sağımda daha önce toplu girilen değer korunur; toplu miktarın yerine ölçüm geçerse bildirilir', () => {
     const K = kayitlariBirlestir([], T, 'aksam', [{ hayvanId: a.id, litre: 10, ilacli: false }]);
     const ikili: SutGun = { total: 250, sold: 240, calf: 10, ext: 0, ilacli: 0, dokulen: 0, sabah: 140, aksam: 110 };
-    expect(gunToplami(K, T, ikili)).toMatchObject({ sabah: 140, aksam: 10, toplam: 150, topluSiliniyor: false });
+    expect(gunHesapla([], K, T, 'aksam', ikili)).toMatchObject({ sabah: 140, aksam: 10, toplam: 150, toplu: { kayitli: 110, yeni: 10 } });
     const tek: SutGun = { total: 250, sold: 250, calf: 0, ext: 0, ilacli: 0, dokulen: 0, sabah: null, aksam: null, tek: true };
-    expect(gunToplami(K, T, tek)).toMatchObject({ sabah: null, aksam: 10, toplam: 10, topluSiliniyor: true });
+    expect(gunHesapla([], K, T, 'aksam', tek)).toMatchObject({ sabah: null, aksam: 10, toplam: 10, tek: false, toplu: { kayitli: 250, yeni: 10 } });
+  });
+
+  // Aynı örnekler supabase/tests/kayit_kaybi_2_testleri.sql'de gerçek veritabanında da çalışır
+  const olc = (sagim: InekSut['sagim'], litre: number, hayvanId = 'a', ilac = false): InekSut => ({ hayvanId, tarih: isoD(T), sagim, litre, ilacli: ilac });
+  const gun = (o: Partial<SutGun>): SutGun => ({ total: (o.sabah ?? 0) + (o.aksam ?? 0), sold: 0, calf: 0, ext: 0, ilacli: 0, dokulen: 0, sabah: null, aksam: null, ...o });
+  it('Sürüm 4.93: son ölçüm silinince o sağımın toplamı ve ilaçlı miktarı da silinir, öteki sağım kalır', () => {
+    expect(gunHesapla([olc('sabah', 10, 'a', true)], [], T, 'sabah', gun({ sabah: 10, aksam: 20, ilacli: 10 }))).toMatchObject({ sabah: null, aksam: 20, toplam: 20, ilacli: 0, toplu: null });
+    expect(gunHesapla([olc('tek', 10)], [], T, 'tek', gun({ total: 10 }))).toMatchObject({ toplam: 0, tek: false });
+  });
+  it('Sürüm 4.93: elle girilen miktar, ölçüm değişmeden ya da son ölçüm silinince kaybolmaz', () => {
+    const K = [olc('sabah', 12)];
+    expect(gunHesapla(K, K, T, 'sabah', gun({ sabah: 80 }))).toMatchObject({ sabah: 80, toplam: 80, toplu: null });
+    expect(gunHesapla(K, [], T, 'sabah', gun({ sabah: 80 }))).toMatchObject({ sabah: 80, toplam: 80 });
+    expect(gunHesapla(K, K, T, 'sabah', gun({ total: 80, tek: true }))).toMatchObject({ toplam: 80, tek: true, toplu: null });
+    expect(gunHesapla(K, [], T, 'sabah', gun({ total: 80, tek: true }))).toMatchObject({ toplam: 80, tek: true, toplu: null });
+  });
+  it('Sürüm 4.93: elle yazılan ilaçlı süt bölümü korunur', () => {
+    expect(gunHesapla([], [olc('aksam', 9, 'a', true)], T, 'aksam', gun({ sabah: 80, ilacli: 5 }))).toMatchObject({ sabah: 80, aksam: 9, toplam: 89, ilacli: 14 });
   });
 
   it('hayvan kartı: eksik sağımlı gün ortalamaya katılmaz', () => {
@@ -115,7 +133,7 @@ describe('sağım sayısı ve ölçüm günü (Sürüm 4.35)', () => {
     const x = H({}), y = H({});
     const K = kayitlariBirlestir([], T, 'tek', [{ hayvanId: x.id, litre: 20, ilacli: false }, { hayvanId: y.id, litre: 15.5, ilacli: true }]);
     expect(K.every((k) => k.sagim === 'tek')).toBe(true);
-    const g = gunToplami(K, T, null);
+    const g = gunHesapla([], K, T, 'tek', null);
     expect(g.toplam).toBe(35.5);
     expect(g.ilacli).toBe(15.5);
     expect(g.sabah).toBeNull();

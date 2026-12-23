@@ -32,4 +32,15 @@ ode() { echo "select public.koop_cari_ekle_tek('$K','odeme',public._tr_bugun(),'
 sleep 0.5; r=$( ( echo "begin;"; OTUR $M esm@t.test; ode; echo "commit;" ) | $PSQL -qAt 2>&1 | tail -1 ); wait
 bak "Aynı ödeme aynı anda iki kez: ikisi de 1 döner" "$r" 1
 bak "Defterde tek ödeme" "$($Q -c "select count(*) from public.kooperatif_cari where kooperatif_id='$K'")" 1
+# 4) Sürüm 4.93 (76. dosya): ödeme sürerken "yazıldı mı?" sorulursa bitmesi beklenir ve "yazıldı" (1) döner
+no4=e5000000-0000-4000-8000-0000000000f4; sor() { echo "select coalesce(public.koop_islem_kapat('$K','$1')::text,'yok');"; }
+( echo "begin;"; OTUR $M esm@t.test; ode | sed "s/e5000000-0000-4000-8000-0000000000f1/$no4/"; echo "select pg_sleep(1.5); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
+sleep 0.5; r=$( ( echo "begin;"; OTUR $M esm@t.test; sor $no4; echo "commit;" ) | $PSQL -qAt 2>&1 | tail -1 ); wait
+bak "Süren ödeme sorulunca sonucu beklenir" "$r" 1
+# 5) Önce soru numarayı kapatıyor, geciken ödeme onu bekleyip 22023 alıyor
+no5=e5000000-0000-4000-8000-0000000000f5
+( echo "begin;"; OTUR $M esm@t.test; sor $no5; echo "select pg_sleep(1.5); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
+sleep 0.5; r=$( ( echo "\\set VERBOSITY verbose"; echo "begin;"; OTUR $M esm@t.test; ode | sed "s/e5000000-0000-4000-8000-0000000000f1/$no5/"; echo "commit;" ) | $PSQL -qAt 2>&1 | grep -o 22023 | head -1 ); wait
+bak "Kapanan numarayla geciken ödeme yazamaz" "$r" 22023
+bak "Defterde iki ödeme" "$($Q -c "select count(*) from public.kooperatif_cari where kooperatif_id='$K'")" 2
 exit $hata

@@ -12,6 +12,8 @@ import { fmtDs, sutYaz } from '../lib/format';
 import { Card, Note } from './ui';
 import { onayla } from './Onay';
 
+const SILINEMEDI = 'Telefondan silinemedi; kayıt yerinde duruyor.';
+
 export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
   const { veri, bekleyenleriDene } = useVeri();
   const { toast } = useApp();
@@ -34,7 +36,7 @@ export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
     setBekle(false);
   };
   const sil = async (s: Sorunlu) => {
-    if (await onayla(`${fmtDs(s.g.tarih)} kaydı (${ozet(s)}) telefondan silinsin mi? Sunucuya yazılmamıştır, geri getirilemez.`, 'Evet, sil')) sorunluSil(kim, farm, s.id);
+    if (await onayla(`${fmtDs(s.g.tarih)} kaydı (${ozet(s)}) telefondan silinsin mi? Sunucuya yazılmamıştır, geri getirilemez.`, 'Evet, sil') && !sorunluSil(kim, farm, s.id)) toast(SILINEMEDI);
   };
   return (
     <Card title="Gönderilemeyen süt kayıtları" icon={CircleAlert}>
@@ -56,7 +58,7 @@ export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
           <Note ton="warn" icon={CircleAlert}>Telefonda bozulmuş bir süt kaydı ayrıldı; diğer kayıtlar etkilenmedi. Metni kopyalayıp desteğe gönderebilirsiniz.</Note>
           <div className="sorunlu-dugme">
             <button type="button" className="btn sm" onClick={() => { navigator.clipboard?.writeText(m).then(() => toast('Metin kopyalandı'), () => toast('Kopyalanamadı')); }}><Copy aria-hidden />Metni kopyala</button>
-            <button type="button" className="btn sm" onClick={async () => { if (await onayla('Okunamayan kayıt telefondan silinsin mi? Geri getirilemez.', 'Evet, sil')) okunamayanSil(kim, farm, m); }}><Trash2 aria-hidden />Sil</button>
+            <button type="button" className="btn sm" onClick={async () => { if (await onayla('Okunamayan kayıt telefondan silinsin mi? Geri getirilemez.', 'Evet, sil') && !okunamayanSil(kim, farm, m)) toast(SILINEMEDI); }}><Trash2 aria-hidden />Sil</button>
           </div>
         </div>
       ))}

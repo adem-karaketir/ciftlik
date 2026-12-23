@@ -1,4 +1,4 @@
-// Sürüm 4.92 – süt kaydı kaybolmaz: çevrimdışıyken başka telefon aynı günü yazarsa birleşir; çakışırsa kayıt telefonda kalır ve
+// Sürüm 4.92–4.93 – süt kaydı kaybolmaz: çevrimdışıyken başka telefon aynı günü yazarsa birleşir; çakışırsa kayıt telefonda kalır ve
 // "Benimkini yaz" ile yazılır; formda çakışma sorusu; bozuk kayıt sağlamları engellemez. Sahte Supabase (sürümlü milk_days) ile.
 // Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
 // Kullanım: node tests/e2e/kayitkaybi.js <ekran-görüntüsü-klasörü>
@@ -45,6 +45,8 @@ await t('Formda çakışma: kaydedilmez, "Kayıtlı olanı göster" / "Benimkini
   await s.getByText(/Akşam: sizinki 70 L, kayıtlı olan 90 L/).waitFor();if(y.gun.aksam_l!==90)throw new Error('ezdi');const k=await s.getByRole('button',{name:'Benimkini yaz'}).boundingBox();const kd=await s.getByRole('button',{name:'Kaydet',exact:true}).boundingBox();if(k.y+k.height>kd.y+1)throw new Error('uyarı ekranda görünmüyor');if(S)await p.screenshot({path:S+'/kayitkaybi-form.png'});
   await s.getByRole('button',{name:'Kayıtlı olanı göster'}).click();if(await s.getByLabel('Akşam',{exact:true}).inputValue()!=='90')throw new Error('kayıtlı olan gösterilmedi');
   baskaTelefon({aksam_l:95,toplam_l:205});await s.getByLabel('Akşam',{exact:true}).fill('70');await s.getByRole('button',{name:'Kaydet',exact:true}).click();await s.getByText(/kayıtlı olan 95 L/).waitFor();
+  // Sürüm 4.93: uyarı ekrandayken üçüncü bir değişiklik olursa görülmeyen değer ezilmez, yeniden sorulur
+  baskaTelefon({aksam_l:97,toplam_l:207});await s.getByRole('button',{name:'Benimkini yaz'}).click();await s.getByText(/kayıtlı olan 97 L/).waitFor();if(y.gun.aksam_l!==97)throw new Error('görülmeyen değer ezildi');
   await s.getByRole('button',{name:'Benimkini yaz'}).click();await s.waitFor({state:'detached'});if(y.gun.aksam_l!==70||y.gun.sabah_l!==110)throw new Error(JSON.stringify(y.gun))});
 await t('Sunucu reddederse kayıt silinmez; sorun geçince "Yeniden gönder" yazar',async()=>{await kopuk();await gir('111');await p.getByText(/kayıt telefonda saklandı/).waitFor();y.ret={code:'P0001',message:'Deneme reddi.'};await gel();
   await kart.getByText('Deneme reddi.').waitFor({timeout:40000});y.ret=null;await kart.getByRole('button',{name:'Yeniden gönder'}).click();await kart.waitFor({state:'detached'});await olana(()=>y.gun.sabah_l===111);if(y.gun.sabah_l!==111)throw new Error(JSON.stringify(y.gun))});

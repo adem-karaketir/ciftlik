@@ -9,6 +9,7 @@ import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, Fin
 import { koopHata } from './koopHata';
 import { hepsiniAl } from './sayfala';
 import { tekSefer } from './tekSefer';
+import { CARI_TUR_AD } from '../domain/koopPara';
 
 export const PARA_EK = "Depo ve finans için Supabase SQL Editor'de 20270106000001_kooperatif_para.sql (38. dosya) çalıştırılmalı.";
 export const LIMIT_EK = "Kredi limiti için Supabase SQL Editor'de 20270204000001_koop_kredi_limiti.sql (67. dosya) çalıştırılmalı.";
@@ -89,7 +90,7 @@ export const finansCevir = (j: any): FinansVeri => ({
 async function rpc<T = unknown>(fn: string, arg: Record<string, unknown>): Promise<T> {
   if (!supabase) throw new Error('Sunucu yok');
   const r = await supabase.rpc(fn, arg);
-  if (r.error) throw r.error;
+  if (r.error) throw Object.assign(r.error, { status: r.status }); // HTTP durumu: sonuç kesin mi (tekSefer)
   return r.data as T;
 }
 async function tablo<T>(q: PromiseLike<{ data: unknown[] | null; error: unknown }>, cevir: (x: unknown) => T): Promise<T[]> {
@@ -120,8 +121,12 @@ export async function teslimKaydet(koopId: string, id: string, foto?: Blob): Pro
   if (r.error) { await sb.storage.from(TESLIM_FOTO_ALAN).remove([yol]); throw r.error; }
 }
 
-/** Gerçek sitenin para kaynağı */
-export function supabaseParaKaynak(koopId: string): ParaKaynak {
+/** Yalnız bu işlev veritabanında yoksa (başka bir şeyin eksik olması eski işleve geçiş nedeni değildir) */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const islevYok = (e: any, ad: string) => ['PGRST202', '42883'].includes(e?.code) && String(e?.message ?? '').includes(ad);
+
+/** Gerçek sitenin para kaynağı. kim: oturumdaki kullanıcı (sonucu bilinmeyen kayıtlar kullanıcıya özel tutulur) */
+export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
   const sb = () => { if (!supabase) throw new Error('Sunucu yok'); return supabase; };
   return {
     async depoOzet() {
@@ -152,13 +157,17 @@ export function supabaseParaKaynak(koopId: string): ParaKaynak {
       if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
       return finansCevir(r.data);
     },
-    cari: (uyeId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_cari').select('*').eq('kooperatif_id', koopId).eq('uye_id', uyeId).order('tarih').order('zaman').order('id').range(a, b), 5000), cariCevir),
-    // Sürüm 4.92: cevap yolda kaybolursa aynı kayıt ikinci kez yazılmasın diye her kayıt bir işlem numarasıyla gider (75. dosya)
+    cari: (uyeId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_cari').select('*').eq('kooperatif_id', koopId).eq('uye_id', uyeId).order('tarih').order('zaman').order('id').range(a, b)), cariCevir),
+    // Sürüm 4.92/4.93: cevap yolda kaybolursa aynı kayıt ikinci kez yazılmasın diye her kayıt bir işlem numarasıyla gider (75. ve 76. dosya)
     cariEkle: (tur, tarih, aciklama, satirlar) => {
       const arg = { p_koop: koopId, p_tur: tur, p_tarih: tarih, p_aciklama: aciklama || null, p_satirlar: satirlar.map((s) => ({ uye_id: s.uyeId, tutar: s.tutar })) };
-      return tekSefer('cari', JSON.stringify(arg), async (islem) => {
+      return tekSefer({ kim, koop: koopId }, `${CARI_TUR_AD[tur]}, ${satirlar.length} üye`, async (islem) => {
+        try { return (await rpc<number | null>('koop_islem_kapat', { p_koop: koopId, p_islem: islem })) == null ? 'yok' : 'yazilmis'; }
+        catch (e) { if (islevYok(e, 'koop_islem_kapat')) return 'bilinmiyor'; throw e; }
+      }, async (islem, numarasiz) => {
         try { return await rpc<number>('koop_cari_ekle_tek', { ...arg, p_islem: islem }); }
-        catch (e) { if (!ekYok(e)) throw e; }
+        catch (e) { if (!islevYok(e, 'koop_cari_ekle_tek')) throw e; }
+        numarasiz();
         return rpc<number>('koop_cari_ekle', arg);
       });
     },

@@ -1,0 +1,21 @@
+/** Cari kaydını gönderir; cevabı gelmemiş önceki bir kayıt varsa kullanıcıya sorar (Sürüm 4.93). null: kullanıcı yeni kayıt istemedi */
+import type { ParaKaynak } from '../data/koopPara';
+import { OncekiKayit } from '../data/tekSefer';
+import { fmtDs } from '../lib/format';
+import { onayla } from './Onay';
+
+const saat = (z: number) => `${fmtDs(new Date(z))} ${new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
+export async function cariGonder(para: ParaKaynak, ...g: Parameters<ParaKaynak['cariEkle']>): Promise<number | null> {
+  try { return await para.cariEkle(...g); } catch (e) {
+    if (!(e instanceof OncekiKayit)) throw e;
+    const y = e.yazilmis.map((i) => `${i.tanim} (${saat(i.zaman)})`).join(', '), b = e.bilinmeyen.map((i) => `${i.tanim} (${saat(i.zaman)})`).join(', ');
+    const metin = [y && `Bağlantı koptuğu için cevabı gelmeyen önceki kaydınız sunucuya YAZILMIŞ: ${y}.`,
+      b && `Önceki kaydınızın yazılıp yazılmadığı bilinmiyor: ${b}. Karar vermeden önce üyenin hesabına bakın.`,
+      'Şimdiki kayıt bundan ayrı, yeni bir kayıt mı?'].filter(Boolean).join(' ');
+    const yeni = await onayla(metin, 'Evet, yeni kayıt', true);
+    e.gordu();
+    return yeni ? cariGonder(para, ...g) : null;
+  }
+}
+/** Kullanıcı vazgeçince gösterilir */
+export const YAZILMADI = 'Yeni kayıt yazılmadı. Üyenin hesabı yenilendi, oradan bakabilirsiniz.';

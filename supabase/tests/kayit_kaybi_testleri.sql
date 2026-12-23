@@ -81,9 +81,10 @@ do $$ declare d date := public._tr_bugun(); i uuid := 'e5000000-0000-4000-8000-0
   insert into _sonuc values (8, 'İşlem numaraları tablosu uygulamadan okunamaz', 'geçti');
 end $$;
 select pg_temp.olarak('00000000-0000-0000-0000-00000000e103');
-do $$ declare h text; begin
-  h := pg_temp.hata(format('select public.koop_cari_ekle_tek(%L, ''odeme'', %L, ''Kasım'', ''[]'', %L)', pg_temp.k('a'), current_date, 'e5000000-0000-4000-8000-000000000001'));
-  if h in ('yok') then raise exception 'T9 başka kooperatifin yöneticisi sonucu gördü'; end if;
+do $$ declare h text; begin -- Sürüm 4.93: başarılı işlemin AYNI içeriği gönderilir; yalnız yetki hatası beklenir (eskiden boş liste herhangi bir hatayla geçiyordu)
+  h := pg_temp.hata(format('select public.koop_cari_ekle_tek(%L, ''odeme'', %L, ''Kasım'', %L, %L)', pg_temp.k('a'), public._tr_bugun(),
+    jsonb_build_array(jsonb_build_object('uye_id', pg_temp.k('u1'), 'tutar', 500), jsonb_build_object('uye_id', pg_temp.k('u2'), 'tutar', 300)), 'e5000000-0000-4000-8000-000000000001'));
+  if h <> '42501' then raise exception 'T9 başka kooperatifin yöneticisi sonucu gördü ya da başka hata aldı: %', h; end if;
   insert into _sonuc values (9, 'Cari: başka kooperatifin yöneticisi yazamaz, sonucu göremez', 'geçti'); end $$;
 reset role;
 do $$ begin

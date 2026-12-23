@@ -130,7 +130,7 @@ function KoopKabuk() {
   // Sürüm 3.94: depo, yem satışı, cari ve tank doluluğu (38. dosya)
   const sutRef = useRef<KoopSut[]>([]);
   sutRef.current = sut;
-  const para = useMemo<ParaKaynak>(() => (demo ? demoParaKaynak(() => sutRef.current) : supabaseParaKaynak(koop?.id ?? '')), [demo, koop?.id]);
+  const para = useMemo<ParaKaynak>(() => (demo ? demoParaKaynak(() => sutRef.current) : supabaseParaKaynak(koop?.id ?? '', oturum?.id ?? '')), [demo, koop?.id, oturum?.id]);
   const [paraEki, setParaEki] = useState<boolean | null>(demo ? true : null);
   const [depo, setDepo] = useState<DepoKalem[] | null>(null);
   const [tanklar, setTanklar] = useState<Map<string, UyeTank>>(() => new Map());

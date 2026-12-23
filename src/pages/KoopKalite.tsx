@@ -19,6 +19,7 @@ import { demoPrimIsle, KALITE_EK, kaliteGetir, kaliteKaydet, kuralKaydet, primIs
 import { paraHata } from '../data/koopPara';
 import { sonucBelirsizMi } from '../data/tekSefer';
 import { FinansSekme } from './KoopFinans';
+import { cariGonder, YAZILMADI } from '../components/cariGonder';
 import { useKoop } from './koopBaglam';
 
 const bos = (v: number | undefined, d: number) => (v == null ? '' : nf(v, d).replace(/\./g, ''));
@@ -80,7 +81,8 @@ function KaliteIcerik() {
     setIsleniyor(true);
     try {
       const ayson = addDays(new Date(ayT.getFullYear(), ayT.getMonth() + 1, 1), -1);
-      await para.cariEkle('duzeltme', isoD(ayson < T ? ayson : T), aciklama, islenecek.map((x) => ({ uyeId: x.u.id, tutar: x.tutar! })));
+      const n = await cariGonder(para, 'duzeltme', isoD(ayson < T ? ayson : T), aciklama, islenecek.map((x) => ({ uyeId: x.u.id, tutar: x.tutar! })));
+      if (n == null) { toast(YAZILMADI); paraYenile(); setSurum((x) => x + 1); return; }
       if (demo) demoPrimIsle(islenecek.map((x) => x.u.id), aciklama);
       paraYenile(); setSurum((x) => x + 1);
       toast(`${islenecek.length} üyenin kalite primi cariye işlendi`);

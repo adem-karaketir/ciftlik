@@ -91,7 +91,7 @@ describe('günlük (tank) kayıt', () => {
     const r = await gonder();
     expect(r).toMatchObject({ gonderilen: 0, kaldi: 0 }); expect(r?.hatalar[0]).toMatch(/Sabah: sizinki 100 L, kayıtlı olan 95 L/);
     expect(s.su.gun[0].sabah_l).toBe(95);
-    const [k] = B.sorunlular('k', 'f'); expect(k.neden).toContain('siz formu açtıktan sonra değişmiş');
+    const [k] = B.sorunlular('k', 'f'); expect(k.neden).toContain('kaydıyla sizinki uyuşmuyor');
     expect(B.sorunluGonder('k', 'f', k.id, true)).toBe(true); await gonder();
     expect(s.su.gun[0]).toMatchObject({ sabah_l: 100, aksam_l: 80, toplam_l: 180 });
     expect(B.sorunlular('k', 'f')).toHaveLength(0);
@@ -127,9 +127,9 @@ describe('reddedilen ve bozuk kayıtlar', () => {
     B.sorunluGonder('k', 'f', B.sorunlular('k', 'f')[0].id, false); await gonder();
     expect(litre('a1')).toBe(10);
   });
-  it('ayrı listeye yazılamazsa kayıt sırada kalır', async () => {
+  it('nedeni yazılamazsa kayıt sırada kalır', async () => {
     bekleyenEkle('k', 'f', inek([o('a1', 10)])); s.su.ayar.hata = RET;
-    vi.stubGlobal('localStorage', { getItem: (k: string) => bellek.get(k) ?? null, setItem: (k: string, v: string) => { if (k.includes('sorunlu')) throw new Error('dolu'); bellek.set(k, v); } });
+    vi.stubGlobal('localStorage', { getItem: (k: string) => bellek.get(k) ?? null, setItem: (k: string, v: string) => { if (v.includes('neden')) throw new Error('dolu'); bellek.set(k, v); } });
     expect(await gonder()).toMatchObject({ gonderilen: 0, kaldi: 1 });
     expect(bekleyenler('k', 'f')).toHaveLength(1);
   });
