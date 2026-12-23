@@ -4,7 +4,7 @@
  * "[hata tekrarı]" yazanlar 4.96 kodunda (cd97291) başarısız olur. "İki sekme": aynı depoyu paylaşan iki ayrı uygulama kopyası.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sahteDepo, dosya82 } from './sahteDepo';
+import { sahteDepo, dosya82, kilitler } from './sahteDepo';
 import type { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu>, rpc: null as any }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su ??= m.sahteSunucu(); return { supabase: { from: s.su.istemci.from, rpc: (fn: string, a: any) => (fn.startsWith('koop') ? s.rpc : s.su.istemci.rpc)(fn, a) } }; });
@@ -16,7 +16,7 @@ import { isoD, today } from '../lib/format';
 import type { SutGun } from '../domain/types';
 
 const D = sahteDepo(), T = today(), t = isoD(T);
-beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); vi.stubGlobal('navigator', {}); });
+beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); vi.stubGlobal('navigator', { locks: kilitler() }); });
 const veri = (): Veri => {
   const v = demoVeri('D'); v.isletme.id = 'f'; v.benId = 'k'; v.kaynak = 'supabase';
   v.inekSut = s.su.olcum.map((x) => ({ hayvanId: x.animal_id, tarih: x.tarih, sagim: x.sagim, litre: x.litre, ilacli: !!x.ilacli })); delete v.sut[t];
@@ -113,11 +113,11 @@ describe('E4 · iki sekme aynı anda çevrimdışı kayıt eklerse ikisi de kal�
     const Y = await sekme(); expect(Y.bekleyenler('k', 'f')).toHaveLength(1); const L = Y.okunamayanlar('k', 'f'); expect(L).toHaveLength(1);
     Y.okunamayanSil('k', 'f', L[0]); expect(Y.okunamayanlar('k', 'f')).toHaveLength(0); expect(Y.bekleyenler('k', 'f')).toHaveLength(1);
   });
-  it('[hata tekrarı] bir sekme kaydı silerken öteki "kabul edilmedi" yazarsa silinen kayıt geri gelmez', async () => {
+  it('gönderilmekte olan kaydı öteki sekme silmek isterse "silindi" denmez (5.4); gönderim bitince silinir ve geri gelmez', async () => {
     const A = await sekme(), C = await sekme(); A.bekleyenEkle('k', 'f', inek([o('a', 1)])); const id = A.bekleyenler('k', 'f')[0].id;
-    s.su.ayar.hata = { code: 'P0001', message: 'Ret.' }; let bir = false;
-    D.ayar.yaz = () => { if (bir) return; bir = true; C.sorunluSil('k', 'f', id); };
-    await A.bekleyenleriGonder('k', 'f', async () => veri()); D.ayar.yaz = null; const Y = await sekme(); expect([...Y.bekleyenler('k', 'f'), ...Y.sorunlular('k', 'f')]).toHaveLength(0);
+    s.su.ayar.hata = { code: 'P0001', message: 'Ret.' }; let bir = false, sil: Promise<string> | null = null;
+    D.ayar.yaz = () => { if (bir) return; bir = true; sil = C.sorunluSil('k', 'f', id); };
+    await A.bekleyenleriGonder('k', 'f', async () => veri()); D.ayar.yaz = null; expect(await sil).toBe('gonderiliyor'); expect(C.sorunlular('k', 'f')).toHaveLength(1); expect(await C.sorunluSil('k', 'f', id)).toBe('silindi'); const Y = await sekme(); expect([...Y.bekleyenler('k', 'f'), ...Y.sorunlular('k', 'f')]).toHaveLength(0);
   });
 });
 
@@ -146,6 +146,7 @@ const KOPUK = { data: null, error: { code: '', message: 'TypeError: Failed to fe
 const paraSekme = async () => { vi.resetModules(); const P = await import('./koopPara'), S = await import('./tekSefer'); const ode = (tutar = 500) => P.supabaseParaKaynak('k1', 'm1').cariEkle('odeme', '2026-12-23', 'Kasım', [{ uyeId: 'u1', tutar }]).then((r) => r, (e) => e); return { ode, Onceki: S.OncekiKayit, belirsiz: S.sonucBelirsizMi }; };
 
 describe('E2 · iki sekme tek ödemeyi bir kez yazar', () => {
+  beforeEach(() => { vi.stubGlobal('navigator', {}); }); // tarayıcı kilidi olmadan
   /** iki sekme de önceki numarayı görür; ikisinin sorusu da yanıtlanmadan hiçbiri yazmaz */
   const kur = async () => { const x = para(), A = await paraSekme(), C = await paraSekme(); x.d.once = KOPUK; await A.ode(); let bekleyen = 2; const ac: (() => void)[] = []; x.d.kapandi = () => new Promise((r) => { ac.push(r); if (!--bekleyen) { x.d.kapandi = null; ac.forEach((f) => f()); } }); return { ...x, A, C }; };
   it('[hata tekrarı] ikisi de "yazılmamış" cevabını alıp yeniden gönderirse tek satır, 500 ₺', async () => {

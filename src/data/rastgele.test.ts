@@ -7,7 +7,7 @@
 import { expect, it, vi } from 'vitest';
 const s = vi.hoisted(() => ({ rpc: null as any }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: (...a: any[]) => s.rpc(...a) } }));
-import { dosya82, mapDepo } from './sahteDepo';
+import { dosya82, mapDepo, kilitler } from './sahteDepo';
 import { supabaseParaKaynak } from './koopPara';
 import { OncekiKayit, sonucBelirsizMi } from './tekSefer';
 import { formTekMi, gunBirlestir, type SutOnceki } from '../domain/sutBirlestir';
@@ -44,7 +44,7 @@ it('süt: sessiz kayıp yok (40.000 deneme)', () => {
 it('ödeme: aynı niyet tam bir kez yazılır (1.500 deneme)', async () => {
   let kotu = 0, tamam = 0, takildi = 0; const orn: string[] = [];
   for (let n = 0; n < 1500; n++) {
-    const bel = new Map<string, string>(); vi.stubGlobal('localStorage', mapDepo(bel)); vi.stubGlobal('navigator', {});
+    const bel = new Map<string, string>(); vi.stubGlobal('localStorage', mapDepo(bel)); vi.stubGlobal('navigator', { locks: kilitler() });
     let defter = 0; const isl = new Map<string, number | null>(), hal = new Map<string, string>(), yolda: string[] = [], iz: string[] = [];
     const yazS = (id: string) => { if (isl.has(id)) return isl.get(id) === null ? { data: null, error: { code: '22023', message: 'Bu işlem numarası başka bir kayıt için kullanılmış.' }, status: 400 } : { data: 1, error: null, status: 200 }; isl.set(id, 1); defter++; return { data: 1, error: null, status: 200 }; };
     const KOP = () => sec([{ data: null, error: { code: '', message: 'Failed to fetch' }, status: 0 }, { data: null, error: { message: 'x' }, status: 502 }, { data: null, error: { code: 'PGRST003', message: 'x' }, status: 504 }, { data: null, error: { code: '57P01', message: 'x' }, status: 500 }]);

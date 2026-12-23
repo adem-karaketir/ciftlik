@@ -86,6 +86,7 @@ describe('E2 · "Vazgeç" bir sonraki kayıt için onay yerine geçmez', () => {
 });
 
 describe('E4 · iki açık sekme, ayrı sessionStorage: silinen ya da gönderilen kayıt öteki sekmeden gitmez', () => {
+  beforeEach(() => { vi.stubGlobal('navigator', { locks: kilitler() }); });
   const K = 'agrovia_bekleyen_k_f', A = `${K}#A`, KAYIT = { tur: 'inekSut', g: { tarih: T, sagim: 'sabah', olcumler: [{ hayvanId: 'h', litre: 5, ilacli: false, onceki: null, ilacliOnceki: false }], buzagi: 0, harici: 0, dokulen: 0, ilacliOnay: false, onceki: null } as InekSutGirdi, id: 'A', zaman: 1 };
   const boyut = () => [...D.m].reduce((n, [k, v]) => n + k.length + v.length, 0);
   const kota = (n: number) => { D.ayar.yaz = (k, v) => { if (boyut() - (D.m.has(k) ? k.length + D.m.get(k)!.length : 0) + k.length + v.length > n) throw new Error('kota'); }; };
@@ -103,7 +104,7 @@ describe('E4 · iki açık sekme, ayrı sessionStorage: silinen ya da gönderile
   for (const once of ['yazmayan önce', 'silen önce'] as const)
     it(`[hata tekrarı] yavaş sekmenin geç kopyası + yer açılması, yenileme sırası: ${once}`, async () => {
       dar(); const yavas = await sekme(), silen = await sekme();
-      expect(silen.sil()).toBe(true); D.ayar.yaz = null; D.m.set(A, JSON.stringify(KAYIT)); // yavaş sekme, silmeden önce okuduğu kaydı şimdi yazar
+      expect(await silen.sil()).toBe('silindi'); D.ayar.yaz = null; D.m.set(A, JSON.stringify(KAYIT)); // yavaş sekme, silmeden önce okuduğu kaydı şimdi yazar
       expect(yavas.say()).toBe(0); expect(await yavas.gonder()).toBeNull(); expect(gonderim()).toBe(0);
       D.m.set(A, JSON.stringify(KAYIT));
       for (const x of once === 'silen önce' ? [silen, yavas] : [yavas, silen]) { const y = await sekme(x.ses); expect(y.say()).toBe(0); await y.gonder(); expect(y.yarim()).toBe(0); }
@@ -111,25 +112,25 @@ describe('E4 · iki açık sekme, ayrı sessionStorage: silinen ya da gönderile
     });
   it('[hata tekrarı] hiç yer yokken: silme "olmadı" der ve HİÇBİR ŞEY değişmez; bütün sekmeler aynı şeyi görür, otomatik gönderim durur', async () => {
     dar(); kota(boyut() + 5); const a = await sekme(), b = await sekme(), once = JSON.stringify([...D.m]);
-    expect(a.sil()).toBe(false); expect(JSON.stringify([...D.m])).toBe(once); expect([a.say(), b.say()]).toEqual([1, 1]);
+    expect(await a.sil()).toBe('silinemedi'); expect(JSON.stringify([...D.m])).toBe(once); expect([a.say(), b.say()]).toEqual([1, 1]);
     const r = await b.gonder(); expect(r).toMatchObject({ gonderilen: 0, kaldi: 1 }); expect(r!.hatalar[0]).toContain('yer'); expect(gonderim()).toBe(0);
-    D.ayar.yaz = null; expect(a.sil()).toBe(true); expect([a.say(), b.say()]).toEqual([0, 0]); await b.gonder(); expect(gonderim()).toBe(0);
+    D.ayar.yaz = null; expect(await a.sil()).toBe('silindi'); expect([a.say(), b.say()]).toEqual([0, 0]); await b.gonder(); expect(gonderim()).toBe(0);
   });
   it('[hata tekrarı] gönderim sürerken yer biterse de bitiş yazılır: öteki sekme yeniden göndermez', async () => {
     D.m.set(K, JSON.stringify([KAYIT])); const a = await sekme(), b = await sekme(); s.su.ayar.araya = () => { kota(boyut()); };
     expect((await a.gonder())!.gonderilen).toBe(1); const n = gonderim(); D.ayar.yaz = null; D.m.set(A, JSON.stringify(KAYIT)); expect(b.say()).toBe(0); await b.gonder(); expect(gonderim()).toBe(n);
   });
-  it('öteki sekme gönderirken bu sekme aynı kaydı göndermez; yarıda kapanan gönderim 2 dakika sonra yeniden denenir', async () => {
+  it('öteki sekme gönderirken bu sekme aynı kaydı göndermez; bağlantısı kopan gönderim iz bırakmaz', async () => {
     D.m.set(K, JSON.stringify([KAYIT])); const a = await sekme(), b = await sekme(); let ic: unknown; s.su.ayar.araya = () => { ic = b.gonder(); };
     expect((await a.gonder())!.gonderilen).toBe(1); await ic; expect(gonderim()).toBe(1); await b.gonder(); expect(gonderim()).toBe(1);
     D.sifirla(); s.su.sifirla(); D.m.set(K, JSON.stringify([KAYIT])); const c = await sekme(), d = await sekme(); s.su.ayar.hata = { code: '', message: 'Failed to fetch' }; await c.gonder(); expect(c.say()).toBe(1);
-    const im = [...D.m.keys()].filter((k) => k.startsWith('agrovia_b') && !k.startsWith('agrovia_be')); expect(im).toEqual([]); // başarısız gönderim işaretini kaldırır
+    const im = [...D.m.keys()].filter((k) => /^agrovia_[by][^e]/.test(k) && !k.startsWith(K)); expect(im).toEqual([]); // başarısız gönderim işaretini kaldırır
     s.su.ayar.hata = null; await a.gonder(); expect(d.say()).toBe(0);
   });
   it('eski listede olmayan yeni kayıt, telefon doluyken de silinir ve gönderilir (işarete gerek yoktur)', async () => {
     for (const yap of ['sil', 'gonder'] as const) {
       D.sifirla(); D.m.set(K, '[]'); D.m.set(A, JSON.stringify(KAYIT)); kota(boyut()); const a = await sekme(), b = await sekme();
-      expect(yap === 'sil' ? a.sil() : (await a.gonder())!.gonderilen === 1).toBe(true); D.ayar.yaz = null; expect([a.say(), b.say(), (await sekme()).say()]).toEqual([0, 0, 0]); expect([...D.m.keys()]).toEqual([K]);
+      expect(yap === 'sil' ? await a.sil() === 'silindi' : (await a.gonder())!.gonderilen === 1).toBe(true); D.ayar.yaz = null; expect([a.say(), b.say(), (await sekme()).say()]).toEqual([0, 0, 0]); expect([...D.m.keys()]).toEqual([K]);
     }
   });
   it('iki sekme aynı anda göndermeye kalkarsa yalnız biri gönderir', async () => {
@@ -139,6 +140,7 @@ describe('E4 · iki açık sekme, ayrı sessionStorage: silinen ya da gönderile
 });
 
 describe('E1 · veritabanı kilitlenmesi (40P01) kaydı kaybettirmez', () => {
+  beforeEach(() => { vi.stubGlobal('navigator', { locks: kilitler() }); });
   const K = 'agrovia_bekleyen_k_f', KILIT = { code: '40P01', message: 'deadlock detected' };
   const G = { tarih: T, sagim: 'sabah', olcumler: [{ hayvanId: 'h', litre: 5, ilacli: false, onceki: null, ilacliOnceki: false }], buzagi: 0, harici: 0, dokulen: 0, ilacliOnay: false, onceki: null } as InekSutGirdi;
   const veri = async (): Promise<Veri> => { const v = demoVeri('D'); v.isletme.id = 'f'; v.benId = 'k'; v.kaynak = 'supabase'; delete v.sut[t]; v.inekSut = []; return v; };

@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { mapDepo } from './sahteDepo';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mapDepo, kilitler } from './sahteDepo';
 import { demoVeri } from './kaynak';
 import { bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, okunamayanlar, yereldeUygula } from './bekleyen';
 import { baglantiDurumu } from '../lib/baglanti';
@@ -7,6 +7,7 @@ import { isoD, today } from '../lib/format';
 
 const bellek = new Map<string, string>();
 beforeEach(() => {
+  vi.stubGlobal('navigator', { locks: kilitler() });
   bellek.clear();
   globalThis.localStorage = mapDepo(bellek);
 });

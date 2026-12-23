@@ -38,7 +38,9 @@ export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
     setBekle(false);
   };
   const sil = async (s: Sorunlu) => {
-    if (await onayla(`${fmtDs(s.g.tarih)} kaydı (${ozet(s)}) telefondan silinsin mi? Sunucuya yazılmamıştır, geri getirilemez.`, 'Evet, sil') && !sorunluSil(kim, farm, s.id)) toast(SILINEMEDI);
+    if (!await onayla(`${fmtDs(s.g.tarih)} kaydı (${ozet(s)}) telefondan silinsin mi? Sunucuya yazılmamıştır, geri getirilemez.`, 'Evet, sil')) return;
+    const r = await sorunluSil(kim, farm, s.id);
+    if (r !== 'silindi') toast(r === 'silinemedi' ? SILINEMEDI : r === 'yok' ? 'Bu kayıt artık telefonda beklemiyor: başka pencerede gönderilmiş ya da silinmiş. O günün sütünü kontrol edin.' : 'Silinmedi: bu kayıt şu an başka pencerede gönderiliyor. Az sonra o günün sütünü kontrol edin.');
   };
   return (
     <>{yer}<Card title="Gönderilemeyen süt kayıtları" icon={CircleAlert}>

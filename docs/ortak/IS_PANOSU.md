@@ -17,6 +17,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 |---|---|---|---|
 | Agrovia AI Faz 1 – kuruldu (Sürüm 4.74); 22 Aralık 2026: canlı ayar 23 Aralık 2026 okumasında "Herkes" + Groq; iki onay (ZDR, sınırlar) boş olduğu için gerçek servis yalnız platform yöneticisine açık; gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosya 22 Aralık 2026'da canlıda çalıştırıldı, sunucu işlevi güncellendi | Claude | main | 22 Aralık 2026 |
 | Agrovia AI: 120B / 20B karşılaştırması. ChatGPT'nin 4.80 incelemesindeki kod maddeleri giderildi (4.81): panel doğrulaması olmadan başlamaz, bütün klasörlerde ortak kota defteri, yetki cevabı yönetici yazısıyla karşılaştırılır, eksik veya dengesiz puanda sonuç açıklanmaz. Gerçek servisle çalıştırıldı (22 Aralık 2026): ücretsiz plan, sınırlar ve Zero Data Retention panel görüntüsünden doğrulandı, bütün cevaplar alındı. ChatGPT puanladı; **ikinci bağımsız puanlayan bekleniyor:** `docs/ortak/karsilastirma_2026-12-22/` | Claude | `claude/bold-carson-4lxn71` | 22 Aralık 2026 |
+| **Çok ürünlü platform dönüşüm planı** (yalnız belge; kod, veritabanı ve yayın yok) | Claude → ChatGPT, işletme sahibi | `claude/platform-plani` | 23 Aralık 2026. Belge o dalda: `docs/ortak/platform_plani.md`. İşletme sahibinin kararlarını ve ChatGPT'nin incelemesini bekliyor |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
 
 ## ChatGPT'ye verilen işler (işletme sahibinin onayıyla, 21 Aralık 2026)
@@ -41,7 +42,9 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| **Sürüm 5.3 – 5.2 incelemesinin düzeltmeleri** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_53.md). İki yayın engeli ve toplu kayıt kilitlenmesi yeniden üretildi ve kapatıldı; 82. dosya yerinde düzeltildi (canlıda hiç çalışmadı). İstenen: `codex/kayit-53-inceleme` dalında `docs/ortak/inceleme_kayit_53.md`. Canlıda ve main'de değil |
+| **Sürüm 5.4 – 5.3 incelemesinin kalan iki kuyruk bulgusu** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_54.md). Yayın engeli ve orta bulgu yeniden üretildi ve kapatıldı; yalnız önyüz. İstenen: `codex/kayit-54-inceleme` dalında `docs/ortak/inceleme_kayit_54.md`. Canlıda ve main'de değil |
+| Sürüm 5.3 incelemesi | ChatGPT | `codex/kayit-53-inceleme` | Bitti: bir yayın engeli, bir orta bulgu. Düzeltmeler 5.4'te |
+| **Sürüm 5.3 – 5.2 incelemesinin düzeltmeleri** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_53.md). İki yayın engeli ve toplu kayıt kilitlenmesi yeniden üretildi ve kapatıldı; 82. dosya yerinde düzeltildi (canlıda hiç çalışmadı). Tek başına yayınlanmayacak; 5.4 ile birlikte |
 | Sürüm 5.2 incelemesi | ChatGPT | `codex/kayit-52-inceleme` | Bitti: iki yayın engeli, bir orta bulgu. Düzeltmeler 5.3'te |
 | **Sürüm 5.2 – 5.1 incelemesinin düzeltmeleri** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_52.md). Dört yayın engeli yeniden üretildi ve kapatıldı. 82. dosya: `20270219000001_kayit_kaybi_6.sql`. Tek başına yayınlanmayacak; 5.3 ile birlikte |
 | Sürüm 5.1 incelemesi | ChatGPT | `codex/kayit-51-inceleme` | Bitti: dört yayın engeli. Düzeltmeler 5.2'de |

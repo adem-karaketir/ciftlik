@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { AG_MESAJI, yazici, type Yazici } from './yaz';
 import { agHatasiMi, baglantiDurumu, cevrimdisiIsaretle, gonderiliyorAyarla, internetGelince } from '../lib/baglanti';
 import { KOPYA_GUN, kopyaNesli, kopyaSil, kopyaOku, kopyaYaz } from '../lib/kopya';
-import { YER_YOK, bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekleyenSayisiniGuncelle, yereldeUygula, type BekleyenIslem } from './bekleyen';
+import { SAHIP_YOK, YER_YOK, bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekleyenSayisiniGuncelle, yereldeUygula, type BekleyenIslem } from './bekleyen';
 import { diffDays, isoD, today } from '../lib/format';
 import { ukonGuncelle } from '../lib/ukon';
 import { useCanli } from './canli';
@@ -64,7 +64,8 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
       gonderiliyorAyarla(true);
       const s = await bekleyenleriGonder(kim, farm, supabaseVeri);
       gonderiliyorAyarla(false);
-      if (s?.hatalar.includes(YER_YOK)) app.toast(YER_YOK);
+      const dur = s?.hatalar.find((x) => x === YER_YOK || x === SAHIP_YOK);
+      if (dur) app.toast(dur);
       else if (s?.hatalar.length) app.toast(`${s.hatalar.length} süt kaydı gönderilemedi, telefonda saklanıyor. Süt sayfasından bakın.`);
       else if (s?.gonderilen) app.toast(s.gonderilen === 1 ? 'İnternet geldi: bekleyen süt kaydı gönderildi' : `İnternet geldi: bekleyen ${s.gonderilen} süt kaydı gönderildi`);
     }

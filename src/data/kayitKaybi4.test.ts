@@ -4,7 +4,7 @@
  * "[hata tekrarı]" yazanlar 4.97 kodunda (3297ca6) başarısız olur. "Sekme": aynı depoyu paylaşan ayrı uygulama kopyası.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sahteDepo, dosya82 } from './sahteDepo';
+import { sahteDepo, dosya82, kilitler } from './sahteDepo';
 import type { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu>, rpc: null as any }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su ??= m.sahteSunucu(); return { supabase: { from: s.su.istemci.from, rpc: (fn: string, a: any) => (fn.startsWith('koop') ? s.rpc : s.su.istemci.rpc)(fn, a) } }; });
@@ -16,7 +16,7 @@ import { yazici, type InekSutGirdi, type SutGirdi } from './yaz';
 import { isoD, today } from '../lib/format';
 
 const D = sahteDepo(), T = today(), t = isoD(T);
-beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); vi.stubGlobal('navigator', {}); });
+beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); vi.stubGlobal('navigator', { locks: kilitler() }); });
 const veri = (): Veri => {
   const v = demoVeri('D'); v.isletme.id = 'f'; v.benId = 'k'; v.kaynak = 'supabase';
   v.inekSut = s.su.olcum.map((x) => ({ hayvanId: x.animal_id, tarih: x.tarih, sagim: x.sagim, litre: x.litre, ilacli: !!x.ilacli })); delete v.sut[t];
@@ -150,12 +150,12 @@ describe('Y4 · eski sekmenin son anda eklediği kayıt kaybolmaz', () => {
   });
   it('gönderilen ve silinen kayıt eski listede dursa da geri gelmez; durum satırı artık kalmaz', async () => {
     D.m.set(ANAHTAR, eski('a1', 'a2')); s.su.ayar.hata = { code: 'P0001', message: 'Ret.' }; await gonder(); s.su.ayar.hata = null; expect(B.sorunlular('k', 'f')).toHaveLength(2);
-    expect(B.sorunluSil('k', 'f', 'a1')).toBe(true); B.sorunluGonder('k', 'f', 'a2', false); expect(await gonder()).toMatchObject({ gonderilen: 1 });
+    expect(await B.sorunluSil('k', 'f', 'a1')).toBe('silindi'); B.sorunluGonder('k', 'f', 'a2', false); expect(await gonder()).toMatchObject({ gonderilen: 1 });
     expect(D.m.has(ANAHTAR)).toBe(true); expect(hepsi(await sekme())).toEqual([]); expect([...D.m.keys()].filter((k) => k.includes('@'))).toEqual([]); expect(B.okunamayanlar('k', 'f')).toEqual([]);
   });
   it('telefon doluyken eski liste yerinden okunur; işaret yazılamazsa liste değiştirilmez, silinemediği söylenir (5.1)', async () => {
-    D.m.set(ANAHTAR, eski('a1', 'a2')); D.ayar.yaz = (k) => { if (k !== ANAHTAR) throw new Error('kota'); }; expect(hepsi(B)).toEqual(['a1', 'a2']); expect(B.sorunluSil('k', 'f', 'a1')).toBe(false); expect(D.m.get(ANAHTAR)).toBe(eski('a1', 'a2'));
-    D.ayar.yaz = null; expect(B.sorunluSil('k', 'f', 'a1')).toBe(true); expect(hepsi(await sekme())).toEqual(['a2']);
+    D.m.set(ANAHTAR, eski('a1', 'a2')); D.ayar.yaz = (k) => { if (k !== ANAHTAR) throw new Error('kota'); }; expect(hepsi(B)).toEqual(['a1', 'a2']); expect(await B.sorunluSil('k', 'f', 'a1')).toBe('silinemedi'); expect(D.m.get(ANAHTAR)).toBe(eski('a1', 'a2'));
+    D.ayar.yaz = null; expect(await B.sorunluSil('k', 'f', 'a1')).toBe('silindi'); expect(hepsi(await sekme())).toEqual(['a2']);
   });
   it('okunamayan eski parça silinince geri gelmez', async () => {
     D.m.set(ANAHTAR, JSON.stringify([{ id: 'x' }])); expect(B.okunamayanlar('k', 'f')).toEqual(['{"id":"x"}']); expect(B.okunamayanSil('k', 'f', '{"id":"x"}')).toBe(true); expect((await sekme()).okunamayanlar('k', 'f')).toEqual([]);

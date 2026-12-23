@@ -20,7 +20,12 @@ export const mapDepo = (m: Map<string, string>, ustune: Partial<Storage> = {}): 
 /** Bütün sekmelerin ortak kilidi (Web Locks'un küçük taklidi) */
 export function kilitler() {
   const son = new Map<string, Promise<unknown>>();
-  return { request: (ad: string, o: { signal?: AbortSignal }, is: () => Promise<unknown>) => {
+  const tutulan = new Set<string>();
+  return { request: (ad: string, o: { signal?: AbortSignal; ifAvailable?: boolean }, is: (k?: unknown) => Promise<unknown>) => {
+    if (o.ifAvailable) { // boşsa hemen verir, doluysa beklemeden null ile çağırır
+      if (tutulan.has(ad)) return Promise.resolve().then(() => is(null));
+      tutulan.add(ad); return Promise.resolve().then(() => is({ name: ad })).finally(() => tutulan.delete(ad));
+    }
     let vaz = false; const once = son.get(ad) ?? Promise.resolve();
     const iptal = new Promise<never>((_, r) => o.signal?.addEventListener('abort', () => { vaz = true; r(new DOMException('iptal', 'AbortError')); })); iptal.catch(() => undefined);
     let basladi = false; const p = once.catch(() => undefined).then(() => { if (vaz) return; basladi = true; return is(); }); son.set(ad, p.catch(() => undefined));

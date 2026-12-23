@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu> }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su = m.sahteSunucu(); return { supabase: s.su.istemci }; });
-import { mapDepo } from './sahteDepo';
+import { mapDepo, kilitler } from './sahteDepo';
 import * as B from './bekleyen';
 import { demoVeri, type Veri } from './kaynak';
 import { yazici, type InekSutGirdi, type SutGirdi } from './yaz';
@@ -16,6 +16,7 @@ const { bekleyenEkle, bekleyenler, bekleyenleriGonder, sorunlular } = B;
 const bellek = new Map<string, string>();
 const T = today(), t = isoD(T), ANAHTAR = 'agrovia_bekleyen_k_f', ESKI = 'agrovia_sorunlu_k_f';
 beforeEach(() => {
+  vi.stubGlobal('navigator', { locks: kilitler() });
   bellek.clear(); s.su.sifirla();
   vi.stubGlobal('localStorage', mapDepo(bellek));
 });
@@ -140,7 +141,7 @@ describe('K1 · kayıt tek listede durur', () => {
       ac(); bellek.clear(); s.su.sifirla();
       const id = await sorunluYap(); kapan(n); B.sorunluGonder('k', 'f', id, true); ac();
       expect(bekleyenler('k', 'f').length + sorunlular('k', 'f').length).toBe(1);
-      expect(B.sorunluSil('k', 'f', id)).toBe(true); await gonder();
+      expect(await B.sorunluSil('k', 'f', id)).toBe('silindi'); await gonder();
       expect(s.su.olcum).toHaveLength(0); expect(bekleyenler('k', 'f').length + sorunlular('k', 'f').length).toBe(0);
     }
   });
@@ -151,7 +152,7 @@ describe('K1 · kayıt tek listede durur', () => {
   it('[hata tekrarı] 4.92 deneme sürümünün iki listesi kimliğe göre birleşir; iki yerde olan kayıt kendiliğinden gönderilmez, sorulur', async () => {
     const x = { ...inek([o('a1', 10)]), id: 'i1', zaman: 1 }; bellek.set(ANAHTAR, JSON.stringify([x])); bellek.set(ESKI, JSON.stringify([{ ...x, neden: 'Ret.' }]));
     expect(await gonder()).toBeNull(); expect(s.su.olcum).toHaveLength(0);
-    expect(sorunlular('k', 'f')).toMatchObject([{ id: 'i1', neden: 'Ret.' }]); expect(bekleyenler('k', 'f')).toHaveLength(0); expect(B.sorunluSil('k', 'f', 'i1')).toBe(true); expect(sorunlular('k', 'f')).toHaveLength(0); expect(bekleyenler('k', 'f')).toHaveLength(0); // eski listeler 4.98'den beri silinmez, kayıt yine geri gelmez
+    expect(sorunlular('k', 'f')).toMatchObject([{ id: 'i1', neden: 'Ret.' }]); expect(bekleyenler('k', 'f')).toHaveLength(0); expect(await B.sorunluSil('k', 'f', 'i1')).toBe('silindi'); expect(sorunlular('k', 'f')).toHaveLength(0); expect(bekleyenler('k', 'f')).toHaveLength(0); // eski listeler 4.98'den beri silinmez, kayıt yine geri gelmez
   });
   it('[hata tekrarı] sırası gelmeden silinen kayıt gönderilmez', async () => {
     bekleyenEkle('k', 'f', inek([o('a1', 10)])); bekleyenEkle('k', 'f', inek([o('a2', 7)]));

@@ -15,7 +15,7 @@ import * as Cikis from '../lib/cikis';
 import { isoD, today } from '../lib/format';
 
 const D = sahteDepo(), T = today(), t = isoD(T), KOTA = new Error('kota');
-beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); });
+beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); vi.stubGlobal('navigator', { locks: kilitler() }); });
 afterEach(() => { vi.useRealTimers(); });
 const veri = (): Veri => {
   const v = demoVeri('D'); v.isletme.id = 'f'; v.benId = 'k'; v.kaynak = 'supabase'; delete v.sut[t];
@@ -90,10 +90,10 @@ describe('E3 · eski listeye geri yazılmaz; başka sekmenin eklediği B kaybolm
     for (let n = 0; n < 60; n++) {
       D.sifirla(); D.m.set(ANAHTAR, eski('A')); let i = 0; const f = () => { if (i++ === n) D.m.set(ANAHTAR, eski('A', 'B')); };
       D.ayar.oku = D.ayar.sil = f; D.ayar.yaz = (k) => { f(); if (k !== ANAHTAR) throw KOTA; };
-      const X = await sekme(); const sildi = X.sorunluSil('k', 'f', 'A'); D.ayar.oku = D.ayar.yaz = D.ayar.sil = null; if (i <= n) break;
+      const X = await sekme(); const sildi = await X.sorunluSil('k', 'f', 'A') === 'silindi'; D.ayar.oku = D.ayar.yaz = D.ayar.sil = null; if (i <= n) break;
       const L = hepsi(await sekme()); expect(L, `an ${n}`).toContain('B'); expect(sildi, `an ${n}`).toBe(!L.includes('A'));
     }
-  });
+  }, 20_000);
   it('telefona hiçbir şey yazılamıyorsa bekleyen kayıt gönderilmez (5.3: bitişi de yazılamazdı); yer açılınca bir kez gider', async () => {
     D.m.set(ANAHTAR, eski('a1')); D.ayar.yaz = () => { throw KOTA; }; const X = await sekme(); const r = await gonder(X); expect(r).toMatchObject({ gonderilen: 0, kaldi: 1 }); expect(r!.hatalar[0]).toContain('Yeniden girmeyin');
     const n = s.su.cagri.filter((c) => c.startsWith('inek_sut')).length; expect(n).toBe(0); await gonder(X); expect(s.su.cagri.filter((c) => c.startsWith('inek_sut'))).toHaveLength(n);
@@ -102,7 +102,7 @@ describe('E3 · eski listeye geri yazılmaz; başka sekmenin eklediği B kaybolm
 });
 
 describe('E4 · silinen ya da gönderilen kayıt geç kalan kopyalamayla geri gelmez', () => {
-  for (const [ad, yap] of [['silinen', async (X: typeof B) => { expect(X.sorunluSil('k', 'f', 'A')).toBe(true); }], ['gönderilen', async (X: typeof B) => { expect(await gonder(X)).toMatchObject({ gonderilen: 1 }); }]] as const)
+  for (const [ad, yap] of [['silinen', async (X: typeof B) => { expect(await X.sorunluSil('k', 'f', 'A')).toBe('silindi'); }], ['gönderilen', async (X: typeof B) => { expect(await gonder(X)).toMatchObject({ gonderilen: 1 }); }]] as const)
     it(`[hata tekrarı] ${ad} A'nın üstüne eski kopya yazılır: bekleyen kayıt yok, işaret durur`, async () => {
       D.m.set(ANAHTAR, eski('A')); const X = await sekme(), kopya = JSON.stringify(JSON.parse(eski('A'))[0]); await yap(X);
       D.m.set(`${ANAHTAR}#A`, kopya); /* öteki sekme "yok mu?" denetimini işaretten önce yapmıştı */ for (const Y of [X, await sekme()]) { expect(hepsi(Y)).toEqual([]); expect(Y.okunamayanlar('k', 'f')).toEqual([]); }

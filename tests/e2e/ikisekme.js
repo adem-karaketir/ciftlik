@@ -90,5 +90,19 @@ if(!PG)for(const sira of ['1. sekme önce yenilenir','2. sekme önce yenilenir']
   const sildi=await X(B,'sil');await A.waitForTimeout(300);await X(A,'yer');await X(A,'gecKopya');await A.waitForTimeout(300);
   const bak=async(p,ne)=>{const n=await X(p,'say'),r=await X(p,'gonder');if(n||r.getir||r.gonderilen||giden)throw new Error(`${ne}: silme ${sildi}, görünen ${n}, ${JSON.stringify(r)}, sunucuya giden ${giden}`)};
   await bak(A,'yenilenmeyen 1. sekme');await X(A,'gecKopya');await bak(B,'yenilenmeyen 2. sekme');for(const p of sira[0]==='1'?[A,B]:[B,A]){await X(A,'gecKopya');await p.reload();await bak(p,'yenilenen sekme')}
-  if(!sildi)throw new Error('silinemedi');await bak(await s.ac('/giris'),'yeni sekme');await s.c.close()});
+  if(sildi!=='silindi')throw new Error('silinemedi: '+sildi);await bak(await s.ac('/giris'),'yeni sekme');await s.c.close()});
+/** 5.4: kayıt başına atomik sahiplik; Web Locks ve (o yokken) IndexedDB yedeğiyle, gerçekten dolu depoda. Yazma isteği 400 ms bekletilir */
+if(!PG)for(const [ad,eksik] of [['Web Locks',[]],['Web Locks yok, IndexedDB',['locks']]]){
+  const hazirla=async(yeni)=>{const s=await kur(eksik),A=await s.ac('/giris'),B=await s.ac('/giris'),d={giden:0};
+    await s.c.route(/rest\/v1\/cow_milk_records/,(r)=>r.fulfill({status:200,contentType:'application/json',headers:{'content-range':'*/0','access-control-allow-origin':'*','access-control-expose-headers':'content-range'},body:'[]'}).catch(()=>{}));
+    await s.c.route(/sahte\.supabase\.test\/rest\/v1\/rpc\/inek_sut/,async(r)=>{d.giden++;await new Promise((c)=>setTimeout(c,400));await r.fulfill({status:200,contentType:'application/json',body:'1'}).catch(()=>{})});
+    await A.evaluate((yeni)=>{const K='agrovia_bekleyen_k_f',kayit={tur:'inekSut',g:{tarih:new Date().toISOString(),sagim:'sabah',olcumler:[{hayvanId:'h',litre:5,ilacli:false,onceki:null,ilacliOnceki:false}],buzagi:0,harici:0,dokulen:0,ilacliOnay:false,onceki:null},id:'A',zaman:1};
+      localStorage.setItem(K,yeni?'[]':JSON.stringify([kayit]));localStorage.setItem(K+'#A',JSON.stringify(kayit));let v='',boy=1<<22;while(yeni&&boy>=1){try{localStorage.setItem('dolgu',v+'x'.repeat(boy));v+='x'.repeat(boy)}catch{boy>>=1}}},yeni);await B.waitForTimeout(300);
+    const gonder=(p,an)=>p.evaluate(async(an)=>{const M=await import('/src/data/bekleyen.ts'),{demoVeri}=await import('/src/data/kaynak.ts');while(Date.now()<an);const r=await M.bekleyenleriGonder('k','f',async()=>{const v=demoVeri('D');v.isletme.id='f';v.benId='k';v.kaynak='supabase';v.sut={};v.inekSut=[];return v});return r?.gonderilen??0},an);
+    const sil=(p,an)=>p.evaluate(async(an)=>{const M=await import('/src/data/bekleyen.ts');while(Date.now()<an);return M.sorunluSil('k','f','A')},an),say=(p)=>p.evaluate(async()=>(await import('/src/data/bekleyen.ts')).bekleyenler('k','f').length);
+    await Promise.all([say(A),say(B)]);return {s,A,B,d,gonder,sil,say}};
+  await t(`[hata tekrarı] ${ad}: dolu telefonda yeni kaydı iki sekme aynı anda gönderir → tek istek`,async()=>{for(let i=0;i<3;i++){const h=await hazirla(true),an=Date.now()+300,r=await Promise.all([h.gonder(h.A,an),h.gonder(h.B,an)]);if(h.d.giden!==1||r[0]+r[1]!==1||await h.say(h.B))throw new Error(`istek ${h.d.giden}, başarı ${r}`);await h.s.c.close()}});
+  await t(`[hata tekrarı] ${ad}: silme ile gönderim aynı ana denk gelir → "silindi" denmişse istek 0, istek gittiyse "silindi" denmez`,async()=>{const L=[];for(const fark of [-40,-10,0,10,40,250]){const h=await hazirla(false),an=Date.now()+300,[g,r]=await Promise.all([h.gonder(h.A,an),h.sil(h.B,an+fark)]);await h.gonder(h.A,0);L.push(`${fark}:${r}/${h.d.giden}`);
+    if((r==='silindi')!==(h.d.giden===0)||h.d.giden>1||await h.say(h.B))throw new Error(L.join(' ')+` gönderilen ${g}`);await h.s.c.close()}console.log('   ',L.join('  '))});
+}
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})().catch((e)=>{console.log('✗',e.message);process.exit(1)});
