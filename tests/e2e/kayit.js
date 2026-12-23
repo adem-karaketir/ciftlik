@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('https://geocoding-api.open-meteo.com/**',r=>r.fulfill({json:{results:[]}}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
-await t('Girişten kayda geçiş',async()=>{await p.goto('http://localhost:5199/giris');await p.getByRole('link',{name:'Hesap oluşturun'}).click();await p.waitForURL('**/kayit');await p.getByRole('heading',{name:'Hesap oluştur'}).waitFor()});
+await t('Girişten kayda geçiş',async()=>{await p.goto('http://localhost:5199/giris');await p.getByRole('link',{name:'Hesap oluşturun'}).click();await p.waitForURL('**/basla');await p.getByRole('link',{name:/^Çiftliğimi yönetmek/}).click();await p.waitForURL('**/kayit');await p.getByRole('heading',{name:'Hesap oluştur'}).waitFor()});
 await t('Kayıt doğrulamaları',async()=>{const g=()=>p.getByRole('button',{name:'Hesap oluştur'}).click();
   await g();await p.getByText('Adınızı ve soyadınızı yazın.').waitFor();await p.getByLabel('Adınız soyadınız').fill('Deneme Kişi');
   await p.getByLabel('E-posta').fill('yanlis');await g();await p.getByText('Geçerli bir e-posta adresi yazın.').waitFor();await p.getByLabel('E-posta').fill('deneme@ornek.com');

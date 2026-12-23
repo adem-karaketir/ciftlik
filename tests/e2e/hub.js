@@ -9,15 +9,15 @@ const esit=(a,c)=>{if(a!==c)throw new Error(`${a} ≠ ${c}`)};
 const yol=(p)=>new URL(p.url()).pathname;
 const menu=(p)=>p.getByRole('navigation',{name:'Agrovia ürünleri arasında geçiş'});
 const ac=async(p)=>{await p.getByRole('button',{name:'Agrovia ürünleri'}).click();await menu(p).waitFor()};
-const urunler=async(p)=>{await ac(p);await menu(p).getByRole('button',{name:'Agrovia ana sayfa'}).click();await p.locator('.hub-kartlar').waitFor()};
+const urunler=async(p)=>{await ac(p);await menu(p).getByRole('button',{name:'Agrovia ana sayfa'}).click();await p.locator('.hub-kartlar').first().waitFor()};
 
 {const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const p=await c.newPage();p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();
-await t('Deneme: girişten sonra önce ürün seçimi görünür; ürüne girince yenilemede yeniden sorulmaz, yeni açılışta sorulur',async()=>{await p.locator('.hub-kartlar').waitFor();esit(yol(p),'/hub');
+await t('Deneme: girişten sonra önce ürün seçimi görünür; ürüne girince yenilemede yeniden sorulmaz, yeni açılışta sorulur',async()=>{await p.locator('.hub-kartlar').first().waitFor();esit(yol(p),'/hub');
   await p.getByRole('button',{name:'Agrovia Farm'}).click();await p.locator('.bottomnav').waitFor();esit(yol(p),'/');await p.reload();await p.locator('.bottomnav').waitFor();await p.waitForTimeout(400);esit(yol(p),'/');
   const yeni=()=>p.evaluate(()=>sessionStorage.removeItem('agrovia_urun_secildi'));
-  await yeni();await p.goto('http://localhost:5199/');await p.locator('.hub-kartlar').waitFor();esit(yol(p),'/hub');
+  await yeni();await p.goto('http://localhost:5199/');await p.locator('.hub-kartlar').first().waitFor();esit(yol(p),'/hub');
   await yeni();await p.goto('http://localhost:5199/sut');await p.locator('.bottomnav').waitFor();esit(yol(p),'/sut');await p.goto('http://localhost:5199/');await p.locator('.bottomnav').waitFor();esit(yol(p),'/')});
 await t('Deneme: üstteki amblemden ürün değiştirilir: Farm → Coop → Milk → Coop → Farm → ana sayfa; menü sığar, Escape kapatır',async()=>{
   for(const [w,z] of [[360,'normal'],[360,'cokbuyuk'],[390,'normal'],[1440,'normal']]){await p.setViewportSize({width:w,height:800});await p.evaluate(z=>document.documentElement.dataset.yazi=z,z);await ac(p);await p.waitForTimeout(150);
@@ -38,8 +38,8 @@ await t('Deneme: ilk sayfada adı yazılı "Ürün değiştir" düğmesi görün
   await d().click();await menu(p).getByRole('button',{name:'Agrovia Coop'}).click();await p.locator('.yonetim.koop').waitFor();await p.getByRole('button',{name:'Agrovia Coop Ürün değiştir'}).waitFor();if(S)await p.screenshot({path:S+'/serit-koop.png'});
   await d().evaluate(e=>e.click());await menu(p).getByRole('button',{name:'Agrovia Farm'}).evaluate(e=>e.click());await p.locator('.bottomnav').waitFor();
   await p.locator('.bottomnav').getByText('Süt',{exact:true}).click();await p.waitForTimeout(500);esit(await d().count(),0);await p.locator('.bottomnav').getByText('Ana Panel').click();await d().waitFor()});
-await t('Deneme: amblemden ürün seçimine dönülür',async()=>{await urunler(p);await p.getByRole('heading',{name:'Agrovia ürünleri'}).waitFor();
-  esit(yol(p),'/hub');esit(await p.locator('.hub-kart').count(),5);esit(await p.locator('.hub-kart').filter({hasText:'Yakında'}).count(),2)});
+await t('Deneme: amblemden ürün seçimine dönülür',async()=>{await urunler(p);await p.getByRole('heading',{name:'Hoş geldiniz'}).waitFor();
+  esit(yol(p),'/hub');esit(await p.locator('.hub-kartlar:not(.hub-davet) .hub-kart').count(),5);esit(await p.locator('.hub-kart').filter({hasText:'Yakında'}).count(),2)});
 await t('Deneme: Vet ve Sense konsept sayfasını açar: Yakında, örnek ekran uyarısı, taşma yok; geri ürünlere döner',async()=>{
   for(const [x,y] of [['Vet','/hub/vet'],['Sense','/hub/sense']]){await p.getByRole('button',{name:'Agrovia '+x}).click();await p.getByRole('heading',{level:1,name:'Agrovia '+x}).waitFor();esit(yol(p),y);
     await p.getByText('Yakında',{exact:true}).waitFor();await p.getByText('Örnek ekran – gerçek kayıt değildir').waitFor();await p.getByText('Bu ürün henüz hazır değil;').waitFor();
@@ -47,13 +47,13 @@ await t('Deneme: Vet ve Sense konsept sayfasını açar: Yakında, örnek ekran 
     for(const [w,h] of [[360,740],[1440,900]])for(const z of ['normal','cokbuyuk']){await p.setViewportSize({width:w,height:h});await p.evaluate(z=>document.documentElement.dataset.yazi=z,z);await p.waitForTimeout(150);
       if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw new Error('taşma '+x+w+z);if(S)await p.screenshot({path:`${S}/konsept-${x}-${w}-${z}.png`,fullPage:true})}
     await p.evaluate(()=>{delete document.documentElement.dataset.yazi});await p.setViewportSize({width:390,height:844});
-    await p.getByRole('button',{name:'Agrovia ürünleri'}).click();await p.locator('.hub-kartlar').waitFor()}
-  await p.goto('http://localhost:5199/hub/olmayan');await p.locator('.hub-kartlar').waitFor();esit(yol(p),'/hub')});
+    await p.getByRole('button',{name:'Agrovia ürünleri'}).click();await p.locator('.hub-kartlar').first().waitFor()}
+  await p.goto('http://localhost:5199/hub/olmayan');await p.locator('.hub-kartlar').first().waitFor();esit(yol(p),'/hub')});
 await t('360–1440 px ve çok büyük yazı: taşma yok, fotoğraflar yüklü',async()=>{
   for(const [w,h] of [[360,740],[390,844],[820,1180],[1440,900]])for(const y of ['normal','cokbuyuk']){await p.setViewportSize({width:w,height:h});await p.evaluate(y=>document.documentElement.dataset.yazi=y,y);await p.waitForTimeout(150);
     if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw new Error('taşma '+w+' '+y);
-    const tasan=await p.evaluate(()=>[...document.querySelectorAll('.hub-kart')].filter(k=>{const r=k.getBoundingClientRect(),d=k.querySelector('.hub-durum')?.getBoundingClientRect(),i=k.querySelector('.hub-ad').getBoundingClientRect(),z=k.querySelector('.hub-yazi').getBoundingClientRect();
-      return z.top<r.top-1||[...k.querySelectorAll('.hub-yazi *')].some(e=>e.getBoundingClientRect().right>r.right+1)||(d&&d.bottom>i.top&&d.left<i.right&&d.right>i.left&&i.left+i.width>0&&!k.classList.contains('sense'))}).map(k=>k.className));
+    const tasan=await p.evaluate(()=>[...document.querySelectorAll('.hub-kartlar:not(.hub-davet) .hub-kart')].filter(k=>{const r=k.getBoundingClientRect(),d=k.querySelector('.hub-durum')?.getBoundingClientRect(),i=k.querySelector('.hub-ad').getBoundingClientRect(),z=k.querySelector('.hub-yazi').getBoundingClientRect();
+      return z.top<r.top-1||[...k.querySelectorAll('.hub-yazi *')].some(e=>e.getBoundingClientRect().right>r.right+1)||(d&&d.bottom>i.top&&d.top<i.bottom&&d.left<i.right&&d.right>i.left)}).map(k=>k.className));
     if(tasan.length)throw new Error(w+' '+y+' '+tasan);if(S)await p.screenshot({path:`${S}/hub-${w}-${y}.png`})}
   await p.evaluate(()=>{delete document.documentElement.dataset.yazi});await p.setViewportSize({width:390,height:844});
   if(await p.evaluate(()=>[...document.querySelectorAll('.hub-kart img')].some(i=>!i.naturalWidth)))throw new Error('fotoğraf yok')});
