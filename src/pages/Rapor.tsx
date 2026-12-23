@@ -12,7 +12,7 @@ import { cariRaporu, envanterRaporu, hazirAralik, inekSutGeliri, inekSutRaporu, 
 import { ayAd, fmtD, fmtDs, isoD, nf, tl, today } from '../lib/format';
 import { fiyatTarihte } from '../domain/fiyat';
 import { xlsxBaytIndir, xlsxKitap } from '../lib/xlsx';
-import { BOLUMLER, type BolumAd, cariTablo, ggTablo, hayvanTablo, inekTablo, karlilikTablo, saglikTablo, sutTablo, tamRapor, tamRaporSayfalari, KOOP_TUR_AD, uremeTablo, yemTablo } from '../domain/raporTablo';
+import { BOLUMLER, type BolumAd, cariTablo, ggTablo, hayvanTablo, inekKapsamUyarisi, inekTablo, karlilikTablo, saglikTablo, sutTablo, tamRapor, tamRaporSayfalari, KOOP_TUR_AD, uremeTablo, yemTablo } from '../domain/raporTablo';
 import { TarihAlani } from '../components/form';
 import { Card, Note, Segmented } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
@@ -103,6 +103,7 @@ function SutRaporu({ A, ad }: { A: Aralik; ad: string }) {
 /** Hayvan başı süt (Sürüm 3.77): dönemde ölçülen süt, günlük ortalama ve önceki döneme göre değişim; en çoktan aza */
 function InekRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
+  const uyari = inekKapsamUyarisi(veri, A);
   const r = useMemo(() => inekSutRaporu(veri.inekSut, A), [veri.inekSut, A]);
   const H = useMemo(() => new Map(veri.hayvanlar.map((a) => [a.id, a])), [veri.hayvanlar]);
   const ad_ = (id: string) => { const a = H.get(id); return a ? etiket(a) : 'Silinmiş hayvan'; };
@@ -114,11 +115,12 @@ function InekRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const surGelir = gelir ? r.satirlar.reduce((t, s) => t + (gelir.get(s.hayvanId)?.gunlukGelir ?? 0), 0) : 0;
   if (!r.satirlar.length) return (
     <Card title="Hayvan başı süt" icon={Milk}>
-      <Note icon={Info}>Bu aralıkta hayvan bazlı süt ölçümü yok. İnek başı rapor için sütü her inek için ayrı girin (Ayarlar → Gelişmiş ayarlar → Süt takibi: Hayvan bazlı).</Note>
+      <Note icon={Info}>{uyari || 'Bu aralıkta hayvan bazlı süt ölçümü yok. İnek başı rapor için sütü her inek için ayrı girin (Ayarlar → Gelişmiş ayarlar → Süt takibi: Hayvan bazlı).'}</Note>
     </Card>);
   const ilk10 = r.satirlar.slice(0, 10);
   return (
     <Card title="Hayvan başı süt" icon={Milk} right={<Indir onClick={indir} />}>
+      {uyari && <Note icon={Info}>{uyari}</Note>}
       <Kpi rows={[['Ölçülen inek', String(r.inek)], ['Toplam ölçülen', `${L1(r.toplam)} L`], ['En çok veren', ad_(r.satirlar[0].hayvanId)], ['Sürü günlük ort.', `${L1(Math.round((r.satirlar.reduce((t, s) => t + s.ort, 0)) * 10) / 10)} L`], ...(gelir && surGelir > 0 ? [['Sürünün günlük süt geliri', tl(surGelir)] as [string, string]] : [])]} />
       <XYChart etiket="En çok süt veren 10 inek (günlük ortalama)" xEtiketleri={ilk10.map((s) => { const h = H.get(s.hayvanId); return h ? h.isim || h.kupe.slice(-4) : '?'; })} yBicim={(v) => nf(v) + ' L'} yukseklik={200} sifirdan
         seriler={[{ ad: 'Günlük ortalama', renk: '--s-total', tip: 'sutun', veri: ilk10.map((s) => s.ort) }]}
@@ -128,7 +130,7 @@ function InekRaporu({ A, ad }: { A: Aralik; ad: string }) {
         <tbody>{r.satirlar.map((s) => <tr key={s.hayvanId}><td style={{ textAlign: 'left' }}><Link to={`/hayvanlar/${s.hayvanId}`}>{H.get(s.hayvanId) ? hayvanAdi(H.get(s.hayvanId)!) : 'Silinmiş hayvan'}</Link>{(() => { const h = H.get(s.hayvanId); const lg = h ? laktasyonGunu(h, ref) : null; const alt = [h?.isim ? h.kupe : '', lg != null ? `doğumdan ${lg}. gün` : ''].filter(Boolean).join(' • ');
             return alt ? <small className="muted" style={{ display: 'block' }}>{alt}</small> : null; })()}</td><td>{s.gun}</td>{!gelir && <td>{L1(s.toplam)}</td>}<td><b>{L1(s.ort)}</b></td>
           {gelir && <td>{gelir.get(s.hayvanId)?.gunlukGelir != null ? nf(Math.round(gelir.get(s.hayvanId)!.gunlukGelir!)) : '—'}</td>}
-          <td className={s.degisim == null ? 'muted' : s.degisim < -10 ? 'neg' : s.degisim > 0 ? 'pos' : ''}>{s.degisim == null ? '—' : `${s.degisim > 0 ? '+' : s.degisim < 0 ? '−' : ''}%${nf(Math.abs(s.degisim), 1)}`}</td></tr>)}</tbody>
+          <td className={uyari || s.degisim == null ? 'muted' : s.degisim < -10 ? 'neg' : s.degisim > 0 ? 'pos' : ''}>{uyari || s.degisim == null ? '—' : `${s.degisim > 0 ? '+' : s.degisim < 0 ? '−' : ''}%${nf(Math.abs(s.degisim), 1)}`}</td></tr>)}</tbody>
       </table></div>
       <small className="muted">Değişim: aynı uzunluktaki bir önceki döneme göre günlük ortalama. %10'dan fazla düşüş kırmızıyla gösterilir; kızgınlık, hastalık veya kuruya ayırma dönemi olabilir.{gelir && ' ₺/gün: tanka giden süt × o günkü süt fiyatı (tahmini; ilaçlı süt sayılmaz).'}</small>
     </Card>

@@ -16,7 +16,7 @@ import { ONERILEN_ASILAR, type Asi, type AsiTuru } from '../domain/asi';
 import { besideMi, RANDIMAN_VARSAYILAN, type Tartim } from '../domain/besi';
 import { abonelikCevir, DENEME_GUN, PAKETLER_BASLANGIC, paketCevir, type Abonelik, type Paket } from '../domain/abonelik';
 import type { FiyatKaydi, FiyatKod, GelirGider, Gorev, Hayvan, KoopHareket, KoopKapanis, SutGun, Tedavi, Teslimat, UremeOlay, Uye, Yem, YemHareket } from '../domain/types';
-import { hepsiniAl } from './sayfala';
+import { hepsiniAl, SAGIM_TAVANI } from './sayfala';
 
 export type Rol = 'sahip' | 'yonetici' | 'personel';
 export interface Veri {
@@ -300,7 +300,7 @@ export async function supabaseVeri(): Promise<Veri> {
     sb.from('farm_settings').select('*').eq('farm_id', farm).maybeSingle(),
     sb.from('v_tank').select('*').eq('farm_id', farm).maybeSingle(),
     hepsiniAl((a, b) => sb.from('stock_movements').select('*').eq('farm_id', farm).neq('tur', 'tuketim').order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b), 3000),
-    hepsiniAl((a, b) => sb.from('cow_milk_records').select('animal_id, tarih, sagim, litre, ilacli').eq('farm_id', farm).gte('tarih', isoD(addDays(T, -120))).order('tarih', { ascending: false }).order('id').range(a, b), 20000),
+    hepsiniAl((a, b) => sb.from('cow_milk_records').select('animal_id, tarih, sagim, litre, ilacli').eq('farm_id', farm).gte('tarih', isoD(addDays(T, -120))).order('tarih', { ascending: false }).order('id').range(a, b), SAGIM_TAVANI),
     // Aşı eki çalıştırılmadıysa bu iki sorgu hata verir; uygulama aşı bölümünü "SQL eki gerekli" diye gösterir
     hepsiniAl((a, b) => sb.from('vaccine_types').select('id, ad, tekrar_gun, hatirlatma_gun, kimlere, notlar, aktif').eq('farm_id', farm).order('ad').order('id').range(a, b)),
     hepsiniAl((a, b) => sb.from('vaccinations').select('id, animal_id, vaccine_type_id, asi_adi, tarih, doz, lot, uygulayan, sonraki_tarih, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).order('id').range(a, b), 10000),

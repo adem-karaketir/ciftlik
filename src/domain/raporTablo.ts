@@ -32,7 +32,7 @@ export interface Tablo {
   bos?: string;
 }
 
-export type RaporVeri = Pick<Veri, 'isletme' | 'hayvanlar' | 'sut' | 'inekSut' | 'teslimatlar' | 'asilar' | 'asiTurleri' | 'koop' | 'yemler' | 'yemHareket' | 'gelirGider' | 'tartimlar' | 'rasyon'> & Partial<Pick<Veri, 'fiyatlar' | 'kgL' | 'hayvanRasyon'>>;
+export type RaporVeri = Pick<Veri, 'isletme' | 'hayvanlar' | 'sut' | 'inekSut' | 'teslimatlar' | 'asilar' | 'asiTurleri' | 'koop' | 'yemler' | 'yemHareket' | 'gelirGider' | 'tartimlar' | 'rasyon'> & Partial<Pick<Veri, 'kaynak' | 'tavan' | 'fiyatlar' | 'kgL' | 'hayvanRasyon'>>;
 
 export const KOOP_TUR_AD: Record<KoopTur, string> = { acilis: 'Açılış', sut: 'Süt alacağı', yem: 'Yem borcu', tahsil: 'Tahsilat', odeme: 'Ödeme', kesinti: 'Kesinti', mahsup: 'Mahsup' };
 const etiket = (a: Hayvan) => a.kupe + (a.isim ? ` • ${a.isim}` : '');
@@ -123,21 +123,34 @@ export function sutTablo(v: RaporVeri, A: Aralik, finans: boolean): Tablo {
     not: 'Kaydı olmayan günler boş bırakılır, sıfır sayılmaz.' };
 }
 
+/** Yüklenen ölçümlerin dışına çıkıldığında değişim oranı yanıltıcı olur. */
+export function inekKapsamUyarisi(v: RaporVeri, A: Aralik, T = today()): string {
+  if (v.kaynak !== 'supabase') return '';
+  if (v.tavan?.includes('hayvan süt ölçümü')) return 'Ölçüm sınırına ulaşıldı. Toplamlar eksik olabilir. Dönem karşılaştırması gösterilmiyor.';
+  const ilk = new Date(T.getFullYear(), T.getMonth(), T.getDate() - 120);
+  const gun = Math.round((A.bit.getTime() - A.bas.getTime()) / 86400000) + 1;
+  if (A.bas < ilk) return 'Yalnız son 121 günün ölçümleri yüklenir. Seçilen dönemin tamamı yüklü değil. Karşılaştırma gösterilmiyor.';
+  if (new Date(A.bas.getFullYear(), A.bas.getMonth(), A.bas.getDate() - gun) < ilk)
+    return 'Önceki dönem son 121 günün dışına taşıyor. Karşılaştırma gösterilmiyor.';
+  return '';
+}
+
 export function inekTablo(v: RaporVeri, A: Aralik, finans = false, T = today()): Tablo {
+  const uyari = inekKapsamUyarisi(v, A, T);
   const r = inekSutRaporu(v.inekSut, A);
   const H = new Map(v.hayvanlar.map((a) => [a.id, a]));
   const ref = A.bit < T ? A.bit : T;
   const gelir = finans && v.fiyatlar ? inekSutGeliri(v.inekSut, A, (d) => fiyatTarihte(v.fiyatlar!.sut, d), 1) : null;
   return { anahtar: 'inek', sayfa: 'İnek başı süt', baslik: 'Hayvan başı süt (en çoktan aza)',
-    basliklar: ['Küpe / isim', 'Doğumdan geçen gün', 'Ölçülen gün', 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', 'Önceki dönem ort. (L)', 'Değişim (%)',
+    basliklar: ['Küpe / isim', 'Doğumdan geçen gün', 'Ölçülen gün', uyari ? 'Yüklü ölçümler (L)' : 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', uyari ? 'Karşılaştırma yapılamadı (eksik dönem)' : 'Önceki dönem ort. (L)', 'Değişim (%)',
       ...(gelir ? ['Ölçülen sütün değeri (TL)', 'Günlük süt geliri (TL)'] : [])],
     satirlar: r.satirlar.map((s) => { const a = H.get(s.hayvanId); const g = gelir?.get(s.hayvanId);
-      return [a ? etiket(a) : 'Silinmiş hayvan', a ? laktasyonGunu(a, ref) : null, s.gun, s.toplam, s.ort, s.enYuksek, s.ilacli || null, s.oncekiOrt, s.degisim,
+      return [a ? etiket(a) : 'Silinmiş hayvan', a ? laktasyonGunu(a, ref) : null, s.gun, s.toplam, s.ort, s.enYuksek, s.ilacli || null, uyari ? null : s.oncekiOrt, uyari ? null : s.degisim,
         ...(gelir ? [g?.olculenDeger ?? null, g?.gunlukGelir ?? null] : [])]; }),
     // PDF dar sayfa: küpe, doğumdan gün, ölçülen gün, toplam, ortalama, değişim (+ günlük gelir)
     pdf: [0, 1, 2, 3, 4, 8, ...(gelir ? [10] : [])],
-    not: gelir ? 'Süt geliri tahminidir: tanka giden (ilaçsız) süt litresi × o günkü süt fiyatı. Fiyatı girilmemiş günler değere katılmaz. Haftada bir ölçülüyorsa günlük gelire bakın.' : undefined,
-    bos: 'Bu aralıkta hayvan bazlı süt ölçümü yok.' };
+    not: [uyari, gelir ? 'Süt geliri tahminidir: tanka giden (ilaçsız) süt litresi × o günkü süt fiyatı. Fiyatı girilmemiş günler değere katılmaz. Haftada bir ölçülüyorsa günlük gelire bakın.' : ''].filter(Boolean).join(' ') || undefined,
+    bos: uyari || 'Bu aralıkta hayvan bazlı süt ölçümü yok.' };
 }
 
 /* ---------------- Üreme ---------------- */

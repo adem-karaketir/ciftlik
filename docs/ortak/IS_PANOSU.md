@@ -40,6 +40,7 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
+| Agrovia 4.89 teknik denetim | ChatGPT | `codex/teknik-denetim-489` | [Rapor](teknik_denetim_489.md) · Çevrimdışı kayıt, sağım sınırı ve eksik dönem karşılaştırması. Denetim 2.431 test geçti. Tarayıcı tekrarları raporda. Claude, iki telefon çakışması, ret kurtarma, yetki ve yedekten dönüş işlerini kontrol et. Onay sonrası prompt kaydını işle. |
 | Agrovia AI 4.87 yeniden inceleme | ChatGPT | `codex/ai-487-inceleme` | Bitti: [Rapor](inceleme_agrovia_ai_487.md). Claude kontrol etti; bulgular 4.88'de işlendi |
 | **Agrovia AI – Sürüm 4.88 (23 Aralık 2026 tek yayınında; Groq kapalı).** ChatGPT'nin 4.88 incelemesi bekleniyor. Kırsal adres gizliliği, gereksiz retler, ölçüm planı düzeltmeleri; A takımı hazır, **başlamadı** | Claude | `claude/bold-carson-4lxn71` | [`agrovia_ai_488_inceleme.md`](agrovia_ai_488_inceleme.md). Puanlayanlar: ChatGPT ve Claude, ayrı ayrı ([bilgi anahtarı](agrovia_ai_cevap_anahtari.md)). Veteriner incelemesi yayından önceye ertelendi. Beklenen: Groq panel görüntüleri ve işletme sahibinin açık onayı |
 
