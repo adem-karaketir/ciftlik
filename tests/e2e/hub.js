@@ -74,12 +74,13 @@ await t('Deneme: tarayıcı geri tuşu bir önceki ekrana döner',async()=>{awai
 if(er.length){fail++;console.log('✗ sayfa hatası',er.join(' | '))}await c.close()}
 
 const U={id:'00000000-0000-4000-8000-0000000000e3',email:'biri@koop.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
-const sayfa=async(koop)=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.setDefaultTimeout(10000);
+const sayfa=async(koop,ciftlik)=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.setDefaultTimeout(10000);
   await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.route('http://sahte.supabase.test/**',r=>{const u=r.request().url();
     if(u.includes('/rpc/kooperatif_bilgisi'))return r.fulfill({json:koop});
     if(u.includes('/auth/v1/user'))return r.fulfill({json:U});
     if(u.includes('/rpc/'))return r.fulfill({json:null});
+    if(ciftlik&&u.includes('/rest/v1/farm_members')){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return r.fulfill({json:(r.request().headers().accept??'').includes('pgrst.object')?x:[x]})}
     return r.fulfill({json:(r.request().headers().accept??'').includes('pgrst.object')?null:[]})});
   await p.addInitScript((U)=>localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U})),U);
   await p.goto('http://localhost:5299/hub');await p.locator('.hub-kart').first().waitFor();return p};
@@ -87,6 +88,12 @@ const YON={id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'yonetici
 await t('Sahte sunucu: çiftçiye Coop ve Milk kapalıdır, nedeni yazar',async()=>{const p=await sayfa(null);await p.locator('.hub-kart.coop',{hasText:'Kooperatif hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Coop'}).count(),0);
   await p.locator('.hub-kart.milk',{hasText:'Kooperatif hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Milk'}).count(),0);
   await p.getByRole('button',{name:'Agrovia Farm'}).click();await p.waitForTimeout(800);esit(yol(p),'/');await p.close()});
+// Sürüm 4.99: tek ürünü olan hesapta düğme gizleniyordu; geçiş yalnız amblemdeydi ve anlaşılmıyordu
+await t('Sahte sunucu: yalnız çiftliği olan hesapta da "Ürün değiştir" görünür; dokununca ürün seçimi açılır',async()=>{const p=await sayfa(null,true);
+  await p.addLocatorHandler(p.getByRole('dialog').last(), async d=>{await d.getByRole('button',{name:'Kapat',exact:true}).first().click()},{noWaitAfter:true,times:4});
+  await p.getByRole('button',{name:'Agrovia Farm'}).click();
+  const d=p.getByRole('button',{name:'Agrovia Farm Ürün değiştir'});await d.waitFor();esit(await d.getAttribute('aria-expanded'),null);if(S)await p.screenshot({path:S+'/serit-tek.png'});
+  await d.click();await p.locator('.hub-kart.coop',{hasText:'Kooperatif hesabı gerekli'}).waitFor();esit(yol(p),'/hub');esit(await menu(p).count(),0);await p.close()});
 await t('Sahte sunucu: kooperatif yöneticisi Farm seçince çiftlikte kalır, Coop seçince panele döner',async()=>{const p=await sayfa(YON);await p.getByRole('button',{name:'Agrovia Farm'}).click();await p.waitForTimeout(1200);esit(yol(p),'/');
   await p.goto('http://localhost:5299/hub');await p.getByRole('button',{name:'Agrovia Coop'}).click();await p.waitForTimeout(800);esit(yol(p),'/kooperatif');
   await p.goto('http://localhost:5299/');await p.waitForURL('**/kooperatif');
@@ -96,7 +103,7 @@ await t('Sahte sunucu: kooperatif yöneticisi Farm seçince çiftlikte kalır, C
   const y=await sayfa(YON);await y.goto('http://localhost:5299/');await y.waitForURL('**/hub');await y.close()});
 await t('Sahte sunucu: sütçü çiftliğe ve yönetime geçemez, Milk kendi ekranını açar; amblem menüsünde yalnız Milk ve ana sayfa var',async()=>{const p=await sayfa({...YON,rol:'personel',ana:false});await p.locator('.hub-kart.farm',{hasText:'Çiftlik hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Farm'}).count(),0);
   await p.locator('.hub-kart.coop',{hasText:'Yönetici hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Coop'}).count(),0);
-  await p.getByRole('button',{name:'Agrovia Milk'}).click();await p.locator('.yonetim.koop').waitFor();await p.waitForTimeout(500);esit(new URL(p.url()).search,'');esit(await p.locator('.koop-onizleme').count(),0);esit(await p.getByRole('button',{name:/Ürün değiştir/}).count(),0);await ac(p);esit(await menu(p).getByRole('button').count(),2);await p.keyboard.press('Escape');await p.close()});
+  await p.getByRole('button',{name:'Agrovia Milk'}).click();await p.locator('.yonetim.koop').waitFor();await p.waitForTimeout(500);esit(new URL(p.url()).search,'');esit(await p.locator('.koop-onizleme').count(),0);await p.getByRole('button',{name:'Agrovia Milk Ürün değiştir'}).waitFor();await ac(p);esit(await menu(p).getByRole('button').count(),2);await p.keyboard.press('Escape');await p.close()});
 await t('Sahte sunucu: sütçüsü olmayan kooperatifte Milk, yöneticiye Süt alımını açar',async()=>{const p=await sayfa(YON);await p.getByRole('button',{name:'Agrovia Milk'}).click();await p.waitForURL('**/kooperatif/sut');await p.getByRole('heading',{name:'Süt alımı'}).waitFor();esit(await p.locator('.koop-onizleme').count(),0);await p.close()});
 await t('Sahte sunucu: giriş yapmamış kişi giriş ekranına gider',async()=>{const c=await b.newContext();const p=await c.newPage();await p.goto('http://localhost:5299/hub');await p.waitForURL('**/giris',{timeout:10000});await c.close()});
 console.log(`${ok} geçti, ${fail} kaldı`);await b.close();process.exit(fail?1:0)})();

@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.98 • 23 Aralık 2026
+Sürüm 4.99 • 23 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 4.98'de değişenler (özet)
+## Sürüm 3 – 4.99'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -448,6 +448,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **4.97 incelemesinin düzeltmeleri (Sürüm 4.98, canlı sitede çalışıyor; 23 Aralık 2026):** ChatGPT'nin bulduğu dört yayın engeli doğrulandı ve kapatıldı: ilaçlı süt, nedeni ne olursa olsun (elle ayırma, inek ölçümü, silme, günlük form) sormadan azalmaz; yazılan ödemenin izi hiçbir an kaybolmaz; eski sekmenin son anda eklediği kayıt kaybolmaz. Çıkış ve telefondaki kopya kuralları sekmeler arasında da geçerlidir.
 
+- **"Ürün değiştir" düğmesi herkese görünür (Sürüm 4.99, canlı sitede çalışıyor; 23 Aralık 2026):** önceden yalnız birden çok ürünü olan hesapta vardı; tek ürünü olan hesapta geçiş yalnız amblemdeydi ve anlaşılmıyordu. Veritabanı dosyası yok (Bölüm 2).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -630,7 +632,9 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 
 - **Veritabanı:** 20261229000001_yonetim.sql (abonelik dosyasından sonra): duyurular, duyuru_okundu (doğrudan erişim kapalı); duyurularim, duyuru_okundu_isaretle (kullanıcı); platform_ozet, platform_duyurular, platform_duyuru_kaydet, platform_duyuru_durum (yalnız platform yöneticisi). Önyüz dosya olmadan da çalışır: duyuru şeridi görünmez, panelde "Yönetim eki (SQL) henüz çalıştırılmamış" yazar; abonelik dosyası da yoksa "Yönetim henüz kurulmadı". Tanıtım sitesine /yonetim yönlendirmesi eklendi. Testler: veritabanı 45, tarayıcı tests/e2e/yonetim.js (8), abonelik testi yeni menüye uyarlandı.
 
-> **Sürüm 4.89 – uygulamada yapılan (canlı sitede çalışıyor):** **Agrovia ürünleri: tek giriş, ürün seçimi** (22 Aralık 2026; işletme sahibinin isteği ve kararları). **Açılış:** tek hesapla girilir; uygulama açılınca ve girişten sonra önce /hub ekranında ürün kartları görünür (eskiden doğrudan çiftlik veya kooperatif paneli açılırdı; **değişti**). Ürüne girince o açılış boyunca yeniden sorulmaz (sayfa yenileme dahil); bildirim veya bağlantıyla açılan sayfaya doğrudan gidilir; tanıtım sitesinden açılan örnek modda sorulmaz. **Kartlar:** Agrovia Farm mevcut çiftliktir (süt ve besi ayrılmaz, aynı çiftliktedir); Coop mevcut kooperatif panelidir; Milk süt toplayıcının ekranıdır (yönetici, süt toplayıcının önizlemesini görür). Vet ve Sense "Yakında" yazar ve yalnız tanıtım (konsept) sayfası açar; satışa hazır gösterilmez. **Kim neye girer:** çiftçi Farm; kooperatifin ana yöneticisi Farm, Coop, Milk; ek yönetici Coop ve Milk; süt toplayıcı Milk. Giremediği kart kapalıdır ve nedeni yazar. Kart yetki vermez; yetkiyi yine ekranların kontrolleri ve veritabanı kuralları belirler. **Geçiş:** Ana Panel, kooperatif Özet ve süt toplayıcının ilk sayfasında adı yazılı "Ürün değiştir" düğmesi (birden çok ürünü olana), her sayfada üstteki amblem ve Diğer menüsü. Menüde yalnız girebildiği ürünler ve "Agrovia ana sayfa" vardır. **Değişmeyenler:** kayıtlar, hesaplar, raporlar, yetkiler ve veritabanı; veritabanı dosyası yok. **Sonraki aşamalar (ayrı onay ister):** birden çok çiftlik veya kooperatif, ürün başına abonelik, gerçek Vet ve Sense. Rapor: docs/oneriler/agrovia-hub/RAPOR.md. Testler: lib/urunSecim.test.ts (3), e2e hub.js (15).
+> **Sürüm 4.89 – uygulamada yapılan (canlı sitede çalışıyor):** **Agrovia ürünleri: tek giriş, ürün seçimi** (22 Aralık 2026; işletme sahibinin isteği ve kararları). **Açılış:** tek hesapla girilir; uygulama açılınca ve girişten sonra önce /hub ekranında ürün kartları görünür (eskiden doğrudan çiftlik veya kooperatif paneli açılırdı; **değişti**). Ürüne girince o açılış boyunca yeniden sorulmaz (sayfa yenileme dahil); bildirim veya bağlantıyla açılan sayfaya doğrudan gidilir; tanıtım sitesinden açılan örnek modda sorulmaz. **Kartlar:** Agrovia Farm mevcut çiftliktir (süt ve besi ayrılmaz, aynı çiftliktedir); Coop mevcut kooperatif panelidir; Milk süt toplayıcının ekranıdır (yönetici, süt toplayıcının önizlemesini görür). Vet ve Sense "Yakında" yazar ve yalnız tanıtım (konsept) sayfası açar; satışa hazır gösterilmez. **Kim neye girer:** çiftçi Farm; kooperatifin ana yöneticisi Farm, Coop, Milk; ek yönetici Coop ve Milk; süt toplayıcı Milk. Giremediği kart kapalıdır ve nedeni yazar. Kart yetki vermez; yetkiyi yine ekranların kontrolleri ve veritabanı kuralları belirler. **Geçiş:** Ana Panel, kooperatif Özet ve süt toplayıcının ilk sayfasında adı yazılı "Ürün değiştir" düğmesi (Sürüm 4.99'dan beri herkese), her sayfada üstteki amblem ve Diğer menüsü. Menüde yalnız girebildiği ürünler ve "Agrovia ana sayfa" vardır. **Değişmeyenler:** kayıtlar, hesaplar, raporlar, yetkiler ve veritabanı; veritabanı dosyası yok. **Sonraki aşamalar (ayrı onay ister):** birden çok çiftlik veya kooperatif, ürün başına abonelik, gerçek Vet ve Sense. Rapor: docs/oneriler/agrovia-hub/RAPOR.md. Testler: lib/urunSecim.test.ts (3), e2e hub.js (15).
+>
+> **Sürüm 4.99 – uygulamada yapılan (canlı sitede çalışıyor; 23 Aralık 2026):** "Ürün değiştir" düğmesi Ana Panel, kooperatif Özet ve süt toplayıcının ilk sayfasında **herkese** görünür (**değişti**; işletme sahibinin canlı denemesi: tek ürünlü hesapta düğme yoktu, amblemin geçiş düğmesi olduğu anlaşılmıyordu). Birden çok ürünü olanda menü açılır; tek ürünü olanda doğrudan ürün seçim ekranı açılır, öbür ürünlerin neden kapalı olduğu orada yazar. Yetkiler değişmedi. Testler: e2e hub.js (16).
 
 # 3. TEKNİK ALTYAPI VE GÜVENLİK
 
@@ -3746,7 +3750,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.98 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.99 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4295,9 +4299,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.98 KAPSAM KORUMA KURALI
+# SÜRÜM 4.99 KAPSAM KORUMA KURALI
 
-Sürüm 4.98, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.98 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.99, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.99 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

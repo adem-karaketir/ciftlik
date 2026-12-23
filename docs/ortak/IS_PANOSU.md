@@ -77,6 +77,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
+- [23 Aralık 2026] Claude: **Sürüm 4.99** – "Ürün değiştir" düğmesi tek ürünü olan hesapta da görünür ve ürün seçim ekranını açar (`src/components/UrunMenusu.tsx`, e2e `hub.js`). Yetki ve veritabanı değişmedi.
 - [23 Aralık 2026] Claude: **Sürüm 4.77 – 4.98 canlıda** (`d6649f6`): site, 74–79. veritabanı dosyaları ve `asistan` işlevi. Canlıdaki işlevler yerelde sınananla aynı; var olan kayıtlar değişmedi. 4.98'in ChatGPT incelemesi yayından sonra da bekleniyor.
 - [23 Aralık 2026] Claude: Sürüm 4.91 – Süt düşüşü uyarısı (`src/domain/sutDusus.ts`, `src/components/SutDususNotu.tsx`; hatırlatmalar ve telefon planı). Veritabanı dosyası yok.
 - [23 Aralık 2026] Claude: Sürüm 4.90 – Raporlar › Besi (`src/domain/besiRapor.ts`, `src/pages/RaporBesi.tsx`). Veritabanı dosyası yok.

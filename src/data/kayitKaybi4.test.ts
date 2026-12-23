@@ -122,7 +122,10 @@ describe('Y3 · yazılan ödemenin izi arada kaybolmaz', () => {
   });
   it('[hata tekrarı] kopma olmadan yazılan ödeme de aynı form başka sekmede açıksa sorulur; farklı ödeme sorulmaz; bilerek ikinci kayıt girilebilir', async () => {
     const { defter } = para(), A = await paraSekme(), C = await paraSekme(); expect(await A.ode()).toBe(1); expect(await C.ode(600)).toBe(1); const c = await C.ode(); expect(c).toBeInstanceOf(C.Onceki); expect(defter).toEqual([500, 600]);
-    c.gordu(); expect(await C.ode()).toBe(1); expect(defter).toEqual([500, 600, 500]); expect(JSON.stringify([...D.m])).not.toMatch(/500|600|u1/);
+    c.gordu(); expect(await C.ode()).toBe(1); expect(defter).toEqual([500, 600, 500]); 
+    // rastgele numara, saat ve özet içinde tesadüfen "500" geçebilir; yalnız bu üç alan biçimi doğrulanarak çıkarılır, geri kalanda ad ve tutar aranır
+    const iz = [...D.m].map(([k, v]) => { const { id, zaman, bitti, ozet, ...kalan } = JSON.parse(v); expect(id).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/); for (const z of [zaman, bitti]) expect(z).toBeGreaterThan(1.6e12); if (ozet !== undefined) expect(ozet).toMatch(/^[0-9a-z]{8,14}$/); return [k.replace(id, ''), kalan]; });
+    expect(iz.length).toBeGreaterThan(0); expect(JSON.stringify(iz)).not.toMatch(/500|600|u1/);
   });
   it('yeni numara telefona yazılamazsa eski iz silinmez', async () => {
     const { A, C, d, defter } = await kopuk(); D.ayar.yaz = (k) => { if (k.includes('#')) throw new Error('kota'); }; expect(await A.ode()).toBe(1); D.ayar.yaz = null; expect([...D.m.keys()].join()).toContain(d.gidenler[0]);

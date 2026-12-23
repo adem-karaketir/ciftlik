@@ -80,7 +80,7 @@ describe('Ö2 · aynı ödeme her durumda tanınır, bilerek ikinci ödeme engel
   });
   it('[hata tekrarı] soru yanıtlanmadan uygulama kapanırsa bir sonraki kayıtta yeniden sorulur', async () => { const { defter } = await kopar(); await hata(ode([['u1', 500], ['u2', 300]])); expect(await hata(ode([['u1', 9]]))).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([500, 300]); });
   it('aynı telefondaki başka yönetici, öncekinin işlemini görmez ve kapatmaz', async () => { const { d } = await kopar(); await expect(ode([['u1', 500]], 'x', 'm2')).resolves.toBe(1); expect(d.no).toHaveLength(2); expect(bellek.get(`agrovia_islem_m1_k1#${d.no[0]}`)).not.toContain('bitti'); expect([...bellek.keys()]).toEqual([`agrovia_islem_m1_k1#${d.no[0]}`, `agrovia_islem_m2_k1#${d.no[1]}`]); });
-  it('telefonda üye ve tutar bilgisi tutulmaz', async () => { await kopar(); const x = [...bellek.values()].join(); expect(x).toContain('Ödeme, 2 üye'); expect(x).not.toMatch(/500|u1|Kasım/); });
+  it('telefonda üye ve tutar bilgisi tutulmaz', async () => { await kopar(); const x = [...bellek.values()].join().replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, '').replace(/"zaman":\d{13}/g, ''); /* rastgele numara ve saatte tesadüfen 500 geçebilir */ expect(x).toContain('Ödeme, 2 üye'); expect(x).not.toMatch(/500|u1|Kasım/); });
   it('telefonun belleği kapalıysa sayfa açıkken yine tanınır ve kullanıcı uyarılır', async () => {
     vi.stubGlobal('localStorage', mapDepo(new Map(), { setItem: () => { throw new Error('kapalı'); } }));
     const { defter, d } = sunucu(); d.sonra = KOPUK; expect(paraHata(await hata(ode(undefined, 'a', 'm3')))).toMatch(/kaydı hatırlayamıyor/);

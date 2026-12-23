@@ -1,11 +1,12 @@
 /**
  * Üstteki Agrovia amblemi: hesabın girebildiği ürünler arasında geçiş ve ürün seçim ekranına (Agrovia ana sayfa) dönüş.
  * Giremediği ve "Yakında" olan ürünler burada yazılmaz; hepsi ürün seçim ekranındadır.
- *  `serit`: ilk sayfalardaki adı yazılı geçiş düğmesi (amblemin düğme olduğu anlaşılmıyordu); tek ürünü olana görünmez.
+ *  `serit`: ilk sayfalardaki adı yazılı geçiş düğmesi (amblemin düğme olduğu anlaşılmıyordu). Herkese görünür
+ *  (Sürüm 4.99); tek ürünü olanda menü açmaz, doğrudan ürün seçim ekranına gider (öbür ürünlerin nedeni orada yazar).
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronDown, LayoutGrid } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, LayoutGrid } from 'lucide-react';
 import { MARKA } from '../state/AppContext';
 import { URUNLER, urunEngeli, useUrunler, type UrunId } from './urunler';
 
@@ -25,11 +26,11 @@ export function UrunMenusu({ simdi, className, boyut, once, serit }: { simdi: Ur
   const engel = urunEngeli(koop ?? null, demo);
   const L = URUNLER.filter((u) => u.id === simdi || (!u.yakinda && koop !== undefined && !engel[u.id]));
   const su = URUNLER.find((u) => u.id === simdi)!;
-  if (serit && L.length < 2) return null;
+  const tek = L.length < 2;
   return (
     <div className={'urun-gecis' + (serit ? ' urun-serit' : '')} ref={kutu} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setAcik(false); }}>
-      {serit ? <button ref={dugme} type="button" aria-expanded={acik} onClick={() => setAcik((x) => !x)}>
-        <span className="urun-simge"><su.I aria-hidden /></span><b>{su.ad}</b><span className="urun-degistir">Ürün değiştir<ChevronDown aria-hidden /></span></button>
+      {serit ? <button ref={dugme} type="button" aria-expanded={tek ? undefined : acik} onClick={() => (tek ? nav('/hub') : setAcik((x) => !x))}>
+        <span className="urun-simge"><su.I aria-hidden /></span><b>{su.ad}</b><span className="urun-degistir">Ürün değiştir{tek ? <ChevronRight aria-hidden /> : <ChevronDown aria-hidden />}</span></button>
       : <button ref={dugme} type="button" className={className} aria-label="Agrovia ürünleri" title="Agrovia ürünleri" aria-expanded={acik} onClick={() => setAcik((x) => !x)}>
         <img src={MARKA.amblem} alt="" width={boyut} height={boyut} /><span className="urun-ok" aria-hidden><ChevronDown /></span></button>}
       {acik && <nav className="urun-menu" aria-label="Agrovia ürünleri arasında geçiş">
