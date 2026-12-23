@@ -10,7 +10,7 @@ import { ertelemeBitisi } from './dogum';
 import { stokTahmini } from './stok';
 import { addDays, diffDays, nf, today } from '../lib/format';
 
-export type HatirlatmaTur = 'dogum' | 'kuru' | 'gebelik' | 'kizginlik' | 'sorunlu' | 'sutten' | 'bekleme' | 'yem' | 'asi' | 'dogumSonrasi' | 'kupe';
+export type HatirlatmaTur = 'dogum' | 'kuru' | 'gebelik' | 'kizginlik' | 'sorunlu' | 'sutten' | 'bekleme' | 'yem' | 'asi' | 'dogumSonrasi' | 'kupe' | 'sutDusus';
 export interface Hatirlatma {
   anahtar: string;
   tur: HatirlatmaTur;

@@ -1217,6 +1217,23 @@
  {
   "id": "yardim-gorevler-2",
   "tur": "yardim",
+  "baslik": "Bir ineğin sütü düşünce haber verir mi?",
+  "adres": "/yardim?konu=gorevler",
+  "konu": "Görevler ve hatırlatmalar",
+  "etiket": [
+   "Görevler ve hatırlatmalar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Evet; bunun için Ayarlar'da \"Hayvan bazlı takip\" açık olmalı ve ineklerin sütü tek tek girilmeli.\nİneğin son sütü kendi olağan sütünden en az %20 ve 2 litre düşükse \"Sütü düştü\" uyarısı çıkar. Bunun için her gün ölçülüyorsa en az 3, haftada bir ölçülüyorsa en az 2 eski ölçüm gerekir.\nİneğin memesine, iştahına, ateşine ve ayaklarına bakın; belirti varsa veterineri arayın. Süt düzelince uyarı kendiliğinden kalkar."
+   }
+  ]
+ },
+ {
+  "id": "yardim-gorevler-3",
+  "tur": "yardim",
   "baslik": "Personele nasıl iş veririm?",
   "adres": "/yardim?konu=gorevler",
   "konu": "Görevler ve hatırlatmalar",

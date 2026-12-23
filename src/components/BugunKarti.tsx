@@ -5,7 +5,7 @@
 import { kupeKisa } from '../domain/kupeOku';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Baby, CalendarCheck, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Flame, HeartPulse, Milk, Pill, Stethoscope, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
+import { Baby, CalendarCheck, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Flame, HeartPulse, Milk, Pill, Stethoscope, Syringe, Tag, TrendingDown, Wheat, type LucideIcon } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import { useBugunSayi } from '../pages/Gorevler';
 import { gecikti, vadeMetni } from '../domain/gorev';
@@ -15,7 +15,7 @@ import { Card } from './ui';
 
 const IKON: Record<HatirlatmaTur, LucideIcon> = {
   dogum: Baby, kuru: Milk, gebelik: ClipboardCheck, kizginlik: Flame, sorunlu: Stethoscope, sutten: Baby, bekleme: Pill,
-  yem: Wheat, asi: Syringe, dogumSonrasi: HeartPulse, kupe: Tag,
+  yem: Wheat, asi: Syringe, dogumSonrasi: HeartPulse, kupe: Tag, sutDusus: TrendingDown,
 };
 type Ton = 'acil' | 'dikkat' | 'normal';
 interface Satir { k: string; I: LucideIcon; ton: Ton; baslik: string; alt: string; git: () => void; sag?: ReactNode }
@@ -45,7 +45,7 @@ export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
       alt: [g.oncelik === 'acil' ? 'Acil' : '', vadeMetni(g), h ? kupeKisa(h.kupe) + (h.isim ? ' ' + h.isim : '') : ''].filter(Boolean).join(' • '), git: () => nav('/gorevler') });
   }
   [...H].sort((a, b) => Number(b.oncelik === 'acil') - Number(a.oncelik === 'acil') || a.vade.getTime() - b.vade.getTime()).forEach((h) => {
-    L.push({ k: 'h:' + h.anahtar, I: IKON[h.tur] ?? CalendarCheck, ton: h.oncelik === 'acil' ? 'acil' : h.tur === 'bekleme' || h.tur === 'yem' ? 'dikkat' : 'normal',
+    L.push({ k: 'h:' + h.anahtar, I: IKON[h.tur] ?? CalendarCheck, ton: h.oncelik === 'acil' ? 'acil' : h.tur === 'bekleme' || h.tur === 'sutDusus' || h.tur === 'yem' ? 'dikkat' : 'normal',
       baslik: h.baslik, alt: (h.oncelik === 'acil' ? 'Acil • ' : '') + gunMetni(h.vade, T), git: () => nav(h.hedef) });
   });
   // acil olanlar (süt satırı hariç) en üste

@@ -22,6 +22,7 @@ import { BottomSheet } from '../components/BottomSheet';
 import { EdevletSuru } from '../components/EdevletSuru';
 import { Card, EmptyState, KV, Segmented } from '../components/ui';
 import { HayvanAnaliz } from '../components/HayvanAnaliz';
+import { SutDususNotu } from '../components/SutDususNotu';
 import { SayfaBanner } from '../components/Foto';
 import { BuyutulebilirFoto } from '../components/TamEkranFoto';
 import { HayvanAsilari } from './Saglik';
@@ -248,6 +249,7 @@ function HayvanSut({ a, veri }: { a: Hayvan; veri: Veri }) {
   return (
     <Card title="Süt" icon={Milk}>
       {!g.satirlar.length ? <p className="muted" style={{ margin: 0 }}>Bu ineğin henüz süt ölçümü yok. Süt ekranından "Süt ekle" ile sağım girildiğinde burada görünür.</p> : <>
+        <SutDususNotu hayvanId={a.id} />
         <KV rows={[
           ['Günlük ortalama', g.ort == null ? '—' : `${L(g.ort)} L`],
           ['En yüksek gün', g.enY ? `${L(g.enY.toplam)} L • ${fmtDs(new Date(g.enY.tarih + 'T00:00'))}` : '—'],

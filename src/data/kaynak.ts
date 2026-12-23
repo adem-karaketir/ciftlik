@@ -167,7 +167,8 @@ function demoInekSut(): InekSut[] {
     sagmallar(DEMO_HAYVANLAR, d).forEach((a, j) => {
       const dim = a.sonDogum ? diffDays(a.sonDogum, d) : 100;
       if (dim < 1) return;
-      const gun = (12 + (j % 5)) * Math.pow(dim, 0.2) * Math.exp(-0.004 * dim) + ((i * 7 + j * 3) % 5) * 0.3 - 0.6;
+      // Sürüm 4.91: süt düşüşü uyarısı örnekte de görülsün diye bir ineğin dünkü sütü düşük
+      const gun = ((12 + (j % 5)) * Math.pow(dim, 0.2) * Math.exp(-0.004 * dim) + ((i * 7 + j * 3) % 5) * 0.3 - 0.6) * (i === 1 && a.isim === 'Ceylan' ? 0.7 : 1);
       (['sabah', 'aksam'] as const).forEach((sg, k) => {
         if (i > 7 && (i * 3 + j * 5 + k) % 41 === 0) return;
         L.push({ hayvanId: a.id, tarih: isoD(d), sagim: sg, litre: Math.round(gun * (k ? 0.47 : 0.53) * 10) / 10, ilacli: ilacliMi(a, d) });

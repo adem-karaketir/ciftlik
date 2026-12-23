@@ -9,6 +9,7 @@ import type { GorevGirdi } from '../data/yaz';
 import type { Gorev, GorevTekrar } from '../domain/types';
 import { benim, filtrele, gecikti, TEKRAR_AD, vadeMetni, type GorevFiltre } from '../domain/gorev';
 import { gorevVerilmis, hatirlatmalar, type Hatirlatma } from '../domain/hatirlatma';
+import { sutDususHatirlatmalari, sutDususPlani } from '../domain/sutDusus';
 import { bildirimPlani } from '../domain/bildirimPlan';
 import { isletmePlaniYaz } from '../lib/bildirim';
 import { yemHesap } from './yemOrtak';
@@ -36,7 +37,7 @@ function useGorevYardim() {
 export function useHatirlatmalar() {
   const { veri } = useVeri();
   const yonetici = veri.isletme.rol !== 'personel';
-  return useMemo(() => [...hatirlatmalar(veri.hayvanlar, veri.yemler, yemHesap(veri).gunluk), ...asiHatirlatmalari(veri.asiTurleri, veri.hayvanlar, veri.asilar)]
+  return useMemo(() => [...hatirlatmalar(veri.hayvanlar, veri.yemler, yemHesap(veri).gunluk), ...sutDususHatirlatmalari(veri.inekSut, veri.hayvanlar, veri.isletme.ayar), ...asiHatirlatmalari(veri.asiTurleri, veri.hayvanlar, veri.asilar)]
     .filter((h) => (yonetici || !h.yonetici) && !gorevVerilmis(h, veri.gorevler)), [veri, yonetici]);
 }
 
@@ -64,7 +65,7 @@ export function useBildirimPlani() {
     const t = setTimeout(() => {
       const gunluk = yemHesap(veri).gunluk;
       // Sürüm 4.52: işletmedeki herkesin planı (bildirimi açık üyeler için) bu telefondan yenilenir
-      const plan = (yon: boolean) => bildirimPlani((d) => [...hatirlatmalar(veri.hayvanlar, veri.yemler, gunluk, d), ...asiHatirlatmalari(veri.asiTurleri, veri.hayvanlar, veri.asilar, d)]
+      const plan = (yon: boolean) => bildirimPlani((d) => [...hatirlatmalar(veri.hayvanlar, veri.yemler, gunluk, d), ...sutDususPlani(veri.inekSut, veri.hayvanlar, veri.isletme.ayar, d), ...asiHatirlatmalari(veri.asiTurleri, veri.hayvanlar, veri.asilar, d)]
         .filter((h) => (yon || !h.yonetici) && !gorevVerilmis(h, veri.gorevler)), today());
       const Y = plan(true), P = plan(false);
       void isletmePlaniYaz(veri.isletme.id, Y, P, yonetici ? Y : P);

@@ -235,6 +235,7 @@ export const YARDIM: YardimKonu[] = [
   ] },
   { id: 'gorevler', yol: '/gorevler', baslik: 'Görevler ve hatırlatmalar', ozet: 'Otomatik hatırlatmalar ve personele verilen işler.', nasil: [
     { soru: 'Hatırlatmalar nereden geliyor?', adimlar: ['Üreme, sağlık ve yem kayıtlarından kendiliğinden çıkar (ör. doğuma 10 gün kaldı, yem 5 gün yetecek).', 'İşi yapınca ilgili kaydı girin; hatırlatma kendiliğinden kalkar.'] },
+    { soru: 'Bir ineğin sütü düşünce haber verir mi?', adimlar: ['Evet; bunun için Ayarlar\'da "Hayvan bazlı takip" açık olmalı ve ineklerin sütü tek tek girilmeli.', 'İneğin son sütü kendi olağan sütünden en az %20 ve 2 litre düşükse "Sütü düştü" uyarısı çıkar. Bunun için her gün ölçülüyorsa en az 3, haftada bir ölçülüyorsa en az 2 eski ölçüm gerekir.', 'İneğin memesine, iştahına, ateşine ve ayaklarına bakın; belirti varsa veterineri arayın. Süt düzelince uyarı kendiliğinden kalkar.'] },
     { soru: 'Personele nasıl iş veririm?', adimlar: ['Görevler > "Görev ver"e basın.', 'İşi yazın, kişiyi veya "Herkes"i seçin, tarih verin. Personel "Yapıldı" deyince size görünür.'] },
   ] },
   { id: 'rapor', yol: '/rapor', baslik: 'Raporlar', ozet: 'Süt, hayvan, üreme, buzağı, besi, sağlık, cari, nakit akışı, yem ve kârlılık raporları.', nasil: [

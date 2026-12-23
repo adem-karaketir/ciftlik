@@ -7,6 +7,7 @@ import { sutOrtalama } from '../data/yaz';
 import { beklemeAktif, beklemeKalanYazi } from '../domain/hayvan';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
 import { SagmalKuru } from '../components/SagmalKuru';
+import { SutDususNotu } from '../components/SutDususNotu';
 import { laktasyonOzet } from '../domain/laktasyon';
 import { olcumTankFarki, gunToplami, ilacliMi, kayitlariBirlestir, sagimOlcumleri, sagimOzeti, sagmallar, olcumGunuMu, varsayilanSagim, sagimAdi, HAFTA_GUNLERI, type Sagim } from '../domain/inekSut';
 import { fiyatTarihte } from '../domain/fiyat';
@@ -118,6 +119,7 @@ export function Sut() {
       </Card>
 
       {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. <button className="linkbtn" onClick={() => setSutTarih(T)}>Şimdi gir</button></Note>}
+      <SutDususNotu />
       {bekleyenler.length > 0 && (
         <Note ton="warn" icon={Syringe}>
           <b>İlaç bekleme süresinde: </b>{bekleyenler.map((a) => `${hayvanAdi(a)} (${beklemeKalanYazi(a.bekleme!.sut, T)})`).join(', ')}. Bu ineklerin sütü tanka katılmaz; süt girerken "İlaçlı süt" alanına yazın.
