@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { CircleAlert, Copy, RefreshCw, Trash2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
-import { okunamayanlar, okunamayanSil, sorunluGonder, sorunlular, sorunluSil, type Sorunlu } from '../data/bekleyen';
+import { bekleyenSayisiniGuncelle, okunamayanlar, okunamayanSil, sorunluGonder, sorunlular, sorunluSil, tamamlanmayanSayisi, type Sorunlu } from '../data/bekleyen';
 import { cakismaMi } from '../domain/sutBirlestir';
 import { sagimAdi } from '../domain/inekSut';
 import { hayvanAdi } from '../domain/kupeOku';
@@ -21,8 +21,10 @@ export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
   const [bekle, setBekle] = useState(false);
   const kim = veri.benId ?? '', farm = veri.isletme.id;
   if (veri.kaynak !== 'supabase' || !kim || !bag.sorunlu) return null;
-  const L = sorunlular(kim, farm), B = okunamayanlar(kim, farm);
-  if (!L.length && !B.length) return null;
+  const L = sorunlular(kim, farm), B = okunamayanlar(kim, farm), Y = tamamlanmayanSayisi(kim, farm);
+  const yer = Y > 0 && <Note ton="warn" icon={CircleAlert}>Telefonda yer yok: gönderilmiş ya da silinmiş {Y} süt kaydının telefondaki kapanışı tamamlanamadı. Yeniden girmeyin; telefonda yer açıp deneyin.
+    <button type="button" className="btn sm" style={{ display: 'flex', marginTop: 8 }} onClick={() => { bekleyenSayisiniGuncelle(kim, farm); toast(tamamlanmayanSayisi(kim, farm) ? 'Telefonda hâlâ yer yok.' : 'Tamamlandı'); }}><RefreshCw aria-hidden />Yeniden dene</button></Note>;
+  if (!L.length && !B.length) return yer || null;
 
   const ozet = (s: Sorunlu) => {
     if (s.tur === 'sut') return s.g.tek ? `Günün toplamı ${sutYaz(s.g.toplam)}` : `Sabah ${sutYaz(s.g.sabah ?? 0)}, akşam ${sutYaz(s.g.aksam ?? 0)}`;
@@ -39,7 +41,7 @@ export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
     if (await onayla(`${fmtDs(s.g.tarih)} kaydı (${ozet(s)}) telefondan silinsin mi? Sunucuya yazılmamıştır, geri getirilemez.`, 'Evet, sil') && !sorunluSil(kim, farm, s.id)) toast(SILINEMEDI);
   };
   return (
-    <Card title="Gönderilemeyen süt kayıtları" icon={CircleAlert}>
+    <>{yer}<Card title="Gönderilemeyen süt kayıtları" icon={CircleAlert}>
       <p className="muted" style={{ marginTop: 0 }}>Bu kayıtlar sunucuya yazılmadı ama silinmedi; siz karar verene kadar bu telefonda durur.</p>
       {L.map((s) => (
         <div key={s.id} className="sorunlu-kayit">
@@ -62,6 +64,6 @@ export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
           </div>
         </div>
       ))}
-    </Card>
+    </Card></>
   );
 }

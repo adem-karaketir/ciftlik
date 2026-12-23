@@ -14,6 +14,20 @@ export const cikisYarim = (): boolean => { try { return localStorage.getItem(ISA
 export const cikisIsaretiKoy = () => { try { localStorage.setItem(ISARET, '1'); } catch { /* depolama kapalı: oturum zaten saklanmıyor */ } };
 export const cikisIsaretiSil = () => { try { localStorage.removeItem(ISARET); } catch { /* yok say */ } };
 
+/**
+ * Sürüm 5.2: e-postadaki bağlantıyla (davet, şifre yenileme, onay) açılan sayfada yarım çıkış, Supabase istemcisi KURULMADAN bitirilir: önceki kişinin
+ * oturumu silinir, sonra bağlantıdaki oturum kurulur. Böylece bağlantı geçersiz çıkarsa önceki hesap açılmaz; geçerliyse yeni oturum silinmez.
+ * Adresteki yazıya bakılarak işaret kaldırılmaz; yalnız eski oturumun silindiği görülünce kalkar. `kapat`: silinen oturumun anahtarını sunucuda da kapatır.
+ */
+export function baglantidaCikisiBitir(kapat: (erisim: string) => void): void {
+  if (!cikisYarim()) return;
+  const eski: string[] = [];
+  try { for (const D of [localStorage, globalThis.sessionStorage].filter(Boolean)) for (let i = 0; i < D.length; i++) { const k = D.key(i); if (k && /^sb-.+-auth-token$/.test(k)) { const a = (JSON.parse(D.getItem(k)!) as { access_token?: unknown } | null)?.access_token; if (typeof a === 'string') eski.push(a); } } } catch { /* yalnız telefondan silinir */ }
+  if (!oturumSilindi()) return;
+  cikisIsaretiSil();
+  eski.forEach(kapat);
+}
+
 /** Kayıtlı oturum kaldıysa siler; telefonda oturum kalmadıysa true */
 function oturumSilindi(): boolean {
   const bak = (D: Storage) => { const L: string[] = []; for (let i = 0; i < D.length; i++) { const k = D.key(i); if (k && /^sb-.+-auth-token/.test(k) && !/-code-verifier$/.test(k)) L.push(k); } return L; };

@@ -16,3 +16,33 @@ export const mapDepo = (m: Map<string, string>, ustune: Partial<Storage> = {}): 
   getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), clear: () => m.clear(),
   key: (i: number) => [...m.keys()][i] ?? null, get length() { return m.size; }, ...ustune,
 }) as Storage;
+
+/** Bütün sekmelerin ortak kilidi (Web Locks'un küçük taklidi) */
+export function kilitler() {
+  const son = new Map<string, Promise<unknown>>();
+  return { request: (ad: string, o: { signal?: AbortSignal }, is: () => Promise<unknown>) => {
+    let vaz = false; const once = son.get(ad) ?? Promise.resolve();
+    const iptal = new Promise<never>((_, r) => o.signal?.addEventListener('abort', () => { vaz = true; r(new DOMException('iptal', 'AbortError')); })); iptal.catch(() => undefined);
+    let basladi = false; const p = once.catch(() => undefined).then(() => { if (vaz) return; basladi = true; return is(); }); son.set(ad, p.catch(() => undefined));
+    return Promise.race([p, iptal.catch((e) => { if (basladi) return p; throw e; })]);
+  } };
+}
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/** 82. dosyanın koop_cari_ekle_tekil kuralı, 75. dosyayı taklit eden `rpc`nin üstüne kurulur. acik() false ise dosya çalıştırılmamış gibi cevap verir */
+export function dosya82(rpc: (fn: string, a: any) => Promise<any>, yazildiMi: (islem: string) => boolean, acik: () => boolean = () => true) {
+  const giden: { islem: string; ozet: string; zaman: number }[] = []; let sira: Promise<unknown> = Promise.resolve();
+  return async (fn: string, a: any): Promise<any> => {
+    if (fn !== 'koop_cari_ekle_tekil') return rpc(fn, a);
+    if (!acik()) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.koop_cari_ekle_tekil' }, status: 404 };
+    const { p_bilinen, ...g } = a, ozet = JSON.stringify([g.p_tur, g.p_tarih, (g.p_aciklama ?? '').trim(), g.p_satirlar]);
+    // Aynı yöneticinin istekleri veritabanında birbirini bekler; cevap yolda kaybolsa da yazılan numara deftere geçmiştir
+    const bak = async () => {
+      const b = yazildiMi(g.p_islem) ? undefined : [...giden].reverse().find((x) => x.ozet === ozet && x.islem !== g.p_islem && !p_bilinen.includes(x.islem) && Date.now() - x.zaman < 600_000 && yazildiMi(x.islem));
+      if (b) return { data: { durum: 'benzer', islem: b.islem, zaman: new Date(b.zaman).toISOString() }, error: null, status: 200 };
+      giden.push({ islem: g.p_islem, ozet, zaman: Date.now() });
+      const r = await rpc('koop_cari_ekle_tek', g);
+      return r.error || typeof r.data !== 'number' ? r : { ...r, data: { durum: 'yazildi', sonuc: r.data } };
+    };
+    const p = sira.then(bak); sira = p.catch(() => undefined); return p;
+  };
+}

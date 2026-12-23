@@ -8,7 +8,7 @@ import { addDays, isoD, today } from '../lib/format';
 import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, GonderiGirdi, KrediLimit, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
 import { koopHata } from './koopHata';
 import { hepsiniAl } from './sayfala';
-import { NUMARA, tekSefer, type IslemSonucu } from './tekSefer';
+import { BenzerKayit, NUMARA, SirayaKonamaz, tekSefer, type IslemSonucu } from './tekSefer';
 import { CARI_TUR_AD } from '../domain/koopPara';
 
 export const PARA_EK = "Depo ve finans için Supabase SQL Editor'de 20270106000001_kooperatif_para.sql (38. dosya) çalıştırılmalı.";
@@ -178,12 +178,20 @@ export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
       return tekSefer({ kim, koop: koopId }, `${CARI_TUR_AD[tur]}, ${satirlar.length} üye`, async (islem) => {
         try { return islemSonucu(islem, await rpc('koop_islem_sonuc', { p_koop: koopId, p_islem: islem })); }
         catch (e) { if (islevYok(e, 'koop_islem_sonuc')) return { durum: 'bilinmiyor' }; throw e; }
-      }, async (islem, numarasiz) => {
+      }, async (islem, b) => {
+        const numaraDolu = (e: unknown) => Object.assign(e as object, { numaraDolu: (e as { code?: string }).code === '22023' && /işlem numarası/.test(String((e as Error).message)) });
+        // 82. dosya: iki sekme ayrı numaralarla aynı kaydı gönderse de veritabanı birini yazar, ötekini "benzer" diye geri çevirir
+        try {
+          const y = await rpc('koop_cari_ekle_tekil', { ...arg, p_islem: islem, p_bilinen: b.bilinen }) as { durum?: unknown; sonuc?: unknown; islem?: unknown; zaman?: unknown } | null;
+          if (y?.durum === 'benzer' && typeof y.islem === 'string' && NUMARA.test(y.islem) && y.islem !== islem) throw new BenzerKayit(y.islem, Date.parse(String(y.zaman)) || 0);
+          return denetle(y?.durum === 'yazildi' ? y.sonuc : null);
+        } catch (e) { if (!islevYok(e, 'koop_cari_ekle_tekil')) throw e instanceof BenzerKayit ? e : numaraDolu(e); }
+        if (!b.sirali) throw new SirayaKonamaz();
         let n: unknown;
         try { n = await rpc('koop_cari_ekle_tek', { ...arg, p_islem: islem }); }
         catch (e) {
-          if (!islevYok(e, 'koop_cari_ekle_tek')) throw Object.assign(e as object, { numaraDolu: (e as { code?: string }).code === '22023' && /işlem numarası/.test(String((e as Error).message)) });
-          numarasiz();
+          if (!islevYok(e, 'koop_cari_ekle_tek')) throw numaraDolu(e);
+          b.numarasizGonderiliyor();
           n = await rpc('koop_cari_ekle', arg);
         }
         return denetle(n);

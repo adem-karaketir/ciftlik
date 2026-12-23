@@ -4,7 +4,7 @@
  * "[hata tekrarı]" yazanlar 5.0 kodunda (12e1abc) başarısız olur. "Sekme": aynı depoyu paylaşan ayrı uygulama kopyası.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sahteDepo } from './sahteDepo';
+import { dosya82, kilitler, sahteDepo } from './sahteDepo';
 import type { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu>, rpc: null as any }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su ??= m.sahteSunucu(); return { supabase: { from: s.su.istemci.from, rpc: (fn: string, a: any) => (fn.startsWith('koop') ? s.rpc : s.su.istemci.rpc)(fn, a) } }; });
@@ -42,18 +42,8 @@ describe('E1 · gün satırı yeniden kurulurken ölçülmüş ilaçlı süt unu
   });
 });
 
-/** Bütün sekmelerin ortak kilidi (Web Locks'un küçük taklidi) */
-function kilitler() {
-  const son = new Map<string, Promise<unknown>>();
-  return { request: (ad: string, o: { signal?: AbortSignal }, is: () => Promise<unknown>) => {
-    let vaz = false; const once = son.get(ad) ?? Promise.resolve();
-    const iptal = new Promise<never>((_, r) => o.signal?.addEventListener('abort', () => { vaz = true; r(new DOMException('iptal', 'AbortError')); })); iptal.catch(() => undefined);
-    let basladi = false; const p = once.catch(() => undefined).then(() => { if (vaz) return; basladi = true; return is(); }); son.set(ad, p.catch(() => undefined));
-    return Promise.race([p, iptal.catch((e) => { if (basladi) return p; throw e; })]);
-  } };
-}
 function para() {
-  const defter: number[] = [], islem = new Map<string, number>(), kapali = new Map<string, string>(), d = { asili: false, bekle: null as Promise<void> | null };
+  const defter: number[] = [], islem = new Map<string, number>(), kapali = new Map<string, string>(), d = { d82: true, asili: false, bekle: null as Promise<void> | null };
   s.rpc = async (fn: string, a: any) => {
     if (fn === 'koop_islem_sonuc') { const n = islem.get(a.p_islem); if (n == null && !kapali.has(a.p_islem)) kapali.set(a.p_islem, crypto.randomUUID()); return { data: n == null ? { islem: a.p_islem, durum: 'kapatildi', halef: kapali.get(a.p_islem) } : { islem: a.p_islem, durum: 'yazildi', sonuc: n }, error: null, status: 200 }; }
     if (d.asili) return new Promise(() => undefined);
@@ -62,6 +52,7 @@ function para() {
     if (!islem.has(a.p_islem)) { islem.set(a.p_islem, a.p_satirlar.length); defter.push(...a.p_satirlar.map((x: any) => x.tutar)); }
     return { data: a.p_satirlar.length, error: null, status: 200 };
   };
+  s.rpc = dosya82(s.rpc, (i) => islem.has(i), () => d.d82);
   return { defter, d };
 }
 const paraSekme = async () => { vi.resetModules(); const P = await import('./koopPara'), S = await import('./tekSefer'); const ode = (L: [string, number][] = [['u1', -500]]) => P.supabaseParaKaynak('k1', 'm1').cariEkle('odeme', '2026-12-23', 'Kasım', L.map(([uyeId, tutar]) => ({ uyeId, tutar }))).then((r) => r, (e) => e); return { ode, Onceki: S.OncekiKayit }; };

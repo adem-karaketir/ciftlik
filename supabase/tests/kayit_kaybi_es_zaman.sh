@@ -52,4 +52,19 @@ bak "İki sekme aynı halef numarasını alır" "$h2" "${h1:-boş}"
 sleep 0.5; r=$( ( echo "begin;"; OTUR $M esm@t.test; ode | sed "s/e5000000-0000-4000-8000-0000000000f1/$h2/"; echo "commit;" ) | $PSQL -qAt 2>&1 | tail -1 ); wait
 bak "İki sekmenin yeniden gönderimi: ikisi de 1 döner" "$r" 1
 bak "Defterde yalnız bir ödeme daha" "$($Q -c "select count(*) from public.kooperatif_cari where kooperatif_id='$K'")" 3
+# 7) Sürüm 5.2 (82. dosya): iki sekme İLK KEZ, iki AYRI numarayla, aynı anda aynı ödemeyi gönderir (tarayıcı kilidi olmasa da)
+tekil() { echo "select public.koop_cari_ekle_tekil('$K','odeme',public._tr_bugun(),'Es iki','[{\"uye_id\":\"$UY\",\"tutar\":500}]','e5000000-0000-4000-8000-0000000000$1','{}')->>'durum';"; }
+( echo "begin;"; OTUR $M esm@t.test; tekil a1; echo "select pg_sleep(1.5); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
+sleep 0.5; r=$( ( echo "begin;"; OTUR $M esm@t.test; tekil a2; echo "commit;" ) | $PSQL -qAt 2>&1 | tail -1 ); wait
+bak "İki ayrı numaralı aynı ödeme aynı anda: ikincisi yazılmaz, sorulur" "$r" benzer
+bak "Defterde tek ödeme, -500" "$($Q -c "select count(*)||'/'||sum(tutar)::int from public.kooperatif_cari where kooperatif_id='$K' and aciklama='Es iki'")" 1/-500
+# 8) Biri günü, biri ilaçlı ölçümü aynı anda yazar; hangisi önce biterse bitsin gün ölçümün altında kalmaz
+gunl() { echo "insert into public.milk_days(farm_id,tarih,sabah_l,toplam_l) values('$F',current_date-$1,10,10) on conflict (farm_id,tarih) do update set toplam_l=10, ilacli_l=0;"; }
+olc() { echo "insert into public.cow_milk_records(farm_id,animal_id,tarih,sagim,litre,ilacli) values('$F','$A1',current_date-$1,'sabah',4,true);"; }
+son82() { $Q -c "select ilacli_l::int||'/'||satisa_ayrilan_l::int from public.milk_days where farm_id='$F' and tarih=current_date-$1"; }
+g=3; for ikili in "gunl olc" "olc gunl"; do for onceden in "" var; do set -- $ikili
+  [ -z "$onceden" ] || gunl $g | $Q >/dev/null
+  ( echo "begin;"; OTUR $U es@t.test; $1 $g; echo "select pg_sleep(1.2); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
+  sleep 0.4; r=$( ( echo "begin;"; OTUR $U es@t.test; $2 $g; echo "select pg_sleep(0.2); commit;" ) | $PSQL -qAt 2>&1 | grep -ciE 'error|hata' ); wait
+  bak "Aynı anda $1 + $2${onceden:+ (gün önceden var)}: hatasız, 4 ilaçlı / 6 satılabilir" "$r $(son82 $g)" "0 4/6"; g=$((g + 1)); done; done
 exit $hata

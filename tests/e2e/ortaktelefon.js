@@ -1,5 +1,5 @@
 // Ortak telefon ve uzun geçmiş (Sürüm 4.94), sahte Supabase ile: internetsiz çıkış, yarım kalan çıkış, süresi geçen kopya,
-// işletmeden çıkarılan personel, çıkışta yolda olan yükleme, bekleyen kayıtla çıkış uyarısı, sunucu arızası, 5.000'den çok cari hareket.
+// işletmeden çıkarılan personel, çıkışta yolda olan yükleme, bekleyen kayıtla çıkış uyarısı, sunucu arızası, 5.000'den çok cari hareket; yarım çıkış ve doğrulanmamış e-posta bağlantısı (5.2).
 // Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
 // Kullanım: node tests/e2e/ortaktelefon.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
@@ -8,11 +8,11 @@ const t=async(ad,fn)=>{let k;try{k=await kur();await fn(k);if(k.er.length)throw 
 const U={id:'00000000-0000-4000-8000-0000000000a1',email:'sahip@ornek.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
 const gunIso=(n)=>new Date(Date.UTC(2010,0,1)+n*86400000).toISOString().slice(0,10);
 const kur=async()=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.setDefaultTimeout(12000);const er=[];p.on('pageerror',e=>er.push(e.message));
-  const d={kapali:false,uye:true,kullanici:200,beklet:null,cari:[]};
+  const d={kapali:false,uye:true,kullanici:200,beklet:null,cari:[],kisi:null};
   await c.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');const m=r.request().method();
     if(d.kapali)return r.abort('internetdisconnected');
     const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)}).catch(()=>{});
-    if(u.pathname.startsWith('/auth/v1/user'))return d.kullanici===200?js(U):js(d.kullanici===403?{code:403,error_code:'user_not_found',msg:'User from sub claim in JWT does not exist'}:{code:d.kullanici,msg:'x'},d.kullanici);
+    if(u.pathname.startsWith('/auth/v1/user'))return d.kullanici===200?js(d.kisi||U):js(d.kullanici===403?{code:403,error_code:'user_not_found',msg:'User from sub claim in JWT does not exist'}:{code:d.kullanici,msg:'x'},d.kullanici);
     if(u.pathname.startsWith('/auth/v1/logout'))return r.fulfill({status:204,body:''}).catch(()=>{});
     if(u.pathname==='/rest/v1/farm_members'){const x=d.uye?{farm_id:'f1',rol:'sahip',farms:{ad:'Dere Çiftliği',kurulum_tamam:true}}:null;return js(tek?x:x?[x]:[])}
     if(u.pathname==='/rest/v1/farm_settings'){if(d.beklet)await d.beklet;const x={farm_id:'f1',sut_takip:'tank'};return js(tek?x:[x])}
@@ -20,7 +20,7 @@ const kur=async()=>{const c=await b.newContext({viewport:{width:390,height:844}}
       const L=(q.get('order')||'').startsWith('tarih.desc')?[...d.cari].reverse():d.cari;return js(L.slice(o,o+n))}
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
-  await p.addInitScript((U)=>{if(localStorage.getItem('deneme_hazir'))return;localStorage.setItem('deneme_hazir','1');localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
+  await p.addInitScript((U)=>{if(location.protocol==='about:')return;if(localStorage.getItem('deneme_hazir'))return;localStorage.setItem('deneme_hazir','1');localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
     localStorage.setItem('agrovia_rehber_goruldu','1')},U);
   return {c,p,er,d}};
 const ac=async(p,yol='/sut')=>{await p.goto('http://localhost:5299'+yol);await p.locator('.topbar').getByText('Dere Çiftliği').waitFor();await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:2500}).catch(()=>{})};
@@ -62,4 +62,16 @@ await t('[hata tekrarı] 5.001. cari hareket: bakiye ve en yeni hareketler eksik
   await ac(p);await kopyaOlsun(p,1);const k=await p.evaluate(()=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onsuccess=()=>{const q=r.result.transaction('kopya').objectStore('kopya').getAll();q.onsuccess=()=>{const K=q.result.find((x)=>x.veri),L=K.veri.koop;coz({n:L.length,ilk:L[0].ac,son:L[L.length-1].ac,top:L.reduce((a,h)=>a+h.tutar,0),tavan:K.veri.tavan})}}}));
   if(k.n!==5001||k.ilk!=='Süt 1'||k.son!=='Süt 5001'||k.top!==1200000||(k.tavan||[]).length)throw new Error(JSON.stringify(k));
   await git(p,'/finans');await p.getByText(/1\.200\.000/).first().waitFor()});
+// ---------- Sürüm 5.2: yarım kalan çıkış + adreste e-posta bağlantısı. Eski kişinin oturumu hiçbir adresle geri gelmez ----------
+const yarimBirak=async(p)=>{await ac(p);await p.evaluate(()=>localStorage.setItem('agrovia_cikis','1'))};
+const eskiYok=async(p)=>{const m=await p.locator('body').innerText();if(m.includes('sahip@ornek.test')||m.includes('Dere Çiftliği'))throw new Error('eski hesap ekranda: '+m.slice(0,120));if(await p.locator('#s1').count())throw new Error('şifre alanı açık');if(await oturum(p))throw new Error('eski oturum telefonda')};
+const JWT=(sub)=>['{"alg":"none"}',JSON.stringify({sub,exp:Math.floor(Date.now()/1000)+3600,role:'authenticated'}),'x'].map((x)=>Buffer.from(x).toString('base64url')).join('.');
+for(const [ad,yol] of [['#type=recovery','/sifre-belirle#type=recovery'],['?type=recovery','/sifre-belirle?type=recovery'],['kök adreste #type=recovery','/#type=recovery'],['#type=invite','/sifre-belirle#type=invite'],['süresi dolmuş bağlantı','/sifre-belirle#error=access_denied&error_code=otp_expired&type=recovery'],['uydurma anahtar','/sifre-belirle#access_token=uydurma&refresh_token=u&expires_in=3600&token_type=bearer&type=recovery']])
+  await t(`[hata tekrarı] Yarım çıkış + doğrulanmamış bağlantı (${ad}): eski hesap ve şifre alanı açılmaz, oturum silinir`,async({p,d})=>{await yarimBirak(p);if(/uydurma/.test(yol))d.kullanici=403;await p.goto('about:blank');await p.goto('http://localhost:5299'+yol);
+    await p.waitForTimeout(1500);await eskiYok(p);if(S&&ad==='#type=recovery')await p.screenshot({path:S+'/ortak-dogrulanmamis-baglanti.png'});await p.goto('http://localhost:5299/sut');await girisEkrani(p);await eskiYok(p)});
+await t('[hata tekrarı] Çıkış yapılmamış, başka hesap açıkken doğrulanmamış bağlantı: o hesap için şifre alanı açılmaz; hesap kapanmaz',async({p})=>{await ac(p);await p.goto('about:blank');await p.goto('http://localhost:5299/sifre-belirle#type=recovery');
+  await p.getByText(/Bağlantı doğrulanamadı/).waitFor();if(await p.locator('#s1').count())throw new Error('şifre alanı açık');if(!await oturum(p))throw new Error('oturum kapandı');await ac(p)});
+await t('Yarım çıkış + geçerli bağlantı: yeni kişinin şifre alanı açılır, eski kişi görünmez',async({p,d})=>{await yarimBirak(p);d.kisi={...U,id:'00000000-0000-4000-8000-0000000000b2',email:'yeni@ornek.test'};
+  await p.goto('about:blank');await p.goto(`http://localhost:5299/sifre-belirle#access_token=${JWT(d.kisi.id)}&refresh_token=yeni&expires_in=3600&token_type=bearer&type=recovery`);await p.locator('#s1').waitFor();
+  const m=await p.locator('body').innerText();if(!m.includes('yeni@ornek.test')||m.includes('sahip@ornek.test'))throw new Error(m.slice(0,150))});
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

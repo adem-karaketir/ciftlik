@@ -56,8 +56,10 @@ export function sutYazici(c: YaziciBaglam) {
       };
       /** İlaçlı süt kayıtlı olandan aşağı mı isteniyor (onaylanmış ya da daha sorulacak) */
       const azalan = (sunucu: SutOnceki | null, r: ReturnType<typeof birlestir>) => !!sunucu && (sunucu.ilacli - r.yeni.ilacli > 0.05 || r.cakisma.some((x) => x.azalma));
+      /** Kullanıcı ilaçlı sütü değiştirmediyse kayıtlı miktar geçerlidir; o da ölçümün altındaysa (eskiden kalmış gün) kaydederken söylenir (Sürüm 5.2) */
+      const istenen = (sunucu: SutOnceki | null, r: ReturnType<typeof birlestir>) => (!sunucu || azalan(sunucu, r) ? r1(g.ilacli) : r.yeni.ilacli);
       if (!sb) {
-        const eski = veri.sut[t], sunucu = gunOnceki(eski), r = birlestir(sunucu), hata = denetle(r, r1(g.ilacli), !sunucu || azalan(sunucu, r) ? veri.inekSut : []);
+        const eski = veri.sut[t], sunucu = gunOnceki(eski), r = birlestir(sunucu), hata = denetle(r, istenen(sunucu, r), veri.inekSut);
         if (hata) return hata;
         const yeni = gunYap(r.yeni);
         setVeri({ ...veri, sut: { ...veri.sut, [t]: yeni }, tank: { ...veri.tank, litre: veri.tank.litre + yeni.sold - (eski?.sold ?? 0) } });
@@ -66,10 +68,10 @@ export function sutYazici(c: YaziciBaglam) {
       }
       return calistir(() => surumluYaz(t, async (s) => {
         const r = birlestir(s.gun), azaliyor = azalan(s.gun, r);
-        // Sürüm 5.1: gün satırı yoksa da ölçümlere bakılır (ölçüm varken gün "ilaçlı 0" diye baştan kurulmasın)
-        const k = azaliyor || !s.gun ? await gunOlcumleri(t) : null;
-        if (k?.error) return k;
-        const hata = denetle(r, r1(g.ilacli), k?.L ?? []);
+        // Sürüm 5.2: ölçümlere her kayıtta bakılır (5.1'de yalnız yeni gün ve azalma); gün ölçülmüş ilaçlı sütün altında kaydedilmez
+        const k = await gunOlcumleri(t);
+        if (k.error) return k;
+        const hata = denetle(r, istenen(s.gun, r), k.L);
         if (hata) return { error: { code: 'X', message: hata } };
         g.kaydedilen?.(r.yeni);
         if (r.ayni) return { error: null }; // aynı kayıt ikinci kez gönderildi ya da değişiklik yok

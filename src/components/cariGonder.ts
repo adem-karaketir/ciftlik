@@ -9,7 +9,7 @@ export async function cariGonder(para: ParaKaynak, ...g: Parameters<ParaKaynak['
   try { return await para.cariEkle(...g); } catch (e) {
     if (!(e instanceof OncekiKayit)) throw e;
     const y = e.yazilmis.map((i) => `${i.tanim} (${saat(i.zaman)})`).join(', '), b = e.bilinmeyen.map((i) => `${i.tanim} (${saat(i.zaman)})`).join(', ');
-    const metin = [y && `Bağlantı koptuğu için cevabı gelmeyen önceki kaydınız sunucuya YAZILMIŞ: ${y}.`,
+    const metin = [y && `Cevabı gelmeyen ya da başka sekmeden girilen önceki kaydınız sunucuya YAZILMIŞ: ${y}.`,
       b && `Önceki kaydınızın yazılıp yazılmadığı bilinmiyor: ${b}. Karar vermeden önce üyenin hesabına bakın.`,
       'Şimdiki kayıt bundan ayrı, yeni bir kayıt mı?'].filter(Boolean).join(' ');
     const yeni = await onayla(metin, 'Evet, yeni kayıt', true);

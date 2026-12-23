@@ -2,11 +2,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { r1 } from '../lib/format';
 type Satir = Record<string, any>;
-export interface SahteAyar { surumluVar: boolean; /** 76. dosya çalıştırılmış */ kural76: boolean; /** 78 ve 79. dosya çalıştırılmış */ kural79: boolean; /** bir istekte dönen en çok satır */ satirSiniri: number; hata: { message: string; code?: string } | null; /** yazıldıktan sonra cevap kaybolur */ cevapKaybi: boolean; /** okuma ile yazma arasına giren başka telefon */ araya: (() => void) | null }
+export interface SahteAyar { surumluVar: boolean; /** 76. dosya çalıştırılmış */ kural76: boolean; /** 78 ve 79. dosya çalıştırılmış */ kural79: boolean; /** 82. dosya çalıştırılmış */ kural82: boolean; /** bir istekte dönen en çok satır */ satirSiniri: number; hata: { message: string; code?: string } | null; /** yazıldıktan sonra cevap kaybolur */ cevapKaybi: boolean; /** okuma ile yazma arasına giren başka telefon */ araya: (() => void) | null }
 
 export function sahteSunucu() {
   const gun: Satir[] = [], olcum: Satir[] = [], tedavi: Satir[] = [], cagri: string[] = [];
-  const ayar: SahteAyar = { surumluVar: true, kural76: true, kural79: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null };
+  const ayar: SahteAyar = { surumluVar: true, kural76: true, kural79: true, kural82: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null };
   const VARSAYILAN = { sabah_l: null, aksam_l: null, toplam_l: 0, buzagi_l: 0, harici_l: 0, dokulen_l: 0, ilacli_l: 0, tek_giris: false, ilacli_ayri_onay: false, notlar: null };
   const gunBul = (t: string) => gun.find((x) => x.tarih === t);
   const gunYaz = (s: Satir) => { const e = gunBul(s.tarih); if (e) Object.assign(e, s, { version: e.version + 1 }); else gun.push({ ...VARSAYILAN, ...s, version: 1 }); };
@@ -66,10 +66,19 @@ export function sahteSunucu() {
       if (is === 'oku') { const L = (t === 'milk_days' ? gun : olcum).filter(uy); return { data: L.slice(aralik[0], Math.min(aralik[1] + 1, aralik[0] + ayar.satirSiniri)).map((x) => ({ ...x })), error: null, count: say ? L.length : null }; }
       girdi();
       if (ayar.hata) return { data: null, error: ayar.hata };
-      if (t === 'cow_milk_records') { olcumYaz(veri); return bitir(); }
+      if (t === 'cow_milk_records') { // 82. dosya: ilaçlı ölçüm var olan güne de işler; sığmıyorsa hiçbir şey yazılmaz
+        const L: Satir[] = Array.isArray(veri) ? veri : [veri], eski = olcum.map((x) => ({ ...x }));
+        olcumYaz(L);
+        if (ayar.kural82) for (const g of new Set(L.map((x) => x.tarih as string))) {
+          const e = gunBul(g), y: Satir | null = e ? { ...e } : null, h = y && yeniGun(y);
+          if (h) { olcum.length = 0; olcum.push(...eski); return { data: null, error: h }; }
+          if (e && y!.ilacli_l > e.ilacli_l) gunYaz({ tarih: g, ilacli_l: y!.ilacli_l });
+        }
+        return bitir();
+      }
       if (is === 'upsert') { const e = gunBul(veri.tarih), h = yeniGun(veri) ?? (e && koru(e, veri)); if (h) return { data: null, error: h }; gunYaz(veri); return bitir(); }
       if (is === 'insert') { if (gunBul(veri.tarih)) return { data: null, error: { code: '23505', message: 'duplicate key' } }; const h = yeniGun(veri); if (h) return { data: null, error: h }; gunYaz(veri); return bitir(); }
-      const L = gun.filter(uy); for (const x of L) { const h = koru(x, veri); if (h) return { data: null, error: h }; } L.forEach((x) => gunYaz({ tarih: x.tarih, ...veri })); return bitir(L.map((x) => ({ id: x.tarih })));
+      const L = gun.filter(uy); for (const x of L) { const h = koru(x, veri); if (h) return { data: null, error: h }; } if (ayar.kural82) for (const x of L) { const y = { ...x, ...veri }, h = yeniGun(y); if (h) return { data: null, error: h }; if (y.ilacli_l > (veri.ilacli_l ?? x.ilacli_l)) veri.ilacli_l = y.ilacli_l; } L.forEach((x) => gunYaz({ tarih: x.tarih, ...veri })); return bitir(L.map((x) => ({ id: x.tarih })));
     };
     const q: any = {
       select: (_s?: string, o?: { count?: string }) => { say = !!o?.count; return q; }, limit: () => q, order: () => q, range: (a: number, b: number) => { aralik = [a, b]; return q; }, eq: (k: string, v: any) => { kosul.push([k, v]); return q; },
@@ -99,6 +108,6 @@ export function sahteSunucu() {
     if (fn === 'inek_sut_kaydet') { girdi(); if (ayar.hata) return { data: null, error: ayar.hata }; return bitir(inekYaz(a)); }
     return { data: null, error: { code: 'PGRST202', message: 'yok' } };
   };
-  const sifirla = () => { gun.length = 0; olcum.length = 0; cagri.length = 0; tedavi.length = 0; Object.assign(ayar, { surumluVar: true, kural76: true, kural79: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null }); };
+  const sifirla = () => { gun.length = 0; olcum.length = 0; cagri.length = 0; tedavi.length = 0; Object.assign(ayar, { surumluVar: true, kural76: true, kural79: true, kural82: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null }); };
   return { istemci: { from: sorgu, rpc } as any, gun, olcum, tedavi, cagri, ayar, gunYaz, olcumYaz, inekYaz, sifirla };
 }

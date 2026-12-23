@@ -4,7 +4,7 @@
  * "[hata tekrarı]" yazanlar 4.96 kodunda (cd97291) başarısız olur. "İki sekme": aynı depoyu paylaşan iki ayrı uygulama kopyası.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sahteDepo } from './sahteDepo';
+import { sahteDepo, dosya82 } from './sahteDepo';
 import type { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu>, rpc: null as any }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su ??= m.sahteSunucu(); return { supabase: { from: s.su.istemci.from, rpc: (fn: string, a: any) => (fn.startsWith('koop') ? s.rpc : s.su.istemci.rpc)(fn, a) } }; });
@@ -16,7 +16,7 @@ import { isoD, today } from '../lib/format';
 import type { SutGun } from '../domain/types';
 
 const D = sahteDepo(), T = today(), t = isoD(T);
-beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); });
+beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); vi.stubGlobal('navigator', {}); });
 const veri = (): Veri => {
   const v = demoVeri('D'); v.isletme.id = 'f'; v.benId = 'k'; v.kaynak = 'supabase';
   v.inekSut = s.su.olcum.map((x) => ({ hayvanId: x.animal_id, tarih: x.tarih, sagim: x.sagim, litre: x.litre, ilacli: !!x.ilacli })); delete v.sut[t];
@@ -139,6 +139,7 @@ function para() {
     if (!r) { islem.set(a.p_islem, { ozet, sonuc: a.p_satirlar.length }); defter.push(...a.p_satirlar.map((x: any) => x.tutar)); }
     return al('sonra') ?? { data: a.p_satirlar.length, error: null, status: 200 };
   };
+  s.rpc = dosya82(s.rpc, (i) => islem.get(i)?.sonuc != null);
   return { defter, d };
 }
 const KOPUK = { data: null, error: { code: '', message: 'TypeError: Failed to fetch' }, status: 0 };
@@ -155,9 +156,9 @@ describe('E2 · iki sekme tek ödemeyi bir kez yazar', () => {
   });
   it('[hata tekrarı] A\'nın isteği yoldayken B aynı ödemeyi girerse, A yeniden deneyince ikinci kez yazılmaz', async () => {
     const { defter, d } = para(), A = await paraSekme(), C = await paraSekme(); let git = () => {}; const once = s.rpc; let ilk = true;
-    s.rpc = async (fn: string, a: any) => { if (fn === 'koop_cari_ekle_tek' && ilk) { ilk = false; await new Promise<void>((r) => { git = r; }); } return once(fn, a); };
+    s.rpc = async (fn: string, a: any) => { if (fn === 'koop_cari_ekle_tekil' && ilk) { ilk = false; await new Promise<void>((r) => { git = r; }); } return once(fn, a); };
     const pa = A.ode(); await vi.waitFor(() => expect(ilk).toBe(false)); const b = await C.ode(); git(); const a = await pa; if (a !== 1) await A.ode();
-    expect(b).toBe(1); expect(defter).toEqual([500]); expect(d.gidenler.length).toBeGreaterThan(1);
+    expect(b).toBe(1); expect(a).toBeInstanceOf(A.Onceki); expect(defter).toEqual([500]); expect(d.gidenler).toHaveLength(1); // 82. dosya: sunucu benzerini görür, A'nınkini yazmadan sordurur
   });
   it('[hata tekrarı] A yeniden gönderip işini bitirdikten SONRA B\'de Kaydet\'e basılırsa önce sorulur; onayla yazılır, 10 dakika sonra sorulmaz', async () => {
     const { defter, d } = para(), A = await paraSekme(), C = await paraSekme(), E = await paraSekme(); d.once = KOPUK; await A.ode(); expect(await A.ode()).toBe(1);

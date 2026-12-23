@@ -7,7 +7,7 @@ const GELIS_BAG = typeof window !== 'undefined' && /type=(invite|recovery)/.test
 
 /** Davet veya şifre sıfırlama bağlantısından gelen kullanıcı yeni şifresini belirler (Bölüm 39.2). */
 export function SifreBelirle() {
-  const { sifreBelirle, oturum, toast } = useApp();
+  const { sifreBelirle, oturum, gelis, toast } = useApp();
   const nav = useNavigate();
   const [s1, setS1] = useState('');
   const [s2, setS2] = useState('');
@@ -30,7 +30,12 @@ export function SifreBelirle() {
       <div className="login-card">
         <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
         <h1 style={{ fontSize: 22, display: 'flex', gap: 8, alignItems: 'center' }}><KeyRound aria-hidden />Yeni şifre belirleyin</h1>
-        {!oturum ? (
+        {gelis === 'gecersiz' ? (
+          <>
+            <p className="muted" role="alert">Bağlantı doğrulanamadı. Süresi dolmuş, daha önce kullanılmış ya da internet kesilmiş olabilir. Giriş ekranından "Şifremi unuttum" ile yeni bağlantı isteyin.</p>
+            <button className="btn block primary" type="button" onClick={() => window.location.replace('/giris')}>Giriş ekranına dön</button>
+          </>
+        ) : !oturum || gelis === 'bekliyor' ? (
           <p className="muted">Bağlantı doğrulanıyor… Bu yazı kaybolmazsa bağlantının süresi dolmuş olabilir; giriş ekranından "Şifremi unuttum" ile yeni bağlantı isteyin.</p>
         ) : (
           <form className="form" onSubmit={gonder} noValidate>

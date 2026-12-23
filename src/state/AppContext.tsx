@@ -3,7 +3,7 @@ import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
 import { cikisBitsin, cikisIsaretiKoy, cikisIsaretiSil, cikisTamamla, cikisYarim, acilisOturumu } from '../lib/cikis';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
-import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
+import { ornekModu, ornekModundanCik, oturumKaliciAyarla, sifreBaglantisi, supabase } from '../lib/supabase';
 import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
 import { davetUnut } from '../lib/karsilama';
 import { temaUygula } from '../lib/gorunum';
@@ -40,6 +40,8 @@ interface AppState {
   oturum: Oturum | null;
   /** Davet veya şifre sıfırlama bağlantısıyla gelindiyse yeni şifre belirlenmeli */
   sifreGerekli: boolean;
+  /** Davet / şifre yenileme bağlantısının doğrulanması (Sürüm 5.2); null: bağlantıyla gelinmedi */
+  gelis: 'bekliyor' | 'dogrulandi' | 'gecersiz' | null;
   /** secildi: kullanıcı "oturumum açık kalsın" anahtarını kendisi değiştirdi (Sürüm 4.50) */
   girisYap: (eposta: string, sifre: string, kalici: boolean, secildi?: boolean) => Promise<string | null>;
   sifreSifirla: (eposta: string) => Promise<string | null>;
@@ -53,8 +55,6 @@ const Ctx = createContext<AppState | null>(null);
 export const useApp = () => { const c = useContext(Ctx); if (!c) throw new Error('AppProvider eksik'); return c; };
 
 const DEMO_OTURUM = 'agrovia_demo_oturum';
-// Davet / şifre sıfırlama bağlantısı adres çubuğunda "type=invite" veya "type=recovery" taşır; Supabase istemcisi okumadan önce yakalanır.
-const GELIS = typeof window !== 'undefined' && /type=(invite|recovery)/.test(window.location.hash + window.location.search);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   // Örnek modunda cihazdaki gerçek işletme adı gösterilmez ve değiştirilen ad cihaza yazılmaz (Sürüm 3.93)
@@ -64,7 +64,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const yazi = useTercih<YaziBoyutu>('yazi', 'normal', YAZI_LISTE);
   const [gecmis, setGecmis] = useState<AyarDegisikligi[]>([]);
   const [oturumHazir, setHazir] = useState(!supabase);
-  const [sifreGerekli, setSifreGerekli] = useState(GELIS);
+  const [sifreGerekli, setSifreGerekli] = useState(!!sifreBaglantisi);
+  const [gelis, setGelis] = useState<AppState['gelis']>(supabase && sifreBaglantisi ? 'bekliyor' : null);
+  /** Bağlantıyla doğrulanan hesap: şifre yalnız onunki için değişir */
+  const gelisKim = useRef<string>();
   const [oturum, setOturum] = useState<Oturum | null>(() => {
     if (supabase) return null;
     try { const v = sessionStorage.getItem(DEMO_OTURUM); return v ? JSON.parse(v) : null; } catch { return null; }
@@ -76,9 +79,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!supabase) return;
     const auth = supabase.auth;
-    // Sürüm 4.94: internetsiz çıkış yarım kaldıysa önce o tamamlanır; davet / şifre bağlantısıyla gelen yeni oturuma dokunulmaz
-    if (GELIS) cikisIsaretiSil();
+    // Sürüm 4.94: internetsiz çıkış yarım kaldıysa önce o tamamlanır. Bağlantıyla açılan sayfada bu, istemci kurulmadan yapılmıştır (lib/supabase, 5.2)
     void acilisOturumu(auth).then((s) => {
+      if (sifreBaglantisi && !gelisKim.current) {
+        const dogru = !!s && !!sifreBaglantisi.erisim && s.access_token === sifreBaglantisi.erisim;
+        if (dogru) gelisKim.current = s.user.id;
+        setGelis(dogru ? 'dogrulandi' : 'gecersiz');
+      }
       const e = s?.user.email;
       if (sifreIsaretli(s?.user)) setSifreGerekli(true);
       setOturum(e ? { eposta: e, demo: false, id: s?.user.id } : null);
@@ -87,7 +94,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const { data: sub } = auth.onAuthStateChange((olay, s) => {
       if (olay === 'SIGNED_OUT') void kopyalariSil(); // başka sekmeden çıkış ya da kapatılan oturum
       if (cikisYarim()) { setOturum(null); return; }
-      if (olay === 'PASSWORD_RECOVERY') setSifreGerekli(true);
+      if (olay === 'PASSWORD_RECOVERY') { setSifreGerekli(true); if (sifreBaglantisi) { gelisKim.current = s?.user.id; setGelis('dogrulandi'); } }
+      else if (gelisKim.current && s?.user.id !== gelisKim.current) setGelis((g) => (g === 'dogrulandi' ? 'gecersiz' : g)); // başka sekmede başka hesap açıldı
       // İşletme sahibinin açtığı personel hesabı: ilk girişte geçici şifre değiştirilir
       if (olay === 'SIGNED_IN' && sifreIsaretli(s?.user)) setSifreGerekli(true);
       setOturum((o) => (s?.user.email ? (o && o.eposta === s.user.email && o.id === s.user.id ? o : { eposta: s.user.email, demo: false, id: s.user.id }) : null));
@@ -116,7 +124,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     isletmeAdiniYukle: (b) => { setI(b); if (!ornekModu) store.set('farmName', b); },
     skin, setSkin: (s) => { void tercihYaz('skin', s); },
     yazi, setYazi: (y) => { void tercihYaz('yazi', y); },
-    gecmis, oturumHazir, oturum, sifreGerekli,
+    gecmis, oturumHazir, oturum, sifreGerekli, gelis,
     girisYap: async (eposta, sifre, kalici, secildi) => {
       if (!supabase) {
         const o = { eposta, demo: true };
@@ -170,12 +178,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     sifreBelirle: async (sifre) => {
       if (!supabase) return null;
       const { data: u } = await supabase.auth.getUser();
+      if (gelis && (gelis !== 'dogrulandi' || !u.user || u.user.id !== gelisKim.current)) return 'Bağlantı doğrulanamadı; şifre değiştirilmedi. Yeni bağlantı isteyin.';
       const isaretli = sifreIsaretli(u.user);
       const { error } = await supabase.auth.updateUser(isaretli ? { password: sifre, data: { sifre_degistir: null } } : { password: sifre });
       // Sürüm 4.14: işaret app_metadata'da (kişi kendisi silemez); şifre gerçekten değişince veritabanı kaldırır, oturum yenilenir
       if (!error && isaretli) { await supabase.rpc('sifre_degisti').then(() => undefined, () => undefined); await supabase.auth.refreshSession().then(() => undefined, () => undefined); }
       if (error) return /weak|short|length/i.test(error.message) ? 'Şifre çok zayıf. En az 8 karakter, harf ve rakam kullanın.' : 'Şifre kaydedilemedi: ' + error.message;
-      setSifreGerekli(false);
+      setSifreGerekli(false); setGelis(null); gelisKim.current = undefined;
       window.history.replaceState(null, '', '/');
       return null;
     },
@@ -193,6 +202,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setOturum(null); try { sessionStorage.removeItem(DEMO_OTURUM); } catch { /* yok say */ }
     },
     toast, aktifToast, toastKapat: () => setToast(null),
-  }), [isletmeAdi, skin, yazi, gecmis, oturumHazir, oturum, sifreGerekli, aktifToast, kayit, toast]);
+  }), [isletmeAdi, skin, yazi, gecmis, oturumHazir, oturum, sifreGerekli, gelis, aktifToast, kayit, toast]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

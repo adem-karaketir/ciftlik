@@ -1,24 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const s = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: s.rpc } }));
-import { mapDepo } from './sahteDepo';
+import { dosya82, kilitler, mapDepo } from './sahteDepo';
 import { paraHata, supabaseParaKaynak } from './koopPara';
 import { OncekiKayit, sonucBelirsizMi } from './tekSefer';
 import { koopBilgisiGetir, koopBilgisiYenile } from './koopKaynak';
 
 const bellek = new Map<string, string>();
 beforeEach(() => { bellek.clear(); s.rpc.mockReset(); vi.useRealTimers();
-  vi.stubGlobal('localStorage', mapDepo(bellek)); });
+  vi.stubGlobal('localStorage', mapDepo(bellek)); vi.stubGlobal('navigator', { locks: kilitler() }); });
 
 type Cevap = { data: unknown; error: unknown; status?: number };
 const KOPUK: Cevap = { data: null, error: { code: '', message: 'TypeError: Failed to fetch' }, status: 0 };
 /** 75, 76 ve 78. dosyanın davranışı (d78 kapalıyken sonucu söyleyen işlev yoktur). sonra: ödeme YAZILDIKTAN sonra dönen cevap; once: yazılmadan dönen cevap; sor: sorgunun cevabı (birer kez) */
 function sunucu() {
   const defter: number[] = [], islem = new Map<string, number | null>(), halef = new Map<string, string>();
-  const d = { sonra: null as Cevap | null, once: null as Cevap | null, sor: null as Cevap | null, d75: true, d78: true, no: [] as string[] };
+  const d = { sonra: null as Cevap | null, once: null as Cevap | null, sor: null as Cevap | null, d75: true, d78: true, d82: false, no: [] as string[] };
   const al = (k: 'sonra' | 'once' | 'sor') => { const x = d[k]; d[k] = null; return x; };
   const yok = (fn: string): Cevap => ({ data: null, error: { code: 'PGRST202', message: `Could not find the function public.${fn}` }, status: 404 });
-  s.rpc.mockImplementation(async (fn: string, a: { p_islem: string; p_satirlar: { tutar: number }[] }): Promise<Cevap> => {
+  s.rpc.mockImplementation(dosya82(async (fn: string, a: { p_islem: string; p_satirlar: { tutar: number }[] }): Promise<Cevap> => {
     if (fn === 'koop_islem_sonuc') {
       const c = al('sor'); if (c) return c; if (!d.d78) return yok(fn);
       if (!islem.has(a.p_islem)) islem.set(a.p_islem, null);
@@ -32,7 +32,7 @@ function sunucu() {
       if (!islem.has(a.p_islem)) { defter.push(...a.p_satirlar.map((x) => x.tutar)); islem.set(a.p_islem, a.p_satirlar.length); }
     } else defter.push(...a.p_satirlar.map((x) => x.tutar));
     return al('sonra') ?? { data: a.p_satirlar.length, error: null, status: 200 };
-  });
+  }, (i) => typeof islem.get(i) === 'number', () => d.d82));
   return { defter, islem, d };
 }
 const ode = (satir: [string, number][] = [['u1', 500]], aciklama = 'Kasım ödemesi', kim = 'm1', tarih = '2026-12-23') => supabaseParaKaynak('k1', kim).cariEkle('odeme', tarih, aciklama, satir.map(([uyeId, tutar]) => ({ uyeId, tutar })));

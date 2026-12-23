@@ -138,9 +138,13 @@ const sayfa=async({bilgi,para=true,ctx=null,ortak=null})=>{const p=ctx?await ctx
       if(fn==='koop_uye_tanklari')return js(bilgi.rol==='personel'?[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]
         :[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun},{uye_id:'u3',tank_l:300,kapasite_l:1000,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]);
       if(fn==='koop_yem_sat')return js('s1');
-      if(fn==='koop_cari_ekle_tek'){kayit.islem=kayit.islem||{};if(kayit.ulasma){kayit.ulasma=false;return r.abort('connectionreset')}
-        if((kayit.halef||{})[g.p_islem])return js({code:'22023',message:'Bu işlem numarası kapatılmış.'},400);const ilk=!kayit.islem[g.p_islem];kayit.islem[g.p_islem]=(g.p_satirlar||[]).length;
-        if(ilk&&kayit.cevapKaybi){kayit.cevapKaybi=false;return r.abort('connectionreset')}return js(kayit.islem[g.p_islem])}
+      // Sürüm 5.2 (82. dosya): başka numarayla yazılmış aynı kayıt söylenir; yazılırsa cevap { durum, sonuc }
+      const tekil=fn==='koop_cari_ekle_tekil';if(tekil){(kayit.rpc.koop_cari_ekle_tek=kayit.rpc.koop_cari_ekle_tek||[]).push(g);kayit.ozet=kayit.ozet||{}}
+      if(tekil||fn==='koop_cari_ekle_tek'){kayit.islem=kayit.islem||{};if(kayit.ulasma){kayit.ulasma=false;return r.abort('connectionreset')}
+        if((kayit.halef||{})[g.p_islem])return js({code:'22023',message:'Bu işlem numarası kapatılmış.'},400);const ilk=!kayit.islem[g.p_islem];
+        const oz=JSON.stringify([g.p_koop,g.p_tur,g.p_tarih,g.p_aciklama,g.p_satirlar]);if(tekil&&ilk){const es=Object.keys(kayit.islem).find((i)=>kayit.ozet[i]===oz&&!g.p_bilinen.includes(i));if(es)return js({durum:'benzer',islem:es,zaman:new Date().toISOString()});kayit.ozet[g.p_islem]=oz}
+        kayit.islem[g.p_islem]=(g.p_satirlar||[]).length;
+        if(ilk&&kayit.cevapKaybi){kayit.cevapKaybi=false;return r.abort('connectionreset')}return js(tekil?{durum:'yazildi',sonuc:kayit.islem[g.p_islem]}:kayit.islem[g.p_islem])}
       if(fn==='koop_islem_sonuc'){const i=g.p_islem,n=(kayit.islem||{})[i];if(n)return js({islem:i,durum:'yazildi',sonuc:n});kayit.halef=kayit.halef||{};kayit.halef[i]=kayit.halef[i]||crypto.randomUUID();
         if(kayit.bosCevap){kayit.bosCevap=false;return js(null)}return js({islem:i,durum:'kapatildi',halef:kayit.halef[i]})}
       return js(null)}

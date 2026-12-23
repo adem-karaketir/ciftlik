@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { baglantidaCikisiBitir, cikisYarim } from './cikis';
 import { cevrimdisiIsaretle, cevrimiciIsaretle, yoklamaAyarla } from './baglanti';
 
 /**
@@ -34,9 +35,10 @@ export function toplayiciOturumuSekmeyeTasi(): boolean {
   } catch { return false; }
 }
 const depo = () => { try { return localStorage.getItem(KALICI) === '0' ? sessionStorage : localStorage; } catch { return undefined; } };
+let okunmaz = false;
 const storage = {
-  getItem: (k: string) => { try { return depo()?.getItem(k) ?? null; } catch { return null; } },
-  setItem: (k: string, v: string) => { try { depo()?.setItem(k, v); } catch { /* yok say */ } },
+  getItem: (k: string) => { try { return okunmaz && !/-code-verifier$/.test(k) ? null : depo()?.getItem(k) ?? null; } catch { return null; } },
+  setItem: (k: string, v: string) => { try { depo()?.setItem(k, v); if (okunmaz && !/-code-verifier$/.test(k) && depo()?.getItem(k) === v) okunmaz = false; } catch { /* yok say */ } },
   removeItem: (k: string) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* yok say */ } },
 };
 
@@ -111,6 +113,21 @@ const agFetch: typeof fetch = async (girdi, ayar) => {
     throw e;
   }
 };
+
+if (sunucuVar && !ornekModu && epostaBaglantisi) baglantidaCikisiBitir((erisim) => {
+  void fetch(`${url}/auth/v1/logout?scope=local`, { method: 'POST', headers: { apikey: anon as string, Authorization: `Bearer ${erisim}` } }).catch(() => undefined);
+});
+/** Eski oturum telefondan silinemediyse bu sayfada hiç okunmaz; yeni oturum yazılınca okunur */
+okunmaz = !!epostaBaglantisi && cikisYarim();
+/**
+ * Davet ya da şifre yenileme bağlantısı (Sürüm 5.2). Adreste "type=recovery" yazması kanıt değildir; şifre formu ancak açılan oturum bağlantının
+ * kendi erişim anahtarıyla kurulduysa gösterilir. Adres, istemci onu okuyup silmeden önce yakalanır. null: böyle bir bağlantı yok
+ */
+export const sifreBaglantisi = ((): { erisim: string | null } | null => {
+  if (typeof window === 'undefined') return null;
+  const p = [window.location.hash.replace(/^#/, ''), window.location.search].map((x) => new URLSearchParams(x));
+  return p.some((x) => /^(invite|recovery)$/.test(x.get('type') ?? '')) ? { erisim: p.map((x) => x.get('access_token')).find(Boolean) ?? null } : null;
+})();
 
 export const supabase: SupabaseClient | null = sunucuVar && !ornekModu
   ? createClient(url as string, anon as string, { auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: agFetch } })

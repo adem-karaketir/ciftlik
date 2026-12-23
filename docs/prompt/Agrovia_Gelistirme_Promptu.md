@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.1 • 23 Aralık 2026
+Sürüm 5.2 • 23 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.1'de değişenler (özet)
+## Sürüm 3 – 5.2'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -456,6 +456,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **4.98 incelemesinin düzeltmeleri (Sürüm 5.1, 23 Aralık 2026):** iki sekmeden aynı anda gönderilen aynı ödeme bir kez yazılır; gün satırı yeniden kurulsa da ölçülmüş ilaçlı süt satışa geçmez; internetsiz girilen kayıt telefon doluyken kaybolmaz, silinen kayıt geri gelmez; yarım kalan çıkıştan sonra önceki hesap açılmaz (81. dosya; Bölüm 3.2 ve 43).
 
+- **5.1 incelemesinin düzeltmeleri (Sürüm 5.2, 23 Aralık 2026):** tarayıcı kilidi olmayan iki sekmeden gönderilen aynı ödeme de bir kez yazılır; var olan güne sonradan girilen ilaçlı ölçüm satılabilir sütten düşer ve uyuşmayan eski günler listelenir; telefonda yer yokken yarım kalan silme "tamam" sayılmaz; doğrulanmamış e-posta bağlantısı yarım kalan çıkışı atlatamaz (82. dosya; Bölüm 3, 9, 39.2 ve 43).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -488,7 +490,7 @@ Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan 
 | Tasarım ve arayüz                           | 4, 31          | 36, 6, 23.1                         | 3.42, 4.38, 4.39, 4.40, 4.44                                                     |
 | Ana panel                                   | 6              | 4, 9, 13, 23.1                      | 3.23, 3.42                                                                       |
 | Hayvan kayıtları ve soy ağacı               | 7, 8           | 15, 28, 40, 16                      | 3.28, 3.54, 3.56, 3.84, 4.16, 4.44                                               |
-| Süt                                         | 9              | 23.4, 23.5, 25.2, 25.3, 10, 43      | 4.09, 4.17, 4.35, 4.38, 4.46, 4.48, 4.92, 4.93, 4.97, 4.98, 5.1                  |
+| Süt                                         | 9              | 23.4, 23.5, 25.2, 25.3, 10, 43      | 4.09, 4.17, 4.35, 4.38, 4.46, 4.48, 4.92, 4.93, 4.97, 4.98, 5.1, 5.2             |
 | Üreme ve sağlık                             | 12, 15         | 14, 7, 8                            | 3.24, 3.25, 3.30, 3.31                                                           |
 | Yem                                         | 13, 26         | 23.3, 25.4, 25.5, 43.5              | 3.69, 3.96, 4.00, 4.01, 4.49, 4.50, 4.53, 4.57, 4.63                             |
 | Besi, et fiyatı, UKON                       | 16, 27         | 23.2, 28                            | 3.20, 3.27, 4.36                                                                 |
@@ -497,7 +499,7 @@ Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan 
 | Raporlar, görevler, bildirimler             | 14, 17, 18, 29 | 28, 11, 12                          | 3.27, 3.33, 3.34, 4.35, 4.37, 4.52, 4.60, 4.65, 4.68, 4.69, 4.73, 4.90, 4.91     |
 | Ayarlar, kurulum, örnek veriler             | 5, 19, 25, 40  | 7, 9, 13                            | 3.31, 3.52, 3.93, 4.44, 4.49, 4.50                                               |
 | Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44, 4.71                                                                 |
-| Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43, 4.65, 4.92, 4.93, 4.94, 4.97, 4.98, 5.1                        |
+| Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43, 4.65, 4.92, 4.93, 4.94, 4.97, 4.98, 5.1, 5.2                   |
 | Ticari: abonelik, tanıtım sitesi, yayın     | 2.3, 39, 42    | 33, 37                              | 3.59, 3.62, 3.65, 4.19, 4.42, 4.44, 4.45, 4.70                                   |
 | Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74, 4.75, 4.76, 4.77, 4.79, 4.80, 4.81, 4.82, 4.83, 4.84 – 4.88                |
 | Süreç: aşamalar, testler, talimatlar, durum | 21, 41         | 22, 24, 32, 34, 38, 41.4            | her sürüm: Bölüm 41; tutarlılık kontrolleri 3.87, 3.92, 4.45, 4.54               |
@@ -755,6 +757,8 @@ Teknoloji seçimi değiştirilirse aynı güvenlik, veri bütünlüğü, erişim
 > **Sürüm 4.98 – uygulamada yapılan (canlı sitede çalışıyor; 23 Aralık 2026):** 4.97'deki ilaçlı süt kuralı genişledi. **Günün ilaçlı sütü hiçbir yoldan sormadan azalmaz**: elle ayrılmış miktar, ineklerin ölçümü, ölçümün silinmesi ve günlük form aynı soruyu (gün, sağım, eski ve yeni litre) sorar. Onay yalnız görülen iki miktar içindir; "ayrı tanka koydum" onayı bunun yerine geçmez. Günlük formdan, ineklerin ölçümündeki ilaçlı miktarın altına **onayla da** inilemez; önce ölçüm düzeltilir. Kural veritabanında tetikleyiciyle de vardır (79. dosya); açık kalmış eski sayfa da ilaçlı sütü azaltamaz. **İnternetsiz kayıt:** telefondaki eski liste artık silinmez, yalnız okunur; işi biten kayıt ayrıca işaretlenir. Kayıt değiştirmeden önceki okumada kesin satır sayısı gelmezse ya da okurken değişirse kayıt yapılmaz. Ayrıntı: docs/ortak/kayit_kaybi_498.md.
 >
 > **Sürüm 5.1 – uygulamada yapılan (23 Aralık 2026):** **Yeni gün.** O günün inek ölçümlerinde ilaçlı süt varsa gün satırı bundan az ilaçlı sütle oluşturulamaz: uygulama nedenini söyler, veritabanı da (81. dosya) eksik miktarı ölçümlere yükseltir, güne sığmıyorsa kaydı reddeder. Süt günü başka tarihe ya da işletmeye taşınamaz ve tek başına silinemez; örnek veri temizleme ve işletme silme eskisi gibidir. **İnternetsiz sıra.** "Bitti" bilgisi kaydın anahtarından ayrı tutulur (agrovia_bitti\_…); geç kalan sekme silinen ya da gönderilen kaydı geri getiremez. Telefonda yer yoksa eski listeye geri yazılmaz: kayıt çıkarılamadı sayılır, yer açılması istenir; sunucuya yazılmış kayıt aynı sayfada yeniden gönderilmez.
+>
+> **Sürüm 5.2 – uygulamada yapılan (23 Aralık 2026):** **Var olan gün.** Ölçüm sonradan yazılır, değişir ya da ilaçlı işaretlenirse veritabanı (82. dosya) işlem sonunda günün ilaçlı sütünü ölçümlere yükseltir; güne sığmıyorsa bütün kaydı reddeder. Elle ayrılmış fazla miktar korunur, hiçbir gün kendiliğinden azaltılmaz. **Eski uyuşmayan günler** değiştirilmez: ilaçlı farkı satılabilir sütten ve tanktan düşülür, Süt ekranında gün gün listelenir ve düğmeyle o gün açılıp düzeltilir. Form, ilaçlı miktar değişmese de ölçümlere bakar. **İnternetsiz sıra.** Kaydın "bitti" işareti yalnız ayrı anahtara yazılınca tamamdır. Yer yoksa kayıt yeniden gönderilmez, "tamamlanmadı" diye görünür, yer açılınca kendiliğinden kapanır.
 >
 > **Sürüm 4.94 – uygulamada yapılan (canlı sitede çalışıyor; 23 Aralık 2026; veritabanı dosyası yok):** **Ortak telefon.** 4.09'daki telefondaki kopya kuralı **değişti**: kopya 30 gün geçerlidir (işletme sahibinin kararı, 23 Aralık 2026); daha eskisi internetsiz açılmaz ve silinir ("30 günden eski" yazısı). Sunucu kişinin üyeliğini veya hesabını reddederse kopya hemen silinir; geçici sunucu hatası (yoğunluk, arıza) kopyayı sildirmez ve "erişim yok" sayılmaz. İnternetsiz çıkışta da oturum telefondan silinir; yarıda kalan çıkış sonraki açılışta tamamlanır; çıkış anında süren yükleme kopyayı geri yazamaz. Gönderilmemiş süt varken çıkışta sayı söylenip sorulur; çıkılırsa kayıt telefonda, yalnız o kişiye bağlı kalır. **Sınırlar.** Cari hareket 50.000 (yeniden eskiye okunur), süt günü 8.000, teslimat 20.000; dolarsa uyarı şeridi çıkar. Kalite primi işlenen üyeler sayfa sayfa okunur. **Yetki testi.** supabase/tests/yetki_matrisi_testleri.sql: 10 rol ve girişsiz ziyaretçi × 58 tablo ve 134 işlev; açık bulunmadı; yeni tablo ve işlevler teste kendiliğinden girer. Fotoğraf deposu izinleri ve canlı veritabanı bu testle sınanmadı. Ayrıntı: docs/ortak/ortak_telefon_494.md.
 
@@ -3602,6 +3606,8 @@ Bu belgenin tamamını tek bir ürün gereksinim dokümanı olarak ele al. Yaln�
 
 - **Şifremi unuttum:** e-postaya tek kullanımlık, 1 saat geçerli yenileme bağlantısı gönderilir. E-posta gönderimi için alan adına bağlı gönderici adresi ve SPF/DKIM ayarları yapılır.
 
+> **Sürüm 5.2 – uygulamada yapılan (23 Aralık 2026):** E-postadaki davet ya da şifre bağlantısıyla açılınca önce yarım kalmış çıkış tamamlanır: önceki kişinin oturumu telefondan silinir. Hesap bilgisi ve şifre alanı ancak bağlantının kendisi doğrulanınca görünür; doğrulanamazsa "Bağlantı doğrulanamadı" yazısı ve giriş ekranına dönüş düğmesi çıkar. Adreste yalnız bağlantı türünün yazması hiçbir yetki vermez.
+
 - **Oturum:** "açık kalsın" seçiliyse oturum 30 gün, seçili değilse tarayıcı kapanınca biter. Kullanıcı Ayarlar'dan açık oturumlarını (cihaz ve son kullanım) görür ve kapatabilir; işletme sahibi bir kullanıcının tüm oturumlarını kapatabilir ve hesabını pasifleştirebilir.
 
 - İsteğe bağlı iki adımlı doğrulama (e-posta kodu veya doğrulama uygulaması) işletme sahibi hesabı için önerilir; Aşama 2'de zorunlu hâle getirilebilir.
@@ -3760,7 +3766,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.1 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.2 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3958,7 +3964,9 @@ Bu bölüm, 23 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **80.** 20270217000001_sutcu_davet_kodu.sql – süt toplayıcı davet kodu (Sürüm 5.0; 23 Aralık 2026; canlıda çalıştırıldı): kooperatif_sutcu_davetleri ve sutcu_kod_denemeleri tabloları (doğrudan erişim yok); yöneticiye koop_sutcu_davet_ver, koop_sutcu_davetleri, koop_sutcu_davet_iptal; giriş yapmamış kişiye sutcu_davet_bak, sutcu_davet_kullan. koop_calisan_ac aynı davranışla ortak yardımcıyı kullanır. Var olan kayıtlar değişmez. Dosya yokken yönetici kod seçeneğini görmez, eski hesap açma sürer.
 
-- **81.** 20270218000001_kayit_kaybi_5.sql – 4.98 incelemesinin düzeltmeleri (Sürüm 5.1; 79'dan sonra; 5.1 önyüzü yayınlandıktan sonra çalıştırılır): milk_days üzerinde yeni günün ilaçlı sütünü ölçümlerin altına düşürmeyen tetikleyici, günün taşınmasını engelleyen tetikleyici, giriş yapmış kullanıcının gün satırını doğrudan silme yetkisinin kaldırılması. Var olan kayıtlar değişmez; dosya yokken önyüz ölçümleri kendisi denetler.
+- **81.** 20270218000001_kayit_kaybi_5.sql – 4.98 incelemesinin düzeltmeleri (Sürüm 5.1; 79'dan sonra; 5.2 önyüzü yayınlandıktan sonra çalıştırılır): milk_days üzerinde yeni günün ilaçlı sütünü ölçümlerin altına düşürmeyen tetikleyici, günün taşınmasını engelleyen tetikleyici, giriş yapmış kullanıcının gün satırını doğrudan silme yetkisinin kaldırılması. Var olan kayıtlar değişmez; dosya yokken önyüz ölçümleri kendisi denetler.
+
+- **82.** 20270219000001_kayit_kaybi_6.sql – 5.1 incelemesinin düzeltmeleri (Sürüm 5.2; 81'den hemen sonra çalıştırılır): işlem sonunda gün ile ölçümleri eşitleyen tetikleyiciler (cow_milk_records, milk_days), uyuşmayan günleri listeleyen sut_ilacli_farklari, tank hesabından farkın düşülmesi, benzer kaydı söyleyen koop_cari_ekle_tekil ve iki dizin. Var olan kayıtlar değişmez.
 
 > **Sürüm 4.98 yayını (23 Aralık 2026):** site, 74–79. veritabanı dosyaları ve asistan sunucu işlevi canlıda; işlevlerin canlıdaki hâli yerelde sınananla karşılaştırıldı, var olan kayıtlar değişmedi. **Yapay zekâ:** canlı ayarda servis Groq, durum "Herkes" görünüyor; iki onay (Zero Data Retention ve ücretsiz plan sınırları) boş olduğu için gerçek servisi yalnız platform yöneticisi kullanabilir. Herkese açılması için değerlendirme sonucu, bu iki onay, KVKK metni, uzman onayı ve işletme sahibinin kararı gerekir. Canlı veritabanının otomatik yedeği henüz yoktur.
 
@@ -4313,9 +4321,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.1 KAPSAM KORUMA KURALI
+# SÜRÜM 5.2 KAPSAM KORUMA KURALI
 
-Sürüm 5.1, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.1 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.2, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.2 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
@@ -4556,6 +4564,8 @@ Kaynak: işletme sahibinin 12 Aralık 2026'da paylaştığı, başka bir sohbett
 > **Sürüm 4.98 – uygulamada yapılan (canlı sitede çalışıyor; 23 Aralık 2026):** "Bitti" bilgisi ödemenin izinin üzerine tek adımda yazılır; yazılamazsa "sonucu bilinmiyor" izi durur ve ikinci ödeme gitmez, sorulur. Kopma olmadan yazılan ödeme için de 10 dakikalık iz bırakılır: aynı içerik başka sekmede kaydedilirse sorulur. İzde ad ve tutar yoktur. **Sırada:** 50.000'den çok cari harekette bakiyenin sunucuda toplanması (bugün uygulama eksik okuduğunu söyler).
 >
 > **Sürüm 5.1 – uygulamada yapılan (23 Aralık 2026):** İki sekme aynı ödemeyi **ilk kez aynı anda** gönderirse de tek satır yazılır: aynı yöneticinin para kayıtları tarayıcı kilidiyle sıraya girer, ikincisi birincinin yazdığını görüp sorar. Sıra 30 saniyede gelmezse kayıt gönderilmez ve söylenir. Kilit desteklenmeyen tarayıcıda, iz yazıldıktan sonra yeniden bakılır; başka sekmenin yeni izi varsa gönderilmez. İz telefona yazılamıyorsa göndermeden önce sorulur. Toplu ödemede üye sırası farklı olsa da aynı ödeme tanınır. Bilerek girilen ikinci ödeme engellenmez.
+>
+> **Sürüm 5.2 – uygulamada yapılan (23 Aralık 2026):** Tek ödeme güvencesi artık tarayıcı kilidine bağlı değildir. Aynı yönetici son on dakikada aynı kaydı (tür, tarih, açıklama, üyeler, tutarlar) başka işlem numarasıyla yazdıysa ve bu sekme onu bilmiyorsa sunucu (82. dosya, koop_cari_ekle_tekil) yazmaz, benzerini söyler; uygulama sorar. "Evet, yeni kayıt" denirse ikinci ödeme yazılır; aynı sekmede bilerek girilen ikinci ödeme sorulmaz. 82. dosya henüz yoksa ve tarayıcı sekmeleri sıraya koyamıyorsa kayıt gönderilmeden önce sorulur. Başka yöneticinin aynı ödemesi sorulmaz.
 >
 > **Sürüm 3.95 – uygulamada yapılan (canlı sitede çalışıyor):** **Kooperatif fiyatı belirler, çiftçi borsa gibi görür (43.5.13 adım 3).** İşletme sahibinin isteği: "kooperatifle çiftçinin hesabını bağladık; kooperatif hesabından yem fiyatı girdim, müşteri hesabında değişti ama çiftçi de fiyat değiştirebiliyor. Değişiklik yapamasın, çünkü kooperatif belirliyor; müşteri orayı borsa gibi görsün yemleri ve süt fiyatlarını; kooperatife bağlı değilse kendisi girsin eskisi gibi." **(1) Süt fiyatı kooperatiften:** kooperatifin Finans › Aylık hesap'ta girdiği ayın süt fiyatı bağlı çiftliğin fiyat listesine o ayın 1'inden geçerli olarak yazılır (açıklama: "\<kooperatif\> – \<ay\> süt fiyatı"); fiyat değişince düzelir, silinince kalkar. Üyenin kooperatifteki başlangıcından (üye kaydı veya ilk süt kaydı) önceki aylar yazılmaz. Kooperatif bu ayın fiyatını açıklamadıysa önceki ayınki geçerlidir ve fiyat listesinde "Kasım 2026 fiyatı • Aralık fiyatı henüz açıklanmadı" yazar. **(2) Yem fiyatı kooperatiften:** 3.90'daki gibi süt / besi / buzağı yemi olarak işaretli torba fiyatı yazılır; artık çiftçinin aynı gün girdiği fiyat kooperatifin yazmasını engellemez. Kooperatif fiyatının geçerli olduğu tarihten sonraya çiftçinin önceden girdiği fiyatlar kalkar (listenin son değeri hep kooperatifinki); bağlanmadan önceki fiyat geçmişine dokunulmaz. Çiftlik bağlanınca kooperatifin güncel fiyatları hemen yazılır. **(3) Kilit:** bağlı ve aktif üyeyken kooperatifin fiyatını verdiği kalemler (süt; kooperatifin sattığı yem türleri) Fiyat listesinde "Kooperatif" rozetiyle gösterilir: "Yeni fiyat" düğmesi yoktur, Fiyat gir formunda bu kalemler çıkmaz, üstte "… fiyatını \<kooperatif\> belirler" notu durur. Veritabanı da çiftçinin bu kalemleri girmesini veya değiştirmesini reddeder. Yem alımında bu kalemler için "Fiyat listesini bu fiyatla güncelle" çıkmaz ("Liste fiyatını kooperatifiniz belirler; bu alım yazdığınız fiyatla kaydedilir"); alımın kendi fiyatı serbesttir (başka yerden alım olabilir). Kooperatifin satmadığı yem ve dana bıçak fiyatı çiftçide serbesttir. Bağlantı kalkınca, kooperatif üyeyi pasife alınca veya o yemi satmayı bırakınca kilit kalkar; kooperatif fiyatları geçmişte kalır. **(4) Borsa görünümü:** fiyat kartlarında değişim yeşil/kırmızı ▲▼ ile, kooperatifin ürün adı ve canlı güncelleme; ana sayfanın fiyat şeridinde bu kalemler "Kooperatif • tarih" (süt için ay adı) diye işaretlenir; Fiyat sayfasında kooperatifin kart olarak görünmeyen diğer yemleri (saman, arpa…) canlı pano olarak durur. Ayarlar › Kooperatifim'de "Süt ve yem fiyatlarınızı kooperatifiniz belirler" notu çıkar. Kooperatif fiyatı değiştirince çiftçinin ekranı sayfa yenilenmeden güncellenir. **(5) Kooperatif tarafında finans yalnız yöneticide:** işletme sahibinin "finans ve cari kısmını sadece kooperatif yöneticisi görsün" isteği 3.94'te zaten böyledir ve denetlendi: Depo, Finans (cari, ekstre, ödeme listesi, Aylık hesap) ve süt fiyatı yalnız yöneticiye açıktır; süt toplayıcıda bu sekmeler yoktur, adres elle yazılsa Özet'e döner; veritabanı işlevleri ve tablolar yönetici olmayanı reddeder. Deneme modunda örnek kooperatife bağlanınca aynı kurallar çalışır (örnek kooperatifin süt ve yem fiyatları çiftliğin listesine yazılır). **Veritabanı dosyası 39** (supabase/migrations/20270107000001_kooperatif_fiyat_kilidi.sql; 37. dosyadan sonra, 38'den bağımsız): \_koop_uye_bas, \_koop_fiyat_kilitli, ciftci_fiyat_kilitleri (çiftliğin kilitli kalemleri), \_koop_fiyat_yaz, \_koop_uye_fiyat_esitle; kooperatif_fiyatlari → çiftliğe yazan tetikleyici, kooperatif_yem_fiyatlari tetikleyicisinin yenisi, bağlanınca eşitleyen tetikleyici ve price_entries kilidi; çalıştırılınca şu an bağlı çiftlikler bir kez eşitlenir. Dosya çalıştırılmadan uygulama çalışır: yem kilidi yalnız ekranda olur (kooperatifin yem listesinden), süt fiyatı kilitlenmez. Testler: supabase/tests/kooperatif_9_testleri.sql (7; önceki bütün veritabanı testleri yeniden geçti), birim testleri (5 yeni), tests/e2e/fiyatkilidi.js (10; deneme modu ve sahte Supabase).
 >

@@ -1,6 +1,7 @@
 /**
  * Veri kaynakları: örnek veri (deneme modu) veya Supabase. Ekranlar yalnız `Veri` biçimini bilir.
  */
+import { ilacliFarklari } from '../domain/sutFark';
 import { agHatasiMi } from '../lib/baglanti';
 import { grupTuketimi, type HayvanRasyon } from '../domain/yemOzet';
 import type { RasyonDonem } from '../domain/karlilik';
@@ -300,7 +301,7 @@ export async function supabaseVeri(): Promise<Veri> {
   // Dünden geriye işlenmemiş günlerin rasyon tüketimini stoktan düş (yem eki çalıştırılmadıysa sessizce geçilir)
   await sb.rpc('yem_tuketim_isle', { p_farm: farm }).then(() => undefined, () => undefined);
 
-  const [hay, olay, ted, sut, tes, fiy, koop, kap, yem, ras, ayar, tank, hrk, ins, asiT, asiK, tuk] = await Promise.all([
+  const [hay, olay, ted, sut, tes, fiy, koop, kap, yem, ras, ayar, tank, hrk, ins, asiT, asiK, tuk, frk] = await Promise.all([
     // '*': soy eki (baba_id) çalıştırılmadıysa da sorgu bozulmaz
     // Sürüm 4.30 (rapor 4, K-01): 1000 satır sınırına takılmasın diye sayfalı
     hepsiniAl((a, b) => sb.from('animals').select('*').eq('farm_id', farm).order('id').range(a, b), 20000),
@@ -325,6 +326,8 @@ export async function supabaseVeri(): Promise<Veri> {
     hepsiniAl((a, b) => sb.from('vaccine_types').select('id, ad, tekrar_gun, hatirlatma_gun, kimlere, notlar, aktif').eq('farm_id', farm).order('ad').order('id').range(a, b)),
     hepsiniAl((a, b) => sb.from('vaccinations').select('id, animal_id, vaccine_type_id, asi_adi, tarih, doz, lot, uygulayan, sonraki_tarih, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).order('id').range(a, b), 10000),
     hepsiniAl((a, b) => sb.from('stock_movements').select('id, feed_id, tarih, tur, kg, created_at', { count: 'exact' }).eq('farm_id', farm).eq('tur', 'tuketim').gte('tarih', isoD(addDays(T, -35))).order('tarih', { ascending: false }).order('id').range(a, b), 2000),
+    // 82. dosya yoksa boş döner; son 120 günün ölçümlerinden bulunur (Sürüm 5.2)
+    sb.rpc('sut_ilacli_farklari', { p_farm: farm }).then((r) => (r.error ? null : r.data as unknown), () => null),
   ]);
   [[hay, 'Hayvanlar'], [olay, 'Üreme olayları'], [ted, 'Tedaviler'], [sut, 'Süt kayıtları'], [tes, 'Teslimatlar'], [fiy, 'Fiyatlar'], [koop, 'Kooperatif hareketleri'], [kap, 'Ay kapanışları'],
     [yem, 'Yem stokları'], [ras, 'Rasyonlar'], [ayar, 'Ayarlar'], [tank, 'Tank'], [hrk, 'Yem hareketleri'], [ins, 'Hayvan süt ölçümleri']].forEach(([r, ad]) => hata((r as { error: { message: string } | null }).error, ad as string));
@@ -350,8 +353,11 @@ export async function supabaseVeri(): Promise<Veri> {
     hayvanlar.forEach((a) => { const u = a.fotoYolu && bag.get(a.fotoYolu); if (u) a.foto = u; });
   }
   const sutGun: Record<string, SutGun | null> = {};
+  const inekSut = (ins.data ?? []).map((k) => ({ hayvanId: k.animal_id, tarih: k.tarih, sagim: k.sagim, litre: k.litre == null ? null : num(k.litre), ilacli: !!k.ilacli }));
+  const farklar = ilacliFarklari((sut.data ?? []).map((m) => ({ tarih: m.tarih, ilacli: num(m.ilacli_l) })), inekSut, frk);
   (sut.data ?? []).forEach((m) => {
-    sutGun[isoD(tarih(m.tarih))] = { total: num(m.toplam_l), sold: num(m.satisa_ayrilan_l), calf: num(m.buzagi_l), ext: num(m.harici_l), ilacli: num(m.ilacli_l), dokulen: num(m.dokulen_l),
+    const fark = farklar.get(m.tarih);
+    sutGun[isoD(tarih(m.tarih))] = { ...(fark ? { fark } : {}), total: num(m.toplam_l), sold: Math.max(0, num(m.satisa_ayrilan_l) - (fark ?? 0)), calf: num(m.buzagi_l), ext: num(m.harici_l), ilacli: num(m.ilacli_l), dokulen: num(m.dokulen_l),
       sabah: numN(m.sabah_l), aksam: numN(m.aksam_l), tek: m.tek_giris, ilacliOnay: m.ilacli_ayri_onay, not: m.notlar ?? undefined };
   });
   const teslimatlar: Teslimat[] = (tes.data ?? []).map((t) => ({ id: t.id, d: tarih(t.tarih), teslimKg: num(t.teslim_kg), kabulKg: num(t.kabul_kg), bf: num(t.birim_fiyat), tutar: num(t.tutar), kgL: 1, isDemo: t.is_demo, koop: !!t.koop_uye_id || undefined }));
@@ -454,7 +460,7 @@ export async function supabaseVeri(): Promise<Veri> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     asilar: ((asiK.data ?? []) as any[]).map((v) => ({ id: v.id, hayvanId: v.animal_id, turId: v.vaccine_type_id ?? undefined, ad: v.asi_adi, tarih: tarih(v.tarih), doz: v.doz ?? undefined,
       lot: v.lot ?? undefined, uygulayan: v.uygulayan ?? undefined, sonraki: tarihV(v.sonraki_tarih), notlar: v.notlar ?? undefined })),
-    inekSut: (ins.data ?? []).map((k) => ({ hayvanId: k.animal_id, tarih: k.tarih, sagim: k.sagim, litre: k.litre == null ? null : num(k.litre), ilacli: !!k.ilacli })), yemler, rasyon, hayvanRasyon, rasyonGecmis, yemHareket, yemTuketim,
+    inekSut, yemler, rasyon, hayvanRasyon, rasyonGecmis, yemHareket, yemTuketim,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     kapanislar: ((kap.data ?? []) as any[]).map((k) => ({ ay: tarih(k.ay), durum: k.durum, kapanis: num(k.kapanis), gerekce: k.gerekce ?? undefined, zaman: k.kapatma_zamani ? new Date(k.kapatma_zamani) : undefined })),
     tank: { litre: Math.round(num(tank.data?.tank_l) * 10) / 10, kapasite: num(ayar.data?.tank_kapasite_l) || 1500, sayim: tank.data?.tank_sayim_zamani ? new Date(tank.data.tank_sayim_zamani) : undefined, eksik: tank.data?.eksik_l == null ? undefined : Math.round(num(tank.data.eksik_l) * 10) / 10 },

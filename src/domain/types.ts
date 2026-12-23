@@ -127,7 +127,7 @@ export interface YemHareket {
 }
 
 /** Bir günün süt kaydı (litre) */
-export interface SutGun { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number; sabah?: number | null; aksam?: number | null; tek?: boolean; ilacliOnay?: boolean; not?: string }
+export interface SutGun { total: number; sold: number; calf: number; ext: number; ilacli: number; dokulen: number; sabah?: number | null; aksam?: number | null; tek?: boolean; ilacliOnay?: boolean; not?: string; /** inek ölçümlerindeki ilaçlı süt günde yazandan bu kadar fazla; sold'dan düşülmüştür (Sürüm 5.2) */ fark?: number }
 
 /** Üreme olayı (veritabanındaki breeding_events) */
 export type UremeOlayTuru = 'kizginlik' | 'tohumlama' | 'gebelik_kontrol' | 'dogum' | 'yavru_atma' | 'kuruya_cikarma' | 'sutten_kesme' | 'veteriner_muayene' | 'dogum_erteleme';

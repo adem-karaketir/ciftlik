@@ -74,6 +74,8 @@ export function Sut() {
     return { lab, tot, sold };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [veri.sut]);
+  // Sürüm 5.2: ilaçlı sütü inek ölçümlerinden az yazılmış eski günler; düzeltilene kadar fazlası satılabilir sayılmaz
+  const farkli = Object.entries(veri.sut).filter(([, g]) => g?.fark).sort(([a], [b]) => (a < b ? 1 : -1));
   const gunler = Array.from({ length: gunSay }, (_, i) => addDays(T, -i));
 
   return (
@@ -84,6 +86,8 @@ export function Sut() {
         {[lk.kuruyaCik ? `${lk.kuruyaCik} inek kuruya çıkarılmalı` : '', lk.eksik ? `${lk.eksik} ineğin sağmal/kuru bilgisi eksik` : ''].filter(Boolean).join(', ')}.
         <button type="button" className="btn primary sm" style={{ display: 'flex', marginTop: 8 }} onClick={() => setLkAcik(true)}>Seç</button></Note>}
       <SorunluSutler gunAc={setSutTarih} />
+      {farkli.length > 0 && <Note ton="warn" icon={CircleAlert}><b>İlaçlı süt eksik yazılmış {farkli.length} gün var.</b> İneklerin ölçümünde ilaçlı süt daha fazla; aradaki fark tanka ve satılabilir süte katılmadı. Günü açıp "İlaçlı süt" alanını düzeltin.
+        {farkli.slice(0, 3).map(([k, g]) => <button key={k} type="button" className="btn sm" style={{ display: 'flex', marginTop: 8 }} onClick={() => setSutTarih(new Date(k + 'T00:00:00'))}>{fmtDs(new Date(k + 'T00:00:00'))}: en az {L1(g!.ilacli + g!.fark!)} L yazın</button>)}</Note>}
       {lkAcik && <SagmalKuru kapat={() => setLkAcik(false)} />}
       {olcumGunu != null && <p className="muted" style={{ margin: '0 0 10px' }}>{olcumGunuMu(olcumGunu, T) ? <><b>Bugün ölçüm günü:</b> "Süt ekle" ile her ineğin sütünü girin.</> : <>İnek inek ölçüm günü: <b>{HAFTA_GUNLERI[olcumGunu]}</b>. Diğer günler günün toplamı girilir.</>}</p>}
 
