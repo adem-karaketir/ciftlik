@@ -141,7 +141,7 @@ export function inekTablo(v: RaporVeri, A: Aralik, finans = false, T = today()):
   const ref = A.bit < T ? A.bit : T;
   const gelir = finans && v.fiyatlar ? inekSutGeliri(v.inekSut, A, (d) => fiyatTarihte(v.fiyatlar!.sut, d), 1) : null;
   return { anahtar: 'inek', sayfa: 'İnek başı süt', baslik: 'Hayvan başı süt (en çoktan aza)',
-    basliklar: ['Küpe / isim', 'Doğumdan geçen gün', 'Ölçülen gün', 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', 'Önceki dönem ort. (L)', 'Değişim (%)',
+    basliklar: ['Küpe / isim', 'Doğumdan geçen gün', 'Ölçülen gün', uyari ? 'Yüklü ölçümler (L)' : 'Toplam (L)', 'Günlük ortalama (L)', 'En yüksek gün (L)', 'İlaçlı (L)', uyari ? 'Karşılaştırma yapılamadı (eksik dönem)' : 'Önceki dönem ort. (L)', 'Değişim (%)',
       ...(gelir ? ['Ölçülen sütün değeri (TL)', 'Günlük süt geliri (TL)'] : [])],
     satirlar: r.satirlar.map((s) => { const a = H.get(s.hayvanId); const g = gelir?.get(s.hayvanId);
       return [a ? etiket(a) : 'Silinmiş hayvan', a ? laktasyonGunu(a, ref) : null, s.gun, s.toplam, s.ort, s.enYuksek, s.ilacli || null, uyari ? null : s.oncekiOrt, uyari ? null : s.degisim,
