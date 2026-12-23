@@ -145,12 +145,12 @@ export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
       if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
       return ((r.data ?? []) as unknown[]).map(kalemCevir);
     },
-    hareketler: (yemId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_depo_hareket').select('*').eq('kooperatif_id', koopId).eq('yem_id', yemId)
+    hareketler: (yemId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_depo_hareket').select('*', { count: 'exact' }).eq('kooperatif_id', koopId).eq('yem_id', yemId)
       .order('tarih', { ascending: false }).order('zaman', { ascending: false }).order('id').range(a, b), 2000), hareketCevir),
     hareketEkle: async (g) => { await rpc('koop_depo_hareket_ekle', { p_koop: koopId, p_yem: g.yemId, p_tur: g.tur, p_miktar: g.miktar, p_tarih: g.tarih, p_birim_maliyet: g.birimMaliyet ?? null, p_aciklama: g.aciklama || null }); },
     hareketIptal: async (id, gerekce) => { await rpc('koop_depo_hareket_iptal', { p_id: id, p_gerekce: gerekce }); },
     kritik: async (yemId, kritik) => { await rpc('koop_depo_kritik', { p_yem: yemId, p_kritik: kritik }); },
-    satislar: () => tablo(hepsiniAl((a, b) => sb().from('kooperatif_yem_satis').select('*').eq('kooperatif_id', koopId).gte('tarih', isoD(addDays(today(), -366)))
+    satislar: () => tablo(hepsiniAl((a, b) => sb().from('kooperatif_yem_satis').select('*', { count: 'exact' }).eq('kooperatif_id', koopId).gte('tarih', isoD(addDays(today(), -366)))
       .order('tarih', { ascending: false }).order('zaman', { ascending: false }).order('id').range(a, b), 3000), satisCevir),
     sat: async (g) => {
       await rpc('koop_yem_sat', { p_koop: koopId, p_uye: g.uyeId, p_yem: g.yemId, p_miktar: g.miktar, p_birim_fiyat: g.birimFiyat, p_tarih: g.tarih, p_odeme: g.odeme, p_teslim: g.teslim, p_aciklama: g.aciklama || null });
@@ -167,7 +167,7 @@ export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
       if (r.error) { if (ekYok(r.error)) return null; throw r.error; }
       return finansCevir(r.data);
     },
-    cari: (uyeId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_cari').select('*').eq('kooperatif_id', koopId).eq('uye_id', uyeId).order('tarih').order('zaman').order('id').range(a, b)), cariCevir),
+    cari: (uyeId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_cari').select('*', { count: 'exact' }).eq('kooperatif_id', koopId).eq('uye_id', uyeId).order('tarih').order('zaman').order('id').range(a, b)), cariCevir),
     // Sürüm 4.92–4.97: cevap yolda kaybolursa aynı kayıt ikinci kez yazılmasın diye her kayıt bir işlem numarasıyla gider (75. ve 78. dosya)
     cariEkle: (tur, tarih, aciklama, satirlar) => {
       const arg = { p_koop: koopId, p_tur: tur, p_tarih: tarih, p_aciklama: aciklama || null, p_satirlar: satirlar.map((s) => ({ uye_id: s.uyeId, tutar: s.tutar })) };
@@ -185,7 +185,7 @@ export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
           n = await rpc('koop_cari_ekle', arg);
         }
         return denetle(n);
-      });
+      }, JSON.stringify(arg));
     },
     cariIptal: async (id, gerekce) => { await rpc('koop_cari_iptal', { p_id: id, p_gerekce: gerekce }); },
     baslangic: async (tarih) => { await rpc('koop_cari_baslangic', { p_koop: koopId, p_tarih: tarih }); },

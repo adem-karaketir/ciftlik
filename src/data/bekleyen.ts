@@ -9,7 +9,10 @@
  *   agrovia_bekleyen_<kişi>_<işletme>#<no>   kaydın kendisi; bir kez yazılır, sonra değişmez
  *   agrovia_bekleyen_<kişi>_<işletme>@<no>   durumu: neden (sunucu kabul etmedi, kullanıcının kararını bekliyor), sorulan ve onaylanan değişiklikler
  *   agrovia_bozuk_<kişi>_<işletme>#<özet>    okunamayan ham metin; sağlam kayıtların gönderilmesini engellemez
- * Eski sürümün listeleri (sonunda # ya da @ olmayan anahtarlar) görülünce tek tek bu düzene taşınır; taşınamazsa yerinde kalır ve yine okunur.
+ * Eski sürümün listeleri (sonunda # ya da @ olmayan anahtarlar) görülünce tek tek bu düzene kopyalanır; kopyalanamazsa yerinden okunur.
+ * Sürüm 4.98: eski liste HİÇ SİLİNMEZ ve değiştirilmez. Henüz yenilenmemiş eski bir sekme o listeye her an kayıt ekleyebilir; "baktım,
+ * değişmemiş" ile "sil" arasına giren kayıt kayboluyordu. Kopyalanan kayıt gönderilince ya da silinince kendi anahtarına BITTI yazılır:
+ * eski listede dursa da yeniden sıraya girmez. Kopyalanıp kopyalanmadığı da bu anahtardan anlaşılır.
  */
 
 import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
@@ -65,6 +68,10 @@ function durumOku(k: string): Durum {
   return { neden: 'Bu kaydın gönderilip gönderilmediği bilinmiyor.' }; // durumu okunamayan kayıt kendiliğinden gönderilmez
 }
 
+/** Gönderilmiş ya da silinmiş kaydın anahtarında duran değer (yalnız eski liste varken bırakılır) */
+const BITTI = '"bitti"';
+const eskiVar = (kim: string, farm: string) => localStorage.getItem(anahtar(kim, farm)) !== null || localStorage.getItem(anahtar(kim, farm, 'sorunlu')) !== null;
+
 /** Metnin kısa özeti: aynı metin iki sekmede de aynı anahtara yazılır, çoğalmaz */
 function ozet(s: string): string {
   let h = 5381, g = 52711;
@@ -74,7 +81,7 @@ function ozet(s: string): string {
 /** Okunamayan metni silmeden ayrı yere yazar */
 function bozukAyir(kim: string, farm: string, metin: string): boolean {
   const k = `${anahtar(kim, farm, 'bozuk')}#${ozet(metin)}`;
-  for (let i = 0; i < 9; i++) { const v = localStorage.getItem(k + '+'.repeat(i)); if (v === metin) return true; if (v === null) return yazDenetle(k + '+'.repeat(i), metin); }
+  for (let i = 0; i < 9; i++) { const v = localStorage.getItem(k + '+'.repeat(i)); if (v === metin || v === BITTI) return true; if (v === null) return yazDenetle(k + '+'.repeat(i), metin); }
   return false;
 }
 /** Ham metni sağlam kayıtlara ve okunamayan parçalara ayırır */
@@ -92,30 +99,20 @@ function eskiOku(kim: string, farm: string) {
   const s = e.L.map((x) => ({ ...x, neden: x.neden || 'Bu kaydın gönderilip gönderilmediği bilinmiyor.' }));
   let z = 0; // sıra korunur: aynı anda girilmiş görünenler birer artar
   const L = [...a.L.filter((x) => !s.some((y) => y.id === x.id)), ...s].map((x) => ({ ...x, zaman: z = Math.max(Number.isFinite(x.zaman) ? x.zaman : 0, z + 1) }));
-  return { var_: ham !== null || ek !== null, L, kotu: [...a.kotu, ...e.kotu], ayni: () => localStorage.getItem(anahtar(kim, farm)) === ham && localStorage.getItem(anahtar(kim, farm, 'sorunlu')) === ek };
+  return { L, kotu: [...a.kotu, ...e.kotu] };
 }
-/**
- * Eski listeleri yeni düzene taşır. Önce yeni yere yazılır, hepsi yazılınca eski liste kaldırılır: arada kapanırsa ya da iki sekme aynı anda
- * taşırsa kayıt en fazla iki yerde (aynı numarayla) durur, kaybolmaz ve çoğalmaz. Liste bu sırada değişirse baştan başlanır.
- */
+/** Eski listelerdeki, henüz kopyalanmamış kayıtları yeni düzene kopyalar. İki sekme aynı anda yaparsa aynı numarayla aynı yere yazarlar */
 function eskiyiTasi(kim: string, farm: string): void {
-  const k = anahtar(kim, farm);
-  for (let tur = 0; tur < 5; tur++) {
-    const e = eskiOku(kim, farm);
-    if (!e.var_) break;
-    let tamam = e.kotu.every((x) => bozukAyir(kim, farm, x));
-    for (const { neden, ...x } of e.L) {
-      if (!e.ayni()) break;
-      if (localStorage.getItem(`${k}#${x.id}`) !== null) continue;
-      // Durum önce yazılır: "kabul edilmedi" işareti olmadan bir an bile sırada görünmesin
-      if ((neden && !yazDenetle(`${k}@${x.id}`, JSON.stringify({ neden }))) || !yazDenetle(`${k}#${x.id}`, JSON.stringify(x))) { tamam = false; break; }
-    }
-    if (!e.ayni()) continue;
-    if (tamam) kaldir(k, anahtar(kim, farm, 'sorunlu'));
-    break;
+  const k = anahtar(kim, farm), e = eskiOku(kim, farm);
+  e.kotu.forEach((x) => bozukAyir(kim, farm, x));
+  for (const { neden, ...x } of e.L) {
+    if (localStorage.getItem(`${k}#${x.id}`) !== null) continue;
+    // Durum önce yazılır: "kabul edilmedi" işareti olmadan bir an bile sırada görünmesin
+    if ((neden && !yazDenetle(`${k}@${x.id}`, JSON.stringify({ neden }))) || !yazDenetle(`${k}#${x.id}`, JSON.stringify(x))) break;
   }
+  // Yalnız 4.93 denemesinde yazılmış ayrı liste; canlıdaki eski sekme buraya yazmaz
   const bk = anahtar(kim, farm, 'bozuk'), ham = localStorage.getItem(bk);
-  if (ham !== null && eskiBozuk(ham).every((x) => bozukAyir(kim, farm, x)) && localStorage.getItem(bk) === ham) kaldir(bk);
+  if (ham !== null && eskiBozuk(ham).every((x) => bozukAyir(kim, farm, x))) kaldir(bk);
 }
 function eskiBozuk(ham: string | null): string[] {
   if (ham === null) return [];
@@ -137,16 +134,16 @@ function oku(kim: string, farm: string): Bekleyen[] | null {
     };
     for (const a of anahtarlar(k + '#')) {
       const ham = localStorage.getItem(a);
-      if (ham === null) continue; // bu arada silindi
+      if (ham === null || ham === BITTI) continue; // silindi ya da gönderildi
       let j: unknown = null;
       try { j = JSON.parse(ham); } catch { /* bozuk */ }
       if (gecerli(j) && a === `${k}#${j.id}`) ekle(j, durumOku(`${k}@${j.id}`));
       else if (bozukAyir(kim, farm, ham)) kaldir(a);
     }
-    const e = eskiOku(kim, farm); // taşınamadıysa (yer yok) yerinden okunur
-    e.L.forEach((x) => ekle(x, durumOku(`${k}@${x.id}`)));
-    // Kaydı silinmiş durum satırları temizlenir (taşıma sürerken değil: durum kayıttan önce yazılır)
-    if (!e.var_) anahtarlar(k + '@').forEach((a) => { if (localStorage.getItem(k + '#' + a.slice(k.length + 1)) === null) kaldir(a); });
+    const e = eskiOku(kim, farm).L.filter((x) => localStorage.getItem(`${k}#${x.id}`) !== BITTI); // kopyalanamadıysa (yer yok) yerinden okunur
+    e.forEach((x) => ekle(x, durumOku(`${k}@${x.id}`)));
+    // Kaydı silinmiş durum satırları temizlenir (kopyalanmakta olanınki değil: durum kayıttan önce yazılır)
+    anahtarlar(k + '@').forEach((a) => { const id = a.slice(k.length + 1), v = localStorage.getItem(`${k}#${id}`); if ((v === null && !e.some((x) => x.id === id)) || v === BITTI) kaldir(a); });
     return L.sort((a, b) => a.zaman - b.zaman || (a.id < b.id ? -1 : 1));
   } catch { return null; }
 }
@@ -155,14 +152,14 @@ export const bekleyenler = (kim: string, farm: string): Bekleyen[] => (oku(kim, 
 export const sorunlular = (kim: string, farm: string): Sorunlu[] => (oku(kim, farm) ?? []).filter(sorunluMu);
 /** Yer olmadığı için ayrı yere taşınamamış okunamayan kayıtlar (kendi anahtarında duranlar) */
 const yerindeBozuk = (k: string) => anahtarlar(k + '#').map((a) => [a, localStorage.getItem(a)] as const).filter(([a, ham]) => {
-  if (ham === null) return false;
+  if (ham === null || ham === BITTI) return false;
   try { const j: unknown = JSON.parse(ham); return !gecerli(j) || a !== `${k}#${j.id}`; } catch { return true; }
 }) as [string, string][];
 /** Okunamayan kayıtların ham metinleri: ayrılmış olanlar ve yer olmadığı için yerinde kalanlar */
 export function okunamayanlar(kim: string, farm: string): string[] {
   const k = anahtar(kim, farm, 'bozuk');
   try {
-    return [...new Set([...anahtarlar(k + '#').map((a) => localStorage.getItem(a)), ...eskiBozuk(localStorage.getItem(k)), ...eskiOku(kim, farm).kotu, ...yerindeBozuk(anahtar(kim, farm)).map((x) => x[1])])].filter((x): x is string => x !== null);
+    return [...new Set([...anahtarlar(k + '#').map((a) => localStorage.getItem(a)), ...eskiBozuk(localStorage.getItem(k)), ...eskiOku(kim, farm).kotu.filter((x) => localStorage.getItem(`${k}#${ozet(x)}`) !== BITTI), ...yerindeBozuk(anahtar(kim, farm)).map((x) => x[1])])].filter((x): x is string => x !== null && x !== BITTI);
   } catch { return []; }
 }
 
@@ -178,8 +175,11 @@ const durumYaz = (kim: string, farm: string, id: string, d: Durum): boolean => s
 function cikar(kim: string, farm: string, id: string): boolean {
   const k = anahtar(kim, farm);
   if (oku(kim, farm) === null) return sonra(kim, farm, false);
+  let eski = true;
+  try { eski = eskiVar(kim, farm); } catch { /* işaret bırakmak zararsızdır */ }
+  if (eski && yazDenetle(`${k}#${id}`, BITTI)) return sonra(kim, farm, kaldir(`${k}@${id}`));
   let tamam = kaldir(`${k}#${id}`);
-  // Yer olmadığı için yeni düzene taşınamamış eski kayıt: eski listeden çıkarılır (liste kısalır)
+  // Telefonda işaret kadar bile yer yok: kayıt eski listeden çıkarılır (liste kısalır; bu durumda eski sekme de ekleme yapamaz)
   for (const e of [k, anahtar(kim, farm, 'sorunlu')]) {
     let ham: string | null = null;
     try { ham = localStorage.getItem(e); } catch { tamam = false; }
@@ -209,7 +209,12 @@ export function sorunluGonder(kim: string, farm: string, id: string, onayla: boo
 export const sorunluSil = (kim: string, farm: string, id: string): boolean => cikar(kim, farm, id);
 export function okunamayanSil(kim: string, farm: string, metin: string): boolean {
   const k = anahtar(kim, farm, 'bozuk');
-  try { oku(kim, farm); return sonra(kim, farm, kaldir(...anahtarlar(k + '#').filter((a) => localStorage.getItem(a) === metin), ...yerindeBozuk(anahtar(kim, farm)).filter((x) => x[1] === metin).map((x) => x[0])) && !okunamayanlar(kim, farm).includes(metin)); } catch { return sonra(kim, farm, false); }
+  try {
+    oku(kim, farm);
+    const L = anahtarlar(k + '#').filter((a) => localStorage.getItem(a) === metin), yer = yerindeBozuk(anahtar(kim, farm)).filter((x) => x[1] === metin).map((x) => x[0]);
+    const tamam = eskiVar(kim, farm) ? L.every((a) => yazDenetle(a, BITTI)) && kaldir(...yer) : kaldir(...L, ...yer);
+    return sonra(kim, farm, tamam && !okunamayanlar(kim, farm).includes(metin));
+  } catch { return sonra(kim, farm, false); }
 }
 
 /** Bir işlemi yalnız bellekteki veriye uygular (sunucuya gitmez). Geçersizse hata mesajı döner. */

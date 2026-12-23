@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { mapDepo } from '../data/sahteDepo';
 import { cikisBitsin, cikisTamamla, cikisYarim } from './cikis';
 import { KOPYA_GUN, kopyaGecerli } from './kopya';
 
 const depo = new Map<string, string>();
 beforeEach(() => {
   depo.clear();
-  (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => depo.get(k) ?? null, setItem: (k: string, v: string) => { depo.set(k, v); }, removeItem: (k: string) => { depo.delete(k); } };
+  (globalThis as { localStorage?: unknown }).localStorage = mapDepo(depo);
 });
 /** Supabase istemcisinin davranışı: 'global' sunucuya ulaşamazsa oturum yerinde kalır, 'local' her durumda siler */
 const istemci = (internet: boolean, patlar = false) => {
@@ -26,6 +27,14 @@ describe('çıkış (Sürüm 4.94)', () => {
     const { d, auth } = istemci(false); const p = cikisTamamla(auth); expect(cikisYarim()).toBe(true);
     let bitti = false; void p.then(() => { bitti = true; }); await cikisBitsin(); await Promise.resolve(); expect(bitti).toBe(true); expect(d.oturum).toBe(false);
     depo.set('agrovia_cikis', '1'); const y = istemci(false); await cikisTamamla(y.auth, 'local'); expect(y.d.cagri).toEqual(['local']); expect(cikisYarim()).toBe(false);
+  });
+});
+
+describe('Sürüm 4.98: işaret, oturum gerçekten silinince kalkar', () => {
+  const bozuk = { signOut: async () => ({ error: { name: 'AuthUnknownError' } }) }, OTURUM = 'sb-x-auth-token';
+  it('[hata tekrarı] Supabase iki yoldan da silemezse kayıtlı oturum doğrudan silinir', async () => { depo.set(OTURUM, '{}'); depo.set(OTURUM + '.0', '{}'); await cikisTamamla(bozuk); expect([...depo.keys()]).toEqual([]); });
+  it('[hata tekrarı] oturum hiç silinemiyorsa işaret durur: eski oturum açılmaz', async () => {
+    depo.set(OTURUM, '{}'); (globalThis as { localStorage?: unknown }).localStorage = mapDepo(depo, { removeItem: (k: string) => { if (k !== OTURUM) depo.delete(k); } }); await cikisTamamla(bozuk); expect(depo.has(OTURUM)).toBe(true); expect(cikisYarim()).toBe(true);
   });
 });
 

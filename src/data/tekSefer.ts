@@ -6,15 +6,16 @@
  *    Yazılmamışsa geç kalan eski istek artık yazamaz; yeni kayıt, sunucunun o numaraya bağladığı TEK halef numarayla gider. İki sekme aynı eski
  *    numarayı sorarsa ikisi de aynı halefi alır: aynı ödeme bir kez yazılır, farklıysa ikincisi kullanıcıya sorulur.
  *    Yazılmışsa karar kullanıcınındır (OncekiKayit).
- *  - Yeniden gönderilip yazılan kaydın izi hemen silinmez, 10 dakika "bitti" diye durur: aynı form başka sekmede de açıksa orada Kaydet'e
- *    basılınca ikinci ödeme yazılmaz, önce sorulur.
+ *  - Yazılan kaydın izi silinmez; AYNI anahtarın üstüne "bitti" yazılır (arada izin olmadığı an yoktur) ve 10 dakika durur. "Bitti"
+ *    yazılamazsa eski "sonucu bilinmiyor" izi kalır. Aynı form başka sekmede de açıksa orada Kaydet'e basılınca önce sorulur: yeniden
+ *    gönderilmiş kayıtta her zaman, ilk denemede yazılmışta yalnız içerik aynıysa. Aynı sekmede bilerek girilen ikinci kayıt sorulmaz (4.98).
  *  - Cevap doğrulanamıyorsa (boş, eksik, beklenmeyen) ya da telefondaki izler okunamıyorsa "yazılmadı" sayılmaz; durulur ve sorulur.
  *  - İçeriğe bakılmaz: tarih, üye sırası ya da açıklama değişse de, aradan günler geçse de önceki deneme sorulur.
  *  - Numaralar kullanıcıya ve kooperatife özeldir. Her numara kendi anahtarındadır (iki sekme birbirininkini ezmez). Telefonda üye adı ve tutar tutulmaz.
  */
 const K = 'agrovia_islem_';
 /** numarasiz: işlem numarası tanımayan eski işlevle gönderildi, sonucu sunucudan öğrenilemez */
-export interface Islem { id: string; zaman: number; tanim: string; numarasiz?: boolean; /** yeniden gönderilip yazıldığı an */ bitti?: number }
+export interface Islem { id: string; zaman: number; tanim: string; numarasiz?: boolean; /** yazıldığı an */ bitti?: number; /** ilk denemede yazıldı: yalnız bu özetle aynı içerik sorulur */ ozet?: string }
 const BITTI_SURESI = 10 * 60_000;
 
 /** crypto.randomUUID yalnız https'te vardır; getRandomValues her yerde */
@@ -37,7 +38,7 @@ function duzelt(x: unknown): Islem {
   const i = (x && typeof x === 'object' ? x : {}) as Partial<Islem>;
   const tanim = typeof i.tanim === 'string' && i.tanim ? i.tanim : 'Ayrıntısı okunamayan kayıt', zaman = Number.isFinite(i.zaman) ? i.zaman! : 0;
   if (typeof i.id === 'string' && i.id.startsWith('bozuk:')) return { id: i.id, zaman, tanim, numarasiz: true };
-  return typeof i.id === 'string' && NUMARA.test(i.id) ? { id: i.id, zaman, tanim, ...(i.numarasiz ? { numarasiz: true } : {}), ...(Number.isFinite(i.bitti) ? { bitti: i.bitti } : {}) } : { id: `bozuk:${JSON.stringify(x)}`, zaman, tanim, numarasiz: true };
+  return typeof i.id === 'string' && NUMARA.test(i.id) ? { id: i.id, zaman, tanim, ...(i.numarasiz ? { numarasiz: true } : {}), ...(Number.isFinite(i.bitti) ? { bitti: i.bitti } : {}), ...(typeof i.ozet === 'string' ? { ozet: i.ozet } : {}) } : { id: `bozuk:${JSON.stringify(x)}`, zaman, tanim, numarasiz: true };
 }
 const coz = (ham: string): Islem[] => { try { const j: unknown = JSON.parse(ham); return Array.isArray(j) ? j.map(duzelt) : [duzelt(j)]; } catch { return [duzelt(ham)]; } };
 function yazIz(k: string, i: Islem): boolean {
@@ -75,6 +76,20 @@ function sil(k: string, id: string) {
   try { localStorage.removeItem(`${k}#${id}`); } catch { /* bu sayfada bir daha sorulmaz */ }
 }
 
+/** Kayıt yazıldı: iz aynı anahtarda "bitti" olur, önce silinmez. Yazılamazsa eski iz kalır; başka sekme yine sorar. Bu sekmede bir daha sorulmaz */
+function bitir(k: string, i: Islem): boolean {
+  const tamam = yazIz(k, { ...i, bitti: Date.now() });
+  biten.add(i.id);
+  bellek.set(k, (bellek.get(k) ?? []).filter((x) => x.id !== i.id));
+  return tamam;
+}
+/** İçeriğin özeti; işlem numarasıyla karıştırılır. Yalnız "aynısı mı" karşılaştırması içindir: telefonda üye ve tutar yazmaz */
+function ozetle(id: string, icerik: string): string {
+  let a = 5381, b = 52711;
+  for (const c of id + icerik) { const n = c.codePointAt(0)!; a = Math.imul(a, 33) ^ n; b = Math.imul(b, 31) + n | 0; }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+
 /**
  * Sunucudan kesin cevap geldi mi? Yalnız isteğin reddedildiğini söyleyen 4xx kesindir (veritabanının kendi reddi de 4xx gelir, işlem geri
  * alınmıştır). HTTP durumu hata kodundan önce gelir: 504 ile gelen "50400" ya da 408 ile gelen "PGRST…" kesin değildir (Sürüm 4.97).
@@ -101,7 +116,7 @@ export type IslemSor = (id: string) => Promise<IslemSonucu>;
 /** gonder: numara başka bir kayıtta kullanılmış ya da kapatılmışsa hataya numaraDolu=true ekler */
 type Gonder<T> = (islem: string, numarasizGonderiliyor: () => void) => Promise<T>;
 
-export async function tekSefer<T>(sahip: { kim: string; koop: string }, tanim: string, sor: IslemSor, gonder: Gonder<T>): Promise<T> {
+export async function tekSefer<T>(sahip: { kim: string; koop: string }, tanim: string, sor: IslemSor, gonder: Gonder<T>, icerik = tanim): Promise<T> {
   const k = `${K}${sahip.kim}_${sahip.koop}`;
   const sorDenetle = async (i: Islem): Promise<IslemSonucu> => {
     try { return i.numarasiz ? { durum: 'bilinmiyor' } : await sor(i.id); } catch (e) {
@@ -109,12 +124,12 @@ export async function tekSefer<T>(sahip: { kim: string; koop: string }, tanim: s
       throw Object.assign(new Error('Önceki kaydınızın sonucu sunucudan öğrenilemedi. Çift kayıt olmasın diye bu kayıt gönderilmedi; bağlantı düzelince yeniden deneyin.'), { code: 'P0001' });
     }
   };
-  const onceki = (yazilmis: Islem[], bilinmeyen: Islem[]) => new OncekiKayit(yazilmis, bilinmeyen, () => [...yazilmis, ...bilinmeyen].forEach((i) => (i.id === OKUNAMADI ? void okunmadanIzinli.add(k) : sil(k, i.id))));
+  const onceki = (yazilmis: Islem[], bilinmeyen: Islem[]) => new OncekiKayit(yazilmis, bilinmeyen, () => [...yazilmis, ...bilinmeyen].forEach((i) => (i.id === OKUNAMADI ? void okunmadanIzinli.add(k) : i.bitti ? void biten.add(i.id) : sil(k, i.id)))); // biten iz öteki sekmeler için süresince kalır
   const { L, okundu } = oku(k), yazilmis: Islem[] = [], bilinmeyen: Islem[] = [];
   let kapanan: Islem[] = [], halef: string | null = null;
   if (!okundu && !okunmadanIzinli.has(k)) bilinmeyen.push({ id: OKUNAMADI, zaman: 0, tanim: 'telefondaki kayıt izleri okunamadı', numarasiz: true });
   for (const i of L) {
-    if (i.bitti) { yazilmis.push(i); continue; }
+    if (i.bitti) { if (!i.ozet || i.ozet === ozetle(i.id, icerik)) yazilmis.push(i); continue; }
     const s = await sorDenetle(i);
     if (s.durum === 'yazilmis') yazilmis.push(i);
     else if (s.durum === 'bilinmiyor') bilinmeyen.push(i);
@@ -126,11 +141,11 @@ export async function tekSefer<T>(sahip: { kim: string; koop: string }, tanim: s
     const i: Islem = { id: halef ?? uuid(), zaman: Date.now(), tanim };
     biten.delete(i.id);
     let kalici = ekle(k, i); // istekten önce: sayfa bu sırada kapansa da numara kalır
-    kapanan.forEach((x) => sil(k, x.id)); // yeni numara yazıldıktan sonra
+    if (kalici) kapanan.forEach((x) => sil(k, x.id)); // ancak yeni numara telefona yazıldıysa; yazılamadıysa eskisi durur (sunucu aynı halefi verir)
     try {
       const r = await gonder(i.id, () => { i.numarasiz = true; kalici = ekle(k, i); });
-      sil(k, i.id);
-      if (halef) yazIz(k, { ...i, bitti: Date.now() });
+      if (!halef) i.ozet = ozetle(i.id, icerik);
+      if (bitir(k, i)) kapanan.forEach((x) => sil(k, x.id)); else kapanan.forEach((x) => biten.add(x.id));
       return r;
     } catch (e) {
       if (!sonucKesinMi(e)) throw Object.assign(new Error(BELIRSIZ_MESAJ + (kalici ? '' : HATIRLANMAZ)), { code: 'P0001', belirsiz: true });

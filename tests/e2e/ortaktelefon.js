@@ -9,10 +9,10 @@ const U={id:'00000000-0000-4000-8000-0000000000a1',email:'sahip@ornek.test',aud:
 const gunIso=(n)=>new Date(Date.UTC(2010,0,1)+n*86400000).toISOString().slice(0,10);
 const kur=async()=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.setDefaultTimeout(12000);const er=[];p.on('pageerror',e=>er.push(e.message));
   const d={kapali:false,uye:true,kullanici:200,beklet:null,cari:[]};
-  await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');const m=r.request().method();
+  await c.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');const m=r.request().method();
     if(d.kapali)return r.abort('internetdisconnected');
     const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)}).catch(()=>{});
-    if(u.pathname.startsWith('/auth/v1/user'))return d.kullanici===200?js(U):js({code:d.kullanici,msg:'x'},d.kullanici);
+    if(u.pathname.startsWith('/auth/v1/user'))return d.kullanici===200?js(U):js(d.kullanici===403?{code:403,error_code:'user_not_found',msg:'User from sub claim in JWT does not exist'}:{code:d.kullanici,msg:'x'},d.kullanici);
     if(u.pathname.startsWith('/auth/v1/logout'))return r.fulfill({status:204,body:''}).catch(()=>{});
     if(u.pathname==='/rest/v1/farm_members'){const x=d.uye?{farm_id:'f1',rol:'sahip',farms:{ad:'Dere Çiftliği',kurulum_tamam:true}}:null;return js(tek?x:x?[x]:[])}
     if(u.pathname==='/rest/v1/farm_settings'){if(d.beklet)await d.beklet;const x={farm_id:'f1',sut_takip:'tank'};return js(tek?x:[x])}
@@ -24,8 +24,8 @@ const kur=async()=>{const c=await b.newContext({viewport:{width:390,height:844}}
     localStorage.setItem('agrovia_rehber_goruldu','1')},U);
   return {c,p,er,d}};
 const ac=async(p,yol='/sut')=>{await p.goto('http://localhost:5299'+yol);await p.locator('.topbar').getByText('Dere Çiftliği').waitFor();await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:2500}).catch(()=>{})};
-const kopya=(p,gun)=>p.evaluate((gun)=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onerror=()=>coz(-1);r.onsuccess=()=>{const tx=r.result.transaction('kopya','readwrite'),s=tx.objectStore('kopya');const q=s.count();
-  if(gun!=null){const g=s.openCursor();g.onsuccess=()=>{const c=g.result;if(c){c.update({...c.value,zaman:Date.now()-gun*86400000});c.continue()}}}tx.oncomplete=()=>{r.result.close();coz(q.result)}}}),gun);
+const kopya=(p,gun)=>p.evaluate((gun)=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onerror=()=>coz(-1);r.onsuccess=()=>{const tx=r.result.transaction('kopya','readwrite'),s=tx.objectStore('kopya');const q=s.getAllKeys();
+  if(gun!=null){const g=s.openCursor();g.onsuccess=()=>{const c=g.result;if(c){if(c.key[0]!=='#')c.update({...c.value,zaman:Date.now()-gun*86400000});c.continue()}}}tx.oncomplete=()=>{r.result.close();coz(q.result.filter((k)=>k[0]!=='#').length)}}}),gun);
 const kopyaOlsun=async(p,n)=>{for(let i=0;i<40;i++){if(await kopya(p)===n)return;await p.waitForTimeout(150)}throw new Error('kopya sayısı '+await kopya(p)+', beklenen '+n)};
 const git=(p,yol)=>p.evaluate((y)=>{history.pushState({},'',y);dispatchEvent(new PopStateEvent('popstate'))},yol);
 const cik=async(p)=>{await git(p,'/ayarlar');await p.getByRole('button',{name:'Çıkış yap'}).click()};
@@ -43,6 +43,11 @@ await t('[hata tekrarı] İşletmeden çıkarılan kişinin telefonundaki kopya 
 await t('[hata tekrarı] Çıkış anında yolda olan yükleme kopyayı geri yazmaz',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);await git(p,'/ayarlar');const dugme=p.getByRole('button',{name:'Çıkış yap'});await dugme.waitFor();
   let birak;d.beklet=new Promise((c)=>{birak=c});const istek=p.waitForRequest(/farm_settings/);await p.evaluate(()=>{const s=Date.now;Date.now=()=>s()+600000;window.dispatchEvent(new Event('focus'))});await istek;
   await dugme.click();await girisEkrani(p);await kopyaOlsun(p,0);birak();await p.waitForTimeout(1500);if(await kopya(p)!==0)throw new Error('kopya geri yazıldı')});
+await t('Başka sekmede çıkış yapılırken bu sekmede yolda olan yükleme kopyayı geri yazmaz (Sürüm 4.98)',async({c,p,d})=>{await ac(p);await kopyaOlsun(p,1);const p2=await c.newPage();p2.setDefaultTimeout(12000);
+  await p2.addInitScript(()=>{window.BroadcastChannel=undefined;window.addEventListener('storage',(e)=>e.stopImmediatePropagation(),true)});
+  await ac(p2);let birak;d.beklet=new Promise((k)=>{birak=k});const istek=p2.waitForRequest(/farm_settings/);
+  await p2.evaluate(()=>{const s=Date.now;Date.now=()=>s()+600000;window.dispatchEvent(new Event('focus'))});await istek;await cik(p);await girisEkrani(p);await kopyaOlsun(p,0);birak();await p.waitForTimeout(1500);
+  if(await kopya(p)!==0)throw new Error('kopya geri yazıldı')});
 await t('[hata tekrarı] Gönderilmemiş süt kaydı varken çıkışta uyarı çıkar; vazgeçilir; çıkılırsa kayıt telefonda durur',async({p,d})=>{await ac(p);d.kapali=true;
   await p.getByRole('button',{name:'Süt ekle'}).first().click();const s=p.locator('.sheet.show');await s.getByRole('radio',{name:'Günlük toplam'}).click().catch(async()=>{await s.getByRole('button',{name:'Günlük toplam'}).click()});
   await s.getByLabel('Günün toplam sütü',{exact:true}).fill('47');await s.getByRole('button',{name:'Kaydet'}).click();await p.getByText(/kayıt telefonda saklandı/).waitFor();
@@ -54,7 +59,7 @@ await t('[hata tekrarı] Sunucu yoğunluğu (429) "erişim yok" sayılmaz ve kop
   d.kullanici=403;await p.reload();await p.getByText('Erişim yok').waitFor();await kopyaOlsun(p,0)});
 await t('[hata tekrarı] 5.001. cari hareket: bakiye ve en yeni hareketler eksiksiz',async({p,d})=>{
   d.cari=Array.from({length:5001},(_,i)=>({id:'h'+String(i).padStart(6,'0'),farm_id:'f1',tarih:gunIso(i),created_at:gunIso(i)+'T08:00:00Z',tur:'sut',aciklama:'Süt '+(i+1),tutar:i===5000?700000:100,kaynak_tablo:null,ters_kayit_id:null,is_demo:false}));
-  await ac(p);await kopyaOlsun(p,1);const k=await p.evaluate(()=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onsuccess=()=>{const q=r.result.transaction('kopya').objectStore('kopya').getAll();q.onsuccess=()=>{const L=q.result[0].veri.koop;coz({n:L.length,ilk:L[0].ac,son:L[L.length-1].ac,top:L.reduce((a,h)=>a+h.tutar,0),tavan:q.result[0].veri.tavan})}}}));
+  await ac(p);await kopyaOlsun(p,1);const k=await p.evaluate(()=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onsuccess=()=>{const q=r.result.transaction('kopya').objectStore('kopya').getAll();q.onsuccess=()=>{const K=q.result.find((x)=>x.veri),L=K.veri.koop;coz({n:L.length,ilk:L[0].ac,son:L[L.length-1].ac,top:L.reduce((a,h)=>a+h.tutar,0),tavan:K.veri.tavan})}}}));
   if(k.n!==5001||k.ilk!=='Süt 1'||k.son!=='Süt 5001'||k.top!==1200000||(k.tavan||[]).length)throw new Error(JSON.stringify(k));
   await git(p,'/finans');await p.getByText(/1\.200\.000/).first().waitFor()});
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

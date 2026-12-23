@@ -40,19 +40,33 @@ const GUN_MS = 86_400_000;
 /** Saati ileri/geri alınmış telefon payı bir gündür */
 export const kopyaGecerli = (zaman: number, simdi = Date.now()) => Number.isFinite(zaman) && simdi - zaman <= KOPYA_GUN * GUN_MS && zaman - simdi <= GUN_MS;
 
+/**
+ * Oturum sayacı: her çıkışta artar. Sürüm 4.98: kopyayla AYNI yerde (IndexedDB) durur ve aynı işlem içinde karşılaştırılır; önceden
+ * yalnız o sekmenin belleğindeydi, başka sekmedeki çıkıştan sonra geç biten yükleme kopyayı geri yazabiliyordu.
+ */
+const NESIL = '#nesil';
 let nesil = 0;
-/** Yükleme başlarken alınır; araya çıkış girdiyse o yüklemenin kopyası yazılmaz */
-export const kopyaNesli = () => nesil;
+export type Nesil = { sekme: number; ortak: number };
+/** Yükleme başlarken alınır; araya (hangi sekmede olursa olsun) çıkış girdiyse o yükleme kopyaya dokunmaz */
+export async function kopyaNesli(): Promise<Nesil> {
+  const sekme = nesil;
+  return { sekme, ortak: (await islem<number | undefined>('readonly', (s) => s.get(NESIL))) ?? 0 };
+}
+/** Sayaç değişmediyse işi aynı işlem içinde yapar */
+const degismediyse = (n: Nesil, yap: (s: IDBObjectStore, ortak: number) => void) => islem('readwrite', (s) => {
+  const r = s.get(NESIL);
+  r.onsuccess = () => { const ortak = (r.result as number | undefined) ?? 0; if (n.sekme === nesil && n.ortak === ortak) yap(s, ortak); };
+});
 
 export interface Kopya<T> { veri: T; zaman: number }
 
-export async function kopyaYaz<T>(anahtar: string, veri: T, baslangic = nesil): Promise<void> {
+export async function kopyaYaz<T>(anahtar: string, veri: T, baslangic: Nesil): Promise<void> {
   if (!anahtar) return;
-  await islem('readwrite', (s) => {
-    if (baslangic !== nesil) return;
-    s.clear();
-    return s.put({ veri, zaman: Date.now() } satisfies Kopya<T>, anahtar);
-  });
+  await degismediyse(baslangic, (s, ortak) => { s.clear(); s.put(ortak, NESIL); s.put({ veri, zaman: Date.now() } satisfies Kopya<T>, anahtar); });
+}
+/** Yalnız bu kişinin kopyasını siler; araya çıkış girdiyse (telefonda artık başkası olabilir) dokunmaz */
+export async function kopyaSil(anahtar: string, baslangic: Nesil): Promise<void> {
+  if (anahtar) await degismediyse(baslangic, (s) => s.delete(anahtar));
 }
 /** Süresi geçmiş kopya açılmaz ve silinir */
 export async function kopyaOku<T>(anahtar: string): Promise<Kopya<T> | 'eski' | null> {
@@ -64,5 +78,8 @@ export async function kopyaOku<T>(anahtar: string): Promise<Kopya<T> | 'eski' | 
 /** Çıkışta: bu cihazdaki bütün kopyalar silinir */
 export async function kopyalariSil(): Promise<void> {
   nesil++;
-  await islem('readwrite', (s) => s.clear());
+  await islem('readwrite', (s) => {
+    const r = s.get(NESIL);
+    r.onsuccess = () => { s.clear(); s.put(((r.result as number | undefined) ?? 0) + 1, NESIL); };
+  });
 }

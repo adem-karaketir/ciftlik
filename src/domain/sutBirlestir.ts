@@ -9,7 +9,7 @@
  *    sorulur; ilgisiz bir alanın (ör. not) değişmesi onayı bozmaz.
  * Bütün yazma yolları (sunucu, internetsiz ekran, deneme modu) bu dosyayı kullanır.
  */
-import { isoD, r1, sutYaz } from '../lib/format';
+import { fmtD, isoD, r1, sutYaz } from '../lib/format';
 import type { InekSut, Sagim } from './inekSut';
 import type { SutGun } from './types';
 
@@ -40,8 +40,12 @@ const yalnizToplam = (s: SutOnceki) => s.tek || (s.sabah == null && s.aksam == n
 export const formTekMi = (g: Pick<SutGun, 'sabah' | 'aksam' | 'tek'>): boolean => !!g.tek || (g.sabah == null && g.aksam == null);
 
 /** satir: kullanıcıya gösterilen metin; onay: "Benimkini yaz" denirse onaylanan değişikliğin kimliği */
-export interface Cakisma { satir: string; onay: string }
+export interface Cakisma { satir: string; onay: string; /** ilaçlı diye ayrılan süt azalıyor (başka telefonun kaydı söz konusu olmayabilir) */ azalma?: boolean }
 export const cakismaYap = (satir: string, alan: string, kayitli: unknown, yeni: unknown, hayvan?: string): Cakisma => ({ satir, onay: JSON.stringify({ hayvan, alan, kayitli: kayitli ?? null, yeni: yeni ?? null }) });
+/** Sürüm 4.98: ayrılmış ilaçlı süt azalırsa, hangi yoldan olursa olsun, gün ve iki miktar gösterilip sorulur; azalan kısım satışa geçebilir */
+export const azalmaYap = (tarih: Date | undefined, sagim: string, kayitli: number, yeni: number): Cakisma => ({
+  ...cakismaYap(`İlaçlı süt (${tarih ? fmtD(tarih) + ', ' : ''}${sagim}): sizinki ${sutYaz(yeni)}, kayıtlı olan ${sutYaz(kayitli)}. Aradaki süt satılabilir sayılır`, 'İlaçlı süt', kayitli, yeni), azalma: true });
+export const olcumdenAz = (olcum: number) => `Bu günün inek ölçümlerinde ${sutYaz(olcum)} ilaçlı süt var; ilaçlı süt bundan az yazılamaz. Önce ineklerin ölçümünü düzeltin.`;
 /** Kullanıcının onayladığı değişikliklerin kimlikleri (Cakisma.onay) */
 type Onay = readonly string[] | undefined;
 const onayli = (z: Onay, c: Cakisma) => !!z?.includes(c.onay);
@@ -90,7 +94,7 @@ export function ayrimBirlestir(sunucu: AyrimAlanlari | null, g: AyrimGirdi): { y
 }
 
 /** Günlük (tank) süt kaydının birleşimi. sunucu: günün şu anki kaydı, yoksa null */
-export function gunBirlestir(sunucu: SutOnceki | null, girdi: SutDeger & AyrimGirdi & { onceki?: SutOnceki | null }): { yeni: SutOnceki; cakisma: Cakisma[]; ayni: boolean } {
+export function gunBirlestir(sunucu: SutOnceki | null, girdi: SutDeger & AyrimGirdi & { tarih?: Date; onceki?: SutOnceki | null }): { yeni: SutOnceki; cakisma: Cakisma[]; ayni: boolean } {
   // Her miktar veritabanı gibi önce yuvarlanır, sonra toplanır (10,04 + 10,04 = 20,0)
   const g = { ...girdi, sabah: girdi.sabah == null ? null : r1(girdi.sabah), aksam: girdi.aksam == null ? null : r1(girdi.aksam), toplam: r1(girdi.toplam), ilacli: r1(girdi.ilacli) };
   if (!g.tek && (g.sabah != null || g.aksam != null)) g.toplam = r1((g.sabah ?? 0) + (g.aksam ?? 0));
@@ -129,7 +133,11 @@ export function gunBirlestir(sunucu: SutOnceki | null, girdi: SutDeger & AyrimGi
       sut = { sabah, aksam, toplam: r1((sabah ?? 0) + (aksam ?? 0)), tek: false };
     }
   }
-  const ilacli = sayiBirlestir('İlaçlı süt', g.ilacli, b.ilacli, sunucu.ilacli, z, cakisma);
+  let ilacli = sayiBirlestir('İlaçlı süt', g.ilacli, b.ilacli, sunucu.ilacli, z, cakisma);
+  if (sunucu.ilacli - ilacli > 0.05) { // Sürüm 4.98: kayıt başka telefondan değişmemiş olsa da azalma ayrıca onaylanır
+    const c = azalmaYap(g.tarih, 'günlük kayıt', sunucu.ilacli, ilacli);
+    if (!onayli(z, c)) { cakisma.push(c); ilacli = sunucu.ilacli; }
+  }
   const yeni: SutOnceki = { ...ay.yeni, ...sut, ilacli };
   const ayni = (Object.keys(yeni) as (keyof SutOnceki)[]).every((k) => (typeof yeni[k] === 'number' || yeni[k] == null ? esitBos(yeni[k] as number | null, sunucu[k] as number | null) : k === 'not' ? metin(yeni.not) === metin(sunucu.not) : yeni[k] === sunucu[k]));
   return { yeni, cakisma: [...cakisma, ...ay.cakisma], ayni };
@@ -175,4 +183,4 @@ const MADDE = '\n• ';
 export const cakismaMi = (m: string | null | undefined) => !!m && m.includes(CAKISMA);
 /** Bütün satırlar gösterilir: kullanıcı görmediği bir çakışmayı onaylamış olmaz (Sürüm 4.93) */
 export const cakismaMesaji = (L: Cakisma[]): string =>
-  `Bu günün ${CAKISMA}; başka bir telefondan girilmiş olabilir. Hiçbir şey silinmedi, sizin kaydınız henüz yazılmadı.${L.map((x) => MADDE + x.satir).join('')}`;
+  `Bu günün ${CAKISMA}${L.every((x) => x.azalma) ? ': ilaçlı diye ayrılan süt azalıyor' : '; başka bir telefondan girilmiş olabilir'}. Hiçbir şey silinmedi, sizin kaydınız henüz yazılmadı.${L.map((x) => MADDE + x.satir).join('')}`;

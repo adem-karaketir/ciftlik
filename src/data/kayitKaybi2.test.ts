@@ -151,7 +151,7 @@ describe('K1 · kayıt tek listede durur', () => {
   it('[hata tekrarı] 4.92 deneme sürümünün iki listesi kimliğe göre birleşir; iki yerde olan kayıt kendiliğinden gönderilmez, sorulur', async () => {
     const x = { ...inek([o('a1', 10)]), id: 'i1', zaman: 1 }; bellek.set(ANAHTAR, JSON.stringify([x])); bellek.set(ESKI, JSON.stringify([{ ...x, neden: 'Ret.' }]));
     expect(await gonder()).toBeNull(); expect(s.su.olcum).toHaveLength(0);
-    expect(sorunlular('k', 'f')).toMatchObject([{ id: 'i1', neden: 'Ret.' }]); expect(bekleyenler('k', 'f')).toHaveLength(0); expect(bellek.has(ESKI) || bellek.has(ANAHTAR)).toBe(false);
+    expect(sorunlular('k', 'f')).toMatchObject([{ id: 'i1', neden: 'Ret.' }]); expect(bekleyenler('k', 'f')).toHaveLength(0); expect(B.sorunluSil('k', 'f', 'i1')).toBe(true); expect(sorunlular('k', 'f')).toHaveLength(0); expect(bekleyenler('k', 'f')).toHaveLength(0); // eski listeler 4.98'den beri silinmez, kayıt yine geri gelmez
   });
   it('[hata tekrarı] sırası gelmeden silinen kayıt gönderilmez', async () => {
     bekleyenEkle('k', 'f', inek([o('a1', 10)])); bekleyenEkle('k', 'f', inek([o('a2', 7)]));

@@ -63,8 +63,8 @@ await t('İki sekme çevrimdışıyken birer kayıt ekler: ikisi de telefonda ka
   await kopuk();await q.evaluate(()=>window.dispatchEvent(new Event('offline')));const sq=q.locator('.sheet.show');
   await p.getByRole('button',{name:/Süt ekle/}).first().click();await s.getByLabel('Sabah',{exact:true}).fill('60');await q.getByRole('button',{name:/Süt ekle/}).first().click();await sq.getByLabel('Akşam',{exact:true}).fill('50');
   await Promise.all([s.getByRole('button',{name:'Kaydet'}).click(),sq.getByRole('button',{name:'Kaydet'}).click()]);await p.getByText(/kayıt telefonda saklandı/).waitFor();await q.getByText(/kayıt telefonda saklandı/).waitFor();
-  const n=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>/^agrovia_bekleyen_.*#/.test(k)).length);if(n!==2)throw new Error('telefonda '+n);
+  const n=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>/^agrovia_bekleyen_.*#/.test(k)&&localStorage.getItem(k)!=='"bitti"').length);if(n!==2)throw new Error('telefonda '+n);
   await gel();await q.evaluate(()=>window.dispatchEvent(new Event('online')));await olana(()=>y.gun&&y.gun.sabah_l===60&&y.gun.aksam_l===50);if(!y.gun||y.gun.sabah_l!==60||y.gun.aksam_l!==50||y.gun.toplam_l!==110)throw new Error(JSON.stringify(y.gun));
-  for(let i=0;i<50&&await p.evaluate(()=>Object.keys(localStorage).some((k)=>/^agrovia_bekleyen_.*#/.test(k)));i++)await p.waitForTimeout(200);if(await p.evaluate(()=>Object.keys(localStorage).some((k)=>/^agrovia_bekleyen_.*#/.test(k))))throw new Error('kayıt telefonda kaldı');await q.close()});
+  for(let i=0;i<50&&await p.evaluate(()=>Object.keys(localStorage).some((k)=>/^agrovia_bekleyen_.*#/.test(k)&&localStorage.getItem(k)!=='"bitti"'));i++)await p.waitForTimeout(200);if(await p.evaluate(()=>Object.keys(localStorage).some((k)=>/^agrovia_bekleyen_.*#/.test(k)&&localStorage.getItem(k)!=='"bitti"')))throw new Error('kayıt telefonda kaldı');await q.close()});
 if(er.length){console.log('HATA',er.join(' | '));fail++}
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

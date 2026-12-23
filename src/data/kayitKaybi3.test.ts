@@ -54,7 +54,7 @@ describe('E1 · elle ayrılmış ilaçlı süt sessizce satışa geçmez', () =>
   });
   it('[hata tekrarı] akşam ölçüldükten sonra sabah ölçülürse yine sorulur', async () => {
     await yaz(inekG([o('a1', 5)], { sagim: 'aksam', onceki: bas(10, null, 4) }));
-    s.su.ayar.kural78 = false; // 78. dosya henüz çalıştırılmamışken de: soruyu telefon sorar
+    s.su.ayar.kural79 = false; // 78. dosya henüz çalıştırılmamışken de: soruyu telefon sorar
     s.su.gun[0].ilacli_l = 4; await yaz(inekG([o('a1', 10)], { onceki: bas(10, 5, 4) })); expect(satilan()).toBe(11);
   });
 });
@@ -163,7 +163,7 @@ describe('E2 · iki sekme tek ödemeyi bir kez yazar', () => {
     const { defter, d } = para(), A = await paraSekme(), C = await paraSekme(), E = await paraSekme(); d.once = KOPUK; await A.ode(); expect(await A.ode()).toBe(1);
     const c = await C.ode(); expect(defter).toEqual([500]); expect(c).toBeInstanceOf(C.Onceki); expect(await A.ode(20)).toBe(1); c.gordu(); expect(await C.ode()).toBe(1); expect(defter).toEqual([500, 20, 500]);
     d.once = KOPUK; await A.ode(7); await A.ode(7); vi.useFakeTimers({ now: Date.now() + 11 * 60_000, toFake: ['Date'] }); try { expect(await E.ode(8)).toBe(1); } finally { vi.useRealTimers(); }
-    expect(defter).toEqual([500, 20, 500, 7, 8]); expect([...D.m.keys()].filter((x) => x.startsWith('agrovia_islem_'))).toHaveLength(0);
+    expect(defter).toEqual([500, 20, 500, 7, 8]); expect([...D.m].filter(([x, v]) => x.startsWith('agrovia_islem_') && !v.includes('"bitti"'))).toHaveLength(0);
   });
   it('bilerek girilen ikinci aynı ödeme engellenmez', async () => { const { defter } = para(), A = await paraSekme(); await A.ode(); expect(await A.ode()).toBe(1); expect(defter).toEqual([500, 500]); });
 });

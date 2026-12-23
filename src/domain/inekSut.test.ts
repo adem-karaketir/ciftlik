@@ -48,7 +48,8 @@ describe('hayvan bazlı süt', () => {
   const olc = (sagim: InekSut['sagim'], litre: number, hayvanId = 'a', ilac = false): InekSut => ({ hayvanId, tarih: isoD(T), sagim, litre, ilacli: ilac });
   const gun = (o: Partial<SutGun>): SutGun => ({ total: (o.sabah ?? 0) + (o.aksam ?? 0), sold: 0, calf: 0, ext: 0, ilacli: 0, dokulen: 0, sabah: null, aksam: null, ...o });
   it('Sürüm 4.93: son ölçüm silinince o sağımın toplamı ve ilaçlı miktarı da silinir, öteki sağım kalır', () => {
-    expect(gunHesapla([olc('sabah', 10, 'a', true)], [], T, 'sabah', gun({ sabah: 10, aksam: 20, ilacli: 10 }))).toMatchObject({ sabah: null, aksam: 20, toplam: 20, ilacli: 0, toplu: null });
+    expect(gunHesapla([olc('sabah', 10, 'a', true)], [], T, 'sabah', gun({ sabah: 10, aksam: 20, ilacli: 10 }), true)).toMatchObject({ sabah: null, aksam: 20, toplam: 20, ilacli: 0, toplu: null });
+    expect(gunHesapla([olc('sabah', 10, 'a', true)], [], T, 'sabah', gun({ sabah: 10, aksam: 20, ilacli: 10 }))).toMatchObject({ toplam: 20, ilacli: 10, ilacliDusen: { kayitli: 10, yeni: 0 } }); // 4.98: onaysız azalmaz
     expect(gunHesapla([olc('tek', 10)], [], T, 'tek', gun({ total: 10 }))).toMatchObject({ toplam: 0, tek: false });
   });
   it('Sürüm 4.93: elle girilen miktar, ölçüm değişmeden ya da son ölçüm silinince kaybolmaz', () => {

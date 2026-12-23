@@ -2,18 +2,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { r1 } from '../lib/format';
 type Satir = Record<string, any>;
-export interface SahteAyar { surumluVar: boolean; /** 76. dosya çalıştırılmış */ kural76: boolean; /** 78. dosya çalıştırılmış */ kural78: boolean; /** bir istekte dönen en çok satır */ satirSiniri: number; hata: { message: string; code?: string } | null; /** yazıldıktan sonra cevap kaybolur */ cevapKaybi: boolean; /** okuma ile yazma arasına giren başka telefon */ araya: (() => void) | null }
+export interface SahteAyar { surumluVar: boolean; /** 76. dosya çalıştırılmış */ kural76: boolean; /** 78 ve 79. dosya çalıştırılmış */ kural79: boolean; /** bir istekte dönen en çok satır */ satirSiniri: number; hata: { message: string; code?: string } | null; /** yazıldıktan sonra cevap kaybolur */ cevapKaybi: boolean; /** okuma ile yazma arasına giren başka telefon */ araya: (() => void) | null }
 
 export function sahteSunucu() {
   const gun: Satir[] = [], olcum: Satir[] = [], tedavi: Satir[] = [], cagri: string[] = [];
-  const ayar: SahteAyar = { surumluVar: true, kural76: true, kural78: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null };
+  const ayar: SahteAyar = { surumluVar: true, kural76: true, kural79: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null };
   const VARSAYILAN = { sabah_l: null, aksam_l: null, toplam_l: 0, buzagi_l: 0, harici_l: 0, dokulen_l: 0, ilacli_l: 0, tek_giris: false, ilacli_ayri_onay: false, notlar: null };
   const gunBul = (t: string) => gun.find((x) => x.tarih === t);
   const gunYaz = (s: Satir) => { const e = gunBul(s.tarih); if (e) Object.assign(e, s, { version: e.version + 1 }); else gun.push({ ...VARSAYILAN, ...s, version: 1 }); };
   const olcumYaz = (L: Satir[]) => L.forEach((s) => { const y = { ...s, litre: s.litre == null ? null : r1(s.litre) }, e = olcum.find((x) => x.animal_id === s.animal_id && x.tarih === s.tarih && x.sagim === s.sagim); if (e) Object.assign(e, y); else olcum.push(y); });
   const bitir = (data: any = null) => { if (ayar.cevapKaybi) { ayar.cevapKaybi = false; return { data: null, error: { message: 'TypeError: Failed to fetch' } }; } return { data, error: null }; };
   /** 76. dosyadaki kural (kural76) ya da 54. dosyanın eski kuralı. SQL ile aynılığı supabase/tests/kayit_kaybi_2_testleri.sql'deki aynı örneklerle denetlenir. */
-  const inekYaz = (a: Satir, azalt = !ayar.kural78) => {
+  const inekYaz = (a: Satir, onayli: number | null = ayar.kural79 ? null : 0) => {
     const t = a.p_tarih, e = gunBul(t);
     const say = () => { const L = olcum.filter((x) => x.tarih === t && x.litre != null), top = (f: (x: Satir) => boolean): number | null => (L.some(f) ? r1(L.filter(f).reduce((n, x) => n + x.litre, 0)) : null);
       return { n: L.length, sabah: top((x) => x.sagim === 'sabah'), aksam: top((x) => x.sagim === 'aksam'), tek: top((x) => x.sagim === 'tek') ?? 0, ilacli: top((x) => x.ilacli) ?? 0 }; };
@@ -38,9 +38,16 @@ export function sahteSunucu() {
     };
     const sabah = yeni('sabah'), aksam = yeni('aksam'), tek = tekEski && (!degisti || !y.n), ei = e?.ilacli_l ?? 0;
     toplu ||= tekEski && !tek && e!.toplam_l > 0;
-    const d = { sabah, aksam, toplam: tek ? e!.toplam_l : r1((sabah ?? 0) + (aksam ?? 0) + y.tek), ilacli: !toplu ? r1(y.ilacli + Math.max(0, ei - o.ilacli)) : !kalan && azalt ? y.ilacli : Math.max(y.ilacli, ei), tek, kural: ayar.kural78 ? 78 : 76 };
+    const d = { sabah, aksam, toplam: tek ? e!.toplam_l : r1((sabah ?? 0) + (aksam ?? 0) + y.tek), ilacli: Math.max(!toplu ? r1(y.ilacli + Math.max(0, ei - o.ilacli)) : kalan ? Math.max(y.ilacli, ei) : y.ilacli, Math.min(ei, onayli ?? ei)), tek, kural: ayar.kural79 ? 79 : 76 };
     gunYaz({ ...ortak, sabah_l: sabah, aksam_l: aksam, toplam_l: d.toplam, ilacli_l: d.ilacli, tek_giris: tek });
     return d;
+  };
+  const olcumIlacli = (t: string) => r1(olcum.filter((x) => x.tarih === t && x.ilacli).reduce((n, x) => n + (x.litre ?? 0), 0));
+  /** 79. dosyanın milk_days tetikleyicisi: onaysız azalan ilaçlı süt eski miktarında kalır, sığmıyorsa hata */
+  const koru = (e: Satir, v: Satir): any => {
+    if (!ayar.kural79 || v.ilacli_l == null || v.ilacli_l >= e.ilacli_l) return null;
+    const y = { ...e, ...v };
+    return y.toplam_l < y.buzagi_l + y.harici_l + y.dokulen_l + e.ilacli_l ? { code: 'P0001', message: `Bu gün için ${e.ilacli_l} L ilaçlı süt ayrılmış; ayrılan süt günün toplamını aşıyor.` } : (v.ilacli_l = e.ilacli_l, null);
   };
   const girdi = () => { const f = ayar.araya; ayar.araya = null; f?.(); };
   const sorgu = (t: string) => {
@@ -54,9 +61,9 @@ export function sahteSunucu() {
       girdi();
       if (ayar.hata) return { data: null, error: ayar.hata };
       if (t === 'cow_milk_records') { olcumYaz(veri); return bitir(); }
-      if (is === 'upsert') { gunYaz(veri); return bitir(); }
+      if (is === 'upsert') { const e = gunBul(veri.tarih), h = e && koru(e, veri); if (h) return { data: null, error: h }; gunYaz(veri); return bitir(); }
       if (is === 'insert') { if (gunBul(veri.tarih)) return { data: null, error: { code: '23505', message: 'duplicate key' } }; gunYaz(veri); return bitir(); }
-      const L = gun.filter(uy); L.forEach((x) => gunYaz({ tarih: x.tarih, ...veri })); return bitir(L.map((x) => ({ id: x.tarih })));
+      const L = gun.filter(uy); for (const x of L) { const h = koru(x, veri); if (h) return { data: null, error: h }; } L.forEach((x) => gunYaz({ tarih: x.tarih, ...veri })); return bitir(L.map((x) => ({ id: x.tarih })));
     };
     const q: any = {
       select: (_s?: string, o?: { count?: string }) => { say = !!o?.count; return q; }, limit: () => q, order: () => q, range: (a: number, b: number) => { aralik = [a, b]; return q; }, eq: (k: string, v: any) => { kosul.push([k, v]); return q; },
@@ -69,15 +76,23 @@ export function sahteSunucu() {
     cagri.push(fn);
     if (fn === 'inek_sut_kaydet_surumlu' || fn === 'inek_sut_kaydet_onayli') {
       const onayli = fn === 'inek_sut_kaydet_onayli';
-      if (!ayar.surumluVar || (onayli && !ayar.kural78)) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } };
+      if (!ayar.surumluVar || (onayli && !ayar.kural79)) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } };
       girdi();
       if (ayar.hata) return { data: null, error: ayar.hata };
       if ((gunBul(a.p_tarih)?.version ?? 0) !== a.p_surum) return { data: null, error: { code: 'PT409', message: 'değişti' } };
-      return bitir(onayli ? inekYaz(a, true) : inekYaz(a));
+      return bitir(onayli ? inekYaz(a, a.p_ilacli) : inekYaz(a));
+    }
+    if (fn === 'gun_sut_kaydet_onayli' && ayar.kural79) {
+      girdi();
+      if (ayar.hata) return { data: null, error: ayar.hata };
+      if ((gunBul(a.p_tarih)?.version ?? 0) !== a.p_surum) return { data: null, error: { code: 'PT409', message: 'değişti' } };
+      if (r1(a.p_ilacli) < olcumIlacli(a.p_tarih)) return { data: null, error: { code: 'P0001', message: 'Önce ineklerin ölçümünü düzeltin.' } };
+      gunYaz({ tarih: a.p_tarih, sabah_l: a.p_sabah, aksam_l: a.p_aksam, toplam_l: a.p_toplam, buzagi_l: a.p_buzagi, harici_l: a.p_harici, dokulen_l: a.p_dokulen, ilacli_l: a.p_ilacli, tek_giris: a.p_tek, ilacli_ayri_onay: a.p_ilacli_onay, notlar: a.p_not });
+      return bitir(gunBul(a.p_tarih)!.version);
     }
     if (fn === 'inek_sut_kaydet') { girdi(); if (ayar.hata) return { data: null, error: ayar.hata }; return bitir(inekYaz(a)); }
     return { data: null, error: { code: 'PGRST202', message: 'yok' } };
   };
-  const sifirla = () => { gun.length = 0; olcum.length = 0; cagri.length = 0; tedavi.length = 0; Object.assign(ayar, { surumluVar: true, kural76: true, kural78: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null }); };
+  const sifirla = () => { gun.length = 0; olcum.length = 0; cagri.length = 0; tedavi.length = 0; Object.assign(ayar, { surumluVar: true, kural76: true, kural79: true, satirSiniri: 1000, hata: null, cevapKaybi: false, araya: null }); };
   return { istemci: { from: sorgu, rpc } as any, gun, olcum, tedavi, cagri, ayar, gunYaz, olcumYaz, inekYaz, sifirla };
 }

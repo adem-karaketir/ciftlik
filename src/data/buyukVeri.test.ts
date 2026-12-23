@@ -10,7 +10,7 @@ vi.mock('../lib/supabase', () => {
     q.limit = (n: number) => { b = n - 1; return q; };
     q.range = (x: number, y: number) => { a = x; b = y; return q; };
     // Gerçek sunucu gibi: ne istenirse istensin en çok 1000 satır
-    q.then = (tamam: (r: unknown) => unknown) => Promise.resolve({ data: sunucu.satirlar.slice(a, Math.min(b + 1, a + 1000)), error: null }).then(tamam);
+    q.then = (tamam: (r: unknown) => unknown) => Promise.resolve({ data: sunucu.satirlar.slice(a, Math.min(b + 1, a + 1000)), error: null, count: sunucu.satirlar.length }).then(tamam);
     return q;
   };
   return { supabase: { from: sorgu } };

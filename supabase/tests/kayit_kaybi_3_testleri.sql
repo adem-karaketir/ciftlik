@@ -1,4 +1,5 @@
 -- Agrovia 78. veritabanı dosyası (20270215000001_kayit_kaybi_3.sql, Sürüm 4.97) testleri. Tek işlemde çalışır, sonunda geri alınır.
+-- Sürüm 4.98: onaylı kayıt onaylanan miktarı da alır (79. dosya); testler bütün dosyalar kurulduktan sonra çalışır.
 -- Depo kökünden çalıştırın (ortak örnek dosyasını okur): psql -d agrovia_test -f supabase/tests/kayit_kaybi_3_testleri.sql
 \set ON_ERROR_STOP 1
 \set ornekler `cat supabase/tests/sut_kurali_ornekleri.json`
@@ -20,8 +21,8 @@ create function pg_temp.h(n int) returns uuid language sql as $$ select ('e80000
 create function pg_temp.o(p_olcum jsonb) returns jsonb language sql as $$
   select coalesce(jsonb_agg(jsonb_build_object('animal_id', pg_temp.h((x->>0)::int), 'litre', x->1, 'ilacli', x->2)), '[]') from jsonb_array_elements(p_olcum) x $$;
 create function pg_temp.surum(g date) returns int language sql as $$ select coalesce((select version from public.milk_days where farm_id = 'e7000000-0000-0000-0000-000000000001' and tarih = g), 0) $$;
-create function pg_temp.yaz(g date, p_sagim text, p_olcum jsonb, p_onayli boolean) returns jsonb language sql as $$
-  select case when p_onayli then public.inek_sut_kaydet_onayli('e7000000-0000-0000-0000-000000000001', g, p_sagim, pg_temp.o(p_olcum), 0, 0, 0, false, null, pg_temp.surum(g))
+create function pg_temp.yaz(g date, p_sagim text, p_olcum jsonb, p_onayli numeric) returns jsonb language sql as $$
+  select case when p_onayli is not null then public.inek_sut_kaydet_onayli('e7000000-0000-0000-0000-000000000001', g, p_sagim, pg_temp.o(p_olcum), 0, 0, 0, false, null, pg_temp.surum(g), p_onayli)
     else public.inek_sut_kaydet_surumlu('e7000000-0000-0000-0000-000000000001', g, p_sagim, pg_temp.o(p_olcum), 0, 0, 0, false, null, pg_temp.surum(g)) end $$;
 create temp table _k (ad text primary key, id uuid); grant all on _k to authenticated;
 create function pg_temp.k(p text) returns uuid language sql security definer as $$ select id from _k where ad = p $$;
@@ -31,17 +32,17 @@ select pg_temp.olarak('00000000-0000-0000-0000-00000000e304');
 -- 1 (E1): 40 L toplu sabah, 4 L'si ilaçlı diye ayrılmış; ölçümlerin toplamı da 40 L. İlaçlı süt onaysız satışa geçmez
 do $$ declare r jsonb; g date := '2023-05-01'; begin
   insert into public.milk_days (farm_id, tarih, sabah_l, toplam_l, ilacli_l) values ('e7000000-0000-0000-0000-000000000001', g, 40, 40, 4), ('e7000000-0000-0000-0000-000000000001', g + 1, 40, 40, 4);
-  r := pg_temp.yaz(g, 'sabah', '[[1,20,false],[2,20,false]]', false);
+  r := pg_temp.yaz(g, 'sabah', '[[1,20,false],[2,20,false]]', null);
   if (r->>'ilacli')::numeric <> 4 or (r->>'toplam')::numeric <> 40 or (r->>'kural')::int < 78 then raise exception 'T1 onaysız azaldı: %', r; end if;
   if (select ilacli_l from public.milk_days where tarih = g) <> 4 then raise exception 'T1 satır'; end if;
-  r := pg_temp.yaz(g + 1, 'sabah', '[[1,20,false],[2,20,false]]', true);
+  r := pg_temp.yaz(g + 1, 'sabah', '[[1,20,false],[2,20,false]]', 0);
   if (r->>'ilacli')::numeric <> 0 or (select ilacli_l from public.milk_days where tarih = g + 1) <> 0 then raise exception 'T1 onaylı azalmadı: %', r; end if;
   insert into _sonuc values (1, 'Elle ayrılan ilaçlı süt onaysız azalmaz, onaylanınca azalır', 'geçti');
 end $$;
 -- 2: onay aynı işlemdeki sonraki kayda taşmaz
 do $$ declare r jsonb; g date := '2023-05-03'; begin
   insert into public.milk_days (farm_id, tarih, sabah_l, toplam_l, ilacli_l) values ('e7000000-0000-0000-0000-000000000001', g, 40, 40, 4);
-  r := pg_temp.yaz(g, 'sabah', '[[1,40,false]]', false);
+  r := pg_temp.yaz(g, 'sabah', '[[1,40,false]]', null);
   if (r->>'ilacli')::numeric <> 4 then raise exception 'T2 onay sonraki kayda taştı: %', r; end if;
   insert into _sonuc values (2, 'Onay yalnız kendi kaydı için geçer', 'geçti');
 end $$;
@@ -49,9 +50,9 @@ end $$;
 do $$ declare r jsonb; g date := '2023-05-05'; e text; begin
   insert into public.milk_days (farm_id, tarih, sabah_l, toplam_l, ilacli_l) values ('e7000000-0000-0000-0000-000000000001', g, 40, 40, 30);
   insert into public.treatments (farm_id, animal_id, ilac, baslangic, sut_bekleme_bitis) values ('e7000000-0000-0000-0000-000000000001', pg_temp.h(1), 'Deneme', g, g + 1);
-  e := pg_temp.hata(format('select public.inek_sut_kaydet_onayli(%L, %L, ''sabah'', pg_temp.o(''[[1,5,false]]''), 0, 0, 0, false, null, 99)', 'e7000000-0000-0000-0000-000000000001', g));
+  e := pg_temp.hata(format('select public.inek_sut_kaydet_onayli(%L, %L, ''sabah'', pg_temp.o(''[[1,5,false]]''), 0, 0, 0, false, null, 99, 0)', 'e7000000-0000-0000-0000-000000000001', g));
   if e <> 'PT409' then raise exception 'T3 sürüm: %', e; end if;
-  r := pg_temp.yaz(g, 'sabah', '[[1,20,false],[2,20,false]]', true);
+  r := pg_temp.yaz(g, 'sabah', '[[1,20,false],[2,20,false]]', 0);
   if (r->>'ilacli')::numeric <> 20 then raise exception 'T3 tedavideki ineğin sütü satışa geçti: %', r; end if;
   insert into _sonuc values (3, 'Onaylı kayıtta da sürüm koşulu ve ilaç bekleme kuralı geçerli', 'geçti');
 end $$;
@@ -66,7 +67,7 @@ do $$ declare c record; g date; r jsonb; b jsonb; n int := 0; begin
         (c.x#>>'{eski,sabah}')::numeric, (c.x#>>'{eski,aksam}')::numeric, (c.x#>>'{eski,toplam}')::numeric, (c.x#>>'{eski,ilacli}')::numeric, (c.x#>>'{eski,tek}')::boolean);
     end if;
     b := c.x->'sonuc'; if c.x ? 'onayli' then b := b || jsonb_build_object('ilacli', c.x->'onayli'); n := n + 1; end if;
-    r := pg_temp.yaz(g, c.x->>'sagim', c.x->'kayit', true) - 'kural';
+    r := pg_temp.yaz(g, c.x->>'sagim', c.x->'kayit', (b->>'ilacli')::numeric) - 'kural';
     if r <> b then raise exception 'T4 örnek %: beklenen %, gelen % (%)', c.no, b, r, c.x; end if;
   end loop;
   if n < 5 then raise exception 'T4 ilaçlı sütü azalan örnek yok'; end if;
@@ -107,10 +108,10 @@ end $$;
 do $$ declare e text; n uuid := gen_random_uuid(); begin
   perform pg_temp.olarak('00000000-0000-0000-0000-00000000e303');
   e := pg_temp.hata(format('select public.koop_islem_sonuc(%L, %L)', pg_temp.k('a'), n)); if e <> '42501' then raise exception 'T7 başka kooperatif: %', e; end if;
-  e := pg_temp.hata(format('select public.inek_sut_kaydet_onayli(%L, %L, ''sabah'', ''[]'', 0, 0, 0, false, null, 0)', 'e7000000-0000-0000-0000-000000000001', '2023-06-01')); if e <> '42501' then raise exception 'T7 başka işletme: %', e; end if;
+  e := pg_temp.hata(format('select public.inek_sut_kaydet_onayli(%L, %L, ''sabah'', ''[]'', 0, 0, 0, false, null, 0, 0)', 'e7000000-0000-0000-0000-000000000001', '2023-06-01')); if e <> '42501' then raise exception 'T7 başka işletme: %', e; end if;
   perform set_config('role', 'anon', true);
   e := pg_temp.hata(format('select public.koop_islem_sonuc(%L, %L)', n, n)); if e <> '42501' then raise exception 'T7 oturumsuz: %', e; end if;
-  e := pg_temp.hata(format('select public.inek_sut_kaydet_onayli(%L, %L, ''sabah'', ''[]'', 0, 0, 0, false, null, 0)', 'e7000000-0000-0000-0000-000000000001', '2023-06-01')); if e <> '42501' then raise exception 'T7 oturumsuz süt: %', e; end if;
+  e := pg_temp.hata(format('select public.inek_sut_kaydet_onayli(%L, %L, ''sabah'', ''[]'', 0, 0, 0, false, null, 0, 0)', 'e7000000-0000-0000-0000-000000000001', '2023-06-01')); if e <> '42501' then raise exception 'T7 oturumsuz süt: %', e; end if;
   insert into _sonuc values (7, 'Başka işletme/kooperatif ve oturumsuz kullanıcı kullanamaz', 'geçti');
 end $$;
 reset role;

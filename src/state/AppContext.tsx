@@ -1,6 +1,6 @@
 import { kopyalariSil } from '../lib/kopya';
 import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
-import { cikisBitsin, cikisIsaretiSil, cikisTamamla, cikisYarim } from '../lib/cikis';
+import { cikisBitsin, cikisIsaretiKoy, cikisIsaretiSil, cikisTamamla, cikisYarim } from '../lib/cikis';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
@@ -124,7 +124,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return null;
       }
       await cikisBitsin();
-      cikisIsaretiSil();
       oturumKaliciAyarla(kalici, !!secildi);
       // "@" yoksa kullanıcı adıdır: e-posta, şifre doğruysa veritabanından alınır
       if (!eposta.includes('@')) {
@@ -137,7 +136,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!data) return 'Kullanıcı adı veya şifre hatalı. Tekrar deneyin ya da e-postanızla girin.';
         eposta = data as string;
       }
+      // Yarım kalmış çıkışın işareti yeni oturum için kalkar; giriş olmazsa geri konur (eski oturum geri gelmesin)
+      const yarim = cikisYarim();
+      cikisIsaretiSil();
       const { error } = await supabase.auth.signInWithPassword({ email: eposta, password: sifre });
+      if (error && yarim) cikisIsaretiKoy();
       // Hata mesajı e-postanın kayıtlı olup olmadığını belli etmez (Bölüm 39.2)
       if (error) return /rate|too many/i.test(error.message)
         ? 'Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar deneyin.'

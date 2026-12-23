@@ -4,7 +4,7 @@ Dal: `claude/bold-carson-4lxn71`. Main'de ve canlıda değil. 77. dosya canlıda
 
 ## Ne yapıldı
 - `npm run veritabani` (`scripts/veritabani/sina.sh`): geçici, boş bir PostgreSQL açar. 77 dosyayı kurar, her dosyayı üst üste iki kez dener (ilk kurulum dosyası hariç), 34 test dosyasını, aynı anda iki bağlantı isteyen iki testi ve yedekten dönüş tatbikatını çalıştırır. Yaklaşık yarım dakika sürer. Canlıya bağlanmaz.
-- GitHub'daki "Test" akışına ayrı bir iş eklendi: aynı sınama her gönderimde PostgreSQL 17'de çalışır.
+- GitHub'daki "Test" akışına ayrı bir iş eklendi: aynı sınama PostgreSQL 17'de çalışır. Main ve `gelistirme/*` dallarına gönderimde ve açık çekme isteği olan dallarda başlar; çekme isteği olmayan `claude/*` ve `codex/*` dallarında başlamaz (4.98'de düzeltilen bilgi).
 - Fotoğraf kuralları için ilk testler: `supabase/tests/foto_testleri.sql` (5 klasör × 9 kişi × oku/ekle/değiştir/sil, taşıma, bozuk yollar, alanların herkese kapalı olması). 14 kuralın her biri tek tek gevşetilerek denendi: 11'i yakalandı. Kalan üçü (hayvan fotoğrafı değiştirme ve silme, görev fotoğrafı silme) açık doğurmuyor, çünkü okuma kuralı aynı kişileri zaten durduruyor.
 
 ## Bulunan hata

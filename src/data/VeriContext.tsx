@@ -5,7 +5,7 @@ import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { AG_MESAJI, yazici, type Yazici } from './yaz';
 import { agHatasiMi, baglantiDurumu, cevrimdisiIsaretle, gonderiliyorAyarla, internetGelince } from '../lib/baglanti';
-import { KOPYA_GUN, kopyaNesli, kopyalariSil, kopyaOku, kopyaYaz } from '../lib/kopya';
+import { KOPYA_GUN, kopyaNesli, kopyaSil, kopyaOku, kopyaYaz } from '../lib/kopya';
 import { bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekleyenSayisiniGuncelle, yereldeUygula, type BekleyenIslem } from './bekleyen';
 import { diffDays, isoD, today } from '../lib/format';
 import { ukonGuncelle } from '../lib/ukon';
@@ -36,15 +36,15 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
 
   /** Sunucudan yükler: kopyayı yeniler, henüz gönderilmemiş süt kayıtlarını ekrana ekler (Sürüm 4.09) */
   const sunucudan = useCallback(async () => {
-    const nesil = kopyaNesli();
+    const nesil = await kopyaNesli();
     let v: Veri;
     try { v = await supabaseVeri(); } catch (e) {
       // Sürüm 4.94: işletmeden çıkarılan ya da hesabı kapatılan kişinin telefonunda eski veriler kalmaz (bekleyen süt kayıtları durur)
-      if (e instanceof UyelikYok || e instanceof YetkiHatasi) await kopyalariSil();
+      if (e instanceof UyelikYok || e instanceof YetkiHatasi) await kopyaSil(kim, nesil);
       throw e;
     }
     farmRef.current = v.isletme.id;
-    void kopyaYaz(kim, v, nesil);
+    if (v.benId === kim) void kopyaYaz(kim, v, nesil); // başka sekmede hesap değiştiyse gelen veri bu kişinin değildir
     setKopyaZamani(null);
     const L = bekleyenler(kim, v.isletme.id);
     bekleyenSayisiniGuncelle(kim, v.isletme.id);

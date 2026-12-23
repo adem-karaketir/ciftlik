@@ -35,6 +35,7 @@
 | `tests/kayit_kaybi_testleri.sql` | 75. dosya için 10 test (süt sürüm denetimi, ödemenin iki kez yazılmaması, yetki); her şeyi geri alır |
 | `tests/kayit_kaybi_2_testleri.sql` | 76. dosya için 8 test; `tests/sut_kurali_ornekleri.json` içindeki 200 ortak örneği okur (telefonun hesabı da aynı örneklerle denetlenir), her şeyi geri alır |
 | `tests/kayit_kaybi_3_testleri.sql` | 78. dosya için 7 test (ilaçlı süt yalnız onayla azalır, ödeme numarasının tek halefi, yetki); her şeyi geri alır |
+| `tests/kayit_kaybi_4_testleri.sql` | 79. dosya için 7 test (ilaçlı süt hiçbir yoldan onaysız azalmaz, onaylı günlük kayıt, yetki); her şeyi geri alır |
 | `tests/kayit_kaybi_es_zaman.sh` | 75., 76. ve 78. dosya için aynı anda iki bağlantı; **yalnız yerel deneme veritabanında** |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 

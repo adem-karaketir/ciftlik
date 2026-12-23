@@ -15,7 +15,7 @@ const sayfa=async(fonkVar,yol)=>{const p=await b.newPage({viewport:{width:390,he
   const y={rpc:{},post:{},range:{}};
   await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');const m=r.request().method();
-    const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});const ad=u.pathname.split('/').pop();
+    const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-expose-headers':'Content-Range',...(m==='GET'&&Array.isArray(x)?{'content-range':`${x.length?'0-'+(x.length-1):'*'}/${x.length}`}:{})},body:JSON.stringify(x)});const ad=u.pathname.split('/').pop();
     if(u.pathname.startsWith('/auth/v1/user'))return js(U);
     if(m==='GET'&&['animals','breeding_events','treatments','price_entries','vaccine_types'].includes(ad))y.range[ad]=(u.searchParams.get('offset')||'')+'/'+(u.searchParams.get('limit')||'')+' '+u.searchParams.get('order');
     if(ad==='farm_members'){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}

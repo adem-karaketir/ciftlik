@@ -83,8 +83,10 @@ export function gunHesapla(once: InekSut[], sonra: InekSut[], tarih: Date, sagim
   if (eskiTek && !tekKaldi && mevcut!.total > 0) toplu = { ad: 'Günün toplamı (toplu girilen)', kayitli: mevcut!.total, yeni: toplam };
   if (sagim === 'tek' && !eskiTek && mevcut && mevcut.total > 0 && o.var_('tek') && !s.var_('tek')) silinen = { ad: 'Günün toplamı', kayitli: mevcut.total, yeni: toplam || null };
   const eskiIlacli = mevcut?.ilacli ?? 0;
-  const ilacliDusen: TopluDegisim | null = toplu && !elleKaldi && eskiIlacli - s.ilacli > 0.05 ? { ad: 'İlaçlı süt', kayitli: eskiIlacli, yeni: s.ilacli } : null;
-  const ilacli = !toplu ? r1(s.ilacli + Math.max(0, eskiIlacli - o.ilacli)) : ilacliDusen && ilacliAzalt ? s.ilacli : Math.max(s.ilacli, eskiIlacli);
+  // Ölçümlerin söylediği ilaçlı süt; kayıtlı olandan azsa nedeni ne olursa olsun kullanıcıya sorulur (Sürüm 4.98; veritabanındaki karşılığı 79. dosya)
+  const aday = !toplu ? r1(s.ilacli + Math.max(0, eskiIlacli - o.ilacli)) : elleKaldi ? Math.max(s.ilacli, eskiIlacli) : s.ilacli;
+  const ilacliDusen: TopluDegisim | null = eskiIlacli - aday > 0.05 ? { ad: 'İlaçlı süt', kayitli: eskiIlacli, yeni: aday } : null;
+  const ilacli = ilacliDusen && !ilacliAzalt ? eskiIlacli : aday;
   const td = toplu as TopluDegisim | null;
   return { sabah, aksam, toplam, ilacli, tek: tekKaldi, toplu: td && fark(td.kayitli, td.yeni ?? 0) ? td : null, silinen: silinen as TopluDegisim | null, ilacliDusen };
 }

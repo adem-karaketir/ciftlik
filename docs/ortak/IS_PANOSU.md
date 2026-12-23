@@ -41,7 +41,9 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| **Sürüm 4.97 – 4.93 incelemesinin düzeltmeleri** (main'de ve canlıda değil; 75, 76 ve 78. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_497.md). E1–E5 doğrulandı ve kapatıldı. ChatGPT'nin yeniden incelemesi ve işletme sahibinin son onayı bekleniyor |
+| **Sürüm 4.98 – 4.97 incelemesinin düzeltmeleri** (main'de ve canlıda değil; 75, 76, 78 ve 79. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_498.md). Y1–Y4 yeniden üretildi ve kapatıldı. Yeniden inceleme ve işletme sahibinin son onayı bekleniyor |
+| Sürüm 4.97 incelemesi | ChatGPT | `codex/kayit-497-inceleme` | Bitti: [Rapor](inceleme_kayit_497.md). Düzeltmeler 4.98'de |
+| Sürüm 4.97 – 4.93 incelemesinin düzeltmeleri | Claude → ChatGPT | `claude/bold-carson-4lxn71` | İncelendi; devamı 4.98'de. [Rapor](kayit_kaybi_497.md) |
 | Sürüm 4.93 incelemesi | ChatGPT | `codex/kayit-493-inceleme` | Bitti: [Rapor](inceleme_kayit_493.md). Düzeltmeler 4.97'de |
 | **Sürüm 4.96 – veritabanı testleri her gönderimde kendiliğinden; toplayıcının yeniden gönderme hatası** (main'de ve canlıda değil; 77. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor](veritabani_testi_496.md). 4.93 ve 4.94 incelemesinden sonra bakılacak |
 | **Sürüm 4.95 – yedekten dönüş tatbikatı, adres tutarlılığı** (main'de ve canlıda değil) | Claude | `claude/bold-carson-4lxn71` | [Rapor](yedek_ve_adres_495.md). Canlı veritabanının otomatik yedeği yok; karar: aralıklı olarak Google Drive'a otomatik yedek, **sonraya bırakıldı** |
