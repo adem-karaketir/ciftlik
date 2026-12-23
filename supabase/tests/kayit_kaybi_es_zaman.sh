@@ -43,4 +43,13 @@ no5=e5000000-0000-4000-8000-0000000000f5
 sleep 0.5; r=$( ( echo "\\set VERBOSITY verbose"; echo "begin;"; OTUR $M esm@t.test; ode | sed "s/e5000000-0000-4000-8000-0000000000f1/$no5/"; echo "commit;" ) | $PSQL -qAt 2>&1 | grep -o 22023 | head -1 ); wait
 bak "Kapanan numarayla geciken ödeme yazamaz" "$r" 22023
 bak "Defterde iki ödeme" "$($Q -c "select count(*) from public.kooperatif_cari where kooperatif_id='$K'")" 2
+# 6) Sürüm 4.97 (78. dosya): iki sekme aynı belirsiz ödemeyi aynı anda sorar; ikisi de aynı halef numarasını alır ve onunla gönderir
+no6=e5000000-0000-4000-8000-0000000000f6; son() { echo "select public.koop_islem_sonuc('$K','$no6')->>'halef';"; }
+c6=$(mktemp); ( echo "begin;"; OTUR $M esm@t.test; son; echo "select pg_sleep(1.5); commit;" ) | $PSQL -qAt >"$c6" 2>&1 &
+sleep 0.5; h2=$( ( echo "begin;"; OTUR $M esm@t.test; son; echo "commit;" ) | $PSQL -qAt 2>&1 | grep -E '^[0-9a-f-]{36}$' | tail -1 ); wait; h1=$(grep -E '^[0-9a-f-]{36}$' "$c6" | tail -1); rm -f "$c6"
+bak "İki sekme aynı halef numarasını alır" "$h2" "${h1:-boş}"
+( echo "begin;"; OTUR $M esm@t.test; ode | sed "s/e5000000-0000-4000-8000-0000000000f1/$h1/"; echo "select pg_sleep(1.5); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
+sleep 0.5; r=$( ( echo "begin;"; OTUR $M esm@t.test; ode | sed "s/e5000000-0000-4000-8000-0000000000f1/$h2/"; echo "commit;" ) | $PSQL -qAt 2>&1 | tail -1 ); wait
+bak "İki sekmenin yeniden gönderimi: ikisi de 1 döner" "$r" 1
+bak "Defterde yalnız bir ödeme daha" "$($Q -c "select count(*) from public.kooperatif_cari where kooperatif_id='$K'")" 3
 exit $hata

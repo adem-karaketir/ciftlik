@@ -15,6 +15,8 @@ export const nf = (n: number, d = 0) =>
 export const tl = (n: number, d = 2) => (n < 0 ? '−' : '') + '₺' + nf(Math.abs(n), d);
 /** Kuruşa yuvarlar (para hesaplarının tek yuvarlama işlevi) */
 export const r2 = (n: number) => Math.round(n * 100) / 100;
+/** Litreyi veritabanı gibi 0,1'e yuvarlar (numeric(…,1): yarım yukarı; 4,35 → 4,4). Her ölçüm önce yuvarlanır, sonra toplanır (Sürüm 4.97) */
+export const r1 = (n: number) => Math.round(Number((n * 10).toFixed(6))) / 10;
 /**
  * Sütün birimi – Sürüm 4.46'dan beri süt her yerde LİTRE (işletme sahibinin kararı). Süt miktarı ve süt fiyatı
  * yazan her ekran bu sabitleri kullanır; birim bir gün değişirse yalnız burası değişir (Sürüm 4.47).

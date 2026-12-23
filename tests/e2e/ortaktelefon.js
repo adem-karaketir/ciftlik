@@ -48,7 +48,7 @@ await t('[hata tekrarı] Gönderilmemiş süt kaydı varken çıkışta uyarı �
   await s.getByLabel('Günün toplam sütü',{exact:true}).fill('47');await s.getByRole('button',{name:'Kaydet'}).click();await p.getByText(/kayıt telefonda saklandı/).waitFor();
   await cik(p);const u=p.locator('.sheet.show');await u.getByText(/1 süt kaydınız henüz gönderilmedi/).waitFor();if(S)await p.screenshot({path:S+'/ortak-cikis-uyari.png'});await u.getByRole('button',{name:'Vazgeç'}).click();if(/giris/.test(p.url()))throw new Error('çıktı');
   await p.getByRole('button',{name:'Çıkış yap'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Yine de çık'}).click();await girisEkrani(p);
-  const n=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>k.startsWith('agrovia_bekleyen_')).flatMap((k)=>JSON.parse(localStorage.getItem(k))).length);if(n!==1)throw new Error('bekleyen '+n);
+  const n=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>/^agrovia_bekleyen_.*#/.test(k)).length);if(n!==1)throw new Error('bekleyen '+n);
   if(await p.evaluate(()=>JSON.parse(localStorage.getItem('agrovia_farmName')||'""')))throw new Error('işletme adı kaldı')});
 await t('[hata tekrarı] Sunucu yoğunluğu (429) "erişim yok" sayılmaz ve kopya silinmez (500 hatasında kopya açılır); kapatılan hesapta (403) kopya silinir',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);d.kullanici=500;await p.reload();await p.locator('.topbar').getByText('Dere Çiftliği').waitFor();await kopyaOlsun(p,1);d.kullanici=429;await p.reload();await p.getByText(/Sunucudan cevap alınamadı/).waitFor();await kopyaOlsun(p,1);
   d.kullanici=403;await p.reload();await p.getByText('Erişim yok').waitFor();await kopyaOlsun(p,0)});

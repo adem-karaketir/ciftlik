@@ -7,6 +7,7 @@
 import { expect, it, vi } from 'vitest';
 const s = vi.hoisted(() => ({ rpc: null as any }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: (...a: any[]) => s.rpc(...a) } }));
+import { mapDepo } from './sahteDepo';
 import { supabaseParaKaynak } from './koopPara';
 import { OncekiKayit, sonucBelirsizMi } from './tekSefer';
 import { formTekMi, gunBirlestir, type SutOnceki } from '../domain/sutBirlestir';
@@ -27,7 +28,7 @@ it('süt: sessiz kayıp yok (40.000 deneme)', () => {
     (['buzagi', 'harici', 'dokulen', 'ilacli', 'not'] as const).forEach((k) => { benim[k] = R() < .2 ? gun()[k] : bas?.[k] ?? (k === 'not' ? '' : 0); }); benim.ilacliOnay = bas?.ilacliOnay ?? false;
     if (!(benim.toplam > 0) || !(su.toplam > 0) || (bas && !(bas.toplam > 0))) continue;
     const r = gunBirlestir(su, { ...benim, onceki: bas }), B: any = bas ?? { sabah: null, aksam: null, toplam: 0, buzagi: 0, harici: 0, dokulen: 0, ilacli: 0, not: '' };
-    if (r.cakisma.length) { say.cak++; const son = gunBirlestir(su, { ...benim, onceki: bas, onay: r.cakisma }); if (son.cakisma.length) kotu.push('onaydan sonra yine çakışma ' + JSON.stringify([bas, su, benim, son.cakisma])); continue; }
+    if (r.cakisma.length) { say.cak++; const son = gunBirlestir(su, { ...benim, onceki: bas, onay: r.cakisma.map((x) => x.onay) }); if (son.cakisma.length) kotu.push('onaydan sonra yine çakışma ' + JSON.stringify([bas, su, benim, son.cakisma])); continue; }
     say.ok++; const y = r.yeni as any, Z = (x: any) => x ?? 0;
     for (const k of ['buzagi', 'harici', 'dokulen', 'ilacli']) { const bekle = benim[k] === B[k] ? (su as any)[k] : benim[k]; if (y[k] !== bekle) kotu.push(k + JSON.stringify([bas, su, benim, y])); }
     if (!sagimDokundu && (y.toplam !== su.toplam || Z(y.sabah) !== Z(su.sabah) || Z(y.aksam) !== Z(su.aksam) || y.tek !== su.tek)) kotu.push('dokunulmadan değişti ' + JSON.stringify([bas, su, benim, y]));
@@ -43,14 +44,15 @@ it('süt: sessiz kayıp yok (40.000 deneme)', () => {
 it('ödeme: aynı niyet tam bir kez yazılır (1.500 deneme)', async () => {
   let kotu = 0, tamam = 0, takildi = 0; const orn: string[] = [];
   for (let n = 0; n < 1500; n++) {
-    const bel = new Map<string, string>(); vi.stubGlobal('localStorage', { getItem: (k: string) => bel.get(k) ?? null, setItem: (k: string, v: string) => void bel.set(k, v), removeItem: (k: string) => void bel.delete(k) });
-    let defter = 0; const isl = new Map<string, number | null>(), yolda: string[] = [], iz: string[] = [];
-    const yazS = (id: string) => { if (isl.has(id)) return isl.get(id) === null ? { data: null, error: { code: '22023', message: 'x' }, status: 400 } : { data: 1, error: null, status: 200 }; isl.set(id, 1); defter++; return { data: 1, error: null, status: 200 }; };
+    const bel = new Map<string, string>(); vi.stubGlobal('localStorage', mapDepo(bel));
+    let defter = 0; const isl = new Map<string, number | null>(), hal = new Map<string, string>(), yolda: string[] = [], iz: string[] = [];
+    const yazS = (id: string) => { if (isl.has(id)) return isl.get(id) === null ? { data: null, error: { code: '22023', message: 'Bu işlem numarası başka bir kayıt için kullanılmış.' }, status: 400 } : { data: 1, error: null, status: 200 }; isl.set(id, 1); defter++; return { data: 1, error: null, status: 200 }; };
     const KOP = () => sec([{ data: null, error: { code: '', message: 'Failed to fetch' }, status: 0 }, { data: null, error: { message: 'x' }, status: 502 }, { data: null, error: { code: 'PGRST003', message: 'x' }, status: 504 }, { data: null, error: { code: '57P01', message: 'x' }, status: 500 }]);
     s.rpc = async (fn: string, a: any) => {
       if (yolda.length && R() < .5) { yazS(yolda.shift()!); iz.push('geciken'); }
       const z = R(); iz.push(fn.slice(5, 11) + z.toFixed(2));
-      if (fn === 'koop_islem_kapat') { if (z < .3) return KOP(); if (!isl.has(a.p_islem)) isl.set(a.p_islem, null); const c = isl.get(a.p_islem); return z < .45 ? KOP() : { data: c, error: null, status: 200 }; }
+      if (fn === 'koop_islem_sonuc') { if (z < .3) return KOP(); if (!isl.has(a.p_islem)) isl.set(a.p_islem, null); const c = isl.get(a.p_islem); if (c == null && !hal.has(a.p_islem)) hal.set(a.p_islem, crypto.randomUUID());
+        return z < .45 ? KOP() : { data: { islem: a.p_islem, ...(c == null ? { durum: 'kapatildi', halef: hal.get(a.p_islem) } : { durum: 'yazildi', sonuc: c }) }, error: null, status: 200 }; }
       if (z < .15) return KOP(); if (z < .35) { yolda.push(a.p_islem); return KOP(); } if (z < .55) { yazS(a.p_islem); return KOP(); } if (z < .6) return { data: null, error: { code: '42501', message: 'x' }, status: 403 };
       return yazS(a.p_islem);
     };

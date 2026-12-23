@@ -1,4 +1,4 @@
-// Sürüm 4.92–4.93 – süt kaydı kaybolmaz: çevrimdışıyken başka telefon aynı günü yazarsa birleşir; çakışırsa kayıt telefonda kalır ve
+// Sürüm 4.92–4.97 – süt kaydı kaybolmaz: çevrimdışıyken başka telefon aynı günü yazarsa birleşir; çakışırsa kayıt telefonda kalır ve
 // "Benimkini yaz" ile yazılır; formda çakışma sorusu; bozuk kayıt sağlamları engellemez. Sahte Supabase (sürümlü milk_days) ile.
 // Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
 // Kullanım: node tests/e2e/kayitkaybi.js <ekran-görüntüsü-klasörü>
@@ -11,7 +11,7 @@ const BOS={sabah_l:null,aksam_l:null,toplam_l:0,buzagi_l:0,harici_l:0,ilacli_l:0
 const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.setDefaultTimeout(12000);const er=[];p.on('pageerror',e=>er.push(e.message));
 const y={kapali:false,gun:null,ret:null};
 const baskaTelefon=(x)=>{y.gun={...(y.gun||{...BOS,tarih:bugun,version:0}),...x,version:(y.gun?y.gun.version:0)+1}};
-await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');const m=r.request().method();
+await c.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');const m=r.request().method();
   if(y.kapali)return r.abort('internetdisconnected');const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});
   if(u.pathname.startsWith('/auth/v1/user'))return js(U);
   if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Dere Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
@@ -23,7 +23,7 @@ await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.reque
     if(u.searchParams.get('version')!=='eq.'+y.gun.version)return js([]);baskaTelefon(g);return js([{id:'g'}])}
   if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
   return js(tek?null:[])});
-await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));localStorage.setItem('agrovia_rehber_goruldu','1')},U);
+await c.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));localStorage.setItem('agrovia_rehber_goruldu','1')},U);
 const ac=async()=>{await p.goto('http://localhost:5299/sut');await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{})};
 const s=p.locator('.sheet.show');
 const gir=async(sabah,aksam)=>{await p.getByRole('button',{name:/Süt ekle/}).first().click();await s.waitFor();if(sabah!=null)await s.getByLabel('Sabah',{exact:true}).fill(sabah);if(aksam!=null)await s.getByLabel('Akşam',{exact:true}).fill(aksam);await s.getByRole('button',{name:'Kaydet'}).click()};
@@ -51,11 +51,20 @@ await t('Formda çakışma: kaydedilmez, "Kayıtlı olanı göster" / "Benimkini
 await t('Sunucu reddederse kayıt silinmez; sorun geçince "Yeniden gönder" yazar',async()=>{await kopuk();await gir('111');await p.getByText(/kayıt telefonda saklandı/).waitFor();y.ret={code:'P0001',message:'Deneme reddi.'};await gel();
   await kart.getByText('Deneme reddi.').waitFor({timeout:40000});y.ret=null;await kart.getByRole('button',{name:'Yeniden gönder'}).click();await kart.waitFor({state:'detached'});await olana(()=>y.gun.sabah_l===111);if(y.gun.sabah_l!==111)throw new Error(JSON.stringify(y.gun))});
 await t('Bozuk kayıt ayrılır, sağlam bekleyen kayıt gönderilir; onayla silinir',async()=>{await kopuk();await gir('112');await p.getByText(/kayıt telefonda saklandı/).waitFor();
-  await p.evaluate(()=>{const k=Object.keys(localStorage).find((x)=>x.startsWith('agrovia_bekleyen_'));localStorage.setItem(k,JSON.stringify([{id:'x',tur:'eski'},...JSON.parse(localStorage.getItem(k))]))});await gel();
+  await p.evaluate(()=>{const k=Object.keys(localStorage).find((x)=>/^agrovia_bekleyen_.*#/.test(x)).split('#')[0];localStorage.setItem(k,JSON.stringify([{id:'x',tur:'eski'}]))});await gel();
   await olana(()=>y.gun.sabah_l===112);if(y.gun.sabah_l!==112)throw new Error(JSON.stringify(y.gun));await kart.getByText('Okunamayan kayıt').waitFor();
   await kart.getByRole('button',{name:'Sil'}).click();await p.getByRole('button',{name:'Evet, sil'}).click();await kart.waitFor({state:'detached'})});
 await t('Yalnız akşamı kayıtlı gün: form sabah/akşam açılır, not değişince akşam kaydı silinmez',async()=>{y.gun=null;baskaTelefon({aksam_l:40,toplam_l:40});await p.reload();await p.getByRole('button',{name:/Süt ekle/}).first().click();await s.waitFor();
   if(await s.getByLabel('Akşam',{exact:true}).inputValue()!=='40')throw new Error('akşam kutusu dolu gelmedi');await s.getByLabel(/^Not/).fill('yeni not');await s.getByRole('button',{name:'Kaydet',exact:true}).click();await s.waitFor({state:'detached'});
   const g=y.gun;if(g.aksam_l!==40||g.toplam_l!==40||g.tek_giris||g.notlar!=='yeni not')throw new Error(JSON.stringify(g))});
+// Sürüm 4.97: aynı telefonda iki sekme (aynı depo). Tam aynı anda araya girme src/data/kayitKaybi3.test.ts'te adım adım denenir.
+await t('İki sekme çevrimdışıyken birer kayıt ekler: ikisi de telefonda kalır, internet gelince ikisi de yazılır',async()=>{y.gun=null;await p.reload();await p.getByRole('button',{name:/Süt ekle/}).first().waitFor();
+  const q=await c.newPage();q.setDefaultTimeout(12000);q.on('pageerror',e=>er.push(e.message));await q.goto('http://localhost:5299/sut');await q.getByRole('button',{name:/Süt ekle/}).first().waitFor();await q.waitForTimeout(500);
+  await kopuk();await q.evaluate(()=>window.dispatchEvent(new Event('offline')));const sq=q.locator('.sheet.show');
+  await p.getByRole('button',{name:/Süt ekle/}).first().click();await s.getByLabel('Sabah',{exact:true}).fill('60');await q.getByRole('button',{name:/Süt ekle/}).first().click();await sq.getByLabel('Akşam',{exact:true}).fill('50');
+  await Promise.all([s.getByRole('button',{name:'Kaydet'}).click(),sq.getByRole('button',{name:'Kaydet'}).click()]);await p.getByText(/kayıt telefonda saklandı/).waitFor();await q.getByText(/kayıt telefonda saklandı/).waitFor();
+  const n=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>/^agrovia_bekleyen_.*#/.test(k)).length);if(n!==2)throw new Error('telefonda '+n);
+  await gel();await q.evaluate(()=>window.dispatchEvent(new Event('online')));await olana(()=>y.gun&&y.gun.sabah_l===60&&y.gun.aksam_l===50);if(!y.gun||y.gun.sabah_l!==60||y.gun.aksam_l!==50||y.gun.toplam_l!==110)throw new Error(JSON.stringify(y.gun));
+  for(let i=0;i<50&&await p.evaluate(()=>Object.keys(localStorage).some((k)=>/^agrovia_bekleyen_.*#/.test(k)));i++)await p.waitForTimeout(200);if(await p.evaluate(()=>Object.keys(localStorage).some((k)=>/^agrovia_bekleyen_.*#/.test(k))))throw new Error('kayıt telefonda kaldı');await q.close()});
 if(er.length){console.log('HATA',er.join(' | '));fail++}
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

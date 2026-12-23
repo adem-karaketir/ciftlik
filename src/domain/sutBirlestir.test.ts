@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cakismaMesaji, cakismaMi, cakismaSatirlari, formTekMi, gunBirlestir, olcumBirlestir, type SutOnceki } from './sutBirlestir';
+import { cakismaMesaji, cakismaMi, formTekMi, gunBirlestir, olcumBirlestir, type SutOnceki } from './sutBirlestir';
 import { isoD, today } from '../lib/format';
 
 const g = (x: Partial<SutOnceki> = {}): SutOnceki => ({ sabah: null, aksam: null, toplam: (x.sabah ?? 0) + (x.aksam ?? 0), buzagi: 0, harici: 0, dokulen: 0, ilacli: 0, tek: false, ilacliOnay: false, not: '', ...x });
@@ -14,16 +14,17 @@ describe('gunBirlestir', () => {
   it('günlük toplam ↔ sabah/akşam: araya giren varsa çakışma, yoksa kullanıcının seçimi', () => {
     const tek = g({ toplam: 40, tek: true });
     expect(gunBirlestir(tek, { ...g({ sabah: 22, aksam: 20 }), onceki: tek }).yeni).toMatchObject({ sabah: 22, aksam: 20, toplam: 42, tek: false });
-    expect(gunBirlestir(tek, { ...g({ sabah: 22 }), onceki: null }).cakisma[0]).toMatch(/Günün toplamı: sizinki 22 L, kayıtlı olan 40 L/);
+    expect(gunBirlestir(tek, { ...g({ sabah: 22 }), onceki: null }).cakisma[0].satir).toMatch(/Günün toplamı: sizinki 22 L \(sabah 22 L, akşam 0 L\), kayıtlı olan 40 L/);
     const iki = g({ sabah: 20, aksam: 18 });
     expect(gunBirlestir(iki, { ...g({ toplam: 45, tek: true }), onceki: iki }).yeni).toMatchObject({ sabah: null, aksam: null, toplam: 45, tek: true });
-    expect(gunBirlestir(iki, { ...g({ toplam: 45, tek: true }), onceki: null }).cakisma).toHaveLength(1);
-    expect(gunBirlestir(iki, { ...g({ toplam: 45, tek: true }), onceki: null, onay: ['Günün toplamı: sizinki 45 L, kayıtlı olan 38 L'] })).toMatchObject({ cakisma: [], yeni: { toplam: 45 } });
+    const c = gunBirlestir(iki, { ...g({ toplam: 45, tek: true }), onceki: null }).cakisma;
+    expect(c.map((x) => x.satir)).toEqual(['Günün toplamı: sizinki 45 L, kayıtlı olan 38 L (sabah 20 L, akşam 18 L)']);
+    expect(gunBirlestir(iki, { ...g({ toplam: 45, tek: true }), onceki: null, onay: c.map((x) => x.onay) })).toMatchObject({ cakisma: [], yeni: { toplam: 45 } });
   });
   it('dünkünden öneri olarak gelen buzağı sütü çakışma yaratmaz; kullanıcının yazdığı yaratır', () => {
     const su = g({ aksam: 18, buzagi: 4 });
     expect(gunBirlestir(su, { ...g({ sabah: 20, buzagi: 3 }), onceki: null, buzagiOneri: 3 })).toMatchObject({ cakisma: [], yeni: { buzagi: 4 } });
-    expect(gunBirlestir(su, { ...g({ sabah: 20, buzagi: 5 }), onceki: null, buzagiOneri: 3 }).cakisma[0]).toMatch(/Buzağılara/);
+    expect(gunBirlestir(su, { ...g({ sabah: 20, buzagi: 5 }), onceki: null, buzagiOneri: 3 }).cakisma[0].satir).toMatch(/Buzağılara/);
     expect(gunBirlestir(g({ aksam: 18 }), { ...g({ sabah: 20, buzagi: 3 }), onceki: null, buzagiOneri: 3 }).yeni.buzagi).toBe(3);
   });
   it('iki not da korunur, yeniden gönderilince çoğalmaz', () => {
@@ -34,18 +35,18 @@ describe('gunBirlestir', () => {
     expect(gunBirlestir(g({ sabah: 5, not: '110 litre' }), { ...g({ sabah: 5, not: '10 litre' }), onceki: g({ sabah: 5 }) }).yeni.not).toBe('110 litre / 10 litre'));
   it('[hata tekrarı] silinen not bu arada değiştiyse sorulur; satır sonu içeren not onayı bozmaz (S5)', () => {
     const su = g({ sabah: 5, not: 'eski\n• yeni' }), ben = { ...g({ sabah: 5, not: '' }), onceki: g({ sabah: 5, not: 'eski' }) }, r = gunBirlestir(su, ben);
-    expect(r.cakisma).toEqual(['Not: siz sildiniz, kayıtlı olan "eski • yeni"']);
-    expect(gunBirlestir(su, { ...ben, onay: cakismaSatirlari(cakismaMesaji(r.cakisma)) }).yeni.not).toBe('');
+    expect(r.cakisma.map((x) => x.satir)).toEqual(['Not: siz sildiniz, kayıtlı olan "eski • yeni"']);
+    expect(gunBirlestir(su, { ...ben, onay: r.cakisma.map((x) => x.onay) }).yeni.not).toBe('');
   });
   it('[hata tekrarı] sabah + akşam kaydını aynı toplamla günlük toplama çevirmek kaydedilir (S5)', () => {
     const b = g({ sabah: 10, aksam: 20 });
     expect(gunBirlestir(b, { ...g({ toplam: 30, tek: true }), onceki: b })).toMatchObject({ ayni: false, cakisma: [], yeni: { tek: true, sabah: null, toplam: 30 } });
-    expect(gunBirlestir(g({ sabah: 12, aksam: 18 }), { ...g({ toplam: 30, tek: true }), onceki: b }).cakisma[0]).toMatch(/Giriş şekli/);
+    expect(gunBirlestir(g({ sabah: 12, aksam: 18 }), { ...g({ toplam: 30, tek: true }), onceki: b }).cakisma[0].satir).toMatch(/Giriş şekli/);
   });
   it('[hata tekrarı] onay yalnız görülen değer içindir: üçüncü kişinin yazdığı yeniden sorulur (S4)', () => {
-    const ben = { ...g({ sabah: 12 }), onceki: g({ sabah: 10 }), zorla: true, onay: ['Sabah: sizinki 12 L, kayıtlı olan 14 L'] };
-    expect(gunBirlestir(g({ sabah: 14 }), ben)).toMatchObject({ cakisma: [], yeni: { sabah: 12 } });
-    expect(gunBirlestir(g({ sabah: 15 }), ben)).toMatchObject({ cakisma: ['Sabah: sizinki 12 L, kayıtlı olan 15 L'], yeni: { sabah: 15 } });
+    const ben = { ...g({ sabah: 12 }), onceki: g({ sabah: 10 }), zorla: true, onay: gunBirlestir(g({ sabah: 14 }), { ...g({ sabah: 12 }), onceki: g({ sabah: 10 }) }).cakisma.map((x) => x.onay) };
+    expect(ben.onay).toHaveLength(1); expect(gunBirlestir(g({ sabah: 14 }), ben)).toMatchObject({ cakisma: [], yeni: { sabah: 12 } });
+    expect(gunBirlestir(g({ sabah: 15 }), ben)).toMatchObject({ cakisma: [{ satir: 'Sabah: sizinki 12 L, kayıtlı olan 15 L' }], yeni: { sabah: 15 } });
   });
   it('veritabanının 0,1 yuvarlaması değişiklik sayılmaz', () => expect(gunBirlestir(g({ sabah: 12.6 }), { ...g({ sabah: 12.55 }), onceki: null })).toMatchObject({ cakisma: [], ayni: true }));
 });
@@ -69,7 +70,7 @@ describe('olcumBirlestir', () => {
     expect(olcumBirlestir([{ ...K[0], ilacli: true }], T, 'sabah', [{ hayvanId: 'a', litre: 14, ilacli: false }]).degisen).toEqual([]);
   });
   it('açılışta ilaçlı görünen işaret, tedavi bitmiş/düzeltilmişse kalkar', () => expect(isaret(false, true, true)).toEqual([{ hayvanId: 'a', litre: 14, ilacli: false }]));
-  it('[hata tekrarı] mesajda bütün çakışmalar görünür ve satırlar geri okunur (S4)', () => { const L = ['1', '2', '3', '4', '5'].map((x) => 'satır ' + x), m = cakismaMesaji(L); L.forEach((x) => expect(m).toContain(x)); expect(cakismaSatirlari?.(m)).toEqual(L); expect(cakismaMi(m)).toBe(true); expect(cakismaMi('başka')).toBe(false); });
+  it('[hata tekrarı] mesajda bütün çakışmalar görünür (S4)', () => { const L = ['1', '2', '3', '4', '5'].map((x) => 'satır ' + x), m = cakismaMesaji(L.map((satir) => ({ satir, onay: satir }))); L.forEach((x) => expect(m).toContain(x)); expect(cakismaMi(m)).toBe(true); expect(cakismaMi('başka')).toBe(false); });
 });
 
 describe('formTekMi (öz inceleme): yalnız bir sağımı olan gün "günlük toplam" diye açılmaz', () => {

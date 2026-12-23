@@ -1,27 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const s = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: s.rpc } }));
+import { mapDepo } from './sahteDepo';
 import { paraHata, supabaseParaKaynak } from './koopPara';
 import { OncekiKayit, sonucBelirsizMi } from './tekSefer';
 import { koopBilgisiGetir, koopBilgisiYenile } from './koopKaynak';
 
 const bellek = new Map<string, string>();
 beforeEach(() => { bellek.clear(); s.rpc.mockReset(); vi.useRealTimers();
-  vi.stubGlobal('localStorage', { getItem: (k: string) => bellek.get(k) ?? null, setItem: (k: string, v: string) => void bellek.set(k, v), removeItem: (k: string) => void bellek.delete(k) }); });
+  vi.stubGlobal('localStorage', mapDepo(bellek)); });
 
 type Cevap = { data: unknown; error: unknown; status?: number };
 const KOPUK: Cevap = { data: null, error: { code: '', message: 'TypeError: Failed to fetch' }, status: 0 };
-/** 75. ve 76. dosyanın davranışı. sonra: ödeme YAZILDIKTAN sonra dönen cevap; once: yazılmadan dönen cevap; sor: sorgunun cevabı (birer kez) */
+/** 75, 76 ve 78. dosyanın davranışı (d78 kapalıyken sonucu söyleyen işlev yoktur). sonra: ödeme YAZILDIKTAN sonra dönen cevap; once: yazılmadan dönen cevap; sor: sorgunun cevabı (birer kez) */
 function sunucu() {
-  const defter: number[] = [], islem = new Map<string, number | null>();
-  const d = { sonra: null as Cevap | null, once: null as Cevap | null, sor: null as Cevap | null, d75: true, d76: true, no: [] as string[] };
+  const defter: number[] = [], islem = new Map<string, number | null>(), halef = new Map<string, string>();
+  const d = { sonra: null as Cevap | null, once: null as Cevap | null, sor: null as Cevap | null, d75: true, d78: true, no: [] as string[] };
   const al = (k: 'sonra' | 'once' | 'sor') => { const x = d[k]; d[k] = null; return x; };
   const yok = (fn: string): Cevap => ({ data: null, error: { code: 'PGRST202', message: `Could not find the function public.${fn}` }, status: 404 });
   s.rpc.mockImplementation(async (fn: string, a: { p_islem: string; p_satirlar: { tutar: number }[] }): Promise<Cevap> => {
-    if (fn === 'koop_islem_kapat') {
-      const c = al('sor'); if (c) return c; if (!d.d76) return yok(fn);
+    if (fn === 'koop_islem_sonuc') {
+      const c = al('sor'); if (c) return c; if (!d.d78) return yok(fn);
       if (!islem.has(a.p_islem)) islem.set(a.p_islem, null);
-      return { data: islem.get(a.p_islem), error: null, status: 200 };
+      const n = islem.get(a.p_islem); if (n == null && !halef.has(a.p_islem)) halef.set(a.p_islem, crypto.randomUUID());
+      return { data: { islem: a.p_islem, ...(n == null ? { durum: 'kapatildi', halef: halef.get(a.p_islem) } : { durum: 'yazildi', sonuc: n }) }, error: null, status: 200 };
     }
     if (fn === 'koop_cari_ekle_tek') {
       if (!d.d75) return yok(fn);
@@ -77,10 +79,10 @@ describe('Ö2 · aynı ödeme her durumda tanınır, bilerek ikinci ödeme engel
     await expect(ode()).resolves.toBe(1); expect(defter).toEqual([500, 500]);
   });
   it('[hata tekrarı] soru yanıtlanmadan uygulama kapanırsa bir sonraki kayıtta yeniden sorulur', async () => { const { defter } = await kopar(); await hata(ode([['u1', 500], ['u2', 300]])); expect(await hata(ode([['u1', 9]]))).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([500, 300]); });
-  it('aynı telefondaki başka yönetici, öncekinin işlemini görmez ve kapatmaz', async () => { const { d } = await kopar(); await expect(ode([['u1', 500]], 'x', 'm2')).resolves.toBe(1); expect(d.no).toHaveLength(2); expect([...bellek.keys()]).toEqual(['agrovia_islem_m1_k1']); });
+  it('aynı telefondaki başka yönetici, öncekinin işlemini görmez ve kapatmaz', async () => { const { d } = await kopar(); await expect(ode([['u1', 500]], 'x', 'm2')).resolves.toBe(1); expect(d.no).toHaveLength(2); expect([...bellek.keys()]).toEqual([`agrovia_islem_m1_k1#${d.no[0]}`]); });
   it('telefonda üye ve tutar bilgisi tutulmaz', async () => { await kopar(); const x = [...bellek.values()].join(); expect(x).toContain('Ödeme, 2 üye'); expect(x).not.toMatch(/500|u1|Kasım/); });
   it('telefonun belleği kapalıysa sayfa açıkken yine tanınır ve kullanıcı uyarılır', async () => {
-    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('kapalı'); }, removeItem: () => undefined });
+    vi.stubGlobal('localStorage', mapDepo(new Map(), { setItem: () => { throw new Error('kapalı'); } }));
     const { defter, d } = sunucu(); d.sonra = KOPUK; expect(paraHata(await hata(ode(undefined, 'a', 'm3')))).toMatch(/kaydı hatırlayamıyor/);
     expect(await hata(ode(undefined, 'a', 'm3'))).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([500]);
   });
@@ -89,10 +91,10 @@ describe('Ö2 · aynı ödeme her durumda tanınır, bilerek ikinci ödeme engel
 
 describe('veritabanı dosyaları henüz çalıştırılmamışken', () => {
   it('[hata tekrarı] 75 yokken eski işlevle çalışır; belirsiz kalırsa yeniden denemede kullanıcıya sorulur', async () => {
-    const { defter, d } = sunucu(); d.d75 = d.d76 = false; await expect(ode()).resolves.toBe(1);
+    const { defter, d } = sunucu(); d.d75 = d.d78 = false; await expect(ode()).resolves.toBe(1);
     d.sonra = KOPUK; await hata(ode([['u1', 700]])); expect(await hata(ode([['u1', 700]]))).toMatchObject({ bilinmeyen: [{ numarasiz: true }] }); expect(defter).toEqual([500, 700]);
   });
-  it('yalnız 76 yokken de önceki belirsiz ödeme sorulmadan ikinci kez yazılmaz', async () => { const { defter, d } = sunucu(); d.d76 = false; d.sonra = KOPUK; await hata(ode()); expect(await hata(ode())).toMatchObject({ yazilmis: [], bilinmeyen: [{}] }); expect(defter).toEqual([500]); });
+  it('yalnız 78 yokken de önceki belirsiz ödeme sorulmadan ikinci kez yazılmaz', async () => { const { defter, d } = sunucu(); d.d78 = false; d.sonra = KOPUK; await hata(ode()); expect(await hata(ode())).toMatchObject({ yazilmis: [], bilinmeyen: [{}] }); expect(defter).toEqual([500]); });
   it('[hata tekrarı] başka bir şeyin eksikliği (genel şema hatası) eski işleve geçirmez', async () => {
     const { d, defter } = sunucu(); d.once = { data: null, error: { code: '42883', message: 'function digest(text) does not exist' }, status: 404 };
     expect(await hata(ode())).toMatchObject({ code: '42883' }); expect(defter).toEqual([]);

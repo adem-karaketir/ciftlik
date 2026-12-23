@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { mapDepo } from './sahteDepo';
 import { demoVeri } from './kaynak';
 import { bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, okunamayanlar, yereldeUygula } from './bekleyen';
 import { baglantiDurumu } from '../lib/baglanti';
@@ -7,7 +8,7 @@ import { isoD, today } from '../lib/format';
 const bellek = new Map<string, string>();
 beforeEach(() => {
   bellek.clear();
-  globalThis.localStorage = { getItem: (k: string) => bellek.get(k) ?? null, setItem: (k: string, v: string) => { bellek.set(k, v); }, removeItem: (k: string) => { bellek.delete(k); }, clear: () => bellek.clear(), key: () => null, length: 0 } as Storage;
+  globalThis.localStorage = mapDepo(bellek);
 });
 
 describe('bekleyen süt kayıtları (Sürüm 4.09)', () => {

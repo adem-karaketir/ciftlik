@@ -44,7 +44,7 @@ await t('İnternet gelince bekleyen kayıt kendiliğinden gönderilir (milk_days
   await p.getByText(/bekleyen süt kaydı gönderildi/).waitFor({timeout:40000});await ust(p).filter({hasText:/^Çevrimiçi$/}).waitFor();
   const x=d.sut.map((y)=>Array.isArray(y)?y[0]:y);if(x.length!==1||x[0].toplam_l!==47||x[0].tarih!==iso(0)||x[0].farm_id!=='f1')throw new Error(JSON.stringify(x));
   if(await p.locator('.cevrimdisi-serit').count())throw new Error('şerit kaldı');
-  const L=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>k.startsWith('agrovia_bekleyen_')).map((k)=>localStorage.getItem(k)));if(L.some((v)=>v!=='[]'))throw new Error('liste boşalmadı '+L)});
+  const L=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>k.startsWith('agrovia_bekleyen_')));if(L.length)throw new Error('liste boşalmadı '+L)});
 await t('Diğer kayıtlar (tank sayımı) internet yokken saklanmaz: açıkça "İnternet bağlantısı yok" der',async()=>{d.kapali=true;
   await p.getByRole('button',{name:'Tankı say / düzelt'}).click();const s=p.locator('.sheet.show');await s.getByLabel(/Tankta şu an kaç litre/).fill('40');await s.getByRole('button',{name:'Kaydet'}).click();
   await s.getByText(/İnternet bağlantısı yok gibi görünüyor/).waitFor();await s.getByRole('button',{name:'Kapat'}).click();

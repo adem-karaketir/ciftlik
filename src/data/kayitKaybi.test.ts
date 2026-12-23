@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu> }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su = m.sahteSunucu(); return { supabase: s.su.istemci }; });
+import { mapDepo } from './sahteDepo';
 import * as B from './bekleyen';
 import { demoVeri, type Veri } from './kaynak';
 import { yazici } from './yaz';
@@ -15,7 +16,7 @@ const bellek = new Map<string, string>();
 const T = today(), t = isoD(T);
 beforeEach(() => {
   bellek.clear(); s.su.sifirla();
-  vi.stubGlobal('localStorage', { getItem: (k: string) => bellek.get(k) ?? null, setItem: (k: string, v: string) => void bellek.set(k, v), removeItem: (k: string) => void bellek.delete(k) });
+  vi.stubGlobal('localStorage', mapDepo(bellek));
 });
 /** Sunucudaki duruma göre ekranın verisi */
 const veri = (): Veri => {
@@ -129,14 +130,13 @@ describe('reddedilen ve bozuk kayıtlar', () => {
   });
   it('nedeni yazılamazsa kayıt sırada kalır', async () => {
     bekleyenEkle('k', 'f', inek([o('a1', 10)])); s.su.ayar.hata = RET;
-    vi.stubGlobal('localStorage', { getItem: (k: string) => bellek.get(k) ?? null, setItem: (k: string, v: string) => { if (v.includes('neden')) throw new Error('dolu'); bellek.set(k, v); } });
+    vi.stubGlobal('localStorage', mapDepo(bellek, { setItem: (k: string, v: string) => { if (v.includes('neden')) throw new Error('dolu'); bellek.set(k, v); } }));
     expect(await gonder()).toMatchObject({ gonderilen: 0, kaldi: 1 });
     expect(bekleyenler('k', 'f')).toHaveLength(1);
   });
   it('[hata tekrarı] tek bozuk satır sağlam kayıtları ve yeni kayıtları engellemez; bozuk metin saklanır', async () => {
-    bekleyenEkle('k', 'f', inek([o('a1', 10)]));
-    const L = JSON.parse(bellek.get('agrovia_bekleyen_k_f')!);
-    bellek.set('agrovia_bekleyen_k_f', JSON.stringify([{ id: 'x', tur: 'eski', g: {} }, ...L]));
+    // 4.96'ya kadarki tek liste biçimi (4.97 kayıtları tek tek tutar; tek tek biçimin bozuk satırı kayitKaybi3.test.ts'te)
+    bellek.set('agrovia_bekleyen_k_f', JSON.stringify([{ id: 'x', tur: 'eski', g: {} }, { ...inek([o('a1', 10)]), id: 'e1', zaman: 1 }]));
     expect(bekleyenler('k', 'f')).toHaveLength(1);
     expect(bekleyenEkle('k', 'f', inek([o('a3', 7)]))).toBe(true);
     await gonder();
@@ -144,10 +144,10 @@ describe('reddedilen ve bozuk kayıtlar', () => {
     expect(B.okunamayanlar('k', 'f')).toEqual(['{"id":"x","tur":"eski","g":{}}']);
     B.okunamayanSil('k', 'f', '{"id":"x","tur":"eski","g":{}}'); expect(B.okunamayanlar('k', 'f')).toEqual([]);
   });
-  it('bozuk satır ayrılamıyorsa listenin üzerine yazılmaz', () => {
+  it('bozuk satır ayrılamıyorsa listenin üzerine yazılmaz; yeni kayıt kendi yerine yazılır (Sürüm 4.97)', () => {
     const ham = JSON.stringify([{ id: 'x' }]); bellek.set('agrovia_bekleyen_k_f', ham);
-    vi.stubGlobal('localStorage', { getItem: (k: string) => bellek.get(k) ?? null, setItem: (k: string, v: string) => { if (k.includes('bozuk')) throw new Error('dolu'); bellek.set(k, v); } });
-    expect(bekleyenEkle('k', 'f', inek([]))).toBe(false); expect(bellek.get('agrovia_bekleyen_k_f')).toBe(ham);
+    vi.stubGlobal('localStorage', mapDepo(bellek, { setItem: (k: string, v: string) => { if (k.includes('bozuk')) throw new Error('dolu'); bellek.set(k, v); } }));
+    expect(bekleyenEkle('k', 'f', inek([o('a3', 7)]))).toBe(true); expect(bekleyenler('k', 'f')).toHaveLength(1); expect(B.okunamayanlar('k', 'f')).toHaveLength(1); expect(bellek.get('agrovia_bekleyen_k_f')).toBe(ham);
   });
   it('çakışmada yenileme sessizdir: ekran yenilenemese de "kayıt yazıldı" denmez', async () => {
     const eski = veri(); s.su.gunYaz({ tarih: t, sabah_l: 95, toplam_l: 95 });

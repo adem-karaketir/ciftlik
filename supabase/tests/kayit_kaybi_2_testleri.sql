@@ -35,7 +35,13 @@ do $$ declare c record; g date; r jsonb; b jsonb; m record; begin
       insert into public.milk_days (farm_id, tarih, sabah_l, aksam_l, toplam_l, ilacli_l, tek_giris) values ('e2000000-0000-0000-0000-000000000001', g,
         (c.x#>>'{eski,sabah}')::numeric, (c.x#>>'{eski,aksam}')::numeric, (c.x#>>'{eski,toplam}')::numeric, (c.x#>>'{eski,ilacli}')::numeric, (c.x#>>'{eski,tek}')::boolean);
     end if;
-    r := pg_temp.yaz(g, c.x->>'sagim', c.x->'kayit') - 'kural'; b := c.x->'sonuc';
+    b := c.x->'sonuc';
+    -- 78. dosya: korunan ilaçlı süt yeni toplamdan çoksa kayıt yazılmaz (azalmayı kullanıcı onaylamalı: kayit_kaybi_3_testleri.sql, 4)
+    if (b->>'ilacli')::numeric > (b->>'toplam')::numeric then
+      if pg_temp.hata(format('select pg_temp.yaz(%L, %L, %L)', g, c.x->>'sagim', c.x->'kayit')) <> 'P0001' then raise exception 'T1 örnek %: ilaçlı süt toplamdan çok yazıldı', c.no; end if;
+      continue;
+    end if;
+    r := pg_temp.yaz(g, c.x->>'sagim', c.x->'kayit') - 'kural';
     if r <> b then raise exception 'T1 örnek %: beklenen %, gelen % (%)', c.no, b, r, c.x; end if;
     select sabah_l, aksam_l, toplam_l, ilacli_l, tek_giris into m from public.milk_days where tarih = g;
     if jsonb_build_object('sabah', m.sabah_l, 'aksam', m.aksam_l, 'toplam', m.toplam_l, 'ilacli', m.ilacli_l, 'tek', m.tek_giris) <> b then raise exception 'T1 örnek % satırı: %', c.no, m; end if;
@@ -60,10 +66,10 @@ do $$ declare r jsonb; begin
   r := pg_temp.yaz('2023-02-13', 'sabah', '[[1,10,false]]'); if (r->>'ilacli')::numeric <> 0 then raise exception 'T3 sonraki gün: %', r; end if;
   insert into _sonuc values (3, 'Süt beklemesi süren ineğin ölçümü ilaçlı yazılır (yalnız tedavi günlerinde)', 'geçti');
 end $$;
--- 4: sürümlü kaydetme yeni kuralı kullanır, cevabında kural 76 döner
+-- 4: sürümlü kaydetme yeni kuralı kullanır, cevabında kural numarası (76 ya da sonraki dosya) döner
 do $$ declare r jsonb; begin
   r := public.inek_sut_kaydet_surumlu('e2000000-0000-0000-0000-000000000001', '2023-03-01', 'sabah', jsonb_build_array(jsonb_build_object('animal_id', pg_temp.h(1), 'litre', 7, 'ilacli', false)), 0, 0, 0, false, null, 0);
-  if (r->>'kural')::int is distinct from 76 or (r->>'toplam')::numeric <> 7 then raise exception 'T4 %', r; end if;
+  if coalesce((r->>'kural')::int, 0) < 76 or (r->>'toplam')::numeric <> 7 then raise exception 'T4 %', r; end if;
   insert into _sonuc values (4, 'Sürümlü kayıt yeni kuralı kullanır ve bildirir', 'geçti');
 end $$;
 reset role;

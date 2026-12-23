@@ -8,7 +8,7 @@ import { addDays, isoD, today } from '../lib/format';
 import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, GonderiGirdi, KrediLimit, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
 import { koopHata } from './koopHata';
 import { hepsiniAl } from './sayfala';
-import { tekSefer } from './tekSefer';
+import { NUMARA, tekSefer, type IslemSonucu } from './tekSefer';
 import { CARI_TUR_AD } from '../domain/koopPara';
 
 export const PARA_EK = "Depo ve finans için Supabase SQL Editor'de 20270106000001_kooperatif_para.sql (38. dosya) çalıştırılmalı.";
@@ -125,6 +125,16 @@ export async function teslimKaydet(koopId: string, id: string, foto?: Blob): Pro
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const islevYok = (e: any, ad: string) => ['PGRST202', '42883'].includes(e?.code) && String(e?.message ?? '').includes(ad);
 
+/** 78. dosyanın cevabı bütün alanlarıyla doğrulanır; boş, eksik ya da başka numaraya ait cevap "yazılmadı" sayılmaz (Sürüm 4.97) */
+function islemSonucu(islem: string, r: unknown): IslemSonucu {
+  const x = (r && typeof r === 'object' ? r : {}) as { islem?: unknown; durum?: unknown; sonuc?: unknown; halef?: unknown };
+  if (x.islem === islem) {
+    if (x.durum === 'yazildi' && Number.isInteger(x.sonuc) && Number(x.sonuc) > 0) return { durum: 'yazilmis' };
+    if (x.durum === 'kapatildi' && typeof x.halef === 'string' && NUMARA.test(x.halef) && x.halef !== islem) return { durum: 'yok', halef: x.halef };
+  }
+  throw new Error('Sunucunun cevabı doğrulanamadı');
+}
+
 /** Gerçek sitenin para kaynağı. kim: oturumdaki kullanıcı (sonucu bilinmeyen kayıtlar kullanıcıya özel tutulur) */
 export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
   const sb = () => { if (!supabase) throw new Error('Sunucu yok'); return supabase; };
@@ -158,17 +168,23 @@ export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
       return finansCevir(r.data);
     },
     cari: (uyeId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_cari').select('*').eq('kooperatif_id', koopId).eq('uye_id', uyeId).order('tarih').order('zaman').order('id').range(a, b)), cariCevir),
-    // Sürüm 4.92/4.93: cevap yolda kaybolursa aynı kayıt ikinci kez yazılmasın diye her kayıt bir işlem numarasıyla gider (75. ve 76. dosya)
+    // Sürüm 4.92–4.97: cevap yolda kaybolursa aynı kayıt ikinci kez yazılmasın diye her kayıt bir işlem numarasıyla gider (75. ve 78. dosya)
     cariEkle: (tur, tarih, aciklama, satirlar) => {
       const arg = { p_koop: koopId, p_tur: tur, p_tarih: tarih, p_aciklama: aciklama || null, p_satirlar: satirlar.map((s) => ({ uye_id: s.uyeId, tutar: s.tutar })) };
+      // Yalnız beklenen satır sayısı "yazıldı" demektir; boş ya da başka bir cevap belirsizdir (durumsuz hata → sonucKesinMi false)
+      const denetle = (n: unknown) => { if (n !== satirlar.length || !satirlar.length) throw new Error('Sunucunun cevabı doğrulanamadı'); return n as number; };
       return tekSefer({ kim, koop: koopId }, `${CARI_TUR_AD[tur]}, ${satirlar.length} üye`, async (islem) => {
-        try { return (await rpc<number | null>('koop_islem_kapat', { p_koop: koopId, p_islem: islem })) == null ? 'yok' : 'yazilmis'; }
-        catch (e) { if (islevYok(e, 'koop_islem_kapat')) return 'bilinmiyor'; throw e; }
+        try { return islemSonucu(islem, await rpc('koop_islem_sonuc', { p_koop: koopId, p_islem: islem })); }
+        catch (e) { if (islevYok(e, 'koop_islem_sonuc')) return { durum: 'bilinmiyor' }; throw e; }
       }, async (islem, numarasiz) => {
-        try { return await rpc<number>('koop_cari_ekle_tek', { ...arg, p_islem: islem }); }
-        catch (e) { if (!islevYok(e, 'koop_cari_ekle_tek')) throw e; }
-        numarasiz();
-        return rpc<number>('koop_cari_ekle', arg);
+        let n: unknown;
+        try { n = await rpc('koop_cari_ekle_tek', { ...arg, p_islem: islem }); }
+        catch (e) {
+          if (!islevYok(e, 'koop_cari_ekle_tek')) throw Object.assign(e as object, { numaraDolu: (e as { code?: string }).code === '22023' && /işlem numarası/.test(String((e as Error).message)) });
+          numarasiz();
+          n = await rpc('koop_cari_ekle', arg);
+        }
+        return denetle(n);
       });
     },
     cariIptal: async (id, gerekce) => { await rpc('koop_cari_iptal', { p_id: id, p_gerekce: gerekce }); },

@@ -1,15 +1,21 @@
 /**
- * Bir para kaydının iki kez yazılmasını önler (Sürüm 4.92; 4.93'te yeniden yazıldı). İnternet, sunucu kaydı yazdıktan sonra ama cevap
- * gelmeden koparsa kullanıcı "olmadı" sanıp yeniden kaydeder. Bu yüzden:
- *  - Her kayıt yeni bir işlem numarasıyla gider; numara istekten ÖNCE telefona yazılır, ancak kesin cevap gelince silinir.
- *  - Sonucu bilinmeyen numara varken yeni kayıt gönderilmez: önce sunucuya o numara sorulur ve numara kapatılır (76. dosya).
- *    Yazılmamışsa yeni kayıt gider, geç kalan eski istek de artık yazamaz. Yazılmışsa karar kullanıcınındır (OncekiKayit).
+ * Bir para kaydının iki kez yazılmasını önler (Sürüm 4.92; 4.93'te yeniden yazıldı, 4.97'de iki sekme ve doğrulanamayan cevaplar eklendi).
+ * İnternet, sunucu kaydı yazdıktan sonra ama cevap gelmeden koparsa kullanıcı "olmadı" sanıp yeniden kaydeder. Bu yüzden:
+ *  - Her kayıt bir işlem numarasıyla gider; numara istekten ÖNCE telefona yazılır, ancak kesin cevap gelince silinir.
+ *  - Sonucu bilinmeyen numara varken yeni kayıt gönderilmez: önce sunucuya o numara sorulur ve numara kapatılır (78. dosya).
+ *    Yazılmamışsa geç kalan eski istek artık yazamaz; yeni kayıt, sunucunun o numaraya bağladığı TEK halef numarayla gider. İki sekme aynı eski
+ *    numarayı sorarsa ikisi de aynı halefi alır: aynı ödeme bir kez yazılır, farklıysa ikincisi kullanıcıya sorulur.
+ *    Yazılmışsa karar kullanıcınındır (OncekiKayit).
+ *  - Yeniden gönderilip yazılan kaydın izi hemen silinmez, 10 dakika "bitti" diye durur: aynı form başka sekmede de açıksa orada Kaydet'e
+ *    basılınca ikinci ödeme yazılmaz, önce sorulur.
+ *  - Cevap doğrulanamıyorsa (boş, eksik, beklenmeyen) ya da telefondaki izler okunamıyorsa "yazılmadı" sayılmaz; durulur ve sorulur.
  *  - İçeriğe bakılmaz: tarih, üye sırası ya da açıklama değişse de, aradan günler geçse de önceki deneme sorulur.
- *  - Numaralar kullanıcıya ve kooperatife özeldir. Telefonda üye adı ve tutar tutulmaz.
+ *  - Numaralar kullanıcıya ve kooperatife özeldir. Her numara kendi anahtarındadır (iki sekme birbirininkini ezmez). Telefonda üye adı ve tutar tutulmaz.
  */
 const K = 'agrovia_islem_';
 /** numarasiz: işlem numarası tanımayan eski işlevle gönderildi, sonucu sunucudan öğrenilemez */
-export interface Islem { id: string; zaman: number; tanim: string; numarasiz?: boolean }
+export interface Islem { id: string; zaman: number; tanim: string; numarasiz?: boolean; /** yeniden gönderilip yazıldığı an */ bitti?: number }
+const BITTI_SURESI = 10 * 60_000;
 
 /** crypto.randomUUID yalnız https'te vardır; getRandomValues her yerde */
 function uuid(): string {
@@ -22,41 +28,61 @@ function uuid(): string {
 // Telefonun belleği kapalıysa sayfa açık kaldığı sürece buradaki kopya kullanılır
 const bellek = new Map<string, Islem[]>();
 const biten = new Set<string>();
-const NUMARA = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/** İzler okunamadığı hâlde kullanıcının "yeni kayıt" dediği yerler; onay tek gönderim içindir */
+const okunmadanIzinli = new Set<string>();
+const OKUNAMADI = 'okunamadi';
+export const NUMARA = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** Bozulmuş iz sunucuya sorulamaz: sessizce atılmaz, "sonucu bilinmiyor" diye kullanıcıya sorulur; yeni ödemeyi de kilitlemez */
 function duzelt(x: unknown): Islem {
   const i = (x && typeof x === 'object' ? x : {}) as Partial<Islem>;
   const tanim = typeof i.tanim === 'string' && i.tanim ? i.tanim : 'Ayrıntısı okunamayan kayıt', zaman = Number.isFinite(i.zaman) ? i.zaman! : 0;
   if (typeof i.id === 'string' && i.id.startsWith('bozuk:')) return { id: i.id, zaman, tanim, numarasiz: true };
-  return typeof i.id === 'string' && NUMARA.test(i.id) ? { id: i.id, zaman, tanim, ...(i.numarasiz ? { numarasiz: true } : {}) } : { id: `bozuk:${JSON.stringify(x)}`, zaman, tanim, numarasiz: true };
+  return typeof i.id === 'string' && NUMARA.test(i.id) ? { id: i.id, zaman, tanim, ...(i.numarasiz ? { numarasiz: true } : {}), ...(Number.isFinite(i.bitti) ? { bitti: i.bitti } : {}) } : { id: `bozuk:${JSON.stringify(x)}`, zaman, tanim, numarasiz: true };
 }
-function oku(k: string): Islem[] {
-  let ham: string | null = null, L: Islem[] = [];
-  try { ham = localStorage.getItem(k); } catch { /* bellekteki kopya */ }
-  if (ham !== null) try { const j: unknown = JSON.parse(ham); L = Array.isArray(j) ? j.map(duzelt) : [duzelt(j)]; } catch { L = [duzelt(ham)]; }
-  const m = bellek.get(k) ?? [];
-  return [...L.filter((x) => !m.some((y) => y.id === x.id)), ...m].filter((x) => !biten.has(x.id));
+const coz = (ham: string): Islem[] => { try { const j: unknown = JSON.parse(ham); return Array.isArray(j) ? j.map(duzelt) : [duzelt(j)]; } catch { return [duzelt(ham)]; } };
+function yazIz(k: string, i: Islem): boolean {
+  try { const s = JSON.stringify(i); localStorage.setItem(`${k}#${i.id}`, s); return localStorage.getItem(`${k}#${i.id}`) === s; } catch { return false; }
 }
-function yaz(k: string, L: Islem[]): boolean {
+/** okundu=false: telefondaki izler okunamadı; "iz yok" demek değildir */
+function oku(k: string): { L: Islem[]; okundu: boolean } {
+  let L: Islem[] = [], okundu = true;
+  const eskiyen: string[] = [];
   try {
-    const s = JSON.stringify(L);
-    if (L.length) localStorage.setItem(k, s); else localStorage.removeItem(k);
-    if (!L.length || localStorage.getItem(k) === s) { bellek.delete(k); return true; }
-  } catch { /* bellekte tutulur */ }
-  bellek.set(k, L);
-  return false;
+    // 4.93 deneme sürümünün tek listesi numara numara ayrılır
+    const eski = localStorage.getItem(k);
+    if (eski !== null) { L = coz(eski); if (L.filter((x) => !biten.has(x.id)).every((x) => yazIz(k, x)) && localStorage.getItem(k) === eski) localStorage.removeItem(k); }
+    for (let n = 0; n < localStorage.length; n++) {
+      const a = localStorage.key(n);
+      const ham = a?.startsWith(k + '#') ? localStorage.getItem(a) : null;
+      if (ham === null) continue;
+      const no = a!.slice(k.length + 1), i = coz(ham)[0];
+      if (i?.id === no && i.bitti && Math.abs(Date.now() - i.bitti) > BITTI_SURESI) { eskiyen.push(a!); continue; }
+      L.push(i?.id === no ? i : NUMARA.test(no) ? { id: no, zaman: 0, tanim: 'Ayrıntısı okunamayan kayıt' } : { ...duzelt(ham), id: no, numarasiz: true });
+    }
+    eskiyen.forEach((a) => localStorage.removeItem(a));
+  } catch { okundu = false; }
+  const m = new Map([...L, ...(bellek.get(k) ?? [])].map((x) => [x.id, x])); // aynı numarada bellekteki geçerlidir
+  return { L: [...m.values()].filter((x) => !biten.has(x.id)).sort((a, b) => a.zaman - b.zaman || (a.id < b.id ? -1 : 1)), okundu };
 }
-const ekle = (k: string, i: Islem) => yaz(k, [...oku(k).filter((x) => x.id !== i.id), i]);
-const sil = (k: string, id: string) => { biten.add(id); yaz(k, oku(k)); };
+function ekle(k: string, i: Islem): boolean {
+  const kalici = yazIz(k, i);
+  bellek.set(k, [...(bellek.get(k) ?? []).filter((x) => x.id !== i.id), ...(kalici ? [] : [{ ...i }])]);
+  return kalici;
+}
+function sil(k: string, id: string) {
+  biten.add(id);
+  bellek.set(k, (bellek.get(k) ?? []).filter((x) => x.id !== id));
+  try { localStorage.removeItem(`${k}#${id}`); } catch { /* bu sayfada bir daha sorulmaz */ }
+}
 
 /**
- * Sunucudan kesin cevap geldi mi? Yalnız veritabanının kendi hata kodu (işlem geri alınmıştır) ya da isteğin hiç çalıştırılmadığını
- * söyleyen 4xx kesindir. Diğer her şey (5xx, zaman aşımı, yarım cevap, kopan bağlantı) belirsizdir: kayıt yazılmış olabilir.
+ * Sunucudan kesin cevap geldi mi? Yalnız isteğin reddedildiğini söyleyen 4xx kesindir (veritabanının kendi reddi de 4xx gelir, işlem geri
+ * alınmıştır). HTTP durumu hata kodundan önce gelir: 504 ile gelen "50400" ya da 408 ile gelen "PGRST…" kesin değildir (Sürüm 4.97).
+ * Diğer her şey (5xx, zaman aşımı, yarım cevap, kopan bağlantı, durumu bilinmeyen) belirsizdir: kayıt yazılmış olabilir.
  */
 export function sonucKesinMi(e: unknown): boolean {
   const x = (e ?? {}) as { code?: unknown; status?: unknown }, kod = String(x.code ?? ''), durum = Number(x.status) || 0;
   if (/^(08|57P)/.test(kod) || kod === '40003' || /^PGRST0/.test(kod)) return false; // veritabanı bağlantısı koptu
-  if (/^(\d[0-9A-Z]{4}|P\d{4}|PT\d{3}|XX\d{3}|PGRST\d{3})$/.test(kod)) return true;
   return durum >= 400 && durum < 500 && durum !== 408 && durum !== 499;
 }
 export const sonucBelirsizMi = (e: unknown): boolean => (e as { belirsiz?: boolean } | null)?.belirsiz === true;
@@ -68,30 +94,55 @@ const HATIRLANMAZ = ' Bu tarayıcı kaydı hatırlayamıyor; sayfayı kapatmadan
 export class OncekiKayit extends Error {
   constructor(public yazilmis: Islem[], public bilinmeyen: Islem[], public gordu: () => void) { super('Önceki kayıt'); }
 }
-/** Önceki numarayı sorar ve kapatır: 'yazilmis' | 'yok' | 'bilinmiyor' (sunucuda bu işlev yoksa). Bağlantı hatasında fırlatır */
-export type IslemSor = (id: string) => Promise<'yazilmis' | 'yok' | 'bilinmiyor'>;
+/** Numarayı sorar ve kapatır. 'yok': yazılmamış, artık yazılamaz; yeni kayıt `halef` numarasıyla gider. 'bilinmiyor': sunucuda bu işlev yok.
+ *  Bağlantı hatasında ya da cevap doğrulanamazsa fırlatır */
+export type IslemSonucu = { durum: 'yazilmis' } | { durum: 'yok'; halef: string } | { durum: 'bilinmiyor' };
+export type IslemSor = (id: string) => Promise<IslemSonucu>;
+/** gonder: numara başka bir kayıtta kullanılmış ya da kapatılmışsa hataya numaraDolu=true ekler */
+type Gonder<T> = (islem: string, numarasizGonderiliyor: () => void) => Promise<T>;
 
-export async function tekSefer<T>(sahip: { kim: string; koop: string }, tanim: string, sor: IslemSor, gonder: (islem: string, numarasizGonderiliyor: () => void) => Promise<T>): Promise<T> {
+export async function tekSefer<T>(sahip: { kim: string; koop: string }, tanim: string, sor: IslemSor, gonder: Gonder<T>): Promise<T> {
   const k = `${K}${sahip.kim}_${sahip.koop}`;
-  const yazilmis: Islem[] = [], bilinmeyen: Islem[] = [];
-  for (const i of oku(k)) {
-    let s: Awaited<ReturnType<IslemSor>>;
-    try { s = i.numarasiz ? 'bilinmiyor' : await sor(i.id); } catch (e) {
+  const sorDenetle = async (i: Islem): Promise<IslemSonucu> => {
+    try { return i.numarasiz ? { durum: 'bilinmiyor' } : await sor(i.id); } catch (e) {
       if (sonucKesinMi(e)) throw e;
       throw Object.assign(new Error('Önceki kaydınızın sonucu sunucudan öğrenilemedi. Çift kayıt olmasın diye bu kayıt gönderilmedi; bağlantı düzelince yeniden deneyin.'), { code: 'P0001' });
     }
-    if (s === 'yazilmis') yazilmis.push(i); else if (s === 'bilinmiyor') bilinmeyen.push(i); else sil(k, i.id);
+  };
+  const onceki = (yazilmis: Islem[], bilinmeyen: Islem[]) => new OncekiKayit(yazilmis, bilinmeyen, () => [...yazilmis, ...bilinmeyen].forEach((i) => (i.id === OKUNAMADI ? void okunmadanIzinli.add(k) : sil(k, i.id))));
+  const { L, okundu } = oku(k), yazilmis: Islem[] = [], bilinmeyen: Islem[] = [];
+  let kapanan: Islem[] = [], halef: string | null = null;
+  if (!okundu && !okunmadanIzinli.has(k)) bilinmeyen.push({ id: OKUNAMADI, zaman: 0, tanim: 'telefondaki kayıt izleri okunamadı', numarasiz: true });
+  for (const i of L) {
+    if (i.bitti) { yazilmis.push(i); continue; }
+    const s = await sorDenetle(i);
+    if (s.durum === 'yazilmis') yazilmis.push(i);
+    else if (s.durum === 'bilinmiyor') bilinmeyen.push(i);
+    else { halef ??= s.halef; kapanan.push(i); } // en eskisinin halefi: aynı izleri gören sekmeler aynı numarayı seçer
   }
-  if (yazilmis.length || bilinmeyen.length) throw new OncekiKayit(yazilmis, bilinmeyen, () => [...yazilmis, ...bilinmeyen].forEach((i) => sil(k, i.id)));
-  const i: Islem = { id: uuid(), zaman: Date.now(), tanim };
-  let kalici = ekle(k, i); // istekten önce: sayfa bu sırada kapansa da numara kalır
-  try {
-    const r = await gonder(i.id, () => { i.numarasiz = true; kalici = ekle(k, i); });
-    sil(k, i.id);
-    return r;
-  } catch (e) {
-    if (!sonucKesinMi(e)) throw Object.assign(new Error(BELIRSIZ_MESAJ + (kalici ? '' : HATIRLANMAZ)), { code: 'P0001', belirsiz: true });
-    sil(k, i.id);
-    throw e;
+  if (yazilmis.length || bilinmeyen.length) throw onceki(yazilmis, bilinmeyen);
+  okunmadanIzinli.delete(k);
+  for (let tur = 0; tur < 5; tur++) {
+    const i: Islem = { id: halef ?? uuid(), zaman: Date.now(), tanim };
+    biten.delete(i.id);
+    let kalici = ekle(k, i); // istekten önce: sayfa bu sırada kapansa da numara kalır
+    kapanan.forEach((x) => sil(k, x.id)); // yeni numara yazıldıktan sonra
+    try {
+      const r = await gonder(i.id, () => { i.numarasiz = true; kalici = ekle(k, i); });
+      sil(k, i.id);
+      if (halef) yazIz(k, { ...i, bitti: Date.now() });
+      return r;
+    } catch (e) {
+      if (!sonucKesinMi(e)) throw Object.assign(new Error(BELIRSIZ_MESAJ + (kalici ? '' : HATIRLANMAZ)), { code: 'P0001', belirsiz: true });
+      if (!(e as { numaraDolu?: boolean }).numaraDolu) {
+        if (!halef) sil(k, i.id); // halefi başka sekme de kullanıyor olabilir: iz kalır, bir sonraki kayıtta sorulur
+        throw e;
+      }
+      // İstek yoldayken başka sekme numarayı kapatmış ya da halefi başka içerikle kullanmış
+      const s = await sorDenetle(i);
+      if (s.durum !== 'yok') throw onceki(s.durum === 'yazilmis' ? [i] : [], s.durum === 'bilinmiyor' ? [i] : []);
+      kapanan = [i]; halef = s.halef;
+    }
   }
+  throw Object.assign(new Error('Bu kayıt başka bir sekmeden de gönderiliyor. Öteki sekmeyi kapatıp yeniden deneyin; bu kayıt gönderilmedi.'), { code: 'P0001' });
 }

@@ -40,10 +40,12 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
+| **Sürüm 4.97 – 4.93 incelemesinin düzeltmeleri** (main'de ve canlıda değil; 75, 76 ve 78. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_497.md). E1–E5 doğrulandı ve kapatıldı. ChatGPT'nin yeniden incelemesi ve işletme sahibinin son onayı bekleniyor |
+| Sürüm 4.93 incelemesi | ChatGPT | `codex/kayit-493-inceleme` | Bitti: [Rapor](inceleme_kayit_493.md). Düzeltmeler 4.97'de |
 | **Sürüm 4.96 – veritabanı testleri her gönderimde kendiliğinden; toplayıcının yeniden gönderme hatası** (main'de ve canlıda değil; 77. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor](veritabani_testi_496.md). 4.93 ve 4.94 incelemesinden sonra bakılacak |
 | **Sürüm 4.95 – yedekten dönüş tatbikatı, adres tutarlılığı** (main'de ve canlıda değil) | Claude | `claude/bold-carson-4lxn71` | [Rapor](yedek_ve_adres_495.md). Canlı veritabanının otomatik yedeği yok; karar: aralıklı olarak Google Drive'a otomatik yedek, **sonraya bırakıldı** |
 | **Sürüm 4.94 – ortak telefon, cari sınırı, yetki testleri** (main'de ve canlıda değil; veritabanı dosyası yok) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](ortak_telefon_494.md). 4.93 incelemesinden sonra bakılacak; işletme sahibinin son onayı bekleniyor |
-| **Sürüm 4.93 – 4.92 incelemesinin düzeltmeleri** (main'de ve canlıda değil; 75. ve 76. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_493.md). ChatGPT'nin yeniden incelemesi ve işletme sahibinin son onayı bekleniyor |
+| Sürüm 4.93 – 4.92 incelemesinin düzeltmeleri (main'de ve canlıda değil) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | İncelendi; devamı 4.97'de. [Rapor](kayit_kaybi_493.md) |
 | Sürüm 4.92 incelemesi | ChatGPT | `codex/kayit-492-inceleme` | Bitti: [Rapor](inceleme_kayit_492.md). Claude her bulguyu doğruladı; hepsi 4.93'te |
 | Agrovia 4.89 teknik denetim | ChatGPT | `codex/teknik-denetim-489` | [Rapor](teknik_denetim_489.md). Claude kontrol etti; düzeltmeler 4.92 dalına birleştirildi. Rapordaki 1, 2, 3 (kısmen) ve 6. işler 4.92'de. Ortak cihaz, cari sınırı ve yetki testleri 4.94'te. Adres ayarı ve yerel yedekten dönüş tatbikatı 4.95'te. Açık kalanlar: iletişim adresi ve canlı yedek |
 | Agrovia AI 4.87 yeniden inceleme | ChatGPT | `codex/ai-487-inceleme` | Bitti: [Rapor](inceleme_agrovia_ai_487.md). Claude kontrol etti; bulgular 4.88'de işlendi |

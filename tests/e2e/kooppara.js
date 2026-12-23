@@ -118,8 +118,8 @@ const UYELER=[{id:'u1',uye_no:'101',ad:'Ahmet Yılmaz',telefon:null,koy:'Yeşilo
   {id:'u2',uye_no:'102',ad:'Mehmet Kaya',telefon:null,koy:'Yeşilova',aktif:true,farm_id:null,davet_kodu:'AAA-112',toplayici_id:'c1'},
   {id:'u3',uye_no:'103',ad:'Ayşe Demir',telefon:null,koy:'Karapınar',aktif:true,farm_id:'f3',davet_kodu:'AAA-113',toplayici_id:null}];
 const EKSIK=['koop_depo_ozet','koop_finans','koop_uye_tanklari'];
-const sayfa=async({bilgi,para=true})=>{const p=await b.newPage({viewport:{width:1280,height:900}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
-  const kayit={rpc:{},cagri:[]};
+const sayfa=async({bilgi,para=true,ctx=null,ortak=null})=>{const p=ctx?await ctx.newPage():await b.newPage({viewport:{width:1280,height:900}});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
+  const kayit=ortak||{rpc:{},cagri:[]};
   await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const m=r.request().method();const tek=(r.request().headers()['accept']||'').includes('pgrst.object');
     const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});
@@ -138,9 +138,11 @@ const sayfa=async({bilgi,para=true})=>{const p=await b.newPage({viewport:{width:
       if(fn==='koop_uye_tanklari')return js(bilgi.rol==='personel'?[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]
         :[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun},{uye_id:'u3',tank_l:300,kapasite_l:1000,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]);
       if(fn==='koop_yem_sat')return js('s1');
-      if(fn==='koop_cari_ekle_tek'){kayit.islem=kayit.islem||{};const ilk=!kayit.islem[g.p_islem];kayit.islem[g.p_islem]=(g.p_satirlar||[]).length;
+      if(fn==='koop_cari_ekle_tek'){kayit.islem=kayit.islem||{};if(kayit.ulasma){kayit.ulasma=false;return r.abort('connectionreset')}
+        if((kayit.halef||{})[g.p_islem])return js({code:'22023',message:'Bu işlem numarası kapatılmış.'},400);const ilk=!kayit.islem[g.p_islem];kayit.islem[g.p_islem]=(g.p_satirlar||[]).length;
         if(ilk&&kayit.cevapKaybi){kayit.cevapKaybi=false;return r.abort('connectionreset')}return js(kayit.islem[g.p_islem])}
-      if(fn==='koop_islem_kapat')return js((kayit.islem||{})[g.p_islem]??null);
+      if(fn==='koop_islem_sonuc'){const i=g.p_islem,n=(kayit.islem||{})[i];if(n)return js({islem:i,durum:'yazildi',sonuc:n});kayit.halef=kayit.halef||{};kayit.halef[i]=kayit.halef[i]||crypto.randomUUID();
+        if(kayit.bosCevap){kayit.bosCevap=false;return js(null)}return js({islem:i,durum:'kapatildi',halef:kayit.halef[i]})}
       return js(null)}
     if(u.pathname==='/rest/v1/farm_members')return js(tek?null:[]);
     return js(tek?null:[])});
@@ -186,6 +188,16 @@ await t('Sürüm 4.93: ödeme yazılır ama cevap kaybolursa yeniden Kaydet önc
   await ac();s.kayit.cevapKaybi=true;await kaydet();await f.getByText(/kayıt yazılmış olabilir/).waitFor();await kaydet();await soru.waitFor();await p.getByRole('button',{name:'Evet, yeni kayıt'}).click();await p.getByText(/tahsilat kaydedildi/).last().waitFor();
   if(L.length!==3||new Set(L.map((x)=>x.p_islem)).size!==3||await bekleyen())throw new Error('yeni kayıt: '+JSON.stringify(L))});
 await bitir(s);
+
+for(const sirali of [false,true])await t((sirali?'Sürüm 4.97: birinci sekme yeniden gönderip bitirdikten sonra ikincide Kaydet: ikinci ödeme yazılmaz, sorulur':'Sürüm 4.97: sunucuya ulaşmamış ödeme iki sekmeden yeniden gönderilir: tek ödeme yazılır; boş cevapta hiçbir şey gönderilmez'),async()=>{const ctx=await b.newContext({viewport:{width:1280,height:900}});
+  const A=await sayfa({bilgi:YON,ctx}),B=await sayfa({bilgi:YON,ctx,ortak:A.kayit}),K=A.kayit;K.islem={};
+  const ac=async(p)=>{await git(p,'/kooperatif/finans');await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).click();const f=p.locator('.sheet.show');await f.getByRole('button',{name:'Tahsilat al'}).click();await f.getByLabel('Tutar').fill('500');return f};
+  const fa=await ac(A.p),fb=await ac(B.p),kaydet=(f)=>f.getByRole('button',{name:'Kaydet',exact:true}).click();
+  K.ulasma=true;await kaydet(fa);await fa.getByText(/kayıt yazılmış olabilir/).waitFor();
+  K.bosCevap=true;await kaydet(fa);await fa.getByText(/sonucu sunucudan öğrenilemedi/).waitFor();if(K.rpc.koop_cari_ekle_tek.length!==1)throw new Error('boş cevapta gönderildi');if(S)await A.p.screenshot({path:S+'/kooppara-dogrulanamadi.png'});
+  if(sirali){await kaydet(fa);await A.p.getByText(/tahsilat kaydedildi/).first().waitFor();await kaydet(fb);await B.p.getByText(/sunucuya YAZILMIŞ/).waitFor()}else await Promise.all([kaydet(fa),kaydet(fb)]);const son=(p)=>p.getByText(/tahsilat kaydedildi|sunucuya YAZILMIŞ/).first().waitFor();await Promise.all([son(A.p),son(B.p)]);
+  if(Object.keys(K.islem).length!==1)throw new Error('yazılan ödeme: '+JSON.stringify(K.islem));
+  if(A.er.length+B.er.length)throw new Error(A.er.concat(B.er).join('|'));await ctx.close()});
 
 s=await sayfa({bilgi:{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'personel',calisan_id:'c1',calisan_ad:'Serkan Aksoy',ana:false}});
 await t('Sahte sunucu: toplayıcı depo ve finans istemez; atandığı üyelerin tankını görür; Depo adresi özete döner',async()=>{const p=s.p;await git(p,'/kooperatif');

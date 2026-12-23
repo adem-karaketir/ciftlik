@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu> }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su = m.sahteSunucu(); return { supabase: s.su.istemci }; });
+import { mapDepo } from './sahteDepo';
 import * as B from './bekleyen';
 import { demoVeri, type Veri } from './kaynak';
 import { yazici, type InekSutGirdi, type SutGirdi } from './yaz';
@@ -16,7 +17,7 @@ const bellek = new Map<string, string>();
 const T = today(), t = isoD(T), ANAHTAR = 'agrovia_bekleyen_k_f', ESKI = 'agrovia_sorunlu_k_f';
 beforeEach(() => {
   bellek.clear(); s.su.sifirla();
-  vi.stubGlobal('localStorage', { getItem: (k: string) => bellek.get(k) ?? null, setItem: (k: string, v: string) => void bellek.set(k, v), removeItem: (k: string) => void bellek.delete(k) });
+  vi.stubGlobal('localStorage', mapDepo(bellek));
 });
 const veri = (): Veri => {
   const v = demoVeri('D'); v.isletme.id = 'f'; v.benId = 'k'; v.kaynak = 'supabase';
@@ -35,7 +36,6 @@ const tank = (ek: Partial<SutGirdi> = {}) => ({ tur: 'sut' as const, g: { tarih:
 const yaz = (g: InekSutGirdi) => yazici(veri(), () => undefined, async () => undefined).inekSutKaydet(g);
 const olc = (animal_id: string, litre: number, ilacli = false) => ({ animal_id, tarih: t, sagim: 'sabah', litre, ilacli });
 const bul = (id: string) => s.su.olcum.find((x) => x.animal_id === id);
-const liste = (k = ANAHTAR) => JSON.parse(bellek.get(k) ?? '[]') as { id: string; neden?: string }[];
 
 describe('S1 · ilaçlı işareti', () => {
   it('[hata tekrarı] eski tedavi bilgisiyle açık form, başka telefonun ilaçlı işaretini kaldırmaz', async () => {
@@ -75,12 +75,18 @@ describe('S3 · son ölçüm silinince', () => {
   for (const [ad, k76] of [['76. dosya varken', true], ['76. dosya yokken', false]] as const)
     it(`${k76 ? '' : '[hata tekrarı] '}sabah 10 + akşam 20, sabahın son ölçümü silinir: 20 kalır (${ad})`, async () => {
       s.su.ayar.kural76 = k76; s.su.olcumYaz([olc('a1', 10)]); s.su.gunYaz({ tarih: t, sabah_l: 10, aksam_l: 20, toplam_l: 30 });
-      expect(await yaz(inekG([o('a1', null, 10)], { onceki: bas(10, 20) }))).toBeNull();
+      // Sürüm 4.97: miktarın ölçümden mi elle mi geldiği sayılardan bilinemez; silinmeden önce sorulur
+      const g = inekG([o('a1', null, 10)], { onceki: bas(10, 20) }), sorulan: string[] = [];
+      expect(await yaz({ ...g, sorulan: (x) => void sorulan.push(...x) })).toContain('Sabah: sizinki boş, kayıtlı olan 10 L');
+      expect(s.su.gun[0]).toMatchObject({ sabah_l: 10, toplam_l: 30 }); expect(bul('a1')?.litre).toBe(10);
+      expect(await yaz({ ...g, onay: sorulan })).toBeNull();
       expect(s.su.gun[0]).toMatchObject({ sabah_l: null, aksam_l: 20, toplam_l: 20 });
     });
   it('[hata tekrarı] deneme modunda tank litresi de düşer', async () => {
     const v = demoVeri('D'); v.inekSut = [{ hayvanId: 'a1', tarih: t, sagim: 'sabah', litre: 10, ilacli: false }]; v.sut[t] = { total: 30, sold: 30, calf: 0, ext: 0, ilacli: 0, dokulen: 0, sabah: 10, aksam: 20 };
-    const r = await B.yereldeUygula(v, inek([o('a1', null, 10)], { onceki: bas(10, 20) }));
+    const sorulan: string[] = [], x = inek([o('a1', null, 10)], { onceki: bas(10, 20) });
+    await yazici(v, () => undefined, async () => undefined, null).inekSutKaydet({ ...x.g, sorulan: (y) => void sorulan.push(...y) }); expect(sorulan).toHaveLength(1);
+    const r = await B.yereldeUygula(v, { ...x, g: { ...x.g, onay: sorulan } });
     expect(r.veri.sut[t]?.total).toBe(20); expect(r.veri.tank.litre).toBe(v.tank.litre - 10);
   });
 });
@@ -126,7 +132,7 @@ describe('S5 · kaydedilen sonuç', () => {
 
 describe('K1 · kayıt tek listede durur', () => {
   /** n. yazmadan sonra telefon kapanır (yazma hata verir) */
-  const kapan = (n: number) => { let i = 0; vi.stubGlobal('localStorage', { getItem: (k: string) => bellek.get(k) ?? null, removeItem: (k: string) => void bellek.delete(k), setItem: (k: string, v: string) => { if (i++ >= n) throw new Error('kapandı'); bellek.set(k, v); } }); };
+  const kapan = (n: number) => { let i = 0; vi.stubGlobal('localStorage', mapDepo(bellek, { setItem: (k: string, v: string) => { if (i++ >= n) throw new Error('kapandı'); bellek.set(k, v); } })); };
   const ac = () => kapan(Infinity);
   const sorunluYap = async () => { bekleyenEkle('k', 'f', inek([o('a1', 10)])); s.su.ayar.hata = { code: 'P0001', message: 'Ret.' }; await gonder(); s.su.ayar.hata = null; return sorunlular('k', 'f')[0].id; };
   it('[hata tekrarı] aktarma hangi yazmada kesilirse kesilsin kayıt ya eski ya yeni hâlindedir; silinen kayıt gönderilmez', async () => {
@@ -145,11 +151,11 @@ describe('K1 · kayıt tek listede durur', () => {
   it('[hata tekrarı] 4.92 deneme sürümünün iki listesi kimliğe göre birleşir; iki yerde olan kayıt kendiliğinden gönderilmez, sorulur', async () => {
     const x = { ...inek([o('a1', 10)]), id: 'i1', zaman: 1 }; bellek.set(ANAHTAR, JSON.stringify([x])); bellek.set(ESKI, JSON.stringify([{ ...x, neden: 'Ret.' }]));
     expect(await gonder()).toBeNull(); expect(s.su.olcum).toHaveLength(0);
-    expect(liste()).toMatchObject([{ id: 'i1', neden: 'Ret.' }]); expect(bellek.has(ESKI)).toBe(false);
+    expect(sorunlular('k', 'f')).toMatchObject([{ id: 'i1', neden: 'Ret.' }]); expect(bekleyenler('k', 'f')).toHaveLength(0); expect(bellek.has(ESKI) || bellek.has(ANAHTAR)).toBe(false);
   });
   it('[hata tekrarı] sırası gelmeden silinen kayıt gönderilmez', async () => {
     bekleyenEkle('k', 'f', inek([o('a1', 10)])); bekleyenEkle('k', 'f', inek([o('a2', 7)]));
-    const ikinci = liste()[1].id; s.su.ayar.araya = () => void B.sorunluSil('k', 'f', ikinci);
+    const ikinci = bekleyenler('k', 'f')[1].id; s.su.ayar.araya = () => void B.sorunluSil('k', 'f', ikinci);
     expect(await gonder()).toMatchObject({ gonderilen: 1 }); expect(bul('a2')).toBeUndefined();
   });
 });

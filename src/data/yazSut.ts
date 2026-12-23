@@ -1,16 +1,20 @@
 /** Süt, teslimat ve tank – yazma işlemleri (Sürüm 4.59'da yaz.ts'ten ayrıldı). */
 import { isoD, sutYaz } from '../lib/format';
-import { gunHesapla, type InekSut, type Sagim } from '../domain/inekSut';
-import { ayrimBirlestir, cakismaMesaji, cakismaMi, gunBirlestir, gunOnceki, olcumBirlestir, type OlcumCakisma, type SutOnceki } from '../domain/sutBirlestir';
+import { gunHesapla, type InekSut, type Sagim, type TopluDegisim } from '../domain/inekSut';
+import { ayrimBirlestir, type Cakisma, cakismaMesaji, cakismaMi, cakismaYap, gunBirlestir, gunOnceki, olcumBirlestir, type OlcumCakisma, type SutOnceki } from '../domain/sutBirlestir';
 import { hayvanAdi } from '../domain/kupeOku';
 import type { SutGun } from '../domain/types';
 import { hepsiniAl } from './sayfala';
-import { type InekSutGirdi, type PgHata, type SutGirdi, type TeslimGirdi, fonksiyonYok, bos, KAYIT_DEGISMEDI, type YaziciBaglam } from './yazOrtak';
+import { type InekSutGirdi, type PgHata, type SutGirdi, type SutOrtak, type TeslimGirdi, fonksiyonYok, bos, KAYIT_DEGISMEDI, type YaziciBaglam } from './yazOrtak';
 
 const AYRIM_FAZLA = 'Ayrılan süt toplamı, günün toplam sütünden fazla olamaz.';
 const ayrilan = (g: SutOnceki) => g.buzagi + g.harici + g.dokulen + g.ilacli;
 const farkli = (a: unknown, b: number | null) => Math.abs(Number(a ?? 0) - (b ?? 0)) > 0.05;
 const gunYap = (g: SutOnceki): SutGun => ({ total: g.toplam, sold: g.toplam - ayrilan(g), calf: g.buzagi, ext: g.harici, dokulen: g.dokulen, ilacli: g.ilacli, sabah: g.sabah, aksam: g.aksam, tek: g.tek, ilacliOnay: g.ilacliOnay, not: g.not });
+
+/** Onaylar işletmeye, güne ve sağıma bağlıdır: başka yer için verilmiş onay geçmez (Sürüm 4.97) */
+const onaylar = (g: SutOrtak, yer: string) => (g.onay ?? []).filter((x) => x.startsWith(yer)).map((x) => x.slice(yer.length));
+const sor = (g: SutOrtak, yer: string, L: Cakisma[]) => { g.sorulan?.(L.map((x) => yer + x.onay)); return cakismaMesaji(L); };
 
 export function sutYazici(c: YaziciBaglam) {
   const { veri, setVeri, tazele, sb, farm, calistir } = c;
@@ -37,10 +41,10 @@ export function sutYazici(c: YaziciBaglam) {
   return {
     /** Günün sütü (tank). Yalnız kullanıcının değiştirdiği alanlar yazılır; araya başka telefonun kaydı girdiyse yeniden birleştirilir (Sürüm 4.92) */
     async sutKaydet(g: SutGirdi): Promise<string | null> {
-      const t = isoD(g.tarih);
+      const t = isoD(g.tarih), yer = `${farm}|${t}|gun|`;
       const birlestir = (sunucu: SutOnceki | null) => {
-        const r = gunBirlestir(sunucu, g);
-        return { ...r, hata: r.cakisma.length ? cakismaMesaji(r.cakisma) : ayrilan(r.yeni) > r.yeni.toplam + 0.001 ? AYRIM_FAZLA : null };
+        const r = gunBirlestir(sunucu, { ...g, onay: onaylar(g, yer) });
+        return { ...r, hata: r.cakisma.length ? sor(g, yer, r.cakisma) : ayrilan(r.yeni) > r.yeni.toplam + 0.001 ? AYRIM_FAZLA : null };
       };
       if (!sb) {
         const eski = veri.sut[t], r = birlestir(gunOnceki(eski));
@@ -68,20 +72,23 @@ export function sutYazici(c: YaziciBaglam) {
 
     /** Hayvan bazlı sağım: her inek için ayrı kayıt (cow_milk_records), günün toplamı milk_days'e yeniden hesaplanarak yazılır */
     async inekSutKaydet(g: InekSutGirdi): Promise<string | null> {
-      const t = isoD(g.tarih);
+      const t = isoD(g.tarih), yer = `${farm}|${t}|${g.sagim}|`, onay = onaylar(g, yer);
       const l = (n: number | null) => (n == null ? 'boş' : sutYaz(n));
       const satir = (c: OlcumCakisma) => { const h = veri.hayvanlar.find((x) => x.id === c.hayvanId); 
-        // Aynı adlı iki inek karışmasın: onay satırın kendisidir, küpe numarası da yazılır
-        const ad = !h ? 'İnek' : h.isim && veri.hayvanlar.some((x) => x.id !== h.id && x.isim === h.isim) ? `${h.isim} (${h.kupe})` : hayvanAdi(h);
-        return `${ad}: sizinki ${l(c.benim)}, kayıtlı olan ${l(c.kayitli)}`; };
+        // Ekranda aynı görünen iki inek karışmasın: tam küpe numarası da yazılır (onay zaten hayvanın kimliğiyledir)
+        const ad = !h ? 'İnek' : veri.hayvanlar.some((x) => x.id !== h.id && hayvanAdi(x) === hayvanAdi(h)) ? `${hayvanAdi(h)} (${h.kupe})` : hayvanAdi(h);
+        return cakismaYap(`${ad}: sizinki ${l(c.benim)}, kayıtlı olan ${l(c.kayitli)}`, 'Ölçüm', c.kayitli, c.benim, c.hayvanId); };
+      const degisim = (d: TopluDegisim) => cakismaYap(`${d.ad}: sizinki ${l(d.yeni)}, kayıtlı olan ${sutYaz(d.kayitli)}`, d.ad, d.kayitli, d.yeni);
       const birlestir = (sunucu: SutOnceki | null, K: InekSut[]) => {
-        const o = olcumBirlestir(K, g.tarih, g.sagim, g.olcumler, (c) => !!g.onay?.includes(satir(c))), a = ayrimBirlestir(sunucu, g);
-        const gt = gunHesapla(K, o.kayitlar, g.tarih, g.sagim, sunucu && gunYap(sunucu));
+        const o = olcumBirlestir(K, g.tarih, g.sagim, g.olcumler, (c) => onay.includes(satir(c).onay)), a = ayrimBirlestir(sunucu, { ...g, onay });
+        const hesap = (azalt: boolean) => gunHesapla(K, o.kayitlar, g.tarih, g.sagim, sunucu && gunYap(sunucu), azalt), on = hesap(false);
+        // Sürüm 4.97: elle ayrılmış ilaçlı süt azalacaksa (toplam aynı kalsa bile) ayrıca sorulur; onaylanmadan satışa geçmez
+        const azalt = !!on.ilacliDusen && onay.includes(degisim(on.ilacliDusen).onay), gt = azalt ? hesap(true) : on;
         // Sürüm 4.93: toplu girilmiş miktarın yerine ölçümler ancak kullanıcı iki miktarı görüp onaylarsa geçer (80 L sessizce 12 L olmasın)
-        const toplu = gt.toplu ? [`${gt.toplu.ad}: sizinki ${sutYaz(gt.toplu.yeni)}, kayıtlı olan ${sutYaz(gt.toplu.kayitli)}`].filter((x) => !g.onay?.includes(x)) : [];
+        const toplu = [on.toplu, on.silinen, on.ilacliDusen].flatMap((x) => (x ? [degisim(x)] : [])).filter((x) => !onay.includes(x.onay));
         const cakisma = [...o.cakisma.map(satir), ...toplu, ...a.cakisma];
         const yeni: SutOnceki = { ...a.yeni, sabah: gt.sabah, aksam: gt.aksam, toplam: gt.toplam, ilacli: gt.ilacli, tek: gt.tek };
-        return { o, yeni, hata: cakisma.length ? cakismaMesaji(cakisma) : ayrilan(yeni) > yeni.toplam + 0.001 ? AYRIM_FAZLA : null };
+        return { o, yeni, azalt, hata: cakisma.length ? sor(g, yer, cakisma) : ayrilan(yeni) > yeni.toplam + 0.001 ? AYRIM_FAZLA : null };
       };
       if (!sb) {
         const r = birlestir(gunOnceki(veri.sut[t]), veri.inekSut);
@@ -93,7 +100,7 @@ export function sutYazici(c: YaziciBaglam) {
       }
       return calistir(() => surumluYaz(t, async (s) => {
         // Bir istekte en çok 1000 satır döner: sayfa sayfa sonuna kadar okunur (eksik okunan inek "boş" sanılmasın)
-        const k = await hepsiniAl((a, b) => sb.from('cow_milk_records').select('animal_id, sagim, litre, ilacli').eq('farm_id', farm).eq('tarih', t).order('sagim').order('animal_id').range(a, b));
+        const k = await hepsiniAl((a, b) => sb.from('cow_milk_records').select('animal_id, sagim, litre, ilacli', { count: 'exact' }).eq('farm_id', farm).eq('tarih', t).order('sagim').order('animal_id').range(a, b));
         if (k.error) return k;
         const r = birlestir(s.gun, (k.data ?? []).map((x) => ({ hayvanId: String(x.animal_id), tarih: t, sagim: x.sagim as Sagim, litre: x.litre == null ? null : Number(x.litre), ilacli: !!x.ilacli })));
         if (r.hata) return { error: { code: 'X', message: r.hata } };
@@ -120,7 +127,9 @@ export function sutYazici(c: YaziciBaglam) {
           return y;
         };
         // 75. dosya: gün okunduktan sonra değiştiyse veritabanı yazmaz (PT409), yeniden okunup birleştirilir
-        const y = await sb.rpc('inek_sut_kaydet_surumlu', { ...arg, p_surum: s.surum });
+        // 78. dosya: ilaçlı sütün azalması onaylandıysa ayrı işlevle söylenir; söylenmeyen azalma yazılmaz. 78 yoksa 76 zaten ölçümlerdekini yazar
+        const o = r.azalt ? await sb.rpc('inek_sut_kaydet_onayli', { ...arg, p_surum: s.surum }) : null;
+        const y = o && !fonksiyonYok(o.error) ? o : await sb.rpc('inek_sut_kaydet_surumlu', { ...arg, p_surum: s.surum });
         if (y.error?.code === 'PT409') return 'yeniden';
         if (!fonksiyonYok(y.error)) return bitir(y);
         // Sürüm 4.30 (rapor 4, H-01): 75. dosya yoksa 54. dosyadaki işlev; o da yoksa eski yol (toplamı telefon hesaplar)

@@ -14,8 +14,9 @@ import { URUN_KOD } from './kaynak';
  * Hayvan bazlı bir sağımın girişi (Bölüm 25.2). olcumler: litre = null → ölçülmedi.
  * Sürüm 4.92: `onceki` formun açılırken gösterdiği değerlerdir (null/yok: boştu); yalnız değişenler yazılır.
  */
-/** onay: kullanıcının görüp "Benimkini yaz" dediği çakışma satırları (sutBirlestir). kaydedilen: birleşen, yazılmış son hâl (ekran mesajı için) */
-export interface SutOrtak { onay?: string[]; kaydedilen?: (gun: SutOnceki, olcumler?: InekSut[]) => void }
+/** onay: kullanıcının görüp "Benimkini yaz" dediği değişikliklerin kimlikleri. sorulan: kayıt çakışmayla dönerse, mesajda gösterilen
+ *  değişikliklerin kimlikleri (onaylanırsa `onay` olarak geri verilir). kaydedilen: birleşen, yazılmış son hâl (ekran mesajı için) */
+export interface SutOrtak { onay?: string[]; sorulan?: (onaylar: string[]) => void; kaydedilen?: (gun: SutOnceki, olcumler?: InekSut[]) => void }
 export type InekSutGirdi = { tarih: Date; sagim: Sagim; olcumler: Olcum[]; buzagi: number; harici: number; dokulen: number; ilacliOnay: boolean; not?: string; onceki?: SutOnceki | null } & SutOrtak
 /** Toplu aşı: seçilen her hayvana ayrı kayıt (Bölüm 12.1) */
 export interface AsiGirdi { turId?: string; ad: string; tarih: Date; hayvanIds: string[]; doz?: string; lot?: string; uygulayan?: string; sonraki?: Date; notlar?: string }
