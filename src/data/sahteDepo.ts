@@ -33,6 +33,25 @@ export function kilitler() {
   } };
 }
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/** IndexedDB'nin lib/sahiplik'in kullandığı kadarı: işlemler sıraya girer, depo bütün sekmelerde ortaktır. ac() hata verirse açılamaz */
+export function sahteIdb() {
+  const m = new Map<string, any>(), ayar: { ac: (() => void) | null } = { ac: null };
+  let sira: Promise<unknown> = Promise.resolve();
+  const transaction = () => {
+    const t: any = {}, kuyruk: (() => void)[] = [];
+    t.objectStore = () => ({
+      get: (k: string) => { const o: any = {}; kuyruk.push(() => { o.result = m.get(k); o.onsuccess?.(); }); return o; },
+      put: (v: any, k: string) => { kuyruk.push(() => void m.set(k, structuredClone(v))); }, delete: (k: string) => { kuyruk.push(() => void m.delete(k)); },
+    });
+    sira = sira.then(async () => { await Promise.resolve(); while (kuyruk.length) kuyruk.shift()!(); t.oncomplete?.(); });
+    return t;
+  };
+  return { m, ayar, open: () => {
+    const r: any = {};
+    queueMicrotask(() => { try { ayar.ac?.(); r.result = { transaction, close: () => undefined, createObjectStore: () => undefined }; r.onsuccess?.(); } catch (e) { r.error = e; r.onerror?.(); } });
+    return r;
+  } };
+}
 /** 82. dosyanın koop_cari_ekle_tekil kuralı, 75. dosyayı taklit eden `rpc`nin üstüne kurulur. acik() false ise dosya çalıştırılmamış gibi cevap verir */
 export function dosya82(rpc: (fn: string, a: any) => Promise<any>, yazildiMi: (islem: string) => boolean, acik: () => boolean = () => true) {
   const giden: { islem: string; ozet: string; zaman: number }[] = []; let sira: Promise<unknown> = Promise.resolve();

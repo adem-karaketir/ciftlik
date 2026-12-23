@@ -6,7 +6,7 @@
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dosya82, kilitler, sahteDepo } from './sahteDepo';
+import { dosya82, kilitler, sahteDepo, sahteIdb } from './sahteDepo';
 import type { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu>, rpc: null as any }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su ??= m.sahteSunucu(); return { supabase: { from: s.su.istemci.from, rpc: (fn: string, a: any) => (fn.startsWith('koop') ? s.rpc : s.su.istemci.rpc)(fn, a) } }; });
@@ -47,7 +47,7 @@ describe('E2 · tarayıcı kilidi olmadan da aynı ödeme iki kez yazılmaz', ()
     expect(r).toBeInstanceOf(A.Onceki); expect(r.bilinmeyen[0].tanim).toContain('sıraya koyamıyor'); expect(d.giden).toBe(0); expect(D.m.size).toBe(0);
     r.onayla(); expect(await A.ode()).toBe(1); expect(defter).toEqual([-500]); expect(await A.ode(-700)).toBeInstanceOf(A.Onceki); expect(defter).toEqual([-500]);
   });
-  it('kilit varsa 82. dosya çalıştırılmadan da 5.1 gibi yazılır; aynı sekmede ikinci ödeme sorulmaz', async () => { vi.stubGlobal('navigator', { locks: kilitler() }); const { defter } = para(false), A = await sekme(); expect([await A.ode(), await A.ode()]).toEqual([1, 1]); expect(defter).toEqual([-500, -500]); });
+  it('kilit varsa 82. dosya çalıştırılmadan da 5.1 gibi yazılır; aynı sekmede ikinci ödeme sorulmaz', async () => { vi.stubGlobal('navigator', { locks: kilitler() }); vi.stubGlobal('indexedDB', sahteIdb()); const { defter } = para(false), A = await sekme(); expect([await A.ode(), await A.ode()]).toEqual([1, 1]); expect(defter).toEqual([-500, -500]); });
   it('82. dosyayla: aynı sekmede bilerek girilen ikinci ödeme ve farklı tutar sorulmaz; on dakika geçince yasak kalmaz', async () => {
     const { defter } = para(true), A = await sekme(), C = await sekme(); expect([await A.ode(), await A.ode(), await A.ode(-600)]).toEqual([1, 1, 1]); expect(defter).toHaveLength(3);
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 11 * 60_000); expect(await C.ode()).toBe(1); expect(defter).toHaveLength(4);
@@ -83,7 +83,7 @@ describe('E1 · var olan güne sonradan yazılan ilaçlı ölçüm unutulmaz', (
 });
 
 describe('E4 · "bitti" yalnız ayrı işaret yazılınca tamamdır', () => {
-  beforeEach(() => { vi.stubGlobal('navigator', { locks: kilitler() }); });
+  beforeEach(() => { vi.stubGlobal('navigator', { locks: kilitler() }); vi.stubGlobal('indexedDB', sahteIdb()); });
   const K = 'agrovia_bekleyen_k_f', A = `${K}#A`, KAYIT = { tur: 'inekSut', g: { tarih: T, sagim: 'sabah', olcumler: [{ hayvanId: 'h', litre: 5, ilacli: false, onceki: null, ilacliOnceki: false }], buzagi: 0, harici: 0, dokulen: 0, ilacliOnay: false, onceki: null } as InekSutGirdi, id: 'A', zaman: 1 };
   /** Depo bayt sayar: gerçek tarayıcı gibi yalnız sığan yazılır */
   const boyut = () => [...D.m].reduce((n, [k, v]) => n + k.length + v.length, 0);

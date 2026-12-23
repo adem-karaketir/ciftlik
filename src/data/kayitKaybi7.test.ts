@@ -6,7 +6,7 @@
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dosya82, kilitler, sahteDepo } from './sahteDepo';
+import { dosya82, kilitler, sahteDepo, sahteIdb } from './sahteDepo';
 import type { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu>, rpc: null as any, onay: [] as boolean[], soru: [] as string[] }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su ??= m.sahteSunucu(); return { supabase: { from: s.su.istemci.from, rpc: (fn: string, a: any) => (fn.startsWith('koop') ? s.rpc : s.su.istemci.rpc)(fn, a) } }; });
@@ -52,7 +52,7 @@ describe('E2 · "Vazgeç" bir sonraki kayıt için onay yerine geçmez', () => {
     expect(await C(-600)).toBe(1); expect(s.soru).toHaveLength(2);
   });
   it.each([[true, true], [false, true], [false, false]])('[hata tekrarı] cevabı kaybolan ödeme (82. dosya %s, 78. dosya %s): Vazgeç → Kaydet yeniden sorar, Evet bir kez yazar', async (d82, d78) => {
-    vi.stubGlobal('navigator', { locks: kilitler() });
+    vi.stubGlobal('navigator', { locks: kilitler() }); vi.stubGlobal('indexedDB', sahteIdb());
     const { defter, d } = para(d82, d78), A = await sekme(); d.sonra = KOPUK; await expect(A()).rejects.toThrow('yazılmış olabilir');
     expect(await A()).toBeNull(); expect(await A()).toBeNull(); expect(s.soru).toHaveLength(2); expect(defter).toEqual(son(1));
     const Y = await sekme(); expect(await Y()).toBeNull(); expect(defter).toEqual(son(1)); // yenilenen sayfa da bilir
@@ -80,13 +80,13 @@ describe('E2 · "Vazgeç" bir sonraki kayıt için onay yerine geçmez', () => {
     e.onayla(); expect((await ode(-700)).name).toBe('Error'); expect(d.giden).toBe(0); expect(await ode(-500)).toBeInstanceOf(Error); expect(d.giden).toBe(0);
   });
   it('[hata tekrarı] Kaydet\'e iki kez basılır, ikincisi sorulup vazgeçilir; sonraki aynı kayıt yeniden sorulur', async () => {
-    vi.stubGlobal('navigator', { locks: kilitler() }); const { defter } = para(), A = await sekme();
+    vi.stubGlobal('navigator', { locks: kilitler() }); vi.stubGlobal('indexedDB', sahteIdb()); const { defter } = para(), A = await sekme();
     expect(await Promise.all([A(), A()])).toEqual([1, null]); expect(await A()).toBeNull(); expect(s.soru).toHaveLength(2); expect(defter).toEqual(son(1));
   });
 });
 
 describe('E4 · iki açık sekme, ayrı sessionStorage: silinen ya da gönderilen kayıt öteki sekmeden gitmez', () => {
-  beforeEach(() => { vi.stubGlobal('navigator', { locks: kilitler() }); });
+  beforeEach(() => { vi.stubGlobal('navigator', { locks: kilitler() }); vi.stubGlobal('indexedDB', sahteIdb()); });
   const K = 'agrovia_bekleyen_k_f', A = `${K}#A`, KAYIT = { tur: 'inekSut', g: { tarih: T, sagim: 'sabah', olcumler: [{ hayvanId: 'h', litre: 5, ilacli: false, onceki: null, ilacliOnceki: false }], buzagi: 0, harici: 0, dokulen: 0, ilacliOnay: false, onceki: null } as InekSutGirdi, id: 'A', zaman: 1 };
   const boyut = () => [...D.m].reduce((n, [k, v]) => n + k.length + v.length, 0);
   const kota = (n: number) => { D.ayar.yaz = (k, v) => { if (boyut() - (D.m.has(k) ? k.length + D.m.get(k)!.length : 0) + k.length + v.length > n) throw new Error('kota'); }; };
@@ -140,7 +140,7 @@ describe('E4 · iki açık sekme, ayrı sessionStorage: silinen ya da gönderile
 });
 
 describe('E1 · veritabanı kilitlenmesi (40P01) kaydı kaybettirmez', () => {
-  beforeEach(() => { vi.stubGlobal('navigator', { locks: kilitler() }); });
+  beforeEach(() => { vi.stubGlobal('navigator', { locks: kilitler() }); vi.stubGlobal('indexedDB', sahteIdb()); });
   const K = 'agrovia_bekleyen_k_f', KILIT = { code: '40P01', message: 'deadlock detected' };
   const G = { tarih: T, sagim: 'sabah', olcumler: [{ hayvanId: 'h', litre: 5, ilacli: false, onceki: null, ilacliOnceki: false }], buzagi: 0, harici: 0, dokulen: 0, ilacliOnay: false, onceki: null } as InekSutGirdi;
   const veri = async (): Promise<Veri> => { const v = demoVeri('D'); v.isletme.id = 'f'; v.benId = 'k'; v.kaynak = 'supabase'; delete v.sut[t]; v.inekSut = []; return v; };

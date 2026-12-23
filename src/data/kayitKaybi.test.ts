@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu> }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su = m.sahteSunucu(); return { supabase: s.su.istemci }; });
-import { mapDepo, kilitler } from './sahteDepo';
+import { mapDepo, kilitler, sahteIdb } from './sahteDepo';
 import * as B from './bekleyen';
 import { demoVeri, type Veri } from './kaynak';
 import { yazici } from './yaz';
@@ -15,7 +15,7 @@ const { bekleyenEkle, bekleyenler, bekleyenleriGonder } = B;
 const bellek = new Map<string, string>();
 const T = today(), t = isoD(T);
 beforeEach(() => {
-  vi.stubGlobal('navigator', { locks: kilitler() });
+  vi.stubGlobal('navigator', { locks: kilitler() }); vi.stubGlobal('indexedDB', sahteIdb());
   bellek.clear(); s.su.sifirla();
   vi.stubGlobal('localStorage', mapDepo(bellek));
 });

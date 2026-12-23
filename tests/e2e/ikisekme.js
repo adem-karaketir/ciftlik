@@ -104,5 +104,12 @@ if(!PG)for(const [ad,eksik] of [['Web Locks',[]],['Web Locks yok, IndexedDB',['l
   await t(`[hata tekrarı] ${ad}: dolu telefonda yeni kaydı iki sekme aynı anda gönderir → tek istek`,async()=>{for(let i=0;i<3;i++){const h=await hazirla(true),an=Date.now()+300,r=await Promise.all([h.gonder(h.A,an),h.gonder(h.B,an)]);if(h.d.giden!==1||r[0]+r[1]!==1||await h.say(h.B))throw new Error(`istek ${h.d.giden}, başarı ${r}`);await h.s.c.close()}});
   await t(`[hata tekrarı] ${ad}: silme ile gönderim aynı ana denk gelir → "silindi" denmişse istek 0, istek gittiyse "silindi" denmez`,async()=>{const L=[];for(const fark of [-40,-10,0,10,40,250]){const h=await hazirla(false),an=Date.now()+300,[g,r]=await Promise.all([h.gonder(h.A,an),h.sil(h.B,an+fark)]);await h.gonder(h.A,0);L.push(`${fark}:${r}/${h.d.giden}`);
     if((r==='silindi')!==(h.d.giden===0)||h.d.giden>1||await h.say(h.B))throw new Error(L.join(' ')+` gönderilen ${g}`);await h.s.c.close()}console.log('   ',L.join('  '))});
+  // 5.5: B sekmesinde yalnız kilit isteği reddedilir ya da hiç yoktur; iki sekme farklı yola girer
+  if(ad==='Web Locks')for(const boz of ['reddediliyor','yok']){
+    const bozB=(h)=>h.B.evaluate((boz)=>{const L=navigator.locks;Object.defineProperty(navigator,'locks',{configurable:true,get:()=>boz==='yok'?undefined:{request:(n,...x)=>n.startsWith('agrovia_bekleyen')?Promise.reject(new DOMException('izin yok','SecurityError')):L.request(n,...x)}})},boz);
+    await t(`[hata tekrarı] A sekmesinde kilit var, B sekmesinde ${boz}: istek yoldayken B siler → "silindi" denmez; aynı anda gönderirler → tek istek`,async()=>{const L=[];
+      for(const yon of ['AB','BA']){const h=await hazirla(false);await bozB(h);const an=Date.now()+300,[g,r]=await Promise.all([h.gonder(h[yon[0]],an),h.sil(h[yon[1]],an+250)]);L.push(`${yon}:${r}/${h.d.giden}`);if(g!==1||r!=='gonderiliyor'||h.d.giden!==1)throw new Error(L.join(' '));await h.s.c.close()}
+      for(let i=0;i<3;i++){const h=await hazirla(true);await bozB(h);const an=Date.now()+300,r=await Promise.all([h.gonder(h.A,an),h.gonder(h.B,an)]);L.push(`istek ${h.d.giden}`);if(h.d.giden!==1||r[0]+r[1]!==1||await h.say(h.B))throw new Error(L.join(' '));await h.s.c.close()}console.log('   ',L.join('  '))});
+  }
 }
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})().catch((e)=>{console.log('✗',e.message);process.exit(1)});

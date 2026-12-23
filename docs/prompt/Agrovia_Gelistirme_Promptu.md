@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.4 • 23 Aralık 2026
+Sürüm 5.5 • 23 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.4'te değişenler (özet)
+## Sürüm 3 – 5.5'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -462,6 +462,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **5.3 incelemesinin düzeltmeleri (Sürüm 5.4, 23 Aralık 2026):** internetsiz süt kaydını silmek ile göndermek aynı ana denk gelirse "silindi" denen kayıt artık gönderilmez; telefon hafızası doluyken aynı kaydı iki sekme birden göndermez (yalnız önyüz; Bölüm 9).
 
+- **5.4 incelemesinin düzeltmeleri (Sürüm 5.5, 23 Aralık 2026):** telefon sekmeyi uzun süre dondurduğunda aynı süt kaydının iki kez gönderilmesi ve gönderilmiş kayda "silindi" denmesi engellendi (yalnız önyüz; Bölüm 9).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -488,25 +490,25 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 Bu belge sürüm sürüm büyüdüğü için bir konunun gereksinimi, uygulanan sürüm kutuları ve kalan işleri farklı bölümlere dağılmıştır. Bölüm numaraları kodda ve belgede yüzlerce yerde anıldığı için bölümler yer değiştirmez; bunun yerine aşağıdaki tablo her konuyu ana bölümü, ilgili bölümleri ve önemli sürümleriyle bir araya getirir. Her ana bölümün başlığının altında da "İlgili bölümler" satırı vardır. Bir konuda çalışmadan önce tablodaki bütün bölümler birlikte okunur; çelişki görülürse en yeni sürüm kutusu ve Bölüm 41 geçerlidir. (Sürüm 4.45'te eklendi.)
 
-| **Konu**                                    | **Ana bölüm**  | **İlgili bölümler**                 | **Önemli sürümler**                                                              |
-|---------------------------------------------|----------------|-------------------------------------|----------------------------------------------------------------------------------|
-| Ürün, mimari, roller, güvenlik              | 1, 2, 3        | 30, 33, 20, 43 (kooperatif rolleri) | 3.59, 3.64, 4.12, 4.14, 4.42, 4.47, 4.51, 4.59, 4.64, 4.72, 4.89, 4.94           |
-| Tasarım ve arayüz                           | 4, 31          | 36, 6, 23.1                         | 3.42, 4.38, 4.39, 4.40, 4.44                                                     |
-| Ana panel                                   | 6              | 4, 9, 13, 23.1                      | 3.23, 3.42                                                                       |
-| Hayvan kayıtları ve soy ağacı               | 7, 8           | 15, 28, 40, 16                      | 3.28, 3.54, 3.56, 3.84, 4.16, 4.44                                               |
-| Süt                                         | 9              | 23.4, 23.5, 25.2, 25.3, 10, 43      | 4.09, 4.17, 4.35, 4.38, 4.46, 4.48, 4.92, 4.93, 4.97, 4.98, 5.1, 5.2, 5.3, 5.4   |
-| Üreme ve sağlık                             | 12, 15         | 14, 7, 8                            | 3.24, 3.25, 3.30, 3.31                                                           |
-| Yem                                         | 13, 26         | 23.3, 25.4, 25.5, 43.5              | 3.69, 3.96, 4.00, 4.01, 4.49, 4.50, 4.53, 4.57, 4.63                             |
-| Besi, et fiyatı, UKON                       | 16, 27         | 23.2, 28                            | 3.20, 3.27, 4.36                                                                 |
-| Çiftçi finansı ve kooperatif karnesi        | 10, 11, 35     | 23.6, 23.7, 28                      | 3.32, 3.33, 3.94, 4.13, 4.17, 4.18                                               |
-| Kooperatif paneli                           | 43             | 2.2, 9, 10, 35, 13                  | 3.91–4.03, 4.11, 4.14, 4.18, 4.27–4.29, 4.41, 4.43, 4.56, 4.58, 4.62, 4.68, 4.69 |
-| Raporlar, görevler, bildirimler             | 14, 17, 18, 29 | 28, 11, 12                          | 3.27, 3.33, 3.34, 4.35, 4.37, 4.52, 4.60, 4.65, 4.68, 4.69, 4.73, 4.90, 4.91     |
-| Ayarlar, kurulum, örnek veriler             | 5, 19, 25, 40  | 7, 9, 13                            | 3.31, 3.52, 3.93, 4.44, 4.49, 4.50                                               |
-| Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44, 4.71                                                                 |
-| Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43, 4.65, 4.92, 4.93, 4.94, 4.97, 4.98, 5.1, 5.2, 5.3, 5.4         |
-| Ticari: abonelik, tanıtım sitesi, yayın     | 2.3, 39, 42    | 33, 37                              | 3.59, 3.62, 3.65, 4.19, 4.42, 4.44, 4.45, 4.70                                   |
-| Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74, 4.75, 4.76, 4.77, 4.79, 4.80, 4.81, 4.82, 4.83, 4.84 – 4.88                |
-| Süreç: aşamalar, testler, talimatlar, durum | 21, 41         | 22, 24, 32, 34, 38, 41.4            | her sürüm: Bölüm 41; tutarlılık kontrolleri 3.87, 3.92, 4.45, 4.54               |
+| **Konu**                                    | **Ana bölüm**  | **İlgili bölümler**                 | **Önemli sürümler**                                                                 |
+|---------------------------------------------|----------------|-------------------------------------|-------------------------------------------------------------------------------------|
+| Ürün, mimari, roller, güvenlik              | 1, 2, 3        | 30, 33, 20, 43 (kooperatif rolleri) | 3.59, 3.64, 4.12, 4.14, 4.42, 4.47, 4.51, 4.59, 4.64, 4.72, 4.89, 4.94              |
+| Tasarım ve arayüz                           | 4, 31          | 36, 6, 23.1                         | 3.42, 4.38, 4.39, 4.40, 4.44                                                        |
+| Ana panel                                   | 6              | 4, 9, 13, 23.1                      | 3.23, 3.42                                                                          |
+| Hayvan kayıtları ve soy ağacı               | 7, 8           | 15, 28, 40, 16                      | 3.28, 3.54, 3.56, 3.84, 4.16, 4.44                                                  |
+| Süt                                         | 9              | 23.4, 23.5, 25.2, 25.3, 10, 43      | 4.09, 4.17, 4.35, 4.38, 4.46, 4.48, 4.92, 4.93, 4.97, 4.98, 5.1, 5.2, 5.3, 5.4, 5.5 |
+| Üreme ve sağlık                             | 12, 15         | 14, 7, 8                            | 3.24, 3.25, 3.30, 3.31                                                              |
+| Yem                                         | 13, 26         | 23.3, 25.4, 25.5, 43.5              | 3.69, 3.96, 4.00, 4.01, 4.49, 4.50, 4.53, 4.57, 4.63                                |
+| Besi, et fiyatı, UKON                       | 16, 27         | 23.2, 28                            | 3.20, 3.27, 4.36                                                                    |
+| Çiftçi finansı ve kooperatif karnesi        | 10, 11, 35     | 23.6, 23.7, 28                      | 3.32, 3.33, 3.94, 4.13, 4.17, 4.18                                                  |
+| Kooperatif paneli                           | 43             | 2.2, 9, 10, 35, 13                  | 3.91–4.03, 4.11, 4.14, 4.18, 4.27–4.29, 4.41, 4.43, 4.56, 4.58, 4.62, 4.68, 4.69    |
+| Raporlar, görevler, bildirimler             | 14, 17, 18, 29 | 28, 11, 12                          | 3.27, 3.33, 3.34, 4.35, 4.37, 4.52, 4.60, 4.65, 4.68, 4.69, 4.73, 4.90, 4.91        |
+| Ayarlar, kurulum, örnek veriler             | 5, 19, 25, 40  | 7, 9, 13                            | 3.31, 3.52, 3.93, 4.44, 4.49, 4.50                                                  |
+| Kayıt geçmişi, düzeltme, silme              | 20             | 30, 33                              | 4.40, 4.44, 4.71                                                                    |
+| Telefon, internetsiz çalışma, mobil         | 3.3, 37        | 23.10, 39.3, 39.5                   | 4.09, 4.37, 4.43, 4.65, 4.92, 4.93, 4.94, 4.97, 4.98, 5.1, 5.2, 5.3, 5.4, 5.5       |
+| Ticari: abonelik, tanıtım sitesi, yayın     | 2.3, 39, 42    | 33, 37                              | 3.59, 3.62, 3.65, 4.19, 4.42, 4.44, 4.45, 4.70                                      |
+| Agrovia AI (soru-cevap yardımcısı)          | 4              | 1, 2, 33, 39.3, 41.3 (8m)           | 4.74, 4.75, 4.76, 4.77, 4.79, 4.80, 4.81, 4.82, 4.83, 4.84 – 4.88                   |
+| Süreç: aşamalar, testler, talimatlar, durum | 21, 41         | 22, 24, 32, 34, 38, 41.4            | her sürüm: Bölüm 41; tutarlılık kontrolleri 3.87, 3.92, 4.45, 4.54                  |
 
 # 1. PROJENİN AMACI VE KAPSAMI
 
@@ -767,6 +769,8 @@ Teknoloji seçimi değiştirilirse aynı güvenlik, veri bütünlüğü, erişim
 > **Sürüm 5.3 – uygulamada yapılan (23 Aralık 2026):** **İnternetsiz sıra, iki sekme.** Kaydın durumu yalnız telefondaki ortak işaretten okunur, sekmenin kendi belleğine bağlı değildir. Silinen kaydın işareti yazılamıyorsa hiçbir şey değişmez, kayıt görünür kalır ve yer açılması istenir. Gönderim önce ortak yere yazılır; yazılamıyorsa kayıt gönderilmez, öteki sekme gönderilmekte olan kaydı atlar. **Toplu ölçüm.** İşlemde dokunulan bütün günler işlem sonunda hep aynı sırada kilitlenir. Yine de kilitlenme olursa uygulama günü yeniden okuyup en çok beş kez dener; olmazsa kayıt telefonda bekler ve az sonra kendiliğinden gönderilir.
 >
 > **Sürüm 5.4 – uygulamada yapılan (23 Aralık 2026):** **Tek sahip kuralı.** Bekleyen kaydı göndermek de silmek de önce o kaydın sahipliğini almayı gerektirir; aynı anda yalnız bir sekme sahip olabilir (tarayıcı kilidi, yoksa IndexedDB). "Bitti" bilgisi bir kez yazılınca hiçbir yol geri alamaz. Kayıt gönderilirken Sil'e basılırsa "silindi" denmez, gönderilmekte olduğu söylenir. Sahiplik alınamıyorsa kayıt ne gönderilir ne silinir; telefonda durur ve yeniden denenir. 5.3'teki geçici "gönderiliyor" işareti kaldırıldı (**değişti**).
+>
+> **Sürüm 5.5 – uygulamada yapılan (23 Aralık 2026):** Sahiplik artık **her tarayıcıda** IndexedDB'ye yazılır; tarayıcı kilidi varsa ona ek olarak kullanılır (**değişti**: 5.4'te ikisinden biri kullanılıyordu). Sahiplik süresi, bir isteğin en uzun süresi (10 dakika) üstüne yenileme aralığı ve pay eklenerek hesaplanır; istek gönderilmeden hemen önce sahiplik bir kez daha denetlenir. Bilinen sınır: denetimden sonra, istek yola çıkarken 10 dakikadan uzun donan sekme.
 >
 > **Sürüm 4.94 – uygulamada yapılan (canlı sitede çalışıyor; 23 Aralık 2026; veritabanı dosyası yok):** **Ortak telefon.** 4.09'daki telefondaki kopya kuralı **değişti**: kopya 30 gün geçerlidir (işletme sahibinin kararı, 23 Aralık 2026); daha eskisi internetsiz açılmaz ve silinir ("30 günden eski" yazısı). Sunucu kişinin üyeliğini veya hesabını reddederse kopya hemen silinir; geçici sunucu hatası (yoğunluk, arıza) kopyayı sildirmez ve "erişim yok" sayılmaz. İnternetsiz çıkışta da oturum telefondan silinir; yarıda kalan çıkış sonraki açılışta tamamlanır; çıkış anında süren yükleme kopyayı geri yazamaz. Gönderilmemiş süt varken çıkışta sayı söylenip sorulur; çıkılırsa kayıt telefonda, yalnız o kişiye bağlı kalır. **Sınırlar.** Cari hareket 50.000 (yeniden eskiye okunur), süt günü 8.000, teslimat 20.000; dolarsa uyarı şeridi çıkar. Kalite primi işlenen üyeler sayfa sayfa okunur. **Yetki testi.** supabase/tests/yetki_matrisi_testleri.sql: 10 rol ve girişsiz ziyaretçi × 58 tablo ve 134 işlev; açık bulunmadı; yeni tablo ve işlevler teste kendiliğinden girer. Fotoğraf deposu izinleri ve canlı veritabanı bu testle sınanmadı. Ayrıntı: docs/ortak/ortak_telefon_494.md.
 
@@ -3774,7 +3778,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.4 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.5 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3972,7 +3976,7 @@ Bu bölüm, 23 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **80.** 20270217000001_sutcu_davet_kodu.sql – süt toplayıcı davet kodu (Sürüm 5.0; 23 Aralık 2026; canlıda çalıştırıldı): kooperatif_sutcu_davetleri ve sutcu_kod_denemeleri tabloları (doğrudan erişim yok); yöneticiye koop_sutcu_davet_ver, koop_sutcu_davetleri, koop_sutcu_davet_iptal; giriş yapmamış kişiye sutcu_davet_bak, sutcu_davet_kullan. koop_calisan_ac aynı davranışla ortak yardımcıyı kullanır. Var olan kayıtlar değişmez. Dosya yokken yönetici kod seçeneğini görmez, eski hesap açma sürer.
 
-- **81.** 20270218000001_kayit_kaybi_5.sql – 4.98 incelemesinin düzeltmeleri (Sürüm 5.1; 79'dan sonra; 5.4 önyüzü yayınlandıktan sonra çalıştırılır): milk_days üzerinde yeni günün ilaçlı sütünü ölçümlerin altına düşürmeyen tetikleyici, günün taşınmasını engelleyen tetikleyici, giriş yapmış kullanıcının gün satırını doğrudan silme yetkisinin kaldırılması. Var olan kayıtlar değişmez; dosya yokken önyüz ölçümleri kendisi denetler.
+- **81.** 20270218000001_kayit_kaybi_5.sql – 4.98 incelemesinin düzeltmeleri (Sürüm 5.1; 79'dan sonra; 5.5 önyüzü yayınlandıktan sonra çalıştırılır): milk_days üzerinde yeni günün ilaçlı sütünü ölçümlerin altına düşürmeyen tetikleyici, günün taşınmasını engelleyen tetikleyici, giriş yapmış kullanıcının gün satırını doğrudan silme yetkisinin kaldırılması. Var olan kayıtlar değişmez; dosya yokken önyüz ölçümleri kendisi denetler.
 
 - **82.** 20270219000001_kayit_kaybi_6.sql – 5.1 incelemesinin düzeltmeleri (Sürüm 5.2, 5.3'te yenilendi; 81'den hemen sonra çalıştırılır): işlem sonunda gün ile ölçümleri eşitleyen tetikleyiciler (cow_milk_records, milk_days), uyuşmayan günleri listeleyen sut_ilacli_farklari, tank hesabından farkın düşülmesi, benzer kaydı söyleyen koop_cari_ekle_tekil ve iki dizin. Var olan kayıtlar değişmez.
 
@@ -4329,9 +4333,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.4 KAPSAM KORUMA KURALI
+# SÜRÜM 5.5 KAPSAM KORUMA KURALI
 
-Sürüm 5.4, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.4 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.5, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.5 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

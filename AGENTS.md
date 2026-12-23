@@ -1,7 +1,7 @@
 # Agrovia – yapay zekâ yardımcıları için çalışma kuralları (ChatGPT / Codex)
 
-Bu depoda iki yardımcı çalışır: **Claude** (Claude Code) ve **ChatGPT** (Codex). Birbirleriyle doğrudan konuşamazlar;
-haberleşme bu depodaki **`docs/ortak/IS_PANOSU.md`** dosyası ve çekme istekleri (pull request) üzerinden olur.
+Bu depoda iki yardımcı çalışır: **Claude** (Claude Code) ve **ChatGPT** (Codex). Codex, Claude'un
+çalışma ortamından doğrudan görev alabilir; kararlar ve sonuçlar her durumda **`docs/ortak/IS_PANOSU.md`** dosyasına yazılır.
 Kuralların tamamı `CLAUDE.md`'dedir; aynen geçerlidir. Ürünün ana belgesi `docs/prompt/Agrovia_Gelistirme_Promptu.md`.
 
 ## Her işe başlarken

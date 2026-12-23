@@ -4,7 +4,8 @@ import { BaglantiYok, demoGunIlerle, demoVeri, supabaseVeri, UyelikYok, YetkiHat
 import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { AG_MESAJI, yazici, type Yazici } from './yaz';
-import { agHatasiMi, baglantiDurumu, cevrimdisiIsaretle, gonderiliyorAyarla, internetGelince } from '../lib/baglanti';
+import { agHatasiMi, baglantiDurumu, cevrimdisiIsaretle, gonderiliyorAyarla, internetGelince, sahipsizAyarla } from '../lib/baglanti';
+import { tekrarci } from '../lib/tekrar';
 import { KOPYA_GUN, kopyaNesli, kopyaSil, kopyaOku, kopyaYaz } from '../lib/kopya';
 import { SAHIP_YOK, YER_YOK, bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekleyenSayisiniGuncelle, yereldeUygula, type BekleyenIslem } from './bekleyen';
 import { diffDays, isoD, today } from '../lib/format';
@@ -16,7 +17,7 @@ import { SayfaIskeleti } from '../components/SayfaIskeleti';
 const TAZELE_MS = 5 * 60_000;
 
 /** kopyaZamani: internet yokken telefondaki kopya gösteriliyorsa kopyanın alındığı an (Sürüm 4.09) */
-interface VeriDurumu { veri: Veri; yenile: () => void; isletmeAdiDegistir: (ad: string) => Promise<string | null>; yaz: Yazici; kopyaZamani: number | null; /** bekleyen süt kayıtlarını şimdi göndermeyi dener (Sürüm 4.92) */ bekleyenleriDene: () => Promise<void> }
+interface VeriDurumu { veri: Veri; yenile: () => void; isletmeAdiDegistir: (ad: string) => Promise<string | null>; yaz: Yazici; kopyaZamani: number | null; /** bekleyen süt kayıtlarını şimdi göndermeyi dener (Sürüm 4.92) */ bekleyenleriDene: (zorla?: boolean) => Promise<void> }
 const Ctx = createContext<VeriDurumu | null>(null);
 export const useVeri = () => { const c = useContext(Ctx); if (!c) throw new Error('VeriProvider eksik'); return c; };
 
@@ -56,22 +57,40 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
   const sunucudanRef = useRef(sunucudan);
   sunucudanRef.current = sunucudan;
 
-  /** Bekleyen süt kayıtlarını gönderir, sonra verileri tazeler */
-  const esitle = useCallback(async () => {
+  // Sürüm 5.5: bekleyen kayıt kaldıysa (kilit verilmedi, başka pencere meşguldü) bağlantı değişmesi beklenmeden artan aralıkla yeniden denenir
+  const tekrar = useRef<ReturnType<typeof tekrarci> | null>(null);
+  const esitleRef = useRef<(kacinci: number) => void>(() => undefined);
+  useEffect(() => {
+    const t = tekrarci((n) => { if (baglantiDurumu().cevrimici) esitleRef.current(n); }); // bağlantı yoksa gelince internetGelince dener
+    tekrar.current = t;
+    return () => { t.kapat(); if (tekrar.current === t) tekrar.current = null; };
+  }, [kim]);
+
+  /** Bekleyen süt kayıtlarını gönderir, sonra verileri tazeler. sessiz: kendiliğinden tekrar; aynı uyarı yeniden gösterilmez. zorla: bekleyen.ts */
+  const sonUyari = useRef('');
+  const esitle = useCallback(async (sessiz = false, zorla = false) => {
     const farm = farmRef.current;
     if (!supabase || !farm) return;
+    let giden = 0;
     if (bekleyenler(kim, farm).length) {
+      const t = tekrar.current;
       gonderiliyorAyarla(true);
-      const s = await bekleyenleriGonder(kim, farm, supabaseVeri);
+      const s = await bekleyenleriGonder(kim, farm, supabaseVeri, zorla);
       gonderiliyorAyarla(false);
+      giden = s?.gonderilen ?? 0;
+      if (bekleyenler(kim, farm).length) t?.kur(); else t?.birak();
       const dur = s?.hatalar.find((x) => x === YER_YOK || x === SAHIP_YOK);
-      if (dur) app.toast(dur);
-      else if (s?.hatalar.length) app.toast(`${s.hatalar.length} süt kaydı gönderilemedi, telefonda saklanıyor. Süt sayfasından bakın.`);
+      if (s) sahipsizAyarla(dur === SAHIP_YOK);
+      const uyari = dur ?? (s?.hatalar.length ? `${s.hatalar.length} süt kaydı gönderilemedi, telefonda saklanıyor. Süt sayfasından bakın.` : ''), ayni = uyari === sonUyari.current;
+      if (s) sonUyari.current = uyari;
+      if (uyari) { if (!sessiz || !ayni) app.toast(uyari); }
       else if (s?.gonderilen) app.toast(s.gonderilen === 1 ? 'İnternet geldi: bekleyen süt kaydı gönderildi' : `İnternet geldi: bekleyen ${s.gonderilen} süt kaydı gönderildi`);
     }
+    if (sessiz && !giden) return;
     try { setVeri(await sunucudan()); yuklenen.current = { gun: isoD(today()), zaman: Date.now() }; } catch { /* yine yok */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kim, sunucudan]);
+  esitleRef.current = () => { void esitle(true); };
 
   useEffect(() => {
     let iptal = false;
@@ -158,7 +177,7 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
       // Bağlantı varken de saklanabilir (sunucu kaydı geri aldı; Sürüm 5.3): bağlantı değişmesi beklenmeden az sonra yeniden gönderilir
       const acik = baglantiDurumu().cevrimici;
       window.setTimeout(() => app.toast(acik ? 'Kayıt şu an gönderilemedi: telefonda saklandı, az sonra kendiliğinden yeniden gönderilecek' : 'İnternet yok: kayıt telefonda saklandı, internet gelince kendiliğinden gönderilecek'), 80);
-      if (acik) window.setTimeout(() => { if (baglantiDurumu().cevrimici) void esitle(); }, 15_000);
+      if (acik) tekrar.current?.kur(true);
       return null;
     };
     return {
@@ -224,5 +243,5 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
     </div>
   );
   if (!veri || !yaz) return <SayfaIskeleti />;
-  return <Ctx.Provider value={{ veri: gorunen ?? veri, yenile, isletmeAdiDegistir, yaz, kopyaZamani, bekleyenleriDene: esitle }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ veri: gorunen ?? veri, yenile, isletmeAdiDegistir, yaz, kopyaZamani, bekleyenleriDene: (zorla) => esitle(false, zorla) }}>{children}</Ctx.Provider>;
 }

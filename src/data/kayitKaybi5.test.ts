@@ -4,7 +4,7 @@
  * "[hata tekrarı]" yazanlar 5.0 kodunda (12e1abc) başarısız olur. "Sekme": aynı depoyu paylaşan ayrı uygulama kopyası.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dosya82, kilitler, sahteDepo } from './sahteDepo';
+import { dosya82, kilitler, sahteDepo, sahteIdb } from './sahteDepo';
 import type { sahteSunucu } from './sahteSunucu';
 const s = vi.hoisted(() => ({ su: null as unknown as ReturnType<typeof sahteSunucu>, rpc: null as any }));
 vi.mock('../lib/supabase', async () => { const m = await import('./sahteSunucu'); s.su ??= m.sahteSunucu(); return { supabase: { from: s.su.istemci.from, rpc: (fn: string, a: any) => (fn.startsWith('koop') ? s.rpc : s.su.istemci.rpc)(fn, a) } }; });
@@ -15,7 +15,7 @@ import * as Cikis from '../lib/cikis';
 import { isoD, today } from '../lib/format';
 
 const D = sahteDepo(), T = today(), t = isoD(T), KOTA = new Error('kota');
-beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); vi.stubGlobal('navigator', { locks: kilitler() }); });
+beforeEach(() => { D.sifirla(); s.su.sifirla(); vi.stubGlobal('localStorage', D.depo); vi.stubGlobal('navigator', { locks: kilitler() }); vi.stubGlobal('indexedDB', sahteIdb()); });
 afterEach(() => { vi.useRealTimers(); });
 const veri = (): Veri => {
   const v = demoVeri('D'); v.isletme.id = 'f'; v.benId = 'k'; v.kaynak = 'supabase'; delete v.sut[t];

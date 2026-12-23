@@ -18,9 +18,9 @@
  * Sürüm 5.3: işaretin anahtarı ve değeri kısadır (agrovia_b…, '1'); kaydın kopyası telefona sığdıysa işareti de sığar. Karar YALNIZ bu ortak
  * işarettir; hiçbir şey tek sekmenin kendi belleğine ya da sessionStorage'a bağlı değildir:
  *   - Silme: önce işaret yazılır. Sığmıyorsa hiçbir şey değişmemiş sayılır, "silinemedi" denir, kayıt bütün sekmelerde görünmeye devam eder.
- * Sürüm 5.4: silme ve gönderme kayıt başına ATOMİK sahiplikle sıralanır (lib/sahiplik: Web Locks, yoksa IndexedDB). İkisi aynı anda olamaz:
+ * Sürüm 5.4: silme ve gönderme kayıt başına ATOMİK sahiplikle sıralanır (lib/sahiplik; 5.5: karar hep IndexedDB'de). İkisi aynı anda olamaz:
  *   - Gönderen, sahipliği istek bitene ve kayıt kapanana kadar tutar. O sırada silmek isteyene "gönderiliyor" denir, silindi denmez.
- *   - Sahipliği alan önce ortak işarete yeniden bakar: silinmiş ya da gönderilmiş kayıt gönderilmez. Sahiplik alınamıyorsa GÖNDERİLMEZ.
+ *   - Sahipliği alan önce ortak işarete yeniden bakar: silinmiş ya da gönderilmiş kayıt gönderilmez. Sahiplik alınamıyorsa GÖNDERİLMEZ ve SİLİNMEZ (5.5).
  *   - '1' işaretine gönderen hiçbir zaman başka değer yazmaz. Bitişin sığacağı yer ayrı bir anahtarla (agrovia_y…) önceden ayrılır; eski
  *     listedeki kayıt için ayrılamıyorsa kayıt gönderilmez, yer açılması istenir.
  * 5.0–5.2'den kalan "bitti" izleri (yerinde duran ve uzun anahtarlı olan) tanınmaya devam eder.
@@ -29,7 +29,7 @@
 import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
 import { AG_MESAJI, yazici, type InekSutGirdi, type SutGirdi } from './yaz';
 import type { Veri } from './kaynak';
-import { sahiplen } from '../lib/sahiplik';
+import { sahiplen, type Hala } from '../lib/sahiplik';
 
 export type BekleyenIslem = { tur: 'sut'; g: SutGirdi } | { tur: 'inekSut'; g: InekSutGirdi };
 export type Bekleyen = BekleyenIslem & { id: string; zaman: number; /** sunucunun kabul etmeme nedeni */ neden?: string; /** çakışma mesajında sorulan değişikliklerin kimlikleri */ sorulan?: string[] };
@@ -245,18 +245,18 @@ export function sorunluGonder(kim: string, farm: string, id: string, onayla: boo
 }
 /** Öteki sekmenin az önce yazdığı da görülsün: sahiplik alınınca ortak depo kısa bir aradan sonra okunur */
 const yayilsin = () => new Promise<void>((c) => setTimeout(c, 40));
-/** gonderiliyor: istek yolda, silinmedi. yok: başka sekme bu arada göndermiş ya da silmiş. silinemedi: telefonda yer yok, kayıt duruyor */
-export type SilmeSonucu = 'silindi' | 'gonderiliyor' | 'yok' | 'silinemedi';
-export async function sorunluSil(kim: string, farm: string, id: string): Promise<SilmeSonucu> {
+/** gonderiliyor: istek yolda, silinmedi. yok: başka sekme bu arada göndermiş ya da silmiş. silinemedi: telefonda yer yok, kayıt duruyor. sahipsiz: başka sekmenin göndermediği bilinemiyor, kayıt duruyor */
+export type SilmeSonucu = 'silindi' | 'gonderiliyor' | 'yok' | 'silinemedi' | 'sahipsiz';
+/** zorla: ortak karar verilemiyor ama kullanıcı başka Agrovia penceresi açık olmadığını onayladı */
+export async function sorunluSil(kim: string, farm: string, id: string, zorla = false): Promise<SilmeSonucu> {
   const sil = async (): Promise<SilmeSonucu> => {
     await yayilsin();
     const L = oku(kim, farm);
     if (L && !L.some((x) => x.id === id)) { bekleyenSayisiniGuncelle(kim, farm); return 'yok'; }
     return L && cikar(kim, farm, id) ? 'silindi' : 'silinemedi';
   };
-  const r = await sahiplen(`${anahtar(kim, farm)}#${id}`, sil);
-  if (r.durum === 'yok') return sil(); // sahiplik desteği olmayan tarayıcıda hiçbir sekme gönderemez
-  return r.durum === 'bizde' ? r.sonuc : 'gonderiliyor';
+  const r = await sahiplen(`${anahtar(kim, farm)}#${id}`, sil, zorla);
+  return r.durum === 'bizde' ? r.sonuc : r.durum === 'mesgul' ? 'gonderiliyor' : 'sahipsiz'; // bu sekmede alınamaması ötekinin göndermediğini göstermez
 }
 export function okunamayanSil(kim: string, farm: string, metin: string): boolean {
   const k = anahtar(kim, farm, 'bozuk');
@@ -293,17 +293,20 @@ export const SAHIP_YOK = 'Bekleyen süt kaydı gönderilmedi, telefonda duruyor:
  * telefondan girilmiş olabilir). İnternet yine giderse kalanlar bekler. Sunucunun reddettiği kayıt
  * silinmez: nedeniyle işaretlenir, sıradakiler gönderilmeye devam eder (Sürüm 4.92).
  */
-export async function bekleyenleriGonder(kim: string, farm: string, getir: () => Promise<Veri>): Promise<{ gonderilen: number; hatalar: string[]; kaldi: number } | null> {
+export async function bekleyenleriGonder(kim: string, farm: string, getir: () => Promise<Veri>, zorla = false): Promise<{ gonderilen: number; hatalar: string[]; kaldi: number } | null> {
   if (gonderimde || !bekleyenler(kim, farm).length) return null;
   gonderimde = true;
   let gonderilen = 0;
   const hatalar: string[] = [];
   try {
-    let v = await getir();
+    let v0: Veri | null = null; // sunucu verisi ancak sahiplik alınınca istenir (Sürüm 5.5)
     /** Sahipliği alınmış tek kayıt. false: sıra durur */
-    const birini = async (id: string, no: string): Promise<boolean> => {
+    const birini = async (id: string, no: string, hala: Hala): Promise<boolean> => {
       // Sunucuya yazıldı ama telefonun sırasından çıkarılamadı (yer yok): yeniden GÖNDERİLMEZ, yalnız çıkarılması yeniden denenir (Sürüm 5.1)
       if (yazilan.has(no)) { if (cikar(kim, farm, id)) yazilan.delete(no); else hatalar.push(CIKARILAMADI); return true; }
+      let v = v0 ??= await getir();
+      // Veri beklenirken sekme donmuş, sahiplik başkasına geçmiş olabilir: yazmadan hemen önce yeniden sorulur (Sürüm 5.5)
+      if (!await hala()) return true;
       // Sıra bu arada değişmiş olabilir (başka sekme gönderdi ya da kullanıcı sildi): sahiplik alındıktan sonra yeniden okunur
       await yayilsin();
       const op = bekleyenler(kim, farm).find((x) => x.id === id);
@@ -312,7 +315,7 @@ export async function bekleyenleriGonder(kim: string, farm: string, getir: () =>
       if (v.benId !== kim) { hatalar.push('Oturum değişti. Bekleyen kayıtlar önceki kullanıcı için saklandı.'); return false; }
       // Eski listedeki kaydın bitişi ancak işaretle anlaşılır: yeri şimdiden ayrılamıyorsa gönderilmez. Yeni kayıtta kendi anahtarının kalkması yeter
       if (eskiOku(kim, farm).L.some((x) => x.id === id) && !yazDenetle(yerTutan(no), '1')) { hatalar.push(YER_YOK); return false; }
-      const y = yazici(v, () => undefined, async () => { v = await getir(); });
+      const y = yazici(v, () => undefined, async () => { v = v0 = await getir(); });
       let r: string | null, sorulan: string[] = [];
       const ek = { sorulan: (S: string[]) => { sorulan = S; } };
       try { r = op.tur === 'sut' ? await y.sutKaydet({ ...op.g, ...ek }) : await y.inekSutKaydet({ ...op.g, ...ek }); } catch { r = 'Bu kayıt işlenemedi. Günü açıp yeniden girin.'; }
@@ -325,7 +328,7 @@ export async function bekleyenleriGonder(kim: string, farm: string, getir: () =>
       return true;
     };
     for (const { id } of bekleyenler(kim, farm)) {
-      const no = `${anahtar(kim, farm)}#${id}`, s = await sahiplen(no, () => birini(id, no));
+      const no = `${anahtar(kim, farm)}#${id}`, s = await sahiplen(no, (hala) => birini(id, no, hala), zorla);
       if (s.durum === 'mesgul') continue; // başka sekme şu an gönderiyor ya da siliyor
       if (s.durum === 'yok') { hatalar.push(SAHIP_YOK); break; }
       if (!s.sonuc) break;

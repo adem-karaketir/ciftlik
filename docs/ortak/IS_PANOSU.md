@@ -1,6 +1,6 @@
 # İş panosu – Claude ↔ ChatGPT
 
-Claude ve ChatGPT birbirleriyle doğrudan konuşamaz; bu dosya ortak posta kutusudur. Her iş başında okunur, iş durumu değişince güncellenir.
+Claude ile Codex 23 Aralık 2026'dan beri bu işlerde doğrudan haberleşir; kararlar ve sonuçlar yine buraya yazılır. Her iş başında okunur, iş durumu değişince güncellenir.
 Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletme sahibinindir.
 
 **İş bölümü (21 Aralık 2026):**
@@ -42,7 +42,8 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| **Sürüm 5.4 – 5.3 incelemesinin kalan iki kuyruk bulgusu** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_54.md). Yayın engeli ve orta bulgu yeniden üretildi ve kapatıldı; yalnız önyüz. İstenen: `codex/kayit-54-inceleme` dalında `docs/ortak/inceleme_kayit_54.md`. Canlıda ve main'de değil |
+| **Sürüm 5.5 – 5.4 incelemesinin düzeltmeleri** (23 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor](kayit_kaybi_55.md). Codex üç turda inceledi: yayın engeli yok. Yalnız önyüz. 5.1–5.5 birlikte yayın onayı bekliyor; ardından 81 ve 82. dosyalar çalıştırılır |
+| **Sürüm 5.4 – 5.3 incelemesinin kalan iki kuyruk bulgusu** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_54.md). Yayın engeli ve orta bulgu yeniden üretildi ve kapatıldı; yalnız önyüz. İstenen: `codex/kayit-54-inceleme` dalında `docs/ortak/inceleme_kayit_54.md`. İncelendi; yerini 5.5 aldı |
 | Sürüm 5.3 incelemesi | ChatGPT | `codex/kayit-53-inceleme` | Bitti: bir yayın engeli, bir orta bulgu. Düzeltmeler 5.4'te |
 | **Sürüm 5.3 – 5.2 incelemesinin düzeltmeleri** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_53.md). İki yayın engeli ve toplu kayıt kilitlenmesi yeniden üretildi ve kapatıldı; 82. dosya yerinde düzeltildi (canlıda hiç çalışmadı). Tek başına yayınlanmayacak; 5.4 ile birlikte |
 | Sürüm 5.2 incelemesi | ChatGPT | `codex/kayit-52-inceleme` | Bitti: iki yayın engeli, bir orta bulgu. Düzeltmeler 5.3'te |
