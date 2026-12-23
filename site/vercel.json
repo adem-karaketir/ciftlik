@@ -9,6 +9,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/urun",
+      "destination": "https://app.agrovia.com.tr/hosgeldiniz",
+      "permanent": false
+    },
+    {
       "source": "/hosgeldiniz",
       "destination": "https://app.agrovia.com.tr/hosgeldiniz",
       "permanent": false
