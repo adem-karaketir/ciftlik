@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { demoVeri } from './kaynak';
-import { bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, yereldeUygula } from './bekleyen';
+import { bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, okunamayanlar, yereldeUygula } from './bekleyen';
 import { baglantiDurumu } from '../lib/baglanti';
 import { isoD, today } from '../lib/format';
 
@@ -31,7 +31,7 @@ describe('bekleyen süt kayıtları (Sürüm 4.09)', () => {
     const ok = await yereldeUygula(v, { tur: 'inekSut', g: { tarih: today(), sagim: 'sabah', olcumler: [{ hayvanId: inek.id, litre: 12.5, ilacli: false }], buzagi: 0, harici: 0, dokulen: 0, ilacliOnay: false } });
     expect(ok.hata).toBeNull();
     expect(ok.veri.inekSut.some((k) => k.hayvanId === inek.id && k.tarih === isoD(today()) && k.sagim === 'sabah' && k.litre === 12.5)).toBe(true);
-    const kotu = await yereldeUygula(ok.veri, { tur: 'inekSut', g: { tarih: today(), sagim: 'sabah', olcumler: [{ hayvanId: inek.id, litre: 1, ilacli: false }], buzagi: 999, harici: 0, dokulen: 0, ilacliOnay: false } });
+    const kotu = await yereldeUygula(ok.veri, { tur: 'inekSut', g: { tarih: today(), sagim: 'sabah', olcumler: [{ hayvanId: inek.id, litre: 1, ilacli: false, onceki: 12.5 }], buzagi: 999, harici: 0, dokulen: 0, ilacliOnay: false } });
     expect(kotu.hata).toMatch(/fazla olamaz/);
     expect(kotu.veri).toBe(ok.veri);
   });
@@ -66,10 +66,11 @@ describe('Çevrimdışı kayıt bütünlüğü', () => {
     expect(baglantiDurumu().bekleyen).toBe(1);
     expect(bekleyenler('k', 'f')).toHaveLength(1);
   });
-  it('bozuk listeye dokunmaz, başka işletmeye taşımaz', async () => {
+  it('bozuk listeyi silmeden ayırır, yeni kayıt engellenmez, başka işletmeye taşımaz', async () => {
     bellek.set('agrovia_bekleyen_k_f', '{');
-    expect(bekleyenEkle('k', 'f', op())).toBe(false);
-    expect(bellek.get('agrovia_bekleyen_k_f')).toBe('{');
+    expect(bekleyenEkle('k', 'f', op())).toBe(true); // Sürüm 4.92: bozuk metin ayrı yere alınır, yeni kayıt kabul edilir
+    expect(okunamayanlar('k', 'f')).toEqual(['{']);
+    expect(bekleyenler('k', 'f')).toHaveLength(1);
     expect(bekleyenEkle('k', 'f2', op())).toBe(true);
     const s = await bekleyenleriGonder('k', 'f2', async () => demoVeri('Deneme'));
     expect(s).toMatchObject({ gonderilen: 0, kaldi: 1 });

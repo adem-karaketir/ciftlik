@@ -5,14 +5,15 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export interface BaglantiDurumu { cevrimici: boolean; bekleyen: number; gonderiliyor: boolean }
+/** sorunlu: sunucunun kabul etmediği ya da telefonda okunamayan, kullanıcının bakması gereken süt kayıtları (Sürüm 4.92) */
+export interface BaglantiDurumu { cevrimici: boolean; bekleyen: number; gonderiliyor: boolean; sorunlu: number }
 
-let durum: BaglantiDurumu = { cevrimici: typeof navigator === 'undefined' ? true : navigator.onLine !== false, bekleyen: 0, gonderiliyor: false };
+let durum: BaglantiDurumu = { cevrimici: typeof navigator === 'undefined' ? true : navigator.onLine !== false, bekleyen: 0, gonderiliyor: false, sorunlu: 0 };
 const dinleyiciler = new Set<() => void>();
 const yay = () => dinleyiciler.forEach((f) => f());
 function degistir(p: Partial<BaglantiDurumu>) {
   const y = { ...durum, ...p };
-  if (y.cevrimici === durum.cevrimici && y.bekleyen === durum.bekleyen && y.gonderiliyor === durum.gonderiliyor) return;
+  if (y.cevrimici === durum.cevrimici && y.bekleyen === durum.bekleyen && y.sorunlu === durum.sorunlu && y.gonderiliyor === durum.gonderiliyor) return;
   const geldi = !durum.cevrimici && y.cevrimici;
   durum = y;
   yay();
@@ -20,6 +21,7 @@ function degistir(p: Partial<BaglantiDurumu>) {
 }
 export const baglantiDurumu = () => durum;
 export const bekleyenAyarla = (n: number) => degistir({ bekleyen: n });
+export const sorunluAyarla = (n: number) => degistir({ sorunlu: n });
 export const gonderiliyorAyarla = (g: boolean) => degistir({ gonderiliyor: g });
 
 /** İnternet geri gelince çağrılır (bekleyen kayıtları göndermek için) */

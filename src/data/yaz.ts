@@ -17,7 +17,7 @@ import { ayarYazici } from './yazAyar';
 export { DOGUM_EK, SOY_EK, SAGIM_EK, GG_EK, PROFIL_EK, OLCUM_AYAR_EK, BESI_HEDEF_EK, PERSONEL_CIKIS_EK, BESI_AYAR_EK, TARTIM_EK, ASI_EK, URUN_DB, AG_MESAJI, HAYVAN_RASYON_EK, hataMesaji, ayKapaliMi, sutOrtalama } from './yazOrtak';
 export type { InekSutGirdi, AsiGirdi, TartimGirdi, SutGirdi, TeslimGirdi, HayvanGirdi, CikisGirdi, UremeGirdi, YemAlimGirdi, YemKartGirdi, KoopGirdi, KurulumGirdi, GorevGirdi, FiyatGirdi, TedaviGirdi, GGGirdi, YaziciBaglam } from './yazOrtak';
 
-export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) => void, tazele: () => Promise<void>, sbVer: SupabaseClient | null = supabase) {
+export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) => void, tazele: (sessiz?: boolean) => Promise<void>, sbVer: SupabaseClient | null = supabase) {
   const sb = sbVer;
   const farm = veri.isletme.id;
   /** Supabase işlemini çalıştırır, sonra verileri yeniler */
@@ -25,9 +25,10 @@ export function yazici(veri: Veri, setVeri: (v: Veri | ((eski: Veri) => Veri)) =
     try {
       const { error } = await fn();
       if (error) return hataMesaji(error);
-      await tazele();
-      return null;
     } catch (e) { return hataMesaji(e as PgHata); }
+    // Sürüm 4.92: kayıt yazıldıktan sonra ekranın yenilenememesi "kaydedilemedi" değildir (yoksa aynı kayıt ikinci kez girilir)
+    try { await tazele(); } catch { /* ekran sonra yenilenir (VeriContext uyarır) */ }
+    return null;
   };
   // Deneme modunda ardışık işlemler (ör. hayvan ekle + fotoğraf) birbirini ezmesin diye güncel veri üzerinden değiştirilir
   const hayvanDegistir = (id: string, f: (a: Hayvan) => Hayvan) => setVeri((v) => ({ ...v, hayvanlar: v.hayvanlar.map((a) => (a.id === id ? f(a) : a)) }));

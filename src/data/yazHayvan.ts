@@ -256,7 +256,7 @@ export function hayvanYazici(c: YaziciBaglam) {
         if (r.error) return r.error.code === '23503' ? 'Bu hayvana bağlı başka kayıtlar olduğu için silinemedi. Satıldı/öldüyse "Sürüden çıkar"ı kullanın.' : hataMesaji(r.error);
         if (!r.data?.length) return veri.isletme.rol === 'yonetici' ? 'Silme yetkiniz henüz açılmadı: işletme sahibinin 33. veritabanı dosyasını (hayvan silme) çalıştırması gerekiyor.' : 'Bu hayvanı silme yetkiniz yok.';
         if (a?.fotoYolu) await sb.storage.from('hayvan-foto').remove([a.fotoYolu]);
-        await tazele();
+        await tazele().catch(() => undefined); // silindi: ekranın yenilenememesi hata değildir (Sürüm 4.92)
         return null;
       } catch (e) { return hataMesaji(e as PgHata); }
     },

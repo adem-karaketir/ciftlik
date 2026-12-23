@@ -1,0 +1,65 @@
+/** Sürüm 4.92: sunucunun kabul etmediği ya da telefonda okunamayan süt kayıtları. Kullanıcı karar verene kadar telefonda kalır. */
+import { useState } from 'react';
+import { CircleAlert, Copy, RefreshCw, Trash2 } from 'lucide-react';
+import { useApp } from '../state/AppContext';
+import { useVeri } from '../data/VeriContext';
+import { okunamayanlar, okunamayanSil, sorunluGonder, sorunlular, sorunluSil, type Sorunlu } from '../data/bekleyen';
+import { cakismaMi } from '../domain/sutBirlestir';
+import { sagimAdi } from '../domain/inekSut';
+import { hayvanAdi } from '../domain/kupeOku';
+import { useBaglanti } from '../lib/baglanti';
+import { fmtDs, sutYaz } from '../lib/format';
+import { Card, Note } from './ui';
+import { onayla } from './Onay';
+
+export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
+  const { veri, bekleyenleriDene } = useVeri();
+  const { toast } = useApp();
+  const bag = useBaglanti(); // sayaç değişince yeniden çizilir
+  const [bekle, setBekle] = useState(false);
+  const kim = veri.benId ?? '', farm = veri.isletme.id;
+  if (veri.kaynak !== 'supabase' || !kim || !bag.sorunlu) return null;
+  const L = sorunlular(kim, farm), B = okunamayanlar(kim, farm);
+  if (!L.length && !B.length) return null;
+
+  const ozet = (s: Sorunlu) => {
+    if (s.tur === 'sut') return s.g.tek ? `Günün toplamı ${sutYaz(s.g.toplam)}` : `Sabah ${sutYaz(s.g.sabah ?? 0)}, akşam ${sutYaz(s.g.aksam ?? 0)}`;
+    const o = s.g.olcumler.filter((x) => x.litre !== (x.onceki ?? null));
+    return `${sagimAdi(s.g.sagim)} sağımı: ` + (o.map((x) => { const h = veri.hayvanlar.find((a) => a.id === x.hayvanId); return `${h ? hayvanAdi(h) : 'İnek'} ${x.litre == null ? 'silindi' : sutYaz(x.litre)}`; }).join(', ') || 'ölçüm değişikliği yok');
+  };
+  const gonder = async (s: Sorunlu) => {
+    if (!sorunluGonder(kim, farm, s.id, cakismaMi(s.neden))) { toast('Telefona yazılamadı; kayıt yerinde duruyor.'); return; }
+    setBekle(true);
+    await bekleyenleriDene();
+    setBekle(false);
+  };
+  const sil = async (s: Sorunlu) => {
+    if (await onayla(`${fmtDs(s.g.tarih)} kaydı (${ozet(s)}) telefondan silinsin mi? Sunucuya yazılmamıştır, geri getirilemez.`, 'Evet, sil')) sorunluSil(kim, farm, s.id);
+  };
+  return (
+    <Card title="Gönderilemeyen süt kayıtları" icon={CircleAlert}>
+      <p className="muted" style={{ marginTop: 0 }}>Bu kayıtlar sunucuya yazılmadı ama silinmedi; siz karar verene kadar bu telefonda durur.</p>
+      {L.map((s) => (
+        <div key={s.id} className="sorunlu-kayit">
+          <b>{fmtDs(s.g.tarih)}</b> <span className="num">{ozet(s)}</span>
+          <Note ton="warn" icon={CircleAlert}>{s.neden}</Note>
+          <div className="sorunlu-dugme">
+            <button type="button" className="btn sm" disabled={bekle || !bag.cevrimici} onClick={() => void gonder(s)}><RefreshCw aria-hidden />{cakismaMi(s.neden) ? 'Benimkini yaz' : 'Yeniden gönder'}</button>
+            <button type="button" className="btn sm" onClick={() => gunAc(s.g.tarih)}>Günü aç</button>
+            <button type="button" className="btn sm" disabled={bekle} onClick={() => void sil(s)}><Trash2 aria-hidden />Sil</button>
+          </div>
+        </div>
+      ))}
+      {B.map((m) => (
+        <div key={m} className="sorunlu-kayit">
+          <b>Okunamayan kayıt</b>
+          <Note ton="warn" icon={CircleAlert}>Telefonda bozulmuş bir süt kaydı ayrıldı; diğer kayıtlar etkilenmedi. Metni kopyalayıp desteğe gönderebilirsiniz.</Note>
+          <div className="sorunlu-dugme">
+            <button type="button" className="btn sm" onClick={() => { navigator.clipboard?.writeText(m).then(() => toast('Metin kopyalandı'), () => toast('Kopyalanamadı')); }}><Copy aria-hidden />Metni kopyala</button>
+            <button type="button" className="btn sm" onClick={async () => { if (await onayla('Okunamayan kayıt telefondan silinsin mi? Geri getirilemez.', 'Evet, sil')) okunamayanSil(kim, farm, m); }}><Trash2 aria-hidden />Sil</button>
+          </div>
+        </div>
+      ))}
+    </Card>
+  );
+}

@@ -32,6 +32,8 @@
 | `tests/kooperatif_testleri.sql` | Kooperatif paneli için 11 güvenlik testi (başka kooperatif, onaysız e-posta, çiftçi erişemez); her şeyi geri alır |
 | `tests/kooperatif_2_testleri.sql` | Kooperatif 2. aşama için 11 test (davet kodu, deneme sınırı, çiftçinin okuması) |
 | `tests/kooperatif_3_testleri.sql` | Kayıt geçmişi, gerekçe ve itiraz için 16 test (geçmiş değiştirilemez, başka kooperatif/çiftlik göremez, personel itiraz edemez) |
+| `tests/kayit_kaybi_testleri.sql` | 75. dosya için 10 test (süt sürüm denetimi, ödemenin iki kez yazılmaması, yetki); her şeyi geri alır |
+| `tests/kayit_kaybi_es_zaman.sh` | 75. dosya için aynı anda iki bağlantı; **yalnız yerel deneme veritabanında** |
 | `tests/_yerel_supabase_taklidi.sql` | Yalnız yerel PostgreSQL testi için; **Supabase'te çalıştırılmaz** |
 
 ## Kurulum sırası (Supabase > SQL Editor)

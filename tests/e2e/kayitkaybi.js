@@ -1,0 +1,56 @@
+// Sürüm 4.92 – süt kaydı kaybolmaz: çevrimdışıyken başka telefon aynı günü yazarsa birleşir; çakışırsa kayıt telefonda kalır ve
+// "Benimkini yaz" ile yazılır; formda çakışma sorusu; bozuk kayıt sağlamları engellemez. Sahte Supabase (sürümlü milk_days) ile.
+// Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
+// Kullanım: node tests/e2e/kayitkaybi.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
+const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+const U={id:'00000000-0000-4000-8000-0000000000a1',email:'sahip@ornek.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
+const d=new Date(),bugun=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const BOS={sabah_l:null,aksam_l:null,toplam_l:0,buzagi_l:0,harici_l:0,ilacli_l:0,dokulen_l:0,tek_giris:false,ilacli_ayri_onay:false,notlar:null};
+const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.setDefaultTimeout(12000);const er=[];p.on('pageerror',e=>er.push(e.message));
+const y={kapali:false,gun:null,ret:null};
+const baskaTelefon=(x)=>{y.gun={...(y.gun||{...BOS,tarih:bugun,version:0}),...x,version:(y.gun?y.gun.version:0)+1}};
+await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');const m=r.request().method();
+  if(y.kapali)return r.abort('internetdisconnected');const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});
+  if(u.pathname.startsWith('/auth/v1/user'))return js(U);
+  if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Dere Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
+  if(u.pathname==='/rest/v1/farm_settings'){const x={farm_id:'f1',sut_takip:'tank'};return js(tek?x:[x])}
+  if(u.pathname==='/rest/v1/milk_days'){
+    if(m==='GET'){const L=y.gun?[{...y.gun,satisa_ayrilan_l:y.gun.toplam_l-y.gun.buzagi_l}]:[];return js(tek?L[0]??null:L)}
+    if(y.ret)return js(y.ret,400);const g=r.request().postDataJSON();
+    if(m==='POST'){if(y.gun)return js({code:'23505',message:'duplicate key'},409);baskaTelefon(g);return js(null,201)}
+    if(u.searchParams.get('version')!=='eq.'+y.gun.version)return js([]);baskaTelefon(g);return js([{id:'g'}])}
+  if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
+  return js(tek?null:[])});
+await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));localStorage.setItem('agrovia_rehber_goruldu','1')},U);
+const ac=async()=>{await p.goto('http://localhost:5299/sut');await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{})};
+const s=p.locator('.sheet.show');
+const gir=async(sabah,aksam)=>{await p.getByRole('button',{name:/Süt ekle/}).first().click();await s.waitFor();if(sabah!=null)await s.getByLabel('Sabah',{exact:true}).fill(sabah);if(aksam!=null)await s.getByLabel('Akşam',{exact:true}).fill(aksam);await s.getByRole('button',{name:'Kaydet'}).click()};
+const kopuk=async()=>{y.kapali=true;await p.evaluate(()=>window.dispatchEvent(new Event('offline')))},gel=async()=>{y.kapali=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')))};
+const olana=async(f)=>{for(let i=0;i<200&&!f();i++)await p.waitForTimeout(100);await p.waitForTimeout(300)};
+const kart=p.locator('.card',{hasText:'Gönderilemeyen süt kayıtları'});
+
+await ac();
+await t('Çevrimdışı sabah girildi, bu arada başka telefon akşamı ve buzağıyı yazdı: ikisi de kalır',async()=>{await p.getByRole('button',{name:/Süt ekle/}).first().waitFor();await kopuk();await gir('100');await p.getByText(/kayıt telefonda saklandı/).waitFor();
+  baskaTelefon({aksam_l:80,toplam_l:80,buzagi_l:5,notlar:'B notu'});await gel();await p.getByText(/bekleyen süt kaydı gönderildi/).waitFor({timeout:40000});
+  const g=y.gun;if(g.sabah_l!==100||g.aksam_l!==80||g.toplam_l!==180||g.buzagi_l!==5||g.notlar!=='B notu')throw new Error(JSON.stringify(g))});
+await t('Aynı alan iki yerde değişti: üzerine yazılmaz, kayıt telefonda nedeniyle kalır, başka sayfada şerit görünür',async()=>{await p.waitForTimeout(400);await kopuk();await gir('110');await p.getByText(/kayıt telefonda saklandı/).waitFor();
+  baskaTelefon({sabah_l:105,toplam_l:185});await gel();await kart.getByText(/Sabah: sizinki 110 L, kayıtlı olan 105 L/).waitFor({timeout:40000});if(y.gun.sabah_l!==105)throw new Error('ezdi');
+  if(S)await kart.screenshot({path:S+'/kayitkaybi-kart.png'});
+  await p.evaluate(()=>{history.pushState({},'','/');dispatchEvent(new PopStateEvent('popstate'))});const se=p.locator('a.cevrimdisi-serit',{hasText:'1 süt kaydı gönderilemedi'});await se.waitFor();if(S)await p.screenshot({path:S+'/kayitkaybi-serit.png'});await se.click();await kart.waitFor()});
+await t('"Benimkini yaz": yalnız çakışan alan yazılır, akşam ve buzağı kalır, kart kapanır',async()=>{await kart.getByRole('button',{name:'Benimkini yaz'}).click();await kart.waitFor({state:'detached'});await olana(()=>y.gun.sabah_l===110);
+  const g=y.gun;if(g.sabah_l!==110||g.aksam_l!==80||g.toplam_l!==190||g.buzagi_l!==5)throw new Error(JSON.stringify(g))});
+await t('Formda çakışma: kaydedilmez, "Kayıtlı olanı göster" / "Benimkini yaz" sorulur',async()=>{await p.reload();await p.getByRole('button',{name:/Süt ekle/}).first().waitFor();baskaTelefon({aksam_l:90,toplam_l:200});await gir(null,'70');
+  await s.getByText(/Akşam: sizinki 70 L, kayıtlı olan 90 L/).waitFor();if(y.gun.aksam_l!==90)throw new Error('ezdi');const k=await s.getByRole('button',{name:'Benimkini yaz'}).boundingBox();const kd=await s.getByRole('button',{name:'Kaydet',exact:true}).boundingBox();if(k.y+k.height>kd.y+1)throw new Error('uyarı ekranda görünmüyor');if(S)await p.screenshot({path:S+'/kayitkaybi-form.png'});
+  await s.getByRole('button',{name:'Kayıtlı olanı göster'}).click();if(await s.getByLabel('Akşam',{exact:true}).inputValue()!=='90')throw new Error('kayıtlı olan gösterilmedi');
+  baskaTelefon({aksam_l:95,toplam_l:205});await s.getByLabel('Akşam',{exact:true}).fill('70');await s.getByRole('button',{name:'Kaydet',exact:true}).click();await s.getByText(/kayıtlı olan 95 L/).waitFor();
+  await s.getByRole('button',{name:'Benimkini yaz'}).click();await s.waitFor({state:'detached'});if(y.gun.aksam_l!==70||y.gun.sabah_l!==110)throw new Error(JSON.stringify(y.gun))});
+await t('Sunucu reddederse kayıt silinmez; sorun geçince "Yeniden gönder" yazar',async()=>{await kopuk();await gir('111');await p.getByText(/kayıt telefonda saklandı/).waitFor();y.ret={code:'P0001',message:'Deneme reddi.'};await gel();
+  await kart.getByText('Deneme reddi.').waitFor({timeout:40000});y.ret=null;await kart.getByRole('button',{name:'Yeniden gönder'}).click();await kart.waitFor({state:'detached'});await olana(()=>y.gun.sabah_l===111);if(y.gun.sabah_l!==111)throw new Error(JSON.stringify(y.gun))});
+await t('Bozuk kayıt ayrılır, sağlam bekleyen kayıt gönderilir; onayla silinir',async()=>{await kopuk();await gir('112');await p.getByText(/kayıt telefonda saklandı/).waitFor();
+  await p.evaluate(()=>{const k=Object.keys(localStorage).find((x)=>x.startsWith('agrovia_bekleyen_'));localStorage.setItem(k,JSON.stringify([{id:'x',tur:'eski'},...JSON.parse(localStorage.getItem(k))]))});await gel();
+  await olana(()=>y.gun.sabah_l===112);if(y.gun.sabah_l!==112)throw new Error(JSON.stringify(y.gun));await kart.getByText('Okunamayan kayıt').waitFor();
+  await kart.getByRole('button',{name:'Sil'}).click();await p.getByRole('button',{name:'Evet, sil'}).click();await kart.waitFor({state:'detached'})});
+if(er.length){console.log('HATA',er.join(' | '));fail++}
+await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

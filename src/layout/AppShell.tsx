@@ -4,7 +4,7 @@ import { OnayHost } from '../components/Onay';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { KURULUM_ERTELE } from '../pages/Kurulum';
 import { useBildirimPlani, useBugunSayi } from '../pages/Gorevler';
-import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Syringe, Tag, Wallet, Wheat, WifiOff } from 'lucide-react';
+import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Syringe, Tag, Wallet, Wheat, WifiOff, CircleAlert } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
@@ -126,7 +126,7 @@ export function AppShell() {
           {acilSay > 0 ? <span className="count" aria-hidden>{acilSay > 99 ? '99+' : acilSay}</span> : hatSay > 0 && <span className="count nokta" aria-hidden />}</button>
         <button className={`icon-btn${benFoto ? ' avatar-btn' : ''}`} aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}>{benFoto ? <Avatar ad="" foto={benFoto} boyut={40} /> : <CircleUser aria-hidden />}</button>
       </header>
-      <main id="main"><OrnekSeridi />{loc.pathname === '/' && <UrunMenusu serit simdi="farm" />}{!bag.cevrimici && <CevrimdisiSerit d={bag} kopya={kopyaZamani} canli={veri.kaynak === 'supabase'} />}<DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{!!veri.tavan?.length && <div className="tavan-serit" role="status">Kayıt sayısı çok fazla: {veri.tavan.join(', ')} kayıtlarının en eskileri bu ekranda gösterilmiyor (raporlar ve toplamlar eksik olabilir). Destek hattına yazın.</div>}{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Suspense fallback={<SayfaIskeleti kabuk={false} />}><Outlet /></Suspense></HataSiniri></main>
+      <main id="main"><OrnekSeridi />{loc.pathname === '/' && <UrunMenusu serit simdi="farm" />}{!bag.cevrimici && <CevrimdisiSerit d={bag} kopya={kopyaZamani} canli={veri.kaynak === 'supabase'} />}{bag.sorunlu > 0 && loc.pathname !== '/sut' && <Link to="/sut" className="cevrimdisi-serit" role="status"><CircleAlert aria-hidden /><span><b>{bag.sorunlu} süt kaydı gönderilemedi.</b> Telefonda saklanıyor; bakmak için dokunun.</span></Link>}<DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{!!veri.tavan?.length && <div className="tavan-serit" role="status">Kayıt sayısı çok fazla: {veri.tavan.join(', ')} kayıtlarının en eskileri bu ekranda gösterilmiyor (raporlar ve toplamlar eksik olabilir). Destek hattına yazın.</div>}{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Suspense fallback={<SayfaIskeleti kabuk={false} />}><Outlet /></Suspense></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
         <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
         {sekmeler.map(({ to, ad, I }) => to === '/diger'

@@ -1,5 +1,5 @@
 // Sürüm 4.30 (rapor 4, H-01 / H-03 / K-01) sahte Supabase ile:
-//  hayvan bazlı süt inek_sut_kaydet ile (günün toplamı veritabanında), doğum dogum_kaydet ile (tek işlem);
+//  hayvan bazlı süt inek_sut_kaydet_surumlu (75. dosya) ile (günün toplamı veritabanında), doğum dogum_kaydet ile (tek işlem);
 //  54. dosya yokken (PGRST202) eski yoldan yazılır; animals/breeding_events/treatments/price_entries/vaccine_types sayfalı okunur.
 // Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
 // Kullanım: node tests/e2e/islemsb.js <ekran-görüntüsü-klasörü>
@@ -23,7 +23,7 @@ const sayfa=async(fonkVar,yol)=>{const p=await b.newPage({viewport:{width:390,he
     if(ad==='animals'&&m==='GET')return js(H);
     if(ad==='breeding_events'&&m==='GET')return js(O);
     if(u.pathname.startsWith('/rest/v1/rpc/')){
-      if(ad==='inek_sut_kaydet'||ad==='dogum_kaydet'){y.rpc[ad]=r.request().postDataJSON();
+      if(ad==='inek_sut_kaydet_surumlu'||ad==='inek_sut_kaydet'||ad==='dogum_kaydet'){y.rpc[ad]=r.request().postDataJSON();
         if(!fonkVar)return js({code:'PGRST202',message:'Could not find the function public.'+ad},404);
         return js(ad==='dogum_kaydet'?['yeni1']:{toplam:12});}
       return js(null)}
@@ -44,8 +44,8 @@ const dogumGir=async(p)=>{const d=p.getByRole('dialog');await p.getByRole('butto
 let s=await sayfa(true,'/sut');
 await t('Listeler sayfalı okunur (offset/limit + sıralama): animals, breeding_events, treatments, price_entries, vaccine_types',async()=>{await s.p.getByRole('button',{name:'Süt ekle'}).first().waitFor();
   for(const a of ['animals','breeding_events','treatments','price_entries','vaccine_types']){const v=s.y.range[a]||'';if(!/^0\/1000 /.test(v)||!/id/.test(v))throw new Error(a+': '+v)}});
-await t('Hayvan bazlı süt: inek_sut_kaydet çağrılır (yalnız değişen inek; toplam telefonda yazılmaz), milk_days\'e ayrıca yazılmaz',async()=>{await sutGir(s.p);const r=s.y.rpc.inek_sut_kaydet;
-  if(!r||r.p_farm!=='f1'||r.p_sagim!=='sabah'||r.p_olcumler.length!==1||r.p_olcumler[0].animal_id!=='c1'||r.p_olcumler[0].litre!==12.5||r.p_buzagi!==0)throw new Error(JSON.stringify(r));
+await t('Hayvan bazlı süt: inek_sut_kaydet_surumlu çağrılır (okunan sürümle; yalnız değişen inek; toplam telefonda yazılmaz), milk_days\'e ayrıca yazılmaz',async()=>{await sutGir(s.p);const r=s.y.rpc.inek_sut_kaydet_surumlu;
+  if(!r||r.p_surum!==0||s.y.rpc.inek_sut_kaydet||r.p_farm!=='f1'||r.p_sagim!=='sabah'||r.p_olcumler.length!==1||r.p_olcumler[0].animal_id!=='c1'||r.p_olcumler[0].litre!==12.5||r.p_buzagi!==0)throw new Error(JSON.stringify(r));
   if(s.y.post.milk_days||s.y.post.cow_milk_records)throw new Error('eski yoldan da yazdı')});
 await s.p.goto('http://localhost:5299/hayvanlar/c2');
 await t('Doğum: dogum_kaydet tek çağrıda (olay + yavru + anne); animals/breeding_events\'e ayrıca yazılmaz',async()=>{await dogumGir(s.p);const r=s.y.rpc.dogum_kaydet;
@@ -54,7 +54,7 @@ await t('Doğum: dogum_kaydet tek çağrıda (olay + yavru + anne); animals/bree
 if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close();
 
 s=await sayfa(false,'/sut');
-await t('54. dosya yokken süt eski yoldan: cow_milk_records + milk_days (toplam 12,5)',async()=>{await sutGir(s.p);
+await t('54. ve 75. dosya yokken süt eski yoldan: cow_milk_records + milk_days (toplam 12,5)',async()=>{await sutGir(s.p);
   const k=s.y.post.cow_milk_records;const g=s.y.post.milk_days;if(!k||!g)throw new Error(JSON.stringify(s.y.post));if((Array.isArray(g)?g[0]:g).toplam_l!==12.5)throw new Error(JSON.stringify(g))});
 await s.p.goto('http://localhost:5299/hayvanlar/c2');
 await t('54. dosya yokken doğum eski yoldan: breeding_events + animals + anne Sağmal',async()=>{await dogumGir(s.p);

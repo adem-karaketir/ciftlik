@@ -16,7 +16,7 @@ import { SayfaIskeleti } from '../components/SayfaIskeleti';
 const TAZELE_MS = 5 * 60_000;
 
 /** kopyaZamani: internet yokken telefondaki kopya gösteriliyorsa kopyanın alındığı an (Sürüm 4.09) */
-interface VeriDurumu { veri: Veri; yenile: () => void; isletmeAdiDegistir: (ad: string) => Promise<string | null>; yaz: Yazici; kopyaZamani: number | null }
+interface VeriDurumu { veri: Veri; yenile: () => void; isletmeAdiDegistir: (ad: string) => Promise<string | null>; yaz: Yazici; kopyaZamani: number | null; /** bekleyen süt kayıtlarını şimdi göndermeyi dener (Sürüm 4.92) */ bekleyenleriDene: () => Promise<void> }
 const Ctx = createContext<VeriDurumu | null>(null);
 export const useVeri = () => { const c = useContext(Ctx); if (!c) throw new Error('VeriProvider eksik'); return c; };
 
@@ -56,7 +56,7 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
       gonderiliyorAyarla(true);
       const s = await bekleyenleriGonder(kim, farm, supabaseVeri);
       gonderiliyorAyarla(false);
-      if (s?.hatalar.length) app.toast(`Bekleyen kayıt sorunu: ${s.hatalar[0]}`);
+      if (s?.hatalar.length) app.toast(`${s.hatalar.length} süt kaydı gönderilemedi, telefonda saklanıyor. Süt sayfasından bakın.`);
       else if (s?.gonderilen) app.toast(s.gonderilen === 1 ? 'İnternet geldi: bekleyen süt kaydı gönderildi' : `İnternet geldi: bekleyen ${s.gonderilen} süt kaydı gönderildi`);
     }
     try { setVeri(await sunucudan()); yuklenen.current = { gun: isoD(today()), zaman: Date.now() }; } catch { /* yine yok */ }
@@ -124,7 +124,14 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
 
   const yaz = useMemo(() => {
     if (!veri) return null;
-    const y = yazici(veri, (x) => setVeri((v) => (typeof x === "function" ? (v ? x(v) : v) : x)), async () => { setVeri(await sunucudan()); });
+    const y = yazici(veri, (x) => setVeri((v) => (typeof x === "function" ? (v ? x(v) : v) : x)), async (sessiz) => {
+      // Sürüm 4.92: kayıt yazıldı ama ekran yenilenemediyse "kaydedilemedi" denmez; kısa süre sonra kendiliğinden bir kez daha denenir
+      try { setVeri(await sunucudan()); } catch (e) {
+        if (!sessiz) window.setTimeout(() => app.toast('Kayıt yazıldı, ekran henüz yenilenemedi. Aynı kaydı yeniden girmeyin.'), 80);
+        window.setTimeout(() => { sunucudanRef.current().then((v) => setVeri(v), () => undefined); }, 6000);
+        throw e;
+      }
+    });
     if (veri.kaynak !== 'supabase' || !supabase) return y;
     // Sürüm 4.09: süt kaydı internet yokken telefonda saklanır, ekranda hemen görünür, internet gelince gönderilir
     const sakla = async (op: BekleyenIslem) => {
@@ -200,5 +207,5 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
     </div>
   );
   if (!veri || !yaz) return <SayfaIskeleti />;
-  return <Ctx.Provider value={{ veri: gorunen ?? veri, yenile, isletmeAdiDegistir, yaz, kopyaZamani }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ veri: gorunen ?? veri, yenile, isletmeAdiDegistir, yaz, kopyaZamani, bekleyenleriDene: esitle }}>{children}</Ctx.Provider>;
 }

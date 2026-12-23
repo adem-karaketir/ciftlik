@@ -138,7 +138,8 @@ const sayfa=async({bilgi,para=true})=>{const p=await b.newPage({viewport:{width:
       if(fn==='koop_uye_tanklari')return js(bilgi.rol==='personel'?[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]
         :[{uye_id:'u1',tank_l:450,kapasite_l:500,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun},{uye_id:'u3',tank_l:300,kapasite_l:1000,sayim_zamani:null,son_kayit:new Date().toISOString(),son_gun:bugun}]);
       if(fn==='koop_yem_sat')return js('s1');
-      if(fn==='koop_cari_ekle')return js((g&&g.p_satirlar||[]).length);
+      if(fn==='koop_cari_ekle_tek'){kayit.islem=kayit.islem||{};const ilk=!kayit.islem[g.p_islem];kayit.islem[g.p_islem]=(g.p_satirlar||[]).length;
+        if(ilk&&kayit.cevapKaybi){kayit.cevapKaybi=false;return r.abort('connectionreset')}return js(kayit.islem[g.p_islem])}
       return js(null)}
     if(u.pathname==='/rest/v1/farm_members')return js(tek?null:[]);
     return js(tek?null:[])});
@@ -172,7 +173,13 @@ await t('Sahte sunucu: yönetici – tank doluluğu, depo özeti; yem satışı 
   const b=sayi(await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).locator('td.bakiye b').innerText());if(b!==18220)throw new Error('bakiye '+b);
   await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Tahsilat al'}).click();
   const f=p.locator('.sheet.show');await f.getByLabel('Tutar').fill('250,5');await f.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText(/tahsilat kaydedildi/).waitFor();
-  const c=s.kayit.rpc.koop_cari_ekle[0];if(c.p_koop!=='k1'||c.p_tur!=='tahsilat'||c.p_tarih!==bugun||JSON.stringify(c.p_satirlar)!==JSON.stringify([{uye_id:'u1',tutar:250.5}]))throw new Error(JSON.stringify(c))});
+  const c=s.kayit.rpc.koop_cari_ekle_tek[0];if(!/^[0-9a-f-]{36}$/.test(c.p_islem)||c.p_koop!=='k1'||c.p_tur!=='tahsilat'||c.p_tarih!==bugun||JSON.stringify(c.p_satirlar)!==JSON.stringify([{uye_id:'u1',tutar:250.5}]))throw new Error(JSON.stringify(c))});
+await t('Sürüm 4.92: ödeme yazılır ama cevap kaybolursa "yazılmış olabilir" der; yeniden Kaydet aynı işlem numarasıyla gider (çift kayıt yok)',async()=>{const p=s.p;s.kayit.cevapKaybi=true;s.kayit.islem={};s.kayit.rpc.koop_cari_ekle_tek=[];
+  await p.keyboard.press('Escape').catch(()=>{});await p.locator('.sheet.show').waitFor({state:'detached',timeout:3000}).catch(()=>{});
+  if(!await p.locator('.sheet.show').getByRole('button',{name:'Tahsilat al'}).count())await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Tahsilat al'}).click();
+  const f=p.locator('.sheet.show');await f.getByLabel('Tutar').fill('99');await f.getByRole('button',{name:'Kaydet',exact:true}).click();await f.getByText(/kayıt yazılmış olabilir/).waitFor();if(S)await p.screenshot({path:S+'/kooppara-belirsiz.png'});
+  await f.getByRole('button',{name:'Kaydet',exact:true}).click();await p.waitForFunction(()=>!Object.keys(localStorage).some((k)=>k.startsWith('agrovia_islem_')));
+  const L=s.kayit.rpc.koop_cari_ekle_tek;if(L.length!==2||L[0].p_islem!==L[1].p_islem||Object.keys(s.kayit.islem).length!==1)throw new Error(JSON.stringify(L))});
 await bitir(s);
 
 s=await sayfa({bilgi:{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'personel',calisan_id:'c1',calisan_ad:'Serkan Aksoy',ana:false}});

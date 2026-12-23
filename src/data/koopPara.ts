@@ -8,6 +8,7 @@ import { addDays, isoD, today } from '../lib/format';
 import type { CariGirisTur, CariSatir, DepoGirisTur, DepoHareket, DepoKalem, FinansVeri, GonderiGirdi, KrediLimit, SatisGirdi, UyeTank, YemSatis } from '../domain/koopPara';
 import { koopHata } from './koopHata';
 import { hepsiniAl } from './sayfala';
+import { tekSefer } from './tekSefer';
 
 export const PARA_EK = "Depo ve finans için Supabase SQL Editor'de 20270106000001_kooperatif_para.sql (38. dosya) çalıştırılmalı.";
 export const LIMIT_EK = "Kredi limiti için Supabase SQL Editor'de 20270204000001_koop_kredi_limiti.sql (67. dosya) çalıştırılmalı.";
@@ -152,7 +153,15 @@ export function supabaseParaKaynak(koopId: string): ParaKaynak {
       return finansCevir(r.data);
     },
     cari: (uyeId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_cari').select('*').eq('kooperatif_id', koopId).eq('uye_id', uyeId).order('tarih').order('zaman').order('id').range(a, b), 5000), cariCevir),
-    cariEkle: (tur, tarih, aciklama, satirlar) => rpc<number>('koop_cari_ekle', { p_koop: koopId, p_tur: tur, p_tarih: tarih, p_aciklama: aciklama || null, p_satirlar: satirlar.map((s) => ({ uye_id: s.uyeId, tutar: s.tutar })) }),
+    // Sürüm 4.92: cevap yolda kaybolursa aynı kayıt ikinci kez yazılmasın diye her kayıt bir işlem numarasıyla gider (75. dosya)
+    cariEkle: (tur, tarih, aciklama, satirlar) => {
+      const arg = { p_koop: koopId, p_tur: tur, p_tarih: tarih, p_aciklama: aciklama || null, p_satirlar: satirlar.map((s) => ({ uye_id: s.uyeId, tutar: s.tutar })) };
+      return tekSefer('cari', JSON.stringify(arg), async (islem) => {
+        try { return await rpc<number>('koop_cari_ekle_tek', { ...arg, p_islem: islem }); }
+        catch (e) { if (!ekYok(e)) throw e; }
+        return rpc<number>('koop_cari_ekle', arg);
+      });
+    },
     cariIptal: async (id, gerekce) => { await rpc('koop_cari_iptal', { p_id: id, p_gerekce: gerekce }); },
     baslangic: async (tarih) => { await rpc('koop_cari_baslangic', { p_koop: koopId, p_tarih: tarih }); },
     async tanklar() {

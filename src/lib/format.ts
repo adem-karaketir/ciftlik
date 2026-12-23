@@ -23,6 +23,8 @@ export const SUT_BIRIM = 'L';
 export const SUT_FIYAT_BIRIM = '₺/L';
 /** "120 L" / "92,5 L": tam sayıda ondalık yok, değilse 1 ondalık */
 export const sutYaz = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1) + ' ' + SUT_BIRIM;
+/** Litre sayısı (birimsiz): tamsa ondalıksız, değilse 1 ondalık (242,5) */
+export const L1 = (n: number) => nf(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 : 1);
 /** İşaretli tutar: +₺1.234 / −₺1.234 */
 /** Yem/ağırlık kg'ı: tam sayıysa ondalıksız, değilse 1 ondalık ("12", "7,5"; Sürüm 4.53'te tek yere alındı) */
 export const kgS = (n: number) => nf(n, Number.isInteger(Math.round(n * 10) / 10) ? 0 : 1);

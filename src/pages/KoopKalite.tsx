@@ -17,6 +17,7 @@ import { aylikHesap, ayAnahtar } from '../domain/kooperatif';
 import { ayKalite, kademeDurum, kuralHatasi, primAciklama, primHesap, primTutar, VARSAYILAN_KURAL, type KaliteKural, type KaliteTahlil } from '../domain/kalite';
 import { demoPrimIsle, KALITE_EK, kaliteGetir, kaliteKaydet, kuralKaydet, primIslenenler, type TahlilGirdi } from '../data/koopKalite';
 import { paraHata } from '../data/koopPara';
+import { sonucBelirsizMi } from '../data/tekSefer';
 import { FinansSekme } from './KoopFinans';
 import { useKoop } from './koopBaglam';
 
@@ -83,7 +84,7 @@ function KaliteIcerik() {
       if (demo) demoPrimIsle(islenecek.map((x) => x.u.id), aciklama);
       paraYenile(); setSurum((x) => x + 1);
       toast(`${islenecek.length} üyenin kalite primi cariye işlendi`);
-    } catch (e) { toast(paraHata(e)); }
+    } catch (e) { toast(paraHata(e)); if (sonucBelirsizMi(e)) paraYenile(); }
     finally { setIsleniyor(false); }
   };
 

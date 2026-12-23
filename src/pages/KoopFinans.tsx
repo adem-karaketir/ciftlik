@@ -16,6 +16,7 @@ import { xlsxIndir } from '../lib/xlsx';
 import { ayAnahtar } from '../domain/kooperatif';
 import { bakiyeSoz, baslangicEtkisi, CARI_TUR_AD, cariEkstre, cariOzetleri, limitKontrol, odemeListesi, type CariGirisTur, type CariSatir, type FinansVeri, type KrediLimit, type UyeCari } from '../domain/koopPara';
 import { LIMIT_EK, PARA_EK, paraHata } from '../data/koopPara';
+import { sonucBelirsizMi } from '../data/tekSefer';
 import { useKoop } from './koopBaglam';
 
 const gun = (t: string) => fmtD(new Date(t + 'T00:00:00'));
@@ -283,7 +284,7 @@ function CariFormu({ tur: ilkTur, uyeId: sabitUye, oneri, ozet, f, kapat }: { tu
       const n = await para.cariEkle(tur, isoD(tarih), aciklama.trim(), L);
       toast(toplu ? `${n} üyeye ${CARI_TUR_AD[tur].toLocaleLowerCase('tr-TR')} yazıldı (${tl(t)})` : `${uyeler.find((u) => u.id === uye)?.ad ?? 'Üye'}: ${CARI_TUR_AD[tur].toLocaleLowerCase('tr-TR')} kaydedildi (${tl(Math.abs(t))})`);
       paraYenile(); kapat();
-    } catch (e) { setHata({ genel: paraHata(e) }); }
+    } catch (e) { setHata({ genel: paraHata(e) }); if (sonucBelirsizMi(e)) paraYenile(); }
     setBekle(false);
   };
   return (
@@ -384,7 +385,7 @@ function OdemeListesi({ f }: { f: FinansVeri }) {
     try {
       const n = await para.cariEkle('odeme', isoD(tarih), aciklama.trim() || `${ayAdi(ay)} süt ödemesi`, secili.map((s) => ({ uyeId: s.uye.id, tutar: s.odenecek })));
       toast(`${n} üyenin ödemesi kaydedildi (${tl(secTop)})`); setOnay(false); paraYenile();
-    } catch (e) { toast(paraHata(e)); }
+    } catch (e) { toast(paraHata(e)); if (sonucBelirsizMi(e)) paraYenile(); }
     setBekle(false);
   };
   return (

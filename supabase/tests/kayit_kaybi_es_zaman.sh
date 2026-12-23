@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Sürüm 4.92 (75. dosya): AYNI ANDA iki bağlantı. Yalnız yerel, boş deneme veritabanında çalıştırılır; veri yazar ve sonunda siler.
+# Kullanım: PSQL="psql -h /tmp/agpg -U postgres -d t" bash supabase/tests/kayit_kaybi_es_zaman.sh
+set -u
+PSQL="${PSQL:-psql -d agrovia_test}"; Q="$PSQL -qAt -v ON_ERROR_STOP=1"
+F=e1000000-0000-0000-0000-0000000000f1; U=00000000-0000-0000-0000-00000000e1f4; M=00000000-0000-0000-0000-00000000e1f2; A1=e3000000-0000-0000-0000-0000000000f1; A2=e3000000-0000-0000-0000-0000000000f2; K=e4000000-0000-0000-0000-0000000000f1; UY=e6000000-0000-0000-0000-0000000000f1
+OTUR() { echo "select set_config('request.jwt.claims','{\"sub\":\"$1\",\"role\":\"authenticated\",\"email\":\"$2\"}',true), set_config('request.jwt.claim.sub','$1',true); set local role authenticated;"; }
+temizle() { $Q -c "set session_replication_role=replica; delete from public.kooperatif_islem where kooperatif_id='$K'; delete from public.kooperatif_cari where kooperatif_id='$K'; delete from public.kooperatif_uyeleri where kooperatif_id='$K'; delete from public.kooperatif_yetkilileri where kooperatif_id='$K'; delete from public.kooperatifler where id='$K'; delete from public.cow_milk_records where farm_id='$F'; delete from public.milk_days where farm_id='$F'; delete from public.animals where farm_id='$F'; delete from public.farm_members where farm_id='$F'; delete from public.farms where id='$F'; delete from auth.users where id in ('$U','$M');" >/dev/null; }
+temizle; trap temizle EXIT
+$Q >/dev/null <<S || exit 1
+insert into auth.users(id,email,email_confirmed_at) values('$U','es@t.test',now()),('$M','esm@t.test',now());
+insert into public.farms(id,ad) values('$F','Eş zaman'); insert into public.farm_members(farm_id,user_id,rol) values('$F','$U','sahip');
+insert into public.animals(id,farm_id,kupe,cinsiyet,dogum_tarihi) values('$A1','$F','TRE1','D','2022-01-01'),('$A2','$F','TRE2','D','2022-01-01');
+insert into public.kooperatifler(id,ad) values('$K','Eş K'); insert into public.kooperatif_yetkilileri(kooperatif_id,eposta,rol) values('$K','esm@t.test','yonetici');
+insert into public.kooperatif_uyeleri(id,kooperatif_id,uye_no,ad) values('$UY','$K','1','Üye');
+S
+hata=0; bak() { if [ "$2" = "$3" ]; then echo "✓ $1"; else echo "✗ $1 (beklenen $3, gelen $2)"; hata=1; fi; }
+sut() { echo "select public.inek_sut_kaydet_surumlu('$F',current_date-$4,'sabah','[{\"animal_id\":\"$1\",\"litre\":$2,\"ilacli\":false}]',0,0,0,false,null,$3);"; }
+# 1) İki telefon aynı boş güne aynı anda: biri yazar, öteki PT409 alır ve sıfır iz bırakır
+( echo "begin;"; OTUR $U es@t.test; sut $A1 10 0 1; echo "select pg_sleep(1.5); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
+sleep 0.5; r=$( ( echo "\\set VERBOSITY verbose"; echo "begin;"; OTUR $U es@t.test; sut $A2 14 0 1; echo "commit;" ) | $PSQL -qAt 2>&1 | grep -o PT409 | head -1 ); wait
+bak "Aynı anda iki sağım: ikincisi PT409 alır" "$r" PT409
+bak "Reddedilen telefonun ölçümü yazılmadı" "$($Q -c "select count(*) from public.cow_milk_records where farm_id='$F'")" 1
+# 2) Günlük toplamı doğrudan ekleyen telefon ile sağım kaydı aynı boş günde
+( echo "begin;"; OTUR $U es@t.test; echo "insert into public.milk_days(farm_id,tarih,aksam_l,toplam_l) values('$F',current_date-2,80,80); select pg_sleep(1.5); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
+sleep 0.5; r=$( ( echo "\\set VERBOSITY verbose"; echo "begin;"; OTUR $U es@t.test; sut $A1 10 0 2; echo "commit;" ) | $PSQL -qAt 2>&1 | grep -o PT409 | head -1 ); wait
+bak "Günlük toplam ile sağım aynı anda: sağım PT409 alır" "$r" PT409
+bak "Akşam sütü yerinde" "$($Q -c "select aksam_l::int||'/'||toplam_l::int||'/'||version from public.milk_days where farm_id='$F' and tarih=current_date-2")" 80/80/1
+# 3) Aynı ödeme aynı numarayla aynı anda iki kez
+ode() { echo "select public.koop_cari_ekle_tek('$K','odeme',public._tr_bugun(),'Es','[{\"uye_id\":\"$UY\",\"tutar\":500}]','e5000000-0000-4000-8000-0000000000f1');"; }
+( echo "begin;"; OTUR $M esm@t.test; ode; echo "select pg_sleep(1.5); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
+sleep 0.5; r=$( ( echo "begin;"; OTUR $M esm@t.test; ode; echo "commit;" ) | $PSQL -qAt 2>&1 | tail -1 ); wait
+bak "Aynı ödeme aynı anda iki kez: ikisi de 1 döner" "$r" 1
+bak "Defterde tek ödeme" "$($Q -c "select count(*) from public.kooperatif_cari where kooperatif_id='$K'")" 1
+exit $hata
