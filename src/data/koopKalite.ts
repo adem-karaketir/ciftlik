@@ -93,7 +93,8 @@ const demoIslenen = new Map<string, Set<string>>();
 /** Bu açıklamayla (ör. "Kalite primi – Kasım 2026") cariye işlenmiş, iptal edilmemiş satırı olan üyeler */
 export async function primIslenenler(koopId: string, demo: boolean, aciklama: string): Promise<Set<string>> {
   if (demo || !supabase) return new Set([...demoIslenen].filter(([, A]) => A.has(aciklama)).map(([u]) => u));
-  const r = await supabase.from('kooperatif_cari').select('uye_id').eq('kooperatif_id', koopId).eq('aciklama', aciklama).eq('iptal', false).limit(5000);
+  // Sürüm 4.94: sunucu bir istekte en çok 1000 satır verir; 1000'den çok üyede kalanlar "işlenmemiş" görünüp prim ikinci kez yazılabilirdi
+  const r = await hepsiniAl((a, b) => supabase!.from('kooperatif_cari').select('id,uye_id').eq('kooperatif_id', koopId).eq('aciklama', aciklama).eq('iptal', false).order('id').range(a, b));
   if (r.error) { if (ekYok(r.error)) return new Set(); throw r.error; }
   return new Set((r.data ?? []).map((x) => x.uye_id as string));
 }

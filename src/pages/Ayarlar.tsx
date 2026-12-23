@@ -15,6 +15,9 @@ import { telefonDuzelt, telefonGoster } from '../lib/telefon';
 import { TankAyarFormu } from './Sut';
 import { nf, parseTL } from '../lib/format';
 import { supabase } from '../lib/supabase';
+import { baglantiDurumu } from '../lib/baglanti';
+import { onayla } from '../components/Onay';
+import { koopAtla } from '../data/koopKaynak';
 import { useKoopUyelik } from '../data/koopCiftci';
 import { SifreGirdisi } from '../components/SifreAlani';
 import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
@@ -65,6 +68,14 @@ export function Ayarlar() {
     const e = await w.ayarKaydet(p);
     app.toast(e ?? mesaj);
     return !e;
+  };
+  // Sürüm 4.94: ortak telefonda gönderilmemiş süt kaydı varken habersiz çıkılmasın (kayıt silinmez, aynı kişi girince gönderilir)
+  const cikis = async () => {
+    const { bekleyen, sorunlu } = baglantiDurumu(), n = bekleyen + sorunlu;
+    if (n > 0 && !(await onayla(`${n} süt kaydınız henüz gönderilmedi. Çıkarsanız bu telefonda saklı kalır, ama yalnız siz bu telefondan yeniden girince gönderilebilir. Mümkünse önce internete bağlanıp gönderilmesini bekleyin.`, 'Yine de çık', true))) return;
+    koopAtla(false);
+    app.cikisYap();
+    nav('/giris', { replace: true });
   };
   const [adAcik, setAdAcik] = useState(false);
   const [siraAcik, setSiraAcik] = useState(false);
@@ -204,7 +215,7 @@ export function Ayarlar() {
       </div>
       </div>
 
-      <button className="btn block cikis-btn" onClick={() => { app.cikisYap(); nav('/giris', { replace: true }); }}><LogOut aria-hidden />Çıkış yap</button>
+      <button className="btn block cikis-btn" onClick={() => void cikis()}><LogOut aria-hidden />Çıkış yap</button>
 
       {adAcik && <IsletmeBilgiFormu kapat={() => setAdAcik(false)} />}
       {siraAcik && <SagimSirasiFormu kapat={() => setSiraAcik(false)} />}

@@ -34,9 +34,9 @@ export default function KonumHaritasi({ noktalar, calisanlar, renk, merkez, uyel
     katman.current = L.layerGroup().addTo(m);
     harita.current = m;
     // kutu boyutu sonradan belli olunca (sayfa yerleşimi, döndürme) harita yeniden ölçülür ve güzergâha sığdırılır
-    const ro = new ResizeObserver(() => { m.invalidateSize(); if (sinirRef.current) m.fitBounds(sinirRef.current, { padding: [28, 28], maxZoom: 15 }); });
+    const ro = new ResizeObserver(() => { m.invalidateSize(); if (sinirRef.current) m.fitBounds(sinirRef.current, { padding: [28, 28], maxZoom: 15, animate: false }); });
     ro.observe(kutu.current);
-    return () => { ro.disconnect(); m.remove(); harita.current = null; katman.current = null; };
+    return () => { ro.disconnect(); m.stop(); m.remove(); harita.current = null; katman.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export default function KonumHaritasi({ noktalar, calisanlar, renk, merkez, uyel
     if (sinir.length) {
       const b = L.latLngBounds(sinir);
       m.invalidateSize();
-      if (ilk.current || !m.getBounds().contains(b)) { m.fitBounds(b, { padding: [28, 28], maxZoom: 15 }); sinirRef.current = b; }
+      if (ilk.current || !m.getBounds().contains(b)) { m.fitBounds(b, { padding: [28, 28], maxZoom: 15, animate: false }); sinirRef.current = b; }
       ilk.current = false;
     }
   }, [noktalar, calisanlar, renk, uyeler]);

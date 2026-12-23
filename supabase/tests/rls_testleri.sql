@@ -3,6 +3,8 @@
 begin;
 create temp table _sonuc (no int, test text, sonuc text);
 grant all on _sonuc to authenticated, anon;
+-- Abonelik kuralları (T40 ve sonrası) deneme dönemi kapalıyken denenir; açıkken herkes yazabilir (20270128000001_beta_donemi.sql)
+update public.platform_ayarlari set deger = 'kapali' where anahtar = 'beta';
 
 -- Test kullanıcıları ve işletmeleri
 insert into auth.users (id, email) values

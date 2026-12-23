@@ -1,0 +1,60 @@
+// Ortak telefon ve uzun geçmiş (Sürüm 4.94), sahte Supabase ile: internetsiz çıkış, yarım kalan çıkış, süresi geçen kopya,
+// işletmeden çıkarılan personel, çıkışta yolda olan yükleme, bekleyen kayıtla çıkış uyarısı, sunucu arızası, 5.000'den çok cari hareket.
+// Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
+// Kullanım: node tests/e2e/ortaktelefon.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;
+const t=async(ad,fn)=>{let k;try{k=await kur();await fn(k);if(k.er.length)throw new Error('sayfa hatası: '+k.er.join(' | '));ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}finally{await k?.c.close()}};
+const U={id:'00000000-0000-4000-8000-0000000000a1',email:'sahip@ornek.test',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
+const gunIso=(n)=>new Date(Date.UTC(2010,0,1)+n*86400000).toISOString().slice(0,10);
+const kur=async()=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.setDefaultTimeout(12000);const er=[];p.on('pageerror',e=>er.push(e.message));
+  const d={kapali:false,uye:true,kullanici:200,beklet:null,cari:[]};
+  await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url());const tek=(r.request().headers()['accept']||'').includes('pgrst.object');const m=r.request().method();
+    if(d.kapali)return r.abort('internetdisconnected');
+    const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)}).catch(()=>{});
+    if(u.pathname.startsWith('/auth/v1/user'))return d.kullanici===200?js(U):js({code:d.kullanici,msg:'x'},d.kullanici);
+    if(u.pathname.startsWith('/auth/v1/logout'))return r.fulfill({status:204,body:''}).catch(()=>{});
+    if(u.pathname==='/rest/v1/farm_members'){const x=d.uye?{farm_id:'f1',rol:'sahip',farms:{ad:'Dere Çiftliği',kurulum_tamam:true}}:null;return js(tek?x:x?[x]:[])}
+    if(u.pathname==='/rest/v1/farm_settings'){if(d.beklet)await d.beklet;const x={farm_id:'f1',sut_takip:'tank'};return js(tek?x:[x])}
+    if(u.pathname==='/rest/v1/coop_ledger'&&m==='GET'){const q=u.searchParams,o=Number(q.get('offset')||0),n=Math.min(Number(q.get('limit')||1000),1000);
+      const L=(q.get('order')||'').startsWith('tarih.desc')?[...d.cari].reverse():d.cari;return js(L.slice(o,o+n))}
+    if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
+    return js(tek?null:[])});
+  await p.addInitScript((U)=>{if(localStorage.getItem('deneme_hazir'))return;localStorage.setItem('deneme_hazir','1');localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
+    localStorage.setItem('agrovia_rehber_goruldu','1')},U);
+  return {c,p,er,d}};
+const ac=async(p,yol='/sut')=>{await p.goto('http://localhost:5299'+yol);await p.locator('.topbar').getByText('Dere Çiftliği').waitFor();await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:2500}).catch(()=>{})};
+const kopya=(p,gun)=>p.evaluate((gun)=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onerror=()=>coz(-1);r.onsuccess=()=>{const tx=r.result.transaction('kopya','readwrite'),s=tx.objectStore('kopya');const q=s.count();
+  if(gun!=null){const g=s.openCursor();g.onsuccess=()=>{const c=g.result;if(c){c.update({...c.value,zaman:Date.now()-gun*86400000});c.continue()}}}tx.oncomplete=()=>{r.result.close();coz(q.result)}}}),gun);
+const kopyaOlsun=async(p,n)=>{for(let i=0;i<40;i++){if(await kopya(p)===n)return;await p.waitForTimeout(150)}throw new Error('kopya sayısı '+await kopya(p)+', beklenen '+n)};
+const git=(p,yol)=>p.evaluate((y)=>{history.pushState({},'',y);dispatchEvent(new PopStateEvent('popstate'))},yol);
+const cik=async(p)=>{await git(p,'/ayarlar');await p.getByRole('button',{name:'Çıkış yap'}).click()};
+const oturum=(p)=>p.evaluate(()=>!!localStorage.getItem('sb-sahte-auth-token'));
+const girisEkrani=(p)=>p.waitForURL(/\/giris/);
+
+await t('[hata tekrarı] İnternetsiz çıkış: oturum telefondan silinir, sayfa yenilenince önceki kişi geri gelmez',async({p,d})=>{await ac(p);d.kapali=true;await cik(p);await girisEkrani(p);
+  for(let i=0;i<40&&await oturum(p);i++)await p.waitForTimeout(200);if(await oturum(p))throw new Error('oturum telefonda kaldı');d.kapali=false;await p.goto('http://localhost:5299/sut');await girisEkrani(p)});
+await t('Çıkış yarım kalıp uygulama kapanırsa bir sonraki açılışta tamamlanır',async({p})=>{await ac(p);await p.evaluate(()=>localStorage.setItem('agrovia_cikis','1'));await p.reload();await girisEkrani(p);
+  if(await oturum(p))throw new Error('oturum kaldı');if(await p.evaluate(()=>localStorage.getItem('agrovia_cikis')))throw new Error('işaret kaldı')});
+await t('[hata tekrarı] 7 günden eski kopya internetsiz açılmaz ve silinir; 6 günlük kopya açılır',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);await kopya(p,6);d.kapali=true;await p.reload();await p.locator('.topbar').getByText('Dere Çiftliği').waitFor();
+  await kopya(p,8);await p.reload();await p.getByText(/7 günden eski/).waitFor();if(S)await p.screenshot({path:S+'/ortak-eski-kopya.png'});await kopyaOlsun(p,0);d.kapali=false;await p.locator('.topbar').getByText('Dere Çiftliği').waitFor({timeout:40000})});
+await t('[hata tekrarı] İşletmeden çıkarılan kişinin telefonundaki kopya silinir; internet kesilince eski veriler açılmaz',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);d.uye=false;await p.reload();await p.getByRole('button',{name:'Çıkış yap'}).waitFor();await kopyaOlsun(p,0);
+  d.kapali=true;await p.reload();await p.getByText(/daha önce yüklenmiş veri bulunamadı/).waitFor()});
+await t('[hata tekrarı] Çıkış anında yolda olan yükleme kopyayı geri yazmaz',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);await git(p,'/ayarlar');const dugme=p.getByRole('button',{name:'Çıkış yap'});await dugme.waitFor();
+  let birak;d.beklet=new Promise((c)=>{birak=c});const istek=p.waitForRequest(/farm_settings/);await p.evaluate(()=>{const s=Date.now;Date.now=()=>s()+600000;window.dispatchEvent(new Event('focus'))});await istek;
+  await dugme.click();await girisEkrani(p);await kopyaOlsun(p,0);birak();await p.waitForTimeout(1500);if(await kopya(p)!==0)throw new Error('kopya geri yazıldı')});
+await t('[hata tekrarı] Gönderilmemiş süt kaydı varken çıkışta uyarı çıkar; vazgeçilir; çıkılırsa kayıt telefonda durur',async({p,d})=>{await ac(p);d.kapali=true;
+  await p.getByRole('button',{name:'Süt ekle'}).first().click();const s=p.locator('.sheet.show');await s.getByRole('radio',{name:'Günlük toplam'}).click().catch(async()=>{await s.getByRole('button',{name:'Günlük toplam'}).click()});
+  await s.getByLabel('Günün toplam sütü',{exact:true}).fill('47');await s.getByRole('button',{name:'Kaydet'}).click();await p.getByText(/kayıt telefonda saklandı/).waitFor();
+  await cik(p);const u=p.locator('.sheet.show');await u.getByText(/1 süt kaydınız henüz gönderilmedi/).waitFor();if(S)await p.screenshot({path:S+'/ortak-cikis-uyari.png'});await u.getByRole('button',{name:'Vazgeç'}).click();if(/giris/.test(p.url()))throw new Error('çıktı');
+  await p.getByRole('button',{name:'Çıkış yap'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Yine de çık'}).click();await girisEkrani(p);
+  const n=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>k.startsWith('agrovia_bekleyen_')).flatMap((k)=>JSON.parse(localStorage.getItem(k))).length);if(n!==1)throw new Error('bekleyen '+n);
+  if(await p.evaluate(()=>JSON.parse(localStorage.getItem('agrovia_farmName')||'""')))throw new Error('işletme adı kaldı')});
+await t('[hata tekrarı] Sunucu yoğunluğu (429) "erişim yok" sayılmaz ve kopya silinmez (500 hatasında kopya açılır); kapatılan hesapta (403) kopya silinir',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);d.kullanici=500;await p.reload();await p.locator('.topbar').getByText('Dere Çiftliği').waitFor();await kopyaOlsun(p,1);d.kullanici=429;await p.reload();await p.getByText(/Sunucudan cevap alınamadı/).waitFor();await kopyaOlsun(p,1);
+  d.kullanici=403;await p.reload();await p.getByText('Erişim yok').waitFor();await kopyaOlsun(p,0)});
+await t('[hata tekrarı] 5.001. cari hareket: bakiye ve en yeni hareketler eksiksiz',async({p,d})=>{
+  d.cari=Array.from({length:5001},(_,i)=>({id:'h'+String(i).padStart(6,'0'),farm_id:'f1',tarih:gunIso(i),created_at:gunIso(i)+'T08:00:00Z',tur:'sut',aciklama:'Süt '+(i+1),tutar:i===5000?700000:100,kaynak_tablo:null,ters_kayit_id:null,is_demo:false}));
+  await ac(p);await kopyaOlsun(p,1);const k=await p.evaluate(()=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onsuccess=()=>{const q=r.result.transaction('kopya').objectStore('kopya').getAll();q.onsuccess=()=>{const L=q.result[0].veri.koop;coz({n:L.length,ilk:L[0].ac,son:L[L.length-1].ac,top:L.reduce((a,h)=>a+h.tutar,0),tavan:q.result[0].veri.tavan})}}}));
+  if(k.n!==5001||k.ilk!=='Süt 1'||k.son!=='Süt 5001'||k.top!==1200000||(k.tavan||[]).length)throw new Error(JSON.stringify(k));
+  await git(p,'/finans');await p.getByText(/1\.200\.000/).first().waitFor()});
+await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

@@ -25,7 +25,7 @@ export default function RotaHaritasi({ duraklar, renk = '#2563eb', yolCizgi }: {
     const m = harita.current, el = kutu.current;
     if (!m || !el || !sinir.current || !el.clientWidth || !el.clientHeight) return;
     m.invalidateSize();
-    m.fitBounds(sinir.current, { padding: [30, 30], maxZoom: 15 });
+    m.fitBounds(sinir.current, { padding: [30, 30], maxZoom: 15, animate: false });
   };
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export default function RotaHaritasi({ duraklar, renk = '#2563eb', yolCizgi }: {
     harita.current = m;
     const ro = new ResizeObserver(() => sigdir());
     ro.observe(kutu.current);
-    return () => { ro.disconnect(); m.remove(); harita.current = null; katman.current = null; };
+    return () => { ro.disconnect(); m.stop(); m.remove(); harita.current = null; katman.current = null; };
   }, []);
 
   useEffect(() => {

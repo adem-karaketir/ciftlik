@@ -1,4 +1,6 @@
 import { kopyalariSil } from '../lib/kopya';
+import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
+import { cikisBitsin, cikisIsaretiSil, cikisTamamla, cikisYarim } from '../lib/cikis';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
@@ -72,13 +74,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Gerçek oturum: kayıtlı oturumu yükle ve değişiklikleri izle
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
+    const auth = supabase.auth;
+    // Sürüm 4.94: internetsiz çıkış yarım kaldıysa önce o tamamlanır; davet / şifre bağlantısıyla gelen yeni oturuma dokunulmaz
+    if (GELIS) cikisIsaretiSil();
+    void (cikisYarim() ? cikisTamamla(auth, 'local') : Promise.resolve()).then(() => auth.getSession()).then(({ data }) => {
       const e = data.session?.user.email;
       if (sifreIsaretli(data.session?.user)) setSifreGerekli(true);
       setOturum(e ? { eposta: e, demo: false, id: data.session?.user.id } : null);
       setHazir(true);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((olay, s) => {
+    const { data: sub } = auth.onAuthStateChange((olay, s) => {
+      if (olay === 'SIGNED_OUT') void kopyalariSil(); // başka sekmeden çıkış ya da kapatılan oturum
+      if (cikisYarim()) { setOturum(null); return; }
       if (olay === 'PASSWORD_RECOVERY') setSifreGerekli(true);
       // İşletme sahibinin açtığı personel hesabı: ilk girişte geçici şifre değiştirilir
       if (olay === 'SIGNED_IN' && sifreIsaretli(s?.user)) setSifreGerekli(true);
@@ -116,6 +123,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         try { sessionStorage.setItem(DEMO_OTURUM, JSON.stringify(o)); } catch { /* yok say */ }
         return null;
       }
+      await cikisBitsin();
+      cikisIsaretiSil();
       oturumKaliciAyarla(kalici, !!secildi);
       // "@" yoksa kullanıcı adıdır: e-posta, şifre doğruysa veritabanından alınır
       if (!eposta.includes('@')) {
@@ -172,7 +181,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (ornekModu) { ornekModundanCik(); return; }
       // Sürüm 4.09: telefondaki veri kopyası da silinir (gönderilmemiş süt kayıtları hesaba bağlı olarak kalır, aynı kişi girince gönderilir)
       void kopyalariSil();
-      void supabase?.auth.signOut(); setOturum(null); try { sessionStorage.removeItem(DEMO_OTURUM); } catch { /* yok say */ }
+      if (supabase) void cikisTamamla(supabase.auth);
+      // Sıradaki kişi öncekinin işletme adını, ayar geçmişini ve bekleyen kayıt sayısını görmesin (Sürüm 4.94)
+      bekleyenAyarla(0); sorunluAyarla(0);
+      if (supabase) { setI(''); store.set('farmName', ''); setGecmis([]); setSifreGerekli(false); }
+      setOturum(null); try { sessionStorage.removeItem(DEMO_OTURUM); } catch { /* yok say */ }
     },
     toast, aktifToast, toastKapat: () => setToast(null),
   }), [isletmeAdi, skin, yazi, gecmis, oturumHazir, oturum, sifreGerekli, aktifToast, kayit, toast]);

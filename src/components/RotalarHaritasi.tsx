@@ -41,7 +41,7 @@ export default function RotalarHaritasi({ rotalar, secili, sec }: { rotalar: Har
     harita.current = m;
     const ro = new ResizeObserver(() => sigdir());
     ro.observe(kutu.current);
-    return () => { ro.disconnect(); m.remove(); harita.current = null; katman.current = null; };
+    return () => { ro.disconnect(); m.stop(); m.remove(); harita.current = null; katman.current = null; };
   }, []);
 
   useEffect(() => {

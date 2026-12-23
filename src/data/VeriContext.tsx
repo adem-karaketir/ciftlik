@@ -5,7 +5,7 @@ import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { AG_MESAJI, yazici, type Yazici } from './yaz';
 import { agHatasiMi, baglantiDurumu, cevrimdisiIsaretle, gonderiliyorAyarla, internetGelince } from '../lib/baglanti';
-import { kopyaOku, kopyaYaz } from '../lib/kopya';
+import { KOPYA_GUN, kopyaNesli, kopyalariSil, kopyaOku, kopyaYaz } from '../lib/kopya';
 import { bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekleyenSayisiniGuncelle, yereldeUygula, type BekleyenIslem } from './bekleyen';
 import { diffDays, isoD, today } from '../lib/format';
 import { ukonGuncelle } from '../lib/ukon';
@@ -36,9 +36,15 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
 
   /** Sunucudan yükler: kopyayı yeniler, henüz gönderilmemiş süt kayıtlarını ekrana ekler (Sürüm 4.09) */
   const sunucudan = useCallback(async () => {
-    const v = await supabaseVeri();
+    const nesil = kopyaNesli();
+    let v: Veri;
+    try { v = await supabaseVeri(); } catch (e) {
+      // Sürüm 4.94: işletmeden çıkarılan ya da hesabı kapatılan kişinin telefonunda eski veriler kalmaz (bekleyen süt kayıtları durur)
+      if (e instanceof UyelikYok || e instanceof YetkiHatasi) await kopyalariSil();
+      throw e;
+    }
     farmRef.current = v.isletme.id;
-    void kopyaYaz(kim, v);
+    void kopyaYaz(kim, v, nesil);
     setKopyaZamani(null);
     const L = bekleyenler(kim, v.isletme.id);
     bekleyenSayisiniGuncelle(kim, v.isletme.id);
@@ -80,6 +86,10 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
           cevrimdisiIsaretle();
           const k = kim ? await kopyaOku<Veri>(kim) : null;
           if (iptal) return;
+          if (k === 'eski') {
+            setHata({ msg: `İnternet bağlantısı yok ve telefondaki veriler ${KOPYA_GUN} günden eski. Güvenlik için açılmıyor; internete bağlanınca kendiliğinden yüklenecek. Gönderilmemiş süt kayıtlarınız telefonda duruyor.`, yetki: false });
+            return;
+          }
           if (k) {
             farmRef.current = k.veri.isletme.id;
             bekleyenSayisiniGuncelle(kim, k.veri.isletme.id);

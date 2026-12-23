@@ -256,12 +256,27 @@ export function hayvanTuret(h: Omit<Hayvan, 'ureme' | 'sonDogum' | 'sutKesildi' 
   };
 }
 
+/** Oturum gerçekten geçersiz mi (kapatılmış hesap, silinmiş oturum); sunucu arızası ve yoğunluk buna girmez */
+export function oturumReddi(e: { status?: number; name?: string }): boolean {
+  return e.name === 'AuthSessionMissingError' || e.status === 401 || e.status === 403 || e.status === 404;
+}
+
+/**
+ * Sürüm 4.94: hesabı bakiye tutan kayıtların üst sınırı, çiftliğin ömrü boyunca dolmayacak kadar geniştir (günde 10 hareketle 13 yıl).
+ * Yeniden eskiye okunur: sınır yine de dolarsa en yeniler değil en eskiler dışarıda kalır ve şerit uyarır.
+ */
+export const CARI_TAVANI = 50_000;
+export const SUT_GUN_TAVANI = 8_000;
+export const TESLIMAT_TAVANI = 20_000;
+
 export async function supabaseVeri(): Promise<Veri> {
   const sb = supabase!;
   const hata = (e: { message: string } | null, ne: string) => { if (e) throw new Error(`${ne} yüklenemedi: ${e.message}`); };
   const { data: kul, error: ke } = await sb.auth.getUser();
   // Sürüm 4.09: internet yokken oturum "bulunamadı" sayılmaz (yoksa çıkış yaptırılırdı); telefondaki kopya açılır
   if (ke && agHatasiMi(ke)) throw new BaglantiYok('İnternet bağlantısı yok.');
+  // Sürüm 4.94: sunucu arızası da oturumun kapandığı anlamına gelmez (kopya silinmesin, çıkış istenmesin)
+  if (ke && !oturumReddi(ke)) throw new Error('Sunucudan cevap alınamadı. Biraz sonra tekrar deneyin.');
   if (!kul.user) throw new YetkiHatasi('Oturum bulunamadı. Lütfen yeniden giriş yapın.');
   const { data: uye, error: e0 } = await sb.from('farm_members').select('farm_id, rol, farms(*)').eq('user_id', kul.user.id).eq('aktif', true).limit(1).maybeSingle();
   hata(e0, 'İşletme üyeliği');
@@ -286,12 +301,12 @@ export async function supabaseVeri(): Promise<Veri> {
     hepsiniAl((a, b) => sb.from('animals').select('*').eq('farm_id', farm).order('id').range(a, b), 20000),
     hepsiniAl((a, b) => sb.from('breeding_events').select('id, animal_id, olay, tarih, sonuc, boga, yontem, notlar, maliyet').eq('farm_id', farm).order('tarih').order('created_at').order('id').range(a, b)),
     hepsiniAl((a, b) => sb.from('treatments').select('id, animal_id, ilac, baslangic, bitis, sut_bekleme_bitis, et_bekleme_bitis, notlar, maliyet').eq('farm_id', farm).order('baslangic', { ascending: false }).order('id').range(a, b)),
-    sb.from('milk_days').select('tarih, sabah_l, aksam_l, toplam_l, satisa_ayrilan_l, buzagi_l, harici_l, ilacli_l, dokulen_l, tek_giris, ilacli_ayri_onay, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).limit(800),
+    hepsiniAl((a, b) => sb.from('milk_days').select('tarih, sabah_l, aksam_l, toplam_l, satisa_ayrilan_l, buzagi_l, harici_l, ilacli_l, dokulen_l, tek_giris, ilacli_ayri_onay, notlar').eq('farm_id', farm).order('tarih', { ascending: false }).range(a, b), SUT_GUN_TAVANI),
     // '*': kooperatif eki (koop_uye_id, 34. dosya) çalıştırılmadıysa da sorgu bozulmaz
-    hepsiniAl((a, b) => sb.from('milk_deliveries').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b), 3000),
+    hepsiniAl((a, b) => sb.from('milk_deliveries').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id').range(a, b), TESLIMAT_TAVANI),
     hepsiniAl((a, b) => sb.from('price_entries').select('urun, fiyat, gecerlilik, aciklama, kaynak, torba_kg').eq('farm_id', farm).order('gecerlilik').order('created_at').order('id').range(a, b)),
     // Sınırlı personel cariyi göremez (RLS boş döner); sorgu yine de güvenli
-    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : hepsiniAl((a, b) => sb.from('coop_ledger').select('*').eq('farm_id', farm).order('tarih').order('created_at').order('id').range(a, b), 5000),
+    rol === 'personel' ? Promise.resolve({ data: [], error: null }) : hepsiniAl((a, b) => sb.from('coop_ledger').select('*').eq('farm_id', farm).order('tarih', { ascending: false }).order('created_at', { ascending: false }).order('id', { ascending: false }).range(a, b), CARI_TAVANI),
     rol === 'personel' ? Promise.resolve({ data: [], error: null }) : sb.from('coop_month_close').select('ay, durum, kapanis, gerekce, kapatma_zamani').eq('farm_id', farm),
     sb.from('v_feed_stock').select('feed_id, ad, grup, torba_kg, balya_kg, fiyat_urunu, min_stok_kg, stok_kg').eq('farm_id', farm),
     // Sürüm 4.49: hayvana özel rasyonlar da (hedef = 'hayvan') aynı sorguyla gelir
@@ -338,7 +353,7 @@ export async function supabaseVeri(): Promise<Veri> {
   const fiyatlar = { sut: [], sutyem: [], besiyem: [], buzyem: [], dana: [] } as Record<FiyatKod, FiyatKaydi[]>;
   (fiy.data ?? []).forEach((p) => { const k = URUN_KOD[p.urun]; if (k) fiyatlar[k].push({ d: tarih(p.gecerlilik), p: num(p.fiyat), not: p.aciklama ?? undefined, ...(p.kaynak === 'kooperatif_duyurusu' ? { koop: true, ...(k !== 'sut' && k !== 'dana' && p.torba_kg ? { kg: num(p.torba_kg) } : {}) } : {}) }); });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const hamK = (koop.data ?? []) as any[];
+  const hamK = [...(koop.data ?? [])].reverse() as any[]; // eskiden yeniye
   const iptalK = new Set(hamK.filter((h) => h.ters_kayit_id).map((h) => h.ters_kayit_id as string));
   const koopL: KoopHareket[] = hamK.map((h, i) => ({ id: i + 1, uid: h.id, otomatik: !!h.kaynak_tablo, tersId: h.ters_kayit_id ?? undefined, iptal: iptalK.has(h.id), isDemo: h.is_demo,
     d: tarih(h.tarih), tur: h.tur, ac: h.aciklama, tutar: num(h.tutar),
@@ -361,7 +376,7 @@ export async function supabaseVeri(): Promise<Veri> {
       minStokKg: y.min_stok_kg == null ? undefined : num(y.min_stok_kg),
       ortKgFiyat: sonAlim?.kgFiyat ?? (liste ? liste.p / (liste.kg ?? num(y.torba_kg)) : 0) };
   }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-  const tavanA = ([[hay, 'hayvan'], [olay, 'üreme olayı'], [ted, 'tedavi'], [tes, 'süt teslimatı'], [koop, 'kooperatif hareketi'], [hrk, 'yem hareketi'], [ins, 'hayvan süt ölçümü'], [asiK, 'aşı kaydı'], [tuk, 'yem tüketimi']] as [{ tavan?: boolean }, string][])
+  const tavanA = ([[hay, 'hayvan'], [olay, 'üreme olayı'], [ted, 'tedavi'], [sut, 'süt günü'], [tes, 'süt teslimatı'], [ras, 'rasyon'], [koop, 'kooperatif hareketi'], [hrk, 'yem hareketi'], [ins, 'hayvan süt ölçümü'], [asiK, 'aşı kaydı'], [tuk, 'yem tüketimi']] as [{ tavan?: boolean }, string][])
     .filter(([r]) => r.tavan).map(([, ad]) => ad);
   const rasyon: Record<string, Record<string, number>> = {};
   const hayvanRasyon: HayvanRasyon = {};
