@@ -35,6 +35,10 @@ const BOS: SutOnceki = { sabah: null, aksam: null, toplam: 0, buzagi: 0, harici:
 /** Kayıtta sabah/akşam ayrımı yok, yalnız günün toplamı var */
 const yalnizToplam = (s: SutOnceki) => s.tek || (s.sabah == null && s.aksam == null && s.toplam > 0);
 
+/** Form "günlük toplam" olarak mı açılır? Yalnız akşamı (ya da yalnız sabahı) girilmiş gün sabah/akşam olarak açılır; yoksa
+ *  kullanıcı yalnız notu değiştirse bile o sağımın bilgisi silinirdi (Sürüm 4.93) */
+export const formTekMi = (g: Pick<SutGun, 'sabah' | 'aksam' | 'tek'>): boolean => !!g.tek || (g.sabah == null && g.aksam == null);
+
 /** Kullanıcının görüp onayladığı çakışma satırları */
 type Onay = readonly string[] | undefined;
 

@@ -6,7 +6,7 @@ import { useVeri } from '../data/VeriContext';
 import { sutOrtalama } from '../data/yaz';
 import { beklemeAktif } from '../domain/hayvan';
 import { gunHesapla, ilacliMi, sagimAdi, sagimOlcumleri, sagimOzeti, sagmallar, varsayilanSagim, type Sagim } from '../domain/inekSut';
-import { cakismaMi, cakismaSatirlari, gunOnceki, olcumBirlestir, type SutOnceki } from '../domain/sutBirlestir';
+import { cakismaMi, cakismaSatirlari, formTekMi, gunOnceki, olcumBirlestir, type SutOnceki } from '../domain/sutBirlestir';
 import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 import { addDays, fmtDs, isoD, L1, nf, today } from '../lib/format';
 import { useGorunum } from '../lib/gorunum';
@@ -46,7 +46,7 @@ export function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: ()
   const kayit = veri.sut[isoD(tarih)];
   const sonKayit = useMemo(() => { for (let i = 1; i <= 7; i++) { const g = veri.sut[isoD(addDays(tarih, -i))]; if (g) return g; } return null; }, [veri.sut, tarih]);
   const ilk = () => ({
-    tek: kayit ? !!kayit.tek || kayit.sabah == null : veri.isletme.ayar.sutTakip === 'hayvan' && veri.isletme.ayar.sagimSayisi === 1,
+    tek: kayit ? formTekMi(kayit) : veri.isletme.ayar.sutTakip === 'hayvan' && veri.isletme.ayar.sagimSayisi === 1,
     sabah: yaz(kayit?.sabah), aksam: yaz(kayit?.aksam), toplam: yaz(kayit?.total),
     // Sürüm 4.15: 0 olan ayrım alanları boş gelir (önce 0'ı silmek gerekmesin); boş = 0
     buzagi: yaz0(kayit ? kayit.calf : sonKayit?.calf), harici: yaz0(kayit?.ext), dokulen: yaz0(kayit?.dokulen), ilacli: yaz0(kayit?.ilacli),

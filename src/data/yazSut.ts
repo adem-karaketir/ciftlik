@@ -70,7 +70,10 @@ export function sutYazici(c: YaziciBaglam) {
     async inekSutKaydet(g: InekSutGirdi): Promise<string | null> {
       const t = isoD(g.tarih);
       const l = (n: number | null) => (n == null ? 'boş' : sutYaz(n));
-      const satir = (c: OlcumCakisma) => { const h = veri.hayvanlar.find((x) => x.id === c.hayvanId); return `${h ? hayvanAdi(h) : 'İnek'}: sizinki ${l(c.benim)}, kayıtlı olan ${l(c.kayitli)}`; };
+      const satir = (c: OlcumCakisma) => { const h = veri.hayvanlar.find((x) => x.id === c.hayvanId); 
+        // Aynı adlı iki inek karışmasın: onay satırın kendisidir, küpe numarası da yazılır
+        const ad = !h ? 'İnek' : h.isim && veri.hayvanlar.some((x) => x.id !== h.id && x.isim === h.isim) ? `${h.isim} (${h.kupe})` : hayvanAdi(h);
+        return `${ad}: sizinki ${l(c.benim)}, kayıtlı olan ${l(c.kayitli)}`; };
       const birlestir = (sunucu: SutOnceki | null, K: InekSut[]) => {
         const o = olcumBirlestir(K, g.tarih, g.sagim, g.olcumler, (c) => !!g.onay?.includes(satir(c))), a = ayrimBirlestir(sunucu, g);
         const gt = gunHesapla(K, o.kayitlar, g.tarih, g.sagim, sunucu && gunYap(sunucu));

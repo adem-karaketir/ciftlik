@@ -4,7 +4,7 @@ import { OncekiKayit } from '../data/tekSefer';
 import { fmtDs } from '../lib/format';
 import { onayla } from './Onay';
 
-const saat = (z: number) => `${fmtDs(new Date(z))} ${new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
+const saat = (z: number) => !z ? 'zamanı bilinmiyor' : `${fmtDs(new Date(z))} ${new Date(z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
 export async function cariGonder(para: ParaKaynak, ...g: Parameters<ParaKaynak['cariEkle']>): Promise<number | null> {
   try { return await para.cariEkle(...g); } catch (e) {
     if (!(e instanceof OncekiKayit)) throw e;

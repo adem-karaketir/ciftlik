@@ -109,3 +109,18 @@ describe('kooperatif bilgisi sunucu hatasında (Sürüm 4.92)', () => {
   });
   it('kooperatif eki kurulu değilse çiftçidir', async () => { s.rpc.mockResolvedValue({ data: null, error: { code: 'PGRST202', message: 'yok' } }); expect(await koopBilgisiGetir('u3')).toBeNull(); });
 });
+
+describe('Bozulmuş işlem izi (Sürüm 4.93, öz inceleme)', () => {
+  const K = 'agrovia_islem_m1_k1';
+  for (const [ad, ham] of [['okunamayan metin', '[{"id":"yar'], ['numarasız satır', '[{"tanim":"Ödeme, 1 üye"}]'], ['geçersiz numara', '[{"id":"x","zaman":1,"tanim":"Ödeme, 1 üye"}]']] as const)
+    it(`${ad}: sessizce atılmaz, sorulur; yanıttan sonra ödeme kilitli kalmaz`, async () => {
+      const { defter, d } = sunucu(); d.sor = { data: null, error: { code: '22P02', message: 'invalid input syntax for type uuid' }, status: 400 };
+      bellek.set(K, ham);
+      const e = await hata(ode()); expect(e).toBeInstanceOf(OncekiKayit); expect(e.bilinmeyen).toHaveLength(1); expect(defter).toEqual([]);
+      e.gordu(); await expect(ode()).resolves.toBe(1); expect(defter).toEqual([500]); expect(bellek.has(K)).toBe(false);
+    });
+  it('sağlam iz ile bozuk iz birlikteyse ikisi de sonuçlanır', async () => {
+    const { defter } = sunucu(); bellek.set(K, JSON.stringify([{ tanim: 'A' }, { id: '00000000-0000-4000-8000-000000000001', zaman: 1, tanim: 'B' }]));
+    const e = await hata(ode()); expect(e.bilinmeyen).toHaveLength(1); e.gordu(); await expect(ode()).resolves.toBe(1); expect(defter).toEqual([500]); expect(bellek.has(K)).toBe(false);
+  });
+});

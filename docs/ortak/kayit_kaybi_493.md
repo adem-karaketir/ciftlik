@@ -23,10 +23,21 @@ Dokuz bulgunun, SQL test açığının ve iki ek notun hepsi koddan bağımsız 
 
 **Düzeltirken bulunan:** "Önceki kaydınız yazılmış, bu ayrı mı?" sorusu yanıtlanmadan uygulama kapanırsa numara unutuluyordu. Artık yanıta kadar durur. Bu soruda ilk seçili düğme "Vazgeç"tir; yanlışlıkla Enter'a basmak ikinci ödemeyi yazmaz.
 
+### Claude'un öz incelemesi (`1568c76` üzerinde, aynı gün)
+4.93 yazıldıktan sonra kod baştan, hata arayarak okundu. Üç sorun bulundu, düzeltildi. İlk kodda başarısız olan altı birim testi var.
+
+| Önem | Sorun | Düzeltme | Test |
+|---|---|---|---|
+| **Yüksek** | Yalnız akşam ölçümü olan gün, formda "günlük toplam" olarak açılıyordu. Kullanıcı yalnız notu değiştirse bile akşam kaydı sessizce günlük toplama dönüyordu (4.93'teki "giriş şekli" kuralıyla ortaya çıktı) | Form, sabah ya da akşamdan biri varsa sabah/akşam açılır (`formTekMi`) | `sutBirlestir`, e2e `kayitkaybi` |
+| Düşük | Telefonda bozulmuş işlem izi ya sessizce atılıyor ya da (geçersiz numara) yeni ödemeyi kilitliyordu | "Sonucu bilinmiyor" diye sorulur, yanıttan sonra kilit kalkar | `tekSefer` |
+| Düşük | Aynı adlı iki ineğin çakışma satırı ayırt edilemiyordu; onay satırın kendisi olduğu için önemli | Aynı ad varsa küpe numarası da yazılır | `kayitKaybi2` |
+
+Kalıcı rastgele denemeler eklendi (`src/data/rastgele.test.ts`): 40.000 karışık süt birleştirmesinde sessiz kayıp, 1.500 kopan/geciken ödemede çift ya da eksik kayıt yok. Bu inceleme bağımsız değildir; ChatGPT incelemesinin yerini tutmaz.
+
 ## 2. Yapılan denetim
 
 - **Hata tekrarı:** Yeni testler 4.92 kodunda (`1dc12b3`) çalıştırıldı. "[hata tekrarı]" etiketli 34 yeni testin 34'ü orada başarısız, burada geçiyor. S3'ün "76. dosya varken" sınaması eski kodda da geçer, çünkü orada düzeltmeyi veritabanı yapar; bu yüzden etiketsizdir.
-- **Bütün denetim:** tsc temiz; eslint 0 hata (36 eski uyarı); vitest 100 dosya, 2530/2530; döngüsel bağımlılık yok; tarayıcı testlerinin tamamı (85 dosya) ve güvenlik başlığı (CSP) testi 5/5 geçti. `swcevrimdisi` ilk koşuda sahte sunucu adresi olmadan derlendiği için kaldı; başlığında yazan derlemeyle 4/4 geçti.
+- **Bütün denetim:** tsc temiz; eslint 0 hata (36 eski uyarı); vitest 101 dosya, 2539/2539; döngüsel bağımlılık yok; tarayıcı testlerinin tamamı (85 dosya) ve güvenlik başlığı (CSP) testi 5/5 geçti (öz incelemeden sonra süt formu ve ödemeyle ilgili olanlar yeniden çalıştırıldı). `swcevrimdisi` ilk koşuda sahte sunucu adresi olmadan derlendiği için kaldı; başlığında yazan derlemeyle 4/4 geçti.
 - **Yerel PostgreSQL 16:** 76. dosya iki kez çalıştı; 75 için 10/10, 76 için 8/8 SQL testi, aynı anda iki bağlantıyla 9/9 kontrol geçti.
 - Hepsi örnek veri ve sahte servislerle. Gerçek telefon, canlı veritabanı ve canlı istek sınırı **denenmedi**.
 

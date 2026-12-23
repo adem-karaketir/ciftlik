@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cakismaMesaji, cakismaMi, cakismaSatirlari, gunBirlestir, olcumBirlestir, type SutOnceki } from './sutBirlestir';
+import { cakismaMesaji, cakismaMi, cakismaSatirlari, formTekMi, gunBirlestir, olcumBirlestir, type SutOnceki } from './sutBirlestir';
 import { isoD, today } from '../lib/format';
 
 const g = (x: Partial<SutOnceki> = {}): SutOnceki => ({ sabah: null, aksam: null, toplam: (x.sabah ?? 0) + (x.aksam ?? 0), buzagi: 0, harici: 0, dokulen: 0, ilacli: 0, tek: false, ilacliOnay: false, not: '', ...x });
@@ -70,4 +70,14 @@ describe('olcumBirlestir', () => {
   });
   it('açılışta ilaçlı görünen işaret, tedavi bitmiş/düzeltilmişse kalkar', () => expect(isaret(false, true, true)).toEqual([{ hayvanId: 'a', litre: 14, ilacli: false }]));
   it('[hata tekrarı] mesajda bütün çakışmalar görünür ve satırlar geri okunur (S4)', () => { const L = ['1', '2', '3', '4', '5'].map((x) => 'satır ' + x), m = cakismaMesaji(L); L.forEach((x) => expect(m).toContain(x)); expect(cakismaSatirlari?.(m)).toEqual(L); expect(cakismaMi(m)).toBe(true); expect(cakismaMi('başka')).toBe(false); });
+});
+
+describe('formTekMi (öz inceleme): yalnız bir sağımı olan gün "günlük toplam" diye açılmaz', () => {
+  it('yalnız akşam, yalnız sabah, ikisi de yok, günlük toplam', () => {
+    expect([{ sabah: null, aksam: 40 }, { sabah: 30, aksam: null }, { sabah: null, aksam: null }, { sabah: null, aksam: null, tek: true }].map((x) => formTekMi(x))).toEqual([false, false, true, true]);
+  });
+  it('yalnız akşamı olan günde not değişince akşam kaydı kalır', () => {
+    const b = g({ aksam: 40 }); // form sabah/akşam açılır: boş sabah kutusu 0 gider
+    expect(gunBirlestir(b, { ...b, sabah: 0, not: 'yeni', onceki: b }).yeni).toMatchObject({ aksam: 40, toplam: 40, tek: false, not: 'yeni' });
+  });
 });

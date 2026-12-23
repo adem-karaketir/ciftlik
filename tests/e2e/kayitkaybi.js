@@ -54,5 +54,8 @@ await t('Bozuk kayıt ayrılır, sağlam bekleyen kayıt gönderilir; onayla sil
   await p.evaluate(()=>{const k=Object.keys(localStorage).find((x)=>x.startsWith('agrovia_bekleyen_'));localStorage.setItem(k,JSON.stringify([{id:'x',tur:'eski'},...JSON.parse(localStorage.getItem(k))]))});await gel();
   await olana(()=>y.gun.sabah_l===112);if(y.gun.sabah_l!==112)throw new Error(JSON.stringify(y.gun));await kart.getByText('Okunamayan kayıt').waitFor();
   await kart.getByRole('button',{name:'Sil'}).click();await p.getByRole('button',{name:'Evet, sil'}).click();await kart.waitFor({state:'detached'})});
+await t('Yalnız akşamı kayıtlı gün: form sabah/akşam açılır, not değişince akşam kaydı silinmez',async()=>{y.gun=null;baskaTelefon({aksam_l:40,toplam_l:40});await p.reload();await p.getByRole('button',{name:/Süt ekle/}).first().click();await s.waitFor();
+  if(await s.getByLabel('Akşam',{exact:true}).inputValue()!=='40')throw new Error('akşam kutusu dolu gelmedi');await s.getByLabel(/^Not/).fill('yeni not');await s.getByRole('button',{name:'Kaydet',exact:true}).click();await s.waitFor({state:'detached'});
+  const g=y.gun;if(g.aksam_l!==40||g.toplam_l!==40||g.tek_giris||g.notlar!=='yeni not')throw new Error(JSON.stringify(g))});
 if(er.length){console.log('HATA',er.join(' | '));fail++}
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

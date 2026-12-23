@@ -22,9 +22,18 @@ function uuid(): string {
 // Telefonun belleği kapalıysa sayfa açık kaldığı sürece buradaki kopya kullanılır
 const bellek = new Map<string, Islem[]>();
 const biten = new Set<string>();
+const NUMARA = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/** Bozulmuş iz sunucuya sorulamaz: sessizce atılmaz, "sonucu bilinmiyor" diye kullanıcıya sorulur; yeni ödemeyi de kilitlemez */
+function duzelt(x: unknown): Islem {
+  const i = (x && typeof x === 'object' ? x : {}) as Partial<Islem>;
+  const tanim = typeof i.tanim === 'string' && i.tanim ? i.tanim : 'Ayrıntısı okunamayan kayıt', zaman = Number.isFinite(i.zaman) ? i.zaman! : 0;
+  if (typeof i.id === 'string' && i.id.startsWith('bozuk:')) return { id: i.id, zaman, tanim, numarasiz: true };
+  return typeof i.id === 'string' && NUMARA.test(i.id) ? { id: i.id, zaman, tanim, ...(i.numarasiz ? { numarasiz: true } : {}) } : { id: `bozuk:${JSON.stringify(x)}`, zaman, tanim, numarasiz: true };
+}
 function oku(k: string): Islem[] {
-  let L: Islem[] = [];
-  try { const j: unknown = JSON.parse(localStorage.getItem(k) ?? '[]'); if (Array.isArray(j)) L = j.filter((x) => typeof x?.id === 'string'); } catch { /* bellekteki kopya */ }
+  let ham: string | null = null, L: Islem[] = [];
+  try { ham = localStorage.getItem(k); } catch { /* bellekteki kopya */ }
+  if (ham !== null) try { const j: unknown = JSON.parse(ham); L = Array.isArray(j) ? j.map(duzelt) : [duzelt(j)]; } catch { L = [duzelt(ham)]; }
   const m = bellek.get(k) ?? [];
   return [...L.filter((x) => !m.some((y) => y.id === x.id)), ...m].filter((x) => !biten.has(x.id));
 }

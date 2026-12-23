@@ -107,6 +107,15 @@ describe('S4 · "Benimkini yaz" yalnız görülen değeri onaylar', () => {
   });
 });
 
+describe('Öz inceleme · aynı adlı iki inek', () => {
+  it('çakışma satırında küpe numarası da yazılır; birinin onayı ötekini onaylamaz', async () => {
+    const v = veri(), [a, b] = v.hayvanlar; a.isim = b.isim = 'Sarıkız';
+    s.su.olcumYaz([olc(a.id, 14), olc(b.id, 14)]); s.su.gunYaz({ tarih: t, sabah_l: 28, toplam_l: 28 });
+    const m = await yazici(v, () => undefined, async () => undefined).inekSutKaydet(inekG([o(a.id, 12), o(b.id, 12)]));
+    expect(m).toContain(`Sarıkız (${a.kupe}): sizinki 12 L`); expect(m).toContain(`Sarıkız (${b.kupe}): sizinki 12 L`);
+  });
+});
+
 describe('S5 · kaydedilen sonuç', () => {
   it('ekrana formdaki değil, birleşmiş ve gerçekten yazılmış miktar bildirilir', async () => {
     s.su.gunYaz({ tarih: t, aksam_l: 80, toplam_l: 80 }); let son: unknown;
