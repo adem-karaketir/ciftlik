@@ -31,6 +31,6 @@ describe('çıkış (Sürüm 4.94)', () => {
 
 it(`telefondaki kopya ${KOPYA_GUN} gün geçerlidir; saati ileri alınmış kopya açılmaz`, () => {
   const g = 86_400_000, T = Date.UTC(2026, 11, 23);
-  expect(kopyaGecerli(T - 7 * g, T)).toBe(true); expect(kopyaGecerli(T - 7 * g - 1, T)).toBe(false);
+  expect(kopyaGecerli(T - 30 * g, T)).toBe(true); expect(kopyaGecerli(T - 30 * g - 1, T)).toBe(false);
   expect(kopyaGecerli(T + g, T)).toBe(true); expect(kopyaGecerli(T + 2 * g, T)).toBe(false); expect(kopyaGecerli(NaN, T)).toBe(false);
 });

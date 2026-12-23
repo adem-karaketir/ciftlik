@@ -35,7 +35,7 @@ async function islem<T>(mod: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRe
 }
 
 /** İnternetsiz kullanım süresi: bu kadar gündür internete bağlanmamış telefonda veriler açılmaz (işten ayrılan kişi süresiz göremesin) */
-export const KOPYA_GUN = 7;
+export const KOPYA_GUN = 30; // işletme sahibinin kararı, 23 Aralık 2026
 const GUN_MS = 86_400_000;
 /** Saati ileri/geri alınmış telefon payı bir gündür */
 export const kopyaGecerli = (zaman: number, simdi = Date.now()) => Number.isFinite(zaman) && simdi - zaman <= KOPYA_GUN * GUN_MS && zaman - simdi <= GUN_MS;

@@ -7,8 +7,8 @@
 | Konu | Sorun | Yeni davranış | Yer | Test |
 |---|---|---|---|---|
 | İnternetsiz çıkış | Sunucuya ulaşılamayınca oturum telefonda kalıyordu; sayfa yenilenince önceki kişi yeniden açılıyordu | Oturum telefondan her durumda silinir. Yarıda kesilen çıkış sonraki açılışta tamamlanır | `lib/cikis.ts`, `state/AppContext.tsx` | `ortaktelefon`, `cikis.test` |
-| Telefondaki kopya | Süresizdi | **7 gün** geçerli; eski kopya internetsiz açılmaz ve silinir | `lib/kopya.ts` | aynı |
-| Çıkarılan / kapatılan kişi | Kopyası telefonda kalıyor, internetsiz açılabiliyordu | Sunucu üyeliği veya hesabı reddedince silinir. Telefon hiç internete çıkmazsa 7 gün sınırı işler | `data/VeriContext.tsx` | aynı |
+| Telefondaki kopya | Süresizdi | **30 gün** geçerli; eski kopya internetsiz açılmaz ve silinir | `lib/kopya.ts` | aynı |
+| Çıkarılan / kapatılan kişi | Kopyası telefonda kalıyor, internetsiz açılabiliyordu | Sunucu üyeliği veya hesabı reddedince silinir. Telefon hiç internete çıkmazsa 30 gün sınırı işler | `data/VeriContext.tsx` | aynı |
 | Çıkış anındaki yükleme | Yolda olan yükleme, silinen kopyayı geri yazabiliyordu | Çıkıştan önce başlamış yükleme kopya yazamaz | `lib/kopya.ts` | aynı |
 | Gönderilmemiş süt | Çıkarken uyarı yoktu | Sayı söylenir: "Vazgeç / Yine de çık". Çıkılırsa kayıt telefonda, kişiye bağlı durur | `pages/Ayarlar.tsx` | aynı |
 | Sunucu yoğunluğu (429) | "Erişim yok" sanılıyordu | "Sunucudan cevap alınamadı" yazar; kopya silinmez | `data/kaynak.ts` | aynı |
@@ -30,8 +30,8 @@ Sınamadıklarım: fotoğraf deposunun izinleri (yerelde depo yok) ve canlı ver
 ## 3. Öneriden farklı çözülen
 **Dönem öncesi devir sunucudan alınmadı.** Bakiye, eski dönem ve Excel bugün aynı listeden hesaplanıyor. Devri sunucudan, dönemi telefondan almak iki ayrı hesap doğurur; bu ikisi ayrışabilir. Yılda yaklaşık 800 harekette 50.000 satır onlarca yıl yeter. Sınıra yaklaşan bir işletme olursa sunucu devri o zaman doğru çözüm olur.
 
-## 4. İşletme sahibinin değiştirebileceği karar
-Telefondaki kopyanın süresi **7 gün**. İnternetsiz daha uzun kalan işletme varsa uzatılabilir (`KOPYA_GUN`); uzadıkça işten ayrılan kişinin telefonundaki veri de daha uzun kalır.
+## 4. İşletme sahibinin kararı
+Telefondaki kopyanın süresi **30 gün** (`KOPYA_GUN`). Claude 7 gün önermişti; işletme sahibi 23 Aralık 2026'da 30 günü seçti. Bilinen sonuç: işten çıkarılan kişi telefonunu internete hiç bağlamazsa eski verileri en çok 30 gün görebilir; internete bağlanınca kopya silinir.
 
 ## 5. ChatGPT için salt okunur inceleme soruları
 `16d2e49..dalın son commit'i` farkı. 4.93 incelemesinden ayrı yapılır.
