@@ -32,7 +32,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
   const [bekle, setBekle] = useState(false);
   const beta = useDestek().beta === true;
   const { ac: ornekAc, hata: ornekHata } = useOrnekAc();
-  const calisan = useSearchParams()[0].has('calisan');
+  const calisan = useSearchParams()[0].get('calisan');
   const davet = yonetim ? null : bekleyenDavet();
 
   const gonder = async (e: FormEvent) => {
@@ -53,7 +53,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
         {yonetim && <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>}
         {!yonetim && beta && <p className="giris-beta"><span>Beta</span> Şimdilik bütün özellikler ücretsiz</p>}
         {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />Yönetim girişi</h1> : <h1>Tekrar hoş geldiniz<span className="sr-only"> – {uygulamaAdi}, {slogan}</span></h1>}
-        {calisan && <p className="agv-not">Yöneticinizin verdiği kullanıcı adı ve şifreyle girin. Hesabınız yoksa yöneticinizden isteyin; yeni çiftlik açmanız gerekmez.</p>}
+        {calisan && <p className="agv-not">{calisan === 'ciftlik' ? 'Çiftlik sahibinin' : 'Kooperatif yöneticinizin'} verdiği kullanıcı adı ve şifreyle girin. Hesabınız yoksa ondan isteyin; siz hesap açmayın.</p>}
         {davet && <p className="agv-not"><b>Davet kodunuz: {davet}.</b> Girişten sonra onaylamanız istenecek.</p>}
         <form className="form" onSubmit={gonder} noValidate>
           <div className="field"><label htmlFor="lg_mail">E-posta veya kullanıcı adı</label><input className="inp" id="lg_mail" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
@@ -96,7 +96,7 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
         )}
       </BottomSheet>
   );
-  if (!yonetim) return <><GirisCercevesi urun={calisan ? 'milk' : 'farm'} sag="basla">{icerik}</GirisCercevesi>{sayfa}</>;
+  if (!yonetim) return <><GirisCercevesi urun={calisan && calisan !== 'ciftlik' ? 'milk' : 'farm'} sag="basla">{icerik}</GirisCercevesi>{sayfa}</>;
   return (
     <main className="login giris-sahne yonetim-giris">
       <Foto ad="giris" className="giris-foto" oncelikli />

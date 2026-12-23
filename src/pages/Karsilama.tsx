@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Building2, ChevronLeft, ChevronRight, Eye, Handshake, Ticket, Truck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Building2, ChevronLeft, ChevronRight, Eye, Handshake, Ticket, Truck, UserRound } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { Foto } from '../components/Foto';
 import { GirisCercevesi, GirisUst, Secenek } from '../components/GirisCercevesi';
@@ -71,9 +71,10 @@ export function Basla() {
       <div className="agv-liste">
         <Secenek I={InekIkon} ad="Çiftliğimi yönetmek" ne="Kendi hesabınızı açıp çiftliğinizi kurarsınız." to="/kayit" />
         <Secenek I={Building2} ad="Kooperatifimi yönetmek" ne="Yeni kooperatif için bizimle görüşürsünüz." to="/urun/coop" />
-        <Secenek I={Handshake} ad="Süt verdiğim kooperatife bağlanmak" ne="Kooperatifinizden aldığınız kodu yazarsınız." to="/davet" />
-        <Secenek I={Truck} ad="Süt toplamak veya bir işletmede çalışmak" ne="Yöneticinizin verdiği hesapla girersiniz." to="/giris?calisan=1" />
-        <Secenek I={Ticket} ad="Davet kodum var" ne="Kodunuzla devam edin." to="/davet" />
+        <Secenek I={Handshake} ad="Süt verdiğim kooperatife bağlanmak" ne="Kooperatif yöneticinizin verdiği davet kodunu yazarsınız." to="/davet" />
+        <Secenek I={Truck} ad="Kooperatif için süt toplamak" ne="Kooperatif yöneticinizin açtığı hesapla girersiniz." to="/giris?calisan=kooperatif" />
+        <Secenek I={UserRound} ad="Bir çiftlikte çalışmak" ne="Çiftlik sahibinin açtığı hesapla girersiniz." to="/giris?calisan=ciftlik" />
+        <Secenek I={Ticket} ad="Davet kodum var" ne="Kod, çiftliğinizi süt verdiğiniz kooperatife bağlar." to="/davet" />
       </div>
       <p className="agv-son">Hesabınız var mı? <Link to="/giris">Giriş yapın</Link></p>
     </GirisCercevesi>
@@ -110,7 +111,7 @@ export function UrunTanit() {
         {wa ? <WhatsappDestek metin="Merhaba, kooperatifimiz için Agrovia hesabı açtırmak istiyorum. Kooperatifin adı: , ili ve ilçesi: , yaklaşık üye sayısı: " />
           : <p className="agv-acikla">Başvuru hattı şu an kapalı. Örnek kooperatifi yine de gezebilirsiniz.</p>}</>}
       {u.id === 'milk' && <><p className="agv-not">Süt toplayıcının hesabını kooperatif yöneticisi açar. Kullanıcı adınız yoksa yöneticinizden isteyin.</p>
-        <Link className="agv-dugme genis" to="/giris?calisan=1">Çalışan girişi<ArrowRight aria-hidden /></Link></>}
+        <Link className="agv-dugme genis" to="/giris?calisan=kooperatif">Çalışan girişi<ArrowRight aria-hidden /></Link></>}
       <button type="button" className="agv-dugme genis ikinci" onClick={() => ac(t.ornek)}><Eye aria-hidden />{t.ornekAd}</button>
       {hata && <p role="alert" className="err">{hata}</p>}
       <p className="agv-son">{u.id === 'coop' ? <>Süt veren üretici misiniz? <Link to="/davet">Davet kodunuzu yazın</Link></> : <>Hesabınız var mı? <Link to="/giris">Giriş yapın</Link></>}</p>

@@ -106,3 +106,5 @@ body:has(>#root>.agv){margin:0;background:#f6f7f1}
 }
 @media (min-width:760px) and (max-width:1050px){.agv-urunler{grid-template-columns:repeat(3,minmax(0,1fr))}.agv-iki{grid-template-columns:34% 1fr}.agv .agv-ic{padding-inline:30px}}
 .agv .giris-beta{margin:0;justify-content:flex-start;text-align:left}
+.agv-soru{margin:10px 0 0;padding:14px 16px;border-radius:12px;background:#eef4ea;line-height:1.5}
+.agv-soru dt{font-weight:700}.agv-soru dd{margin:0 0 10px}.agv-soru dd:last-child{margin:0}

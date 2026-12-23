@@ -59,13 +59,17 @@ export default function Davet() {
   if (adim === 'kod') return (
     <GirisCercevesi urun="coop">
       <h1>Davet kodunuzu yazın</h1>
-      <p className="agv-acikla">Kooperatifinizin size verdiği kod, çiftliğinizi oradaki üye kaydınıza bağlar.</p>
+      <p className="agv-acikla">Bu kod, süt veren üreticinin çiftliğini kooperatifteki üye kaydına bağlar.</p>
       <form className="form" onSubmit={incele} noValidate>
         <MetinAlani etiket="Davet kodu" deger={kod} onChange={(v) => { setKod(v.toUpperCase()); setHata(''); }} hata={hata} yerTutucu="K7M-4PX" />
         <button className="agv-dugme genis" type="submit">Devam et<ArrowRight aria-hidden /></button>
       </form>
-      <div className="agv-not"><b>Kodum yok:</b> Süt verdiğiniz kooperatifin yöneticisinden isteyin. Kod olmadan da çiftliğinizi kurabilir, sonra bağlanabilirsiniz.</div>
-      <div className="agv-not"><b>Çalışan mısınız?</b> Size kod gerekmez. <Link to="/giris?calisan=1">Yöneticinizin verdiği hesapla girin</Link>.</div>
+      <dl className="agv-soru">
+        <dt>Ne işe yarar?</dt><dd>Kooperatifin sizden aldığı süt kendi uygulamanızda görünür.</dd>
+        <dt>Kimden alınır?</dt><dd>Süt verdiğiniz kooperatifin yöneticisinden. Kod size özeldir ve 30 gün geçerlidir.</dd>
+        <dt>Kodunuz yok mu?</dt><dd><Link to={girisli ? '/' : '/kayit'}>{girisli ? 'Çiftliğinize dönün' : 'Çiftliğinizi kurun'}</Link>, kooperatife sonra bağlanın.</dd>
+        <dt>Süt mü topluyorsunuz?</dt><dd>Bu kod sizin için değil. <Link to="/giris?calisan=kooperatif">Yöneticinizin açtığı hesapla girin</Link>.</dd>
+      </dl>
     </GirisCercevesi>);
 
   return (
