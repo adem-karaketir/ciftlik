@@ -4,6 +4,8 @@
  * Sorgunun sıralaması tekil olmalı (son sırada id), yoksa sayfa sınırında satır kayabilir.
  */
 export const SAYFA = 1000;
+// 121 gün × 80 sağmal × 3 sağım = 29.040 ölçüm. Mobilde sınırsız yüklemeyi önle.
+export const SAGIM_TAVANI = 30_000;
 type Sonuc<T> = { data: T[] | null; error: unknown };
 export async function hepsiniAl<T>(sorgu: (bas: number, son: number) => PromiseLike<Sonuc<T>>, ust = 100_000): Promise<{ data: T[] | null; error: any; tavan?: boolean }> { // eslint-disable-line @typescript-eslint/no-explicit-any
   const out: T[] = [];
