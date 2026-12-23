@@ -101,6 +101,7 @@ do $$ begin
   insert into _sonuc values (4, 'Tetik fonksiyonları kimseye açık değil; tetikler çalışmaya devam eder', 'geçti');
 end $$;
 
+-- (sütçü davet kodu işlevleri 80. dosyada bilerek açıldı: sütçünün henüz hesabı yoktur; yanlış kod denemesi sınırlıdır)
 -- (destek numarası ve deneme dönemi bilgisi 4.19 ve 4.42 sürümlerinden beri bilerek herkese açıktır; kişisel bilgi içermez)
 -- 5: giriş yapmamış kullanıcı yetki fonksiyonlarını çağıramaz; giriş yapan çağırır; kullanıcı adıyla giriş açık kalır
 do $$ begin
@@ -110,7 +111,7 @@ do $$ begin
     raise exception 'T5 giriş yapan kullanıcı yetki fonksiyonunu çağıramıyor'; end if;
   if not has_function_privilege('anon', 'public.kullanici_eposta(text, text)', 'execute') then raise exception 'T5 kullanıcı adıyla giriş kapandı'; end if;
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-             where n.nspname = 'public' and p.prosecdef and p.proname not in ('kullanici_eposta', 'destek_bilgisi', 'beta_acik') and has_function_privilege('anon', p.oid, 'execute')) then
+             where n.nspname = 'public' and p.prosecdef and p.proname not in ('kullanici_eposta', 'destek_bilgisi', 'beta_acik', 'sutcu_davet_bak', 'sutcu_davet_kullan') and has_function_privilege('anon', p.oid, 'execute')) then
     raise exception 'T5 anon için açık güvenli fonksiyon kaldı'; end if;
   insert into _sonuc values (5, 'Giriş yapmamış kullanıcı yalnız kullanıcı adıyla giriş, destek numarası ve deneme dönemi fonksiyonlarını çağırabilir', 'geçti');
 end $$;
