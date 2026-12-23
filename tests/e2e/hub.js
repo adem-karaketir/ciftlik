@@ -90,7 +90,9 @@ await t('Sahte sunucu: çiftçiye Coop ve Milk kapalıdır, nedeni yazar',async(
 await t('Sahte sunucu: kooperatif yöneticisi Farm seçince çiftlikte kalır, Coop seçince panele döner',async()=>{const p=await sayfa(YON);await p.getByRole('button',{name:'Agrovia Farm'}).click();await p.waitForTimeout(1200);esit(yol(p),'/');
   await p.goto('http://localhost:5299/hub');await p.getByRole('button',{name:'Agrovia Coop'}).click();await p.waitForTimeout(800);esit(yol(p),'/kooperatif');
   await p.goto('http://localhost:5299/');await p.waitForURL('**/kooperatif');
-  await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('.marka-dugme').click());await menu(p).getByRole('button',{name:'Agrovia Farm'}).evaluate(e=>e.click());await p.waitForTimeout(800);esit(yol(p),'/');await p.close();
+  // İlk açılışta kurulum veya rehber menüyü örtüyorsa kullanıcı gibi kapat.
+  await p.addLocatorHandler(p.getByRole('dialog').last(), async d=>{await d.getByRole('button',{name:'Kapat',exact:true}).first().click()},{noWaitAfter:true,times:4});
+  await p.locator('.marka-dugme').first().click();await menu(p).getByRole('button',{name:'Agrovia Farm'}).click();await p.waitForURL('http://localhost:5299/');await p.waitForTimeout(800);esit(yol(p),'/');await p.close();
   const y=await sayfa(YON);await y.goto('http://localhost:5299/');await y.waitForURL('**/hub');await y.close()});
 await t('Sahte sunucu: sütçü çiftliğe ve yönetime geçemez, Milk kendi ekranını açar; amblem menüsünde yalnız Milk ve ana sayfa var',async()=>{const p=await sayfa({...YON,rol:'personel',ana:false});await p.locator('.hub-kart.farm',{hasText:'Çiftlik hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Farm'}).count(),0);
   await p.locator('.hub-kart.coop',{hasText:'Yönetici hesabı gerekli'}).waitFor();esit(await p.getByRole('button',{name:'Agrovia Coop'}).count(),0);
