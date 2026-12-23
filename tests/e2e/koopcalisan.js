@@ -26,7 +26,7 @@ await t('Deneme: Çalışanlar sekmesi; 3 çalışan, atanmamış üye uyarısı
   if(!/4 üye • bugün 3 üye/.test(await kisi('Cemal Uçar').innerText()))throw new Error(await kisi('Cemal Uçar').innerText());if(S)await p.screenshot({path:S+'/koopcalisan-liste.png'})});
 
 await t('Deneme: çalışan ekle – kullanıcı adı addan önerilir, aynı ad reddedilir, giriş bilgileri gösterilir',async()=>{await p.getByRole('button',{name:'Çalışan ekle'}).click();
-  const d=p.locator('.sheet.show');await d.getByLabel('Adı soyadı').fill('Rıza Tekin');if(await d.getByLabel('Kullanıcı adı').inputValue()!=='riza.tekin')throw new Error('öneri '+await d.getByLabel('Kullanıcı adı').inputValue());
+  const d=p.locator('.sheet.show');await d.getByRole('button',{name:'Ben açayım'}).click();await d.getByLabel('Adı soyadı').fill('Rıza Tekin');if(await d.getByLabel('Kullanıcı adı').inputValue()!=='riza.tekin')throw new Error('öneri '+await d.getByLabel('Kullanıcı adı').inputValue());
   await d.getByLabel('Kullanıcı adı').fill('serkan.aksoy');await d.getByRole('button',{name:'Hesabı aç'}).click();await d.getByText('Bu kullanıcı adı alınmış').waitFor();
   await d.getByLabel('Kullanıcı adı').fill('riza.tekin');await d.getByLabel('Telefon (isteğe bağlı)').fill('0535 111 22 33');if(S)await d.screenshot({path:S+'/koopcalisan-ekle.png'});
   await d.getByRole('button',{name:'Hesabı aç'}).click();await p.getByText('Hesap açıldı').waitFor();await p.locator('.sheet.show').getByText('riza.tekin').waitFor();

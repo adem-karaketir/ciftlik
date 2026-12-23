@@ -229,6 +229,7 @@ function KoopKabuk() {
   const gorunenTank = onizleme ? new Map([...tanklar].filter(([id]) => gorunen.uyeler.some((u) => u.id === id))) : tanklar;
   const koopAdi = koop?.ad;
   useEffect(() => { document.title = koopAdi ? `${koopAdi} • Kooperatif paneli • Agrovia` : 'Kooperatif paneli • Agrovia'; }, [koopAdi]);
+  const calisanYenile = useCallback(() => { if (koop && !demo) void calisanGetir(koop); }, [koop, demo, calisanGetir]);
   if (!oturumHazir) return iskelet;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
   if (!oturum) return <Navigate to="/giris" replace />;
@@ -412,7 +413,7 @@ function KoopKabuk() {
   const personel = koop.rol === 'personel';
   const baglam: Baglam = { davetYenile, devir, devirEki, acilisYukle, devirDegistir, koop, uyeler: gorunen.uyeler, sut: gorunen.sut, demo, sutKaydet, uyeKaydet, topluEkle, fiyat, fiyatYerel: demo || fiyatYerel, fiyatKaydet, sutYukle,
     gecmis, itirazlar: gorunen.itirazlar, itirazCevapla, ayriSut, yem, yemKaydet, yemSil,
-    yonetici, calisanEki, calisanlar, tumUyeler, onizleme, onizle: setOnizleme, calisanAc, calisanGuncelle, calisanSifre, calisanSil, uyeAta,
+    yonetici, calisanEki, calisanlar, tumUyeler, onizleme, onizle: setOnizleme, calisanAc, calisanGuncelle, calisanSifre, calisanSil, calisanYenile, uyeAta,
     para, paraEki, depo, tanklar: gorunenTank, paraSurum, paraYenile: () => { void paraYukle(koop, para); setParaSurum((x) => x + 1); },
     toplama: toplama.toplama, toplamaEki: toplama.ek, toplamaAyarla, sagim: gorunen.sagim, sagimKaydet, sutYok, sutYokIsaretle };
 

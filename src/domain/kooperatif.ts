@@ -289,6 +289,16 @@ export function davetKoduDuzelt(s: string): string | null {
   const h = s.toUpperCase().replace(/[^A-Z0-9]/g, '');
   return h.length === 6 ? h.slice(0, 3) + '-' + h.slice(3) : null;
 }
+/** Süt toplayıcı davet kodunun geçerlilik süresi (80. veritabanı dosyasındaki süreyle aynı) */
+export const SUTCU_DAVET_GUN = 3;
+export const DAVET_KOD_HATA = 'Kod 6 ya da 8 karakterdir (ör. K7M-4PX). Yöneticinizin gönderdiği kodu eksiksiz yazın.';
+/** Yazılan kod kimin için: 6 karakter üreticinin çiftliğini bağlar, 8 karakter süt toplayıcının hesabını açar. Geçerli olduğunu yalnız sunucu söyler. */
+export function davetKoduCoz(s: string): { tur: 'uretici' | 'sutcu'; kod: string } | null {
+  const uretici = davetKoduDuzelt(s);
+  if (uretici) return { tur: 'uretici', kod: uretici };
+  const h = s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return h.length === 8 ? { tur: 'sutcu', kod: h.slice(0, 4) + '-' + h.slice(4) } : null;
+}
 
 // ---------------- Kayıt geçmişi, gerekçe ve itiraz (Sürüm 3.79) ----------------
 export type KoopIslem = 'ekle' | 'duzelt' | 'sil';

@@ -2083,7 +2083,7 @@
   "bolumler": [
    {
     "baslik": "Panelde yapılışı",
-    "metin": "Çalışanlar > \"Çalışan ekle\"ye basın; adını yazın, kullanıcı adını ve görevini (süt toplayıcı veya yönetici) seçin, \"Hesabı aç\"a basın.\nEkranda çıkan kullanıcı adını ve geçici şifreyi çalışana verin; ilk girişte kendi şifresini belirler.\nÇalışana dokunup \"Üyelerini ata\" ile hangi üyelerin sütünü toplayacağını seçin. \"Ekranını önizle\" ile onun ne gördüğüne bakabilirsiniz.\nİşten ayrılan çalışanı aynı yerden \"Pasifleştir\" ile kapatın; girdiği kayıtlar kalır."
+    "metin": "Çalışanlar > \"Çalışan ekle\"ye basın; adını yazın, görevini (süt toplayıcı veya yönetici) seçin.\nSüt toplayıcı için \"Davet kodu oluştur\"a basıp kodu WhatsApp ile gönderin; şifresini kendisi belirler. Kod 3 gün geçerlidir ve bir kez kullanılır.\nHesabı siz açmak isterseniz \"Ben açayım\"ı seçin: kullanıcı adını ve geçici şifreyi çalışana verin; ilk girişte kendi şifresini belirler.\nÇalışana dokunup \"Üyelerini ata\" ile hangi üyelerin sütünü toplayacağını seçin. \"Ekranını önizle\" ile onun ne gördüğüne bakabilirsiniz.\nİşten ayrılan çalışanı aynı yerden \"Pasifleştir\" ile kapatın; girdiği kayıtlar kalır."
    }
   ]
  },

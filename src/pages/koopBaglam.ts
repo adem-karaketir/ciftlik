@@ -52,6 +52,8 @@ export interface Baglam {
   calisanGuncelle: (id: string, c: { ad?: string; telefon?: string; rol: KoopRol; aktif: boolean }) => Promise<string | null>;
   calisanSifre: (id: string, sifre: string) => Promise<string | null>;
   calisanSil: (id: string) => Promise<string | null>;
+  /** Çalışan listesini yeniden getirir (davet koduyla hesap açan sütçü listeye girsin) */
+  calisanYenile: () => void;
   /** Toplayıcının üye listesini ayarlar; dönüş: hata metni veya null */
   uyeAta: (toplayici: string | null, uyeler: string[]) => Promise<string | null>;
   // ---- Sürüm 3.94: depo, yem satışı, üye carisi ve tank doluluğu ----
