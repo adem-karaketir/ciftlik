@@ -27,7 +27,7 @@ import { KullanicilarKarti } from './Kullanicilar';
 import { AsistanAyar } from '../components/AsistanAyar';
 import { BildirimKarti } from '../components/BildirimKarti';
 import { Avatar } from '../components/Avatar';
-import { FotoDugmesi } from './HayvanFormlar';
+import { FotoDugmesi } from '../components/FotoDugmesi';
 import { OrnekTemizleKarti } from '../components/OrnekTemizle';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
 import { AbonelikOzetKarti } from './Abonelik';

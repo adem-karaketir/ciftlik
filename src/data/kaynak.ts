@@ -1,6 +1,7 @@
 /**
  * Veri kaynakları: örnek veri (deneme modu) veya Supabase. Ekranlar yalnız `Veri` biçimini bilir.
  */
+import { URUN_KOD } from '../domain/fiyat';
 import { ilacliFarklari } from '../domain/sutFark';
 import { agHatasiMi } from '../lib/baglanti';
 import { grupTuketimi, type HayvanRasyon } from '../domain/yemOzet';
@@ -229,7 +230,6 @@ export const tarih = (s: string) => { const [y, m, d] = s.slice(0, 10).split('-'
 const tarihV = (s: string | null | undefined) => (s ? tarih(s) : undefined);
 const num = (v: unknown) => (v == null ? 0 : Number(v));
 const numN = (v: unknown) => (v == null ? null : Number(v));
-export const URUN_KOD: Record<string, FiyatKod> = { sut: 'sut', sut_yemi: 'sutyem', besi_yemi: 'besiyem', buzagi_yemi: 'buzyem', dana_bicak: 'dana' };
 const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 1000; };
 export const hayvanFoto = (id: string, irk: string, dob: Date) => cowArt(IRK_DESEN[irk] ?? 'melez', hash(id), (today().getTime() - dob.getTime()) / 86400000 < 200);
 

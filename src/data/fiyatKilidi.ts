@@ -12,7 +12,7 @@ import { useCanli } from './canli';
 import { ciftciYemleri, useKoopUyelik } from './koopCiftci';
 import { demoYemListesi, KOOP_DEMO_OLAY } from './koopDemo';
 import { koopFiyatlariGetir } from './koopKaynak';
-import { URUN_KOD } from './kaynak';
+import { URUN_KOD } from '../domain/fiyat';
 import { DEMO_KOOP } from '../domain/kooperatif';
 import { koopFiyatEsitle, yemKilitleri } from '../domain/fiyatKilidi';
 import type { FiyatKod } from '../domain/types';

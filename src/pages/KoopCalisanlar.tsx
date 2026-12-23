@@ -4,7 +4,7 @@
  * Süt toplayıcı yalnız kendisine atanan üyeleri görür; kaydettiği miktarı değiştiremez, fiyat ve tutarları göremez.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { aramaEslesir } from '../domain/hayvan';
+import { aramaEslesir } from '../lib/ara';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Check, CircleAlert, Eye, KeyRound, ListChecks, Phone, RefreshCw, Search, ShieldAlert, Trash2, UserCheck, UserPlus, Users, UserX } from 'lucide-react';
 import { useApp } from '../state/AppContext';

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { onayla } from '../components/Onay';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Baby, ChevronRight, Heart, History, Landmark, LogOut, Milk, Network, Pencil, RotateCcw, Scale, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, Baby, ChevronRight, ClipboardList, Heart, History, Landmark, LogOut, Milk, Network, Pencil, RotateCcw, Scale, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
-import { FotoDugmesi, HayvanFormu, HayvanSilAlani, OLAY_AD } from './HayvanFormlar';
+import { FotoDugmesi } from '../components/FotoDugmesi';
+import { HayvanFormu, HayvanSilAlani, OLAY_AD } from './HayvanFormlar';
 import { CikisFormu, TedaviFormu, UremeFormu } from './HayvanIslemFormlari';
 import { useEffect as useE } from 'react';
 import type { UremeOlayTuru } from '../domain/types';
@@ -29,6 +30,8 @@ import { HayvanAsilari } from './Saglik';
 import { DogumFormu } from './DogumFormu';
 import { GebelikCubuguAyrintili } from '../components/GebelikCubugu';
 import { KarlilikKarti } from '../components/KarlilikKarti';
+import { VeterinerDosyasi } from '../components/VeterinerDosyasi';
+import { demoMode } from '../lib/supabase';
 import { HayvanRasyonKarti } from '../components/HayvanRasyon';
 import { TartimFormu, TartimKarti } from './Besi';
 import type { Hayvan } from '../domain/types';
@@ -104,7 +107,7 @@ export function Hayvanlar() {
   );
 }
 
-type Acik = null | 'tartim' | 'duzenle' | 'sil' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
+type Acik = null | 'vet' | 'tartim' | 'duzenle' | 'sil' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
 
 export function HayvanDetay() {
   const { id } = useParams();
@@ -155,6 +158,7 @@ export function HayvanDetay() {
           {uremeVar && <button className="btn" onClick={() => setAcik('ureme')}><Heart aria-hidden />{a.cins === 'D' && (k === 'İnek' || k === 'Düve') ? 'Üreme kaydı' : 'Sütten kesme'}</button>}
           <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
           {veri.isletme.ayar.besi && <button className="btn" onClick={() => setAcik('tartim')}><Scale aria-hidden />Tartım</button>}
+          {demoMode && <button className="btn" onClick={() => setAcik('vet')}><ClipboardList aria-hidden />Veteriner dosyası</button>}
           <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
           {/* Sürüm 4.50 (H18): sınırlı personel yalnız işletme sahibi izin verdiyse sürüden çıkarır */}
           {(veri.isletme.rol !== 'personel' || veri.isletme.ayar.personelCikis) && <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Sürüden çıkar</button>}
@@ -217,6 +221,7 @@ export function HayvanDetay() {
       </div>
       </div>
 
+      {acik === 'vet' && <VeterinerDosyasi a={a} kapat={() => setAcik(null)} />}
       {acik === 'sil' && <BottomSheet open title={`${hayvanAdi(a)} • Kalıcı olarak sil`} onClose={() => setAcik(null)}>
         <HayvanSilAlani a={a} vazgec={() => setAcik(null)} silindi={() => { setAcik(null); nav('/hayvanlar', { replace: true }); }} /></BottomSheet>}
 

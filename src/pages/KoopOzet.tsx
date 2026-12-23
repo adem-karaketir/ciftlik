@@ -21,6 +21,7 @@ import { KaliteUyariKarti } from '../components/KoopToplamaKalite';
 import { useToplamaKalite } from '../components/koopToplamaKaliteKanca';
 import { useRotalar } from '../data/koopRota';
 import { benimRotalarim } from '../domain/rota';
+import { SutTahminKarti } from '../components/KoopSutTahmin';
 import { TankKarti } from '../components/KoopTank';
 
 const yuzde = (a: number, b: number) => (b > 0 ? ((a - b) / b) * 100 : null);
@@ -69,6 +70,7 @@ export function KoopOzetSayfa() {
       {/* Sürüm 4.41: yönetici bugünkü toplamayı haritada görür (rotalar, yeşil = sütü alındı, yol km) */}
       {yonetici && calisanEki && <OzetRotaHaritasi />}
       {paraEki !== false && <TankKarti uyeler={uyeler} tanklar={tanklar} yonetici={yonetici} bagliVar={uyeler.some((u) => u.aktif && u.bagli)} />}
+      {demo && yonetici && <SutTahminKarti uyeler={uyeler} sut={sut} />}
       <KoopYemKarti />
       {/* Sürüm 4.02 (simülasyon): yeni kooperatifte süt girilene kadar boş grafik ve boş sıralama gösterilmez */}
       {o.son30.some((x) => x.kg > 0) && <div className="yonetim-iki koop-iki">

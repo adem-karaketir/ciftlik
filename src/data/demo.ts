@@ -56,7 +56,7 @@ export const DEMO_SUT: Record<string, SutGun | null> = {};
     const d = ago(i), season = 1 + 0.08 * Math.sin(((d.getMonth() + 1) / 12) * Math.PI * 2);
     const total = Math.round((262 + rnd() * 34) * season), calf = Math.round(10 + rnd() * 7), ext = Math.round(2 + rnd() * 4);
     const ilacli = i <= 3 ? 18 : 0, dokulen = rnd() < 0.08 ? Math.round(rnd() * 8) : 0;
-    DEMO_SUT[isoD(d)] = { total, calf, ext, ilacli, dokulen, sold: total - calf - ext - ilacli };
+    DEMO_SUT[isoD(d)] = { total, calf, ext, ilacli, dokulen, sold: total - calf - ext - ilacli - dokulen };
   }
   DEMO_SUT[isoD(ago(12))] = null;
   DEMO_SUT[isoD(ago(33))] = null;

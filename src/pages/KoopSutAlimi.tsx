@@ -2,7 +2,7 @@
  * Kooperatif paneli › Süt alımı (Sürüm 4.59'da Kooperatif.tsx'ten ayrıldı): günlük / sabah-akşam süt girişi, rota kipi,
  * süt yok, gerekçe ve kayıt geçmişi, toplamada kalite (4.58), antibiyotik hızlı testi (4.62).
  */
-import { aramaEslesir } from '../domain/hayvan';
+import { aramaEslesir } from '../lib/ara';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Lock, Check, Search, Users, Truck } from 'lucide-react';

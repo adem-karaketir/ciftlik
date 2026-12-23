@@ -4,7 +4,7 @@
  * Sohbet hiçbir yere yazılmaz: yalnız bellekte durur (kaynak yazıya gidip dönünce kaybolmasın), sayfa kapanınca veya "Yeni sohbet" ile silinir.
  */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MessageSquarePlus, Send, ShieldCheck, Sparkles, Square, WifiOff } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { asistanDurumYenile, asistanSor, useAsistanDurum, type Yer } from '../data/asistan';
@@ -45,8 +45,13 @@ export function AsistanSohbet({ yer, soran, ac, alt }: { yer: Yer; soran: Soran;
   const d = useAsistanDurum(yer);
   const { cevrimici } = useBaglanti();
   const kime = `${oturum?.id ?? ''}/${yer.koop ? 'k' : ''}${yer.id}`;
-  const [L, setL] = useState<Mesaj[]>(() => (sohbet.kime === kime ? sohbet.L : []));
-  const [soru, setSoru] = useState('');
+  // 'Çiftliğime sor' ekranından taşınan soru yalnız kutuya yazılır; göndermeye kişi karar verir. Yeni sohbetle başlar: eski sorular da birlikte gitmesin.
+  // Soru okununca tarayıcı geçmişinden silinir: geri dönünce veya sayfa yenilenince silinmiş soru kutuya geri gelmez, sohbet de korunur.
+  const konum = useLocation(), ham0 = (konum.state as { soru?: unknown } | null)?.soru;
+  const [tasinan] = useState(() => (typeof ham0 === 'string' ? ham0.slice(0, 200) : ''));
+  useEffect(() => { if (ham0 !== undefined) nav(konum.pathname + konum.search, { replace: true, state: null }); }, [ham0, konum.pathname, konum.search, nav]);
+  const [L, setL] = useState<Mesaj[]>(() => (sohbet.kime === kime && !tasinan ? sohbet.L : []));
+  const [soru, setSoru] = useState(tasinan);
   const [onay, setOnay] = useState(() => { try { return demoMode || localStorage.getItem(BILGI_ANAHTAR) === '1'; } catch { return demoMode; } });
   const durdur = useRef<AbortController | null>(null);
   const son = useRef<HTMLDivElement>(null);

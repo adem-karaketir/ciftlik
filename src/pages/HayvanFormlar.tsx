@@ -1,5 +1,5 @@
 import { Camera, Check, CircleAlert, Landmark, Trash2 } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import { isimAnahtar, kategori, kupeAnahtar } from '../domain/hayvan';
@@ -12,6 +12,7 @@ import { soyKontrol, tohumlamaBabasi } from '../domain/soy';
 import { IRKLAR_LISTE } from '../domain/irk';
 import { EdevletDoldur } from '../components/EdevletDoldur';
 import { EdevletSuruIcerik } from '../components/EdevletSuru';
+import { FotoDugmesi } from '../components/FotoDugmesi';
 import { KupeFotoDugmesi } from '../components/KupeFoto';
 import { kupeSorgula } from '../lib/kupeSorgu';
 import { kupeGecerli, kupeHaneHatasi, kupeNormal, kupeTam, kupeKisa } from '../domain/kupeOku';
@@ -262,17 +263,6 @@ function IrkAlani({ deger, onChange }: { deger: string; onChange: (v: string) =>
       </select>
       {diger && <input className="inp" aria-label="Irk adı" placeholder="Irk adını yazın" value={deger} onChange={(e) => onChange(e.target.value)} autoFocus />}
     </div>
-  );
-}
-
-/** Kamera / galeri seçimi. Telefonda "Fotoğraf çek" veya "Galeriden seç" seçeneklerini sistem sunar. */
-export function FotoDugmesi({ etiket, sec, sinif = 'btn', yalnizSimge, kamera }: { etiket: string; sec: (f: File) => void; sinif?: string; yalnizSimge?: boolean; kamera?: boolean }) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className={sinif} role="button" tabIndex={0} title={yalnizSimge ? etiket : undefined} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') (document.getElementById(id) as HTMLInputElement)?.click(); }}>
-      <Camera aria-hidden />{yalnizSimge ? <span className="sr-only">{etiket}</span> : etiket}
-      <input id={id} type="file" accept="image/*" capture={kamera ? 'environment' : undefined} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) sec(f); e.target.value = ''; }} />
-    </label>
   );
 }
 

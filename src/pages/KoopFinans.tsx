@@ -4,7 +4,7 @@
  * tahsilat, devreden, düzeltme). Kayıt silinmez, gerekçeyle iptal edilir. Yalnız kooperatif yöneticisi görür.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { aramaEslesir } from '../domain/hayvan';
+import { aramaEslesir } from '../lib/ara';
 import { Navigate, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { Ban, CalendarClock, Check, CircleAlert, Download, Gauge, HandCoins, Landmark, Plus, Printer, Search, Wallet } from 'lucide-react';
 import { useApp } from '../state/AppContext';

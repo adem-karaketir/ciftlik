@@ -9,7 +9,7 @@ import type { InekSut, Sagim } from '../domain/inekSut';
 import type { Olcum, SutOnceki } from '../domain/sutBirlestir';
 import { type TartimYontem } from '../domain/besi';
 import type { Cinsiyet, FiyatKod, GelirGider, GorevTekrar, Hayvan, KoopTur, UremeOlayTuru, YasamDurumu } from '../domain/types';
-import { URUN_KOD } from './kaynak';
+import { URUN_KOD } from '../domain/fiyat';
 /**
  * Hayvan bazlı bir sağımın girişi (Bölüm 25.2). olcumler: litre = null → ölçülmedi.
  * Sürüm 4.92: `onceki` formun açılırken gösterdiği değerlerdir (null/yok: boştu); yalnız değişenler yazılır.

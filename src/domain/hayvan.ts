@@ -1,6 +1,9 @@
 import { addDays, diffDays, today } from '../lib/format';
 import type { Hayvan, Kategori } from './types';
 
+// Ortak arama lib/ara.ts'te durur (kooperatif ekranları da kullanır, çiftlik hesabına bağlı olmasın); buradan içe aktaranlar için aynı adla verilir
+export { aramaAnahtar, aramaEslesir, isimAnahtar } from '../lib/ara';
+
 /** Varsayılan süreler (Bölüm 15.1); Ayarlar > Üreme süreleri'nden değişebilir (Sürüm 3.31). */
 export const UREME_VARSAYILAN = { tohumYasAy: 15, kontrolGun: 40, gebelik: 283, kuruOnce: 60, dinlenme: 60, dongu: 21, sutKesmeGun: 56, sorunluEsik: 3 };
 export type UremeAyar = typeof UREME_VARSAYILAN;
@@ -24,10 +27,6 @@ export function uremeAyarUygula(ham: unknown): UremeAyar { return Object.assign(
 
 /** Küpe karşılaştırması: boşluk, tire, nokta ve büyük/küçük harf farkı yok sayılır ("TR34 0001" = "tr34-0001") */
 export const kupeAnahtar = (s: string) => s.replace(/[ıiİ]/g, 'I').toUpperCase().replace(/[\s\-_./]/g, '');
-/** İsim karşılaştırması: boşluklar, büyük/küçük harf ve Türkçe harf farkı (ı/i, ş/s, ğ/g, ü/u, ö/o, ç/c) yok sayılır: "Sarikiz" = "Sarıkız" */
-export const isimAnahtar = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR')
-  .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
-
 export const yasGun = (a: Hayvan, ref = today()) => diffDays(a.dob, ref);
 
 /** Kategori elle seçilmez; yaş, cinsiyet ve doğum geçmişinden hesaplanır (Bölüm 7.2). */
@@ -95,14 +94,6 @@ export function yemGrubu(a: Hayvan, ref = today()): YemGrubu {
   if (k === 'İnek') return a.lakt === 'Sağmal' ? 'Sağmal İnek' : 'Kuru İnek';
   return k;
 }
-
-/** Sürüm 4.40: arama anahtarı – Türkçe harf (ı/i, ş/s, ğ/g, ü/u, ö/o, ç/c), büyük/küçük harf, boşluk, tire ve nokta farkı yok sayılır */
-export const aramaAnahtar = (s: string) => isimAnahtar(s).replace(/[\s\-_./]/g, '');
-/** "gozluklu" → "Gözlüklü", "tr340004" → "TR34 0004", "kara gul" → "Karagül" bulunur */
-export const aramaEslesir = (q: string, ...alanlar: (string | undefined | null)[]) => {
-  const k = aramaAnahtar(q);
-  return !k || alanlar.some((m) => !!m && aramaAnahtar(m).includes(k));
-};
 
 /** Küpe yazısını büyük harfe çevirir (Türkçe ı/i/İ → I). Sürüm 4.47: components/form.tsx'ten buraya taşındı (veri katmanı bileşenlere bağımlı olmasın). */
 export const kupeBuyuk = (s: string) => s.replace(/[ıi]/g, 'I').replace(/İ/g, 'I').toUpperCase();

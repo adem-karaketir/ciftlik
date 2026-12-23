@@ -2375,3 +2375,21 @@ button.marka-dugme{display:grid;place-items:center;flex:none;padding:0;border:0;
 .sutcu-davetler li>span:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
 .sutcu-davetler small{display:block}
 .sutcu-davetler .dug{display:flex;gap:8px}
+/* Çiftliğime sor (deneme) */
+.sor-tur{display:flex;flex-direction:column;gap:10px;scroll-margin-top:calc(76px + env(safe-area-inset-top,0px))}
+.sor-guven{display:flex;gap:6px;align-items:center;justify-content:center;margin:0;font-size:14px;color:var(--text-2)}.sor-guven svg{width:16px;height:16px;flex:none;color:var(--primary)}
+.sor-sonuc{font-size:18px;font-weight:700}
+.ai-msj ul.sor-satirlar,.ai-msj .sor-olay ul{list-style:none;padding:0;gap:0}
+.sor-satirlar li>*{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:2px 8px;align-items:center;width:100%;min-height:44px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
+.sor-satirlar li:first-child>*{border-top:0}.sor-satirlar li.alt>*{padding-left:14px;border-top-style:dashed;font-size:15px}
+.sor-satirlar b{grid-column:2;white-space:nowrap;font-variant-numeric:tabular-nums}.sor-satirlar svg{width:18px;height:18px;color:var(--text-2)}
+.sor-ad{min-width:0;overflow-wrap:anywhere}.sor-ad small{display:block;font-size:14px;font-weight:400;color:var(--text-2)}
+.sor-cubuk{grid-column:1/-1;display:block;position:relative;height:8px;background:linear-gradient(var(--line-strong),var(--line-strong)) center/1px 100% no-repeat}
+.sor-cubuk>i{position:absolute;top:0;bottom:0;left:50%;background:var(--primary);border-radius:0 4px 4px 0}
+.sor-cubuk.eksi>i{left:auto;right:50%;background:var(--danger);border-radius:4px 0 0 4px}
+.vet-bolum{border-top:1px solid var(--line);padding:10px 0}.vet-bolum h3{margin:0 0 4px;font-size:16px}.vet-bolum ul{margin:0;padding-left:18px;display:grid;gap:4px}.vet-bolum p{margin:0}.vet-not{display:flex;gap:10px;align-items:flex-start;padding:12px 0;min-height:44px}.vet-not input{width:22px;height:22px;flex:none;margin:0}
+.sor-olay h3{margin:4px 0 2px;font-size:16px}.sor-olay li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}.sor-olay small{flex:none;font-size:14px;color:var(--text-2)}
+.sor-eksik{display:flex;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:14px}.sor-eksik svg{width:18px;height:18px;flex:none;margin-top:2px}.sor-eksik>div{display:grid;gap:4px;min-width:0}
+.sor-nasil summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:600;color:var(--primary)}.sor-nasil p{font-size:14px;color:var(--text-2)}
+.ai-kutu input.inp{flex:1;min-width:0;min-height:52px}
+.sor-deneme{padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--text-2)}

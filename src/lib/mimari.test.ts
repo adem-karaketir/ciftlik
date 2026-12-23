@@ -72,3 +72,37 @@ describe('katmanlar', () => {
     expect(kotu).toEqual([]);
   });
 });
+
+/**
+ * Ürün sınırları (platform planı, bölüm 12): Farm ve Coop tek uygulamada yaşar ama birbirinin içine karışmaz.
+ * Bir dosyanın ürünü adından bellidir (Koop…, kooperatif…, sutcu…, rota, bsks, toplamaKalite, fiyatKilidi → Coop); çiftliğe ait iç dosyalar aşağıda adıyla durur;
+ * kalanı ortaktır. İki ürünün buluştuğu yerler KOPRU listesindedir. Listeler KÜÇÜLEBİLİR; yeni satır ancak bilinçli kararla eklenir.
+ */
+describe('ürün sınırları (Farm ↔ Coop)', () => {
+  const ad = (p: string) => p.split('/').pop()!;
+  const coop = (p: string) => /^(Koop|koop|Kooperatif|kooperatif|Sutcu|sutcu|rota\.|bsks|toplamaKalite|fiyatKilidi|sutTahmin)/.test(ad(p));
+  /** Çiftliğin iç dosyaları: Coop bunları kullanamaz */
+  const FARM = /^(pages\/(Hayvan|Sut|Yem|Finans|Fiyat|Saglik|Panel|Rapor|Gorevler|Ayarlar|Kurulum|Diger|CiftligimeSor)|domain\/(hayvan|hayvanAnaliz|ureme|laktasyon|besi|besiRapor|besin|inekSut|sutDusus|dogum|soy|irk|asi|stok|rasyonOptim|gelirGider|karlilik|nakit|rapor|raporTablo|hatirlatma|gorev|buzagiRapor|edevlet|yemMaliyet|yemOzet|yemAlim|veterinerDosya|cevap\/(sorgu|sorguSoz|sorguTip|sorguOner|cevap|cevapEk|cevapTip|giderKalem|sutNeden|bugununIsleri|teslimKarsilastir))\.|data\/(kaynak|yaz[A-Z]?\w*|VeriContext|demo|bekleyen)\.)/;
+  const imp = (p: string, s: string) => [...s.matchAll(/(?:import|export)\s+(type\s+)?[^;'"]*?\s*from\s*['"](\.[^'"]+)['"]|import\(['"](\.[^'"]+)['"]\)/g)].filter((m) => !m[1]).map((m) => {
+    const q = join('/', p, '..', m[2] ?? m[3]).slice(1); return HEPSI.find((x) => x.p === q + '.ts' || x.p === q + '.tsx')?.p; }).filter((q): q is string => !!q);
+  /** Çiftlik ekranında kooperatif bilgisini gösteren, bu yüzden iki yanı da tanıyan köprü dosyaları */
+  const KOPRU = ['components/KoopGelenYem.tsx', 'components/KoopKaliteKart.tsx', 'components/Kooperatifim.tsx', 'data/fiyatKilidi.ts'];
+
+  it('Coop dosyaları çiftliğin iç dosyalarını içe aktarmaz (köprüler dışında)', () => {
+    const kotu = HEPSI.filter(({ p }) => coop(p) && !KOPRU.includes(p)).flatMap(({ p, s }) => imp(p, s).filter((q) => FARM.test(q)).map((q) => `${p} → ${q}`));
+    expect(kotu).toEqual([]);
+  });
+  it('köprü listesi gerçekle aynı: işi biten köprü listede unutulmaz', () => {
+    expect(HEPSI.filter(({ p, s }) => coop(p) && imp(p, s).some((q) => FARM.test(q))).map(({ p }) => p).sort()).toEqual([...KOPRU].sort());
+  });
+  it('çiftlik ekranları Coop yönetim ekranlarını açmaz; yalnız App.tsx yol tanımlar', () => {
+    const kotu = HEPSI.filter(({ p }) => !coop(p) && p !== 'App.tsx').flatMap(({ p, s }) => imp(p, s).filter((q) => /^pages\/Koop/.test(q)).map((q) => `${p} → ${q}`));
+    expect(kotu).toEqual([]);
+  });
+  it('ortak katman (lib, ara, format) hiçbir ürüne bağlı değildir', () => {
+    // Bilinen iki eski bağ; yenisi eklenmez, bunlar da ileride ortak katmana alınır
+    const BILINEN = ['lib/bilgi.ts → domain/besin.ts', 'lib/hava.ts → domain/hayvan.ts'];
+    const kotu = HEPSI.filter(({ p }) => /^lib\//.test(p) && !coop(p)).flatMap(({ p, s }) => imp(p, s).filter((q) => (coop(q) || FARM.test(q)) && !/^lib\//.test(q)).map((q) => `${p} → ${q}`));
+    expect(kotu.sort()).toEqual(BILINEN);
+  });
+});

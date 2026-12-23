@@ -281,7 +281,7 @@ end $$;
 
 -- 22: kendi kendine kayıt – işletmesi olmayan hesap kendi işletmesini kurar ve sahibi olur; bağlı hesap ikinci işletme kuramaz
 reset role;
-insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'test-yeni-kayit@agrovia.test');
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-0000-0000-0000000000d1', 'test-yeni-kayit@agrovia.test', now());
 select pg_temp.olarak('00000000-0000-0000-0000-0000000000d1');
 do $$ declare v uuid; begin
   begin perform public.isletme_olustur(' x '); raise exception 'T22 çok kısa ad kabul edildi'; exception when raise_exception then
@@ -711,7 +711,7 @@ end $$;
 
 -- 40: abonelik – yeni işletmeye 60 gün deneme; kullanıcı aboneliği değiştiremez; platform ekranları kapalı
 reset role;
-insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000e1', 'test-abone@agrovia.test');
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-0000-0000-0000000000e1', 'test-abone@agrovia.test', now());
 select pg_temp.olarak('00000000-0000-0000-0000-0000000000e1');
 do $$ declare v_farm uuid; v jsonb; begin
   v_farm := public.isletme_olustur('Yeni Çiftlik');

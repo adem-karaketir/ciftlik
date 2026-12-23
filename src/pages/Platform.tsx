@@ -4,7 +4,7 @@
  * İşletmelerin kendi kayıtlarını (hayvan, süt, para) GÖRMEZ; yalnız sayıları ve abonelik bilgisi gelir.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { aramaEslesir } from '../domain/hayvan';
+import { aramaEslesir } from '../lib/ara';
 import { Navigate } from 'react-router-dom';
 import { Check, ChevronRight, RefreshCw, Search, Store } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';

@@ -16,7 +16,7 @@ import { yemHesap } from './yemOrtak';
 import { addDays, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, TarihAlani } from '../components/form';
-import { FotoDugmesi } from './HayvanFormlar';
+import { FotoDugmesi } from '../components/FotoDugmesi';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { kupeKisa } from '../domain/kupeOku';
 

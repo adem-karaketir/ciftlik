@@ -9,7 +9,7 @@ import { supabase } from '../lib/supabase';
 import { addDays, isoD, today } from '../lib/format';
 import type { CiftciYemTeslim, YemGorev } from '../domain/koopPara';
 import type { Yem } from '../domain/types';
-import { URUN_KOD } from './kaynak';
+import { URUN_KOD } from '../domain/fiyat';
 import { demoCiftciTeslimleri, demoGorevlerim, demoTeslimEt, demoTeslimFoto } from './koopParaDemo';
 import { KOOP_DEMO_OLAY } from './koopDemo';
 import { paraHata, teslimKaydet, TESLIM_FOTO_ALAN } from './koopPara';

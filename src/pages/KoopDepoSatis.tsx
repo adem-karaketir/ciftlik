@@ -3,7 +3,7 @@
  * satış ayrıntısı ve iptal.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { aramaEslesir } from '../domain/hayvan';
+import { aramaEslesir } from '../lib/ara';
 import { Ban, CircleAlert, Download, Search, ShoppingCart, Truck, Warehouse } from 'lucide-react';
 import { addDays, isoD, neZaman, tl, today } from '../lib/format';
 import { Badge, EmptyState, Note, Segmented } from '../components/ui';

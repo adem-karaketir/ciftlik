@@ -1,6 +1,6 @@
 # Agrovia platform dönüşümü: mevcut mimari, eksikler ve geçiş planı
 
-23 Aralık 2026 • Dal: `claude/platform-plani` • **Durum: incelemeye sunuldu. Kod, veritabanı ve yayın değişikliği yok.**
+23 Aralık 2026 • Dal: `claude/platform-plani` • **Durum: ChatGPT incelemesi işlendi, işletme sahibinin kararını bekliyor. Kod, veritabanı ve yayın değişikliği yok.**
 İncelenen kod: Sürüm 5.4 (82 veritabanı dosyası, 123 satır güvenliği kuralı). İnceleme depodaki dosyalardan ve geçici yerel veritabanından yapıldı; canlı veritabanı sorgulanmadı.
 
 ## 1. Kısa sonuç
@@ -46,18 +46,21 @@
 
 Bunların çoğu **bugün zarar vermez**, çünkü kullanıcı adlı personel hesabı tek bir işletmeye aittir. Çoklu üyelik açıldığı gün açığa dönüşürler.
 
-**G1–G4 geçici bir yerel PostgreSQL 17'de, uydurma hesaplarla denendi ve dördü de oluştu** (ortak çalışan durumu elle kuruldu; canlıya bağlanılmadı). G5–G8 koddan okundu, ayrıca denenmedi.
+**G1–G4 geçici bir yerel PostgreSQL 17'de, uydurma hesaplarla denendi ve dördü de oluştu** (ortak çalışan durumu elle kuruldu; canlıya bağlanılmadı). G5–G8 koddan okundu, ayrıca denenmedi. G9–G11'i ChatGPT ekledi; G9 ve G4'teki yeniden yazma kodda doğrulandı.
 
 | # | Risk | Neden | Çözüm |
 |---|---|---|---|
 | **G1 – yüksek** | Bir işletme sahibi, ortak çalışanının şifresini sıfırlayıp onun **öbür işletmesine** girebilir | `personel_sifre` ve `koop_calisan_sifre` hesabın kendisini değiştirir, üyeliği değil | Şifre sıfırlama yalnız hesabı açan işletmede ve kişinin **tek** üyeliği varken. İkinci üyelikten önce kişi kendi e-postasını bağlar ve şifresini kendisi yönetir |
 | **G2 – yüksek** | Bir işletmede "pasifleştir" kişinin bütün işletmelerini kapatır | `personel_durum` hesabı tümden yasaklar | Pasifleştirme yalnız o üyeliği kapatsın; hesap başka üyelik yoksa kapansın |
-| **G3 – orta** | Kullanıcı adlı kooperatif çalışanı ekranda engelli olsa da veritabanı işlevini doğrudan çağırıp çiftlik kurabilir. O çiftliğe, şifresini sıfırlayabilen kooperatif yöneticisi de girebilir | `isletme_olustur` yalnız çiftlik üyeliğine bakar | Çiftlik kurmak için doğrulanmış gerçek e-posta şartı. **Bugün de geçerli**; ayrı küçük bir düzeltme olarak öne alınabilir |
-| **G4 – orta** | Kooperatif yetkisi e-postaya bağlı: kişi e-postasını değiştirirse yetkisini kaybeder; kayıtlı bir adresi sonradan başka biri alıp doğrularsa yetki ona geçer | `kooperatif_yetkilileri.eposta` ile karşılaştırma | İlk bağlanmadan sonra yetki kişi kimliğine bağlansın; e-posta yalnız davet aşamasında kullanılsın |
+| **G3 – yüksek** | İşletmenin açtığı hesapla çiftlik kurma sınırı yalnız ekranda (ayrıntı özel sayfada) | Sunucu tarafında aynı denetim yok | Çiftlik kurmak için kişinin kendi, doğrulanmış hesabı şart. **Bugün de geçerli**; öne alındı |
+| **G4 – yüksek** | Kooperatif yetkisi e-postaya bağlı: kişi e-postasını değiştirirse yetkisini kaybeder; kayıtlı bir adresi sonradan başka biri alıp doğrularsa yetki ona geçer | `kooperatif_yetkilileri.eposta` ile karşılaştırma. Üstelik `kooperatif_bilgisi` yalnız bilgi okurken aynı adresli satırların kişi kimliğini **yeniden yazar** | İlk bağlanmadan sonra yetki kişi kimliğine bağlansın; e-posta yalnız ilk bağlamada kullanılsın. Dolu kimlik e-posta eşleşmesiyle değişmesin; belirsiz eşleşmeler incelemeye ayrılsın |
 | **G5 – orta** | İki çiftliği olan kişide hangi çiftliğin açılacağı belirsiz | `kaynak.ts:287` sırasız "ilk kayıt" alır; `_sahip_ciftlik` en eskisini alır | Açık işletme her çağrıda belirtilsin; "ilkini al" kalmasın |
-| **G6 – orta** | A çiftliğinde bekleyen internetsiz süt, B'ye geçilince sessizce bekler | Gönderim ve sayaç yalnız açık çiftliğe bakar | Bütün çiftliklerin bekleyenleri sayılsın ve gönderilsin; her kayıt **kendi** çiftliğine gitsin |
+| **G6 – orta** | A çiftliğinde bekleyen internetsiz süt, B'ye geçilince sessizce bekler | Gönderim ve sayaç yalnız açık çiftliğe bakar | Bütün çiftliklerin bekleyenleri sayılsın ve gönderilsin; her kayıt **kendi** çiftliğine gitsin. O çiftlikte yetki kalktıysa kayıt bekletilsin, başka çiftliğe taşınmasın |
 | **G7 – orta** | Bildirime dokununca yanlış işletme açılabilir | Bildirim adresi işletme taşımaz | Adrese işletme eklensin; üyelik sunucuda yeniden denetlensin |
-| **G8 – düşük** | Çiftlik adı ve internetsiz kopya çiftliğe göre ayrı değil | Cihazda tek anahtar | Anahtar kişi + işletme olsun; eski kopya ilk açılışta taşınsın |
+| **G8 – yüksek, ortak telefonda** | Çiftlik adı ve internetsiz kopya çiftliğe göre ayrı değil | Cihazda tek anahtar | Anahtar kişi + işletme olsun; eski kopya ilk açılışta taşınsın |
+| **G9 – yüksek** | Bir üründeki üyelik işlemi öbür üründeki hesabı etkileyebilir (ayrıntı özel sayfada) | Üyelik ve hesap kararı ayrı yerlerde veriliyor | "Son üyelik mi" kararı bütün ürünler için tek yerde verilsin |
+| **G10 – yüksek** | A işletmesinin geç gelen cevabı, B'ye geçilmişken ekranı ya da telefondaki kopyayı değiştirebilir | `VeriContext.tsx` yalnız kişiyi karşılaştırır; `koopKaynak.ts` kişi başına tek kooperatif saklar | Her istek başladığı işletmeyi ve seçim sırasını taşısın; tutmuyorsa cevap atılsın. Seçim sekme başına olsun |
+| **G11 – orta** | İşletme değişince süren yapay zekâ yanıtı ya da rapor yanlış işletmede görünebilir | Sohbet ve rapor açık işletmeye bağlı | Yanıt ve çıktı başladığı işletmede kalsın; rolün göremediği alan modele ve rapora girmesin |
 
 ## 5. Hedef mimari
 
@@ -99,7 +102,7 @@ Ekrandaki seçim yalnız yönlendirir; dört kontrolü de veritabanı yapar.
 
 ### Eklenecek ortak parçalar (taslak; dosya yazılmadı)
 
-- **`hesabim()`** – kişinin bütün işletmeleri, rolleri, açık ürünleri. Yalnız okur.
+- **`hesabim()`** – kişinin bütün işletmeleri, rolleri, açık ürünleri. Yalnız okur; kimliği oturumdan alır, başka kişi numarası kabul etmez, bilgi okurken kayıt değiştiren `kooperatif_bilgisi` işlevine dayanmaz.
 - **`kuruluslar`, `kurulus_urunleri`** – işletme türü ve ürün hakkı (açık, deneme, kapalı).
 - **`davetler`** – bütün davetler: işletme, rol, ürün, son tarih, tek kullanım, iptal. Kodun kendisi değil izi saklanır; tek yanlış deneme sayacı. Giriş yapmış kişiye **üyelik ekler**, hesabı olmayana hesap açtırır. Daveti veren kendi rolünden yükseğini veremez; davetle "sahip" olunamaz.
 - **`paylasim_izinleri`, `paylasim_erisim`** – kim, kime, hangi başlık, hangi tarihe kadar; kim ne zaman baktı.
@@ -113,12 +116,13 @@ Tek sözleşme işletmeye aittir; altında ürün satırları olur. Mevcut `subs
 ### Ürünler arası veri paylaşımı kuralları
 
 1. Varsayılan kapalıdır. Yalnız veri sahibi işletmenin sahibi açar.
-2. İzin başlık başlıktır: süt teslimi, tank durumu, sağlık ve tedavi, aşı, üreme. "Hepsini paylaş" yoktur; **para bilgisi hiç paylaşılmaz**.
+2. İzin başlık başlıktır: süt teslimi, tank durumu, sağlık ve tedavi, aşı, üreme. "Hepsini paylaş" yoktur; **para bilgisi hiç paylaşılmaz**; personel bilgisi ve serbest notlar ilk denemeye girmez.
 3. Karşı taraf kaydı değiştiremez. Vet'in tedavi önerisi çiftliğe **onay bekleyen** kayıt olarak düşer.
-4. Her iznin bitiş tarihi vardır; geri alınınca yeni okuma hemen durur. Kooperatifin kendi defterine girmiş süt ve ödeme kayıtları silinmez.
+4. Her iznin bitiş tarihi vardır; geri alınınca yeni okuma hemen durur. Önceden indirilmiş dosya geri çekilemez; bu yüzden ilk Vet denemesinde indirme ve internetsiz görüntüleme kapalıdır. Kooperatifin kendi defterine girmiş süt ve ödeme kayıtları silinmez.
 5. Okuma yalnız dar sunucu işlevleriyle yapılır; karşı taraf çiftliğin üyesi yapılmaz.
 6. Mevcut çiftlik ↔ kooperatif bağı ve iki anahtarı olduğu gibi çalışır; yeni düzene en son ve ayrıca onayla taşınır.
-7. Kapsam yazısı ve aydınlatma metni hukukçu onayından geçer.
+7. Erişim kaydı kimin, ne zaman, hangi izinle neye baktığını tutar; içeriği kopyalamaz. Reddedilen denemeler de yazılır.
+8. Paylaşım düğmesi KVKK açısından tek başına yeterli sayılmaz. Amaç, hukuki sebep, saklama süresi ve yurt dışındaki hizmetler (bulut, yapay zekâ) hukukçuyla netleşir.
 
 ## 6. Geçiş planı
 
@@ -126,22 +130,22 @@ Her aşama tek başına yayınlanır, tek başına geri alınır ve **ayrı onay
 
 | Aşama | İş | Veritabanı | Kullanıcı ne görür | Geri dönüş | Büyüklük |
 |---|---|---|---|---|---|
-| **0. Hazırlık** | 5.1–5.4 yayını; otomatik yedek ve geri yükleme denemesi; G3 | 81 ve 82; G3 için küçük bir dosya | Değişiklik yok | Mevcut yöntem | Orta |
+| **0. Hazırlık** | 5.1–5.5 yayını; otomatik yedek ve geri yükleme denemesi; G3 | 81 ve 82; G3 için küçük bir dosya | Değişiklik yok | Mevcut yöntem | Orta |
 | **1. Tek hesap özeti** | `hesabim()`; ürün listesi buradan okunur; ürünlere hak kaydı | Yalnız ekleme; mevcut herkese bugünkü hakkı yazılır | Aynı ekranlar | Önyüz eski sorguya döner | Küçük |
-| **2. Güvenlik zemini** | G1, G2, G4: üyelik ve hesap işlemleri ayrılır; kooperatif yetkisi kişiye bağlanır | Mevcut işlevler değişir | Değişiklik yok | Eski işlev metinleri geri alma dosyasında | Orta |
-| **3. İşletme değiştirici** | Açık işletme, G5–G8, birden çok kooperatif, ikinci çiftlik | `isletme_olustur` sınırı, kapalı anahtarla | Üstte işletme adı ve değiştirici; tek işletmesi olan hiçbir fark görmez | Anahtar kapanır; veri kalır | **Büyük** |
+| **2. Güvenlik zemini** | G1, G2, G4, G9: üyelik ve hesap işlemleri ayrılır; kooperatif yetkisi kişiye bağlanır | Mevcut işlevler değişir | Değişiklik yok | Yetki daraltan düzeltme **korunur**; sorun ileriye dönük düzeltilir, güvensiz eski işlev geri yüklenmez | Orta |
+| **3. İşletme değiştirici** | Önce **3a**: açık işletme her çağrıda, G5–G8, G10, G11. Sonra **3b**: sınırlı hesaplarla birden çok kooperatif ve ikinci çiftlik | `isletme_olustur` sınırı, kapalı anahtarla | Üstte işletme adı ve değiştirici; tek işletmesi olan hiçbir fark görmez | Yalnız **yeni** ikinci üyelik durur. Açılmış olanlarda seçim ekranı kalır; eski "ilkini seç" düzenine **dönülmez** | **Büyük** |
 | **4. Merkezi davet** | Tek davet tablosu, `/davet` aynı ekran; personel daveti; var olan hesaba üyelik | Yalnız ekleme | Personel kendi hesabıyla katılır | Yeni davet kapanır; **eski kodlar çalışmaya devam eder** | Orta |
 | **5. Ortak abonelik** | İşletme + ürün satırları; Coop paketi | Ekleme; eski tablo okunmaya devam eder | Kooperatifte abonelik sayfası | Eski kayıttan okuma | Orta |
 | **6. Bildirim ve yapay zekâ** | İşletme/ürün bilgisi, tercihler; AI kapsamı | Boş geçilebilir yeni sütunlar | Bildirim tercihleri | Sütunlar yok sayılır | Orta |
 | **7. Paylaşım izinleri + Vet denemesi** | İzin ve erişim kaydı; tek klinik, birkaç gönüllü çiftlik | Yeni tablolar | "Paylaşımlarım" ekranı; Vet yalnız deneme grubuna | Bütün izinler tek işlemle durdurulur | **Büyük** |
 | **8. Sense** | Cihaz kaydı ve ölçüm; önce depolama maliyeti ve cihaz seçimi | Ayrı tasarım | Ayrı karar | – | **Büyük** |
 
-Bağımlılık: 2 olmadan 3 ve 4 açılmaz. 1 olmadan 5 başlamaz. 7, 3 ve 4'ü bekler.
+Bağımlılık: 2 olmadan 3 ve 4 açılmaz. Davet ikinci üyelik oluşturabildiği için 4, 3a'yı bekler; bildirimin ve yapay zekânın işletme bilgisi de 3a'da hazır olur, 6'ya yalnız tercihler kalır. 1 olmadan 5 başlamaz. 7, 3 ve 4'ü bekler.
 
 ## 7. Mevcut kullanıcı ve kayıtlar nasıl korunur?
 
 - Hiçbir tablo, sütun, kayıt numarası ya da kod silinmez veya yeniden adlandırılmaz. Hiçbir hesap yeniden açılmaz, kimsenin şifresi değişmez.
-- Yetki değişen her yerde önce **karşılaştırma dönemi**: eski ve yeni kural aynı anda hesaplanır, fark kaydedilir, geçerli olan eskidir. Fark sıfırlanmadan yeniye geçilmez.
+- Yetki değişen her yerde önce **karşılaştırma dönemi**: eski ve yeni kural aynı anda hesaplanır, fark kaydedilir, geçerli olan eskidir. Beklenen farklar (kaldırılan güvensiz yetki gibi) önceden listelenir; listede olmayan tek fazla yetki geçişi durdurur. Yalnız sayılar değil, kişi–işletme–rol–durum eşleşmeleri karşılaştırılır.
 - Her dosyadan önce yedek, sonra sayım: kişi, işletme, üyelik, rol, bağ sayıları birebir aynı olmalı; değilse işlem kendiliğinden geri alınır.
 - Eski önyüz açık kalan telefonlar düşünülür: eski işlevler en az bir sürüm boyunca çalışır; telefondaki bekleyen kayıtların anahtarı değişmez.
 - İki hesabı olan kişinin hesapları **kendiliğinden birleştirilmez**. Kişi iki hesaba da girip onaylar; kayıtlardaki "kim girdi" bilgisi eski hesapta kalır.
@@ -151,14 +155,14 @@ Bağımlılık: 2 olmadan 3 ve 4 açılmaz. 1 olmadan 5 başlamaz. 7, 3 ve 4'ü 
 Bütün mevcut testler aynen geçer; hiçbiri gevşetilmez. Bunlara eklenir:
 
 - **Yetki matrisi:** iki çiftlik + iki kooperatif + bir klinik, her rol, her ürün; işletme A'nın yetkisiyle B'nin her tablosu okunup yazılmaya çalışılır. Beklenen: sıfır satır, sıfır yazma.
-- G1–G8'in her biri için hata tekrarı testi; çözümden önce başarısız, sonra başarılı.
+- G1–G11'in her biri için hata tekrarı testi; çözümden önce başarısız, sonra başarılı.
 - Aynı davetin iki kişi tarafından aynı anda kullanılması; iptal, süre, yanlış kod sınırı; rol yükseltme denemesi.
 - İki sekmede iki farklı işletme açıkken yazma ve internetsiz kayıt: hiçbir kayıt yanlış işletmeye gitmez.
 - Üyelik kapatılınca açık ekranın ve paylaşım izninin hemen kesilmesi.
 - Mevcut verinin benzeri bir kopyada baştan sona geçiş ve **geri dönüş** denemesi.
 - Ürünler eklenince ilk açılış boyutunun belirgin artmaması.
 
-**Durdurma ölçütü:** yetki karşılaştırmasında tek fark, sayımda tek eksik ya da yanlış işletmeye giden tek kayıt o aşamayı durdurur.
+**Durdurma ölçütü:** yetki karşılaştırmasında beklenmeyen tek fark, sayımda tek eksik ya da yanlış işletmeye giden tek kayıt o aşamayı durdurur.
 
 ## 9. Önceki kararlarla çakışanlar
 
@@ -181,11 +185,46 @@ Bütün mevcut testler aynen geçer; hiçbiri gevşetilmez. Bunlara eklenir:
 
 Karar gelene kadar yalnız 1. soru işi bekletir; 2–5, 5. ve 7. aşamadan önce verilebilir (4. soru 3. aşamadan önce).
 
-## 11. ChatGPT'den istenen inceleme
+## 11. ChatGPT incelemesinin sonucu
 
-Dal `codex/platform-plani-inceleme`, dosya `docs/ortak/inceleme_platform_plani.md`; kod ve veritabanı değiştirilmez.
+Rapor: `codex/platform-plani-inceleme` dalında `docs/ortak/inceleme_platform_plani.md`. Karar: **hazırlık başlayabilir, çoklu üyelik henüz açılmamalı.** İki üyelik tablosunu yerinde bırakıp `hesabim()` ile okumayı o da daha güvenli buldu.
 
-1. G1–G8 kodda doğru mu? Eksik kalan çapraz işletme riski var mı?
-2. İki üyelik tablosunu yerinde bırakıp `hesabim()` ile okumak mı, tek tabloya geçmek mi daha güvenli?
-3. Aşama sırası ve geri dönüş yolları gerçekçi mi?
-4. Paylaşım kurallarında geri alma, erişim kaydı ve KVKK açısından eksik var mı?
+Bu sürüme işlenenler: G9–G11; G3, G4 ve G8'in önceliği; 3. aşamanın ikiye bölünmesi ve geri dönüş kuralı; güvenlik düzeltmelerinin geri alınmaması; beklenen fark listesi; paylaşımda indirme sınırı ve erişim kaydı.
+
+**İlk somut teslim (onay gelirse):** salt okunur hesap özeti, rol matrisi ve uydurma verili geçiş provası. Kabul örneği: bir kişi kendi çiftliğinin sahibi ve başka bir kooperatifin süt toplayıcısı; Hub'da yalnız Farm ve Milk görür, kooperatif üyeliği kapanınca çiftliği etkilenmez.
+
+## 12. Claude ve Codex'in ortak mimari kararı (23 Aralık 2026)
+
+İki taraf önce ayrı görüş yazdı, sonra birbirinin itirazlarını cevapladı. **Açık mimari anlaşmazlık kalmadı.** Aşağıdakiler önceki bölümlerle çelişirse bu bölüm geçerlidir.
+
+| Konu | Ortak karar | Değişen |
+|---|---|---|
+| Uygulama | Tek uygulama; her ürün ayrı bölüm, yalnız açılınca yüklenir | – |
+| `kuruluslar` tablosu | Şimdi kurulmaz. İlk klinik gibi üçüncü tür gelince `(tür, kaynak numarası)` ile eklenir | Bölüm 5: "aynı numara" kuralı kalktı; çiftlik ve kooperatif numarası çakışabilir |
+| İşletme kimliği | Her yerde **tür + numara** birlikte taşınır | Yeni |
+| Yetki | Tek yerde: `izin_var_mi(tür, işletme, izin)`. Tablo kuralları, işlevler ve sunucu işlevleri aynısını kullanır. Roller sabit izin listesine bağlanır | Yeni |
+| Davet | Tek çekirdek: oluştur, kabul et, iptal et. **Kişisel hesap** çok işletmeye katılabilir; **yönetilen hesap** (şifresini işletmenin verdiği) tek işletmede kalır | Netleşti |
+| Olay tablosu | **Kurulmaz.** İşlem geçmişi `audit_log`'da, gönderim kuyruğu `push_anlik`'ta zaten var; kuyruk güçlendirilir | Codex'in ilk önerisi değişti |
+| Yapay zekâ | Çiftçinin kendi kaydından kesin hesaplar **telefonda**, dil modelsiz yapılır. Sunucu, model ve izin denetimli araçlar yalnız gerektiğinde | Yeni |
+| Ürün sınırı | Klasörler taşınmaz. Hangi dosyanın hangi ürüne ait olduğu listelenir, yeni sınır ihlalini test durdurur | Yeni |
+| Sense | Önce deneme. Ham ölçüm 7 gün, saatlik özet 90 gün, günlük özet 2 yıl | Yeni |
+
+**Kodda görülen güvenilirlik sorunu:** anlık bildirim, gönderilmeden önce "gönderildi" işaretleniyor (`supabase/functions/bildirim/index.ts:75–103`). Sunucu tam o arada durursa bildirim kaybolabilir. 9–10. haftada kuyruğa süreli kilit, deneme sayısı ve son hata eklenir.
+
+### İki şeritli 90 gün
+
+| Hafta | Platform | Yapay zekâ | Kullanıcının kazancı |
+|---|---|---|---|
+| 1–2 | Yedek provası, G3, hesap özeti | Süt azalması hesabı | Süt değişiminin açıklanması |
+| 3–4 | G1, G2, G9 | Süt nedeni ekranı, doğruluk testleri | Güvenli çalışan yönetimi |
+| 5–6 | G4, izin matrisi, "Hesabım" | Çiftliğime sor | Kendi kaydından hızlı cevap |
+| 7–8 | İşletme bağlamı, G5, G8, G10 | Bugünün üç işi | Günlük öncelikler |
+| 9–10 | G6, G7, G11, bildirim kuyruğu | Süt teslimi karşılaştırması | Eksik teslim ve kayıt farkı görünür |
+| 11–12 | Sınırlı işletme seçimi, davet çekirdeği | Gerçek kullanım değerlendirmesi | Tek hesapla güvenli geçiş |
+| Son 6 gün | Güvenlik ve geri dönüş provası | Doğruluk ve hız | Kararlı sürüm |
+
+Vet ve Sense bu 90 günün dışındadır. Gecikirse davet ve ikinci üyelik ertelenir; güvenlik düzeltmeleri ertelenmez. Her özellik ayrı kapatılabilir ve ayrı onayla yayınlanır.
+
+**Yazılan bölüm (canlıda değil, ayrıntı: `platform_1_asama.md`):** hesap özeti (83. dosya), G1–G3 ve G9 taslağı (84. dosya), G4 taslağı (85. dosya), ürün sınırı testi, yapay zekâ şeridinin ilk dört işinin denemesi.
+
+**Şimdi yapılmayacaklar:** kod tabanını bölmek, mikro servis, tabloları tek üyelik tablosuna taşımak, kendi dil modelini eğitmek, yapay zekâya kayıt yazdırmak, cihaz almadan Sense yazmak.

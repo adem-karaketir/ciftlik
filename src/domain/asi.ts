@@ -75,7 +75,7 @@ export function asiHatirlatmalari(turler: AsiTuru[], hayvanlar: Hayvan[], asilar
     const eksik = o.gecikti + o.yaklasiyor;
     if (!eksik) continue;
     const ilk = o.liste.filter((x) => x.sonraki).map((x) => x.sonraki!).sort((a, b) => a.getTime() - b.getTime())[0] ?? T;
-    R.push({ anahtar: `asi:${t.id}:${ilk.toISOString().slice(0, 10)}`, tur: 'asi', vade: ilk, oncelik: o.gecikti ? 'acil' : 'normal', hedef: '/saglik',
+    R.push({ anahtar: `asi:${t.id}:${ilk.toISOString().slice(0, 10)}`, tur: 'asi', vade: ilk, oncelik: o.gecikti ? 'acil' : 'normal', hedef: '/saglik', vadeler: o.liste.flatMap((x) => (x.sonraki && (x.durum === 'gecikti' || x.durum === 'yaklasiyor') ? [x.sonraki] : [])),
       baslik: `${t.ad} aşısı: ${eksik} hayvanın zamanı ${o.gecikti ? 'geçti/geliyor' : 'yaklaşıyor'}`,
       aciklama: `${o.gecikti ? `${o.gecikti} hayvanda gecikti` : ''}${o.gecikti && o.yaklasiyor ? ', ' : ''}${o.yaklasiyor ? `${o.yaklasiyor} hayvanda ${t.hatirlatmaGun} gün içinde` : ''}. Aşı ve ilaç sayfasından toplu kaydedebilirsiniz.` });
   }
@@ -99,7 +99,7 @@ export function asiHatirlatmalari(turler: AsiTuru[], hayvanlar: Hayvan[], asilar
   }
   for (const [k, g] of grup) {
     const ilk = g.tarihler.sort((a, b) => a.getTime() - b.getTime())[0];
-    R.push({ anahtar: `asiElle:${k}:${ilk.toISOString().slice(0, 10)}`, tur: 'asi', vade: ilk, oncelik: g.gecikti ? 'acil' : 'normal', hedef: '/saglik',
+    R.push({ anahtar: `asiElle:${k}:${ilk.toISOString().slice(0, 10)}`, tur: 'asi', vade: ilk, oncelik: g.gecikti ? 'acil' : 'normal', hedef: '/saglik', vadeler: g.tarihler,
       baslik: `${g.ad} aşısı: ${g.tarihler.length} hayvanın zamanı ${g.gecikti ? 'geçti/geliyor' : 'yaklaşıyor'}`,
       aciklama: `Kayıttaki sonraki aşı tarihi: ${ilk.toLocaleDateString('tr-TR')}. Aşı ve ilaç sayfasından kaydedin.` });
   }

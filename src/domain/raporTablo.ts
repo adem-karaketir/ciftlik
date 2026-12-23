@@ -154,8 +154,8 @@ export function inekTablo(v: RaporVeri, A: Aralik, finans = false, T = today()):
 }
 
 /* ---------------- Üreme ---------------- */
-const OLAY_AD: Record<string, string> = { kizginlik: 'Kızgınlık', tohumlama: 'Tohumlama', gebelik_kontrol: 'Gebelik kontrolü', dogum: 'Doğum', yavru_atma: 'Yavru atma', kuruya_cikarma: 'Kuruya çıkarma', sutten_kesme: 'Sütten kesme', veteriner_muayene: 'Veteriner muayenesi', dogum_erteleme: 'Doğum tarihi düzeltme' };
-const SONUC_AD: Record<string, string> = { gebe: 'Gebe', gebe_degil: 'Gebe değil', tutmadi: 'Tutmadı', anne_oldu: 'Anne doğumda öldü', olu: 'Ölü doğum', olu_dogum: 'Ölü doğum', dogum: 'Canlı doğum' };
+export const OLAY_AD: Record<string, string> = { kizginlik: 'Kızgınlık', tohumlama: 'Tohumlama', gebelik_kontrol: 'Gebelik kontrolü', dogum: 'Doğum', yavru_atma: 'Yavru atma', kuruya_cikarma: 'Kuruya çıkarma', sutten_kesme: 'Sütten kesme', veteriner_muayene: 'Veteriner muayenesi', dogum_erteleme: 'Doğum tarihi düzeltme' };
+export const SONUC_AD: Record<string, string> = { gebe: 'Gebe', gebe_degil: 'Gebe değil', tutmadi: 'Tutmadı', anne_oldu: 'Anne doğumda öldü', olu: 'Ölü doğum', olu_dogum: 'Ölü doğum', dogum: 'Canlı doğum' };
 export function uremeTablo(v: RaporVeri, A: Aralik): Tablo {
   const S = v.hayvanlar.flatMap((a) => (a.olaylar ?? []).filter((o) => icinde(o.tarih, A)).map((o) => ({ a, o }))).sort((p, q) => p.o.tarih.getTime() - q.o.tarih.getTime());
   return { anahtar: 'ureme', sayfa: 'Üreme', baslik: 'Üreme olayları', basliklar: ['Küpe', 'İsim', 'Olay', 'Tarih', 'Sonuç', 'Boğa', 'Not'],

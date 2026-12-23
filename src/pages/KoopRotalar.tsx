@@ -6,7 +6,7 @@
  * zaman değiştirir.
  */
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { aramaEslesir } from '../domain/hayvan';
+import { aramaEslesir } from '../lib/ara';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowUp, CalendarDays, Check, CircleAlert, MapPin, Pencil, Plus, Route as RotaIkon, Search, ShieldAlert, Trash2, Truck, Users, X } from 'lucide-react';
 import { useApp } from '../state/AppContext';

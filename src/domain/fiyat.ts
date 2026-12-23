@@ -1,5 +1,8 @@
 import type { FiyatKaydi, FiyatKod } from './types';
 
+/** Veritabanındaki ürün adı → uygulamadaki kısa fiyat kodu (Farm ve Coop aynı sözlüğü kullanır) */
+export const URUN_KOD: Record<string, FiyatKod> = { sut: 'sut', sut_yemi: 'sutyem', besi_yemi: 'besiyem', buzagi_yemi: 'buzyem', dana_bicak: 'dana' };
+
 export interface FiyatKalemi { kod: FiyatKod; ad: string; birim: '₺/kg' | '₺/torba' | '₺/L'; torbaKg?: number; satis: boolean; kaynak?: string;
   /** Sürüm 4.20: fiyat yalnız UKON'dan otomatik gelir; elle girilmez (fiyat formunda ve kartta "Yeni fiyat" yok) */
   ukon?: boolean }

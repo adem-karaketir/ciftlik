@@ -10,7 +10,7 @@ import { useApp } from '../state/AppContext';
 import { addDays, fmtD, isoD, nf, today } from '../lib/format';
 import type { YemGorev } from '../domain/koopPara';
 import { teslimFotoAdres, teslimFotoHazirla, yemTeslimEt } from '../data/koopYemTeslim';
-import { FotoDugmesi } from '../pages/HayvanFormlar';
+import { FotoDugmesi } from './FotoDugmesi';
 import { BuyutulebilirFoto } from './TamEkranFoto';
 import { useBenimGorevlerim } from './koopYemGorevKanca';
 import { BottomSheet } from './BottomSheet';

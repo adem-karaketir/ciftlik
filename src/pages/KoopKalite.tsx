@@ -3,7 +3,7 @@
  * Tahlil girişi (yağ, protein, somatik hücre, bakteri), aylık kalite tablosu, kalite primi/kesintisi ve cariye işleme.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { aramaEslesir } from '../domain/hayvan';
+import { aramaEslesir } from '../lib/ara';
 import { Navigate } from 'react-router-dom';
 import { Check, CircleAlert, Download, FlaskConical, Settings2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';

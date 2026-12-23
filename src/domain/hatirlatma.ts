@@ -19,6 +19,8 @@ export interface Hatirlatma {
   vade: Date;
   oncelik: 'normal' | 'acil';
   hayvanId?: string;
+  /** birden çok hayvanı toplayan satırda (aşı) her hayvanın kendi tarihi; geciken, bugünkü ve yaklaşan ayrı söylenebilsin */
+  vadeler?: Date[];
   /** dokununca gidilecek sayfa */
   hedef: string;
   /** yalnız yönetici/sahip görür (ör. yem siparişi) */

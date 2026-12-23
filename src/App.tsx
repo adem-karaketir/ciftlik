@@ -15,7 +15,7 @@ import { Abonelik } from './pages/Abonelik';
 import { Platform } from './pages/Platform';
 import { Yardim } from './pages/Yardim';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { ornekModu, ornekModundanCik, type OrnekCikis } from './lib/supabase';
+import { demoMode, ornekModu, ornekModundanCik, type OrnekCikis } from './lib/supabase';
 import { urunSecildi, urunSecimiYaz } from './lib/urunSecim';
 import { bekleyenDavet, karsilamaGoruldu, karsilamaIsaretle } from './lib/karsilama';
 import { koopAtlandi, koopOnbellek, useKoopDurum } from './data/koopKaynak';
@@ -43,6 +43,7 @@ const Aydinlatma = lazy(() => import('./pages/Yasal').then((m) => ({ default: m.
 const Kosullar = lazy(() => import('./pages/Yasal').then((m) => ({ default: m.Kosullar })));
 const Bilgi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.Bilgi })));
 const BilgiYazi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.BilgiYazi })));
+const CiftligimeSor = lazy(() => import('./pages/CiftligimeSor').then((m) => ({ default: m.CiftligimeSor })));
 const Asistan = lazy(() => import('./pages/Asistan').then((m) => ({ default: m.Asistan })));
 /** Agrovia ürünleri seçim ekranı; Farm kartı bu uygulamadaki çiftliği açar */
 const Hub = lazy(() => import('./pages/Hub'));
@@ -182,6 +183,7 @@ export default function App() {
             <Route path="ayarlar" element={<Ayarlar />} />
             <Route path="yardim" element={<Yardim />} />
             <Route path="asistan" element={<Asistan />} />
+            {demoMode && <Route path="sor" element={<CiftligimeSor />} />}
             <Route path="bilgi" element={<Bilgi />} />
             <Route path="bilgi/:id" element={<BilgiYazi />} />
             <Route path="*" element={<Navigate to="/" replace />} />

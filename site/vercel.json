@@ -179,6 +179,11 @@
       "permanent": false
     },
     {
+      "source": "/sor",
+      "destination": "https://app.agrovia.com.tr/sor",
+      "permanent": false
+    },
+    {
       "source": "/bilgi",
       "destination": "https://app.agrovia.com.tr/bilgi",
       "permanent": false
