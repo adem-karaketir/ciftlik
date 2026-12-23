@@ -10,6 +10,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
+| **Google Drive'a otomatik yedek** | Claude | Henüz başlanmadı. Yayından önce yapılacak: canlı veritabanının otomatik yedeği yok. Öneri: her gece, şifreli, son 30 gün saklanır, yedek alınamazsa uyarı gelir; işletme sahibi bir kez Drive izni verir. Açık noktalar: [yedek_ve_adres_495.md](yedek_ve_adres_495.md) bölüm 3 |
 
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
