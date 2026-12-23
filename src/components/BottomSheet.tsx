@@ -15,6 +15,8 @@ export function BottomSheet({ open, title, onClose, children }: { open: boolean;
     document.addEventListener('keydown', k);
     const t = window.setTimeout(() => {
       const kok = ref.current;
+      // Yavaş telefonda bu gecikme uzayabilir: kişi o arada bir kutuya dokunduysa imleç elinden alınmaz (yoksa akşam sütü sabah kutusuna yazılırdı)
+      if (kok?.contains(document.activeElement)) return;
       (kok?.querySelector<HTMLElement>('[data-autofocus]') ?? kok?.querySelector<HTMLElement>('button'))?.focus();
     }, 60);
     return () => { document.removeEventListener('keydown', k); window.clearTimeout(t); };
