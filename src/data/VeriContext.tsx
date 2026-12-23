@@ -56,7 +56,7 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
       gonderiliyorAyarla(true);
       const s = await bekleyenleriGonder(kim, farm, supabaseVeri);
       gonderiliyorAyarla(false);
-      if (s?.hatalar.length) app.toast(`${s.hatalar.length} bekleyen kayıt gönderilemedi: ${s.hatalar[0]}`);
+      if (s?.hatalar.length) app.toast(`Bekleyen kayıt sorunu: ${s.hatalar[0]}`);
       else if (s?.gonderilen) app.toast(s.gonderilen === 1 ? 'İnternet geldi: bekleyen süt kaydı gönderildi' : `İnternet geldi: bekleyen ${s.gonderilen} süt kaydı gönderildi`);
     }
     try { setVeri(await sunucudan()); yuklenen.current = { gun: isoD(today()), zaman: Date.now() }; } catch { /* yine yok */ }
@@ -130,7 +130,9 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
     const sakla = async (op: BekleyenIslem) => {
       const r = await yereldeUygula(veri, op);
       if (r.hata) return r.hata;
-      bekleyenEkle(kim, veri.isletme.id, op);
+      if (!bekleyenEkle(kim, veri.isletme.id, op)) {
+        return 'Kayıt telefona yazılamadı. Bu ekranı kapatmadan boş alanı ve tarayıcı izinlerini kontrol edin veya internet gelince tekrar deneyin.';
+      }
       setVeri((v) => (v ? r.veri : v));
       window.setTimeout(() => app.toast('İnternet yok: kayıt telefonda saklandı, internet gelince kendiliğinden gönderilecek'), 80);
       return null;
