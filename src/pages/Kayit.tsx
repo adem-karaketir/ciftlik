@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Info, MailCheck, UserPlus } from 'lucide-react';
-import { MARKA, useApp } from '../state/AppContext';
+import { useApp } from '../state/AppContext';
 import { demoMode } from '../lib/supabase';
-import { Foto } from '../components/Foto';
+import { GirisCercevesi } from '../components/GirisCercevesi';
+import { bekleyenDavet } from '../lib/karsilama';
 import { SifreGirdisi } from '../components/SifreAlani';
 
 /** E-postayla kendi kendine kayıt (Bölüm 39.2, Sürüm 3.10). Onaydan sonra ilk girişte kişi kendi işletmesini kurar. */
@@ -18,6 +19,7 @@ export function Kayit() {
   const [bekle, setBekle] = useState(false);
   const [gonderildi, setGonderildi] = useState('');
   const [onay, setOnay] = useState(false);
+  const davet = bekleyenDavet();
 
   const gonder = async (e: FormEvent) => {
     e.preventDefault();
@@ -43,10 +45,7 @@ export function Kayit() {
   const degis = (alan: string, f: (v: string) => void) => (e: { target: { value: string } }) => { f(e.target.value); temizle(alan); };
 
   return (
-    <main className="login giris-sahne">
-      <Foto ad="giris" className="giris-foto" oncelikli />
-      <div className="login-card">
-        <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
+    <GirisCercevesi>
         {gonderildi ? (
           <div className="form" role="status">
             <h1 className="kurulum-baslik" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><MailCheck aria-hidden />E-postanızı onaylayın</h1>
@@ -58,6 +57,7 @@ export function Kayit() {
           <form className="form" onSubmit={gonder} noValidate>
             <h1 className="kurulum-baslik" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><UserPlus aria-hidden />Hesap oluştur</h1>
             <p className="muted" style={{ margin: 0 }}>İşletme sahibiyseniz kendi hesabınızı açın. Personel hesaplarını işletme sahibi açar.</p>
+            {davet && <p className="agv-not"><b>Davet kodunuz: {davet}.</b> Çiftliğinizi kurarken hazır gelecek.</p>}
             <div className="field"><label htmlFor="ky_ad">Adınız soyadınız</label><input className="inp" id="ky_ad" autoComplete="name" value={adSoyad} onChange={degis('ad', setAd)} aria-invalid={!!hatalar.ad || undefined} data-autofocus />{hataGoster('ad')}</div>
             <div className="field"><label htmlFor="ky_ep">E-posta</label><input className="inp" id="ky_ep" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="ornek@eposta.com" value={eposta} onChange={degis('eposta', setE)} aria-invalid={!!hatalar.eposta || undefined} />{hataGoster('eposta')}</div>
             <div className="field"><label htmlFor="ky_s1">Şifre</label><SifreGirdisi id="ky_s1" autoComplete="new-password" value={s1} onChange={degis('s1', setS1)} invalid={!!hatalar.s1} /><span className="hint">En az 8 karakter; harf ve rakam içersin.</span>{hataGoster('s1')}</div>
@@ -71,7 +71,6 @@ export function Kayit() {
             <Link className="linkbtn" to="/giris" style={{ alignSelf: 'center', display: 'inline-flex', gap: 6, alignItems: 'center' }}><ArrowLeft aria-hidden />Hesabım var, giriş yap</Link>
           </form>
         )}
-      </div>
-    </main>
+    </GirisCercevesi>
   );
 }

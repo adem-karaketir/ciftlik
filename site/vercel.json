@@ -9,6 +9,26 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/hosgeldiniz",
+      "destination": "https://app.agrovia.com.tr/hosgeldiniz",
+      "permanent": false
+    },
+    {
+      "source": "/basla",
+      "destination": "https://app.agrovia.com.tr/basla",
+      "permanent": false
+    },
+    {
+      "source": "/davet",
+      "destination": "https://app.agrovia.com.tr/davet",
+      "permanent": false
+    },
+    {
+      "source": "/urun/:id",
+      "destination": "https://app.agrovia.com.tr/urun/:id",
+      "permanent": false
+    },
+    {
       "source": "/giris",
       "destination": "https://app.agrovia.com.tr/giris",
       "permanent": false

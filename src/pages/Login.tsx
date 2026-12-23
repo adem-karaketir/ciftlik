@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Eye, Info, LogIn, ShieldCheck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Note } from '../components/ui';
 import { SifreGirdisi } from '../components/SifreAlani';
-import { demoMode, girisKaliciVarsayilan, ornekModunaGir, sunucuVar } from '../lib/supabase';
+import { demoMode, girisKaliciVarsayilan } from '../lib/supabase';
+import { bekleyenDavet } from '../lib/karsilama';
+import { useOrnekAc } from '../components/useOrnekAc';
+import { GirisCercevesi } from '../components/GirisCercevesi';
 import { Foto } from '../components/Foto';
 import { WhatsappDestek } from '../components/WhatsappDestek';
 import { useDestek } from '../lib/destek';
@@ -14,7 +17,7 @@ import { useDestek } from '../lib/destek';
  *  yonetim: en alttaki "Yönetim girişi" ile açılan, yalnız platform yöneticisinin kullandığı giriş (Sürüm 3.64).
  *  Aynı hesapla giriş yapılır; yetki denetimi yönetim panelinde (veritabanında) yapılır. */
 export function Login({ yonetim = false }: { yonetim?: boolean }) {
-  const { uygulamaAdi, slogan, girisYap, demoGiris, sifreSifirla } = useApp();
+  const { uygulamaAdi, slogan, girisYap, sifreSifirla } = useApp();
   const [sEposta, setSEposta] = useState('');
   const [sDurum, setSDurum] = useState<'' | 'gonderiliyor' | 'gonderildi' | string>('');
   const nav = useNavigate();
@@ -28,11 +31,9 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
   const sifirlamaAc = () => { if (eposta.includes('@')) setSEposta(eposta.trim()); setUnuttum(true); };
   const [bekle, setBekle] = useState(false);
   const beta = useDestek().beta === true;
-  /** Örnek verilerle gezinti: sunucusuz sürümde bellekte; gerçek sitede bu sekme sunucuya bağlanmadan baştan açılır (Sürüm 3.93) */
-  const ornekAc = (hedef: '/' | '/kooperatif') => {
-    if (!sunucuVar) { demoGiris(); nav(hedef, { replace: true }); return; }
-    if (!ornekModunaGir(hedef)) setHata('Tarayıcınız örnek modunu açmaya izin vermedi. Gizli sekmedeyseniz normal sekmede deneyin.');
-  };
+  const { ac: ornekAc, hata: ornekHata } = useOrnekAc();
+  const calisan = useSearchParams()[0].has('calisan');
+  const davet = yonetim ? null : bekleyenDavet();
 
   const gonder = async (e: FormEvent) => {
     e.preventDefault();
@@ -48,13 +49,12 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
     nav(yonetim ? '/yonetim' : '/', { replace: true });
   };
 
-  return (
-    <main className={`login giris-sahne${yonetim ? ' yonetim-giris' : ''}`}>
-      <Foto ad="giris" className="giris-foto" oncelikli />
-      <div className="login-card">
-        <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
+  const icerik = <>
+        {yonetim && <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>}
         {!yonetim && beta && <p className="giris-beta"><span>Beta</span> Şimdilik bütün özellikler ücretsiz</p>}
-        {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />Yönetim girişi</h1> : <h1 className="sr-only">{uygulamaAdi} – {slogan}</h1>}
+        {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />Yönetim girişi</h1> : <h1>Tekrar hoş geldiniz<span className="sr-only"> – {uygulamaAdi}, {slogan}</span></h1>}
+        {calisan && <p className="agv-not">Yöneticinizin verdiği kullanıcı adı ve şifreyle girin. Hesabınız yoksa yöneticinizden isteyin; yeni çiftlik açmanız gerekmez.</p>}
+        {davet && <p className="agv-not"><b>Davet kodunuz: {davet}.</b> Girişten sonra onaylamanız istenecek.</p>}
         <form className="form" onSubmit={gonder} noValidate>
           <div className="field"><label htmlFor="lg_mail">E-posta veya kullanıcı adı</label><input className="inp" id="lg_mail" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
           <div className="field"><label htmlFor="lg_pass">Şifre</label><SifreGirdisi id="lg_pass" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
@@ -65,16 +65,18 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
           <button className="linkbtn" type="button" style={{ alignSelf: 'center' }} onClick={sifirlamaAc}>Şifremi unuttum</button>
         </form>
         {yonetim ? <p className="kayit-davet"><Link to="/giris"><ArrowLeft aria-hidden />Kullanıcı girişine dön</Link></p> : <>
-          <p className="kayit-davet">Hesabınız yok mu? <Link to="/kayit">Hesap oluşturun</Link></p>
+          <p className="kayit-davet">Hesabınız yok mu? <Link to="/basla">Hesap oluşturun</Link></p>
           <div className="login-or"><span>veya</span></div>
           <button className="btn block" type="button" onClick={() => ornekAc('/')}><Eye aria-hidden />Örnek verilerle incele</button>
           <button className="linkbtn" type="button" style={{ alignSelf: 'center', marginTop: 4 }} onClick={() => ornekAc('/kooperatif')}>Kooperatif panelini incele (örnek)</button>
+          {ornekHata && <p className="err" role="alert">{ornekHata}</p>}
           {demoMode && <div className="note" style={{ marginTop: 10 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Gerçek sitede işletme sahibi "Hesap oluşturun" ile kendi hesabını açar.</div></div>}
           <WhatsappDestek ince metin="Merhaba, Agrovia'ya girişte yardım istiyorum." />
           <p className="yasal-bag"><Link to="/kvkk">Aydınlatma Metni</Link> • <Link to="/kosullar">Kullanım Koşulları</Link></p>
           <p className="yonetim-bag"><Link to="/yonetim/giris">Yönetim girişi</Link></p>
         </>}
-      </div>
+  </>;
+  const sayfa = (
       <BottomSheet open={unuttum} title="Şifremi unuttum" onClose={() => setUnuttum(false)}>
         {demoMode ? (
           <><p style={{ marginTop: 0 }}>Gerçek sitede e-postanıza tek kullanımlık şifre yenileme bağlantısı gönderilir. Deneme modunda e-posta gönderilmez.</p>
@@ -93,6 +95,13 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
           </form>
         )}
       </BottomSheet>
+  );
+  if (!yonetim) return <><GirisCercevesi urun={calisan ? 'milk' : 'farm'} sag="basla">{icerik}</GirisCercevesi>{sayfa}</>;
+  return (
+    <main className="login giris-sahne yonetim-giris">
+      <Foto ad="giris" className="giris-foto" oncelikli />
+      <div className="login-card">{icerik}</div>
+      {sayfa}
     </main>
   );
 }

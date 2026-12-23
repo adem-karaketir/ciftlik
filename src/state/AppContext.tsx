@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
 import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
+import { davetUnut } from '../lib/karsilama';
 import { temaUygula } from '../lib/gorunum';
 
 export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama' | 'sakin' | 'sakin-gece';
@@ -184,6 +185,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (ornekModu) { ornekModundanCik(); return; }
       // Sürüm 4.09: telefondaki veri kopyası da silinir (gönderilmemiş süt kayıtları hesaba bağlı olarak kalır, aynı kişi girince gönderilir)
       void kopyalariSil();
+      davetUnut();
       if (supabase) void cikisTamamla(supabase.auth);
       // Sıradaki kişi öncekinin işletme adını, ayar geçmişini ve bekleyen kayıt sayısını görmesin (Sürüm 4.94)
       bekleyenAyarla(0); sorunluAyarla(0);

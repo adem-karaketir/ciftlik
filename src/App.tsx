@@ -15,9 +15,10 @@ import { Abonelik } from './pages/Abonelik';
 import { Platform } from './pages/Platform';
 import { Yardim } from './pages/Yardim';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { ornekModu, ornekModundanCik } from './lib/supabase';
+import { ornekModu, ornekModundanCik, type OrnekCikis } from './lib/supabase';
 import { urunSecildi, urunSecimiYaz } from './lib/urunSecim';
-import { koopAtlandi, useKoopDurum } from './data/koopKaynak';
+import { bekleyenDavet, karsilamaGoruldu, karsilamaIsaretle } from './lib/karsilama';
+import { koopAtlandi, koopOnbellek, useKoopDurum } from './data/koopKaynak';
 import { SayfaIskeleti } from './components/SayfaIskeleti';
 // Yönetim paneli yalnız açıldığında yüklenir (kullanıcıların uygulamasını büyütmez)
 const Yonetim = lazy(() => import('./pages/Yonetim'));
@@ -45,6 +46,10 @@ const BilgiYazi = lazy(() => import('./pages/Bilgi').then((m) => ({ default: m.B
 const Asistan = lazy(() => import('./pages/Asistan').then((m) => ({ default: m.Asistan })));
 /** Agrovia ürünleri seçim ekranı; Farm kartı bu uygulamadaki çiftliği açar */
 const Hub = lazy(() => import('./pages/Hub'));
+const Karsilama = lazy(() => import('./pages/Karsilama'));
+const Basla = lazy(() => import('./pages/Karsilama').then((m) => ({ default: m.Basla })));
+const UrunTanit = lazy(() => import('./pages/Karsilama').then((m) => ({ default: m.UrunTanit })));
+const Davet = lazy(() => import('./pages/Davet'));
 const HubKonsept = lazy(() => import('./pages/HubKonsept'));
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
@@ -55,17 +60,22 @@ function Korumali({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   if (!oturumHazir) return <SayfaIskeleti />;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
-  if (!oturum) return <Navigate to="/giris" replace />;
-  // Uygulama açılınca önce ürün seçimi görünür; bağlantıyla açılan başka sayfalara dokunulmaz (22 Aralık 2026)
-  if (pathname === '/' && !search && !urunSecildi()) return <Navigate to="/hub" replace />;
+  // Bu cihazda ilk açılışta tanıtım görünür; bağlantıyla açılan başka sayfa doğrudan girişe gider
+  if (!oturum) return <Navigate to={pathname === '/' && !karsilamaGoruldu() ? '/hosgeldiniz' : '/giris'} replace />;
   if (koop === 'bekle') return <SayfaIskeleti />;
+  // Uygulama açılınca: birden çok ürünü olan ürün seçer, tek ürünü olan doğrudan ona girer; bağlantıyla açılan sayfalara dokunulmaz
+  if (pathname === '/' && !search && !urunSecildi()) {
+    const yonetici = koop === 'koop' && koopOnbellek(oturum.id)?.rol === 'yonetici';
+    if (oturum.demo || yonetici) return <Navigate to="/hub" replace />;
+    if (koop === 'ciftci' && bekleyenDavet()) return <Navigate to="/davet" replace />;
+  }
   if (koop === 'koop' && !koopAtlandi()) return <Navigate to="/kooperatif" replace />;
   // Sürüm 3.91: pasifleştirilmiş kooperatif çalışanı (çiftliği yok) kooperatif sayfasında "hesabınız kapatıldı" görür
   if (koop === 'kapali') return <Navigate to="/kooperatif" replace />;
   return <VeriProvider kurulum={(kuruldu) => <IsletmeKur kuruldu={kuruldu} />}>{children}</VeriProvider>;
 }
 /** Örnek modunda giriş, kayıt veya yönetim girişi istenirse örnekten çıkılır ve o sayfa gerçek modda açılır (Sürüm 3.93) */
-function OrnektenCik({ hedef }: { hedef: '/giris' | '/kayit' | '/yonetim/giris' }) {
+function OrnektenCik({ hedef }: { hedef: OrnekCikis }) {
   useEffect(() => { ornekModundanCik(hedef); }, [hedef]);
   return <SayfaIskeleti />;
 }
@@ -92,15 +102,22 @@ function KayitSayfasi() {
   return <Suspense fallback={yukleniyor}><Kayit /></Suspense>;
 }
 
+/** Tanıtım sayfaları yalnız giriş yapmamış kişiye açılır */
+function TanitimSayfasi({ hedef, children }: { hedef?: OrnekCikis; children: ReactNode }) {
+  const { oturum, oturumHazir } = useApp();
+  if (ornekModu) return hedef ? <OrnektenCik hedef={hedef} /> : <Navigate to="/" replace />;
+  if (oturumHazir && oturum) return <Navigate to="/" replace />;
+  return <Suspense fallback={yukleniyor}>{children}</Suspense>;
+}
 
 /** Sekme başlığı: "<Sayfa> • <İşletme> • Agrovia". Girişsiz sayfalarda işletme adı yazılmaz; kooperatif paneli kendi adını yazar. */
 const SAYFA_ADI: Record<string, string> = {
   '': 'Ana sayfa', sut: 'Süt', hayvanlar: 'Hayvanlar', finans: 'Finans', yem: 'Yem', fiyat: 'Fiyatlar', gorevler: 'Hatırlatmalar',
   'islem-gecmisi': 'İşlem geçmişi', rapor: 'Raporlar', ureme: 'Üreme ve doğum', soy: 'Soy ağacı', saglik: 'Sağlık', besi: 'Besi',
   abonelik: 'Abonelik', platform: 'Platform', diger: 'Diğer', ayarlar: 'Ayarlar', yardim: 'Yardım', bilgi: 'Bilgi köşesi', asistan: 'Agrovia AI', kurulum: 'Kurulum',
-  hub: 'Agrovia ürünleri', giris: 'Giriş', kayit: 'Kayıt ol', kvkk: 'Aydınlatma metni', kosullar: 'Kullanım koşulları', 'sifre-belirle': 'Şifre belirle', yonetim: 'Yönetim',
+  hub: 'Agrovia ürünleri', hosgeldiniz: 'Hoş geldiniz', basla: 'Başlayın', urun: 'Agrovia ürünleri', davet: 'Davet kodu', giris: 'Giriş', kayit: 'Kayıt ol', kvkk: 'Aydınlatma metni', kosullar: 'Kullanım koşulları', 'sifre-belirle': 'Şifre belirle', yonetim: 'Yönetim',
 };
-const GIRISSIZ = new Set(['hub', 'giris', 'kayit', 'kvkk', 'kosullar', 'sifre-belirle', 'yonetim']);
+const GIRISSIZ = new Set(['hub', 'hosgeldiniz', 'basla', 'urun', 'davet', 'giris', 'kayit', 'kvkk', 'kosullar', 'sifre-belirle', 'yonetim']);
 function SayfaBasligi() {
   const { pathname } = useLocation();
   const { isletmeAdi, oturum } = useApp();
@@ -110,6 +127,7 @@ function SayfaBasligi() {
     if (bolum === 'giris' || bolum === 'kayit') urunSecimiYaz(false);
     else if (bolum && !GIRISSIZ.has(bolum)) urunSecimiYaz(true);
   }, [bolum]);
+  useEffect(() => { if (oturum) karsilamaIsaretle(); }, [oturum]);
   useEffect(() => {
     if (bolum === 'kooperatif') return;
     const ad = SAYFA_ADI[bolum] ?? 'Agrovia';
@@ -128,6 +146,10 @@ export default function App() {
         <SayfaBasligi />
         <Routes>
           {VITRIN && <Route path={VITRIN_YOLU} element={<Suspense fallback={yukleniyor}><Vitrin /></Suspense>} />}
+          <Route path="/hosgeldiniz" element={<TanitimSayfasi hedef="/hosgeldiniz"><Karsilama /></TanitimSayfasi>} />
+          <Route path="/basla" element={<TanitimSayfasi hedef="/basla"><Basla /></TanitimSayfasi>} />
+          <Route path="/urun/:id" element={<TanitimSayfasi><UrunTanit /></TanitimSayfasi>} />
+          <Route path="/davet" element={<Suspense fallback={yukleniyor}><Davet /></Suspense>} />
           <Route path="/giris" element={<GirisSayfasi />} />
           <Route path="/kayit" element={<KayitSayfasi />} />
           <Route path="/kvkk" element={<Suspense fallback={yukleniyor}><Aydinlatma /></Suspense>} />

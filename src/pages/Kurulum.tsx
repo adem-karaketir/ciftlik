@@ -11,6 +11,7 @@ import { Note, Segmented } from '../components/ui';
 import { nf } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { koopBaglan } from '../data/koopCiftci';
+import { bekleyenDavet, davetUnut } from '../lib/karsilama';
 
 export const KURULUM_ERTELE = 'agrovia_kurulum_ertele';
 export const konumMetni = (k?: Konum) => (k ? [k.mahalle, k.ilce, k.il].filter(Boolean).join(', ') || k.ulke : '');
@@ -88,7 +89,7 @@ export function Kurulum() {
   const [tipi, setTipi] = useState<IsletmeTipi | ''>(veri.isletme.tipi ?? '');
   const [tank, setTank] = useState('');
   const [sutMod, setSutMod] = useState<'tank' | 'hayvan' | ''>('');
-  const [alici, setAlici] = useState<SutAlici | ''>(veri.isletme.sutAlici ?? '');
+  const [alici, setAlici] = useState<SutAlici | ''>(veri.isletme.sutAlici ?? (bekleyenDavet() ? 'kooperatif' : ''));
   const [sutFiyat, setSutFiyat] = useState('');
   const [tedarik, setTedarik] = useState<YemTedarik | ''>(veri.isletme.yemTedarik ?? '');
   const [bakiye, setBakiye] = useState('');
@@ -97,7 +98,7 @@ export function Kurulum() {
   const [kaydediliyor, setKay] = useState(false);
   const [bitti, setBitti] = useState(false);
   // Sürüm 4.02 (simülasyonda bulundu): kooperatifin verdiği davet kodu kurulumda yazılabilir
-  const [davet, setDavet] = useState('');
+  const [davet, setDavet] = useState(() => bekleyenDavet() ?? '');
 
   const sutVar = tipi !== 'besi';
   const koopVar = (sutVar && alici === 'kooperatif') || tedarik === 'kooperatif';
@@ -144,6 +145,7 @@ export function Kurulum() {
     app.setIsletmeAdi(ad.trim().replace(/\s+/g, ' '));
     if (koopVar && davet.trim()) {
       const r = await koopBaglan(davet, veri.kaynak !== 'supabase');
+      if (!r.hata) davetUnut();
       app.toast(r.hata ? `Kurulum tamamlandı; kooperatife bağlanılamadı: ${r.hata} Ayarlar → Kooperatifim'den yeniden deneyin.` : `Kurulum tamamlandı. ${r.kooperatif}'ne bağlandınız.`);
     } else app.toast('Kurulum tamamlandı. Bilgileri Ayarlar\'dan değiştirebilirsiniz.');
     setBitti(true);

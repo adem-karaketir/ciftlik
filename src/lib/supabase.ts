@@ -78,8 +78,10 @@ function ornekOku(): boolean {
 }
 export const ornekModu = ornekOku();
 
+/** Örnek modunda açılabilen ekranlar: çiftlik, kooperatif yönetimi ve sütçünün ekranı */
+export type OrnekHedef = '/' | '/kooperatif' | '/kooperatif?milk=1';
 /** Örnek moduna girer ve hedef sayfayı baştan yükler. Tarayıcı izin vermezse false döner (sayfa değişmez). */
-export function ornekModunaGir(hedef: '/' | '/kooperatif'): boolean {
+export function ornekModunaGir(hedef: OrnekHedef): boolean {
   try {
     sessionStorage.setItem(ORNEK, '1');
     sessionStorage.setItem(ORNEK_OTURUM, JSON.stringify({ eposta: 'ornek@agrovia', demo: true }));
@@ -88,8 +90,9 @@ export function ornekModunaGir(hedef: '/' | '/kooperatif'): boolean {
   window.location.assign(hedef);
   return true;
 }
+export type OrnekCikis = '/giris' | '/kayit' | '/yonetim/giris' | '/hosgeldiniz' | '/basla' | '/davet';
 /** Örnek modundan çıkar ve hedef sayfayı (varsayılan: giriş ekranı) gerçek modda baştan yükler */
-export function ornekModundanCik(hedef: '/giris' | '/kayit' | '/yonetim/giris' = '/giris') {
+export function ornekModundanCik(hedef: OrnekCikis = '/giris') {
   try { sessionStorage.removeItem(ORNEK); sessionStorage.removeItem(ORNEK_OTURUM); } catch { /* yok say */ }
   window.location.assign(hedef);
 }

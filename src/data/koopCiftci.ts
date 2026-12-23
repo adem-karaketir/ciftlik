@@ -56,6 +56,17 @@ export function useKoopUyelik(farmId: string, demo: boolean): UyelikDurum {
   return d;
 }
 
+export type CiftlikDurumu = { durum: 'sahip' | 'personel'; ad: string } | { durum: 'yok' | 'hata' };
+/** Davet kodunu bağlamadan önce: kişinin çiftliği var mı ve sahibi mi. Bağlanacak çiftliği yine sunucu (kooperatif_baglan) belirler. */
+export async function ciftlikDurumu(uid: string | undefined, demo: boolean): Promise<CiftlikDurumu> {
+  if (demo || !supabase) return { durum: 'sahip', ad: 'Yeşilova' };
+  const r = await supabase.from('farm_members').select('rol, farms(ad)').eq('user_id', uid ?? '').eq('aktif', true);
+  if (r.error) return { durum: 'hata' };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const L = (r.data ?? []) as any[], s = L.find((x) => x.rol === 'sahip') ?? L[0];
+  return s ? { durum: s.rol === 'sahip' ? 'sahip' : 'personel', ad: s.farms?.ad ?? 'İşletmeniz' } : { durum: 'yok' };
+}
+
 /** Davet koduyla bağlanır; dönüş: hata mesajı ya da null */
 export async function koopBaglan(kod: string, demo: boolean): Promise<{ hata?: string; kooperatif?: string; bagliSut?: boolean }> {
   const k = davetKoduDuzelt(kod);
