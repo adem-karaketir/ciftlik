@@ -15,6 +15,9 @@
  *    yoksa iz yazıldıktan sonra yeniden bakılır; başka sekmenin yeni izi görülürse bu kayıt gönderilmez. İz telefona yazılamıyorsa önce sorulur.
  *  - Sürüm 5.2: son söz veritabanınındır (82. dosya): aynı yöneticinin aynı içerikli kaydı başka numarayla az önce yazılmışsa ikincisi yazılmaz,
  *    kullanıcıya sorulur. Tarayıcı kilidi yoksa ve o dosya da çalıştırılmamışsa kayıt GÖNDERİLMEZ, önce kullanıcıya sorulur.
+ *  - Sürüm 5.3: uyarıyı GÖRMEK onay değildir. "Vazgeç" (ya da pencereyi kapatmak) hiçbir izin bırakmaz: aynı kayıt yeniden kaydedilirse yeniden
+ *    sorulur. "Evet, yeni kayıt" yalnız sorulan içeriğin tek gönderimi içindir; gönderim bitince, reddedilince ya da bağlantı kopunca harcanır.
+ *    Sorulmadan geçen tek şey, bu sekmenin kendi yazdığı kaydın ardından bilerek girilen ikinci kayıttır.
  *  - Numaralar kullanıcıya ve kooperatife özeldir. Her numara kendi anahtarındadır (iki sekme birbirininkini ezmez). Telefonda üye adı ve tutar tutulmaz.
  */
 const K = 'agrovia_islem_';
@@ -33,10 +36,13 @@ function uuid(): string {
 // Telefonun belleği kapalıysa sayfa açık kaldığı sürece buradaki kopya kullanılır
 const bellek = new Map<string, Islem[]>();
 const biten = new Set<string>();
-/** İzler okunamadığı hâlde kullanıcının "yeni kayıt" dediği yerler; onay tek gönderim içindir */
-const okunmadanIzinli = new Set<string>();
-/** Sekmeler sıraya konamadığı hâlde kullanıcının "yeni kayıt" dediği yerler; onay tek gönderim içindir */
-const sirasizIzinli = new Set<string>();
+/** Bu sekmenin kendi yazdığı kayıtlar: ardından bilerek girilen aynı kayıt sorulmaz */
+const yazdigim = new Set<string>();
+/** Kullanıcının "evet, yeni kayıt" dediği uyarılar: yalnız o içeriğin TEK gönderimi içindir, gönderim başlarken harcanır */
+interface Izin { icerik: string; ids: Set<string> }
+const izinler = new Map<string, Izin>();
+/** Yazıldığı bu sekmede söylenmiş kayıtlar, hangi içerik için sorulduğuyla: aynı içerik yeniden sorulur, başkası bir daha sorulmaz */
+const sorulan = new Map<string, Set<string>>();
 const OKUNAMADI = 'okunamadi', SIRASIZ = 'sirasiz';
 export const NUMARA = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** Bozulmuş iz sunucuya sorulamaz: sessizce atılmaz, "sonucu bilinmiyor" diye kullanıcıya sorulur; yeni ödemeyi de kilitlemez */
@@ -85,7 +91,7 @@ function sil(k: string, id: string) {
 /** Kayıt yazıldı: iz aynı anahtarda "bitti" olur, önce silinmez. Yazılamazsa eski iz kalır; başka sekme yine sorar. Bu sekmede bir daha sorulmaz */
 function bitir(k: string, i: Islem): boolean {
   const tamam = yazIz(k, { ...i, bitti: Date.now() });
-  biten.add(i.id);
+  biten.add(i.id); yazdigim.add(i.id);
   bellek.set(k, (bellek.get(k) ?? []).filter((x) => x.id !== i.id));
   return tamam;
 }
@@ -110,10 +116,10 @@ export const sonucBelirsizMi = (e: unknown): boolean => (e as { belirsiz?: boole
 export const BELIRSIZ_MESAJ = 'Bağlantı koptu; kayıt yazılmış olabilir. Önce üyenin hesabına bakın. Orada yoksa yeniden kaydedin; önceki deneme önce sunucuya sorulur.';
 const HATIRLANMAZ = ' Bu tarayıcı kaydı hatırlayamıyor; sayfayı kapatmadan önce hesabı kontrol edin.';
 
-/** Önceki denemenin durumu: yazılmış ya da öğrenilemiyor. Yeni kayıt GÖNDERİLMEDİ. Kullanıcı soruyu yanıtlayınca gordu() çağrılır; yanıtlamadan
- *  uygulama kapanırsa numara telefonda durur ve bir sonraki kayıtta yeniden sorulur. */
+/** Önceki denemenin durumu: yazılmış ya da öğrenilemiyor. Yeni kayıt GÖNDERİLMEDİ. Kullanıcı "evet, yeni kayıt" derse onayla(), vazgeçerse
+ *  vazgec() çağrılır; ikisi de çağrılmazsa izin yoktur, bir sonraki kayıtta yeniden sorulur. */
 export class OncekiKayit extends Error {
-  constructor(public yazilmis: Islem[], public bilinmeyen: Islem[], public gordu: () => void) { super('Önceki kayıt'); }
+  constructor(public yazilmis: Islem[], public bilinmeyen: Islem[], public onayla: () => void, public vazgec: () => void) { super('Önceki kayıt'); }
 }
 /** Numarayı sorar ve kapatır. 'yok': yazılmamış, artık yazılamaz; yeni kayıt `halef` numarasıyla gider. 'bilinmiyor': sunucuda bu işlev yok.
  *  Bağlantı hatasında ya da cevap doğrulanamazsa fırlatır */
@@ -123,7 +129,7 @@ export type IslemSor = (id: string) => Promise<IslemSonucu>;
 export class BenzerKayit extends Error { constructor(public islem: string, public yazildigi: number) { super('Aynı kayıt az önce yazılmış'); } }
 /** Hiçbir şey gönderilmedi: ne tarayıcı ne sunucu iki sekmeyi sıraya koyabiliyor */
 export class SirayaKonamaz extends Error { constructor() { super('Kayıtlar sıraya konamıyor'); } }
-/** sirali: aynı anda başka sekmeden gönderilemez (ya da kullanıcı soruldu ve onayladı). bilinen: bu ekranın yazdığı ya da kullanıcının gördüğü numaralar */
+/** sirali: aynı anda başka sekmeden gönderilemez (ya da kullanıcı soruldu ve onayladı). bilinen: bu ekranın yazdığı ya da kullanıcının bu gönderim için onayladığı numaralar */
 export interface GonderBilgi { numarasizGonderiliyor: () => void; sirali: boolean; bilinen: string[] }
 /** gonder: numara başka bir kayıtta kullanılmış ya da kapatılmışsa hataya numaraDolu=true ekler; yazılmadığı kesinse BenzerKayit ya da SirayaKonamaz fırlatır */
 type Gonder<T> = (islem: string, b: GonderBilgi) => Promise<T>;
@@ -146,32 +152,38 @@ async function sirayla<T>(ad: string, is: (kilitli: boolean) => Promise<T>): Pro
 }
 
 export async function tekSefer<T>(sahip: { kim: string; koop: string }, tanim: string, sor: IslemSor, gonder: Gonder<T>, icerik = tanim): Promise<T> {
-  const k = `${K}${sahip.kim}_${sahip.koop}`;
+  const k = `${K}${sahip.kim}_${sahip.koop}`, z = izinler.get(k);
+  izinler.delete(k); // onay burada harcanır: sonuç ne olursa olsun ikinci bir kayda geçmez
   // Sırada beklerken biten kayıtlar (Kaydet'e iki kez basılması dahil) bu sekmenin de olsa sorulur; yalnız önceden bilinenler sorulmaz
   const bilinen = new Set(biten);
-  return sirayla(k, (kilitli) => gonderTek(k, kilitli, (id) => bilinen.has(id) && biten.has(id), tanim, sor, gonder, icerik));
+  return sirayla(k, (kilitli) => gonderTek(k, kilitli, (id) => bilinen.has(id) && biten.has(id), tanim, sor, gonder, icerik, z?.icerik === icerik ? z.ids : new Set()));
 }
 
-async function gonderTek<T>(k: string, kilitli: boolean, gizli: (id: string) => boolean, tanim: string, sor: IslemSor, gonder: Gonder<T>, icerik: string): Promise<T> {
+async function gonderTek<T>(k: string, kilitli: boolean, gizli: (id: string) => boolean, tanim: string, sor: IslemSor, gonder: Gonder<T>, icerik: string, onayli: Set<string>): Promise<T> {
   const sorDenetle = async (i: Islem): Promise<IslemSonucu> => {
     try { return i.numarasiz ? { durum: 'bilinmiyor' } : await sor(i.id); } catch (e) {
       if (sonucKesinMi(e)) throw e;
       throw Object.assign(new Error('Önceki kaydınızın sonucu sunucudan öğrenilemedi. Çift kayıt olmasın diye bu kayıt gönderilmedi; bağlantı düzelince yeniden deneyin.'), { code: 'P0001' });
     }
   };
-  const onceki = (yazilmis: Islem[], bilinmeyen: Islem[]) => new OncekiKayit(yazilmis, bilinmeyen, () => [...yazilmis, ...bilinmeyen].forEach((i) => (i.id === OKUNAMADI ? void okunmadanIzinli.add(k) : i.id === SIRASIZ ? void sirasizIzinli.add(k) : i.bitti ? void biten.add(i.id) : sil(k, i.id)))); // biten iz öteki sekmeler için süresince kalır
-  const { L, okundu } = oku(k, gizli), gorulen = new Set(L.map((x) => x.id)), izinli = okunmadanIzinli.has(k), yazilmis: Islem[] = [], bilinmeyen: Islem[] = [];
+  /** Yazıldığı söylenen kayıt telefonda "bitti" diye durur (silinmez, izin sayılmaz); bilinmeyenin izi olduğu gibi kalır */
+  const goruldu = (L: Islem[]) => L.forEach((i) => { sorulan.set(i.id, new Set([...(sorulan.get(i.id) ?? []), ozetle(i.id, icerik)])); ekle(k, i.bitti ? i : { ...i, bitti: Date.now() }); });
+  const onceki = (yazilmis: Islem[], bilinmeyen: Islem[]) => new OncekiKayit(yazilmis, bilinmeyen,
+    () => { goruldu(yazilmis); izinler.set(k, { icerik, ids: new Set([...onayli, ...yazilmis.map((i) => i.id), ...bilinmeyen.map((i) => i.id)]) }); },
+    () => { goruldu(yazilmis); izinler.delete(k); yazilmis.forEach((i) => { biten.delete(i.id); yazdigim.delete(i.id); }); }); // kendi yazdığı da olsa vazgeçilen kayıt yeniden sorulur
+  const { L, okundu } = oku(k, gizli), izler = new Set(L.map((x) => x.id)), izinli = onayli.has(OKUNAMADI), yazilmis: Islem[] = [], bilinmeyen: Islem[] = [], onaylanan: Islem[] = [];
   let kapanan: Islem[] = [], halef: string | null = null;
   if (!okundu && !izinli) bilinmeyen.push({ id: OKUNAMADI, zaman: 0, tanim: 'telefondaki kayıt izleri okunamadı', numarasiz: true });
   for (const i of L) {
-    if (i.bitti) { if (!i.ozet || i.ozet === ozetle(i.id, icerik)) yazilmis.push(i); continue; }
+    if (onayli.has(i.id)) { if (!i.bitti) onaylanan.push(i); continue; }
+    const o = ozetle(i.id, icerik), once = sorulan.get(i.id);
+    if (i.bitti) { if (i.ozet === o || (once ? once.has(o) : !i.ozet)) yazilmis.push(i); continue; }
     const s = await sorDenetle(i);
     if (s.durum === 'yazilmis') yazilmis.push(i);
     else if (s.durum === 'bilinmiyor') bilinmeyen.push(i);
     else { halef ??= s.halef; kapanan.push(i); } // en eskisinin halefi: aynı izleri gören sekmeler aynı numarayı seçer
   }
   if (yazilmis.length || bilinmeyen.length) throw onceki(yazilmis, bilinmeyen);
-  okunmadanIzinli.delete(k);
   for (let tur = 0; tur < 5; tur++) {
     const i: Islem = { id: halef ?? uuid(), zaman: Date.now(), tanim };
     biten.delete(i.id);
@@ -185,24 +197,24 @@ async function gonderTek<T>(k: string, kilitli: boolean, gizli: (id: string) => 
       if (!halef) sil(k, i.id);
       throw onceki([], [{ id: OKUNAMADI, zaman: 0, tanim: 'telefondaki kayıt izleri okunamadı', numarasiz: true }]);
     }
-    if (son?.L.some((x) => x.id !== i.id && !gorulen.has(x.id) && (!x.bitti || !x.ozet || x.ozet === ozetle(x.id, icerik)))) {
+    if (son?.L.some((x) => x.id !== i.id && !izler.has(x.id) && (!x.bitti || !x.ozet || x.ozet === ozetle(x.id, icerik)))) {
       if (!halef) sil(k, i.id);
       throw Object.assign(new Error(BASKA_SEKME), { code: 'P0001' });
     }
     if (kalici) kapanan.forEach((x) => sil(k, x.id)); // ancak yeni numara telefona yazıldıysa; yazılamadıysa eskisi durur (sunucu aynı halefi verir)
     try {
-      const r = await gonder(i.id, { numarasizGonderiliyor: () => { i.numarasiz = true; kalici = ekle(k, i); }, sirali: kilitli || sirasizIzinli.has(k), bilinen: [...biten].filter((x) => NUMARA.test(x) && gizli(x)).slice(-500) });
-      sirasizIzinli.delete(k);
+      const r = await gonder(i.id, { numarasizGonderiliyor: () => { i.numarasiz = true; kalici = ekle(k, i); }, sirali: kilitli || onayli.has(SIRASIZ),
+        bilinen: [...[...yazdigim].filter(gizli), ...onayli].filter((x) => NUMARA.test(x)).slice(-500) });
+      onaylanan.forEach((x) => sil(k, x.id)); // sonucu öğrenilemeyen eski iz, ancak onaylanan kayıt yazılınca kalkar
       if (!halef) i.ozet = ozetle(i.id, icerik);
       if (bitir(k, i)) kapanan.forEach((x) => sil(k, x.id)); else kapanan.forEach((x) => biten.add(x.id));
       return r;
     } catch (e) {
       if (e instanceof BenzerKayit || e instanceof SirayaKonamaz) { // yazılmadığı kesin; karar kullanıcının
         if (!halef) sil(k, i.id);
-        throw e instanceof BenzerKayit ? onceki([{ id: e.islem, zaman: e.yazildigi, tanim, bitti: e.yazildigi || Date.now() }], [])
+        throw e instanceof BenzerKayit ? onceki([{ id: e.islem, zaman: e.yazildigi, tanim, bitti: Date.now(), ozet: ozetle(e.islem, icerik) }], [])
           : onceki([], [{ id: SIRASIZ, zaman: 0, tanim: 'bu tarayıcı açık sekmeleri sıraya koyamıyor; aynı kayıt başka sekmeden de gönderiliyor olabilir', numarasiz: true }]);
       }
-      sirasizIzinli.delete(k);
       if (!sonucKesinMi(e)) throw Object.assign(new Error(BELIRSIZ_MESAJ + (kalici ? '' : HATIRLANMAZ)), { code: 'P0001', belirsiz: true });
       if (!(e as { numaraDolu?: boolean }).numaraDolu) {
         if (!halef) sil(k, i.id); // halefi başka sekme de kullanıyor olabilir: iz kalır, bir sonraki kayıtta sorulur

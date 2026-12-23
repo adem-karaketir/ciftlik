@@ -56,7 +56,7 @@ it('ödeme: aynı niyet tam bir kez yazılır (1.500 deneme)', async () => {
       if (z < .15) return KOP(); if (z < .35) { yolda.push(a.p_islem); return KOP(); } if (z < .55) { yazS(a.p_islem); return KOP(); } if (z < .6) return { data: null, error: { code: '42501', message: 'x' }, status: 403 };
       return yazS(a.p_islem);
     }, (i) => typeof isl.get(i) === 'number');
-    let bitti = false; for (let d = 0; d < 40 && !bitti; d++) try { await supabaseParaKaynak('k', 'm').cariEkle('odeme', '2026-12-23', '', [{ uyeId: 'u', tutar: 5 }]); bitti = true; } catch (e) { if (e instanceof OncekiKayit) { e.gordu(); bitti = true; } else sonucBelirsizMi(e); }
+    let bitti = false; for (let d = 0; d < 40 && !bitti; d++) try { await supabaseParaKaynak('k', 'm').cariEkle('odeme', '2026-12-23', '', [{ uyeId: 'u', tutar: 5 }]); bitti = true; } catch (e) { if (e instanceof OncekiKayit) { e.onayla(); bitti = true; } else sonucBelirsizMi(e); }
     yolda.splice(0).forEach(yazS);
     if (!bitti) takildi++; else if (defter !== 1) { kotu++; orn.push(iz.join(' ') + ' =' + defter); } else tamam++;
   }

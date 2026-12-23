@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import { AG_MESAJI, yazici, type Yazici } from './yaz';
 import { agHatasiMi, baglantiDurumu, cevrimdisiIsaretle, gonderiliyorAyarla, internetGelince } from '../lib/baglanti';
 import { KOPYA_GUN, kopyaNesli, kopyaSil, kopyaOku, kopyaYaz } from '../lib/kopya';
-import { bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekleyenSayisiniGuncelle, yereldeUygula, type BekleyenIslem } from './bekleyen';
+import { YER_YOK, bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekleyenSayisiniGuncelle, yereldeUygula, type BekleyenIslem } from './bekleyen';
 import { diffDays, isoD, today } from '../lib/format';
 import { ukonGuncelle } from '../lib/ukon';
 import { useCanli } from './canli';
@@ -64,7 +64,8 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
       gonderiliyorAyarla(true);
       const s = await bekleyenleriGonder(kim, farm, supabaseVeri);
       gonderiliyorAyarla(false);
-      if (s?.hatalar.length) app.toast(`${s.hatalar.length} süt kaydı gönderilemedi, telefonda saklanıyor. Süt sayfasından bakın.`);
+      if (s?.hatalar.includes(YER_YOK)) app.toast(YER_YOK);
+      else if (s?.hatalar.length) app.toast(`${s.hatalar.length} süt kaydı gönderilemedi, telefonda saklanıyor. Süt sayfasından bakın.`);
       else if (s?.gonderilen) app.toast(s.gonderilen === 1 ? 'İnternet geldi: bekleyen süt kaydı gönderildi' : `İnternet geldi: bekleyen ${s.gonderilen} süt kaydı gönderildi`);
     }
     try { setVeri(await sunucudan()); yuklenen.current = { gun: isoD(today()), zaman: Date.now() }; } catch { /* yine yok */ }
@@ -153,7 +154,10 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
         return 'Kayıt telefona yazılamadı. Bu ekranı kapatmadan boş alanı ve tarayıcı izinlerini kontrol edin veya internet gelince tekrar deneyin.';
       }
       setVeri((v) => (v ? r.veri : v));
-      window.setTimeout(() => app.toast('İnternet yok: kayıt telefonda saklandı, internet gelince kendiliğinden gönderilecek'), 80);
+      // Bağlantı varken de saklanabilir (sunucu kaydı geri aldı; Sürüm 5.3): bağlantı değişmesi beklenmeden az sonra yeniden gönderilir
+      const acik = baglantiDurumu().cevrimici;
+      window.setTimeout(() => app.toast(acik ? 'Kayıt şu an gönderilemedi: telefonda saklandı, az sonra kendiliğinden yeniden gönderilecek' : 'İnternet yok: kayıt telefonda saklandı, internet gelince kendiliğinden gönderilecek'), 80);
+      if (acik) window.setTimeout(() => { if (baglantiDurumu().cevrimici) void esitle(); }, 15_000);
       return null;
     };
     return {

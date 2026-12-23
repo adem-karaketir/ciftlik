@@ -15,8 +15,12 @@
  * eski listede dursa da yeniden sıraya girmez. Kopyalanıp kopyalanmadığı da bu anahtardan anlaşılır.
  * Sürüm 5.1: "bitti" bilgisi AYRI bir anahtardadır (agrovia_bitti_<kaydın anahtarı>); geç kalan bir kopyalama onun üstüne yazamaz. Bu işaret
  * telefona yazılamıyorsa (yer yok) eski liste yine DEĞİŞTİRİLMEZ: kayıt çıkarılamadı sayılır, kullanıcıya yer açması söylenir.
- * Sürüm 5.2: yalnız kaydın kendi anahtarına yazılabilen "bitti" tamamlanmış SAYILMAZ (eski sekme üstüne yazabilir). Kayıt yeniden gönderilmez,
- * ekranda "tamamlanmadı" diye durur ve telefonda yer açılır açılmaz ayrı işaret yazılır.
+ * Sürüm 5.3: işaretin anahtarı ve değeri kısadır (agrovia_b…, '1'); kaydın kopyası telefona sığdıysa işareti de sığar. Karar YALNIZ bu ortak
+ * işarettir; hiçbir şey tek sekmenin kendi belleğine ya da sessionStorage'a bağlı değildir:
+ *   - Silme: önce işaret yazılır. Sığmıyorsa hiçbir şey değişmemiş sayılır, "silinemedi" denir, kayıt bütün sekmelerde görünmeye devam eder.
+ *   - Gönderme: eski liste varken önce aynı yere "gönderiliyor" işareti (g + saat) yazılır; yazılamıyorsa kayıt GÖNDERİLMEZ, yer açılması
+ *     istenir. Öteki sekme taze işareti görünce o kaydı atlar. '1' bundan kısadır: gönderim başladıysa bitişi her zaman yazılabilir.
+ * 5.0–5.2'den kalan "bitti" izleri (yerinde duran ve uzun anahtarlı olan) tanınmaya devam eder.
  */
 
 import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
@@ -74,33 +78,33 @@ function durumOku(k: string): Durum {
 
 /** Gönderilmiş ya da silinmiş kaydın anahtarında duran değer (yalnız eski liste varken bırakılır) */
 const BITTI = '"bitti"';
-/** Tamamlanma işaretinin kendi anahtarı; kaydın anahtarına sonradan ne yazılırsa yazılsın geçerlidir (Sürüm 5.1) */
-const isaret = (a: string) => `agrovia_bitti_${a}`;
-/** Bu sayfada bitirilmiş ama ayrı işareti daha yazılamamış anahtarlar: üstüne geç kalan kopya yazılsa da sıraya girmez */
-const YARIM = 'agrovia_yarim';
-const yarim = new Set<string>((() => { try { const L: unknown = JSON.parse(sessionStorage.getItem(YARIM) ?? '[]'); return Array.isArray(L) ? L.filter((x): x is string => typeof x === 'string') : []; } catch { return []; } })());
-/** Sekmenin kendi deposu ayrı kotadadır: asıl depo doluyken yazılabilir, sayfa yenilenince de bilinir */
-function yarimYaz(a: string, ekle: boolean) {
-  if (ekle === yarim.has(a)) return;
-  if (ekle) yarim.add(a); else yarim.delete(a);
-  try { if (yarim.size) sessionStorage.setItem(YARIM, JSON.stringify([...yarim])); else sessionStorage.removeItem(YARIM); } catch { /* bellekteki liste yeter */ }
-}
-const bittiMi = (a: string) => yarim.has(a) || localStorage.getItem(isaret(a)) !== null || localStorage.getItem(a) === BITTI;
-/** Kaydı bitmiş sayar. Kaydın kendi anahtarına da yazılır: 4.98–5.0'da açık kalmış sekme yalnız orayı bilir; dolu telefonda yer de açar */
-function bitmisYap(a: string, durum?: string): boolean {
+/** 5.1 ve 5.2'nin uzun işaret anahtarı; yalnız okunur */
+const eskiIsaret = (a: string) => `agrovia_bitti_${a}`;
+/** Kaydın ortak ve kısa işareti: '1' bitti, 'g<saat><rastgele>' şu an bir sekme gönderiyor. Kaydın anahtarına sonradan ne yazılırsa yazılsın geçerlidir */
+const isaret = (a: string) => { const n = a.indexOf('#'); return `agrovia_b${ozet(a.slice(0, n))}${a.slice(n)}`; };
+const isaretliMi = (a: string) => localStorage.getItem(isaret(a)) === '1' || localStorage.getItem(eskiIsaret(a)) !== null;
+const bittiMi = (a: string) => isaretliMi(a) || localStorage.getItem(a) === BITTI;
+/**
+ * Kaydı bitmiş sayar; true ancak ortak işaret yazılıp okunabildiyse. Sığmıyorsa ve kayıt eski listede de duruyorsa (kaynakta) kopyası
+ * kaldırılıp yeniden denenir; o da olmazsa kayıt eski listede durur ve görünür kalır. Yerindeki "bitti" yalnız 4.98–5.0 sekmeleri içindir
+ */
+function bitmisYap(a: string, kaynakta: boolean): boolean {
   let tamam = yazDenetle(isaret(a), '1');
-  const yerinde = yazDenetle(a, BITTI);
-  if (!tamam && yerinde) { if (durum) kaldir(durum); tamam = yazDenetle(isaret(a), '1'); }
-  if (tamam) yarimYaz(a, false); else if (yerinde) yarimYaz(a, true);
-  return tamam; // yalnız ayrı işaret "tamam" demektir (Sürüm 5.2)
+  if (!tamam && kaynakta && localStorage.getItem(a) !== null) { kaldir(a); tamam = yazDenetle(isaret(a), '1'); }
+  if (tamam) yazDenetle(a, BITTI);
+  else if (!kaynakta) return kaldir(a); // eski listede olmayan kaydın tek kopyası budur: kalkınca biter
+  return tamam;
 }
+/** Bu süreden eski "gönderiliyor" işareti, gönderirken kapanmış sekmeden kalmıştır */
+const GONDERIM_SURESI = 2 * 60_000;
+const gonderiliyorMu = (a: string) => { const v = localStorage.getItem(isaret(a)); return !!v?.startsWith('g') && Math.abs(Date.now() - parseInt(v.slice(1, 9), 36)) < GONDERIM_SURESI; };
 const eskiVar = (kim: string, farm: string) => localStorage.getItem(anahtar(kim, farm)) !== null || localStorage.getItem(anahtar(kim, farm, 'sorunlu')) !== null;
 
-/** "Bitti" denmiş ama ayrı işareti yazılamamış anahtarlar (yalnız eski liste varken önemlidir) */
+/** 5.0–5.2'nin yalnız yerinde "bitti" bıraktığı, ortak işareti olmayan anahtarlar (yalnız eski liste varken önemlidir) */
 function yarimKalan(kim: string, farm: string): string[] {
   if (!eskiVar(kim, farm)) return [];
   const O = [anahtar(kim, farm) + '#', anahtar(kim, farm, 'bozuk') + '#'];
-  return [...new Set([...O.flatMap(anahtarlar).filter((a) => localStorage.getItem(a) === BITTI), ...[...yarim].filter((a) => O.some((o) => a.startsWith(o)))])].filter((a) => localStorage.getItem(isaret(a)) === null);
+  return O.flatMap(anahtarlar).filter((a) => localStorage.getItem(a) === BITTI && !isaretliMi(a));
 }
 
 /** Metnin kısa özeti: aynı metin iki sekmede de aynı anahtara yazılır, çoğalmaz */
@@ -135,7 +139,7 @@ function eskiOku(kim: string, farm: string) {
 /** Eski listelerdeki, henüz kopyalanmamış kayıtları yeni düzene kopyalar. İki sekme aynı anda yaparsa aynı numarayla aynı yere yazarlar */
 function eskiyiTasi(kim: string, farm: string): void {
   const k = anahtar(kim, farm);
-  yarimKalan(kim, farm).forEach((a) => bitmisYap(a, a.startsWith(k + '#') ? `${k}@${a.slice(k.length + 1)}` : undefined)); // yer açıldıysa tamamlanır
+  yarimKalan(kim, farm).forEach((a) => yazDenetle(isaret(a), '1')); // yer varsa tamamlanır; yoksa yerindeki iz durur
   const e = eskiOku(kim, farm);
   e.kotu.forEach((x) => bozukAyir(kim, farm, x));
   for (const { neden, ...x } of e.L) {
@@ -197,7 +201,7 @@ export function okunamayanlar(kim: string, farm: string): string[] {
   } catch { return []; }
 }
 
-/** Gönderilmiş ya da silinmiş ama telefonda yer olmadığı için kapatılması tamamlanmamış kayıt sayısı (Sürüm 5.2) */
+/** Gönderilmiş ya da silinmiş ama telefonda yer olmadığı için kapatılması tamamlanmamış kayıt sayısı: yalnız 5.0–5.2'den kalanlar */
 export function tamamlanmayanSayisi(kim: string, farm: string): number { try { return yarimKalan(kim, farm).length; } catch { return 0; } }
 
 /** Ekrandaki sayaçlar için: bu kullanıcı ve işletmenin bekleyen ve bakılması gereken kayıt sayıları */
@@ -212,11 +216,11 @@ const durumYaz = (kim: string, farm: string, id: string, d: Durum): boolean => s
 function cikar(kim: string, farm: string, id: string): boolean {
   const k = anahtar(kim, farm);
   if (oku(kim, farm) === null) return sonra(kim, farm, false);
-  let eski = true;
-  try { eski = eskiVar(kim, farm); } catch { /* işaret bırakmak zararsızdır */ }
-  // Eski liste varken "bitti" işareti şarttır. Yazılamazsa hiçbir şey değişmez: listeyi geri yazmak, eski sekmenin az önce eklediğini silebilir (E3)
-  if (!(eski ? bitmisYap(`${k}#${id}`, `${k}@${id}`) : kaldir(`${k}#${id}`))) return sonra(kim, farm, false);
-  return sonra(kim, farm, kaldir(`${k}@${id}`));
+  // Eski liste varken "bitti" işareti şarttır; yazılamazsa kayıt görünür kalır (eski liste geri yazılmaz: eski sekmenin az önce eklediğini silebilir)
+  try {
+    if (!eskiVar(kim, farm)) return sonra(kim, farm, kaldir(`${k}#${id}`, `${k}@${id}`));
+    return sonra(kim, farm, bitmisYap(`${k}#${id}`, eskiOku(kim, farm).L.some((x) => x.id === id)) && kaldir(`${k}@${id}`));
+  } catch { return sonra(kim, farm, false); }
 }
 const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
 let sonZaman = 0;
@@ -242,7 +246,7 @@ export function okunamayanSil(kim: string, farm: string, metin: string): boolean
   try {
     oku(kim, farm);
     const L = anahtarlar(k + '#').filter((a) => localStorage.getItem(a) === metin), yer = yerindeBozuk(anahtar(kim, farm)).filter((x) => x[1] === metin).map((x) => x[0]);
-    const tamam = eskiVar(kim, farm) ? L.every((a) => bitmisYap(a)) && kaldir(...yer) : kaldir(...L, ...yer);
+    const tamam = eskiVar(kim, farm) ? L.every((a) => bitmisYap(a, eskiOku(kim, farm).kotu.includes(metin))) && kaldir(...yer) : kaldir(...L, ...yer);
     return sonra(kim, farm, tamam && !okunamayanlar(kim, farm).includes(metin));
   } catch { return sonra(kim, farm, false); }
 }
@@ -265,6 +269,7 @@ let gonderimde = false;
 /** Bu sayfa açıkken sunucuya yazılmış ama telefonun sırasından çıkarılamamış kayıtlar */
 const yazilan = new Set<string>();
 const CIKARILAMADI = 'Telefonda yer yok: gönderilen kayıt telefondaki sıradan çıkarılamadı. Yeniden girmeyin; telefonda yer açın.';
+export const YER_YOK = 'Telefonda yer yok: bekleyen süt kaydı gönderilmedi, telefonda duruyor. Yeniden girmeyin; telefonda yer açın, kendiliğinden gönderilir.';
 /**
  * Bekleyenleri sırayla gönderir. Her işlem sunucudaki güncel veriyle yeniden hesaplanır (aynı günün başka sağımı başka
  * telefondan girilmiş olabilir). İnternet yine giderse kalanlar bekler. Sunucunun reddettiği kayıt
@@ -292,12 +297,27 @@ export async function bekleyenleriGonder(kim: string, farm: string, getir: () =>
         hatalar.push('Oturum değişti. Bekleyen kayıtlar önceki kullanıcı için saklandı.');
         break;
       }
+      // Gönderim önce ortak yere yazılır. Yazılamıyorsa bitişi de yazılamaz ve öteki sekme kaydı yeniden gönderebilir: gönderilmez (Sürüm 5.3)
+      let g: string | null = null;
+      if (eskiVar(kim, farm)) {
+        if (gonderiliyorMu(no)) continue; // başka sekme şu an gönderiyor
+        g = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        if (!yazDenetle(isaret(no), g)) {
+          if (eskiOku(kim, farm).L.some((x) => x.id === id)) { hatalar.push(YER_YOK); break; }
+          g = null; // eski listede yok: bitince kendi anahtarı kalkar, işaret gerekmez
+        }
+        await new Promise((c) => setTimeout(c, 40)); // aynı anda işaretleyen ya da silen sekmenin yazdığı da görülsün: son yazan geçerlidir
+        if (localStorage.getItem(no) === BITTI) { yazDenetle(isaret(no), '1'); continue; }
+        if (g ? localStorage.getItem(isaret(no)) !== g : localStorage.getItem(no) === null) continue;
+      }
+      const birak = () => { if (g && localStorage.getItem(isaret(no)) === g) kaldir(isaret(no)); }; // yalnız kendi işareti; '1' olduysa dokunulmaz
       const y = yazici(v, () => undefined, async () => { v = await getir(); });
       let r: string | null, sorulan: string[] = [];
       const ek = { sorulan: (S: string[]) => { sorulan = S; } };
       try { r = op.tur === 'sut' ? await y.sutKaydet({ ...op.g, ...ek }) : await y.inekSutKaydet({ ...op.g, ...ek }); } catch { r = 'Bu kayıt işlenemedi. Günü açıp yeniden girin.'; }
-      if (r === AG_MESAJI) break;
+      if (r === AG_MESAJI) { birak(); break; }
       if (r) {
+        birak();
         hatalar.push(r); // işaretlenemezse sırada kalır, bir sonraki bağlantıda yeniden denenir
         durumYaz(kim, farm, id, { neden: r, sorulan, onay: op.g.onay });
         continue;

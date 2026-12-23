@@ -67,4 +67,13 @@ g=3; for ikili in "gunl olc" "olc gunl"; do for onceden in "" var; do set -- $ik
   ( echo "begin;"; OTUR $U es@t.test; $1 $g; echo "select pg_sleep(1.2); commit;" ) | $PSQL -qAt >/dev/null 2>&1 &
   sleep 0.4; r=$( ( echo "begin;"; OTUR $U es@t.test; $2 $g; echo "select pg_sleep(0.2); commit;" ) | $PSQL -qAt 2>&1 | grep -ciE 'error|hata' ); wait
   bak "Aynı anda $1 + $2${onceden:+ (gün önceden var)}: hatasız, 4 ilaçlı / 6 satılabilir" "$r $(son82 $g)" "0 4/6"; g=$((g + 1)); done; done
+# 9) Sürüm 5.3: iki toplu ölçüm aynı günleri TERS sırada yazar. Üçüncü bağlantı ilk günün kilidini kısa süre tutar ki ikisi de işlem sonunda buluşsun;
+# 5.2'de biri "deadlock detected" (40P01) ile geri alınıyordu. Günler tek komutta da, ayrı komutlarda da ters gelse sonuç aynıdır
+toplu() { echo "insert into public.cow_milk_records(farm_id,animal_id,tarih,sagim,litre,ilacli) values('$F','$1',current_date-$2,'sabah',2,true),('$F','$1',current_date-$3,'sabah',2,true);"; }
+ayri() { for x in $2 $3; do echo "insert into public.cow_milk_records(farm_id,animal_id,tarih,sagim,litre,ilacli) values('$F','$1',current_date-$x,'sabah',2,true);"; done; }
+g=20; for tur in toplu ayri toplu ayri; do a=$g; b=$((g + 1)); for x in $a $b; do gunl $x | $Q >/dev/null; done
+  echo "begin; select pg_advisory_xact_lock(hashtextextended('$F|'||(current_date-$b),82)); select pg_sleep(1.4); commit;" | $PSQL -qAt >/dev/null 2>&1 &
+  sleep 0.2; c1=$(mktemp); ( echo "\\set VERBOSITY verbose"; echo "begin;"; OTUR $U es@t.test; $tur $A1 $b $a; echo "select pg_sleep(0.3); commit;" ) | $PSQL -qAt >"$c1" 2>&1 &
+  sleep 0.2; r=$( ( echo "\\set VERBOSITY verbose"; echo "begin;"; OTUR $U es@t.test; $tur $A2 $a $b; echo "select pg_sleep(0.3); commit;" ) | $PSQL -qAt 2>&1; cat "$c1" ); wait; r=$( (echo "$r"; cat "$c1") | grep -cE 'ERROR|40P01' ); rm -f "$c1"
+  bak "Ters gün sırası ($tur): kilitlenme yok, iki gün de 4 ilaçlı / 6 satılabilir" "$r $(son82 $a) $(son82 $b)" "0 4/6 4/6"; g=$((g + 2)); done
 exit $hata

@@ -75,7 +75,7 @@ describe('Ö2 · aynı ödeme her durumda tanınır, bilerek ikinci ödeme engel
     expect(await hata(ode([['u1', 500], ['u2', 300]]))).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([500, 300]);
   });
   it('[hata tekrarı] kullanıcı "ayrı kayıt" derse ikinci aynı ödeme gerçekten yazılır', async () => {
-    const { defter, d } = sunucu(); d.sonra = KOPUK; await hata(ode()); const e = await hata(ode()); expect(e).toBeInstanceOf(OncekiKayit); e.gordu();
+    const { defter, d } = sunucu(); d.sonra = KOPUK; await hata(ode()); const e = await hata(ode()); expect(e).toBeInstanceOf(OncekiKayit); e.onayla();
     await expect(ode()).resolves.toBe(1); expect(defter).toEqual([500, 500]);
   });
   it('[hata tekrarı] soru yanıtlanmadan uygulama kapanırsa bir sonraki kayıtta yeniden sorulur', async () => { const { defter } = await kopar(); await hata(ode([['u1', 500], ['u2', 300]])); expect(await hata(ode([['u1', 9]]))).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([500, 300]); });
@@ -83,7 +83,7 @@ describe('Ö2 · aynı ödeme her durumda tanınır, bilerek ikinci ödeme engel
   it('telefonda üye ve tutar bilgisi tutulmaz', async () => { await kopar(); const x = [...bellek.values()].join().replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, '').replace(/"zaman":\d{13}/g, ''); /* rastgele numara ve saatte tesadüfen 500 geçebilir */ expect(x).toContain('Ödeme, 2 üye'); expect(x).not.toMatch(/500|u1|Kasım/); });
   it('telefonun belleği kapalıysa sayfa açıkken yine tanınır ve kullanıcı uyarılır', async () => {
     vi.stubGlobal('localStorage', mapDepo(new Map(), { setItem: () => { throw new Error('kapalı'); } }));
-    const { defter, d } = sunucu(); const ilk = await hata(ode(undefined, 'a', 'm3')); expect(ilk).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([]); (ilk as OncekiKayit).gordu(); // 5.1: iz tutulamıyorsa göndermeden önce sorulur
+    const { defter, d } = sunucu(); const ilk = await hata(ode(undefined, 'a', 'm3')); expect(ilk).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([]); (ilk as OncekiKayit).onayla(); // 5.1: iz tutulamıyorsa göndermeden önce sorulur
     d.sonra = KOPUK; expect(paraHata(await hata(ode(undefined, 'a', 'm3')))).toMatch(/kaydı hatırlayamıyor/);
     expect(await hata(ode(undefined, 'a', 'm3'))).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([500]);
   });
@@ -120,10 +120,10 @@ describe('Bozulmuş işlem izi (Sürüm 4.93, öz inceleme)', () => {
       const { defter, d } = sunucu(); d.sor = { data: null, error: { code: '22P02', message: 'invalid input syntax for type uuid' }, status: 400 };
       bellek.set(K, ham);
       const e = await hata(ode()); expect(e).toBeInstanceOf(OncekiKayit); expect(e.bilinmeyen).toHaveLength(1); expect(defter).toEqual([]);
-      e.gordu(); await expect(ode()).resolves.toBe(1); expect(defter).toEqual([500]); expect(bellek.has(K)).toBe(false);
+      e.onayla(); await expect(ode()).resolves.toBe(1); expect(defter).toEqual([500]); expect(bellek.has(K)).toBe(false);
     });
   it('sağlam iz ile bozuk iz birlikteyse ikisi de sonuçlanır', async () => {
     const { defter } = sunucu(); bellek.set(K, JSON.stringify([{ tanim: 'A' }, { id: '00000000-0000-4000-8000-000000000001', zaman: 1, tanim: 'B' }]));
-    const e = await hata(ode()); expect(e.bilinmeyen).toHaveLength(1); e.gordu(); await expect(ode()).resolves.toBe(1); expect(defter).toEqual([500]); expect(bellek.has(K)).toBe(false);
+    const e = await hata(ode()); expect(e.bilinmeyen).toHaveLength(1); e.onayla(); await expect(ode()).resolves.toBe(1); expect(defter).toEqual([500]); expect(bellek.has(K)).toBe(false);
   });
 });

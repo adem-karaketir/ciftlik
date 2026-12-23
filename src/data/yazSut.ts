@@ -5,7 +5,7 @@ import { ayrimBirlestir, azalmaYap, type Cakisma, cakismaMesaji, cakismaMi, caki
 import { hayvanAdi } from '../domain/kupeOku';
 import type { SutGun } from '../domain/types';
 import { hepsiniAl } from './sayfala';
-import { type InekSutGirdi, type PgHata, type SutGirdi, type SutOrtak, type TeslimGirdi, fonksiyonYok, bos, KAYIT_DEGISMEDI, type YaziciBaglam } from './yazOrtak';
+import { type InekSutGirdi, type PgHata, type SutGirdi, type SutOrtak, type TeslimGirdi, fonksiyonYok, kilitlendiMi, bos, KAYIT_DEGISMEDI, type YaziciBaglam } from './yazOrtak';
 
 const AYRIM_FAZLA = 'Ayrılan süt toplamı, günün toplam sütünden fazla olamaz.';
 const ayrilan = (g: SutOnceki) => g.buzagi + g.harici + g.dokulen + g.ilacli;
@@ -32,6 +32,8 @@ export function sutYazici(c: YaziciBaglam) {
       onceki = surum;
       const r = await yaz({ gun, surum });
       if (r === 'yeniden') continue;
+      // Kilitlenmede bütün işlem geri alınmıştır: kısa ve rastgele bir aradan sonra gün baştan okunup yazılır, en çok 5 kez (Sürüm 5.3)
+      if (kilitlendiMi(r.error) && i < 4) { onceki = -1; await new Promise((c) => setTimeout(c, 60 + Math.random() * 200)); continue; }
       // Çakışmada ekrandaki veri de yenilensin ki "Kayıtlı olanı göster" güncel değeri getirsin
       if (cakismaMi(r.error?.message)) await tazele(true).catch(() => undefined);
       return r;

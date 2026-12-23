@@ -12,9 +12,10 @@ export async function cariGonder(para: ParaKaynak, ...g: Parameters<ParaKaynak['
     const metin = [y && `Cevabı gelmeyen ya da başka sekmeden girilen önceki kaydınız sunucuya YAZILMIŞ: ${y}.`,
       b && `Önceki kaydınızın yazılıp yazılmadığı bilinmiyor: ${b}. Karar vermeden önce üyenin hesabına bakın.`,
       'Şimdiki kayıt bundan ayrı, yeni bir kayıt mı?'].filter(Boolean).join(' ');
-    const yeni = await onayla(metin, 'Evet, yeni kayıt', true);
-    e.gordu();
-    return yeni ? cariGonder(para, ...g) : null;
+    // Vazgeçmek (pencereyi kapatmak dahil) izin değildir; onay yalnız hemen ardından gelen tek gönderim içindir (Sürüm 5.3)
+    if (!await onayla(metin, 'Evet, yeni kayıt', true)) { e.vazgec(); return null; }
+    e.onayla();
+    return cariGonder(para, ...g);
   }
 }
 /** Kullanıcı vazgeçince gösterilir */

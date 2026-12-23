@@ -152,7 +152,7 @@ describe('E2 · iki sekme tek ödemeyi bir kez yazar', () => {
     const { defter, A, C } = await kur(); const r = await Promise.all([A.ode(), C.ode()]); expect(defter).toEqual([500]); expect(r).toEqual([1, 1]);
   });
   it('[hata tekrarı] tutarlar farklıysa ikincisi yazılmadan sorulur; onaylanınca o da yazılır', async () => {
-    const { defter, A, C } = await kur(); const [a, c] = await Promise.all([A.ode(500), C.ode(600)]); expect(defter).toEqual([500]); expect(a).toBe(1); expect(c).toBeInstanceOf(C.Onceki); c.gordu(); expect(await C.ode(600)).toBe(1); expect(defter).toEqual([500, 600]);
+    const { defter, A, C } = await kur(); const [a, c] = await Promise.all([A.ode(500), C.ode(600)]); expect(defter).toEqual([500]); expect(a).toBe(1); expect(c).toBeInstanceOf(C.Onceki); c.onayla(); expect(await C.ode(600)).toBe(1); expect(defter).toEqual([500, 600]);
   });
   it('[hata tekrarı] A\'nın isteği yoldayken B aynı ödemeyi girerse, A yeniden deneyince ikinci kez yazılmaz', async () => {
     const { defter, d } = para(), A = await paraSekme(), C = await paraSekme(); let git = () => {}; const once = s.rpc; let ilk = true;
@@ -162,7 +162,7 @@ describe('E2 · iki sekme tek ödemeyi bir kez yazar', () => {
   });
   it('[hata tekrarı] A yeniden gönderip işini bitirdikten SONRA B\'de Kaydet\'e basılırsa önce sorulur; onayla yazılır, 10 dakika sonra sorulmaz', async () => {
     const { defter, d } = para(), A = await paraSekme(), C = await paraSekme(), E = await paraSekme(); d.once = KOPUK; await A.ode(); expect(await A.ode()).toBe(1);
-    const c = await C.ode(); expect(defter).toEqual([500]); expect(c).toBeInstanceOf(C.Onceki); expect(await A.ode(20)).toBe(1); c.gordu(); expect(await C.ode()).toBe(1); expect(defter).toEqual([500, 20, 500]);
+    const c = await C.ode(); expect(defter).toEqual([500]); expect(c).toBeInstanceOf(C.Onceki); expect(await A.ode(20)).toBe(1); c.onayla(); expect(await C.ode()).toBe(1); expect(defter).toEqual([500, 20, 500]);
     d.once = KOPUK; await A.ode(7); await A.ode(7); vi.useFakeTimers({ now: Date.now() + 11 * 60_000, toFake: ['Date'] }); try { expect(await E.ode(8)).toBe(1); } finally { vi.useRealTimers(); }
     expect(defter).toEqual([500, 20, 500, 7, 8]); expect([...D.m].filter(([x, v]) => x.startsWith('agrovia_islem_') && !v.includes('"bitti"'))).toHaveLength(0);
   });
@@ -184,7 +184,7 @@ describe('E5 · sonuç doğrulanamıyorsa yeni ödeme gönderilmez', () => {
     const { d, defter } = para(), A = await paraSekme(); d.once = KOPUK; await A.ode(); const iz = JSON.stringify([...D.m]);
     const C = await paraSekme(); D.ayar.oku = () => { throw new Error('izin yok'); };
     const e = await C.ode(); expect(e).toBeInstanceOf(C.Onceki); expect(d.gidenler).toHaveLength(1); expect(JSON.stringify([...D.m])).toBe(iz);
-    e.gordu(); expect(await C.ode()).toBe(1); expect(defter).toEqual([500]); expect(await C.ode()).toBeInstanceOf(C.Onceki);
+    e.onayla(); expect(await C.ode()).toBe(1); expect(defter).toEqual([500]); expect(await C.ode()).toBeInstanceOf(C.Onceki);
     D.ayar.oku = null; expect([...D.m].some(([, x]) => x.includes(d.gidenler[0]))).toBe(true);
   });
   for (const [kod, status] of [['50400', 504], ['PGRST999', 408], ['23505', 503], ['22023', undefined]] as const) it(`[hata tekrarı] ${status ?? 'durumsuz'} + ${kod} belirsizdir`, async () => {

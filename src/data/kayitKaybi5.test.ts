@@ -61,7 +61,7 @@ describe('E2 · iki sekme aynı ödemeyi ilk kez aynı anda gönderirse tek sat�
   const locks = (l: unknown) => vi.stubGlobal('navigator', { locks: l });
   it('[hata tekrarı] kilit varken: ikincisi sırada bekler, birincinin yazdığını görür ve sorar', async () => {
     locks(kilitler()); const { defter } = para(), A = await paraSekme(), C = await paraSekme(); const [a, c] = await Promise.all([A.ode(), C.ode()]);
-    expect(defter).toEqual([-500]); expect(a).toBe(1); expect(c).toBeInstanceOf(C.Onceki); c.gordu(); expect(await C.ode()).toBe(1); expect(defter).toEqual([-500, -500]);
+    expect(defter).toEqual([-500]); expect(a).toBe(1); expect(c).toBeInstanceOf(C.Onceki); c.onayla(); expect(await C.ode()).toBe(1); expect(defter).toEqual([-500, -500]);
   });
   it('farklı ödeme kilitte bekledikten sonra sorulmadan yazılır', async () => { locks(kilitler()); const { defter } = para(), A = await paraSekme(), C = await paraSekme(); expect(await Promise.all([A.ode(), C.ode([['u1', -600]])])).toEqual([1, 1]); expect(defter).toEqual([-500, -600]); });
   for (const [ad, l] of [['yoksa', undefined], ['izin verilmiyorsa', { request: async () => { throw new DOMException('yasak', 'SecurityError'); } }]] as const)
@@ -77,7 +77,7 @@ describe('E2 · iki sekme aynı ödemeyi ilk kez aynı anda gönderirse tek sat�
     vi.useFakeTimers(); const p = C.ode(); await vi.advanceTimersByTimeAsync(31_000); expect((await p).message).toMatch(/başka bir sekmeden.*gönderilmedi/); expect(defter).toEqual([]);
   });
   it('[hata tekrarı] iz telefona yazılamıyorsa göndermeden önce sorulur; onaylanınca gider', async () => {
-    locks(kilitler()); const { defter } = para(), A = await paraSekme(); D.ayar.yaz = () => { throw KOTA; }; const r = await A.ode(); expect(r).toBeInstanceOf(A.Onceki); expect(defter).toEqual([]); r.gordu(); expect(await A.ode()).toBe(1); expect(defter).toEqual([-500]);
+    locks(kilitler()); const { defter } = para(), A = await paraSekme(); D.ayar.yaz = () => { throw KOTA; }; const r = await A.ode(); expect(r).toBeInstanceOf(A.Onceki); expect(defter).toEqual([]); r.onayla(); expect(await A.ode()).toBe(1); expect(defter).toEqual([-500]);
   });
   it('[hata tekrarı] aynı toplu ödeme üyeler başka sırada girilse de tanınır', async () => { locks(kilitler()); const { defter } = para(), A = await paraSekme(), C = await paraSekme(); await A.ode([['u1', -1], ['u2', -2]]); expect(await C.ode([['u2', -2], ['u1', -1]])).toBeInstanceOf(C.Onceki); expect(defter).toEqual([-1, -2]); });
 });
@@ -94,10 +94,10 @@ describe('E3 · eski listeye geri yazılmaz; başka sekmenin eklediği B kaybolm
       const L = hepsi(await sekme()); expect(L, `an ${n}`).toContain('B'); expect(sildi, `an ${n}`).toBe(!L.includes('A'));
     }
   });
-  it('sunucuya yazılan ama telefondan çıkarılamayan kayıt yeniden gönderilmez; yer açılınca çıkar', async () => {
+  it('telefona hiçbir şey yazılamıyorsa bekleyen kayıt gönderilmez (5.3: bitişi de yazılamazdı); yer açılınca bir kez gider', async () => {
     D.m.set(ANAHTAR, eski('a1')); D.ayar.yaz = () => { throw KOTA; }; const X = await sekme(); const r = await gonder(X); expect(r).toMatchObject({ gonderilen: 0, kaldi: 1 }); expect(r!.hatalar[0]).toContain('Yeniden girmeyin');
-    const n = s.su.cagri.filter((c) => c.startsWith('inek_sut')).length; expect(n).toBeGreaterThan(0); await gonder(X); expect(s.su.cagri.filter((c) => c.startsWith('inek_sut'))).toHaveLength(n);
-    D.ayar.yaz = null; await gonder(X); expect(hepsi(await sekme())).toEqual([]); expect(s.su.cagri.filter((c) => c.startsWith('inek_sut'))).toHaveLength(n);
+    const n = s.su.cagri.filter((c) => c.startsWith('inek_sut')).length; expect(n).toBe(0); await gonder(X); expect(s.su.cagri.filter((c) => c.startsWith('inek_sut'))).toHaveLength(n);
+    D.ayar.yaz = null; await gonder(X); expect(hepsi(await sekme())).toEqual([]); const m = s.su.cagri.filter((c) => c.startsWith('inek_sut')).length; expect(m).toBeGreaterThan(0); await gonder(X); expect(s.su.cagri.filter((c) => c.startsWith('inek_sut'))).toHaveLength(m);
   });
 });
 

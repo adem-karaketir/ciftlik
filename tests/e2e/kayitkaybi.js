@@ -32,7 +32,7 @@ const gir=async(sabah,aksam)=>{await p.getByRole('button',{name:/Süt ekle/}).fi
 const kopuk=async()=>{y.kapali=true;await p.evaluate(()=>window.dispatchEvent(new Event('offline')))},gel=async()=>{y.kapali=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')))};
 const olana=async(f)=>{for(let i=0;i<200&&!f();i++)await p.waitForTimeout(100);await p.waitForTimeout(300)};
 /** Telefonda bekleyen kayıtların anahtarları (biten kayıtların işareti sayılmaz) */
-const bekleyen=()=>p.evaluate(()=>Object.keys(localStorage).filter((k)=>/^agrovia_bekleyen_.*#/.test(k)&&localStorage.getItem(k)!=='"bitti"'&&localStorage.getItem('agrovia_bitti_'+k)==null));
+const bekleyen=()=>p.evaluate(()=>Object.keys(localStorage).filter((k)=>/^agrovia_bekleyen_.*#/.test(k)&&localStorage.getItem(k)!=='"bitti"'&&!Object.keys(localStorage).some((x)=>/^agrovia_b[^e]/.test(x)&&x.endsWith(k.slice(k.indexOf('#')))&&localStorage.getItem(x)==='1')));
 const bitsin=async(L)=>{for(let i=0;i<150;i++){const k=await bekleyen();if(!L.some((x)=>k.includes(x)))return;await p.waitForTimeout(200)}throw new Error('kayıt telefonda kaldı: '+L.join())};
 const T180={sabah_l:100,aksam_l:80,toplam_l:180,buzagi_l:5};
 

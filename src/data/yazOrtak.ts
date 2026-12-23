@@ -70,6 +70,8 @@ export const KAYIT_DEGISMEDI = 'Kaydedilmedi. Bu işlem için yetkiniz olmayabil
 export function satirDenetle<T extends { error: PgHata | null; data: unknown[] | null }>(r: T, beklenen = 1): { error: PgHata | null } {
   return !r.error && (r.data?.length ?? 0) < beklenen ? { error: { code: 'X', message: KAYIT_DEGISMEDI } } : r;
 }
+/** Aynı anda gelen iki kayıt birbirini bekledi, veritabanı birini bütünüyle geri aldı: hiçbir şey yazılmadı, aynı kayıt yeniden denenebilir (Sürüm 5.3) */
+export const kilitlendiMi = (e: PgHata | null) => e?.code === '40P01' || e?.code === '40001';
 /** Veritabanı hatasını çiftçinin anlayacağı dile çevirir */
 export function hataMesaji(e: PgHata): string {
   const m = e.message ?? '';
@@ -91,7 +93,7 @@ export function hataMesaji(e: PgHata): string {
     if (/kabul/.test(m)) return 'Kabul edilen miktar teslim edilenden fazla olamaz.';
     return 'Girilen değerlerden biri geçersiz. Kontrol edip tekrar deneyin.';
   }
-  if (/fetch|network|Failed/i.test(m)) return AG_MESAJI;
+  if (/fetch|network|Failed/i.test(m) || kilitlendiMi(e)) return AG_MESAJI; // kilitlenmede de süt kaydı telefonda bekletilir, kaybolmaz
   return 'Kaydedilemedi: ' + m;
 }
 

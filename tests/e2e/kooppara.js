@@ -181,7 +181,7 @@ await t('Sahte sunucu: yönetici – tank doluluğu, depo özeti; yem satışı 
   await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).click();await p.locator('.sheet.show').getByRole('button',{name:'Tahsilat al'}).click();
   const f=p.locator('.sheet.show');await f.getByLabel('Tutar').fill('250,5');await f.getByRole('button',{name:'Kaydet',exact:true}).click();await p.getByText(/tahsilat kaydedildi/).waitFor();
   const c=s.kayit.rpc.koop_cari_ekle_tek[0];if(!/^[0-9a-f-]{36}$/.test(c.p_islem)||c.p_koop!=='k1'||c.p_tur!=='tahsilat'||c.p_tarih!==bugun||JSON.stringify(c.p_satirlar)!==JSON.stringify([{uye_id:'u1',tutar:250.5}]))throw new Error(JSON.stringify(c))});
-await t('Sürüm 4.93: ödeme yazılır ama cevap kaybolursa yeniden Kaydet önce sunucuya sorar; "Vazgeç" ikinci kez yazmaz, "Evet, yeni kayıt" yeni numarayla yazar',async()=>{const p=s.p;s.kayit.islem={};s.kayit.rpc.koop_cari_ekle_tek=[];const L=s.kayit.rpc.koop_cari_ekle_tek;
+await t('Sürüm 4.93: ödeme yazılır ama cevap kaybolursa yeniden Kaydet önce sunucuya sorar; "Vazgeç" ikinci kez yazmaz ve izin sayılmaz (5.3), "Evet, yeni kayıt" yeni numarayla yazar',async()=>{const p=s.p;s.kayit.islem={};s.kayit.rpc.koop_cari_ekle_tek=[];const L=s.kayit.rpc.koop_cari_ekle_tek;
   const f=p.locator('.sheet.show'),soru=p.getByText(/önceki kaydınız sunucuya YAZILMIŞ: Tahsilat/);
   const ac=async()=>{await p.keyboard.press('Escape').catch(()=>{});await f.waitFor({state:'detached',timeout:3000}).catch(()=>{});if(!await f.getByRole('button',{name:'Tahsilat al'}).count())await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).click();await f.getByRole('button',{name:'Tahsilat al'}).click();await f.getByLabel('Tutar').fill('99')};
   const kaydet=()=>f.getByRole('button',{name:'Kaydet',exact:true}).click(),bekleyen=()=>p.evaluate(()=>Object.entries(localStorage).filter(([k,v])=>k.startsWith('agrovia_islem_')&&!v.includes('"bitti"')).map(([k,v])=>k+v).join());
@@ -189,7 +189,8 @@ await t('Sürüm 4.93: ödeme yazılır ama cevap kaybolursa yeniden Kaydet önc
   const b=await bekleyen();if(!b.includes(L[0].p_islem)||/99|Ahmet/.test(b.replace(/[0-9a-f-]{36}|"zaman":\d+/g,'')))throw new Error('telefondaki iz: '+b);
   await kaydet();await soru.waitFor();if(S)await p.screenshot({path:S+'/kooppara-soru.png'});await p.getByRole('button',{name:'Vazgeç'}).last().click();await p.getByText(/Yeni kayıt yazılmadı/).waitFor();
   if(L.length!==1||Object.keys(s.kayit.islem).length!==1||await bekleyen())throw new Error('vazgeç: '+JSON.stringify(L)+await bekleyen());
-  await ac();s.kayit.cevapKaybi=true;await kaydet();await f.getByText(/kayıt yazılmış olabilir/).waitFor();await kaydet();await soru.waitFor();await p.getByRole('button',{name:'Evet, yeni kayıt'}).click();await p.getByText(/tahsilat kaydedildi/).last().waitFor();
+  await ac();await kaydet();await soru.waitFor();if(L.length!==1)throw new Error('vazgeçten sonra sorulmadan gitti: '+JSON.stringify(L));
+  s.kayit.cevapKaybi=true;await p.getByRole('button',{name:'Evet, yeni kayıt'}).click();await f.getByText(/kayıt yazılmış olabilir/).waitFor();await kaydet();await soru.waitFor();await p.getByRole('button',{name:'Evet, yeni kayıt'}).click();await p.getByText(/tahsilat kaydedildi/).last().waitFor();
   if(L.length!==3||new Set(L.map((x)=>x.p_islem)).size!==3||await bekleyen())throw new Error('yeni kayıt: '+JSON.stringify(L))});
 await bitir(s);
 

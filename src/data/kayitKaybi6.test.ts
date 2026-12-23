@@ -40,12 +40,12 @@ describe('E2 · tarayıcı kilidi olmadan da aynı ödeme iki kez yazılmaz', ()
   it('[hata tekrarı] iki sekme birbirinin izini göremeden, ayrı numaralarla aynı anda gönderir: tek satır, ikincisi sorulur; bilerek ikinci ödeme yazılır', async () => {
     const yeni = ayriDepo(), da = yeni(), dc = yeni(), { defter } = para(true), A = await sekme(), C = await sekme(), [x, y] = await Promise.all([da(() => A.ode()), dc(() => C.ode())]);
     expect(defter).toEqual([-500]); expect(x).toBe(1); expect(y).toBeInstanceOf(C.Onceki); expect(y.yazilmis).toHaveLength(1);
-    y.gordu(); expect(await dc(() => C.ode())).toBe(1); expect(defter).toEqual([-500, -500]);
+    y.onayla(); expect(await dc(() => C.ode())).toBe(1); expect(defter).toEqual([-500, -500]);
   });
   it('[hata tekrarı] kilit de 82. dosya da yoksa hiçbir şey gönderilmez, sorulur; onay yalnız bir gönderim içindir', async () => {
     const { defter, d } = para(false), A = await sekme(), r = await A.ode();
     expect(r).toBeInstanceOf(A.Onceki); expect(r.bilinmeyen[0].tanim).toContain('sıraya koyamıyor'); expect(d.giden).toBe(0); expect(D.m.size).toBe(0);
-    r.gordu(); expect(await A.ode()).toBe(1); expect(defter).toEqual([-500]); expect(await A.ode(-700)).toBeInstanceOf(A.Onceki); expect(defter).toEqual([-500]);
+    r.onayla(); expect(await A.ode()).toBe(1); expect(defter).toEqual([-500]); expect(await A.ode(-700)).toBeInstanceOf(A.Onceki); expect(defter).toEqual([-500]);
   });
   it('kilit varsa 82. dosya çalıştırılmadan da 5.1 gibi yazılır; aynı sekmede ikinci ödeme sorulmaz', async () => { vi.stubGlobal('navigator', { locks: kilitler() }); const { defter } = para(false), A = await sekme(); expect([await A.ode(), await A.ode()]).toEqual([1, 1]); expect(defter).toEqual([-500, -500]); });
   it('82. dosyayla: aynı sekmede bilerek girilen ikinci ödeme ve farklı tutar sorulmaz; on dakika geçince yasak kalmaz', async () => {
@@ -93,17 +93,21 @@ describe('E4 · "bitti" yalnız ayrı işaret yazılınca tamamdır', () => {
   const gonderim = () => s.su.cagri.filter((c) => c.startsWith('inek_sut')).length;
   /** Eski liste var, A kopyalanmış; telefonda yalnız `"bitti"` sığacak kadar yer var (kayıt da yalnız eski listede) */
   const dar = () => { D.m.set(K, JSON.stringify([KAYIT])); D.m.set('baska', 'x'.repeat(1000)); kota(boyut() + A.length + 7); };
-  for (const [ad, yap, sonuc] of [['silinen', (X: typeof B) => X.sorunluSil('k', 'f', 'A'), false], ['gönderilen', async (X: typeof B) => (await X.bekleyenleriGonder('k', 'f', veri))!.gonderilen > 0, false]] as const)
-    it(`[hata tekrarı] ${ad}: yalnız yerindeki işaret sığarsa tamam DENMEZ, eksik görünür; geç kopya geri getirmez; yer açılınca ve yenilenince kapanır`, async () => {
-      dar(); const X = await sekme(); expect(await yap(X)).toBe(sonuc); const n = gonderim();
-      expect(D.m.get(A)).toBe('"bitti"'); expect(D.m.has(`agrovia_bitti_${A}`)).toBe(false); expect(X.tamamlanmayanSayisi('k', 'f')).toBe(1); expect(hepsi(X)).toEqual([]);
-      const Y = await sekme(); expect(Y.tamamlanmayanSayisi('k', 'f')).toBe(1); expect(hepsi(Y)).toEqual([]); // yenilenen sayfa da eksik olduğunu bilir
-      D.m.set(A, JSON.stringify(KAYIT)); expect(hepsi(X)).toEqual([]); await X.bekleyenleriGonder('k', 'f', veri); expect(gonderim()).toBe(n); // geç kalan kopya üstüne yazdı
-      const W = await sekme(); expect(hepsi(W)).toEqual([]); await W.bekleyenleriGonder('k', 'f', veri); expect(gonderim()).toBe(n); // yer yokken yenilense de (sekmenin kendi deposu) bilinir
-      D.ayar.yaz = null; expect(hepsi(X)).toEqual([]); expect(X.tamamlanmayanSayisi('k', 'f')).toBe(0); expect(D.m.has(`agrovia_bitti_${A}`)).toBe(true);
-      D.m.set(A, JSON.stringify(KAYIT)); const Z = await sekme(); expect(hepsi(Z)).toEqual([]); await Z.bekleyenleriGonder('k', 'f', veri); expect(gonderim()).toBe(n);
-    });
-  it('[hata tekrarı] kaydın kendisi yerindeyse küçülünce açılan yere işaret de sığar: tek seferde tamam', async () => { D.m.set(K, JSON.stringify([KAYIT])); D.m.set(A, JSON.stringify(KAYIT)); kota(boyut()); const X = await sekme(); expect(X.sorunluSil('k', 'f', 'A')).toBe(true); expect(X.tamamlanmayanSayisi('k', 'f')).toBe(0); expect(D.m.has(`agrovia_bitti_${A}`)).toBe(true); });
+  // 5.2'de "yalnız yerindeki işaret" ara durumu vardı; 5.3'te o durum hiç oluşmaz (iki ayrı sekmeyle: kayitKaybi7.test.ts)
+  it('[hata tekrarı] silinen: yalnız yerindeki işaretin sığdığı yerde ortak işaret de sığar; geç kopya geri getirmez', async () => {
+    dar(); const X = await sekme(); expect(X.sorunluSil('k', 'f', 'A')).toBe(true); expect(X.tamamlanmayanSayisi('k', 'f')).toBe(0); D.ayar.yaz = null;
+    for (const Y of [X, await sekme(), await sekme()]) { D.m.set(A, JSON.stringify(KAYIT)); expect(hepsi(Y)).toEqual([]); await Y.bekleyenleriGonder('k', 'f', veri); } expect(gonderim()).toBe(0);
+  });
+  it('[hata tekrarı] gönderilen: bitişinin yazılacağı yer önceden ayrılamıyorsa hiç gönderilmez, görünür kalır; yer açılınca bir kez gider', async () => {
+    dar(); const X = await sekme(); expect((await X.bekleyenleriGonder('k', 'f', veri))!.gonderilen).toBe(0); expect(gonderim()).toBe(0); expect(hepsi(await sekme())).toEqual(['A']);
+    D.ayar.yaz = null; expect((await X.bekleyenleriGonder('k', 'f', veri))!.gonderilen).toBe(1); const n = gonderim(); D.m.set(A, JSON.stringify(KAYIT)); const Z = await sekme(); expect(hepsi(Z)).toEqual([]); await Z.bekleyenleriGonder('k', 'f', veri); expect(gonderim()).toBe(n);
+  });
+  it('5.0–5.2\'den kalan izler tanınır: uzun anahtarlı işaret ve yalnız yerinde duran "bitti"', async () => {
+    D.m.set(K, JSON.stringify([KAYIT])); D.m.set(`agrovia_bitti_${A}`, '1'); expect(hepsi(await sekme())).toEqual([]);
+    D.sifirla(); D.m.set(K, JSON.stringify([KAYIT])); D.m.set(A, '"bitti"'); kota(boyut()); const X = await sekme(); expect(hepsi(X)).toEqual([]); expect(X.tamamlanmayanSayisi('k', 'f')).toBe(1);
+    D.ayar.yaz = null; expect(hepsi(X)).toEqual([]); expect(X.tamamlanmayanSayisi('k', 'f')).toBe(0); D.m.set(A, JSON.stringify(KAYIT)); expect(hepsi(await sekme())).toEqual([]);
+  });
+  it('[hata tekrarı] kayıt kopyalanmışsa kopyası kalkınca açılan yere işaret sığar: tek seferde tamam', async () => { D.m.set(K, JSON.stringify([KAYIT])); D.m.set(A, JSON.stringify(KAYIT)); kota(boyut()); const X = await sekme(); expect(X.sorunluSil('k', 'f', 'A')).toBe(true); expect(X.tamamlanmayanSayisi('k', 'f')).toBe(0); expect(hepsi(await sekme())).toEqual([]); });
   it('eski liste yokken kapanış eskisi gibi: iz bırakmaz', async () => { D.m.set(A, JSON.stringify(KAYIT)); const X = await sekme(); expect(X.sorunluSil('k', 'f', 'A')).toBe(true); expect([...D.m.keys()]).toEqual([]); });
 });
 

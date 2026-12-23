@@ -1,7 +1,8 @@
-// Sürüm 5.2 – aynı ÖDEME gerçek iki tarayıcı sekmesinden aynı anda gönderilir; defterdeki satır sayısı ve işaretli tutar denetlenir.
+// Sürüm 5.2 ve 5.3 – aynı ÖDEME gerçek iki tarayıcı sekmesinden aynı anda gönderilir; defterdeki satır sayısı ve işaretli tutar denetlenir.
 //  Dört durum: tarayıcı kilidi (Web Locks) var/yok × 82. veritabanı dosyası var/yok. Kilit de dosya da yoksa hiçbir şey gönderilmez, sorulur.
 //  İki sekme ayrı pencere süreçlerinde çalışır, depo gerçek tarayıcı deposudur; sunucu taklittir (75, 78 ve 82. dosyanın kuralı).
 //  Gerçek PostgreSQL ile: bash tests/e2e/yardimci/ikisekme_pg.sh (PG_GERCEK=1; para çağrıları taklide değil veritabanı işlevlerine gider).
+//  5.3: ekrandan Vazgeç / Evet; bekleyen süt kaydı iki gerçek sekmede (depo ortak ve gerçekten dolu, sessionStorage her sekmenin kendisinin).
 // Ayrı Vite gerekir: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299
 // Kullanım: node tests/e2e/ikisekme.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2],N=Number(process.env.DENEME||12),PG=!!process.env.PG_GERCEK;
@@ -44,7 +45,7 @@ const kur=async(eksik,d82=true,koop=KOOP(0))=>{const c=await b.newContext({viewp
   return {c,d,ac,er}};
 /** Uygulamanın kendi kaydetme işlevi; iki sekmede aynı hedef milisaniyede başlar */
 const ode=(p,koop,an)=>p.evaluate(async({koop,an,uyeId})=>{const {supabaseParaKaynak}=await import('/src/data/koopPara.ts');while(Date.now()<an);
-  try{return {yazildi:await supabaseParaKaynak(koop,'yonetici').cariEkle('odeme','2026-12-23','Kasım',[{uyeId,tutar:500}])}}catch(e){return {soru:!!e.gordu,mesaj:e.message}}},{koop,an,uyeId:UYE(koop)});
+  try{return {yazildi:await supabaseParaKaynak(koop,'yonetici').cariEkle('odeme','2026-12-23','Kasım',[{uyeId,tutar:500}])}}catch(e){return {soru:!!e.onayla,mesaj:e.message}}},{koop,an,uyeId:UYE(koop)});
 /** beklenen: "1 satır, -500 TL" ise bir sekme yazar, ötekine söylenir; "0 satır, 0 TL" ise ikisine de sorulur */
 const dene=async(s,A,B,beklenen)=>{const sonuc={};for(let i=0;i<N;i++){const k=KOOP(++sayac),an=Date.now()+120,r=await Promise.all([ode(A,k,an),ode(B,k,an)]),L=await s.d.defter(k);
     const a=`${L.length} satır, ${L.reduce((n,y)=>n+Number(y),0)} TL`;sonuc[a]=(sonuc[a]||0)+1;
@@ -62,4 +63,32 @@ await t('[hata tekrarı] Ekrandan, Web Locks kapalı: iki sekmede "Ödeme yap" �
   let sor=null;for(let i=0;i<120&&!(sor=await hangi(/sunucuya YAZILMIŞ/));i++)await A.p.waitForTimeout(50);let L=await s.d.defter(k);if(L.map(Number).join()!=='-500'||!sor)throw new Error('defter '+JSON.stringify(L)+', soru '+!!sor);
   if(S)await sor.p.screenshot({path:S+'/ikisekme-soru.png'});await sor.p.getByRole('button',{name:'Evet, yeni kayıt'}).click();for(let i=0;i<120&&(L=await s.d.defter(k)).length<2;i++)await A.p.waitForTimeout(50);
   if(L.map(Number).join()!=='-500,-500')throw new Error('bilerek ikinci ödeme: '+JSON.stringify(L));if(s.er.length)throw new Error(s.er.join('|'));await s.c.close()});
+/** Defter kısa süre izlenir: sorulmadan giden bir kayıt varsa yakalanır */
+for(const [ad,eksik,d82] of [['82. dosya var, Web Locks kapalı',['locks'],true],['82. dosya var, Web Locks açık',[],true],['82. dosya yok, Web Locks kapalı',['locks'],false]])
+await t(`[hata tekrarı] Ekrandan (${ad}): soru → Vazgeç → aynı Kaydet yeniden sorar, defter değişmez; Evet → yalnız bir ek ödeme; sonraki Kaydet yine sorar`,async()=>{const k=KOOP(++sayac),s=await kur(eksik,d82,k),p=await s.ac('/kooperatif/finans');
+  const L=async(bekle,neden)=>{await p.waitForTimeout(500);const x=(await s.d.defter(k)).map(Number).join();if(x!==bekle)throw new Error(`${neden}: defter "${x}", beklenen "${bekle}"`)};let ilk='';
+  if(d82){ilk='-500';const q=await s.ac('/giris'),r=await ode(q,k,0);if(r.yazildi!==1)throw new Error(JSON.stringify(r));await q.close()} // öteki sekme yazdı ve kapandı
+  await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:2500}).catch(()=>{});const f=p.locator('.sheet.show'),soru=p.getByRole('button',{name:'Evet, yeni kayıt'});
+  const kaydet=async()=>{await p.keyboard.press('Escape').catch(()=>{});await f.waitFor({state:'detached',timeout:3000}).catch(()=>{});if(!await f.getByRole('button',{name:'Ödeme yap'}).count())await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).click();
+    await f.getByRole('button',{name:'Ödeme yap'}).click();await f.getByLabel('Tutar').fill('500');await f.locator('input:not([type=date]):not([inputmode])').last().fill('Kasım').catch(()=>{});await f.getByRole('button',{name:'Kaydet',exact:true}).click();await soru.waitFor()};
+  for(let i=1;i<=3;i++){await kaydet();await L(ilk,`${i}. soru`);await p.getByRole('button',{name:'Vazgeç'}).last().click();await soru.waitFor({state:'detached'});await L(ilk,`${i}. Vazgeç`)}
+  await kaydet();await soru.click();const son=ilk?ilk+',-500':'-500';for(let i=0;i<60&&(await s.d.defter(k)).length<son.split(',').length;i++)await p.waitForTimeout(50);await L(son,'Evet');
+  await kaydet();await L(son,'Evetten sonraki Kaydet');if(s.er.length)throw new Error(s.er.join('|'));await s.c.close()});
+/** Bekleyen süt kaydı: eski listede A var, 1. sekme onu okumuş ama kopyasını henüz yazmamış. dolu: depoda yalnız A'nın kendi anahtarına küçük işaret sığacak yer var */
+if(!PG)for(const sira of ['1. sekme önce yenilenir','2. sekme önce yenilenir'])await t(`[hata tekrarı] Bekleyen süt, iki gerçek sekme, dolu telefon: 2. sekmede silinen kayıt, 1. sekmenin geç kopyasıyla geri gelmez ve gönderilmez (${sira})`,async()=>{const s=await kur([]),A=await s.ac('/giris'),B=await s.ac('/giris');let giden=0;
+  s.c.on('request',(r)=>{if(/rpc\/inek_sut|cow_milk_records|milk_days/.test(r.url())&&r.method()==='POST')giden++});const K='agrovia_bekleyen_k_f';
+  const X=(p,is,g)=>p.evaluate(async({is,g})=>{const M=await import('/src/data/bekleyen.ts'),{demoVeri}=await import('/src/data/kaynak.ts');const K='agrovia_bekleyen_k_f';
+    const kayit={tur:'inekSut',g:{tarih:new Date().toISOString(),sagim:'sabah',olcumler:[{hayvanId:'h',litre:5,ilacli:false,onceki:null,ilacliOnceki:false}],buzagi:0,harici:0,dokulen:0,ilacliOnay:false,onceki:null},id:'A',zaman:1};
+    if(is==='kur'){localStorage.setItem(K,JSON.stringify([kayit]));let ad='dolgu',boy=1<<22;localStorage.setItem(ad,'');let v='';while(boy>=1){try{localStorage.setItem(ad,v+'x'.repeat(boy));v+='x'.repeat(boy)}catch{boy=boy>>1}}
+      localStorage.setItem(ad,v.slice(0,v.length-(K.length+2+7)));sessionStorage.setItem('kimim','1');return v.length}
+    if(is==='gecKopya'){localStorage.setItem(K+'#A',JSON.stringify(kayit));return}
+    if(is==='yer'){localStorage.removeItem('dolgu');return}
+    if(is==='sil')return M.sorunluSil('k','f','A');
+    if(is==='say')return M.bekleyenler('k','f').length+M.sorunlular('k','f').length;
+    let getir=0;const r=await M.bekleyenleriGonder('k','f',async()=>{getir++;const v=demoVeri('D');v.isletme.id='f';v.benId='k';v.kaynak='supabase';v.sut={};v.inekSut=[];return v});return {getir,gonderilen:r?.gonderilen??0}},{is,g});
+  const dolu=await X(A,'kur');if(dolu<4e6)throw new Error('depo dolmadı: '+dolu);await B.waitForTimeout(300);if(await B.evaluate(()=>sessionStorage.getItem('kimim')))throw new Error('sessionStorage ortak');
+  const sildi=await X(B,'sil');await A.waitForTimeout(300);await X(A,'yer');await X(A,'gecKopya');await A.waitForTimeout(300);
+  const bak=async(p,ne)=>{const n=await X(p,'say'),r=await X(p,'gonder');if(n||r.getir||r.gonderilen||giden)throw new Error(`${ne}: silme ${sildi}, görünen ${n}, ${JSON.stringify(r)}, sunucuya giden ${giden}`)};
+  await bak(A,'yenilenmeyen 1. sekme');await X(A,'gecKopya');await bak(B,'yenilenmeyen 2. sekme');for(const p of sira[0]==='1'?[A,B]:[B,A]){await X(A,'gecKopya');await p.reload();await bak(p,'yenilenen sekme')}
+  if(!sildi)throw new Error('silinemedi');await bak(await s.ac('/giris'),'yeni sekme');await s.c.close()});
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})().catch((e)=>{console.log('✗',e.message);process.exit(1)});

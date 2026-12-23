@@ -1,7 +1,7 @@
--- Agrovia 82. veritabanı dosyası (Sürüm 5.2) – 5.1'in bağımsız incelemesinden (ChatGPT, E1 ve E2) çıkan düzeltmeler.
+-- Agrovia 82. veritabanı dosyası (Sürüm 5.2; canlıda hiç çalıştırılmadan 5.3'te 1. bölümü yenilendi) – 5.1'in bağımsız incelemesinden (ChatGPT, E1 ve E2) çıkan düzeltmeler.
 -- 1) Var olan güne SONRADAN ilaçlı ölçüm yazılırsa: 81. dosya yalnız gün satırı ölçümden sonra kurulursa çalışıyordu. Artık ölçüm ya da gün
 --    hangi sırayla, hangi yoldan yazılırsa yazılsın, işlem biterken günün ilaçlı sütü ölçümlerdekinin altında kalmaz: sığıyorsa yükseltilir,
---    sığmıyorsa işlemin tamamı reddedilir. Elle ayrılmış fazlası ve onaylı azaltma (79. dosya) eskisi gibi çalışır.
+--    sığmıyorsa işlemin tamamı reddedilir. İki toplu kayıt aynı günleri ters sırada yazsa da birbirini kilitlemez (5.3). Elle ayrılmış fazlası ve onaylı azaltma (79. dosya) eskisi gibi çalışır.
 -- 2) Eskiden kalmış uyuşmayan günler DEĞİŞTİRİLMEZ; sut_ilacli_farklari ile listelenir, gün düzeltilene kadar fazlası tanktaki satılabilir
 --    süte katılmaz. Gün açılıp kaydedilince düzelir.
 -- 3) koop_cari_ekle_tekil: aynı yöneticinin AYNI içerikli kaydı son 10 dakikada başka bir numarayla yazılmışsa ikinci kez yazılmaz, "benzer"
@@ -19,25 +19,50 @@ end $$;
 create index if not exists cow_milk_records_farm_tarih_ix on public.cow_milk_records (farm_id, tarih);
 
 -- İşlem biterken (deferred) çalışır: inek_sut_kaydet önce ölçümleri, sonra günü yazar; arada geçici uyuşmazlık olağandır.
+-- Kilit sırası: işlemde dokunulan bütün günler önce bir listede toplanır (_sut_gunu_topla), işlem biterken İLK tetik hepsini tek seferde ve
+-- hep aynı sırada (işletme, tarih) kilitler. Günler hangi sırayla, kaç komutla yazılmış olursa olsun iki işlem birbirini çapraz beklemez.
+create or replace function public._sut_gunu_topla() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare v text := coalesce(current_setting('agrovia.sut_gunleri', true), ''); a text := new.farm_id::text || '|' || to_char(new.tarih, 'YYYY-MM-DD') || ' ';
+begin
+  -- Ayar yalnız bu işlemde geçerlidir; yalnız hangi günlere BAKILACAĞINI söyler, yetki ya da veri taşımaz
+  if position(a in v) = 0 then perform set_config('agrovia.sut_gunleri', v || a, true); end if;
+  return null;
+end $$;
+revoke all on function public._sut_gunu_topla() from public, anon, authenticated;
+
 -- "security definer": ölçümü yazabilen kişinin günü de düzeltilmiş olur; yalnız ilaçlı süt, yalnız yukarı doğru değişir.
 create or replace function public._sut_gunu_esitle() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
-declare g public.milk_days%rowtype; v_olcum numeric;
+declare g public.milk_days%rowtype; v_olcum numeric; x record; a text := new.farm_id::text || '|' || to_char(new.tarih, 'YYYY-MM-DD');
+  v text := coalesce(current_setting('agrovia.sut_gunleri', true), '');
 begin
-  -- Aynı anda biri günü, biri ölçümü yazıyorsa biri ötekini görmeden bitirmesin. Sıra hep aynı: önce satır, sonra kilit
-  perform 1 from public.milk_days where farm_id = new.farm_id and tarih = new.tarih for update;
-  perform pg_advisory_xact_lock(hashtextextended(new.farm_id::text || '|' || new.tarih::text, 82));
-  select coalesce(round(sum(litre) filter (where ilacli), 1), 0) into v_olcum
-    from public.cow_milk_records where farm_id = new.farm_id and tarih = new.tarih and litre is not null;
-  select * into g from public.milk_days where farm_id = new.farm_id and tarih = new.tarih;
-  if g.id is null or g.ilacli_l >= v_olcum then return null; end if;
-  if g.toplam_l < g.buzagi_l + g.harici_l + g.dokulen_l + v_olcum then
-    raise exception 'Bu günün inek ölçümlerinde % L ilaçlı süt var; ayrılan süt günün toplamını aşıyor. Önce ineklerin ölçümünü düzeltin.', replace(v_olcum::text, '.', ',');
-  end if;
-  update public.milk_days set ilacli_l = v_olcum where id = g.id;
+  perform set_config('agrovia.sut_gunleri', '', true);
+  for x in select distinct split_part(s, '|', 1)::uuid as farm, split_part(s, '|', 2)::date as tarih
+             from unnest(string_to_array(trim(v || a), ' ')) s
+            where s ~ '^[0-9a-f-]{36}\|\d{4}-\d{2}-\d{2}$' order by 1, 2
+  loop
+    -- Aynı anda biri günü, biri ölçümü yazıyorsa biri ötekini görmeden bitirmesin. Sıra hep aynı: önce satır, sonra kilit
+    perform 1 from public.milk_days where farm_id = x.farm and tarih = x.tarih for update;
+    perform pg_advisory_xact_lock(hashtextextended(x.farm::text || '|' || x.tarih::text, 82));
+    select coalesce(round(sum(litre) filter (where ilacli), 1), 0) into v_olcum
+      from public.cow_milk_records where farm_id = x.farm and tarih = x.tarih and litre is not null;
+    select * into g from public.milk_days where farm_id = x.farm and tarih = x.tarih;
+    if g.id is null or g.ilacli_l >= v_olcum then continue; end if;
+    if g.toplam_l < g.buzagi_l + g.harici_l + g.dokulen_l + v_olcum then
+      raise exception 'Bu günün inek ölçümlerinde % L ilaçlı süt var; ayrılan süt günün toplamını aşıyor. Önce ineklerin ölçümünü düzeltin.', replace(v_olcum::text, '.', ',');
+    end if;
+    update public.milk_days set ilacli_l = v_olcum where id = g.id;
+  end loop;
   return null;
 end $$;
 revoke all on function public._sut_gunu_esitle() from public, anon, authenticated;
+drop trigger if exists cow_milk_records_gun_topla on public.cow_milk_records;
+create trigger cow_milk_records_gun_topla after insert or update on public.cow_milk_records
+  for each row when (new.ilacli and new.litre is not null) execute function public._sut_gunu_topla();
+drop trigger if exists milk_days_gun_topla on public.milk_days;
+create trigger milk_days_gun_topla after insert or update on public.milk_days
+  for each row execute function public._sut_gunu_topla();
 drop trigger if exists cow_milk_records_gun_esitle on public.cow_milk_records;
 create constraint trigger cow_milk_records_gun_esitle after insert or update on public.cow_milk_records deferrable initially deferred
   for each row when (new.ilacli and new.litre is not null) execute function public._sut_gunu_esitle();
