@@ -72,3 +72,18 @@ describe('inek başı süt tablosu (Sürüm 4.35)', () => {
     if (f.satirlar.length) expect(f.satirlar.some((r) => typeof r[f.basliklar.indexOf('Günlük süt geliri (TL)')] === 'number')).toBe(true);
   });
 });
+
+it('ölçüm kapsamı aşılırsa eksik dönemleri karşılaştırmaz', async () => {
+  const { inekKapsamUyarisi, inekTablo } = await import('./raporTablo');
+  const canli = { ...v, kaynak: 'supabase' as const };
+  const T = today();
+  const donem = (gun: number) => ({ bas: new Date(T.getFullYear(), T.getMonth(), T.getDate() - gun + 1), bit: T });
+  expect(inekKapsamUyarisi(canli, donem(60), T)).toBe('');
+  expect(inekKapsamUyarisi(canli, donem(61), T)).toContain('Önceki');
+  expect(inekKapsamUyarisi(canli, donem(122), T)).toContain('tamamı');
+  expect(inekKapsamUyarisi(v, donem(122), T)).toBe('');
+  const t = inekTablo({ ...canli, tavan: ['hayvan süt ölçümü'] }, donem(30), false, T);
+  expect(t.not).toContain('sınırına');
+  expect(t.satirlar.length).toBeGreaterThan(0);
+  for (const row of t.satirlar) expect(row.slice(7, 9)).toEqual([null, null]);
+});
