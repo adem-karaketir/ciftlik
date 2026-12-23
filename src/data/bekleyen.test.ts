@@ -41,7 +41,7 @@ describe('bekleyen süt kayıtları (Sürüm 4.09)', () => {
     bekleyenEkle('k1', 'f1', { tur: 'sut', g });
     bekleyenEkle('k1', 'f1', { tur: 'sut', g: { ...g, toplam: 31 } });
     let getirilen = 0;
-    const s = await bekleyenleriGonder('k1', 'f1', async () => { getirilen++; return demoVeri('Deneme'); });
+    const s = await bekleyenleriGonder('k1', 'f1', async () => { getirilen++; const v = demoVeri('Deneme'); v.isletme.id = 'f1'; v.benId = 'k1'; return v; });
     expect(s).toEqual({ gonderilen: 2, hatalar: [], kaldi: 0 });
     expect(getirilen).toBeGreaterThan(0);
     expect(bekleyenler('k1', 'f1')).toHaveLength(0);
@@ -54,5 +54,37 @@ describe('bekleyen süt kayıtları (Sürüm 4.09)', () => {
     const s = await bekleyenleriGonder('k2', 'f1', async () => { throw new TypeError('Failed to fetch'); });
     expect(s?.kaldi).toBe(1);
     expect(bekleyenler('k2', 'f1')).toHaveLength(1);
+  });
+});
+
+describe('Çevrimdışı kayıt bütünlüğü', () => {
+  const op = () => ({ tur: 'sut' as const, g: { tarih: today(), sabah: null, aksam: null, toplam: 38, buzagi: 0, harici: 0, dokulen: 0, ilacli: 0, tek: true, ilacliOnay: false } });
+  it('depolama doluysa ikinci kayıt için başarı bildirmez', () => {
+    expect(bekleyenEkle('k', 'f', op())).toBe(true);
+    localStorage.setItem = () => { throw new DOMException('Dolu', 'QuotaExceededError'); };
+    expect(bekleyenEkle('k', 'f', op())).toBe(false);
+    expect(baglantiDurumu().bekleyen).toBe(1);
+    expect(bekleyenler('k', 'f')).toHaveLength(1);
+  });
+  it('bozuk listeye dokunmaz, başka işletmeye taşımaz', async () => {
+    bellek.set('agrovia_bekleyen_k_f', '{');
+    expect(bekleyenEkle('k', 'f', op())).toBe(false);
+    expect(bellek.get('agrovia_bekleyen_k_f')).toBe('{');
+    expect(bekleyenEkle('k', 'f2', op())).toBe(true);
+    const s = await bekleyenleriGonder('k', 'f2', async () => demoVeri('Deneme'));
+    expect(s).toMatchObject({ gonderilen: 0, kaldi: 1 });
+    expect(s?.hatalar[0]).toContain('İşletme');
+  });
+  it('aynı işletmedeki başka oturumla göndermez', async () => {
+    expect(bekleyenEkle('k', 'demo', op())).toBe(true);
+    const s = await bekleyenleriGonder('k', 'demo', async () => demoVeri('Deneme'));
+    expect(s).toMatchObject({ gonderilen: 0, kaldi: 1 });
+    expect(s?.hatalar[0]).toContain('Oturum');
+  });
+  it('sessiz yazma hatası ve okuma engelinde kabul etmez', () => {
+    localStorage.setItem = () => {};
+    expect(bekleyenEkle('k', 'f', op())).toBe(false);
+    localStorage.getItem = () => { throw new Error('izin yok'); };
+    expect(bekleyenEkle('k', 'f', op())).toBe(false);
   });
 });
