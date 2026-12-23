@@ -84,6 +84,7 @@ it('ölçüm kapsamı aşılırsa eksik dönemleri karşılaştırmaz', async ()
   expect(inekKapsamUyarisi(v, donem(122), T)).toBe('');
   const t = inekTablo({ ...canli, tavan: ['hayvan süt ölçümü'] }, donem(30), false, T);
   expect(t.not).toContain('sınırına');
+  expect(t.basliklar[7]).toContain('eksik dönem');
   expect(t.satirlar.length).toBeGreaterThan(0);
   for (const row of t.satirlar) expect(row.slice(7, 9)).toEqual([null, null]);
 });
