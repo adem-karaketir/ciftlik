@@ -70,4 +70,10 @@ await t('İki sekme çevrimdışıyken birer kayıt ekler: ikisi de telefonda ka
   const L=await bekleyen();if(L.length!==2)throw new Error('telefonda '+L.length);
   await gel();await q.evaluate(()=>window.dispatchEvent(new Event('online')));await olana(()=>y.gun&&y.gun.sabah_l===60&&y.gun.aksam_l===50);if(!y.gun||y.gun.sabah_l!==60||y.gun.aksam_l!==50||y.gun.toplam_l!==110)throw new Error(JSON.stringify(y.gun));
   await bitsin(L);await q.close()});
+// Form açılırken ilk kutuya konan gecikmeli imleç, kişinin dokunduğu kutudan imleci almaz (telefon yavaşken rakam yanlış kutuya gidiyordu)
+await t('Form açılır açılmaz Akşam kutusuna dokunulursa imleç orada kalır; dokunulmazsa Sabah kutusuna gelir',null,async()=>{
+  const odak=()=>p.evaluate(()=>[...document.querySelectorAll('.sheet.show input')].indexOf(document.activeElement)),ac=()=>p.getByRole('button',{name:/Süt ekle/}).first().click();
+  await ac();await s.waitFor();await p.waitForTimeout(250);const sabah=await odak();await p.keyboard.press('Escape');await s.waitFor({state:'detached'});
+  await p.evaluate(()=>{const g=new MutationObserver(()=>{const L=document.querySelectorAll('.sheet.show input');if(L.length){g.disconnect();[...document.querySelectorAll('.sheet.show label')].find((x)=>x.textContent==='Akşam')?.click();window.__aksam=[...L].indexOf(document.activeElement)}});g.observe(document.body,{childList:true,subtree:true})});
+  await ac();await s.waitFor();await p.waitForTimeout(250);const once=await p.evaluate(()=>window.__aksam),simdi=await odak();if(sabah<0||once<0||once===sabah||simdi!==once)throw new Error(`sabah ${sabah}, dokunulan ${once}, kalan ${simdi}`)});
 await b.close();console.log(`\n${ok} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();
