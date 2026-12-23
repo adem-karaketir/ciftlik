@@ -10,12 +10,12 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
-| **Google Drive'a otomatik yedek** | Claude | Henüz başlanmadı. Yayından önce yapılacak: canlı veritabanının otomatik yedeği yok. Öneri: her gece, şifreli, son 30 gün saklanır, yedek alınamazsa uyarı gelir; işletme sahibi bir kez Drive izni verir. Açık noktalar: [yedek_ve_adres_495.md](yedek_ve_adres_495.md) bölüm 3 |
+| **Google Drive'a otomatik yedek** | Claude | Henüz başlanmadı. Canlı veritabanının otomatik yedeği yok. Öneri: her gece, şifreli, son 30 gün saklanır, yedek alınamazsa uyarı gelir; işletme sahibi bir kez Drive izni verir. Açık noktalar: [yedek_ve_adres_495.md](yedek_ve_adres_495.md) bölüm 3 |
 
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
-| Agrovia AI Faz 1 – kuruldu (Sürüm 4.74); 22 Aralık 2026: canlı ayar "Herkes" + "Deneme servisi" açık, sahibin kararıyla böyle kalıyor (Groq'a soru gitmez); gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosya 22 Aralık 2026'da canlıda çalıştırıldı, sunucu işlevi güncellendi | Claude | main | 22 Aralık 2026 |
+| Agrovia AI Faz 1 – kuruldu (Sürüm 4.74); 22 Aralık 2026: canlı ayar 23 Aralık 2026 okumasında "Herkes" + Groq; iki onay (ZDR, sınırlar) boş olduğu için gerçek servis yalnız platform yöneticisine açık; gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosya 22 Aralık 2026'da canlıda çalıştırıldı, sunucu işlevi güncellendi | Claude | main | 22 Aralık 2026 |
 | Agrovia AI: 120B / 20B karşılaştırması. ChatGPT'nin 4.80 incelemesindeki kod maddeleri giderildi (4.81): panel doğrulaması olmadan başlamaz, bütün klasörlerde ortak kota defteri, yetki cevabı yönetici yazısıyla karşılaştırılır, eksik veya dengesiz puanda sonuç açıklanmaz. Gerçek servisle çalıştırıldı (22 Aralık 2026): ücretsiz plan, sınırlar ve Zero Data Retention panel görüntüsünden doğrulandı, bütün cevaplar alındı. ChatGPT puanladı; **ikinci bağımsız puanlayan bekleniyor:** `docs/ortak/karsilastirma_2026-12-22/` | Claude | `claude/bold-carson-4lxn71` | 22 Aralık 2026 |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
 
@@ -41,14 +41,14 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| **Sürüm 4.98 – 4.97 incelemesinin düzeltmeleri** (main'de ve canlıda değil; 75, 76, 78 ve 79. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_498.md). Y1–Y4 yeniden üretildi ve kapatıldı. Yeniden inceleme ve işletme sahibinin son onayı bekleniyor |
+| **Sürüm 4.98 – 4.97 incelemesinin düzeltmeleri** (canlıda, 23 Aralık 2026) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_498.md). Y1–Y4 yeniden üretildi ve kapatıldı. Yeniden inceleme ve işletme sahibinin son onayı bekleniyor |
 | Sürüm 4.97 incelemesi | ChatGPT | `codex/kayit-497-inceleme` | Bitti: [Rapor](inceleme_kayit_497.md). Düzeltmeler 4.98'de |
 | Sürüm 4.97 – 4.93 incelemesinin düzeltmeleri | Claude → ChatGPT | `claude/bold-carson-4lxn71` | İncelendi; devamı 4.98'de. [Rapor](kayit_kaybi_497.md) |
 | Sürüm 4.93 incelemesi | ChatGPT | `codex/kayit-493-inceleme` | Bitti: [Rapor](inceleme_kayit_493.md). Düzeltmeler 4.97'de |
-| **Sürüm 4.96 – veritabanı testleri her gönderimde kendiliğinden; toplayıcının yeniden gönderme hatası** (main'de ve canlıda değil; 77. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor](veritabani_testi_496.md). 4.93 ve 4.94 incelemesinden sonra bakılacak |
-| **Sürüm 4.95 – yedekten dönüş tatbikatı, adres tutarlılığı** (main'de ve canlıda değil) | Claude | `claude/bold-carson-4lxn71` | [Rapor](yedek_ve_adres_495.md). Canlı veritabanının otomatik yedeği yok; karar: aralıklı olarak Google Drive'a otomatik yedek, **sonraya bırakıldı** |
-| **Sürüm 4.94 – ortak telefon, cari sınırı, yetki testleri** (main'de ve canlıda değil; veritabanı dosyası yok) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](ortak_telefon_494.md). 4.93 incelemesinden sonra bakılacak; işletme sahibinin son onayı bekleniyor |
-| Sürüm 4.93 – 4.92 incelemesinin düzeltmeleri (main'de ve canlıda değil) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | İncelendi; devamı 4.97'de. [Rapor](kayit_kaybi_493.md) |
+| **Sürüm 4.96 – veritabanı testleri her gönderimde kendiliğinden; toplayıcının yeniden gönderme hatası** (canlıda, 23 Aralık 2026) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor](veritabani_testi_496.md). 4.93 ve 4.94 incelemesinden sonra bakılacak |
+| **Sürüm 4.95 – yedekten dönüş tatbikatı, adres tutarlılığı** (canlıda, 23 Aralık 2026) | Claude | `claude/bold-carson-4lxn71` | [Rapor](yedek_ve_adres_495.md). Canlı veritabanının otomatik yedeği yok; karar: aralıklı olarak Google Drive'a otomatik yedek, **sonraya bırakıldı** |
+| **Sürüm 4.94 – ortak telefon, cari sınırı, yetki testleri** (canlıda, 23 Aralık 2026) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](ortak_telefon_494.md). 4.93 incelemesinden sonra bakılacak |
+| Sürüm 4.93 – 4.92 incelemesinin düzeltmeleri (canlıda, 23 Aralık 2026) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | İncelendi; devamı 4.97'de. [Rapor](kayit_kaybi_493.md) |
 | Sürüm 4.92 incelemesi | ChatGPT | `codex/kayit-492-inceleme` | Bitti: [Rapor](inceleme_kayit_492.md). Claude her bulguyu doğruladı; hepsi 4.93'te |
 | Agrovia 4.89 teknik denetim | ChatGPT | `codex/teknik-denetim-489` | [Rapor](teknik_denetim_489.md). Claude kontrol etti; düzeltmeler 4.92 dalına birleştirildi. Rapordaki 1, 2, 3 (kısmen) ve 6. işler 4.92'de. Ortak cihaz, cari sınırı ve yetki testleri 4.94'te. Adres ayarı ve yerel yedekten dönüş tatbikatı 4.95'te. Açık kalanlar: iletişim adresi ve canlı yedek |
 | Agrovia AI 4.87 yeniden inceleme | ChatGPT | `codex/ai-487-inceleme` | Bitti: [Rapor](inceleme_agrovia_ai_487.md). Claude kontrol etti; bulgular 4.88'de işlendi |
@@ -77,6 +77,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
+- [23 Aralık 2026] Claude: **Sürüm 4.77 – 4.98 canlıda** (`d6649f6`): site, 74–79. veritabanı dosyaları ve `asistan` işlevi. Canlıdaki işlevler yerelde sınananla aynı; var olan kayıtlar değişmedi. 4.98'in ChatGPT incelemesi yayından sonra da bekleniyor.
 - [23 Aralık 2026] Claude: Sürüm 4.91 – Süt düşüşü uyarısı (`src/domain/sutDusus.ts`, `src/components/SutDususNotu.tsx`; hatırlatmalar ve telefon planı). Veritabanı dosyası yok.
 - [23 Aralık 2026] Claude: Sürüm 4.90 – Raporlar › Besi (`src/domain/besiRapor.ts`, `src/pages/RaporBesi.tsx`). Veritabanı dosyası yok.
 - [23 Aralık 2026] Claude: Agrovia AI Sürüm 4.84 – 4.88 (sıkı yetki, teşhis, kaynak, sayı ve adres denetimi; acil ve hasta hayvan yazıları). Raporlar: `agrovia_ai_484_inceleme.md` – `agrovia_ai_488_inceleme.md`. Not: A takımı denemesi, 4.90 ve 4.91'in yardım yazılarından ÖNCEKİ bilgiyle (727875d) çalıştırılmalı.
