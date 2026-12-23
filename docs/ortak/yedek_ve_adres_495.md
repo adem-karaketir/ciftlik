@@ -19,8 +19,12 @@
 
 **Kanıtlamadıkları:** canlı yedekten dönüş, büyük veri süresi, fotoğraflar, zamanlanmış görevler, sunucu işlevleri ve hesap ayarları. Prompt'taki "canlı günlük yedekten dönüş" ölçütü (madde 123) hâlâ **açık**.
 
-## 3. Karar bekleyen (işletme sahibi)
-Canlı yedek için ücretli plan (Supabase belgesindeki örnekte ayda 25 dolar; günlük yedek, 7 gün saklama) veya ücretsiz planda düzenli elle yedek. 75. ve 76. dosya canlıda çalıştırılmadan önce bir yedek alınmalıdır (prompt Bölüm 33).
+## 3. Karar (işletme sahibi, 23 Aralık 2026)
+Ücretli plana geçilmeyecek. İstenen yöntem: **sistem belirli aralıklarla kendiliğinden bir Google Drive klasörüne yedek koysun.** Bilgisayara kurulum yapılmayacak. İş **sonraya bırakıldı**, henüz yapılmadı.
+
+İş açılınca netleşecekler: yedeği hangi sunucu işlevinin alacağı, Drive izninin nasıl verileceği (gizli bilgi depoya, istemciye veya Vercel'e konmaz), dosyanın şifrelenmesi, sıklık ve saklama süresi, fotoğraflar, başarısız yedekte uyarı, KVKK metni ve yedekten dönüş denemesi.
+
+O zamana kadar canlı verinin yedeği yoktur. 75. ve 76. dosya canlıda çalıştırılmadan önce yine de bir yedek gerekir (prompt Bölüm 33).
 
 ## 4. Adres
 Uygulama adresi metinlerde elle yazılıydı. Artık uygulamada `src/lib/adres.ts`, sitede `site/src/ayar.ts` içindedir. `site/adres.test.ts` uygulama, site, Android kabuğu ve hata sayfasının aynı adreste kaldığını, Android paket kimliğinin değişmediğini denetler. Hiçbir adres değişmedi. Destek e-postasına dokunulmadı (çalışan kutu yok, karar bekliyor).

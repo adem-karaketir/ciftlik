@@ -440,7 +440,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Ortak telefon güvenliği, cari sınırı ve yetki testleri (Sürüm 4.94, ayrı dalda, yayında değil):** internetsiz çıkışta oturum da telefondan silinir; telefondaki kopya **30 gün** geçerlidir ve çıkarılan kişide silinir; gönderilmemiş süt varken çıkışta uyarılır; cari hareket sınırı 5.000'den 50.000'e çıktı; 1.000'den çok üyede primin iki kez yazılması önlendi; bütün roller için yetki testi eklendi (Bölüm 3.3).
 
-- **Yedekten dönüş tatbikatı ve adres tutarlılığı (Sürüm 4.95, ayrı dalda, yayında değil):** yedek alıp boş veritabanına dönme yerelde denendi, veri ve yetkiler aynı kaldı; canlı veritabanının otomatik yedeği olmadığı görüldü, yöntem kararı bekleniyor (Bölüm 33). Uygulama adresi tek yerden okunur, site ve Android ile tutarlılığı testle korunur.
+- **Yedekten dönüş tatbikatı ve adres tutarlılığı (Sürüm 4.95, ayrı dalda, yayında değil):** yedek alıp boş veritabanına dönme yerelde denendi, veri ve yetkiler aynı kaldı; canlı veritabanının otomatik yedeği olmadığı görüldü, aralıklı olarak Google Drive'a otomatik yedek kararı alındı, iş sonraya bırakıldı (Bölüm 33). Uygulama adresi tek yerden okunur, site ve Android ile tutarlılığı testle korunur.
 
 **Sürüm 2'de gelenler:**
 
@@ -3268,7 +3268,7 @@ Bölüm 21 ve 23.9'da bazı özellikler farklı alt bölümlerde farklı aşamal
 
 - Yedekleme yalnızca "yedek alınıyor" yazısından ibaret değildir. Geri yükleme testi düzenli yapılır; test tarihi ve sonucu raporlanır.
 
-> **Sürüm 4.95 – yapılan (ayrı dalda, yayında değil):** 23 Aralık 2026'da **yerel** geri yükleme tatbikatı yapıldı (scripts/yedek/tatbikat.sh; uydurma veri): 82 tablo, erişim kuralları, işlevler ve tetikler aynı döndü, yetki testi dönülen veritabanında 5/5. **Açık:** canlı Supabase hesabı ücretsiz planda ve otomatik günlük yedeği yok; ücretli plan veya düzenli elle yedek kararı işletme sahibindedir. Fotoğraflar veritabanı yedeğine girmez, ayrıca yedeklenmelidir. Canlı yedekten dönüş ölçütü (Bölüm 39, madde 123) henüz karşılanmadı. 75. ve 76. dosyadan önce yedek alınır. Ayrıntı: docs/ortak/yedek_ve_adres_495.md.
+> **Sürüm 4.95 – yapılan (ayrı dalda, yayında değil):** 23 Aralık 2026'da **yerel** geri yükleme tatbikatı yapıldı (scripts/yedek/tatbikat.sh; uydurma veri): 82 tablo, erişim kuralları, işlevler ve tetikler aynı döndü, yetki testi dönülen veritabanında 5/5. **Açık:** canlı Supabase hesabı ücretsiz planda ve otomatik günlük yedeği yok; işletme sahibinin kararı (23 Aralık 2026) ücretli plana geçmeden, sistemin belirli aralıklarla kendiliğinden bir Google Drive klasörüne yedek koymasıdır; iş sonraya bırakıldı, henüz yapılmadı. Fotoğraflar veritabanı yedeğine girmez, ayrıca yedeklenmelidir. Canlı yedekten dönüş ölçütü (Bölüm 39, madde 123) henüz karşılanmadı. 75. ve 76. dosyadan önce yedek alınır. Ayrıntı: docs/ortak/yedek_ve_adres_495.md.
 
 - Uygulama güncellemesi mevcut kayıtları silmez ve kullanıcının ayarlarını (tema, takip modları, eşikler) varsayılanla ezmez. Yeni özellikler özellik bayrağı (feature flag) ile kontrollü açılabilir.
 

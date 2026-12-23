@@ -40,7 +40,7 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| **Sürüm 4.95 – yedekten dönüş tatbikatı, adres tutarlılığı** (main'de ve canlıda değil) | Claude | `claude/bold-carson-4lxn71` | [Rapor](yedek_ve_adres_495.md). Canlı veritabanının otomatik yedeği yok; yöntem işletme sahibinin kararını bekliyor |
+| **Sürüm 4.95 – yedekten dönüş tatbikatı, adres tutarlılığı** (main'de ve canlıda değil) | Claude | `claude/bold-carson-4lxn71` | [Rapor](yedek_ve_adres_495.md). Canlı veritabanının otomatik yedeği yok; karar: aralıklı olarak Google Drive'a otomatik yedek, **sonraya bırakıldı** |
 | **Sürüm 4.94 – ortak telefon, cari sınırı, yetki testleri** (main'de ve canlıda değil; veritabanı dosyası yok) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](ortak_telefon_494.md). 4.93 incelemesinden sonra bakılacak; işletme sahibinin son onayı bekleniyor |
 | **Sürüm 4.93 – 4.92 incelemesinin düzeltmeleri** (main'de ve canlıda değil; 75. ve 76. dosya canlıda çalıştırılmadı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_493.md). ChatGPT'nin yeniden incelemesi ve işletme sahibinin son onayı bekleniyor |
 | Sürüm 4.92 incelemesi | ChatGPT | `codex/kayit-492-inceleme` | Bitti: [Rapor](inceleme_kayit_492.md). Claude her bulguyu doğruladı; hepsi 4.93'te |
