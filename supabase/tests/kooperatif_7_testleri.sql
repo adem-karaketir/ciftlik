@@ -110,6 +110,10 @@ do $$ declare n int; begin
   if (select kg from public.kooperatif_sut where uye_id = pg_temp.k('u1') and tarih = public._tr_bugun()) <> 120.5 then raise exception 'T5 kaydedilmedi'; end if;
   -- aynı değeri yeniden göndermek sorun değil
   perform public.koop_sut_kaydet(pg_temp.k('a'), public._tr_bugun(), jsonb_build_array(jsonb_build_object('uye_id', pg_temp.k('u1'), 'kg', '120.5')));
+  -- Sürüm 4.96 (77. dosya): yeniden gönderilen listede yeni üye de varsa onun sütü yazılır, kayıtlı olan değişmez
+  perform public.koop_sut_kaydet(pg_temp.k('a'), public._tr_bugun() - 1, jsonb_build_array(jsonb_build_object('uye_id', pg_temp.k('u1'), 'kg', 90)));
+  n := public.koop_sut_kaydet(pg_temp.k('a'), public._tr_bugun() - 1, jsonb_build_array(jsonb_build_object('uye_id', pg_temp.k('u1'), 'kg', 90), jsonb_build_object('uye_id', pg_temp.k('u2'), 'kg', 40)));
+  if n <> 2 or (select sum(kg) from public.kooperatif_sut where tarih = public._tr_bugun() - 1) <> 130 then raise exception 'T5 yeniden gönderim'; end if;
   begin perform public.koop_sut_kaydet(pg_temp.k('a'), public._tr_bugun(), jsonb_build_array(jsonb_build_object('uye_id', pg_temp.k('u1'), 'kg', 130))); raise exception 'T5 kayıtlı değeri değiştirdi';
   exception when insufficient_privilege then if sqlerrm not like '%düzeltebilir%' then raise; end if; end;
   begin perform public.koop_sut_kaydet(pg_temp.k('a'), public._tr_bugun(), jsonb_build_array(jsonb_build_object('uye_id', pg_temp.k('u1'), 'kg', ''))); raise exception 'T5 kaydı sildi';

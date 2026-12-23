@@ -99,6 +99,8 @@ end $$;
 -- 2: fotoğraflı teslim kaydedilir; yönetici fotoğrafsız da işaretler
 select pg_temp.olarak(pg_temp.k('ali_u'));
 do $$ declare s public.kooperatif_yem_satis; begin
+  if pg_temp.hata(format('select public.koop_yem_teslim(%L, %L)', pg_temp.k('g1'), pg_temp.yol('g1', '17000.jpg'))) not like '22023%yüklenemedi%' then raise exception 'T2 yüklenmemiş fotoğrafla teslim'; end if;
+  insert into storage.objects (bucket_id, name) values ('koop-teslim-foto', pg_temp.yol('g1', '17000.jpg'));
   perform public.koop_yem_teslim(pg_temp.k('g1'), ' ' || pg_temp.yol('g1', '17000.jpg') || ' ');
   s := pg_temp.satis(pg_temp.k('g1'));
   if s.durum <> 'teslim' or s.teslim_foto <> pg_temp.yol('g1', '17000.jpg') or pg_temp.depo(s.id) <> -5 or pg_temp.cari(s.id) <> -3925 then raise exception 'T2 teslim: %', s; end if;

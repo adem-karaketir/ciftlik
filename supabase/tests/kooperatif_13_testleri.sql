@@ -118,6 +118,7 @@ do $$ begin
 end $$;
 select pg_temp.olarak(pg_temp.k('ali_u'));
 do $$ declare s public.kooperatif_yem_satis; begin
+  insert into storage.objects (bucket_id, name) values ('koop-teslim-foto', pg_temp.k('a') || '/' || pg_temp.k('g1') || '/1.jpg');
   perform public.koop_yem_teslim(pg_temp.k('g1'), pg_temp.k('a') || '/' || pg_temp.k('g1') || '/1.jpg');  -- 44. dosyadan beri çalışana fotoğraf zorunlu
   s := pg_temp.satis(pg_temp.k('g1'));
   if s.durum <> 'teslim' or s.tarih <> public._tr_bugun() or s.teslim_zaman is null or s.teslim_eden_ad is null then raise exception 'T3 teslim: %', s; end if;
