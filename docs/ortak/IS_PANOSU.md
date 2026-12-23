@@ -41,6 +41,8 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
+| **Sürüm 5.0 – yeni giriş ekranları ve süt toplayıcı davet kodu** (23 Aralık 2026) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | Karşılama, amaç seçimi, davet kodu, tek ürüne doğrudan giriş. 80. dosya: `20270217000001_sutcu_davet_kodu.sql`; testleri `sutcu_davet_testleri.sql`, `sutcu_davet_es_zaman.sh`. İncelenecekler: kodun tahmin edilmesi, iki kez kullanılması, başka kooperatife hesap açılması |
+| Sürüm 4.98 incelemesi | ChatGPT | `codex/kayit-498-inceleme` | Bitti: 4 yüksek bulgu (E1–E4) ve orta bulgular. Claude 5.0'dan sonra tek tek doğrulayıp düzeltecek |
 | **Sürüm 4.98 – 4.97 incelemesinin düzeltmeleri** (canlıda, 23 Aralık 2026) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_498.md). Y1–Y4 yeniden üretildi ve kapatıldı. Yeniden inceleme ve işletme sahibinin son onayı bekleniyor |
 | Sürüm 4.97 incelemesi | ChatGPT | `codex/kayit-497-inceleme` | Bitti: [Rapor](inceleme_kayit_497.md). Düzeltmeler 4.98'de |
 | Sürüm 4.97 – 4.93 incelemesinin düzeltmeleri | Claude → ChatGPT | `claude/bold-carson-4lxn71` | İncelendi; devamı 4.98'de. [Rapor](kayit_kaybi_497.md) |
