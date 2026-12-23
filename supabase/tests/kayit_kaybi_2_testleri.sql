@@ -29,12 +29,13 @@ select pg_temp.olarak('00000000-0000-0000-0000-00000000e204');
 do $$ declare c record; g date; r jsonb; b jsonb; m record; begin
   for c in select no, x from _ornek order by no loop
     g := date '2024-01-01' + c.no;
-    insert into public.cow_milk_records (farm_id, animal_id, tarih, sagim, litre, ilacli)
-      select 'e2000000-0000-0000-0000-000000000001', pg_temp.h((o->>0)::int), g, (o->>1)::public.sagim, (o->>2)::numeric, (o->>3)::boolean from jsonb_array_elements(c.x->'once') o;
+    -- gün satırı ölçümlerden önce: 81. dosyadan beri ölçümle uyuşmayan gün sonradan oluşturulamaz (örnekler eski kayıtları da kapsar)
     if c.x->'eski' <> 'null'::jsonb then
       insert into public.milk_days (farm_id, tarih, sabah_l, aksam_l, toplam_l, ilacli_l, tek_giris) values ('e2000000-0000-0000-0000-000000000001', g,
         (c.x#>>'{eski,sabah}')::numeric, (c.x#>>'{eski,aksam}')::numeric, (c.x#>>'{eski,toplam}')::numeric, (c.x#>>'{eski,ilacli}')::numeric, (c.x#>>'{eski,tek}')::boolean);
     end if;
+    insert into public.cow_milk_records (farm_id, animal_id, tarih, sagim, litre, ilacli)
+      select 'e2000000-0000-0000-0000-000000000001', pg_temp.h((o->>0)::int), g, (o->>1)::public.sagim, (o->>2)::numeric, (o->>3)::boolean from jsonb_array_elements(c.x->'once') o;
     b := c.x->'sonuc';
     -- 78. dosya: korunan ilaçlı süt yeni toplamdan çoksa kayıt yazılmaz (azalmayı kullanıcı onaylamalı: kayit_kaybi_3_testleri.sql, 4)
     if (b->>'ilacli')::numeric > (b->>'toplam')::numeric then

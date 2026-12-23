@@ -83,7 +83,8 @@ describe('Ö2 · aynı ödeme her durumda tanınır, bilerek ikinci ödeme engel
   it('telefonda üye ve tutar bilgisi tutulmaz', async () => { await kopar(); const x = [...bellek.values()].join().replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, '').replace(/"zaman":\d{13}/g, ''); /* rastgele numara ve saatte tesadüfen 500 geçebilir */ expect(x).toContain('Ödeme, 2 üye'); expect(x).not.toMatch(/500|u1|Kasım/); });
   it('telefonun belleği kapalıysa sayfa açıkken yine tanınır ve kullanıcı uyarılır', async () => {
     vi.stubGlobal('localStorage', mapDepo(new Map(), { setItem: () => { throw new Error('kapalı'); } }));
-    const { defter, d } = sunucu(); d.sonra = KOPUK; expect(paraHata(await hata(ode(undefined, 'a', 'm3')))).toMatch(/kaydı hatırlayamıyor/);
+    const { defter, d } = sunucu(); const ilk = await hata(ode(undefined, 'a', 'm3')); expect(ilk).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([]); (ilk as OncekiKayit).gordu(); // 5.1: iz tutulamıyorsa göndermeden önce sorulur
+    d.sonra = KOPUK; expect(paraHata(await hata(ode(undefined, 'a', 'm3')))).toMatch(/kaydı hatırlayamıyor/);
     expect(await hata(ode(undefined, 'a', 'm3'))).toBeInstanceOf(OncekiKayit); expect(defter).toEqual([500]);
   });
   it('istek giderken sayfa kapanırsa numara telefonda kalmıştır', async () => { sunucu(); s.rpc.mockImplementation(() => new Promise(() => undefined)); void ode(); await Promise.resolve(); await Promise.resolve(); expect([...bellek.values()].join()).toMatch(/"id":"[0-9a-f-]{36}"/); });

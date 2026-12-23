@@ -12,7 +12,7 @@ import { fmtDs, sutYaz } from '../lib/format';
 import { Card, Note } from './ui';
 import { onayla } from './Onay';
 
-const SILINEMEDI = 'Telefondan silinemedi; kayıt yerinde duruyor.';
+const SILINEMEDI = 'Telefondan silinemedi; kayıt yerinde duruyor. Telefonda yer açıp yeniden deneyin.';
 
 export function SorunluSutler({ gunAc }: { gunAc: (d: Date) => void }) {
   const { veri, bekleyenleriDene } = useVeri();

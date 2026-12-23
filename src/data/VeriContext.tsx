@@ -43,8 +43,10 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
       if (e instanceof UyelikYok || e instanceof YetkiHatasi) await kopyaSil(kim, nesil);
       throw e;
     }
+    // Başka sekmede hesap değiştiyse gelen veri bu kişinin değildir: ne saklanır ne gösterilir (Sürüm 5.1)
+    if (kim && v.benId !== kim) throw new Error('Bu telefonda başka bir hesapla giriş yapılmış. Sayfayı yenileyin.');
     farmRef.current = v.isletme.id;
-    if (v.benId === kim) void kopyaYaz(kim, v, nesil); // başka sekmede hesap değiştiyse gelen veri bu kişinin değildir
+    void kopyaYaz(kim, v, nesil);
     setKopyaZamani(null);
     const L = bekleyenler(kim, v.isletme.id);
     bekleyenSayisiniGuncelle(kim, v.isletme.id);

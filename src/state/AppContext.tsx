@@ -1,6 +1,6 @@
 import { kopyalariSil } from '../lib/kopya';
 import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
-import { cikisBitsin, cikisIsaretiKoy, cikisIsaretiSil, cikisTamamla, cikisYarim } from '../lib/cikis';
+import { cikisBitsin, cikisIsaretiKoy, cikisIsaretiSil, cikisTamamla, cikisYarim, acilisOturumu } from '../lib/cikis';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, supabase } from '../lib/supabase';
@@ -78,10 +78,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const auth = supabase.auth;
     // Sürüm 4.94: internetsiz çıkış yarım kaldıysa önce o tamamlanır; davet / şifre bağlantısıyla gelen yeni oturuma dokunulmaz
     if (GELIS) cikisIsaretiSil();
-    void (cikisYarim() ? cikisTamamla(auth, 'local') : Promise.resolve()).then(() => auth.getSession()).then(({ data }) => {
-      const e = data.session?.user.email;
-      if (sifreIsaretli(data.session?.user)) setSifreGerekli(true);
-      setOturum(e ? { eposta: e, demo: false, id: data.session?.user.id } : null);
+    void acilisOturumu(auth).then((s) => {
+      const e = s?.user.email;
+      if (sifreIsaretli(s?.user)) setSifreGerekli(true);
+      setOturum(e ? { eposta: e, demo: false, id: s?.user.id } : null);
       setHazir(true);
     });
     const { data: sub } = auth.onAuthStateChange((olay, s) => {

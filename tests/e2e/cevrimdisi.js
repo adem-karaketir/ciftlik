@@ -17,6 +17,7 @@ const kur=async(kapaliBasla=false)=>{const c=await b.newContext({viewport:{width
     if(u.pathname==='/rest/v1/farm_settings'){const x={farm_id:'f1',sut_takip:'tank'};return js(tek?x:[x])}
     if(u.pathname==='/rest/v1/milk_days'){if(m==='POST'){d.sut.push(r.request().postDataJSON());return js(null,201)}
       return js(d.sut.map((x)=>Array.isArray(x)?x[0]:x).map((x)=>({tarih:x.tarih,sabah_l:x.sabah_l,aksam_l:x.aksam_l,toplam_l:x.toplam_l,satisa_ayrilan_l:x.toplam_l,buzagi_l:0,harici_l:0,ilacli_l:0,dokulen_l:0,tek_giris:x.tek_giris,ilacli_ayri_onay:false,notlar:null,version:1})))}
+    if(u.pathname==='/rest/v1/cow_milk_records'&&m==='GET')return r.fulfill({status:200,contentType:'application/json',headers:{'content-range':'*/0','access-control-allow-origin':'*','access-control-expose-headers':'content-range'},body:'[]'}); // gerçek sunucu gibi kesin sayı (5.1)
     if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));

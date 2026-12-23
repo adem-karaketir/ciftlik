@@ -156,7 +156,7 @@ const YON={id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'yonetici
 
 let s=await sayfa({bilgi:YON,para:false});
 await t('Sahte sunucu: 38. dosya yokken Depo ve Finans dosya adını söyler; özet ve süt alımı eskisi gibi',async()=>{const p=s.p;await git(p,'/kooperatif');
-  await p.getByRole('heading',{name:'Özet'}).waitFor();await p.waitForTimeout(500);if(await p.locator('.koop-tank-kart').count())throw new Error('tank kartı var');
+  await p.getByRole('heading',{name:'Özet'}).waitFor();for(let i=0;i<100&&!s.kayit.cagri.includes('koop_uye_tanklari');i++)await p.waitForTimeout(50);await p.locator('.koop-tank-kart').waitFor({state:'detached'});
   await koopGit(sek(s),'Depo');await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
   await sek(s).getByRole('link',{name:'Finans'}).click();await p.getByText('20270106000001_kooperatif_para.sql').waitFor();
   await p.getByRole('button',{name:'Aylık hesaba git'}).click();await p.getByRole('heading',{name:'Aylık hesap'}).waitFor();
@@ -197,6 +197,13 @@ for(const sirali of [false,true])await t((sirali?'Sürüm 4.97: birinci sekme ye
   K.bosCevap=true;await kaydet(fa);await fa.getByText(/sonucu sunucudan öğrenilemedi/).waitFor();if(K.rpc.koop_cari_ekle_tek.length!==1)throw new Error('boş cevapta gönderildi');if(S)await A.p.screenshot({path:S+'/kooppara-dogrulanamadi.png'});
   if(sirali){await kaydet(fa);await A.p.getByText(/tahsilat kaydedildi/).first().waitFor();await kaydet(fb);await B.p.getByText(/sunucuya YAZILMIŞ/).waitFor()}else await Promise.all([kaydet(fa),kaydet(fb)]);const son=(p)=>p.getByText(/tahsilat kaydedildi|sunucuya YAZILMIŞ/).first().waitFor();await Promise.all([son(A.p),son(B.p)]);
   if(Object.keys(K.islem).length!==1)throw new Error('yazılan ödeme: '+JSON.stringify(K.islem));
+  if(A.er.length+B.er.length)throw new Error(A.er.concat(B.er).join('|'));await ctx.close()});
+await t('Sürüm 5.1: iki sekmede aynı ödeme İLK KEZ aynı anda kaydedilir: tek ödeme yazılır, öteki sekmede sorulur',async()=>{const ctx=await b.newContext({viewport:{width:1280,height:900}});
+  const A=await sayfa({bilgi:YON,ctx}),B=await sayfa({bilgi:YON,ctx,ortak:A.kayit}),K=A.kayit;K.islem={};
+  const ac=async(p)=>{await git(p,'/kooperatif/finans');await p.locator('.koop-cari tbody tr',{hasText:'Ahmet Yılmaz'}).click();const f=p.locator('.sheet.show');await f.getByRole('button',{name:'Tahsilat al'}).click();await f.getByLabel('Tutar').fill('500');return f.getByRole('button',{name:'Kaydet',exact:true})};
+  const ka=await ac(A.p),kb=await ac(B.p);await Promise.all([ka.click(),kb.click()]);const say=async(m)=>(await Promise.all([A.p,B.p].map((p)=>p.getByText(m).count()))).filter(Boolean).length;
+  for(let i=0;i<100&&(await say(/tahsilat kaydedildi/))+(await say(/sunucuya YAZILMIŞ/))<2;i++)await A.p.waitForTimeout(50);
+  if(Object.keys(K.islem).length!==1||await say(/sunucuya YAZILMIŞ/)!==1)throw new Error('yazılan ödeme: '+JSON.stringify(K.islem));
   if(A.er.length+B.er.length)throw new Error(A.er.concat(B.er).join('|'));await ctx.close()});
 
 s=await sayfa({bilgi:{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli',rol:'personel',calisan_id:'c1',calisan_ad:'Serkan Aksoy',ana:false}});

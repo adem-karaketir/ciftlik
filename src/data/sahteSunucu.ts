@@ -49,6 +49,12 @@ export function sahteSunucu() {
     const y = { ...e, ...v };
     return y.toplam_l < y.buzagi_l + y.harici_l + y.dokulen_l + e.ilacli_l ? { code: 'P0001', message: `Bu gün için ${e.ilacli_l} L ilaçlı süt ayrılmış; ayrılan süt günün toplamını aşıyor.` } : (v.ilacli_l = e.ilacli_l, null);
   };
+  /** 81. dosya: yeni günün ilaçlı sütü ölçümlerdekinin altında kalmaz */
+  const yeniGun = (v: Satir): any => {
+    const o = olcumIlacli(v.tarih), y = { ...VARSAYILAN, ...v };
+    if (!ayar.kural79 || o <= y.ilacli_l) return null;
+    return y.toplam_l < y.buzagi_l + y.harici_l + y.dokulen_l + o ? { code: 'P0001', message: `Bu günün inek ölçümlerinde ${o} L ilaçlı süt var.` } : (v.ilacli_l = o, null);
+  };
   const girdi = () => { const f = ayar.araya; ayar.araya = null; f?.(); };
   const sorgu = (t: string) => {
     const kosul: [string, any][] = [];
@@ -61,8 +67,8 @@ export function sahteSunucu() {
       girdi();
       if (ayar.hata) return { data: null, error: ayar.hata };
       if (t === 'cow_milk_records') { olcumYaz(veri); return bitir(); }
-      if (is === 'upsert') { const e = gunBul(veri.tarih), h = e && koru(e, veri); if (h) return { data: null, error: h }; gunYaz(veri); return bitir(); }
-      if (is === 'insert') { if (gunBul(veri.tarih)) return { data: null, error: { code: '23505', message: 'duplicate key' } }; gunYaz(veri); return bitir(); }
+      if (is === 'upsert') { const e = gunBul(veri.tarih), h = yeniGun(veri) ?? (e && koru(e, veri)); if (h) return { data: null, error: h }; gunYaz(veri); return bitir(); }
+      if (is === 'insert') { if (gunBul(veri.tarih)) return { data: null, error: { code: '23505', message: 'duplicate key' } }; const h = yeniGun(veri); if (h) return { data: null, error: h }; gunYaz(veri); return bitir(); }
       const L = gun.filter(uy); for (const x of L) { const h = koru(x, veri); if (h) return { data: null, error: h }; } L.forEach((x) => gunYaz({ tarih: x.tarih, ...veri })); return bitir(L.map((x) => ({ id: x.tarih })));
     };
     const q: any = {

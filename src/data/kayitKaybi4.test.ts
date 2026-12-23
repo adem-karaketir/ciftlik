@@ -152,8 +152,9 @@ describe('Y4 · eski sekmenin son anda eklediği kayıt kaybolmaz', () => {
     expect(B.sorunluSil('k', 'f', 'a1')).toBe(true); B.sorunluGonder('k', 'f', 'a2', false); expect(await gonder()).toMatchObject({ gonderilen: 1 });
     expect(D.m.has(ANAHTAR)).toBe(true); expect(hepsi(await sekme())).toEqual([]); expect([...D.m.keys()].filter((k) => k.includes('@'))).toEqual([]); expect(B.okunamayanlar('k', 'f')).toEqual([]);
   });
-  it('telefon doluyken eski liste yerinden okunur; silinen kayıt geri gelmez', async () => {
-    D.m.set(ANAHTAR, eski('a1', 'a2')); D.ayar.yaz = (k) => { if (k !== ANAHTAR) throw new Error('kota'); }; expect(hepsi(B)).toEqual(['a1', 'a2']); expect(B.sorunluSil('k', 'f', 'a1')).toBe(true); expect(hepsi(await sekme())).toEqual(['a2']);
+  it('telefon doluyken eski liste yerinden okunur; işaret yazılamazsa liste değiştirilmez, silinemediği söylenir (5.1)', async () => {
+    D.m.set(ANAHTAR, eski('a1', 'a2')); D.ayar.yaz = (k) => { if (k !== ANAHTAR) throw new Error('kota'); }; expect(hepsi(B)).toEqual(['a1', 'a2']); expect(B.sorunluSil('k', 'f', 'a1')).toBe(false); expect(D.m.get(ANAHTAR)).toBe(eski('a1', 'a2'));
+    D.ayar.yaz = null; expect(B.sorunluSil('k', 'f', 'a1')).toBe(true); expect(hepsi(await sekme())).toEqual(['a2']);
   });
   it('okunamayan eski parça silinince geri gelmez', async () => {
     D.m.set(ANAHTAR, JSON.stringify([{ id: 'x' }])); expect(B.okunamayanlar('k', 'f')).toEqual(['{"id":"x"}']); expect(B.okunamayanSil('k', 'f', '{"id":"x"}')).toBe(true); expect((await sekme()).okunamayanlar('k', 'f')).toEqual([]);

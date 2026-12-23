@@ -170,7 +170,9 @@ export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
     cari: (uyeId) => tablo(hepsiniAl((a, b) => sb().from('kooperatif_cari').select('*', { count: 'exact' }).eq('kooperatif_id', koopId).eq('uye_id', uyeId).order('tarih').order('zaman').order('id').range(a, b)), cariCevir),
     // Sürüm 4.92–4.97: cevap yolda kaybolursa aynı kayıt ikinci kez yazılmasın diye her kayıt bir işlem numarasıyla gider (75. ve 78. dosya)
     cariEkle: (tur, tarih, aciklama, satirlar) => {
-      const arg = { p_koop: koopId, p_tur: tur, p_tarih: tarih, p_aciklama: aciklama || null, p_satirlar: satirlar.map((s) => ({ uye_id: s.uyeId, tutar: s.tutar })) };
+      const arg = { p_koop: koopId, p_tur: tur, p_tarih: tarih, p_aciklama: aciklama || null, 
+        // Üye sırası ödemenin anlamını değiştirmez: aynı liste ters sırada girilse de aynı kayıt sayılsın (Sürüm 5.1)
+        p_satirlar: satirlar.map((s) => ({ uye_id: s.uyeId, tutar: s.tutar })).sort((a, b) => (a.uye_id < b.uye_id ? -1 : a.uye_id > b.uye_id ? 1 : 0)) };
       // Yalnız beklenen satır sayısı "yazıldı" demektir; boş ya da başka bir cevap belirsizdir (durumsuz hata → sonucKesinMi false)
       const denetle = (n: unknown) => { if (n !== satirlar.length || !satirlar.length) throw new Error('Sunucunun cevabı doğrulanamadı'); return n as number; };
       return tekSefer({ kim, koop: koopId }, `${CARI_TUR_AD[tur]}, ${satirlar.length} üye`, async (islem) => {

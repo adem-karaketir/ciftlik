@@ -21,7 +21,8 @@ await c.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.reque
     if(y.ret)return js(y.ret,400);const g=r.request().postDataJSON();
     if(m==='POST'){if(y.gun)return js({code:'23505',message:'duplicate key'},409);baskaTelefon(g);return js(null,201)}
     if(u.searchParams.get('version')!=='eq.'+y.gun.version)return js([]);baskaTelefon(g);return js([{id:'g'}])}
-  if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
+  if(u.pathname==='/rest/v1/cow_milk_records'&&m==='GET')return r.fulfill({status:200,contentType:'application/json',headers:{'content-range':'*/0','access-control-allow-origin':'*','access-control-expose-headers':'content-range'},body:'[]'}); // gerçek sunucu gibi kesin sayı (5.1)
+    if(u.pathname.startsWith('/rest/v1/rpc/'))return js(null);
   return js(tek?null:[])});
 await c.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));localStorage.setItem('agrovia_rehber_goruldu','1')},U);
 const ac=async()=>{await p.goto('http://localhost:5299/sut');await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{})};

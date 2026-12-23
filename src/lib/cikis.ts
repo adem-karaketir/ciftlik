@@ -22,6 +22,16 @@ function oturumSilindi(): boolean {
   } catch { return false; }
 }
 
+/**
+ * Açılışta kullanılacak oturum. Yarım çıkış önce tamamlanır; işaret yine duruyorsa (oturum telefondan silinemedi) kayıtlı oturum
+ * okunabilse de KULLANILMAZ: önceki kişinin hesabı açılmaz (Sürüm 5.1).
+ */
+export async function acilisOturumu<S>(auth: Auth & { getSession: () => Promise<{ data: { session: S | null } }> }): Promise<S | null> {
+  if (cikisYarim()) await cikisTamamla(auth, 'local');
+  const { data } = await auth.getSession();
+  return cikisYarim() ? null : data.session;
+}
+
 let surec: Promise<void> | null = null;
 /** Yeni giriş, süren çıkış bitmeden başlamasın (yoksa geç biten çıkış yeni kişinin oturumunu siler) */
 export const cikisBitsin = (): Promise<void> => surec ?? Promise.resolve();

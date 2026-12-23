@@ -261,7 +261,9 @@ const RED = new Set(['session_not_found', 'session_expired', 'user_not_found', '
 /** Sürüm 4.98: HTTP durumu tek başına yetmez. Yanlış adres ya da ağ geçidinin genel 404/403 cevabı "hesap kapandı" sayılıp telefondaki kopya silinmez */
 export function oturumReddi(e: { status?: number; name?: string; code?: string; message?: string }): boolean {
   if (e.name === 'AuthSessionMissingError') return true;
-  return e.code ? RED.has(e.code) : (e.status === 401 || e.status === 403) && /jwt|token|session|user/i.test(e.message ?? '');
+  return e.code ? RED.has(e.code) : (e.status === 401 || e.status === 403)
+    // Kodsuz cevapta yalnız kimlik hizmetinin bilinen ret cümleleri; "user service unavailable" gibi arıza metni ret değildir (Sürüm 5.1)
+    && /\b(invalid|expired|malformed|missing)\b.*\b(jwt|token|session)\b|\b(jwt|token|session)\b.*\b(invalid|expired|malformed|missing|not found)\b|\buser\b.*\bnot (found|exist)/i.test(e.message ?? '');
 }
 
 /**

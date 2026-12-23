@@ -57,7 +57,7 @@ export function sutYazici(c: YaziciBaglam) {
       /** İlaçlı süt kayıtlı olandan aşağı mı isteniyor (onaylanmış ya da daha sorulacak) */
       const azalan = (sunucu: SutOnceki | null, r: ReturnType<typeof birlestir>) => !!sunucu && (sunucu.ilacli - r.yeni.ilacli > 0.05 || r.cakisma.some((x) => x.azalma));
       if (!sb) {
-        const eski = veri.sut[t], sunucu = gunOnceki(eski), r = birlestir(sunucu), hata = denetle(r, r1(g.ilacli), azalan(sunucu, r) ? veri.inekSut : []);
+        const eski = veri.sut[t], sunucu = gunOnceki(eski), r = birlestir(sunucu), hata = denetle(r, r1(g.ilacli), !sunucu || azalan(sunucu, r) ? veri.inekSut : []);
         if (hata) return hata;
         const yeni = gunYap(r.yeni);
         setVeri({ ...veri, sut: { ...veri.sut, [t]: yeni }, tank: { ...veri.tank, litre: veri.tank.litre + yeni.sold - (eski?.sold ?? 0) } });
@@ -65,7 +65,9 @@ export function sutYazici(c: YaziciBaglam) {
         return null;
       }
       return calistir(() => surumluYaz(t, async (s) => {
-        const r = birlestir(s.gun), k = azalan(s.gun, r) ? await gunOlcumleri(t) : null;
+        const r = birlestir(s.gun), azaliyor = azalan(s.gun, r);
+        // Sürüm 5.1: gün satırı yoksa da ölçümlere bakılır (ölçüm varken gün "ilaçlı 0" diye baştan kurulmasın)
+        const k = azaliyor || !s.gun ? await gunOlcumleri(t) : null;
         if (k?.error) return k;
         const hata = denetle(r, r1(g.ilacli), k?.L ?? []);
         if (hata) return { error: { code: 'X', message: hata } };
@@ -77,7 +79,7 @@ export function sutYazici(c: YaziciBaglam) {
           const i = await sb.from('milk_days').insert({ farm_id: farm, tarih: t, ...satir });
           return i.error?.code === '23505' ? 'yeniden' : i;
         }
-        if (k) { // 79. dosya: onaylanan azalma ayrı işlevle yazılır; doğrudan güncellemede veritabanı eski miktarı korur
+        if (azaliyor) { // 79. dosya: onaylanan azalma ayrı işlevle yazılır; doğrudan güncellemede veritabanı eski miktarı korur
           const o = await sb.rpc('gun_sut_kaydet_onayli', { p_farm: farm, p_tarih: t, p_surum: s.surum, p_sabah: n.sabah, p_aksam: n.aksam, p_toplam: n.toplam, p_buzagi: n.buzagi, p_harici: n.harici,
             p_dokulen: n.dokulen, p_ilacli: n.ilacli, p_tek: n.tek, p_ilacli_onay: n.ilacliOnay, p_not: bos(n.not) });
           if (o.error?.code === 'PT409') return 'yeniden';
