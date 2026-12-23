@@ -8,6 +8,7 @@ import { dosyaIndir } from './dosyaIndir';
  */
 import type { Hucre } from './csv';
 import { nf } from './format';
+import { UYGULAMA_ALAN } from './adres';
 import type { Tablo, TamRapor } from '../domain/raporTablo';
 
 const KOYU = '#1B4426', YESIL = '#2E6B3A', CANLI = '#4C9A2A', ACIK = '#E2EEE3', ZEMIN = '#F4F8F5', ALTIN = '#C8963E';
@@ -191,7 +192,7 @@ export function pdfBelge(R: TamRapor, logo?: string): Record<string, unknown> {
       { canvas: [{ type: 'line', x1: 0, y1: 5, x2: GENISLIK, y2: 5, lineWidth: 0.5, lineColor: CIZGI }] },
     ] }),
     footer: (sayfa: number, toplam: number) => ({ margin: [KENAR, 12, KENAR, 0], fontSize: 7, columns: [
-      { text: sayfa === 1 ? 'Agrovia • akıllı çiftlik yönetimi • app.agrovia.com.tr' : 'Agrovia ile hazırlandı', color: GRI },
+      { text: sayfa === 1 ? `Agrovia • akıllı çiftlik yönetimi • ${UYGULAMA_ALAN}` : 'Agrovia ile hazırlandı', color: GRI },
       { text: [{ text: 'Sayfa ', color: GRI }, { text: String(sayfa), bold: true, color: YESIL }, { text: ` / ${toplam}`, color: GRI }], alignment: 'right' },
     ] }),
     content,

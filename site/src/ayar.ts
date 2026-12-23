@@ -6,6 +6,8 @@
  */
 export const SITE = 'https://www.agrovia.com.tr';
 export const UYGULAMA = 'https://app.agrovia.com.tr';
+/** Metinlerde görünen kısa hâli (Sürüm 4.95): adres metne elle yazılmaz */
+export const UYGULAMA_AD = UYGULAMA.replace('https://', '');
 
 export const kayitBag = (kaynak: string) => `${UYGULAMA}/kayit?kaynak=${encodeURIComponent(kaynak)}`;
 export const girisBag = () => `${UYGULAMA}/giris`;

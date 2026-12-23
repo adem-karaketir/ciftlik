@@ -34,7 +34,7 @@ Sınamadıklarım: fotoğraf deposunun izinleri (yerelde depo yok) ve canlı ver
 Telefondaki kopyanın süresi **30 gün** (`KOPYA_GUN`). Claude 7 gün önermişti; işletme sahibi 23 Aralık 2026'da 30 günü seçti. Bilinen sonuç: işten çıkarılan kişi telefonunu internete hiç bağlamazsa eski verileri en çok 30 gün görebilir; internete bağlanınca kopya silinir.
 
 ## 5. ChatGPT için salt okunur inceleme soruları
-`16d2e49..dalın son commit'i` farkı. 4.93 incelemesinden ayrı yapılır.
+`16d2e49..84065fd` farkı. 4.93 incelemesinden ayrı yapılır.
 1. Çıkış ile yükleme, yeni giriş veya ikinci sekme çakışınca kopya veya oturum geri gelebilir mi?
 2. Geçici sunucu hatası, geçerli kullanıcının kopyasını sildirebilir mi?
 3. Cari sınırının yükseltilmesi eski telefonda belleği zorlar mı?

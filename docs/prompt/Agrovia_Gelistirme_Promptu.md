@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 4.94 • 23 Aralık 2026
+Sürüm 4.95 • 23 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 4.94'te değişenler (özet)
+## Sürüm 3 – 4.95'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -439,6 +439,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **4.92 incelemesinin düzeltmeleri (Sürüm 4.93, ayrı dalda, yayında değil):** ChatGPT'nin 4.92 incelemesindeki bulguların hepsi doğrulandı ve kapatıldı: ilaçlı süt işareti, toplu girilen miktar, son ölçümün silinmesi, "Benimkini yaz" onayı, tek bekleyen listesi, sonucu belirsiz ödemenin sunucuya sorulması (76. dosya; Bölüm 3.3, 43).
 
 - **Ortak telefon güvenliği, cari sınırı ve yetki testleri (Sürüm 4.94, ayrı dalda, yayında değil):** internetsiz çıkışta oturum da telefondan silinir; telefondaki kopya **30 gün** geçerlidir ve çıkarılan kişide silinir; gönderilmemiş süt varken çıkışta uyarılır; cari hareket sınırı 5.000'den 50.000'e çıktı; 1.000'den çok üyede primin iki kez yazılması önlendi; bütün roller için yetki testi eklendi (Bölüm 3.3).
+
+- **Yedekten dönüş tatbikatı ve adres tutarlılığı (Sürüm 4.95, ayrı dalda, yayında değil):** yedek alıp boş veritabanına dönme yerelde denendi, veri ve yetkiler aynı kaldı; canlı veritabanının otomatik yedeği olmadığı görüldü, yöntem kararı bekleniyor (Bölüm 33). Uygulama adresi tek yerden okunur, site ve Android ile tutarlılığı testle korunur.
 
 **Sürüm 2'de gelenler:**
 
@@ -3266,6 +3268,8 @@ Bölüm 21 ve 23.9'da bazı özellikler farklı alt bölümlerde farklı aşamal
 
 - Yedekleme yalnızca "yedek alınıyor" yazısından ibaret değildir. Geri yükleme testi düzenli yapılır; test tarihi ve sonucu raporlanır.
 
+> **Sürüm 4.95 – yapılan (ayrı dalda, yayında değil):** 23 Aralık 2026'da **yerel** geri yükleme tatbikatı yapıldı (scripts/yedek/tatbikat.sh; uydurma veri): 82 tablo, erişim kuralları, işlevler ve tetikler aynı döndü, yetki testi dönülen veritabanında 5/5. **Açık:** canlı Supabase hesabı ücretsiz planda ve otomatik günlük yedeği yok; ücretli plan veya düzenli elle yedek kararı işletme sahibindedir. Fotoğraflar veritabanı yedeğine girmez, ayrıca yedeklenmelidir. Canlı yedekten dönüş ölçütü (Bölüm 39, madde 123) henüz karşılanmadı. 75. ve 76. dosyadan önce yedek alınır. Ayrıntı: docs/ortak/yedek_ve_adres_495.md.
+
 - Uygulama güncellemesi mevcut kayıtları silmez ve kullanıcının ayarlarını (tema, takip modları, eşikler) varsayılanla ezmez. Yeni özellikler özellik bayrağı (feature flag) ile kontrollü açılabilir.
 
 - Mobil sürümler anlamsal sürüm numarası taşır (ör. 1.4.0); her sürümün değişiklik notu Türkçe yazılır ve uygulama içinde "Yenilikler" olarak gösterilir. Sunucu, desteklemediği eski uygulama sürümünde kullanıcıya güncelleme ister.
@@ -3730,7 +3734,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 4.94 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 4.95 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4271,9 +4275,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 4.94 KAPSAM KORUMA KURALI
+# SÜRÜM 4.95 KAPSAM KORUMA KURALI
 
-Sürüm 4.94, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.94 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 4.95, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–4.95 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

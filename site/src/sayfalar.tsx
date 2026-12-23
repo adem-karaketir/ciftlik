@@ -6,7 +6,7 @@ import { AYDINLATMA_BASLIK, AydinlatmaMetni, KOSUL_BASLIK, KosullarMetni } from 
 import { AYDINLATMA_SURUM, KOSUL_SURUM, VERI_SORUMLUSU, YASAL_TARIH } from '../../src/lib/yasal';
 import { BILGI, BILGI_KAT, type BilgiMakale } from '../../src/lib/bilgi';
 import { DENEME_GUN, PAKETLER_BASLANGIC } from '../../src/domain/abonelik';
-import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, ornekBag, SITE, UYGULAMA } from './ayar';
+import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, ornekBag, SITE, UYGULAMA, UYGULAMA_AD } from './ayar';
 import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
 import { AHIR, ANA_SAYFA_SSS, GUVEN, KOOP_OZELLIKLER, KOOP_SSS, ONE_CIKAN, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
 
@@ -241,7 +241,7 @@ function Kooperatifler() {
         <div className="kap">
           <p className="ust-yazi">Tek giriş, herkese kendi ekranı</p>
           <h2>Üç kullanıcı, aynı giriş ekranı</h2>
-          <p className="giris-metni">Herkes app.agrovia.com.tr'den girer; kim girdiyse ona ait ekran açılır. Kimse yetkisinden fazlasını görmez.</p>
+          <p className="giris-metni">Herkes {UYGULAMA_AD}'den girer; kim girdiyse ona ait ekran açılır. Kimse yetkisinden fazlasını görmez.</p>
           <div className="rol-izgara">
             {ROLLER.map((r) => (
               <article key={r.ad} className="rol-kart">

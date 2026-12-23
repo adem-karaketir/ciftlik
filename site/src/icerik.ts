@@ -4,6 +4,7 @@
  */
 import { BellRing, BookOpen, Calculator, Camera, CloudSun, FileSpreadsheet, Handshake, Heart, Landmark, ListChecks, MapPinned, Milk, FlaskConical, Network, Route, ScanLine, Syringe, Tag, Users, Wallet, Wheat, type LucideIcon } from 'lucide-react';
 import { DENEME_GUN } from '../../src/domain/abonelik';
+import { UYGULAMA_AD } from './ayar';
 
 export interface Ozellik { id: string; ikon: LucideIcon; baslik: string; kisa: string; maddeler: string[]; ekran?: string }
 
@@ -114,7 +115,7 @@ export const KOOP_OZELLIKLER: Ozellik[] = [
 
 export const KOOP_SSS: Soru[] = [
   { s: 'Kooperatif olarak nasıl başlarız?', c: 'Kooperatif paneli için bizimle iletişime geçin: İletişim sayfasından kooperatifin adını ve yaklaşık üye sayısını yazın; hesabınızı açalım, kurulumda birlikte olalım. Hesap açılınca yönetici kısa bir kurulumda mesai saatlerini ve süt toplama düzenini seçer, üyeleri tek tek ya da Excel\'den ekler. Önce bakmak isterseniz giriş ekranındaki "Kooperatif panelini incele (örnek)" ile hesap açmadan gezebilirsiniz.' },
-  { s: 'Yönetici, toplayıcı ve çiftçi ayrı uygulama mı kullanır?', c: 'Hayır. Herkes aynı adresten (app.agrovia.com.tr) ve aynı giriş ekranından girer; kim girdiyse ona ait ekran açılır. Yönetici bütün kooperatifi, toplayıcı yalnız kendi rotasını ve üyelerini, çiftçi yalnız kendi çiftliğini görür.' },
+  { s: 'Yönetici, toplayıcı ve çiftçi ayrı uygulama mı kullanır?', c: 'Hayır. Herkes aynı adresten (' + UYGULAMA_AD + ') ve aynı giriş ekranından girer; kim girdiyse ona ait ekran açılır. Yönetici bütün kooperatifi, toplayıcı yalnız kendi rotasını ve üyelerini, çiftçi yalnız kendi çiftliğini görür.' },
   { s: 'Süt toplayıcının e-postası yoksa?', c: 'Gerekmez. Yönetici Çalışanlar bölümünden toplayıcıya kullanıcı adı ve geçici şifreyle hesap açar; toplayıcı kendi telefonundan bu kullanıcı adıyla girer.' },
   { s: 'Toplayıcı süt fiyatını veya parayı görür mü?', c: 'Hayır. Toplayıcı yalnız sütü girer ve götüreceği yemi görür. Fiyat, tutar ve cari hesaplar yalnız yöneticide görünür. Toplayıcı kaydettiği miktarı sonradan değiştiremez; düzeltmeyi gerekçe yazarak yönetici yapar.' },
   { s: 'Toplayıcının konumu izleniyor mu?', c: 'Yalnız toplayıcı aydınlatma metnini okuyup onay verirse, yalnız kooperatifin mesai saatlerinde ve uygulama açıkken konum paylaşılır. Konumu yalnız kooperatif yöneticisi görür; kayıtlar 90 gün sonra silinir. Toplayıcı onayını istediği an geri alabilir.' },
@@ -133,8 +134,8 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
     { s: 'Önce denemeden bakabilir miyim?', c: 'Evet. Giriş ekranındaki "Örnek verilerle incele" ile hesap açmadan, örnek bir çiftlik üzerinde bütün ekranları gezebilirsiniz; kooperatifler için "Kooperatif panelini incele (örnek)" de vardır. Örnekte yaptıklarınız hiçbir yere gönderilmez.' },
   ] },
   { grup: 'Telefona bildirim', sorular: [
-    { s: 'Telefona bildirimi nasıl açarım (Android)?', c: 'Chrome\'da app.agrovia.com.tr adresini açıp giriş yapın. Diğer › Ayarlar › Telefona bildirim kartındaki anahtarı açın; telefon izin isteyince "İzin ver" deyin. Sonra "Deneme bildirimi gönder" ile deneyin. İsterseniz Chrome menüsünden ana ekrana da ekleyin.' },
-    { s: 'Telefona bildirimi nasıl açarım (iPhone)?', c: 'iOS 16.4 ve üstü gerekir. Safari\'de app.agrovia.com.tr adresini açıp giriş yapın, Paylaş › Ana Ekrana Ekle deyin. Agrovia\'yı ana ekrandaki simgesinden açın, Diğer › Ayarlar › Telefona bildirim anahtarını açın ve "İzin Ver" deyin. iPhone\'da Chrome üzerinden veya ana ekrana eklemeden bildirim açılamaz.' },
+    { s: 'Telefona bildirimi nasıl açarım (Android)?', c: 'Chrome\'da ' + UYGULAMA_AD + ' adresini açıp giriş yapın. Diğer › Ayarlar › Telefona bildirim kartındaki anahtarı açın; telefon izin isteyince "İzin ver" deyin. Sonra "Deneme bildirimi gönder" ile deneyin. İsterseniz Chrome menüsünden ana ekrana da ekleyin.' },
+    { s: 'Telefona bildirimi nasıl açarım (iPhone)?', c: 'iOS 16.4 ve üstü gerekir. Safari\'de ' + UYGULAMA_AD + ' adresini açıp giriş yapın, Paylaş › Ana Ekrana Ekle deyin. Agrovia\'yı ana ekrandaki simgesinden açın, Diğer › Ayarlar › Telefona bildirim anahtarını açın ve "İzin Ver" deyin. iPhone\'da Chrome üzerinden veya ana ekrana eklemeden bildirim açılamaz.' },
     { s: 'Hangi bildirimler gelir?', c: 'Her sabah 07:30\'da o gün yeni başlayan veya acil hatırlatma varsa (doğuma hazırlık, aşı, kuruya çıkarma, gebelik kontrolü…) bildirim gelir; değişiklik yoksa gönderilmez. Kooperatifiniz sütünüzü antibiyotik testi pozitif olduğu için reddederse bildirim hemen gelir. Kooperatif yöneticisi de Süt alımı ekranındaki "Bu telefona anında bildir" ile red bildirimini kendi telefonuna açabilir.' },
     { s: 'Agrovia kapalıyken de bildirim gelir mi?', c: 'Evet. İzin verdiyseniz ve telefonda internet varsa uygulama kapalıyken de gelir.' },
     { s: 'Bildirim gelmiyor, ne yapayım?', c: 'Agrovia\'da Diğer › Ayarlar › Telefona bildirim anahtarı açık mı, telefonun Ayarlar › Bildirimler bölümünde Agrovia\'ya (Android\'de Chrome\'a) izin verilmiş mi bakın. iPhone\'da Agrovia\'yı ana ekrandaki simgesinden açın. Her telefon ayrı açılır: yeni telefonda anahtarı yeniden açın.' },
