@@ -41,7 +41,7 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| **Sürüm 5.1 – 4.98 incelemesinin düzeltmeleri** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/hub-v2` | [Rapor ve inceleme soruları](kayit_kaybi_51.md). E1–E4 yeniden üretildi ve kapatıldı. 81. dosya: `20270218000001_kayit_kaybi_5.sql`. Yayın onayı bekleniyor; canlıda değil |
+| **Sürüm 5.1 – 4.98 incelemesinin düzeltmeleri** (23 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_51.md). E1–E4 yeniden üretildi ve kapatıldı. 81. dosya: `20270218000001_kayit_kaybi_5.sql`. Yayın onayı bekleniyor; canlıda değil |
 | **Sürüm 5.0 – yeni giriş ekranları ve süt toplayıcı davet kodu** (canlıda, 23 Aralık 2026; 80. dosya çalıştırıldı) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | Karşılama, amaç seçimi, davet kodu, tek ürüne doğrudan giriş. 80. dosya: `20270217000001_sutcu_davet_kodu.sql`; testleri `sutcu_davet_testleri.sql`, `sutcu_davet_es_zaman.sh`. İncelenecekler: kodun tahmin edilmesi, iki kez kullanılması, başka kooperatife hesap açılması |
 | Sürüm 4.98 incelemesi | ChatGPT | `codex/kayit-498-inceleme` | Bitti: 4 yüksek bulgu (E1–E4) ve orta bulgular. Düzeltmeler 5.1'de |
 | **Sürüm 4.98 – 4.97 incelemesinin düzeltmeleri** (canlıda, 23 Aralık 2026) | Claude → ChatGPT | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_498.md). Y1–Y4 yeniden üretildi ve kapatıldı. Yeniden inceleme ve işletme sahibinin son onayı bekleniyor |
