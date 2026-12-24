@@ -9,7 +9,7 @@ import { DENEME_GUN, PAKETLER_BASLANGIC } from '../../src/domain/abonelik';
 import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, ornekBag, SITE, UYGULAMA, UYGULAMA_AD } from './ayar';
 import { AnaSayfa } from './anasayfa';
 import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
-import { ANA_SAYFA_SSS, KOOP_OZELLIKLER, KOOP_SSS, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
+import { ANA_SAYFA_SSS, DEFTER_FARK, FARKLAR, HENUZ_YOK, KOOP_OZELLIKLER, KOOP_SSS, OZELLIKLER, PAKET_SSS, ROLLER, SSS, TOPLU_ADIM, type Soru } from './icerik';
 
 export interface Sayfa { b: SayfaBilgi; govde: ReactNode }
 
@@ -55,13 +55,62 @@ function Ozellikler() {
             <ul className="tik-liste">
               <li><Clock aria-hidden />Google Play'de Android uygulaması (şu an iç denemede), sonra iPhone uygulaması</li>
               <li><Clock aria-hidden />İnternet yokken süt dışındaki kayıtlar da (tohumlama, tedavi, doğum); süt kaydı bugün internetsiz çalışıyor</li>
-              <li><Clock aria-hidden />e-Devlet listesinden hayvanların toplu aktarımı</li>
               <li><Clock aria-hidden />Kartla ödeme ve otomatik yenileme</li>
             </ul>
           </div>
         </div>
       </section>
       <SonCagri kaynak="ozellikler" />
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ Agrovia'nın farkı (Sürüm 5.16)
+function Fark() {
+  return (
+    <>
+      <SayfaBasi ust="Agrovia'nın farkı" baslik="Çiftçi ve kooperatif aynı kayda bakar" metin="Agrovia'yı seçerken bakacağınız işler ve her birini nasıl yaptığımız. Burada yazan her şey bugün çalışıyor." />
+
+      <section className="bolum" id="toplu-kayit">
+        <div className="kap">
+          <article className="ozellik-satir">
+            <div>
+              <h2>Sürünüzü tek belgeyle ekleyin</h2>
+              <p className="giris-metni">Elli hayvanın küpesini, doğum tarihini ve ırkını tek tek yazmazsınız. e-Devlet'teki listeniz bunları zaten biliyor.</p>
+              <ol className="fark-adim">{TOPLU_ADIM.map(([b, m]) => <li key={b}><b>{b}</b><span>{m}</span></li>)}</ol>
+              <p className="soluk">Yalnız büyükbaş hayvan listesi için. Agrovia'nın e-Devlet ile resmî bir bağı yoktur; listeyi siz alırsınız, şifreniz istenmez.</p>
+            </div>
+            <Telefon ad="toplu" alt="Toplu kayıt ekranı: listeden okunan sekiz örnek hayvan, küpe, cinsiyet, ırk ve doğum tarihiyle" />
+          </article>
+        </div>
+      </section>
+
+      <section className="bolum zemin-2">
+        <div className="kap">
+          <h2>Ayrıldığımız yerler</h2>
+          <dl className="fark-liste">{FARKLAR.map((f) => <div key={f.b}><dt>{f.b}</dt><dd>{f.m}</dd></div>)}</dl>
+        </div>
+      </section>
+
+      <section className="bolum">
+        <div className="kap">
+          <h2>Defterle ve Agrovia'yla aynı iş</h2>
+          <div className="tablo-k"><table className="rehber-tablo fark-tablo">
+            <thead><tr><th scope="col">İş</th><th scope="col">Defterle</th><th scope="col">Agrovia'yla</th></tr></thead>
+            <tbody>{DEFTER_FARK.map((s) => <tr key={s[0]}><th scope="row">{s[0]}</th><td data-b="Defterle">{s[1]}</td><td data-b="Agrovia'yla">{s[2]}</td></tr>)}</tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section className="bolum zemin-2">
+        <div className="kap dar">
+          <h2>Bugün yapmadıklarımız</h2>
+          <p className="giris-metni">Karar vermeden önce bilmeniz için açıkça yazıyoruz.</p>
+          <ul className="fark-yok">{HENUZ_YOK.map((m) => <li key={m}>{m}</li>)}</ul>
+          <p>Hesap açmadan <a href={ornekBag()}>örnek çiftliği gezebilir</a>, kooperatif iseniz <a href={ornekBag(true)}>örnek paneli</a> inceleyebilirsiniz.</p>
+        </div>
+      </section>
+      <SonCagri kaynak="fark" />
     </>
   );
 }
@@ -393,6 +442,7 @@ export function sayfalar(): Sayfa[] {
   const L: Sayfa[] = [
     { b: { yol: '/', ozel: true, baslik: `${MARKA.ad} – Çiftlik yönetim programı: süt, hayvan, kooperatif takibi`, aciklama: 'Süt, hayvan, üreme, yem ve kooperatif hesabını telefondan tutun. Büyükbaş çiftlikler için sade Türkçe çiftlik yönetim uygulaması. Şu an beta: ücretsiz.', ld: [yazilim, faqLd(ANA_SAYFA_SSS)] }, govde: <AnaSayfa /> },
     { b: { yol: '/ozellikler', baslik: 'Özellikler: süt takibi, üreme takvimi, kooperatif karnesi', aciklama: 'Süt ve tank takibi, kooperatif karnesi, kızgınlık ve gebelik takvimi, küpe sorgusu, yem stoku, aşı takvimi, gelir-gider ve Excel raporları.', ld: [izLd([['Ana sayfa', '/'], ['Özellikler', '/ozellikler']])] }, govde: <Ozellikler /> },
+    { b: { yol: '/farkimiz', baslik: 'Agrovia\'nın farkı: toplu hayvan kaydı ve ortak kayıt', aciklama: 'e-Devlet listenizle bütün sürüyü tek seferde ekleyin; çiftçi ve kooperatif aynı süt kaydını görsün. Neyi yaptığımız ve neyi henüz yapmadığımız.', ld: [izLd([['Ana sayfa', '/'], ['Agrovia\'nın farkı', '/farkimiz']])] }, govde: <Fark /> },
     { b: { yol: '/kooperatifler', baslik: 'Kooperatifler için: süt alımı, rota, depo ve cari', aciklama: 'Süt toplayan kooperatifler için panel: günlük süt alımı, rotalar ve harita, depo ve yem teslimi, üye cari hesabı. Yönetici, toplayıcı ve çiftçi tek girişle.',
       ld: [faqLd(KOOP_SSS), izLd([['Ana sayfa', '/'], ['Kooperatifler', '/kooperatifler']])] }, govde: <Kooperatifler /> },
     { b: { yol: '/paketler', baslik: 'Paketler ve fiyatlar', aciklama: `Hayvan sayınıza göre paketler; bütün özellikler her pakette. Şu an beta: ücretsiz, kart bilgisi istenmez.`, ld: [faqLd(PAKET_SSS)] }, govde: <Paketler /> },

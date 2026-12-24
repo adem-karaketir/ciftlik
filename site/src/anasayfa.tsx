@@ -121,6 +121,18 @@ export function AnaSayfa() {
           </section>
       </div>
 
+      <section className="toplu" id="toplu">
+        <div className="ic">
+          <div>
+            <h2>Elli hayvanı tek tek yazmayın.</h2>
+            <p>e-Devlet’teki büyükbaş listenizi PDF olarak yükleyin. Küpe, doğum tarihi, ırk ve cinsiyet okunur; siz onaylayınca bütün sürü birden eklenir.</p>
+            <p>Listeyi siz alırsınız. Şifreniz istenmez.</p>
+            <a className="bg" href="/farkimiz">Nasıl yapıldığını görün</a>
+          </div>
+          <img src="/ekran/toplu-390.webp" srcSet="/ekran/toplu-390.webp 390w, /ekran/toplu.webp 780w" sizes="(max-width:820px) 72vw, 340px" alt="Agrovia’nın toplu kayıt ekranı: e-Devlet listesinden okunan örnek hayvanlar" width={390} height={844} loading="lazy" />
+        </div>
+      </section>
+
       <section className="karne" id="karne">
         <div className="ic">
           <h2>Ay sonunda ne kaldığını görürsünüz.</h2>

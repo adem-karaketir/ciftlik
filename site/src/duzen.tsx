@@ -106,7 +106,7 @@ function AltBilgi() {
         </div>
         <nav aria-label="Site">
           <h2>Ürün</h2>
-          <a href="/ozellikler">Özellikler</a><a href="/kooperatifler">Kooperatifler için</a><a href="/paketler">Paketler</a><a href="/rehber">Rehber</a><a href="/hakkimizda">Hakkımızda</a>
+          <a href="/ozellikler">Özellikler</a><a href="/farkimiz">Agrovia'nın farkı</a><a href="/kooperatifler">Kooperatifler için</a><a href="/paketler">Paketler</a><a href="/rehber">Rehber</a><a href="/hakkimizda">Hakkımızda</a>
         </nav>
         <nav aria-label="Yardım">
           <h2>Yardım</h2>

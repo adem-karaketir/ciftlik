@@ -2,7 +2,7 @@
  * Tanıtım sitesinin metinleri (Bölüm 42.4–42.7). Kural: yalnız uygulamada gerçekten çalışan özellikler "var" diye yazılır;
  * planlananlar "Yakında" ile ayrılır. Uydurma yorum, kullanıcı sayısı veya puan yazılmaz.
  */
-import { BellRing, BookOpen, Calculator, Camera, CloudSun, FileSpreadsheet, Handshake, Heart, Landmark, ListChecks, MapPinned, Milk, FlaskConical, Network, Route, ScanLine, Syringe, Tag, Users, Wallet, Wheat, type LucideIcon } from 'lucide-react';
+import { BellRing, BookOpen, Calculator, Camera, ClipboardList, CloudSun, FileSpreadsheet, Handshake, Heart, Landmark, ListChecks, MapPinned, Milk, FlaskConical, Network, Route, ScanLine, Syringe, Tag, Users, Wallet, Wheat, type LucideIcon } from 'lucide-react';
 import { DENEME_GUN } from '../../src/domain/abonelik';
 import { UYGULAMA_AD } from './ayar';
 
@@ -21,7 +21,10 @@ export const OZELLIKLER: Ozellik[] = [
     maddeler: ['21 günlük döngüye göre beklenen kızgınlık', 'Tohumlama ve gebelik kontrolü (40. gün)', 'Gebelik çubuğu: dolan ve kalan gün (283 gün)', 'Kuruya çıkarma (doğumdan 60 gün önce) ve doğum kaydı', 'Buzağı, sütten kesme ve küpe hatırlatmaları', 'Üç tohumlamada tutmayan hayvan için uyarı'] },
   { id: 'hayvan', ikon: ScanLine, baslik: 'Hayvan kayıtları ve küpe sorgusu', ekran: 'hayvan',
     kisa: 'Küpe numarasını yazın; e-Devlet\'te görünen hayvan bilgileri kendiliğinden dolsun. Her hayvanın kartı, geçmişi ve fotoğrafı.',
-    maddeler: ['Küpe numarasıyla otomatik bilgi doldurma (e-Devlet şifresi istenmez)', 'İnek, düve, dana, tosun, buzağı: yaşa göre otomatik kategori', 'Hayvan kartı: süt, üreme, sağlık ve maliyet geçmişi', 'Soy ağacı: anne, baba, yavrular', 'Fotoğraf ve not'] },
+    maddeler: ['Küpe numarasıyla otomatik bilgi doldurma (e-Devlet şifresi istenmez)', 'Küpenin fotoğrafını çekin; numara telefonda okunsun', 'İnek, düve, dana, tosun, buzağı: yaşa göre otomatik kategori', 'Hayvan kartı: süt, üreme, sağlık ve maliyet geçmişi', 'Soy ağacı: anne, baba, yavrular', 'Fotoğraf ve not'] },
+  { id: 'toplu', ikon: ClipboardList, baslik: 'Toplu hayvan kaydı', ekran: 'toplu',
+    kisa: 'e-Devlet\'ten aldığınız büyükbaş hayvan listesini yükleyin; bütün sürünüz tek seferde eklensin.',
+    maddeler: ['Listeyi e-Devlet\'ten PDF olarak siz alırsınız; Agrovia şifrenizi istemez, sizin adınıza giriş yapmaz', 'Küpe, doğum tarihi, ırk, cinsiyet ve anne küpesi listeden okunur', 'Annesi sürüde olan hayvan annesine kendiliğinden bağlanır', 'Zaten kayıtlı küpe ikinci kez eklenmez', 'Bilgisi eksik satır işaretlenir; eklemeden önce listeyi siz onaylarsınız', 'Beş adımlı resimli anlatım uygulamanın içinde'] },
   { id: 'yem', ikon: Wheat, baslik: 'Yem stoku ve maliyet', ekran: 'yem',
     kisa: 'Torba fiyatıyla yem alımı, günlük tüketim ve stok; yem ne zaman biter, sipariş ne zaman verilir, görün.',
     maddeler: ['Torba ve kg ile alım; fiyat listesi', 'Grup ya da hayvan bazlı günlük tüketim, stoktan otomatik düşüm', 'Kaç gün yeteceği ve kritik stok uyarısı', 'Her yemin son 30 günlük stok grafiği: alım, tüketim, sayım ve fire', 'Rasyon planlayıcı: enerji ve proteinin yanında NDF, kalsiyum ve fosfor sınırları', 'Haftalık yem maliyeti, her haftanın kendi yem fiyatıyla'] },
@@ -110,7 +113,8 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
     { s: 'Agrovia nedir, kimler için?', c: 'Büyükbaş, özellikle süt hayvancılığı yapan işletmeler için çevrimiçi çiftlik defteridir. Süt, hayvan, üreme, sağlık, yem, kooperatif ve para kayıtlarını tek yerde tutar ve hesaplar. 5 baştan 300 başa kadar aile işletmeleri düşünülerek yapıldı. Süt toplayan kooperatifler için ayrıca kooperatif paneli vardır.' },
     { s: 'Bilgisayar gerekir mi?', c: 'Hayır. Agrovia telefonda çalışacak şekilde tasarlandı; tablet ve bilgisayardan da aynı hesapla girebilirsiniz.' },
     { s: 'Telefona nasıl yüklerim?', c: 'Şimdilik mağazadan değil, tarayıcıdan kullanılır. Siteyi telefonunuzda açın, tarayıcı menüsünden "Ana ekrana ekle"ye dokunun; Agrovia simgesiyle uygulama gibi açılır. Android uygulaması kendi telefonlarımızda deneniyor; Google Play\'e deneme bitince çıkacak. iPhone uygulaması daha sonra gelecek.' },
-    { s: 'Kurulum ne kadar sürer?', c: 'Hesap açmak bir dakika sürer. Ardından kısa bir kurulum sihirbazı işletme adınızı, konumunuzu ve çalışma biçiminizi sorar. Hayvanlarınızı küpe numarasıyla tek tek ekleyebilirsiniz.' },
+    { s: 'Kurulum ne kadar sürer?', c: 'Hesap açmak bir dakika sürer. Ardından kısa bir kurulum sihirbazı işletme adınızı, konumunuzu ve çalışma biçiminizi sorar. Hayvanlarınızı küpe numarasıyla tek tek ya da e-Devlet listenizle toplu ekleyebilirsiniz.' },
+    { s: 'Hayvanlarımı tek tek mi gireceğim?', c: 'Hayır. e-Devlet\'teki büyükbaş hayvan listenizi PDF olarak kaydedip Agrovia\'ya yüklersiniz; küpe, doğum tarihi, ırk ve cinsiyet okunur, siz onaylayınca hepsi birden eklenir. Listeyi kendiniz alırsınız, e-Devlet şifreniz istenmez. Fotoğrafı çekilmiş ya da taranmış belge okunamaz.' },
     { s: 'Önce denemeden bakabilir miyim?', c: 'Evet. Giriş ekranındaki "Örnek verilerle incele" ile hesap açmadan, örnek bir çiftlik üzerinde bütün ekranları gezebilirsiniz; kooperatifler için "Kooperatif panelini incele (örnek)" de vardır. Örnekte yaptıklarınız hiçbir yere gönderilmez.' },
   ] },
   { grup: 'Telefona bildirim', sorular: [
@@ -123,7 +127,7 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
   ] },
   { grup: 'Kayıtlar ve veriler', sorular: [
     { s: 'İnternet olmadan çalışır mı?', c: 'Kısmen. Uygulama bir kez açıldıktan sonra internetsiz de açılır ve telefondaki son verileri gösterir. Süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir. Diğer kayıtlar (tohumlama, tedavi, doğum gibi) için şimdilik internet gerekir. Ekranın üstünde her zaman "Çevrimiçi" ya da "Çevrimdışı" yazar.' },
-    { s: 'Excel\'deki eski kayıtlarımı aktarabilir miyim?', c: 'Şu an kayıtlar uygulama içinden girilir. Toplu aktarım için bizimle iletişime geçin; ihtiyaca göre birlikte bakarız.' },
+    { s: 'Excel\'deki eski kayıtlarımı aktarabilir miyim?', c: 'Hayvan listeniz e-Devlet belgesiyle toplu eklenir. Excel\'deki süt, tohumlama gibi eski kayıtlar şu an kendiliğinden aktarılmıyor; bunun için bizimle iletişime geçin; ihtiyaca göre birlikte bakarız.' },
     { s: 'Kayıtlarımı dışarı alabilir miyim?', c: 'Evet. Raporlar ve kayıtlar Excel (.xlsx) dosyası olarak indirilir. Kayıtlarınız size aittir.' },
     { s: 'Yem stok geçmişimi görebilir miyim?', c: 'Evet. Her yemin detayında son 30 günün stok grafiği vardır: her günün sonundaki stok, en az stok çizgisi, alım ve tüketim toplamları; sayım, fire ve iade de grafiğe yansır.' },
     { s: 'Hesaplamalar ne kadar doğru?', c: 'Gebelik günü, tahmini doğum, süt tutarı, kooperatif bakiyesi gibi bilgiler girdiğiniz kayıtlardan hesaplanır ve nasıl hesaplandığı ekranda yazar. Yine de resmî işlemlerde kooperatif ekstresi, fatura ve veteriner görüşü esastır.' },
@@ -153,3 +157,32 @@ export const ANA_SAYFA_SSS: Soru[] = [
 
 export const HESAPLAYICI_IKON = Calculator;
 export const ADIM_IKON = ListChecks;
+
+// ---- "Agrovia'nın farkı" sayfası (Sürüm 5.16). Rakip adı ve "tek", "ilk" gibi doğrulanamayan iddia yazılmaz; yalnız çalışan işler anlatılır.
+export const TOPLU_ADIM: [string, string][] = [
+  ['Listenizi açın', 'Uygulamadaki düğme, e-Devlet\'te üzerinize kayıtlı büyükbaş hayvanlar sayfasını açar. Girişi siz yaparsınız.'],
+  ['PDF olarak kaydedin', 'Sayfadaki Yazdır düğmesiyle belgeyi telefonunuza kaydedin.'],
+  ['Agrovia\'ya yükleyin', 'Küpe, doğum tarihi, ırk, cinsiyet ve anne küpesi belgeden okunur.'],
+  ['Bakın, onaylayın', 'Kayıtlı olanlar atlanır, eksik satırlar işaretlenir. Ekle deyince hepsi sürünüze girer.'],
+];
+export const FARKLAR: { b: string; m: string }[] = [
+  { b: 'Kooperatifin yazdığı süt, çiftçinin karnesine düşer', m: 'Kooperatif Agrovia kullanıyorsa ölçülen sütü iki taraf da görür. Çiftçi yanlış gördüğü kayda itiraz eder, yönetici cevaplar.' },
+  { b: 'Çiftliğin tamamı aynı yerde', m: 'Süt, hayvan, tohumlama, aşı, yem stoku, rasyon, görev ve gelir gider ayrı programlara dağılmaz.' },
+  { b: 'Küpeyi yazmak yerine fotoğrafını çekin', m: 'Numara telefonunuzda okunur; e-Devlet\'te görünen doğum tarihi, ırk ve cinsiyet forma gelir.' },
+  { b: 'Ahırda internet yokken süt yazılır', m: 'Çiftlikteki süt kaydı telefonda bekler, bağlantı gelince gönderilir. Diğer kayıtlar için internet gerekir.' },
+  { b: 'Herkes yetkisi kadarını görür', m: 'Süt toplayıcı fiyatı görmez. Çalışan, yalnız kendisine açılan işleri görür.' },
+  { b: 'Kayıtlarınız sizde kalır', m: 'İstediğiniz gün Excel dosyası olarak indirirsiniz.' },
+];
+export const DEFTER_FARK: [string, string, string][] = [
+  ['Yeni sürü kaydı', 'Her hayvan tek tek yazılır', 'e-Devlet listenizle toplu eklenir'],
+  ['Doğum günü', 'Takvimden sayılır', 'Tohumlama tarihinden hesaplanır, yaklaşınca hatırlatılır'],
+  ['Ay sonu süt', 'Günler toplanır', 'Toplam her gün hazırdır'],
+  ['Kooperatif hesabı', 'Fişler karşılaştırılır', 'Süt, yem, kesinti ve ödeme aynı karnede'],
+  ['Yem', 'Bitince fark edilir', 'Kaç gün yeteceği yazar, azalınca uyarır'],
+];
+export const HENUZ_YOK: string[] = [
+  'Google Play ve App Store\'da uygulamamız henüz yok; Agrovia telefonun tarayıcısından açılır, ana ekrana eklenir.',
+  'Kooperatif panelinde müstahsil makbuzu kesilmiyor; makbuz bugün kullandığınız yolla kesilir.',
+  'Süt toplayıcının ekranı internet ister.',
+  'Tasma ve sensör bağlantısı yok; kızgınlık, girdiğiniz kayıtlardan hesaplanır.',
+];

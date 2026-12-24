@@ -258,3 +258,18 @@ a.iletisim-kart:hover{border-color:var(--primary)}
 /* Sürüm 4.19 */
 .wa-kart svg{color:#25d366}
 .iletisim-kart[hidden]{display:none}
+
+/* Agrovia'nın farkı (Sürüm 5.16) */
+.fark-adim{padding:0;margin:0 0 22px;list-style:none;counter-reset:f}
+.fark-adim li{counter-increment:f;display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.fark-adim li::before{content:counter(f);grid-row:1/3;font-weight:700;font-size:22px;color:var(--primary)}
+.fark-adim span{color:var(--text-2)}
+.fark-liste{margin:28px 0 0;display:grid;gap:0 48px}
+@media (min-width:800px){.fark-liste{grid-template-columns:1fr 1fr}}
+.fark-liste div{padding:20px 0;border-top:1px solid var(--line-strong)}
+.fark-liste dt{font-weight:700;font-size:20px;line-height:1.3}
+.fark-liste dd{margin:6px 0 0;color:var(--text-2)}
+.fark-tablo{font-size:17px}.fark-tablo th,.fark-tablo td{white-space:normal;padding:14px 16px;vertical-align:top}
+.fark-tablo td:last-child{font-weight:600}
+.fark-yok{padding-left:22px;display:grid;gap:10px}
+@media (max-width:640px){.fark-tablo thead{display:none}.fark-tablo tr,.fark-tablo th,.fark-tablo td{display:block}.fark-tablo tbody th{padding-bottom:0;border:0;font-size:18px}.fark-tablo td{border:0;padding:6px 16px}.fark-tablo td:last-child{padding-bottom:14px;border-bottom:1px solid var(--line)}.fark-tablo td::before{content:attr(data-b);display:block;font-size:14px;font-weight:400;color:var(--text-2)}}

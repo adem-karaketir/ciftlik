@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.15 • 24 Aralık 2026
+Sürüm 5.16 • 24 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.15'te değişenler (özet)
+## Sürüm 3 – 5.16'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -483,6 +483,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Ekranları sadeleştirme, 2. bölüm (Sürüm 5.14, 24 Aralık 2026; canlıda):** Bilgi bankası konu kutularıyla açılır; yazılar konu seçilince, aranınca veya "Bütün yazıları göster" ile gelir ve yazıdan dönünce konu açık kalır. Yardımda sözlük kapalı başlar, Agrovia AI ve Bilgi bankası iki kısa düğme oldu. Üreme ve Çalışanlar'da açıklamalar dokununca açılır. Kooperatif Özet haritasında rota düğmeleri ile yol listesi birleşti. Dana bıçak uyarısı, UKON'un bazı haftalar tablo yayınlamadığını söyler.
 
 - **Tanıtım sitesinin ana sayfası yenilendi (Sürüm 5.15, 24 Aralık 2026; canlıda):** Bilgisayarda gerçek fotoğraflar arasında kaydırdıkça ilerleyen geçişler; telefonda yalnız açılış geçişi, sonrası düz sayfa. Kooperatif haritasında role dokununca güzergâh değişir. Ayrıntı Bölüm 42'de.
+
+- **Tanıtım sitesine "Agrovia'nın farkı" sayfası ve toplu hayvan kaydı anlatımı hazırlandı (Sürüm 5.16, 24 Aralık 2026; yayın onayı bekliyor).** Aynı gün e-Müstahsil planı yazıldı; uygulamada müstahsil makbuzu henüz yok.
 
 **Sürüm 2'de gelenler:**
 
@@ -3810,7 +3812,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.15 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.16 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4145,6 +4147,10 @@ Bu bölüm, Agrovia'yı tanıtan, herkese açık web sitesinin gereksinimlerini 
 > **Sürüm 4.70 – uygulamada yapılan (canlı sitede çalışıyor):** **Tanıtım sitesi 4.69'a kadarki geliştirmelerle güncellendi** (21 Aralık 2026; işletme sahibinin isteği: "siteyi düzeltelim, yaptığımız geliştirmeleri ekleyelim, eksik varsa düzeltelim"). Kural (42.7) korundu: yalnız uygulamada çalışan özellik yazıldı. **Özellikler sayfası:** yeni **Telefona bildirim** bölümü (her sabah 07:30 hatırlatmalar, kooperatiften süt reddinde anında bildirim, her telefon ayrı, Android'de Chrome / iPhone'da Safari + ana ekran, iOS 16.4+); Yem'e 30 günlük stok grafiği, rasyonda NDF/kalsiyum/fosfor ve haftalık maliyetin o haftanın fiyatıyla hesaplanması; Gelir-gider'e geçmiş günlerin o günkü rasyon ve fiyatla hesaplanması; Sağlık'a kooperatiften antibiyotik reddi. "Yakında" listesi düzeltildi: Android uygulaması iç denemede (Google Play sonra), internetsiz kayıt bugün süt için çalışıyor, diğer kayıtlar sırada. **Ahır için tasarlandı:** "Az internetle çalışır" yerine "İnternet giderse de süt kaydı sürer"; ana ekran maddesine bildirim eklendi. **Kooperatifler sayfası:** yeni **Süt kalitesi ve antibiyotik testi** özelliği (sıcaklık, alkol, numune no; pozitifte red, tanka ve ödemeye girmez, çiftçiye bildirim; gelişmiş ayar), depoya kredi limiti, rota kartında kg yerine L; SSS'ye antibiyotik pozitifi ve toplayıcının sonradan reddedememesi. **SSS:** yeni **Telefona bildirim** grubu (6 soru: Android, iPhone, hangi bildirimler, uygulama kapalıyken, gelmiyorsa, deneme Android uygulaması); "İnternet olmadan çalışır mı?" (önceden "şimdilik internet gerekir" diyordu) ve "Telefona nasıl yüklerim?" düzeltildi; "Yem stok geçmişimi görebilir miyim?" eklendi. Ana sayfa SSS seçimi grup adıyla yapılır (yeni grup sırayı bozmasın). Telefon yolu uygulamadaki gibi Diğer › Ayarlar › Telefona bildirim. **Dosyalar:** site/src/icerik.ts, site/src/sayfalar.tsx, tests/e2e/site.js (kooperatif özellik sayısı 7; SSS'de internetsiz ve iPhone bildirim cevabı). **Test:** site:build (37 sayfa, kırık bağlantı yok), vitest site, e2e site.js 13/13, npm run denetim. **Durum:** işletme sahibinin onayıyla ("Yayına al", 22 Aralık 2026) 4.69 uygulama düzeltmeleriyle birlikte main dalına alındı ve yayınlandı.
 >
 > **Sürüm 5.15 – uygulamada yapılan (canlı sitede çalışıyor):** **Ana sayfa baştan yapıldı** (24 Aralık 2026; işletme sahibi örnekleri denedi: "insan geçişlerden tam içeriğe odaklanamayabiliyor", "telefonda yapalım, web sitede geçiş kalabilir", "sen ekle ya siteye, bunu beğendim ben"). Yalnız ana sayfa değişti; diğer sayfalar, adresler ve ölçüm kaynakları (ust-cubuk, ana-giris, ana-son) aynı.
+>
+> **Sürüm 5.16 – hazırlandı, yayın onayı bekliyor:** **Agrovia'nın farkı** (24 Aralık 2026; işletme sahibinin isteği: toplu hayvan kaydının ayrıntısı, e-Devlet'ten hayvan bilgileri ve rakiplerden farklar siteye eklensin). Yeni sayfa /farkimiz: toplu kayıt dört adımda ve gerçek ekranla, ayrıldığımız altı yer, defterle karşılaştırma ve bugün yapmadıklarımız. Ana sayfaya toplu kayıt bölümü, Özellikler'e "Toplu hayvan kaydı" eklendi; toplu aktarım "Yakında" listesinden çıkarıldı (4.16'dan beri çalışıyor), iki sık soru düzeltildi, biri eklendi. Rakip adı, "tek" veya "ilk" iddiası ve resmî logo yoktur; e-Devlet ile resmî bağ olmadığı yazar.
+>
+> **e-Müstahsil planı (24 Aralık 2026; öneri, başlanmadı):** Makbuzu çiftçi değil, sütü alan kooperatif düzenler. **1. adım:** ay sonu müstahsil dökümü (üye, litre, brüt, stopaj, Bağ-Kur, varsa borsa payı, net) ve Excel; oranları kooperatif girer, T.C. kimlik no tutulmaz. **2. adım:** özel entegratör üzerinden makbuz kesme; kooperatifin e-Fatura mükellefi olması, mali mühür, makbuz başına ücret ve T.C. kimlik no için KVKK kararı gerekir. **3. adım:** çiftçinin telefonuna gelen kodla onay; ikincil kaynaklara göre geçiş süresi 30 Haziran 2027'ye uzatıldı. Oranlar, zorunluluk ve tarih başlamadan önce mali müşavirle ve GİB'den doğrulanır.
 
 - **Karar değişti:** "Site yalnız açık renklerde" kararı (Sürüm 3.66) ana sayfa için esnedi: bilgisayardaki fotoğraflı bölümler ve telefonda birkaç bölüm koyudur. Sayfanın zemini, diğer sayfalar ve gece modundaki davranış açık renkte kalır.
 
@@ -4385,9 +4391,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.15 KAPSAM KORUMA KURALI
+# SÜRÜM 5.16 KAPSAM KORUMA KURALI
 
-Sürüm 5.15, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.15 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.16, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.16 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
