@@ -30,6 +30,10 @@ describe('kendiliğinden hata kaydı', () => {
     expect(hataOzeti(hata('TypeError', "Cannot read properties of undefined (reading 'ad')", 'TypeError: x\n at f (https://app.agrovia.com.tr/assets/index-Ab1_x.js:12:345)')))
       .toEqual({ ad: 'TypeError', mesaj: 'Cannot read properties of undefined', yer: 'index-Ab1_x.js:12:345' });
     expect(hataOzeti(hata('TypeError', 'Ali Kaya', 'at x (https://site/ali-kaya.js:12:4)'))).toEqual({ ad: 'TypeError', mesaj: '', yer: '' });
+    const m = 'x\n    at /assets/ali-kaya.js:12:4';
+    expect(hataOzeti(hata('Error', m, `Error: ${m}\n    at f (https://app.agrovia.com.tr/assets/index-Ab1.js:1:2)`))?.yer).toBe('index-Ab1.js:1:2');
+    expect(hataOzeti(hata('Error', '/assets/ali-kaya.js:12:4', 'Error: /assets/ali-kaya.js:12:4'))?.yer).toBe('');
+    expect(hataOzeti(hata('TypeError', 'x', 'f@https://app.agrovia.com.tr/assets/index-Ab1.js:3:4'))?.yer).toBe('index-Ab1.js:3:4');
     expect(hataOzeti(hata('AliKaya', 'x'))?.ad).toBe('Hata');
   });
   it('kişinin kaydı geçebilecek mesajlar hiç gönderilmez', () => {

@@ -1,5 +1,7 @@
 # Sürüm 5.1 – 4.98 incelemesinin düzeltmeleri
 
+> **Güncelleme (24 Aralık 2026):** işletme sahibinin onayıyla 5.1–5.5 birlikte yayınlandı; 81. dosya canlıda çalıştırıldı ve doğrulandı. Aşağıdaki durum satırı yazıldığı güne aittir.
+
 Kaynak: `codex/kayit-498-inceleme` dalındaki `docs/ortak/inceleme_kayit_498.md`. Karşılaştırma tabanı `12e1abc` (Sürüm 5.0).
 **Durum:** hazır ve test edildi; canlıda değil. Yayın ve 81. dosya işletme sahibinin onayını bekliyor.
 

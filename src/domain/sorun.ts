@@ -41,6 +41,8 @@ export function hataOzeti(e: unknown): HataOzeti | null {
   if (!nesne(e)) return null;
   const mesaj = typeof e.message === 'string' ? e.message : '', ham = typeof e.name === 'string' ? e.name : '';
   if (GURULTU.test(`${ham} ${mesaj}`)) return null;
-  const yer = /\/assets\/([\w.-]{1,60}\.js)(:\d{1,7}(?::\d{1,7})?)/.exec(typeof e.stack === 'string' ? e.stack : '');
+  // Chrome yığının başına mesajı da yazar: önce mesaj çıkarılır, sonra yalnız gerçek çağrı satırlarına ("at …" ya da Safari/Firefox "ad@adres") bakılır
+  const satir = (typeof e.stack === 'string' ? e.stack : '').replace(mesaj, '').split('\n').find((x) => /^\s*at .*\/assets\/|^[^\s@]*@https?:\/\/[^/]+\/assets\//.test(x)) ?? '';
+  const yer = /\/assets\/([\w.-]{1,60}\.js)(:\d{1,7}(?::\d{1,7})?)/.exec(satir);
   return { ad: ADLAR.test(ham) ? ham : 'Hata', mesaj: KALIPLAR.find((k) => mesaj.includes(k)) ?? '', yer: yer ? yer[1] + yer[2] : '' };
 }

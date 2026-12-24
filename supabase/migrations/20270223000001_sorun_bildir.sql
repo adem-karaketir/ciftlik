@@ -52,7 +52,7 @@ begin
   if p_id is null or p_tur is null or p_tur not in ('sorun', 'oneri') then raise exception 'Geçersiz istek.' using errcode = '22023'; end if;
   if length(v_metin) not between 5 and 1000 then raise exception 'Mesajınız 5 ile 1000 karakter arasında olmalı.' using errcode = '22023'; end if;
   perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text, 86)); -- aynı kişinin iki isteği sınırı birlikte geçemesin
-  select s.user_id, s.tur, s.metin, s.durum into v_eski from public.sorun_bildirimleri s where s.id = p_id;
+  select s.user_id, s.tur, s.metin, s.durum into v_eski from public.sorun_bildirimleri s where s.id = p_id for update; -- yönetici o sırada incelemeye alamasın
   if found then
     if v_eski.user_id <> auth.uid() then raise exception 'Geçersiz istek.' using errcode = '22023'; end if;
     if v_eski.tur = p_tur and v_eski.metin = v_metin then return; end if; -- bağlantı koptu, aynı bildirim yeniden gönderildi
