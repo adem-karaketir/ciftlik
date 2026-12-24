@@ -3,6 +3,7 @@
  * toplamada kalite uyarısı, kooperatifin yem fiyat kartı.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { Aciklama, kisaAdet, TumunuGoster } from '../components/Kisalt';
 import { useNavigate } from 'react-router-dom';
 import { BarChart3, Check, CircleAlert, MessageSquareWarning, Milk, Pencil, Plus, Trophy, Users, Wheat, Trash2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -90,6 +91,7 @@ function KoopYemKarti() {
   const { yem, yemKaydet, yemSil, uyeler, yonetici } = useKoop();
   const { toast } = useApp();
   const [sec, setSec] = useState<KoopYem | 'yeni' | null>(null);
+  const [hepsi, setHepsi] = useState(false);
   const [, setSaat] = useState(0);
   useEffect(() => { const t = window.setInterval(() => setSaat((x) => x + 1), 60_000); return () => window.clearInterval(t); }, []);
   if (yem == null) return null;
@@ -110,7 +112,7 @@ function KoopYemKarti() {
   return (
     <Card title="Yem fiyatları" icon={Wheat} className="koop-yem-kart" right={<button className="btn sm" onClick={() => setSec('yeni')}><Plus aria-hidden />Yem ekle</button>}>
       {!yem.length ? <p className="muted" style={{ margin: 0 }}>Sattığınız yemleri ve fiyatlarını ekleyin. Fiyatı değiştirdiğiniz anda Agrovia'ya bağlı üyelerinizin ana sayfasında da güncellenir.</p> : <>
-        <ul className="koop-yem-liste">{yem.map((y) => { const dg = yemDegisim(y); return (
+        <ul className="koop-yem-liste">{(hepsi ? yem : yem.slice(0, kisaAdet(yem.length, 3))).map((y) => { const dg = yemDegisim(y); return (
           <li key={y.id} className={y.aktif ? '' : 'pasif'}>
             <button type="button" onClick={() => setSec(y)} aria-label={`${y.ad} fiyatını değiştir`}>
               <span className="ad"><b>{y.ad}</b><small>{YEM_BIRIM_AD[y.birim]}{y.birim === 'torba' && y.torbaKg ? ` • ${nf(y.torbaKg)} kg` : ''}{y.urun ? ` • ${YEM_TUR_AD[y.urun]}` : ''}{!y.aktif ? ' • satışta değil' : ''} • {neZaman(y.guncelleme)}</small></span>
@@ -118,11 +120,12 @@ function KoopYemKarti() {
               <Pencil aria-hidden className="kalem" />
             </button>
           </li>); })}</ul>
-        <small className="muted">{bagli ? `Değişiklikler Agrovia'ya bağlı ${bagli} üyenizin ana sayfasında anında görünür.` : "Üyeleriniz Agrovia'ya bağlanınca bu fiyatları ana sayfalarında canlı görür."} Süt, besi ve buzağı yemi torba fiyatı üyenin fiyat listesine de yazılır.</small>
+        <TumunuGoster toplam={yem.length} ilk={3} acik={hepsi} onChange={setHepsi} />
+        <Aciklama baslik="Üyelerim bu fiyatları görür mü?">{bagli ? `Değişiklikler Agrovia'ya bağlı ${bagli} üyenizin ana sayfasında anında görünür.` : "Üyeleriniz Agrovia'ya bağlanınca bu fiyatları ana sayfalarında canlı görür."} Süt, besi ve buzağı yemi torba fiyatı üyenin fiyat listesine de yazılır.</Aciklama>
       </>}
       <BottomSheet open={sec != null} title={sec === 'yeni' ? 'Yem ekle' : sec ? sec.ad : ''} onClose={() => setSec(null)}>
         {sec != null && <YemFormu y={sec === 'yeni' ? null : sec} kapat={() => setSec(null)}
-          kaydet={async (g) => { const h = await yemKaydet(g); if (!h) { toast(sec === 'yeni' ? `${g.ad} eklendi` : `${g.ad} fiyatı güncellendi`); setSec(null); } return h; }}
+          kaydet={async (g) => { const h = await yemKaydet(g); if (!h) { if (sec === 'yeni') setHepsi(true); toast(sec === 'yeni' ? `${g.ad} eklendi` : `${g.ad} fiyatı güncellendi`); setSec(null); } return h; }}
           sil={sec !== 'yeni' ? async () => { const h = await yemSil(sec.id); if (h) toast(h); else { toast(`${sec.ad} listeden kaldırıldı`); setSec(null); } } : undefined} />}
       </BottomSheet>
     </Card>

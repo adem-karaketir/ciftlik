@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { kisaAdet, TumunuGoster } from '../components/Kisalt';
 import { useSearchParams } from 'react-router-dom';
 import { Check, ChevronRight, Settings2, CircleAlert, Gauge, History, Info, Milk, Plus, Syringe, Trash2, Truck } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -47,7 +48,7 @@ export function Sut() {
   const [lkAcik, setLkAcik] = useState(false);
   const [ayarAcik, setAyarAcik] = useState(false);
   const [silinecek, setSilinecek] = useState<Teslimat | null>(null);
-  const [gunSay, setGunSay] = useState(14);
+  const [gunSay, setGunSay] = useState(7);
   const yonetici = veri.isletme.rol !== 'personel';
   // Sürüm 4.40 (sahibin isteği): kooperatife bağlı çiftçi sütü kendisi "teslim etti" diye giremez;
   // teslimi kooperatifin toplayıcısı / çalışanı "teslim aldım" diye kaydeder, karneye oradan yazılır
@@ -78,6 +79,8 @@ export function Sut() {
   // Sürüm 5.2: ilaçlı sütü inek ölçümlerinden az yazılmış eski günler; düzeltilene kadar fazlası satılabilir sayılmaz
   const farkli = Object.entries(veri.sut).filter(([, g]) => g?.fark).sort(([a], [b]) => (a < b ? 1 : -1));
   const gunler = Array.from({ length: gunSay }, (_, i) => addDays(T, -i));
+  // Sürüm 5.13: liste 7 günle açılır; eskiden görünen ilk 14 gündeki eksik kayıt düğmede yazar, gözden kaçmaz
+  const gizliEksik = Array.from({ length: Math.max(0, 14 - gunSay) }, (_, i) => addDays(T, -(gunSay + i))).filter((d) => !veri.sut[isoD(d)]).length;
 
   return (
     <>
@@ -158,7 +161,7 @@ export function Sut() {
             );
           })}
         </div>
-        {gunSay < 60 && <button className="btn block" style={{ marginTop: 10, minHeight: 48, fontSize: 16 }} onClick={() => setGunSay(gunSay + 14)}>Daha eski günler</button>}
+        {gunSay < 60 && <button className="btn block" style={{ marginTop: 10, minHeight: 48, fontSize: 16 }} onClick={() => setGunSay(gunSay + 14)}>Daha eski günler{gizliEksik > 0 ? ` (${gizliEksik} eksik gün)` : ''}</button>}
       </Card>
 
       </div>
@@ -182,10 +185,12 @@ function TeslimatListesi({ setSilinecek }: { setSilinecek: (t: Teslimat) => void
   const finans = veri.isletme.rol !== 'personel';
   const ku = useKoopUyelik(veri.isletme.id, veri.kaynak !== 'supabase');
   const bagliSut = ku.durum === 'tamam' && !!ku.uyelikler[0]?.bagliSut;
+  const [hepsi, setHepsi] = useState(false);
+  const L = veri.teslimatlar.slice(0, 12);
   return (<>
         {veri.teslimatlar.length ? (
           <div className="glist">
-            {veri.teslimatlar.slice(0, 12).map((t) => (
+            {L.slice(0, hepsi ? L.length : kisaAdet(L.length, 5)).map((t) => (
               <div key={t.id} className="grow statik">
                 <span className="g1"><b>{gunAd(t.d)}</b><small className="num">{fmtDs(t.d)}</small>{t.koop && <small className="koop-olcum" title="Kooperatifin girdiği süt kaydından kendiliğinden yazıldı">Kooperatif ölçümü</small>}</span>
                 <span className="g2 num"><b>{nf(t.teslimKg)} L</b><small>kabul {nf(t.kabulKg)} L{finans && t.bf > 0 ? ` • ₺${nf(t.bf, 2)}/L` : ''}</small></span>
@@ -196,6 +201,7 @@ function TeslimatListesi({ setSilinecek }: { setSilinecek: (t: Teslimat) => void
             ))}
           </div>
         ) : <EmptyState icon={Truck} title="Henüz teslimat yok" text="Tanktaki sütü kooperatife verdiğinizde buradan kaydedin." />}
+        <TumunuGoster toplam={L.length} ilk={5} acik={hepsi} onChange={setHepsi} ad={`Son ${L.length} teslimatı göster`} />
   </>);
 }
 

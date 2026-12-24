@@ -48,7 +48,7 @@ await t('Deneme: Rotaların haritası – 3 rota kendi renginde, 10 durak; rotay
   const renkler=new Set(await ch.locator('.konum-nokta').evaluateAll((L)=>L.map((e)=>getComputedStyle(e).backgroundColor)));if(renkler.size!==3)throw new Error('renkler aynı');
   await k.getByRole('button',{name:/Karapınar/}).click();await k.getByText(/Karapınar • .*3\/4 durak/).waitFor();
   if(await k.locator('.rota-durak-isaret.soluk').count()!==6)throw new Error('öteki rotalar soluklaşmadı');
-  await k.getByRole('button',{name:/Karapınar/}).click();await k.getByText('Bir rotaya dokunun',{exact:false}).waitFor();
+  await k.getByRole('button',{name:/Karapınar/}).click();await k.getByText('Harita nasıl okunur?').click();await k.getByText('Bir rotaya dokunun',{exact:false}).waitFor();
   if(await k.locator('.rota-durak-isaret.soluk').count())throw new Error('seçim kalkmadı');
   await k.getByRole('button',{name:/Yeşilova yayla/}).click();await k.getByRole('button',{name:'Rotayı aç →'}).click();
   await p.getByRole('heading',{name:/Yeşilova yayla/}).waitFor();if(S)await p.screenshot({path:S+'/rota-harita.png'});

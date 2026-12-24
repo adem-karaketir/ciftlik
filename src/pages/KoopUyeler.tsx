@@ -2,6 +2,7 @@
  * Kooperatif paneli › Üyeler (Sürüm 4.59'da Kooperatif.tsx'ten ayrıldı): üye listesi, üye detayı, açılış devri, üye formu, Excel'den toplu ekleme.
  */
 import { useMemo, useState } from 'react';
+import { Aciklama } from '../components/Kisalt';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Landmark, MessageCircle, Check, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, RefreshCw, Pencil, Plus, Search, ShieldAlert, Truck, UserPlus, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -43,7 +44,7 @@ export function KoopUyeler() {
         {yonetici && <button className="btn sm primary" onClick={() => setForm('yeni')}><UserPlus aria-hidden />Üye ekle</button>}</div>
       {!uyeler.length ? (yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Üyelerinizi tek tek ekleyin ya da Excel ile yükle'ye dokunup şablonu indirin: üyeleri, devreden hesaplarını ve bu ayın sütünü doldurup bir kerede yükleyin." />
         : <EmptyState icon={Users} title="Size atanmış üye yok" text="Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca burada görünür." />) : <>
-        <Note icon={Link2}><b>{aktif.length} üye{bagli ? `, ${bagli} tanesi Agrovia'da bağlı` : ''}.</b> Her üyenin bir davet kodu var (üyeye dokununca görünür). Üye, kendi Agrovia'sında <b>Ayarlar → Kooperatifim</b>'e bu kodu yazınca bağlanır; girdiğiniz süt onun uygulamasında da görünür.{!yonetici && ' Kodu üyeye siz de verebilirsiniz.'}</Note>
+        <Note icon={Link2}><b>{aktif.length} üye{bagli ? `, ${bagli} tanesi Agrovia'da bağlı` : ''}.</b> <Aciklama baslik="Üye nasıl bağlanır?">Her üyenin bir davet kodu var (üyeye dokununca görünür). Üye, kendi Agrovia'sında <b>Ayarlar → Kooperatifim</b>'e bu kodu yazınca bağlanır; girdiğiniz süt onun uygulamasında da görünür.{!yonetici && ' Kodu üyeye siz de verebilirsiniz.'}</Aciklama></Note>
         <div className="koop-ara koop-ara-tam"><Search aria-hidden /><input className="inp" aria-label="Üye ara" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div>
         {pasifSay > 0 && <Anahtar etiket={`Ayrılan üyeleri de göster (${pasifSay})`} acik={pasif} onChange={setPasif} />}
         <div className="menu koop-uyeler">{L.map((u) => (

@@ -2064,7 +2064,7 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .toplama-secenek .isaret{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;color:#fff}
 .toplama-secenek.secili .isaret{background:var(--primary);border-color:var(--primary)}
 .toplama-secenek .isaret svg{width:14px;height:14px}
-.koop-toplama-satir,.koop-kalite-satir{margin:-6px 0 8px;font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.koop-toplama-satir,.koop-kalite-satir{margin:0 0 4px;font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:0 5px}
 .koop-toplama-satir .linkbtn,.koop-kalite-satir .linkbtn{min-height:32px;font-size:14px;padding:0 2px}
 .sagim-not{display:block;font-size:13px;margin-top:1px}
 .koop-alt-gun{display:block;font-size:13px;line-height:1.2}
@@ -2379,3 +2379,25 @@ fieldset.form{border:0;margin:0;padding:0;min-width:0}
 /* Sürüm 5.11: kooperatif panelindeki "Hesabım" */
 .hesabim{display:grid;gap:16px}.hesabim .menu{grid-template-columns:1fr;margin:0}.hesabim .field,.hesabim .cikis-btn{margin:0;max-width:none;width:100%}.hesabim .yd-soru .skins{padding:12px}
 .hesabim-kim{margin:0;display:grid;gap:2px}.hesabim-kim b{font-size:18px}.hesabim-kim small{color:var(--text-2);font-size:14px}
+
+/* Kısaltılmış sayfalar (Sürüm 5.13): components/Kisalt.tsx */
+.kisalt-dug{margin-top:10px;min-height:48px;font-size:16px}
+.aciklama{margin-top:8px}
+.aciklama summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--ink-2,inherit);font-weight:600;font-size:15px;list-style:none}
+.aciklama summary::-webkit-details-marker{display:none}
+.aciklama summary::after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.aciklama[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.aciklama div{font-size:15px;line-height:1.5}
+.acilir{margin-top:8px;border-top:var(--bw) solid var(--line)}
+.acilir-dug{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.acilir-dug svg{width:20px;height:20px;transition:transform .15s}.acilir-dug[aria-expanded="true"] svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.aciklama summary::after,.acilir-dug svg{transition:none}}
+/* Çiftlik ve kooperatifte aynı üst başlık: ad, altında bağlantı durumu ve mod etiketi */
+.koop .koop-ad .farm-sub{font-family:var(--font-body)}
+.koop .koop-ad .farm-sub .bag-etiket{display:inline-flex;margin:0}
+@media (max-width:719px){.koop .koop-ad .koop-yer{display:none}
+  .koop-ad .bag-uzun{display:none}.koop-ad .bag-say{display:inline-block}
+  .koop-sut-ust{grid-template-columns:1fr 1fr}.koop-sut-ust>.field{min-width:0}.koop-sut-ust>.field:has(.koop-ara),.koop-sut-ust>.field:has(.seg){grid-column:1/-1}}
+@media (max-width:440px){.topbar .demo-tag,.koop-ad .demo-tag{text-transform:none;letter-spacing:0;padding:1px 6px}}
+.ras-besin-ac{align-self:flex-start;min-height:44px}
+.note .aciklama{margin:0}.note .aciklama .muted{color:inherit}

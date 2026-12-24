@@ -66,7 +66,7 @@ await t('Örnekten çık: giriş ekranı gerçek modda açılır, işaret silini
   if(await serit(s.p).count())throw new Error('şerit duruyor');if(await bayrak(s.p)!==null)throw new Error('işaret silinmedi')});
 await t('Kooperatif panelini incele: örnek kooperatif, "Örnek modu" ve şerit; "Çıkış yap" örnekten çıkarır',async()=>{once=s.istek.length;
   await s.p.getByRole('button',{name:'Kooperatif panelini incele (örnek)'}).click();await s.p.waitForURL('**/kooperatif');
-  await s.p.getByText('Yeşilova Tarımsal Kalkınma Kooperatifi').waitFor();await s.p.locator('.koop-ad small',{hasText:'Örnek modu'}).waitFor();await serit(s.p).waitFor();
+  await s.p.getByText('Yeşilova Tarımsal Kalkınma Kooperatifi').waitFor();await s.p.locator('.koop-ad .demo-tag',{hasText:'Örnek modu'}).waitFor();await serit(s.p).waitFor();
   if(S)await s.p.screenshot({path:S+'/ornek-koop.png'});
   if(s.istek.length!==once)throw new Error('sunucuya istek gitti: '+s.istek.slice(once).join(','));
   await s.p.getByRole('button',{name:'Hesabım'}).click();await s.p.getByRole('button',{name:'Çıkış yap'}).click();await s.p.waitForURL('**/giris');await s.p.getByRole('button',{name:'Örnek verilerle incele'}).waitFor();

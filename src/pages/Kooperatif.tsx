@@ -427,7 +427,7 @@ function KoopKabuk() {
   return (
     <div className={'yonetim koop koop-altmenu' + (digerAcik ? ' diger-acik' : '')}>
       <header className="yonetim-ust">
-        <div className="yonetim-marka"><UrunMenusu simdi={personel || onizleme ? 'milk' : 'coop'} className="marka-dugme" boyut={36} once={() => setOnizleme(null)} /><span className="koop-ad"><b>{koop.ad}</b><small>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}{demo ? (ornekModu ? ' • Örnek modu' : ' • Deneme modu') : ''}</small><BaglantiEtiketi /></span></div>
+        <div className="yonetim-marka"><UrunMenusu simdi={personel || onizleme ? 'milk' : 'coop'} className="marka-dugme" boyut={36} once={() => setOnizleme(null)} /><span className="koop-ad"><b>{koop.ad}</b><small className={personel ? undefined : 'koop-yer'}>{personel && koop.calisanAd ? `${koop.calisanAd} • ` : ''}{[koop.ilce, koop.il].filter(Boolean).join(' / ')}</small><span className="farm-sub"><BaglantiEtiketi />{demo && <span className="demo-tag">{ornekModu ? 'Örnek modu' : 'Deneme modu'}</span>}</span></span></div>
         <nav className="yonetim-sekme" aria-label="Kooperatif bölümleri">
           <NavLink to="/kooperatif" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/kooperatif/sut"><Milk aria-hidden />Süt alımı</NavLink>

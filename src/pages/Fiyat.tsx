@@ -9,6 +9,7 @@ import { addDays, diffDays, fmtD, fmtDs, nf, today } from '../lib/format';
 import { BottomSheet } from '../components/BottomSheet';
 import { Alan, MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Card, Note } from '../components/ui';
+import { Acilir } from '../components/Kisalt';
 import { XYChart } from '../components/charts/XYChart';
 import { SayfaBanner } from '../components/Foto';
 import type { FiyatKod } from '../domain/types';
@@ -24,6 +25,7 @@ export function Fiyat() {
   const yonetici = veri.isletme.rol !== 'personel';
   const [form, setForm] = useState<FiyatKod | '' | null>(null);
   const T = today();
+  const genis = window.matchMedia?.('(min-width: 900px)').matches ?? true; // Sürüm 5.13: telefonda geçmiş kapalı başlar
   // Sürüm 3.95: kooperatife bağlıysa süt ve yem fiyatını kooperatif belirler; bu kalemler yalnız gösterilir (borsa gibi)
   const { koop, kilitli } = useFiyatKilidi();
   // Sürüm 4.07: kooperatifin fiyat listesine yazılmayan ürünleri (yonca, saman…) geçmiş grafiğiyle ayrı kart
@@ -84,13 +86,15 @@ export function Fiyat() {
                   <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}><b>Bölge: {bolge.bolge}</b> {bolge.konumdan ? `(işletme konumunuz: ${veri.isletme.konum?.il})` : <>– işletme konumu girilmediği için varsayılan. {yonetici && <Link to="/ayarlar?isletme=1">Konum gir</Link>}</>}</p>
                   {diffDays(o.tarih, T) > 10 && <Note ton="warn" icon={CircleAlert}>Son alınan veri: {fmtDs(o.tarih)}. UKON'da daha yeni tablo bulunamadı.</Note>}
                 </>}
+                {gecmis.length > 1 && <Acilir baslik="Fiyat geçmişi ve grafik" ilkAcik={genis}>{() => <>
                 {grafik(k.kod)}
-                {gecmis.length > 1 && <div className="glist" style={{ marginTop: 8 }}>
+                <div className="glist" style={{ marginTop: 8 }}>
                   {gecmis.map((e) => (
                     <div key={e.d.getTime()} className="grow statik"><span className="g1"><b className="num">{fmtDs(e.d)}</b><small>{e.d.getFullYear()}</small></span>
                       <span className="g2"><small>{e.koop && e.not?.includes(' – ') ? e.not.slice(e.not.indexOf(' – ') + 3) : e.not ?? ''}</small></span><span className="g3 num" style={{ color: 'inherit' }}>₺{nf(e.p, 2)}</span><span /></div>
                   ))}
-                </div>}
+                </div>
+                </>}</Acilir>}
               </> : <span className="muted">{k.ukon ? 'UKON\'dan henüz fiyat alınamadı; her gün kendiliğinden kontrol edilir.' : 'Henüz fiyat girilmedi.'}</span>}
             </Card>
           );

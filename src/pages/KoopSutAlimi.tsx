@@ -152,8 +152,6 @@ export function KoopSutAlimi() {
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>Süt alımı</h1></div>
-      {toplamaEki && <p className="koop-toplama-satir muted">Süt toplama: <b>{TOPLAMA_AD[toplama]}</b>{yonetici && <> • <button className="linkbtn" onClick={() => setToplamaAc(true)}>Değiştir</button></>}</p>}
-      {yonetici && kalite.ayar && <p className="koop-kalite-satir muted">Gelişmiş ayar – toplamada kalite: <b>{kalite.ayar.acik ? `Açık (sınır ${sinirYaz(kalite.ayar.sinir)} °C)` : 'Kapalı'}</b> • <button className="linkbtn" onClick={() => setKaliteAyarAc(true)} data-test="kalite-ayar-ac">{kalite.ayar.acik ? 'Değiştir' : 'Aç'}</button></p>}
       <div className="koop-sut-ust">
         <TarihAlani etiket="Tarih" deger={tarih} onChange={(d) => setTarih(enEski && d < enEski ? enEski : d)} min={enEski} />
         {v && <div className="field"><span className="lbl">Sağım</span><Segmented label="Sağım" value={vardiya} onChange={setVardiya} options={[{ v: 'sabah', l: 'Sabah' }, { v: 'aksam', l: 'Akşam' }]} /></div>}
@@ -202,6 +200,9 @@ export function KoopSutAlimi() {
       </div>
       {yonetici ? <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz, onay sorulduktan sonra o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
         : <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
+      {/* Sürüm 5.13: seyrek değişen ayarlar listenin altında; üstte yalnız tarih, sağım ve arama */}
+      {toplamaEki && <p className="koop-toplama-satir muted">Süt toplama: <b>{TOPLAMA_AD[toplama]}</b>{yonetici && <> • <button className="linkbtn" onClick={() => setToplamaAc(true)}>Değiştir</button></>}</p>}
+      {yonetici && kalite.ayar && <p className="koop-kalite-satir muted">Gelişmiş ayar – toplamada kalite: <b>{kalite.ayar.acik ? `Açık (sınır ${sinirYaz(kalite.ayar.sinir)} °C)` : 'Kapalı'}</b> • <button className="linkbtn" onClick={() => setKaliteAyarAc(true)} data-test="kalite-ayar-ac">{kalite.ayar.acik ? 'Değiştir' : 'Aç'}</button></p>}
       {toplamaAc && <ToplamaFormu deger={toplama} kaydet={toplamaAyarla} kapat={() => setToplamaAc(false)} />}
       {kaliteAyarAc && kalite.ayar && <KaliteAyarFormu ayar={kalite.ayar} kaydet={kalite.ayarKaydet} kapat={() => setKaliteAyarAc(false)} deneme={demo} />}
       {kaliteSec && kalite.ayar && <KaliteGirisFormu uye={kaliteSec} tarih={t} vardiya={v ?? 'gun'} k={kalite.harita.get(kaliteAnahtar(kaliteSec.id, t, v ?? 'gun'))} sinir={kalite.ayar.sinir}

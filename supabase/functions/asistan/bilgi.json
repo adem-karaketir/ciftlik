@@ -1918,7 +1918,7 @@
   "bolumler": [
    {
     "baslik": "Panelde yapılışı",
-    "metin": "Yönetici Süt alımı sayfasının üstündeki \"Süt toplama: … • Değiştir\"e basıp \"Sabah ve akşam\"ı seçer (iki günde bir toplanıyorsa onu seçer).\nSüt alımı'nda tarihin yanından Sabah veya Akşam'ı seçin; saat 14'ten önce Sabah kendiliğinden seçilir.\nSütleri yazıp \"Kaydet\"e basın. Üyenin o günkü toplamı (sabah + akşam) karnesine kendiliğinden yazılır.\nÇiftçi kendi sağımını yine kendi uygulamasına girer; kooperatifin girdiği süt teslimat olarak görünür."
+    "metin": "Yönetici Süt alımı sayfasının en altındaki \"Süt toplama: … • Değiştir\"e basıp \"Sabah ve akşam\"ı seçer (iki günde bir toplanıyorsa onu seçer).\nSüt alımı'nda tarihin yanından Sabah veya Akşam'ı seçin; saat 14'ten önce Sabah kendiliğinden seçilir.\nSütleri yazıp \"Kaydet\"e basın. Üyenin o günkü toplamı (sabah + akşam) karnesine kendiliğinden yazılır.\nÇiftçi kendi sağımını yine kendi uygulamasına girer; kooperatifin girdiği süt teslimat olarak görünür."
    }
   ]
  },
@@ -2188,7 +2188,22 @@
   "bolumler": [
    {
     "baslik": "Panelde yapılışı",
-    "metin": "Panelin sağ üstündeki traktör düğmesine basın; çiftlik uygulaması açılır.\nGeri dönmek için çiftlik uygulamasında Diğer > Kooperatif paneli."
+    "metin": "Sağ üstteki kişi simgesine (Hesabım) basın.\n\"Çiftlik uygulamasına geç\"e basın.\nGeri dönmek için çiftlik uygulamasında Diğer > Kooperatif paneli."
+   }
+  ]
+ },
+ {
+  "id": "koop-hesabim",
+  "tur": "koop",
+  "baslik": "Yazıyı nasıl büyütürüm, rengi nasıl değiştiririm, nasıl çıkarım?",
+  "adres": "/kooperatif/asistan?yardim=hesabim",
+  "konu": "Kooperatif paneli",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Sağ üstteki kişi simgesine (Hesabım) basın.\n\"Yazı boyutu\"ndan Normal, Büyük veya Çok büyük seçin. Renkler \"Renkleri değiştir\"in içindedir; bu seçimler yalnız sizin ekranınızı değiştirir.\nÇıkmak için en alttaki \"Çıkış yap\"a basın. Yardım ve sorun bildirme de aynı yerdedir."
    }
   ]
  }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Aciklama } from '../components/Kisalt';
 import { useSearchParams } from 'react-router-dom';
 import { Calculator, ChevronRight, CircleAlert, Flame, History, Info, Package, Plus, ShoppingCart, Undo2, Utensils, Wheat } from 'lucide-react';
 import { rasyonBesin } from '../domain/besin';
@@ -39,10 +40,11 @@ export function Yem() {
   const [oneri, setOneri] = useState<YemGrubu | null>(null);
   const [rasyonIlk, setRasyonIlk] = useState<Record<string, number> | undefined>(undefined);
   const [optimAc, setOptimAc] = useState(false);
+  const [besinAc, setBesinAc] = useState(false); // Sürüm 5.13: kapalıyken yalnız hedef dışı değerler görünür
   const [filtre, setFiltre] = useState<HareketFiltre>('hepsi');
   const [fYem, setFYem] = useState('');
   const [donem, setDonem] = useState('30');
-  const [adet, setAdet] = useState(15);
+  const [adet, setAdet] = useState(5);
   const rGor = useTercih<'oto' | 'kutu' | 'tablo'>('rasyonGorunum', 'oto', ['oto', 'kutu', 'tablo']);
 
   useEffect(() => {
@@ -112,13 +114,13 @@ export function Yem() {
 
       <Card title="Yem hareketleri" icon={History} className="mob-2">
         <div className="yh-filtre">
-          <Segmented label="Hareket türü" value={filtre} onChange={(v) => { setFiltre(v); setAdet(15); }}
+          <Segmented label="Hareket türü" value={filtre} onChange={(v) => { setFiltre(v); setAdet(5); }}
             options={[{ v: 'hepsi', l: 'Tümü' }, { v: 'alim', l: 'Alım' }, { v: 'tuketim', l: 'Tüketim' }, { v: 'sayim', l: 'Sayım' }, { v: 'fire', l: 'Fire / iade' }]} />
           <div className="grid2">
-            <select className="inp" aria-label="Yem" value={fYem} onChange={(e) => { setFYem(e.target.value); setAdet(15); }}>
+            <select className="inp" aria-label="Yem" value={fYem} onChange={(e) => { setFYem(e.target.value); setAdet(5); }}>
               <option value="">Bütün yemler</option>{veri.yemler.map((y) => <option key={y.id} value={y.id}>{y.ad}</option>)}
             </select>
-            <select className="inp" aria-label="Dönem" value={donem} onChange={(e) => { setDonem(e.target.value); setAdet(15); }}>
+            <select className="inp" aria-label="Dönem" value={donem} onChange={(e) => { setDonem(e.target.value); setAdet(5); }}>
               <option value="7">Son 7 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option><option value="hepsi">Hepsi</option>
             </select>
           </div>
@@ -163,14 +165,15 @@ export function Yem() {
                   ? <><b className="num">{kgS(r.kgBas)} kg/baş</b><small>{r.kalemler.map(([id, kg]) => `${ad(id)} ${kgS(kg)}`).join(' • ')}</small>
                     <small className="ras-mal num">Günde <b>{kgS(r.kgGun)} kg</b>{yonetici && r.tlBas > 0 && <> • baş başı <b>{tl(r.tlBas, 0)}</b> • grup <b>{tl(r.tlGun, 0)}/gün</b></>}</small>
                     {yonetici && r.fiyatsiz.length > 0 && <small className="ras-fiyatsiz">Fiyatı yok: {r.fiyatsiz.map(ad).join(', ')} (maliyete katılmadı)</small>}
-                    {r.kesif + r.kaba > 0 && <KabaKesif kesif={r.kesif} kaba={r.kaba} />}
-                    <BesinSatiri b={rasyonBesin(veri.rasyon[g] ?? {}, veri.yemler, g, sk(g))} /></>
+                    {besinAc && r.kesif + r.kaba > 0 && <KabaKesif kesif={r.kesif} kaba={r.kaba} />}
+                    <BesinSatiri yalnizUyari={!besinAc} b={rasyonBesin(veri.rasyon[g] ?? {}, veri.yemler, g, sk(g))} /></>
                   : <span className="eksik">Rasyon yok{yonetici ? ' • Gir' : ''}</span>}</span>
                 <span />
                 {yonetici ? <ChevronRight aria-hidden className="chev" /> : <span />}
               </Kap>
             );
           })}
+          {ras.satirlar.some((r) => r.kalemler.length) && <button type="button" className="linkbtn ras-besin-ac" aria-expanded={besinAc} onClick={() => setBesinAc(!besinAc)}>{besinAc ? 'Ayrıntıları gizle' : 'Bütün besin değerlerini göster'}</button>}
         </div>
         <div className="ras-tablo-k">
           <table className="ras-tablo">
@@ -197,7 +200,7 @@ export function Yem() {
         </Note>}
         {ras.satirlar.some((r) => r.kalemler.length) && <button className="btn block besin-dug" onClick={() => setBesinG((ras.satirlar.find((r) => r.kalemler.length && r.bas > 0) ?? ras.satirlar.find((r) => r.kalemler.length))!.grup as YemGrubu)}>
           <Flame aria-hidden />Enerji, kuru madde ve protein hesabı<ChevronRight aria-hidden /></button>}
-        <small className="muted">Kesif: süt, besi ve buzağı yemi. Kaba: saman, silaj, kuru ot / yonca. Oranlar verilen kg'a (yaş ağırlık) göredir; maliyet son alım fiyatlarından hesaplanır. Enerji hesabındaki kaba yem payı ise kuru maddeye göredir.</small>
+        <Aciklama baslik="Kesif, kaba ve maliyet nasıl hesaplanıyor?">Kesif: süt, besi ve buzağı yemi. Kaba: saman, silaj, kuru ot / yonca. Oranlar verilen kg'a (yaş ağırlık) göredir; maliyet son alım fiyatlarından hesaplanır. Enerji hesabındaki kaba yem payı ise kuru maddeye göredir.</Aciklama>
       </Card>
       {yonetici && <SutMaliyetKarti sm={sm} />}
       </div>

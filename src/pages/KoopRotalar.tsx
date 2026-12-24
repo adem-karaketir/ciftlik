@@ -6,6 +6,7 @@
  * zaman değiştirir.
  */
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { Aciklama } from '../components/Kisalt';
 import { aramaEslesir } from '../domain/hayvan';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowUp, CalendarDays, Check, CircleAlert, MapPin, Pencil, Plus, Route as RotaIkon, Search, ShieldAlert, Trash2, Truck, Users, X } from 'lucide-react';
@@ -432,7 +433,8 @@ export function RotalarHaritaKarti({ haritaRotalar, haritasiz, baslik = 'Harita'
       {kmListe && <ul className="rotalar-km-liste" aria-label="Rotaların yol uzunluğu">{haritaRotalar.map((x) => (
         <li key={x.id}><span className="konum-nokta" style={{ background: x.renk }} aria-hidden /><span className="ad"><b>{x.ad}</b> <small className="muted">{x.durum.split(' • ')[0]}</small></span><span className="num"><RotaYolKm r={x} /></span></li>))}</ul>}
       {secRota ? <p className="rotalar-harita-secili"><span><b>{secRota.ad}</b> • {secRota.durum}</span><button className="linkbtn" onClick={() => nav('/kooperatif/rotalar/' + secRota.id)}>Rotayı aç →</button></p>
-        : <small className="muted">Yeşil daire: bugün sütü alındı. Bir rotaya dokunun, öne çıksın.{kmListe ? ' Yol uzunluğu OpenStreetMap yol verisinden (OSRM) hesaplanır.' : ''}{haritasiz ? ` ${haritasiz} üyenin toplama noktası yok, haritada görünmez.` : ''}</small>}
+        : <>{haritasiz ? <small className="muted">{haritasiz} üyenin toplama noktası yok, haritada görünmez.</small> : null}
+          <Aciklama baslik="Harita nasıl okunur?">Yeşil daire: bugün sütü alındı. Bir rotaya dokunun, öne çıksın.{kmListe ? ' Yol uzunluğu OpenStreetMap yol verisinden (OSRM) hesaplanır.' : ''}</Aciklama></>}
     </Card>
   );
 }

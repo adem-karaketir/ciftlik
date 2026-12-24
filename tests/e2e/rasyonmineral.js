@@ -8,7 +8,7 @@ let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)
 const git=async(yol)=>{await p.evaluate((y)=>{history.pushState({},'',y);dispatchEvent(new PopStateEvent('popstate'))},yol);await p.waitForTimeout(300)};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 
-await t('Rasyon kartı: besin satırında lif (NDF) yazar',async()=>{await git('/yem');await p.locator('.ras-kutular .besin-satir').first().getByText(/Lif %\d+/).waitFor()});
+await t('Rasyon kartı: besin satırında lif (NDF) yazar',async()=>{await git('/yem');await p.locator('.ras-kutular .besin-satir').first().getByText(/yeterli|az|fazla/).first().waitFor();await p.getByRole('button',{name:'Bütün besin değerlerini göster'}).click();await p.locator('.ras-kutular .besin-satir').first().getByText(/Lif %\d+/).waitFor()});
 
 await t('Enerji hesabı: lif, kalsiyum, fosfor çubukları ve Ca/P oranı; tabloda NDF ve Ca/P',async()=>{
   await p.getByRole('button',{name:/Enerji, kuru madde ve protein hesabı/}).click();const d=p.getByRole('dialog');

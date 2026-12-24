@@ -16,9 +16,15 @@ import { Note } from './ui';
 const f1 = (n: number, k = 1) => nf(n, k);
 
 /** Rasyon kutusunda tek satır besin özeti */
-export function BesinSatiri({ b }: { b: RasyonBesin }) {
+/** yalnizUyari: yalnız hedefin dışındaki değerler (hepsi yeterliyse tek kelime) */
+export function BesinSatiri({ b, yalnizUyari }: { b: RasyonBesin; yalnizUyari?: boolean }) {
   if (!(b.kmKg > 0)) return null;
   const d = b.durum;
+  if (yalnizUyari) {
+    if (!d) return null;
+    const U = ([['Kuru madde', d.km], ['Enerji', d.nel], ['Protein', d.hp], ['Lif', d.ndf]] as [string, Durum][]).filter(([, x]) => x !== 'uygun');
+    return <small className="besin-satir">{U.length ? U.map(([ad, x]) => <span key={ad} className={'bs d-' + x}>{ad} <b>{x === 'az' ? 'az' : 'fazla'}</b></span>) : <span className="bs d-uygun">Besin değerleri yeterli</span>}</small>;
+  }
   const n = (x?: Durum) => (x ? ` d-${x}` : '');
   return (
     <small className="besin-satir num" aria-label={`Kuru madde ${f1(b.kmKg)} kilogram, enerji ${f1(b.nelYog, 1)} megajul, protein yüzde ${f1(b.hpYuzde)}`}>

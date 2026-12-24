@@ -32,8 +32,8 @@ await t('Sağlık raporu: aşı eksikleri tablosu',async()=>{await p.getByRole('
 await t('Cari raporu: dönem sonu bakiye',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Cari',exact:true}).click();await p.getByRole('heading',{name:'Kooperatif cari özeti'}).waitFor();await kpi('Dönem sonu bakiye').waitFor()});
 await t('Yem raporu ve özel tarih aralığı',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Yem',exact:true}).click();await p.getByRole('heading',{name:/Yem alım/}).waitFor();
   await p.getByRole('button',{name:'Tarih seç'}).click();await p.getByLabel('Başlangıç').waitFor();const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('yatay taşma '+w)});
-await t('Fiyat listesinde dana bıçak haftalık grafiği',async()=>{await p.goto('http://localhost:5199/fiyat');const k=p.locator('.card',{hasText:'Dana bıçak'});
-  await k.getByRole('img',{name:'Dana bıçak fiyat geçmişi'}).waitFor();await k.getByText('Son 26 hafta (UKON haftalık tablo)').waitFor();await p.locator('.card',{hasText:'Süt'}).first().getByRole('img',{name:/fiyat geçmişi/}).waitFor();
+await t('Fiyat listesinde dana bıçak haftalık grafiği',async()=>{await p.goto('http://localhost:5199/fiyat');const k=p.locator('.card',{hasText:'Dana bıçak'});const ac=(c)=>c.getByRole('button',{name:'Fiyat geçmişi ve grafik',expanded:false}).click({timeout:1500}).catch(()=>{});
+  await k.waitFor();await ac(k);await ac(p.locator('.card',{hasText:'Süt'}).first());await k.getByRole('img',{name:'Dana bıçak fiyat geçmişi'}).waitFor();await k.getByText('Son 26 hafta (UKON haftalık tablo)').waitFor();await p.locator('.card',{hasText:'Süt'}).first().getByRole('img',{name:/fiyat geçmişi/}).waitFor();
   await k.screenshot({path:S+'/fiyat-grafik.png'})});
 await t('Gelir-gider raporu: özet, aylar, kategoriler, CSV',async()=>{await p.goto('http://localhost:5199/rapor?r=gelirgider');await p.getByRole('button',{name:'Son 3 ay'}).click();
   await p.getByRole('heading',{name:'Gelir-gider'}).waitFor();await kpi('Net').waitFor();await p.locator('.rp-tablo td',{hasText:'İşçilik'}).waitFor();

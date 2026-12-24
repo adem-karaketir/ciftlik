@@ -9,7 +9,7 @@ let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 await t('Açılışta UKON kontrol edilir, yeni fiyat listeye girer',async()=>{if(istek<1)throw new Error('istek yok');
   await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Fiyat listesi'}).click();
-  const k=p.locator('.card',{hasText:'Dana bıçak'});await k.getByText('₺596,80').first().waitFor();await k.getByText(/UKON haftalık tablo, İç Anadolu Bölgesi, 03\.12\.2026 \(otomatik/).waitFor();
+  const k=p.locator('.card',{hasText:'Dana bıçak'});await k.waitFor();await k.getByRole('button',{name:'Fiyat geçmişi ve grafik',expanded:false}).click({timeout:1500}).catch(()=>{});await k.getByText('₺596,80').first().waitFor();await k.getByText(/UKON haftalık tablo, İç Anadolu Bölgesi, 03\.12\.2026 \(otomatik/).waitFor();
   await k.getByText('Canlı hayvan kg fiyatı değildir',{exact:false}).waitFor();await k.screenshot({path:S+'/ukon.png'})});
 await t('Bölge işletme konumundan gelir',async()=>{await p.locator('.card',{hasText:'Dana bıçak'}).getByText('Bölge: İç Anadolu Bölgesi').waitFor();await p.getByText('(işletme konumunuz: Ankara)').waitFor()});
 await t('Konum İzmir yapılınca Ege fiyatı alınır',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();await p.getByRole('button',{name:'Bütün ayarları göster'}).click();

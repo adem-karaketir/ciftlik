@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.12 • 24 Aralık 2026
+Sürüm 5.13 • 24 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.12'de değişenler (özet)
+## Sürüm 3 – 5.13'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -477,6 +477,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Agrovia Yönetim ayrı site, kooperatifte Hesabım menüsü (Sürüm 5.11, 24 Aralık 2026; canlıda: yonetim.agrovia.com.tr):** yönetim işleri çiftlik uygulamasından ayrı bir siteye taşınıyor (Bölüm 3, 41.3); kooperatif panelinde yazı boyutu, renkler, yardım ve çıkış tek menüde toplandı.
 
 - **Yönetim yalnız ayrı sitede (Sürüm 5.12, 24 Aralık 2026; canlıda):** çiftlik uygulamasındaki yönetim paneli ve "Yönetim girişi" bağlantısı kaldırıldı; eski adresler yonetim.agrovia.com.tr'ye yönlenir (Bölüm 3).
+
+- **Ekranları sadeleştirme, 1. bölüm (Sürüm 5.13, 24 Aralık 2026; yayın onayı bekliyor):** uzun telefon sayfaları kısaldı. Kural: önemli bilgi üstte durur, ayrıntı dokununca açılır; gizlenen eksik veya uyarı düğmede ya da satırda mutlaka yazar; en fazla iki satır gizlenecekse liste kısaltılmaz. Ortak parçalar components/Kisalt.tsx (TumunuGoster, Aciklama, Acilir). Süt: günlük kayıt 7 gün, teslimat 5 satır. Finans: ekstrenin son 6 hareketi. Yem: hareketler 5 satır, rasyonda yalnız hedef dışı besin değerleri. Fiyat: telefonda geçmiş ve grafik kapalı başlar. Kooperatif: Süt alımı'nda toplama ayarları listenin altında, rota ve toplayıcı yan yana; Özet ve Üyeler'de açıklamalar kapalı başlar. Çiftlik ve kooperatif üst başlığı aynı düzende: ad, bağlantı durumu, mod. Kooperatif yardımına Hesabım menüsü eklendi.
 
 **Sürüm 2'de gelenler:**
 
@@ -3804,7 +3806,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.12 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.13 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4369,9 +4371,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.12 KAPSAM KORUMA KURALI
+# SÜRÜM 5.13 KAPSAM KORUMA KURALI
 
-Sürüm 5.12, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.12 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.13, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.13 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

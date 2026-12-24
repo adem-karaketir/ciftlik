@@ -33,7 +33,7 @@ await t('Aynı adla yem engellenir',async()=>{await p.locator('.card').getByRole
   await p.getByText('Bu adla bir yem zaten var.').waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
 await t('En az stok uyarısı (Süt yemi en az 1.500 kg)',async()=>{await p.getByText('En az stoğun altında:',{exact:false}).first().waitFor();
   await p.locator('.stok-liste .min-uyari',{hasText:'eksik'}).first().waitFor()});
-await t('Rasyon: grup toplamı, maliyet ve kaba/kesif',async()=>{const r=p.locator('.ras-grow',{hasText:'Sağmal İnek'}).first();const m=await r.innerText();
+await t('Rasyon: grup toplamı, maliyet ve kaba/kesif',async()=>{await p.getByRole('button',{name:'Bütün besin değerlerini göster'}).click();const r=p.locator('.ras-grow',{hasText:'Sağmal İnek'}).first();const m=await r.innerText();
   if(!/Günde/.test(m)||!/baş başı/.test(m)||!/Kesif %/.test(m))throw new Error(m);await p.getByText('30 günlük maliyet').waitFor()});
 await t('Rasyon görünümü: tablo seçilir ve saklanır',async()=>{await p.getByRole('button',{name:'Rasyon görünümü seç'}).click();await p.getByRole('menuitemradio',{name:/Tablo/}).click();
   await p.locator('.ras-tablo').waitFor({state:'visible'});if(await p.locator('.ras-kutular').isVisible())throw new Error('kutular hâlâ görünüyor');
@@ -76,7 +76,7 @@ await t('Örnek veride gün geçince yem stoğu rasyona göre azalır; tank son 
   const sonra=await st();const n=(x)=>Number(x.split(' kg')[0].replace(/\./g,'').replace(',','.'));if(!(n(sonra)<n(once)&&n(sonra)>1000))throw new Error(once+' → '+sonra);await q.close()});
 await t('Enerji hesabı (Sürüm 3.68): rasyon kutusunda KM/enerji/HP, ayrıntıda süt tahmini, aralık çubukları, öğün önerisi, gruplar arası geçiş',async()=>{
   await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{history.pushState({},'','/yem');dispatchEvent(new PopStateEvent('popstate'))});await p.waitForTimeout(500);
-  await p.locator('.ras-kutular .besin-satir').first().getByText(/KM/).waitFor();await p.locator('.ras-kutular .besin-satir .sut').first().getByText(/süte yeter/).waitFor();
+  await p.getByRole('button',{name:'Bütün besin değerlerini göster'}).click();await p.locator('.ras-kutular .besin-satir').first().getByText(/KM/).waitFor();await p.locator('.ras-kutular .besin-satir .sut').first().getByText(/süte yeter/).waitFor();
   await p.getByRole('button',{name:/Enerji, kuru madde ve protein hesabı/}).click();const d=p.getByRole('dialog');
   await d.getByText(/Bu rasyon yaklaşık \d+ litre süte yeter/).waitFor();await d.getByText(/Sürünün ortalama sütü: [\d,]+ L/).waitFor();for(const x of ['Kuru madde','Enerji (günlük)','Ham protein (günlük)','Kaba yem payı'])await d.locator('.hc',{hasText:x}).waitFor();
   await d.getByText(/Öğün önerisi:/).waitFor();await d.locator('.besin-tablo').getByText('Toplam').waitFor();

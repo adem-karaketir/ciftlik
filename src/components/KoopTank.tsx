@@ -4,6 +4,7 @@
  * kendisine atanan üyelerin tankını görür (rota planı için).
  */
 import { useState } from 'react';
+import { Aciklama, kisaAdet, TumunuGoster } from './Kisalt';
 import { CircleAlert, Gauge } from 'lucide-react';
 import { neZaman, nf } from '../lib/format';
 import { Card } from './ui';
@@ -29,7 +30,7 @@ export function TankKarti({ uyeler, tanklar, yonetici, bagliVar }: { uyeler: Koo
   const [hepsi, setHepsi] = useState(false);
   const L = uyeler.filter((u) => u.aktif && tanklar.has(u.id)).map((u) => ({ u, t: tanklar.get(u.id)!, y: tankYuzde(tanklar.get(u.id)!) })).sort((a, b) => b.y - a.y);
   if (!L.length && !bagliVar) return null;
-  const G = hepsi ? L : L.slice(0, 6);
+  const G = hepsi ? L : L.slice(0, kisaAdet(L.length, 3));
   const dolu = L.filter((x) => x.y >= 90).length;
   return (
     <Card title="Üyelerin tank doluluğu" icon={Gauge} className="koop-tank-kart" right={dolu > 0 ? <span className="badge b-warn">{dolu} tank dolmak üzere</span> : undefined}>
@@ -43,8 +44,8 @@ export function TankKarti({ uyeler, tanklar, yonetici, bagliVar }: { uyeler: Koo
             <span className="deger num"><b>%{nf(y)}</b><small>{nf(t.litre)} / {nf(t.kapasite)} L</small></span>
             <small className="zaman">{eski ? <><CircleAlert aria-hidden />{t.sonKayit ? `Son kayıt ${neZaman(t.sonKayit)}; güncel olmayabilir` : 'Kayıt yok'}</> : <>{y > 100.5 ? 'Kapasiteyi aşıyor (hesap)' : SEVIYE_AD[s]} • {t.sonKayit ? neZaman(t.sonKayit) : ''}</>}</small>
           </li>); })}</ul>
-        {L.length > 6 && <button className="btn sm ghost" onClick={() => setHepsi(!hepsi)}>{hepsi ? 'Daha az göster' : `Tümünü göster (${L.length})`}</button>}
-        <small className="muted">Tahmin, üyenin kendi uygulamasındaki sağım ve teslimat kayıtlarından hesaplanır; kayıt girildikçe kendiliğinden güncellenir.</small>
+        <TumunuGoster toplam={L.length} ilk={3} acik={hepsi} onChange={setHepsi} />
+        <Aciklama>Tahmin, üyenin kendi uygulamasındaki sağım ve teslimat kayıtlarından hesaplanır; kayıt girildikçe kendiliğinden güncellenir.</Aciklama>
       </>}
     </Card>
   );

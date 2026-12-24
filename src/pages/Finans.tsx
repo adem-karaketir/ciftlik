@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Aciklama, kisaAdet, TumunuGoster } from '../components/Kisalt';
 import { useSearchParams } from 'react-router-dom';
 import { ChartColumn, Check, ChevronLeft, ChevronRight, CircleAlert, FileText, Handshake, Lock, LockOpen, Plus, ReceiptText, ShieldAlert, Undo2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -25,6 +26,7 @@ export function Finans() {
   const T = today();
   const [ay, setAy] = useState(() => ayBasi(T));
   const [ekle, setEkle] = useState(false);
+  const [tumEkstre, setTumEkstre] = useState(false);
   const [iptal, setIptal] = useState<KoopHareket | null>(null);
   const [kapat, setKapat] = useState(false);
   const [ac, setAc] = useState(false);
@@ -134,9 +136,10 @@ export function Finans() {
       <div className="kolon">
       <Card title={`${ayAd(ay)} ekstresi`} icon={ReceiptText} className="mob-1">
         <div className="krow"><span>Ay başı devreden</span><b className="num" style={{ color: renk(k.dev) }}>{tlSigned(k.dev, 2)}</b></div>
+        <TumunuGoster toplam={ekstre.length} ilk={6} acik={tumEkstre} onChange={setTumEkstre} ad={`Önceki ${ekstre.length - 6} hareketi göster`} />
         {ekstre.length ? (
           <div className="glist ekstre">
-            {ekstre.map(({ h, b }) => (
+            {(tumEkstre ? ekstre : ekstre.slice(-kisaAdet(ekstre.length, 6))).map(({ h, b }) => (
               <div key={h.uid ?? h.id} className={`grow statik ${h.iptal ? 'iptal' : ''}`}>
                 <span className="g1"><b className="num">{fmtDs(h.d)}</b><small>{TUR_AD[h.tur]}</small></span>
                 <span className="g2"><b>{h.ac}</b><small className="num">{h.mik ? `${nf(h.mik, h.birim === 'torba' ? 0 : 0)} ${h.birim ?? ''}${h.bf ? ` × ₺${nf(h.bf, 2)}` : ''}` : ''}</small><small className="num">Bakiye {tlSigned(b, 2)}</small></span>
@@ -148,7 +151,7 @@ export function Finans() {
           </div>
         ) : <EmptyState icon={ReceiptText} title="Bu ay hareket yok" text="Süt teslimatı, yem alımı veya tahsilat girdikçe burada görünür." />}
         <div className="krow total"><span>Ay sonu bakiye</span><b className="num" style={{ color: renk(k.son) }}>{tlSigned(k.son, 2)}</b></div>
-        <span className="muted" style={{ display: 'block', marginTop: 6 }}>Süt ve yem satırları teslimat ve yem alımından kendiliğinden gelir; onları kendi sayfalarından iptal edin.</span>
+        <Aciklama baslik="Süt ve yem satırını nasıl iptal ederim?">Süt ve yem satırları teslimat ve yem alımından kendiliğinden gelir; onları kendi sayfalarından iptal edin.</Aciklama>
       </Card>
       </div>
       </div>
