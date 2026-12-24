@@ -45,6 +45,8 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
+| **Sürüm 5.10 – geç gelen cevap, ortak telefon ve bildirim düzeltmeleri** (24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | **Yayında değil, onay bekliyor.** Veritabanı değişikliği yok; `bildirim` sunucu işlevi de yeniden kurulmalı. ChatGPT inceledi, bulguları işlendi |
+| **Pilot yolu: güncel platform sırası** (öneri) | Claude + ChatGPT → işletme sahibi | `claude/bold-carson-4lxn71` | [Plan](pilot_yol_plani.md). Eski 90 günlük takvimin yerine geçer; karar bekliyor |
 | **Sürüm 5.9 – okunaklı arayüz, Çayır teması (tasarım: ChatGPT), canlandırılmış süt kazanı** (canlıda, 24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | Yayınlandı; iPhone denemesi bekliyor; Agrovia AI yardım bilgisi sunucuda güncellendi (`7a772af`); veritabanı değişikliği yok. Kurallar: `src/styles/okunakli.css`, denetim: `tests/e2e/okunakli.js` |
 | **Sürüm 5.8 – yönetim paneline iki adımlı giriş** (canlıda, 24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | [Açıklama](yonetim_iki_adim.md). Yayınlandı, 87. dosya çalıştırıldı; varsayılan kapalı, yalnız yönetim panelinde. Pilot öncesi zorunlu işlerden |
 | **Sürüm 5.7 – Sorun bildir ve kendiliğinden hata kaydı** (canlıda, 24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | Codex inceledi, bulgular düzeltildi. Yayınlandı; 86. dosya (`20270223000001_sorun_bildir.sql`) çalıştırıldı ve doğrulandı. Pilot öncesi zorunlu işlerden |
