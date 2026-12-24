@@ -11,7 +11,7 @@ Eski 90 günlük takvim, platform dönüşümünü ve yapay zekâ özelliklerini
 | Adım | İş | Bitti ölçütü | İşletme sahibinin işi |
 |---|---|---|---|
 | **1. Koruma** (gün 1–5) | Her gece otomatik yedek; geri yükleme denemesi; hesap güvenliği düzeltmeleri; e-posta servisinin başvurusu | Yedek ayrı bir yerde açılıp sayılar karşılaştırılmış; yedek alınamayınca uyarı gelmiş; iki örnek çiftlik ve kooperatifte yetki testleri geçmiş | Drive izni; güvenlik düzeltmesine onay |
-| **2. Bugünkü riskler** (gün 4–10) | Geç gelen cevap, ortak telefon ve bildirim düzeltmeleri (**Sürüm 5.10, hazır**) | Testler geçmiş, iPhone'da denenmiş | Yayın onayı, kısa iPhone denemesi |
+| **2. Bugünkü riskler** (gün 4–10) | Geç gelen cevap, ortak telefon ve bildirim düzeltmeleri (**Sürüm 5.10**, yayın onayı bekliyor) | Testler geçmiş, iPhone'da denenmiş | Yayın onayı, kısa iPhone denemesi |
 | **3. Kapı** (gün 6–14) | Kayıt ve şifre e-postaları; destek adresi; KVKK metni; geri dönüş adımları | Dışarıdan bir e-postayla kayıt ve şifre yenileme denenmiş | E-posta alanını onaylamak; KVKK metnini hukukçuya göstermek |
 | **4. Küçük pilot** (gün 14–21) | 2 çiftlik + 1 kooperatif | Yardımsız ilk kayıt; internetsiz girilen süt sonradan gelmiş; gerçek teslim ve destek cevabı çalışmış | Kişileri seçmek |
 | **5. Pilot** (en az 30 gün) | 10 çiftlik + 1 kooperatif | Aşağıdaki ölçütler | Haftada bir kısa görüşme |
@@ -24,10 +24,13 @@ Süreler hedeftir. 1. adımdaki yedek ve hesap güvenliği bitmeden **ikinci iş
 - İşletme değiştirici, ikinci çiftlik, merkezi davet, tek hesap özeti (83. dosya).
 - Ortak abonelik, Coop paketi, kartla ödeme.
 - Yönetim panelinin yeni sekmeleri ve ekip rolleri (Sorunlar sekmesi ve iki adımlı giriş zaten canlıda; iki adımlı giriş kapalı duruyor).
-- Bildirim kuyruğunda süreli kilit (veritabanı). Kalan risk: sunucu tam o anda durursa çalışan çağrı başına tek bildirim. Süt reddi uygulamada her zaman yazar.
+- Bildirim kuyruğunda süreli kilit (veritabanı). Kalan risk: sunucu tam gönderim anında durursa ya da başarısız bildirimin işareti üç denemede de kaldırılamazsa o bildirim kaybolabilir. Süt reddi uygulamada her zaman yazar.
 - Vet, Sense, mağaza uygulaması.
 - **Çiftçi davet kodu:** e-postası olmayan ilk gerçek katılımcı çıkarsa öne alınır. Önce şifresini unutan kişinin nasıl doğrulanacağı kararlaştırılır.
-- **"Bugünün üç işi" ve "Sütüm neden azaldı?":** pilotun ikinci yarısında, gönüllü çiftlikte, tek tek ve kapatılabilir biçimde. Dil modeli kullanmaz. Üç iş, ana paneldeki "Bugün" listesinin yerine geçmez; onu sıralar.
+
+## Pilotun ikinci yarısında
+
+**"Bugünün üç işi" ve "Sütüm neden azaldı?"**, yalnız gönüllü çiftlikte, tek tek ve kapatılabilir biçimde denenir. Dil modeli kullanmaz; hesap telefonda yapılır. Üç iş, ana paneldeki "Bugün" listesinin yerine geçmez; onu sıralar.
 
 ## Pilot ölçütleri
 
