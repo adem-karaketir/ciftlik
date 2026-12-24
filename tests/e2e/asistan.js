@@ -41,6 +41,7 @@ const sayfa=async({w=390,h=844,durum=DURUM,saglayici=taklit(5),rol='sahip',onay=
     if(u.pathname==='/rest/v1/rpc/ai_koop_sec'||u.pathname==='/rest/v1/rpc/ai_isletme_sec'){s.sec.push(g());return js(true)}
     if(u.pathname===(koop?'/rest/v1/rpc/ai_koop_durum':'/rest/v1/rpc/ai_durum'))return s.durum?js({...s.durum,kalan:s.kalan,sebep:s.durum.sebep||(s.kalan<=0?(s.dolu||'kota_kisi'):null)}):js({code:'PGRST202',message:'Could not find the function'},404);
     if(u.pathname==='/rest/v1/rpc/ai_isletme_kapat'){s.kapat.push(g());s.durum={...s.durum,gorunur:!g().p_kapali,isletme_kapali:g().p_kapali};return js(true)}
+    if(u.pathname==='/rest/v1/rpc/platform_yonetici_durum')return r.fulfill({status:404,contentType:'application/json',body:'{"code":"PGRST202","message":"yok"}'}); // 87. dosya öncesi
     if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return js(yonetici);
     if(u.pathname==='/rest/v1/rpc/destek_bilgisi')return js({whatsapp:'905321234567',beta:true});
     if(/\/rpc\/ai_(yonetim_ozet|ayarla|servis_ayarla|onayla)$/.test(u.pathname)){s.ozet=(s.ozet||0)+(u.pathname.endsWith('ozet')?1:0);if(u.pathname.endsWith('/ai_ayarla'))s.ayar.push(g());if(u.pathname.endsWith('servis_ayarla'))s.servis=g();if(u.pathname.endsWith('onayla'))s.onay={...s.onay,[g().p_tur]:g().p_onay};const a=s.ayar[s.ayar.length-1];

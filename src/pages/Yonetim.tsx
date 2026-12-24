@@ -24,13 +24,15 @@ import { paketCevir, PAKETLER_BASLANGIC, type Paket } from '../domain/abonelik';
 import { YonetimAsistan } from './YonetimAsistan';
 import { PlatformIsletmeler } from './Platform';
 import { YonetimSorunlar } from './YonetimSorunlar';
+import { IkiAdimKarti, KodEkrani } from './YonetimIkiAdim';
+import { yoneticiDurumu, type YoneticiDurum } from '../data/ikiAdim';
 import { betaAyarla, destekAyarla, destekGetir, numaraGoster, waBag, type Destek } from '../lib/destek';
 
 export const YONETIM_EK = 'Yönetim eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261229000001_yonetim.sql dosyasını çalıştırın.';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ekHatasi = (e: any) => (e?.code === 'PGRST202' || e?.code === 'PGRST205' ? YONETIM_EK : hataMesaji(e));
 
-interface Baglam { paketler: Paket[] }
+interface Baglam { paketler: Paket[]; durum: YoneticiDurum; durumSor: () => Promise<void> }
 
 /** /yonetim/* altındaki bölümler (App.tsx bu dosyayı yalnız açıldığında yükler) */
 export default function Yonetim() {
@@ -53,14 +55,15 @@ export default function Yonetim() {
 export function YonetimKabuk() {
   const { oturum, oturumHazir, sifreGerekli, cikisYap } = useApp();
   const nav = useNavigate();
-  const [durum, setDurum] = useState<'bekle' | 'evet' | 'hayir' | 'ek-yok'>('bekle');
+  const [durum, setDurum] = useState<'bekle' | YoneticiDurum>('bekle');
   const [paketler, setPaketler] = useState<Paket[]>(PAKETLER_BASLANGIC);
+  const sor = useCallback(async () => { setDurum(await yoneticiDurumu().catch(() => 'hayir' as const)); }, []);
   useEffect(() => {
     if (!oturum || oturum.demo || !supabase) return;
     const sb = supabase;
-    void sb.rpc('platform_yonetici_mi').then(({ data, error }) => setDurum(error ? (error.code === 'PGRST202' ? 'ek-yok' : 'hayir') : data === true ? 'evet' : 'hayir'));
+    void sor();
     void sb.from('plans').select('*').order('sira').then(({ data, error }) => { if (!error && data?.length) setPaketler(data.map(paketCevir)); });
-  }, [oturum]);
+  }, [oturum, sor]);
 
   if (!oturumHazir) return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
   if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
@@ -80,6 +83,9 @@ export function YonetimKabuk() {
   );
   if (durum === 'bekle') return <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
 
+  // Sürüm 5.8: telefon eşleştirilmişse kod girilmeden panel açılmaz (kilit veritabanında; bu yalnız ekranı)
+  if (durum === 'kod') return <><KodEkrani tamam={() => void sor()} cikis={cikis} /><ToastHost /></>;
+
   return (
     <div className="yonetim">
       <header className="yonetim-ust">
@@ -97,7 +103,9 @@ export function YonetimKabuk() {
           <button className="icon-btn" aria-label="Çıkış yap" onClick={cikis}><LogOut aria-hidden /></button>
         </div>
       </header>
-      <main className="yonetim-icerik" id="main"><Outlet context={{ paketler } satisfies Baglam} /></main>
+      <main className="yonetim-icerik" id="main">
+        {durum === 'kur' && <Note ton="warn" icon={ShieldAlert}>Panel şu an yalnız şifreyle açılıyor. <NavLink to="/yonetim/ayarlar">Ayarlar'dan telefonunuzu eşleştirin</NavLink>; şifreniz başkasının eline geçse bile panel açılmaz.</Note>}
+        <Outlet context={{ paketler, durum, durumSor: sor } satisfies Baglam} /></main>
       <ToastHost />
       <OnayHost />
     </div>
@@ -356,6 +364,7 @@ function KoopFormu({ k, kapat }: { k: KoopSatir | null; kapat: (mesaj?: string) 
 
 /** Sürüm 4.19: destek hattı (WhatsApp numarası ve çalışma saatleri); boş bırakılırsa düğmeler görünmez */
 function YonetimAyarlar() {
+  const { durum, durumSor } = useOutletContext<Baglam>();
   const { toast } = useApp();
   const [d, setD] = useState<Destek | null>(null);
   const [no, setNo] = useState('');
@@ -372,6 +381,7 @@ function YonetimAyarlar() {
   return (
     <>
       <div className="page-title"><h1>Ayarlar</h1></div>
+      {durum !== 'eski' && <IkiAdimKarti degisti={() => void durumSor()} />}
       <Card title="WhatsApp destek hattı" icon={MessageCircle}>
         <div className="form">
           <p className="muted" style={{ margin: 0 }}>Numara yazılınca giriş sayfasında, yardım panellerinde, kooperatif yardımında ve tanıtım sitesinde "WhatsApp'tan yazın" düğmesi görünür. Boş bırakıp kaydederseniz düğmeler kalkar.</p>

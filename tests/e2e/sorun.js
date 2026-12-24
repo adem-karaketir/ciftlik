@@ -15,6 +15,7 @@ const sayfa=async({port=5299,yol='/sut',ek=true,yonetici=false,gen=390,patlat=fa
     if(f==='sorunlarim')return js(y.bildirim);
     if(f==='sorun_bildir'){const g=r.request().postDataJSON();y.istek.push(g);const eski=y.bildirim.find(x=>x.id===g.p_id);if(eski)eski.metin=g.p_metin;else y.bildirim.unshift({id:g.p_id,tur:g.p_tur,metin:g.p_metin,durum:'yeni',cevap:null,cevap_zamani:null,olusturma:an});if(y.dusur){y.dusur=false;return r.abort()}return js(null)}
     if(f==='hata_bildir'){y.hata.push(r.request().postDataJSON());return js(null)}
+    if(f==='platform_yonetici_durum')return js({code:'PGRST202',message:'yok'},404); // 87. dosya öncesi
     if(f==='platform_yonetici_mi')return js(yonetici);
     if(f==='platform_sorunlar')return js([{id:'s1',tur:'sorun',metin:'Süt kaydına basınca bekliyor',sayfa:'/sut',surum:'abc1234',cihaz:'Android',durum:y.cevap?y.cevap.p_durum:'yeni',cevap:y.cevap?.p_cevap??null,olusturma:an,kisi:'Ayşe Örnek',isletme:'Örnek Çiftliği',toplam:1}]);
     if(f==='platform_hatalar')return js([{ad:'TypeError',mesaj:"Cannot read properties of undefined (reading 'ad')",yer:'index-Ab1.js:1:2',sayfa:'/hayvanlar/:id',surum:'abc1234',adet:7,cihazlar:'Android, iPhone',son:an}]);
