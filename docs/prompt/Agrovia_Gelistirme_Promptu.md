@@ -476,7 +476,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Agrovia Yönetim ayrı site, kooperatifte Hesabım menüsü (Sürüm 5.11, 24 Aralık 2026; canlıda: yonetim.agrovia.com.tr):** yönetim işleri çiftlik uygulamasından ayrı bir siteye taşınıyor (Bölüm 3, 41.3); kooperatif panelinde yazı boyutu, renkler, yardım ve çıkış tek menüde toplandı.
 
-- **Yönetim yalnız ayrı sitede (Sürüm 5.12, 24 Aralık 2026; yayın onayı bekliyor):** çiftlik uygulamasındaki yönetim paneli ve "Yönetim girişi" bağlantısı kaldırıldı; eski adresler yonetim.agrovia.com.tr'ye yönlenir (Bölüm 3).
+- **Yönetim yalnız ayrı sitede (Sürüm 5.12, 24 Aralık 2026; canlıda):** çiftlik uygulamasındaki yönetim paneli ve "Yönetim girişi" bağlantısı kaldırıldı; eski adresler yonetim.agrovia.com.tr'ye yönlenir (Bölüm 3).
 
 **Sürüm 2'de gelenler:**
 
