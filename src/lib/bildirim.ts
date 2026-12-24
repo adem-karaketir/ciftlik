@@ -38,26 +38,32 @@ const sirayla = <T,>(is: () => Promise<T>): Promise<T> => { const p = sira.then(
  * girene görünmez. İnternet gerekmez; kapanan adresi sunucu ilk gönderimde kendisi siler. Aynı kişi yeniden girince kendiliğinden açılır.
  */
 export const bildirimBirak = () => sirayla(async () => {
-  try {
-    isaretle(false);
-    const r = await navigator.serviceWorker?.getRegistration();
-    await (await r?.pushManager?.getSubscription())?.unsubscribe();
-    (await r?.getNotifications?.())?.forEach((n) => n.close());
-  } catch { /* desteklemeyen tarayıcı */ }
+  isaretle(false);
+  const r = await navigator.serviceWorker?.getRegistration().catch(() => undefined);
+  await r?.getNotifications?.().then((L) => L.forEach((n) => n.close()), () => undefined);
+  // İnternetsiz kapatılamazsa sonraki girişte yeniden denenir (bildirimSurdur)
+  await r?.pushManager?.getSubscription().then((a) => a?.unsubscribe(), () => undefined).catch(() => undefined);
 });
 
-/** Giriş yapılınca: bildirimi açan aynı kişiyse sürer, başkasıysa eski abonelik kapatılır */
-export async function bildirimSurdur(uid: string): Promise<void> {
+/** Bu telefondaki abonelik bu hesapta mı kayıtlı (5.10 öncesinde kişi yazılmıyordu)? null: sunucu cevap vermedi */
+async function abonelikBenim(): Promise<boolean | null> {
+  const abone = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription().catch(() => null);
+  const { data, error } = await supabase!.from('push_abonelik').select('id').eq('endpoint', abone?.endpoint ?? '').limit(1);
+  return error ? null : !!data?.length;
+}
+
+/** Giriş yapılınca: bildirimi açan aynı kişiyse sürer, başkasıysa (ya da çıkışta kapatılamadıysa) eski abonelik kapatılır */
+export async function bildirimSurdur(uid: string, ara = 5000): Promise<void> {
   if (!supabase || bildirimDestek() !== 'var' || Notification.permission !== 'granted') return;
-  if (bildirimAcikMi()) {
-    if (!kimdi()) { // 5.10 öncesinde açılmış: abonelik bu hesapta kayıtlıysa onundur
-      const abone = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription().catch(() => null);
-      const { data, error } = await supabase.from('push_abonelik').select('id').eq('endpoint', abone?.endpoint ?? '').limit(1);
-      if (error) return; // bilinmiyor: sonraki açılışta yeniden bakılır
-      if (data?.length) kimYaz(uid);
-    }
-    if (kimdi() !== uid) await bildirimBirak();
-  } else if (kimdi() === uid) await sirayla(() => ac(uid));
+  if (bildirimAcikMi() && !kimdi()) {
+    let benim = await abonelikBenim();
+    for (let i = 0; benim === null && i < 3; i++) { await new Promise((c) => setTimeout(c, ara)); benim = await abonelikBenim(); }
+    if (benim === null) return; // bilinmiyor: asıl sahibinin bildirimi kapatılmaz, sonraki açılışta yeniden bakılır
+    if (benim) kimYaz(uid);
+  }
+  if (bildirimAcikMi() && kimdi() === uid) return;
+  await bildirimBirak();
+  if (kimdi() === uid) await sirayla(() => ac(uid));
 }
 
 const b64uBayt = (s: string) => {
