@@ -240,7 +240,10 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "gelistirme/gece": false
+      "gelistirme/gece": false,
+      "claude/*": false,
+      "claude/bold-carson-4lxn71": false,
+      "claude/platform-plani": false
     }
   }
 }
