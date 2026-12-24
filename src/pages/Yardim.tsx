@@ -79,15 +79,10 @@ export function Yardim() {
         <button className="btn primary" onClick={() => void rehberiBaslat()}><Play aria-hidden />{r.durum === 'aktif' ? 'Baştan başlat' : 'Rehberi başlat'}</button>
       </Card>
 
-      {ai?.gorunur && <Card title="Agrovia AI" icon={Sparkles}>
-        <p style={{ marginTop: 0 }}>Sorunuzu kendi sözlerinizle yazın; bilgi bankasından, orada yoksa genel hayvancılık bilgisinden cevap verir.</p>
-        <button className="btn" onClick={() => nav('/asistan')}><Sparkles aria-hidden />Soru sor</button>
-      </Card>}
-
-      <Card title="Bilgi bankası" icon={Library}>
-        <p style={{ marginTop: 0 }}>Kızgınlık, doğum, ağız sütü, buzağı ishali, mastitis, ilaç bekleme süresi, sağım, rasyon, silaj… İşletmede sık gereken pratik bilgiler.</p>
+      <div className="yd-kisayol">
+        {ai?.gorunur && <button className="btn" onClick={() => nav('/asistan')}><Sparkles aria-hidden />Agrovia AI'ye sor</button>}
         <button className="btn" onClick={() => nav('/bilgi')}><Library aria-hidden />Bilgi bankasını aç</button>
-      </Card>
+      </div>
 
       </>}
 
@@ -99,9 +94,10 @@ export function Yardim() {
         </details></div>
       ))}
 
-      <div id="konu-sozluk" className="yd-konu"><Card title="Sözlük" icon={BookOpen}>
+      <div id="konu-sozluk" className="yd-konu"><details className="card yd-kart" key={'sozluk' + (a ? 'a' : '')} open={!!a || konu === 'sozluk'}>
+        <summary><BookOpen aria-hidden /><div><h2>Sözlük</h2><span className="muted">Kaba yem, laktasyon, mahsup… {SOZLUK.length} kelimenin anlamı.</span></div><ChevronDown aria-hidden className="chev" /></summary>
         {sozluk.length ? <dl className="yd-sozluk">{sozluk.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl> : <p className="muted">Sözlükte "{q}" yok.</p>}
-      </Card></div>
+      </details></div>
 
       {a && !konular.length && !sozluk.length && <Note icon={Search}>"{q}" için sonuç bulunamadı. Daha kısa bir kelime deneyin (ör. "süt", "aşı").</Note>}
 

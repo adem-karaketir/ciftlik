@@ -3,7 +3,7 @@
  * /bilgi listesi, /bilgi/:id yazı. Diğer menüsünden, Yardım merkezinden ve ? yardım panelinden açılır.
  */
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpenText, ChevronRight, CircleAlert, Info, Library, Search, Stethoscope } from 'lucide-react';
 import { Card, Note } from '../components/ui';
 import { BILGI, BILGI_FOTO, BILGI_KAT, bilgiAra, bilgiBul, bilgiKatAd, type BilgiKat, type BilgiMakale } from '../lib/bilgi';
@@ -23,7 +23,13 @@ export function BilgiSatiri({ m, onClick }: { m: BilgiMakale; onClick: () => voi
 export function Bilgi() {
   const nav = useNavigate();
   const [q, setQ] = useState('');
-  const [kat, setKat] = useState<BilgiKat | null>(null);
+  // Seçilen konu adreste durur: yazıdan geri dönünce aynı liste açık kalır
+  const [sp, setSp] = useSearchParams();
+  const konu = sp.get('konu'), hepsi = konu === 'hepsi';
+  const kat = (BILGI_KAT.find((k) => k.id === konu)?.id ?? null) as BilgiKat | null;
+  const setKonu = (k: string | null) => setSp(k ? { konu: k } : {}, { replace: true });
+  // Sürüm 5.14: önce konular; yazılar konu seçilince, aranınca veya "Bütün yazılar"a basınca gelir
+  const listeVar = !!kat || !!q.trim() || hepsi;
   const L = bilgiAra(q, kat);
   const gruplar = BILGI_KAT.map((k) => ({ ...k, L: L.filter((m) => m.kat === k.id) })).filter((g) => g.L.length);
   return (
@@ -34,15 +40,16 @@ export function Bilgi() {
       <label className="search" htmlFor="bq"><Search aria-hidden /><input id="bq" type="search" aria-label="Bilgi bankasında ara" placeholder="Ara (ör. kızgınlık, ishal, silaj)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
       <div className="bb-kat-grid" role="group" aria-label="Konu">
         {BILGI_KAT.map((k) => (
-          <button key={k.id} className="bb-kat-kutu" aria-pressed={kat === k.id} onClick={() => setKat(kat === k.id ? null : k.id)}>
+          <button key={k.id} className="bb-kat-kutu" aria-pressed={kat === k.id} onClick={() => setKonu(kat === k.id ? null : k.id)}>
             <Foto ad={BILGI_FOTO[k.id]} className="bb-kat-foto" oncelikli />
             <span><b>{k.ad}</b><small className="num">{BILGI.filter((m) => m.kat === k.id).length} yazı</small></span>
           </button>
         ))}
       </div>
-      {kat && <button className="linkbtn" onClick={() => setKat(null)}>Tüm konuları göster</button>}
+      {listeVar ? (kat || hepsi) && <button className="linkbtn" onClick={() => setKonu(null)}>Konulara dön</button>
+        : <button className="btn block" style={{ marginTop: 12 }} onClick={() => setKonu('hepsi')}><Library aria-hidden />Bütün yazıları göster ({BILGI.length})</button>}
 
-      {gruplar.map((g) => (
+      {listeVar && gruplar.map((g) => (
         <section key={g.id} className="card bb-grup">
           <header className="bb-grup-bas"><Foto ad={BILGI_FOTO[g.id]} className="bb-grup-foto" /><h2><BookOpenText aria-hidden />{g.ad}</h2></header>
           <div className="bb-liste">{g.L.map((m) => <BilgiSatiri key={m.id} m={m} onClick={() => nav('/bilgi/' + m.id)} />)}</div>

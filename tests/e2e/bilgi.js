@@ -6,11 +6,11 @@ let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)
 const go=async u=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(400)};
 const tasma=async()=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('taşma '+w)};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
-await t('Diğer > Bilgi bankası açılır; kategoriler ve yazılar listelenir',async()=>{await go('/diger');await p.locator('.menu button',{hasText:'Bilgi bankası'}).click();
-  await p.getByRole('heading',{name:'Bilgi bankası',level:1}).waitFor();for(const k of ['Üreme ve doğum','Buzağı','Sağlık','Süt ve sağım','Yem ve besleme'])await p.getByRole('heading',{name:k}).waitFor();
+await t('Diğer > Bilgi bankası açılır; konular görünür, "Bütün yazıları göster" listeyi açar',async()=>{await go('/diger');await p.locator('.menu button',{hasText:'Bilgi bankası'}).click();
+  await p.getByRole('heading',{name:'Bilgi bankası',level:1}).waitFor();if(await p.locator('.bb-satir').count())throw new Error('liste baştan açık');await p.getByRole('button',{name:'Bütün yazıları göster (25)'}).click();for(const k of ['Üreme ve doğum','Buzağı','Sağlık','Süt ve sağım','Yem ve besleme'])await p.getByRole('heading',{name:k}).waitFor();
   if(S)await p.screenshot({path:S+'/bilgi.png'});await tasma()});
 await t('Kategori süzgeci: yalnız Buzağı yazıları kalır',async()=>{await p.getByRole('button',{name:/^Buzağı \d+ yazı$/}).click();await p.getByText('Ağız sütü (kolostrum)').waitFor();
-  if(await p.getByText('Mastitis (meme iltihabı)').count())throw new Error('süzülmedi');await p.getByRole('button',{name:'Tüm konuları göster'}).click()});
+  if(await p.getByText('Mastitis (meme iltihabı)').count())throw new Error('süzülmedi');await p.getByRole('button',{name:'Konulara dön'}).click();if(await p.locator('.bb-satir').count())throw new Error('kapanmadı')});
 await t('Kategori kutularında fotoğraf var ve yükleniyor (Sürüm 3.68)',async()=>{const im=p.locator('.bb-kat-kutu img');if(await im.count()!==6)throw new Error('kutu '+await im.count());
   await im.first().evaluate(e=>e.decode());const w=await im.first().evaluate(e=>e.naturalWidth);if(!(w>100))throw new Error('fotoğraf yüklenmedi '+w)});
 await t('Yem yazıları: kuru madde ve enerji, grup ihtiyaç tablosu, yem değerleri tablosu (Sürüm 3.68)',async()=>{await go('/bilgi/gunluk-ihtiyac');
@@ -26,9 +26,10 @@ await t('Örnek rasyonlar yazısı: 8 örnek, tablolar, arama (Sürüm 3.70)',as
   await go('/bilgi');const q=p.getByLabel('Bilgi bankasında ara');await q.fill('hazır rasyon');await p.getByText('Örnek rasyonlar').first().waitFor();await q.fill('')});
 await t('Arama: eş anlamlı kelimeyle bulur (kolostrum, CMT), yoksa uyarı',async()=>{const q=p.getByLabel('Bilgi bankasında ara');await q.fill('kolostrum');await p.getByText('Ağız sütü (kolostrum)').waitFor();
   await q.fill('CMT');await p.getByText('Mastitis (meme iltihabı)').waitFor();await q.fill('zzqq');await p.getByText(/için yazı bulunamadı/).waitFor();await q.fill('')});
-await t('Yazı sayfası: bölümler, acil uyarı kutusu, veteriner notu, aynı konudaki diğer yazılar',async()=>{await p.getByText('Doğum belirtileri ve doğumda yapılacaklar').click();
+await t('Yazı sayfası: bölümler, acil uyarı kutusu, veteriner notu, aynı konudaki diğer yazılar; geri dönünce konu açık kalır',async()=>{await p.getByRole('button',{name:/^Üreme ve doğum \d+ yazı$/}).click();await p.getByText('Doğum belirtileri ve doğumda yapılacaklar').click();
   await p.getByRole('heading',{name:'Doğum belirtileri ve doğumda yapılacaklar',level:1}).waitFor();await p.locator('.bb-bolum.uyari',{hasText:'Hemen veteriner çağırın'}).waitFor();
-  await p.getByText(/veteriner muayenesinin/).first().waitFor();await p.getByRole('heading',{name:/Diğer yazılar: Üreme ve doğum/}).waitFor();if(S)await p.screenshot({path:S+'/bilgi-yazi.png',fullPage:true});await tasma()});
+  await p.getByText(/veteriner muayenesinin/).first().waitFor();await p.getByRole('heading',{name:/Diğer yazılar: Üreme ve doğum/}).waitFor();if(S)await p.screenshot({path:S+'/bilgi-yazi.png',fullPage:true});await tasma();
+  await p.getByRole('button',{name:'Geri',exact:true}).click();await p.getByText('Doğum belirtileri ve doğumda yapılacaklar').click();await p.getByRole('button',{name:/Uygulamada aç/}).waitFor()});
 await t('"Uygulamada aç" ilgili sayfaya götürür',async()=>{await p.getByRole('button',{name:/Uygulamada aç: Üreme ve doğum/}).click();await p.waitForURL('**/ureme')});
 await t('? yardım paneli: o sayfayla ilgili bilgi bankası yazıları; tıklayınca yazı açılır',async()=>{await p.getByRole('button',{name:'Bu sayfanın yardımı'}).click();
   const d=p.getByRole('dialog');await d.getByText('Bilgi bankasından').waitFor();await d.getByRole('button',{name:'Kızgınlık belirtileri ve tohumlama zamanı'}).click();

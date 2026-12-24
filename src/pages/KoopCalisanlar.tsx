@@ -4,6 +4,7 @@
  * Süt toplayıcı yalnız kendisine atanan üyeleri görür; kaydettiği miktarı değiştiremez, fiyat ve tutarları göremez.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Aciklama } from '../components/Kisalt';
 import { aramaEslesir } from '../domain/hayvan';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Check, CircleAlert, Eye, KeyRound, ListChecks, Phone, RefreshCw, Search, ShieldAlert, Trash2, UserCheck, UserPlus, Users, UserX } from 'lucide-react';
@@ -59,7 +60,7 @@ export function KoopCalisanlar() {
   return (
     <>
       {baslik}
-      <Note icon={Users}>Süt toplayıcılarınıza {davetler ? 'davet kodu verin' : 'hesap açın'} ve her birine üyelerini atayın. Toplayıcı kendi telefonundan <b>kullanıcı adı ve şifresiyle</b> girer; yalnız kendisine atanan üyelerin sütünü görür ve girer. Kaydettiği miktarı değiştiremez (düzeltmeyi yönetici yapar), süt fiyatını ve tutarları göremez.{demo && ' Deneme modunda açılan hesaplar giriş yapamaz; "Ekranını önizle" ile toplayıcının gördüğünü görebilirsiniz.'}</Note>
+      <Note icon={Users}>Süt toplayıcılarınıza {davetler ? 'davet kodu verin' : 'hesap açın'} ve her birine üyelerini atayın. <Aciklama baslik="Toplayıcı neleri görür?">Toplayıcı kendi telefonundan <b>kullanıcı adı ve şifresiyle</b> girer; yalnız kendisine atanan üyelerin sütünü görür ve girer. Kaydettiği miktarı değiştiremez (düzeltmeyi yönetici yapar), süt fiyatını ve tutarları göremez.{demo && ' Deneme modunda açılan hesaplar giriş yapamaz; "Ekranını önizle" ile toplayıcının gördüğünü görebilirsiniz.'}</Aciklama></Note>
       {toplayiciVar && atanmamis.length > 0 && <Note ton="warn" icon={CircleAlert}><b>{atanmamis.length} üye hiçbir toplayıcıya atanmamış.</b> Bu üyelerin sütünü yalnız yöneticiler girebilir. Bir toplayıcıya dokunup "Üyelerini ata"yı kullanın.</Note>}
       {davetler && <BekleyenDavetler liste={davetler} koopId={koop.id} demo={demo} yenile={davetYukle} kodVerildi={setKod} />}
       <div className="menu koop-calisanlar">{calisanlar.map((c) => (

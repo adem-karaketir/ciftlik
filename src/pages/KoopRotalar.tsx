@@ -426,12 +426,13 @@ export function RotalarHaritaKarti({ haritaRotalar, haritasiz, baslik = 'Harita'
       <Suspense fallback={<div className="konum-harita rotalar-harita yukleniyor" aria-busy="true" />}>
         <RotalarHaritasi rotalar={haritaRotalar} secili={haritaSec} sec={(id) => setHaritaSec((x) => (x === id ? '' : id))} />
       </Suspense>
-      <div className="chips sar rotalar-harita-cips" role="group" aria-label="Haritada öne çıkarılacak rota">
+      {!kmListe && <div className="chips sar rotalar-harita-cips" role="group" aria-label="Haritada öne çıkarılacak rota">
         {haritaRotalar.map((x) => <button key={x.id} className="chip" aria-pressed={haritaSec === x.id} onClick={() => setHaritaSec((s) => (s === x.id ? '' : x.id))}>
           <span className="konum-nokta" style={{ background: x.renk }} aria-hidden />{x.ad} <small className="num">{x.durum.split(' • ')[1]}</small></button>)}
-      </div>
+      </div>}
       {kmListe && <ul className="rotalar-km-liste" aria-label="Rotaların yol uzunluğu">{haritaRotalar.map((x) => (
-        <li key={x.id}><span className="konum-nokta" style={{ background: x.renk }} aria-hidden /><span className="ad"><b>{x.ad}</b> <small className="muted">{x.durum.split(' • ')[0]}</small></span><span className="num"><RotaYolKm r={x} /></span></li>))}</ul>}
+        <li key={x.id}><button type="button" aria-pressed={haritaSec === x.id} onClick={() => setHaritaSec((s) => (s === x.id ? '' : x.id))}><span className="konum-nokta" style={{ background: x.renk }} aria-hidden />
+          <span className="ad"><b>{x.ad}</b><small className="muted"><span>{x.durum.split(' • ')[0]}</span> • {x.durum.split(' • ')[1]}</small></span><span className="num"><RotaYolKm r={x} /></span></button></li>))}</ul>}
       {secRota ? <p className="rotalar-harita-secili"><span><b>{secRota.ad}</b> • {secRota.durum}</span><button className="linkbtn" onClick={() => nav('/kooperatif/rotalar/' + secRota.id)}>Rotayı aç →</button></p>
         : <>{haritasiz ? <small className="muted">{haritasiz} üyenin toplama noktası yok, haritada görünmez.</small> : null}
           <Aciklama baslik="Harita nasıl okunur?">Yeşil daire: bugün sütü alındı. Bir rotaya dokunun, öne çıksın.{kmListe ? ' Yol uzunluğu OpenStreetMap yol verisinden (OSRM) hesaplanır.' : ''}</Aciklama></>}

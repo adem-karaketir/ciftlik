@@ -84,7 +84,7 @@ export function Fiyat() {
                 {k.kod === 'dana' && <>
                   <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}>Kombina ve kesimhane bıçak (karkas) fiyatıdır; peşin, %2 fire hariç. Canlı hayvan kg fiyatı değildir. UKON'un haftalık tablosundan her gün kendiliğinden kontrol edilir.</p>
                   <p className="muted" style={{ margin: '4px 0 0', fontSize: 14 }}><b>Bölge: {bolge.bolge}</b> {bolge.konumdan ? `(işletme konumunuz: ${veri.isletme.konum?.il})` : <>– işletme konumu girilmediği için varsayılan. {yonetici && <Link to="/ayarlar?isletme=1">Konum gir</Link>}</>}</p>
-                  {diffDays(o.tarih, T) > 10 && <Note ton="warn" icon={CircleAlert}>Son alınan veri: {fmtDs(o.tarih)}. UKON'da daha yeni tablo bulunamadı.</Note>}
+                  {diffDays(o.tarih, T) > 10 && <Note ton="warn" icon={CircleAlert}>UKON'un elimizdeki son tablosu {fmtDs(o.tarih)} tarihli. UKON bazı haftalar tablo yayınlamıyor; yenisi çıkınca buraya kendiliğinden gelir.</Note>}
                 </>}
                 {gecmis.length > 1 && <Acilir baslik="Fiyat geçmişi ve grafik" ilkAcik={genis}>{() => <>
                 {grafik(k.kod)}

@@ -5,6 +5,7 @@
  * Sürüm 3.98: üyelerin toplama noktaları (öneriyi onayla/kaldır), uzak kayıtlar ve uzak kayıt sınırı.
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Aciklama } from './Kisalt';
 import { Check, ChevronLeft, ChevronRight, Clock, House, MapPin, MapPinOff, Pencil, ShieldAlert, TriangleAlert, X } from 'lucide-react';
 import { addDays, fmtD, isoD, nf, today } from '../lib/format';
 import { KONUM_RENK, konumOzet, mesafeMetni, mesaiMetni, UZAK_SECENEK, VARSAYILAN_UZAK_M, type KonumGunu, type KonumNokta, type UyeNoktasi } from '../domain/konum';
@@ -66,7 +67,7 @@ export function KoopKonumlar({ koopId, demo, merkez }: { koopId: string; demo: b
         {v.mesai
           ? <p style={{ margin: 0 }}><b className="num">{mesaiMetni(v.mesai)}</b> {v.mesaide ? <Badge ton="ok">Şu an mesai</Badge> : <Badge>Mesai dışı</Badge>}</p>
           : <p style={{ margin: 0 }}><b>Mesai saatleri girilmedi.</b> Girilene kadar toplayıcıların konumu alınmaz.</p>}
-        <small className="muted">Toplayıcıların konumu yalnız bu saatlerde, toplayıcı onay verdiyse ve uygulaması açıkken alınır. Konumları yalnız yöneticiler görür; 90 gün sonra silinir.</small>
+        <Aciklama baslik="Konum ne zaman görünür?">Toplayıcıların konumu yalnız bu saatlerde, toplayıcı onay verdiyse ve uygulaması açıkken alınır. Konumları yalnız yöneticiler görür; 90 gün sonra silinir.</Aciklama>
       </Card>
       {calisanlar.length > 0 && (
         <Card title="Konumlar" icon={MapPin} className="koop-konum"

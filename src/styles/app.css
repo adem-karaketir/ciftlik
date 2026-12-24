@@ -2247,8 +2247,9 @@ p.konum-uzak-yazi svg{margin-top:3px}
 .koop-onay-dugme{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
 /* Sürüm 4.41: Özet haritası km listesi ve toplayıcının mini rota haritası */
 .rotalar-km-liste{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px;font-size:14px}
-.rotalar-km-liste li{display:flex;align-items:center;gap:8px}
-.rotalar-km-liste li .ad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rotalar-km-liste button{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:4px 8px;border:var(--bw) solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rotalar-km-liste button[aria-pressed="true"]{border-color:var(--primary);background:var(--surface-2)}
+.rotalar-km-liste li .ad{min-width:0}.rotalar-km-liste li .ad small{display:block}
 .rotalar-km-liste li .num{margin-left:auto;font-weight:600;white-space:nowrap}
 .rota-mini-harita{margin:6px 0 4px}
 .rota-mini-harita .konum-harita{height:220px}
@@ -2401,3 +2402,4 @@ fieldset.form{border:0;margin:0;padding:0;min-width:0}
 @media (max-width:440px){.topbar .demo-tag,.koop-ad .demo-tag{text-transform:none;letter-spacing:0;padding:1px 6px}}
 .ras-besin-ac{align-self:flex-start;min-height:44px}
 .note .aciklama{margin:0}.note .aciklama .muted{color:inherit}
+.yd-kisayol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}

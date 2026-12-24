@@ -4,6 +4,7 @@
  * Uygulama veteriner ve tohumlama teknisyeninin değerlendirmesinin yerine geçmez.
  */
 import { useMemo, useState, type ReactNode } from 'react';
+import { Aciklama } from '../components/Kisalt';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Baby, CalendarHeart, Check, ChevronRight, CircleAlert, Eye, Heart, HeartPulse, Info, Milk, Stethoscope, X } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -85,7 +86,7 @@ export function Ureme() {
                 <button className="btn sm" disabled={!!isleniyor} onClick={() => hizli(a, 'gebelik_kontrol', 'gebe_degil')} aria-label={`${etiket(a)}: gebe değil`}><X aria-hidden />Gebe değil</button>
               </>))}</div>
               : <p className="muted ur-bos">Kontrol zamanı gelen hayvan yok.</p>}
-            <small className="muted">Tohumlamadan {S.kontrolGun} gün sonra veteriner muayenesi veya ultrasonla. "Gebe değil" seçilirse hayvan boşa döner ve kızgınlık takibi başlar.</small>
+            <Aciklama baslik="Gebelik kontrolü ne zaman yapılır?">Tohumlamadan {S.kontrolGun} gün sonra veteriner muayenesi veya ultrasonla. "Gebe değil" seçilirse hayvan boşa döner ve kızgınlık takibi başlar.</Aciklama>
           </Card>
 
           <Card title="Bugün kızgınlık izlenecekler" icon={Eye}>
@@ -96,12 +97,12 @@ export function Ureme() {
                 <button className="btn sm primary" onClick={() => setForm({ olay: 'tohumlama', ids: [a.id] })} aria-label={`${etiket(a)}: tohumla`}><Heart aria-hidden />Tohumla</button>
               </>))}</div>
               : <p className="muted ur-bos">Bugün kızgınlık penceresinde hayvan yok.</p>}
-            <small className="muted">Döngü {S.dongu} gün; son kızgınlık veya tohumlamanın 18–24. günleri izlenir.</small>
+            <Aciklama baslik="Bu hayvanlar neye göre seçiliyor?">Döngü {S.dongu} gün; son kızgınlık veya tohumlamanın 18–24. günleri izlenir.</Aciklama>
           </Card>
 
           {L.sorunlu.length > 0 && <Card title="Veterinere gösterilecekler" icon={CircleAlert}>
             <div className="ur-liste">{L.sorunlu.map(({ a, u }) => satir(a, <small>{u.n} tohumlamada gebe kalmadı • {u.bos} gündür boş</small>, <Badge ton="danger">Sorunlu</Badge>))}</div>
-            <small className="muted">Veteriner muayenesi hayvanın sayfasından "Veteriner muayenesi" olarak kaydedilince rozet kalkar.</small>
+            <Aciklama baslik="Bu uyarı nasıl kalkar?">Veteriner muayenesi hayvanın sayfasından "Veteriner muayenesi" olarak kaydedilince rozet kalkar.</Aciklama>
           </Card>}
         </div>
 
@@ -118,7 +119,7 @@ export function Ureme() {
               <small className={g < 0 ? 'ur-kirmizi' : ''}>{g < 0 ? `Kuruya çıkarma ${-g} gün geçti` : g === 0 ? 'Bugün kuruya çıkar' : `${g} gün sonra (${fmtDs(u.kuru)})`} • doğum {fmtDs(u.dogum)}</small>,
               <button className="btn sm" disabled={!!isleniyor} onClick={() => hizli(a, 'kuruya_cikarma')} aria-label={`${etiket(a)}: kuruya çıkardım`}><Check aria-hidden />Kuruya çıkardım</button>); })}</div>
               : <p className="muted ur-bos">Bu hafta kuruya çıkarılacak inek yok.</p>}
-            <small className="muted">Doğumdan {S.kuruOnce} gün önce. Kuruya çıkan inek sağmal sayısından düşer.</small>
+            <Aciklama baslik="Ne zaman kuruya çıkarılır?">Doğumdan {S.kuruOnce} gün önce. Kuruya çıkan inek sağmal sayısından düşer.</Aciklama>
           </Card>
 
           {buzagiIs.length > 0 && <Card title="Buzağı işleri" icon={Baby} right={<button className="btn sm ghost" onClick={() => setSekme('buzagi')}>Tümü<ChevronRight aria-hidden /></button>}>
@@ -170,7 +171,7 @@ export function Ureme() {
               taslar={[{ gun: SUTTEN.enErken, ad: 'En erken' }, { gun: SUTTEN.azalt, ad: 'Sütü azalt' }, { gun: SUTTEN.hedef, ad: 'Hedef' }]} toplam={SUTTEN.gec} />}
           </div>); })}</div>
           : <EmptyState icon={Baby} title="Buzağı yok" text="Doğum kaydıyla eklenen buzağılar burada görünür." />}
-        <small className="muted">Sütten kesme kararı yaştan çok yem tüketimine göre verilir: en az 6 haftalık ve 3 gün üst üste günde yaklaşık 1 kg buzağı başlangıç yemi. Uygulama yalnız hatırlatır.</small>
+        <Aciklama baslik="Sütten kesmeye nasıl karar verilir?">Sütten kesme kararı yaştan çok yem tüketimine göre verilir: en az 6 haftalık ve 3 gün üst üste günde yaklaşık 1 kg buzağı başlangıç yemi. Uygulama yalnız hatırlatır.</Aciklama>
       </Card>}
 
       {form && <TopluUremeFormu olay0={form.olay} ids0={form.ids} kapat={() => setForm(null)} />}
