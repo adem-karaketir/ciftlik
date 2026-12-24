@@ -125,10 +125,17 @@ export function tankSahnesi(tuval: HTMLCanvasElement, olmadi: () => void): TankS
     hareket = hareketli; window.clearTimeout(sayac);
     if (kare) cancelAnimationFrame(kare);
     kare = 0; t0 = 0; bas = simdi;
-    if (!hareketli || hedef === bas) dur(); else kare = requestAnimationFrame(don);
+    if (!hareketli || !gorunur || hedef === bas) dur(); else kare = requestAnimationFrame(don);
   };
   const yenile = () => { if (hazir && !kare && !bitti && !document.hidden) dur(); };
-  const goz = 'IntersectionObserver' in window ? new IntersectionObserver((L) => { gorunur = L[L.length - 1].isIntersecting; if (hazir && !kare) sirala(); }) : null;
+  const goz = 'IntersectionObserver' in window ? new IntersectionObserver((L) => { 
+    gorunur = L[L.length - 1].isIntersecting;
+    if (!hazir) return;
+    if (gorunur) { if (!kare) dur(); return; }
+    window.clearTimeout(sayac);
+    if (kare) { cancelAnimationFrame(kare); kare = 0; }
+    simdi = hedef;
+  }) : null;
   goz?.observe(tuval);
   document.addEventListener('visibilitychange', yenile);
   window.addEventListener('resize', yenile);

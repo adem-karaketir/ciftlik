@@ -4,13 +4,13 @@ import { X } from 'lucide-react';
 
 /** Sürüm 5.9: Kaydet'e basınca uyarı ekranın dışında kalırsa form oraya kayar (yoksa düğme çalışmıyor sanılır) */
 function uyariyaKay(e: MouseEvent<HTMLElement>) {
-  if (!(e.target as HTMLElement).closest('.btn.primary')) return;
+  if (!(e.target as HTMLElement).closest('.btn.primary.block')) return;
   const kok = e.currentTarget;
   window.setTimeout(() => {
     const u = kok.querySelector<HTMLElement>('.err,.kapasite-onay');
     if (!u) return;
-    const r = u.getBoundingClientRect(), alt = Math.min(window.innerHeight, kok.getBoundingClientRect().bottom) - 100;
-    if (r.top < 70 || r.bottom > alt) u.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const r = u.getBoundingClientRect(), form = (kok.closest('.sheet') ?? kok).getBoundingClientRect(), alt = Math.min(window.innerHeight, form.bottom) - 100;
+    if (r.top < Math.max(0, form.top) + 8 || r.bottom > alt) u.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, 120);
 }
 
