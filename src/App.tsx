@@ -12,16 +12,14 @@ import { Hayvanlar, HayvanDetay } from './pages/Hayvanlar';
 import { Saglik } from './pages/Saglik';
 import { Besi } from './pages/Besi';
 import { Abonelik } from './pages/Abonelik';
-import { Platform } from './pages/Platform';
 import { Yardim } from './pages/Yardim';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { YONETIM_ADRES } from './lib/adres';
 import { ornekModu, ornekModundanCik, type OrnekCikis } from './lib/supabase';
 import { urunSecildi, urunSecimiYaz } from './lib/urunSecim';
 import { bekleyenDavet, karsilamaGoruldu, karsilamaIsaretle } from './lib/karsilama';
 import { koopAtlandi, koopOnbellek, useKoopDurum } from './data/koopKaynak';
 import { SayfaIskeleti } from './components/SayfaIskeleti';
-// Yönetim paneli yalnız açıldığında yüklenir (kullanıcıların uygulamasını büyütmez)
-const Yonetim = lazy(() => import('./pages/Yonetim'));
 // Kooperatif paneli de yalnız açıldığında yüklenir
 const Kooperatif = lazy(() => import('./pages/Kooperatif'));
 // Soy ağacı yalnız açıldığında yüklenir (Bölüm 23: lazy load)
@@ -88,12 +86,10 @@ function GirisSayfasi() {
   if (oturumHazir && oturum) return <Navigate to="/" replace />;
   return <Login />;
 }
-function YonetimGirisSayfasi() {
-  const { oturum, oturumHazir, sifreGerekli } = useApp();
-  if (ornekModu) return <OrnektenCik hedef="/yonetim/giris" />;
-  if (sifreGerekli) return <Navigate to="/sifre-belirle" replace />;
-  if (oturumHazir && oturum) return <Navigate to="/yonetim" replace />;
-  return <Login yonetim />;
+/** Yönetim ayrı sitededir (Sürüm 5.12); eski /yonetim adresi oraya gider */
+function YonetimeGit() {
+  useEffect(() => { window.location.replace(YONETIM_ADRES); }, []);
+  return <SayfaIskeleti kabuk={false} />;
 }
 const yukleniyor = <SayfaIskeleti kabuk={false} />;
 function KayitSayfasi() {
@@ -115,7 +111,7 @@ function TanitimSayfasi({ hedef, children }: { hedef?: OrnekCikis; children: Rea
 const SAYFA_ADI: Record<string, string> = {
   '': 'Ana sayfa', sut: 'Süt', hayvanlar: 'Hayvanlar', finans: 'Finans', yem: 'Yem', fiyat: 'Fiyatlar', gorevler: 'Hatırlatmalar',
   'islem-gecmisi': 'İşlem geçmişi', rapor: 'Raporlar', ureme: 'Üreme ve doğum', soy: 'Soy ağacı', saglik: 'Sağlık', besi: 'Besi',
-  abonelik: 'Abonelik', platform: 'Platform', diger: 'Diğer', ayarlar: 'Ayarlar', yardim: 'Yardım', bilgi: 'Bilgi köşesi', asistan: 'Agrovia AI', kurulum: 'Kurulum',
+  abonelik: 'Abonelik', diger: 'Diğer', ayarlar: 'Ayarlar', yardim: 'Yardım', bilgi: 'Bilgi köşesi', asistan: 'Agrovia AI', kurulum: 'Kurulum',
   hub: 'Agrovia ürünleri', hosgeldiniz: 'Hoş geldiniz', basla: 'Başlayın', urun: 'Agrovia ürünleri', davet: 'Davet kodu', giris: 'Giriş', kayit: 'Kayıt ol', kvkk: 'Aydınlatma metni', kosullar: 'Kullanım koşulları', 'sifre-belirle': 'Şifre belirle', yonetim: 'Yönetim',
 };
 const GIRISSIZ = new Set(['hub', 'hosgeldiniz', 'basla', 'urun', 'davet', 'giris', 'kayit', 'kvkk', 'kosullar', 'sifre-belirle', 'yonetim']);
@@ -156,8 +152,7 @@ export default function App() {
           <Route path="/kvkk" element={<Suspense fallback={yukleniyor}><Aydinlatma /></Suspense>} />
           <Route path="/kosullar" element={<Suspense fallback={yukleniyor}><Kosullar /></Suspense>} />
           <Route path="/sifre-belirle" element={<Suspense fallback={yukleniyor}><SifreBelirle /></Suspense>} />
-          <Route path="/yonetim/giris" element={<YonetimGirisSayfasi />} />
-          <Route path="/yonetim/*" element={<Suspense fallback={yukleniyor}><Yonetim /></Suspense>} />
+          <Route path="/yonetim/*" element={<YonetimeGit />} />
           <Route path="/kooperatif/*" element={<Suspense fallback={yukleniyor}><Kooperatif /></Suspense>} />
           <Route path="/hub/:urun" element={<Suspense fallback={yukleniyor}><HubKonsept /></Suspense>} />
           <Route path="/hub" element={<Suspense fallback={yukleniyor}><Hub /></Suspense>} />
@@ -178,7 +173,6 @@ export default function App() {
             <Route path="saglik" element={<Saglik />} />
             <Route path="besi" element={<Besi />} />
             <Route path="abonelik" element={<Abonelik />} />
-            <Route path="platform" element={<Platform />} />
             <Route path="diger" element={<Diger />} />
             <Route path="ayarlar" element={<Ayarlar />} />
             <Route path="yardim" element={<Yardim />} />

@@ -102,7 +102,7 @@ const sayfa=async({koop,yol='/',platform=false,koopTablo=true})=>{const p=await 
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
     localStorage.setItem('agrovia_rehber_goruldu','1')},U);
-  await p.goto('http://localhost:5299'+yol);await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{});
+  await p.goto(require('./yardimci/adres.cjs')(yol));await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{});
   return {p,er,kayit}};
 const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close()};
 
@@ -141,7 +141,7 @@ await t('Yönetim > Kooperatifler: liste görünür, yeni kooperatif e-postasıy
   if(S)await s.p.screenshot({path:S+'/koop-yonetim.png'})});
 await t('Yönetim > Kooperatifler: Davet mesajı adres ve e-postayla hazırlanır; WhatsApp bağlantısı ve Kopyala',async()=>{await s.p.getByRole('button',{name:'Davet mesajı'}).first().click();
   const d=s.p.getByRole('dialog');const m=await d.getByLabel('Davet mesajı').inputValue();
-  if(!m.includes('mudur@koop.test')||!m.includes('http://localhost:5299')||!/Hesap oluşturun/.test(m)||!/Test Kooperatifi için/.test(m))throw new Error(m);
+  if(!m.includes('mudur@koop.test')||!m.includes('https://app.agrovia.com.tr')||!/Hesap oluşturun/.test(m)||!/Test Kooperatifi için/.test(m))throw new Error(m);
   const h=await d.getByRole('link',{name:'WhatsApp ile gönder'}).getAttribute('href');if(!h.startsWith('https://wa.me/?text=')||decodeURIComponent(h.slice(20))!==m)throw new Error(h);
   await d.getByRole('button',{name:'Kopyala'}).click();await s.p.getByText(/Davet mesajı kopyalandı|Kopyalanamadı/).waitFor();
   if(S)await s.p.screenshot({path:S+'/koop-davet.png'})});

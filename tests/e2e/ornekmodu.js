@@ -76,10 +76,6 @@ await t('Örnek modunda kayıt sayfası açılırsa örnekten çıkılır ve kay
   await s.p.goto('http://localhost:5299/kayit');await s.p.waitForURL('**/kayit');
   await s.p.getByRole('heading',{name:'Hesap oluştur'}).waitFor();if(await s.p.getByText('Deneme modu:').count())throw new Error('deneme notu');
   if(await bayrak(s.p)!==null)throw new Error('işaret silinmedi')});
-await t('Örnek modunda yönetim girişi adresi açılırsa örnekten çıkılır ve gerçek yönetim girişi gelir',async()=>{await s.p.goto('http://localhost:5299/giris');
-  await s.p.getByRole('button',{name:'Örnek verilerle incele'}).click();await serit(s.p).waitFor();
-  await s.p.goto('http://localhost:5299/yonetim/giris');await s.p.getByRole('heading',{name:'Yönetim girişi'}).waitFor();
-  if(await bayrak(s.p)!==null)throw new Error('işaret silinmedi')});
 await t('E-postadaki şifre yenileme bağlantısı örnek modunda açılsa da gerçek modda açılır',async()=>{await s.p.goto('http://localhost:5299/giris');
   await s.p.getByRole('button',{name:'Örnek verilerle incele'}).click();await serit(s.p).waitFor();
   await s.p.goto('http://localhost:5299/sifre-belirle#access_token=x.y.z&refresh_token=r&expires_in=3600&token_type=bearer&type=recovery');

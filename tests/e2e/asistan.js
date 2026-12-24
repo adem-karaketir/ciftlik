@@ -113,12 +113,12 @@ await t('Kaynak alıntısı görünür; kişisel bilgi silinince söylenir; teş
   if(S){await p.waitForTimeout(300);await p.screenshot({path:S+'/ai-11-alinti.png'})}
   await sor('ineğimin nesi var?');await sonCevap(p).getByText(/Hayvana bakmadan hastalık adı söyleyemem/).waitFor();say(s.giden.length,1,'servis isteği');await p.getByText('Bugün 9 soru hakkınız var.').waitFor();await kapat()});
 
-await t('Yönetim: Groq iki onay olmadan başkalarına açılmaz; servis sınırı kaydedilir; 74. dosya yoksa söyler',async()=>{const {p,s,kapat}=await sayfa({yonetici:true});await p.goto('http://localhost:5299/yonetim/ayarlar');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
+await t('Yönetim: Groq iki onay olmadan başkalarına açılmaz; servis sınırı kaydedilir; 74. dosya yoksa söyler',async()=>{const {p,s,kapat}=await sayfa({yonetici:true});await p.goto('http://localhost:5499/yapay-zeka');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
   await k.getByRole('button',{name:/Herkes/}).click();await p.getByText(/iki onay işaretlenmeli/).waitFor();say(s.ayar.length,0,'ayar');
   for(const ad of [/Zero Data Retention açık/,/Ücretsiz plan sınırlarına baktım/]){const a=k.getByRole('switch',{name:ad});await a.click();await p.waitForFunction(x=>[...document.querySelectorAll('[role=switch]')].find(e=>e.closest('label')?.textContent.includes(x))?.getAttribute('aria-checked')==='true',String(ad).slice(1,-1))}
   await k.getByLabel('Dakikada en çok çağrı').fill('5');await k.getByRole('button',{name:'Servis sınırlarını kaydet'}).click();await p.getByText('Servis sınırları kaydedildi').waitFor();say(s.servis.p_dk_istek,5,'sınır');if(S)await k.screenshot({path:S+'/ai-12-servis.png'});
   await k.getByRole('button',{name:/Herkes/}).click();await p.getByText('Agrovia AI: Herkes').waitFor();say(s.ayar[0].p_durum,'acik','durum');await kapat();
-  const e=await sayfa({yonetici:true});e.s.eski=true;await e.p.goto('http://localhost:5299/yonetim/ayarlar');await e.p.getByText(/74\. dosya/).waitFor();await e.kapat()});
+  const e=await sayfa({yonetici:true});e.s.eski=true;await e.p.goto('http://localhost:5499/yapay-zeka');await e.p.getByText(/74\. dosya/).waitFor();await e.kapat()});
 
 await t('İlaç/doz sorusu ve yardım yazısı olmayan konu: sabit cevap, hak düşmez, WhatsApp\'a yönlendirir',async()=>{const {p,s,sor,kapat}=await sayfa();await p.goto('http://localhost:5299/asistan');await sor('Mastitise kaç cc antibiyotik vurayım?');
   await sonCevap(p).getByText(/veterinerinizi arayın/).waitFor();await sonCevap(p).locator('.ai-kaynak').waitFor();if(S){await p.waitForTimeout(300);await p.screenshot({path:S+'/ai-6-ilac.png'})}
@@ -137,7 +137,7 @@ await t('Ayarlar: sahip kapatır, menüden kalkar, yeniden açar; personel deği
   await p.getByText('Agrovia AI bu işletmede kapatıldı').waitFor();say(s.kapat[0].p_kapali,true,'kapat');await p.getByText('Kapalı: işletmedeki hiç kimse göremez.').waitFor();await a.click();await p.getByText('Agrovia AI açıldı').waitFor();await kapat();
   const y=await sayfa({rol:'personel'});await y.p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await y.p.getByRole('switch',{name:/Agrovia AI kullanılsın/}).click();await y.p.getByText('Bu ayarı yalnız işletme sahibi değiştirebilir').waitFor();say(y.s.kapat.length,0,'personel');await y.kapat()});
 
-await t('Yönetim kartı: kapalı başlar, "Yalnız ben" ve sınır kaydedilir',async()=>{const {p,s,kapat}=await sayfa({yonetici:true});await p.goto('http://localhost:5299/yonetim/ayarlar');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
+await t('Yönetim kartı: kapalı başlar, "Yalnız ben" ve sınır kaydedilir',async()=>{const {p,s,kapat}=await sayfa({yonetici:true});await p.goto('http://localhost:5499/yapay-zeka');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
   await k.getByRole('button',{name:/Kapalı/}).waitFor();await k.getByRole('button',{name:/Yalnız ben/}).click();await p.getByText('Agrovia AI: Yalnız ben').waitFor();say(s.ayar[0].p_durum,'yalniz_yonetici','durum');
   await k.getByLabel('Kişi başı günlük soru').fill('5');await k.getByRole('button',{name:'Sınırları kaydet'}).click();await p.getByText('Agrovia AI ayarı kaydedildi').waitFor();say(s.ayar[1].p_kisi,5,'sınır');
   if(S)await k.screenshot({path:S+'/ai-7-yonetim.png'});await kapat()});
@@ -172,7 +172,7 @@ await t('Kooperatif yöneticisi kapatır ve yeniden açar; kapalıyken yalnız y
   await bolum(p).getByRole('button',{name:'Diğer'}).click();await bolum(p).getByRole('link',{name:'Agrovia AI'}).waitFor();await p.keyboard.press('Escape');await a.click();await kutu.waitFor();await kapat();
   const y=await sayfa({koop:'personel',durum:{...DURUM,gorunur:false,isletme_kapali:true,sebep:'isletme_kapali'}});await y.p.goto(PANEL);await y.p.getByRole('heading',{name:/^Merhaba|Özet/}).first().waitFor();await y.p.waitForTimeout(500);say(await bolum(y.p).getByRole('link').count(),3,'toplayıcı');await y.kapat()});
 
-await t('Yönetim: "Seçili işletmeler"de kooperatif açılır; 73. dosya yoksa söyler',async()=>{for(const eski of [false,true]){const {p,s,kapat}=await sayfa({yonetici:true});s.eski=eski;s.onay={zdr:true,sinir:true};await p.goto('http://localhost:5299/yonetim/ayarlar');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
+await t('Yönetim: "Seçili işletmeler"de kooperatif açılır; 73. dosya yoksa söyler',async()=>{for(const eski of [false,true]){const {p,s,kapat}=await sayfa({yonetici:true});s.eski=eski;s.onay={zdr:true,sinir:true};await p.goto('http://localhost:5499/yapay-zeka');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
   await k.getByRole('button',{name:/Seçili işletmeler/}).click();if(eski){await k.getByText(/73\. dosya/).waitFor();await kapat();continue}
   const a=k.getByRole('group',{name:'Kooperatifler'}).getByRole('switch',{name:/Test Kooperatifi/});await a.click();await p.waitForFunction(()=>document.querySelector('[aria-label="Kooperatifler"] [role=switch]')?.getAttribute('aria-checked')==='true');
   say(JSON.stringify(s.sec),JSON.stringify([{p_koop:K,p_secili:true}]),'seç');if(S)await k.screenshot({path:S+'/ai-k7-yonetim.png'});await kapat()}});
@@ -183,7 +183,7 @@ await t('Kooperatif görünümü: dar telefon, tablet, gece ve bilgisayarda taş
     if(S)await p.screenshot({path:S+`/ai-k8-${ad}.png`});if(r.tasma>0||r.alt>r.nav+1||(r.kayar&&r.nav-r.alt>40)||r.kaynak>r.ust+1)throw new Error(ad+' '+JSON.stringify(r));await kapat()}});
 
 await t('Kota ekranları kendiliğinden yenilenir; yazılan alan silinmez',async()=>{
-  const {p,s,kapat}=await sayfa({yonetici:true});await p.clock.install();await p.goto('http://localhost:5299/yonetim/ayarlar');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
+  const {p,s,kapat}=await sayfa({yonetici:true});await p.clock.install();await p.goto('http://localhost:5499/yapay-zeka');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
   await k.getByText(/Son güncelleme: \d\d:\d\d/).waitFor();const kutu=k.getByLabel('Dakikada en çok çağrı');await kutu.fill('6');const n=s.ozet;await p.clock.runFor(31000);for(let i=0;i<40&&s.ozet<=n;i++)await new Promise(r=>setTimeout(r,50));if(s.ozet<=n)throw new Error('yenilenmedi');
   say(await kutu.inputValue(),'6','yazılan alan');const m=s.ozet;await k.getByRole('button',{name:'Yenile'}).click();for(let i=0;i<40&&s.ozet<=m;i++)await new Promise(r=>setTimeout(r,50));if(s.ozet<=m)throw new Error('düğme yenilemedi');if(S)await k.screenshot({path:S+'/ai-13-yenile.png'});await kapat();
   const c=await sayfa();await c.p.clock.install();await c.p.goto('http://localhost:5299/asistan');await c.p.getByText('Bugün 10 soru hakkınız var.').waitFor();c.s.kalan=4;await c.p.clock.runFor(302000);await c.p.getByText('Bugün 4 soru hakkınız var.').waitFor();await c.kapat()});

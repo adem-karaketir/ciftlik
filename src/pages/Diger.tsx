@@ -1,3 +1,4 @@
+import { YONETIM_ADRES } from '../lib/adres';
 import { useNavigate } from 'react-router-dom';
 import { BadgeCheck, Building2, BellRing, ChartColumn, ChevronRight, CircleHelp, ClipboardList, History, Handshake, Heart, LayoutGrid, Library, Network, Scale, Settings, Sparkles, Store, Syringe, Tag, Wheat, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
@@ -23,7 +24,7 @@ const MENU: [string, string, string, LucideIcon, string, string | null][] = [
   ['abonelik', 'Abonelik', 'Paketiniz, deneme süresi, paketler', BadgeCheck, '', null],
   ['hub', 'Agrovia ürünleri', 'Farm, Coop, Milk, Vet ve Sense', LayoutGrid, '', null],
   ['kooperatif', 'Kooperatif paneli', 'Üyeler ve süt alımı', Building2, 'info', null],
-  ['yonetim', 'Yönetim paneli', 'Özet, işletmeler, abonelikler, duyurular (yalnız siz)', Store, 'info', null],
+  ['yonetim', 'Agrovia Yönetim', 'Ayrı sitede açılır (yalnız siz)', Store, 'info', null],
 ];
 
 /** Menü grupları (3.72): uzun liste yerine dört başlık; simgeler eskisi gibi renkli. */
@@ -54,7 +55,7 @@ export function Diger() {
             <h2>{ad}</h2>
             <nav className="menu" aria-label={ad}>
               {L.map(([k, t, , I, c, asama]) => (
-                <button key={k} onClick={() => (asama ? toast(`${t}: ${asama}'de eklenecek`) : (k === 'kooperatif' && koopAtla(false), nav(k === 'koop' ? '/finans' : '/' + k)))}>
+                <button key={k} onClick={() => (k === 'yonetim' ? void window.open(YONETIM_ADRES, '_blank', 'noopener') : asama ? toast(`${t}: ${asama}'de eklenecek`) : (k === 'kooperatif' && koopAtla(false), nav(k === 'koop' ? '/finans' : '/' + k)))}>
                   <span className={`mi ${c}`}><I aria-hidden /></span>
                   <span className="mt">{t}</span>
                   <ChevronRight aria-hidden />

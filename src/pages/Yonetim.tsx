@@ -1,15 +1,12 @@
 /**
- * Yönetim paneli (Sürüm 3.64): yalnız platform yöneticisi (uygulamanın sahibi) girer.
- * Giriş ekranının altındaki "Yönetim girişi" ile açılır (/yonetim/giris). Asıl kilit veritabanındadır:
- * her bilgi platform_yonetici_mi() denetiminden sonra gelir; başkası adresi bilse de bir şey göremez.
- * Bölümler: Özet (sayılar, aylık kayıt grafiği), İşletmeler (abonelik), Duyurular (tüm kullanıcılara mesaj).
+ * Agrovia Yönetim sitesinin bölümleri (Sürüm 3.64; 5.12'den beri yalnız ayrı sitede, src/yonetim/Site.tsx).
+ * Asıl kilit veritabanındadır: her bilgi platform_yonetici_mi() denetiminden sonra gelir.
  * İşletmelerin kendi kayıtları (süt, para, hayvan ayrıntısı) burada GÖRÜNMEZ.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { OnayHost } from '../components/Onay';
-import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { Activity, BarChart3, Building2, Check, FlaskConical, LogOut, Megaphone, MessageCircle, MessageSquareWarning, PawPrint, Pencil, RefreshCw, Send, Settings, ShieldAlert, Store, Users } from 'lucide-react';
-import { MARKA, useApp } from '../state/AppContext';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { Activity, BarChart3, Building2, Check, FlaskConical, Megaphone, MessageCircle, PawPrint, Pencil, RefreshCw, Send, ShieldAlert, Store, Users } from 'lucide-react';
+import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { hataMesaji } from '../data/yaz';
 import { addDays, fmtD, nf, today } from '../lib/format';
@@ -18,13 +15,11 @@ import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { KOOP_EK } from '../data/koopKaynak';
 import { koopDavetMetni } from '../domain/kooperatif';
 import { BottomSheet } from '../components/BottomSheet';
-import { ToastHost } from '../components/Toast';
 import { XYChart } from '../components/charts/XYChart';
 import { YonetimAsistan } from './YonetimAsistan';
 import { PlatformIsletmeler } from './Platform';
-import { YonetimSorunlar } from './YonetimSorunlar';
 import { IkiAdimKarti } from './YonetimIkiAdim';
-import { YonetimKapi, type Baglam } from './YonetimKapi';
+import type { Baglam } from './YonetimKapi';
 import { DavetMesaji } from './YonetimDavet';
 import { uygulamaAdresi } from '../lib/adres';
 import { betaAyarla, destekAyarla, destekGetir, numaraGoster, waBag, type Destek } from '../lib/destek';
@@ -32,52 +27,6 @@ import { betaAyarla, destekAyarla, destekGetir, numaraGoster, waBag, type Destek
 export const YONETIM_EK = 'Yönetim eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261229000001_yonetim.sql dosyasını çalıştırın.';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ekHatasi = (e: any) => (e?.code === 'PGRST202' || e?.code === 'PGRST205' ? YONETIM_EK : hataMesaji(e));
-
-/** /yonetim/* altındaki bölümler (App.tsx bu dosyayı yalnız açıldığında yükler) */
-export default function Yonetim() {
-  return (
-    <Routes>
-      <Route element={<YonetimKabuk />}>
-        <Route index element={<YonetimOzet />} />
-        <Route path="isletmeler" element={<YonetimIsletmeler />} />
-        <Route path="sorunlar" element={<YonetimSorunlar />} />
-        <Route path="duyurular" element={<YonetimDuyurular />} />
-        <Route path="kooperatifler" element={<YonetimKooperatifler />} />
-        <Route path="ayarlar" element={<YonetimAyarlar />} />
-        <Route path="*" element={<Navigate to="/yonetim" replace />} />
-      </Route>
-    </Routes>
-  );
-}
-
-/** Panel düzeni; giriş ve yetki denetimi YonetimKapi'dadır */
-export function YonetimKabuk() {
-  const nav = useNavigate();
-  return (
-    <YonetimKapi giris="/yonetim/giris" ayar="/yonetim/ayarlar" uygulamayaGit={() => nav('/', { replace: true })}>{({ baglam, cikis, uyari }) => (
-      <div className="yonetim">
-        <header className="yonetim-ust">
-          <div className="yonetim-marka"><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b><Badge ton="earth">Yönetim</Badge></div>
-          <nav className="yonetim-sekme" aria-label="Yönetim bölümleri">
-            <NavLink to="/yonetim" end><BarChart3 aria-hidden />Özet</NavLink>
-            <NavLink to="/yonetim/isletmeler"><Store aria-hidden />İşletmeler</NavLink>
-            <NavLink to="/yonetim/sorunlar"><MessageSquareWarning aria-hidden />Sorunlar</NavLink>
-            <NavLink to="/yonetim/duyurular"><Megaphone aria-hidden />Duyurular</NavLink>
-            <NavLink to="/yonetim/kooperatifler"><Building2 aria-hidden />Kooperatifler</NavLink>
-            <NavLink to="/yonetim/ayarlar"><Settings aria-hidden />Ayarlar</NavLink>
-          </nav>
-          <div className="yonetim-sag">
-            <button className="btn sm" onClick={() => nav('/')}>Uygulamaya git</button>
-            <button className="icon-btn" aria-label="Çıkış yap" onClick={cikis}><LogOut aria-hidden /></button>
-          </div>
-        </header>
-        <main className="yonetim-icerik" id="main">{uyari}<Outlet context={baglam} /></main>
-        <ToastHost />
-        <OnayHost />
-      </div>)}
-    </YonetimKapi>
-  );
-}
 
 const usePaketler = () => useOutletContext<Baglam>().paketler;
 export function YonetimIsletmeler() { return <PlatformIsletmeler paketler={usePaketler()} />; }

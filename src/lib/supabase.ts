@@ -92,7 +92,7 @@ export function ornekModunaGir(hedef: OrnekHedef): boolean {
   window.location.assign(hedef);
   return true;
 }
-export type OrnekCikis = '/giris' | '/kayit' | '/yonetim/giris' | '/hosgeldiniz' | '/basla' | '/davet';
+export type OrnekCikis = '/giris' | '/kayit' | '/hosgeldiniz' | '/basla' | '/davet';
 /** Örnek modundan çıkar ve hedef sayfayı (varsayılan: giriş ekranı) gerçek modda baştan yükler */
 export function ornekModundanCik(hedef: OrnekCikis = '/giris') {
   try { sessionStorage.removeItem(ORNEK); sessionStorage.removeItem(ORNEK_OTURUM); } catch { /* yok say */ }

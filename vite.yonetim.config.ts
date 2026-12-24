@@ -17,6 +17,7 @@ function marka(): Plugin {
 export default defineConfig({
   root: 'yonetim',
   envDir: '..',
+  cacheDir: '../node_modules/.vite-yonetim', // uygulamanın geliştirme sunucusuyla aynı anda çalışabilsin
   define: { __UYGULAMA_SURUM__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'yerel').slice(0, 7)), __YONETIM_SITESI__: 'true' },
   plugins: [marka(), react()],
   server: { fs: { allow: ['..'] } },

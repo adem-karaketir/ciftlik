@@ -24,7 +24,7 @@ const sayfa=async({ab,rol='sahip',yol='/',platform=null})=>{const p=await b.newP
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
     localStorage.setItem('agrovia_rehber_goruldu','1')},U);
-  await p.goto('http://localhost:5299'+yol);await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:4000}).catch(()=>{});
+  await p.goto(require('./yardimci/adres.cjs')(yol));await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:4000}).catch(()=>{});
   return {p,er,yazilan}};
 const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close()};
@@ -74,8 +74,10 @@ await bitir(s);
 const F=[{farm_id:'f9',ad:'Yayla Çiftliği',il:'Sivas',olusturma:gun(-50),sahip_ad:'Ali',sahip_eposta:'ali@ornek.test',hayvan:42,kullanici:2,plan_kod:'deneme',kayit_durum:'deneme',durum:'deneme',bitis:gun(10),donem:null,notlar:null,son_giris:gun(-1)},
   {farm_id:'f1',ad:'Test Çiftliği',il:'Ankara',olusturma:gun(-90),sahip_ad:'Sahip',sahip_eposta:'sahip@ornek.test',hayvan:12,kullanici:1,plan_kod:'kurucu',kayit_durum:'aktif',durum:'aktif',bitis:null,donem:null,notlar:null,son_giris:gun(0)}];
 s=await sayfa({ab:{...deneme(0),plan_kod:'kurucu',plan_ad:'Kurucu işletme',durum:'aktif',kayit_durum:'aktif',bitis:null,platform_yonetici:true},yol:'/diger',platform:F});
-await t('Platform yöneticisi: menü › Yönetim paneli › İşletmeler, süzgeç ve arama',async()=>{await s.p.getByRole('button',{name:/Yönetim paneli/}).click();
-  await s.p.getByRole('link',{name:'İşletmeler'}).click();
+await t('Platform yöneticisi: Diğer menüsünde "Agrovia Yönetim" ayrı siteyi açar',async()=>{await s.p.context().route('https://yonetim.agrovia.com.tr/**',r=>r.fulfill({body:'yonetim'}));const [y]=await Promise.all([s.p.context().waitForEvent('page'),s.p.getByRole('button',{name:'Agrovia Yönetim'}).click()]);await y.waitForURL('https://yonetim.agrovia.com.tr/');await y.close()});
+await bitir(s);
+s=await sayfa({ab:deneme(0),yol:'/yonetim/isletmeler',platform:F});
+await t('Yönetim sitesi › Hesaplar: süzgeç ve arama',async()=>{
   await s.p.getByText('Yayla Çiftliği').waitFor();await s.p.getByRole('button',{name:'Bitiyor (1)'}).click();if(await s.p.locator('.platform-satir').count()!==1)throw new Error('süzgeç');
   await s.p.getByRole('button',{name:'Tümü (2)'}).click();await s.p.getByPlaceholder(/İşletme, il/).fill('sivas');if(await s.p.locator('.platform-satir').count()!==1)throw new Error('arama')});
 await t('Platform yöneticisi: havale ödemesiyle Orta paket, yıllık; doğru RPC',async()=>{await s.p.locator('.platform-satir',{hasText:'Yayla'}).click();const d=s.p.getByRole('dialog');
@@ -87,6 +89,6 @@ await t('Platform yöneticisi: havale ödemesiyle Orta paket, yıllık; doğru R
   if(new Date(r.p_bitis).toDateString()!==bekl.toDateString())throw new Error('bitiş '+r.p_bitis)});
 await bitir(s);
 s=await sayfa({ab:deneme(40),yol:'/platform'});
-await t('Platform sayfası yönetici olmayana açılmaz',async()=>{await s.p.waitForURL('http://localhost:5299/');});
+await t('Eski /platform adresi ana sayfaya döner; yönetici olmayana "Agrovia Yönetim" görünmez',async()=>{await s.p.waitForURL('http://localhost:5299/');await s.p.goto('http://localhost:5299/diger');await s.p.getByRole('button',{name:/^Ayarlar/}).first().waitFor();if(await s.p.getByText('Agrovia Yönetim').count())throw new Error('görünüyor')});
 await bitir(s);
 console.log(`${ok} geçti, ${fail} kaldı`);await b.close()})();

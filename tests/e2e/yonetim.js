@@ -1,4 +1,4 @@
-// Yönetim girişi ve paneli (Sürüm 3.64): giriş ekranındaki bağlantı, yönetici denetimi, özet, duyuru yazma, kullanıcıda duyuru şeridi.
+// Yönetim bölümleri (Sürüm 3.64; 5.12'den beri ayrı sitede, 5499): yönetici denetimi, özet, duyuru yazma, kullanıcıda duyuru şeridi.
 // Deneme modu (port 5199: npx vite --port 5199) ve sahte Supabase (port 5299: VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299).
 // Kullanım: node tests/e2e/yonetim.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
@@ -29,27 +29,20 @@ const sayfa=async({yol,yonetici=true,ek=true,oturum=true,duyurularim=[],gen=390}
     return js(tek?null:[])});
   await p.addInitScript(([U,o])=>{if(o)localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
     localStorage.setItem('agrovia_rehber_goruldu','1')},[U,oturum]);
-  await p.goto('http://localhost:5299'+yol);if(yol==='/')await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:4000}).catch(()=>{});return {p,er,y}};
+  await p.goto(require('./yardimci/adres.cjs')(yol));if(yol==='/')await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:4000}).catch(()=>{});return {p,er,y}};
 const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close()};
 
-// Deneme modu: giriş ekranındaki bağlantı
+// Uygulamada yönetim yoktur (Sürüm 5.12)
 let p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});p.setDefaultTimeout(8000);
-await t('Giriş ekranında en altta "Yönetim girişi"; yönetim girişinde kayıt yok, geri dönülür',async()=>{await p.goto('http://localhost:5199/giris');
-  await p.getByRole('link',{name:'Yönetim girişi'}).click();await p.waitForURL(/\/yonetim\/giris$/);await p.getByRole('heading',{name:'Yönetim girişi'}).waitFor();
-  if(await p.getByRole('link',{name:'Hesap oluşturun'}).count())throw new Error('kayıt bağlantısı var');if(await p.getByText('Örnek verilerle incele').count())throw new Error('deneme düğmesi var');
-  if(S)await p.screenshot({path:S+'/yonetim-giris.png'});
-  await p.getByRole('link',{name:/Kullanıcı girişine dön/}).click();await p.waitForURL(/\/giris$/);await p.getByRole('link',{name:'Hesap oluşturun'}).waitFor()});
+await t('Uygulamanın giriş ekranında yönetim bağlantısı yok; eski /yonetim adresleri yeni siteye gider',async()=>{await p.route('https://yonetim.agrovia.com.tr/**',r=>r.fulfill({body:'yonetim'}));await p.goto('http://localhost:5199/giris');
+  await p.getByRole('link',{name:'Hesap oluşturun'}).waitFor();if(await p.getByText(/Yönetim girişi/).count())throw new Error('bağlantı var');
+  for(const y of ['/yonetim','/yonetim/giris','/yonetim/ayarlar']){await p.goto('http://localhost:5199'+y).catch(()=>{});await p.waitForURL('https://yonetim.agrovia.com.tr/')}});
 await p.close();
 
-let s=await sayfa({yol:'/yonetim/giris',oturum:false});
-await t('Yönetim girişi: şifreyle giriş › yönetim paneline gider',async()=>{await s.p.getByLabel('E-posta veya kullanıcı adı').fill('kurucu@ornek.test');await s.p.getByLabel('Şifre',{exact:true}).fill('GizliSifre1');
-  await s.p.getByRole('button',{name:'Giriş yap'}).click();await s.p.waitForURL(/\/yonetim$/);await s.p.getByRole('heading',{name:'Özet'}).waitFor();if(!s.y.giris)throw new Error('giriş isteği yok')});
-await bitir(s);
-
-s=await sayfa({yol:'/yonetim',gen:1280});
+let s=await sayfa({yol:'/yonetim/ozet',gen:1280});
 await t('Özet: işletme, kullanıcı, kullanan sayıları, abonelikler ve aylık grafik',async()=>{await s.p.getByRole('heading',{name:'Özet'}).waitFor();
   const k=s.p.locator('.yonetim-kutular');await k.getByText('812').waitFor();await k.getByText('23').waitFor();await k.getByText('17').waitFor();await k.getByText('Bugün 6 • 30 günde 21').waitFor();
-  await s.p.locator('.yonetim-abone').getByText('Salt okunur').waitFor();if(!(await s.p.locator('.yonetim svg[role="img"], .yonetim svg[aria-label]').count()))throw new Error('grafik yok');
+  await s.p.locator('.yonetim-abone').getByText('Salt okunur').waitFor();if(!(await s.p.locator('.ym svg[role="img"], .ym svg[aria-label]').count()))throw new Error('grafik yok');
   if(S)await s.p.screenshot({path:S+'/yonetim-ozet.png',fullPage:true})});
 await t('Duyurular: liste, okunma sayısı; yeni duyuru önizleme ve doğru RPC',async()=>{await s.p.getByRole('link',{name:'Duyurular'}).click();await s.p.getByText('8 / 23 kişi okudu',{exact:false}).waitFor();
   await s.p.getByRole('button',{name:'Yeni duyuru'}).click();const d=s.p.getByRole('dialog');await d.getByLabel('Başlık').fill('Bakım çalışması');await d.getByLabel('Metin').fill('Pazar gecesi 02:00-03:00 arası kısa bakım yapılacak.');
@@ -63,7 +56,7 @@ await bitir(s);
 
 s=await sayfa({yol:'/yonetim',yonetici:false});
 await t('Yönetici olmayan hesap: "yetkisi yok", sayılar istenmez; uygulamaya geçebilir',async()=>{await s.p.getByText('Bu hesabın yönetim yetkisi yok').waitFor();
-  if(await s.p.getByRole('heading',{name:'Özet'}).count())throw new Error('panel açıldı');await s.p.getByRole('button',{name:'Uygulamaya git'}).click();await s.p.waitForURL('http://localhost:5299/')});
+  if(await s.p.getByRole('heading',{name:'Özet'}).count())throw new Error('panel açıldı');await s.p.route('https://app.agrovia.com.tr/**',r=>r.fulfill({body:'uygulama'}));await s.p.getByRole('button',{name:'Uygulamaya git'}).click();await s.p.waitForURL('https://app.agrovia.com.tr/')});
 await bitir(s);
 
 s=await sayfa({yol:'/yonetim',ek:false});

@@ -2,6 +2,8 @@
 
 Deneme modunda ("Örnek verilerle incele") gerçek tarayıcıyla çalışır; veritabanına yazmaz. Hava ve konum servisleri sahte yanıtla taklit edilir.
 
+Yönetim testleri ayrı siteyi de ister: `VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite -c vite.yonetim.config.ts --port 5499 --strictPort`
+
 ```bash
 npx vite --port 5199 &
 mkdir -p /tmp/e2e

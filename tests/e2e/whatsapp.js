@@ -20,7 +20,7 @@ const sayfa=async({yol,destek,oturum=false,gen=390})=>{const p=await b.newPage({
     return js(tek?null:[])});
   await p.addInitScript(([U,o])=>{if(o)localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
     localStorage.setItem('agrovia_rehber_goruldu','1')},[U,oturum]);
-  await p.goto('http://localhost:5299'+yol);return {p,er,y}};
+  await p.goto(require('./yardimci/adres.cjs')(yol));return {p,er,y}};
 const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close()};
 
 let s=await sayfa({yol:'/giris',destek:{whatsapp:'905321234567',saatler:'Hafta içi 09–18'}});

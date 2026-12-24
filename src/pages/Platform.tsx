@@ -5,9 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { aramaEslesir } from '../domain/hayvan';
-import { Navigate } from 'react-router-dom';
 import { Check, ChevronRight, RefreshCw, Search, Store } from 'lucide-react';
-import { useVeri } from '../data/VeriContext';
 import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { hataMesaji } from '../data/yaz';
@@ -24,12 +22,6 @@ export interface PlatformIsletme {
 type Suzgec = 'hepsi' | 'beta' | 'deneme' | 'aktif' | 'bitiyor' | 'sona_erdi';
 const DURUM_TON: Record<AbonelikDurum, Ton> = { beta: 'ok', deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
 
-
-/** Uygulama içindeki eski adres: yönetim paneline gider (Sürüm 3.64) */
-export function Platform() {
-  const { veri } = useVeri();
-  return <Navigate to={veri.abonelik?.platformYonetici ? '/yonetim/isletmeler' : '/'} replace />;
-}
 
 /** Yönetim paneli > İşletmeler: tüm işletmeler, abonelik durumu, havale ödemesiyle açma/uzatma */
 export function PlatformIsletmeler({ paketler }: { paketler: Paket[] }) {

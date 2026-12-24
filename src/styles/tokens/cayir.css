@@ -81,7 +81,7 @@
 :root[data-tema="cayir"] .inp:focus{background:white;outline:2px solid var(--primary);outline-offset:1px}
 :root[data-tema="cayir"] .sheet .sh h2{font:750 23px/1.2 var(--font-head)}
 :root[data-tema="cayir"] .sheet .grab{background:var(--text-2)}
-:root[data-tema="cayir"] button,:root[data-tema="cayir"] .icon-btn,:root[data-tema="cayir"] .btn,:root[data-tema="cayir"] summary,:root[data-tema="cayir"] .yonetim-bag a{min-height:44px;min-width:44px}
+:root[data-tema="cayir"] button,:root[data-tema="cayir"] .icon-btn,:root[data-tema="cayir"] .btn,:root[data-tema="cayir"] summary{min-height:44px;min-width:44px}
 :root[data-tema="cayir"] .btn:not(.sm){min-height:48px}
 :root[data-tema="cayir"] .topbar .farm-logo.brand{overflow:visible}
 @media(max-width:390px){

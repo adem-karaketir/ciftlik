@@ -1,7 +1,7 @@
 import { uygulamaAdresi, yonetimSitesi } from '../lib/adres';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Eye, Info, LogIn, ShieldCheck } from 'lucide-react';
+import { Eye, Info, LogIn, ShieldCheck } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { Note } from '../components/ui';
@@ -15,9 +15,10 @@ import { WhatsappDestek } from '../components/WhatsappDestek';
 import { useDestek } from '../lib/destek';
 
 /** Giriş ekranı (Bölüm 39.2). İşletme sahibi "Hesap oluştur" ile kendi hesabını açar; personel hesaplarını sahip açar.
- *  yonetim: en alttaki "Yönetim girişi" ile açılan, yalnız platform yöneticisinin kullandığı giriş (Sürüm 3.64).
+ *  yonetim: ayrı yönetim sitesinin giriş ekranı (yalnız platform yöneticisi).
  *  Aynı hesapla giriş yapılır; yetki denetimi yönetim panelinde (veritabanında) yapılır. */
-export function Login({ yonetim = false }: { yonetim?: boolean }) {
+export function Login() {
+  const yonetim = yonetimSitesi();
   const { uygulamaAdi, slogan, girisYap, sifreSifirla } = useApp();
   const [sEposta, setSEposta] = useState('');
   const [sDurum, setSDurum] = useState<'' | 'gonderiliyor' | 'gonderildi' | string>('');
@@ -47,13 +48,13 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
     setBekle(false);
     setS('');
     if (h) return setHata(h);
-    nav(yonetim && !yonetimSitesi() ? '/yonetim' : '/', { replace: true });
+    nav('/', { replace: true });
   };
 
   const icerik = <>
         {yonetim && <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>}
         {!yonetim && beta && <p className="giris-beta"><span>Beta</span> Şimdilik bütün özellikler ücretsiz</p>}
-        {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />{yonetimSitesi() ? 'Agrovia Yönetim' : 'Yönetim girişi'}</h1> : <h1>Tekrar hoş geldiniz<span className="sr-only"> – {uygulamaAdi}, {slogan}</span></h1>}
+        {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />Agrovia Yönetim</h1> : <h1>Tekrar hoş geldiniz<span className="sr-only"> – {uygulamaAdi}, {slogan}</span></h1>}
         {calisan && <p className="agv-not">{calisan === 'ciftlik' ? 'Çiftlik sahibinin' : 'Kooperatif yöneticinizin'} verdiği kullanıcı adı ve şifreyle girin. Hesabınız yoksa ondan isteyin; siz hesap açmayın.</p>}
         {davet && <p className="agv-not"><b>Davet kodunuz: {davet}.</b> Girişten sonra onaylamanız istenecek.</p>}
         <form className="form" onSubmit={gonder} noValidate>
@@ -61,11 +62,11 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
           <div className="field"><label htmlFor="lg_pass">Şifre</label><SifreGirdisi id="lg_pass" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
             {hata && <span className="err" role="alert">{hata}</span>}</div>
           <label className="toggle" style={{ minHeight: 44 }}><span>Bu cihazda oturumum açık kalsın</span><button type="button" className="switch" role="switch" aria-checked={acik} onClick={() => { setAcik(!acik); setDokundu(true); }} /></label>
-          <small className="muted" style={{ marginTop: -6 }}>{acik ? 'Açık: çıkış yapana kadar bu cihazda girişli kalırsınız.' : 'Kapalı: uygulama kapanınca oturum biter.'} {yonetimSitesi() ? 'Başkasının bilgisayarında kapatın.' : 'Ortak kullanılan telefonda kapatın; kooperatif süt toplayıcısında kendiliğinden kapalıdır.'}</small>
+          <small className="muted" style={{ marginTop: -6 }}>{acik ? 'Açık: çıkış yapana kadar bu cihazda girişli kalırsınız.' : 'Kapalı: uygulama kapanınca oturum biter.'} {yonetim ? 'Başkasının bilgisayarında kapatın.' : 'Ortak kullanılan telefonda kapatın; kooperatif süt toplayıcısında kendiliğinden kapalıdır.'}</small>
           <button className="btn block primary" type="submit" disabled={bekle}><LogIn aria-hidden />{bekle ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
           <button className="linkbtn" type="button" style={{ alignSelf: 'center' }} onClick={sifirlamaAc}>Şifremi unuttum</button>
         </form>
-        {yonetim ? <p className="kayit-davet">{yonetimSitesi() ? <a href={uygulamaAdresi()}>Çiftlik uygulamasına git</a> : <Link to="/giris"><ArrowLeft aria-hidden />Kullanıcı girişine dön</Link>}</p> : <>
+        {yonetim ? <p className="kayit-davet"><a href={uygulamaAdresi()}>Çiftlik uygulamasına git</a></p> : <>
           <p className="kayit-davet">Hesabınız yok mu? <Link to="/basla">Hesap oluşturun</Link></p>
           <div className="login-or"><span>veya</span></div>
           <button className="btn block" type="button" onClick={() => ornekAc('/')}><Eye aria-hidden />Örnek verilerle incele</button>
@@ -74,7 +75,6 @@ export function Login({ yonetim = false }: { yonetim?: boolean }) {
           {demoMode && <div className="note" style={{ marginTop: 10 }}><Info aria-hidden /><div><b>Deneme modu:</b> sunucu henüz bağlanmadı. Yazdığınız e-posta ve şifre hiçbir yere gönderilmez ve saklanmaz. Gerçek sitede işletme sahibi "Hesap oluşturun" ile kendi hesabını açar.</div></div>}
           <WhatsappDestek ince metin="Merhaba, Agrovia'ya girişte yardım istiyorum." />
           <p className="yasal-bag"><Link to="/kvkk">Aydınlatma Metni</Link> • <Link to="/kosullar">Kullanım Koşulları</Link></p>
-          <p className="yonetim-bag"><Link to="/yonetim/giris">Yönetim girişi</Link></p>
         </>}
   </>;
   const sayfa = (

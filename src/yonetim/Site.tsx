@@ -1,6 +1,6 @@
 /**
- * Agrovia Yönetim (Sürüm 5.11): çiftlik uygulamasından ayrı site. Yalnız platform yöneticisi girer; kilit veritabanındadır.
- * Aynı veritabanını ve aynı hesabı kullanır. Bölüm sayfaları uygulamadaki panelle ortaktır (src/pages/Yonetim*.tsx).
+ * Agrovia Yönetim (Sürüm 5.11; 5.12'den beri yönetimin tek yeri): çiftlik uygulamasından ayrı site. Yalnız platform yöneticisi girer; kilit veritabanındadır.
+ * Aynı veritabanını ve aynı hesabı kullanır. Bölüm sayfaları: src/pages/Yonetim*.tsx.
  */
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation, useOutletContext } from 'react-router-dom';
@@ -20,13 +20,12 @@ import { HesapAc } from './HesapAc';
 import { DurumAyrinti, Merkez } from './Merkez';
 
 const MENU: [string, string, LucideIcon][] = [['/', 'Ana sayfa', House], ['/hesaplar', 'Hesaplar', Users], ['/destek', 'Destek', Headphones], ['/duyurular', 'Duyurular', Megaphone], ['/ayarlar', 'Ayarlar', Settings]];
-const uygulamayaGit = () => window.location.assign(uygulamaAdresi());
 
 function Kabuk() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
-    <YonetimKapi giris="/giris" ayar="/ayarlar" uygulamayaGit={uygulamayaGit}>{({ baglam, cikis, uyari }) => (
+    <YonetimKapi>{({ baglam, cikis, uyari }) => (
       <div className="ym">
         <header className="ym-ust">
           <NavLink to="/" className="ym-marka"><img src={MARKA.amblem} alt="" width={40} height={40} /><b>{MARKA.ad} <span>Yönetim</span></b></NavLink>
@@ -58,7 +57,7 @@ function Hesaplar() {
 function GirisSayfasi() {
   const { oturum, oturumHazir } = useApp();
   if (oturumHazir && oturum) return <Navigate to="/" replace />;
-  return <Login yonetim />;
+  return <Login />;
 }
 
 export function Yollar() {

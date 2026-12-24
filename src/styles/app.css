@@ -1427,8 +1427,6 @@ button.ha-satir:hover{background:var(--surface-2)}
 .kul-liste li .kul-bilgi{flex:1}
 
 /* Yönetim girişi ve paneli (Sürüm 3.64) */
-.yonetim-bag{text-align:center;margin:14px 0 0;font-size:14px}
-.yonetim-bag a{color:var(--text-2);text-decoration:none;border-top:1px solid var(--line);display:inline-block;padding-top:10px;min-height:32px}
 .yonetim-giris-baslik{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;margin:0 0 4px;color:var(--primary)}
 .yonetim-giris-baslik svg{width:22px;height:22px}
 .kayit-davet a svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
