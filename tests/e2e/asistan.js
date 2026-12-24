@@ -84,7 +84,7 @@ await t('Soru-cevap: parça parça gelir, kaynak düğmesi yazıyı açar, geri 
   await sor('Mastitis nasıl önlenir?');await sonCevap(p).locator('.ai-kaynak').waitFor();await p.reload();await p.getByLabel('Sorunuz').waitFor();say(await p.locator('.ai-msj').count(),0,'yenileme');await kapat()});
 
 await t('Yardım kaynağı: /yardim?konu=… o konunun kartını açık gösterir',async()=>{const {p,sor,kapat}=await sayfa();await p.goto('http://localhost:5299/asistan');await sor('Günlük sütü nasıl girerim?');
-  await sonCevap(p).locator('.ai-kaynak button',{hasText:'Günlük sütü nasıl girerim'}).click();await p.waitForURL('**/yardim?konu=sut');const k=p.locator('#konu-sut');await k.locator('details[open]').waitFor();
+  await sonCevap(p).locator('.ai-kaynak button',{hasText:'Günlük sütü nasıl girerim'}).click();await p.waitForURL('**/yardim?konu=sut');const k=p.locator('#konu-sut');await k.locator('.yd-soru[open]').waitFor();
   await p.waitForTimeout(300);const y=(await k.boundingBox()).y;if(y<0||y>300)throw new Error('konu ekranda değil '+y);await kapat()});
 
 await t('Durdur: cevap kesilir, sunucuya "iptal" yazılır, yeniden sorulabilir',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:taklit(150)});await p.goto('http://localhost:5299/asistan');await sor('Temiz sağım nasıl yapılır?');

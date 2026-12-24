@@ -8,7 +8,7 @@ let p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});p.s
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
 await p.addInitScript(()=>localStorage.setItem('agrovia_rehber_goruldu','1'));
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
-await t('Başta baş harfler; Ayarlar > Hesap\'tan fotoğraf eklenir; üst çubukta ve kullanıcı listesinde görünür',async()=>{await p.getByRole('button',{name:'Ayarlar ve profil'}).click();
+await t('Başta baş harfler; Ayarlar > Hesap\'tan fotoğraf eklenir; üst çubukta ve kullanıcı listesinde görünür',async()=>{await p.getByRole('button',{name:'Ayarlar ve profil'}).click();await p.getByRole('button',{name:'Bütün ayarları göster'}).click();
   const k=p.locator('.profil-foto');await k.getByText('SÖ').or(k.getByText('S')).first().waitFor();
   await k.locator('input[type=file]').setInputFiles({name:'ben.png',mimeType:'image/png',buffer:PNG});await p.getByText('Profil fotoğrafınız kaydedildi').waitFor();
   await k.locator('.avatar img').waitFor();await p.locator('.topbar .avatar img').waitFor();await p.locator('.kul-liste li',{hasText:'(siz)'}).locator('.avatar img').waitFor();

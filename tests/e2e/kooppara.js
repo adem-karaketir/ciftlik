@@ -103,7 +103,7 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 const menu=async(ad)=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:ad}).first().click()};
 const git=async(u)=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(400)};
 await p.goto('http://localhost:5199/giris');await p.evaluate(()=>{localStorage.setItem('agrovia_tercih_koopRehber','kapali')});await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
-await t('Deneme: çiftçi "Tank doluluğumu kooperatif görsün" deyince kooperatif özetinde görünür, kapatınca kaybolur',async()=>{await menu('Ayarlar');const k=p.locator('.card',{hasText:'Kooperatifim'});
+await t('Deneme: çiftçi "Tank doluluğumu kooperatif görsün" deyince kooperatif özetinde görünür, kapatınca kaybolur',async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();const k=p.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();
   const a=k.getByRole('switch',{name:/Tank doluluğumu kooperatif görsün/});if(await a.getAttribute('aria-checked')!=='false')throw new Error('başta açık');
   await a.click();await p.getByText('Kooperatif artık tank doluluğunuzu görüyor').waitFor();await k.getByText(/\(tank doluluğu dışında\)/).waitFor();if(S)await k.screenshot({path:S+'/kooppara-ciftci.png'});

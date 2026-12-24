@@ -2083,7 +2083,7 @@ p.konum-uzak-yazi svg{margin-top:3px}
 /* Sürüm 4.05: bütün rotaların haritası */
 .konum-harita.rotalar-harita{height:min(48vh,360px)}
 .rotalar-harita-cips{margin:10px 0 6px}
-.rotalar-harita-cips small{opacity:.75;margin-left:4px}
+.rotalar-harita-cips small{font-size:14px;opacity:.85;margin-left:4px}
 .rotalar-harita-secili{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0;font-size:14px}
 .rota-durak-isaret.soluk{opacity:.35;box-shadow:none}
 

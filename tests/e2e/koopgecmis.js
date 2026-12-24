@@ -52,7 +52,7 @@ if(er.length)console.log('HATA',er.join('|'));await p.close();}
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 const menu=async(ad)=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:ad}).first().click()};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
-await t('Deneme çiftçi: bağlanınca Süt sayfasında "kooperatif kaydınızı düzeltti" uyarısı ve turuncu noktalı simge',async()=>{await menu('Ayarlar');const k=p.locator('.card',{hasText:'Kooperatifim'});
+await t('Deneme çiftçi: bağlanınca Süt sayfasında "kooperatif kaydınızı düzeltti" uyarısı ve turuncu noktalı simge',async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();const k=p.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('K7M-4PX');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();
   await p.getByRole('link',{name:'Süt'}).first().click();const c=p.locator('.card',{hasText:'Kooperatifin kaydettiği süt'});await c.getByText('Kooperatif 1 kaydınızı düzeltti.').waitFor();
   await c.getByRole('button',{name:/kaydının geçmişi \(yeni düzeltme\)/}).waitFor();if(S)await c.screenshot({path:S+'/koopgecmis-ciftci-kart.png'})});
@@ -68,7 +68,7 @@ await t('Deneme çiftçi: bir güne itiraz edilir; aynı güne ikinci itiraz dü
   await d.getByRole('button',{name:'İtirazı gönder'}).click();await p.getByText('İtirazınız kooperatife gönderildi').waitFor();await d.getByText('İtirazınız kooperatife iletildi, cevap bekleniyor.').waitFor();
   if(await d.getByRole('button',{name:'İtiraz et'}).count())throw new Error('ikinci itiraz düğmesi');await p.keyboard.press('Escape');
   await c.locator('.koop-itiraz-rozet').first().waitFor()});
-await t('Deneme: çiftçinin itirazı kooperatif paneline düşer; "Kayıt doğru" cevabı çiftçide görünür',async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Çıkış yap'}).click();
+await t('Deneme: çiftçinin itirazı kooperatif paneline düşer; "Kayıt doğru" cevabı çiftçide görünür',async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();await p.getByRole('button',{name:'Çıkış yap'}).click();
   await p.getByText('Kooperatif panelini incele (örnek)').click();const k=p.locator('.koop-itiraz-kart');await k.getByText('Açık itirazlar (2)').waitFor();
   const li=k.locator('li',{hasText:'O gün 330 kg verdim'});await li.getByText('Ahmet Yılmaz').waitFor();await li.getByRole('button',{name:'Kayıt doğru'}).click();
   await p.getByLabel('Üyeye not (isteğe bağlı)').fill('Tartı fişi kontrol edildi');await p.getByRole('button',{name:'Cevabı gönder'}).click();await p.getByText('İtiraz cevaplandı: kayıt doğru').waitFor();

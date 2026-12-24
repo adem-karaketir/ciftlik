@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.8 • 24 Aralık 2026
+Sürüm 5.9 • 24 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.8'de değişenler (özet)
+## Sürüm 3 – 5.9'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -470,6 +470,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Yönetim paneline iki adımlı giriş (Sürüm 5.8, 24 Aralık 2026; canlıda, kapalı gelir):** şifreden sonra telefondaki 6 haneli kod istenir; kilit veritabanındadır (Bölüm 2, 41.2, 87. dosya).
 
+- **Okunaklı arayüz (Sürüm 5.9, 24 Aralık 2026; kod hazır, yayın onayı bekliyor):** kullanıcı kitlesi orta ve ileri yaş olduğu için yazılar büyüdü, düğmeler ayrıldı, Ayarlar telefonda kısa menü oldu, yazı boyutu ayarı formları da büyütür (Bölüm 2).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -661,6 +663,8 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 > **Sürüm 5.7 – Sorun bildir (24 Aralık 2026; canlıda, 86. dosya çalıştırıldı):** Yardım penceresi, Yardım sayfası, kooperatif paneli yardımı ve "Bu sayfa açılamadı" ekranında **Sorun bildir** düğmesi: "Sorun var" / "Önerim var", en çok 1000 karakter, günde 10 bildirim; altında **Bildirdiklerim** ve Agrovia'nın cevabı. **Yönetim › Sorunlar:** açık / biten bildirimler, cevap yazma, son 14 günün yazılım hataları. **Kurallar:** (1) bildirime yalnız sayfa adı, sürüm ve cihaz türü eklenir; çiftlik kaydı eklenmez; (2) kendiliğinden hata kaydında kişi, işletme ve hata metninin kendisi tutulmaz; yalnız hata türü, bilinen kalıp ve kod yeri yazılır, aynı hata tek satırda sayılır; (3) örnek modunda ve veritabanı dosyası yokken düğme görünmez; (4) bağlantı kopunca yeniden gönderilen bildirim ikinci kez açılmaz; (5) kapanan bildirim en geç 1 yılda, hata özeti 90 günde her gece kendiliğinden silinir. KVKK metni 1.1 oldu (sorun bildirimi ve saklama süreleri).
 >
 > **Sürüm 5.8 – Yönetim paneline iki adımlı giriş (24 Aralık 2026; canlıda, 87. dosya çalıştırıldı; işletme sahibinin kararı: varsayılan kapalı, çiftçi ve personele hiç gösterilmez, çünkü kullanıcı kitlesi orta ve ileri yaş):** Yönetim › Ayarlar › İki adımlı giriş: kare kod telefonla okutulur (iPhone'da Parolalar, Android'de Google Authenticator), 6 rakam yazılınca açılır; ikinci cihaz önerilir, cihaz kaldırılabilir. **Kurallar:** (1) telefon eşleştirildikten sonra kodsuz oturum hiçbir yönetim işlevini çalıştıramaz, adresi bilmek yetmez; (2) telefon eşleştirilmemişse panel eskisi gibi açılır ve uyarı görünür; (3) yöneticinin kendi çiftliği ve oradaki Agrovia AI kod istemez; (4) çiftçi, personel ve kooperatif girişi değişmez; (5) kod girilince aynı hesabın kodsuz diğer oturumları kapanır; (6) bütün cihazlar kaybolursa çözüm: docs/ortak/yonetim_iki_adim.md.
+>
+> **Sürüm 5.9 – Okunaklı arayüz (24 Aralık 2026; yayın onayı bekliyor, veritabanı değişikliği yok):** **Kalıcı kurallar (işletme sahibinin kararı: kullanıcı kitlesi orta ve ileri yaş):** (1) hiçbir yazı 13 px altında olmaz (harita ve grafik içi hariç); (2) düğmeler birbirine yapışmaz, telefonda yazı düğmenin yanında sıkışmaz, düğme alta iner; (3) sekmeler kesilmez, ızgara olur; (4) emoji simge kullanılmaz. **Yapılanlar:** Ayarlar telefonda 10 satırlık menüdür, dokunulan bölüm tek başına açılır (/ayarlar?bolum=…), “Bütün ayarları göster” hepsini açar, bilgisayarda yan yana kalır; Yazı boyutu en üsttedir ve artık alttan açılan kayıt formlarını da büyütür; Yardım konuları kapalı gelir, dokununca açılır; fotoğraflı başlıklarda yazı okunur; yeşil ve turuncu yazılar koyulaştı; kooperatif üye listesi ve Finans bölümleri ferahladı. Denetim: tests/e2e/okunakli.js 25 sayfada küçük yazı, yana taşma ve yapışık düğme arar.
 
 # 3. TEKNİK ALTYAPI VE GÜVENLİK
 
@@ -3788,7 +3792,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.8 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.9 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4349,9 +4353,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.8 KAPSAM KORUMA KURALI
+# SÜRÜM 5.9 KAPSAM KORUMA KURALI
 
-Sürüm 5.8, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.8 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.9, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.9 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

@@ -18,7 +18,6 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
-| **Arayüz iyileştirmesi** (kullanıcı kitlesi orta ve ileri yaş: okunaklılık, sadelik, kolay dokunma) | Claude | `claude/bold-carson-4lxn71` | 24 Aralık 2026 |
 | Agrovia AI Faz 1 – kuruldu (Sürüm 4.74); 22 Aralık 2026: canlı ayar 23 Aralık 2026 okumasında "Herkes" + Groq; iki onay (ZDR, sınırlar) boş olduğu için gerçek servis yalnız platform yöneticisine açık; gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosya 22 Aralık 2026'da canlıda çalıştırıldı, sunucu işlevi güncellendi | Claude | main | 22 Aralık 2026 |
 | Agrovia AI: 120B / 20B karşılaştırması. ChatGPT'nin 4.80 incelemesindeki kod maddeleri giderildi (4.81): panel doğrulaması olmadan başlamaz, bütün klasörlerde ortak kota defteri, yetki cevabı yönetici yazısıyla karşılaştırılır, eksik veya dengesiz puanda sonuç açıklanmaz. Gerçek servisle çalıştırıldı (22 Aralık 2026): ücretsiz plan, sınırlar ve Zero Data Retention panel görüntüsünden doğrulandı, bütün cevaplar alındı. ChatGPT puanladı; **ikinci bağımsız puanlayan bekleniyor:** `docs/ortak/karsilastirma_2026-12-22/` | Claude | `claude/bold-carson-4lxn71` | 22 Aralık 2026 |
 | **Çok ürünlü platform dönüşüm planı** (yalnız belge; kod, veritabanı ve yayın yok) | Claude → ChatGPT, işletme sahibi | `claude/platform-plani` | 23 Aralık 2026. Belge o dalda: `docs/ortak/platform_plani.md`. İşletme sahibinin kararlarını ve ChatGPT'nin incelemesini bekliyor |
@@ -46,6 +45,7 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
+| **Sürüm 5.9 – okunaklı arayüz** (24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | Yayında değil; veritabanı değişikliği yok. Kurallar: `src/styles/okunakli.css`, denetim: `tests/e2e/okunakli.js` |
 | **Sürüm 5.8 – yönetim paneline iki adımlı giriş** (canlıda, 24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | [Açıklama](yonetim_iki_adim.md). Yayınlandı, 87. dosya çalıştırıldı; varsayılan kapalı, yalnız yönetim panelinde. Pilot öncesi zorunlu işlerden |
 | **Sürüm 5.7 – Sorun bildir ve kendiliğinden hata kaydı** (canlıda, 24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | Codex inceledi, bulgular düzeltildi. Yayınlandı; 86. dosya (`20270223000001_sorun_bildir.sql`) çalıştırıldı ve doğrulandı. Pilot öncesi zorunlu işlerden |
 | **Sürüm 5.5 – 5.4 incelemesinin düzeltmeleri** (canlıda, 24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor](kayit_kaybi_55.md). Codex üç turda inceledi: yayın engeli yok. Yalnız önyüz. 5.1–5.5 birlikte yayınlandı; 81 ve 82 çalıştırıldı; ardından 81 ve 82. dosyalar çalıştırılır |
