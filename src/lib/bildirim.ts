@@ -100,7 +100,7 @@ async function ac(beklenen?: string): Promise<string | null> {
     const { error } = await supabase.from('push_abonelik').upsert({
       endpoint: abone.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth, cihaz: navigator.userAgent.slice(0, 120),
     }, { onConflict: 'endpoint' });
-    if (error) return 'Bildirim açılamadı: ' + error.message;
+    if (error) { await abone.unsubscribe(); return 'Bildirim açılamadı: ' + error.message; }
     const { data: o } = await supabase.auth.getSession();
     if (!o.session || (beklenen && o.session.user.id !== beklenen)) { await abone.unsubscribe(); return 'Oturum kapandı. Yeniden giriş yapın.'; }
     kimYaz(o.session.user.id);
