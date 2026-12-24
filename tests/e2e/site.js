@@ -30,7 +30,7 @@ await t('Bütün sayfalar 360 px genişlikte yatay kaydırmasız açılır; tek 
 
 const hazir=p=>p.waitForFunction(()=>window.__agrovia);const git=(p,sec)=>p.locator(sec).evaluate(e=>scrollTo({top:e.getBoundingClientRect().top+scrollY-74,behavior:'instant'}));
 await t('Ana sayfa (telefon): hesap açma, örnek ve giriş bağlantıları uygulamaya gider; menü açılır, Esc ile kapanır',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');await hazir(p);
-  for(const [yer,ad,h] of [['.hero','Ücretsiz hesap aç','/kayit?kaynak=ana-giris'],['.hero','Örnek çiftliği gez','/ornek'],['header','Hesap aç','/kayit?kaynak=ust-cubuk'],['.son','Ücretsiz hesap aç','/kayit?kaynak=ana-son'],['.koop','Örnek kooperatifi gez','/ornek/kooperatif']]){
+  for(const [yer,ad,h] of [['.hero','Ücretsiz hesap aç','/hosgeldiniz?kaynak=ana-giris'],['.hero','Örnek çiftliği gez','/ornek'],['header','Hesap aç','/hosgeldiniz?kaynak=ust-cubuk'],['.son','Ücretsiz hesap aç','/hosgeldiniz?kaynak=ana-son'],['.koop','Örnek kooperatifi gez','/ornek/kooperatif']]){
     const g=await p.locator(yer).getByRole('link',{name:ad,includeHidden:true}).getAttribute('href');if(g!==UYG+h)throw new Error(ad+' '+g)}
   await p.getByLabel('Menüyü aç').click();const g=await p.locator('#menu').getByRole('link',{name:'Giriş yap'}).getAttribute('href');if(g!==UYG+'/giris')throw new Error(g);
   await p.keyboard.press('Escape');await p.waitForTimeout(400);if(await p.locator('#menu').isVisible())throw new Error('menü kapanmadı');

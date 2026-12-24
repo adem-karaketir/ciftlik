@@ -9,7 +9,8 @@ export const UYGULAMA = 'https://app.agrovia.com.tr';
 /** Metinlerde görünen kısa hâli (Sürüm 4.95): adres metne elle yazılmaz */
 export const UYGULAMA_AD = UYGULAMA.replace('https://', '');
 
-export const kayitBag = (kaynak: string) => `${UYGULAMA}/kayit?kaynak=${encodeURIComponent(kaynak)}`;
+/** Hesap açma düğmeleri önce uygulamanın karşılama sayfasına gider (işletme sahibinin isteği, 24 Aralık 2026) */
+export const kayitBag = (kaynak: string) => `${UYGULAMA}/hosgeldiniz?kaynak=${encodeURIComponent(kaynak)}`;
 export const girisBag = () => `${UYGULAMA}/giris`;
 /** Sürüm 4.44: hesap açmadan örnek verilerle açılan uygulama (çiftlik veya kooperatif paneli) */
 export const ornekBag = (koop = false) => `${UYGULAMA}/ornek${koop ? '/kooperatif' : ''}`;

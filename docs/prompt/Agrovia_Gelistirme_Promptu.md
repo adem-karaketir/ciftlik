@@ -4355,7 +4355,7 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - www.agrovia.com.tr tanıtım sitesini, agrovia.com.tr de www'yu açar; app.agrovia.com.tr ve ciftlik-eta.vercel.app uygulamayı açar ve giriş yapılır.
 
-- "Ücretsiz dene" app.agrovia.com.tr/kayit'a, "Giriş yap" app.agrovia.com.tr/giris'e gider; eski www.agrovia.com.tr/giris, /kayit, /sifre-belirle gibi adresler (sorgu kısmıyla birlikte) uygulamaya yönlenir; kayıt onay ve şifre sıfırlama e-postalarındaki bağlantılar çalışır.
+- Hesap açma düğmeleri ("Hesap aç", "Ücretsiz dene") app.agrovia.com.tr/hosgeldiniz'e (24 Aralık 2026, işletme sahibinin isteği; önceden /kayit), "Giriş yap" app.agrovia.com.tr/giris'e gider; eski www.agrovia.com.tr/giris, /kayit, /sifre-belirle gibi adresler (sorgu kısmıyla birlikte) uygulamaya yönlenir; kayıt onay ve şifre sıfırlama e-postalarındaki bağlantılar çalışır.
 
 - Bütün sayfalar 360 px genişlikte yatay kaydırmasız okunur; menü, SSS ve paket seçici klavyeyle ve ekran okuyucuyla çalışır; JavaScript kapalıyken içerik okunur.
 
