@@ -1,6 +1,6 @@
 # E-posta servisini bağlama (pilot öncesi)
 
-**Neden:** Hesap onayı, davet ve "şifremi unuttum" e-postaları şu an büyük olasılıkla Supabase'in deneme servisinden gidiyor. O servis yalnız proje ekibinin adreslerine gönderir; dışarıdan bir çiftçi onay e-postası alamaz, hesabını açamaz. 24 Aralık 2026'da bakıldı: agrovia.com.tr için hiç e-posta kaydı (MX, SPF, DKIM) yok. Supabase ekranındaki ayar henüz gözle doğrulanmadı (1. adım).
+**Neden:** Hesap onayı, davet ve "şifremi unuttum" e-postaları şu an büyük olasılıkla Supabase'in deneme servisinden gidiyor. O servis yalnız proje ekibinin adreslerine gönderir; dışarıdan bir çiftçi onay e-postası alamaz, hesabını açamaz. 24 Aralık 2026'da bakıldı: agrovia.com.tr için hiç e-posta kaydı (MX, SPF, DKIM) yok. İşletme sahibi Supabase ekranına baktı: "Enable custom SMTP" kapalı (1. adım tamam, 2. adımdan devam edilir).
 
 **Öneri:** Resend. Ücretsiz planı günde 100, ayda 3.000 e-posta; pilot için yeterli. Alan adımız Vercel'de yönetildiği için kayıtları kendisi ekleyebilir. Ücretli plana geçiş yok.
 
