@@ -58,6 +58,8 @@ function servisCalisani(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Sorun bildiriminde görünen sürüm (5.7): yayınlanan kodun kısa numarası
+  define: { __UYGULAMA_SURUM__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'yerel').slice(0, 7)) },
   plugins: [ocrDosyalari(), react(), servisCalisani()],
   // Sürüm 4.51: kütüphaneler ayrı parçalarda; uygulama güncellense de telefon bunları yeniden indirmez
   build: {

@@ -46,6 +46,7 @@ export function AydinlatmaMetni() {
         <li><b>Hesap güvenliği:</b> şifreniz (yalnız geri çevrilemez biçimde, şifrelenmiş olarak), giriş zamanları, hatalı giriş denemeleri, oturum bilgileri ve bağlantı (IP) kayıtları.</li>
         <li><b>İşletme bilgileri:</b> işletme adı, konumu (il, ilçe, köy/mahalle ve isterseniz harita koordinatı), işletme tipi ve ayarları.</li>
         <li><b>Kayıtlarınız:</b> hayvan, süt, yem, fiyat, kooperatif ve finans kayıtları, yüklediğiniz fotoğraflar, kimin neyi ne zaman değiştirdiğini gösteren işlem kayıtları.</li>
+        <li><b>Sorun bildirimi:</b> "Sorun bildir" ile yazdığınız metin, bulunduğunuz sayfanın adı, uygulama sürümü ve cihaz türü. Uygulama hata verirse hatanın teknik özeti de kaydedilir; bu özete adınız, işletmeniz ve kayıtlarınız eklenmez.</li>
         <li><b>Onay kaydı:</b> bu metni ve kullanım koşullarını hangi sürümüyle, ne zaman onayladığınız.</li>
       </ul>
       <p>Sağlık, din, etnik köken gibi özel nitelikli kişisel veriler istenmez; lütfen not alanlarına da yazmayın.</p>
@@ -72,7 +73,7 @@ export function AydinlatmaMetni() {
       <p>Verileriniz satılmaz ve reklam amacıyla kullanılmaz.</p>
 
       <h2>6. Ne kadar saklanır?</h2>
-      <p>Hesabınız açık olduğu sürece saklanır. Hesabın kapatılmasından sonra, yasal saklama süreleri ve olası uyuşmazlıklar için gerekli olanlar dışındaki veriler silinir, yok edilir veya anonim hâle getirilir. Mali kayıtlar ilgili mevzuattaki süreler boyunca saklanabilir.</p>
+      <p>Hesabınız açık olduğu sürece saklanır. Hesabın kapatılmasından sonra, yasal saklama süreleri ve olası uyuşmazlıklar için gerekli olanlar dışındaki veriler silinir, yok edilir veya anonim hâle getirilir. Mali kayıtlar ilgili mevzuattaki süreler boyunca saklanabilir. Kapanan sorun bildirimleri en geç 1 yıl, teknik hata özetleri 90 gün sonra silinir.</p>
 
       <h2>7. Haklarınız (KVKK md. 11)</h2>
       <p>Veri sorumlusuna başvurarak; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, işlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, KVKK md. 7'deki şartlar çerçevesinde silinmesini veya yok edilmesini ve bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.</p>

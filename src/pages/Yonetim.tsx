@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { OnayHost } from '../components/Onay';
 import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom';
-import { Activity, BarChart3, Building2, Check, Copy, FlaskConical, LogOut, Megaphone, MessageCircle, PawPrint, Pencil, RefreshCw, Send, Settings, Share2, ShieldAlert, Store, Users } from 'lucide-react';
+import { Activity, BarChart3, Building2, Check, Copy, FlaskConical, LogOut, Megaphone, MessageCircle, MessageSquareWarning, PawPrint, Pencil, RefreshCw, Send, Settings, Share2, ShieldAlert, Store, Users } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { hataMesaji } from '../data/yaz';
@@ -23,6 +23,7 @@ import { XYChart } from '../components/charts/XYChart';
 import { paketCevir, PAKETLER_BASLANGIC, type Paket } from '../domain/abonelik';
 import { YonetimAsistan } from './YonetimAsistan';
 import { PlatformIsletmeler } from './Platform';
+import { YonetimSorunlar } from './YonetimSorunlar';
 import { betaAyarla, destekAyarla, destekGetir, numaraGoster, waBag, type Destek } from '../lib/destek';
 
 export const YONETIM_EK = 'Yönetim eki (SQL) henüz çalıştırılmamış. Supabase SQL Editor\'de 20261229000001_yonetim.sql dosyasını çalıştırın.';
@@ -38,6 +39,7 @@ export default function Yonetim() {
       <Route element={<YonetimKabuk />}>
         <Route index element={<YonetimOzet />} />
         <Route path="isletmeler" element={<YonetimIsletmeler />} />
+        <Route path="sorunlar" element={<YonetimSorunlar />} />
         <Route path="duyurular" element={<YonetimDuyurular />} />
         <Route path="kooperatifler" element={<YonetimKooperatifler />} />
         <Route path="ayarlar" element={<YonetimAyarlar />} />
@@ -85,6 +87,7 @@ export function YonetimKabuk() {
         <nav className="yonetim-sekme" aria-label="Yönetim bölümleri">
           <NavLink to="/yonetim" end><BarChart3 aria-hidden />Özet</NavLink>
           <NavLink to="/yonetim/isletmeler"><Store aria-hidden />İşletmeler</NavLink>
+          <NavLink to="/yonetim/sorunlar"><MessageSquareWarning aria-hidden />Sorunlar</NavLink>
           <NavLink to="/yonetim/duyurular"><Megaphone aria-hidden />Duyurular</NavLink>
           <NavLink to="/yonetim/kooperatifler"><Building2 aria-hidden />Kooperatifler</NavLink>
           <NavLink to="/yonetim/ayarlar"><Settings aria-hidden />Ayarlar</NavLink>

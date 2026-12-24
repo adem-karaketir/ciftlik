@@ -15,6 +15,7 @@ import { sayfaBilgileri } from '../lib/bilgi';
 import { rehberOku, SOZLUK, YARDIM, yardimKonusu, type YardimKonu } from '../lib/yardim';
 import { VERI_SORUMLUSU } from '../lib/yasal';
 import { WhatsappDestek } from '../components/WhatsappDestek';
+import { SorunBildir } from '../components/SorunBildir';
 
 const kucuk = (s: string) => s.toLocaleLowerCase('tr-TR');
 
@@ -43,6 +44,7 @@ export function YardimPaneli({ open, kapat, yol }: { open: boolean; kapat: () =>
         {B.length > 0 && <div className="yd-bilgi"><b><Library aria-hidden />Bilgi bankasından</b>
           {B.map((m) => <button key={m.id} className="linkbtn" onClick={() => { kapat(); nav('/bilgi/' + m.id); }}>{m.baslik}</button>)}</div>}
         <WhatsappDestek metin={`Merhaba, Agrovia'da ${k ? k.baslik : 'bir konuda'} için yardım istiyorum.`} />
+        <SorunBildir acik={open} />
         <button className="btn block" onClick={() => { kapat(); nav('/yardim'); }}><BookOpen aria-hidden />Yardım merkezi ve sözlük</button>
         <button className="btn block" onClick={() => { kapat(); nav('/bilgi'); }}><Library aria-hidden />Bilgi bankası</button>
         <button className="btn block" onClick={() => { kapat(); void rehberiBaslat(); }}><GraduationCap aria-hidden />Başlangıç rehberini başlat</button>
@@ -107,6 +109,7 @@ export function Yardim() {
           <li>Bağlantı koparsa sayfayı yenileyin; kaydedip kaydedilmediğinden emin değilseniz ilgili listede kontrol edin.</li>
         </ul>
         <WhatsappDestek />
+        <SorunBildir />
         <p style={{ marginBottom: 0 }}><Mail aria-hidden style={{ width: 18, verticalAlign: -3 }} /> Sorunuz için: <a href={'mailto:' + VERI_SORUMLUSU.eposta}>{VERI_SORUMLUSU.eposta}</a> • <a href="/kvkk">KVKK aydınlatma metni</a> • <a href="/kosullar">Kullanım koşulları</a></p>
       </Card>
     </>

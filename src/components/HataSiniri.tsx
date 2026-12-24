@@ -3,12 +3,14 @@
  * "Ana panele dön / Yeniden yükle" gösterilir. Sayfa değişince (anahtar) sınır sıfırlanır.
  */
 import { Component, type ReactNode } from 'react';
+import { hataKaydet } from '../data/sorun';
+import { SorunBildir } from './SorunBildir';
 import { CircleAlert, House, RefreshCw } from 'lucide-react';
 
 export class HataSiniri extends Component<{ children: ReactNode }, { hata: Error | null }> {
   state = { hata: null as Error | null };
   static getDerivedStateFromError(hata: Error) { return { hata }; }
-  componentDidCatch(hata: Error) { console.error('Sayfa hatası:', hata); }
+  componentDidCatch(hata: Error) { console.error('Sayfa hatası:', hata); hataKaydet(hata); }
   render() {
     if (!this.state.hata) return this.props.children;
     return (
@@ -20,6 +22,7 @@ export class HataSiniri extends Component<{ children: ReactNode }, { hata: Error
           <button className="btn" onClick={() => { this.setState({ hata: null }); window.location.assign('/'); }}><House aria-hidden />Ana panel</button>
           <button className="btn primary" onClick={() => window.location.reload()}><RefreshCw aria-hidden />Yeniden yükle</button>
         </div>
+        <div style={{ marginTop: 10 }}><SorunBildir /></div>
       </div>
     );
   }
