@@ -1,5 +1,7 @@
 # Agrovia platform dönüşümü: mevcut mimari, eksikler ve geçiş planı
 
+> **24 Aralık 2026:** Uygulama sırası değişti; önce pilot. Sıra, pilot ölçütleri ve geri dönüş için **[pilot_yol_plani.md](pilot_yol_plani.md)** geçerlidir. Bölüm 6'daki aşamalar ve bölüm 12'deki "iki şeritli 90 gün" takvimi tarih olarak eskidir; mimari kararlar (bölüm 12) geçerlidir. Canlı sürüm 5.9; 81, 82, 86 ve 87. dosyalar çalıştırıldı, 83–85 çalıştırılmadı.
+
 23 Aralık 2026 • Dal: `claude/platform-plani` • **Durum: ChatGPT incelemesi işlendi, işletme sahibinin kararını bekliyor. Kod, veritabanı ve yayın değişikliği yok.**
 İncelenen kod: Sürüm 5.4 (82 veritabanı dosyası, 123 satır güvenliği kuralı). İnceleme depodaki dosyalardan ve geçici yerel veritabanından yapıldı; canlı veritabanı sorgulanmadı.
 

@@ -16,6 +16,7 @@
  * kendisinin Edge Function'a verdiği ortam değişkenleridir (elle konmaz).
  */
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
+import { kuyrukGonder } from "./kuyruk.ts";
 
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -51,7 +52,8 @@ async function gonder(sunucu: webpush.ApplicationServer, a: Abone, m: Mesaj, ttl
   try {
     const s = sunucu.subscribe({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } });
     await s.pushTextMessage(JSON.stringify(m), { ttl, urgency: acil ? webpush.Urgency.High : webpush.Urgency.Normal });
-    await rest(`push_abonelik?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ son_basari: new Date().toISOString(), son_hata: null }) });
+    // Bildirim gitti: yalnız bu bilgi yazılamadıysa "hata" sayılmaz, yoksa aynı bildirim ikinci kez giderdi (Sürüm 5.10)
+    await rest(`push_abonelik?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ son_basari: new Date().toISOString(), son_hata: null }) }).catch(() => undefined);
     return "tamam";
   } catch (e) {
     if (e instanceof webpush.PushMessageError && e.isGone()) {
@@ -79,31 +81,24 @@ async function anlikGonder(sunucu: webpush.ApplicationServer) {
   const L = await rest<{ id: string; user_id: string; baslik: string; metin: string; hedef: string }[]>(
     `push_anlik?gonderildi=is.null&olusturma=gt.${once}&select=id,user_id,baslik,metin,hedef&order=olusturma&limit=500`).catch(() => null);
   if (!L) return { anlik: 0, tamam: 0, silindi: 0, hata: 0 };
-  // Önce işaretlenir: aynı anda gelen ikinci çağrı aynı bildirimi yollamaz
-  const alinan: typeof L = [];
-  for (const p of L) {
-    const r = await rest<{ id: string }[]>(`push_anlik?id=eq.${p.id}&gonderildi=is.null`, {
-      method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) });
-    if (r.length) alinan.push(p);
-  }
-  const A = await aboneler([...new Set(alinan.map((p) => p.user_id))]);
-  let tamam = 0, silindi = 0, hata = 0, yeniden = 0;
-  for (const p of alinan) {
-    let ulasti = 0, gecici = 0;
-    for (const a of A.get(p.user_id) ?? []) {
-      const s = await gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef, etiket: `agrovia-anlik-${p.id}` }, 6 * 3600, true);
-      if (s === "tamam") { tamam++; ulasti++; } else if (s === "silindi") silindi++; else { hata++; gecici++; }
-    }
-    // Sürüm 4.69: hiçbir telefona ulaşmadı ve geçici hata varsa işaret geri alınır; sonraki çağrıda (en geç sabah) yeniden
-    // denenir. 24 saatten eski satırlar artık seçilmez, sonsuz deneme olmaz.
-    if (!ulasti && gecici) {
-      await rest(`push_anlik?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }).catch(() => undefined);
-      yeniden++;
-    }
-  }
+  const A = await aboneler([...new Set(L.map((p) => p.user_id))]);
+  // Sürüm 5.10: satır gönderilmeden hemen önce işaretlenir, geçici hatada kısa ara sonra bir kez daha denenir (kuyruk.ts).
+  // Yine ulaşmazsa işaret geri alınır; sonraki çağrıda (en geç sabah) denenir. 24 saatten eski satırlar seçilmez, sonsuz deneme olmaz.
+  const { alinan, ...s } = await kuyrukGonder({
+    satirlar: L,
+    sahiplen: async (p) => (await rest<(typeof p)[]>(`push_anlik?id=eq.${p.id}&gonderildi=is.null`, {
+      method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) }))[0] ?? null,
+    birak: (p) => rest(`push_anlik?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }),
+    telefonlar: (p) => A.get(p.user_id) ?? [],
+    yolla: (p, a) => gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef, etiket: `agrovia-anlik-${p.id}` }, 6 * 3600, true),
+    bekle: ara,
+  });
   await rest(`push_anlik?olusturma=lt.${new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString()}`, { method: "DELETE" }).catch(() => undefined);
-  return { anlik: alinan.length, tamam, silindi, hata, yeniden };
+  return { anlik: alinan, ...s };
 }
+
+/** Geçici hatadan sonra ikinci denemeye kadar */
+const ara = () => new Promise((coz) => setTimeout(coz, 15_000));
 
 /** Türkiye saati (UTC+3, yaz saati yok) */
 const turkiye = () => new Date(Date.now() + 3 * 3600 * 1000);
@@ -141,17 +136,17 @@ Deno.serve(async (req) => {
     const plan = await rest<{ user_id: string; farm_id: string; baslik: string; metin: string; hedef: string }[]>(
       `push_plan?gun=eq.${gun}&gonderildi=is.null&select=user_id,farm_id,baslik,metin,hedef&limit=5000`);
     const A = await aboneler([...new Set(plan.map((p) => p.user_id))]);
-    let tamam = 0, silindi = 0, hata = 0;
-    for (const p of plan) {
-      // Sürüm 4.69: önce işaretlenir; aynı anda ikinci bir sabah çağrısı gelirse aynı hatırlatmayı iki kez yollamaz
-      const al = await rest<unknown[]>(`push_plan?user_id=eq.${p.user_id}&farm_id=eq.${p.farm_id}&gun=eq.${gun}&gonderildi=is.null`, {
-        method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) });
-      if (!al.length) continue;
-      for (const a of A.get(p.user_id) ?? []) {
-        const s = await gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef }, 12 * 3600);
-        if (s === "tamam") tamam++; else if (s === "silindi") silindi++; else hata++;
-      }
-    }
+    // Sürüm 5.10: sabah hatırlatması da geçici hatada bir kez daha denenir (önceden o gün hiç gitmiyordu)
+    const yer = (p: typeof plan[number]) => `push_plan?user_id=eq.${p.user_id}&farm_id=eq.${p.farm_id}&gun=eq.${gun}`;
+    const { tamam, silindi, hata } = await kuyrukGonder({
+      satirlar: plan,
+      sahiplen: async (p) => (await rest<(typeof p)[]>(`${yer(p)}&gonderildi=is.null`, {
+        method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) }))[0] ?? null,
+      birak: (p) => rest(yer(p), { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }),
+      telefonlar: (p) => A.get(p.user_id) ?? [],
+      yolla: (p, a) => gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef }, 12 * 3600),
+      bekle: ara,
+    });
     return json({ gun, plan: plan.length, tamam, silindi, hata, kuyruk });
   } catch (e) {
     console.error(e);

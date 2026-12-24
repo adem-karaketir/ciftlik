@@ -1,5 +1,7 @@
 # Yönetim, hesap açma ve pilot planı
 
+> Pilot sırası ve ölçütlerin güncel hâli: [pilot_yol_plani.md](pilot_yol_plani.md). Sorunlar sekmesi (5.7) ve iki adımlı giriş (5.8, kapalı) canlıda.
+
 24 Aralık 2026 • **Öneri; işletme sahibinin kararını bekliyor. Kod, veritabanı ve yayın değişikliği yok.** Claude ve Codex ayrı ayrı inceledi, aşağıdakilerde anlaştı.
 
 **Yönetim paneli:** ayrı program yazılmaz; `Yonetim.tsx` büyür. Üstte kullanıcı, kullanan işletme, bekleyen başvuru, açık sorun; altında altı alan (Yazılım, Veritabanı, Yapay zekâ, Mobil, Abonelik, Destek), sonra kurulum yolu. Ölçülemeyen alan "Bilinmiyor" yazar.

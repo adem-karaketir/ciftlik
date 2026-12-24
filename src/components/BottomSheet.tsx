@@ -1,6 +1,18 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+
+/** Sürüm 5.9: Kaydet'e basınca uyarı ekranın dışında kalırsa form oraya kayar (yoksa düğme çalışmıyor sanılır) */
+function uyariyaKay(e: MouseEvent<HTMLElement>) {
+  if (!(e.target as HTMLElement).closest('.btn.primary.block')) return;
+  const kok = e.currentTarget;
+  window.setTimeout(() => {
+    const u = kok.querySelector<HTMLElement>('.err,.kapasite-onay');
+    if (!u) return;
+    const r = u.getBoundingClientRect(), form = (kok.closest('.sheet') ?? kok).getBoundingClientRect(), alt = Math.min(window.innerHeight, form.bottom) - 100;
+    if (r.top < Math.max(0, form.top) + 8 || r.bottom > alt) u.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, 120);
+}
 
 /** Alttan açılan panel (Bölüm 4.4, 4.6). Masaüstünde sağ yan panel olur. */
 export function BottomSheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
@@ -26,7 +38,7 @@ export function BottomSheet({ open, title, onClose, children }: { open: boolean;
     <>
       <div className="scrim show" onClick={onClose} />
       <div className="sheet show" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
-        <div className="inner">
+        <div className="inner" onClick={uyariyaKay}>
           <div className="grab" />
           <div className="sh"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Kapat"><X aria-hidden /></button></div>
           {children}

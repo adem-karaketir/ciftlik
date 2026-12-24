@@ -51,7 +51,7 @@ body:has(>#root>.agv){margin:0;background:#f6f7f1}
 .agv-urun-yazi b{font:700 18px var(--font-head)}
 .agv-urun-yazi strong{font-size:15px;font-weight:600}
 .agv-urun-yazi small{color:var(--text-2);font-size:14px}
-.agv-yakinda{align-self:flex-start;margin-top:5px;padding:2px 10px;border-radius:11px;background:#e9f1e3;font-size:13px;font-weight:600}
+.agv-yakinda{align-self:flex-start;margin-top:5px;padding:2px 10px;border-radius:11px;background:#e9f1e3;font-size:14px;font-weight:600}
 .agv-urun-ok{flex:none;width:20px;margin:14px 12px 0 0}
 .agv-simge{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#eaf2e5;color:#1d533c}
 .agv-simge svg{width:22px;height:22px}.agv-simge .inek-ikon{width:27px;height:27px}

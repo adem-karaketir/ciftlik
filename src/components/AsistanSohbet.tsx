@@ -37,14 +37,20 @@ const YAZI = {
 const KOOP_KOTA = 'Kooperatifinizin bugünkü soru hakkı bitti. Gece yarısı yenilenir.';
 
 /** `ac`: kaynak yazıyı açar • `alt`: sohbet boşken veya AI kapalıyken altta görünen bölüm (kooperatifte aç/kapat ayarı) */
-export function AsistanSohbet({ yer, soran, ac, alt }: { yer: Yer; soran: Soran; ac: (adres: string) => void; alt?: ReactNode }) {
-  const nav = useNavigate();
+interface SohbetProps { yer: Yer; soran: Soran; ac: (adres: string) => void; alt?: ReactNode }
+/** Kişi, işletme veya rol değişince sohbet baştan kurulur: önceki yerin sorusu ve süren cevabı taşınmaz (Sürüm 5.10) */
+export function AsistanSohbet(p: SohbetProps) {
   const { oturum } = useApp();
+  const kime = `${oturum?.id ?? ''}/${p.yer.koop ? 'k' : ''}${p.yer.id}/${p.soran}`;
+  return <Sohbet key={kime} kime={kime} {...p} />;
+}
+
+function Sohbet({ yer, soran, ac, alt, kime }: SohbetProps & { kime: string }) {
+  const nav = useNavigate();
   const Y = YAZI[yer.koop ? 'koop' : 'ciftlik'];
   const kota = (kod: string): string | undefined => (yer.koop && kod === 'kota_isletme' ? KOOP_KOTA : KOTA[kod]);
   const d = useAsistanDurum(yer);
   const { cevrimici } = useBaglanti();
-  const kime = `${oturum?.id ?? ''}/${yer.koop ? 'k' : ''}${yer.id}`;
   // 'Çiftliğime sor' ekranından taşınan soru yalnız kutuya yazılır; göndermeye kişi karar verir. Yeni sohbetle başlar: eski sorular da birlikte gitmesin.
   // Soru okununca tarayıcı geçmişinden silinir: geri dönünce veya sayfa yenilenince silinmiş soru kutuya geri gelmez, sohbet de korunur.
   const konum = useLocation(), ham0 = (konum.state as { soru?: unknown } | null)?.soru;

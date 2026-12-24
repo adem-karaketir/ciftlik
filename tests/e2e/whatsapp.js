@@ -11,6 +11,7 @@ const sayfa=async({yol,destek,oturum=false,gen=390})=>{const p=await b.newPage({
     const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)});
     if(u.pathname.startsWith('/auth/v1/user'))return js(U);
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
+    if(u.pathname==='/rest/v1/rpc/platform_yonetici_durum')return r.fulfill({status:404,contentType:'application/json',body:'{"code":"PGRST202","message":"yok"}'}); // 87. dosya öncesi
     if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return js(true);
     if(u.pathname==='/rest/v1/rpc/destek_bilgisi')return destek===undefined?js({code:'PGRST202',message:'Could not find the function public.destek_bilgisi'},404):js(destek);
     if(u.pathname==='/rest/v1/rpc/destek_ayarla'){y.ayar=r.request().postDataJSON();return js({whatsapp:'905551112233',saatler:y.ayar.p_saatler})}

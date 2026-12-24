@@ -37,7 +37,7 @@ await t('Örnek verilerle incele: örnek çiftlik açılır, şerit ve "Örnek m
   await s.p.locator('.bottomnav').getByText('Hayvanlar').click();await s.p.waitForURL('**/hayvanlar');await serit(s.p).waitFor();
   if(S){await s.p.goto('http://localhost:5299/');await serit(s.p).waitFor();await s.p.screenshot({path:S+'/ornek-panel.png'})}
   if(s.istek.length!==once)throw new Error('sunucuya istek gitti: '+s.istek.slice(once).join(','))});
-await t('Örnek modunda işletme adı değiştirilse de cihazdaki gerçek ad bozulmaz',async()=>{await s.p.goto('http://localhost:5299/ayarlar');await serit(s.p).waitFor();
+await t('Örnek modunda işletme adı değiştirilse de cihazdaki gerçek ad bozulmaz',async()=>{await s.p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await serit(s.p).waitFor();
   await s.p.getByRole('button',{name:'Düzenle'}).first().click();const d=s.p.getByRole('dialog');await d.getByLabel('İşletme adı').fill('Yeni Örnek Adı');
   await d.getByRole('button',{name:'Kaydet'}).click();await s.p.locator('.farm-name',{hasText:'Yeni Örnek Adı'}).waitFor();
   const v=await s.p.evaluate(()=>localStorage.getItem('agrovia_farmName'));if(v!==JSON.stringify('Gerçek Çiftliğim'))throw new Error('cihazdaki ad: '+v);

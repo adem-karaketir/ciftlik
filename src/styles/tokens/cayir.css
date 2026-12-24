@@ -1,0 +1,157 @@
+:root[data-tema="cayir"][data-skin="vadi"]{
+  color-scheme:light;
+  --surface:#fff; --primary-ink:#fff;
+  --ok:#126036; --ok-soft:#ddf4e4;
+  --warn:#913900; --warn-soft:#ffecd5;
+  --danger:#a31420; --danger-soft:#ffe5e6;
+  --info:#164e88; --info-soft:#e2efff;
+  --font-body:-apple-system,"Inter Variable",Inter,system-ui,sans-serif;
+  --liste-aralik:0px;
+  --bg:#f6f5ef; --surface-2:#f8f8f3; --text:#132423; --text-2:#415051;
+  --line:#d6dede; --line-strong:#829392;
+  --primary:#006149; --primary-soft:#d9f3e9; --hero-2:#12473b;
+  --earth:#85411e; --earth-soft:#ffead7;
+  --s-total:#006149; --s-sold:#145ca8; --s-calf:#a54508; --s-other:#525c68;
+  --font-head:var(--font-body);
+  --shadow:0 1px 2px rgba(20,49,40,.04); --lift:0 1px 4px #14233335;
+  --r-card:19px; --r-btn:15px; --field:13px; --cover:24px; --tab:24px;
+  --bar:white; --nav:#415051; --current:var(--primary-soft); --current-text:#004a38;
+  --track:#e7e9e1; --selected:white; --selected-text:#004a38;
+  --veil:linear-gradient(110deg,rgba(5,36,31,.9),rgba(4,32,27,.68));
+}
+:root[data-tema="cayir"] body{background:var(--bg);color:var(--text);font:400 17px/1.45 var(--font-body)}
+:root[data-tema="cayir"] .topbar,:root[data-tema="cayir"] .yonetim-ust,:root[data-tema="cayir"] .hub-ust{
+  background:var(--surface);border-color:var(--line);
+  -webkit-backdrop-filter:none;backdrop-filter:none
+}
+:root[data-tema="cayir"] .page-title h1,:root[data-tema="cayir"] .banner h1,:root[data-tema="cayir"] .hub h1{
+  font:750 clamp(26px,7.8vw,34px)/1.12 var(--font-head);
+  letter-spacing:-.025em;text-align:left;overflow-wrap:break-word;min-width:0
+}
+:root[data-tema="cayir"] .banner,:root[data-tema="cayir"] .hub-kapak,:root[data-tema="cayir"] .hero{border-radius:var(--cover);box-shadow:none}
+:root[data-tema="cayir"] .banner::after,:root[data-tema="cayir"] .hub-kapak::after{background:var(--veil)}
+:root[data-tema="cayir"] .banner .btn{box-shadow:none;white-space:normal}
+:root[data-tema="cayir"] .banner .btn:not(.primary){background:white;color:var(--text)}
+:root[data-tema="cayir"] .hero-gr,:root[data-tema="cayir"] .hero-bal{font-weight:750;text-shadow:none;overflow-wrap:break-word}
+:root[data-tema="cayir"] .hero-gr{font-size:clamp(23px,6.7vw,31px)}
+:root[data-tema="cayir"] .fin-hero .hero-top{flex-wrap:wrap}
+:root[data-tema="cayir"] .hero-top>.hero-pill{flex:none;white-space:nowrap;margin-left:auto;padding:6px 9px;font-size:13px}
+:root[data-tema="cayir"] .fin-hero .hero-top>div{flex:1 1 132px}
+:root[data-tema="cayir"] .hero-top>div,:root[data-tema="cayir"] .hero-stats button{min-width:0;overflow-wrap:break-word}
+:root[data-tema="cayir"] .hero-fin{max-width:50%}
+:root[data-tema="cayir"] .hero-fin b{white-space:normal}
+:root[data-tema="cayir"] .hero-bal{font-size:clamp(26px,8.5vw,38px);font-variant-numeric:tabular-nums}
+:root[data-tema="cayir"] .sheet{transition:none}
+@media(min-width:960px){
+  :root[data-tema="cayir"] .sheet{--form-giris:translateX(100%)}
+}
+:root[data-tema="cayir"] .hero-stats button,:root[data-tema="cayir"] .hero-pill,:root[data-tema="cayir"] .hero-fin{
+  -webkit-backdrop-filter:none;backdrop-filter:none;border:0
+}
+:root[data-tema="cayir"] .hero span,:root[data-tema="cayir"] .hero-fin em,:root[data-tema="cayir"] .hero-date,:root[data-tema="cayir"] .hero-lbl,:root[data-tema="cayir"] .chip .cnt{opacity:1}
+:root[data-tema="cayir"] .stat .val,:root[data-tema="cayir"] .hero b,:root[data-tema="cayir"] .koop-tablo td{font-variant-numeric:tabular-nums}
+:root[data-tema="cayir"] .card,:root[data-tema="cayir"] .menu,:root[data-tema="cayir"] .stat,:root[data-tema="cayir"] .hub-kart,:root[data-tema="cayir"] .v2-grup-kutu,:root[data-tema="cayir"] .koop-alt{
+  border-radius:var(--r-card);border-color:var(--line);box-shadow:var(--shadow)
+}
+:root[data-tema="cayir"] .menu .mt,:root[data-tema="cayir"] .hub-yazi b{font-size:17px;font-weight:700}
+:root[data-tema="cayir"] .koop-tablo th{background:var(--surface-2);color:var(--text)}
+:root[data-tema="cayir"] .koop .yonetim-kutular .stat .val{white-space:normal;overflow-wrap:break-word}
+:root[data-tema="cayir"] .seg,:root[data-tema="cayir"] .koop-alt-sekme{border-radius:var(--tab);background:var(--track);border-color:transparent}
+:root[data-tema="cayir"] .seg button,:root[data-tema="cayir"] .chip,:root[data-tema="cayir"] .koop-alt-sekme a,:root[data-tema="cayir"] .yonetim-sekme a{
+  border-radius:var(--tab);min-height:44px
+}
+:root[data-tema="cayir"] .seg button[aria-pressed="true"],:root[data-tema="cayir"] .koop-alt-sekme a.active{
+  background:var(--selected);color:var(--selected-text);font-weight:750;box-shadow:var(--lift)
+}
+:root[data-tema="cayir"] .bottomnav,:root[data-tema="cayir"] .koop-altmenu .yonetim-sekme{background:var(--bar);border-color:var(--line);box-shadow:none}
+:root[data-tema="cayir"] .navbtn,:root[data-tema="cayir"] .nav-marka,:root[data-tema="cayir"] .koop-altmenu .yonetim-sekme>a,:root[data-tema="cayir"] .koop-altmenu .koop-diger{
+  color:var(--nav);font-weight:600;border-radius:var(--tab)
+}
+:root[data-tema="cayir"] .navbtn:hover{background:var(--current);color:var(--current-text)}
+:root[data-tema="cayir"] .navbtn[aria-current="page"],:root[data-tema="cayir"] .koop-altmenu .yonetim-sekme>a.active,
+:root[data-tema="cayir"] .koop-altmenu .koop-diger.active,:root[data-tema="cayir"] .koop-altmenu .koop-diger[aria-expanded="true"]{
+  color:var(--current-text);background:var(--current);font-weight:800;box-shadow:none
+}
+:root[data-tema="cayir"] .fab{background:var(--primary);color:white;box-shadow:0 0 0 3px white,0 4px 10px #10263833}
+:root[data-tema="cayir"] .btn{border-radius:var(--r-btn);max-width:100%;overflow-wrap:break-word}
+:root[data-tema="cayir"] .btn.primary{font-weight:750}
+:root[data-tema="cayir"] .btn:disabled{opacity:1;background:var(--surface-2);color:var(--text-2);border-color:var(--line)}
+:root[data-tema="cayir"] .inp{min-width:0;max-width:100%;border-radius:var(--field);background:var(--surface-2);color:var(--text)}
+:root[data-tema="cayir"] .inp::placeholder{color:var(--text-2);opacity:1}
+:root[data-tema="cayir"] .inp:focus{background:white;outline:2px solid var(--primary);outline-offset:1px}
+:root[data-tema="cayir"] .sheet .sh h2{font:750 23px/1.2 var(--font-head)}
+:root[data-tema="cayir"] .sheet .grab{background:var(--text-2)}
+:root[data-tema="cayir"] button,:root[data-tema="cayir"] .icon-btn,:root[data-tema="cayir"] .btn,:root[data-tema="cayir"] summary,:root[data-tema="cayir"] .yonetim-bag a{min-height:44px;min-width:44px}
+:root[data-tema="cayir"] .btn:not(.sm){min-height:48px}
+:root[data-tema="cayir"] .topbar .farm-logo.brand{overflow:visible}
+@media(max-width:390px){
+  :root[data-tema="cayir"] .topbar{gap:0}
+  :root[data-tema="cayir"] .topbar .icon-btn{background:transparent}
+  :root[data-tema="cayir"] .topbar .demo-tag{padding:2px 4px;letter-spacing:normal;white-space:normal;line-height:1.2}
+}
+:root[data-tema="cayir"] .hub-kart{min-height:92px}
+:root[data-tema="cayir"] .btn.block{min-height:56px}
+:root[data-tema="cayir"] .seg.big button{min-height:52px}
+:root[data-tema="cayir"] .menu button{min-height:64px}
+:root[data-tema="cayir"] .ayar-menu button{min-height:68px}
+:root[data-tema="cayir"] .hero-kisa .hero-stats button{min-height:70px}
+:root[data-tema="cayir"] .hero-kisa .hero-stats b{white-space:normal}
+:root[data-tema="cayir"] .hero-kisa .hero-stats em{opacity:1}
+:root[data-tema="cayir"] .switch{border-radius:24px}
+:root[data-tema="cayir"] .switch::after{top:10px;transition:transform 180ms ease}
+:root[data-tema="cayir"] .switch[aria-checked="true"]::after{left:4px;transform:translateX(24px)}
+:root[data-tema="cayir"] .isk,:root[data-tema="cayir"] .hava-p.yukleniyor .hava-p-ic,:root[data-tema="cayir"] .isr-halka.bas::after,
+:root[data-tema="cayir"] .canli i,:root[data-tema="cayir"] .bag-etiket svg,:root[data-tema="cayir"] .ai-yaziyor i{animation:none}
+
+/* Çayır • beyaz gruplar ve renkli simge kutuları */
+:root[data-tema="cayir"] .card,:root[data-tema="cayir"] .menu,:root[data-tema="cayir"] .hub-kart,:root[data-tema="cayir"] .stat{border-color:transparent}
+:root[data-tema="cayir"] .menu .mi,:root[data-tema="cayir"] .hub-ikon{border-radius:13px}
+:root[data-tema="cayir"] .menu .mi{background:var(--primary-soft);color:var(--primary)}
+:root[data-tema="cayir"] .menu[aria-label="Yem ve fiyat"] .mi{background:var(--earth-soft);color:var(--earth)}
+:root[data-tema="cayir"] .menu[aria-label="Finans ve rapor"] .mi,:root[data-tema="cayir"] .menu .mi.info{background:var(--info-soft);color:var(--info)}
+:root[data-tema="cayir"] .ayar-menu .mi,:root[data-tema="cayir"] .menu[aria-label="İşletme"] .mi:not(.info){background:#edf0e4;color:#425532}
+:root[data-tema="cayir"] .icon-btn{border-radius:50%;border-color:transparent;background:#edf2f1;color:var(--primary)}
+:root[data-tema="cayir"] .badge{border-radius:20px}
+:root[data-tema="cayir"] .hero{
+  background:
+    radial-gradient(ellipse 85% 58% at 100% 110%,#e8d58124 49%,transparent 50%),
+    radial-gradient(ellipse 90% 65% at 76% 113%,#c1da7b20 49%,transparent 50%),
+    repeating-radial-gradient(ellipse 95% 85% at 105% 140%,transparent 0 10px,#f8efa311 11px 12px),
+    linear-gradient(115deg,#073f34,#285e39);
+  color:white
+}
+:root[data-tema="cayir"] .hero-fin,:root[data-tema="cayir"] .hero-pill{background:#e5f8ed;color:#103b30;border-radius:16px}
+:root[data-tema="cayir"] .hero-fin.borc em{color:var(--danger)}
+:root[data-tema="cayir"] .hero-stats button{background:white;color:var(--text);border-radius:15px}
+:root[data-tema="cayir"] .hero-stats button b{color:var(--primary);font-weight:800}
+:root[data-tema="cayir"] .hero-stats button span{color:var(--text-2)}
+:root[data-tema="cayir"] .banner .btn.primary{background:#c9f6e2;color:#003e30;border-color:transparent}
+:root[data-tema="cayir"] .sheet .btn.block{border-radius:28px}
+:root[data-tema="cayir"] .nav-marka{border-color:var(--line)}
+@media(max-width:719px){
+  :root[data-tema="cayir"] .hub-kartlar{gap:0;border-radius:var(--r-card);overflow:hidden;background:white}
+  :root[data-tema="cayir"] .hub-kartlar .hub-kart{border-radius:0;box-shadow:none}
+  :root[data-tema="cayir"] .hub-kart+.hub-kart{border-top:1px solid var(--line)}
+}
+
+/* Hareket yalnızca uç bileşenlerde, kalıcı dönüşüm yok. */
+@keyframes tema-cayir-kart{
+  from{opacity:.55;transform:translateY(6px)}
+  to{opacity:1;transform:none}
+}
+@keyframes tema-cayir-form{
+  from{transform:var(--form-giris,translateY(100%))}
+  to{transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-tema="cayir"] .sheet.show{animation:tema-cayir-form 280ms cubic-bezier(.2,.8,.25,1) backwards}
+  :root[data-tema="cayir"] .hub-kart,:root[data-tema="cayir"] .stat,:root[data-tema="cayir"] .hero-stats button{animation:tema-cayir-kart 210ms ease-out backwards}
+  :root[data-tema="cayir"] .hub-kart:nth-child(2),:root[data-tema="cayir"] .stat:nth-child(2),:root[data-tema="cayir"] .hero-stats button:nth-child(2){animation-delay:40ms}
+  :root[data-tema="cayir"] .hub-kart:nth-child(3),:root[data-tema="cayir"] .stat:nth-child(3),:root[data-tema="cayir"] .hero-stats button:nth-child(3){animation-delay:80ms}
+  :root[data-tema="cayir"] .btn,:root[data-tema="cayir"] .icon-btn,:root[data-tema="cayir"] .seg button,:root[data-tema="cayir"] .chip,:root[data-tema="cayir"] .navbtn,:root[data-tema="cayir"] .yonetim-sekme a{transition:transform 150ms ease-out}
+  :root[data-tema="cayir"] .btn:enabled:active,:root[data-tema="cayir"] .icon-btn:active,:root[data-tema="cayir"] .seg button:active,:root[data-tema="cayir"] .chip:active,
+  :root[data-tema="cayir"] .navbtn:active,:root[data-tema="cayir"] .yonetim-sekme a:active{transform:scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-tema="cayir"] *,:root[data-tema="cayir"] *::before,:root[data-tema="cayir"] *::after{animation:none!important;transition:none!important}
+}

@@ -24,6 +24,7 @@ import { BesiRaporu } from './RaporBesi';
 import { BuzagiRaporu } from './RaporBuzagi';
 import { NakitRaporu } from './RaporNakit';
 import { etiket, tabloIndir, type Bicim } from './raporOrtak';
+import { aktifKisi } from '../lib/tercih';
 
 type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'buzagi' | 'besi' | 'saglik' | 'cari' | 'gelirgider' | 'nakit' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
@@ -296,7 +297,12 @@ function TamRaporKarti({ A, ad, finansYetki }: { A: Aralik; ad: string; finansYe
   const excel = () => xlsxBaytIndir(dosya, xlsxKitap(tamRaporSayfalari(R())));
   const pdf = async () => {
     setMesgul(true); setHata('');
-    try { const { pdfUret, blobIndir } = await import('../lib/pdfRapor'); blobIndir(dosya + '.pdf', await pdfUret(R())); }
+    const kisi = aktifKisi();
+    try {
+      const { pdfUret, blobIndir } = await import('../lib/pdfRapor');
+      const b = await pdfUret(R());
+      if (aktifKisi() === kisi) blobIndir(dosya + '.pdf', b); // hazırlanırken hesap değiştiyse rapor yeni kişiye inmez (Sürüm 5.10)
+    }
     catch { setHata('PDF hazırlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'); }
     finally { setMesgul(false); }
   };

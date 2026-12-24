@@ -25,7 +25,7 @@ await f.goto('http://localhost:5199/giris');await f.getByText('Örnek verilerle 
 await t('Deneme: kooperatife bağlı değilken bütün fiyatlar çiftçide serbest',async()=>{await go(f,'/fiyat');await kart(f,'Süt yemi').waitFor();
   if(await f.getByRole('button',{name:'Yeni fiyat'}).count()!==4||await f.locator('.koop-rozet').count())throw new Error('kilit var');
   await f.getByRole('button',{name:'Fiyat gir'}).first().click();if((await f.locator('#fiyat-urun option').count())!==4)throw new Error('seçenek');await f.keyboard.press('Escape');await f.waitForTimeout(300)});
-await t('Deneme: bağlanınca süt ve yem fiyatı kilitlenir ("Kooperatif" rozeti), süt için hangi ayın fiyatı olduğu yazar, dana bıçak UKON\'dan gelir: elle fiyat girişi kalmaz',async()=>{await go(f,'/ayarlar');const k=f.locator('.card',{hasText:'Kooperatifim'});
+await t('Deneme: bağlanınca süt ve yem fiyatı kilitlenir ("Kooperatif" rozeti), süt için hangi ayın fiyatı olduğu yazar, dana bıçak UKON\'dan gelir: elle fiyat girişi kalmaz',async()=>{await go(f,'/ayarlar?bolum=hepsi');const k=f.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();await k.locator('.koop-fiyat-not').waitFor();
   await go(f,'/fiyat');await f.getByText(/fiyatını Yeşilova Tarımsal Kalkınma Kooperatifi belirler/).waitFor();
   for(const ad of ['Süt','Süt yemi','Besi yemi','Buzağı yemi'])await kart(f,ad).locator('.koop-rozet').waitFor();
@@ -57,7 +57,7 @@ await t('Deneme: yem alımında kooperatifin belirlediği kalem için "fiyat lis
   if(await d.getByLabel('Torba fiyatı').inputValue()!=='1025')throw new Error('öneri '+await d.getByLabel('Torba fiyatı').inputValue());
   await d.getByText("Listede 40 kg'lık ₺820").waitFor();
   await f.keyboard.press('Escape');await f.waitForTimeout(300)});
-await t('Deneme: bağlantı kalkınca fiyatlar yine çiftçide serbest, kooperatif fiyatları geçmişte kalır',async()=>{await go(f,'/ayarlar');const kk=f.locator('.card',{hasText:'Kooperatifim'});
+await t('Deneme: bağlantı kalkınca fiyatlar yine çiftçide serbest, kooperatif fiyatları geçmişte kalır',async()=>{await go(f,'/ayarlar?bolum=hepsi');const kk=f.locator('.card',{hasText:'Kooperatifim'});
   await kk.getByRole('button',{name:'Kaldır'}).click();await f.locator('.sheet.show').getByRole('button',{name:/Kaldır|kaldır/}).last().click();await f.getByText('Kooperatif bağlantısı kaldırıldı').waitFor();
   await go(f,'/fiyat');await f.waitForTimeout(500);if(await f.locator('.koop-rozet').count()||await f.getByRole('button',{name:'Yeni fiyat'}).count()!==4)throw new Error('kilit kaldı');await kart(f,'Süt yemi').locator('.tank-buyuk',{hasText:'₺815,00'}).waitFor()});
 if(er.length)console.log('HATA',er.join('|'));await c.close();}

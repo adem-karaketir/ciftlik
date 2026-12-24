@@ -8,10 +8,14 @@ import './styles/tokens/klasik.css';
 import './styles/tokens/sakin.css';
 import './styles/tokens/gecis.css';
 import './styles/v2.css';
+import './styles/okunakli.css';
+import './styles/tokens/cayir.css';
 import { uygula } from './lib/gorunum';
 import App from './App';
+import { hataDinle } from './data/sorun';
 
 uygula();
+hataDinle();
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 
 // Sürüm 4.09: uygulama internet yokken de açılsın (yalnız yayındaki sürümde; geliştirme sunucusunda kaydedilmez)

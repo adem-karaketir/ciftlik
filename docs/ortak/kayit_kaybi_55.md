@@ -1,5 +1,7 @@
 # Sürüm 5.5 – 5.4 incelemesinin düzeltmeleri
 
+> **Güncelleme (24 Aralık 2026):** işletme sahibinin onayıyla 5.1–5.5 birlikte yayınlandı; 81. ve 82. dosyalar canlıda çalıştırıldı ve doğrulandı. Aşağıdaki durum satırı yazıldığı güne aittir.
+
 Codex üç turda inceledi. Karşılaştırma tabanı `b8be296` (Sürüm 5.4). **Durum:** hazır, test edildi, canlıda ve main'de değil. Yalnız önyüz; yeni veritabanı dosyası yok, 81 ve 82 aynı. Son karar: **yayın engeli yok**.
 
 ## Bulgular ve düzeltme

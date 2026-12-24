@@ -249,7 +249,7 @@ function HayvanSut({ a, veri }: { a: Hayvan; veri: Veri }) {
   const acik = veri.isletme.ayar.sutTakip === 'hayvan';
   const L = (n: number | null) => (n == null ? '—' : nf(n, Number.isInteger(n) ? 0 : 1));
   if (!acik && !g.satirlar.length) return (
-    <Card title="Süt" icon={Milk}><p className="muted" style={{ margin: 0 }}>Hayvan bazlı ölçüm kapalı; süt tank bazlı (toplu) tutuluyor. Her ineğin sütünü ayrı görmek için <Link to="/ayarlar">Ayarlar &gt; Gelişmiş ayarlar</Link>'dan süt takip yöntemini "Hayvan bazlı" yapın.</p></Card>
+    <Card title="Süt" icon={Milk}><p className="muted" style={{ margin: 0 }}>Hayvan bazlı ölçüm kapalı; süt tank bazlı (toplu) tutuluyor. Her ineğin sütünü ayrı görmek için <Link to="/ayarlar?bolum=gelismis">Ayarlar &gt; Gelişmiş ayarlar</Link>'dan süt takip yöntemini "Hayvan bazlı" yapın.</p></Card>
   );
   return (
     <Card title="Süt" icon={Milk}>

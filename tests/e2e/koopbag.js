@@ -12,7 +12,7 @@ const gun=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 const menu=async(ad)=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:ad}).first().click()};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
-await t('Deneme: Ayarlar > Kooperatifim – hatalı kod uyarı verir, doğru kodla bağlanılır',async()=>{await menu('Ayarlar');const k=p.locator('.card',{hasText:'Kooperatifim'});
+await t('Deneme: Ayarlar > Kooperatifim – hatalı kod uyarı verir, doğru kodla bağlanılır',async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();const k=p.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('k7m 4p');if(!(await k.getByRole('button',{name:'Kooperatife bağlan'}).isDisabled()))throw new Error('kısa kod etkin');
   await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();await k.getByText(/Üye no 101/).waitFor();
   if(S)await k.screenshot({path:S+'/koopbag-ayar.png'})});
@@ -30,11 +30,11 @@ await t('Deneme (3.88): ilaç beklemesindeki inek için "ayrı tutulan süt" bil
   await p.evaluate(()=>{history.pushState({},'','/kooperatif/sut');dispatchEvent(new PopStateEvent('popstate'))});await p.locator('.koop-ayri').first().waitFor();
   await p.evaluate(()=>{history.pushState({},'','/sut');dispatchEvent(new PopStateEvent('popstate'))});const k2=p.locator('.card',{hasText:'Ayrı tutulan süt'});
   await k2.getByRole('button',{name:'Bildirimi geri al'}).click();await k2.getByRole('button',{name:/bilgisi gönder/}).waitFor()});
-await t('Deneme (3.88): Ayarlar\'da anahtar kapatılınca eksik günler yine elle aktarılır',async()=>{await menu('Ayarlar');const k=p.locator('.card',{hasText:'Kooperatifim'});
+await t('Deneme (3.88): Ayarlar\'da anahtar kapatılınca eksik günler yine elle aktarılır',async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();const k=p.locator('.card',{hasText:'Kooperatifim'});
   const a=k.locator('label.toggle',{hasText:'karneme kendiliğinden yazılsın'}).locator('button');if(await a.getAttribute('aria-checked')!=='true')throw new Error('açık değil');
   await a.click();await p.getByText('artık karnenize kendiliğinden yazılmayacak').waitFor();if(await a.getAttribute('aria-checked')!=='false')throw new Error('kapanmadı');
   if(S)await k.screenshot({path:S+'/koopbag-anahtar.png'})});
-await t('Deneme: bağlantı kaldırılır, Süt sayfasındaki kart kaybolur',async()=>{await menu('Ayarlar');const k=p.locator('.card',{hasText:'Kooperatifim'});
+await t('Deneme: bağlantı kaldırılır, Süt sayfasındaki kart kaybolur',async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();const k=p.locator('.card',{hasText:'Kooperatifim'});
   await k.getByRole('button',{name:'Kaldır'}).click();await p.getByRole('button',{name:'Evet, kaldır'}).click();await k.getByLabel('Davet kodu').waitFor();
   await p.getByRole('link',{name:'Süt'}).first().click();await p.getByText('Teslimatlar').first().waitFor();if(await p.getByText('Kooperatifin kaydettiği süt').count())throw new Error('kart duruyor')});
 if(er.length)console.log('HATA',er.join('|'));await p.close();}
@@ -64,7 +64,7 @@ const git=async(s,yol)=>{await s.p.goto('http://localhost:5299'+yol);await s.p.g
 const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close()};
 
 let s=await sayfa();
-await t('Sahte sunucu: yanlış kodda sunucunun mesajı görünür, doğru kod düzeltilmiş biçimde gönderilir',async()=>{await git(s,'/ayarlar');const k=s.p.locator('.card',{hasText:'Kooperatifim'});
+await t('Sahte sunucu: yanlış kodda sunucunun mesajı görünür, doğru kod düzeltilmiş biçimde gönderilir',async()=>{await git(s,'/ayarlar?bolum=hepsi');const k=s.p.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('AAA-AAA');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bu davet kodu bulunamadı').waitFor();
   await k.getByLabel('Davet kodu').fill('k7m4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText(/Test Kooperatifi/).waitFor();
   if(s.kayit.baglan[1]?.p_kod!=='K7M-4PX')throw new Error(JSON.stringify(s.kayit.baglan))});
@@ -74,12 +74,12 @@ await t('Sahte sunucu: kooperatif sütü kooperatif fiyatıyla teslimat olarak g
 await bitir(s);
 
 s=await sayfa({rol:'personel',bagli:false});
-await t('Sahte sunucu: personel bağlanamaz (kod kutusu yok)',async()=>{await git(s,'/ayarlar');const k=s.p.locator('.card',{hasText:'Kooperatifim'});await k.getByText('Kooperatife bağlanmayı çiftlik sahibi yapar.').waitFor();
+await t('Sahte sunucu: personel bağlanamaz (kod kutusu yok)',async()=>{await git(s,'/ayarlar?bolum=hepsi');const k=s.p.locator('.card',{hasText:'Kooperatifim'});await k.getByText('Kooperatife bağlanmayı çiftlik sahibi yapar.').waitFor();
   if(await k.getByLabel('Davet kodu').count())throw new Error('kutu var')});
 await bitir(s);
 
 s=await sayfa({ek:false});
-await t('Sahte sunucu: SQL eki yokken "yakında" yazar, Süt sayfası normal',async()=>{await git(s,'/ayarlar');await s.p.locator('.card',{hasText:'Kooperatifim'}).getByText(/yakında açılacak/).waitFor();
+await t('Sahte sunucu: SQL eki yokken "yakında" yazar, Süt sayfası normal',async()=>{await git(s,'/ayarlar?bolum=hepsi');await s.p.locator('.card',{hasText:'Kooperatifim'}).getByText(/yakında açılacak/).waitFor();
   await git(s,'/sut');await s.p.getByText('Teslimatlar').first().waitFor();if(await s.p.getByText('Kooperatifin kaydettiği süt').count())throw new Error('kart var')});
 await bitir(s);
 

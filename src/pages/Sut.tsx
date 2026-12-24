@@ -23,6 +23,7 @@ import { KoopKaliteKart } from '../components/KoopKaliteKart';
 import { useKoopUyelik } from '../data/koopCiftci';
 import { hayvanAdi } from '../domain/kupeOku';
 import { HayvanSutFormu, SutFormu } from './SutFormlari';
+import { SutTanki } from '../components/SutTanki';
 import { SorunluSutler } from '../components/SorunluSutler';
 const gunAd = (d: Date) => {
   const n = diffDays(d, today());
@@ -100,7 +101,7 @@ export function Sut() {
             <div className="muted num">Doluluk: %{nf(yuzdeGercek)}</div>
             <div className="muted" style={{ marginTop: 6 }}>{sonTeslim ? <>Son teslimat: <b>{gunAd(sonTeslim.d).toLocaleLowerCase('tr-TR')}</b>, <span className="num">{nf(sonTeslim.teslimKg)} L</span></> : 'Henüz teslimat kaydı yok'}</div>
           </div>
-          <div className={'tank-vis' + (tasti ? ' tasti' : '')} aria-hidden><span style={{ height: doluluk + '%' }} /><b className="num">%{nf(yuzdeGercek)}</b></div>
+          <SutTanki yuzde={doluluk} tasti={tasti} />
         </div>
         {tasti && <Note ton="warn" icon={CircleAlert}>Hesaplanan süt tank kapasitesini aşıyor ({nf(tankL - veri.tank.kapasite)} L fazla). Teslimat girilmemiş olabilir ya da kapasite yanlış yazılmış; teslimatı girin veya tankı sayarak düzeltin.</Note>}
         {/* Sürüm 4.02 (simülasyon): kendi sütünü hiç girmeyen (yalnız kooperatifin ölçtüğü) çiftçiye "eksiye düştü" uyarısı verilmez */}
@@ -108,9 +109,9 @@ export function Sut() {
         {(veri.tank.litre < -5 || (veri.tank.eksik ?? 0) > 5) && (Object.values(veri.sut).some((x) => (x?.total ?? 0) > 0)
           ? <Note ton="warn" icon={CircleAlert}>{veri.tank.litre < -5 ? <>Hesaplanan tank eksiye düştü ({nf(veri.tank.litre)} L).</> : <>Teslimatlar girilen sütten {nf(veri.tank.eksik!)} L fazla.</>} Bazı günlerin sütü girilmemiş olabilir; eksik günleri girin ya da tankı sayarak düzeltin.</Note>
           : <small className="muted">Kendi sağım sütünüzü girmediğiniz için tank hesaplanamıyor. Kooperatifin ölçtüğü süt yine karnenize yazılır.</small>)}
-        <div className="grid2" style={{ marginTop: 12 }}>
-          <button className="btn primary" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button>
-          <button className="btn earth" onClick={() => setTeslimAcik(true)} disabled={koopBagli || (tankL <= 0 && !veri.teslimatlar.length)} aria-describedby={koopBagli ? 'teslim-koop' : undefined}><Truck aria-hidden />Teslim et</button>
+        {/* Sürüm 5.9: "Süt ekle" yalnız sayfa başında; aynı iş için üç düğme kafa karıştırıyordu */}
+        <div style={{ marginTop: 12 }}>
+          <button className="btn earth block" onClick={() => setTeslimAcik(true)} disabled={koopBagli || (tankL <= 0 && !veri.teslimatlar.length)} aria-describedby={koopBagli ? 'teslim-koop' : undefined}><Truck aria-hidden />Teslim et</button>
         </div>
         {koopBagli && <small id="teslim-koop" className="muted" style={{ display: 'block', marginTop: 6 }}>Kooperatife bağlısınız: sütünüzü kooperatifin toplayıcısı teslim alınca kaydeder, karnenize oradan yazılır.</small>}
         {yonetici && <div className="row-between" style={{ marginTop: 4 }}>
@@ -119,7 +120,7 @@ export function Sut() {
         </div>}
       </Card>
 
-      {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. <button className="linkbtn" onClick={() => setSutTarih(T)}>Şimdi gir</button></Note>}
+      {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. Yukarıdaki <b>Süt ekle</b> düğmesine dokunun.</Note>}
       <SutDususNotu />
       {bekleyenler.length > 0 && (
         <Note ton="warn" icon={Syringe}>

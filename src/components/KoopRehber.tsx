@@ -12,6 +12,7 @@ import { KOOP_REHBER as L, KOOP_YARDIM, type KoopSayim } from '../lib/koopYardim
 import { BottomSheet } from './BottomSheet';
 import { Isaretci } from './Isaretci';
 import { WhatsappDestek } from './WhatsappDestek';
+import { SorunBildir } from './SorunBildir';
 
 export const koopRehberiBaslat = () => tercihYaz('koopRehber', rehberYazim(0, []));
 
@@ -135,6 +136,7 @@ export function KoopYardim({ open, kapat, soru, ai }: { open: boolean; kapat: ()
         {ai && <button className="btn block primary" onClick={ai}><Sparkles aria-hidden />Agrovia AI'ya sor</button>}
         <button className={'btn block' + (ai ? '' : ' primary')} onClick={() => { kapat(); void koopRehberiBaslat(); }}><RotateCcw aria-hidden />Başlangıç rehberini baştan başlat</button>
         <WhatsappDestek metin="Merhaba, Agrovia kooperatif paneli hakkında yardım istiyorum." />
+        <SorunBildir acik={open} />
         <ul className="koop-sss">
           {KOOP_YARDIM.map((x) => (
             <li key={x.id} ref={x.id === soru ? satir : undefined}>

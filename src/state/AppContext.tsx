@@ -1,6 +1,7 @@
 import { kopyalariSil } from '../lib/kopya';
 import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
 import { cikisBitsin, cikisIsaretiKoy, cikisIsaretiSil, cikisTamamla, cikisYarim, acilisOturumu } from '../lib/cikis';
+import { bildirimBirak, bildirimSurdur } from '../lib/bildirim';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, sifreBaglantisi, supabase } from '../lib/supabase';
@@ -8,7 +9,7 @@ import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
 import { davetUnut } from '../lib/karsilama';
 import { temaUygula } from '../lib/gorunum';
 
-export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama' | 'sakin' | 'sakin-gece';
+export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama' | 'cayir' | 'sakin' | 'sakin-gece';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
 export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: string }
 
@@ -24,7 +25,7 @@ export { MARKA };
 
 interface Toast { msg: string; undo?: () => void; id: number }
 export interface Oturum { eposta: string; demo: boolean; id?: string }
-const SKIN_LISTE = ['sistem', 'klasik', 'gece', 'gunes', 'dogal', 'vadi', 'panorama', 'sakin', 'sakin-gece'] as const;
+const SKIN_LISTE = ['sistem', 'klasik', 'gece', 'gunes', 'dogal', 'vadi', 'panorama', 'cayir', 'sakin', 'sakin-gece'] as const;
 const YAZI_LISTE = ['normal', 'buyuk', 'cokbuyuk'] as const;
 /** Personel hesapları e-postasız açılır; arka plandaki ayrılmış adres kullanıcıya gösterilmez (Sürüm 3.13) */
 export const PERSONEL_EK = '@personel.agrovia.invalid';
@@ -58,7 +59,7 @@ const DEMO_OTURUM = 'agrovia_demo_oturum';
 
 export function AppProvider({ children }: { children: ReactNode }) {
   // Örnek modunda cihazdaki gerçek işletme adı gösterilmez ve değiştirilen ad cihaza yazılmaz (Sürüm 3.93)
-  const [isletmeAdi, setI] = useState(() => (ornekModu ? 'Yeşilova Çiftliği' : store.get('farmName', 'Yeşilova Çiftliği')));
+  const [isletmeAdi, setI] = useState(() => (ornekModu ? 'Yeşilova Çiftliği' : store.get('farmName', supabase ? '' : 'Yeşilova Çiftliği')));
   // Tema ve yazı boyutu kişiseldir: her kullanıcı kendi seçer (Sürüm 3.38)
   const skin = useTercih<Skin>('skin', 'vadi', SKIN_LISTE);
   const yazi = useTercih<YaziBoyutu>('yazi', 'normal', YAZI_LISTE);
@@ -92,7 +93,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setHazir(true);
     });
     const { data: sub } = auth.onAuthStateChange((olay, s) => {
-      if (olay === 'SIGNED_OUT') void kopyalariSil(); // başka sekmeden çıkış ya da kapatılan oturum
+      if (olay === 'SIGNED_OUT') { void kopyalariSil(); void bildirimBirak(); } // başka sekmeden çıkış ya da kapatılan oturum
       if (cikisYarim()) { setOturum(null); return; }
       if (olay === 'PASSWORD_RECOVERY') { setSifreGerekli(true); if (sifreBaglantisi) { gelisKim.current = s?.user.id; setGelis('dogrulandi'); } }
       else if (gelisKim.current && s?.user.id !== gelisKim.current) setGelis((g) => (g === 'dogrulandi' ? 'gecersiz' : g)); // başka sekmede başka hesap açıldı
@@ -105,6 +106,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => { tercihKullanici(oturum && !oturum.demo && oturum.id ? oturum.id : null); }, [oturum]);
+
+  // Sürüm 5.10: telefonda saklı işletme adı kişiye bağlıdır. Çıkış düğmesine basılmadan hesap değiştiyse ya da oturum kendiliğinden
+  // kapandıysa önceki kişinin işletme adı görünmez; yeni kişininki verileriyle birlikte gelir
+  useEffect(() => {
+    if (!supabase || !oturumHazir) return;
+    const kisi = oturum?.id ?? '';
+    if (kisi) void bildirimSurdur(kisi).catch(() => undefined);
+    if (store.get('farmKim', '') === kisi) return;
+    store.set('farmKim', kisi); store.set('farmName', ''); setI('');
+  }, [oturum, oturumHazir]);
 
   // Tasarım v2: tema öznitelikleri lib/gorunum.ts'de uygulanır. Hesaptaki eski tema tercihi okununca geçiş kuralı bir kez işler.
   // Tema (Ayarlar › Görünüm ve tema) hesaba kayıtlı tercihtir; seçilen tema <html> görünüm özniteliklerine çevrilir
@@ -194,6 +205,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (ornekModu) { ornekModundanCik(); return; }
       // Sürüm 4.09: telefondaki veri kopyası da silinir (gönderilmemiş süt kayıtları hesaba bağlı olarak kalır, aynı kişi girince gönderilir)
       void kopyalariSil();
+      void bildirimBirak();
       davetUnut();
       if (supabase) void cikisTamamla(supabase.auth);
       // Sıradaki kişi öncekinin işletme adını, ayar geçmişini ve bekleyen kayıt sayısını görmesin (Sürüm 4.94)

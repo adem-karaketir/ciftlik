@@ -201,7 +201,7 @@ function CalisanYonet({ c, kapat, sifreVerildi, ata, onizle }: { c: KoopCalisan;
           <button className="btn block danger" disabled={bekle} onClick={() => void isle(() => calisanSil(c.id), `${calisanAdi(c)} kaldırıldı`)}><Trash2 aria-hidden />{bekle ? 'Kaldırılıyor…' : 'Evet, kaldır'}</button>
           <button className="btn block" disabled={bekle} onClick={() => setOnay(null)}>Vazgeç</button>
         </> : <button className="btn block danger-outline" onClick={() => setOnay('sil')}><Trash2 aria-hidden />Kooperatiften kaldır</button>)}
-        {demo && <p className="muted" style={{ margin: 0, fontSize: 13 }}>Deneme modu: değişiklikler yalnız bu tarayıcıda tutulur.</p>}
+        {demo && <p className="muted" style={{ margin: 0, fontSize: 14 }}>Deneme modu: değişiklikler yalnız bu tarayıcıda tutulur.</p>}
         {h && <Note ton="danger" icon={CircleAlert}>{h}</Note>}
       </div>
     </BottomSheet>

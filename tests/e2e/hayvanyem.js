@@ -10,7 +10,7 @@ await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle 
 await t('varsayılan kapalı: hayvan sayfasında "Yem (rasyon)" kartı yok',async()=>{await git('/hayvanlar/4');await p.getByRole('heading',{name:/TR34 0004/}).waitFor();
   if(await p.getByRole('heading',{name:'Yem (rasyon)'}).count())throw new Error('kart görünüyor')});
 
-await t('Ayarlar › Gelişmiş ayarlar: "Hayvan bazlı (gelişmiş)" seçilir, onay ekranı yeni davranışı anlatır',async()=>{await git('/ayarlar');
+await t('Ayarlar › Gelişmiş ayarlar: "Hayvan bazlı (gelişmiş)" seçilir, onay ekranı yeni davranışı anlatır',async()=>{await git('/ayarlar?bolum=hepsi');
   const k=p.getByRole('button',{name:/Hayvan bazlı \(gelişmiş\)/});await k.scrollIntoViewIfNeeded();await k.click();
   const sh=p.locator('.sheet.show');await sh.getByText('grubunun rasyonunu yemeye devam eder',{exact:false}).waitFor();
   if(S)await p.screenshot({path:S+'/hayvanyem-onay.png'});await sh.getByRole('button',{name:'Değişikliği onayla'}).click();
@@ -38,7 +38,7 @@ await t('boş özel rasyon kaydedilmez (uyarı)',async()=>{await git('/hayvanlar
 await t('"Grup rasyonuna dön" onayla geri döner',async()=>{const c=p.locator('.card',{has:p.getByRole('heading',{name:'Yem (rasyon)'})});
   await c.getByRole('button',{name:'Grup rasyonuna dön'}).click();await p.getByRole('button',{name:'Evet, gruba dön'}).click();await c.getByText('Grup varsayılanı').waitFor()});
 
-await t('grup bazlıya dönünce kart kaybolur',async()=>{await git('/ayarlar');const k=p.getByRole('button',{name:/Grup bazlı \(varsayılan\)/});await k.scrollIntoViewIfNeeded();await k.click();
+await t('grup bazlıya dönünce kart kaybolur',async()=>{await git('/ayarlar?bolum=hepsi');const k=p.getByRole('button',{name:/Grup bazlı \(varsayılan\)/});await k.scrollIntoViewIfNeeded();await k.click();
   await p.locator('.sheet.show').getByRole('button',{name:'Değişikliği onayla'}).click();await p.waitForTimeout(300);
   await git('/hayvanlar/4');await p.getByRole('heading',{name:/TR34 0004/}).waitFor();if(await p.getByRole('heading',{name:'Yem (rasyon)'}).count())throw new Error('kart duruyor')});
 

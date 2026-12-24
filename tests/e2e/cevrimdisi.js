@@ -51,7 +51,7 @@ await t('Diğer kayıtlar (tank sayımı) internet yokken saklanmaz: açıkça "
   await s.getByText(/İnternet bağlantısı yok gibi görünüyor/).waitFor();await s.getByRole('button',{name:'Kapat'}).click();
   if(await p.locator('.topbar .bag-say').count())throw new Error('bekleyen var')});
 await t('Çıkış yapınca telefondaki veri kopyası silinir',async()=>{d.kapali=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));await ust(p).filter({hasText:/^Çevrimiçi$/}).waitFor({timeout:30000});
-  await p.evaluate(()=>{history.pushState({},'','/ayarlar');dispatchEvent(new PopStateEvent('popstate'))});await p.getByRole('button',{name:'Çıkış yap'}).click();await p.waitForTimeout(800);
+  await p.evaluate(()=>{history.pushState({},'','/ayarlar?bolum=hepsi');dispatchEvent(new PopStateEvent('popstate'))});await p.getByRole('button',{name:'Çıkış yap'}).click();await p.waitForTimeout(800);
   const n=await p.evaluate(()=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onsuccess=()=>{const tx=r.result.transaction('kopya','readonly');const q=tx.objectStore('kopya').getAllKeys();q.onsuccess=()=>coz(q.result.filter((k)=>k[0]!=='#').length)};r.onerror=()=>coz(-1)}));
   if(n!==0)throw new Error('kopya sayısı '+n)});
 if(er.length)console.log('HATA',er.join(' | '));await c.close();

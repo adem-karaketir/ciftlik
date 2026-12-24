@@ -5,7 +5,7 @@ const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAAZElEQVR4n
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const menu=async(ad)=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:ad}).first().click()};
-const ayarlar=async()=>{await menu('Ayarlar');await p.getByText('Gelişmiş ayarlar').waitFor()};
+const ayarlar=async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();await p.getByRole('heading',{name:'Gelişmiş ayarlar'}).waitFor()};
 const gorevler=async()=>{await p.getByRole('button',{name:/^Hatırlatmalar/}).click();await p.waitForURL('**/gorevler')};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 await t('Ayarlarda görev atama ve fotoğraf seçenekleri',async()=>{await ayarlar();

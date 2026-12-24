@@ -26,7 +26,7 @@ export interface Islem { id: string; zaman: number; tanim: string; numarasiz?: b
 const BITTI_SURESI = 10 * 60_000;
 
 /** crypto.randomUUID yalnız https'te vardır; getRandomValues her yerde */
-function uuid(): string {
+export function uuid(): string {
   const x = crypto.getRandomValues(new Uint8Array(16));
   x[6] = (x[6] & 15) | 64; x[8] = (x[8] & 63) | 128;
   const h = [...x].map((n) => n.toString(16).padStart(2, '0')).join('');

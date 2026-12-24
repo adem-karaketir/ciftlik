@@ -1,0 +1,88 @@
+/*
+ * Sürüm 5.9 – okunaklı arayüz. Kullanıcı kitlesi orta ve ileri yaş (işletme sahibinin kararı, 24 Aralık 2026):
+ * en küçük yazı 13 px, düğmeler birbirine yapışmaz, yazı düğme yanında sıkışmaz (telefonda düğme alta iner), dokunma alanı en az 40 px.
+ */
+body{margin:0}
+a{color:var(--primary)}
+
+/* fotoğraflı sayfa başlığı: yazı açık gökyüzünde de okunur; düğmeler aralıklı ve eşit */
+.banner::after{background:linear-gradient(180deg,rgba(8,28,16,.5) 0%,rgba(8,28,16,.55) 45%,rgba(8,28,16,.82) 100%)}
+.banner p{opacity:1}
+.banner-eylem{display:flex;flex-wrap:wrap;gap:10px}
+.page-title{flex-wrap:wrap}
+.page-title .btn{white-space:nowrap}
+
+/* Ayarlar menüsü ve Yardım konuları */
+.ayar-menu .ms2,.ayar-menu .mt{display:block;line-height:1.3}
+.ayar-menu button{min-height:68px;padding-block:8px}
+.ayar-yer{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:90px}
+.ayar-yer:empty{display:none}
+.yd-kart{padding:0}
+.yd-kart>summary{display:grid;grid-template-columns:24px minmax(0,1fr) 22px;gap:12px;align-items:center;padding:14px 16px;min-height:64px;cursor:pointer;list-style:none}
+.yd-kart>summary::-webkit-details-marker{display:none}
+.yd-kart>summary h2{font-size:18px}
+.yd-kart>summary .muted{display:block}
+.yd-kart>summary>svg:first-child{color:var(--primary)}
+.yd-kart>summary .chev{color:var(--text-2);transition:transform .15s}
+.yd-kart[open]>summary .chev{transform:rotate(180deg)}
+.yd-kart>:not(summary){margin:0 16px 12px}
+
+/* kooperatif üye listesi */
+.koop-uyeler button{padding-block:12px;grid-template-columns:44px minmax(0,1fr) auto}
+.koop-uyeler .mt{display:block}
+.koop-uyeler .ms2{display:flex;flex-wrap:wrap;gap:1px 12px}
+.koop-uyeler .ms2>span{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.koop-uyeler .ms2 svg{width:16px;height:16px}
+
+@media (max-width:719px){
+  .banner-eylem{width:100%}
+  .banner-eylem>.btn{flex:1 1 auto}
+  /* iki ve daha çok düğmeli başlık: ad üstte, düğmeler altta eşit */
+  .page-title:has(>.btn~.btn)>h1{flex:1 0 100%!important}
+  .page-title:has(>.btn~.btn)>.btn{flex:1 1 auto}
+  .seg>button{flex:1 1 auto}
+  .yd-konu .btn.sm{min-height:44px}
+  /* dört seçenekli sekme 2×2, daha çoğu üçer sütun: yarım satır ve kesik yazı kalmaz */
+  .seg:has(>button:nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .seg:has(>button:nth-child(5)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .seg:has(>button:nth-child(4))>button{min-height:44px;padding:4px 6px;line-height:1.2}
+  /* hatırlatma: "Görev ver" yazının altında */
+  .gorev.hatirlatma{flex-wrap:wrap}
+  .gorev.hatirlatma .gorev-govde{flex:1 1 calc(100% - 40px)}
+  .gorev.hatirlatma>.btn{margin-left:auto}
+  /* aşı takvimi: durum etiketleri aşı adının altında */
+  .asi-tur-ust{grid-template-columns:minmax(0,1fr) 20px}
+  .asi-tur-ust .asi-rozet{grid-column:1;grid-row:2;justify-content:flex-start}
+  .asi-tur-ust .chev{grid-column:2;grid-row:1 / span 2}
+  /* kooperatif: finans bölümleri kaydırmadan görünür */
+  .koop-alt-sekme{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  .koop-alt-sekme a{font-size:15px;min-height:44px}
+  .koop-alt-sekme a:last-child:nth-child(odd){grid-column:1 / -1}
+  .koop-alt-sekme a.active{background:var(--primary);color:var(--primary-ink)}
+}
+
+/* yazı boyutu ayarı alttan açılan kayıt formlarında da geçerli (eskiden yalnız sayfayı büyütüyordu) */
+:root[data-yazi="buyuk"] .sheet>.inner{zoom:1.12}
+:root[data-yazi="cokbuyuk"] .sheet>.inner{zoom:1.22}
+:root[data-yazi="cokbuyuk"] .seg.big button{font-size:14px;padding:4px 2px}
+@media (max-width:480px){
+  :root[data-yazi="cokbuyuk"] .hero-stats{grid-template-columns:1fr}
+  :root[data-yazi="cokbuyuk"] .hero-stats button{min-height:48px;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+}
+@media (max-width:480px){
+  :root[data-yazi="buyuk"] .sayac-ust,:root[data-yazi="cokbuyuk"] .sayac-ust{flex-wrap:wrap}
+  :root[data-yazi="buyuk"] .sayac-et,:root[data-yazi="cokbuyuk"] .sayac-et{flex:1 1 100%}
+}
+@media (max-width:380px){.navbtn{font-size:13px}}
+/* sabit Kaydet düğmesinin altından form yazısı sızmasın */
+.sheet .form>.btn.primary.block:last-child{box-shadow:0 0 0 8px var(--zemin),0 28px 0 8px var(--zemin)}
+:root[data-gorunum="klasik"] .sheet .form>.btn.primary.block:last-child{box-shadow:0 0 0 8px var(--surface),0 28px 0 8px var(--surface)}
+.sheet .form.iki-adim-form>.btn.primary.block:last-child,:root[data-gorunum="klasik"] .sheet .form.iki-adim-form>.btn.primary.block:last-child{box-shadow:none}
+.koop-sut-ust{row-gap:14px}
+.pf-dugmeler{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Doluluk çubukları ve gebelik çizgisi soldan bir kez dolar */
+@media (prefers-reduced-motion:no-preference){
+  .tank-cubuk i,.ur-dolan{transform-origin:left;animation:cubuk-dol .9s cubic-bezier(.25,.8,.3,1) backwards}
+}
+@keyframes cubuk-dol{from{transform:scaleX(0)}to{transform:none}}

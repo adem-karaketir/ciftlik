@@ -32,7 +32,7 @@ div.hub-kart{background:var(--surface-2)}
 .hub-yazi small{color:var(--text-2);font-size:14px}
 .hub-ad{font-family:var(--font-head);font-size:18px}
 .hub-ok{flex:none;color:var(--text-2)}
-.hub-durum{align-self:flex-start;margin-top:3px;padding:2px 9px;border-radius:10px;background:var(--surface);border:1px solid var(--line-strong);font-size:13px;font-weight:600}
+.hub-durum{align-self:flex-start;margin-top:3px;padding:2px 9px;border-radius:10px;background:var(--surface);border:1px solid var(--line-strong);font-size:14px;font-weight:600}
 .hub-davet .hub-kart{min-height:68px;padding:12px 14px}
 @media (min-width:860px){
   .hub main{padding:28px 28px 36px}

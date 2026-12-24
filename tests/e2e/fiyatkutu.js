@@ -18,7 +18,7 @@ await t('Varsayılan: yandan fotoğraf; her kutuda ürünün kendi fotoğrafı',
 await t('Kartın sağ üstündeki düğme: beş seçenek, seçili olan işaretli; Ayarlar\'da artık yok',async()=>{await ac();const k=f.locator('.sheet.show .kutu-secim');
   if(await k.getByRole('button').count()!==5)throw new Error('sayı');if(await k.getByRole('button',{name:/^Yandan fotoğraf/}).getAttribute('aria-pressed')!=='true')throw new Error('seçili değil');
   if(S)await f.locator('.sheet.show').screenshot({path:S+'/fiyatkutu-secim.png'});await f.getByRole('button',{name:'Kapat'}).click();
-  await go('/ayarlar');await f.getByText('Yazı boyutu').first().waitFor();if(await f.locator('.kutu-secim').count())throw new Error('ayarlarda var');await go('/')});
+  await go('/ayarlar?bolum=hepsi');await f.getByText('Yazı boyutu').first().waitFor();if(await f.locator('.kutu-secim').count())throw new Error('ayarlarda var');await go('/')});
 await t('Sade: görsel yok',async()=>{await sec('Sade');const r=f.locator('.rakamlar');await r.locator('.tick').first().waitFor();if(await r.locator('.tg').count())throw new Error('görsel var')});
 await t('Simge: her kutuda simge',async()=>{await sec('Simge');const r=f.locator('.rakamlar');await r.locator('.tg-ikon svg').first().waitFor();
   if(await r.locator('.tg-ikon').count()!==await r.locator('.tick').count())throw new Error('eksik')});
@@ -28,7 +28,7 @@ await t('Küçük fotoğraf: yuvarlak resim yüklenir ve fiyatın üstüne binme
     const ust=Math.min(i.bottom,p.bottom)-Math.max(i.top,p.top+p.height*0.2),yan=Math.min(i.right,p.right)-Math.max(i.left,p.left);return ust>0&&yan>0?n.innerText.split('\n')[0]:''});if(c)throw new Error('üst üste: '+c)}});
 await t('Arka plan ve seçim kalıcı (sayfa yenilenince de)',async()=>{await sec('Arka plan');await f.locator('.rakamlar .tick.tgs-arkaplan').first().waitFor();
   await f.reload();await f.locator('.rakamlar .tick.tgs-arkaplan').first().waitFor()});
-await t('Kooperatif "Diğer" ürünleri addan fotoğraf alır (yonca, arpa)',async()=>{await go('/ayarlar');const k=f.locator('.card',{hasText:'Kooperatifim'});
+await t('Kooperatif "Diğer" ürünleri addan fotoğraf alır (yonca, arpa)',async()=>{await go('/ayarlar?bolum=hepsi');const k=f.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();await go('/');
   const r=f.locator('.rakamlar');const bg=async(ad)=>r.locator('.tick-koop',{hasText:ad}).locator('.tg-bg').evaluate(n=>n.style.backgroundImage);
   if(!/urun\/yonca\.webp/.test(await bg('Yonca')))throw new Error('yonca');if(!/urun\/arpa\.webp/.test(await bg('Arpa')))throw new Error('arpa');if(S)await r.screenshot({path:S+'/fiyatkutu-panel.png'})});

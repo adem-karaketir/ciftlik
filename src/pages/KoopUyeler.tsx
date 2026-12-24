@@ -3,7 +3,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Landmark, MessageCircle, Check, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, RefreshCw, Pencil, Plus, Search, ShieldAlert, UserPlus, Users } from 'lucide-react';
+import { Building2, Landmark, MessageCircle, Check, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, RefreshCw, Pencil, Plus, Search, ShieldAlert, Truck, UserPlus, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, nf, parseTL, today } from '../lib/format';
 import { Badge, EmptyState, Note } from '../components/ui';
@@ -34,7 +34,7 @@ export function KoopUyeler() {
   const L = uyeler.filter((u) => (pasif || u.aktif) && (!ara.trim() || (u.ad + ' ' + u.no + ' ' + (u.koy ?? '')).toLocaleLowerCase('tr-TR').includes(ara.trim().toLocaleLowerCase('tr-TR'))));
   const aktif = uyeler.filter((u) => u.aktif), bagli = aktif.filter((u) => u.bagli).length, pasifSay = uyeler.length - aktif.length;
   // Sürüm 3.91: yönetici üyenin toplayıcısını görür ve seçer
-  const toplayiciAd = (u: KoopUye) => { const c = yonetici && u.toplayiciId ? calisanlar?.find((x) => x.id === u.toplayiciId) : undefined; return c ? '🚚 ' + calisanAdi(c) : undefined; };
+  const toplayiciAd = (u: KoopUye) => { const c = yonetici && u.toplayiciId ? calisanlar?.find((x) => x.id === u.toplayiciId) : undefined; return c ? calisanAdi(c) : undefined; };
   const secenek = yonetici && calisanEki && calisanlar ? calisanlar.filter((c) => c.aktif) : undefined;
   return (
     <>
@@ -49,7 +49,7 @@ export function KoopUyeler() {
         <div className="menu koop-uyeler">{L.map((u) => (
           <button key={u.id} onClick={() => setSec(u)} className={u.aktif ? '' : 'pasif'}>
             <span className="koop-no">{u.no}</span>
-            <span><span className="mt">{u.ad}</span><br /><span className="ms2">{[u.koy, u.telefon, toplayiciAd(u)].filter(Boolean).join(' • ') || '—'}</span></span>
+            <span><span className="mt">{u.ad}</span><span className="ms2">{[u.koy, u.telefon].filter(Boolean).map((x) => <span key={x}>{x}</span>)}{toplayiciAd(u) && <span><Truck aria-hidden />Toplayıcı: {toplayiciAd(u)}</span>}</span></span>
             <span className="koop-sag"><b className="num">{nf(ay.get(u.id) ?? 0, 1)} L</b>{!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Bağlı</Badge> : null}</span>
           </button>))}</div>
         <p className="muted koop-ipucu">Süt: {ayAd(T)} toplamı.</p>

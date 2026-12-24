@@ -309,7 +309,7 @@ function RotaFormu({ r, kapat, kaydedildi, silindi }: { r?: Rota; kapat: () => v
           </select></div>
         {r && cal !== (r.calisanId ?? '') && r.duraklar.length > 0 && <Note ton="warn" icon={CircleAlert}>Rotadaki {r.duraklar.length} üyenin sütünü bundan sonra {cal ? calisanAdi(toplayicilar.find((c) => c.id === cal)!) : 'kimse'} toplar.</Note>}
         <div className="field"><span className="lbl">Vakit</span><Segmented label="Vakit" value={vakit} onChange={setVakit} options={((ikiSagim ? ['gun', 'sabah', 'aksam'] : ['sabah', 'aksam', 'gun']) as RotaVakit[]).map((v) => ({ v, l: vakitAdi(v, ikiSagim) }))} /></div>
-        {ikiSagim && vakit !== 'gun' && <p className="muted" style={{ margin: 0, fontSize: 13 }}>Kooperatifiniz sabah ve akşam topluyor. Bir üye tek rotada olabildiği için aynı üyelere iki sağımda da gidiliyorsa "Sabah ve akşam"ı seçin.</p>}
+        {ikiSagim && vakit !== 'gun' && <p className="muted" style={{ margin: 0, fontSize: 14 }}>Kooperatifiniz sabah ve akşam topluyor. Bir üye tek rotada olabildiği için aynı üyelere iki sağımda da gidiliyorsa "Sabah ve akşam"ı seçin.</p>}
         <div className="field"><label htmlFor="r_sik">Ne sıklıkla</label>
           <select id="r_sik" className="inp" value={siklik} onChange={(e) => setSiklik(e.target.value as RotaSiklik)}>
             {(Object.keys(SIKLIK_AD) as RotaSiklik[]).map((k) => <option key={k} value={k}>{SIKLIK_AD[k]}</option>)}

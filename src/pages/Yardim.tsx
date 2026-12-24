@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, GraduationCap, Library, Mail, Play, Search, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, ChevronRight, CircleHelp, GraduationCap, Library, Mail, Play, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import { Card, Note } from '../components/ui';
 import { BottomSheet } from '../components/BottomSheet';
 import { rehberiBaslat } from '../components/Rehber';
@@ -15,6 +15,7 @@ import { sayfaBilgileri } from '../lib/bilgi';
 import { rehberOku, SOZLUK, YARDIM, yardimKonusu, type YardimKonu } from '../lib/yardim';
 import { VERI_SORUMLUSU } from '../lib/yasal';
 import { WhatsappDestek } from '../components/WhatsappDestek';
+import { SorunBildir } from '../components/SorunBildir';
 
 const kucuk = (s: string) => s.toLocaleLowerCase('tr-TR');
 
@@ -43,6 +44,7 @@ export function YardimPaneli({ open, kapat, yol }: { open: boolean; kapat: () =>
         {B.length > 0 && <div className="yd-bilgi"><b><Library aria-hidden />Bilgi bankasından</b>
           {B.map((m) => <button key={m.id} className="linkbtn" onClick={() => { kapat(); nav('/bilgi/' + m.id); }}>{m.baslik}</button>)}</div>}
         <WhatsappDestek metin={`Merhaba, Agrovia'da ${k ? k.baslik : 'bir konuda'} için yardım istiyorum.`} />
+        <SorunBildir acik={open} />
         <button className="btn block" onClick={() => { kapat(); nav('/yardim'); }}><BookOpen aria-hidden />Yardım merkezi ve sözlük</button>
         <button className="btn block" onClick={() => { kapat(); nav('/bilgi'); }}><Library aria-hidden />Bilgi bankası</button>
         <button className="btn block" onClick={() => { kapat(); void rehberiBaslat(); }}><GraduationCap aria-hidden />Başlangıç rehberini başlat</button>
@@ -68,6 +70,9 @@ export function Yardim() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>Yardım ve rehber</h1></div>
 
+      <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz? (ör. tohumlama, ilaçlı süt)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
+
+      {!a && <>
       <Card title="Başlangıç rehberi" icon={GraduationCap}>
         <p style={{ marginTop: 0 }}>Uygulamanın temel işlerini (hayvan kaydı, süt, yem, üreme, aşı…) adım adım, <b>size yaptırarak</b> anlatır. İstediğiniz adıma atlayabilirsiniz.</p>
         <p className="muted" style={{ marginTop: 0 }}>{r.durum === 'bitti' ? 'Rehberi tamamladınız.' : r.durum === 'aktif' ? 'Rehber açık (ekranın altında); kaldığınız yerden devam edebilirsiniz.' : r.durum === 'atlandi' ? 'Rehberi daha önce kapattınız.' : 'Rehberi henüz başlatmadınız.'}</p>
@@ -84,13 +89,14 @@ export function Yardim() {
         <button className="btn" onClick={() => nav('/bilgi')}><Library aria-hidden />Bilgi bankasını aç</button>
       </Card>
 
-      <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz? (ör. tohumlama, ilaçlı süt)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
+      </>}
 
       {konular.map((k) => (
-        <div key={k.id} id={'konu-' + k.id} className="yd-konu"><Card title={k.baslik} icon={CircleHelp} right={<button className="btn sm" onClick={() => nav(k.yol)}>Sayfaya git<ChevronRight aria-hidden /></button>}>
-          <p className="muted" style={{ marginTop: 0 }}>{k.ozet}</p>
+        <div key={k.id} id={'konu-' + k.id} className="yd-konu"><details className="card yd-kart" key={k.id + (a ? 'a' : '')} open={!!a || konu === k.id}>
+          <summary><CircleHelp aria-hidden /><div><h2>{k.baslik}</h2><span className="muted">{k.ozet}</span></div><ChevronDown aria-hidden className="chev" /></summary>
           <KonuSorulari k={k} acik0={!!a || konu === k.id} />
-        </Card></div>
+          <button className="btn sm" onClick={() => nav(k.yol)}>Sayfaya git<ChevronRight aria-hidden /></button>
+        </details></div>
       ))}
 
       <div id="konu-sozluk" className="yd-konu"><Card title="Sözlük" icon={BookOpen}>
@@ -107,6 +113,7 @@ export function Yardim() {
           <li>Bağlantı koparsa sayfayı yenileyin; kaydedip kaydedilmediğinden emin değilseniz ilgili listede kontrol edin.</li>
         </ul>
         <WhatsappDestek />
+        <SorunBildir />
         <p style={{ marginBottom: 0 }}><Mail aria-hidden style={{ width: 18, verticalAlign: -3 }} /> Sorunuz için: <a href={'mailto:' + VERI_SORUMLUSU.eposta}>{VERI_SORUMLUSU.eposta}</a> • <a href="/kvkk">KVKK aydınlatma metni</a> • <a href="/kosullar">Kullanım koşulları</a></p>
       </Card>
     </>

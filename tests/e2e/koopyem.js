@@ -15,7 +15,7 @@ const f=await c.newPage();f.setDefaultTimeout(10000);f.on('pageerror',e=>er.push
 await f.goto('http://localhost:5199/giris');await f.getByText('Örnek verilerle incele').click();await f.waitForTimeout(600);
 const go=async(p,u)=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(400)};
 await t('Deneme: bağlı değilken ana panelde kooperatif kutusu ve Canlı işareti yok',async()=>{await f.getByRole('heading',{name:'Güncel rakamlar'}).waitFor();if(await f.locator('.tick-koop').count()||await f.locator('.rakamlar .canli').count())throw new Error('görünüyor')});
-await t('Deneme: davet koduyla bağlanınca şeritte kooperatifin "Diğer" ürünleri (arpa, yonca) kutu olarak ve "Canlı" işareti; torba yemler kendi kutusunda "Kooperatif"',async()=>{await go(f,'/ayarlar');const k=f.locator('.card',{hasText:'Kooperatifim'});
+await t('Deneme: davet koduyla bağlanınca şeritte kooperatifin "Diğer" ürünleri (arpa, yonca) kutu olarak ve "Canlı" işareti; torba yemler kendi kutusunda "Kooperatif"',async()=>{await go(f,'/ayarlar?bolum=hepsi');const k=f.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();
   await go(f,'/');const y=f.locator('.rakamlar');await y.locator('.tick-koop',{hasText:'Yonca balyası'}).waitFor();await y.locator('.canli').waitFor();
   if(await y.locator('.tick-koop').count()!==2)throw new Error('kutu sayısı '+await y.locator('.tick-koop').count());

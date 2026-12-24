@@ -139,7 +139,7 @@ export function Finans() {
             {ekstre.map(({ h, b }) => (
               <div key={h.uid ?? h.id} className={`grow statik ${h.iptal ? 'iptal' : ''}`}>
                 <span className="g1"><b className="num">{fmtDs(h.d)}</b><small>{TUR_AD[h.tur]}</small></span>
-                <span className="g2"><b>{h.ac}</b><small className="num">{h.mik ? `${nf(h.mik, h.birim === 'torba' ? 0 : 0)} ${h.birim ?? ''}${h.bf ? ` × ₺${nf(h.bf, 2)}` : ''} • ` : ''}bakiye {tlSigned(b)}</small></span>
+                <span className="g2"><b>{h.ac}</b><small className="num">{h.mik ? `${nf(h.mik, h.birim === 'torba' ? 0 : 0)} ${h.birim ?? ''}${h.bf ? ` × ₺${nf(h.bf, 2)}` : ''}` : ''}</small><small className="num">Bakiye {tlSigned(b, 2)}</small></span>
                 <span className="g3 num" style={{ color: renk(h.tutar) }}>{tlSigned(h.tutar, 2)}</span>
                 {!h.otomatik && !h.tersId && !h.iptal && !h.isDemo
                   ? <button className="icon-btn kucuk" aria-label={`${fmtD(h.d)} ${h.ac} iptal et`} onClick={() => setIptal(h)}><Undo2 aria-hidden /></button> : <span />}

@@ -19,7 +19,7 @@ await t('Varsayılan görünüm Klasik (Yeşil Vadi); tema açık/koyu olarak ç
   if(await html(p,'theme')!=='light')throw new Error('data-theme '+await html(p,'theme'));
   await p.getByText('Güncel rakamlar').first().waitFor();klasikKartlar=await kartlar(p)});
 await t('Ayarlar › Görünüm ve tema: eski temalar yerinde, Sakin Çiftlik ve Sakin Gece listede',async()=>{
-  await git(p,'/ayarlar');await p.locator('.skins .skin').first().waitFor();const ad=await p.locator('.skins .skin b').allInnerTexts();
+  await git(p,'/ayarlar?bolum=hepsi');await p.locator('.skins .skin').first().waitFor();const ad=await p.locator('.skins .skin b').allInnerTexts();
   for(const x of ['Sistem','Klasik Çiftlik','Gece','Güneş','Doğal','Yeşil Vadi','Yeşil Vadi – Geniş','Sakin Çiftlik','Sakin Gece'])if(!ad.includes(x))throw new Error('yok: '+x+' / '+ad.join(','));
   await p.locator('.skins .skin',{hasText:'Sakin Çiftlik'}).click();if(await html(p,'gorunum')!=='sakin')throw new Error('sakin olmadı');
   if(await html(p,'skin'))throw new Error('data-skin kaldı');
@@ -39,7 +39,7 @@ await t('Sakin: Süt girişi sayaç satırları 48 px, + çalışır',async()=>{
   const h=await a.evaluate(e=>e.getBoundingClientRect().height);if(h<48)throw new Error('yükseklik '+h);
   if(S)await p.screenshot({path:S+'/v2-sut.png'});await p.keyboard.press('Escape')});
 await t('Sakin Gece seçimi sayfa yenilenince korunur',async()=>{
-  await git(p,'/ayarlar');await p.locator('.skins .skin',{hasText:'Sakin Gece'}).click();await p.reload();await p.waitForTimeout(500);
+  await git(p,'/ayarlar?bolum=hepsi');await p.locator('.skins .skin',{hasText:'Sakin Gece'}).click();await p.reload();await p.waitForTimeout(500);
   if(await html(p,'theme')!=='dark'||await html(p,'gorunum')!=='sakin')throw new Error(await html(p,'theme')+' '+await html(p,'gorunum'))});
 await p.context().close();
 

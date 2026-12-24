@@ -21,7 +21,7 @@ await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stri
 const git=async(yol)=>{await p.goto('http://localhost:5299'+yol);await p.waitForTimeout(1200);await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:800}).catch(()=>{})};
 await t('Ana panel boş işletmede açılır; fiyat yoksa "Süt fiyatını girin" düğmesi',async()=>{await git('/');await p.getByRole('button',{name:/Süt fiyatını girin/}).waitFor();
   if(S)await p.screenshot({path:S+'/bos-panel.png',fullPage:true});await p.getByRole('button',{name:/Süt fiyatını girin/}).click();await p.waitForURL(/fiyat/)});
-for(const yol of ['/sut','/hayvanlar','/finans','/yem','/fiyat','/gorevler','/islem-gecmisi','/rapor','/ureme','/soy','/saglik','/diger','/ayarlar','/yardim','/bilgi'])
+for(const yol of ['/sut','/hayvanlar','/finans','/yem','/fiyat','/gorevler','/islem-gecmisi','/rapor','/ureme','/soy','/saglik','/diger','/ayarlar?bolum=hepsi','/yardim','/bilgi'])
   await t('Boş işletmede açılır: '+yol,async()=>{const n=er.length;await git(yol);if(er.length>n)throw new Error(er.slice(n).join(' | '));
     if(await p.getByText('Bu sayfa açılamadı').count())throw new Error('hata ekranı');if((await p.evaluate(()=>document.body.innerText.trim().length))<40)throw new Error('boş ekran')});
 await t('Boş işletmede formlar açılır (süt, hayvan, yem alımı, tohumlama, aşı, fiyat, görev)',async()=>{const n=er.length;

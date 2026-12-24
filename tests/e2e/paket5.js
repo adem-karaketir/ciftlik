@@ -31,7 +31,7 @@ await t('Süt ekle: boşken "Tanka giden" eksi görünmez; kapasite aşınca ayr
   await d.getByText(/tank kapasiteniz/).waitFor();await d.getByRole('button',{name:'Yine de kaydet'}).waitFor();await d.getByRole('button',{name:'Kaydet',exact:true}).click();await d.getByText(/tank kapasiteniz/).waitFor();
   await d.getByRole('button',{name:'Vazgeç, düzelteyim'}).click();if(await d.getByText(/tank kapasiteniz/).count())throw new Error('uyarı kalmadı değil');
   if(S)await d.screenshot({path:S+'/p5-sut.png'});await p.keyboard.press('Escape');await p.waitForTimeout(300)});
-await t('Ayarlar: Adımı değiştir ve Şifremi değiştir düğmeleri; ad kaydedilir',async()=>{await p.evaluate(()=>{history.pushState({},'','/ayarlar');dispatchEvent(new PopStateEvent('popstate'))});
+await t('Ayarlar: Adımı değiştir ve Şifremi değiştir düğmeleri; ad kaydedilir',async()=>{await p.evaluate(()=>{history.pushState({},'','/ayarlar?bolum=hepsi');dispatchEvent(new PopStateEvent('popstate'))});
   await p.getByRole('button',{name:'Adımı değiştir'}).click();const d=p.locator('.sheet.show');await d.getByLabel('Adınız soyadınız').fill('Ali Veli');await d.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText('Adınız kaydedildi').waitFor();await p.locator('.profil-foto').getByText('Ali Veli').waitFor()});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close();process.exit(fail?1:0)})();

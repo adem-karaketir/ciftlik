@@ -64,7 +64,7 @@ await t('Çiftçi (Ahmet Yılmaz, bağlı): Süt sayfasında kooperatifin kalite
   const p=await c2.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>er.push(e.message));await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
   await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
   const menu=async(ad)=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:ad}).first().click()};
-  await menu('Ayarlar');const k=p.locator('.card',{hasText:'Kooperatifim'});
+  await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();const k=p.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();
   await p.getByRole('link',{name:'Süt'}).first().click();const kart=p.locator('.card',{hasText:'Kooperatifin kaydettiği süt'});await kart.locator('tbody tr').first().waitFor();
   await kart.locator('[data-test=ciftci-kalite]',{hasText:'4,3 °C • alkol − • numune N-101'}).waitFor();if(S)await kart.screenshot({path:S+'/toplamakalite-ciftci.png'})});

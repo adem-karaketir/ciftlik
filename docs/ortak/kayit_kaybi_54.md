@@ -1,5 +1,7 @@
 # Sürüm 5.4 – 5.3 incelemesinin kalan iki kuyruk bulgusu
 
+> **Güncelleme (24 Aralık 2026):** işletme sahibinin onayıyla 5.1–5.5 birlikte yayınlandı; 81. ve 82. dosyalar canlıda çalıştırıldı ve doğrulandı. Aşağıdaki durum satırı yazıldığı güne aittir.
+
 Kaynak: `codex/kayit-53-inceleme` dalındaki `docs/ortak/inceleme_kayit_53.md`. Karşılaştırma tabanı `5c15634` (Sürüm 5.3). Canlıdaki sürüm 5.0 (`12e1abc`).
 **Durum:** hazır ve test edildi; canlıda değil, main'de değil. Yalnız önyüz değişti; yeni veritabanı dosyası yok, 81 ve 82 aynı.
 

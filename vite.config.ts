@@ -46,6 +46,7 @@ function servisCalisani(): Plugin {
       for (const f of readdirSync(cikti + '/brand')) if (/\.(webp|png)$/.test(f) && !/foto|inek-ikon/.test(f)) dosyalar.push('/brand/' + f)
       // Sayfa başlıklarının fotoğrafları (telefon boyu) ve fiyat kutusu fotoğrafları: internetsizken boş görünmesin
       for (const f of readdirSync(cikti + '/foto')) if (f.endsWith('-800.webp')) dosyalar.push('/foto/' + f)
+      if (existsSync(cikti + '/foto/tank')) for (const f of readdirSync(cikti + '/foto/tank')) if (f.endsWith('.webp')) dosyalar.push('/foto/tank/' + f)
       if (existsSync(cikti + '/foto/urun')) for (const f of readdirSync(cikti + '/foto/urun')) if (f.endsWith('.webp')) dosyalar.push('/foto/urun/' + f)
       const h = createHash('sha256')
       for (const d of dosyalar) h.update(d === '/' ? readFileSync(cikti + '/index.html') : readFileSync(cikti + d))
@@ -58,6 +59,8 @@ function servisCalisani(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Sorun bildiriminde görünen sürüm (5.7): yayınlanan kodun kısa numarası
+  define: { __UYGULAMA_SURUM__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'yerel').slice(0, 7)) },
   plugins: [ocrDosyalari(), react(), servisCalisani()],
   // Sürüm 4.51: kütüphaneler ayrı parçalarda; uygulama güncellense de telefon bunları yeniden indirmez
   build: {

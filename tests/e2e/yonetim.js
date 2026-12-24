@@ -15,6 +15,7 @@ const sayfa=async({yol,yonetici=true,ek=true,oturum=true,duyurularim=[],gen=390}
     if(u.pathname==='/auth/v1/token'){y.giris=true;return js({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,user:U})}
     if(u.pathname.startsWith('/auth/v1/user'))return js(U);
     if(u.pathname==='/rest/v1/farm_members'){const x={farm_id:'f1',rol:'sahip',farms:{ad:'Test Çiftliği',kurulum_tamam:true}};return js(tek?x:[x])}
+    if(u.pathname==='/rest/v1/rpc/platform_yonetici_durum')return r.fulfill({status:404,contentType:'application/json',body:'{"code":"PGRST202","message":"yok"}'}); // 87. dosya öncesi
     if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return ek?js(yonetici):yok('platform_yonetici_mi');
     if(u.pathname==='/rest/v1/rpc/platform_ozet')return js(OZET);
     if(u.pathname==='/rest/v1/rpc/platform_duyurular')return js(DUY);

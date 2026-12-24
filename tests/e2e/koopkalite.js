@@ -37,7 +37,7 @@ await t('Cari hesapta "Kalite primi" satırı görünür',async()=>{
 p=await b.newPage({viewport:{width:390,height:844}});p.setDefaultTimeout(10000);p.on('pageerror',e=>er.push(e.message));await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 await t('Çiftçi: kooperatife bağlıyken Süt sayfasında kalite kartı (ay ortalaması, renkli SHS)',async()=>{
-  await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();const k=p.locator('.card',{hasText:'Kooperatifim'});
+  await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();await p.getByRole('button',{name:'Bütün ayarları göster'}).click();const k=p.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();
   await p.getByRole('link',{name:'Süt'}).first().click();const q=p.locator('.card',{hasText:'Süt kalitesi (kooperatif tahlili)'});await q.waitFor();
   await q.locator('tbody tr').first().waitFor();if(S)await q.screenshot({path:S+'/koopkalite-ciftci.png'})});

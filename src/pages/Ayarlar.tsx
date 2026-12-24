@@ -23,6 +23,7 @@ import { SifreGirdisi } from '../components/SifreAlani';
 import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
+import { AyarMenusu, useAyarBolum, type AyarBolum } from './AyarMenusu';
 import { KullanicilarKarti } from './Kullanicilar';
 import { AsistanAyar } from '../components/AsistanAyar';
 import { BildirimKarti } from '../components/BildirimKarti';
@@ -38,8 +39,10 @@ const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, stri
   { k: 'gece', ad: 'Gece', d: 'Koyu, gözü yormaz; sabah/akşam sağımı', pv: ['#13120E', '#1D1B16', '#74C083', '#D6A97E'] },
   { k: 'gunes', ad: 'Güneş', d: 'En yüksek kontrast; güneş altında', pv: ['#FFFFFF', '#FFFFFF', '#145A1E', '#000000'] },
   { k: 'dogal', ad: 'Doğal', d: 'Toprak ve zeytin yeşili tonları', pv: ['#EFE8DA', '#FBF7EE', '#4E6B2E', '#8B5A2B'] },
-  { k: 'vadi', ad: 'Yeşil Vadi', d: 'Koyu yeşil menü, fotoğraflı (varsayılan)', pv: ['#EEF4EC', '#FFFFFF', '#2F8A3E', '#123A22'] },
-  { k: 'panorama', ad: 'Yeşil Vadi – Geniş', d: 'Bilgisayarda: hava sağ üstte, fiyatlar sağda sütun', pv: ['#EEF4EC', '#2F8A3E', '#FFFFFF', '#123A22'] },
+  { k: 'vadi', ad: 'Yeşil Vadi', d: 'Koyu yeşil menü, fotoğraflı (varsayılan)', pv: ['#EEF4EC', '#FFFFFF', '#287836', '#123A22'] },
+  { k: 'panorama', ad: 'Yeşil Vadi – Geniş', d: 'Bilgisayarda: hava sağ üstte, fiyatlar sağda sütun', pv: ['#EEF4EC', '#287836', '#FFFFFF', '#123A22'] },
+  // Sürüm 5.9: Yeşil Vadi yerleşimi üstüne yeni tema (kısa, yumuşak hareketli)
+  { k: 'cayir', ad: 'Çayır', d: 'Yeni: sade, yuvarlak hatlı, telefon ayarları gibi', pv: ['#F1F3F5', '#FFFFFF', '#006149', '#205B94'] },
   // Sürüm 4.38–4.39: yeni "Sakin" temalar – ekranların yerleşimi aynı, yalnız renk ve yazı sade
   { k: 'sakin', ad: 'Sakin Çiftlik', d: 'Bej zemin, beyaz kartlar, gölgesiz ve ferah', pv: ['#F2F0EA', '#FFFFFF', '#2E6B3A', '#1F1E1B'] },
   { k: 'sakin-gece', ad: 'Sakin Gece', d: 'Sakin temanın koyu hâli; gözü yormaz', pv: ['#141412', '#1E1E1B', '#6FBF7E', '#ECEAE3'] },
@@ -62,6 +65,8 @@ export function Ayarlar() {
   const sahip = veri.isletme.rol === 'sahip';
   const yonetici = veri.isletme.rol !== 'personel';
   const ayar = veri.isletme.ayar;
+  const gizli: AyarBolum[] = [...(yonetici ? [] : ['kullanicilar' as const]), ...(veri.abonelik && yonetici ? [] : ['abonelik' as const])];
+  const bolum = useAyarBolum(gizli), goster = bolum.goster;
   /** Gelişmiş ayarı işletme geneline kaydeder (tüm kullanıcılar için geçerli) */
   const ayarDegistir = async (p: Parameters<typeof w.ayarKaydet>[0], mesaj: string) => {
     if (!yonetici) { app.toast('Bu ayarı yalnız işletme sahibi veya yönetici değiştirebilir'); return false; }
@@ -92,33 +97,39 @@ export function Ayarlar() {
 
   return (
     <>
-      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>Ayarlar</h1></div>
+      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => ((window.history.state as { idx?: number } | null)?.idx === 0 ? nav(bolum.menu ? '/diger' : '/ayarlar', { replace: true }) : nav(-1))}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{bolum.baslik}</h1></div>
 
+      {bolum.menu ? <AyarMenusu ac={bolum.ac} gizli={gizli} /> :
       <div className="kolonlar">
       <div className="kolon">
-      <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => setAdAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
+      {goster('isletme') && <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => setAdAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Uygulama', <>{app.uygulamaAdi}<br /><span className="muted">{app.slogan}</span></>], ['İşletme adı', <>{app.isletmeAdi} {veri.kaynak === 'demo' && <Badge>örnek</Badge>}</>],
           ['Konum', veri.isletme.konum && konumMetni(veri.isletme.konum) ? <>{konumMetni(veri.isletme.konum)}{veri.isletme.konum.enlem == null && <><br /><span className="muted">Koordinat yok; hava durumu kapalı</span></>}</> : <span className="muted">Girilmedi</span>],
           ['İşletme tipi', veri.isletme.tipi ? TIP_AD[veri.isletme.tipi] : <span className="muted">Seçilmedi</span>],
           // Sürüm 4.40: Agrovia'da kooperatife bağlı işletmede alıcı boşsa "Seçilmedi" yerine kooperatif yazılır
           ['Süt alıcısı', veri.isletme.sutAlici ? ALICI_AD[veri.isletme.sutAlici] : koopAd ? <>{ALICI_AD.kooperatif}<br /><span className="muted">{koopAd}</span></> : <span className="muted">Seçilmedi</span>],
           ['Yem tedariki', veri.isletme.yemTedarik ? TEDARIK_AD[veri.isletme.yemTedarik] : <span className="muted">Seçilmedi</span>]]} />
-      </Card>
-      <HesapKarti />
-      {veri.abonelik && yonetici && <AbonelikOzetKarti />}
-      {(sahip || veri.isletme.rol === 'yonetici') && <KullanicilarKarti />}
+      </Card>}
+      {goster('hesap') && <HesapKarti />}
+      {goster('abonelik') && veri.abonelik && yonetici && <AbonelikOzetKarti />}
+      {goster('kullanicilar') && yonetici && <div id="ayar-kullanicilar" className="ayar-yer"><KullanicilarKarti /></div>}
 
-      <KooperatifimKart />
-      <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
+      {goster('kooperatif') && <div id="ayar-kooperatif" className="ayar-yer"><KooperatifimKart /></div>}
+      {goster('tank') && <Card title="Süt tankı" icon={Milk} right={veri.isletme.rol !== 'personel' && <button className="btn sm" onClick={() => setTankAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
         <KV rows={[['Tank kapasitesi', nf(veri.tank.kapasite) + ' L']]} />
-      </Card>
+      </Card>}
       {tankAcik && <TankAyarFormu kapat={() => setTankAcik(false)} />}
 
-      <UremeSureleriKarti yonetici={yonetici} />
+      {goster('tank') && <UremeSureleriKarti yonetici={yonetici} />}
 
       </div>
       <div className="kolon">
-      <Card title="Görünüm ve tema" icon={Palette}>
+      {goster('gorunum') && <Card title={bolum.baslik === 'Ayarlar' ? 'Yazı boyutu ve görünüm' : undefined} icon={Palette}>
+        <div className="field">
+          <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Type aria-hidden />Yazı boyutu</span>
+          <Segmented big label="Yazı boyutu" value={app.yazi} onChange={app.setYazi} options={[{ v: 'normal', l: 'Normal' }, { v: 'buyuk', l: 'Büyük' }, { v: 'cokbuyuk', l: 'Çok büyük' }]} />
+        </div>
+        <span className="lbl" style={{ display: 'block', margin: '16px 0 8px' }}>Renkler</span>
         <div className="skins" role="group" aria-label="Tema seçimi">
           {SKINS.map((s) => (
             <button key={s.k} className="skin" aria-pressed={app.skin === s.k} onClick={() => app.setSkin(s.k)}>
@@ -129,10 +140,6 @@ export function Ayarlar() {
           ))}
         </div>
         <div className="field" style={{ marginTop: 14 }}>
-          <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Type aria-hidden />Yazı boyutu</span>
-          <Segmented big label="Yazı boyutu" value={app.yazi} onChange={app.setYazi} options={[{ v: 'normal', l: 'Normal' }, { v: 'buyuk', l: 'Büyük' }, { v: 'cokbuyuk', l: 'Çok büyük' }]} />
-        </div>
-        <div className="field" style={{ marginTop: 14 }}>
           <span className="lbl">Gebelik çubuğu (hayvan sayfası)</span>
           <Segmented label="Gebelik çubuğu görünümü" value={gebGor} onChange={(v) => void tercihYaz('gebelikGorunum', v)} options={[{ v: 'nokta', l: 'Noktalar' }, { v: 'cizgi', l: 'Çizgi' }, { v: 'donem', l: 'Dönemler' }, { v: 'etiket', l: 'Sıradaki işler' }]} />
         </div>
@@ -141,19 +148,19 @@ export function Ayarlar() {
           <Segmented label="Rasyon görünümü" value={rasGor} onChange={(v) => void tercihYaz('rasyonGorunum', v)} options={[{ v: 'oto', l: 'Otomatik' }, { v: 'kutu', l: 'Kutular' }, { v: 'tablo', l: 'Tablo' }]} />
         </div>
         <small className="muted">Tema, yazı boyutu, gebelik çubuğu ve rasyon görünümü size özeldir: her kullanıcı kendi seçer, diğerlerini etkilemez.{app.oturum && !app.oturum.demo ? ' Seçimleriniz hesabınıza kaydedilir; başka cihazda giriş yapınca da aynı görünür.' : ''}</small>
-      </Card>
+      </Card>}
 
-      <Card title="Yardım ve rehber" icon={GraduationCap}>
+      {goster('yardim') && <Card title="Yardım ve rehber" icon={GraduationCap}>
         <p style={{ marginTop: 0 }}>Başlangıç rehberi temel işleri adım adım, size yaptırarak anlatır. "Tüm adımlar" ile ihtiyacınız olan adıma atlayabilirsiniz.</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn primary" onClick={() => { void rehberiBaslat(); app.toast('Rehber başladı: ekranın altında'); }}><Play aria-hidden />Rehberi baştan başlat</button>
           <button className="btn" onClick={() => nav('/yardim')}><BookOpen aria-hidden />Yardım merkezi</button>
         </div>
-      </Card>
+      </Card>}
 
-      <BildirimKarti />
+      {goster('bildirim') && <BildirimKarti />}
 
-      <Card title="Gelişmiş ayarlar" icon={SlidersHorizontal}>
+      {goster('gelismis') && <div id="ayar-gelismis" className="ayar-yer"><Card title="Gelişmiş ayarlar" icon={SlidersHorizontal}>
         {(['sut', 'yem'] as const).map((alan) => (
           <div className="field" key={alan} style={{ marginBottom: 14 }}>
             <span className="lbl">{MOD[alan].ad}</span>
@@ -210,12 +217,12 @@ export function Ayarlar() {
         <p className="muted" style={{ margin: 0 }}>Bu ayarlar işletmedeki herkes için geçerlidir. Değişiklik yalnız sonraki kayıtları etkiler; geçmiş kayıtlar dönüştürülmez. Kim, ne zaman değiştirdi: {sahip ? <Link to="/islem-gecmisi">İşlem geçmişi</Link> : 'İşlem geçmişi'}.</p>
       </Card>
       <AsistanAyar />
-      <OrnekTemizleKarti />
+      <OrnekTemizleKarti /></div>}
 
       </div>
-      </div>
+      </div>}
 
-      <button className="btn block cikis-btn" onClick={() => void cikis()}><LogOut aria-hidden />Çıkış yap</button>
+      {(bolum.menu || goster('hesap')) && <button className="btn block cikis-btn" onClick={() => void cikis()}><LogOut aria-hidden />Çıkış yap</button>}
 
       {adAcik && <IsletmeBilgiFormu kapat={() => setAdAcik(false)} />}
       {siraAcik && <SagimSirasiFormu kapat={() => setSiraAcik(false)} />}
@@ -407,7 +414,7 @@ function HesapKarti() {
             <FotoDugmesi sinif="btn sm" etiket={fotoIs ? 'Yükleniyor…' : ben?.foto ? 'Fotoğrafı değiştir' : 'Profil fotoğrafı ekle'} sec={(f) => { if (!fotoIs) void fotoSec(f); }} />
             {ben?.foto && <button className="btn sm" disabled={fotoIs} onClick={() => void fotoKaldir()}>Kaldır</button>}
           </div>
-          {!veri.profilEki && <span className="muted" style={{ fontSize: 13 }}>{PROFIL_EK}</span>}
+          {!veri.profilEki && <span className="muted" style={{ fontSize: 14 }}>{PROFIL_EK}</span>}
         </div>
       </div>
       {/* Sürüm 4.40: kişi adını ve şifresini kendisi değiştirir */}

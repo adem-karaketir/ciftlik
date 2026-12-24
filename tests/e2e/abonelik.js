@@ -16,6 +16,7 @@ const sayfa=async({ab,rol='sahip',yol='/',platform=null})=>{const p=await b.newP
     if(u.pathname==='/rest/v1/rpc/abonelik_bilgisi')return ab?js(ab):js({code:'PGRST202',message:'Could not find the function public.abonelik_bilgisi'},404);
     if(u.pathname==='/rest/v1/plans')return ab?js(PLAN):js({code:'PGRST205',message:'no table plans'},404);
     if(u.pathname==='/rest/v1/subscription_events')return js([{zaman:gun(-20),islem:'Deneme başladı (60 gün)',plan_kod:'deneme',bitis:gun(40),tutar:null,notlar:null}]);
+    if(u.pathname==='/rest/v1/rpc/platform_yonetici_durum')return r.fulfill({status:404,contentType:'application/json',body:'{"code":"PGRST202","message":"yok"}'}); // 87. dosya öncesi
     if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return js(!!platform);
     if(u.pathname==='/rest/v1/rpc/platform_isletmeler')return js(platform||[]);
     if(u.pathname==='/rest/v1/rpc/platform_abonelik_guncelle'){yazilan.rpc=r.request().postDataJSON();return js(null)}

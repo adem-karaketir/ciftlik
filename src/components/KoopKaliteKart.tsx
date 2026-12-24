@@ -46,7 +46,7 @@ export function KoopKaliteKart() {
       {S.length ? <table className="sut-gecmis koop-kalite">
         <thead><tr><th>Ay</th><th>Yağ %</th><th>Protein %</th><th>SHS</th><th>Bakteri</th>{k.kural && veri.isletme.rol !== 'personel' && <th>Prim ₺/L</th>}</tr></thead>
         <tbody>{S}</tbody></table> : <p className="muted" style={{ margin: 0 }}>Bu ay ve geçen ay tahlil yok.</p>}
-      <p className="muted" style={{ margin: '8px 0 0', fontSize: '.85em' }}>Yeşil iyi, kırmızı kesinti sınırının üstü. Somatik hücre yüksekse meme sağlığına (mastitis), bakteri yüksekse sağım ve tank temizliğine bakın.</p>
+      <p className="muted" style={{ margin: '8px 0 0', fontSize: 14 }}>Yeşil iyi, kırmızı kesinti sınırının üstü. Somatik hücre yüksekse meme sağlığına (mastitis), bakteri yüksekse sağım ve tank temizliğine bakın.</p>
     </Card>
   );
 }

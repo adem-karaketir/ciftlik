@@ -163,7 +163,7 @@ export function Gorevler() {
         <button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button>
         <h1 style={{ flex: 1 }}>Hatırlatmalar</h1>
       </div>
-      {yonetici && <Note icon={ClipboardList}>Görev atama kapalı. Personele iş vermek için <Link to="/ayarlar">Ayarlar → Gelişmiş ayarlar</Link>'dan açabilirsiniz.</Note>}
+      {yonetici && <Note icon={ClipboardList}>Görev atama kapalı. Personele iş vermek için <Link to="/ayarlar?bolum=gelismis">Ayarlar → Gelişmiş ayarlar</Link>'dan açabilirsiniz.</Note>}
       <Hatirlatmalar />
       {!hatSay && <Card><EmptyState icon={BellRing} title="Hatırlatma yok" text="Doğum, gebelik kontrolü, sütten kesme, yem siparişi gibi işlerin zamanı gelince burada görünür." /></Card>}
     </>

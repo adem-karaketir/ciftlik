@@ -1040,7 +1040,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Ayarlar > Üreme süreleri > \"Düzenle\" (sahip/yönetici)."
+    "metin": "Ayarlar > Süt tankı ve üreme süreleri > \"Düzenle\" (sahip/yönetici)."
    }
   ]
  },
@@ -1363,7 +1363,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Ayarlar > Görünüm ve tema > Yazı boyutu: \"Büyük\" veya \"Çok büyük\"."
+    "metin": "Ayarlar > Yazı boyutu ve görünüm: \"Büyük\" veya \"Çok büyük\"."
    }
   ]
  },

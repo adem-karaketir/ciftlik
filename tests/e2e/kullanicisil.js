@@ -7,7 +7,7 @@ let p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});p.s
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.route('**/api/ukon',r=>r.fulfill({status:503}));
 await p.addInitScript(()=>localStorage.setItem('agrovia_rehber_goruldu','1'));
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
-await t('Sahip: Yönet › İşletmeden çıkar › onay; kullanıcı listeden kalkar; vazgeç çalışır',async()=>{await p.goto('http://localhost:5199/ayarlar');
+await t('Sahip: Yönet › İşletmeden çıkar › onay; kullanıcı listeden kalkar; vazgeç çalışır',async()=>{await p.goto('http://localhost:5199/ayarlar?bolum=hepsi');
   const li=p.locator('.kul-liste li',{hasText:'Mehmet Usta'});await li.getByRole('button',{name:'Yönet'}).click();const d=p.getByRole('dialog');
   await d.getByRole('button',{name:'Pasifleştir'}).waitFor();await d.getByRole('button',{name:'İşletmeden çıkar'}).click();await d.getByText(/Bu işlem geri alınamaz/).waitFor();
   await d.getByRole('button',{name:'Vazgeç'}).click();await d.getByRole('button',{name:'İşletmeden çıkar'}).click();
@@ -35,7 +35,7 @@ const sayfa=async({liste=L,sil='ok'}={})=>{const p=await b.newPage({viewport:{wi
     return js(tek?null:[])});
   await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
     localStorage.setItem('agrovia_rehber_goruldu','1')},U);
-  await p.goto('http://localhost:5299/ayarlar');await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{});return {p,er,y}};
+  await p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{});return {p,er,y}};
 let s=await sayfa();
 await t('Yönetici: listeyi görür, çıkarılanı görmez; yalnız personelde Yönet; yalnız "İşletmeden çıkar"; doğru RPC',async()=>{const k=s.p.locator('.kul-liste');await k.getByText('Personel Ali').waitFor();
   if(await k.getByText('Eski Personel').count())throw new Error('çıkarılan listede');if(await s.p.getByRole('button',{name:'Personel ekle'}).count())throw new Error('personel ekle var');

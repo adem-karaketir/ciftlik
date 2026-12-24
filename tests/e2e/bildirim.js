@@ -31,7 +31,7 @@ await t('Push gelince bildirim gösterilir (başlık, metin, hedef); bozuk verid
   if(L[2].h!=='/gorevler')throw new Error('dış adrese gitmemeli '+L[2].h);
   // Sürüm 4.69: "//site" ve "/\\site" de dış adrestir
   if(L[5].h!=='/gorevler'||L[6].h!=='/gorevler')throw new Error('dış adres '+L[5].h+' '+L[6].h)});
-await t('Ayarlar: Telefona bildirim kartı; deneme modunda açılmaz, açıklama yazar',async()=>{await p.goto(U+'/ayarlar');const k=p.locator('.card',{has:p.getByRole('heading',{name:'Telefona bildirim'})});
+await t('Ayarlar: Telefona bildirim kartı; deneme modunda açılmaz, açıklama yazar',async()=>{await p.goto(U+'/ayarlar?bolum=hepsi');const k=p.locator('.card',{has:p.getByRole('heading',{name:'Telefona bildirim'})});
   await k.waitFor();await k.getByText('Deneme modunda bildirim gönderilmez').waitFor();await k.getByRole('switch',{name:'Her sabah hatırlatmaları gönder'}).click();
   await k.getByText(/yalnız gerçek hesapta/).waitFor();await k.screenshot({path:S+'/bildirim-kart.png'})});
 console.log(`${ok} geçti, ${fail} kaldı`,er.length?'HATA '+er.join('|'):'');await b.close()})();

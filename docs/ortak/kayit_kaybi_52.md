@@ -1,5 +1,7 @@
 # Sürüm 5.2 – 5.1 incelemesinin düzeltmeleri
 
+> **Güncelleme (24 Aralık 2026):** işletme sahibinin onayıyla 5.1–5.5 birlikte yayınlandı; 81. ve 82. dosyalar canlıda çalıştırıldı ve doğrulandı. Aşağıdaki durum satırı yazıldığı güne aittir.
+
 Kaynak: `codex/kayit-51-inceleme` dalındaki `docs/ortak/inceleme_kayit_51.md`. Karşılaştırma tabanı `d8e0505` (Sürüm 5.1). Canlıdaki sürüm 5.0 (`12e1abc`).
 **Durum:** hazır ve test edildi; canlıda değil, main'de değil. Yayın, 81. ve 82. dosya işletme sahibinin onayını bekliyor.
 

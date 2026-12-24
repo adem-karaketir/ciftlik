@@ -41,6 +41,7 @@ const sayfa=async({w=390,h=844,durum=DURUM,saglayici=taklit(5),rol='sahip',onay=
     if(u.pathname==='/rest/v1/rpc/ai_koop_sec'||u.pathname==='/rest/v1/rpc/ai_isletme_sec'){s.sec.push(g());return js(true)}
     if(u.pathname===(koop?'/rest/v1/rpc/ai_koop_durum':'/rest/v1/rpc/ai_durum'))return s.durum?js({...s.durum,kalan:s.kalan,sebep:s.durum.sebep||(s.kalan<=0?(s.dolu||'kota_kisi'):null)}):js({code:'PGRST202',message:'Could not find the function'},404);
     if(u.pathname==='/rest/v1/rpc/ai_isletme_kapat'){s.kapat.push(g());s.durum={...s.durum,gorunur:!g().p_kapali,isletme_kapali:g().p_kapali};return js(true)}
+    if(u.pathname==='/rest/v1/rpc/platform_yonetici_durum')return r.fulfill({status:404,contentType:'application/json',body:'{"code":"PGRST202","message":"yok"}'}); // 87. dosya öncesi
     if(u.pathname==='/rest/v1/rpc/platform_yonetici_mi')return js(yonetici);
     if(u.pathname==='/rest/v1/rpc/destek_bilgisi')return js({whatsapp:'905321234567',beta:true});
     if(/\/rpc\/ai_(yonetim_ozet|ayarla|servis_ayarla|onayla)$/.test(u.pathname)){s.ozet=(s.ozet||0)+(u.pathname.endsWith('ozet')?1:0);if(u.pathname.endsWith('/ai_ayarla'))s.ayar.push(g());if(u.pathname.endsWith('servis_ayarla'))s.servis=g();if(u.pathname.endsWith('onayla'))s.onay={...s.onay,[g().p_tur]:g().p_onay};const a=s.ayar[s.ayar.length-1];
@@ -60,7 +61,7 @@ await t('AI kapalı veya 72. dosya yok: Diğer, Yardım ve Ayarlar\'da görünme
   for(const durum of [null,{...DURUM,gorunur:false,sebep:'kapali'}]){const {p,kapat}=await sayfa({durum});
     await p.goto('http://localhost:5299/diger');await p.getByRole('button',{name:'Bilgi bankası'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'diğer');
     await p.goto('http://localhost:5299/yardim');await p.getByRole('heading',{name:'Sözlük'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'yardım');
-    await p.goto('http://localhost:5299/ayarlar');await p.getByRole('heading',{name:'Gelişmiş ayarlar'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'ayarlar');
+    await p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await p.getByRole('heading',{name:'Gelişmiş ayarlar'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'ayarlar');
     await p.goto('http://localhost:5299/asistan');await p.getByText('Agrovia AI kapalı').waitFor();await kapat()}});
 
 await t('İlk açılış: bilgilendirme onaylanmadan soru sorulmaz; sonra 6 öneri; bir daha sorulmaz',async()=>{const {p,s,kutu,kapat}=await sayfa({onay:false});
@@ -83,7 +84,7 @@ await t('Soru-cevap: parça parça gelir, kaynak düğmesi yazıyı açar, geri 
   await sor('Mastitis nasıl önlenir?');await sonCevap(p).locator('.ai-kaynak').waitFor();await p.reload();await p.getByLabel('Sorunuz').waitFor();say(await p.locator('.ai-msj').count(),0,'yenileme');await kapat()});
 
 await t('Yardım kaynağı: /yardim?konu=… o konunun kartını açık gösterir',async()=>{const {p,sor,kapat}=await sayfa();await p.goto('http://localhost:5299/asistan');await sor('Günlük sütü nasıl girerim?');
-  await sonCevap(p).locator('.ai-kaynak button',{hasText:'Günlük sütü nasıl girerim'}).click();await p.waitForURL('**/yardim?konu=sut');const k=p.locator('#konu-sut');await k.locator('details[open]').waitFor();
+  await sonCevap(p).locator('.ai-kaynak button',{hasText:'Günlük sütü nasıl girerim'}).click();await p.waitForURL('**/yardim?konu=sut');const k=p.locator('#konu-sut');await k.locator('.yd-soru[open]').waitFor();
   await p.waitForTimeout(300);const y=(await k.boundingBox()).y;if(y<0||y>300)throw new Error('konu ekranda değil '+y);await kapat()});
 
 await t('Durdur: cevap kesilir, sunucuya "iptal" yazılır, yeniden sorulabilir',async()=>{const {p,s,sor,kapat}=await sayfa({saglayici:taklit(150)});await p.goto('http://localhost:5299/asistan');await sor('Temiz sağım nasıl yapılır?');
@@ -132,9 +133,9 @@ await t('Zararlı kod: cevaptaki HTML ve bağlantı çalışmaz',async()=>{const
 await t('İnternet yokken: uyarı yazar, kutu kapalı; gelince açılır',async()=>{const {p,kutu,kapat}=await sayfa();await p.goto('http://localhost:5299/asistan');await kutu.waitFor();await p.evaluate(()=>window.dispatchEvent(new Event('offline')));
   await p.getByText(/bağlantı gelince sorabilirsiniz/).waitFor();if(!await kutu.isDisabled())throw new Error('açık');await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForFunction(()=>!document.querySelector('.ai-kutu textarea').disabled);await kapat()});
 
-await t('Ayarlar: sahip kapatır, menüden kalkar, yeniden açar; personel değiştiremez',async()=>{const {p,s,kapat}=await sayfa();await p.goto('http://localhost:5299/ayarlar');const a=p.getByRole('switch',{name:/Agrovia AI kullanılsın/});await a.click();
+await t('Ayarlar: sahip kapatır, menüden kalkar, yeniden açar; personel değiştiremez',async()=>{const {p,s,kapat}=await sayfa();await p.goto('http://localhost:5299/ayarlar?bolum=hepsi');const a=p.getByRole('switch',{name:/Agrovia AI kullanılsın/});await a.click();
   await p.getByText('Agrovia AI bu işletmede kapatıldı').waitFor();say(s.kapat[0].p_kapali,true,'kapat');await p.getByText('Kapalı: işletmedeki hiç kimse göremez.').waitFor();await a.click();await p.getByText('Agrovia AI açıldı').waitFor();await kapat();
-  const y=await sayfa({rol:'personel'});await y.p.goto('http://localhost:5299/ayarlar');await y.p.getByRole('switch',{name:/Agrovia AI kullanılsın/}).click();await y.p.getByText('Bu ayarı yalnız işletme sahibi değiştirebilir').waitFor();say(y.s.kapat.length,0,'personel');await y.kapat()});
+  const y=await sayfa({rol:'personel'});await y.p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await y.p.getByRole('switch',{name:/Agrovia AI kullanılsın/}).click();await y.p.getByText('Bu ayarı yalnız işletme sahibi değiştirebilir').waitFor();say(y.s.kapat.length,0,'personel');await y.kapat()});
 
 await t('Yönetim kartı: kapalı başlar, "Yalnız ben" ve sınır kaydedilir',async()=>{const {p,s,kapat}=await sayfa({yonetici:true});await p.goto('http://localhost:5299/yonetim/ayarlar');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
   await k.getByRole('button',{name:/Kapalı/}).waitFor();await k.getByRole('button',{name:/Yalnız ben/}).click();await p.getByText('Agrovia AI: Yalnız ben').waitFor();say(s.ayar[0].p_durum,'yalniz_yonetici','durum');

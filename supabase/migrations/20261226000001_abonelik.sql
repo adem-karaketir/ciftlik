@@ -65,10 +65,15 @@ create table if not exists public.platform_admins (
   created_at timestamptz not null default now()
 );
 
-create or replace function public.platform_yonetici_mi() returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.platform_admins where user_id = auth.uid())
-$$;
+-- Sürüm 5.8: 87. dosya bu işlevi iki adımlı girişle sıkılaştırır; bu dosya sonradan yeniden çalıştırılırsa o denetim geri alınmaz
+do $kur$ begin
+  if to_regprocedure('public.platform_hesabi_mi()') is null then
+    create or replace function public.platform_yonetici_mi() returns boolean
+    language sql stable security definer set search_path = public as $$
+      select exists (select 1 from public.platform_admins where user_id = auth.uid())
+    $$;
+  end if;
+end $kur$;
 
 -- Etkin durum ve yazma izni
 create or replace function public.abonelik_etkin(p_farm uuid, out durum text, out yazma boolean)
@@ -257,7 +262,6 @@ revoke all on function public.platform_isletmeler() from public, anon;
 grant execute on function public.platform_isletmeler() to authenticated;
 revoke all on function public.platform_abonelik_guncelle(uuid, text, text, timestamptz, text, text, numeric, text) from public, anon;
 grant execute on function public.platform_abonelik_guncelle(uuid, text, text, timestamptz, text, text, numeric, text) to authenticated;
-revoke all on function public.abonelik_etkin(uuid) from public, anon;
-grant execute on function public.abonelik_etkin(uuid) to authenticated;
+revoke all on function public.abonelik_etkin(uuid) from public, anon, authenticated; -- yalnız veritabanının kendi işlevleri çağırır (5.8)
 
 notify pgrst, 'reload schema';

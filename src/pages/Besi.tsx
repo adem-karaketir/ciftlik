@@ -63,7 +63,7 @@ export function Besi() {
     <>
       <div className="page-title"><h1>Besi</h1></div>
       <EmptyState icon={Scale} title="Besi takibi kapalı" text="Tartım ve günlük kilo artışı takibini kullanmak için Ayarlar › Gelişmiş ayarlar'dan &quot;Besi takibi&quot;ni açın. Kapalıyken girilmiş tartımlar silinmez."
-        action={<Link className="btn primary" to="/ayarlar">Ayarlar'a git</Link>} />
+        action={<Link className="btn primary" to="/ayarlar?bolum=gelismis">Ayarlar'a git</Link>} />
     </>
   );
 
@@ -300,7 +300,7 @@ function AgirlikGrafigi({ o }: { o: BesiOzet }) {
         <text x={x(L[L.length - 1].tarih)} y={h - 4} fontSize={11} fill="currentColor" opacity={0.7} textAnchor="end">{fmtDs(L[L.length - 1].tarih)}</text>
         <text x={x(L[L.length - 1].tarih)} y={Math.max(12, yy(L[L.length - 1].kg) - 8)} fontSize={12} fontWeight={700} fill="currentColor" textAnchor="end">{kgYaz(L[L.length - 1].kg)}</text>
       </svg>
-      <figcaption className="muted" style={{ fontSize: 13 }}>Dolu nokta kantar, boş nokta şerit metre (tahmini).</figcaption>
+      <figcaption className="muted" style={{ fontSize: 14 }}>Dolu nokta kantar, boş nokta şerit metre (tahmini).</figcaption>
     </figure>
   );
 }

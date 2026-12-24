@@ -38,7 +38,7 @@ await t('SQL eki yokken: uyarı, Tartım gir kapalı, sayfa çalışır',async()
   if(!(await s.p.getByRole('button',{name:'Tartım gir'}).isDisabled()))throw new Error('düğme açık');await s.p.locator('.besi-satir',{hasText:'Duman'}).getByText('Tartılmadı').waitFor();
   if(S)await s.p.screenshot({path:S+'/besi-ekyok.png'})});
 if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close();
-s=await sayfa(false,false,'/ayarlar');
+s=await sayfa(false,false,'/ayarlar?bolum=hepsi');
 await t('besi_acik sütunu yokken: Ayarlar "SQL eki gerekli" der, Besi kapalı',async()=>{await s.p.getByText(/20261225000001_besi_ayar\.sql/).waitFor();
   if(await s.p.getByRole('switch',{name:'Besi takibi'}).getAttribute('aria-checked')!=='false')throw new Error('açık görünüyor')});
 if(s.er.length)console.log('HATA',s.er.join('|'));

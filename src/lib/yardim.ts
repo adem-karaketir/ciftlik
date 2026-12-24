@@ -160,10 +160,11 @@ export const REHBER: RehberAdim[] = [
   {
     id: 'personel', baslik: 'Personel hesabı', ozet: 'Çalışanlarınız kendi kullanıcı adıyla girer; parayla ilgili ekranları görmez.',
     adimlar: ['Ayarlar sayfasında "Kullanıcılar" kartına gidin.', '"Personel ekle"ye basın; kullanıcı adı ve geçici şifre belirleyin.', 'Kullanıcı adını ve şifreyi çalışanınıza siz verin; ilk girişte kendi şifresini belirler.', 'Kim ne zaman ne yaptı: Diğer > İşlem geçmişi.'],
-    dene: { to: '/ayarlar', etiket: 'Ayarları aç' },
+    dene: { to: '/ayarlar?bolum=kullanicilar', etiket: 'Ayarları aç' },
     roller: ['sahip'],
     goster: [
       { s: 'css:button[aria-label="Ayarlar ve profil"]', m: 'Sağ üstteki kişi simgesine basın.' },
+      { s: 'css:.ayar-menu button:nth-of-type(4)', m: '"Kullanıcılar"a dokunun.' },
       { s: 'dugme:Personel ekle', m: '"Kullanıcılar" kartındaki "Personel ekle"ye basın.' },
       { s: 'css:.sheet.show .form', m: 'Kullanıcı adı ve geçici şifre belirleyin; bunları çalışanınıza siz verin.', tikla: false },
     ]
@@ -216,7 +217,7 @@ export const YARDIM: YardimKonu[] = [
     { soru: 'Tohumlamayı nasıl girerim?', adimlar: ['+ düğmesi > "Kızgınlık / Tohumlama", ineği seçin.', 'Tohumlamayı seçip tarihini girin. Suni tohumlamada sperma adını yazın; boğa ile aşımda işletmedeki tosunu listeden seçin, dışarıdan gelen boğa için "Diğer"i seçip adını yazın. Kaydedin.'] },
     { soru: 'Gebelik kontrolü sonucunu nasıl girerim?', adimlar: ['İneğin sayfasında "Üreme kaydı" > "Gebelik kontrolü".', 'Sonucu (gebe / boş) seçin. Gebe ise doğum ve kuruya çıkarma tarihleri hesaplanır.'] },
     { soru: 'Doğumu nasıl kaydederim?', adimlar: ['+ düğmesi > "Doğum", ineği seçin.', 'Buzağının cinsiyetini ve küpe no\'sunu girin (ikiz veya ölü doğum da seçilebilir).'] },
-    { soru: 'Süreleri (gebelik, kuruya çıkarma…) değiştirebilir miyim?', adimlar: ['Ayarlar > Üreme süreleri > "Düzenle" (sahip/yönetici).'] },
+    { soru: 'Süreleri (gebelik, kuruya çıkarma…) değiştirebilir miyim?', adimlar: ['Ayarlar > Süt tankı ve üreme süreleri > "Düzenle" (sahip/yönetici).'] },
   ] },
   { id: 'saglik', yol: '/saglik', baslik: 'Aşı ve ilaç', ozet: 'Aşı takvimi, tedaviler ve süt/et bekleme süreleri.', nasil: [
     { soru: 'Toplu aşı nasıl girilir?', adimlar: ['Aşı ve ilaç sayfasında "Aşı kaydet"e basın, aşıyı seçin.', 'Aşı yapılan hayvanları işaretleyip "Kaydet"e basın.'] },
@@ -247,7 +248,7 @@ export const YARDIM: YardimKonu[] = [
   { id: 'ayarlar', yol: '/ayarlar', baslik: 'Ayarlar', ozet: 'İşletme bilgileri, tema, kullanıcılar ve gelişmiş ayarlar.', nasil: [
     { soru: 'Personel nasıl eklenir?', adimlar: ['Ayarlar > Kullanıcılar > "Personel ekle" (yalnız sahip).', 'Kullanıcı adı ve geçici şifreyi çalışanınıza verin.'] },
     { soru: 'Başlangıç rehberini tekrar nasıl açarım?', adimlar: ['Ayarlar > Yardım ve rehber > "Rehberi baştan başlat".', 'Rehberde "Tüm adımlar" ile istediğiniz adıma atlayabilirsiniz.'] },
-    { soru: 'Yazılar küçük geliyor', adimlar: ['Ayarlar > Görünüm ve tema > Yazı boyutu: "Büyük" veya "Çok büyük".'] },
+    { soru: 'Yazılar küçük geliyor', adimlar: ['Ayarlar > Yazı boyutu ve görünüm: "Büyük" veya "Çok büyük".'] },
   ] },
 ];
 

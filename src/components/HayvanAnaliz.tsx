@@ -203,7 +203,7 @@ export function HayvanAnaliz({ filtrele }: { filtrele: (f: string) => void }) {
         <button className="btn sm" onClick={() => setDuzen(true)}><Settings2 aria-hidden />Grafik ekle / çıkar</button>
       </div>
       {gizlenen.some((w) => w.gerek === 'hayvanSut') && (
-        <Note icon={Milk}>Laktasyon eğrisi ve süt sıralaması <b>hayvan bazlı süt takibi</b> ile çalışır. {yonetici ? <>Açmak için <Link to="/ayarlar">Ayarlar → Gelişmiş ayarlar → Süt takibi</Link>.</> : 'İşletme sahibi veya yönetici Ayarlar\'dan açabilir.'}</Note>
+        <Note icon={Milk}>Laktasyon eğrisi ve süt sıralaması <b>hayvan bazlı süt takibi</b> ile çalışır. {yonetici ? <>Açmak için <Link to="/ayarlar?bolum=gelismis">Ayarlar → Gelişmiş ayarlar → Süt takibi</Link>.</> : 'İşletme sahibi veya yönetici Ayarlar\'dan açabilir.'}</Note>
       )}
       {gorunen.length ? (
         <div className="ha-izgara-l">

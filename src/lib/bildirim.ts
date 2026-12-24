@@ -7,6 +7,8 @@ import { supabase } from './supabase';
 
 export const BILDIRIM_EK = 'Telefona bildirim için Supabase\'de 20270126000001_telefon_bildirim.sql dosyasının çalıştırılması ve "bildirim" sunucu işlevinin kurulması gerekiyor.';
 const ACIK = 'agrovia_bildirim';
+/** Bu telefonda bildirimi açan kişi (Sürüm 5.10): başka biri girince onun bildirimi gösterilmez */
+const KIM = 'agrovia_bildirim_kim';
 
 export type BildirimDestek = 'var' | 'yok' | 'ios-ekle';
 /** Bu tarayıcı bildirimi destekliyor mu? iPhone'da yalnız ana ekrana eklenmiş uygulamada (iOS 16.4+) olur. */
@@ -23,6 +25,40 @@ export function bildirimAcikMi(): boolean {
   try { return localStorage.getItem(ACIK) === '1' && typeof Notification !== 'undefined' && Notification.permission === 'granted'; } catch { return false; }
 }
 const isaretle = (v: boolean) => { try { if (v) localStorage.setItem(ACIK, '1'); else localStorage.removeItem(ACIK); } catch { /* yok say */ } };
+
+const kimdi = () => { try { return localStorage.getItem(KIM) ?? ''; } catch { return ''; } };
+const kimYaz = (k: string) => { try { if (k) localStorage.setItem(KIM, k); else localStorage.removeItem(KIM); } catch { /* yok say */ } };
+
+/** Açma, bırakma ve sürdürme sırayla yapılır: geç biten açma, çıkıştan sonra aboneliği geri getirmesin */
+let sira: Promise<unknown> = Promise.resolve();
+const sirayla = <T,>(is: () => Promise<T>): Promise<T> => { const p = sira.then(is, is); sira = p.catch(() => undefined); return p; };
+
+/**
+ * Çıkışta bu telefonun aboneliği kapatılır ve duran bildirimler kaldırılır (Sürüm 5.10): ortak telefonda önceki kişinin bildirimi sonra
+ * girene görünmez. İnternet gerekmez; kapanan adresi sunucu ilk gönderimde kendisi siler. Aynı kişi yeniden girince kendiliğinden açılır.
+ */
+export const bildirimBirak = () => sirayla(async () => {
+  try {
+    isaretle(false);
+    const r = await navigator.serviceWorker?.getRegistration();
+    await (await r?.pushManager?.getSubscription())?.unsubscribe();
+    (await r?.getNotifications?.())?.forEach((n) => n.close());
+  } catch { /* desteklemeyen tarayıcı */ }
+});
+
+/** Giriş yapılınca: bildirimi açan aynı kişiyse sürer, başkasıysa eski abonelik kapatılır */
+export async function bildirimSurdur(uid: string): Promise<void> {
+  if (!supabase || bildirimDestek() !== 'var' || Notification.permission !== 'granted') return;
+  if (bildirimAcikMi()) {
+    if (!kimdi()) { // 5.10 öncesinde açılmış: abonelik bu hesapta kayıtlıysa onundur
+      const abone = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription().catch(() => null);
+      const { data, error } = await supabase.from('push_abonelik').select('id').eq('endpoint', abone?.endpoint ?? '').limit(1);
+      if (error) return; // bilinmiyor: sonraki açılışta yeniden bakılır
+      if (data?.length) kimYaz(uid);
+    }
+    if (kimdi() !== uid) await bildirimBirak();
+  } else if (kimdi() === uid) await sirayla(() => ac(uid));
+}
 
 const b64uBayt = (s: string) => {
   const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));
@@ -41,6 +77,11 @@ export async function bildirimAc(): Promise<string | null> {
   if (!supabase) return 'Bildirim yalnız gerçek hesapta çalışır (deneme modunda değil).';
   const izin = await Notification.requestPermission();
   if (izin !== 'granted') return izin === 'denied' ? 'Bildirim izni kapalı. Telefonun ayarlarından bu site için bildirimlere izin verin.' : 'Bildirim izni verilmedi.';
+  return sirayla(() => ac());
+}
+/** İzin alındıktan sonrası. beklenen: kendiliğinden sürdürülüyorsa yalnız bu kişi için */
+async function ac(beklenen?: string): Promise<string | null> {
+  if (!supabase) return null;
   // Sunucu anahtarı ilk kez kuruluyorsa önce hazırlanır
   let ak = await supabase.rpc('push_acik_anahtar');
   if (ak.error) return /push_acik_anahtar/.test(ak.error.message) ? BILDIRIM_EK : 'Bildirim açılamadı: ' + ak.error.message;
@@ -59,7 +100,10 @@ export async function bildirimAc(): Promise<string | null> {
     const { error } = await supabase.from('push_abonelik').upsert({
       endpoint: abone.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth, cihaz: navigator.userAgent.slice(0, 120),
     }, { onConflict: 'endpoint' });
-    if (error) return 'Bildirim açılamadı: ' + error.message;
+    if (error) { await abone.unsubscribe(); return 'Bildirim açılamadı: ' + error.message; }
+    const { data: o } = await supabase.auth.getSession();
+    if (!o.session || (beklenen && o.session.user.id !== beklenen)) { await abone.unsubscribe(); return 'Oturum kapandı. Yeniden giriş yapın.'; }
+    kimYaz(o.session.user.id);
     isaretle(true);
     return null;
   } catch (e) {
@@ -79,7 +123,7 @@ export async function bildirimKapat(): Promise<string | null> {
       await abone.unsubscribe();
     }
     const kalan = await supabase?.from('push_abonelik').select('id', { count: 'exact', head: true });
-    isaretle(false);
+    isaretle(false); kimYaz('');
     if (kalan && !kalan.error && !kalan.count) await supabase?.rpc('push_kapat');
     return null;
   } catch (e) {

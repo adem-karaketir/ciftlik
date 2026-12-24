@@ -49,7 +49,7 @@ export function EdevletDoldur({ kupe, uygula, kapat }: { kupe: string; uygula: (
       <button type="button" className="btn block primary" onClick={yapistir}><ClipboardPaste aria-hidden />Yapıştır</button>
       <textarea className="inp" rows={3} aria-label="e-Devlet sonucu" placeholder="Ya da kopyaladığınız sonucu bu kutuya yapıştırın" value={metin} onChange={(e) => oku(e.target.value)} />
       {hata && <Note ton="warn" icon={CircleAlert}>{hata}</Note>}
-      <p className="muted" style={{ margin: 0, fontSize: '.85em' }}>Agrovia e-Devlet'e kendisi bağlanmaz ve e-Devlet şifrenizi istemez; sorgu sizin telefonunuzda yapılır.</p>
+      <p className="muted" style={{ margin: 0, fontSize: 14 }}>Agrovia e-Devlet'e kendisi bağlanmaz ve e-Devlet şifrenizi istemez; sorgu sizin telefonunuzda yapılır.</p>
     </div>
   );
 }

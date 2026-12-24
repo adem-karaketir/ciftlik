@@ -30,17 +30,23 @@ const koopCevir = (j: any): Kooperatif | null => {
 };
 
 const onbellek = new Map<string, Kooperatif | null>();
+/** Kişi başına son başlayan sorgu: geç gelen eski cevap yeni rolü ezmez (Sürüm 5.10) */
+const sorgu = new Map<string, number>();
 /** Oturumdaki kişi bir kooperatifin yetkilisi mi? (sayfa başına bir kez sorulur) */
 export async function koopBilgisiGetir(uid: string): Promise<Kooperatif | null> {
   if (onbellek.has(uid)) return onbellek.get(uid)!;
   if (!supabase) return null;
+  const no = (sorgu.get(uid) ?? 0) + 1;
+  sorgu.set(uid, no);
   let { data, error } = await supabase.rpc('kooperatif_bilgisi');
   const ekYok = () => error?.code === 'PGRST202' || error?.code === '42883'; // kooperatif eki kurulmamış: herkes çiftçidir
   if (error && !agHatasiMi(error) && !ekYok()) ({ data, error } = await supabase.rpc('kooperatif_bilgisi'));
   // Sürüm 4.09: internet yokken son bilinen durum kullanılır (kooperatif yetkilisi çiftçi ekranına düşmesin); önbelleğe yazılmaz, internet gelince yeniden sorulur
   // Sürüm 4.92: sunucu hatası da "kooperatifi yok" demek değildir; bir kez daha sorulur, olmazsa son bilinen durum kullanılır ve önbelleğe yazılmaz
+  if (sorgu.get(uid) !== no && onbellek.has(uid)) return onbellek.get(uid)!;
   if (error && !ekYok()) return store.get<Kooperatif | null>(KOOP_SON + uid, null);
   const k = error ? null : koopCevir(data);
+  if (sorgu.get(uid) !== no) return k; // yenisi yolda: eski cevap saklanmaz
   onbellek.set(uid, k);
   if (!error) store.set(KOOP_SON + uid, k);
   return k;
