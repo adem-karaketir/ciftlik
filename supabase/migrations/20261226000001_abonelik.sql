@@ -262,7 +262,6 @@ revoke all on function public.platform_isletmeler() from public, anon;
 grant execute on function public.platform_isletmeler() to authenticated;
 revoke all on function public.platform_abonelik_guncelle(uuid, text, text, timestamptz, text, text, numeric, text) from public, anon;
 grant execute on function public.platform_abonelik_guncelle(uuid, text, text, timestamptz, text, text, numeric, text) to authenticated;
-revoke all on function public.abonelik_etkin(uuid) from public, anon;
-grant execute on function public.abonelik_etkin(uuid) to authenticated;
+revoke all on function public.abonelik_etkin(uuid) from public, anon, authenticated; -- yalnız veritabanının kendi işlevleri çağırır (5.8)
 
 notify pgrst, 'reload schema';
