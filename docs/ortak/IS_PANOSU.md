@@ -10,6 +10,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
+| **Pilot öncesi: hesap güvenliği düzeltmeleri (84 ve 85. dosyalar)** | Claude | 24 Aralık 2026: işletme sahibi sıraya aldı. Taslak hazır, depoya konmadı. **İkinci işletme kayıt olmadan önce** yapılmalı; canlıya almadan önce ayrıca onay istenir |
 | **Pilot öncesi: e-posta servisi (Resend)** | İşletme sahibi + Claude | 24 Aralık 2026: Supabase'de "Enable custom SMTP" kapalı (işletme sahibi baktı). İşletme sahibinin isteğiyle sıraya alındı; **ilk dış çiftçi kayıt olmadan önce** yapılmalı. [Adımlar](eposta_baglama.md) |
 | **Google Drive'a otomatik yedek** | Claude | Henüz başlanmadı. Canlı veritabanının otomatik yedeği yok. Öneri: her gece, şifreli, son 30 gün saklanır, yedek alınamazsa uyarı gelir; işletme sahibi bir kez Drive izni verir. Açık noktalar: [yedek_ve_adres_495.md](yedek_ve_adres_495.md) bölüm 3 |
 
