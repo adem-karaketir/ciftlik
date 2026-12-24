@@ -44,8 +44,8 @@ const kur=async(eksik,d82=true,koop=KOOP(0))=>{const c=await b.newContext({viewp
   const ac=async(yol)=>{const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',(e)=>er.push(e.message));await p.goto('http://localhost:5299'+yol);return p};
   return {c,d,ac,er}};
 /** Uygulamanın kendi kaydetme işlevi; iki sekmede aynı hedef milisaniyede başlar */
-const ode=(p,koop,an)=>p.evaluate(async({koop,an,uyeId})=>{const {supabaseParaKaynak}=await import('/src/data/koopPara.ts');while(Date.now()<an);
-  try{return {yazildi:await supabaseParaKaynak(koop,'yonetici').cariEkle('odeme','2026-12-23','Kasım',[{uyeId,tutar:500}])}}catch(e){return {soru:!!e.onayla,mesaj:e.message}}},{koop,an,uyeId:UYE(koop)});
+const ode=(p,koop,an)=>p.evaluate(async({koop,an,uyeId})=>{const {supabaseParaKaynak}=await import('/src/data/koopPara.ts'),g=new Date(),bugun=[g.getFullYear(),g.getMonth()+1,g.getDate()].map((x)=>String(x).padStart(2,'0')).join('-');while(Date.now()<an);
+  try{return {yazildi:await supabaseParaKaynak(koop,'yonetici').cariEkle('odeme',bugun,'Kasım',[{uyeId,tutar:500}])}}catch(e){return {soru:!!e.onayla,mesaj:e.message}}},{koop,an,uyeId:UYE(koop)});
 /** beklenen: "1 satır, -500 TL" ise bir sekme yazar, ötekine söylenir; "0 satır, 0 TL" ise ikisine de sorulur */
 const dene=async(s,A,B,beklenen)=>{const sonuc={};for(let i=0;i<N;i++){const k=KOOP(++sayac),an=Date.now()+120,r=await Promise.all([ode(A,k,an),ode(B,k,an)]),L=await s.d.defter(k);
     const a=`${L.length} satır, ${L.reduce((n,y)=>n+Number(y),0)} TL`;sonuc[a]=(sonuc[a]||0)+1;
