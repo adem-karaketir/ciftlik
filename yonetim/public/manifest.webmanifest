@@ -1,0 +1,15 @@
+{
+  "name": "Agrovia Yönetim",
+  "short_name": "Yönetim",
+  "description": "Agrovia'nın yönetim sitesi",
+  "lang": "tr",
+  "id": "/agrovia-yonetim",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "/simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

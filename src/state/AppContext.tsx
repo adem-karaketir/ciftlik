@@ -7,6 +7,7 @@ import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, sifreBaglantisi, supabase } from '../lib/supabase';
 import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
 import { davetUnut } from '../lib/karsilama';
+import { uygulamaAdresi, yonetimSitesi } from '../lib/adres';
 import { temaUygula } from '../lib/gorunum';
 
 export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama' | 'cayir' | 'sakin' | 'sakin-gece';
@@ -182,7 +183,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     sifreSifirla: async (eposta) => {
       if (!supabase) return null;
-      const { error } = await supabase.auth.resetPasswordForEmail(eposta, { redirectTo: window.location.origin + '/sifre-belirle' });
+      const { error } = await supabase.auth.resetPasswordForEmail(eposta, { redirectTo: uygulamaAdresi() + '/sifre-belirle' });
       if (error && /rate|too many/i.test(error.message)) return 'Çok sık istek gönderildi. Birkaç dakika sonra tekrar deneyin.';
       return null; // kayıtlı olup olmadığı belli edilmez
     },
@@ -207,7 +208,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       void kopyalariSil();
       void bildirimBirak();
       davetUnut();
-      if (supabase) void cikisTamamla(supabase.auth);
+      if (supabase) void cikisTamamla(supabase.auth, yonetimSitesi() ? 'local' : 'global'); // yönetim sitesinden çıkış çiftlik uygulamasını kapatmaz
       // Sıradaki kişi öncekinin işletme adını, ayar geçmişini ve bekleyen kayıt sayısını görmesin (Sürüm 4.94)
       bekleyenAyarla(0); sorunluAyarla(0);
       if (supabase) { setI(''); store.set('farmName', ''); setGecmis([]); setSifreGerekli(false); }

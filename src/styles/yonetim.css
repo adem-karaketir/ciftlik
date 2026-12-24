@@ -1,0 +1,51 @@
+/* Agrovia Yönetim sitesi (Sürüm 5.11): telefonda altta, bilgisayarda solda menü */
+.ym{min-height:100dvh;background:var(--bg);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.ym-ust{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:var(--surface);border-bottom:1px solid var(--line)}
+.ym-marka{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-size:19px;min-height:44px}
+.ym-marka img{border-radius:10px;object-fit:contain}
+.ym-marka span{color:var(--primary)}
+.ym-menu{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.ym-menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:12px;color:var(--text-2);text-decoration:none;font-size:13px;font-weight:600}
+.ym-menu svg{width:22px;height:22px;flex:none}
+.ym-menu a.active{color:var(--primary);background:var(--primary-soft)}
+.ym-menu .ym-uyg{display:none}
+.ym-icerik{max-width:1040px;margin:0 auto;padding:16px}
+.ym-icerik .card{margin-bottom:14px}
+.ym-kapak{background:var(--primary-soft);border-radius:20px;padding:18px;margin-bottom:14px}
+.ym-kapak-ust{display:flex;justify-content:space-between;align-items:flex-start}
+.ym-kapak h1{margin:0;font-size:28px;letter-spacing:.01em}
+.ym-kapak p{margin:2px 0 0;color:var(--text-2)}
+.ym-kapak dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 10px}
+.ym-kapak dt{color:var(--text-2);font-size:14px}
+.ym-kapak dd{margin:0;font-family:var(--font-head);font-size:30px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.ym-kapak>a{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--primary);font-weight:700;text-decoration:none}
+.ym-kapak>a svg{width:18px;height:18px}
+.ym-kutular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ym-kutu{display:flex;flex-direction:column;gap:2px;min-height:148px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--text);text-decoration:none}
+.ym-kutu.dikkat{border-color:var(--warn)}
+.ym-kutu-ust{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+.ym-kutu-ust>svg{width:26px;height:26px;color:var(--primary)}
+.ym-kutu b{font-size:18px}
+.ym-kutu small{color:var(--text-2);font-size:14px;line-height:1.35}
+.ym-kutu:focus-visible,.ym-menu a:focus-visible,.ym-secim .card:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.ym-geri{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}
+.ym-geri svg{width:18px;height:18px}
+.ym-gecis{display:flex;flex-wrap:wrap;gap:6px 2px;margin-bottom:10px}
+.ym-gecis a:not(.btn){display:flex;align-items:center;min-height:44px;padding:0 10px;border-radius:12px;color:var(--text-2);font-weight:700;text-decoration:none}
+.ym-gecis a.active:not(.btn){background:var(--primary-soft);color:var(--primary)}
+.ym-gecis .btn{margin-left:auto}
+.ym-secim{display:grid;gap:4px;margin-top:14px}
+.ym-secim .card{display:flex;align-items:center;gap:14px;width:100%;padding:18px;text-align:left;color:var(--text);text-decoration:none;font:inherit;cursor:pointer}
+.ym-secim .card>svg{width:28px;height:28px;flex:none;color:var(--primary)}
+.ym-secim .card>svg:last-child{width:20px;height:20px;color:var(--text-2)}
+.ym-secim .card span{flex:1;display:grid;gap:2px}
+.ym-secim b{font-size:18px} .ym-secim small{font-size:15px;color:var(--text-2)}
+@media (min-width:640px){.ym-kutular{grid-template-columns:repeat(3,minmax(0,1fr))}.ym-hesap-ac{max-width:320px}}
+@media (min-width:960px){
+  .ym{display:grid;grid-template:auto 1fr / 232px minmax(0,1fr);padding-bottom:0}
+  .ym-ust{grid-column:1 / -1;padding:10px 24px}
+  .ym-menu{position:sticky;inset:auto;top:65px;height:calc(100dvh - 65px);display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-top:0;border-right:1px solid var(--line)}
+  .ym-menu a{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;font-size:16px}
+  .ym-menu .ym-uyg{display:flex;margin-top:auto}
+  .ym-icerik{width:100%;padding:24px 32px 40px}
+}

@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.10 • 24 Aralık 2026
+Sürüm 5.11 • 24 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.10'da değişenler (özet)
+## Sürüm 3 – 5.11'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -474,6 +474,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Geç gelen cevap, ortak telefon ve bildirim (Sürüm 5.10, 24 Aralık 2026; yayın onayı bekliyor):** yavaş gelen eski cevap güncel ekranı geri götürmez; ortak telefonda önceki kişinin işletme adı, bildirimi, sohbeti ve raporu sonra girene geçmez; ulaşmayan bildirim bir kez daha denenir (Bölüm 3, 41.3).
 
+- **Agrovia Yönetim ayrı site, kooperatifte Hesabım menüsü (Sürüm 5.11, 24 Aralık 2026; yayında değil):** yönetim işleri çiftlik uygulamasından ayrı bir siteye taşınıyor (Bölüm 3, 41.3); kooperatif panelinde yazı boyutu, renkler, yardım ve çıkış tek menüde toplandı.
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -671,6 +673,8 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 > **Sürüm 5.9 – Çayır teması ve hareket (24 Aralık 2026; işletme sahibinin isteği, canlıda):** **Yeni tema Çayır** (tasarım: ChatGPT; seçenektir, varsayılan Yeşil Vadi kalır): iPhone havasında sade, yuvarlak hatlı, sıcak beyaz zemin. İkinci öneri "Harman" işletme sahibinin kararıyla alınmadı. Yerleşim, metin ve düğme yerleri aynıdır; kurallar \`src/styles/tokens/cayir.css\`, öznitelik \`data-tema\`. **Süt kazanı:** Süt sayfasındaki tank, üstü açık silindir kazan olarak fotoğraf gerçekliğinde gösterilir; süt girilince dökülür ve seviye yükselir, teslimde iner, sonra birkaç saniyede bir hafifçe çalkalanır (\`SutTanki.tsx\`, \`tankSahne.ts\`; görseller yapay zekâ ile üretildi, \`public/foto/KAYNAKLAR.md\`). Litre ve yüzde her zaman yazıyla da durur; canlandırma desteklenmezse düz çubuk çıkar. **Kalıcı hareket kuralları:** hareketler kısadır ve işi bekletmez; ekranda görünmeyen canlandırma çalışmaz; telefonda "hareketi azalt" açıksa oynamaz; çocuksu çizim kullanılmaz (işletme sahibinin kararı: profesyonel ve gerçekçi). **Formlar:** Kaydet'e basınca uyarı ekranın dışında kalıyorsa form oraya kayar. Süt sayfasında tek "Süt ekle" düğmesi vardır.
 >
 > **Sürüm 5.10 – geç gelen cevap, ortak telefon ve bildirim (24 Aralık 2026; yayın onayı bekliyor, veritabanı değişikliği yok; \`bildirim\` sunucu işlevi yeniden kurulmalı):** **Kalıcı kurallar:** (1) Aynı anda birden çok yükleme yoldaysa, sonra başlayan önce bittiyse eski cevap ne ekrana ne telefondaki kopyaya yazılır (\`src/lib/sonYukleme.ts\`); kooperatif rolünde de aynıdır. (2) Hesap, çıkış düğmesine basılmadan değişse bile önceki kişinin işletme adı, verileri, Agrovia AI sohbeti ve hazırlanan PDF'i yeni kişiye geçmez. (3) Çıkışta bu telefonun bildirimi kapanır, duran bildirimler kaldırılır; bildirimi açmış olan kişi yeniden girince kendiliğinden açılır. (4) Bildirim satırı gönderilmeden hemen önce ayrılır; geçici hatada 15 saniye sonra yalnız ulaşmayan telefona bir kez daha denenir, içeriği o arada yenilendiyse yenisi gider (\`supabase/functions/bildirim/kuyruk.ts\`). Bilinen sınır: sunucu tam gönderim anında durursa o tek bildirim kaybolabilir; süreli kilit pilottan sonraya bırakıldı.
+>
+> **Sürüm 5.11 – Agrovia Yönetim ayrı site (işletme sahibinin kararı, 24 Aralık 2026: "bu ayrı bir site olsun … bütün yönetim işlerine buradan bakalım"; yayında değil, veritabanı değişikliği yok):** **Kalıcı kurallar:** (1) Müşteri uygulaması ile yönetim sitesi iki ayrı adres, simge ve oturumdur; kaynak, veritabanı ve hesap ortaktır. Yönetim sitesinden çıkmak çiftlik uygulamasını kapatmaz. (2) Asıl kilit veritabanındaki platform yöneticisi denetimidir; site yalnız ekrandır, gizli anahtar içermez. (3) Ana sayfada altı kutu vardır: Yazılım, Veritabanı, Yapay zekâ, Mobil, Abonelik, Destek. Ölçülemeyen bilgi "İyi" gösterilmez, "Bilinmiyor" yazılır; otomatik yedek kurulana kadar Veritabanı kutusu "Dikkat"tir. (4) İşletmelerin süt, para, hayvan ayrıntısı ve yapay zekâ konuşmaları görünmez. (5) Hesap açarken şifreyi kişi kendisi belirler; yönetici şifre vermez ve görmez. (6) Menü beş bölümdür: Ana sayfa, Hesaplar (çiftlikler ve kooperatifler), Destek, Duyurular, Ayarlar. **Geçiş:** uygulamadaki /yonetim paneli, yeni site canlıda denenene kadar kalır; sonra kaldırılıp yeni adrese yönlendirilir. Kod: src/yonetim, yonetim/, vite.yonetim.config.ts; ilk yayın adımları yonetim/README.md.
 
 # 3. TEKNİK ALTYAPI VE GÜVENLİK
 
@@ -3798,7 +3802,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.10 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.11 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4069,6 +4073,8 @@ Bu bölüm, 24 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 - **8m.** **Agrovia AI – akıllı çiftlik asistanı – Faz 1 yayında (Sürüm 4.74, 22 Aralık 2026); canlı ayar "Herkes", deneme servisi açık.** Tam metin: docs/ortak/agrovia_ai_istek.md. Sıradaki: (a) Groq anahtarı girildi, gerçek servis çalışıyor (22 Aralık 2026); Groq'ta veri saklama kapatılacak; (b) genel bilgi dahil deneme soruları sürüyor; (c) 73. dosya ile kooperatif paneli (Sürüm 4.76), ardından Sürüm 4.77, 4.79, 4.83 ve 4.84 – 4.88 iyileştirmeleri (23 Aralık 2026'da yayınlandı), Groq ücretsiz sınırlarının ve Zero Data Retention ayarının doğrulanması, 120B / 20B karşılaştırmasının puanlanması; sonra kendi işletmesine ve seçili kooperatife açma; (d) herkese açmadan önce KVKK metni ve avukat görüşü; (e) paket kararı denemeden sonra. Faz 2 ve sonrası için ayrıca onay gerekir. Anahtar yalnız sunucu işlevinde durur; tedavi teşhisi ve reçete verilmez; KVKK ve dış servise aktarım onayı gerekir.
 
 - **8p.** **Pilot yolu (24 Aralık 2026; Claude ve ChatGPT'nin ortak önerisi, işletme sahibinin kararını bekliyor):** önce yedek ve hesap güvenliği, sonra 5.10, e-posta ve destek, 2 çiftlik + 1 kooperatifle küçük pilot, ardından 10 çiftlik + 1 kooperatif. İşletme değiştirici, ortak abonelik, yeni yapay zekâ özellikleri, Vet ve Sense pilottan sonradır. Ayrıntı, ölçütler, destek ve geri dönüş: docs/ortak/pilot_yol_plani.md.
+
+- **8q.** **Agrovia Yönetim sitesinin kalan işleri (24 Aralık 2026):** Vercel'de ayrı proje ve yonetim.agrovia.com.tr adresi; canlı deneme; uygulamadaki eski panelin kaldırılması; son yedek tarihi, veritabanı doluluğu ve bildirim sayıları için ayrı onaylı küçük bir veritabanı eki; ileride destek ve muhasebe yetkileri.
 
 - **8n.** **Pilot öncesi e-posta servisi (24 Aralık 2026):** agrovia.com.tr alan adında hiç e-posta kaydı yok; kendi e-posta servisi bağlı değilse Supabase onay ve şifre yenileme e-postalarını yalnız proje ekibine gönderir, dışarıdan kayıt olan çiftçi hesabını açamaz. Pilot başlamadan bağlanmalı; adımlar: docs/ortak/eposta_baglama.md. Gizli anahtarı yalnız işletme sahibi, servisin kendi ekranına yazar.
 
@@ -4361,9 +4367,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.10 KAPSAM KORUMA KURALI
+# SÜRÜM 5.11 KAPSAM KORUMA KURALI
 
-Sürüm 5.10, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.10 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.11, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.11 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

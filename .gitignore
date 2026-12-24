@@ -32,3 +32,7 @@ undefined/
 
 # Tanıtım videoları depoya konmaz (Sürüm 4.34)
 docs/video/cikti/*.mp4
+
+# Agrovia Yönetim sitesinin marka dosyaları derlemede public'ten kopyalanır (vite.yonetim.config.ts)
+yonetim/public/brand
+yonetim/public/foto
