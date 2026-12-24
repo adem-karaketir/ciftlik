@@ -193,10 +193,9 @@ html:not(.js) .kat,html:not(.js) .et,html:not(.js) .tuval>canvas,html:not(.js) #
 html:not(.js) .p{position:relative;height:auto;min-height:80vh;background:var(--gece)}
 html:not(.js) .hero{min-height:100vh;color:var(--mur);background:linear-gradient(90deg,#fdf5e400 30%,#fdf5e4 70%),#fdf5e4 url(/ana/img/safak.webp) 20% 100%/cover}html:not(.js) .hero p{color:#2c2b20}
 html:not(.js) .uyg{background:var(--sut)}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:root:not(.oynar) *,:root:not(.oynar) ::before,:root:not(.oynar) ::after{transition-duration:.01ms!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition-duration:.01ms!important;transition-delay:0s!important}}
 
-#oynat{font:inherit;font-weight:700;color:#14231b;background:#f2b04b;border:0;border-radius:12px;padding:12px 22px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:9px;justify-self:start;cursor:pointer;pointer-events:auto}#oynat:active{transform:scale(.97)}#oynat[hidden]{display:none}.oynar #oynat{background:#fdf5e4;box-shadow:inset 0 0 0 1.5px #14231b}.oynar #oynat svg{display:none}
-@media(max-width:820px){#oynat{justify-self:stretch}}
+
 #gec{display:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}.gl #gec{display:block}
 
 /* telefon: tek açılış geçişi, sonrası düz sayfa */
@@ -217,13 +216,13 @@ html:not(.js) .uyg{background:var(--sut)}
 .sade #duz .rol{background:#101a1512}.sade #duz .rol [aria-pressed=true]{background:var(--cam);color:#fff}
 .sade #duz .uyg{padding-top:64px}.sade #duz .uyg .m p{display:block}.sade #duz .sec{padding:2px 20px}
 .sade .tel{opacity:1!important;visibility:visible!important;transform:none!important;width:min(76vw,310px);margin:28px auto 0}.sade #ha{display:none!important}
-.sade .karne,.sade .guven,.sade .ucret,.sade .soru{padding-block:72px}.sade #oynat{background:none;padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;justify-self:start}.oynar.sade #oynat{box-shadow:none;background:none}.sade #oynat svg{display:none}
+.sade .karne,.sade .guven,.sade .ucret,.sade .soru{padding-block:72px}
 
 /* telefonda kooperatif haritası */
 .harita{display:none}.sade .harita{display:block;position:relative;margin:0 -20px 32px;overflow:hidden}.sade #duz .harita .foto{width:100%;margin:0;aspect-ratio:1664/1300}
 .harita::after{content:"";position:absolute;inset:0;background:linear-gradient(#07130d59,#07130d14 40%,#07130d4d);pointer-events:none}
 .sade #yol{inset:0;width:100%!important;height:100%!important;opacity:1!important;transform:none!important;z-index:1}.sade #yol .iz{stroke-width:9;opacity:.75}.sade #yol .ak{stroke:#ffd58a;stroke-width:15;filter:none}.sade #yol .kis path{opacity:.16}
-.akar #yol .ak{animation:sutyol 1.7s linear infinite}@keyframes sutyol{to{stroke-dashoffset:-204}}@media(prefers-reduced-motion:reduce){:root:not(.oynar) .akar #yol .ak{animation:none}}
+.akar #yol .ak{animation:sutyol 1.7s linear infinite}@keyframes sutyol{to{stroke-dashoffset:-204}}@media(prefers-reduced-motion:reduce){.akar #yol .ak{animation:none}}
 .sade #igne{opacity:1!important;visibility:visible;z-index:2}.sade #igne div{transform:none!important;visibility:visible!important}.sade #igne div:last-child{display:block}.sade #igne span{transition:background-color .25s,color .25s}
 .sade #igne div:nth-child(2) span{transform:translateX(-22%)}.sade #igne div:nth-child(3) span{transform:translateX(-68%)}.sade #igne div:last-child span{transform:translateX(-24%)}
 [data-rol="1"] #igne div:last-child span,[data-rol="2"] #igne div:first-child span{background:var(--safak);color:var(--mur)}
@@ -237,6 +236,6 @@ html:not(.js) .uyg{background:var(--sut)}
 @media(min-width:821px) and (max-width:1080px){header{gap:12px}header nav{gap:0}header nav a{padding:11px 9px}}
 footer small{flex-basis:100%;color:#a9bbb0;max-width:70em}
 /* betik kapalıyken düz sayfa */
-html:not(.js) #duz .p{min-height:0}html:not(.js) .foto{max-height:70vh}html:not(.js) #oynat,html:not(.js) .rol,html:not(.js) .sec,html:not(.js) #duz .tl,html:not(.js) #duz .kay,html:not(.js) .su,html:not(.js) .dnm,html:not(.js) #ac{display:none}
+html:not(.js) #duz .p{min-height:0}html:not(.js) .foto{max-height:70vh}html:not(.js) .rol,html:not(.js) .sec,html:not(.js) #duz .tl,html:not(.js) #duz .kay,html:not(.js) .su,html:not(.js) .dnm,html:not(.js) #ac{display:none}
 @media(max-width:820px){html:not(.js) header{position:static;flex-wrap:wrap}html:not(.js) header nav{position:static;visibility:visible;opacity:1;transform:none;order:9;flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 18px;padding:0}html:not(.js) header nav a{border:0}}
 html:not(.js) .foto.yakin{display:none!important}

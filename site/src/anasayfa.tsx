@@ -54,7 +54,6 @@ export function AnaSayfa() {
               <h1>Çiftliğin hafızası artık cebinizde.</h1>
               <p>Süt, hayvan, tohumlama, yem ve kooperatif hesabı tek uygulamada. Siz girersiniz; Agrovia toplar, tarihleri hesaplar, günü gelince hatırlatır.</p>
               <div className="dgl"><a className="dg dolu" href={kayitBag('ana-giris')} data-olay="ucretsiz-dene">Ücretsiz hesap aç</a><a className="dg" href={ornekBag()}>Örnek çiftliği gez</a></div>
-              <button id="oynat" type="button" hidden><svg viewBox="0 0 20 20" width={18} height={18} aria-hidden="true"><path d="M6 3.6v12.8L16.5 10z" fill="currentColor"/></svg><span>Geçişleri oynat</span></button>
             </div>
           </section>
 

@@ -102,7 +102,7 @@ addEventListener('scroll', () => { if (!kok.classList.contains('gl') || scrollY 
   const goster = (k, o) => { const e = KT[k].e; e.style.visibility = o > .003 ? 'visible' : 'hidden'; e.style.opacity = o; };
   // telefonda parmak yalnız geçişi başlatır: geçiş kendi süresinde oynar, hızlı savuruşta atlanmaz, yarıda kalmaz
   const GC = [[.15, 1.42], [2.3, 3.75], [4.6, 5.75], [6.24, 7.2], [7.55, 8.7]]; let yer = 0, hiz = 0, sonH = 0, durma = 0, dok = false, yon = 1, uc = 0;
-  const oku = () => { try { return localStorage.getItem('agrovia-hareket') === '1'; } catch { return false; } }; let oynat = oku() || location.hash === '#hareketli', sonS = -1; const sakinMi = () => sakinM.matches && !oynat;
+  let sonS = -1; const sakinMi = () => sakinM.matches;
   const nerede = (h) => GC.filter(([a, b]) => h > (a + b) / 2).length;
   const ilerle = (h, dt, z) => {
     if (yon > 0 ? h > uc : h < uc) uc = h; else if (Math.abs(h - uc) > .05) { yon = -yon; uc = h; }
@@ -114,8 +114,6 @@ addEventListener('scroll', () => { if (!kok.classList.contains('gl') || scrollY 
     const en = (ic ? 1.05 : 2.6) * (1 + .6 * Math.max(0, kac - 1)), v = Math.sign(f) * Math.min(en, Math.abs(f) * 7 + .02); hiz += (v - hiz) * (1 - Math.exp(-dt * 14)); const ad = hiz * dt; if (Math.abs(f) < .002 || Math.abs(ad) >= Math.abs(f) && ad * f > 0) { hiz = 0; return q; } return P + ad;
   };
   for (const [o, d] of [['touchstart', 1], ['touchend', 0], ['touchcancel', 0]]) addEventListener(o, () => { dok = !!d; iste(); }, { passive: true });
-  { const d = $('#oynat'), y = () => { d.hidden = !sakinM.matches; kok.classList.toggle('oynar', oynat); d.lastElementChild.textContent = oynat ? 'Geçişleri kapat' : 'Geçişleri oynat'; }, sec = v => { oynat = v; try { localStorage.setItem('agrovia-hareket', v ? '1' : '0'); } catch { /* kapalı olabilir */ } y(); iste(); };
-    d.onclick = () => sec(!oynat); addEventListener('hashchange', () => { if (location.hash === '#hareketli') sec(true); }); sakinM.addEventListener('change', y); y(); }
   // Hareketi Azalt açıkken: yakınlaşma yok, eski fotoğraf yenisinin üstünde yavaşça erir
   const erit = (p) => { const YM = { duration: 700, easing: 'cubic-bezier(.45,0,.55,1)' }; if (!gl) { $('#tuval').animate([{ opacity: .15 }, { opacity: 1 }], YM); return; }
     const e = $('#gec'), k = $('#tk'); e.width = k.width; e.height = k.height; const x = e.getContext('2d'); if (sonS > 8.66) { x.fillStyle = '#f5f5ef'; x.fillRect(0, 0, e.width, e.height); } else x.drawImage(k, 0, 0); e.animate([{ opacity: 1 }, { opacity: 0 }], YM);

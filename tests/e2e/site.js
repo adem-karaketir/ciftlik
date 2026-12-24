@@ -58,9 +58,9 @@ await t('Ana sayfa (bilgisayar): geçişler kaydırmayla ilerler, içeriden bağ
   await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>document.documentElement.classList.contains('sade')&&document.querySelectorAll('#duz>.p').length===4);
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
-await t('Ana sayfa: "Hareketi Azalt" açıkken yakınlaşma yok, seçim düğmesi var; ekran kartı çizimi yoksa da açılır',async()=>{
+await t('Ana sayfa: "Hareketi Azalt" açıkken yakınlaşma yok, sayfa düz açılır; ekran kartı çizimi yoksa da açılır',async()=>{
   const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));await p.goto(A+'/');await hazir(p);
-  await p.getByRole('button',{name:'Geçişleri oynat'}).click();await p.getByRole('button',{name:'Geçişleri kapat'}).waitFor();await p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await p.locator('.hayvan.acik').waitFor();await c.close();
+  if(await p.getByText(/Geçişleri/).count())throw new Error('geçiş düğmesi kalkmalıydı');await p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await p.locator('.hayvan.acik').waitFor();await c.close();
   const k=await sayfa();await k.p.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}});await k.p.goto(A+'/');await hazir(k.p);
   await k.p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await k.p.locator('.hayvan.acik').waitFor();if(er.length||k.er.length)throw new Error([...er,...k.er].join(' | '));await k.p.close()});
 

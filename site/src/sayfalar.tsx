@@ -305,7 +305,6 @@ function Gizlilik() {
   return (
     <Yasal baslik="Çerezler ve gizlilik" surum="1.0">
       <p>Bu tanıtım sitesi ({SITE.replace('https://', '')}) <b>takip çerezi kullanmaz</b>, reklam veya sosyal medya izleme kodu içermez ve ziyaretçilerden kişisel veri toplamaz. Bu yüzden çerez onay penceresi gösterilmez.</p>
-      <p>Ana sayfadaki "Geçişleri oynat" düğmesine basarsanız bu seçiminiz yalnız kendi tarayıcınızda saklanır; bize gönderilmez.</p>
       <p>Sitenin barındırma hizmeti (Vercel), güvenlik ve hizmetin çalışması için teknik bağlantı kayıtları (IP adresi, tarayıcı türü, istek zamanı) tutabilir.</p>
       <p>"Ücretsiz dene" veya "Giriş yap" düğmeleriyle {MARKA.ad} uygulamasına ({UYGULAMA.replace('https://', '')}) geçtiğinizde, uygulamanın kişisel verileri nasıl işlediği <a href="/kvkk">KVKK Aydınlatma Metni</a>'nde anlatılmıştır. Uygulama oturumunuzu açık tutmak için tarayıcınızda zorunlu bilgiler saklar.</p>
       <p>Bu sitede ileride ziyaret ölçümü veya çerez kullanılacak olursa önce bu sayfa güncellenir ve gerekiyorsa onayınız istenir.</p>

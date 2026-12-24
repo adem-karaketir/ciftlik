@@ -4150,7 +4150,7 @@ Bu bölüm, Agrovia'yı tanıtan, herkese açık web sitesinin gereksinimlerini 
 
 - **Bölümler:** giriş ("Çiftliğin hafızası artık cebinizde.") → küpe sorgusu → günlük süt (gün çubuğu) → gebelik (40, 223 ve 283. gün hesabı) → kooperatif → uygulama ekranları → aylık hesap → internetsiz süt kaydı → güven → paketler → sorular → son çağrı. Bu sıra 42.4'teki ilk bölüm listesinin yerine geçer; listedeki içerik kuralları geçerlidir. Örnek sayılar "örnek" diye yazılır.
 
-- **Telefon:** yalnız ineğin gölgesinden yüzüne açılış geçişi oynar; sonrası düz sayfadır. Kooperatif haritası kalır: Yönetici, Süt toplayıcı veya Çiftçi seçilince güzergâh yeniden çizilir, çiftçide yalnız kendi yolu görünür. "Hareketi Azalt" açıksa geçiş yerine fotoğraf yavaşça değişir; "Geçişleri oynat" düğmesiyle açılabilir, seçim yalnız tarayıcıda saklanır (gizlilik sayfasında yazar).
+- **Telefon:** yalnız ineğin gölgesinden yüzüne açılış geçişi oynar; sonrası düz sayfadır. Kooperatif haritası kalır: Yönetici, Süt toplayıcı veya Çiftçi seçilince güzergâh yeniden çizilir, çiftçide yalnız kendi yolu görünür. "Hareketi Azalt" açıksa geçiş yerine fotoğraf yavaşça değişir. "Geçişleri oynat" düğmesi aynı gün işletme sahibinin isteğiyle kaldırıldı; site tarayıcıda seçim saklamaz.
 
 - **Yapı:** site/src/anasayfa.tsx ve site/src/ana (stil, betikler); görseller ve yazı tipi site/public/ana. Betik kapalıyken sayfa düz okunur, ekran kartı çizimi yoksa katmanlı görünüme döner. Telefonda ilk açılış 500 KB'ın altındadır. Fotoğraflar Pexels, yazı tipi Mona Sans (OFL). Gerçek iPhone'da son hâli denenmedi.
 
