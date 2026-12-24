@@ -10,7 +10,7 @@ await t('Başlangıçta kapalı: Diğer\'de Besi yok, /besi "kapalı" der, hayva
   await p.goto('http://localhost:5199/hayvanlar/18');await p.locator('.islemler').waitFor();if(await p.locator('.islemler').getByRole('button',{name:'Tartım'}).count())throw new Error('Tartım düğmesi var');
   if(await p.getByRole('heading',{name:'Tartım ve kilo artışı'}).count())throw new Error('kart var')});
 await t('Raporlar\'da kapalıyken Besi seçeneği yok (4.90)',async()=>{await p.goto('http://localhost:5199/rapor?r=besi');await p.getByRole('heading',{name:'Süt üretimi, kullanım ve teslimat'}).waitFor();if(await p.getByRole('button',{name:'Besi',exact:true}).count())throw new Error('kapalıyken var')});
-await t('Ayarlar > Gelişmiş ayarlar > Besi takibi açılır',async()=>{await git('/ayarlar');const s=p.getByRole('switch',{name:'Besi takibi'});
+await t('Ayarlar > Gelişmiş ayarlar > Besi takibi açılır',async()=>{await git('/ayarlar?bolum=hepsi');const s=p.getByRole('switch',{name:'Besi takibi'});
   if(await s.getAttribute('aria-checked')!=='false')throw new Error('kapalı değil');await s.click();await p.getByText('Besi takibi açıldı').waitFor()});
 await t('Diğer > Besi açılır (Aşama 2 yazmaz)',async()=>{await git('/diger');const m=p.getByRole('button',{name:/^Besi/});
   if(/Aşama 2/.test(await m.innerText()))throw new Error('hâlâ Aşama 2');await m.click();await p.waitForURL('**/besi');await p.getByRole('heading',{name:'Besi',exact:true}).waitFor()});

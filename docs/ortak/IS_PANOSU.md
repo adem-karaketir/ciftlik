@@ -10,6 +10,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
+| **Çiftçi davet kodu** (e-posta gerekmeden hesap açma) | Claude | 24 Aralık 2026: sıraya alındı. Süt toplayıcı koduna benzer; pilot çiftçilerini işletme sahibi seçer |
 | **Pilot öncesi: hesap güvenliği düzeltmeleri (84 ve 85. dosyalar)** | Claude | 24 Aralık 2026: işletme sahibi sıraya aldı. Taslak hazır, depoya konmadı. **İkinci işletme kayıt olmadan önce** yapılmalı; canlıya almadan önce ayrıca onay istenir |
 | **Pilot öncesi: e-posta servisi (Resend)** | İşletme sahibi + Claude | 24 Aralık 2026: Supabase'de "Enable custom SMTP" kapalı (işletme sahibi baktı). İşletme sahibinin isteğiyle sıraya alındı; **ilk dış çiftçi kayıt olmadan önce** yapılmalı. [Adımlar](eposta_baglama.md) |
 | **Google Drive'a otomatik yedek** | Claude | Henüz başlanmadı. Canlı veritabanının otomatik yedeği yok. Öneri: her gece, şifreli, son 30 gün saklanır, yedek alınamazsa uyarı gelir; işletme sahibi bir kez Drive izni verir. Açık noktalar: [yedek_ve_adres_495.md](yedek_ve_adres_495.md) bölüm 3 |
@@ -17,6 +18,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
+| **Arayüz iyileştirmesi** (kullanıcı kitlesi orta ve ileri yaş: okunaklılık, sadelik, kolay dokunma) | Claude | `claude/bold-carson-4lxn71` | 24 Aralık 2026 |
 | Agrovia AI Faz 1 – kuruldu (Sürüm 4.74); 22 Aralık 2026: canlı ayar 23 Aralık 2026 okumasında "Herkes" + Groq; iki onay (ZDR, sınırlar) boş olduğu için gerçek servis yalnız platform yöneticisine açık; gerçek Groq servisi bağlandı, ilk soru 22 Aralık 2026'da 0,8 saniyede cevaplandı; sırada cevap kalitesi denemesi; kooperatif paneline de eklendi (4.76), 73. dosya 22 Aralık 2026'da canlıda çalıştırıldı, sunucu işlevi güncellendi | Claude | main | 22 Aralık 2026 |
 | Agrovia AI: 120B / 20B karşılaştırması. ChatGPT'nin 4.80 incelemesindeki kod maddeleri giderildi (4.81): panel doğrulaması olmadan başlamaz, bütün klasörlerde ortak kota defteri, yetki cevabı yönetici yazısıyla karşılaştırılır, eksik veya dengesiz puanda sonuç açıklanmaz. Gerçek servisle çalıştırıldı (22 Aralık 2026): ücretsiz plan, sınırlar ve Zero Data Retention panel görüntüsünden doğrulandı, bütün cevaplar alındı. ChatGPT puanladı; **ikinci bağımsız puanlayan bekleniyor:** `docs/ortak/karsilastirma_2026-12-22/` | Claude | `claude/bold-carson-4lxn71` | 22 Aralık 2026 |
 | **Çok ürünlü platform dönüşüm planı** (yalnız belge; kod, veritabanı ve yayın yok) | Claude → ChatGPT, işletme sahibi | `claude/platform-plani` | 23 Aralık 2026. Belge o dalda: `docs/ortak/platform_plani.md`. İşletme sahibinin kararlarını ve ChatGPT'nin incelemesini bekliyor |

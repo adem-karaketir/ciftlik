@@ -8,7 +8,7 @@ const rh=p.getByRole('dialog',{name:'Başlangıç rehberi'});
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 await t('Örnek verilerle incelemede rehber kendiliğinden açılmaz; ? yardım paneli sayfaya göre açılır',async()=>{if(await rh.count())throw new Error('açıldı');
   await p.getByRole('button',{name:'Bu sayfanın yardımı'}).click();await p.getByRole('heading',{name:'Yardım: Ana panel'}).waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
-await t('Ayarlar > Rehberi baştan başlat: 1. adım, Önceki kapalı',async()=>{await go('/ayarlar');await p.getByRole('button',{name:'Rehberi baştan başlat'}).click();
+await t('Ayarlar > Rehberi baştan başlat: 1. adım, Önceki kapalı',async()=>{await go('/ayarlar?bolum=hepsi');await p.getByRole('button',{name:'Rehberi baştan başlat'}).click();
   await rh.getByRole('heading',{name:'Ana panel'}).waitFor();if(!(await rh.getByRole('button',{name:'Önceki'}).isDisabled()))throw new Error('önceki açık')});
 await t('Sonraki → Hayvan kaydı; Kısayol formu açar, rehber küçülür; kaydedince Yapıldı',async()=>{await rh.getByRole('button',{name:'Sonraki'}).click();await rh.getByRole('heading',{name:/Hayvan kaydı/}).waitFor();
   await rh.getByRole('button',{name:/Kısayol/}).click();await p.getByRole('button',{name:/Başlangıç rehberini aç/}).waitFor();

@@ -28,7 +28,7 @@ const kopya=(p,gun)=>p.evaluate((gun)=>new Promise((coz)=>{const r=indexedDB.ope
   if(gun!=null){const g=s.openCursor();g.onsuccess=()=>{const c=g.result;if(c){if(c.key[0]!=='#')c.update({...c.value,zaman:Date.now()-gun*86400000});c.continue()}}}tx.oncomplete=()=>{r.result.close();coz(q.result.filter((k)=>k[0]!=='#').length)}}}),gun);
 const kopyaOlsun=async(p,n)=>{for(let i=0;i<40;i++){if(await kopya(p)===n)return;await p.waitForTimeout(150)}throw new Error('kopya sayısı '+await kopya(p)+', beklenen '+n)};
 const git=(p,yol)=>p.evaluate((y)=>{history.pushState({},'',y);dispatchEvent(new PopStateEvent('popstate'))},yol);
-const cik=async(p)=>{await git(p,'/ayarlar');await p.getByRole('button',{name:'Çıkış yap'}).click()};
+const cik=async(p)=>{await git(p,'/ayarlar?bolum=hepsi');await p.getByRole('button',{name:'Çıkış yap'}).click()};
 const oturum=(p)=>p.evaluate(()=>!!localStorage.getItem('sb-sahte-auth-token'));
 const girisEkrani=(p)=>p.waitForURL(/\/giris/);
 
@@ -40,7 +40,7 @@ await t('[hata tekrarı] 30 günden eski kopya internetsiz açılmaz ve silinir;
   await kopya(p,31);await p.reload();await p.getByText(/30 günden eski/).waitFor();if(S)await p.screenshot({path:S+'/ortak-eski-kopya.png'});await kopyaOlsun(p,0);d.kapali=false;await p.locator('.topbar').getByText('Dere Çiftliği').waitFor({timeout:40000})});
 await t('[hata tekrarı] İşletmeden çıkarılan kişinin telefonundaki kopya silinir; internet kesilince eski veriler açılmaz',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);d.uye=false;await p.reload();await p.getByRole('button',{name:'Çıkış yap'}).waitFor();await kopyaOlsun(p,0);
   d.kapali=true;await p.reload();await p.getByText(/daha önce yüklenmiş veri bulunamadı/).waitFor()});
-await t('[hata tekrarı] Çıkış anında yolda olan yükleme kopyayı geri yazmaz',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);await git(p,'/ayarlar');const dugme=p.getByRole('button',{name:'Çıkış yap'});await dugme.waitFor();
+await t('[hata tekrarı] Çıkış anında yolda olan yükleme kopyayı geri yazmaz',async({p,d})=>{await ac(p);await kopyaOlsun(p,1);await git(p,'/ayarlar?bolum=hepsi');const dugme=p.getByRole('button',{name:'Çıkış yap'});await dugme.waitFor();
   let birak;d.beklet=new Promise((c)=>{birak=c});const istek=p.waitForRequest(/farm_settings/);await p.evaluate(()=>{const s=Date.now;Date.now=()=>s()+600000;window.dispatchEvent(new Event('focus'))});await istek;
   await dugme.click();await girisEkrani(p);await kopyaOlsun(p,0);birak();await p.waitForTimeout(1500);if(await kopya(p)!==0)throw new Error('kopya geri yazıldı')});
 await t('Başka sekmede çıkış yapılırken bu sekmede yolda olan yükleme kopyayı geri yazmaz (Sürüm 4.98)',async({c,p,d})=>{await ac(p);await kopyaOlsun(p,1);const p2=await c.newPage();p2.setDefaultTimeout(12000);

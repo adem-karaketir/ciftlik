@@ -8,7 +8,7 @@ const d=p.getByRole('dialog');
 const sutEkle=async()=>{await p.getByRole('link',{name:'Süt',exact:true}).click();await p.getByRole('button',{name:'Süt ekle'}).first().click();await d.waitFor()};
 await t('Tank modunda hayvan kartı "ölçüm kapalı" der',async()=>{await p.getByRole('link',{name:'Hayvanlar'}).click();await p.getByText('Sarıkız').first().click();
   await p.locator('.card',{hasText:'Hayvan bazlı ölçüm kapalı'}).waitFor()});
-await t('Hayvan bazlı seçilince Süt ekle sağmal inek listesi olur',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();
+await t('Hayvan bazlı seçilince Süt ekle sağmal inek listesi olur',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();await p.getByRole('button',{name:'Bütün ayarları göster'}).click();
   await p.getByRole('button',{name:/Hayvan bazlı takip/}).click();await p.getByRole('button',{name:'Değişikliği onayla'}).click();await p.getByText('Hayvan bazlı takip seçildi').waitFor();
   await sutEkle();await d.getByRole('heading',{name:'Süt ekle – hayvan bazlı'}).waitFor();
   const n=await d.locator('.isut-satir').count();if(n!==13)throw new Error('satır '+n);

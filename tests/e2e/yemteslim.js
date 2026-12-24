@@ -104,7 +104,7 @@ const go=async(p,u)=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEv
 await f.goto('http://localhost:5199/giris');await f.getByText('Örnek verilerle incele').click();await f.waitForTimeout(600);
 await t('Deneme (çiftçi): kooperatife bağlı değilken kart yok',async()=>{await go(f,'/yem');await f.getByRole('heading',{name:'Stok'}).first().waitFor();if(await f.locator('.koop-gelen-yem').count())throw new Error('kart var')});
 await t('Deneme (çiftçi): bağlanınca "Kooperatiften gelen yem" – yolda (kim getirecek) ve teslim edilenler',async()=>{
-  await go(f,'/ayarlar');const k=f.locator('.card',{hasText:'Kooperatifim'});await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();
+  await go(f,'/ayarlar?bolum=hepsi');const k=f.locator('.card',{hasText:'Kooperatifim'});await k.getByLabel('Davet kodu').fill('k7m-4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bağlı').waitFor();
   await go(f,'/yem');const K=f.locator('.koop-gelen-yem');await K.getByText('5 torba Süt yemi 19 protein').first().waitFor();await K.getByText(/Yolda • bugün • Serkan Aksoy getirecek/).waitFor();
   if(await K.getByRole('button',{name:/teslimini stoğa ekle/}).count()<1)throw new Error('teslim edilen yok');
   if(S)await f.screenshot({path:S+'/yemteslim-ciftci.png',fullPage:true})});

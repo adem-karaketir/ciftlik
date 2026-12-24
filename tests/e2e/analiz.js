@@ -21,7 +21,7 @@ await t('Grafik ekle: yaş ve ırk açılır, ırk yukarı taşınır',async()=>
 await t('Karttaki × ile kaldırılır',async()=>{await p.getByRole('button',{name:'Üreme durumu grafiğini kaldır'}).click();await p.waitForTimeout(200);
   if(await p.locator('.ha-kart',{hasText:'Üreme durumu'}).count())throw new Error('kalkmadı')});
 await t('Seçim kullanıcıya özel saklanır',async()=>{const v=await p.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('agrovia_tercih')).map(([,x])=>JSON.parse(x).hayvanAnaliz).find(Boolean)||'');if(!/irk/.test(v)||/ureme/.test(v))throw new Error(v)});
-await t('Hayvan bazlı süt takibi açılınca laktasyon eğrisi ve süt sıralaması görünür',async()=>{await go('/ayarlar');await p.getByRole('button',{name:/Hayvan bazlı/}).first().click();await p.getByRole('button',{name:'Değişikliği onayla'}).click();await p.waitForTimeout(400);
+await t('Hayvan bazlı süt takibi açılınca laktasyon eğrisi ve süt sıralaması görünür',async()=>{await go('/ayarlar?bolum=hepsi');await p.getByRole('button',{name:/Hayvan bazlı/}).first().click();await p.getByRole('button',{name:'Değişikliği onayla'}).click();await p.waitForTimeout(400);
   await go('/hayvanlar?sekme=analiz');await p.waitForTimeout(500);
   await p.locator('.ha-kart',{hasText:'Laktasyon eğrisi'}).locator('svg circle').first().waitFor();await p.locator('.ha-kart',{hasText:'Süt sıralaması'}).getByRole('listitem').first().waitFor()});
 await t('Varsayılana döndür ve telefonda yatay taşma yok',async()=>{await p.getByRole('button',{name:'Grafik ekle / çıkar'}).click();await p.getByRole('button',{name:'Varsayılana döndür'}).click();await p.getByRole('button',{name:'Tamam'}).click();

@@ -105,7 +105,7 @@ export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
         </div>
         <textarea className="inp" rows={3} aria-label="e-Devlet hayvan listesi" placeholder="Ya da kopyaladığınız listeyi bu kutuya yapıştırın" value={metin} onChange={(e) => isle(e.target.value)} />
         {hata && <Note ton="warn" icon={CircleAlert}>{hata}</Note>}
-        <p className="muted" style={{ margin: 0, fontSize: '.85em' }}>Agrovia e-Devlet'e kendisi bağlanmaz ve e-Devlet şifrenizi istemez; sorgu sizin telefonunuzda yapılır.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Agrovia e-Devlet'e kendisi bağlanmaz ve e-Devlet şifrenizi istemez; sorgu sizin telefonunuzda yapılır.</p>
       </div>
 
       {liste && <div className="stack" style={{ marginTop: 12 }}>

@@ -43,7 +43,7 @@ await t('Menü: Raporlar, Yem, Ayarlar açıkken Diğer seçili; ana sekmelerde 
   for(const w of [390,1280]){const {p,er}=await sayfa({w});await p.goto('http://localhost:5199/ornek');const n=p.getByRole('navigation',{name:'Ana gezinme'});await n.waitFor();
     const secili=async()=>n.locator('[aria-current="page"]').allInnerTexts();
     const go=async u=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(300)};
-    for(const [u,beklenen] of [['/rapor','Diğer'],['/yem','Diğer'],['/ayarlar','Diğer'],['/','Ana Panel'],['/hayvanlar','Hayvanlar'],['/sut','Süt'],['/diger','Diğer']]){
+    for(const [u,beklenen] of [['/rapor','Diğer'],['/yem','Diğer'],['/ayarlar?bolum=hepsi','Diğer'],['/','Ana Panel'],['/hayvanlar','Hayvanlar'],['/sut','Süt'],['/diger','Diğer']]){
       await go(u);const s=(await secili()).map(x=>x.trim());if(s.length!==1||s[0]!==beklenen)throw new Error(`${w} ${u}: ${JSON.stringify(s)}`)}
     const id=await p.evaluate(()=>{const a=[...document.querySelectorAll('a[href^="/hayvanlar/"]')][0];return a&&a.getAttribute('href')});
     if(id){await go(id);const s=(await secili()).map(x=>x.trim());if(s[0]!=='Hayvanlar')throw new Error('hayvan detay '+s)}
@@ -51,7 +51,7 @@ await t('Menü: Raporlar, Yem, Ayarlar açıkken Diğer seçili; ana sekmelerde 
     if(er.length)throw new Error(er.join('|'));await p.close()}});
 
 await t('Profilde telefon: kayıtlı numara okunur biçimde görünür; yanlış numara reddedilir; +90 ile yazılan kaydedilir',async()=>{const {p,er,guncelle}=await sayfa({oturum:true});
-  await p.goto('http://localhost:5299/ayarlar');const kart=p.locator('.card').filter({has:p.getByRole('heading',{name:'Hesap'})});
+  await p.goto('http://localhost:5299/ayarlar?bolum=hepsi');const kart=p.locator('.card').filter({has:p.getByRole('heading',{name:'Hesap'})});
   await kart.getByText('0532 123 45 67').waitFor();
   await p.waitForTimeout(600);const hg=p.getByRole('button',{name:'Şimdi değil'});if(await hg.count()){await hg.click();await p.waitForTimeout(400)}
   await p.getByRole('button',{name:'Telefonumu değiştir'}).click();const d=p.locator('.sheet.show');await d.getByLabel('Cep telefonu').fill('12345');
@@ -63,7 +63,7 @@ await t('Profilde telefon: kayıtlı numara okunur biçimde görünür; yanlış
   if(er.length)throw new Error(er.join('|'));await p.close()});
 
 await t('Deneme modunda telefon eklenir (sunucuya gitmez)',async()=>{const {p,er}=await sayfa();await p.goto('http://localhost:5199/ornek');await p.getByRole('navigation',{name:'Ana gezinme'}).waitFor();
-  await p.evaluate(()=>{history.pushState({},'','/ayarlar');dispatchEvent(new PopStateEvent('popstate'))});
+  await p.evaluate(()=>{history.pushState({},'','/ayarlar?bolum=hepsi');dispatchEvent(new PopStateEvent('popstate'))});
   await p.getByRole('button',{name:'Telefon ekle'}).click();const d=p.locator('.sheet.show');await d.getByLabel('Cep telefonu').fill('05321112233');await d.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText('0532 111 22 33').waitFor();if(er.length)throw new Error(er.join('|'));await p.close()});
 

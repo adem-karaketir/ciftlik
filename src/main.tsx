@@ -8,6 +8,7 @@ import './styles/tokens/klasik.css';
 import './styles/tokens/sakin.css';
 import './styles/tokens/gecis.css';
 import './styles/v2.css';
+import './styles/okunakli.css';
 import { uygula } from './lib/gorunum';
 import App from './App';
 import { hataDinle } from './data/sorun';

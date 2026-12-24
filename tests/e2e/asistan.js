@@ -61,7 +61,7 @@ await t('AI kapalı veya 72. dosya yok: Diğer, Yardım ve Ayarlar\'da görünme
   for(const durum of [null,{...DURUM,gorunur:false,sebep:'kapali'}]){const {p,kapat}=await sayfa({durum});
     await p.goto('http://localhost:5299/diger');await p.getByRole('button',{name:'Bilgi bankası'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'diğer');
     await p.goto('http://localhost:5299/yardim');await p.getByRole('heading',{name:'Sözlük'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'yardım');
-    await p.goto('http://localhost:5299/ayarlar');await p.getByRole('heading',{name:'Gelişmiş ayarlar'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'ayarlar');
+    await p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await p.getByRole('heading',{name:'Gelişmiş ayarlar'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'ayarlar');
     await p.goto('http://localhost:5299/asistan');await p.getByText('Agrovia AI kapalı').waitFor();await kapat()}});
 
 await t('İlk açılış: bilgilendirme onaylanmadan soru sorulmaz; sonra 6 öneri; bir daha sorulmaz',async()=>{const {p,s,kutu,kapat}=await sayfa({onay:false});
@@ -133,9 +133,9 @@ await t('Zararlı kod: cevaptaki HTML ve bağlantı çalışmaz',async()=>{const
 await t('İnternet yokken: uyarı yazar, kutu kapalı; gelince açılır',async()=>{const {p,kutu,kapat}=await sayfa();await p.goto('http://localhost:5299/asistan');await kutu.waitFor();await p.evaluate(()=>window.dispatchEvent(new Event('offline')));
   await p.getByText(/bağlantı gelince sorabilirsiniz/).waitFor();if(!await kutu.isDisabled())throw new Error('açık');await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForFunction(()=>!document.querySelector('.ai-kutu textarea').disabled);await kapat()});
 
-await t('Ayarlar: sahip kapatır, menüden kalkar, yeniden açar; personel değiştiremez',async()=>{const {p,s,kapat}=await sayfa();await p.goto('http://localhost:5299/ayarlar');const a=p.getByRole('switch',{name:/Agrovia AI kullanılsın/});await a.click();
+await t('Ayarlar: sahip kapatır, menüden kalkar, yeniden açar; personel değiştiremez',async()=>{const {p,s,kapat}=await sayfa();await p.goto('http://localhost:5299/ayarlar?bolum=hepsi');const a=p.getByRole('switch',{name:/Agrovia AI kullanılsın/});await a.click();
   await p.getByText('Agrovia AI bu işletmede kapatıldı').waitFor();say(s.kapat[0].p_kapali,true,'kapat');await p.getByText('Kapalı: işletmedeki hiç kimse göremez.').waitFor();await a.click();await p.getByText('Agrovia AI açıldı').waitFor();await kapat();
-  const y=await sayfa({rol:'personel'});await y.p.goto('http://localhost:5299/ayarlar');await y.p.getByRole('switch',{name:/Agrovia AI kullanılsın/}).click();await y.p.getByText('Bu ayarı yalnız işletme sahibi değiştirebilir').waitFor();say(y.s.kapat.length,0,'personel');await y.kapat()});
+  const y=await sayfa({rol:'personel'});await y.p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await y.p.getByRole('switch',{name:/Agrovia AI kullanılsın/}).click();await y.p.getByText('Bu ayarı yalnız işletme sahibi değiştirebilir').waitFor();say(y.s.kapat.length,0,'personel');await y.kapat()});
 
 await t('Yönetim kartı: kapalı başlar, "Yalnız ben" ve sınır kaydedilir',async()=>{const {p,s,kapat}=await sayfa({yonetici:true});await p.goto('http://localhost:5299/yonetim/ayarlar');const k=p.locator('.card').filter({has:p.getByRole('heading',{name:/^Agrovia AI/})});
   await k.getByRole('button',{name:/Kapalı/}).waitFor();await k.getByRole('button',{name:/Yalnız ben/}).click();await p.getByText('Agrovia AI: Yalnız ben').waitFor();say(s.ayar[0].p_durum,'yalniz_yonetici','durum');

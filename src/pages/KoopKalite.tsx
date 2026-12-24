@@ -235,7 +235,7 @@ function KuralFormu({ kural, kapat }: { kural: KaliteKural | null; kapat: (k?: K
         <fieldset className="kq-kural"><legend>Protein</legend>{A('proteinRef', 'Referans', '%')}{A('proteinTL', 'Her 0,1 puan için', '₺/L')}</fieldset>
         <fieldset className="kq-kural"><legend>Somatik hücre (bin/ml)</legend>{A('shsIyi', 'Bu ve altı prim', 'bin/ml')}{A('shsIyiTL', 'Prim', '₺/L')}{A('shsSinir', 'Bunun üstü kesinti', 'bin/ml')}{A('shsKotuTL', 'Kesinti', '₺/L')}</fieldset>
         <fieldset className="kq-kural"><legend>Bakteri (bin/ml)</legend>{A('bIyi', 'Bu ve altı prim', 'bin/ml')}{A('bIyiTL', 'Prim', '₺/L')}{A('bSinir', 'Bunun üstü kesinti', 'bin/ml')}{A('bKotuTL', 'Kesinti', '₺/L')}</fieldset>
-        <p className="muted" style={{ margin: 0, fontSize: '.85em' }}>Örnek: yağ referansı 3,6 ve her 0,1 puan için 0,10 ₺ ise yağı 3,9 olan süt litre başına +0,30 ₺, 3,3 olan −0,30 ₺ alır. İki sınır arasında kalan somatik hücre ve bakteri için prim de kesinti de yoktur.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Örnek: yağ referansı 3,6 ve her 0,1 puan için 0,10 ₺ ise yağı 3,9 olan süt litre başına +0,30 ₺, 3,3 olan −0,30 ₺ alır. İki sınır arasında kalan somatik hücre ve bakteri için prim de kesinti de yoktur.</p>
         <button className="btn primary block" disabled={bekle} onClick={kaydet}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </div>
     </BottomSheet>

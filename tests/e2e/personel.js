@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
-await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(500);await p.goto('http://localhost:5199/ayarlar');
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(500);await p.goto('http://localhost:5199/ayarlar?bolum=hepsi');
 const kart=p.locator('.card',{hasText:'Kullanıcılar'});
 await t('Kullanıcı listesi ve çevrimiçi durumu',async()=>{await kart.getByText('mehmet.usta').waitFor();await kart.getByText('Siz (örnek) (siz)').waitFor();
   await kart.locator('li',{hasText:'hasan.coban'}).getByText('Çevrimiçi').waitFor();await kart.locator('li',{hasText:'mehmet.usta'}).getByText('Son görülme: 25 dk önce').waitFor();

@@ -6,7 +6,7 @@ let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 const d=p.getByRole('dialog');const git=async(u)=>{await p.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await p.waitForTimeout(300)};
 const liste=p.locator('.card',{has:p.getByRole('heading',{name:'Besideki hayvanlar'})});
-await git('/ayarlar');await p.getByRole('switch',{name:'Besi takibi'}).click();await p.getByText('Besi takibi açıldı').waitFor();await git('/besi');
+await git('/ayarlar?bolum=hepsi');await p.getByRole('switch',{name:'Besi takibi'}).click();await p.getByText('Besi takibi açıldı').waitFor();await git('/besi');
 await t('Özette hedef ağırlık 600 kg; listede "Hedefe ~N gün" rozeti',async()=>{await p.getByText('Hedef ağırlık:').waitFor();await p.locator('.besi-hedef').getByText('600 kg').waitFor();
   await liste.getByText(/Hedefe ~\d+ gün/).first().waitFor()});
 await t('Hedef değişir; düşük hedefte "Hedefe ulaştı"; geçersiz değer reddedilir',async()=>{await p.getByRole('button',{name:'Hedefi değiştir'}).click();await d.waitFor();

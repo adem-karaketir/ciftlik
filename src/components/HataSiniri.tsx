@@ -17,7 +17,7 @@ export class HataSiniri extends Component<{ children: ReactNode }, { hata: Error
       <div className="card" role="alert" style={{ marginTop: 16 }}>
         <h2 style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 0 }}><CircleAlert aria-hidden />Bu sayfa açılamadı</h2>
         <p className="muted">Beklenmeyen bir sorun oldu; kayıtlarınız etkilenmedi. Ana panele dönün veya sayfayı yeniden yükleyin. Sorun sürerse bu ekranın görüntüsünü gönderin.</p>
-        <p className="muted" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>Ayrıntı: {this.state.hata.message}</p>
+        <p className="muted" style={{ fontSize: 14, overflowWrap: 'anywhere' }}>Ayrıntı: {this.state.hata.message}</p>
         <div className="grid2">
           <button className="btn" onClick={() => { this.setState({ hata: null }); window.location.assign('/'); }}><House aria-hidden />Ana panel</button>
           <button className="btn primary" onClick={() => window.location.reload()}><RefreshCw aria-hidden />Yeniden yükle</button>

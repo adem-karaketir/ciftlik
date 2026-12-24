@@ -5,7 +5,7 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await 
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 const d=p.getByRole('dialog');
-await t('Ayarlar: hayvan bazlı seçince "Sağım sırası" düğmesi',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();
+await t('Ayarlar: hayvan bazlı seçince "Sağım sırası" düğmesi',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();await p.getByRole('button',{name:'Bütün ayarları göster'}).click();
   await p.getByRole('button',{name:/Hayvan bazlı takip/}).click();await p.getByRole('button',{name:'Değişikliği onayla'}).click();await p.getByText('Hayvan bazlı takip seçildi').waitFor();
   await p.getByRole('button',{name:'Sağım sırası'}).click();await d.getByRole('heading',{name:'Sağım sırası'}).waitFor();
   const ilk=await d.locator('.ssira li').first().locator('b').innerText();if(ilk!=='TR34 0002')throw new Error('ilk '+ilk)});

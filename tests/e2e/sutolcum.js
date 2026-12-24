@@ -5,7 +5,7 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await 
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 const d=p.getByRole('dialog');
-const ayarlar=async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();await p.getByRole('heading',{name:'Gelişmiş ayarlar'}).waitFor()};
+const ayarlar=async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Ayarlar'}).first().click();await p.getByRole('button',{name:'Bütün ayarları göster'}).click();await p.getByRole('heading',{name:'Gelişmiş ayarlar'}).waitFor()};
 const sutEkle=async()=>{await p.getByRole('link',{name:'Süt',exact:true}).click();await p.getByRole('button',{name:'Süt ekle'}).first().click();await d.waitFor()};
 const bugun=new Date().getDay(), baskaGun=(bugun+3)%7;
 const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];

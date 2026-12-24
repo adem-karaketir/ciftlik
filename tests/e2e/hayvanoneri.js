@@ -8,7 +8,7 @@ const git=async(yol)=>{await p.evaluate((y)=>{history.pushState({},'',y);dispatc
 const kart=()=>p.locator('.card',{has:p.getByRole('heading',{name:'Yem (rasyon)'})});
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 
-await t('hayvan bazlı yem açılır',async()=>{await git('/ayarlar');const k=p.getByRole('button',{name:/Hayvan bazlı \(gelişmiş\)/});await k.scrollIntoViewIfNeeded();await k.click();
+await t('hayvan bazlı yem açılır',async()=>{await git('/ayarlar?bolum=hepsi');const k=p.getByRole('button',{name:/Hayvan bazlı \(gelişmiş\)/});await k.scrollIntoViewIfNeeded();await k.click();
   await p.locator('.sheet.show').getByRole('button',{name:'Değişikliği onayla'}).click();await p.getByText(/Özel rasyonu olan hayvan:/).waitFor()});
 
 await t('sağmal inek: formda "Eldeki yemlerle rasyon öner"; hedef süt bu inek için, ihtiyaç kontrolü ve stok günü görünür',async()=>{await git('/hayvanlar/4');

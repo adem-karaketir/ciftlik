@@ -64,7 +64,7 @@ const git=async(s,yol)=>{await s.p.goto('http://localhost:5299'+yol);await s.p.g
 const bitir=async(s)=>{if(s.er.length)console.log('HATA',s.er.join('|'));await s.p.close()};
 
 let s=await sayfa();
-await t('Sahte sunucu: yanlış kodda sunucunun mesajı görünür, doğru kod düzeltilmiş biçimde gönderilir',async()=>{await git(s,'/ayarlar');const k=s.p.locator('.card',{hasText:'Kooperatifim'});
+await t('Sahte sunucu: yanlış kodda sunucunun mesajı görünür, doğru kod düzeltilmiş biçimde gönderilir',async()=>{await git(s,'/ayarlar?bolum=hepsi');const k=s.p.locator('.card',{hasText:'Kooperatifim'});
   await k.getByLabel('Davet kodu').fill('AAA-AAA');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText('Bu davet kodu bulunamadı').waitFor();
   await k.getByLabel('Davet kodu').fill('k7m4px');await k.getByRole('button',{name:'Kooperatife bağlan'}).click();await k.getByText(/Test Kooperatifi/).waitFor();
   if(s.kayit.baglan[1]?.p_kod!=='K7M-4PX')throw new Error(JSON.stringify(s.kayit.baglan))});
@@ -74,12 +74,12 @@ await t('Sahte sunucu: kooperatif sütü kooperatif fiyatıyla teslimat olarak g
 await bitir(s);
 
 s=await sayfa({rol:'personel',bagli:false});
-await t('Sahte sunucu: personel bağlanamaz (kod kutusu yok)',async()=>{await git(s,'/ayarlar');const k=s.p.locator('.card',{hasText:'Kooperatifim'});await k.getByText('Kooperatife bağlanmayı çiftlik sahibi yapar.').waitFor();
+await t('Sahte sunucu: personel bağlanamaz (kod kutusu yok)',async()=>{await git(s,'/ayarlar?bolum=hepsi');const k=s.p.locator('.card',{hasText:'Kooperatifim'});await k.getByText('Kooperatife bağlanmayı çiftlik sahibi yapar.').waitFor();
   if(await k.getByLabel('Davet kodu').count())throw new Error('kutu var')});
 await bitir(s);
 
 s=await sayfa({ek:false});
-await t('Sahte sunucu: SQL eki yokken "yakında" yazar, Süt sayfası normal',async()=>{await git(s,'/ayarlar');await s.p.locator('.card',{hasText:'Kooperatifim'}).getByText(/yakında açılacak/).waitFor();
+await t('Sahte sunucu: SQL eki yokken "yakında" yazar, Süt sayfası normal',async()=>{await git(s,'/ayarlar?bolum=hepsi');await s.p.locator('.card',{hasText:'Kooperatifim'}).getByText(/yakında açılacak/).waitFor();
   await git(s,'/sut');await s.p.getByText('Teslimatlar').first().waitFor();if(await s.p.getByText('Kooperatifin kaydettiği süt').count())throw new Error('kart var')});
 await bitir(s);
 

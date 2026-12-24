@@ -34,7 +34,7 @@ await t('"Yalnız stokta olan yemler" kapatılınca da hesaplanır',async()=>{aw
   await sh.locator('.optim').getByText('Baş başına maliyet').waitFor();await sh.getByText('Yalnız stokta olan yemler').click();
   await sh.getByText(/Stokta olmayan ama listenizdeki/).waitFor();await sh.locator('.optim').getByText('Baş başına maliyet').waitFor();await sh.getByRole('button',{name:'Kapat'}).click()});
 
-await t('Ayarlar › Gelişmiş: "Personel hayvanı sürüden çıkarabilsin" varsayılan kapalı, açılıp kapatılır',async()=>{await git('/ayarlar');
+await t('Ayarlar › Gelişmiş: "Personel hayvanı sürüden çıkarabilsin" varsayılan kapalı, açılıp kapatılır',async()=>{await git('/ayarlar?bolum=hepsi');
   const a=p.getByText('Personel hayvanı sürüden çıkarabilsin');await a.scrollIntoViewIfNeeded();await p.getByText(/Kapalı: satış, kesim ve ölüm kaydını/).waitFor();
   await a.click();await p.getByText(/Açık: sınırlı personel hayvanı/).waitFor();await a.click();await p.getByText(/Kapalı: satış, kesim ve ölüm kaydını/).waitFor()});
 

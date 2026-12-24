@@ -108,7 +108,7 @@ await t('Deneme: çiftçi "Tank doluluğumu kooperatif görsün" deyince koopera
   const a=k.getByRole('switch',{name:/Tank doluluğumu kooperatif görsün/});if(await a.getAttribute('aria-checked')!=='false')throw new Error('başta açık');
   await a.click();await p.getByText('Kooperatif artık tank doluluğunuzu görüyor').waitFor();await k.getByText(/\(tank doluluğu dışında\)/).waitFor();if(S)await k.screenshot({path:S+'/kooppara-ciftci.png'});
   await git('/kooperatif');const kart=p.locator('.koop-tank-kart');await kart.locator('li',{hasText:'Ahmet Yılmaz'}).waitFor();
-  await git('/ayarlar');await p.locator('.card',{hasText:'Kooperatifim'}).getByRole('switch',{name:/Tank doluluğumu kooperatif görsün/}).click();await p.getByText('Tank doluluğunuz artık kooperatifle paylaşılmıyor').waitFor();
+  await git('/ayarlar?bolum=hepsi');await p.locator('.card',{hasText:'Kooperatifim'}).getByRole('switch',{name:/Tank doluluğumu kooperatif görsün/}).click();await p.getByText('Tank doluluğunuz artık kooperatifle paylaşılmıyor').waitFor();
   await git('/kooperatif');await kart.waitFor();await p.waitForTimeout(300);if(await kart.locator('li',{hasText:'Ahmet Yılmaz'}).count())throw new Error('kapatınca hâlâ görünüyor')});
 if(er.length)console.log('HATA',er.join('|'));await p.close();}
 

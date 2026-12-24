@@ -24,7 +24,7 @@
 }
 /* Tema seçicideki "Klasik" önizlemesi (hangi görünümde olunursa olsun eski renkleri gösterir) */
 [data-onizleme="klasik"]{
-  --zemin:#F1F5F0; --yuzey:#FFFFFF; --ayirici:#E1E9DE; --metin:#13223A; --metin-2:#4B5869; --vurgu:#2F8A3E; --vurgu-yumusak:#E3F2E2; --vurgu-yumusak-ustu:#1B5A2A;
+  --zemin:#F1F5F0; --yuzey:#FFFFFF; --ayirici:#E1E9DE; --metin:#13223A; --metin-2:#4B5869; --vurgu:#287836; --vurgu-yumusak:#E3F2E2; --vurgu-yumusak-ustu:#1B5A2A;
   --kose-s:10px; --kose-m:16px; --aile:"Space Grotesk","Inter Variable",system-ui,sans-serif; --kalin-baslik:700;
 }
 :root[data-theme="dark"] [data-onizleme="klasik"]{

@@ -144,4 +144,4 @@ a.cevrimdisi-serit{color:inherit;text-decoration:none}
 .fab.gizli{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
 @media (min-width:960px){.shell.fab-var main{padding-bottom:110px}}
 @media (prefers-reduced-motion:reduce){.fab{transition:none}}
-.tarih-yazi{display:block;margin-top:4px;font-size:13px;color:var(--text-2)}
+.tarih-yazi{display:block;margin-top:4px;font-size:14px;color:var(--text-2)}

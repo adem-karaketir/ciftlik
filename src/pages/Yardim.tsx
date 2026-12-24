@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, ChevronRight, CircleHelp, GraduationCap, Library, Mail, Play, Search, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, ChevronRight, CircleHelp, GraduationCap, Library, Mail, Play, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import { Card, Note } from '../components/ui';
 import { BottomSheet } from '../components/BottomSheet';
 import { rehberiBaslat } from '../components/Rehber';
@@ -89,10 +89,11 @@ export function Yardim() {
       <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz? (ör. tohumlama, ilaçlı süt)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
 
       {konular.map((k) => (
-        <div key={k.id} id={'konu-' + k.id} className="yd-konu"><Card title={k.baslik} icon={CircleHelp} right={<button className="btn sm" onClick={() => nav(k.yol)}>Sayfaya git<ChevronRight aria-hidden /></button>}>
-          <p className="muted" style={{ marginTop: 0 }}>{k.ozet}</p>
+        <div key={k.id} id={'konu-' + k.id} className="yd-konu"><details className="card yd-kart" key={k.id + (a ? 'a' : '')} open={!!a || konu === k.id}>
+          <summary><CircleHelp aria-hidden /><span><h2>{k.baslik}</h2><span className="muted">{k.ozet}</span></span><ChevronDown aria-hidden className="chev" /></summary>
           <KonuSorulari k={k} acik0={!!a || konu === k.id} />
-        </Card></div>
+          <button className="btn sm" onClick={() => nav(k.yol)}>Sayfaya git<ChevronRight aria-hidden /></button>
+        </details></div>
       ))}
 
       <div id="konu-sozluk" className="yd-konu"><Card title="Sözlük" icon={BookOpen}>

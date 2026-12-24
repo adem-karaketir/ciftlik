@@ -19,7 +19,7 @@ await p.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.reque
   return js(tek?null:[])});
 await p.addInitScript((U)=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));
   localStorage.setItem('agrovia_rehber_goruldu','1')},U);
-await p.goto('http://localhost:5299/ayarlar');await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:15000}).catch(()=>{});
+await p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:15000}).catch(()=>{});
 await t('Sahip Ayarlar\'da "Örnek verileri temizle" kartını ve örnek kayıt uyarısını görür',async()=>{const k=p.locator('.card',{hasText:'Örnek verileri temizle'});await k.waitFor({timeout:15000});await k.getByText('İşletmenizde örnek kayıtlar var.').waitFor()});
 await t('Önizleme: yalnız örnek veriler sayılır, hiçbir şey silinmez',async()=>{await p.getByRole('button',{name:'Verileri temizle…'}).click();const d=p.getByRole('dialog');
   await d.getByText('Silinecek kayıtlar (978):').waitFor();await d.getByText('Günlük süt kaydı').waitFor();if(await d.getByText('Aşı kaydı').count())throw new Error('0 olan satır gösterildi');
