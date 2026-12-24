@@ -80,3 +80,9 @@ a{color:var(--primary)}
 .sheet .form.iki-adim-form>.btn.primary.block:last-child,:root[data-gorunum="klasik"] .sheet .form.iki-adim-form>.btn.primary.block:last-child{box-shadow:none}
 .koop-sut-ust{row-gap:14px}
 .pf-dugmeler{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Doluluk çubukları ve gebelik çizgisi soldan bir kez dolar */
+@media (prefers-reduced-motion:no-preference){
+  .tank-cubuk i,.ur-dolan{transform-origin:left;animation:cubuk-dol .9s cubic-bezier(.25,.8,.3,1) backwards}
+}
+@keyframes cubuk-dol{from{transform:scaleX(0)}to{transform:none}}

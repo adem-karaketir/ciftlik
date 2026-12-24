@@ -398,11 +398,7 @@ td.r{white-space:nowrap}
 .mv-r{text-align:right;font-weight:700}
 .btn.earth{background:var(--earth);color:var(--surface);border-color:var(--earth)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.tank-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:14px;align-items:center}
-.tank-vis{width:64px;height:110px;border-radius:14px 14px 18px 18px;border:3px solid var(--line-strong);position:relative;overflow:hidden;background:var(--surface-2)}
-.tank-vis span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--info-soft),var(--s-sold))}
-.tank-vis b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--text)}
-.tank-vis.tasti{border-color:var(--danger)}.tank-vis.tasti span{background:linear-gradient(180deg,var(--danger-soft,var(--info-soft)),var(--danger))}
+.tank-row{display:grid;grid-template-columns:minmax(0,1fr)}
 .sut-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 @media (max-width:420px){.sut-actions{grid-template-columns:1fr}}
 @media (max-width:360px){.hero-gr{font-size:20px}.hero-bal{font-size:30px}.hero-stats b{font-size:17px}.hero-stats span{font-size:13px}.qai{width:52px;height:52px}.farm-name{font-size:16px}}

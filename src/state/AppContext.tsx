@@ -8,7 +8,7 @@ import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
 import { davetUnut } from '../lib/karsilama';
 import { temaUygula } from '../lib/gorunum';
 
-export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama' | 'sakin' | 'sakin-gece';
+export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama' | 'cayir' | 'harman' | 'sakin' | 'sakin-gece';
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
 export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: string }
 
@@ -24,7 +24,7 @@ export { MARKA };
 
 interface Toast { msg: string; undo?: () => void; id: number }
 export interface Oturum { eposta: string; demo: boolean; id?: string }
-const SKIN_LISTE = ['sistem', 'klasik', 'gece', 'gunes', 'dogal', 'vadi', 'panorama', 'sakin', 'sakin-gece'] as const;
+const SKIN_LISTE = ['sistem', 'klasik', 'gece', 'gunes', 'dogal', 'vadi', 'panorama', 'cayir', 'harman', 'sakin', 'sakin-gece'] as const;
 const YAZI_LISTE = ['normal', 'buyuk', 'cokbuyuk'] as const;
 /** Personel hesapları e-postasız açılır; arka plandaki ayrılmış adres kullanıcıya gösterilmez (Sürüm 3.13) */
 export const PERSONEL_EK = '@personel.agrovia.invalid';

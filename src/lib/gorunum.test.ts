@@ -26,6 +26,14 @@ describe('Görünüm geçiş kuralı (tasarım v2)', () => {
     expect(klasikSkin(g, true)).toBe('gece');
     expect(klasikSkin({ ...g, gunes: true }, true)).toBe('gunes');
   });
+  it('Çayır ve Harman, Yeşil Vadi yerleşiminin üstüne biner', () => {
+    for (const k of ['cayir', 'harman'] as const) {
+      const g = eskidenGecis(k);
+      expect(g).toEqual({ gorunum: 'klasik', mod: 'acik', gunes: false, renk: k });
+      expect(klasikSkin(g, false)).toBe('vadi');
+      expect(gorunumDuzelt(g)).toEqual(g);
+    }
+  });
   it('bozuk kayıt reddedilir, eksik alan tamamlanır', () => {
     expect(gorunumDuzelt(null)).toBeNull();
     expect(gorunumDuzelt({ gorunum: 'mor' })).toBeNull();

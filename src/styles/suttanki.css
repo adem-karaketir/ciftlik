@@ -1,0 +1,4 @@
+/* Süt tankı: kartın tam genişliği, oran sabit (açılırken sayfa zıplamaz) */
+.sut-tanki{display:block;width:100%;max-width:440px;aspect-ratio:1490/916;margin:-2px auto 10px}
+@supports not (aspect-ratio:1){.sut-tanki{height:200px}}
+.sut-tanki-duz{margin:4px 0 12px}
