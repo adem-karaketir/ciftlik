@@ -14,14 +14,14 @@ revoke all on function public.platform_hesabi_mi() from public, anon, authentica
 create or replace function public.platform_yonetici_mi() returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
   select public.platform_hesabi_mi() and (coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
-    or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified'))
+    or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.factor_type = 'totp' and f.status = 'verified'))
 $$;
 
 -- Panel hangi ekranı göstereceğini buradan öğrenir. hayir: yönetici değil • kur: telefon eşleştirilmemiş • kod: kod girilmeli • tamam
 create or replace function public.platform_yonetici_durum() returns text
 language sql stable security definer set search_path = public, pg_temp as $$
   select case when not public.platform_hesabi_mi() then 'hayir' when not public.platform_yonetici_mi() then 'kod'
-    when exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified') then 'tamam' else 'kur' end
+    when exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.factor_type = 'totp' and f.status = 'verified') then 'tamam' else 'kur' end
 $$;
 revoke all on function public.platform_yonetici_durum() from public, anon;
 grant execute on function public.platform_yonetici_durum() to authenticated;
@@ -67,5 +67,8 @@ begin
   if p_farm is not null and not coalesce((select e.yazma from public.abonelik_etkin(p_farm) e), false) then return 'abonelik'; end if;
   return null;
 end $$;
+
+-- Başka işletmenin abonelik durumu, kimliği bilinse de sorulamaz: bu işlevi yalnız veritabanının kendi işlevleri çağırır (5.8 incelemesi)
+revoke execute on function public.abonelik_etkin(uuid) from public, anon, authenticated;
 
 notify pgrst, 'reload schema';

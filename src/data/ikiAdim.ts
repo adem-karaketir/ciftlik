@@ -6,19 +6,20 @@ import { supabase } from '../lib/supabase';
 import { hataMesaji } from './yaz';
 
 /** eski: 87. dosya çalıştırılmamış, panel iki adımsız çalışır */
-export type YoneticiDurum = 'tamam' | 'kur' | 'kod' | 'eski' | 'hayir' | 'ek-yok';
+export type YoneticiDurum = 'tamam' | 'kur' | 'kod' | 'eski' | 'hayir' | 'ek-yok' | 'hata';
 export interface Cihaz { id: string; ad: string; tarih: Date }
 export interface Eslesme { id: string; qr: string; anahtar: string; baglanti: string }
 type Hata = { code?: string; message?: string; name?: string; status?: number };
 
 const sb = () => { if (!supabase) throw new Error('Sunucu yok'); return supabase; };
 
+const redMi = (e: Hata) => e.code === '42501'; // yetki reddi; gerisi bağlantı ya da sunucu sorunudur
 export async function yoneticiDurumu(): Promise<YoneticiDurum> {
   const { data, error } = await sb().rpc('platform_yonetici_durum');
   if (!error) return data === 'tamam' || data === 'kur' || data === 'kod' ? data : 'hayir';
-  if (error.code !== 'PGRST202') return 'hayir';
+  if (error.code !== 'PGRST202') return redMi(error) ? 'hayir' : 'hata';
   const e = await sb().rpc('platform_yonetici_mi');
-  return e.error ? (e.error.code === 'PGRST202' ? 'ek-yok' : 'hayir') : e.data === true ? 'eski' : 'hayir';
+  return e.error ? (e.error.code === 'PGRST202' ? 'ek-yok' : redMi(e.error) ? 'hayir' : 'hata') : e.data === true ? 'eski' : 'hayir';
 }
 
 const yanlis = (e: Hata) => e.code === 'mfa_verification_failed' || /invalid totp/i.test(e.message ?? '');

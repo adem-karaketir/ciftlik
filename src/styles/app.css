@@ -2381,3 +2381,4 @@ button.marka-dugme{display:grid;place-items:center;flex:none;padding:0;border:0;
 fieldset.form{border:0;margin:0;padding:0;min-width:0}
 .iki-adim-kod{font-size:1.5rem;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}.iki-adim-kare{display:block;margin:0 auto;background:#fff;padding:10px;border-radius:14px}
 .iki-adim-cihaz{display:flex;align-items:center;gap:12px;padding:10px 12px;border:var(--bw) solid var(--line);border-radius:14px}
+.sheet .form.iki-adim-form>.btn.primary.block:last-child{position:static;box-shadow:none}

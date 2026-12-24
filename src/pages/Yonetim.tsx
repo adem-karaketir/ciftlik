@@ -57,7 +57,7 @@ export function YonetimKabuk() {
   const nav = useNavigate();
   const [durum, setDurum] = useState<'bekle' | YoneticiDurum>('bekle');
   const [paketler, setPaketler] = useState<Paket[]>(PAKETLER_BASLANGIC);
-  const sor = useCallback(async () => { setDurum(await yoneticiDurumu().catch(() => 'hayir' as const)); }, []);
+  const sor = useCallback(async () => { setDurum(await yoneticiDurumu().catch(() => 'hata' as const)); }, []);
   useEffect(() => {
     if (!oturum || oturum.demo || !supabase) return;
     const sb = supabase;
@@ -73,11 +73,13 @@ export function YonetimKabuk() {
   const engel = oturum.demo || !supabase ? { b: 'Deneme modunda yönetim paneli yok', t: 'Yönetim paneli yalnız gerçek sunucuya bağlı sitede çalışır.' }
     : durum === 'hayir' ? { b: 'Bu hesabın yönetim yetkisi yok', t: 'Yönetim paneli yalnız uygulamanın sahibine açıktır. Çiftliğinizi yönetmek için uygulamaya geçin.' }
     : durum === 'ek-yok' ? { b: 'Yönetim henüz kurulmadı', t: 'Supabase SQL Editor\'de önce 20261226000001_abonelik.sql dosyasını, sonra platform_kurucu_ayarla komutunu çalıştırın.' }
+    : durum === 'hata' ? { b: 'Bağlantı kurulamadı', t: 'Yönetim yetkiniz şu an sorulamadı. İnternetinizi kontrol edip yeniden deneyin.' }
     : null;
   if (engel) return (
     <main className="login giris-sahne"><div className="login-card">
       <EmptyState icon={ShieldAlert} title={engel.b} text={engel.t} />
-      <div className="form"><button className="btn block primary" onClick={() => nav('/', { replace: true })}>Uygulamaya git</button>
+      <div className="form">{durum === 'hata' && <button className="btn block primary" onClick={() => { setDurum('bekle'); void sor(); }}><RefreshCw aria-hidden />Yeniden dene</button>}
+        <button className={'btn block' + (durum === 'hata' ? '' : ' primary')} onClick={() => nav('/', { replace: true })}>Uygulamaya git</button>
         <button className="btn block" onClick={cikis}><LogOut aria-hidden />Çıkış yap</button></div>
     </div></main>
   );

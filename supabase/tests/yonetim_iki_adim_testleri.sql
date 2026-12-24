@@ -53,7 +53,8 @@ do $$ declare a text; f record; v_acik text := ''; begin
   perform pg_temp.olarak('00000000-0000-0000-0000-000000008702', 'aal2');
   if public.platform_yonetici_durum() <> 'hayir' or public.platform_yonetici_mi() then raise exception 'T6'; end if;
   begin perform public.platform_ozet(); raise exception 'T6 özet'; exception when insufficient_privilege then null; end;
-  insert into _sonuc values (6, 'Kendi hesabında iki adımlı giriş kullanan çiftçi yönetici olmaz', 'geçti');
+  begin perform public.abonelik_etkin('87000000-0000-0000-0000-000000000001'); raise exception 'T6 başka işletmenin aboneliği'; exception when insufficient_privilege then null; end;
+  insert into _sonuc values (6, 'Kendi hesabında iki adımlı giriş kullanan çiftçi yönetici olmaz, başka işletmenin aboneliğini soramaz', 'geçti');
 end $$;
 reset role;
 do $$ begin

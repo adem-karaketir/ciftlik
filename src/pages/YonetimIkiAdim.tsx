@@ -1,6 +1,6 @@
 /** Yönetim panelinin iki adımlı girişi (Sürüm 5.8): kod ekranı, telefon eşleştirme penceresi ve Ayarlar kartı. */
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
-import { CircleAlert, Copy, LogIn, LogOut, Plus, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import { CircleAlert, LogIn, LogOut, Plus, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
 import { BottomSheet } from '../components/BottomSheet';
 import { onayla } from '../components/Onay';
 import { Badge, Card, Note } from '../components/ui';
@@ -25,7 +25,7 @@ function KodFormu({ dugme, gonder }: { dugme: string; gonder: (kod: string) => P
     try { await gonder(kod); } catch (x) { setHata(hataYaz(x)); setKod(''); setBekle(false); }
   };
   return (
-    <form className="form" onSubmit={(e) => void yolla(e)} noValidate>
+    <form className="form iki-adim-form" onSubmit={(e) => void yolla(e)} noValidate>
       <div className="field"><label htmlFor={id}>6 haneli kod</label>
         <input id={id} className={`inp iki-adim-kod ${hata ? 'invalid' : ''}`} inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={kod} aria-invalid={!!hata} aria-describedby={hata ? id + 'h' : undefined}
           onChange={(e) => { setKod(e.target.value.replace(/\D/g, '').slice(0, 6)); setHata(''); }} />
@@ -50,9 +50,7 @@ export function KodEkrani({ tamam, cikis }: { tamam: () => void; cikis: () => vo
 }
 
 function Eslestir({ x, bitti }: { x: Eslesme; bitti: () => void }) {
-  const { toast } = useApp();
   const telefon = /iPhone|iPad|Android/.test(navigator.userAgent);
-  const kopyala = () => void navigator.clipboard.writeText(x.anahtar).then(() => toast('Kopyalandı'), () => toast('Kopyalanamadı; elle yazın'));
   return (
     <div className="form">
       {telefon && <a className="btn primary block" href={x.baglanti}><Smartphone aria-hidden />Bu telefona ekle</a>}
@@ -63,7 +61,7 @@ function Eslestir({ x, bitti }: { x: Eslesme; bitti: () => void }) {
       </ol>
       <img className="iki-adim-kare" src={x.qr} alt="Telefonla okutulacak kare kod" width={200} height={200} />
       <details className="yd-soru"><summary>Kare okunmuyor</summary><div style={{ padding: '10px 14px' }}><p className="muted" style={{ marginTop: 0 }}>Bu anahtarı uygulamaya elle ekleyin. Kimseye göndermeyin.</p>
-        <code style={{ overflowWrap: 'anywhere' }}>{x.anahtar}</code><button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={kopyala}><Copy aria-hidden />Kopyala</button></div></details>
+        <code style={{ overflowWrap: 'anywhere' }}>{x.anahtar}</code></div></details>
       <p className="muted" style={{ margin: 0 }}>{DUSER}</p>
       <KodFormu dugme="Eşleştir" gonder={async (k) => { await eslestirOnayla(x.id, k); bitti(); }} />
     </div>

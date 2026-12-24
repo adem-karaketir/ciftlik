@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.7 • 24 Aralık 2026
+Sürüm 5.8 • 24 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.7'de değişenler (özet)
+## Sürüm 3 – 5.8'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -468,6 +468,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Sorun bildir ve kendiliğinden hata kaydı (Sürüm 5.7, 24 Aralık 2026; canlıda):** kullanıcı Yardım penceresinden sorun ya da öneri yazar, cevabı aynı yerde görür; yönetim panelinde "Sorunlar" sayfası (Bölüm 2, 41.2, 86. dosya). 5.6 numarası ayrı planlama dalındaki platform hazırlığınındır.
 
+- **Yönetim paneline iki adımlı giriş (Sürüm 5.8, 24 Aralık 2026; kod hazır, yayın onayı bekliyor):** şifreden sonra telefondaki 6 haneli kod istenir; kilit veritabanındadır (Bölüm 2, 41.2, 87. dosya).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -657,6 +659,8 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 > **Sürüm 5.0 – uygulamada yapılan (23 Aralık 2026):** **Yeni giriş ekranları.** Bu cihazda ilk açılışta karşılama (/hosgeldiniz) görünür; sonraki açılışlarda giriş ekranı gelir. /basla kişinin amacını sorar: çiftliğimi yönetmek (kayıt), kooperatifimi yönetmek (tanıtım ve WhatsApp ile görüşme; kendiliğinden başvuru yoktur), süt verdiğim kooperatife bağlanmak ve kooperatif için süt toplamak (davet kodu). /urun/… ürünü tanıtır; Vet ve Sense "Yakında"dır. **Değişti (4.89 kararı):** tek ürünü olan hesap ürün kartlarını görmeden doğrudan ürününe girer; birden çok ürünü olan, platform yöneticisi ve örnek mod önce ürün seçimini görür. Ürün seçimi "Ürünlerim", "Kooperatif bağlantısı" ve "Diğer ürünler" diye ayrılır. **Davet kodu (/davet):** üretici (6 karakter) ve sütçü (8 karakter) kodu aynı kutuya yazılır, türünü uygulama anlar. Üretici kodu giriş yapılana kadar bu cihazda en çok bir gün bekler; kişi onaylamadan bağlanmaz; bağlanınca ve çıkışta silinir. Sütçü kodu cihaza yazılmaz. Kod bir daveti bulur, şifre değildir; ekrandaki seçim yalnız yönlendirir, yetkiyi veritabanı verir. Testler: karsilama.js (6), hub.js (16), kayit.js (4), karsilama.test.ts.
 >
 > **Sürüm 5.7 – Sorun bildir (24 Aralık 2026; canlıda, 86. dosya çalıştırıldı):** Yardım penceresi, Yardım sayfası, kooperatif paneli yardımı ve "Bu sayfa açılamadı" ekranında **Sorun bildir** düğmesi: "Sorun var" / "Önerim var", en çok 1000 karakter, günde 10 bildirim; altında **Bildirdiklerim** ve Agrovia'nın cevabı. **Yönetim › Sorunlar:** açık / biten bildirimler, cevap yazma, son 14 günün yazılım hataları. **Kurallar:** (1) bildirime yalnız sayfa adı, sürüm ve cihaz türü eklenir; çiftlik kaydı eklenmez; (2) kendiliğinden hata kaydında kişi, işletme ve hata metninin kendisi tutulmaz; yalnız hata türü, bilinen kalıp ve kod yeri yazılır, aynı hata tek satırda sayılır; (3) örnek modunda ve veritabanı dosyası yokken düğme görünmez; (4) bağlantı kopunca yeniden gönderilen bildirim ikinci kez açılmaz; (5) kapanan bildirim en geç 1 yılda, hata özeti 90 günde her gece kendiliğinden silinir. KVKK metni 1.1 oldu (sorun bildirimi ve saklama süreleri).
+>
+> **Sürüm 5.8 – Yönetim paneline iki adımlı giriş (24 Aralık 2026; 87. dosya çalıştırılınca görünür, yayın onayı bekliyor):** Yönetim › Ayarlar › İki adımlı giriş: kare kod telefonla okutulur (iPhone'da Parolalar, Android'de Google Authenticator), 6 rakam yazılınca açılır; ikinci cihaz önerilir, cihaz kaldırılabilir. **Kurallar:** (1) telefon eşleştirildikten sonra kodsuz oturum hiçbir yönetim işlevini çalıştıramaz, adresi bilmek yetmez; (2) telefon eşleştirilmemişse panel eskisi gibi açılır ve uyarı görünür; (3) yöneticinin kendi çiftliği ve oradaki Agrovia AI kod istemez; (4) çiftçi, personel ve kooperatif girişi değişmez; (5) kod girilince aynı hesabın kodsuz diğer oturumları kapanır; (6) bütün cihazlar kaybolursa çözüm: docs/ortak/yonetim_iki_adim.md.
 
 # 3. TEKNİK ALTYAPI VE GÜVENLİK
 
@@ -3784,7 +3788,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.7 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.8 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -3987,6 +3991,8 @@ Bu bölüm, 24 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 - **82.** 20270219000001_kayit_kaybi_6.sql – 5.1 incelemesinin düzeltmeleri (Sürüm 5.2, 5.3'te yenilendi; 81'den sonra; \*\*canlıda çalıştırıldı, 24 Aralık 2026\*\*): işlem sonunda gün ile ölçümleri eşitleyen tetikleyiciler (cow_milk_records, milk_days), uyuşmayan günleri listeleyen sut_ilacli_farklari, tank hesabından farkın düşülmesi, benzer kaydı söyleyen koop_cari_ekle_tekil ve iki dizin. Var olan kayıtlar değişmez.
 
 - **86.** 20270223000001_sorun_bildir.sql – Sorun bildir ve hata kaydı (Sürüm 5.7; 82'den sonra; **canlıda çalıştırıldı, 24 Aralık 2026**): sorun_bildirimleri, hata_kayitlari ve hata_hakki tabloları (doğrudan erişim yok); kullanıcıya sorun_bildir, sorunlarim, hata_bildir; yöneticiye platform_sorunlar, platform_sorun_guncelle, platform_hatalar; her gece sorun_temizle. Var olan tablolar değişmez. 83–85 numaraları platform hazırlığı taslaklarına ayrılmıştır (ayrı planlama dalı).
+
+- **87.** 20270224000001_yonetim_iki_adim.sql – yönetim paneline iki adımlı giriş (Sürüm 5.8; 86'dan sonra; **canlıda çalıştırılmadı**, 5.8 önyüzü yayınlandıktan sonra çalıştırılır): platform_yonetici_mi eşleştirilmiş telefon varsa kod girilmiş oturum ister; platform_yonetici_durum ve iç platform_hesabi_mi eklenir; abonelik_bilgisi, \_ai_genel_uygun, \_ai_yetki aynı kalır, yalnız yönetici denetimi hesaba bakar. abonelik_etkin işlevini artık kullanıcı doğrudan çağıramaz. 25, 60 veya 74. dosya yeniden çalıştırılırsa ardından 87 de çalıştırılmalıdır.
 
 > **Sürüm 4.98 yayını (23 Aralık 2026):** site, 74–79. veritabanı dosyaları ve asistan sunucu işlevi canlıda; işlevlerin canlıdaki hâli yerelde sınananla karşılaştırıldı, var olan kayıtlar değişmedi. **Yapay zekâ:** canlı ayarda servis Groq, durum "Herkes" görünüyor; iki onay (Zero Data Retention ve ücretsiz plan sınırları) boş olduğu için gerçek servisi yalnız platform yöneticisi kullanabilir. Herkese açılması için değerlendirme sonucu, bu iki onay, KVKK metni, uzman onayı ve işletme sahibinin kararı gerekir. Canlı veritabanının otomatik yedeği henüz yoktur.
 
@@ -4343,9 +4349,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.7 KAPSAM KORUMA KURALI
+# SÜRÜM 5.8 KAPSAM KORUMA KURALI
 
-Sürüm 5.7, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.7 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.8, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.8 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
