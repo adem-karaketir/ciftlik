@@ -5,6 +5,7 @@ import { useApp } from '../state/AppContext';
 import { supabase } from '../lib/supabase';
 import { AG_MESAJI, yazici, type Yazici } from './yaz';
 import { agHatasiMi, baglantiDurumu, cevrimdisiIsaretle, gonderiliyorAyarla, internetGelince, sahipsizAyarla } from '../lib/baglanti';
+import { sonYukleme } from '../lib/sonYukleme';
 import { tekrarci } from '../lib/tekrar';
 import { KOPYA_GUN, kopyaNesli, kopyaSil, kopyaOku, kopyaYaz } from '../lib/kopya';
 import { SAHIP_YOK, YER_YOK, bekleyenEkle, bekleyenleriGonder, bekleyenleriUygula, bekleyenler, bekleyenSayisiniGuncelle, yereldeUygula, type BekleyenIslem } from './bekleyen';
@@ -34,9 +35,11 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
   // Telefondaki kopya ve bekleyen kayıtlar kullanıcıya özeldir
   const kim = app.oturum?.id ?? '';
   const farmRef = useRef('');
+  const yukleme = useRef(sonYukleme<Veri>()).current;
 
   /** Sunucudan yükler: kopyayı yeniler, henüz gönderilmemiş süt kayıtlarını ekrana ekler (Sürüm 4.09) */
   const sunucudan = useCallback(async () => {
+    const no = yukleme.basla(); // istek yola çıkmadan: sıra, sunucunun okuduğu ana göre
     const nesil = await kopyaNesli();
     let v: Veri;
     try { v = await supabaseVeri(); } catch (e) {
@@ -46,13 +49,16 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
     }
     // Başka sekmede hesap değiştiyse gelen veri bu kişinin değildir: ne saklanır ne gösterilir (Sürüm 5.1)
     if (kim && v.benId !== kim) throw new Error('Bu telefonda başka bir hesapla giriş yapılmış. Sayfayı yenileyin.');
+    // Sürüm 5.10: daha yeni bir yükleme önce bittiyse bu cevap eskidir; ne saklanır ne gösterilir
+    const s = yukleme.bitti(no, v);
+    v = s.veri;
     farmRef.current = v.isletme.id;
-    void kopyaYaz(kim, v, nesil);
+    if (s.guncel) void kopyaYaz(kim, v, nesil);
     setKopyaZamani(null);
     const L = bekleyenler(kim, v.isletme.id);
     bekleyenSayisiniGuncelle(kim, v.isletme.id);
     return L.length ? bekleyenleriUygula(v, L) : v;
-  }, [kim]);
+  }, [kim, yukleme]);
 
   const sunucudanRef = useRef(sunucudan);
   sunucudanRef.current = sunucudan;

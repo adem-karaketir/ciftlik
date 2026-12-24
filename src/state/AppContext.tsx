@@ -58,7 +58,7 @@ const DEMO_OTURUM = 'agrovia_demo_oturum';
 
 export function AppProvider({ children }: { children: ReactNode }) {
   // Örnek modunda cihazdaki gerçek işletme adı gösterilmez ve değiştirilen ad cihaza yazılmaz (Sürüm 3.93)
-  const [isletmeAdi, setI] = useState(() => (ornekModu ? 'Yeşilova Çiftliği' : store.get('farmName', 'Yeşilova Çiftliği')));
+  const [isletmeAdi, setI] = useState(() => (ornekModu ? 'Yeşilova Çiftliği' : store.get('farmName', supabase ? '' : 'Yeşilova Çiftliği')));
   // Tema ve yazı boyutu kişiseldir: her kullanıcı kendi seçer (Sürüm 3.38)
   const skin = useTercih<Skin>('skin', 'vadi', SKIN_LISTE);
   const yazi = useTercih<YaziBoyutu>('yazi', 'normal', YAZI_LISTE);
@@ -105,6 +105,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => { tercihKullanici(oturum && !oturum.demo && oturum.id ? oturum.id : null); }, [oturum]);
+
+  // Sürüm 5.10: telefonda saklı işletme adı kişiye bağlıdır. Çıkış düğmesine basılmadan hesap değiştiyse ya da oturum kendiliğinden
+  // kapandıysa önceki kişinin işletme adı görünmez; yeni kişininki verileriyle birlikte gelir
+  useEffect(() => {
+    if (!supabase || !oturumHazir) return;
+    const kisi = oturum?.id ?? '';
+    if (store.get('farmKim', '') === kisi) return;
+    store.set('farmKim', kisi); store.set('farmName', ''); setI('');
+  }, [oturum, oturumHazir]);
 
   // Tasarım v2: tema öznitelikleri lib/gorunum.ts'de uygulanır. Hesaptaki eski tema tercihi okununca geçiş kuralı bir kez işler.
   // Tema (Ayarlar › Görünüm ve tema) hesaba kayıtlı tercihtir; seçilen tema <html> görünüm özniteliklerine çevrilir

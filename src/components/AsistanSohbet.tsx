@@ -37,14 +37,20 @@ const YAZI = {
 const KOOP_KOTA = 'Kooperatifinizin bugünkü soru hakkı bitti. Gece yarısı yenilenir.';
 
 /** `ac`: kaynak yazıyı açar • `alt`: sohbet boşken veya AI kapalıyken altta görünen bölüm (kooperatifte aç/kapat ayarı) */
-export function AsistanSohbet({ yer, soran, ac, alt }: { yer: Yer; soran: Soran; ac: (adres: string) => void; alt?: ReactNode }) {
-  const nav = useNavigate();
+interface SohbetProps { yer: Yer; soran: Soran; ac: (adres: string) => void; alt?: ReactNode }
+/** Kişi, işletme veya rol değişince sohbet baştan kurulur: önceki yerin sorusu ve süren cevabı taşınmaz (Sürüm 5.10) */
+export function AsistanSohbet(p: SohbetProps) {
   const { oturum } = useApp();
+  const kime = `${oturum?.id ?? ''}/${p.yer.koop ? 'k' : ''}${p.yer.id}/${p.soran}`;
+  return <Sohbet key={kime} kime={kime} {...p} />;
+}
+
+function Sohbet({ yer, soran, ac, alt, kime }: SohbetProps & { kime: string }) {
+  const nav = useNavigate();
   const Y = YAZI[yer.koop ? 'koop' : 'ciftlik'];
   const kota = (kod: string): string | undefined => (yer.koop && kod === 'kota_isletme' ? KOOP_KOTA : KOTA[kod]);
   const d = useAsistanDurum(yer);
   const { cevrimici } = useBaglanti();
-  const kime = `${oturum?.id ?? ''}/${yer.koop ? 'k' : ''}${yer.id}`;
   const [L, setL] = useState<Mesaj[]>(() => (sohbet.kime === kime ? sohbet.L : []));
   const [soru, setSoru] = useState('');
   const [onay, setOnay] = useState(() => { try { return demoMode || localStorage.getItem(BILGI_ANAHTAR) === '1'; } catch { return demoMode; } });

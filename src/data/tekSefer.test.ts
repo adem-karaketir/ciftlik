@@ -110,6 +110,11 @@ describe('kooperatif bilgisi sunucu hatasında (Sürüm 4.92)', () => {
     s.rpc.mockResolvedValue(HATA); expect(await koopBilgisiGetir('u2')).toBeNull();
     s.rpc.mockResolvedValue(KOOP); expect((await koopBilgisiGetir('u2'))?.id).toBe('k1');
   });
+  it('[hata tekrarı] geç gelen eski cevap yeni rolü ezmez (Sürüm 5.10)', async () => {
+    let eski!: (x: unknown) => void; s.rpc.mockReturnValueOnce(new Promise((c) => { eski = c; })); const ilk = koopBilgisiGetir('u9');
+    s.rpc.mockResolvedValue({ data: { id: 'k1', ad: 'K', rol: 'personel' }, error: null }); expect((await koopBilgisiYenile('u9'))?.rol).toBe('personel');
+    eski(KOOP); expect((await ilk)?.rol).toBe('personel'); expect((await koopBilgisiGetir('u9'))?.rol).toBe('personel');
+  });
   it('kooperatif eki kurulu değilse çiftçidir', async () => { s.rpc.mockResolvedValue({ data: null, error: { code: 'PGRST202', message: 'yok' } }); expect(await koopBilgisiGetir('u3')).toBeNull(); });
 });
 

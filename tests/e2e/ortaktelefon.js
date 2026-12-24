@@ -62,6 +62,21 @@ await t('[hata tekrarı] 5.001. cari hareket: bakiye ve en yeni hareketler eksik
   await ac(p);await kopyaOlsun(p,1);const k=await p.evaluate(()=>new Promise((coz)=>{const r=indexedDB.open('agrovia',1);r.onsuccess=()=>{const q=r.result.transaction('kopya').objectStore('kopya').getAll();q.onsuccess=()=>{const K=q.result.find((x)=>x.veri),L=K.veri.koop;coz({n:L.length,ilk:L[0].ac,son:L[L.length-1].ac,top:L.reduce((a,h)=>a+h.tutar,0),tavan:K.veri.tavan})}}}));
   if(k.n!==5001||k.ilk!=='Süt 1'||k.son!=='Süt 5001'||k.top!==1200000||(k.tavan||[]).length)throw new Error(JSON.stringify(k));
   await git(p,'/finans');await p.getByText(/1\.200\.000/).first().waitFor()});
+// ---------- Sürüm 5.10: geç gelen cevap, düğmesiz hesap değişimi ----------
+const donus=(p)=>p.evaluate(()=>{const s=Date.now;Date.now=()=>s()+600000;window.dispatchEvent(new Event('focus'))});
+await t('[hata tekrarı] Geç gelen eski cevap yeni kaydı ekrandan ve telefondaki kopyadan silmez',async({p,d})=>{await ac(p,'/finans');await kopyaOlsun(p,1);
+  let birak;d.beklet=new Promise((k)=>{birak=k});const cari=p.waitForResponse(/coop_ledger/),istek=p.waitForRequest(/farm_settings/);await donus(p);await cari;await istek;
+  d.beklet=null;const bugun=new Date().toISOString().slice(0,10);d.cari=[{id:'c1',tarih:bugun,tur:'tahsilat',aciklama:'Yeni kayıt',tutar:-7654,created_at:bugun+'T08:00:00Z'}];await donus(p);
+  const say=()=>p.evaluate(()=>new Promise((c)=>{const r=indexedDB.open('agrovia',1);r.onsuccess=()=>{const q=r.result.transaction('kopya').objectStore('kopya').getAll();q.onsuccess=()=>{r.result.close();c(q.result.filter((x)=>x&&x.veri).map((x)=>x.veri.koop.length).join())}}}));
+  for(let i=0;i<60&&await say()!=='1';i++)await p.waitForTimeout(150);await p.getByText(/7\.654/).first().waitFor();birak();await p.waitForTimeout(1500);
+  if(await say()!=='1')throw new Error('kopya eskidi: '+await say());if(!await p.getByText(/7\.654/).count())throw new Error('yeni kayıt ekrandan gitti')});
+await t('[hata tekrarı] Çıkış düğmesine basılmadan başka hesap açıldıysa önceki işletmenin adı görünmez',async({p,d})=>{await ac(p);d.kisi={...U,id:'00000000-0000-4000-8000-0000000000b2',email:'yeni@ornek.test'};
+  await p.evaluate((k)=>{const o=JSON.parse(localStorage.getItem('sb-sahte-auth-token'));localStorage.setItem('sb-sahte-auth-token',JSON.stringify({...o,user:k}))},d.kisi);
+  let birak;d.beklet=new Promise((k)=>{birak=k});const istek=p.waitForRequest(/farm_settings/);await p.reload();await istek;await p.waitForTimeout(500);
+  const m=await p.locator('body').innerText()+await p.title();birak();if(m.includes('Dere Çiftliği'))throw new Error('önceki işletme adı göründü');await p.locator('.topbar').getByText('Dere Çiftliği').waitFor()});
+await t('[hata tekrarı] PDF hazırlanırken çıkış yapılırsa önceki kişinin raporu inmez',async({p})=>{await ac(p,'/rapor');let birak;const kapi=new Promise((k)=>{birak=k});let geldi;const istendi=new Promise((k)=>{geldi=k});
+  await p.route(/pdfRapor/,async(r)=>{geldi();await kapi;await r.continue()});let indi=0;p.on('download',()=>{indi++});
+  await p.locator('.card').filter({hasText:'Tam rapor'}).getByRole('button',{name:/PDF/}).click();await istendi;await cik(p);await girisEkrani(p);birak();await p.waitForTimeout(6000);if(indi)throw new Error('rapor indi')});
 // ---------- Sürüm 5.2: yarım kalan çıkış + adreste e-posta bağlantısı. Eski kişinin oturumu hiçbir adresle geri gelmez ----------
 const yarimBirak=async(p)=>{await ac(p);await p.evaluate(()=>localStorage.setItem('agrovia_cikis','1'))};
 const eskiYok=async(p)=>{const m=await p.locator('body').innerText();if(m.includes('sahip@ornek.test')||m.includes('Dere Çiftliği'))throw new Error('eski hesap ekranda: '+m.slice(0,120));if(await p.locator('#s1').count())throw new Error('şifre alanı açık');if(await oturum(p))throw new Error('eski oturum telefonda')};

@@ -72,7 +72,8 @@ function Korumali({ children }: { children: ReactNode }) {
   if (koop === 'koop' && !koopAtlandi()) return <Navigate to="/kooperatif" replace />;
   // Sürüm 3.91: pasifleştirilmiş kooperatif çalışanı (çiftliği yok) kooperatif sayfasında "hesabınız kapatıldı" görür
   if (koop === 'kapali') return <Navigate to="/kooperatif" replace />;
-  return <VeriProvider kurulum={(kuruldu) => <IsletmeKur kuruldu={kuruldu} />}>{children}</VeriProvider>;
+  // key: başka sekmede hesap değişirse önceki kişinin verileri ekranda kalmaz (Sürüm 5.10)
+  return <VeriProvider key={oturum.id ?? 'ornek'} kurulum={(kuruldu) => <IsletmeKur kuruldu={kuruldu} />}>{children}</VeriProvider>;
 }
 /** Örnek modunda giriş, kayıt veya yönetim girişi istenirse örnekten çıkılır ve o sayfa gerçek modda açılır (Sürüm 3.93) */
 function OrnektenCik({ hedef }: { hedef: OrnekCikis }) {

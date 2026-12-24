@@ -26,6 +26,8 @@ const bildir = () => dinleyen.forEach((f) => f());
 const kisiAnahtar = () => (kim ? `${CIHAZ}_${kim}` : CIHAZ);
 
 export function tercihAl<K extends Anahtar>(k: K): Tercihler[K] { return T[k]; }
+/** Bu sekmede açık olan hesap ('' yok): uzun süren iş bitince kişi değişti mi diye bakılır (Sürüm 5.10) */
+export const aktifKisi = () => kim;
 export const tercihHesapta = () => hesapta;
 
 export async function tercihYaz<K extends Anahtar>(k: K, v: Tercihler[K]): Promise<'hesap' | 'cihaz'> {
