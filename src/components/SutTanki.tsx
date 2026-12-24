@@ -5,7 +5,7 @@ import '../styles/suttanki.css';
 const azHareket = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Sürüm 5.9: fotoğraf gerçekliğinde süt soğutma tankı (işletme sahibinin isteği). Sayfa açılınca süt bugünkü doluluğa kadar akar; kayıt girilince seviye değişir.
+ * Sürüm 5.9: üstü açık silindir süt kazanı (işletme sahibinin isteği). Sayfa açılınca süt bugünkü doluluğa kadar akar; kayıt girilince seviye değişir.
  * Yalnız görüntüdür: litre ve yüzde yanında yazıyla durur. Canlandırma desteklenmeyen (ya da görseli inmeyen) cihazda düz doluluk çubuğu gösterilir.
  */
 export function SutTanki({ yuzde, tasti = false }: { yuzde: number; tasti?: boolean }) {

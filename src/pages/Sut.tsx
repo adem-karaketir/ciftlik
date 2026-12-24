@@ -95,13 +95,13 @@ export function Sut() {
       <div className="kolonlar">
       <div className="kolon">
       <Card title="Tank" icon={Milk}>
-        <SutTanki yuzde={doluluk} tasti={tasti} />
         <div className="tank-row">
           <div>
             <div className="tank-buyuk num">{nf(tankL)} L</div>
             <div className="muted num">Doluluk: %{nf(yuzdeGercek)}</div>
             <div className="muted" style={{ marginTop: 6 }}>{sonTeslim ? <>Son teslimat: <b>{gunAd(sonTeslim.d).toLocaleLowerCase('tr-TR')}</b>, <span className="num">{nf(sonTeslim.teslimKg)} L</span></> : 'Henüz teslimat kaydı yok'}</div>
           </div>
+          <SutTanki yuzde={doluluk} tasti={tasti} />
         </div>
         {tasti && <Note ton="warn" icon={CircleAlert}>Hesaplanan süt tank kapasitesini aşıyor ({nf(tankL - veri.tank.kapasite)} L fazla). Teslimat girilmemiş olabilir ya da kapasite yanlış yazılmış; teslimatı girin veya tankı sayarak düzeltin.</Note>}
         {/* Sürüm 4.02 (simülasyon): kendi sütünü hiç girmeyen (yalnız kooperatifin ölçtüğü) çiftçiye "eksiye düştü" uyarısı verilmez */}

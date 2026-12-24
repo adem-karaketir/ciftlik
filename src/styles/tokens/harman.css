@@ -34,8 +34,17 @@
 :root[data-tema="harman"] .banner .btn:not(.primary){background:white;color:var(--text)}
 :root[data-tema="harman"] .hero-gr,:root[data-tema="harman"] .hero-bal{font-weight:750;text-shadow:none;overflow-wrap:break-word}
 :root[data-tema="harman"] .hero-gr{font-size:clamp(23px,6.7vw,31px)}
-:root[data-tema="harman"] .hero-top>*,:root[data-tema="harman"] .hero-stats button{min-width:0;overflow-wrap:break-word}
+:root[data-tema="harman"] .fin-hero .hero-top{flex-wrap:wrap}
+:root[data-tema="harman"] .hero-top>.hero-pill{flex:none;white-space:nowrap;margin-left:auto;padding:6px 9px;font-size:13px}
+:root[data-tema="harman"] .fin-hero .hero-top>div{flex:1 1 132px}
+:root[data-tema="harman"] .hero-top>div,:root[data-tema="harman"] .hero-stats button{min-width:0;overflow-wrap:break-word}
+:root[data-tema="harman"] .hero-fin{max-width:50%}
 :root[data-tema="harman"] .hero-fin b{white-space:normal}
+:root[data-tema="harman"] .hero-bal{font-size:clamp(26px,8.5vw,38px);font-variant-numeric:tabular-nums}
+:root[data-tema="harman"] .sheet{transition:none}
+@media(min-width:960px){
+  :root[data-tema="harman"] .sheet{--form-giris:translateX(100%)}
+}
 :root[data-tema="harman"] .hero-stats button,:root[data-tema="harman"] .hero-pill,:root[data-tema="harman"] .hero-fin{
   -webkit-backdrop-filter:none;backdrop-filter:none;border:0
 }
@@ -58,7 +67,7 @@
 :root[data-tema="harman"] .navbtn,:root[data-tema="harman"] .nav-marka,:root[data-tema="harman"] .koop-altmenu .yonetim-sekme>a,:root[data-tema="harman"] .koop-altmenu .koop-diger{
   color:var(--nav);font-weight:600;border-radius:var(--tab)
 }
-:root[data-tema="harman"] .navbtn:hover{background:var(--current);color:var(--current-text)}
+:root[data-tema="harman"] .navbtn:hover{background:var(--primary);color:white}
 :root[data-tema="harman"] .navbtn[aria-current="page"],:root[data-tema="harman"] .koop-altmenu .yonetim-sekme>a.active,
 :root[data-tema="harman"] .koop-altmenu .koop-diger.active,:root[data-tema="harman"] .koop-altmenu .koop-diger[aria-expanded="true"]{
   color:var(--current-text);background:var(--current);font-weight:800;box-shadow:none
@@ -72,12 +81,14 @@
 :root[data-tema="harman"] .inp:focus{background:white;outline:2px solid var(--primary);outline-offset:1px}
 :root[data-tema="harman"] .sheet .sh h2{font:750 23px/1.2 var(--font-head)}
 :root[data-tema="harman"] .sheet .grab{background:var(--text-2)}
-:root[data-tema="harman"] .tank-vis span{background:#a3d6fb;box-shadow:inset 0 2px var(--s-sold);transform-origin:bottom}
-:root[data-tema="harman"] .tank-vis.tasti span{background:#ffb8ae;box-shadow:inset 0 2px var(--danger)}
-:root[data-tema="harman"] .tank-vis b{color:#102537}
 :root[data-tema="harman"] button,:root[data-tema="harman"] .icon-btn,:root[data-tema="harman"] .btn,:root[data-tema="harman"] summary,:root[data-tema="harman"] .yonetim-bag a{min-height:44px;min-width:44px}
 :root[data-tema="harman"] .btn:not(.sm){min-height:48px}
-:root[data-tema="harman"] .topbar .icon-btn{min-height:44px}
+:root[data-tema="harman"] .topbar .farm-logo.brand{overflow:visible}
+@media(max-width:390px){
+  :root[data-tema="harman"] .topbar{gap:0}
+  :root[data-tema="harman"] .topbar .icon-btn{background:transparent}
+  :root[data-tema="harman"] .topbar .demo-tag{padding:2px 4px;letter-spacing:normal;white-space:normal;line-height:1.2}
+}
 :root[data-tema="harman"] .hub-kart{min-height:92px}
 :root[data-tema="harman"] .btn.block{min-height:56px}
 :root[data-tema="harman"] .seg.big button{min-height:52px}
@@ -94,30 +105,26 @@
 
 /* Harman • başak sarısı ve sürülmüş tarla izleri */
 :root[data-tema="harman"] .hero{
-  background:repeating-radial-gradient(ellipse 115% 90% at 110% 130%,transparent 0 12px,#30546c 13px 14px),
+  background:repeating-radial-gradient(ellipse 115% 90% at 110% 130%,transparent 0 12px,#203e54 13px 14px),
     var(--bar);
-  color:white;border-bottom:5px solid var(--current)
+  color:white
 }
-:root[data-tema="harman"] .hero-fin,:root[data-tema="harman"] .hero-pill{background:var(--current);color:var(--text);border-radius:8px}
+:root[data-tema="harman"] .hero-fin,:root[data-tema="harman"] .hero-pill{background:var(--primary-soft);color:var(--text);border-radius:8px}
 :root[data-tema="harman"] .hero-fin.borc em{color:#8e1014}
-:root[data-tema="harman"] .hero-stats button{background:var(--surface-2);color:var(--text);border-radius:6px;border-top:3px solid var(--current)}
-:root[data-tema="harman"] .hero-bal,:root[data-tema="harman"] .hero-lbl,:root[data-tema="harman"] .hero-date,:root[data-tema="harman"] .hero-gr{background:var(--bar);border-radius:5px}
-:root[data-tema="harman"] .banner,:root[data-tema="harman"] .hub-kapak{border-bottom:5px solid var(--current)}
-:root[data-tema="harman"] .banner .btn.primary,:root[data-tema="harman"] .fab,:root[data-tema="harman"] .sheet .btn.primary.block{
+:root[data-tema="harman"] .hero-stats button{background:var(--surface-2);color:var(--text);border-radius:6px}
+:root[data-tema="harman"] .banner .btn.primary:enabled,:root[data-tema="harman"] .sheet .btn.primary.block:enabled{
   color:var(--text);background:var(--current);border:2px solid var(--text)
 }
 :root[data-tema="harman"] .fab{border-radius:22px}
-:root[data-tema="harman"] .menu .mi,:root[data-tema="harman"] .icon-btn,:root[data-tema="harman"] .hub-foto{border-radius:7px 15px 7px 7px}
-:root[data-tema="harman"] .menu .mi:not(.earth),:root[data-tema="harman"] .icon-btn{background:#ffedbc;color:var(--text);border-color:#d4bd83}
+:root[data-tema="harman"] .menu .mi,:root[data-tema="harman"] .hub-foto{border-radius:7px 15px 7px 7px}
+:root[data-tema="harman"] .menu .mi:not(.earth){background:var(--primary-soft);color:var(--primary)}
+:root[data-tema="harman"] .icon-btn{background:#f0f3f5;color:var(--primary);border-color:transparent;border-radius:50%}
 :root[data-tema="harman"] .badge{border-radius:5px}
-:root[data-tema="harman"] .menu button:not(:last-child){border-bottom-style:dashed}
 :root[data-tema="harman"] .hub-kart{border-left:5px solid var(--r)}
 :root[data-tema="harman"] .stat,:root[data-tema="harman"] .yonetim-kutular .stat{border-top:4px solid var(--primary)}
 :root[data-tema="harman"] .koop-tablo th{background:var(--bar);color:white}
-:root[data-tema="harman"] .sheet{border-top:5px solid var(--current);transition:transform 320ms cubic-bezier(.16,.85,.27,1.05)}
 :root[data-tema="harman"] .sheet .grab{background:var(--primary)}
 :root[data-tema="harman"] .sheet .inp:not(.invalid){border-bottom:2px solid var(--primary)}
-:root[data-tema="harman"] .tank-vis{border-radius:8px 8px 14px 14px}
 @media(min-width:720px){
   :root[data-tema="harman"] .koop-altmenu .yonetim-sekme{border-radius:12px}
   :root[data-tema="harman"] .koop-altmenu .koop-diger-menu a{color:var(--nav)}
@@ -129,15 +136,15 @@
   from{opacity:.55;transform:translateY(6px)}
   to{opacity:1;transform:none}
 }
-@keyframes tema-harman-tank{
-  from{transform:scaleY(.05)}
+@keyframes tema-harman-form{
+  from{transform:var(--form-giris,translateY(100%))}
   to{transform:none}
 }
 @media(prefers-reduced-motion:no-preference){
+  :root[data-tema="harman"] .sheet.show{animation:tema-harman-form 280ms cubic-bezier(.2,.8,.25,1) backwards}
   :root[data-tema="harman"] .hub-kart,:root[data-tema="harman"] .stat,:root[data-tema="harman"] .hero-stats button{animation:tema-harman-kart 210ms ease-out backwards}
   :root[data-tema="harman"] .hub-kart:nth-child(2),:root[data-tema="harman"] .stat:nth-child(2),:root[data-tema="harman"] .hero-stats button:nth-child(2){animation-delay:40ms}
   :root[data-tema="harman"] .hub-kart:nth-child(3),:root[data-tema="harman"] .stat:nth-child(3),:root[data-tema="harman"] .hero-stats button:nth-child(3){animation-delay:80ms}
-  :root[data-tema="harman"] .tank-vis span{animation:tema-harman-tank 320ms ease-out backwards}
   :root[data-tema="harman"] .btn,:root[data-tema="harman"] .icon-btn,:root[data-tema="harman"] .seg button,:root[data-tema="harman"] .chip,:root[data-tema="harman"] .navbtn,:root[data-tema="harman"] .yonetim-sekme a{transition:transform 150ms ease-out}
   :root[data-tema="harman"] .btn:enabled:active,:root[data-tema="harman"] .icon-btn:active,:root[data-tema="harman"] .seg button:active,:root[data-tema="harman"] .chip:active,
   :root[data-tema="harman"] .navbtn:active,:root[data-tema="harman"] .yonetim-sekme a:active{transform:scale(.97)}

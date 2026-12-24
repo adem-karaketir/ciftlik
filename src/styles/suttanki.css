@@ -1,4 +1,6 @@
-/* Süt tankı: kartın tam genişliği, oran sabit (açılırken sayfa zıplamaz) */
-.sut-tanki{display:block;width:100%;max-width:440px;aspect-ratio:1490/916;margin:-2px auto 10px}
-@supports not (aspect-ratio:1){.sut-tanki{height:200px}}
-.sut-tanki-duz{margin:4px 0 12px}
+/* Süt kazanı: rakamların yanında durur; oran sabit (açılırken sayfa zıplamaz) */
+.sut-tanki{display:block;width:132px;aspect-ratio:1008/1340;margin:-34px 0 -4px}
+@supports not (aspect-ratio:1){.sut-tanki{height:175px}}
+.sut-tanki-duz{width:96px}
+@media (min-width:720px){.sut-tanki{width:148px}}
+@media (max-width:359px){.sut-tanki{width:108px}}
