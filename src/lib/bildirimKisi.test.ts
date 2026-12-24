@@ -37,13 +37,18 @@ describe('ortak telefonda bildirim', () => {
   it('[hata tekrarı] çıkış düğmesine basılmadan hesap değişse de eski abonelik kapanır', async () => {
     s.uid = 'A'; await bildirimAc(); s.uid = 'B'; await bildirimSurdur('B'); expect(T.abone).toBeNull(); expect(bildirimAcikMi()).toBe(false);
   });
+  it('[hata tekrarı] internetsiz çıkışta abonelik kapatılamazsa: duran bildirim yine kalkar, sonra giren kişide kapatma yeniden denenir', async () => {
+    s.uid = 'A'; await bildirimAc(); const a = T.abone as unknown as { unsubscribe: () => Promise<boolean> }, asil = a.unsubscribe;
+    a.unsubscribe = async () => { throw new Error('ağ yok'); }; await bildirimBirak(); expect(T.duran).toBe(0); expect(T.abone).not.toBeNull();
+    a.unsubscribe = asil; s.uid = 'B'; await bildirimSurdur('B'); expect(T.abone).toBeNull();
+  });
   it('çıkış sırasında yolda olan açma aboneliği geri getirmez', async () => {
     s.uid = 'A'; const p = bildirimAc(); const q = bildirimBirak(); s.uid = ''; await Promise.all([p, q]); expect(T.abone).toBeNull(); expect(bildirimAcikMi()).toBe(false);
   });
   it('eski sürümde açılmış bildirim sahibinde kalır, başkasında kapanır; sunucu cevap vermezse dokunulmaz', async () => {
     const kur = async () => { s.uid = 'A'; await bildirimAc(); bellek.delete('agrovia_bildirim_kim'); };
     await kur(); await bildirimSurdur('A'); expect(bildirimAcikMi()).toBe(true); expect(bellek.get('agrovia_bildirim_kim')).toBe('A');
-    await kur(); s.uid = 'B'; s.hata = true; await bildirimSurdur('B'); expect(T.abone).not.toBeNull();
+    await kur(); s.uid = 'B'; s.hata = true; await bildirimSurdur('B', 1); expect(T.abone).not.toBeNull();
     s.hata = false; await bildirimSurdur('B'); expect(T.abone).toBeNull();
   });
 });

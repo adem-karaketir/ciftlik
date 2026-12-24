@@ -78,7 +78,7 @@ async function aboneler(kullanicilar: string[]): Promise<Map<string, Abone[]>> {
  *  çalıştırılmadıysa) sessizce geçer. */
 async function anlikGonder(sunucu: webpush.ApplicationServer) {
   const once = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-  const L = await rest<{ id: string; user_id: string; baslik: string; metin: string; hedef: string }[]>(
+  const L = await rest<{ id: string; user_id: string; baslik: string; metin: string; hedef: string; gonderildi?: string | null }[]>(
     `push_anlik?gonderildi=is.null&olusturma=gt.${once}&select=id,user_id,baslik,metin,hedef&order=olusturma&limit=500`).catch(() => null);
   if (!L) return { anlik: 0, tamam: 0, silindi: 0, hata: 0 };
   const A = await aboneler([...new Set(L.map((p) => p.user_id))]);
@@ -88,7 +88,7 @@ async function anlikGonder(sunucu: webpush.ApplicationServer) {
     satirlar: L,
     sahiplen: async (p) => (await rest<(typeof p)[]>(`push_anlik?id=eq.${p.id}&gonderildi=is.null`, {
       method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) }))[0] ?? null,
-    birak: (p) => rest(`push_anlik?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }),
+    birak: (p) => rest(`push_anlik?id=eq.${p.id}${kendi(p)}`, { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }),
     telefonlar: (p) => A.get(p.user_id) ?? [],
     yolla: (p, a) => gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef, etiket: `agrovia-anlik-${p.id}` }, 6 * 3600, true),
     bekle: ara,
@@ -96,6 +96,9 @@ async function anlikGonder(sunucu: webpush.ApplicationServer) {
   await rest(`push_anlik?olusturma=lt.${new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString()}`, { method: "DELETE" }).catch(() => undefined);
   return { anlik: alinan, ...s };
 }
+
+/** Yalnız bu çağrının koyduğu işaret kaldırılır: arada başka çağrı satırı aldıysa onunki durur (yoksa iki kez giderdi) */
+const kendi = (p: { gonderildi?: string | null }) => `&gonderildi=eq.${encodeURIComponent(p.gonderildi ?? "")}`;
 
 /** Geçici hatadan sonra ikinci denemeye kadar */
 const ara = () => new Promise((coz) => setTimeout(coz, 15_000));
@@ -133,7 +136,7 @@ Deno.serve(async (req) => {
     const t = turkiye();
     if (t.getUTCHours() < 7) return json({ erken: true });
     const gun = t.toISOString().slice(0, 10);
-    const plan = await rest<{ user_id: string; farm_id: string; baslik: string; metin: string; hedef: string }[]>(
+    const plan = await rest<{ user_id: string; farm_id: string; baslik: string; metin: string; hedef: string; gonderildi?: string | null }[]>(
       `push_plan?gun=eq.${gun}&gonderildi=is.null&select=user_id,farm_id,baslik,metin,hedef&limit=5000`);
     const A = await aboneler([...new Set(plan.map((p) => p.user_id))]);
     // Sürüm 5.10: sabah hatırlatması da geçici hatada bir kez daha denenir (önceden o gün hiç gitmiyordu)
@@ -142,7 +145,7 @@ Deno.serve(async (req) => {
       satirlar: plan,
       sahiplen: async (p) => (await rest<(typeof p)[]>(`${yer(p)}&gonderildi=is.null`, {
         method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) }))[0] ?? null,
-      birak: (p) => rest(yer(p), { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }),
+      birak: (p) => rest(yer(p) + kendi(p), { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }),
       telefonlar: (p) => A.get(p.user_id) ?? [],
       yolla: (p, a) => gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef }, 12 * 3600),
       bekle: ara,
