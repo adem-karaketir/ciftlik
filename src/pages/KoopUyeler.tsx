@@ -49,7 +49,7 @@ export function KoopUyeler() {
         <div className="menu koop-uyeler">{L.map((u) => (
           <button key={u.id} onClick={() => setSec(u)} className={u.aktif ? '' : 'pasif'}>
             <span className="koop-no">{u.no}</span>
-            <span><span className="mt">{u.ad}</span><span className="ms2">{[u.koy, u.telefon].filter(Boolean).map((x) => <span key={x}>{x}</span>)}{toplayiciAd(u) && <span><Truck aria-hidden />{toplayiciAd(u)}</span>}</span></span>
+            <span><span className="mt">{u.ad}</span><span className="ms2">{[u.koy, u.telefon].filter(Boolean).map((x) => <span key={x}>{x}</span>)}{toplayiciAd(u) && <span><Truck aria-hidden />Toplayıcı: {toplayiciAd(u)}</span>}</span></span>
             <span className="koop-sag"><b className="num">{nf(ay.get(u.id) ?? 0, 1)} L</b>{!u.aktif ? <Badge ton="warn">Ayrıldı</Badge> : u.bagli ? <Badge ton="ok" icon={Link2}>Bağlı</Badge> : null}</span>
           </button>))}</div>
         <p className="muted koop-ipucu">Süt: {ayAd(T)} toplamı.</p>

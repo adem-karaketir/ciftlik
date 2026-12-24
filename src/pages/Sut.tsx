@@ -108,9 +108,9 @@ export function Sut() {
         {(veri.tank.litre < -5 || (veri.tank.eksik ?? 0) > 5) && (Object.values(veri.sut).some((x) => (x?.total ?? 0) > 0)
           ? <Note ton="warn" icon={CircleAlert}>{veri.tank.litre < -5 ? <>Hesaplanan tank eksiye düştü ({nf(veri.tank.litre)} L).</> : <>Teslimatlar girilen sütten {nf(veri.tank.eksik!)} L fazla.</>} Bazı günlerin sütü girilmemiş olabilir; eksik günleri girin ya da tankı sayarak düzeltin.</Note>
           : <small className="muted">Kendi sağım sütünüzü girmediğiniz için tank hesaplanamıyor. Kooperatifin ölçtüğü süt yine karnenize yazılır.</small>)}
-        <div className="grid2" style={{ marginTop: 12 }}>
-          <button className="btn primary" onClick={() => setSutTarih(T)}><Plus aria-hidden />Süt ekle</button>
-          <button className="btn earth" onClick={() => setTeslimAcik(true)} disabled={koopBagli || (tankL <= 0 && !veri.teslimatlar.length)} aria-describedby={koopBagli ? 'teslim-koop' : undefined}><Truck aria-hidden />Teslim et</button>
+        {/* Sürüm 5.9: "Süt ekle" yalnız sayfa başında; aynı iş için üç düğme kafa karıştırıyordu */}
+        <div style={{ marginTop: 12 }}>
+          <button className="btn earth block" onClick={() => setTeslimAcik(true)} disabled={koopBagli || (tankL <= 0 && !veri.teslimatlar.length)} aria-describedby={koopBagli ? 'teslim-koop' : undefined}><Truck aria-hidden />Teslim et</button>
         </div>
         {koopBagli && <small id="teslim-koop" className="muted" style={{ display: 'block', marginTop: 6 }}>Kooperatife bağlısınız: sütünüzü kooperatifin toplayıcısı teslim alınca kaydeder, karnenize oradan yazılır.</small>}
         {yonetici && <div className="row-between" style={{ marginTop: 4 }}>
@@ -119,7 +119,7 @@ export function Sut() {
         </div>}
       </Card>
 
-      {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. <button className="linkbtn" onClick={() => setSutTarih(T)}>Şimdi gir</button></Note>}
+      {!bugun && <Note icon={Info}>Bugünün sütü henüz girilmedi. Yukarıdaki <b>Süt ekle</b> düğmesine dokunun.</Note>}
       <SutDususNotu />
       {bekleyenler.length > 0 && (
         <Note ton="warn" icon={Syringe}>

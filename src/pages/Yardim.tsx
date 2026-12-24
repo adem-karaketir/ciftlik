@@ -70,6 +70,9 @@ export function Yardim() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>Yardım ve rehber</h1></div>
 
+      <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz? (ör. tohumlama, ilaçlı süt)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
+
+      {!a && <>
       <Card title="Başlangıç rehberi" icon={GraduationCap}>
         <p style={{ marginTop: 0 }}>Uygulamanın temel işlerini (hayvan kaydı, süt, yem, üreme, aşı…) adım adım, <b>size yaptırarak</b> anlatır. İstediğiniz adıma atlayabilirsiniz.</p>
         <p className="muted" style={{ marginTop: 0 }}>{r.durum === 'bitti' ? 'Rehberi tamamladınız.' : r.durum === 'aktif' ? 'Rehber açık (ekranın altında); kaldığınız yerden devam edebilirsiniz.' : r.durum === 'atlandi' ? 'Rehberi daha önce kapattınız.' : 'Rehberi henüz başlatmadınız.'}</p>
@@ -86,11 +89,11 @@ export function Yardim() {
         <button className="btn" onClick={() => nav('/bilgi')}><Library aria-hidden />Bilgi bankasını aç</button>
       </Card>
 
-      <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz? (ör. tohumlama, ilaçlı süt)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
+      </>}
 
       {konular.map((k) => (
         <div key={k.id} id={'konu-' + k.id} className="yd-konu"><details className="card yd-kart" key={k.id + (a ? 'a' : '')} open={!!a || konu === k.id}>
-          <summary><CircleHelp aria-hidden /><span><h2>{k.baslik}</h2><span className="muted">{k.ozet}</span></span><ChevronDown aria-hidden className="chev" /></summary>
+          <summary><CircleHelp aria-hidden /><div><h2>{k.baslik}</h2><span className="muted">{k.ozet}</span></div><ChevronDown aria-hidden className="chev" /></summary>
           <KonuSorulari k={k} acik0={!!a || konu === k.id} />
           <button className="btn sm" onClick={() => nav(k.yol)}>Sayfaya git<ChevronRight aria-hidden /></button>
         </details></div>

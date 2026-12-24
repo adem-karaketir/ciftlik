@@ -21,17 +21,19 @@ export const AYAR_MENU: [AyarBolum, string, string, LucideIcon][] = [
 ];
 const GENIS = '(min-width:960px)';
 
-export function useAyarBolum() {
+export function useAyarBolum(gizli: AyarBolum[]) {
   const [sp, setSp] = useSearchParams();
   const [genis, setGenis] = useState(() => !!window.matchMedia?.(GENIS).matches);
   useEffect(() => {
     const m = window.matchMedia?.(GENIS); if (!m) return;
     const f = () => setGenis(m.matches);
+    // Eski Safari (13 ve öncesi) yalnız addListener bilir
+    if (!m.addEventListener) { m.addListener(f); return () => m.removeListener(f); }
     m.addEventListener('change', f);
     return () => m.removeEventListener('change', f);
   }, []);
   const ham = sp.get('bolum');
-  const satir = AYAR_MENU.find(([k]) => k === ham);
+  const satir = AYAR_MENU.find(([k]) => k === ham && !gizli.includes(k));
   const hepsi = genis || ham === 'hepsi';
   // Bölüm değişince sayfa baştan görünsün; bilgisayarda bağlantının gösterdiği karta gidilsin
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { KooperatifimKart } from '../components/Kooperatifim';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
 import { ArrowLeft, KeyRound, Phone, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
 import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
@@ -23,7 +23,7 @@ import { SifreGirdisi } from '../components/SifreAlani';
 import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
-import { AyarMenusu, useAyarBolum } from './AyarMenusu';
+import { AyarMenusu, useAyarBolum, type AyarBolum } from './AyarMenusu';
 import { KullanicilarKarti } from './Kullanicilar';
 import { AsistanAyar } from '../components/AsistanAyar';
 import { BildirimKarti } from '../components/BildirimKarti';
@@ -60,10 +60,11 @@ export function Ayarlar() {
   const rasGor = useTercih('rasyonGorunum', 'oto', ['oto', 'kutu', 'tablo'] as const);
   const { veri, yaz: w } = useVeri();
   const [sp, setSp] = useSearchParams();
-  const bolum = useAyarBolum(), goster = bolum.goster;
   const sahip = veri.isletme.rol === 'sahip';
   const yonetici = veri.isletme.rol !== 'personel';
   const ayar = veri.isletme.ayar;
+  const gizli: AyarBolum[] = [...(yonetici ? [] : ['kullanicilar' as const]), ...(veri.abonelik && yonetici ? [] : ['abonelik' as const])];
+  const bolum = useAyarBolum(gizli), goster = bolum.goster, konum = useLocation();
   /** Gelişmiş ayarı işletme geneline kaydeder (tüm kullanıcılar için geçerli) */
   const ayarDegistir = async (p: Parameters<typeof w.ayarKaydet>[0], mesaj: string) => {
     if (!yonetici) { app.toast('Bu ayarı yalnız işletme sahibi veya yönetici değiştirebilir'); return false; }
@@ -94,9 +95,9 @@ export function Ayarlar() {
 
   return (
     <>
-      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{bolum.baslik}</h1></div>
+      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => (konum.key === 'default' ? nav(bolum.menu ? '/diger' : '/ayarlar', { replace: true }) : nav(-1))}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{bolum.baslik}</h1></div>
 
-      {bolum.menu ? <AyarMenusu ac={bolum.ac} gizli={[...(yonetici ? [] : ['kullanicilar' as const]), ...(veri.abonelik && yonetici ? [] : ['abonelik' as const])]} /> :
+      {bolum.menu ? <AyarMenusu ac={bolum.ac} gizli={gizli} /> :
       <div className="kolonlar">
       <div className="kolon">
       {goster('isletme') && <Card title="Uygulama ve işletme" icon={IdCard} right={sahip && <button className="btn sm" onClick={() => setAdAcik(true)}><Pencil aria-hidden />Düzenle</button>}>
@@ -121,7 +122,7 @@ export function Ayarlar() {
 
       </div>
       <div className="kolon">
-      {goster('gorunum') && <Card title="Yazı boyutu ve görünüm" icon={Palette}>
+      {goster('gorunum') && <Card title={bolum.baslik === 'Ayarlar' ? 'Yazı boyutu ve görünüm' : undefined} icon={Palette}>
         <div className="field">
           <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Type aria-hidden />Yazı boyutu</span>
           <Segmented big label="Yazı boyutu" value={app.yazi} onChange={app.setYazi} options={[{ v: 'normal', l: 'Normal' }, { v: 'buyuk', l: 'Büyük' }, { v: 'cokbuyuk', l: 'Çok büyük' }]} />
