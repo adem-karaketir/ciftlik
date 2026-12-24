@@ -52,7 +52,8 @@ async function gonder(sunucu: webpush.ApplicationServer, a: Abone, m: Mesaj, ttl
   try {
     const s = sunucu.subscribe({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } });
     await s.pushTextMessage(JSON.stringify(m), { ttl, urgency: acil ? webpush.Urgency.High : webpush.Urgency.Normal });
-    await rest(`push_abonelik?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ son_basari: new Date().toISOString(), son_hata: null }) });
+    // Bildirim gitti: yalnız bu bilgi yazılamadıysa "hata" sayılmaz, yoksa aynı bildirim ikinci kez giderdi (Sürüm 5.10)
+    await rest(`push_abonelik?id=eq.${a.id}`, { method: "PATCH", body: JSON.stringify({ son_basari: new Date().toISOString(), son_hata: null }) }).catch(() => undefined);
     return "tamam";
   } catch (e) {
     if (e instanceof webpush.PushMessageError && e.isGone()) {
@@ -85,8 +86,8 @@ async function anlikGonder(sunucu: webpush.ApplicationServer) {
   // Yine ulaşmazsa işaret geri alınır; sonraki çağrıda (en geç sabah) denenir. 24 saatten eski satırlar seçilmez, sonsuz deneme olmaz.
   const { alinan, ...s } = await kuyrukGonder({
     satirlar: L,
-    sahiplen: async (p) => (await rest<unknown[]>(`push_anlik?id=eq.${p.id}&gonderildi=is.null`, {
-      method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) })).length > 0,
+    sahiplen: async (p) => (await rest<(typeof p)[]>(`push_anlik?id=eq.${p.id}&gonderildi=is.null`, {
+      method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) }))[0] ?? null,
     birak: (p) => rest(`push_anlik?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }),
     telefonlar: (p) => A.get(p.user_id) ?? [],
     yolla: (p, a) => gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef, etiket: `agrovia-anlik-${p.id}` }, 6 * 3600, true),
@@ -139,8 +140,8 @@ Deno.serve(async (req) => {
     const yer = (p: typeof plan[number]) => `push_plan?user_id=eq.${p.user_id}&farm_id=eq.${p.farm_id}&gun=eq.${gun}`;
     const { tamam, silindi, hata } = await kuyrukGonder({
       satirlar: plan,
-      sahiplen: async (p) => (await rest<unknown[]>(`${yer(p)}&gonderildi=is.null`, {
-        method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) })).length > 0,
+      sahiplen: async (p) => (await rest<(typeof p)[]>(`${yer(p)}&gonderildi=is.null`, {
+        method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ gonderildi: new Date().toISOString() }) }))[0] ?? null,
       birak: (p) => rest(yer(p), { method: "PATCH", body: JSON.stringify({ gonderildi: null }) }),
       telefonlar: (p) => A.get(p.user_id) ?? [],
       yolla: (p, a) => gonder(sunucu, a, { baslik: p.baslik, metin: p.metin, hedef: p.hedef }, 12 * 3600),

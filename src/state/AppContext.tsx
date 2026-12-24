@@ -1,6 +1,7 @@
 import { kopyalariSil } from '../lib/kopya';
 import { bekleyenAyarla, sorunluAyarla } from '../lib/baglanti';
 import { cikisBitsin, cikisIsaretiKoy, cikisIsaretiSil, cikisTamamla, cikisYarim, acilisOturumu } from '../lib/cikis';
+import { bildirimBirak, bildirimSurdur } from '../lib/bildirim';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, sifreBaglantisi, supabase } from '../lib/supabase';
@@ -92,7 +93,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setHazir(true);
     });
     const { data: sub } = auth.onAuthStateChange((olay, s) => {
-      if (olay === 'SIGNED_OUT') void kopyalariSil(); // başka sekmeden çıkış ya da kapatılan oturum
+      if (olay === 'SIGNED_OUT') { void kopyalariSil(); void bildirimBirak(); } // başka sekmeden çıkış ya da kapatılan oturum
       if (cikisYarim()) { setOturum(null); return; }
       if (olay === 'PASSWORD_RECOVERY') { setSifreGerekli(true); if (sifreBaglantisi) { gelisKim.current = s?.user.id; setGelis('dogrulandi'); } }
       else if (gelisKim.current && s?.user.id !== gelisKim.current) setGelis((g) => (g === 'dogrulandi' ? 'gecersiz' : g)); // başka sekmede başka hesap açıldı
@@ -111,6 +112,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!supabase || !oturumHazir) return;
     const kisi = oturum?.id ?? '';
+    if (kisi) void bildirimSurdur(kisi).catch(() => undefined);
     if (store.get('farmKim', '') === kisi) return;
     store.set('farmKim', kisi); store.set('farmName', ''); setI('');
   }, [oturum, oturumHazir]);
@@ -203,6 +205,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (ornekModu) { ornekModundanCik(); return; }
       // Sürüm 4.09: telefondaki veri kopyası da silinir (gönderilmemiş süt kayıtları hesaba bağlı olarak kalır, aynı kişi girince gönderilir)
       void kopyalariSil();
+      void bildirimBirak();
       davetUnut();
       if (supabase) void cikisTamamla(supabase.auth);
       // Sıradaki kişi öncekinin işletme adını, ayar geçmişini ve bekleyen kayıt sayısını görmesin (Sürüm 4.94)

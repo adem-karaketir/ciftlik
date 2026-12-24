@@ -8,8 +8,8 @@
 export type Sonuc = "tamam" | "silindi" | "hata";
 export interface Kuyruk<P, A> {
   satirlar: P[];
-  /** Satırı bu çağrıya ayırır; başka bir çağrı önce aldıysa false */
-  sahiplen: (p: P) => Promise<boolean>;
+  /** Satırı bu çağrıya ayırır ve o anki güncel hâlini verir; başka bir çağrı önce aldıysa null */
+  sahiplen: (p: P) => Promise<P | null>;
   /** Satırı yeniden beklemeye alır */
   birak: (p: P) => Promise<unknown>;
   telefonlar: (p: P) => A[];
@@ -18,7 +18,7 @@ export interface Kuyruk<P, A> {
 }
 
 export async function kuyrukGonder<P, A>(k: Kuyruk<P, A>) {
-  const s = { alinan: 0, tamam: 0, silindi: 0, hata: 0, yeniden: 0 };
+  const s = { alinan: 0, tamam: 0, silindi: 0, hata: 0, yeniden: 0, birakilamadi: 0 };
   const dene = async (p: P, L: A[]) => {
     const kalan: A[] = [];
     let ulasti = false;
@@ -28,12 +28,17 @@ export async function kuyrukGonder<P, A>(k: Kuyruk<P, A>) {
     }
     return { kalan, ulasti };
   };
-  const al = (p: P) => k.sahiplen(p).catch(() => false);
-  const birak = (p: P) => k.birak(p).catch(() => undefined);
+  const al = (p: P) => k.sahiplen(p).catch(() => null);
+  /** İşaret kalkmazsa satır gönderilmiş görünür: üç kez denenir, yine olmazsa sayılır */
+  const birak = async (p: P) => {
+    for (let i = 0; i < 3; i++) if (await k.birak(p).then(() => true, () => false)) return;
+    s.birakilamadi++;
+  };
 
   const tekrar: { p: P; kalan: A[]; birakildi: boolean }[] = [];
-  for (const p of k.satirlar) {
-    if (!await al(p)) continue;
+  for (const satir of k.satirlar) {
+    const p = await al(satir);
+    if (!p) continue;
     s.alinan++;
     const { kalan, ulasti } = await dene(p, k.telefonlar(p));
     if (!kalan.length) continue;
@@ -43,10 +48,12 @@ export async function kuyrukGonder<P, A>(k: Kuyruk<P, A>) {
   if (!tekrar.length) return s;
   await k.bekle();
   for (const t of tekrar) {
-    if (t.birakildi && !await al(t.p)) continue; // arada başka çağrı aldı
-    const { kalan, ulasti } = await dene(t.p, t.kalan);
+    // Bırakılan satır yeniden alınır: arada başka çağrı aldıysa geçilir, içeriği yenilendiyse yenisi gönderilir
+    const p = t.birakildi ? await al(t.p) : t.p;
+    if (!p) continue;
+    const { kalan, ulasti } = await dene(p, t.kalan);
     s.hata += kalan.length;
-    if (t.birakildi && !ulasti && kalan.length) { await birak(t.p); s.yeniden++; }
+    if (t.birakildi && !ulasti && kalan.length) { await birak(p); s.yeniden++; }
   }
   return s;
 }
