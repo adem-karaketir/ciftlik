@@ -132,7 +132,10 @@ let s=await sayfa({bilgi:{id:'k1',ad:'Test Kooperatifi',il:'Konya',ilce:'Ereğli
 await t('Sahte sunucu: süt toplayıcı – kısıtlı sekmeler, fiyat istenmez, kaydedilen kilo kilitli, yeni kayıt gönderilir',async()=>{const p=s.p;await p.goto('http://localhost:5299/');
   await p.getByRole('heading',{name:'Merhaba Serkan'}).waitFor();await p.locator('.yonetim-sag').getByText('Süt toplayıcı').waitFor();await p.locator('.koop-ad').getByText('Serkan Aksoy').waitFor();
   if(await sek(s).getByRole('link',{name:'Finans'}).count()||await sek(s).getByRole('link',{name:'Depo'}).count()||await sek(s).getByRole('link',{name:'Çalışanlar'}).count())throw new Error('sekme görünüyor');
-  if(await p.getByRole('button',{name:'Çiftlik uygulamasına geç'}).count())throw new Error('traktör düğmesi');if(s.kayit.fiyat||s.kayit.calisanlar)throw new Error('fiyat/çalışan istendi');
+  await p.getByRole('button',{name:'Hesabım'}).click();const hs=p.getByRole('dialog',{name:'Hesabım'});await hs.getByText('Süt toplayıcı • Test Kooperatifi').waitFor();
+  if(await p.getByRole('button',{name:'Çiftlik uygulamasına geç'}).count())throw new Error('traktör düğmesi');
+  await hs.getByRole('button',{name:'Çok büyük'}).click();if(await p.evaluate(()=>document.documentElement.dataset.yazi)!=='cokbuyuk')throw new Error('yazı büyümedi');await hs.getByRole('button',{name:'Normal'}).click();await hs.getByRole('button',{name:'Kapat'}).click();
+  if(s.kayit.fiyat||s.kayit.calisanlar)throw new Error('fiyat/çalışan istendi');
   if(!s.kayit.uyeSelect.some(x=>x.includes('toplayici_id')))throw new Error('toplayici_id istenmedi');
   await sek(s).getByRole('link',{name:'Süt alımı'}).click();if(!await p.getByLabel('Ahmet Yılmaz süt (L)').isDisabled())throw new Error('kilitli değil');
   if(await p.getByLabel('Ayşe Demir süt (L)').count())throw new Error('başkasının üyesi görünüyor');

@@ -73,7 +73,7 @@ await t('Deneme: çiftçinin itirazı kooperatif paneline düşer; "Kayıt doğr
   const li=k.locator('li',{hasText:'O gün 330 kg verdim'});await li.getByText('Ahmet Yılmaz').waitFor();await li.getByRole('button',{name:'Kayıt doğru'}).click();
   await p.getByLabel('Üyeye not (isteğe bağlı)').fill('Tartı fişi kontrol edildi');await p.getByRole('button',{name:'Cevabı gönder'}).click();await p.getByText('İtiraz cevaplandı: kayıt doğru').waitFor();
   await k.getByText('Açık itirazlar (1)').waitFor();
-  await p.getByRole('button',{name:'Çıkış yap'}).click();await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
+  await p.getByRole('button',{name:'Hesabım'}).click();await p.getByRole('button',{name:'Çıkış yap'}).click();await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
   await p.getByRole('link',{name:'Süt'}).first().click();const c=p.locator('.card',{hasText:'Kooperatifin kaydettiği süt'});
   await c.getByRole('button',{name:/kaydının ayrıntısı/}).first().click();const d=p.getByRole('dialog');await d.getByText('Kooperatif cevabı: Kayıt doğru').waitFor();await d.getByText('Tartı fişi kontrol edildi').waitFor();
   await d.getByText('Kooperatif: kayıt doğru').waitFor();if(S)await p.screenshot({path:S+'/koopgecmis-ciftci-cevap.png'})});

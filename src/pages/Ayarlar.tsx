@@ -2,8 +2,8 @@ import { KooperatifimKart } from '../components/Kooperatifim';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SagimSirasiFormu } from '../components/SagimSirasi';
-import { ArrowLeft, KeyRound, Phone, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, Type, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
-import { gorunenHesap, PERSONEL_EK, useApp, type Skin } from '../state/AppContext';
+import { ArrowLeft, KeyRound, Phone, ArrowRight, ListOrdered, Camera, Check, ClipboardList, IdCard, Milk, LogOut, Palette, Pencil, ShieldCheck, SlidersHorizontal, HeartHandshake, RotateCcw, UserRound, CircleAlert, Info, GraduationCap, Play, BookOpen, Scale } from 'lucide-react';
+import { gorunenHesap, PERSONEL_EK, useApp } from '../state/AppContext';
 import { tercihYaz, useTercih } from '../lib/tercih';
 import { rehberiBaslat } from '../components/Rehber';
 import { BESI_AYAR_EK, OLCUM_AYAR_EK, PERSONEL_CIKIS_EK, PROFIL_EK } from '../data/yaz';
@@ -15,9 +15,7 @@ import { telefonDuzelt, telefonGoster } from '../lib/telefon';
 import { TankAyarFormu } from './Sut';
 import { nf, parseTL } from '../lib/format';
 import { supabase } from '../lib/supabase';
-import { baglantiDurumu } from '../lib/baglanti';
-import { onayla } from '../components/Onay';
-import { koopAtla } from '../data/koopKaynak';
+import { useCikis, RenkAyari, YaziAyari } from '../components/Hesabim';
 import { useKoopUyelik } from '../data/koopCiftci';
 import { SifreGirdisi } from '../components/SifreAlani';
 import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
@@ -33,20 +31,6 @@ import { OrnekTemizleKarti } from '../components/OrnekTemizle';
 import { ALICI_AD, IsletmeBilgiFormu, konumMetni, TEDARIK_AD, TIP_AD } from './Kurulum';
 import { AbonelikOzetKarti } from './Abonelik';
 
-const SKINS: { k: Skin; ad: string; d: string; pv: [string, string, string, string] }[] = [
-  { k: 'sistem', ad: 'Sistem', d: 'Telefonun açık/koyu ayarını izler', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#13120E'] },
-  { k: 'klasik', ad: 'Klasik Çiftlik', d: 'Krem zemin, çiftlik yeşili', pv: ['#F7F3EA', '#FFFFFF', '#2E6B3A', '#7A5230'] },
-  { k: 'gece', ad: 'Gece', d: 'Koyu, gözü yormaz; sabah/akşam sağımı', pv: ['#13120E', '#1D1B16', '#74C083', '#D6A97E'] },
-  { k: 'gunes', ad: 'Güneş', d: 'En yüksek kontrast; güneş altında', pv: ['#FFFFFF', '#FFFFFF', '#145A1E', '#000000'] },
-  { k: 'dogal', ad: 'Doğal', d: 'Toprak ve zeytin yeşili tonları', pv: ['#EFE8DA', '#FBF7EE', '#4E6B2E', '#8B5A2B'] },
-  { k: 'vadi', ad: 'Yeşil Vadi', d: 'Koyu yeşil menü, fotoğraflı (varsayılan)', pv: ['#EEF4EC', '#FFFFFF', '#287836', '#123A22'] },
-  { k: 'panorama', ad: 'Yeşil Vadi – Geniş', d: 'Bilgisayarda: hava sağ üstte, fiyatlar sağda sütun', pv: ['#EEF4EC', '#287836', '#FFFFFF', '#123A22'] },
-  // Sürüm 5.9: Yeşil Vadi yerleşimi üstüne yeni tema (kısa, yumuşak hareketli)
-  { k: 'cayir', ad: 'Çayır', d: 'Yeni: sade, yuvarlak hatlı, telefon ayarları gibi', pv: ['#F1F3F5', '#FFFFFF', '#006149', '#205B94'] },
-  // Sürüm 4.38–4.39: yeni "Sakin" temalar – ekranların yerleşimi aynı, yalnız renk ve yazı sade
-  { k: 'sakin', ad: 'Sakin Çiftlik', d: 'Bej zemin, beyaz kartlar, gölgesiz ve ferah', pv: ['#F2F0EA', '#FFFFFF', '#2E6B3A', '#1F1E1B'] },
-  { k: 'sakin-gece', ad: 'Sakin Gece', d: 'Sakin temanın koyu hâli; gözü yormaz', pv: ['#141412', '#1E1E1B', '#6FBF7E', '#ECEAE3'] },
-];
 const MOD = {
   sut: { ad: 'Süt takip yöntemi', sec: { tank: ['Tank bazlı toplu takip (varsayılan)', 'Sabah/akşam veya günlük toplam süt girilir; hayvan başı verim tutulmaz.'], hayvan: ['Hayvan bazlı takip', 'Her sağmal inek için sabah ve akşam litre girilir; hayvan başı verim raporları açılır.'] },
     etki: { hayvan: ['Süt ekle ekranı sağmal ineklerin listesi olur.', 'Ölçülmeyen inek "ölçülmedi" sayılır, sıfır yazılmaz.', 'İlaçlı ineğin sütü tanktan otomatik ayrılır.', 'Önceki toplam kayıtlar hayvanlara dağıtılmaz.'], tank: ['Süt ekle ekranı toplam girişe döner.', 'Eski hayvan ölçümleri silinmez.', 'İlaçlı süt toplam olarak elle girilir.'] } },
@@ -74,14 +58,7 @@ export function Ayarlar() {
     app.toast(e ?? mesaj);
     return !e;
   };
-  // Sürüm 4.94: ortak telefonda gönderilmemiş süt kaydı varken habersiz çıkılmasın (kayıt silinmez, aynı kişi girince gönderilir)
-  const cikis = async () => {
-    const { bekleyen, sorunlu } = baglantiDurumu(), n = bekleyen + sorunlu;
-    if (n > 0 && !(await onayla(`${n} süt kaydınız henüz gönderilmedi. Çıkarsanız bu telefonda saklı kalır, ama yalnız siz bu telefondan yeniden girince gönderilebilir. Mümkünse önce internete bağlanıp gönderilmesini bekleyin.`, 'Yine de çık', true))) return;
-    koopAtla(false);
-    app.cikisYap();
-    nav('/giris', { replace: true });
-  };
+  const cikis = useCikis();
   const [adAcik, setAdAcik] = useState(false);
   const [siraAcik, setSiraAcik] = useState(false);
   // Ana paneldeki "Konum gir" bağlantısı işletme bilgileri formunu açar
@@ -125,20 +102,8 @@ export function Ayarlar() {
       </div>
       <div className="kolon">
       {goster('gorunum') && <Card title={bolum.baslik === 'Ayarlar' ? 'Yazı boyutu ve görünüm' : undefined} icon={Palette}>
-        <div className="field">
-          <span className="lbl" style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Type aria-hidden />Yazı boyutu</span>
-          <Segmented big label="Yazı boyutu" value={app.yazi} onChange={app.setYazi} options={[{ v: 'normal', l: 'Normal' }, { v: 'buyuk', l: 'Büyük' }, { v: 'cokbuyuk', l: 'Çok büyük' }]} />
-        </div>
-        <span className="lbl" style={{ display: 'block', margin: '16px 0 8px' }}>Renkler</span>
-        <div className="skins" role="group" aria-label="Tema seçimi">
-          {SKINS.map((s) => (
-            <button key={s.k} className="skin" aria-pressed={app.skin === s.k} onClick={() => app.setSkin(s.k)}>
-              {app.skin === s.k && <span className="ok"><Check aria-hidden /></span>}
-              <span className="pv" style={{ background: s.pv[0] }}><span className="bar1" style={{ background: s.pv[2] }} /><span className="row"><span style={{ background: s.pv[1] }} /><span style={{ background: s.pv[3] }} /></span></span>
-              <b>{s.ad}</b><small>{s.d}</small>
-            </button>
-          ))}
-        </div>
+        <YaziAyari />
+        <RenkAyari />
         <div className="field" style={{ marginTop: 14 }}>
           <span className="lbl">Gebelik çubuğu (hayvan sayfası)</span>
           <Segmented label="Gebelik çubuğu görünümü" value={gebGor} onChange={(v) => void tercihYaz('gebelikGorunum', v)} options={[{ v: 'nokta', l: 'Noktalar' }, { v: 'cizgi', l: 'Çizgi' }, { v: 'donem', l: 'Dönemler' }, { v: 'etiket', l: 'Sıradaki işler' }]} />

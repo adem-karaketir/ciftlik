@@ -6,7 +6,7 @@
 import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, Ellipsis, Eye, IdCard, Landmark, Warehouse, CircleHelp, LogOut, Milk, ShieldAlert, Tractor, Sparkles, Users, UserX, Route as RotaIkon } from 'lucide-react';
+import { BarChart3, Ellipsis, Eye, IdCard, Landmark, Warehouse, CircleHelp, CircleUser, LogOut, Milk, ShieldAlert, Sparkles, Users, UserX, Route as RotaIkon } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { addDays, fmtD, isoD, today } from '../lib/format';
 import { Badge, EmptyState, Note } from '../components/ui';
@@ -31,6 +31,7 @@ import { KoopRotalar } from './KoopRotalar';
 import { KoopFinans, KoopOdemeListesi } from './KoopFinans';
 import { KoopKalite } from './KoopKalite';
 import { KoopBsks } from './KoopBsks';
+import { HesabimPaneli, useCikis } from '../components/Hesabim';
 import { OnayHost } from '../components/Onay';
 import { supabaseParaKaynak, type ParaKaynak } from '../data/koopPara';
 import { demoParaKaynak, demoYemKullaniliyor } from '../data/koopParaDemo';
@@ -73,7 +74,9 @@ export default function Kooperatif() {
 const iskelet = <div className="iskelet" aria-busy="true"><div className="isk isk-hero" /></div>;
 
 function KoopKabuk() {
-  const { oturum, oturumHazir, sifreGerekli, cikisYap, toast } = useApp();
+  const { oturum, oturumHazir, sifreGerekli, toast } = useApp();
+  const cikis = useCikis();
+  const [hesabim, setHesabim] = useState(false);
   const nav = useNavigate();
   const konum = useLocation();
   const demo = !!oturum?.demo || !supabase;
@@ -235,12 +238,11 @@ function KoopKabuk() {
   if (!oturum) return <Navigate to="/giris" replace />;
   if (koop === undefined) return iskelet;
   if (koop === null) return <Navigate to="/" replace />;
-  const cikis = () => { koopAtla(false); cikisYap(); nav('/giris', { replace: true }); };
   const ciftlik = () => { koopAtla(true); nav('/', { replace: true }); };
   if (koop.kapali) return (
     <div className="yonetim koop"><main className="yonetim-icerik" id="main">
       <EmptyState icon={UserX} title="Hesabınız kapatıldı" text={`${koop.ad} çalışan hesabınızı pasifleştirdi. Kooperatif yöneticinizle görüşün.`}
-        action={<button className="btn" onClick={cikis}><LogOut aria-hidden />Çıkış yap</button>} />
+        action={<button className="btn" onClick={() => void cikis()}><LogOut aria-hidden />Çıkış yap</button>} />
     </main><ToastHost /></div>
   );
   const yonetici = koop.rol === 'yonetici' && !onizleme;
@@ -445,8 +447,7 @@ function KoopKabuk() {
         {digerAcik && <div className="koop-diger-perde" aria-hidden onClick={() => setDigerAcik(false)} />}
         <div className="yonetim-sag"><Badge ton="earth">{personel ? KOOP_ROL_AD.personel : 'Kooperatif'}</Badge>
           <button className="icon-btn" aria-label="Kooperatif paneli yardımı" title="Yardım ve rehber" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
-          {!demo && !personel && koop.ana !== false && <button className="icon-btn" aria-label="Çiftlik uygulamasına geç" title="Çiftlik uygulamasına geç" onClick={ciftlik}><Tractor aria-hidden /></button>}
-          <button className="icon-btn" aria-label="Çıkış yap" onClick={cikis}><LogOut aria-hidden /></button></div>
+          <button className="icon-btn" aria-label="Hesabım" title="Hesabım" onClick={() => setHesabim(true)}><CircleUser aria-hidden /></button></div>
       </header>
       <main className="yonetim-icerik" id="main">
         <OrnekSeridi />
@@ -461,6 +462,8 @@ function KoopKabuk() {
       {!hata && <MesaiKurulum koopId={koop.id} demo={demo} yonetici={koop.rol === 'yonetici' && calisanEki} hazir={setMesaiHazir} />}
       {!hata && mesaiHazir && (toplamaHazir || koop.rol !== 'yonetici') && <ToplamaKurulum sor={!demo && koop.rol === 'yonetici' && toplama.ek && !toplama.secildi} kaydet={toplamaAyarla} hazir={setKurulumHazir} />}
       {!hata && yonetici && kurulumHazir && <KoopRehber sayim={{ uye: uyeler.length, sut: sut.length }} demo={demo} />}
+      <HesabimPaneli open={hesabim} kapat={() => setHesabim(false)} ad={personel && koop.calisanAd ? koop.calisanAd : koop.ad} alt={personel ? `${KOOP_ROL_AD.personel} • ${koop.ad}` : 'Kooperatif yöneticisi'} yardim={() => setYardim(true)}
+        ciftlik={!demo && !personel && koop.ana !== false ? ciftlik : undefined} />
       <KoopYardim open={yardim || !!yardimSoru} soru={yardimSoru} kapat={yardimKapat} ai={aiAcik && konum.pathname !== '/kooperatif/asistan' ? () => { setYardim(false); nav('/kooperatif/asistan'); } : undefined} />
       <ToastHost />
       <OnayHost />

@@ -118,7 +118,7 @@ await t('Sahte sunucu: süt alımı kaydı upsert ile gönderilir; boşaltılan 
 await t('Sahte sunucu: yeni üye kooperatif kimliğiyle eklenir',async()=>{await s.p.getByRole('link',{name:'Üyeler'}).click();await s.p.getByRole('button',{name:'Üye ekle'}).click();
   await s.p.getByLabel('Ad soyad').fill('Yeni Üye');await s.p.getByRole('button',{name:'Üyeyi ekle'}).click();await s.p.getByText('Yeni Üye eklendi').waitFor();
   const d=s.kayit.uye[0]?.d;if(!d||d.kooperatif_id!=='k1'||d.uye_no!=='103'||d.ad!=='Yeni Üye')throw new Error(JSON.stringify(s.kayit.uye))});
-await t('Sahte sunucu: "Çiftlik uygulamasına geç" ile çiftlik açılır, Diğer\'den panele dönülür',async()=>{await s.p.getByRole('button',{name:'Çiftlik uygulamasına geç'}).click();
+await t('Sahte sunucu: "Çiftlik uygulamasına geç" ile çiftlik açılır, Diğer\'den panele dönülür',async()=>{await s.p.getByRole('button',{name:'Hesabım'}).click();await s.p.getByRole('button',{name:'Çiftlik uygulamasına geç'}).click();
   await s.p.getByText('Test Çiftliği').first().waitFor();await s.p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{});await s.p.goto('http://localhost:5299/diger');await s.p.getByRole('button',{name:'Şimdi değil'}).click({timeout:3000}).catch(()=>{});await s.p.getByRole('button',{name:/Kooperatif paneli/}).click();await s.p.waitForURL(/\/kooperatif$/)});
 await bitir(s);
 

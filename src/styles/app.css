@@ -2378,3 +2378,6 @@ fieldset.form{border:0;margin:0;padding:0;min-width:0}
 .iki-adim-kod{font-size:1.5rem;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}.iki-adim-kare{display:block;margin:0 auto;background:#fff;padding:10px;border-radius:14px}
 .iki-adim-cihaz{display:flex;align-items:center;gap:12px;padding:10px 12px;border:var(--bw) solid var(--line);border-radius:14px}
 .sheet .form.iki-adim-form>.btn.primary.block:last-child{position:static;box-shadow:none}
+/* Sürüm 5.11: kooperatif panelindeki "Hesabım" */
+.hesabim{display:grid;gap:16px}.hesabim .menu{grid-template-columns:1fr;margin:0}.hesabim .field,.hesabim .cikis-btn{margin:0;max-width:none;width:100%}.hesabim .yd-soru .skins{padding:12px}
+.hesabim-kim{margin:0;display:grid;gap:2px}.hesabim-kim b{font-size:18px}.hesabim-kim small{color:var(--text-2);font-size:14px}
