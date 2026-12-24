@@ -53,6 +53,7 @@ function Ozellikler() {
           <div className="yakinda">
             <h2>Yakında</h2>
             <ul className="tik-liste">
+              <li><Clock aria-hidden />Agrovia AI: bakım, yem, süt ve uygulama sorularına kaynağını göstererek cevap veren yardımcı (şu an kendi içimizde deniyoruz)</li>
               <li><Clock aria-hidden />Google Play'de Android uygulaması (şu an iç denemede), sonra iPhone uygulaması</li>
               <li><Clock aria-hidden />İnternet yokken süt dışındaki kayıtlar da (tohumlama, tedavi, doğum); süt kaydı bugün internetsiz çalışıyor</li>
               <li><Clock aria-hidden />Kartla ödeme ve otomatik yenileme</li>

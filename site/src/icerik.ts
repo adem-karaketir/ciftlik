@@ -126,6 +126,7 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
     { s: 'Deneme Android uygulamasında bildirim alabilir miyim?', c: 'Henüz hayır. Deneme uygulamasında bildirim yok; bildirim için Agrovia\'yı Chrome\'da açıp ana ekrana ekleyin.' },
   ] },
   { grup: 'Kayıtlar ve veriler', sorular: [
+    { s: 'Agrovia\'da yapay zekâ var mı?', c: 'Hazırlanıyor. Agrovia AI bakım, yem, süt ve uygulama sorularına cevap verecek ve kaynağını gösterecek; şu an kendi içimizde deniyoruz. Çiftliğinizin kayıtlarını görmez, teşhis koymaz ve ilaç önermez.' },
     { s: 'İnternet olmadan çalışır mı?', c: 'Kısmen. Uygulama bir kez açıldıktan sonra internetsiz de açılır ve telefondaki son verileri gösterir. Süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir. Diğer kayıtlar (tohumlama, tedavi, doğum gibi) için şimdilik internet gerekir. Ekranın üstünde her zaman "Çevrimiçi" ya da "Çevrimdışı" yazar.' },
     { s: 'Excel\'deki eski kayıtlarımı aktarabilir miyim?', c: 'Hayvan listeniz e-Devlet belgesiyle toplu eklenir. Excel\'deki süt, tohumlama gibi eski kayıtlar şu an kendiliğinden aktarılmıyor; bunun için bizimle iletişime geçin; ihtiyaca göre birlikte bakarız.' },
     { s: 'Kayıtlarımı dışarı alabilir miyim?', c: 'Evet. Raporlar ve kayıtlar Excel (.xlsx) dosyası olarak indirilir. Kayıtlarınız size aittir.' },
@@ -181,6 +182,7 @@ export const DEFTER_FARK: [string, string, string][] = [
   ['Yem', 'Bitince fark edilir', 'Kaç gün yeteceği yazar, azalınca uyarır'],
 ];
 export const HENUZ_YOK: string[] = [
+  'Yapay zekâ yardımcımız Agrovia AI henüz müşterilere açık değil; kendi içimizde deniyoruz.',
   'Google Play ve App Store\'da uygulamamız henüz yok; Agrovia telefonun tarayıcısından açılır, ana ekrana eklenir.',
   'Kooperatif panelinde müstahsil makbuzu kesilmiyor; makbuz bugün kullandığınız yolla kesilir.',
   'Süt toplayıcının ekranı internet ister.',
