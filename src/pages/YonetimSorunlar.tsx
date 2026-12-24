@@ -23,13 +23,13 @@ export function YonetimSorunlar() {
   const [sec, setSec] = useState<GelenBildirim | null>(null);
   const yukle = useCallback(async () => { setHata(''); try { setV(await gelenler()); } catch (e) { setHata(mesaj(e)); } }, []);
   useEffect(() => { void yukle(); }, [yukle]);
-  const B = v?.bildirim ?? [], G = B.filter((x) => kapali(x.durum) === (s === 'kapali')), acik = B.filter((x) => !kapali(x.durum)).length;
+  const B = v?.bildirim ?? [], G = B.filter((x) => kapali(x.durum) === (s === 'kapali')), say = (k: boolean) => B.find((x) => kapali(x.durum) === k)?.toplam ?? 0;
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>Sorunlar</h1>
         <button className="icon-btn" aria-label="Yenile" onClick={() => { setV(null); void yukle(); }}><RefreshCw aria-hidden /></button></div>
       {hata ? <Note ton="warn" icon={ShieldAlert}>{hata}</Note> : !v ? <p className="muted">Yükleniyor…</p> : <>
-        <Segmented label="Bildirim süzgeci" value={s} onChange={setS} options={[{ v: 'acik', l: `Açık (${acik})` }, { v: 'kapali', l: `Biten (${B.length - acik})` }]} />
+        <Segmented label="Bildirim süzgeci" value={s} onChange={setS} options={[{ v: 'acik', l: `Açık (${say(false)})` }, { v: 'kapali', l: `Biten (${say(true)})` }]} />
         {!G.length ? <EmptyState icon={MessageSquareWarning} title={s === 'acik' ? 'Açık bildirim yok' : 'Biten bildirim yok'} text="Kullanıcılar Yardım penceresindeki Sorun bildir düğmesinden yazar." /> : (
           <div className="card platform-liste" style={{ marginTop: 10 }}>{G.map((x) => (
             <button key={x.id} className="platform-satir" onClick={() => setSec(x)}>
@@ -37,6 +37,7 @@ export function YonetimSorunlar() {
                 <div className="muted">{x.tur === 'oneri' ? 'Öneri • ' : ''}{x.isletme ?? 'İşletmesi yok'}{x.kisi ? ` • ${x.kisi}` : ''} • {fmtD(x.olusturma)}</div></div>
               <Badge ton={SORUN_TON[x.durum]}>{DURUM_AD[x.durum]}</Badge><ChevronRight aria-hidden />
             </button>))}</div>)}
+        {G.length > 0 && G[0].toplam > G.length && <p className="muted">En yeni {G.length} bildirim gösteriliyor; toplam {nf(G[0].toplam)}.</p>}
         <Card title="Kendiliğinden kaydedilen hatalar" icon={Bug}>
           <p className="muted" style={{ marginTop: 0 }}>Son 14 gün. Kimin yaşadığı ve kayıt içeriği tutulmaz.</p>
           {!v.hata.length ? <p style={{ marginBottom: 0 }}>Kayıtlı hata yok.</p> : <ul className="sorun-liste">{v.hata.map((h) => (

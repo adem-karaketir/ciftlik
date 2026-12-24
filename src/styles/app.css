@@ -2378,3 +2378,4 @@ button.marka-dugme{display:grid;place-items:center;flex:none;padding:0;border:0;
 .sorun{display:grid;gap:10px}.sorun-tamam{display:flex;gap:8px;align-items:center;margin:0;color:var(--primary);font-weight:600}
 .sorun-liste{list-style:none;margin:0;padding:0}.sorun-liste li{padding:12px 14px;border-top:var(--bw) solid var(--line)}.sorun-liste li:first-child{border-top:0}
 .sorun-liste li>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sorun-liste p{margin:6px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}.sorun-cevap{background:var(--primary-soft);border-radius:10px;padding:10px 12px}
+fieldset.form{border:0;margin:0;padding:0;min-width:0}

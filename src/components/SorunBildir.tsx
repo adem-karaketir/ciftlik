@@ -34,14 +34,14 @@ export function SorunBildir({ acik = true }: { acik?: boolean }) {
   return (
     <section className="sorun" aria-label="Sorun bildir">
       {form ? (
-        <div className="form">
+        <fieldset className="form" disabled={bekle}>
           <Segmented label="Bildirim türü" value={tur} onChange={setTur} options={[{ v: 'sorun', l: 'Sorun var' }, { v: 'oneri', l: 'Önerim var' }]} />
           <MetinAlani etiket={tur === 'sorun' ? 'Ne oldu?' : 'Öneriniz nedir?'} deger={metin} onChange={(v) => { setMetin(v); setHata(''); }} hata={hata} cokSatir otomatikOdak
             yerTutucu={tur === 'sorun' ? 'Ör. Süt kaydına basınca bekliyor' : 'Ör. Raporda haftalık toplam da olsun'}
             ipucu="Yanına bulunduğunuz sayfanın adı, uygulama sürümü ve telefon türü eklenir. Çiftlik kayıtlarınız eklenmez. Şifre yazmayın." />
           <div className="grid2"><button type="button" className="btn" onClick={() => setForm(null)}>Vazgeç</button>
-            <button type="button" className="btn primary" disabled={bekle} onClick={() => void gonder()}><Send aria-hidden />{bekle ? 'Gönderiliyor…' : 'Gönder'}</button></div>
-        </div>
+            <button type="button" className="btn primary" onClick={() => void gonder()}><Send aria-hidden />{bekle ? 'Gönderiliyor…' : 'Gönder'}</button></div>
+        </fieldset>
       ) : <>
         {bitti && <p className="sorun-tamam" role="status"><CircleCheck aria-hidden />Bildiriminiz ulaştı. Cevap aşağıda görünecek.</p>}
         <button type="button" className="btn block" onClick={() => { setForm(uuid()); setBitti(false); setHata(''); }}><MessageSquareWarning aria-hidden />Sorun bildir</button>

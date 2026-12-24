@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { cihazTuru, hataOzeti, sayfaAdi } from './sorun';
 
@@ -6,8 +7,15 @@ describe('sorun bildirimine eklenen teknik bilgi', () => {
     expect(sayfaAdi('/')).toBe('/');
     expect(sayfaAdi('/hayvanlar/8f3a2c10-0000-4000-8000-000000000001?ad=Ayşe#x')).toBe('/hayvanlar/:id');
     expect(sayfaAdi('/davet/K7M4PX2R')).toBe('/davet/:id');
-    expect(sayfaAdi('/kooperatif/sut-alimi/')).toBe('/kooperatif/sut-alimi');
+    expect(sayfaAdi('/kooperatif/kalite/')).toBe('/kooperatif/kalite');
+    expect(sayfaAdi('/hayvanlar/ali-kaya')).toBe('/hayvanlar/:id');
     expect(sayfaAdi('/ahmet yılmaz/5551234567')).toBe('/:id/:id');
+  });
+  it('uygulamadaki her sayfanın adı tanınır (yeni sayfa eklenince listeye yazılmalı)', () => {
+    const yollar = ['src/App.tsx', ...readdirSync('src/pages').filter((x) => x.endsWith('.tsx')).map((x) => 'src/pages/' + x)]
+      .flatMap((d) => [...readFileSync(d, 'utf8').matchAll(/<Route[^>]*?path="([^"*]+)/g)].map((m) => m[1].replace(/\/$/, '')));
+    expect(yollar.length).toBeGreaterThan(30);
+    for (const y of yollar) expect(sayfaAdi(y)).toBe('/' + y.replace(/^\//, '').replace(/:\w+/g, ':id'));
   });
   it('cihazın yalnız türü alınır', () => {
     expect(cihazTuru('Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X)', true)).toBe('iPhone, uygulama');
@@ -18,14 +26,15 @@ describe('sorun bildirimine eklenen teknik bilgi', () => {
 
 describe('kendiliğinden hata kaydı', () => {
   const hata = (ad: string, mesaj: string, stack = '') => Object.assign(new Error(mesaj), { name: ad, stack });
-  it('tarayıcı hatasında kod adı ve dosya yeri kalır, sayılar ve tırnaklı metin çıkar', () => {
+  it('yalnız hata türü, bilinen kalıp ve uygulama dosyasındaki yer kalır', () => {
     expect(hataOzeti(hata('TypeError', "Cannot read properties of undefined (reading 'ad')", 'TypeError: x\n at f (https://app.agrovia.com.tr/assets/index-Ab1_x.js:12:345)')))
-      .toEqual({ ad: 'TypeError', mesaj: "Cannot read properties of undefined (reading 'ad')", yer: 'index-Ab1_x.js:12:345' });
-    expect(hataOzeti(hata('RangeError', 'Invalid value "Ayşe Yılmaz" 5000'))?.mesaj).toBe('Invalid value # #');
+      .toEqual({ ad: 'TypeError', mesaj: 'Cannot read properties of undefined', yer: 'index-Ab1_x.js:12:345' });
+    expect(hataOzeti(hata('TypeError', 'Ali Kaya', 'at x (https://site/ali-kaya.js:12:4)'))).toEqual({ ad: 'TypeError', mesaj: '', yer: '' });
+    expect(hataOzeti(hata('AliKaya', 'x'))?.ad).toBe('Hata');
   });
   it('kişinin kaydı geçebilecek mesajlar hiç gönderilmez', () => {
-    expect(hataOzeti(hata('Error', 'Ayşe Yılmaz için 5.000 TL yazılamadı'))).toEqual({ ad: 'Error', mesaj: '', yer: '' });
-    expect(hataOzeti(hata('SyntaxError', 'Unexpected token A, "Ayşe..." is not valid JSON'))?.mesaj).toBe('');
+    expect(hataOzeti(hata('Error', 'Ayşe Yılmaz için 5.000 TL yazılamadı'))).toEqual({ ad: 'Hata', mesaj: '', yer: '' });
+    expect(hataOzeti(hata('SyntaxError', 'Unexpected token A, "Ayşe..." is not valid JSON'))?.mesaj).toBe('is not valid JSON');
     expect(hataOzeti({ code: '23505', message: 'duplicate key (eposta)=(a@b.c)' })).toEqual({ ad: 'Hata', mesaj: '', yer: '' });
   });
   it('internet kesintisi, vazgeçilen istek ve eski sürüm dosyası hata sayılmaz', () => {

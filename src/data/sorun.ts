@@ -62,7 +62,7 @@ export async function gelenler(): Promise<{ bildirim: GelenBildirim[]; hata: Hat
   if (h.error) throw h.error;
   return {
     bildirim: ((b.data ?? []) as Record<string, unknown>[]).map((r) => ({ ...ortak(r), sayfa: String(r.sayfa ?? ''), surum: String(r.surum ?? ''), cihaz: String(r.cihaz ?? ''),
-      kisi: (r.kisi as string | null) ?? undefined, isletme: (r.isletme as string | null) ?? undefined })),
+      kisi: (r.kisi as string | null) ?? undefined, isletme: (r.isletme as string | null) ?? undefined, toplam: Number(r.toplam) })),
     hata: ((h.data ?? []) as Record<string, unknown>[]).map((r) => ({ ad: String(r.ad), mesaj: String(r.mesaj ?? ''), yer: String(r.yer ?? ''), sayfa: String(r.sayfa ?? ''), surum: String(r.surum ?? ''),
       adet: Number(r.adet), cihazlar: (r.cihazlar as string | null) ?? undefined, son: new Date(String(r.son)) })),
   };

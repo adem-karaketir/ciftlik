@@ -46,19 +46,24 @@ revoke all on function public._teknik_bilgi(text, text) from public, anon, authe
 
 create or replace function public.sorun_bildir(p_id uuid, p_tur text, p_metin text, p_sayfa text, p_surum text, p_cihaz text) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
-declare v_metin text := trim(coalesce(p_metin, '')); v_kisi uuid;
+declare v_metin text := trim(coalesce(p_metin, '')); v_eski record;
 begin
   if auth.uid() is null then raise exception 'Önce giriş yapın.' using errcode = '42501'; end if;
   if p_id is null or p_tur is null or p_tur not in ('sorun', 'oneri') then raise exception 'Geçersiz istek.' using errcode = '22023'; end if;
   if length(v_metin) not between 5 and 1000 then raise exception 'Mesajınız 5 ile 1000 karakter arasında olmalı.' using errcode = '22023'; end if;
   perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text, 86)); -- aynı kişinin iki isteği sınırı birlikte geçemesin
-  select user_id into v_kisi from public.sorun_bildirimleri where id = p_id;
-  if v_kisi = auth.uid() then return; end if; -- bağlantı koptu, aynı bildirim yeniden gönderildi
-  if v_kisi is not null then raise exception 'Geçersiz istek.' using errcode = '22023'; end if;
+  select s.user_id, s.tur, s.metin, s.durum into v_eski from public.sorun_bildirimleri s where s.id = p_id;
+  if found then
+    if v_eski.user_id <> auth.uid() then raise exception 'Geçersiz istek.' using errcode = '22023'; end if;
+    if v_eski.tur = p_tur and v_eski.metin = v_metin then return; end if; -- bağlantı koptu, aynı bildirim yeniden gönderildi
+    -- İlk gönderimin cevabı kaybolmuş, kişi yazısını değiştirip yeniden göndermiş: son yazdığı geçerlidir
+    if v_eski.durum <> 'yeni' then raise exception 'Bu bildirim incelemeye alınmış. Eklemek istediğinizi yeni bildirim olarak yazın.' using errcode = 'P0001'; end if;
+    update public.sorun_bildirimleri set tur = p_tur, metin = v_metin, guncelleme = now() where id = p_id;
+    return;
+  end if;
   if (select count(*) from public.sorun_bildirimleri where user_id = auth.uid() and olusturma > now() - interval '1 day') >= 10 then
     raise exception 'Bugün çok sayıda bildirim gönderdiniz. Yarın yeniden deneyin ya da destek hattına yazın.' using errcode = 'P0001';
   end if;
-  delete from public.sorun_bildirimleri where durum in ('cozuldu', 'kapandi') and guncelleme < now() - interval '1 year';
   insert into public.sorun_bildirimleri (id, user_id, tur, metin, sayfa, surum, cihaz) values (p_id, auth.uid(), p_tur, v_metin,
     public._teknik_bilgi(p_sayfa, '^/[a-z0-9/_:-]{0,60}$'), public._teknik_bilgi(p_surum, '^[a-z0-9.-]{1,20}$'), public._teknik_bilgi(p_cihaz, '^[A-Za-z0-9 ,.-]{1,40}$'));
 end $$;
@@ -76,16 +81,12 @@ create or replace function public.hata_bildir(p_ad text, p_mesaj text, p_yer tex
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_adet integer;
 begin
-  if auth.uid() is null or coalesce(p_ad, '') !~ '^[A-Za-z]{3,40}$' then return; end if;
+  if auth.uid() is null or p_ad is null or p_ad not in ('Hata', 'TypeError', 'ReferenceError', 'RangeError', 'SyntaxError', 'NotFoundError', 'InvalidStateError', 'QuotaExceededError', 'DataError', 'SecurityError', 'NotAllowedError') then return; end if;
   insert into public.hata_hakki (user_id) values (auth.uid())
     on conflict (user_id, gun) do update set adet = public.hata_hakki.adet + 1 returning adet into v_adet;
   if v_adet > 20 then return; end if;
-  if v_adet = 1 then
-    delete from public.hata_hakki where gun < current_date - 2;
-    delete from public.hata_kayitlari where gun < current_date - 90;
-  end if;
   insert into public.hata_kayitlari (ad, mesaj, yer, sayfa, surum, cihaz) values (p_ad,
-    public._teknik_bilgi(left(p_mesaj, 160), '^[A-Za-z0-9 _$.()''\[\]#:,-]*$'), public._teknik_bilgi(p_yer, '^[A-Za-z0-9_.-]{1,60}:[0-9]{1,7}(:[0-9]{1,7})?$'),
+    public._teknik_bilgi(p_mesaj, '^[A-Za-z ]{1,60}$'), public._teknik_bilgi(p_yer, '^[A-Za-z0-9_.-]{1,60}:[0-9]{1,7}(:[0-9]{1,7})?$'),
     public._teknik_bilgi(p_sayfa, '^/[a-z0-9/_:-]{0,60}$'), public._teknik_bilgi(p_surum, '^[a-z0-9.-]{1,20}$'), public._teknik_bilgi(p_cihaz, '^[A-Za-z0-9 ,.-]{1,40}$'))
     on conflict (gun, ad, mesaj, yer, sayfa, surum, cihaz) do update set adet = public.hata_kayitlari.adet + 1, son = now();
 end $$;
@@ -93,17 +94,21 @@ revoke all on function public.hata_bildir(text, text, text, text, text, text) fr
 grant execute on function public.hata_bildir(text, text, text, text, text, text) to authenticated;
 
 -- Yönetici: bildirimler. Cevap verebilmek için kişinin adı ve işletme adı gelir; işletmenin kayıtları gelmez.
-create or replace function public.platform_sorunlar() returns table (
-  id uuid, tur text, metin text, sayfa text, surum text, cihaz text, durum text, cevap text, olusturma timestamptz, kisi text, isletme text)
+drop function if exists public.platform_sorunlar();
+create function public.platform_sorunlar() returns table (
+  id uuid, tur text, metin text, sayfa text, surum text, cihaz text, durum text, cevap text, olusturma timestamptz, kisi text, isletme text, toplam bigint)
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   if not public.platform_yonetici_mi() then raise exception 'Bu ekran yalnız platform yöneticisi içindir.' using errcode = '42501'; end if;
+  -- Açık ve biten bildirimlerin her birinden en yeni 200'ü; "toplam" o bölümdeki gerçek sayıdır
   return query
   select s.id, s.tur, s.metin, s.sayfa, s.surum, s.cihaz, s.durum, s.cevap, s.olusturma, coalesce((select m.ad_soyad from public.farm_members m where m.user_id = s.user_id and m.aktif and m.ad_soyad is not null order by m.created_at limit 1), (select u.raw_user_meta_data ->> 'ad_soyad' from auth.users u where u.id = s.user_id))::text,
     (select string_agg(x.ad, ', ' order by x.ad) from (
        select f.ad from public.farm_members m join public.farms f on f.id = m.farm_id where m.user_id = s.user_id and m.aktif
-       union select k.ad from public.kooperatif_yetkilileri y join public.kooperatifler k on k.id = y.kooperatif_id where y.user_id = s.user_id and y.aktif) x)::text
-  from public.sorun_bildirimleri s order by (s.durum in ('cozuldu', 'kapandi')), s.olusturma desc limit 200;
+       union select k.ad from public.kooperatif_yetkilileri y join public.kooperatifler k on k.id = y.kooperatif_id where y.user_id = s.user_id and y.aktif) x)::text, s.toplam
+  from (select b.*, row_number() over w sira, count(*) over (partition by b.durum in ('cozuldu', 'kapandi')) toplam from public.sorun_bildirimleri b
+    window w as (partition by b.durum in ('cozuldu', 'kapandi') order by b.olusturma desc)) s
+  where s.sira <= 200 order by s.olusturma desc;
 end $$;
 revoke all on function public.platform_sorunlar() from public, anon;
 grant execute on function public.platform_sorunlar() to authenticated;
@@ -131,5 +136,17 @@ begin
 end $$;
 revoke all on function public.platform_hatalar() from public, anon;
 grant execute on function public.platform_hatalar() to authenticated;
+
+-- Aydınlatma metnindeki saklama süreleri: her gece kendiliğinden silinir (kimse bildirim göndermese de)
+create or replace function public.sorun_temizle() returns void language sql security definer set search_path = public, pg_temp as $$
+  delete from public.sorun_bildirimleri where durum in ('cozuldu', 'kapandi') and guncelleme < now() - interval '364 days';
+  delete from public.hata_kayitlari where gun < current_date - 88;
+  delete from public.hata_hakki where gun < current_date - 2;
+$$;
+revoke all on function public.sorun_temizle() from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from cron.job where jobname = 'agrovia-sorun-temizle') then perform cron.unschedule('agrovia-sorun-temizle'); end if;
+  perform cron.schedule('agrovia-sorun-temizle', '20 1 * * *', 'select public.sorun_temizle()');
+end $$;
 
 notify pgrst, 'reload schema';

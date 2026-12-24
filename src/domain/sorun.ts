@@ -8,14 +8,16 @@ export type SorunDurum = 'yeni' | 'bakiliyor' | 'cozuldu' | 'kapandi';
 export const SORUN_DURUM_AD: Record<SorunDurum, string> = { yeni: 'Gönderildi', bakiliyor: 'Bakılıyor', cozuldu: 'Çözüldü', kapandi: 'Kapandı' };
 export const SORUN_EN_AZ = 5, SORUN_EN_COK = 1000;
 export interface Bildirim { id: string; tur: SorunTur; metin: string; durum: SorunDurum; cevap?: string; olusturma: Date }
-export interface GelenBildirim extends Bildirim { sayfa: string; surum: string; cihaz: string; kisi?: string; isletme?: string }
+export interface GelenBildirim extends Bildirim { sayfa: string; surum: string; cihaz: string; kisi?: string; isletme?: string; /** kendi bölümündeki (açık / biten) gerçek sayı */ toplam: number }
 export interface HataSatiri { ad: string; mesaj: string; yer: string; sayfa: string; surum: string; adet: number; cihazlar?: string; son: Date }
 export interface HataOzeti { ad: string; mesaj: string; yer: string }
 
-/** Adresteki kayıt numaraları (hayvan, davet kodu…) çıkarılır, ? ve # sonrası atılır: /hayvanlar/8f3a…?ad=x → /hayvanlar/:id */
+/** Uygulamanın kendi sayfa adları. Adreste bunlardan başka ne varsa (hayvan numarası, davet kodu, isim) `:id` olur. sorun.test.ts yeni sayfa eklenince uyarır. */
+const SAYFALAR = new Set(('basla davet giris hosgeldiniz hub kayit kooperatif kosullar kurulum kvkk sifre-belirle urun yonetim abonelik asistan ayarlar besi bilgi bsks calisanlar '
+  + 'depo diger duyurular finans odeme fiyat gorevler hayvanlar hesap islem-gecmisi isletmeler kalite kooperatifler platform rapor rotalar saglik sorunlar soy sut ureme uyeler yardim yem').split(' '));
+/** /hayvanlar/8f3a…?ad=x → /hayvanlar/:id */
 export function sayfaAdi(yol: string): string {
-  const p = yol.split(/[?#]/)[0].split('/').filter(Boolean).slice(0, 4).map((x) => (/^[a-z][a-z-]{0,24}$/.test(x) ? x : ':id'));
-  return ('/' + p.join('/')).slice(0, 60);
+  return '/' + yol.split(/[?#]/)[0].split('/').filter(Boolean).slice(0, 3).map((x) => (SAYFALAR.has(x) ? x : ':id')).join('/');
 }
 
 /** Tarayıcı kimliğinin tamamı değil, yalnız türü */
@@ -28,16 +30,17 @@ const nesne = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 /** İnternet kesilmesi, vazgeçilen istek ve yeni sürüm yayınlanınca eski dosyanın bulunamaması yazılım hatası değildir */
 const GURULTU = /Failed to fetch|NetworkError|Load failed|dynamically imported module|Importing a module script|ResizeObserver loop|AbortError|aborted/i;
 
-/**
- * Hatanın gönderilebilecek özeti; gönderilmeyecekse null. Mesaj yalnız tarayıcının kendi hatalarında (TypeError, ReferenceError, RangeError)
- * alınır: bunlarda kod adı geçer. Diğer hataların mesajında kişinin kaydı bulunabileceği için yalnız türü gönderilir.
- */
+const ADLAR = /^(TypeError|ReferenceError|RangeError|SyntaxError|NotFoundError|InvalidStateError|QuotaExceededError|DataError|SecurityError|NotAllowedError)$/;
+/** Hata mesajının kendisi gönderilmez (içinde isim ya da kayıt geçebilir); yalnız tarayıcının bu bilinen kalıplarından hangisi olduğu yazılır */
+const KALIPLAR = ['Cannot read properties of undefined', 'Cannot read properties of null', 'Cannot set properties of undefined', 'Cannot set properties of null', 'undefined is not an object', 'null is not an object',
+  'is not a function', 'is not defined', 'is not iterable', 'before initialization', 'Maximum call stack size exceeded', 'Invalid time value', 'Invalid array length', 'Invalid language tag', 'is not a constructor',
+  'not a child of this node', 'object can not be found', 'is not valid JSON'];
+
+/** Hatanın gönderilebilecek özeti: türü, bilinen kalıbı ve uygulama dosyasındaki yeri. Gönderilmeyecekse null. */
 export function hataOzeti(e: unknown): HataOzeti | null {
   if (!nesne(e)) return null;
   const mesaj = typeof e.message === 'string' ? e.message : '', ham = typeof e.name === 'string' ? e.name : '';
   if (GURULTU.test(`${ham} ${mesaj}`)) return null;
-  const ad = /^[A-Za-z]{3,40}$/.test(ham) ? ham : 'Hata';
-  const yer = /([\w.-]{1,60}\.(?:js|ts|tsx))(?:\?[^:\s)]*)?(:\d{1,7}(?::\d{1,7})?)/.exec(typeof e.stack === 'string' ? e.stack : '');
-  const kod = /^(TypeError|ReferenceError|RangeError)$/.test(ad) ? mesaj.replace(/"[^"]*"/g, '#').replace(/\d+/g, '#').replace(/[^A-Za-z0-9 _$.()'[\]#:,-]/g, '').slice(0, 160) : '';
-  return { ad, mesaj: kod, yer: yer ? yer[1] + yer[2] : '' };
+  const yer = /\/assets\/([\w.-]{1,60}\.js)(:\d{1,7}(?::\d{1,7})?)/.exec(typeof e.stack === 'string' ? e.stack : '');
+  return { ad: ADLAR.test(ham) ? ham : 'Hata', mesaj: KALIPLAR.find((k) => mesaj.includes(k)) ?? '', yer: yer ? yer[1] + yer[2] : '' };
 }
