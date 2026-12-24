@@ -42,7 +42,7 @@ Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı
 ## Kontrol bekliyor
 | İş | Kim | Dal | Not |
 |---|---|---|---|
-| **Sürüm 5.7 – Sorun bildir ve kendiliğinden hata kaydı** (24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | Codex inceledi, bulgular düzeltildi. Yayında değil; önce önyüz, sonra 86. dosya (`20270223000001_sorun_bildir.sql`). Pilot öncesi zorunlu işlerden |
+| **Sürüm 5.7 – Sorun bildir ve kendiliğinden hata kaydı** (canlıda, 24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | Codex inceledi, bulgular düzeltildi. Yayınlandı; 86. dosya (`20270223000001_sorun_bildir.sql`) çalıştırıldı ve doğrulandı. Pilot öncesi zorunlu işlerden |
 | **Pilot öncesi: e-posta servisi** | İşletme sahibi (adımlar hazır) | – | [Adımlar](eposta_baglama.md). Bağlanmadan dışarıdan kayıt olan çiftçi onay e-postası alamaz |
 | **Sürüm 5.5 – 5.4 incelemesinin düzeltmeleri** (canlıda, 24 Aralık 2026) | Claude → işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor](kayit_kaybi_55.md). Codex üç turda inceledi: yayın engeli yok. Yalnız önyüz. 5.1–5.5 birlikte yayınlandı; 81 ve 82 çalıştırıldı; ardından 81 ve 82. dosyalar çalıştırılır |
 | **Sürüm 5.4 – 5.3 incelemesinin kalan iki kuyruk bulgusu** (canlıda, 24 Aralık 2026) | Claude → ChatGPT, işletme sahibi | `claude/bold-carson-4lxn71` | [Rapor ve inceleme soruları](kayit_kaybi_54.md). Yayın engeli ve orta bulgu yeniden üretildi ve kapatıldı; yalnız önyüz. İstenen: `codex/kayit-54-inceleme` dalında `docs/ortak/inceleme_kayit_54.md`. İncelendi; yerini 5.5 aldı |
