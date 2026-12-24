@@ -53,26 +53,6 @@ export const OZELLIKLER: Ozellik[] = [
     kisa: 'Anne, baba, büyükanne-büyükbaba ve yavrular; akraba tohumlamasından kaçınmak için.',
     maddeler: ['Doğum kaydından otomatik bağlantı', 'Yavrular ve kardeşler'] },
 ];
-export const ONE_CIKAN = OZELLIKLER.slice(0, 6);
-
-/** "Ahır için tasarlandı" maddeleri */
-export const AHIR: { baslik: string; metin: string }[] = [
-  { baslik: 'Tek elle, büyük düğmeler', metin: 'Eldivenle bile dokunulabilen düğmeler; en sık işler ana panelde bir dokunuş uzakta.' },
-  { baslik: 'Telefona uygulama gibi', metin: 'Mağazaya gerek yok: tarayıcıdan açıp "Ana ekrana ekle" deyin, simgesiyle açılsın; isterseniz sabah hatırlatmaları telefona bildirim olarak gelir.' },
-  { baslik: 'İnternet giderse de süt kaydı sürer', metin: 'Uygulama internetsiz açılır; süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir. Üstte her zaman "Çevrimiçi / Çevrimdışı" yazar.' },
-  { baslik: 'Gece ve güneş temaları', metin: 'Akşam sağımında göz yormayan koyu tema, güneş altında okunaklı yüksek kontrast tema.' },
-  { baslik: 'Herkes kendi yetkisiyle', metin: 'Sahip her şeyi görür; personel yalnız kendisine açılan günlük işleri yapar.' },
-  { baslik: 'Sade Türkçe', metin: 'Yabancı terim yok; çiftçinin kullandığı kelimeler ve anlaşılır uyarılar.' },
-];
-
-/** Güven maddeleri: yalnız gerçekte yapılanlar */
-export const GUVEN: string[] = [
-  'Verileriniz yalnız sizin ve izin verdiğiniz kullanıcıların görebileceği şekilde, veritabanı düzeyinde ayrılır; başka işletmeler göremez.',
-  'Bağlantı her zaman şifrelidir (HTTPS). Şifreniz geri çevrilemez biçimde saklanır.',
-  'Kayıtlarınız size aittir: istediğiniz an Excel dosyası olarak indirirsiniz.',
-  'Deneme veya abonelik süresi bitse de kayıtlarınız silinmez.',
-  'Verileriniz satılmaz, reklam için kullanılmaz. KVKK aydınlatma metni yayındadır.',
-];
 
 export interface Soru { s: string; c: string }
 /** Kooperatifler sayfası (Sürüm 4.06): üç kullanıcı, tek giriş */
@@ -164,8 +144,12 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
 ];
 
 export const PAKET_SSS: Soru[] = SSS.find((g) => g.grup === 'Paketler ve ödeme')!.sorular;
-const grupSoru = (grup: string, i: number): Soru => SSS.find((g) => g.grup === grup)!.sorular[i];
-export const ANA_SAYFA_SSS: Soru[] = [grupSoru('Başlarken', 1), grupSoru('Kayıtlar ve veriler', 0), grupSoru('Güvenlik ve KVKK', 0), grupSoru('Güvenlik ve KVKK', 2), PAKET_SSS[1]];
+/** Ana sayfadaki kısa sorular (Sürüm 5.15); arama motoru verisi de buradan üretilir */
+export const ANA_SAYFA_SSS: Soru[] = [
+  { s: 'Bilgisayar bilmem, kullanabilir miyim?', c: 'Telefonda mesaj yazabiliyorsanız kullanırsınız. Günlük süt kaydı iki sayı yazmaktan ibarettir. Hesap açmadan önce örnek çiftlikte deneyebilirsiniz.' },
+  { s: 'Kooperatifim kullanmıyorsa işime yarar mı?', c: 'Evet. Süt, hayvan, yem, görev ve gelir gider kayıtlarını kendi başınıza tutarsınız.' },
+  { s: 'Resmî bir kurumun uygulaması mı?', c: 'Hayır. Agrovia’nın Tarım ve Orman Bakanlığı, TÜRKVET veya e-Devlet ile resmî bir bağı yoktur.' },
+];
 
 export const HESAPLAYICI_IKON = Calculator;
 export const ADIM_IKON = ListChecks;

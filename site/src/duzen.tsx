@@ -14,12 +14,14 @@ export interface SayfaBilgi {
   aciklama: string;
   /** schema.org yapılandırılmış verisi */
   ld?: object[];
+  /** kendi üst çubuğu, alt bilgisi, stili ve betiği olan sayfa (ana sayfa, Sürüm 5.15) */
+  ozel?: boolean;
   /** arama motorlarına kapalı (404) */
   noindex?: boolean;
 }
 
 /** derlemede doldurulur: stil ve betik dosyalarının içerik özetli adları */
-export const VARLIK = { css: '/stil.css', js: '/site.js' };
+export const VARLIK = { css: '/stil.css', js: '/site.js', anaCss: '/ana.css', anaJs: '/ana.js', anaIlk: '/ilk.js' };
 
 export const tamBaslik = (b: SayfaBilgi) => (b.yol === '/' ? b.baslik : `${b.baslik} | ${MARKA.ad}`);
 
@@ -30,14 +32,14 @@ export function Kabuk({ b, children }: { b: SayfaBilgi; children: ReactNode }) {
     ...(b.ld ?? []),
   ];
   return (
-    <html lang="tr">
+    <html lang="tr" className={b.ozel ? 'sade' : undefined}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{tamBaslik(b)}</title>
         <meta name="description" content={b.aciklama} />
         {b.noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
-        <meta name="theme-color" content="#2E6B3A" />
+        <meta name="theme-color" content={b.ozel ? '#fdf5e4' : '#2E6B3A'} />
         <meta name="color-scheme" content="only light" />
         <link rel="icon" href="/brand/icon-48.png" sizes="48x48" />
         <link rel="apple-touch-icon" href="/brand/icon-180.png" />
@@ -51,15 +53,14 @@ export function Kabuk({ b, children }: { b: SayfaBilgi; children: ReactNode }) {
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
-        <link rel="stylesheet" href={VARLIK.css} />
+        {b.ozel && <link rel="preload" href="/ana/font/m.woff2" as="font" type="font/woff2" crossOrigin="" />}
+        <link rel="stylesheet" href={b.ozel ? VARLIK.anaCss : VARLIK.css} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld.length === 1 ? ld[0] : ld).replace(/</g, '\\u003c') }} />
-        <script src={VARLIK.js} defer />
+        {b.ozel ? <><script src={VARLIK.anaIlk} /><script type="module" src={VARLIK.anaJs} /></> : <script src={VARLIK.js} defer />}
       </head>
       <body>
         <a className="atla" href="#icerik">İçeriğe geç</a>
-        <UstCubuk yol={b.yol} />
-        <main id="icerik">{children}</main>
-        <AltBilgi />
+        {b.ozel ? children : <><UstCubuk yol={b.yol} /><main id="icerik">{children}</main><AltBilgi /></>}
       </body>
     </html>
   );

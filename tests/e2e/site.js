@@ -2,7 +2,7 @@
 // Vercel'deki davranışı taklit eden küçük bir sunucu açar: temiz adresler (cleanUrls), site/vercel.json'daki yönlendirmeler ve başlıklar, 404.html.
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const S=process.argv[2];const KOK=path.join(__dirname,'../../site/dist');const V=JSON.parse(fs.readFileSync(path.join(__dirname,'../../site/vercel.json'),'utf8'));
-const TUR={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.xml':'application/xml','.txt':'text/plain'};
+const TUR={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.xml':'application/xml','.txt':'text/plain','.woff2':'font/woff2'};
 const basliklar=V.headers.find(h=>h.source==='/(.*)').headers;
 const sunucu=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');let p=decodeURIComponent(u.pathname);
   for(const y of V.redirects){const re=new RegExp('^'+y.source.replace(/\/:yol\*/,'(?:/(.*))?')+'$');const m=p.match(re);
@@ -13,7 +13,8 @@ const sunucu=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');let p=d
   if(!fs.existsSync(f)){r.writeHead(404,{...h,'Content-Type':TUR['.html']});return r.end(fs.readFileSync(path.join(KOK,'404.html')))}
   r.writeHead(200,{...h,'Content-Type':TUR[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
 (async()=>{await new Promise(c=>sunucu.listen(5399,c));const A='http://localhost:5399';
-const b=await chromium.launch();let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
+// ana sayfanın telefondaki açılış geçişi ekran kartıyla çizilir; test bilgisayarında yazılımla benzetilir
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
 const sayfa=async(o={})=>{const p=await b.newPage({viewport:{width:o.w||390,height:o.h||844},deviceScaleFactor:1,colorScheme:o.koyu?'dark':'light',javaScriptEnabled:o.js!==false});
   p.setDefaultTimeout(6000);const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error')er.push(m.text())});return {p,er}};
 const YOLLAR=['/','/ozellikler','/kooperatifler','/paketler','/sss','/hakkimizda','/iletisim','/kvkk','/kosullar','/gizlilik','/rehber','/rehber/kizginlik'];
@@ -27,16 +28,43 @@ await t('Bütün sayfalar 360 px genişlikte yatay kaydırmasız açılır; tek 
     if(d.ac.length<50||d.ac.length>160)throw new Error(`${y} açıklama ${d.ac.length}`);if(!d.can?.startsWith('https://www.agrovia.com.tr'))throw new Error(`${y} canonical ${d.can}`);if(d.altsiz)throw new Error(`${y} alt metinsiz görsel`)}
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
-await t('Ana sayfa (telefon): Ücretsiz dene, Önce örnekle dene ve giriş bağlantısı uygulamaya gider; ekran görüntüsü',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');
-  const h=await p.locator('.hero').getByRole('link',{name:/Ücretsiz dene/}).getAttribute('href');if(h!==UYG+'/kayit?kaynak=ana-giris')throw new Error(h);
-  const g=await p.locator('.hero').getByRole('link',{name:'giriş yapın'}).getAttribute('href');if(g!==UYG+'/giris')throw new Error(g);
-  // Sürüm 4.44: "Önce örnekle dene" hesap açmadan örnek çiftliği açar
-  const o=await p.locator('.hero').getByRole('link',{name:/Önce örnekle dene/}).getAttribute('href');if(o!==UYG+'/ornek')throw new Error(o);
-  await p.locator('.ust').getByRole('link',{name:'Ücretsiz dene'}).waitFor();
-  if(S){await p.screenshot({path:S+'/site-ana-tel.png'});await p.screenshot({path:S+'/site-ana-tel-tam.png',fullPage:true})}
+const hazir=p=>p.waitForFunction(()=>window.__agrovia);const git=(p,sec)=>p.locator(sec).evaluate(e=>scrollTo({top:e.getBoundingClientRect().top+scrollY-74,behavior:'instant'}));
+await t('Ana sayfa (telefon): hesap açma, örnek ve giriş bağlantıları uygulamaya gider; menü açılır, Esc ile kapanır',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');await hazir(p);
+  for(const [yer,ad,h] of [['.hero','Ücretsiz hesap aç','/kayit?kaynak=ana-giris'],['.hero','Örnek çiftliği gez','/ornek'],['header','Hesap aç','/kayit?kaynak=ust-cubuk'],['.son','Ücretsiz hesap aç','/kayit?kaynak=ana-son'],['.koop','Örnek kooperatifi gez','/ornek/kooperatif']]){
+    const g=await p.locator(yer).getByRole('link',{name:ad,includeHidden:true}).getAttribute('href');if(g!==UYG+h)throw new Error(ad+' '+g)}
+  await p.getByLabel('Menüyü aç').click();const g=await p.locator('#menu').getByRole('link',{name:'Giriş yap'}).getAttribute('href');if(g!==UYG+'/giris')throw new Error(g);
+  await p.keyboard.press('Escape');await p.waitForTimeout(400);if(await p.locator('#menu').isVisible())throw new Error('menü kapanmadı');
+  await p.getByLabel('Menüyü aç').click();await p.locator('#menu').getByRole('link',{name:'Paketler'}).click();await p.waitForURL(A+'/paketler');
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
-await t('Telefon menüsü açılır, sayfaya gider; dışarı dokununca kapanır',async()=>{const {p}=await sayfa();await p.goto(A+'/');
+await t('Ana sayfa (telefon): yalnız açılış geçişi var, sonrası düz sayfa; süt, gebelik, kooperatif haritası, ekranlar, internet ve paket örnekleri çalışır',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');await hazir(p);
+  if(!await p.evaluate(()=>document.documentElement.classList.contains('sade')&&document.querySelectorAll('#duz>.p').length===4))throw new Error('telefon düzeni değil');
+  if(S)await p.screenshot({path:S+'/site-ana-tel.png'});await p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await p.locator('.hayvan.acik').waitFor();
+  await git(p,'.sut');await p.waitForFunction(()=>document.querySelector('#s-top').textContent==='14.627 L');await p.locator('#gunsec').fill('10');if(await p.innerText('#s-top')!=='4.842 L')throw new Error('süt toplamı');
+  await git(p,'.gebelik');await p.locator('#tarih').fill('2026-01-01');const d=await p.locator('.dur time').allInnerTexts();if(d.join('|')!=='10 Şubat 2026|12 Ağustos 2026|11 Ekim 2026 Pazar')throw new Error(d.join('|'));
+  await git(p,'#harita');if(await p.locator('#harita #igne .kis').count())throw new Error('yönetici her çiftliği görmeli');await p.getByRole('button',{name:'Çiftçi',exact:true}).click();
+  if(await p.locator('#harita #igne .kis').count()!==2||await p.locator('#harita #yollar .kis').count()!==2)throw new Error('çiftçide yalnız kendi yolu kalmalı');
+  await p.getByRole('button',{name:'Süt toplayıcı'}).click();if(await p.locator('#rol-t .pr').first().innerText()!=='')throw new Error('toplayıcı para görüyor');if(S)await p.screenshot({path:S+'/site-ana-harita.png'});
+  await git(p,'.uyg');await p.getByRole('button',{name:/^Süt/}).last().click();await p.locator('#ek img[src$="/sut.webp"]').waitFor();
+  await git(p,'.dnm');await p.getByRole('button',{name:/Akşam sütünü kaydet/}).click();await p.getByText(/Telefona kaydedildi/).waitFor();await p.getByRole('switch').click();await p.getByText(/231 litre gönderildi/).waitFor();
+  for(const [n,k] of [[29,'30 hayvana'],[30,'100 hayvana'],[300,'Daha büyük']]){await p.locator('#suru').fill(String(n));if(!(await p.locator('#pak .sen').innerText()).startsWith(k))throw new Error(n+' paket')}
+  if(S)await p.screenshot({path:S+'/site-ana-tel-tam.png',fullPage:true});
+  if(er.length)throw new Error(er.join(' | '));await p.close()});
+
+await t('Ana sayfa (bilgisayar): geçişler kaydırmayla ilerler, içeriden bağlantı doğru bölüme gider; pencere daralınca telefon düzenine döner',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/#kooperatif');await hazir(p);
+  await p.locator('.koop.acik').waitFor();if(S)await p.screenshot({path:S+'/site-ana-masa-koop.png'});await p.locator('.koop').getByRole('link',{name:'Kooperatif paneli'}).click();await p.waitForURL(A+'/kooperatifler');
+  await p.goto(A+'/');await hazir(p);for(const k of ['hayvan','sut','gebelik','uygulama']){await p.evaluate(k=>document.getElementById(k).scrollIntoView({behavior:'instant'}),k);await p.locator('.'+({uygulama:'uyg'}[k]||k)+'.acik').waitFor()}
+  const bozuk=await p.evaluate(()=>[...document.querySelectorAll('#tuval .kat img')].filter(i=>!i.naturalWidth).length);if(bozuk)throw new Error('yüklenmeyen fotoğraf '+bozuk);
+  await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>document.documentElement.classList.contains('sade')&&document.querySelectorAll('#duz>.p').length===4);
+  if(er.length)throw new Error(er.join(' | '));await p.close()});
+
+await t('Ana sayfa: "Hareketi Azalt" açıkken yakınlaşma yok, seçim düğmesi var; ekran kartı çizimi yoksa da açılır',async()=>{
+  const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));await p.goto(A+'/');await hazir(p);
+  await p.getByRole('button',{name:'Geçişleri oynat'}).click();await p.getByRole('button',{name:'Geçişleri kapat'}).waitFor();await p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await p.locator('.hayvan.acik').waitFor();await c.close();
+  const k=await sayfa();await k.p.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}});await k.p.goto(A+'/');await hazir(k.p);
+  await k.p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await k.p.locator('.hayvan.acik').waitFor();if(er.length||k.er.length)throw new Error([...er,...k.er].join(' | '));await k.p.close()});
+
+await t('Diğer sayfalarda telefon menüsü açılır, sayfaya gider; dışarı dokununca kapanır',async()=>{const {p}=await sayfa();await p.goto(A+'/sss');await p.locator('.ust').getByRole('link',{name:'Ücretsiz dene'}).waitFor();
   await p.getByLabel('Menüyü aç').click();await p.locator('.menu-dar nav').getByRole('link',{name:'Paketler'}).click();await p.waitForURL(A+'/paketler');
   await p.getByLabel('Menüyü aç').click();await p.locator('.menu-dar nav').waitFor();await p.mouse.click(30,400);
   if(await p.locator('.menu-dar nav').isVisible())throw new Error('kapanmadı');await p.close()});
@@ -48,8 +76,8 @@ await t('Paket hesaplayıcı: 25 hayvan → Küçük, 30 → Orta (uygulamadaki 
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
 await t('Masaüstü (1280) ekran görüntüsü; geniş menü görünür; telefon gece modunda da site açık renkte kalır',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
-  await p.locator('.menu-genis').getByRole('link',{name:'Özellikler'}).waitFor();if(await p.getByLabel('Menüyü aç').isVisible())throw new Error('dar menü görünüyor');
-  if(S){await p.screenshot({path:S+'/site-ana-masa.png'});await p.screenshot({path:S+'/site-ana-masa-tam.png',fullPage:true});
+  await hazir(p);await p.locator('#menu').getByRole('link',{name:'Özellikler'}).waitFor();if(await p.getByLabel('Menüyü aç').isVisible())throw new Error('dar menü görünüyor');
+  if(S){await p.screenshot({path:S+'/site-ana-masa.png'});
     await p.goto(A+'/ozellikler');await p.screenshot({path:S+'/site-ozellikler-masa.png',fullPage:true})}
   const k=await sayfa({w:390,koyu:true});await k.p.goto(A+'/');const bg=await k.p.evaluate(()=>getComputedStyle(document.body).backgroundColor);if(bg==='rgb(19, 18, 14)'||!/^rgb\(2[0-9]{2}, 2[0-9]{2}, 2[0-9]{2}\)$/.test(bg))throw new Error('açık değil '+bg);
   if(S)await k.p.screenshot({path:S+'/site-ana-koyu.png'});if(er.length||k.er.length)throw new Error([...er,...k.er].join(' | '));await p.close();await k.p.close()});
@@ -57,10 +85,10 @@ await t('Masaüstü (1280) ekran görüntüsü; geniş menü görünür; telefon
 await t('SSS açılır kapanır; JavaScript kapalıyken de içerik ve bağlantılar çalışır',async()=>{const {p}=await sayfa({js:false});await p.goto(A+'/sss');
   await p.getByText('İnternet olmadan çalışır mı?').click();await p.getByText(/Süt kayıtları telefonda saklanır, internet gelince/).waitFor();
   await p.getByText('Telefona bildirimi nasıl açarım (iPhone)?').click();await p.getByText(/Paylaş › Ana Ekrana Ekle deyin/).waitFor();
-  await p.goto(A+'/');await p.getByText('Çiftliğinizin defteri artık cebinizde').waitFor();await p.close()});
+  await p.goto(A+'/');await p.getByText('Çiftliğin hafızası artık cebinizde').waitFor();for(const y of ['14.627 L','3.200 ₺','283. gün','29.100 ₺'])await p.getByText(y).waitFor();if(S)await p.screenshot({path:S+'/site-ana-betiksiz.png',fullPage:true});await p.close()});
 
 await t('Kooperatifler sayfası: menüde, 3 rol, 7 özellik, bilgisayar çerçeveli ekranlar yükleniyor; ana sayfada kooperatif bölümü; SSS\'de Kooperatifler grubu',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
-  await p.locator('.menu-genis').getByRole('link',{name:'Kooperatifler'}).click();await p.waitForURL(A+'/kooperatifler');
+  await hazir(p);await p.locator('#menu').getByRole('link',{name:'Kooperatifler'}).click();await p.waitForURL(A+'/kooperatifler');
   await p.getByRole('heading',{level:1,name:/Süt toplayan kooperatifin/}).waitFor();
   if(await p.locator('.rol-kart').count()!==3)throw new Error('rol sayısı');if(await p.locator('article.ozellik-satir').count()!==7)throw new Error('özellik sayısı');
   for(const ad of ['Kooperatif yöneticisi','Süt toplayıcı','Çiftçi (üye)'])await p.locator('.rol-kart h3',{hasText:ad}).waitFor();
@@ -72,7 +100,6 @@ await t('Kooperatifler sayfası: menüde, 3 rol, 7 özellik, bilgisayar çerçev
   if(await p.locator('.tarayici').count()!==3)throw new Error('tarayıcı çerçevesi');
   await p.getByText('Toplayıcı süt fiyatını veya parayı görür mü?').click();await p.getByText(/Fiyat, tutar ve cari hesaplar yalnız yöneticide/).waitFor();
   if(S)await p.screenshot({path:S+'/site-kooperatifler-masa.png',fullPage:true});
-  await p.goto(A+'/');await p.locator('#kooperatifler').getByRole('link',{name:/Kooperatif paneli/}).click();await p.waitForURL(A+'/kooperatifler');
   await p.goto(A+'/sss');await p.getByRole('heading',{name:'Kooperatifler'}).waitFor();
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 

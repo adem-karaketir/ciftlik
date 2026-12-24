@@ -1,14 +1,15 @@
 /** Tanıtım sitesinin sayfaları (Bölüm 42.3–42.6). Her biri derlemede düz HTML'e çevrilir. */
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, ChevronRight, CircleAlert, Clock, Eye, KeyRound, Mail, MapPin, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, CircleAlert, Clock, Eye, KeyRound, Mail, MapPin, MessageCircle, Sparkles } from 'lucide-react';
 import { MARKA } from '../../src/lib/marka';
 import { AYDINLATMA_BASLIK, AydinlatmaMetni, KOSUL_BASLIK, KosullarMetni } from '../../src/pages/Yasal';
 import { AYDINLATMA_SURUM, KOSUL_SURUM, VERI_SORUMLUSU, YASAL_TARIH } from '../../src/lib/yasal';
 import { BILGI, BILGI_KAT, type BilgiMakale } from '../../src/lib/bilgi';
 import { DENEME_GUN, PAKETLER_BASLANGIC } from '../../src/domain/abonelik';
 import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, ornekBag, SITE, UYGULAMA, UYGULAMA_AD } from './ayar';
+import { AnaSayfa } from './anasayfa';
 import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
-import { AHIR, ANA_SAYFA_SSS, GUVEN, KOOP_OZELLIKLER, KOOP_SSS, ONE_CIKAN, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
+import { ANA_SAYFA_SSS, KOOP_OZELLIKLER, KOOP_SSS, OZELLIKLER, PAKET_SSS, ROLLER, SSS, type Soru } from './icerik';
 
 export interface Sayfa { b: SayfaBilgi; govde: ReactNode }
 
@@ -26,158 +27,6 @@ const faqLd = (sorular: Soru[]) => ({ '@context': 'https://schema.org', '@type':
   mainEntity: sorular.map((q) => ({ '@type': 'Question', name: q.s, acceptedAnswer: { '@type': 'Answer', text: q.c } })) });
 const izLd = (adlar: [string, string][]) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: adlar.map(([ad, yol], i) => ({ '@type': 'ListItem', position: i + 1, name: ad, item: SITE + yol })) });
-
-// ------------------------------------------------------------------ Ana sayfa
-function AnaSayfa() {
-  return (
-    <>
-      <section className="hero">
-        <div className="kap hero-ic">
-          <div className="hero-yazi">
-            <p className="rozet"><Sparkles aria-hidden /> Beta • şimdilik ücretsiz</p>
-            <h1>Çiftliğinizin defteri artık cebinizde</h1>
-            <p className="giris-metni">Süt, hayvan, üreme, yem ve kooperatif hesabı tek yerde. Ahırda tek elle, bir dakikada kaydedin; gerisini {MARKA.ad} hesaplasın ve hatırlatsın.</p>
-            <div className="dugmeler">
-              <a className="btn btn-ana" href={kayitBag('ana-giris')} data-olay="ucretsiz-dene">Ücretsiz dene <ArrowRight aria-hidden /></a>
-              <a className="btn btn-cizgi" href={ornekBag()} data-olay="ornekle-dene"><Eye aria-hidden /> Önce örnekle dene</a>
-            </div>
-            <p className="soluk">Hesap açmadan, örnek bir çiftliğin verileriyle gezin. Hesabınız varsa <a href={girisBag()}>giriş yapın</a>.</p>
-            <ul className="guven-satir">
-              <li><Check aria-hidden /> Kart bilgisi istenmez</li>
-              <li><Check aria-hidden /> Kayıtlarınız size ait, Excel'e aktarılır</li>
-              <li><Check aria-hidden /> Telefonda, tablette, bilgisayarda</li>
-            </ul>
-          </div>
-          <Telefon ad="panel" alt="Agrovia ana paneli: kooperatif cari bakiyesi, dünkü süt, tanktaki süt, aktif hayvan sayısı ve hava durumu" oncelik />
-        </div>
-      </section>
-
-      <section className="bolum">
-        <div className="kap dar">
-          <p className="ust-yazi">Tanıdık geldi mi?</p>
-          <h2>Defter, Excel ve WhatsApp arasında kaybolan kayıtlar</h2>
-          <div className="sorun-izgara">
-            <p><b>Kızgınlık kaçtı,</b> 21 gün daha bekleme. Tohumlama tarihi defterin hangi sayfasındaydı?</p>
-            <p><b>Kooperatif hesabı tutmuyor.</b> Verilen süt, alınan yem, kesintiler… Ay sonunda kim kime ne borçlu?</p>
-            <p><b>Yem parası nereye gidiyor?</b> Bir torba yemin kaç gün yettiğini, bir litre sütün maliyetini bilmeden karar vermek.</p>
-          </div>
-          <p className="vurgu-metin">{MARKA.ad} bunların hepsini tek yerde tutar, hesaplar ve zamanı gelince size hatırlatır.</p>
-        </div>
-      </section>
-
-      <section className="bolum zemin-2" id="ozellikler">
-        <div className="kap">
-          <p className="ust-yazi">Neler yapabilirsiniz</p>
-          <h2>Günlük işler için gereken her şey</h2>
-          <div className="kart-izgara">
-            {ONE_CIKAN.map((o) => (
-              <a key={o.id} className="ozellik-kart" href={`/ozellikler#${o.id}`}>
-                <span className="ikon"><o.ikon aria-hidden /></span>
-                <h3>{o.baslik}</h3>
-                <p>{o.kisa}</p>
-                <span className="daha">Ayrıntılar <ChevronRight aria-hidden /></span>
-              </a>
-            ))}
-          </div>
-          <p className="orta"><a className="btn btn-cizgi" href="/ozellikler">Bütün özellikler <ArrowRight aria-hidden /></a></p>
-        </div>
-      </section>
-
-      <section className="bolum" id="kooperatifler">
-        <div className="kap koop-tanitim">
-          <div>
-            <p className="ust-yazi">Kooperatifler için</p>
-            <h2>Kooperatif, toplayıcı ve çiftçi aynı defterde</h2>
-            <p className="giris-metni">Süt toplayan kooperatifler için ayrı bir panel: günlük süt alımı, toplama rotaları ve haritası, depo ve yem teslimi, üyelerin cari hesabı. Herkes aynı giriş ekranından girer, kendi ekranını görür.</p>
-            <ul className="tik-liste">
-              {ROLLER.map((r) => <li key={r.ad}><Check aria-hidden /><span><b>{r.ad}:</b> {r.gorur[0].charAt(0).toLocaleLowerCase('tr') + r.gorur[0].slice(1)}</span></li>)}
-            </ul>
-            <a className="btn btn-cizgi" href="/kooperatifler">Kooperatif paneli <ArrowRight aria-hidden /></a>
-          </div>
-          <Tarayici ad="koop-rotalar" yol="/kooperatif/rotalar" alt="Kooperatif panelinin Rotalar ekranı bilgisayarda: üç rota haritada kendi renginde, altında rota kartları" />
-        </div>
-      </section>
-
-      <section className="bolum">
-        <div className="kap">
-          <p className="ust-yazi">Nasıl başlanır</p>
-          <h2>Üç adımda hazır</h2>
-          <ol className="adimlar">
-            <li><span className="adim-no">1</span><h3>Hesabınızı açın</h3><p>Adınız, e-postanız ve bir şifre. Bir dakika sürer, kart bilgisi istenmez.</p></li>
-            <li><span className="adim-no">2</span><h3>Hayvanlarınızı ekleyin</h3><p>Küpe numarasını yazın; doğum tarihi, ırk ve cinsiyet gibi bilgiler kendiliğinden gelsin.</p></li>
-            <li><span className="adim-no">3</span><h3>Her gün bir dakika</h3><p>Sütü ve olayları kaydedin. Tohumlama, kontrol, kuruya çıkarma ve aşı zamanını {MARKA.ad} hatırlatsın.</p></li>
-          </ol>
-        </div>
-      </section>
-
-      <section className="bolum zemin-koyu">
-        <div className="kap">
-          <p className="ust-yazi">Ekranlar</p>
-          <h2>Telefonunuzda böyle görünür</h2>
-          <p className="giris-metni">Görüntüler örnek bir çiftliğin verileriyle alınmıştır.</p>
-          <div className="ekran-serit" tabIndex={0} aria-label="Ekran görüntüleri; yana kaydırın">
-            {[['sut', 'Süt ve tank', 'Süt ekranı: tanktaki süt, kapasite, teslimat ve süt girişi'],
-              ['finans', 'Kooperatif karnesi', 'Finans ekranı: kooperatif cari bakiyesi ve aylık karne'],
-              ['ureme', 'Üreme ve doğum', 'Üreme ekranı: gebe, tohumlanmış, boş hayvan sayıları ve bugünkü işler'],
-              ['hayvan', 'Hayvan kartı', 'Hayvan kartı: küpe numarası, durum, doğum ve üreme kayıtları'],
-              ['yem', 'Yem stoku', 'Yem ekranı: stok, günlük tüketim ve kaç gün yeteceği'],
-              ['gorevler', 'Görevler', 'Görevler ekranı: kişiye atanan işler ve otomatik hatırlatmalar'],
-              ['koop-rotalar', 'Kooperatif: rotalar', 'Kooperatif panelinde bütün rotaların haritası'],
-              ['koop-toplayici-sut', 'Toplayıcı: süt alımı', 'Süt toplayıcının ekranı: rota sırasıyla süt girişi, sıradaki durak']].map(([ad, baslik, alt]) => (
-              <div key={ad} className="ekran-kart"><Telefon ad={ad} alt={alt} /><p>{baslik}</p></div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bolum">
-        <div className="kap">
-          <p className="ust-yazi">Ahır için tasarlandı</p>
-          <h2>Masa başı için değil, sahada kullanılmak için</h2>
-          <div className="madde-izgara">
-            {AHIR.map((a) => <div key={a.baslik}><h3><Check aria-hidden />{a.baslik}</h3><p>{a.metin}</p></div>)}
-          </div>
-        </div>
-      </section>
-
-      <section className="bolum zemin-2">
-        <div className="kap iki-sutun">
-          <div>
-            <p className="ust-yazi">Güven</p>
-            <h2>Kayıtlarınız sizindir</h2>
-            <ul className="tik-liste">{GUVEN.map((g) => <li key={g}><ShieldCheck aria-hidden />{g}</li>)}</ul>
-            <p><a href="/kvkk">KVKK aydınlatma metnini okuyun <ChevronRight aria-hidden /></a></p>
-          </div>
-          <div className="paket-ozet">
-            <p className="ust-yazi">Paketler</p>
-            <h2>Şu an beta: ücretsiz</h2>
-            <p>Beta döneminde <b>bütün özellikler ücretsiz</b>; süre ve hayvan sınırı yok. Beta bitince her işletmeye {DENEME_GUN} gün ücretsiz deneme süresi verilir. Bütün özellikler bütün paketlerde var; paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.</p>
-            <a className="btn btn-ana" href="/paketler">Paketlere bakın <ArrowRight aria-hidden /></a>
-          </div>
-        </div>
-      </section>
-
-      <section className="bolum">
-        <div className="kap dar">
-          <p className="ust-yazi">Hikâyemiz</p>
-          <h2>Gerçek bir ahırdan doğdu</h2>
-          <p className="giris-metni">{MARKA.ad}, Nevşehir'de bir aile süt işletmesinin günlük ihtiyacından doğdu: süt defteri, kooperatif ekstresi ve tohumlama tarihleri bir yerde toplansın, hesaplar doğru tutsun diye. Her ekran o ahırda, gerçek kayıtlarla denendi.</p>
-          <p><a href="/hakkimizda">Hakkımızda <ChevronRight aria-hidden /></a></p>
-        </div>
-      </section>
-
-      <section className="bolum zemin-2">
-        <div className="kap dar">
-          <h2>Sık sorulanlar</h2>
-          <SoruListesi sorular={ANA_SAYFA_SSS} />
-          <p><a href="/sss">Bütün sorular <ChevronRight aria-hidden /></a></p>
-        </div>
-      </section>
-
-      <SonCagri kaynak="ana-son" />
-    </>
-  );
-}
 
 // ------------------------------------------------------------------ Özellikler
 function Ozellikler() {
@@ -456,6 +305,7 @@ function Gizlilik() {
   return (
     <Yasal baslik="Çerezler ve gizlilik" surum="1.0">
       <p>Bu tanıtım sitesi ({SITE.replace('https://', '')}) <b>takip çerezi kullanmaz</b>, reklam veya sosyal medya izleme kodu içermez ve ziyaretçilerden kişisel veri toplamaz. Bu yüzden çerez onay penceresi gösterilmez.</p>
+      <p>Ana sayfadaki "Geçişleri oynat" düğmesine basarsanız bu seçiminiz yalnız kendi tarayıcınızda saklanır; bize gönderilmez.</p>
       <p>Sitenin barındırma hizmeti (Vercel), güvenlik ve hizmetin çalışması için teknik bağlantı kayıtları (IP adresi, tarayıcı türü, istek zamanı) tutabilir.</p>
       <p>"Ücretsiz dene" veya "Giriş yap" düğmeleriyle {MARKA.ad} uygulamasına ({UYGULAMA.replace('https://', '')}) geçtiğinizde, uygulamanın kişisel verileri nasıl işlediği <a href="/kvkk">KVKK Aydınlatma Metni</a>'nde anlatılmıştır. Uygulama oturumunuzu açık tutmak için tarayıcınızda zorunlu bilgiler saklar.</p>
       <p>Bu sitede ileride ziyaret ölçümü veya çerez kullanılacak olursa önce bu sayfa güncellenir ve gerekiyorsa onayınız istenir.</p>
@@ -542,7 +392,7 @@ const yazilim = { '@context': 'https://schema.org', '@type': 'SoftwareApplicatio
 /** Bütün sayfalar: yol, başlık, açıklama, gövde */
 export function sayfalar(): Sayfa[] {
   const L: Sayfa[] = [
-    { b: { yol: '/', baslik: `${MARKA.ad} – Çiftlik yönetim programı: süt, hayvan, kooperatif takibi`, aciklama: 'Süt, hayvan, üreme, yem ve kooperatif hesabını telefondan tutun. Büyükbaş çiftlikler için sade Türkçe çiftlik yönetim uygulaması. Şu an beta: ücretsiz.', ld: [yazilim, faqLd(ANA_SAYFA_SSS)] }, govde: <AnaSayfa /> },
+    { b: { yol: '/', ozel: true, baslik: `${MARKA.ad} – Çiftlik yönetim programı: süt, hayvan, kooperatif takibi`, aciklama: 'Süt, hayvan, üreme, yem ve kooperatif hesabını telefondan tutun. Büyükbaş çiftlikler için sade Türkçe çiftlik yönetim uygulaması. Şu an beta: ücretsiz.', ld: [yazilim, faqLd(ANA_SAYFA_SSS)] }, govde: <AnaSayfa /> },
     { b: { yol: '/ozellikler', baslik: 'Özellikler: süt takibi, üreme takvimi, kooperatif karnesi', aciklama: 'Süt ve tank takibi, kooperatif karnesi, kızgınlık ve gebelik takvimi, küpe sorgusu, yem stoku, aşı takvimi, gelir-gider ve Excel raporları.', ld: [izLd([['Ana sayfa', '/'], ['Özellikler', '/ozellikler']])] }, govde: <Ozellikler /> },
     { b: { yol: '/kooperatifler', baslik: 'Kooperatifler için: süt alımı, rota, depo ve cari', aciklama: 'Süt toplayan kooperatifler için panel: günlük süt alımı, rotalar ve harita, depo ve yem teslimi, üye cari hesabı. Yönetici, toplayıcı ve çiftçi tek girişle.',
       ld: [faqLd(KOOP_SSS), izLd([['Ana sayfa', '/'], ['Kooperatifler', '/kooperatifler']])] }, govde: <Kooperatifler /> },

@@ -229,7 +229,7 @@
       ]
     },
     {
-      "source": "/ekran/(.*)",
+      "source": "/(ekran|ana)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

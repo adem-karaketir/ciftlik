@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { buildSync } from 'esbuild';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Kabuk, sayfalar } from './sayfalar';
 import { VARLIK } from './duzen';
@@ -30,6 +31,12 @@ const js = readFileSync(join(SITE_KLASOR, 'src/site.js'), 'utf8');
 VARLIK.css = `/varlik/stil.${ozet(css)}.css`;
 VARLIK.js = `/varlik/site.${ozet(js)}.js`;
 mkdirSync(join(CIKTI, 'varlik'), { recursive: true });
+// Ana sayfanın kendi stili ve betiği (Sürüm 5.15): küçültülür, betikler tek dosyada birleşir
+for (const [ad, giris, uzanti] of [['anaCss', 'stil.css', 'css'], ['anaJs', 'sayfa.js', 'js'], ['anaIlk', 'ilk.js', 'js']] as const) {
+  const metin = buildSync({ entryPoints: [join(SITE_KLASOR, 'src/ana', giris)], bundle: true, minify: true, write: false, format: 'esm', target: ['es2020', 'safari15'], external: ['/ana/*'], logLevel: 'warning' }).outputFiles[0].text;
+  VARLIK[ad] = `/varlik/${giris === 'ilk.js' ? 'ilk' : 'ana'}.${ozet(metin)}.${uzanti}`;
+  writeFileSync(join(CIKTI, VARLIK[ad]), metin);
+}
 writeFileSync(join(CIKTI, VARLIK.css), css);
 writeFileSync(join(CIKTI, VARLIK.js), js);
 
