@@ -13,7 +13,7 @@ import { tercihAl } from './tercih';
 
 export type GorunumAdi = 'sakin' | 'toprak' | 'net' | 'klasik';
 export type Mod = 'sistem' | 'acik' | 'koyu';
-export type KlasikRenk = 'klasik' | 'dogal' | 'vadi' | 'panorama' | 'cayir' | 'harman';
+export type KlasikRenk = 'klasik' | 'dogal' | 'vadi' | 'panorama' | 'cayir';
 export interface GorunumTercihi { gorunum: GorunumAdi; mod: Mod; gunes: boolean; renk: KlasikRenk }
 
 const ANAHTAR = 'gorunum';
@@ -21,7 +21,7 @@ export const GORUNUMLER: readonly GorunumAdi[] = ['sakin', 'toprak', 'net', 'kla
 /** Seçicide şu an açık olan görünümler (Toprak ve Net hazır olunca eklenir) */
 export const SECILEBILIR: readonly GorunumAdi[] = ['sakin', 'klasik'];
 const MODLAR: readonly Mod[] = ['sistem', 'acik', 'koyu'];
-const RENKLER: readonly KlasikRenk[] = ['klasik', 'dogal', 'vadi', 'panorama', 'cayir', 'harman'];
+const RENKLER: readonly KlasikRenk[] = ['klasik', 'dogal', 'vadi', 'panorama', 'cayir'];
 export const VARSAYILAN: GorunumTercihi = { gorunum: 'klasik', mod: 'acik', gunes: false, renk: 'vadi' };
 
 /**
@@ -70,8 +70,8 @@ export function klasikSkin(g: GorunumTercihi, koyu: boolean): string {
   return g.renk === 'klasik' || g.renk === 'dogal' ? g.renk : 'vadi';
 }
 
-/** Yeşil Vadi'nin üstüne binen temalar (Sürüm 5.9): Çayır ve Harman; kuralları src/styles/tokens/ altında, yalnız data-tema varken çalışır */
-const ekTema = (g: GorunumTercihi, koyu: boolean) => (g.gorunum === 'klasik' && !koyu && !g.gunes && (g.renk === 'cayir' || g.renk === 'harman') ? g.renk : null);
+/** Yeşil Vadi'nin üstüne binen tema (Sürüm 5.9): Çayır; kuralları src/styles/tokens/cayir.css içinde, yalnız data-tema varken çalışır */
+const ekTema = (g: GorunumTercihi, koyu: boolean) => (g.gorunum === 'klasik' && !koyu && !g.gunes && g.renk === 'cayir' ? g.renk : null);
 
 /** Tercihi <html> etiketine uygular */
 export function uygula(g: GorunumTercihi = G) {

@@ -10,7 +10,6 @@ import './styles/tokens/gecis.css';
 import './styles/v2.css';
 import './styles/okunakli.css';
 import './styles/tokens/cayir.css';
-import './styles/tokens/harman.css';
 import { uygula } from './lib/gorunum';
 import App from './App';
 import { hataDinle } from './data/sorun';
