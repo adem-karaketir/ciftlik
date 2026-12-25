@@ -32,7 +32,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 | **Üyelerden yem siparişi toplama** (kooperatif) | 25 Aralık 2026. Üye telefondan yazar, kooperatif toplamı tek listede görür |
 | **"Sütçü yolda" haberi** (kooperatif) | 25 Aralık 2026. Toplayıcı yaklaşınca çiftçiye bildirim; konum paylaşımı ve internet gerekir, en zoru |
 | **Benzer çiftliklerle karşılaştırma** | 25 Aralık 2026. İsimsiz, yalnız izin verenlerle; yeterli kullanıcı olunca |
-| **Basit mod** (yaşlı kullanıcılar) | 25 Aralık 2026, işletme sahibinin fikri. Az ve büyük düğmeli ana ekran; aynı kayıtlar, Ayarlar'dan açılıp kapanır. Önce örnek ekran |
+| **Basit mod** (yaşlı kullanıcılar) | 25 Aralık 2026, işletme sahibinin fikri. Az ve büyük düğmeli ana ekran; aynı kayıtlar, Ayarlar'dan açılıp kapanır. Örnek ekran hazırlandı, işletme sahibi inceliyor; onaysız uygulamaya eklenmez |
 
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
