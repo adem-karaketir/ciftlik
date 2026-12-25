@@ -197,7 +197,9 @@ export function AsiFormu({ turId0, ids0, kapat }: { turId0?: string; ids0?: stri
     if (t) setSecili((s) => s.filter((h) => { const a = veri.hayvanlar.find((x) => x.id === h); return a && uygunMu(t, a, T); }));
   };
   const durum = (a: Hayvan) => (tur ? asiDurumu(veri.asilar, a, tur, T) : null);
-  const zamani = tur ? aday.filter((a) => ['gecikti', 'yaklasiyor', 'yok'].includes(durum(a)!.durum)).map((a) => a.id) : [];
+  // Sürüm 5.20: "Zamanı gelenler" sayfadaki sayıyla aynıdır; hiç aşılanmamışlar ayrı düğmede (önce ikisi birlikte seçiliyordu)
+  const zamani = tur ? aday.filter((a) => ['gecikti', 'yaklasiyor'].includes(durum(a)!.durum)).map((a) => a.id) : [];
+  const hicYok = tur ? aday.filter((a) => durum(a)!.durum === 'yok').map((a) => a.id) : [];
 
   const kaydet = async () => {
     const h: Record<string, string> = {};
@@ -241,7 +243,7 @@ export function AsiFormu({ turId0, ids0, kapat }: { turId0?: string; ids0?: stri
         </div>
         <MetinAlani etiket="Uygulayan (veteriner / kişi)" deger={uyg} onChange={setUyg} yerTutucu="Vet. hekim adı" />
         <HayvanSecici hayvanlar={aday} secili={secili} onChange={setSecili}
-          hizli={tur ? [{ ad: 'Zamanı gelenler', ids: zamani }, { ad: 'Uygun olanların hepsi', ids: aday.map((a) => a.id) }] : [{ ad: 'Tüm aktif hayvanlar', ids: aday.map((a) => a.id) }]}
+          hizli={tur ? [...(zamani.length ? [{ ad: 'Zamanı gelenler', ids: zamani }] : []), ...(hicYok.length ? [{ ad: 'Hiç yapılmayanlar', ids: hicYok }] : []), { ad: 'Uygun olanların hepsi', ids: aday.map((a) => a.id) }] : [{ ad: 'Tüm aktif hayvanlar', ids: aday.map((a) => a.id) }]}
           ek={tur ? (a) => { const d = durum(a)!; return <Badge ton={TON[d.durum]}>{d.durum === 'gecikti' ? 'Gecikti' : d.durum === 'yaklasiyor' ? `${d.kalan} gün` : d.durum === 'yok' ? 'Yapılmadı' : d.son ? fmtDs(d.son.tarih) : 'Tamam'}</Badge>; } : undefined} />
         {hatalar.secim && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.secim}</span>}
         <MetinAlani etiket="Not (isteğe bağlı)" deger={not} onChange={setNot} cokSatir />
