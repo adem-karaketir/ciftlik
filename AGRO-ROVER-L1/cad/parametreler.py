@@ -4,7 +4,8 @@ Eksenler: X = genislik, Y = uzunluk (on taraf -Y), Z = yukari, zemin z = 0."""
 IZ_MIN, IZ_MAX, IZ_ADIM = 900, 1400, 50     # tekerlek merkezleri arasi
 IZ = 900                                     # modelin cizildigi konum
 DINGIL = 836                                 # 0.4: genis motorla X-Y unitesi arasinda 25 mm kalsin diye 800'den buyutuldu
-TEK_CAP, TEK_GEN, JANT_CAP = 500, 110, 260   # alinacak lastige gore guncellenir
+TEK_CAP, TEK_GEN, JANT_CAP = 507, 140, 254   # 5.00-10 traktor disli lastik, 3.00D-10 jant (satici olculeri)
+FREN_FL, FREN_NM = 14, 80                    # fren flansi kalinligi; Kendrion INTORQ BFK458-14, tutma freni ayari 80 Nm (calisma freni ayari 60 Nm)
 # --- bacak (kapali zincir kutusu) ---
 BACAK_BOSLUK, BACAK_KAL = 10, 45             # lastik-bacak boslugu, kutu kalinligi
 MOTOR_DY, MOTOR_Z = 129, 468                 # motor ekseni: dingilden merkeze dogru, yukseklik

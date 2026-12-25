@@ -12,3 +12,14 @@ Yük: 50 kg batarya, 14 kg elektronik, 60 kg modül ve kaldırma, 16 kg gövde; 
 **Yorum:** tahmini olarak yeterli. En yüksek nokta arka mesnet köşesindedir ve ağ inceldikçe büyüyor (38 → 62 MPa); yani sayısal yığılmadır, kesin değer sayılmaz. Genel gerilme yaklaşık 20 MPa'da sabittir. Şase bu yüke göre fazla sağlam; hafifletmek için pay var.
 
 **Bu analizde yok:** kaynak dikişleri, yorulma, burulma, kaldırma kulakları, kiriş ve bacaklar. Asıl zayıf nokta şase değil teleskopik kızaktır: 0.3'te 50×50×5'e büyütüldü; pim delikleri düşülmüş elle hesapta en kötü durumda S355 ile güvenlik 2,4.
+
+## 0.5: sigma 40×40 şase (yukarıdaki çelik şasenin yerine)
+
+Kanallı kesit yerine aynı eğilme rijitliğinde kutu (40×40×2,65, E = 70 GPa) çözüldü; akma kabulü 150 MPa.
+
+| Eleman (mm) | Eleman | Yük / tepki (N) | Yer değiştirme (mm) | En yüksek (MPa) | %99,9 altı | Güvenlik |
+|---|---|---|---|---|---|---|
+| 10 | 61103 | 3434 / 3434 | 0.70 | 66 (-299, 396, 573) | 25 | 2.3 |
+| 8 | 93370 | 3434 / 3434 | 0.71 | 66 (-261, 394, 572) | 25 | 2.3 |
+
+Modelde yok: kanal ağzı, cıvata kayması, köşe bağlantısı. Ön pim traversi elle: 1717 N ortada, basit mesnet, 48 MPa.

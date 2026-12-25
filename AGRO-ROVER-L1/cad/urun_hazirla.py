@@ -16,3 +16,9 @@ yaz('raspberry_pi_5',oku('raspberry_pi_5.step')[:6]); yaz('nema17_40mm',oku('nem
 u,t=oku('estop.step'); y=max((f for f in u.Faces() if f.geomType()=='PLANE' and f.normalAt().y>.99),key=lambda f:f.Area()).Center().y; print('acil stop kutu yuzu y',y)
 k=cq.Workplane('XY').box(200,100,200,centered=(True,False,True)).translate((0,y+.05,0))
 yaz('acil_stop_kutu',cq.Workplane(obj=u).cut(k).solids().vals()+[t]); yaz('acil_stop_mantar',cq.Workplane(obj=u).intersect(k).solids().vals())
+# 0.5: fren (Kendrion INTORQ BFK458-14E, flansli, elle acma kollu) ve sigma profiller
+s=oku('bfk14.step'); G=cq.Workplane('YZ').circle(300).circle(88).extrude(300,both=True).intersect(cq.Workplane('XY').box(300,300,300).translate((0,-150,0)))   # kablo ucu kesilir
+g=cq.Workplane(obj=s[0]).cut(G); gb=cq.Workplane(obj=s[1]).cut(cq.Workplane('YZ').circle(12.5).extrude(100,both=True))   # gobek 25 mm (katalogda var)
+tut=[x if x.isValid() else x.fix() for x in g.solids().vals() if x.Volume()>20]+gb.solids().vals()
+yaz('fren_bfk458_14',[x.translate(cq.Vector(28.8,0,0)) for x in tut])   # x=0: baglanti yuzu, govde +x yonunde
+yaz('sigma_4040_2000mm',oku('profile_4040l_i_slot8_l2000.step')); yaz('sigma_2040_500mm',oku('profile_2040_b_slot6_l500.step'))

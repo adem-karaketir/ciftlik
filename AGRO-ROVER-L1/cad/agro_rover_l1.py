@@ -3,9 +3,10 @@ Cikti: cad/step, cad/stl, cad/dxf, cad/parca_listesi.json. Olculer cad/parametre
 import sys, json, math, pathlib
 import cadquery as cq
 from cadquery import exporters
+import functools
 import parametreler as P
 from parametreler import *
-from urunler import yer,wp,BASIT
+from urunler import yer,wp,sigma,SIGMA_KG,BASIT
 K=pathlib.Path(__file__).resolve().parent
 iz=next((int(a) for a in sys.argv[1:] if a.isdigit()),P.IZ)
 assert IZ_MIN<=iz<=IZ_MAX and (iz-IZ_MIN)%IZ_ADIM==0, 'iz 900-1400 arasi, 50 mm adimli olmali'
@@ -32,11 +33,19 @@ def acik_kutu(x0,x1,y0,y1,z0,z1,t,acik='-Z'):
 
 r=TEK_CAP/2; yd=DINGIL/2; RU=RAY_Z+RAY
 # 1 ANA SASE -----------------------------------------------------------------
-sase=profil_y(RAY,RAY_ET,-RAY_BOY/2,RAY_BOY/2,-RAY_X,RAY_Z).union(profil_y(RAY,RAY_ET,-RAY_BOY/2,RAY_BOY/2,RAY_X,RAY_Z))
-for y in TRAVERS_Y: sase=sase.union(profil_x(RAY,RAY_ET,-RAY_X+RAY/2,RAY_X-RAY/2,y,RAY_Z))
-# on pim traversi ve arka baglanti traversi
-for y in (-yd,yd): sase=sase.union(profil_x(RAY,RAY_ET,-RAY_X+RAY/2,RAY_X-RAY/2,y,RAY_Z))
-ekle('01_ana_sase',sase,ANT)
+sb=[sigma('4040',(x,-RAY_BOY/2,RAY_Z+RAY/2),(1,0,0),(0,1,0),RAY_BOY) for x in (-RAY_X,RAY_X)]
+SY=(*TRAVERS_Y,-yd,yd); SL=2*RAY_X-RAY       # traversler; +-yd: on pim ve arka baglanti
+sb+=[sigma('4040',(-SL/2,y,RAY_Z+RAY/2),(0,1,0),(1,0,0),SL) for y in SY]
+ekle('01_ana_sase',wp(*sb),CEL,'alu',kg=SIGMA_KG['4040']*(2*RAY_BOY+len(SY)*SL)/1000)
+kb0=None   # kose baglantilari: her traversin bir yaninda, iki ucta
+for y in SY:
+    d=-1 if y>0 else 1
+    for x in (-1,1):
+        X=lambda a,b: sorted((x*(SL/2-a),x*(SL/2-b))); Y=lambda a,b: sorted((y+d*(20+a),y+d*(20+b)))
+        q=kutu(*X(0,6),*Y(0,36),RAY_Z+2,RAY_Z+38).union(kutu(*X(0,36),*Y(0,6),RAY_Z+2,RAY_Z+38))
+        for z0 in (RAY_Z+2,RAY_Z+35): q=q.union(cq.Workplane('XY').polyline([(x*SL/2,y+d*20),(x*(SL/2-36),y+d*20),(x*SL/2,y+d*56)]).close().extrude(3).translate((0,0,z0)))
+        kb0=q if kb0 is None else kb0.union(q)
+ekle('01_kose_baglantilari',kb0,GRI,'alu',tur='satin')
 # 18/16 tasima halkalari (kaldirma noktasi) - ray yanlarinda delikli levha
 hal=None
 for x in (-1,1):
@@ -65,6 +74,10 @@ for y0,y1 in ((-yd-72,-yd-62),(-yd+62,-yd+72)):
     k=kutu(-45,45,y0,y1,PZ-24,RAY_Z+RAY).cut(sily(25,y0-1,y1+1,0,PZ)); kul.append(k)
 yatak=kul[0].union(kul[1])
 for y0,y1 in ((-yd-62,-yd-20),(-yd+20,-yd+62)): yatak=yatak.union(kutu(-45,45,y0,y1,RAY_Z+RAY-8,RAY_Z+RAY))
+for sg in (-1,1):   # sigmaya kanaldan uc'er M8 ile baglanan alin levhasi
+    a=kutu(-60,60,*sorted((-yd+sg*20,-yd+sg*28)),RAY_Z+1,RAY_Z+RAY)
+    for x in (-45,0,45): a=a.cut(sily(8.5,*sorted((-yd+sg*19,-yd+sg*29)),x,RAY_Z+RAY/2))
+    yatak=yatak.union(a)
 ekle('05_salinim_yatagi',yatak,YES)
 ekle('05_salinim_pimi',sily(25,-yd-73,-yd+90,0,PZ).union(sily(48,-yd-79,-yd-73,0,PZ)),CEL,tur='uretim')   # flansli pim
 ekle('05_pim_emniyeti',sily(36,-yd+73,-yd+88,0,PZ).cut(sily(25,-yd+70,-yd+92,0,PZ)).union(silz(4,PZ+14,PZ+24,0,-yd+82)),YES,tur='satin')   # kopilyali somun
@@ -83,6 +96,22 @@ def govde_yz(yc,sgn,buyu=0): # hub -> motor eksenli kapali zincir kutusu, YZ duz
     A,B,C,D=pt(h,R1,a+b),pt(m,R2,a+b),pt(m,R2,a-b),pt(h,R1,a-b)
     return cq.Workplane('YZ').moveTo(*A).lineTo(*B).threePointArc(pt(m,R2,a),C).lineTo(*D).threePointArc(pt(h,R1,a+math.pi),A).close()
 def ayna(s,sx): return s if sx>0 else s.mirror('YZ')
+@functools.lru_cache(None)
+def tekerlek():
+    "5.00-10 traktor disli (R-1) lastik + 3.00D-10 sac jant; olculer saticidan, dis bicimi ve et kalinligi temsili."
+    don=lambda p: cq.Workplane('XY').polyline(p).close().revolve(360,(0,0,0),(1,0,0))
+    J=JANT_CAP/2; ay=lambda p: p+[(-x,y) for x,y in reversed(p)]
+    ja=don(ay([(-41,J+14),(-38,J+14),(-38,J),(-22,J),(-16,J-14)])[:5]+[(16,J-14),(22,J),(38,J),(38,J+14),(41,J+14),(41,J-3),(20,J-3),(14,J-17),(-14,J-17),(-20,J-3),(-41,J-3)])
+    ja=ja.union(silx(2*J-32,-2.5,2.5,0,0)).cut(silx(60.4,-5,5,0,0))
+    for a in range(4): ja=ja.cut(silx(12.5,-9,9,50*math.cos(a*math.pi/2+.785),50*math.sin(a*math.pi/2+.785)))
+    R=TEK_CAP/2; B=TEK_GEN/2
+    la=don([(-37.5,J+.3),(-37.5,J+16),(-B+6,J+32),(-B,J+58),(-B+5,R-32),(-B+16,R-22),(B-16,R-22),(B-5,R-32),(B,J+58),(B-6,J+32),(37.5,J+16),(37.5,J+.3),(28,J+.3),(28,J+20),(B-15,J+36),(B-9,J+58),(B-15,R-38),(-B+15,R-38),(-B+9,J+58),(-B+15,J+36),(-28,J+20),(-28,J+.3)])
+    bant=silx(TEK_CAP,-B+2,B-2,0,0); N=13; dis_=None
+    for s_ in (-1,1):
+        for a in range(N):
+            t=cq.Workplane('XY').box(88,15,30,centered=(True,True,False)).rotate((0,0,0),(0,0,1),s_*40).translate((s_*34,0,R-28)).intersect(kutu(*sorted((s_*3,s_*(B-2))),-60,60,0,R+5))
+            la=la.union(t.rotate((0,0,0),(1,0,0),(a+(0 if s_>0 else .5))*360/N).intersect(bant))
+    return ja,la
 def bacak(sx,sy):
     yc=sy*yd; n=('sag' if sx>0 else 'sol')+'_'+('on' if sy<0 else 'arka')
     dl=yc+ (KIRIS/2)*(1 if sx>0 else -1)            # bu bacagin kizak ekseni (sag: +, sol: -)
@@ -99,7 +128,7 @@ def bacak(sx,sy):
     s0=BACAK_IC(IZ_MIN)-PIM_X[1]; adim=IZ_ADIM/2; yo=1 if sx>0 else -1     # delikler her iz adiminda iki pime denk gelir
     for i in range(int((IZ_MAX-IZ_MIN)/IZ_ADIM+(PIM_X[1]-PIM_X[0])/adim)+1): kz=kz.cut(silz(PIM_CAP+.5,KIRIS_Z,KIRIS_Z+KIRIS,ic-s0-i*adim,dl))
     ya=sorted((dl+yo*(KIZAK/2-KIZAK_ET-1),dl+yo*(KIZAK/2+1)))               # durdurucu civatanin gezdigi yarik
-    kz=kz.cut(kutu(ic-306,ic-44,*ya,KIRIS_Z+KIRIS/2-5.6,KIRIS_Z+KIRIS/2+5.6))
+    kz=kz.cut(kutu(ic-291,ic-29,*ya,KIRIS_Z+KIRIS/2-5.6,KIRIS_Z+KIRIS/2+5.6))
     pm=None
     for x in PIM_X:
         q=silz(PIM_CAP,KIRIS_Z-1,KIRIS_Z+KIRIS+9,x,dl).union(silz(20,KIRIS_Z-9,KIRIS_Z-.5,x,dl)).union(silz(20,KIRIS_Z+KIRIS+.5,KIRIS_Z+KIRIS+9,x,dl)); pm=q if pm is None else pm.union(q)
@@ -119,22 +148,23 @@ def bacak(sx,sy):
     for a in range(12): mp=mp.cut(silx(5.5,ic-9,ic+1,my+57.56*math.cos(math.radians(15+30*a)),MOTOR_Z+57.56*math.sin(math.radians(15+30*a))))   # RobStride 04 flans delikleri
     ekle(f'03_motor_plakasi_{n}',ayna(mp,sx),YES)
     ekle(f'03_motor_RobStride04_{n}',wp(yer('robstride_04',(sx*(ic-8-25),my,MOTOR_Z),(0,sx,0),(sx,0,0))),SIY,kg=1.42,tur='satin')
-    # aks + gobek; bacakta iki rulman, disarida emniyetli somun
-    ekle(f'04_rulman_SKF6005_{n}',wp(*[yer('skf_6005',(x0 if sx>0 else -x0-12,yc,r)) for x0 in (ic,dis-12)]),CEL,kg=.16,tur='satin')
+    # fren flansi: bacaga kaynakli, ic rulman bunun icinde (rulman araligi buyur); fren yayla kapanir, dogrudan aksi tutar
+    ff=silx(178,ic-FREN_FL,ic,yc,r).cut(silx(47,ic-FREN_FL-1,ic+1,yc,r))
+    for a in range(3): t=math.radians(120*a+90); ff=ff.cut(silx(8.5,ic-FREN_FL-1,ic+1,yc+72.5*math.cos(t),r+72.5*math.sin(t)))
+    ekle(f'03_fren_flansi_{n}',ayna(ff,sx),YES)
+    ekle(f'03_park_freni_BFK458_{n}',wp(yer('fren_bfk458_14',(sx*(ic-FREN_FL),yc,r),(-sx,0,0),(0,sx,0))),SIY,kg=5.2,tur='satin')
+    # aks + gobek; iki rulman, disarida emniyetli somun
+    ekle(f'04_rulman_SKF6005_{n}',wp(*[yer('skf_6005',(x0 if sx>0 else -x0-12,yc,r)) for x0 in (ic-FREN_FL,dis-12)]),CEL,kg=.16,tur='satin')
     ekle(f'04_teker_somunu_{n}',ayna(silx(38,hx+20.5,hx+35,yc,r).cut(silx(25,hx+20,hx+36,yc,r)),sx),CEL,tur='satin')
-    ekle(f'04_aks_{n}',ayna(silx(25,ic-6,hx+TEK_GEN/2-6,yc,r),sx),CEL,tur='uretim')
-    go=silx(70,dis+1,hx+20,yc,r).union(silx(150,hx-6,hx+6,yc,r)).cut(silx(25,dis-1,hx+30,yc,r))
-    for a in range(5): go=go.cut(silx(12.5,hx-10,hx+10,yc+55*math.cos(a*2*math.pi/5),r+55*math.sin(a*2*math.pi/5)))
-    ekle(f'04_gobek_{n}',ayna(go,sx),GRI,'alu')
-    # tekerlek: jant + disli lastik
-    ja=silx(JANT_CAP,hx-42,hx+42,yc,r).cut(silx(JANT_CAP-16,hx+6,hx+50,yc,r)).cut(silx(JANT_CAP-16,hx-50,hx-6,yc,r)).cut(silx(150,hx-7,hx+7,yc,r))
-    ja=ja.union(silx(150.5,hx+6,hx+12,yc,r)).cut(silx(70.5,hx-9,hx+20,yc,r))
-    ekle(f'04_jant_{n}',ayna(ja,sx),YES,kg=2.6,tur='satin')
-    la=silx(TEK_CAP-30,hx-TEK_GEN/2,hx+TEK_GEN/2,yc,r).edges().fillet(16).cut(silx(JANT_CAP,hx-80,hx+80,yc,r))
-    for a in range(18):
-        t=kutu(-TEK_GEN/2+6,TEK_GEN/2-6,-9,9,r-26,r-.5).rotate((0,0,0),(0,0,1),(18 if a%2 else -18)).intersect(kutu(-TEK_GEN/2,TEK_GEN/2,-60,60,0,r)).rotate((0,0,0),(1,0,0),a*20)
-        la=la.union(t.translate((hx,yc,r)))
-    ekle(f'04_lastik_{n}',ayna(la,sx),SIY,'lastik',kg=3.9,tur='satin')
+    ekle(f'04_aks_{n}',ayna(silx(25,ic-FREN_FL-46,hx+48,yc,r),sx),CEL,tur='uretim')
+    go=silx(60,dis+1,hx+20,yc,r).union(silx(150,hx-14.5,hx-2.5,yc,r)).cut(silx(25,dis-1,hx+30,yc,r))
+    so=None   # 4 bijon, 100 mm daire
+    for a in range(4):
+        P_=(yc+50*math.cos(a*math.pi/2+.785),r+50*math.sin(a*math.pi/2+.785)); go=go.cut(silx(12.2,hx-20,hx,*P_))
+        q=silx(12,hx-14.5,hx+18,*P_).union(silx(19,hx+2.6,hx+13,*P_)); so=q if so is None else so.union(q)
+    ekle(f'04_gobek_{n}',ayna(go,sx),GRI,'alu'); ekle(f'04_bijonlar_{n}',ayna(so,sx),CEL,tur='satin')
+    ja,la=tekerlek(); T=lambda q:ayna(q.translate((hx,yc,r)),sx)
+    ekle(f'04_jant_{n}',T(ja),YES,kg=3.5,tur='satin'); ekle(f'04_lastik_{n}',T(la),SIY,'lastik',kg=5.5,tur='satin')
     # 17 camurluk
     ca=silx(TEK_CAP+76,hx-TEK_GEN/2-4,hx+TEK_GEN/2+8,yc,r).cut(silx(TEK_CAP+70,hx-90,hx+90,yc,r)).intersect(kutu(hx-90,hx+90,yc-235,yc+235,r+165,r+300))
     ca=ca.union(kutu(dis,hx-TEK_GEN/2-1,yc-20,yc+20,KIRIS_Z+KIRIS+1,r+TEK_CAP/2+36.5).intersect(silx(TEK_CAP+76,0,hx,yc,r)))

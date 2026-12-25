@@ -1,6 +1,12 @@
 """Basit dis kaliplar gercek urunleri sariyor mu? Her urunun kalip disinda kalan hacmini olcer (sifir olmali)."""
 import cadquery as cq,urunler as u
 for ad in u.YEDEK:
+    if ad.startswith('fren'):   # kati kesme onarilmis govdede guvenilmez: ag noktalari kalibin kati siniflandirmasiyla olculur
+        from OCP.BRepClass3d import BRepClass3d_SolidClassifier; from OCP.gp import gp_Pnt; from OCP.TopAbs import TopAbs_OUT
+        c=BRepClass3d_SolidClassifier(u.YEDEK[ad]().Solids()[0].wrapped); v,_=u.urun(ad).tessellate(.5,.5); n=0
+        for p in v:
+            c.Perform(gp_Pnt(p.x,p.y,p.z),.1); n+=c.State()==TopAbs_OUT
+        print(f'{ad}: {len(v)} ag noktasindan {n} tanesi kalip disinda'); continue
     if not (u.K/f'{ad}.step').exists(): print(ad,'dosya yok, atlandi'); continue
     ks=u.YEDEK[ad]().BoundingBox(); k=cq.Workplane(obj=u.YEDEK[ad]())
     d=0; H=0

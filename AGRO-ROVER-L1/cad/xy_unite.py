@@ -3,7 +3,7 @@ degistirilebilir alet yuvasi. Ilk alet LED isaret isigidir; lazer icin tasarlanm
 Bitkiler alttan gecer: kayislar/motorlar >= 255 mm, alet yukaridayken >= 170 mm."""
 import math
 from parametreler import *
-from urunler import yer,ray,wp
+from urunler import yer,ray,wp,sigma,SIGMA_KG
 def ciz(h, dz=0, xh=XY_KAFA[0], yb=XY_KAFA[1], inik=True):
     kutu,silx,sily,silz,px,py,ekle,R=(h[k] for k in ('kutu','silx','sily','silz','profil_x','profil_y','ekle','R'))
     assert abs(xh)<=XY_X and XY_Y[0]<=yb<=XY_Y[1]
@@ -16,9 +16,10 @@ def ciz(h, dz=0, xh=XY_KAFA[0], yb=XY_KAFA[1], inik=True):
         i=dict(x=(x0-1,x1+1,y0+t,y1-t,z0+t,z1-t),y=(x0+t,x1-t,y0-1,y1+1,z0+t,z1-t))[yon]
         return kutu(x0,x1,y0,y1,z0,z1).cut(kutu(*i))
     # cerceve 20x40 + plakaya oturan dort takoz (plakanin 11 mm delikleriyle ayni eksende)
-    c=[boru(s*235-10,s*235+10,-200,200,360,400,'y') for s in (-1,1)]+[boru(-225,225,s*190-10,s*190+10,360,400,'x') for s in (-1,1)]
-    c+=[kutu(x-15,x+15,y-10,y+10,400,420).cut(silz(10.5,399,421,x,y)) for x in (-190,190) for y in (-190,190)]
-    e('cerceve',bir(c),R['GRI'],'alu')
+    sg=[sigma('2040',(s*235,-200,380),(1,0,0),(0,1,0),400) for s in (-1,1)]+[sigma('2040',(-225,s*190,380),(0,1,0),(1,0,0),450) for s in (-1,1)]
+    e('cerceve_sigma',wp(*sg),R['CEL'],'alu',kg=SIGMA_KG['2040']*1.7)
+    c=[kutu(x-15,x+15,y-10,y+10,400,420).cut(silz(10.5,399,421,x,y)) for x in (-190,190) for y in (-190,190)]
+    e('cerceve_takozlari',bir(c),R['GRI'],'alu')
     e('y_raylari_MGN12',wp(*[ray((s*235,-175,360),(1,0,0),(0,1,0),350) for s in (-1,1)]),R['CEL'],tur='satin')
     # gezer kopru
     e('y_arabalari',wp(*[yer('mgn12h_araba',(s*235,yb-22.7,360),(1,0,0),(0,1,0)) for s in (-1,1)]),R['CEL'],kg=.11,tur='satin')
