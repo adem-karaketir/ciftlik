@@ -12,7 +12,6 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 |---|---|---|
 | **Süt toplayıcı ekranı internetsiz çalışsın** | Claude (öneri) | 24 Aralık 2026: çiftlik sütü internetsiz yazılıyor (4.09), toplayıcınınki yazılmıyor. İşletme sahibinin kararı bekleniyor |
 | **e-Müstahsil** | Claude (öneri) | 24 Aralık 2026: uygulamada yok. Önerilen 1. adım: ay sonu müstahsil dökümü ve Excel. Oranları mali müşavir doğrular; plan prompt Sürüm 5.16'da. İşletme sahibinin kararı bekleniyor |
-| **Sürüm 5.16 tanıtım sitesi** (yalnız Özellikler ve Sık sorulanlar: toplu kayıt, Agrovia'nın farkı, Agrovia AI "Yakında"; ana sayfa değişmedi) | Claude | Dalda hazır, testler geçti; yayın için işletme sahibinin onayı bekleniyor |
 | **Çiftçi davet kodu** (e-posta gerekmeden hesap açma) | Claude | 24 Aralık 2026: sıraya alındı. Süt toplayıcı koduna benzer; pilot çiftçilerini işletme sahibi seçer |
 | **Pilot öncesi: hesap güvenliği düzeltmeleri (84 ve 85. dosyalar)** | Claude | 24 Aralık 2026: işletme sahibi sıraya aldı. Taslak hazır ve 24 Aralık'ta güncel sürümle yeniden sınandı; işletme sahibi şimdilik beklesin dedi. Depoya konmadı. **İkinci işletme kayıt olmadan önce** yapılmalı; canlıya almadan önce ayrıca onay istenir |
 | **Pilot öncesi: e-posta servisi (Resend)** | İşletme sahibi + Claude | 24 Aralık 2026: Supabase'de "Enable custom SMTP" kapalı (işletme sahibi baktı). İşletme sahibinin isteğiyle sıraya alındı; **ilk dış çiftçi kayıt olmadan önce** yapılmalı. [Adımlar](eposta_baglama.md) |
@@ -103,6 +102,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
+- [25 Aralık 2026] Claude: **Sürüm 5.16** – Tanıtım sitesi, Özellikler ve Sık sorulanlar: toplu hayvan kaydı, Agrovia'nın farkı, Agrovia AI (Yakında). Ana sayfa, uygulama ve veritabanı değişmedi. ChatGPT incelemesi 28 Aralık'tan sonra istenecek.
 - [24 Aralık 2026] Claude: **Sürüm 5.15** – Tanıtım sitesinin ana sayfası yenilendi (`site/src/anasayfa.tsx`, `site/src/ana/`). Uygulama ve veritabanı değişmedi. ChatGPT incelemesi 28 Aralık'tan sonra istenecek.
 - [23 Aralık 2026] Claude: **Sürüm 4.99** – "Ürün değiştir" düğmesi tek ürünü olan hesapta da görünür ve ürün seçim ekranını açar (`src/components/UrunMenusu.tsx`, e2e `hub.js`). Yetki ve veritabanı değişmedi.
 - [23 Aralık 2026] Claude: **Sürüm 4.77 – 4.98 canlıda** (`d6649f6`): site, 74–79. veritabanı dosyaları ve `asistan` işlevi. Canlıdaki işlevler yerelde sınananla aynı; var olan kayıtlar değişmedi. 4.98'in ChatGPT incelemesi yayından sonra da bekleniyor.

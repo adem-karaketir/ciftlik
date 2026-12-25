@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.16 • 24 Aralık 2026
+Sürüm 5.16 • 25 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -484,7 +484,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Tanıtım sitesinin ana sayfası yenilendi (Sürüm 5.15, 24 Aralık 2026; canlıda):** Bilgisayarda gerçek fotoğraflar arasında kaydırdıkça ilerleyen geçişler; telefonda yalnız açılış geçişi, sonrası düz sayfa. Kooperatif haritasında role dokununca güzergâh değişir. Ayrıntı Bölüm 42'de.
 
-- **Tanıtım sitesinin Özellikler sayfasına toplu hayvan kaydı, "Agrovia'nın farkı" ve Agrovia AI (Yakında) bölümleri hazırlandı (Sürüm 5.16, 25 Aralık 2026; yayın onayı bekliyor).** e-Müstahsil planı yazıldı; uygulamada müstahsil makbuzu henüz yok.
+- **Tanıtım sitesinin Özellikler sayfasına toplu hayvan kaydı, "Agrovia'nın farkı" ve Agrovia AI (Yakında) bölümleri hazırlandı (Sürüm 5.16, 25 Aralık 2026; canlıda).** e-Müstahsil planı yazıldı; uygulamada müstahsil makbuzu henüz yok.
 
 **Sürüm 2'de gelenler:**
 
@@ -4148,9 +4148,9 @@ Bu bölüm, Agrovia'yı tanıtan, herkese açık web sitesinin gereksinimlerini 
 >
 > **Sürüm 5.15 – uygulamada yapılan (canlı sitede çalışıyor):** **Ana sayfa baştan yapıldı** (24 Aralık 2026; işletme sahibi örnekleri denedi: "insan geçişlerden tam içeriğe odaklanamayabiliyor", "telefonda yapalım, web sitede geçiş kalabilir", "sen ekle ya siteye, bunu beğendim ben"). Yalnız ana sayfa değişti; diğer sayfalar, adresler ve ölçüm kaynakları (ust-cubuk, ana-giris, ana-son) aynı.
 >
-> **Sürüm 5.16 – hazırlandı, yayın onayı bekliyor:** **Özellikler sayfası genişledi** (24–25 Aralık 2026; işletme sahibinin isteği: toplu hayvan kaydı, e-Devlet'ten hayvan bilgileri, rakiplerden farklar ve yapay zekâ siteye eklensin). **Karar (25 Aralık 2026, işletme sahibi):** bunlar yalnız Özellikler sayfasında durur, **ana sayfa mevcut hâlini korur**; önce ayrı sayfa ve ana sayfa bölümleri denendi, kaldırıldı. Özellikler'de: dört adımlı toplu kayıt ve gerçek ekranı, altı maddelik "Agrovia'nın farkı", defterle karşılaştırma. Toplu aktarım "Yakında" listesinden çıkarıldı (4.16'dan beri çalışıyor); sık sorularda iki cevap düzeltildi, iki soru eklendi. Rakip adı, "tek" veya "ilk" iddiası ve resmî logo yoktur; e-Devlet ile resmî bağ olmadığı yazar.
+> **Sürüm 5.16 – uygulamada yapılan (canlı sitede çalışıyor):** **Özellikler sayfası genişledi** (24–25 Aralık 2026; işletme sahibinin isteği: toplu hayvan kaydı, e-Devlet'ten hayvan bilgileri, rakiplerden farklar ve yapay zekâ siteye eklensin). **Karar (25 Aralık 2026, işletme sahibi):** bunlar yalnız Özellikler sayfasında durur, **ana sayfa mevcut hâlini korur**; önce ayrı sayfa ve ana sayfa bölümleri denendi, kaldırıldı. Özellikler'de: dört adımlı toplu kayıt ve gerçek ekranı, altı maddelik "Agrovia'nın farkı", defterle karşılaştırma. Toplu aktarım "Yakında" listesinden çıkarıldı (4.16'dan beri çalışıyor); sık sorularda iki cevap düzeltildi, iki soru eklendi. Rakip adı, "tek" veya "ilk" iddiası ve resmî logo yoktur; e-Devlet ile resmî bağ olmadığı yazar.
 >
-> **Sürüm 5.16 eki – Agrovia AI sitede (işletme sahibinin isteği, yayın onayı bekliyor):** Özellikler sayfasında örnek konuşmalı bölüm ve sık sorularda bir soru. **Kural:** gerçek servis müşterilere açılana kadar "Yakında" yazar; açıldığı gün iki yer birlikte güncellenir. Örnek cevap bilgi bankasındaki "Kuruya çıkarma ve kuru dönem" yazısındandır.
+> **Sürüm 5.16 eki – Agrovia AI sitede (işletme sahibinin isteği, canlıda):** Özellikler sayfasında örnek konuşmalı bölüm ve sık sorularda bir soru. **Kural:** gerçek servis müşterilere açılana kadar "Yakında" yazar; açıldığı gün iki yer birlikte güncellenir. Örnek cevap bilgi bankasındaki "Kuruya çıkarma ve kuru dönem" yazısındandır.
 >
 > **e-Müstahsil planı (24 Aralık 2026; öneri, başlanmadı):** Makbuzu çiftçi değil, sütü alan kooperatif düzenler. **1. adım:** ay sonu müstahsil dökümü (üye, litre, brüt, stopaj, Bağ-Kur, varsa borsa payı, net) ve Excel; oranları kooperatif girer, T.C. kimlik no tutulmaz. **2. adım:** özel entegratör üzerinden makbuz kesme; kooperatifin e-Fatura mükellefi olması, mali mühür, makbuz başına ücret ve T.C. kimlik no için KVKK kararı gerekir. **3. adım:** çiftçinin telefonuna gelen kodla onay; ikincil kaynaklara göre geçiş süresi 30 Haziran 2027'ye uzatıldı. Oranlar, zorunluluk ve tarih başlamadan önce mali müşavirle ve GİB'den doğrulanır.
 
