@@ -1,10 +1,11 @@
 /** Sürüm 4.58: toplamada kalite – ayar ve son 7 günün kayıtları (Süt alımı ve Özet); 4.62: antibiyotik hızlı testi */
 import { useCallback, useEffect, useState } from 'react';
 import { addDays, isoD, today } from '../lib/format';
+import { agHatasiMi } from '../lib/baglanti';
 import { kaliteAyarGetir, kaliteAyarKaydet, kaliteKayitlari, kaliteYaz, VARSAYILAN_AYAR } from '../data/koopToplamaKalite';
 import { kaliteHaritasi, type KaliteAyar, type ToplamaKalite } from '../domain/toplamaKalite';
 
-const hataYazi = (e: unknown) => (e instanceof Error ? e.message : 'Kaydedilemedi.');
+const hataYazi = (e: unknown) => (agHatasiMi(e) ? 'İnternet bağlantısı yok. Kalite kaydı için bağlantı gerekir.' : e instanceof Error ? e.message : 'Kaydedilemedi.');
 
 /** Ayar + son 7 günün kayıtları. ayar null: 68. dosya henüz çalıştırılmadı */
 export function useToplamaKalite(koopId: string, demo: boolean) {

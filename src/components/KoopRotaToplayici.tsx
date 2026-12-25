@@ -17,6 +17,7 @@ import { HaritaDugme } from './HaritaDugme';
 import { Card } from './ui';
 import { Ilerleme, RotaRozeti } from '../pages/KoopRotalar';
 import { useKoop } from '../pages/koopBaglam';
+import { baglantiDurumu } from '../lib/baglanti';
 import { sureMetni, useYol } from '../data/yolKm';
 import { useToplayiciRengi } from '../data/koopRota';
 import { planliKm } from '../domain/rota';
@@ -62,13 +63,15 @@ export function RotaYolDugmeleri({ siradaki, kalan, yerler }: { siradaki?: strin
 
 /** Başla / Devam et / Bitir düğmeleri (yalnız bugün için) */
 export function SeferDugmeleri({ r, sefer, ilerleme, devam }: { r: Rota; sefer?: RotaSefer; ilerleme: { ugranan: number; toplam: number }; devam?: () => void }) {
-  const { koop, demo, onizleme } = useKoop();
+  const { koop, demo, onizleme, kuyruk } = useKoop();
   const { toast } = useApp();
   const [bekle, setBekle] = useState(false);
   const yaz = async (basla: boolean) => {
     setBekle(true);
     const h = await seferYaz(koop.id, r.id, basla, demo, onizleme?.id ?? koop.calisanId);
     setBekle(false);
+    // İnternetsiz de listeye geçilir: başlangıç saati yazılamaz ama süt girilebilir (Sürüm 5.21)
+    if (h && basla && kuyruk && !baglantiDurumu().cevrimici) { toast('İnternet yok: başlangıç saati yazılamadı. Sütleri girebilirsiniz.'); return devam?.(); }
     if (h) return toast(h);
     toast(basla ? `${r.ad}: toplama başladı` : `${r.ad}: toplama bitti`);
     if (basla) devam?.();
@@ -93,7 +96,9 @@ export function kalanDuraklar(duraklar: string[], siradaki?: string) {
 
 /** Özet: "Bugünkü rotalarım" */
 export function BugunkuRotalarim({ veri, yerler }: { veri: RotaVeri | null | undefined; yerler?: Map<string, UyeYeri> }) {
-  const { koop, onizleme, uyeler, sut, sagim, toplama, toplamaEki, sutYok } = useKoop();
+  const { koop, onizleme, uyeler, toplama, toplamaEki, kuyruk, ...ham } = useKoop();
+  // Telefonda bekleyen sütler de alınmış sayılır (Sürüm 5.21)
+  const { sut, sagim, sutYok } = kuyruk ? kuyruk.kat(ham) : ham;
   const nav = useNavigate();
   const t = isoD(today());
   const benim = onizleme?.id ?? koop.calisanId;

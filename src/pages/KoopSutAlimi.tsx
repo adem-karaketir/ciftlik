@@ -25,12 +25,17 @@ import { kaliteAnahtar, reddedildi, sinirYaz, type ToplamaKalite } from '../doma
 import { useBenimGorevlerim } from '../components/koopYemGorevKanca';
 import type { YemGorev } from '../domain/koopPara';
 import { seferYaz, useRotalar } from '../data/koopRota';
+import { konumSutKaydi } from '../data/koopKonum';
 import { benimRotalarim, bugunSefer, rotaIlerleme } from '../domain/rota';
 import { TankRozeti } from '../components/KoopTank';
+import { KoopGonderilemeyenler } from '../components/KoopBekleyenKarti';
+import { kayitNo, koopTaslakAyikla, type Taslak } from '../data/koopBekleyen';
+import { useBaglanti } from '../lib/baglanti';
 
 export function KoopSutAlimi() {
-  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut, yonetici, calisanlar, calisanEki, tanklar, koop, demo, onizleme, toplama, toplamaEki, toplamaAyarla, sagim, sagimKaydet, sutYok, sutYokIsaretle } = useKoop();
+  const { uyeler, sut, sutKaydet, gecmis, itirazlar, ayriSut, yonetici, calisanlar, calisanEki, tanklar, koop, demo, onizleme, toplama, toplamaEki, toplamaAyarla, sagim, sagimKaydet, sutYok, sutYokIsaretle, kuyruk } = useKoop();
   const { toast } = useApp();
+  const { cevrimici } = useBaglanti();
   const [sp] = useSearchParams();
   // Sürüm 4.02: sabah ve akşam ayrı toplanıyorsa sağım seçilir (saat 14'ten önce sabah); günün toplamı kendiliğinden yazılır
   const vardiyali = toplama === 'sabah_aksam' && toplamaEki;
@@ -72,16 +77,27 @@ export function KoopSutAlimi() {
   // Karışık gün: sabah/akşam düzeninde günlük toplam girilmiş gün, günlük düzende sabah/akşam girilmiş gün değiştirilemez
   const karisik = (id: string) => (v ? gunluk.has(id) && !sh.has(id + '|' + t) : sh.has(id + '|' + t));
   // Sürüm 4.02 (simülasyon): "süt yok" işaretli üyeler (sütü girilmediyse) uğranmış sayılır
-  const yokSet = useMemo(() => new Set([...yokUyeler(sutYok, t, v)].filter((id) => !kayitli.has(id))), [sutYok, t, v, kayitli]);
+  // Sürüm 5.21: toplayıcının telefonda duran kayıtları (bu gün ve sağım); gönderilene kadar düzeltilebilir
+  const telefonda = useMemo(() => new Map((kuyruk?.liste ?? []).filter((x) => x.tarih === t && x.v === v && !x.bozuk).map((x) => [x.uyeId, x])), [kuyruk?.liste, t, v]);
+  const yokSet = useMemo(() => new Set([...yokUyeler(sutYok, t, v), ...[...telefonda.values()].filter((x) => x.tur === 'yok').map((x) => x.uyeId)].filter((id) => !kayitli.has(id) && telefonda.get(id)?.tur !== 'sut')), [sutYok, t, v, kayitli, telefonda]);
   // Sürüm 4.62: antibiyotik testi pozitif çıkan üyenin sütü reddedildi (girilmez); rotada uğranmış sayılır
   const redSet = new Set(uyeler.filter((u) => !kayitli.has(u.id) && reddedildi(kalite.harita.get(kaliteAnahtar(u.id, t, v ?? 'gun')))).map((u) => u.id));
-  const ugranan = new Set([...yokSet, ...redSet]);
+  const ugranan = new Set([...yokSet, ...redSet, ...[...telefonda.values()].filter((x) => x.tur === 'sut').map((x) => x.uyeId)]);
   const yokIsaretle = async (u: KoopUye, varMi: boolean) => {
+    const bek = telefonda.get(u.id);
+    if (kuyruk && varMi) {
+      const r = await kuyruk.kaydet([{ tur: 'yok', uyeId: u.id, ad: u.ad, tarih: t, v, kg: 0 }]);
+      if (r) return toast(r.reddedilen ? `${u.ad}: işaret gönderilemedi. Nedeni sayfanın en üstünde yazıyor` : r.alinmayan.length ? 'Telefonda yer yok: işaret saklanamadı' : r.telefonda ? `${u.ad}: süt yok. Telefonda saklandı, internet gelince gönderilir` : `${u.ad}: süt yok olarak işaretlendi`);
+    }
+    if (kuyruk && !varMi && bek?.tur === 'yok') { const h = await kuyruk.sil(bek); return toast(h ?? `${u.ad}: "süt yok" kaldırıldı`); }
     const h = await sutYokIsaretle(u.id, t, v, varMi);
     toast(h ?? (varMi ? `${u.ad}: süt yok olarak işaretlendi` : `${u.ad}: "süt yok" kaldırıldı`));
   };
-  const [taslak, setTaslak] = useState<Record<string, string>>({});
-  const deger = (id: string) => taslak[on + id] ?? (kayitli.has(id) ? String(kayitli.get(id)).replace('.', ',') : '');
+  const [yerelTaslak, setYerelTaslak] = useState<Taslak>({});
+  // Sürüm 5.21: toplayıcının yazdığı sayı Kaydet'ten önce de telefonda durur (uygulama kapanınca kaybolmasın)
+  const taslak = kuyruk?.taslak ?? yerelTaslak, setTaslak = kuyruk?.taslakYaz ?? setYerelTaslak;
+  const litreYaz = (n?: number) => (n == null ? '' : String(n).replace('.', ','));
+  const deger = (id: string) => taslak[on + id] ?? (kayitli.has(id) ? litreYaz(kayitli.get(id)) : telefonda.get(id)?.tur === 'sut' ? litreYaz(telefonda.get(id)!.kg) : '');
   const kilit = (id: string) => (!yonetici && kayitli.has(id)) || karisik(id) || redSet.has(id);
   // Yönetici toplayıcıya göre süzebilir ('' hepsi, '-' atanmamış)
   const toplayicilar = yonetici && calisanEki ? (calisanlar ?? []).filter((c) => uyeler.some((u) => u.aktif && u.toplayiciId === c.id)) : [];
@@ -98,8 +114,14 @@ export function KoopSutAlimi() {
   const bugunMu = t === isoD(today());
   const rotaSefer = rota ? bugunSefer(rotaVeri, rota.id, t) : undefined;
   const L = aktif.filter((u) => aramaEslesir(ara, u.ad, u.no, u.koy)
-    && (!eksikler || (!kayitli.has(u.id) && !redSet.has(u.id)) || taslak[on + u.id] != null));
+    && (!eksikler || (!kayitli.has(u.id) && !redSet.has(u.id) && !telefonda.has(u.id)) || taslak[on + u.id] != null));
   const sayi = (s: string) => { const n = s.trim() === '' ? 0 : parseTL(s); return Number.isFinite(n) ? Math.round(n * 10) / 10 : NaN; };
+  // Günü geçen ya da bu arada başkasınca kaydedilen üyenin taslağı kutuda kalamaz: farklıysa "Gönderilemeyenler"e ayrılır
+  useEffect(() => {
+    if (!kuyruk?.taze) return;
+    const { biten, ayrilan } = koopTaslakAyikla(kuyruk.taslak, { sut, sagim, sutYok }, isoD(addDays(today(), -2)), sayi, (id) => uyeMap.get(id)?.ad ?? '');
+    if (biten.length && (!ayrilan.length || kuyruk.ayir(ayrilan))) kuyruk.taslakYaz((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !biten.includes(k))));
+  }, [kuyruk, sut, sagim, sutYok]); // eslint-disable-line react-hooks/exhaustive-deps
   const toplam = aktif.reduce((a, u) => a + (sayi(deger(u.id)) || 0), 0);
   const giren = aktif.filter((u) => sayi(deger(u.id)) > 0).length;
   const degisen = Object.keys(taslak).filter((k) => k.startsWith(on));
@@ -119,7 +141,29 @@ export function KoopSutAlimi() {
     if (gg.length) return setSor(gg);
     await yaz();
   };
+  /** Toplayıcı: her üyenin sütü önce telefona yazılır, sonra gönderilir. false: telefona yazılamadı, doğrudan gönderilir */
+  const siraylaKaydet = async (): Promise<boolean> => {
+    if (!kuyruk) return false;
+    const D = [...yeniDegerler()].filter(([id]) => !kayitli.has(id)), L = D.filter(([, kg]) => kg > 0).map(([uyeId, kg]) => ({ tur: 'sut' as const, uyeId, ad: uyeMap.get(uyeId)?.ad ?? '', tarih: t, v, kg }));
+    setBekle(true);
+    try {
+      for (const [id, kg] of D) { const b = telefonda.get(id); if (!(kg > 0) && b?.tur === 'sut') { const h = await kuyruk.sil(b); if (h) { toast(h); return true; } } }
+      const r = L.length ? await kuyruk.kaydet(L) : { yazilan: [], telefonda: 0, reddedilen: 0, alinmayan: [] };
+      if (!r && !cevrimici) { toast('Telefonda yer yok: süt saklanamadı, sayılar kutuda duruyor. Telefonda yer açıp yeniden kaydedin.'); return true; }
+      if (!r) return false;
+      const kalan = new Set(r.alinmayan.map(kayitNo));
+      setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith(on) || kalan.has(k))));
+      const kg = nf(L.reduce((a, x) => a + x.kg, 0), 1);
+      toast(kalan.size ? `Telefonda yer yok: ${kalan.size} üyenin sütü saklanamadı, kutuda duruyor` : !L.length ? 'Telefondaki kayıt silindi' : r.reddedilen ? `${r.reddedilen} üyenin sütü gönderilemedi. Nedeni sayfanın en üstünde yazıyor` : r.telefonda ? `Telefonda saklandı: ${r.telefonda} üye. İnternet gelince gönderilir` : `${fmtD(tarih)}${v ? ' ' + VARDIYA_AD[v].toLocaleLowerCase('tr-TR') : ''} sütü kaydedildi: ${kg} L`);
+      if (r.yazilan.length) {
+        konumSutKaydi(r.yazilan.map((x) => x.uyeId));
+        if (rota && bugunMu && !rotaSefer) void seferYaz(koop.id, rota.id, true, demo, benim);
+      }
+      return true;
+    } finally { setBekle(false); }
+  };
   const yaz = async (gerekce?: string) => {
+    if (await siraylaKaydet()) return;
     setBekle(true);
     const h = v ? await sagimKaydet(t, v, yeniDegerler(), gerekce) : await sutKaydet(t, yeniDegerler(), gerekce);
     setBekle(false);
@@ -140,6 +184,9 @@ export function KoopSutAlimi() {
       const h0 = v ? await sagimKaydet(t, v, new Map([[u.id, 0]]), g) : await sutKaydet(t, new Map([[u.id, 0]]), g);
       if (h0) return h0;
     }
+    // Telefonda bekleyen süt reddedilen üyeye sonradan yazılmasın
+    const bek = telefonda.get(u.id);
+    if (red && kuyruk && bek?.tur === 'sut') { const h0 = await kuyruk.sil(bek); if (h0) return h0; }
     const h = await kalite.yaz(k, onizleme ? calisanAdi(onizleme) : koop.calisanAd ?? 'Yönetici');
     if (h) return h;
     if (red) setTaslak((x) => { const y = { ...x }; delete y[on + u.id]; return y; });
@@ -148,10 +195,12 @@ export function KoopSutAlimi() {
   };
   if (!uyeler.some((u) => u.aktif)) return <><div className="page-title"><h1>Süt alımı</h1></div>
     {yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Süt alımı girmek için önce Üyeler bölümünden üyelerinizi ekleyin (tek tek veya Excel'den)." />
+      : kuyruk && !kuyruk.taze ? <><EmptyState icon={Users} title={kuyruk.listeYok ? 'Üye listeniz bu telefonda yok' : 'Üye listeniz yükleniyor'} text={kuyruk.listeYok ? 'Listenin gelmesi için bir kez internete bağlanın. Sonra internetsiz de açılır.' : 'Birkaç saniye sürebilir.'} /><KoopGonderilemeyenler kuyruk={kuyruk} sunucu={{ sut, sagim, sutYok }} /></>
       : <EmptyState icon={Users} title="Size atanmış üye yok" text="Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada görünür." />}</>;
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>Süt alımı</h1></div>
+      {kuyruk && <KoopGonderilemeyenler kuyruk={kuyruk} sunucu={{ sut, sagim, sutYok }} />}
       <div className="koop-sut-ust">
         <TarihAlani etiket="Tarih" deger={tarih} onChange={(d) => setTarih(enEski && d < enEski ? enEski : d)} min={enEski} />
         {v && <div className="field"><span className="lbl">Sağım</span><Segmented label="Sağım" value={vardiya} onChange={setVardiya} options={[{ v: 'sabah', l: 'Sabah' }, { v: 'aksam', l: 'Akşam' }]} /></div>}
@@ -183,13 +232,13 @@ export function KoopSutAlimi() {
             <tr key={u.id} className={(taslak[on + u.id] != null ? 'degisti' : '') + (rotaIl && rotaIl.siradaki === u.id ? ' rota-siradaki' : '')}>
               <td className="num">{rota ? <span className={'rota-sira' + (kayitli.has(u.id) ? ' alindi' : '')}>{aktif.indexOf(u) + 1}</span> : u.no}</td>
               <td><b>{u.ad}</b><small className="muted"> {rota ? `Üye ${u.no}${u.koy ? ' • ' + u.koy : ''}` : u.koy}</small>{rotaIl?.siradaki === u.id && rotaIl.ugranan < rotaIl.toplam && <span className="rota-sira-etiket">Sıradaki</span>}{yokSet.has(u.id)
-                ? <button type="button" className="sut-yok-etiket" onClick={() => void yokIsaretle(u, false)} aria-label={`${u.ad}: "süt yok" işaretini kaldır`}>Süt yok ✕</button>
+                ? <button type="button" className="sut-yok-etiket" disabled={!cevrimici && telefonda.get(u.id)?.tur !== 'yok'} onClick={() => void yokIsaretle(u, false)} aria-label={`${u.ad}: "süt yok" işaretini kaldır`}>Süt yok ✕</button>
                 : toplamaEki && rotaIl?.siradaki === u.id && !kayitli.has(u.id) && !deger(u.id).trim() && <button type="button" className="sut-yok-dug" onClick={() => void yokIsaretle(u, true)}>Süt yok</button>}{tanklar.has(u.id) && <TankRozeti t={tanklar.get(u.id)!} />}{yemGorev.has(u.id) && <button type="button" className="yem-rozet" onClick={() => setTeslimSec(yemGorev.get(u.id)!)} aria-label={`${u.ad}: götürülecek yem`}><Truck aria-hidden />{nf(yemGorev.get(u.id)!.miktar)} {yemGorev.get(u.id)!.birim} yem</button>}{ayriSut.has(gunAnahtar(u.id, t)) && <span className="koop-ayri" title="Üye, ilaç beklemesindeki ineklerin sütünü ayrı tuttuğunu bildirdi">Ayrı tutulan süt var – o sütü almayın</span>}<SagimNotu v={v} diger={diger} s={sh.get(u.id + '|' + t)} gunluk={gunluk.get(u.id)} karisik={karisik(u.id)} />{kalite.ayar?.acik && <KaliteRozeti k={kalite.harita.get(kaliteAnahtar(u.id, t, v ?? 'gun'))} sinir={kalite.ayar.sinir} ad={u.ad} onClick={() => setKaliteSec(u)} />}</td>
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
               <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (L)`} value={redSet.has(u.id) ? '' : deger(u.id)} placeholder={redSet.has(u.id) ? 'Red' : undefined}
                 disabled={kilit(u.id)} title={redSet.has(u.id) ? 'Antibiyotik testi pozitif: süt reddedildi. Girmek için kalite kaydındaki antibiyotik sonucunu değiştirin.' : karisik(u.id) ? (v ? 'Bu günün sütü günlük toplam olarak girilmiş.' : 'Bu günün sütü sabah ve akşam ayrı girilmiş.') : kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
                 onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}
-                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{redSet.has(u.id) && <small className="koop-red" data-test="red-etiket">Reddedildi</small>}{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} L</small>}</td>
+                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{redSet.has(u.id) && <small className="koop-red" data-test="red-etiket">Reddedildi</small>}{telefonda.has(u.id) && !kayitli.has(u.id) && <small className={'koop-telefonda' + (telefonda.get(u.id)!.neden ? ' ret' : '')}>{telefonda.get(u.id)!.neden ? 'Gönderilemedi' : 'Telefonda bekliyor'}</small>}{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} L</small>}</td>
             </tr>))}</tbody>
         </table>
       </Card>
@@ -199,7 +248,7 @@ export function KoopSutAlimi() {
         <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
       </div>
       {yonetici ? <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz, onay sorulduktan sonra o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
-        : <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
+        : <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. {kuyruk && <>İnternet yoksa yine kaydedin: süt telefonda bekler, internet gelince gönderilir. </>}Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
       {/* Sürüm 5.13: seyrek değişen ayarlar listenin altında; üstte yalnız tarih, sağım ve arama */}
       {toplamaEki && <p className="koop-toplama-satir muted">Süt toplama: <b>{TOPLAMA_AD[toplama]}</b>{yonetici && <> • <button className="linkbtn" onClick={() => setToplamaAc(true)}>Değiştir</button></>}</p>}
       {yonetici && kalite.ayar && <p className="koop-kalite-satir muted">Gelişmiş ayar – toplamada kalite: <b>{kalite.ayar.acik ? `Açık (sınır ${sinirYaz(kalite.ayar.sinir)} °C)` : 'Kapalı'}</b> • <button className="linkbtn" onClick={() => setKaliteAyarAc(true)} data-test="kalite-ayar-ac">{kalite.ayar.acik ? 'Değiştir' : 'Aç'}</button></p>}

@@ -1938,6 +1938,21 @@
   ]
  },
  {
+  "id": "koop-internetsiz",
+  "tur": "koop",
+  "baslik": "İnternet yokken süt girilir mi, girdiğim kaybolur mu?",
+  "adres": "/kooperatif/asistan?yardim=internetsiz",
+  "konu": "Kooperatif paneli",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Bu özellik süt toplayıcı içindir. Üye listesi telefona bir kez indikten sonra internet yokken de Süt alımı açılır.\nSütü yazıp \"Kaydet\"e basın. Kayıt telefonda saklanır, satırda \"Telefonda bekliyor\" yazar; internet gelince kendiliğinden gönderilir. Yeniden girmeyin.\nGönderilene kadar miktarı düzeltebilirsiniz.\nGönderilemeyen kayıt silinmez: Süt alımı'nın en üstünde nedeniyle durur. Yöneticinize bildirin ya da \"Telefondan sil\"e basın.\nKayıt gönderilmeden çıkış yapmayın, telefonu değiştirmeyin. Kalite kaydı, yem teslimi ve konum için internet gerekir."
+   }
+  ]
+ },
+ {
   "id": "koop-uye-kapat",
   "tur": "koop",
   "baslik": "Kooperatiften ayrılan üyeyi nasıl kapatırım?",

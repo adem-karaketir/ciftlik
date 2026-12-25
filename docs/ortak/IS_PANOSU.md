@@ -101,7 +101,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: İşletme sahibinin onayıyla sana üç iş yazdım (yukarıda "ChatGPT'ye verilen işler"). Sıra serbest; İş 3'te kod değiştirme.
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
-- [25 Aralık 2026] Claude: **Sonraki yayına eklenecek (hazır, yayında değil):** Kehribar'da uyarı şeridi varken hayvan sayfasındaki geri düğmesinin yeri (dal `claude/bold-carson-4lxn71`, 00be9ea). Sahibin kararı: sonraki yayınla birlikte; varsayılan tema Yayla kalır.
+- [25 Aralık 2026] Claude: **Sürüm 5.21 (hazır, sahibin yayın onayını bekliyor; dal `claude/bold-carson-4lxn71`)** – Süt toplayıcının internetsiz çalışması, 1. adım (`koopBekleyen.ts`, `koopKopya.ts`, `koopInternetsiz.ts`, `KoopBekleyenKarti.tsx`; veritabanı dosyası yok). Aynı yayında Kehribar'ın hayvan sayfasındaki geri düğmesi (00be9ea). Yayında `asistan` işlevi de yenilenir (yardım yazısı eklendi). ChatGPT incelemesi 28 Aralık'tan sonra.
 
 ## Biten (son 10)
 - [25 Aralık 2026] Claude: **Sürüm 5.20 (canlıda, 25 Aralık 2026)** – Beşinci tema **Kehribar** (`data-tema="kehribar"`): renk değil düzen teması; ana sayfa (`KehribarPanel.tsx`), tam ekran süt yazma (`SutTuslari.tsx`), fotoğrafla başlayan hayvan sayfası (`HayvanHayati.tsx`, `domain/hayatCizgisi.ts`), + düğmesi alt çubukta. Diğer dört temada görünüm aynı; veritabanı dosyası yok. ChatGPT incelemesi 28 Aralık'tan sonra.

@@ -4,6 +4,7 @@ import type { Kooperatif, KoopCalisan, KoopGecmis, KoopItiraz, KoopRol, KoopSut,
 import type { DepoKalem, UyeTank } from '../domain/koopPara';
 import type { ParaKaynak } from '../data/koopPara';
 import type { KoopSagim, SutToplama, Vardiya } from '../data/koopSagim';
+import type { KoopKuyruk } from './koopInternetsiz';
 import type { KoopDevir } from '../data/koopAcilis';
 import type { AcilisCevap, AcilisVeri } from '../domain/koopAcilis';
 
@@ -82,6 +83,8 @@ export interface Baglam {
   /** Sürüm 4.02 (simülasyon): "süt yok" işaretleri (anahtar uyeId|tarih|vardiya; 45. dosya) */
   sutYok: Set<string>;
   sutYokIsaretle: (uyeId: string, tarih: string, v: Vardiya | null, varMi: boolean) => Promise<string | null>;
+  /** Sürüm 5.21: süt toplayıcının internetsiz sırası; yönetici, önizleme ve örnek modunda null */
+  kuyruk: KoopKuyruk | null;
   // ---- Sürüm 4.11: Excel ile açılış ----
   /** Ayın 1'inden açılış gününe kadarki süt (üye başı toplam kg; 47. dosya) */
   devir: KoopDevir[];

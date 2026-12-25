@@ -84,7 +84,7 @@ export const KOOP_OZELLIKLER: Ozellik[] = [
     maddeler: ['Rotaya toplayıcı, vakit (sabah, akşam, sabah ve akşam) ve gün atanır', 'Planlanan yolun yaklaşık kilometresi', 'Rota kartında ilerleme: "3/4 durak • 443 L"', 'Son 7 günün toplanan sütü', 'Rotaya dokununca haritada öne çıkar'] },
   { id: 'toplayici', ikon: MapPinned, baslik: 'Süt toplayıcının telefonu', ekran: 'koop-toplayici-sut',
     kisa: 'Toplayıcı "Toplamaya başla" der; çizelge rotanın sırasıyla açılır, her sütü girdikçe sıradaki durak gösterilir.',
-    maddeler: ['Yalnız kendi üyelerini ve rotasını görür', 'Kaydettiği miktarı değiştiremez; düzeltmeyi yönetici yapar', 'Süt fiyatını ve para tutarlarını görmez', 'İsterse mesai saatlerinde konumunu paylaşır (onayıyla; yalnız yönetici görür)'] },
+    maddeler: ['Yalnız kendi üyelerini ve rotasını görür', 'İnternet yokken girdiği süt telefonda bekler, bağlantı gelince gönderilir', 'Kaydettiği miktarı değiştiremez; düzeltmeyi yönetici yapar', 'Süt fiyatını ve para tutarlarını görmez', 'İsterse mesai saatlerinde konumunu paylaşır (onayıyla; yalnız yönetici görür)'] },
   { id: 'yem', ikon: Camera, baslik: 'Depo ve yem teslimi', ekran: 'koop-depo',
     kisa: 'Depodaki yemi, satışları ve götürülecek yemi tek yerden yönetin. Yemi götüren çalışan, bıraktığı yerin fotoğrafını çeker.',
     maddeler: ['Yem stoku, torba ağırlığı ve azalan yem uyarısı', 'Yem satışı üyenin carisine borç olarak yazılır', 'İsteğe bağlı kredi limiti: cariye satış limiti aşarsa uyarı ve yönetici onayı', 'Götürülecek yem bir çalışana atanır; çalışan "Teslim ettim" der', 'Teslim fotoğrafını yönetici ve çiftçi görür'] },
@@ -127,7 +127,7 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
   ] },
   { grup: 'Kayıtlar ve veriler', sorular: [
     { s: 'Agrovia\'da yapay zekâ var mı?', c: 'Hazırlanıyor. Agrovia AI bakım, yem, süt ve uygulama sorularına cevap verecek ve kaynağını gösterecek; şu an kendi içimizde deniyoruz. Çiftliğinizin kayıtlarını görmez, teşhis koymaz ve ilaç önermez.' },
-    { s: 'İnternet olmadan çalışır mı?', c: 'Kısmen. Uygulama bir kez açıldıktan sonra internetsiz de açılır ve telefondaki son verileri gösterir. Süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir. Diğer kayıtlar (tohumlama, tedavi, doğum gibi) için şimdilik internet gerekir. Ekranın üstünde her zaman "Çevrimiçi" ya da "Çevrimdışı" yazar.' },
+    { s: 'İnternet olmadan çalışır mı?', c: 'Kısmen. Uygulama bir kez açıldıktan sonra internetsiz de açılır ve telefondaki son verileri gösterir. Süt kayıtları telefonda saklanır, internet gelince kendiliğinden gönderilir; kooperatifin süt toplayıcısı da üyelerin sütünü internetsiz girebilir. Diğer kayıtlar (tohumlama, tedavi, doğum gibi) için şimdilik internet gerekir. Ekranın üstünde her zaman "Çevrimiçi" ya da "Çevrimdışı" yazar.' },
     { s: 'Excel\'deki eski kayıtlarımı aktarabilir miyim?', c: 'Hayvan listeniz e-Devlet belgesiyle toplu eklenir. Excel\'deki süt, tohumlama gibi eski kayıtlar şu an kendiliğinden aktarılmıyor; bunun için bizimle iletişime geçin; ihtiyaca göre birlikte bakarız.' },
     { s: 'Kayıtlarımı dışarı alabilir miyim?', c: 'Evet. Raporlar ve kayıtlar Excel (.xlsx) dosyası olarak indirilir. Kayıtlarınız size aittir.' },
     { s: 'Yem stok geçmişimi görebilir miyim?', c: 'Evet. Her yemin detayında son 30 günün stok grafiği vardır: her günün sonundaki stok, en az stok çizgisi, alım ve tüketim toplamları; sayım, fire ve iade de grafiğe yansır.' },

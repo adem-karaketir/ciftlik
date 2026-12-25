@@ -32,7 +32,9 @@ function Degisim({ a, b, metin }: { a: number; b: number; metin: string }) {
 }
 
 export function KoopOzetSayfa() {
-  const { uyeler, sut, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo, sagim, toplama, toplamaEki, fiyat, sutYok, devir, calisanEki } = useKoop();
+  const { uyeler, ayriSut, yonetici, koop, onizleme, tanklar, paraEki, demo, toplama, toplamaEki, fiyat, devir, calisanEki, kuyruk, sut: s0, sagim: g0, sutYok: y0 } = useKoop();
+  // Sürüm 5.21: toplayıcının telefonda bekleyen sütleri de sayılır
+  const { sut, sagim, sutYok } = useMemo(() => { const h = { sut: s0, sagim: g0, sutYok: y0 }; return kuyruk ? kuyruk.kat(h) : h; }, [kuyruk, s0, g0, y0]);
   const nav = useNavigate();
   const T = today();
   const { veri: rotaVeri, yerler: rotaYerler } = useRotalar(koop.id, demo, !yonetici);
@@ -51,6 +53,7 @@ export function KoopOzetSayfa() {
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>{!yonetici && ad ? `Merhaba ${ad}` : 'Özet'}</h1><span className="muted">{fmtD(T)}</span></div>
       {!uyeler.length && (yonetici ? <Note icon={Users}><b>Hoş geldiniz!</b> Başlamak için <button className="linkbtn" onClick={() => nav('/kooperatif/uyeler')}>Üyeler</button> bölümünden üyelerinizi ekleyin (tek tek veya Excel'den). Sonra her gün Süt alımı'ndan sütü girin.</Note>
+        : kuyruk && !kuyruk.taze ? <Note icon={Users}>{kuyruk.listeYok ? <><b>Üye listeniz bu telefonda yok.</b> Listenin gelmesi için bir kez internete bağlanın; sonra internetsiz de açılır.</> : 'Üye listeniz yükleniyor…'}</Note>
         : <Note icon={Users}><b>Size henüz üye atanmadı.</b> Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada ve Süt alımı'nda görünür.</Note>)}
       {!yonetici && uyeler.length > 0 && !rotamVar && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}
       {!yonetici && <YemGorevKarti />}

@@ -9,7 +9,7 @@ export const GOREV_ISLERI: Record<Soran, { ekranlar: string[]; isler: string[]; 
   yonetici: { ekranlar: ['Kooperatif panelinin bütün ekranları'], isler: ['Süt alımı', 'Üye ve çalışan', 'Hesap, avans ve ödeme', 'Yem satışı ve depo', 'Kalite ve prim', 'Rota', 'BSKS ve raporlar'], yazi: null },
   personel: {
     ekranlar: ['Özet', 'Süt alımı', 'Üyelerim'], isler: ['Süt girişi ve kendi yazdığını düzeltme', 'Rotada toplama', 'Yem teslimini işaretleme', 'Kendi çiftliğine geçme'],
-    yazi: ['koop-sut-gir', 'koop-sabah-aksam', 'koop-sut-duzelt', 'koop-rota-topla', 'koop-yem-goturme', 'koop-ciftlige-gec', 'koop-hesabim'],
+    yazi: ['koop-sut-gir', 'koop-sabah-aksam', 'koop-sut-duzelt', 'koop-internetsiz', 'koop-rota-topla', 'koop-yem-goturme', 'koop-ciftlige-gec', 'koop-hesabim'],
     // Yazı yalnız kelime benzerliğiyle seçilince doğru cevap doğrulanamıyordu (Sürüm 4.88); yetki vermez, yalnız zaten açık olan yazıyı öne alır
     isYazisi: [
       ['rota\\w*|tur(?:u|um|umu|a|da)|durak\\w*|durag\\w*|sut (?:ver|birak)m\\w+|sut(?:u)? yok', 'gec|atla|basla|bitir|kapat|topla|isaretle|yaz|gir|bas', 'koop-rota-topla'],

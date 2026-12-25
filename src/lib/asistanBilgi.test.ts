@@ -23,7 +23,7 @@ describe('bilgi dosyası', () => {
     expect(C.some((b) => b.tur === 'koop')).toBe(false); expect(new Set(K.map((b) => b.tur))).toEqual(new Set(['koop', 'bilgi']));
     expect(K.every((b) => /^\/kooperatif\/(asistan\?yardim=|bilgi\/)[a-z-]+$/.test(b.adres))).toBe(true);
     expect(belgeSec(B, 'personel')).toEqual(K.filter((b) => b.konu !== KOOP_KONU_YONETICI)); expect(belgeSec(B, 'personel')).toBe(belgeSec(B, 'personel')); expect(belgeSec(B, 'ciftlik')).toBe(C);
-    expect(K.filter((b) => b.tur === 'koop' && b.konu !== KOOP_KONU_YONETICI).map((b) => b.id).sort()).toEqual(['koop-ciftlige-gec', 'koop-hesabim', 'koop-rota-topla', 'koop-sabah-aksam', 'koop-sut-duzelt', 'koop-sut-gir', 'koop-yem-goturme']);
+    expect(K.filter((b) => b.tur === 'koop' && b.konu !== KOOP_KONU_YONETICI).map((b) => b.id).sort()).toEqual(['koop-ciftlige-gec', 'koop-hesabim', 'koop-internetsiz', 'koop-rota-topla', 'koop-sabah-aksam', 'koop-sut-duzelt', 'koop-sut-gir', 'koop-yem-goturme']);
   });
 });
 

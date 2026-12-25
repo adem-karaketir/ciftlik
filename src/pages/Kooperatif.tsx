@@ -45,6 +45,11 @@ import { KoopHesap } from './KoopHesap';
 import { KoopUyeler } from './KoopUyeler';
 import { KoopAsistan, KoopBilgiYazi } from './KoopAsistan';
 import { useAsistanDurum } from '../data/asistan';
+import { useKoopKuyruk, type KoopKuyruk } from './koopInternetsiz';
+import { KapaliHesapKayitlari, KoopInternetSeridi } from '../components/KoopBekleyenKarti';
+import { kisininBekleyenleri } from '../data/koopBekleyen';
+import { koopKopyaEkle, koopKopyaOku, koopKopyaSahibi, koopKopyaSil } from '../data/koopKopya';
+import { agHatasiMi } from '../lib/baglanti';
 
 
 export default function Kooperatif() {
@@ -117,6 +122,11 @@ function KoopKabuk() {
   const [sagim, setSagim] = useState<KoopSagim[]>([]);
   const [sutYok, setSutYok] = useState<Set<string>>(() => new Set());
   const [toplamaHazir, setToplamaHazir] = useState(false);
+  // Sürüm 5.21: toplayıcının internetsiz çalışması – sunucudan taze veri geldi mi, gösterilen kopyanın saati, liste hiç gelmedi mi
+  const [taze, setTaze] = useState(false);
+  const [tazeSagim, setTazeSagim] = useState(false);
+  const [kopyaZamani, setKopyaZamani] = useState<number | null>(null);
+  const [listeYok, setListeYok] = useState(false);
   // Sürüm 4.11: Excel açılışında girilen ayın devir sütü (47. dosya)
   const [devir, setDevir] = useState<KoopDevir[]>([]);
   const [devirEki, setDevirEki] = useState<boolean>(demo);
@@ -125,10 +135,14 @@ function KoopKabuk() {
     const t = await toplamaGetir(id, d).catch(() => null);
     if (t) setToplama(t);
     setToplamaHazir(true);
-    if (t?.ek) {
-      setSagim(await sagimGetir(id, bas, d).catch(() => []));
-      setSutYok(await sutYokGetir(id, isoD(addDays(today(), -7)), d).catch(() => new Set<string>()));
-    }
+    if (!t) return;
+    if (!t.ek) { setTazeSagim(true); return; }
+    // Alınamayan parça ekrandaki (ya da telefondaki kopyadan gelen) hâliyle kalır; boş liste "kayıt yok" anlamına gelirdi (Sürüm 5.21)
+    const s = await sagimGetir(id, bas, d).catch(() => null), y = await sutYokGetir(id, isoD(addDays(today(), -7)), d).catch(() => null);
+    if (s) setSagim(s);
+    if (y) setSutYok(y);
+    if (s && y) setTazeSagim(true);
+    if (!d) void koopKopyaEkle({ toplama: t, ...(s ? { sagim: s } : {}), ...(y ? { sutYok: [...y] } : {}) });
   }, []);
   // Sürüm 3.94: depo, yem satışı, cari ve tank doluluğu (38. dosya)
   const sutRef = useRef<KoopSut[]>([]);
@@ -157,7 +171,11 @@ function KoopKabuk() {
     setCalisanlar(await koopCalisanlarGetir(k.id).catch(() => null));
   }, []);
   const yukle = useCallback(async (k: KoopT) => {
-    try { const v = await koopVeriGetir(k.id, !!k.calisanId); setUyeler(v.uyeler); setSut(v.sut); sutBas.current = v.bas; setHata(''); void izYukle(k.id, v.bas); void toplamaYukle(k.id, v.bas, false); } catch (e) { setHata(koopHata(e)); }
+    try { const v = await koopVeriGetir(k.id, !!k.calisanId); setUyeler(v.uyeler); setSut(v.sut); sutBas.current = v.bas; setHata(''); setTaze(true); setKopyaZamani(null); setListeYok(false); if (k.rol === 'personel') void koopKopyaEkle({ uyeler: v.uyeler, sut: v.sut }); void izYukle(k.id, v.bas); void toplamaYukle(k.id, v.bas, false); }
+    catch (e) {
+      // Sürüm 5.21: toplayıcının ekranı bağlantı koptu diye kapanmaz; liste yoksa bunu açıkça söyler
+      if (k.rol === 'personel' && agHatasiMi(e)) setListeYok(true); else setHata(koopHata(e));
+    }
     // Süt toplayıcı fiyatı göremez (Sürüm 3.91); çalışan listesini yalnız yönetici alır
     if (k.rol === 'yonetici') { const f = await koopFiyatlariGetir(k.id, false); setFiyat(f.fiyat); setFiyatYerel(f.yerel); void calisanGetir(k); }
     void yemYukle(k.id);
@@ -165,13 +183,31 @@ function KoopKabuk() {
     void paraYukle(k, supabaseParaKaynak(k.id));
     setParaSurum((x) => x + 1);
   }, [izYukle, yemYukle, calisanGetir, paraYukle, toplamaYukle, devirYukle]);
+  const tazeRef = useRef(taze);
+  tazeRef.current = taze;
+  /** Kooperatif bilgisi geldi: toplayıcıda önce telefondaki kopya gösterilir, sonra sunucudan tazelenir */
+  const kisiGeldi = useCallback(async (k: KoopT | null, kim: string, iptal: () => boolean) => {
+    const toplayici = !!k && !k.kapali && k.rol === 'personel';
+    koopKopyaSahibi(toplayici ? { kim, koopId: k.id, calisanId: k.calisanId } : null);
+    if (k?.kapali) void koopKopyaSil(kim);
+    // Bu açılışta sunucudan veri geldiyse ekrana eski kopya yeniden konmaz
+    const kopya = toplayici && !tazeRef.current ? await koopKopyaOku(kim, k.id).catch(() => null) : null;
+    if (iptal()) return;
+    if (kopya?.veri.uyeler.length) {
+      const v = kopya.veri;
+      setUyeler(v.uyeler); setSut(v.sut); setSagim(v.sagim); setSutYok(new Set(v.sutYok)); if (v.toplama) setToplama(v.toplama);
+      setKopyaZamani(kopya.zaman);
+    }
+    setKoop(k);
+    if (k && !k.kapali) void yukle(k);
+  }, [yukle]);
   useEffect(() => {
     if (!oturum) return;
     if (demo) { const d = demoKoopVeri(); setKoop(DEMO_KOOP); setUyeler(d.uyeler); setSut(demoSutUygula(d.sut)); setGecmis([...demoGecmisi()]); setItirazlar([...demoItirazlari()]); void koopFiyatlariGetir(DEMO_KOOP.id, true).then((f) => setFiyat(f.fiyat)); void toplamaYukle(DEMO_KOOP.id, '0000-00-00', true); return; }
     let iptal = false;
-    void koopBilgisiGetir(oturum.id ?? '').then((k) => { if (iptal) return; setKoop(k); if (k && !k.kapali) void yukle(k); });
-    return () => { iptal = true; };
-  }, [oturum, demo, yukle, toplamaYukle]);
+    void koopBilgisiGetir(oturum.id ?? '').then((k) => { if (iptal) return; void kisiGeldi(k, oturum.id ?? '', () => iptal); });
+    return () => { iptal = true; koopKopyaSahibi(null); };
+  }, [oturum, demo, yukle, toplamaYukle, kisiGeldi]);
   // Sürüm 4.50 (H9): süt toplayıcısında "oturumum açık kalsın" kendiliğinden kapalı (girişte açtıysa dokunulmaz)
   const koopRol = koop?.rol;
   useEffect(() => {
@@ -184,6 +220,16 @@ function KoopKabuk() {
     f(); window.addEventListener(KOOP_DEMO_OLAY, f); return () => window.removeEventListener(KOOP_DEMO_OLAY, f);
   }, [demo, para, paraYukle]);
 
+  // Sürüm 5.21: toplayıcının internetsiz sırası
+  const kuyrukAcik = !demo && koop?.rol === 'personel' && !koop.kapali && !!oturum?.id;
+  const internetTazele = useCallback(() => {
+    if (oturum?.id) void koopBilgisiYenile(oturum.id).then((k) => kisiGeldi(k, oturum.id!, () => false));
+  }, [oturum?.id, kisiGeldi]);
+  const gonderimHaberi = useCallback((n: number, ret: number) => toast([n && `Telefonda bekleyen ${n} kayıt gönderildi`, ret && `${ret} kayıt gönderilemedi; Süt alımı'nın en üstünde nedeni yazıyor`].filter(Boolean).join('. ')), [toast]);
+  const { kuyruk: sira, tazeGeldi } = useKoopKuyruk({ kim: oturum?.id ?? '', koopId: koop?.id ?? '', acik: kuyrukAcik, sagim, setSut, setSagim, setSutYok, tazele: internetTazele, haber: gonderimHaberi });
+  useEffect(() => { if (taze && tazeSagim) tazeGeldi({ sut, sagim, sutYok }); }, [taze, tazeSagim, tazeGeldi, sut, sagim, sutYok]);
+  const kuyruk = useMemo<KoopKuyruk | null>(() => (kuyrukAcik ? { ...sira, taze: taze && tazeSagim, kopyaZamani, listeYok: listeYok && !kopyaZamani && !taze } : null), [kuyrukAcik, sira, taze, tazeSagim, kopyaZamani, listeYok]);
+
   // Canlı ekran (Sürüm 3.90): başka bir kooperatif çalışanı süt girer, çiftçi itiraz eder veya bağlanırsa panel kendiliğinden yenilenir
   const koopId = koop?.id || undefined;
   const kf = koopId ? `kooperatif_id=eq.${koopId}` : undefined;
@@ -195,7 +241,7 @@ function KoopKabuk() {
     if (!oturum?.id) return;
     void koopBilgisiYenile(oturum.id).then((k) => {
       const eski = koop;
-      if (!k || k.kapali || !eski || k.id !== eski.id || k.rol !== eski.rol) { setOnizleme(null); setKoop(k); if (k && !k.kapali) void yukle(k); return; }
+      if (!k || k.kapali || !eski || k.id !== eski.id || k.rol !== eski.rol) { if (k?.kapali) void koopKopyaSil(oturum.id!); setOnizleme(null); setKoop(k); if (k && !k.kapali) void yukle(k); return; }
       if (k.rol === 'yonetici') void calisanGetir(k); else void yukle(k);
     });
   }, !!koop?.calisanId && !demo, 800);
@@ -243,6 +289,7 @@ function KoopKabuk() {
     <div className="yonetim koop"><main className="yonetim-icerik" id="main">
       <EmptyState icon={UserX} title="Hesabınız kapatıldı" text={`${koop.ad} çalışan hesabınızı pasifleştirdi. Kooperatif yöneticinizle görüşün.`}
         action={<button className="btn" onClick={() => void cikis()}><LogOut aria-hidden />Çıkış yap</button>} />
+      <KapaliHesapKayitlari L={kisininBekleyenleri(oturum.id ?? '')} />
     </main><ToastHost /></div>
   );
   const yonetici = koop.rol === 'yonetici' && !onizleme;
@@ -417,7 +464,7 @@ function KoopKabuk() {
     gecmis, itirazlar: gorunen.itirazlar, itirazCevapla, ayriSut, yem, yemKaydet, yemSil,
     yonetici, calisanEki, calisanlar, tumUyeler, onizleme, onizle: setOnizleme, calisanAc, calisanGuncelle, calisanSifre, calisanSil, calisanYenile, uyeAta,
     para, paraEki, depo, tanklar: gorunenTank, paraSurum, paraYenile: () => { void paraYukle(koop, para); setParaSurum((x) => x + 1); },
-    toplama: toplama.toplama, toplamaEki: toplama.ek, toplamaAyarla, sagim: gorunen.sagim, sagimKaydet, sutYok, sutYokIsaretle };
+    toplama: toplama.toplama, toplamaEki: toplama.ek, toplamaAyarla, sagim: gorunen.sagim, sagimKaydet, sutYok, sutYokIsaretle, kuyruk };
 
   // Sürüm 4.43: telefonda alt menü – yönetici ve çalışan eki açıkken 7 bölüm olur; Depo, Rotalar, Çalışanlar "Diğer"e girer
   const onizlenebilir = (calisanlar ?? []).filter((c) => c.rol === 'personel' && (c.aktif || c.id === onizleme?.id));
@@ -452,6 +499,7 @@ function KoopKabuk() {
       <main className="yonetim-icerik" id="main">
         <OrnekSeridi />
         {!hata && /^\/kooperatif\/?$/.test(konum.pathname) && <UrunMenusu serit simdi={personel || onizleme ? 'milk' : 'coop'} once={() => setOnizleme(null)} />}
+        {!hata && kuyruk && <KoopInternetSeridi kuyruk={kuyruk} sutSayfasi={konum.pathname === '/kooperatif/sut'} />}
         {!hata && personel && !demo && <KonumPaylas koopId={koop.id} koopAd={koop.ad} />}
         {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye. Süt fiyatı, hesaplar, ödemeler ve çalışanlar görünmez; yem fiyat listesini üyeye söyleyebilsin diye yalnız okur.
           {onizlenebilir.length > 1 && <label className="koop-onizle-sec">Sütçü: <select value={onizleme.id} onChange={(e) => setOnizleme(onizlenebilir.find((c) => c.id === e.target.value) ?? onizleme)}>

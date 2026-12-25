@@ -13,6 +13,8 @@ import { KONUM_RENK } from '../domain/konum';
 import type { KoopCalisan } from '../domain/kooperatif';
 import { useCanli } from './canli';
 import { hepsiniAl } from './sayfala';
+import { agHatasiMi } from '../lib/baglanti';
+import { koopKopyaEkle, koopKopyaRotasi } from './koopKopya';
 
 export const ROTA_EK = 'Rotalar için Supabase SQL Editor\'de 20270110000001_kooperatif_rota.sql (42. dosya) çalıştırılmalı.';
 const OLAY = 'agrovia-koop-rota';
@@ -21,7 +23,7 @@ const DEMO = 'agrovia_demo_koop_rota';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ekYok = (e: any) => ['PGRST202', '42883', 'PGRST205', '42P01'].includes(e?.code) || /could not find the function|does not exist|schema cache/i.test(e?.message ?? '');
 const haber = () => { try { window.dispatchEvent(new Event(OLAY)); } catch { /* yok say */ } };
-const hataMetni = (e: unknown) => (e as { message?: string })?.message || 'Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.';
+const hataMetni = (e: unknown) => agHatasiMi(e) ? 'İnternet bağlantısı yok. Bağlantı gelince yeniden deneyin.' : (e as { message?: string })?.message || 'Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.';
 
 // ---------------- Deneme modu ----------------
 type DemoDurum = { rotalar: Rota[]; seferler: { rotaId: string; calisanId?: string; tarih: string; basla: string; bitis?: string }[] };
@@ -156,7 +158,11 @@ export function useRotalar(koopId: string | undefined, demo: boolean, acik = tru
   const [hata, setHata] = useState('');
   const yukle = useCallback(() => {
     if (!koopId || !acik) return;
-    void rotalarGetir(koopId, demo).then((v) => { setVeri(v); setHata(''); }).catch(() => setHata('Rotalar alınamadı. İnternet bağlantınızı kontrol edin.'));
+    void rotalarGetir(koopId, demo).then((v) => { setVeri(v); setHata(''); if (!demo && v) void koopKopyaEkle({ rota: v }); }).catch(async (e: unknown) => {
+      // Sürüm 5.21: internet yokken toplayıcının rotası telefondaki kopyadan gelir
+      const k = !demo && agHatasiMi(e) ? await koopKopyaRotasi(koopId) : null;
+      if (k) setVeri((v) => v ?? k); else setHata('Rotalar alınamadı. İnternet bağlantınızı kontrol edin.');
+    });
     void uyeYerleriGetir(koopId, demo).then(setYerler);
   }, [koopId, demo, acik]);
   useEffect(() => { yukle(); }, [yukle]);

@@ -13,6 +13,7 @@ import { GirisCercevesi } from '../components/GirisCercevesi';
 import { Foto } from '../components/Foto';
 import { WhatsappDestek } from '../components/WhatsappDestek';
 import { useDestek } from '../lib/destek';
+import { telefondakiKoopSayisi } from '../data/koopBekleyen';
 
 /** Giriş ekranı (Bölüm 39.2). İşletme sahibi "Hesap oluştur" ile kendi hesabını açar; personel hesaplarını sahip açar.
  *  yonetim: ayrı yönetim sitesinin giriş ekranı (yalnız platform yöneticisi).
@@ -28,6 +29,7 @@ export function Login() {
   // Sürüm 4.50 (H9): anahtar bu cihazdaki son seçimle gelir (toplayıcı hesabından sonra kapalı)
   const [acik, setAcik] = useState(girisKaliciVarsayilan);
   const [dokundu, setDokundu] = useState(false);
+  const [bekleyenSut] = useState(() => (yonetim ? 0 : telefondakiKoopSayisi()));
   const [hata, setHata] = useState('');
   const [unuttum, setUnuttum] = useState(false);
   const sifirlamaAc = () => { if (eposta.includes('@')) setSEposta(eposta.trim()); setUnuttum(true); };
@@ -57,6 +59,7 @@ export function Login() {
         {yonetim ? <h1 className="yonetim-giris-baslik"><ShieldCheck aria-hidden />Agrovia Yönetim</h1> : <h1>Tekrar hoş geldiniz<span className="sr-only"> – {uygulamaAdi}, {slogan}</span></h1>}
         {calisan && <p className="agv-not">{calisan === 'ciftlik' ? 'Çiftlik sahibinin' : 'Kooperatif yöneticinizin'} verdiği kullanıcı adı ve şifreyle girin. Hesabınız yoksa ondan isteyin; siz hesap açmayın.</p>}
         {davet && <p className="agv-not"><b>Davet kodunuz: {davet}.</b> Girişten sonra onaylamanız istenecek.</p>}
+        {bekleyenSut > 0 && <Note icon={Info}><b>Bu telefonda gönderilmemiş {bekleyenSut} süt kaydı duruyor.</b> Kaydı giren süt toplayıcı internet varken giriş yapınca gönderilir.</Note>}
         <form className="form" onSubmit={gonder} noValidate>
           <div className="field"><label htmlFor="lg_mail">E-posta veya kullanıcı adı</label><input className="inp" id="lg_mail" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder="ornek@eposta.com" value={eposta} onChange={(e) => { setE(e.target.value); setHata(''); }} /></div>
           <div className="field"><label htmlFor="lg_pass">Şifre</label><SifreGirdisi id="lg_pass" autoComplete="current-password" value={sifre} onChange={(e) => { setS(e.target.value); setHata(''); }} />
