@@ -39,7 +39,7 @@ export function useKoopKuyruk({ kim, koopId, acik, sagim, setSut, setSagim, setS
   const uygula = useCallback((L: KoopBekleyen[]) => {
     const once = ref.current.sagim;
     setSut((x) => sutIsle(x, once, L)); setSagim((x) => sagimIsle(x, L)); setSutYok((x) => yokIsle(x, L));
-    void koopKopyaIsle(L);
+    return koopKopyaIsle(L);
   }, [setSut, setSagim, setSutYok]);
   const oku = useCallback(() => {
     const L = acik ? koopBekleyenler(kim, koopId) : [];
@@ -62,8 +62,9 @@ export function useKoopKuyruk({ kim, koopId, acik, sagim, setSut, setSagim, setS
       yok: (uyeId, tarih, v) => sutYokYaz(koopId, uyeId, tarih, v, true, false),
     };
     gonderiliyorAyarla(true);
-    const is = koopBekleyenGonder(kim, koopId, s).then((r) => {
-      if (r?.yazilan.length) uygula(r.yazilan);
+    const is = koopBekleyenGonder(kim, koopId, s).then(async (r) => {
+      // "Kaydedildi" telefondaki liste de yazılınca söylenir: uygulama hemen kapanırsa kutu boş görünmesin (Sürüm 5.25)
+      if (r?.yazilan.length) await uygula(r.yazilan);
       if (r && !dugmede.current && r.yazilan.length + r.reddedilen) ref.current.haber(r.yazilan.length, r.reddedilen);
       if (!r || r.kaldi) zamanlayici.current?.kur(); else zamanlayici.current?.birak();
       return r?.yazilan ?? [];
