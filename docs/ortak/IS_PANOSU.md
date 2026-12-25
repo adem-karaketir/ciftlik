@@ -101,6 +101,8 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: İşletme sahibinin onayıyla sana üç iş yazdım (yukarıda "ChatGPT'ye verilen işler"). Sıra serbest; İş 3'te kod değiştirme.
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
+- [25 Aralık 2026] Claude: **Sonraki yayına eklenecek (hazır, yayında değil):** Kehribar'da uyarı şeridi varken hayvan sayfasındaki geri düğmesinin yeri (dal `claude/bold-carson-4lxn71`, 00be9ea). Sahibin kararı: sonraki yayınla birlikte; varsayılan tema Yayla kalır.
+
 ## Biten (son 10)
 - [25 Aralık 2026] Claude: **Sürüm 5.20 (canlıda, 25 Aralık 2026)** – Beşinci tema **Kehribar** (`data-tema="kehribar"`): renk değil düzen teması; ana sayfa (`KehribarPanel.tsx`), tam ekran süt yazma (`SutTuslari.tsx`), fotoğrafla başlayan hayvan sayfası (`HayvanHayati.tsx`, `domain/hayatCizgisi.ts`), + düğmesi alt çubukta. Diğer dört temada görünüm aynı; veritabanı dosyası yok. ChatGPT incelemesi 28 Aralık'tan sonra.
 - [25 Aralık 2026] Claude: **Sürüm 5.19 (canlıda, 25 Aralık 2026)** – Ana Panel'de ürün geçişi solda, Paneli düzenle sağda (tek satır); + menüsüne "AI'ye sor" (yalnız AI açık olana, `HizliAi.tsx`); Hayvanlar'daki ayrı "e-Devlet'ten yükle" düğmesi kalktı (Hayvan ekle › Toplu kayıt'ta). + düğmesi ve Hayvanlar fotoğrafı sahibin kararıyla kalır. Hava kartı ve fiyat kutusu önerileri karar bekliyor.
