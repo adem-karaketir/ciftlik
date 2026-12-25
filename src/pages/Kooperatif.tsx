@@ -31,6 +31,7 @@ import { KoopRotalar } from './KoopRotalar';
 import { KoopFinans, KoopOdemeListesi } from './KoopFinans';
 import { KoopKalite } from './KoopKalite';
 import { KoopBsks } from './KoopBsks';
+import { KoopMustahsil } from './KoopMustahsil';
 import { HesabimPaneli, useCikis } from '../components/Hesabim';
 import { OnayHost } from '../components/Onay';
 import { supabaseParaKaynak, type ParaKaynak } from '../data/koopPara';
@@ -62,6 +63,7 @@ export default function Kooperatif() {
         <Route path="hesap" element={<KoopHesap />} />
         <Route path="kalite" element={<KoopKalite />} />
         <Route path="bsks" element={<KoopBsks />} />
+        <Route path="finans/mustahsil" element={<KoopMustahsil />} />
         <Route path="depo" element={<KoopDepo />} />
         <Route path="finans" element={<KoopFinans />} />
         <Route path="finans/odeme" element={<KoopOdemeListesi />} />

@@ -13,7 +13,7 @@ export interface HataSatiri { ad: string; mesaj: string; yer: string; sayfa: str
 export interface HataOzeti { ad: string; mesaj: string; yer: string }
 
 /** Uygulamanın kendi sayfa adları. Adreste bunlardan başka ne varsa (hayvan numarası, davet kodu, isim) `:id` olur. sorun.test.ts yeni sayfa eklenince uyarır. */
-const SAYFALAR = new Set(('basla davet giris hosgeldiniz hub kayit kooperatif kosullar kurulum kvkk sifre-belirle urun yonetim abonelik asistan ayarlar besi bilgi bsks calisanlar '
+const SAYFALAR = new Set(('basla davet giris hosgeldiniz hub kayit kooperatif kosullar kurulum kvkk mustahsil sifre-belirle urun yonetim abonelik asistan ayarlar besi bilgi bsks calisanlar '
   + 'depo diger duyurular finans odeme fiyat gorevler hayvanlar hesap islem-gecmisi isletmeler kalite kooperatifler platform rapor rotalar saglik sorunlar soy sut ureme uyeler yardim yem').split(' '));
 /** /hayvanlar/8f3a…?ad=x → /hayvanlar/:id */
 export function sayfaAdi(yol: string): string {

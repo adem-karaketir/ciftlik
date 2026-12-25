@@ -61,6 +61,7 @@ export function paraHata(e: any): string {
   if (ekYok(e) && /koop_yem_(gonder|teslim|gorev)|ciftci_yem_teslim|teslim_calisan/.test(m)) return TESLIM_EK;
   if (ekYok(e) && /koop_(depo|yem_sat|cari|finans|uye_tank)|kooperatif_(cari|yem_satis|depo|ayarlari)/.test(m)) return PARA_EK;
   if (e?.code === '23505' && /acilis/.test(m)) return 'Bu üyenin devreden bakiyesi zaten var. Değiştirmek için önce eskisini iptal edin.';
+  if (e?.code === '23505' && /mustahsil/.test(m)) return 'Bu ayın müstahsil kesintisi bazı üyelere zaten yazılmış. Sayfayı yenileyip yeniden bakın.';
   if (e?.code === '23505') return 'Bu kayıt zaten var.';
   if (e?.code === '23503') return 'Bu kaydın bağlı hareketleri var; silinemez.';
   return koopHata(e);

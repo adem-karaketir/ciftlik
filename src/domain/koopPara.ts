@@ -156,7 +156,7 @@ export interface UyeCari {
 /** Ay anahtarı ('YYYY-MM') ve bugün → ay bitmiş mi */
 const ayBitti = (ay: string, bugunAy: string) => ay < bugunAy;
 const bugunAyi = (T: Date) => `${T.getFullYear()}-${String(T.getMonth() + 1).padStart(2, '0')}`;
-const aySutTutar = (kg: number, f?: number) => (f && f > 0 ? r2(r2(kg) * f) : null);
+export const aySutTutar = (kg: number, f?: number) => (f && f > 0 ? r2(r2(kg) * f) : null);
 
 /** Üye başına bakiye. Listede aktif üyeler ile kaydı (süt veya cari) olan ayrılmış üyeler bulunur; sıra üye no. */
 export function cariOzetleri(uyeler: KoopUye[], f: FinansVeri, fiyat: Record<string, number>, T: Date): UyeCari[] {

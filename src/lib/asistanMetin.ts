@@ -24,7 +24,7 @@ export const TUM_ONERILER = [...new Set([...ILK_ONERILER, ...KONULAR.flatMap((k)
 /** Kooperatif panelindeki öneriler (Sürüm 4.76). */
 const KA = (id: string) => '/kooperatif/asistan?yardim=' + id;
 const KOOP_KONULAR: typeof KONULAR = [
-  { ilgili: ['aylik-hesap', 'odeme-listesi', 'cari', 'kredi-limiti'].map(KA), sorular: ['Ay sonu ödeme listesi nasıl hazırlanır?', 'Üyeye avans nasıl girilir?', 'Üyeye borç limiti nasıl konur?', 'Ay sonu üye hesabını nasıl çıkarırım?'] },
+  { ilgili: ['aylik-hesap', 'odeme-listesi', 'mustahsil', 'cari', 'kredi-limiti'].map(KA), sorular: ['Ay sonu ödeme listesi nasıl hazırlanır?', 'Üyeye avans nasıl girilir?', 'Üyeye borç limiti nasıl konur?', 'Ay sonu üye hesabını nasıl çıkarırım?'] },
   { ilgili: ['yem-sat', 'depo-stok', 'yem-goturme'].map(KA), sorular: ['Üyeye yem satışı nasıl girilir?', 'Depodaki yem stoğu nasıl tutulur?', 'Üyeye yem nasıl götürülür?'] },
   { ilgili: ['calisan', 'rota', 'konum', 'uzak-kayit', 'uye-ekle', 'excel', 'davet', 'uye-kapat'].map(KA), sorular: ['Süt toplama rotası nasıl kurulur?', 'Süt toplayıcı nasıl eklenir?', 'Davet kodu ne işe yarar?', 'Üye listemi Excel\'den nasıl eklerim?'] },
   { ilgili: ['kalite', 'bsks', 'sut-gir', 'sabah-aksam', 'sut-duzelt', 'itiraz'].map(KA), sorular: ['Süt kalitesi tahlili nasıl girilir?', 'Yanlış girdiğim sütü nasıl düzeltirim?', 'BSKS icmali nasıl hazırlanır?', 'Süt kalitesi nasıl artar?'] },

@@ -2400,3 +2400,20 @@ fieldset.form{border:0;margin:0;padding:0;min-width:0}
 .ras-besin-ac{align-self:flex-start;min-height:44px}
 .note .aciklama{margin:0}.note .aciklama .muted{color:inherit}
 .yd-kisayol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+/* Sürüm 5.22: müstahsil dökümü */
+.mus-oran{flex:1;min-width:240px;align-self:flex-end;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 10px 8px 14px;background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--r-btn)}
+.mus-oran small{display:block;font-size:15px}
+.mus-ad{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:6px 0;min-height:44px;cursor:pointer}
+.mus-ad small{margin-left:6px;font-size:15px}
+.koop-mustahsil td:last-child{width:auto}.koop-mustahsil td:last-child b{white-space:nowrap}
+.koop-mustahsil td:last-child small{display:none}
+.koop-mustahsil td:last-child .mus-fark{display:block;color:var(--danger);font-size:14px;font-weight:600}
+.mus-panel{display:grid;gap:14px}.mus-dl{margin:0}.mus-dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.mus-dl dd{margin:0}
+.mus-dl .net{border:0;font-family:var(--font-head);font-weight:700;font-size:22px}
+.mus-sec{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface-2);border-radius:12px;min-height:52px}
+.mus-sec input{width:24px;height:24px;flex:none;accent-color:var(--primary)}.mus-sec small{display:block;font-size:15px}
+@media (min-width:640px){.koop .mus-kutu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.koop-sut-ust>.mus-oran{grid-column:1/-1;min-width:0}.koop-mustahsil th:first-child,.koop-mustahsil td:first-child{width:auto}.mus-ad small{display:block;margin:0}.koop-mustahsil td:last-child .mus-dar{display:block;font-size:14px}.mus-kutu .stat:last-child{grid-column:1/-1;order:-1}}
+@media print{.koop-mustahsil td:last-child small{display:none!important}.koop-mustahsil{font-size:11px}.koop-mustahsil th,.koop-mustahsil td{padding:5px 3px;font-size:11px}.koop-mustahsil th:first-child,.koop-mustahsil td:first-child{width:auto}.mus-ad{min-height:0;padding:0}.mus-ad small{display:block;margin:0;font-size:10px}.mus-kutu .val{font-size:17px}}
+@media (max-width:520px){:root[data-yazi="cokbuyuk"] .koop .mus-kutu{grid-template-columns:1fr}:root[data-yazi="cokbuyuk"] .koop-mustahsil th,:root[data-yazi="cokbuyuk"] .koop-mustahsil td{padding-inline:3px}}
+:root[data-yazi="cokbuyuk"] .koop-alt-sekme a{white-space:normal}

@@ -2013,6 +2013,21 @@
   ]
  },
  {
+  "id": "koop-mustahsil",
+  "tur": "koop",
+  "baslik": "Müstahsil dökümü nasıl hazırlanır, stopaj ve Bağ-Kur nasıl kesilir?",
+  "adres": "/kooperatif/asistan?yardim=mustahsil",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Önce Finans > Aylık hesap'ta o ayın süt fiyatını kaydedin.\nFinans > Müstahsil dökümü'nde \"Oranları gir\"e basıp stopaj, Bağ-Kur ve borsa payı yüzdelerini yazın. Oranları mali müşavirinize sorun; Agrovia oran önermez. Kesilmeyecek olana 0 yazın.\nBağ-Kur kesilmeyecek üye varsa üyenin adına dokunup \"Bu üyeden Bağ-Kur kesilmesin\"i işaretleyin.\nAy bitince \"Kesintileri carilere işle\"ye basın; tutarlar üyelerin carisine yazılır ve ödeme listesinden düşer. \"Excel'e indir\" ile listeyi muhasebecinize verin. Liste müstahsil makbuzunun yerine geçmez."
+   }
+  ]
+ },
+ {
   "id": "koop-kredi-limiti",
   "tur": "koop",
   "baslik": "Üyeye borç (kredi) limiti nasıl konur?",

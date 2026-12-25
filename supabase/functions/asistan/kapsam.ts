@@ -27,7 +27,7 @@ export function belgeSec(B: Belge[], soran: Soran): Belge[] {
 /** Adı açıkça geçen yönetici işleri (sadeleştirilmiş yazımla). Toplayıcının kendi işi olan süt girişi, rotada toplama ve yem teslimi buraya girmemelidir. */
 const SAT = 'sat(?!ir|ih|in al)', SIL = 'sil(?!aj|k|o)', PARA = 'para(?!zit)';
 const YONETICI_ISI = new RegExp([
-  'avans', 'cari hesap', 'bsks', 'aylik hesap', 'davet kod', 'odeme liste', `yem\\w* ${SAT}`, '(borc|kredi)\\w* limit', `borc\\w*( nasil)? (${SIL}|dus|kapat|degis)`,
+  'avans', 'cari hesap', 'bsks', 'mustahsil dokum', 'stopaj', 'aylik hesap', 'davet kod', 'odeme liste', `yem\\w* ${SAT}`, '(borc|kredi)\\w* limit', `borc\\w*( nasil)? (${SIL}|dus|kapat|degis)`,
   'odeme\\w*( nasil| nereden)? (gir|yap|yaz|kaydet)', `${PARA}\\w*( nasil| nereden)? (ode|ver(?!im)|yatir|hesapla)`, 'kesinti\\w*( nasil| nereden)? (gir|yap|yaz|ekle)',
   `uye(yi|ler|leri)?( nasil| nereden| liste\\w*| excel\\w*)* (ekle|${SIL}|kapat|cikar|yukle)`, `(calisan|toplayici)\\w*( nasil| nereden)? (ekle|${SIL}|cikar)`,
   `rota\\w*( nasil| nereden)? (kur|ekle|olustur|${SIL}|duzenle|degistir)`, '(rota|guzerga[hi])\\w*( \\w+){0,3} (ekle|koy|cikar|sil|degis)', 'durak\\w*( \\w+){0,2} (ekle|koy|cikar|sil|degis)', 'sut fiyat\\w*( nasil| nereden)? (gir|yaz|degis|belirle)', '(tahlil|prim)\\w*( sonuc\\w*)?( nasil| nereden)? (gir|yaz|ekle|belirle)',

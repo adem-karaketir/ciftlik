@@ -48,7 +48,7 @@ const KOOP_SORULAR: [string, string][] = [
   ['üyeye avans verdim nereye yazacağım', 'koop-cari'], ['uyeye odeme nasil girilir', 'koop-cari'], ['ay sonu ödeme listesi', 'koop-odeme-listesi'], ['üyenin borcu çok oldu limit koymak istiyorum', 'koop-kredi-limiti'],
   ['yeni üye nasıl eklenir', 'koop-uye-ekle'], ['üyeleri excelden aktar', 'koop-excel'], ['günlük süt nasıl girilir', 'koop-sut-gir'], ['sütü yanlış girdim', 'koop-sut-duzelt'],
   ['sabah akşam ayrı girmek istiyorum', 'koop-sabah-aksam'], ['davet kodu nedir', 'koop-davet'], ['yem sattım nasıl girerim', 'koop-yem-sat'], ['depoda ne kadar yem kaldı', 'koop-depo-stok'],
-  ['tahlil sonucu nereye girilir', 'koop-kalite'], ['bsks icmali', 'koop-bsks'], ['süt toplayıcı eklemek istiyorum', 'koop-calisan'], ['yeni çalışan nasıl eklerim', 'koop-calisan'], ['çiftçi itiraz etti', 'koop-itiraz'], ['rota nasıl kurulur', 'koop-rota'],
+  ['tahlil sonucu nereye girilir', 'koop-kalite'], ['bsks icmali', 'koop-bsks'], ['müstahsil dökümü nasıl alınır', 'koop-mustahsil'], ['süt toplayıcı eklemek istiyorum', 'koop-calisan'], ['yeni çalışan nasıl eklerim', 'koop-calisan'], ['çiftçi itiraz etti', 'koop-itiraz'], ['rota nasıl kurulur', 'koop-rota'],
   ['üye kooperatiften ayrıldı', 'koop-uye-kapat'], ['somatik hücre nedir', 'bilgi-sut-kalite'], ['sütün yağı neden düşük', 'bilgi-sut-kalite'], ['mastitis nasıl önlenir', 'bilgi-mastitis'],
 ];
 describe('arama', () => {

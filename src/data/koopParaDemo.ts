@@ -38,6 +38,8 @@ function durum(): ParaDurum {
   try { localStorage.setItem(ANAHTAR, JSON.stringify(bellek)); } catch { /* yok say */ }
   return bellek;
 }
+/** Bu açıklamayla yazılmış, iptal edilmemiş örnek cari satırları (müstahsil dökümü, Sürüm 5.22) */
+export const demoCariAciklama = (aciklama: string) => durum().cari.filter((c) => !c.iptal && c.aciklama === aciklama);
 function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify(bellek)); } catch { /* yok say */ } haber(); }
 if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === ANAHTAR) { bellek = null; haber(); } });
 

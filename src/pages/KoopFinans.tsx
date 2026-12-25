@@ -19,6 +19,7 @@ import { LIMIT_EK, PARA_EK, paraHata } from '../data/koopPara';
 import { sonucBelirsizMi } from '../data/tekSefer';
 import { useKoop } from './koopBaglam';
 import { cariGonder, YAZILMADI } from '../components/cariGonder';
+import { KoopMustahsilNot } from '../components/KoopMustahsilNot';
 
 const gun = (t: string) => fmtD(new Date(t + 'T00:00:00'));
 const ayAdi = (a: string) => ayAd(new Date(Number(a.slice(0, 4)), Number(a.slice(5, 7)) - 1, 1));
@@ -32,6 +33,7 @@ export function FinansSekme() {
       <NavLink to="/kooperatif/finans" end>Cari hesaplar</NavLink>
       <NavLink to="/kooperatif/finans/odeme">Ödeme listesi</NavLink>
       <NavLink to="/kooperatif/hesap">Aylık hesap</NavLink>
+      <NavLink to="/kooperatif/finans/mustahsil">Müstahsil dökümü</NavLink>
       <NavLink to="/kooperatif/kalite">Süt kalitesi</NavLink>
       <NavLink to="/kooperatif/bsks">BSKS icmal</NavLink>
     </nav>
@@ -52,7 +54,7 @@ function useFinans(acik: boolean) {
   return { f, hata };
 }
 
-function Kapi({ children, baslik }: { children: (f: FinansVeri) => ReactNode; baslik: string }) {
+export function Kapi({ children, baslik }: { children: (f: FinansVeri) => ReactNode; baslik: string }) {
   const { yonetici, paraEki } = useKoop();
   const { f, hata } = useFinans(yonetici);
   const nav = useNavigate();
@@ -403,6 +405,7 @@ function OdemeListesi({ f }: { f: FinansVeri }) {
       </div>
       {L.fiyatYok ? <Note ton="warn" icon={CircleAlert}><b>{ayAdi(ay)} süt fiyatı girilmemiş.</b> Ödenecek tutarlar fiyat girilince hesaplanır. <NavLink to={`/kooperatif/hesap?ay=${ay}`}>Aylık hesap'tan fiyatı girin.</NavLink></Note>
         : L.oncekiFiyatsiz.length > 0 && <Note ton="warn" icon={CircleAlert}>{L.oncekiFiyatsiz.map(ayAdi).join(', ')} süt fiyatı girilmemiş; o ayların sütü listeye eklenmedi.</Note>}
+      <KoopMustahsilNot koopId={koop.id} f={f} fiyat={fAy} ay={ay} />
       <div className="yonetim-kutular">
         <div className="stat"><span className="lbl"><Wallet aria-hidden />Ödenecek toplam</span><span className="val num">{tl(L.odenecek)}</span><span className="muted">{L.satirlar.filter((s) => s.odenecek > 0).length} üye{fAy ? ` • ${ayAdi(ay)} ₺${nf(fAy, 2)} / L` : ''}</span></div>
         <div className="stat"><span className="lbl"><HandCoins aria-hidden />Borçlu üyeler</span><span className="val num">{tl(L.borc)}</span><span className="muted">{L.satirlar.filter((s) => s.borc > 0).length} üyenin borcu sütünden fazla</span></div>
