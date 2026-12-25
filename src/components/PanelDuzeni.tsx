@@ -5,6 +5,7 @@
 import { Fragment, useState, type DragEvent, type ReactNode } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, GripVertical, LayoutGrid, Plus, RotateCcw, X } from 'lucide-react';
 import { useApp } from '../state/AppContext';
+import { UrunMenusu } from './UrunMenusu';
 import { usePanelDuzenleri } from '../lib/panelKayit';
 import { KART_AD, KOLON_AD, VARSAYILAN, ayniMi, duzenNormal, kartEkle, kartKaldir, kaydir, tasi, type Duzen, type DuzenTuru, type KartId } from '../domain/panelDuzen';
 
@@ -102,7 +103,7 @@ export function PanelDuzeni({ kartlar, tur, kullanici }: { kartlar: Record<KartI
       </span>
     </div>
   ) : (
-    <div className="pd-ac"><button className="btn sm ghost" onClick={() => setTaslak({ tur, d: kayitli })}><LayoutGrid aria-hidden />Paneli düzenle</button></div>
+    <div className="pd-ac"><UrunMenusu serit simdi="farm" /><button className="btn sm ghost" aria-label="Paneli düzenle" onClick={() => setTaslak({ tur, d: kayitli })}><LayoutGrid aria-hidden /><span>Paneli düzenle</span></button></div>
   );
   const alt = duzenleme ? (
     <section className="pd-ekle" aria-label="Kart ekle">

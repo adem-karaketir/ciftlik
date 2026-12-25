@@ -62,7 +62,12 @@ await t('AI kapalı veya 72. dosya yok: Diğer, Yardım ve Ayarlar\'da görünme
     await p.goto('http://localhost:5299/diger');await p.getByRole('button',{name:'Bilgi bankası'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'diğer');
     await p.goto('http://localhost:5299/yardim');await p.getByRole('heading',{name:'Sözlük'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'yardım');
     await p.goto('http://localhost:5299/ayarlar?bolum=hepsi');await p.getByRole('heading',{name:'Gelişmiş ayarlar'}).waitFor();await p.waitForTimeout(400);say(await p.getByText('Agrovia AI').count(),0,'ayarlar');
-    await p.goto('http://localhost:5299/asistan');await p.getByText('Agrovia AI kapalı').waitFor();await kapat()}});
+    await p.goto('http://localhost:5299/asistan');await p.getByText('Agrovia AI kapalı').waitFor();
+    await p.goto('http://localhost:5299/sut');await p.getByRole('button',{name:'Hızlı işlem ekle'}).click();await p.getByRole('button',{name:'Fiyat gir'}).waitFor();await p.waitForTimeout(400);say(await p.locator('.quick button').count(),7,'hızlı menü');await kapat()}});
+
+await t('Hızlı menü: "AI\'ye sor" sekizinci düğmedir ve sohbeti açar',async()=>{const {p,kutu,kapat}=await sayfa();
+  await p.goto('http://localhost:5299/sut');await p.getByRole('button',{name:'Hızlı işlem ekle'}).click();const d=p.locator('.quick').getByRole('button',{name:"AI'ye sor"});await d.waitFor();say(await p.locator('.quick button').count(),8,'düğme');
+  await d.click();await kutu.waitFor();say(new URL(p.url()).pathname,'/asistan');say(await p.locator('.sheet').count(),0,'menü kapandı');await kapat()});
 
 await t('İlk açılış: bilgilendirme onaylanmadan soru sorulmaz; sonra 6 öneri; bir daha sorulmaz',async()=>{const {p,s,kutu,kapat}=await sayfa({onay:false});
   await p.goto('http://localhost:5299/diger');await p.getByRole('button',{name:'Agrovia AI'}).click();await p.getByText(/Groq yapay zekâ hizmeti ile yürütülür/).waitFor();say(await kutu.count(),0,'kutu');

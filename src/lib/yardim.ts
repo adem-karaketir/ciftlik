@@ -50,7 +50,7 @@ export const REHBER: RehberAdim[] = [
     goster: [
       { yol: '/', s: 'css:.hero', m: 'Bu kartta kooperatif bakiyesi, dünkü süt, tank ve hayvan sayısı var.', tikla: false },
       { s: 'css:nav.qa', m: 'Hızlı işlemler: en çok yapılan işler tek dokunuşla.', tikla: false },
-      { s: 'css:.fab', m: 'Bu yeşil + düğmesi her yerden hızlı kayıt açar (süt, yem, tohumlama, doğum, hayvan).', tikla: false },
+      { s: 'css:.fab', m: 'Bu yeşil + düğmesi hızlı menüyü açar (süt, yem, tohumlama, doğum, hayvan).', tikla: false },
       { s: 'css:button[aria-label^="Hatırlatmalar"]', m: 'Zil: bugün yapılacak işler. Kırmızı sayı kaç iş olduğunu gösterir.', tikla: false },
       { s: 'css:button[aria-label="Bu sayfanın yardımı"]', m: 'Takıldığınızda bu ? simgesine basın: bulunduğunuz sayfanın yardımı açılır.', tikla: false },
       { s: 'css:.grafik-karusel .car-nav', m: 'Süt grafiğinin altındaki oklarla yem grafiğine geçersiniz (parmakla sola kaydırmak da olur).', tikla: false },

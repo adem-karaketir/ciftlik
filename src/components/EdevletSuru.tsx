@@ -5,7 +5,6 @@
  */
 import { useMemo, useState } from 'react';
 import { CircleAlert, ClipboardPaste, ExternalLink, FileUp, HelpCircle, Copy, Landmark } from 'lucide-react';
-import { BottomSheet } from './BottomSheet';
 import { EdevletRehber } from './EdevletRehber';
 import { Note } from './ui';
 import { EDEVLET_LISTE_URL, edevletListeOku, listeAnahtar, type ListeHayvan } from '../domain/edevletListe';
@@ -14,11 +13,7 @@ import { fmtD } from '../lib/format';
 import { useVeri } from '../data/VeriContext';
 import { useApp } from '../state/AppContext';
 
-export function EdevletSuru({ kapat }: { kapat: () => void }) {
-  return <BottomSheet open title="e-Devlet'ten sürü yükle" onClose={kapat}><EdevletSuruIcerik bitti={kapat} /></BottomSheet>;
-}
-
-/** Sürüm 4.22: aynı içerik "Hayvan ekle › Toplu kayıt" sekmesinde de kullanılır. */
+/** "Hayvan ekle › Toplu kayıt" sekmesinin içeriği (Sürüm 5.19'dan beri tek giriş yeri). */
 export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();

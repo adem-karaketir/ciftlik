@@ -12,7 +12,7 @@ const rehber=p.getByRole('button',{name:'Şimdi değil'});if(await rehber.count(
 await go('/hayvanlar');
 const mevcut=(await p.locator('.arow .kupe').allTextContents()).map(x=>x.trim()).find(x=>/^TR/.test(x));
 await t('Düğme açılır, Nasıl yaparım adımları ve e-Devlet bağlantısı görünür',async()=>{
-  await p.getByRole('button',{name:"e-Devlet'ten yükle"}).click();await d.getByRole('region',{name:'Nasıl yaparım'}).waitFor();
+  await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByRole('button',{name:'Toplu kayıt'}).click();await d.getByRole('region',{name:'Nasıl yaparım'}).waitFor();
   await d.getByRole('button',{name:"e-Devlet'te aç"}).waitFor();await d.getByLabel('e-Devlet belgesi (PDF)').waitFor({state:'attached'});
   await d.getByRole('button',{name:'Nasıl yaparım?'}).click();if(await d.getByRole('region',{name:'Nasıl yaparım'}).count())throw new Error('kapanmadı');
   await d.getByRole('button',{name:'Nasıl yaparım?'}).click();await d.getByRole('region',{name:'Nasıl yaparım'}).waitFor();
@@ -39,7 +39,7 @@ await t('Ekle: iki hayvan sürüye girer, yavrunun annesi bağlanır',async()=>{
   await p.getByText(/99887701/).first().waitFor();
   await p.getByText('İşletmede doğdu').first().waitFor()});
 await t('Aynı liste yeniden yapıştırılınca hepsi kayıtlı görünür',async()=>{await go('/hayvanlar');
-  await p.getByRole('button',{name:"e-Devlet'ten yükle"}).click();
+  await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByRole('button',{name:'Toplu kayıt'}).click();
   await d.getByLabel('e-Devlet hayvan listesi').fill('TR 06 0099887701\t01.03.2019\tDişi\nTR 06 0099887702\t15.04.2023\tDişi');
   await d.getByText(/2\s*tanesi zaten kayıtlı/).waitFor();if(!(await d.getByRole('button',{name:'0 hayvanı ekle'}).isDisabled()))throw new Error('açık')});
 await t('Hayvan ekle › Toplu kayıt sekmesi: adımlar, Yazdır/PDF anlatımı ve işletme no ayıklanır',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(400);if(await d.count()){await d.getByRole('button',{name:'Kapat'}).first().click();await p.waitForTimeout(400)}await go('/hayvanlar');

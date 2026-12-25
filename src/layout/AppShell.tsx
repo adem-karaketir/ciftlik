@@ -20,6 +20,7 @@ import { Avatar } from '../components/Avatar';
 import { DuyuruSeridi } from '../components/DuyuruSeridi';
 import { OrnekSeridi } from '../components/OrnekSeridi';
 import { UrunMenusu } from '../components/UrunMenusu';
+import { HizliAi } from '../components/HizliAi';
 import { DemoKoopFiyatEsitle } from '../data/fiyatKilidi';
 import { useBaglanti, type BaglantiDurumu } from '../lib/baglanti';
 import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
@@ -126,7 +127,7 @@ export function AppShell() {
           {acilSay > 0 ? <span className="count" aria-hidden>{acilSay > 99 ? '99+' : acilSay}</span> : hatSay > 0 && <span className="count nokta" aria-hidden />}</button>
         <button className={`icon-btn${benFoto ? ' avatar-btn' : ''}`} aria-label="Ayarlar ve profil" onClick={() => nav('/ayarlar')}>{benFoto ? <Avatar ad="" foto={benFoto} boyut={40} /> : <CircleUser aria-hidden />}</button>
       </header>
-      <main id="main"><OrnekSeridi />{loc.pathname === '/' && <UrunMenusu serit simdi="farm" />}{!bag.cevrimici && <CevrimdisiSerit d={bag} kopya={kopyaZamani} canli={veri.kaynak === 'supabase'} />}{bag.sorunlu > 0 && loc.pathname !== '/sut' && <Link to="/sut" className="cevrimdisi-serit" role="status"><CircleAlert aria-hidden /><span><b>{bag.sorunlu} süt kaydı gönderilemedi.</b> Telefonda saklanıyor; bakmak için dokunun.</span></Link>}<DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{!!veri.tavan?.length && <div className="tavan-serit" role="status">Kayıt sayısı çok fazla: {veri.tavan.join(', ')} kayıtlarının en eskileri bu ekranda gösterilmiyor (raporlar ve toplamlar eksik olabilir). Destek hattına yazın.</div>}{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Suspense fallback={<SayfaIskeleti kabuk={false} />}><Outlet /></Suspense></HataSiniri></main>
+      <main id="main"><OrnekSeridi />{!bag.cevrimici && <CevrimdisiSerit d={bag} kopya={kopyaZamani} canli={veri.kaynak === 'supabase'} />}{bag.sorunlu > 0 && loc.pathname !== '/sut' && <Link to="/sut" className="cevrimdisi-serit" role="status"><CircleAlert aria-hidden /><span><b>{bag.sorunlu} süt kaydı gönderilemedi.</b> Telefonda saklanıyor; bakmak için dokunun.</span></Link>}<DuyuruSeridi etkin={veri.kaynak === 'supabase'} />{!!veri.tavan?.length && <div className="tavan-serit" role="status">Kayıt sayısı çok fazla: {veri.tavan.join(', ')} kayıtlarının en eskileri bu ekranda gösterilmiyor (raporlar ve toplamlar eksik olabilir). Destek hattına yazın.</div>}{loc.pathname !== '/abonelik' && <AbonelikSeridi />}<HataSiniri key={loc.pathname}><Suspense fallback={<SayfaIskeleti kabuk={false} />}><Outlet /></Suspense></HataSiniri></main>
       <nav className="bottomnav" aria-label="Ana gezinme">
         <div className="nav-marka" aria-hidden><img src={MARKA.amblem} alt="" width={36} height={36} /><b>{MARKA.ad}</b></div>
         {sekmeler.map(({ to, ad, I }) => to === '/diger'
@@ -144,6 +145,7 @@ export function AppShell() {
           <button onClick={() => uremeIcin('tedavi')}><span className="qi danger"><Syringe aria-hidden /></span>Tedavi / ilaç</button>
           <button onClick={() => { setHizli(false); nav('/hayvanlar?ekle=1'); }}><span className="qi"><InekIkon arti /></span>Hayvan ekle</button>
           <button onClick={() => { setHizli(false); nav('/fiyat?ekle='); }}><span className="qi info"><Tag aria-hidden /></span>Fiyat gir</button>
+          <HizliAi git={() => { setHizli(false); nav('/asistan'); }} />
         </div>
       </BottomSheet>
       <BottomSheet open={ara} title={secim === 'tohumlama' ? 'Hangi hayvan tohumlandı / kızgın?' : secim === 'dogum' ? 'Hangi inek doğurdu?' : secim === 'tedavi' ? 'Hangi hayvan tedavi edildi?' : 'Hayvan bul'} onClose={() => setAra(false)}>

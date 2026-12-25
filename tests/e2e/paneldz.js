@@ -26,7 +26,9 @@ await t('Kaydet → düzen uygulanır, gizli kart görünmez, sağ sütun dar',a
 await t('Sayfa yenilenince düzen korunur (bu cihaz)',async()=>{await p.reload();await p.getByText('Örnek verilerle incele').click().catch(()=>{});await p.waitForTimeout(800);
   await p.locator('.pd-sag').waitFor();if((await p.locator('.pd-kol[data-kolon="0"] > *').first().innerText()).indexOf('Süt')<0)throw new Error('sıra korunmadı')});
 await t('Telefonda ayrı düzen: ▲ ile taşı, kaydet; bilgisayar düzeni bozulmaz',async()=>{await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300);
-  if(await p.locator('.pd').count())throw new Error('telefonda sütun');await p.getByRole('button',{name:/Paneli düzenle/}).click();
+  if(await p.locator('.pd').count())throw new Error('telefonda sütun');
+  const u=await p.locator('.pd-ac .urun-serit>button').boundingBox(),z=await p.getByRole('button',{name:'Paneli düzenle'}).boundingBox();if(Math.abs(u.y+u.height/2-z.y-z.height/2)>3||u.x+u.width>z.x)throw new Error('ürün geçişi ve Paneli düzenle aynı satırda değil');
+  await p.getByRole('button',{name:/Paneli düzenle/}).click();
   await p.getByRole('button',{name:'Hızlı işlem düğmeleri: ekle'}).click();await p.locator('[data-kart="hizli"]').waitFor();
   if(await p.locator('[data-kart]').nth(1).getAttribute('data-kart')!=='hizli')throw new Error('eklenen kart karşılamanın altında değil');
   await p.getByRole('button',{name:'Hızlı işlem düğmeleri: yukarı taşı'}).click();

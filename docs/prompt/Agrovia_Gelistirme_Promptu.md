@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.18 • 25 Aralık 2026
+Sürüm 5.19 • 25 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.18'te değişenler (özet)
+## Sürüm 3 – 5.19'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -490,6 +490,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Tema sayısı ondan dörde indi ve adları değişti (Sürüm 5.18, 25 Aralık 2026; yayın onayı bekliyor):** Yayla (varsayılan), Çayır, Mehtap, Gün Işığı (Bölüm 31.1).
 
+- **Ana panelin üst satırı, hızlı menüde AI, Hayvanlar'da tek düğme (Sürüm 5.19, 25 Aralık 2026; yayın onayı bekliyor):** ürün geçişi solda, Paneli düzenle sağda; + menüsüne "AI'ye sor" eklendi; "e-Devlet'ten yükle" ayrı düğmesi kalktı (Bölüm 2, 7.2).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -675,6 +677,8 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 > **Sürüm 4.89 – uygulamada yapılan (canlı sitede çalışıyor):** **Agrovia ürünleri: tek giriş, ürün seçimi** (22 Aralık 2026; işletme sahibinin isteği ve kararları). **Açılış:** tek hesapla girilir; uygulama açılınca ve girişten sonra önce /hub ekranında ürün kartları görünür (eskiden doğrudan çiftlik veya kooperatif paneli açılırdı; **değişti**). Ürüne girince o açılış boyunca yeniden sorulmaz (sayfa yenileme dahil); bildirim veya bağlantıyla açılan sayfaya doğrudan gidilir; tanıtım sitesinden açılan örnek modda sorulmaz. **Kartlar:** Agrovia Farm mevcut çiftliktir (süt ve besi ayrılmaz, aynı çiftliktedir); Coop mevcut kooperatif panelidir; Milk süt toplayıcının ekranıdır (yönetici, süt toplayıcının önizlemesini görür). Vet ve Sense "Yakında" yazar ve yalnız tanıtım (konsept) sayfası açar; satışa hazır gösterilmez. **Kim neye girer:** çiftçi Farm; kooperatifin ana yöneticisi Farm, Coop, Milk; ek yönetici Coop ve Milk; süt toplayıcı Milk. Giremediği kart kapalıdır ve nedeni yazar. Kart yetki vermez; yetkiyi yine ekranların kontrolleri ve veritabanı kuralları belirler. **Geçiş:** Ana Panel, kooperatif Özet ve süt toplayıcının ilk sayfasında adı yazılı "Ürün değiştir" düğmesi (Sürüm 4.99'dan beri herkese), her sayfada üstteki amblem ve Diğer menüsü. Menüde yalnız girebildiği ürünler ve "Agrovia ana sayfa" vardır. **Değişmeyenler:** kayıtlar, hesaplar, raporlar, yetkiler ve veritabanı; veritabanı dosyası yok. **Sonraki aşamalar (ayrı onay ister):** birden çok çiftlik veya kooperatif, ürün başına abonelik, gerçek Vet ve Sense. Rapor: docs/oneriler/agrovia-hub/RAPOR.md. Testler: lib/urunSecim.test.ts (3), e2e hub.js (15).
 >
 > **Sürüm 4.99 – uygulamada yapılan (canlı sitede çalışıyor; 23 Aralık 2026):** "Ürün değiştir" düğmesi Ana Panel, kooperatif Özet ve süt toplayıcının ilk sayfasında **herkese** görünür (**değişti**; işletme sahibinin canlı denemesi: tek ürünlü hesapta düğme yoktu, amblemin geçiş düğmesi olduğu anlaşılmıyordu). Birden çok ürünü olanda menü açılır; tek ürünü olanda doğrudan ürün seçim ekranı açılır, öbür ürünlerin neden kapalı olduğu orada yazar. Yetkiler değişmedi. Testler: e2e hub.js (16).
+>
+> **Sürüm 5.19 – hazırlandı, yayın onayı bekliyor:** **Ürün geçişi ile Paneli düzenle tek satırda** (25 Aralık 2026; işletme sahibinin çizdiği ekran). **Değişti (4.99):** geçiş düğmesi satırın tamamını kaplamaz; solda ürünün simgesi ve adı, altında "Ürün değiştir" yazar. Ana Panel'de sağında "Paneli düzenle" durur; panel düzenlenirken ikisinin yerine düzenleme şeridi gelir. Kooperatif ve süt toplayıcı ilk sayfasında aynı düğme tek başına soldadır. Çok dar telefonda (350 pikselden az) Paneli düzenle yalnız simge olur. **Hızlı işlem (+) menüsü korunur** (işletme sahibi: "hızlı menü güzel, ben seviyorum"); sekizinci düğme olarak **"AI'ye sor"** Agrovia AI sohbetini açar. Agrovia AI o kişiye açık değilse düğme hiç görünmez; durum yalnız menü açılınca sorulur, AI ayarları değişmedi. Veritabanı dosyası yok. Kod: UrunMenusu.tsx, PanelDuzeni.tsx, HizliAi.tsx; test: hub.js, paneldz.js, asistan.js.
 >
 > **Sürüm 5.0 – uygulamada yapılan (23 Aralık 2026):** **Yeni giriş ekranları.** Bu cihazda ilk açılışta karşılama (/hosgeldiniz) görünür; sonraki açılışlarda giriş ekranı gelir. /basla kişinin amacını sorar: çiftliğimi yönetmek (kayıt), kooperatifimi yönetmek (tanıtım ve WhatsApp ile görüşme; kendiliğinden başvuru yoktur), süt verdiğim kooperatife bağlanmak ve kooperatif için süt toplamak (davet kodu). /urun/… ürünü tanıtır; Vet ve Sense "Yakında"dır. **Değişti (4.89 kararı):** tek ürünü olan hesap ürün kartlarını görmeden doğrudan ürününe girer; birden çok ürünü olan, platform yöneticisi ve örnek mod önce ürün seçimini görür. Ürün seçimi "Ürünlerim", "Kooperatif bağlantısı" ve "Diğer ürünler" diye ayrılır. **Davet kodu (/davet):** üretici (6 karakter) ve sütçü (8 karakter) kodu aynı kutuya yazılır, türünü uygulama anlar. Üretici kodu giriş yapılana kadar bu cihazda en çok bir gün bekler; kişi onaylamadan bağlanmaz; bağlanınca ve çıkışta silinir. Sütçü kodu cihaza yazılmaz. Kod bir daveti bulur, şifre değildir; ekrandaki seçim yalnız yönlendirir, yetkiyi veritabanı verir. Testler: karsilama.js (6), hub.js (16), kayit.js (4), karsilama.test.ts.
 >
@@ -1297,6 +1301,8 @@ Her hayvanın benzersiz bir dijital kartı olmalıdır.
 > **Sürüm 4.23 – uygulamada yapılan (canlı sitede çalışıyor):** **Toplu kayıt: e-Devlet uygulamasından değil web sitesinden** (15 Aralık 2026; işletme sahibinin isteği: "uygulamada değil web sitesinden yapmasını belirt, Yazdır kısmı telefon uygulamasında yok"). Nasıl yaparım adımlarının üstünde uyarı: "e-Devlet uygulamasından değil, web sitesinden yapın. Telefondaki e-Devlet uygulamasında Yazdır düğmesi yoktur. Sayfa e-Devlet uygulamasında açılırsa Bağlantıyı kopyala'ya basın, Safari veya Chrome'un adres çubuğuna yapıştırıp oradan giriş yapın." 1. adım sayfanın tarayıcıda (Safari, Chrome) açıldığını söyler. Sürüm 4.22'deki Paylaş düğmesi **Bağlantıyı kopyala** oldu (kopyalanamazsa telefonun paylaşma menüsü açılır). Veritabanı değişikliği yok. Test: e2e edevletsuru.js (5).
 >
 > **Sürüm 4.26 – uygulamada yapılan (canlı sitede çalışıyor):** **Resimli "Nasıl yaparım?"** (15 Aralık 2026; işletme sahibinin isteği: "toplu hayvan kayıt açıklaması çok yazı olmuş; sana görselleri attım, onları da gösteren bir nasıl yapılır hazırla"). Toplu kayıt / e-Devlet'ten yükle ekranındaki uzun adım listesi ve uyarı yerine **parmakla kaydırılan 5 kart** (components/EdevletRehber.tsx): her kartta numara, kısa başlık, bir satır yazı ve görsel; altta önceki/sonraki okları ve adım noktaları. (1) **Siteyi açın** – çizim: adres çubuğu ve "e-Devlet'te aç"; "Safari veya Chrome'da açılmalı; e-Devlet uygulamasında Yazdır yok; uygulamada açılırsa Bağlantıyı kopyala › tarayıcıya yapıştır"; (2) **Giriş yapın** – işletme sahibinin gönderdiği ekran görüntüsü, "Kimliğimi Şimdi Doğrula" turuncu çerçeveli; (3) **Yazdır'a basın** – ekran görüntüsü, "Yazdır" turuncu çerçeveli; (4) **PDF olarak kaydedin** – çizim: iPhone Paylaş › Dosyalara Kaydet, Android PDF olarak kaydet; (5) **Belgeyi seçin** – çizim: Belgeyi seç (PDF), örnek liste ve Ekle. Görseller public/rehber/ altında küçültülmüş WebP (edevlet-giris.webp, edevlet-yazdir.webp; kişisel bilgi içermez). Kopyala-yapıştır yolu ekranda durur (Yapıştır düğmesi ve kutu), kartlarda anlatılmaz. Test: e2e edevletsuru.js (5).
+>
+> **Sürüm 5.19 – hazırlandı, yayın onayı bekliyor:** **Hayvanlar sayfasında tek düğme: Hayvan ekle** (25 Aralık 2026; işletme sahibinin isteği). **Değişti (4.16):** ayrı "e-Devlet'ten yükle" düğmesi kalktı; aynı ekran Hayvan ekle › Toplu kayıt sekmesindedir, tek hayvan formunda da "e-Devlet'ten bilgileri getir" vardır. Sayfanın üstündeki fotoğraf işletme sahibinin kararıyla kalır. Test: edevletsuru.js.
 
 ## 7.2 Kategoriler ve otomatik geçiş
 
@@ -3820,7 +3826,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.18 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.19 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4401,9 +4407,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.18 KAPSAM KORUMA KURALI
+# SÜRÜM 5.19 KAPSAM KORUMA KURALI
 
-Sürüm 5.18, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.18 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.19, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.19 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

@@ -1,7 +1,8 @@
 /**
  * Üstteki Agrovia amblemi: hesabın girebildiği ürünler arasında geçiş ve ürün seçim ekranına (Agrovia ana sayfa) dönüş.
  * Giremediği ve "Yakında" olan ürünler burada yazılmaz; hepsi ürün seçim ekranındadır.
- *  `serit`: ilk sayfalardaki adı yazılı geçiş düğmesi (amblemin düğme olduğu anlaşılmıyordu). Herkese görünür
+ *  `serit`: ilk sayfalardaki adı yazılı geçiş düğmesi (amblemin düğme olduğu anlaşılmıyordu). Sürüm 5.19: satırın solunda durur,
+ *  ana panelde sağında "Paneli düzenle" vardır. Herkese görünür
  *  (Sürüm 4.99); tek ürünü olanda menü açmaz, doğrudan ürün seçim ekranına gider (öbür ürünlerin nedeni orada yazar).
  */
 import { useEffect, useRef, useState } from 'react';
@@ -30,7 +31,7 @@ export function UrunMenusu({ simdi, className, boyut, once, serit }: { simdi: Ur
   return (
     <div className={'urun-gecis' + (serit ? ' urun-serit' : '')} ref={kutu} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setAcik(false); }}>
       {serit ? <button ref={dugme} type="button" aria-expanded={tek ? undefined : acik} onClick={() => (tek ? nav('/hub') : setAcik((x) => !x))}>
-        <span className="urun-simge"><su.I aria-hidden /></span><b>{su.ad}</b><span className="urun-degistir">Ürün değiştir{tek ? <ChevronRight aria-hidden /> : <ChevronDown aria-hidden />}</span></button>
+        <span className="urun-simge"><su.I aria-hidden /></span><span className="urun-ad"><b>{su.ad}</b> <small>Ürün değiştir</small></span>{tek ? <ChevronRight aria-hidden /> : <ChevronDown aria-hidden />}</button>
       : <button ref={dugme} type="button" className={className} aria-label="Agrovia ürünleri" title="Agrovia ürünleri" aria-expanded={acik} onClick={() => setAcik((x) => !x)}>
         <img src={MARKA.amblem} alt="" width={boyut} height={boyut} /><span className="urun-ok" aria-hidden><ChevronDown /></span></button>}
       {acik && <nav className="urun-menu" aria-label="Agrovia ürünleri arasında geçiş">
