@@ -50,6 +50,17 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 - Toplam 339 kg (modül payıyla). Artış frenler, geniş lastik, jant ve fren flanşlarından.
 - Altta geçiş: fren iz 900'de sıranın üstüne gelir, yerden 165 mm; X-Y ünitesinin fırçası zaten 130 mm'dedir.
 
+## El arabası tekeri araştırması
+
+- [Rolko LSK405](https://www.rolko.shop/industry/wheels-and-castors/wheels-with-pneumatic-tyre/lsk405) (sayfadan okundu): 4.00-8, Ø400 × 100 mm, 220 kg, 25 mm bilyalı göbek, göbek boyu 75 mm.
+- Bu teker serbest döner: motor ve fren milden tutamaz. Göbeği değişmeden kullanılamaz. Ayrıca aracı 53 mm alçaltır; frenin altı 165 → yaklaşık 112 mm olur.
+- Mili tahrikli, piyasada bulunan karşılığı **çapa makinesi teker takımıdır** (4.00-8 ve 5.00-10, jantlı ve akslı satılıyor). Modeldeki 5.00-10 bu sınıftandır. Göbek ölçüsü satıcıdan alınmalı.
+- Hazır STEP: Fallshaw, GrabCAD, 3DfindIT otomatik erişimi reddetti; dosya elle indirilirse eklenir.
+
+## Tekerlek aralığı ayarı
+
+90–140 cm, 5 cm adımla, iki yan birlikte veya ayrı. Araç krikoya alınır, her bacakta iki pim çekilir, bacak kaydırılır, pimler takılır. 3D sayfada `tekerlek_araligi` ile gösterilir (bir yanın kayması, 0–250 mm). Görüntü: `renders/png/06_genislik_ayari.png`.
+
 ## Denetim
 
 Çarpışma denetimi ürünleri saran basit kalıplarla yapıldı (`--basit`; fren kalıbının dışında yalnız cıvata ve kenar uçlarında birkaç mm kalır; kalıplar `cad/kalip_kontrol.py` ile ölçüldü, dışarıda kalan en çok 33 mm³ acil stop kutusunun köşesinde). İz 900–1400, kalkık, ±6° salınım ve 18 kafa konumu: madde 5 ve bilerek ezilen lastik stoper dışında çakışma yok. Sigma şase analizi (eşdeğer kutu kesit, iki ağ): en yüksek 66 MPa, akmaya güvenlik 2,3 (150 MPa kabulü), çökme 0,70 mm. Kanal ağzı ve cıvata yerel gerilmesi bu analizde yok.
