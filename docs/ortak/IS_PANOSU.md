@@ -26,6 +26,13 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 | **Hangi boğa tutuyor** | 25 Aralık 2026. Boğa bazında tohumlama ve gebelik oranı; yeterli kayıt yoksa sonuç gösterilmez |
 | **Buzağı kayıpları** | 25 Aralık 2026. Doğan, ölen, kaçıncı günde ve hangi ayda |
 | **Yılın özeti** | 25 Aralık 2026. Süt, doğum ve öne çıkan ineklerle tek sayfa, WhatsApp'tan paylaşılır; ocak gelmeden anlamlı |
+| **Fişin fotoğrafı** | 25 Aralık 2026. Yem veya ilaç fişinin fotoğrafı gider kaydının yanında durur; ilk adımda tutar elle yazılır, fişten okuma sonra denenir |
+| **İlaç dolabı** | 25 Aralık 2026. Eldeki ilaç, kalan miktar, son kullanma tarihi ve uyarısı |
+| **Tosunu ne zaman satmalı** | 25 Aralık 2026. Bir ay daha beslemenin yem masrafı ile kilo artışının karşılaştırması; karar vermez |
+| **Üyelerden yem siparişi toplama** (kooperatif) | 25 Aralık 2026. Üye telefondan yazar, kooperatif toplamı tek listede görür |
+| **"Sütçü yolda" haberi** (kooperatif) | 25 Aralık 2026. Toplayıcı yaklaşınca çiftçiye bildirim; konum paylaşımı ve internet gerekir, en zoru |
+| **Benzer çiftliklerle karşılaştırma** | 25 Aralık 2026. İsimsiz, yalnız izin verenlerle; yeterli kullanıcı olunca |
+| **Basit mod** (yaşlı kullanıcılar) | 25 Aralık 2026, işletme sahibinin fikri. Az ve büyük düğmeli ana ekran; aynı kayıtlar, Ayarlar'dan açılıp kapanır. Önce örnek ekran |
 
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
