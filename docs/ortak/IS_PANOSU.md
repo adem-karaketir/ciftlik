@@ -24,6 +24,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 | Agrovia AI: 120B / 20B karşılaştırması. ChatGPT'nin 4.80 incelemesindeki kod maddeleri giderildi (4.81): panel doğrulaması olmadan başlamaz, bütün klasörlerde ortak kota defteri, yetki cevabı yönetici yazısıyla karşılaştırılır, eksik veya dengesiz puanda sonuç açıklanmaz. Gerçek servisle çalıştırıldı (22 Aralık 2026): ücretsiz plan, sınırlar ve Zero Data Retention panel görüntüsünden doğrulandı, bütün cevaplar alındı. ChatGPT puanladı; **ikinci bağımsız puanlayan bekleniyor:** `docs/ortak/karsilastirma_2026-12-22/` | Claude | `claude/bold-carson-4lxn71` | 22 Aralık 2026 |
 | **Çok ürünlü platform dönüşüm planı** (yalnız belge; kod, veritabanı ve yayın yok) | Claude → ChatGPT, işletme sahibi | `claude/platform-plani` | 23 Aralık 2026. Belge o dalda: `docs/ortak/platform_plani.md`. İşletme sahibinin kararlarını ve ChatGPT'nin incelemesini bekliyor |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
+| **Geçici: Seyitoğulları tanıtım sitesi taslağı** Agrovia adresi altında (`/seyitogullari/`). Agrovia'nın parçası değil, uygulamadan bağlantı yok. İşletme sahibi "sil" deyince `public/seyitogullari/` ve `sw/sw.sablon.js` içindeki istisna satırı kaldırılır; asıl kopya `seyitogullari-site` deposunda | Claude | main | 25 Aralık 2026 |
 
 ## ChatGPT'ye verilen işler (işletme sahibinin onayıyla, 21 Aralık 2026)
 Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı dosyası ve Word belgesi yok.
