@@ -1,0 +1,141 @@
+/*
+ * Kehribar (Sürüm 5.20): koyu yeşil-siyah ve küpe sarısı. Tek kural: sarı neredeyse asıl iş orasıdır; geri kalan her şey sakindir.
+ * Yayla'nın (data-skin="vadi") üstüne biner. Sıradaki iş, tuşlu süt girişi ve hayvanın hayatı parçalarının biçimi de buradadır.
+ */
+:root[data-tema="kehribar"][data-skin="vadi"]{
+  color-scheme:light;
+  --surface:#fff; --primary-ink:#fff;
+  --ok:#126036; --ok-soft:#e0f1e6;
+  --warn:#8a4300; --warn-soft:#ffefd2;
+  --danger:#b3261e; --danger-soft:#fde8e6;
+  --info:#164e88; --info-soft:#e4effb;
+  --bg:#f1f4f1; --surface-2:#f1f4f1; --text:#12211b; --text-2:#4c5c54;
+  --line:#d9e0da; --line-strong:#84938b;
+  --primary:#10261d; --primary-soft:#e3eae5; --hero-2:#1d3a2e;
+  --earth:#7a4a1c; --earth-soft:#f7ead8;
+  --s-total:#1f6b4a; --s-sold:#145ca8; --s-calf:#a54508; --s-other:#5d6a64;
+  --sari:#ffd02e; --sari-bas:#eebb0c;
+  --font-body:"Figtree Variable","Inter Variable",Inter,system-ui,sans-serif; --font-head:var(--font-body);
+  --shadow:none; --r-card:18px; --r-btn:14px;
+}
+:root[data-tema="kehribar"] body{background:var(--bg);font-family:var(--font-body)}
+:root[data-tema="kehribar"] .topbar,:root[data-tema="kehribar"] .yonetim-ust,:root[data-tema="kehribar"] .hub-ust{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-tema="kehribar"] .topbar .icon-btn{background:transparent;border-color:transparent}
+:root[data-tema="kehribar"] .page-title h1,:root[data-tema="kehribar"] .banner h1{letter-spacing:-.02em}
+
+/* Asıl iş: sarı */
+:root[data-tema="kehribar"] .btn.primary{background:var(--sari);border-color:var(--sari);color:var(--text)}
+:root[data-tema="kehribar"] .btn.primary:enabled:active{background:var(--sari-bas);border-color:var(--sari-bas)}
+:root[data-tema="kehribar"] .btn.primary:disabled{opacity:1;background:#e9e4cf;border-color:#e9e4cf;color:var(--text-2)}
+:root[data-tema="kehribar"] .bg-gir.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;min-height:44px;padding:0 18px}
+:root[data-tema="kehribar"] .switch[aria-checked="true"]{background:var(--primary)}
+
+/* Teslim et gibi ikinci işler toprak rengi yerine koyu */
+:root[data-tema="kehribar"] .btn.earth{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* Karşılama: açık renkli durum şeridi */
+:root[data-tema="kehribar"] .hero{background:var(--surface);color:var(--text);box-shadow:none;border:1px solid var(--line);border-radius:var(--r-card)}
+:root[data-tema="kehribar"] .hero-gr,:root[data-tema="kehribar"] .hero-bal{text-shadow:none}
+:root[data-tema="kehribar"] .hero-date,:root[data-tema="kehribar"] .hero-lbl,:root[data-tema="kehribar"] .hero-stats span,:root[data-tema="kehribar"] .hero-stats em,:root[data-tema="kehribar"] .hero-fin span,:root[data-tema="kehribar"] .hero-fin em{opacity:1;color:var(--text-2)}
+:root[data-tema="kehribar"] .hero-fin.borc em{color:var(--danger)}
+:root[data-tema="kehribar"] .hero-stats button,:root[data-tema="kehribar"] .hero-pill,:root[data-tema="kehribar"] .hero-fin{background:var(--surface-2);border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Alt çubuk: + düğmesi çubuğun içinde */
+:root[data-tema="kehribar"] .bottomnav{background:var(--surface);border-color:var(--line)}
+:root[data-tema="kehribar"] .navbtn{color:var(--text-2);font-weight:600}
+:root[data-tema="kehribar"] .navbtn[aria-current="page"]{background:none;color:var(--text);font-weight:750;box-shadow:none;position:relative}
+:root[data-tema="kehribar"] .navbtn[aria-current="page"]::after{content:"";position:absolute;bottom:2px;left:50%;width:26px;height:4px;margin-left:-13px;border-radius:2px;background:var(--sari)}
+:root[data-tema="kehribar"] .koop-altmenu .yonetim-sekme{background:var(--surface);border-color:var(--line)}
+:root[data-tema="kehribar"] .koop-altmenu .yonetim-sekme>a,:root[data-tema="kehribar"] .koop-altmenu .koop-diger{color:var(--text-2)}
+:root[data-tema="kehribar"] .koop-altmenu .yonetim-sekme>a.active,:root[data-tema="kehribar"] .koop-altmenu .koop-diger.active,:root[data-tema="kehribar"] .koop-altmenu .koop-diger[aria-expanded="true"]{color:var(--text);background:var(--primary-soft);box-shadow:none}
+:root[data-tema="kehribar"] .fab{background:var(--primary);color:#fff;box-shadow:none;border-radius:16px}
+@media (max-width:959px){
+  :root[data-tema="kehribar"] .fab-var .bottomnav{padding-right:calc(74px + env(safe-area-inset-right,0px));gap:0}
+  :root[data-tema="kehribar"] .fab{width:56px;height:56px;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(7px + env(safe-area-inset-bottom,0px))}
+  :root[data-tema="kehribar"] .shell.fab-var main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:959px){:root[data-tema="kehribar"] .fab-var .bottomnav{grid-template-columns:repeat(5,auto)}:root[data-tema="kehribar"] .navbtn{white-space:nowrap;min-width:0}}
+@media (max-width:400px){:root[data-tema="kehribar"] .fab-var .navbtn{font-size:12.5px}}
+@media (min-width:960px){
+  :root[data-tema="kehribar"] .bottomnav{background:var(--primary);border-color:var(--primary)}
+  :root[data-tema="kehribar"] .navbtn{color:#b9cdc2}
+  :root[data-tema="kehribar"] .navbtn:hover{color:#fff;background:#1d3a2e}
+  :root[data-tema="kehribar"] .navbtn[aria-current="page"]{color:#fff;background:#1d3a2e}
+  :root[data-tema="kehribar"] .navbtn[aria-current="page"]::after{left:0;top:12px;bottom:12px;width:4px;height:auto;margin:0}
+}
+
+/* Sıradaki iş */
+.siradaki{border-radius:var(--r-card);overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.si-is{background:var(--primary);color:#fff;padding:22px 18px 18px;min-height:190px;display:flex;flex-direction:column}
+.si-is h2{font-size:29px;line-height:1.14;font-weight:700;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:anywhere}
+.si-is p{margin:8px 0 0;font-size:17px;color:#b9cdc2}
+.si-dug{display:flex;gap:10px;margin-top:auto;padding-top:20px}
+.si-dug .btn{min-height:60px;font-size:20px}.si-dug .btn.primary{flex:1}
+.si-dug .si-sonra{background:#1d3a2e;border-color:#1d3a2e;color:#fff;font-size:18px;padding:0 20px}
+.si-kalan{padding:14px 18px 6px}
+.si-bas{display:flex;align-items:center;justify-content:space-between;gap:10px}.si-bas h3{font-size:19px}
+.siradaki .bg-satir{min-height:64px}.siradaki .bg-tx b{font-size:17px}.siradaki .bg-tx small{font-size:15px}
+
+/* Süt girişi: büyük kutular ve tuşlar */
+.lk{display:flex;flex-direction:column;min-width:0;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:var(--surface);cursor:text}
+.lk:focus-within{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.lk.hatali{border-color:var(--danger)}
+.lk>b{font-size:17px;font-weight:650}.lk small{font-size:15px;color:var(--text-2)}
+.lk-deger{display:flex;align-items:baseline;gap:4px}
+.lk-deger input{width:100%;min-width:0;min-height:48px;padding:0;border:0;background:none;color:inherit;font:700 44px/1.1 var(--font-head);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lk-deger input:focus,.lk-deger input:focus-visible{outline:none}.lk-deger input::placeholder{color:#6f7e76;opacity:1}
+.lk-deger i{font-style:normal;font-weight:600;font-size:18px;color:var(--text-2)}
+.lk-buyuk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lk-buyuk.tek{grid-template-columns:1fr}
+/* Dünkü litre başlığın karşısında durur: satır eklemez, kutular tuşların altında kalmaz */
+.lk-buyuk .lk{position:relative}.lk-buyuk .lk>small{position:absolute;top:12px;right:12px;font-size:14px}
+:root[data-yazi="buyuk"] .lk-buyuk .lk>small,:root[data-yazi="cokbuyuk"] .lk-buyuk .lk>small{position:static}
+.lk-kucuk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lk-kucuk .lk{padding:7px 9px;border-radius:13px}.lk-kucuk .lk>b{font-size:15px}
+.lk-kucuk .lk-deger input{min-height:34px;font-size:23px;letter-spacing:0}.lk-kucuk .lk-deger i{font-size:14px}
+.lk-kucuk .lk.hatali{grid-column:1/-1}
+:root[data-yazi="buyuk"] .lk-kucuk,:root[data-yazi="cokbuyuk"] .lk-kucuk{grid-template-columns:1fr 1fr}
+.sheet:has(.tuslu){max-height:94dvh}
+.sheet:has(.tuslu) .sh{margin-bottom:6px}
+/* Tuşlar açıkken bildirim rakamların üstüne gelmesin */
+body:has(.tuslu) .toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+.tuslu{gap:11px}
+.tuslu>.field:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px}
+.tuslu>.field:first-child>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tuslu>.field:first-child>.inp{min-height:48px}
+.tuslu>.field:first-child>.hint,.tuslu>.field:first-child>.err{grid-column:1/-1}
+.tuslu .lbl-ara{margin:0}
+.tuslu-alt{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:8px;margin:0 -2px;padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 28px 0 var(--surface)}
+.tuslu-alt .ozet{flex-direction:row;padding:0;border:0;background:none;display:flex;justify-content:space-between;gap:12px}
+.tuslu-alt .ozet>div{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:baseline;gap:6px;padding:0;border:0}.tuslu-alt .ozet b{font-size:18px}
+:root[data-yazi="cokbuyuk"] .tuslu-alt .ozet,:root[data-yazi="cokbuyuk"] .tuslu-alt .ozet>div{gap:5px}:root[data-yazi="cokbuyuk"] .tuslu-alt .ozet span{font-size:13px}:root[data-yazi="cokbuyuk"] .tuslu-alt .ozet b{font-size:15.5px}
+.tuslar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tuslar button{display:grid;place-items:center;height:clamp(44px,6.2dvh,54px);border:0;border-radius:12px;background:var(--surface-2);color:var(--text);font:650 25px/1 var(--font-head);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tuslar button:active{background:#d4ddd6}.tuslar svg{width:25px;height:25px}
+@media (max-width:400px),(max-height:700px){.lk-buyuk .lk>small{top:9px}.lk-buyuk .lk{padding:7px 12px}.lk-buyuk .lk-deger input{min-height:42px;font-size:36px}}
+/* Klavyesi olan bilgisayarda tuş takımına gerek yok */
+@media (hover:hover) and (pointer:fine){.tuslar{display:none}}
+
+/* Hayvan sayfası */
+.kupeli{position:relative;padding-top:20px}
+.kupeli p{margin:0}.kupeli .badges{margin-top:10px}
+.kulak-kupe{position:absolute;left:14px;top:-56px;z-index:1;padding:25px 16px 9px;border-radius:15px 15px 11px 11px;background:var(--sari);color:var(--text);font:800 24px/1 var(--font-head);white-space:nowrap;box-shadow:0 3px 10px rgba(16,38,29,.28)}
+.kulak-kupe::before{content:"";position:absolute;top:6px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--primary)}
+/* Geçici numara gerçek küpe değildir: sarı yerine kesik çizgili boş küpe */
+.kulak-kupe.gecici{background:var(--surface);outline:2px dashed var(--line-strong);outline-offset:-5px}
+.kupeli .kupeli-durum{margin-top:8px;font-size:21px;line-height:1.3;font-weight:650;text-wrap:balance}
+:root[data-tema="kehribar"] .hd-foto.gercek img{object-fit:cover}
+@media (min-width:960px){.kulak-kupe{position:relative;left:0;top:0;display:inline-block;box-shadow:none}.kupeli{padding-top:0}.kupeli .muted{margin-top:10px}}
+.hayat{list-style:none;margin:8px 0 0;padding:0}
+.hayat li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hayat li:last-child{border:0}
+.hayat time{font-size:15px;line-height:1.5;color:var(--text-2);font-weight:600}
+.hayat b{display:block;font-size:17px;font-weight:650;line-height:1.35}.hayat small{display:block;font-size:15px;color:var(--text-2);overflow-wrap:anywhere}
+.hayat .hayat-bugun{margin:0 -10px;padding:8px 10px;border:0;border-radius:10px;background:var(--primary);color:#fff}
+.hayat .hayat-bugun time,.hayat .hayat-bugun b{color:#fff;font-size:15px}
+
+@media (prefers-reduced-motion:no-preference){
+  .si-is>*{animation:si-gir 220ms cubic-bezier(.23,1,.32,1)}
+  :root[data-tema="kehribar"] .btn{transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+  :root[data-tema="kehribar"] .btn:enabled:active,.tuslar button:active{transform:scale(.97)}
+}
+@keyframes si-gir{from{opacity:0;transform:translateX(14px)}}

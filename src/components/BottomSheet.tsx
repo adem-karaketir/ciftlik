@@ -9,7 +9,7 @@ function uyariyaKay(e: MouseEvent<HTMLElement>) {
   window.setTimeout(() => {
     const u = kok.querySelector<HTMLElement>('.err,.kapasite-onay');
     if (!u) return;
-    const r = u.getBoundingClientRect(), form = (kok.closest('.sheet') ?? kok).getBoundingClientRect(), alt = Math.min(window.innerHeight, form.bottom) - 100;
+    const r = u.getBoundingClientRect(), form = (kok.closest('.sheet') ?? kok).getBoundingClientRect(), alt = Math.min(window.innerHeight, form.bottom) - 130;
     if (r.top < Math.max(0, form.top) + 8 || r.bottom > alt) u.scrollIntoView({ block: 'center', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, 120);
 }

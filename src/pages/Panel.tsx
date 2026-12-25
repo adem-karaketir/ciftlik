@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { BugunkuIsler } from './Gorevler';
 import { HavaKarti } from '../components/HavaKarti';
 import { BugunKarti } from '../components/BugunKarti';
+import { SiradakiIs } from '../components/SiradakiIs';
 import { Activity, ChartPie, FileText, Heart, Milk, Scale, Tag, Wheat, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import type { SutGun } from '../domain/types';
@@ -233,7 +234,7 @@ export function Panel() {
         <button onClick={() => nav('/finans')}><span className="qai w"><FileText aria-hidden /></span>Ekstre</button>
       </nav>
     ),
-    bugun: <BugunKarti />,
+    bugun: skin === 'kehribar' ? <SiradakiIs /> : <BugunKarti />,
     isler: <BugunkuIsler />,
     hava: <HavaKarti />,
     rakamlar,
@@ -270,5 +271,5 @@ export function Panel() {
     ),
   };
 
-  return <PanelDuzeni kartlar={kartlar} tur={genis ? (pano ? 'pano' : 'masa') : 'tel'} kullanici={veri.kaynak === 'supabase' ? veri.benId : undefined} />;
+  return <PanelDuzeni isOnde={skin === 'kehribar'} kartlar={kartlar} tur={genis ? (pano ? 'pano' : 'masa') : 'tel'} kullanici={veri.kaynak === 'supabase' ? veri.benId : undefined} />;
 }

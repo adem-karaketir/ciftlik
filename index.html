@@ -18,7 +18,7 @@
         if (typeof t !== 'string') try { t = (JSON.parse(localStorage.getItem('agrovia_tercih') || '{}') || {}).skin || JSON.parse(localStorage.getItem('agrovia_skin') || 'null'); } catch (e) { t = null; }
         t = t === 'sakin' ? 'cayir' : t === 'sakin-gece' ? 'gece' : t;
         o = { 'data-gorunum': 'klasik', 'data-theme': t === 'gece' ? 'dark' : 'light', 'data-skin': t === 'gece' || t === 'gunes' ? t : 'vadi' };
-        if (t === 'cayir') o['data-tema'] = t;
+        if (t === 'cayir' || t === 'kehribar') o['data-tema'] = t;
         if (t === 'panorama') o['data-duzen'] = t;
         for (var k in o) r.setAttribute(k, o[k]);
       })();

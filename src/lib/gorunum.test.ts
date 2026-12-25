@@ -4,8 +4,8 @@ import { SKINS } from '../components/temalar';
 import { TEMALAR, temaCevir, temaOznitelik } from './gorunum';
 
 describe('Temalar (Sürüm 5.18)', () => {
-  it('listede dört tema var; hiç seçmemiş olan Yayla ile açılır', () => {
-    expect(SKINS.map((s) => s.ad)).toEqual(['Yayla', 'Çayır', 'Mehtap', 'Gün Işığı']);
+  it('listede beş tema var; hiç seçmemiş olan Yayla ile açılır', () => {
+    expect(SKINS.map((s) => s.ad)).toEqual(['Yayla', 'Çayır', 'Kehribar', 'Mehtap', 'Gün Işığı']);
     expect(temaCevir(undefined)).toBe('vadi');
   });
   it('duran temalar olduğu gibi kalır (Geniş panel seçimi dahil)', () => {
@@ -19,6 +19,7 @@ describe('Temalar (Sürüm 5.18)', () => {
   });
   it('sayfa öznitelikleri', () => {
     expect(temaOznitelik('cayir')).toEqual({ skin: 'vadi', theme: 'light', tema: 'cayir', duzen: null });
+    expect(temaOznitelik('kehribar')).toEqual({ skin: 'vadi', theme: 'light', tema: 'kehribar', duzen: null });
     expect(temaOznitelik('panorama')).toEqual({ skin: 'vadi', theme: 'light', tema: null, duzen: 'panorama' });
     expect(temaOznitelik('gece')).toEqual({ skin: 'gece', theme: 'dark', tema: null, duzen: null });
     expect(temaOznitelik('gunes')).toEqual({ skin: 'gunes', theme: 'light', tema: null, duzen: null });

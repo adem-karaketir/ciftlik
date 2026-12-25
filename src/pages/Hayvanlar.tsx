@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { onayla } from '../components/Onay';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, RotateCcw, Scale, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, Plus, RotateCcw, Scale, Search, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
@@ -31,7 +31,9 @@ import { KarlilikKarti } from '../components/KarlilikKarti';
 import { HayvanRasyonKarti } from '../components/HayvanRasyon';
 import { TartimFormu, TartimKarti } from './Besi';
 import type { Hayvan } from '../domain/types';
-import { kupeKisa, hayvanAdi, metinKupeKisa } from '../domain/kupeOku';
+import { olayDetay } from '../domain/hayatCizgisi';
+import { HayvanHayati, KupeliBaslik } from '../components/HayvanHayati';
+import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Dinlenmede', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
 
@@ -100,12 +102,14 @@ export function Hayvanlar() {
   );
 }
 
-type Acik = null | 'tartim' | 'duzenle' | 'sil' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
+type Acik = null | 'kayit' | 'tartim' | 'duzenle' | 'sil' | 'ureme' | 'dogum' | 'tedavi' | 'cikis' | 'geri' | { buzagiDob: Date } | { olay: UremeOlayTuru };
 
 export function HayvanDetay() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { toast } = useApp();
+  const { toast, skin } = useApp();
+  /** Kehribar (Sürüm 5.20): küpe fotoğrafın üstünde, işlemler "Kayıt ekle"de, geçmiş tek listede */
+  const kehribar = skin === 'kehribar';
   const { veri, yaz: y } = useVeri();
   const [acik, setAcik] = useS<Acik>(null);
   const [fotoIs, setFotoIs] = useS(false);
@@ -124,16 +128,23 @@ export function HayvanDetay() {
   const k = kategori(a);
   const uremeVar = a.cins === 'D' && (k === 'İnek' || k === 'Düve') || k === 'Buzağı' || k === 'Dana';
   const olaylar = [...(a.olaylar ?? [])].sort((x, z) => z.tarih.getTime() - x.tarih.getTime());
-  const olayDetay = (o: (typeof olaylar)[number]) => [
-    o.olay === 'tohumlama' ? (o.yontem === 'dogal' ? 'Boğa' : 'Suni') + (o.boga ? ' • ' + metinKupeKisa(o.boga) : '') : '',
-    o.olay === 'gebelik_kontrol' ? (o.sonuc === 'gebe' ? 'Gebe' : 'Gebe değil') : '', o.olay === 'dogum' && o.sonuc === 'olu_dogum' ? 'Ölü doğum' : '', o.olay === 'dogum_erteleme' ? `Henüz doğmadı • ${o.sonuc} gün` : '', o.sonuc === 'tutmadi' ? 'Tutmadı' : '', o.notlar ?? '',
-  ].filter(Boolean).join(' • ');
+  const islemler = (
+    <div className="islemler">
+      {a.cins === 'D' && (k === 'İnek' || k === 'Düve') && (a.ureme?.d === 'gebe' || a.ureme?.d === 'tohum') && <button className="btn" onClick={() => setAcik('dogum')}><Baby aria-hidden />Doğum</button>}
+      {uremeVar && <button className="btn" onClick={() => setAcik('ureme')}><Heart aria-hidden />{a.cins === 'D' && (k === 'İnek' || k === 'Düve') ? 'Üreme kaydı' : 'Sütten kesme'}</button>}
+      <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
+      {veri.isletme.ayar.besi && <button className="btn" onClick={() => setAcik('tartim')}><Scale aria-hidden />Tartım</button>}
+      <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
+      {/* Sürüm 4.50 (H18): sınırlı personel yalnız işletme sahibi izin verdiyse sürüden çıkarır */}
+      {(veri.isletme.rol !== 'personel' || veri.isletme.ayar.personelCikis) && <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Sürüden çıkar</button>}
+    </div>
+  );
   return (
     <>
-      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{a.kupe}{a.isim ? ' • ' + a.isim : ''}</h1>
+      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{kehribar ? a.isim || a.kupe : a.kupe + (a.isim ? ' • ' + a.isim : '')}</h1>
         {!aktif && <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button>}</div>
       <div className="hd-ust">
-      <div className="hero-photo hd-foto"><BuyutulebilirFoto sigdir src={a.foto} alt={(hayvanAdi(a)) + ' fotoğrafı'} />
+      <div className={'hero-photo hd-foto' + (a.fotoYolu ? ' gercek' : '')}><BuyutulebilirFoto sigdir src={a.foto} alt={(hayvanAdi(a)) + ' fotoğrafı'} />
         <div className="foto-dugmeler">
           <FotoDugmesi yalnizSimge sinif="btn sm foto-btn foto-simge" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
             sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />
@@ -142,19 +153,12 @@ export function HayvanDetay() {
         </div>
       </div>
       <div className="hd-sag">
-      <div className="hero-info"><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi />
+      <div className="hero-info">{kehribar ? <KupeliBaslik a={a} kategori={k} />
+        : <><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi /></>}
         {!a.cikis && a.ureme?.d === 'gebe' && <div className="hd-gebe" data-test="gebelik-cubugu"><GebelikCubuguAyrintili tohum={a.ureme.t} baba={a.ureme.baba} kuru={a.lakt === 'Kuru'} /></div>}</div>
 
       {aktif ? (
-        <div className="islemler">
-          {a.cins === 'D' && (k === 'İnek' || k === 'Düve') && (a.ureme?.d === 'gebe' || a.ureme?.d === 'tohum') && <button className="btn" onClick={() => setAcik('dogum')}><Baby aria-hidden />Doğum</button>}
-          {uremeVar && <button className="btn" onClick={() => setAcik('ureme')}><Heart aria-hidden />{a.cins === 'D' && (k === 'İnek' || k === 'Düve') ? 'Üreme kaydı' : 'Sütten kesme'}</button>}
-          <button className="btn" onClick={() => setAcik('tedavi')}><Syringe aria-hidden />Tedavi / ilaç</button>
-          {veri.isletme.ayar.besi && <button className="btn" onClick={() => setAcik('tartim')}><Scale aria-hidden />Tartım</button>}
-          <button className="btn" onClick={() => setAcik('duzenle')}><Pencil aria-hidden />Düzenle</button>
-          {/* Sürüm 4.50 (H18): sınırlı personel yalnız işletme sahibi izin verdiyse sürüden çıkarır */}
-          {(veri.isletme.rol !== 'personel' || veri.isletme.ayar.personelCikis) && <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Sürüden çıkar</button>}
-        </div>
+        kehribar ? <button className="btn primary block" onClick={() => setAcik('kayit')}><Plus aria-hidden />Kayıt ekle</button> : islemler
       ) : (
         <Card title="Arşivde" icon={LogOut}>
           <KV rows={[['Durum', a.yasam], ...(a.cikis ? [['Tarih', fmtD(a.cikis.tarih)] as [string, string]] : []), ...(a.cikis?.neden ? [['Neden', a.cikis.neden] as [string, string]] : []), ...(a.cikis?.not ? [['Not', a.cikis.not] as [string, string]] : [])]} />
@@ -168,6 +172,7 @@ export function HayvanDetay() {
 
       <div className="kolonlar">
       <div className="kolon">
+      {kehribar && <HayvanHayati a={a} asilar={veri.asilar} />}
       <Card title="Genel bilgiler">
         <KV rows={[
           ['Küpe no', <>{a.kupe}{a.kupeGecici ? <span className="muted"> (geçici)</span> : null}</>], ['İsim', a.isim || '—'], ['Kategori', <>{k} <span className="muted">(otomatik)</span></>],
@@ -185,7 +190,7 @@ export function HayvanDetay() {
         <div className="glist">{yavrular.map((h) => <Link key={h.id} className="grow" to={'/hayvanlar/' + h.id}><span className="g1"><b>{kupeKisa(h.kupe)}</b><small>{h.isim}</small></span><span className="g2"><small>{kategori(h)} • {yasStr(h.dob)}</small></span><ChevronRight aria-hidden className="chev" /></Link>)}</div>
       </Card>}
 
-      {(uremeVar || olaylar.length > 0) && <Card title="Üreme geçmişi" icon={History}>
+      {!kehribar && (uremeVar || olaylar.length > 0) && <Card title="Üreme geçmişi" icon={History}>
         {olaylar.length ? <div className="glist">{olaylar.map((o, i) => (
           <div key={o.id ?? i} className="grow statik"><span className="g1"><b>{OLAY_AD[o.olay]}</b><small className="num">{fmtD(o.tarih)}</small></span><span className="g2"><small>{olayDetay(o)}</small></span></div>
         ))}</div> : <p className="muted">{a.isDemo && a.ureme ? 'Örnek hayvan: üreme durumu özet olarak tutuluyor.' : 'Henüz üreme kaydı yok.'}</p>}
@@ -195,12 +200,12 @@ export function HayvanDetay() {
       <div className="kolon">
       {a.cins === 'D' && k === 'İnek' && <HayvanSut a={a} veri={veri} />}
 
-      <Card title="Tedaviler" icon={Syringe}>
+      {!kehribar && <Card title="Tedaviler" icon={Syringe}>
         {a.tedaviler?.length ? <div className="glist">{a.tedaviler.map((t) => (
           <div key={t.id} className="grow statik"><span className="g1"><b>{t.ilac}</b><small className="num">{fmtDs(t.baslangic)}{t.bitis && t.bitis > t.baslangic ? ' – ' + fmtDs(t.bitis) : ''}</small></span>
             <span className="g2"><small>{t.sutBitis ? `Süt: ${fmtDs(addDays(t.sutBitis, 1))}'den itibaren` : ''}{t.etBitis ? ` • Et: ${fmtDs(addDays(t.etBitis, 1))}` : ''}{t.notlar ? ' • ' + t.notlar : ''}</small></span></div>
         ))}</div> : <p className="muted">{a.bekleme ? `${a.bekleme.ilac}${beklemeAktif(a) ? ` • süt bekleme ${fmtD(a.bekleme.sut)} tarihine kadar` : ''}${etBeklemeAktif(a) ? ` • et bekleme ${fmtD(a.bekleme.et!)} tarihine kadar` : ''}` : 'Tedavi kaydı yok.'}</p>}
-      </Card>
+      </Card>}
 
       {a.yasam === 'Aktif' && <HayvanAsilari a={a} />}
 
@@ -216,6 +221,7 @@ export function HayvanDetay() {
       {acik === 'sil' && <BottomSheet open title={`${hayvanAdi(a)} • Kalıcı olarak sil`} onClose={() => setAcik(null)}>
         <HayvanSilAlani a={a} vazgec={() => setAcik(null)} silindi={() => { setAcik(null); nav('/hayvanlar', { replace: true }); }} /></BottomSheet>}
 
+      {acik === 'kayit' && <BottomSheet open title={`${hayvanAdi(a)} için kayıt`} onClose={() => setAcik(null)}>{islemler}</BottomSheet>}
       {acik === 'duzenle' && <HayvanFormu a={a} kapat={() => setAcik(null)} />}
       {(acik === 'ureme' || (acik && typeof acik === 'object' && 'olay' in acik)) && <UremeFormu a={a} olay0={acik && typeof acik === 'object' && 'olay' in acik ? acik.olay : undefined}
         kapat={() => setAcik(null)} buzagiEkle={(dob) => setAcik({ buzagiDob: dob })} dogumAc={() => setAcik('dogum')} />}

@@ -9,6 +9,7 @@ import { gunHesapla, ilacliMi, sagimAdi, sagimOlcumleri, sagimOzeti, sagmallar, 
 import { cakismaMi, formTekMi, gunOnceki, olcumBirlestir, type SutOnceki } from '../domain/sutBirlestir';
 import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 import { addDays, fmtDs, isoD, L1, nf, r1, today } from '../lib/format';
+import { LitreKutusu, TusTakimi } from '../components/SutTuslari';
 import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, MetinAlani, SayacSatiri, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
 import { EmptyState, Note, Segmented } from '../components/ui';
@@ -39,7 +40,11 @@ function KayitHatasi({ mesaj, kaydediliyor, goster, benimki }: { mesaj?: string;
 /* ---------- Süt ekle / düzenle ---------- */
 export function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: () => void; olcumNotu?: { gun: string; hayvanaGec: () => void } }) {
   const { veri, yaz: y } = useVeri();
-  const { toast } = useApp();
+  const { toast, skin } = useApp();
+  /** Kehribar (Sürüm 5.20): aynı alanlar yan yana büyük kutularda, tuşlar ekranda; hesap ve kayıt değişmez */
+  const tuslu = skin === 'kehribar';
+  const [tusAcik, setTusAcik] = useState(false);
+  const kutu = useRef<HTMLInputElement | null>(null);
   const T = today();
   const [tarih, setTarih] = useState(tarih0);
   const kayit = veri.sut[isoD(tarih)];
@@ -111,14 +116,44 @@ export function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: ()
     kapat();
   };
 
+  const sekil = <Segmented big label="Giriş şekli" value={f.tek ? 'tek' : 'iki'} onChange={(v) => set('tek')(v === 'tek')} options={[{ v: 'iki', l: 'Sabah + akşam' }, { v: 'tek', l: 'Günlük toplam' }]} />;
+  const ozet = (
+    <div className="ozet num" aria-live="polite">
+      <div><span>Toplam süt</span><b>{L1(toplam)} L</b></div>
+      {/* Sürüm 4.40: süt girilmeden "−11 L" kırmızı görünmez */}
+      <div><span>Tanka giden</span><b className={toplam > 0 && tanka < 0 ? 'neg' : ''}>{toplam > 0 ? `${L1(tanka)} L` : '—'}</b></div>
+    </div>
+  );
+  const kaydetDugmesi = <button className="btn primary block" onClick={() => { setTusAcik(false); kutu.current?.blur(); void kaydet(); }} disabled={kaydediliyor}><Check aria-hidden />{kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>;
   return (
     <BottomSheet open title={kayit ? 'Süt kaydını düzenle' : 'Süt ekle'} onClose={kapat}>
-      <div className="form">
+      <div className={'form' + (tuslu ? ' tuslu' : '')} onFocusCapture={tuslu ? (e) => {
+        const t = e.target; if (!(t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement)) return;
+        const litre = t instanceof HTMLInputElement && 'litre' in t.dataset; if (litre) kutu.current = t; setTusAcik(litre);
+      } : undefined}>
         <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} hata={hatalar.tarih} ipucu={kayit ? 'Bu günün kaydı var; değişiklikleri kaydedince güncellenir.' : undefined} />
         {olcumNotu && <Note icon={Info}>İnek inek ölçüm günü <b>{olcumNotu.gun}</b>. Bugün yalnız günün toplamını girmeniz yeterli.
           <button type="button" className="linkbtn" style={{ display: 'flex', marginTop: 6 }} onClick={olcumNotu.hayvanaGec}>Yine de inek inek gir</button></Note>}
         {veri.inekSut.some((k) => k.tarih === tarihKey && k.litre != null) && <Note ton="warn" icon={Info}>Bu günün hayvan bazlı ölçümleri var. Buradan girilen toplam günün toplamının yerine geçer; ineklerin ölçümleri silinmez.</Note>}
-        <Segmented big label="Giriş şekli" value={f.tek ? 'tek' : 'iki'} onChange={(v) => set('tek')(v === 'tek')} options={[{ v: 'iki', l: 'Sabah + akşam' }, { v: 'tek', l: 'Günlük toplam' }]} />
+        {!tuslu && sekil}
+        {tuslu ? <>
+          <div className={'lk-buyuk' + (f.tek ? ' tek' : '')}>
+            {f.tek
+              ? <LitreKutusu etiket="Günün toplam sütü" deger={f.toplam} onChange={set('toplam')} hata={hatalar.toplam} otomatikOdak ipucu={dunK ? `Dün: ${L1(dunK.total)} L` : undefined} uyari={bosUyari(kayit?.total, f.toplam)} />
+              : <>
+                <LitreKutusu etiket="Sabah" deger={f.sabah} onChange={set('sabah')} hata={hatalar.sabah} otomatikOdak ipucu={dunK?.sabah != null ? `Dün: ${L1(dunK.sabah)} L` : undefined} uyari={bosUyari(kayit?.sabah, f.sabah)} />
+                <LitreKutusu etiket="Akşam" deger={f.aksam} onChange={set('aksam')} hata={hatalar.aksam} ipucu={dunK?.aksam != null ? `Dün: ${L1(dunK.aksam)} L` : undefined} uyari={bosUyari(kayit?.aksam, f.aksam)} />
+              </>}
+          </div>
+          <div className="lbl-ara">Tanka gitmeyen süt</div>
+          <div className="lk-kucuk">
+            <LitreKutusu etiket="Buzağı" deger={f.buzagi} onChange={set('buzagi')} hata={hatalar.buzagi} />
+            <LitreKutusu etiket="Ev" deger={f.harici} onChange={set('harici')} hata={hatalar.harici} />
+            <LitreKutusu etiket="Dökülen" deger={f.dokulen} onChange={set('dokulen')} hata={hatalar.dokulen} />
+            <LitreKutusu etiket="İlaçlı" deger={f.ilacli} onChange={set('ilacli')} hata={hatalar.ilacli} />
+          </div>
+          {sekil}
+        </> : <>
         {/* Satır sayaçları (− / rakam / +) her görünümde (sahibin isteği, 15.12.2026); hesap ve kayıt yukarıdaki tek mantıktan */}
         <div className="v2-grup-kutu sayaclar">
           {f.tek
@@ -135,16 +170,13 @@ export function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: ()
           <SayacSatiri etiket="Dökülen" deger={f.dokulen} onChange={set('dokulen')} hata={hatalar.dokulen} />
           <SayacSatiri etiket="İlaçlı süt" deger={f.ilacli} onChange={set('ilacli')} hata={hatalar.ilacli} ipucu="Tanka katılmaz" />
           </div>
+        </>}
         {bekleyenler.length > 0 && <>
           <Note ton="warn" icon={Syringe}><b>Bekleme süresindeki inekler: </b>{bekleyenler.map((a) => hayvanAdi(a)).join(', ')}. Sütleri tanka katılmamalı.</Note>
           {ayr.ilacli === 0 && <Anahtar etiket="Bu ineklerin sütünü ayrı sağdım, yukarıdaki toplama katmadım" acik={f.onay} onChange={(v) => setF({ ...f, onay: v })} />}
           {hatalar.onay && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.onay}</span>}
         </>}
-        <div className="ozet num" aria-live="polite">
-          <div><span>Toplam süt</span><b>{L1(toplam)} L</b></div>
-          {/* Sürüm 4.40: süt girilmeden "−11 L" kırmızı görünmez */}
-          <div><span>Tanka giden</span><b className={toplam > 0 && tanka < 0 ? 'neg' : ''}>{toplam > 0 ? `${L1(tanka)} L` : '—'}</b></div>
-        </div>
+        {!tuslu && ozet}
         {tuhaf && <Note ton="warn" icon={CircleAlert}>Bu miktar son 7 günün ortalamasından ({nf(ort)} L) çok farklı. Doğru girdiğinizden emin olun.</Note>}
         <MetinAlani etiket="Not (isteğe bağlı)" deger={f.not} onChange={set('not')} cokSatir />
         <KayitHatasi mesaj={hatalar.genel} kaydediliyor={kaydediliyor} goster={() => { setF(ilk()); setBas(basla()); setHatalar({}); setOnay([]); }} benimki={() => void kaydet(true, [...onay, ...sorulan.current])} />
@@ -155,7 +187,7 @@ export function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: ()
             <button type="button" className="btn block" onClick={() => void kaydet(true)} disabled={kaydediliyor}>Yine de kaydet</button>
           </div>
         </div>}
-        <button className="btn primary block" onClick={() => void kaydet()} disabled={kaydediliyor}><Check aria-hidden />{kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
+        {tuslu ? <div className="tuslu-alt">{ozet}{tusAcik && <TusTakimi kutu={kutu} />}{kaydetDugmesi}</div> : kaydetDugmesi}
       </div>
     </BottomSheet>
   );

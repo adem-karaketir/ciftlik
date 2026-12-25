@@ -9,6 +9,7 @@ import { Baby, CalendarCheck, Check, ChevronRight, CircleAlert, ClipboardCheck, 
 import { useVeri } from '../data/VeriContext';
 import { useBugunSayi } from '../pages/Gorevler';
 import { gecikti, vadeMetni } from '../domain/gorev';
+import type { Gorev } from '../domain/types';
 import type { HatirlatmaTur } from '../domain/hatirlatma';
 import { addDays, diffDays, isoD, nf, today } from '../lib/format';
 import { Card } from './ui';
@@ -18,7 +19,7 @@ const IKON: Record<HatirlatmaTur, LucideIcon> = {
   yem: Wheat, asi: Syringe, dogumSonrasi: HeartPulse, kupe: Tag, sutDusus: TrendingDown,
 };
 type Ton = 'acil' | 'dikkat' | 'normal';
-interface Satir { k: string; I: LucideIcon; ton: Ton; baslik: string; alt: string; git: () => void; sag?: ReactNode }
+export interface BugunSatiri { /** kendisi tamamlanabilen görev */ gorev?: Gorev; k: string; I: LucideIcon; ton: Ton; baslik: string; alt: string; git: () => void; sag?: ReactNode }
 
 const gunMetni = (vade: Date, T: Date) => {
   const g = diffDays(T, vade);
@@ -26,12 +27,13 @@ const gunMetni = (vade: Date, T: Date) => {
 };
 const EN_COK = 5;
 
-export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
+/** Bugünün işleri, acil olanlar önce (kart ve Kehribar'daki "sıradaki iş" aynı listeyi kullanır) */
+export function useBugunSatirlari() {
   const nav = useNavigate();
   const { veri } = useVeri();
   const { G, H, toplam, acil: acilSay } = useBugunSayi();
   const T = today();
-  const L: Satir[] = [];
+  const L: BugunSatiri[] = [];
 
   if (!veri.sut[isoD(T)]) {
     const dun = veri.sut[isoD(addDays(T, -1))];
@@ -41,7 +43,7 @@ export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
   G.sort((a, b) => Number(gecikti(b)) - Number(gecikti(a)) || Number(b.oncelik === 'acil') - Number(a.oncelik === 'acil'));
   for (const g of G) {
     const h = g.hayvanId ? veri.hayvanlar.find((a) => a.id === g.hayvanId) : undefined;
-    L.push({ k: 'g:' + g.id, I: ClipboardList, ton: gecikti(g) || g.oncelik === 'acil' ? 'acil' : 'normal', baslik: g.baslik,
+    L.push({ gorev: g, k: 'g:' + g.id, I: ClipboardList, ton: gecikti(g) || g.oncelik === 'acil' ? 'acil' : 'normal', baslik: g.baslik,
       alt: [g.oncelik === 'acil' ? 'Acil' : '', vadeMetni(g), h ? kupeKisa(h.kupe) + (h.isim ? ' ' + h.isim : '') : ''].filter(Boolean).join(' • '), git: () => nav('/gorevler') });
   }
   [...H].sort((a, b) => Number(b.oncelik === 'acil') - Number(a.oncelik === 'acil') || a.vade.getTime() - b.vade.getTime()).forEach((h) => {
@@ -51,7 +53,12 @@ export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
   // acil olanlar (süt satırı hariç) en üste
   const sutS = L.filter((x) => x.k === 'sut'), digerleri = L.filter((x) => x.k !== 'sut');
   const sirali = [...digerleri.filter((x) => x.ton === 'acil'), ...sutS, ...digerleri.filter((x) => x.ton !== 'acil')];
-  const acil = acilSay;
+  return { sirali, toplam, acil: acilSay };
+}
+
+export function BugunKarti({ enCok = EN_COK }: { enCok?: number }) {
+  const nav = useNavigate();
+  const { sirali, toplam, acil } = useBugunSatirlari();
 
   return (
     <Card title="Bugün" icon={CalendarCheck} className="bugun-kart"

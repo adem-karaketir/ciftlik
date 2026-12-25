@@ -50,7 +50,7 @@ function CevrimdisiSerit({ d, kopya, canli }: { d: BaglantiDurumu; kopya: number
 }
 
 export function AppShell() {
-  const { isletmeAdi } = useApp();
+  const { isletmeAdi, skin } = useApp();
   const nav = useNavigate();
   const loc = useLocation();
   // Sayfa değişince en üstten başla (yalnız yol değişince; ?ekle=1 gibi parametrelerde kaydırma korunur)
@@ -94,7 +94,9 @@ export function AppShell() {
     document.addEventListener('visibilitychange', sinyal);
     return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', sinyal); };
   }, [veri.kaynak]);
-  const fab = ['/', '/sut', '/hayvanlar'].includes(loc.pathname);
+  // Kehribar'da + düğmesi alt çubuğun içindedir; hiçbir satırı kapatmadığı için her sayfada durur (Sürüm 5.20)
+  const cubukta = skin === 'kehribar';
+  const fab = cubukta || ['/', '/sut', '/hayvanlar'].includes(loc.pathname);
   // İşletme sahibi ilk girişte bir kez kurulum sihirbazına yönlendirilir ("Sonra" derse bu oturumda sorulmaz)
   const ertelendi = (() => { try { return sessionStorage.getItem(KURULUM_ERTELE) === '1'; } catch { return false; } })();
   const kurulumGerekli = veri.kaynak === 'supabase' && veri.isletme.rol === 'sahip' && !veri.isletme.kurulumTamam && !ertelendi;
@@ -112,7 +114,7 @@ export function AppShell() {
   const digerSecili = !sekmeler.some((x) => x.to !== '/diger' && (x.to === '/' ? loc.pathname === '/' : loc.pathname === x.to || loc.pathname.startsWith(x.to + '/')));
   if (kurulumGerekli) return <Navigate to="/kurulum" replace />;
   return (
-    <div className={`shell${['/', '/sut', '/hayvanlar'].includes(loc.pathname) ? ' fab-var' : ''}`}>
+    <div className={`shell${fab ? ' fab-var' : ''}`}>
       <header className="topbar">
         <div className="farm">
           <UrunMenusu simdi="farm" className="farm-logo brand" boyut={40} />
@@ -135,7 +137,7 @@ export function AppShell() {
           ? <Link key={to} to={to} className="navbtn" aria-current={digerSecili ? 'page' : undefined}><I aria-hidden /><span>{ad}</span></Link>
           : <NavLink key={to} to={to} end={to === '/'} className="navbtn"><I aria-hidden /><span>{ad}</span></NavLink>)}
       </nav>
-      {fab && <button className={`fab${fabGizli ? ' gizli' : ''}`} aria-label="Hızlı işlem ekle" onClick={() => setHizli(true)}><Plus aria-hidden /></button>}
+      {fab && <button className={`fab${fabGizli && !cubukta ? ' gizli' : ''}`} aria-label="Hızlı işlem ekle" onClick={() => setHizli(true)}><Plus aria-hidden /></button>}
       <BottomSheet open={hizli} title="Hızlı işlem" onClose={() => setHizli(false)}>
         <div className="quick">
           <button onClick={() => { setHizli(false); nav('/sut?ekle=1'); }}><span className="qi"><Milk aria-hidden /></span>Süt gir</button>

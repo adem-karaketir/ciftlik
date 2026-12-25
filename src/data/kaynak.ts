@@ -156,7 +156,9 @@ function demoAsilar(): { asiTurleri: AsiTuru[]; asilar: Asi[]; asiEki: boolean }
     asilar.push({ id: 'da' + i, hayvanId: a.id, turId: 'dt0', ad: 'Şap', tarih: addDays(T, -(172 + (i % 4) * 4)), doz: '2 ml', uygulayan: 'Vet. Hekim Ali Bey (örnek)' });
     if (i % 3) asilar.push({ id: 'dl' + i, hayvanId: a.id, turId: 'dt1', ad: 'Nodüler ekzantem (LSD)', tarih: addDays(T, -60), doz: '2 ml', uygulayan: 'Vet. Hekim Ali Bey (örnek)' });
   });
-  return { asiTurleri, asilar, asiEki: true };
+  // Doğumundan önce aşı görünmesin (Sürüm 5.20: hayvanın hayatı listesinde fark edildi)
+  const dogum = new Map(DEMO_HAYVANLAR.map((a) => [a.id, a.dob]));
+  return { asiTurleri, asilar: asilar.filter((x) => x.tarih >= dogum.get(x.hayvanId)!), asiEki: true };
 }
 
 /** Örnek hayvan bazlı ölçümler: sağmal ineklerin son 7 günü (hayvan bazlı mod denenirken dünkü değerler öneri olarak görünsün) */

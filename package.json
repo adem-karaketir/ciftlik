@@ -17,6 +17,7 @@
     "site:build": "esbuild site/src/olustur.tsx --bundle --platform=node --format=esm --packages=external --jsx=automatic --outfile=node_modules/.cache/site-olustur.mjs --log-level=warning && node node_modules/.cache/site-olustur.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource-variable/inter": "^5.1.0",
     "@fontsource/space-grotesk": "^5.1.0",
     "@supabase/supabase-js": "^2.120.0",

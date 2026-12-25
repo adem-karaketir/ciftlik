@@ -1,3 +1,4 @@
+import { OLAY_AD } from '../domain/hayatCizgisi';
 import { Camera, Check, CircleAlert, Landmark, Trash2 } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useApp } from '../state/AppContext';
@@ -16,16 +17,13 @@ import { KupeFotoDugmesi } from '../components/KupeFoto';
 import { kupeSorgula } from '../lib/kupeSorgu';
 import { kupeGecerli, kupeHaneHatasi, kupeNormal, kupeTam, kupeKisa } from '../domain/kupeOku';
 import { asiAdi, asiTuruBul, type EdevletHayvan } from '../domain/edevlet';
-import type { Hayvan, UremeOlayTuru } from '../domain/types';
+import type { Hayvan } from '../domain/types';
 
 /** Seçim kutusunda "işletme dışı, adını yaz" değeri */
 const DIS = '__dis';
 
 export const IRKLAR = IRKLAR_LISTE;
-export const OLAY_AD: Record<UremeOlayTuru, string> = {
-  kizginlik: 'Kızgınlık', tohumlama: 'Tohumlama', gebelik_kontrol: 'Gebelik kontrolü', dogum: 'Doğum', yavru_atma: 'Yavru atma',
-  kuruya_cikarma: 'Kuruya çıkarma', sutten_kesme: 'Sütten kesme', veteriner_muayene: 'Veteriner muayenesi', dogum_erteleme: 'Doğum ertelendi',
-};
+export { OLAY_AD };
 
 /* ---------- Hayvan ekle / düzenle ---------- */
 export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<HayvanGirdi>; kapat: () => void; tamam?: (id: string) => void }) {

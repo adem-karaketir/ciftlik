@@ -1,4 +1,4 @@
-// Temalar (Sürüm 5.18): Yayla (varsayılan), Çayır, Mehtap, Gün Işığı; kaldırılan temadaki kullanıcı en yakınında açılır, "Geniş ana panel" yalnız bilgisayarda düğme.
+// Temalar (Sürüm 5.18): Yayla (varsayılan), Çayır, Kehribar (ayrı test: kehribar.js), Mehtap, Gün Işığı; kaldırılan temadaki kullanıcı en yakınında açılır, "Geniş ana panel" yalnız bilgisayarda düğme.
 // Deneme modu (vite :5199). Kullanım: node tests/e2e/gorunum.js <ekran-görüntüsü-klasörü>
 const {chromium}=require('playwright');const S=process.argv[2];
 (async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);let ok=0,fail=0;const er=[];
@@ -17,9 +17,9 @@ const eski=(k)=>`if(!sessionStorage.getItem('t')){sessionStorage.setItem('t','1'
 const p=await ac();let ilkKartlar=[];
 await t('Hiç seçmemiş kullanıcı Yayla ile açılır',async()=>{
   await bekle(p,'skin','vadi');await bekle(p,'theme','light');await bekle(p,'tema',null);await p.getByText('Güncel rakamlar').first().waitFor();ilkKartlar=await kartlar(p)});
-await t('Listede yalnız dört tema; telefonda geniş panel düğmesi yok',async()=>{
+await t('Listede yalnız beş tema; telefonda geniş panel düğmesi yok',async()=>{
   await git(p,'/ayarlar?bolum=gorunum');await p.locator('.skins .skin').first().waitFor();const ad=await p.locator('.skins .skin b').allInnerTexts();
-  if(ad.join()!=='Yayla,Çayır,Mehtap,Gün Işığı')throw new Error(ad.join());
+  if(ad.join()!=='Yayla,Çayır,Kehribar,Mehtap,Gün Işığı')throw new Error(ad.join());
   if(await p.getByRole('switch',{name:/Geniş ana panel/}).count())throw new Error('düğme var');if(S)await p.screenshot({path:S+'/tema-liste.png'})});
 for(const [ad,skin,theme,tema] of [['Çayır','vadi','light','cayir'],['Gün Işığı','gunes','light',null],['Mehtap','gece','dark',null]])
   await t(ad+' seçilir; kartların sırası değişmez, sayfa taşmaz, yenileyince korunur',async()=>{

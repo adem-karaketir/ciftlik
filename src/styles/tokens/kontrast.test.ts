@@ -1,4 +1,4 @@
-// Dört temanın metin–zemin çiftleri ölçülür (metin ≥ 4,5:1; Güneş ≥ 7:1).
+// Beş temanın metin–zemin çiftleri ölçülür (metin ≥ 4,5:1; Güneş ≥ 7:1).
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
@@ -19,9 +19,15 @@ const APP = 'src/styles/app.css';
 it.each([
   ['vadi', APP, ':root[data-skin="vadi"]{', 4.5], ['gece', APP, ':root[data-skin="gece"]{', 4.5], ['gunes', APP, ':root[data-skin="gunes"]{', 7],
   ['cayir', 'src/styles/tokens/cayir.css', ':root[data-tema="cayir"][data-skin="vadi"]{', 4.5],
+  ['kehribar', 'src/styles/tokens/kehribar.css', ':root[data-tema="kehribar"][data-skin="vadi"]{', 4.5],
 ])('%s teması kontrastı', (_ad, dosya, sec, en) => {
   const T = oku(dosya, sec);
   expect(CIFT.flat().filter((k) => !/^#[0-9A-Fa-f]{6}$/.test(T[k] ?? ''))).toEqual([]);
   // yumuşak renkli küçük etiketlerde alt sınır her temada 4,5
   expect(CIFT.map(([a, b]) => ({ ad: `${a}/${b}`, k: oran(T[a], T[b]), en: a.startsWith('text') || a === 'primary-ink' ? en : 4.5 })).filter((x) => x.k < x.en).map((x) => `${x.ad} ${x.k.toFixed(2)}`)).toEqual([]);
+});
+
+it('Kehribar: sarı düğmede ve koyu iş alanında yazı okunur', () => {
+  const T = oku('src/styles/tokens/kehribar.css', ':root[data-tema="kehribar"]');
+  for (const [a, b] of [[T.text, T.sari], [T.text, T['sari-bas']], ['#ffffff', T.primary], ['#b9cdc2', T.primary], ['#b9cdc2', '#1d3a2e'], [T['text-2'], '#e9e4cf'], ['#6f7e76', '#ffffff']]) expect(oran(a, b), `${a} / ${b}`).toBeGreaterThanOrEqual(4);
 });

@@ -7,7 +7,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, GripVertical,
 import { useApp } from '../state/AppContext';
 import { UrunMenusu } from './UrunMenusu';
 import { usePanelDuzenleri } from '../lib/panelKayit';
-import { KART_AD, KOLON_AD, VARSAYILAN, ayniMi, duzenNormal, kartEkle, kartKaldir, kaydir, tasi, type Duzen, type DuzenTuru, type KartId } from '../domain/panelDuzen';
+import { KART_AD, KOLON_AD, VARSAYILAN, ayniMi, bugunOnde, duzenNormal, kartEkle, kartKaldir, kaydir, tasi, type Duzen, type DuzenTuru, type KartId } from '../domain/panelDuzen';
 
 /** "Kart ekle" listesinde kartın ne gösterdiği (Sürüm 3.71) */
 const KART_ACIKLAMA: Record<KartId, string> = {
@@ -17,10 +17,11 @@ const KART_ACIKLAMA: Record<KartId, string> = {
   dagilim: 'İnek, düve, tosun, dana, buzağı sayıları', inek: 'Boş, tohumlu, gebe inekler',
 };
 
-export function PanelDuzeni({ kartlar, tur, kullanici }: { kartlar: Record<KartId, ReactNode>; tur: DuzenTuru; kullanici?: string }) {
+export function PanelDuzeni({ kartlar, tur, kullanici, isOnde }: { kartlar: Record<KartId, ReactNode>; tur: DuzenTuru; kullanici?: string; /** Kehribar: hazır düzende sıradaki iş en üstte */ isOnde?: boolean }) {
   const { toast } = useApp();
   const { duzenler, kaydet, hesapta } = usePanelDuzenleri(kullanici);
-  const kayitli = duzenNormal(tur, duzenler[tur]);
+  const ilk = duzenNormal(tur, isOnde ? bugunOnde(tur) : VARSAYILAN[tur]);
+  const kayitli = duzenler[tur] ? duzenNormal(tur, duzenler[tur]) : ilk;
   const [taslak, setTaslak] = useState<{ tur: DuzenTuru; d: Duzen } | null>(null);
   const [surukle, setSurukle] = useState<KartId | null>(null);
   const [hedef, setHedef] = useState<{ id: KartId; alt: boolean } | null>(null);
@@ -97,7 +98,7 @@ export function PanelDuzeni({ kartlar, tur, kullanici }: { kartlar: Record<KartI
     <div className="pd-bar" role="region" aria-label="Panel düzenleme">
       <span>{masa ? 'Kartları tutup sürükleyin ya da oklarla taşıyın; ✕ ile kaldırın.' : 'Kartları ▲ ▼ ile sıralayın; ✕ ile kaldırın.'} Yeni kart en alttaki <b>Kart ekle</b>'den eklenir. <small className="muted">{masa ? 'Bilgisayar' : 'Telefon'} düzeni ayrı saklanır.</small></span>
       <span className="pd-bar-dug">
-        <button className="btn sm" onClick={() => setTaslak({ tur, d: duzenNormal(tur, VARSAYILAN[tur]) })} disabled={ayniMi(duzenleme, duzenNormal(tur, VARSAYILAN[tur]))}><RotateCcw aria-hidden />İlk hâline döndür</button>
+        <button className="btn sm" onClick={() => setTaslak({ tur, d: ilk })} disabled={ayniMi(duzenleme, ilk)}><RotateCcw aria-hidden />İlk hâline döndür</button>
         <button className="btn sm" onClick={() => setTaslak(null)}><X aria-hidden />Vazgeç</button>
         <button className="btn sm primary" onClick={bitir} disabled={kaydediliyor}><Check aria-hidden />{kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}</button>
       </span>
