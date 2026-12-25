@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.26 • 25 Aralık 2026
+Sürüm 5.27 • 25 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.26'te değişenler (özet)
+## Sürüm 3 – 5.27'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -511,6 +511,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Basit görünüm (Sürüm 5.25, 25 Aralık 2026; canlıda):** yaşlı veya telefona alışkın olmayan kullanıcılar için dört büyük düğmeli, her ekranda tek iş olan görünüm (Bölüm 4).
 
 - **İlk açılış sorusu ve yenilenen rehber (Sürüm 5.26, 25 Aralık 2026; yayın onayı bekliyor):** herkese bir kez "Uygulama nasıl görünsün?" sorulur; başlangıç rehberi kısaldı ve güncellendi (Bölüm 4).
+
+- **Üye ve bakiye yükleme öne çıktı, site güncellendi, kusurlar giderildi (Sürüm 5.27, 25 Aralık 2026; yayın onayı bekliyor):** kooperatifte Excel yüklemesi üç yerden açılır, onaydan önce kimin borçlu ya da alacaklı olduğu listelenir (Bölüm 43.2); sitede yapay zekâ "Yakında" etiketiyle üste alındı (Bölüm 42.6); uygulama baştan sona gezilip bulunan kusurlar düzeltildi (Bölüm 41).
 
 **Sürüm 2'de gelenler:**
 
@@ -3872,7 +3874,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.26 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.27 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4176,6 +4178,8 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **ChatGPT ile ortak çalışma (Sürüm 4.67, 21 Aralık 2026; işletme sahibinin isteği: "ikiniz haberleşip işleri paylaşır mısınız").** Claude ile ChatGPT birbirine doğrudan bağlanamaz; haberleşme depo üzerindendir: **docs/ortak/IS_PANOSU.md** (Sürüyor / Kontrol bekliyor / Notlar / Biten) ve çekme istekleri. ChatGPT'nin (Codex) kuralları kök dizindeki **AGENTS.md**'de, Claude'unkiler CLAUDE.md'de; ikisi aynı kuralları paylaşır. İş bölümü: ChatGPT sahibin verdiği işi kendi **codex/\<konu\>** dalında yapar, main'e doğrudan göndermez; Claude kontrol eder, testleri çalıştırır, prompt'a işler ve sahibin onayıyla main'e alır. Çakışmayı önlemek için **veritabanı dosyaları (supabase/migrations) ve Word prompt belgesi yalnız Claude'da**; aynı işi iki yardımcı aynı anda yapmaz (pano). Karar her zaman işletme sahibinindir.
 
+> **Sürüm 5.27 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** Uygulama çiftçi, çalışan, yeni çiftlik ve kooperatif yöneticisi gözüyle gezildi. **Giderilenler:** hiç hayvan yokken "Bu filtreye uyan hayvan yok" yerine "Henüz hayvan eklemediniz" ve e-Devlet listesi düğmesi; doğum seçme listesinde kesilen yazı; kooperatifte telefonda sıkışan süt fiyatı kutusu ve üst üste binen çalışan satırları; fiyat giremeyen çalışana gösterilen "Süt fiyatını girin" düğmesi; sıfır bakiyede artı işareti; "geçti/geliyor" yerine "geldi veya geçti". **Öneri olarak bekleyenler** (iş panosunda, onaysız başlanmaz): kısa ana panel, yeni çiftlik için ilk adımlar kartı, kooperatif özetinde tek iş listesi, soruyla rapor.
+
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
 **İlgili bölümler:** 39, 2.3, 19.2 (bkz. Konu haritası).
@@ -4321,6 +4325,8 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 ## 42.6 Diğer sayfalar
 
+> **Sürüm 5.27 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** **Özellikler:** "Agrovia AI (yakında)" menüye eklendi ve bölüm yukarı alındı; herkese açılmadan "Yakında" etiketi kalkmaz, paketlerde sayılmaz. Basit görünüm ekran resmiyle üst sıraya geldi. **Kooperatifler:** Excel'den üye ve bakiye yükleme ile müstahsil dökümü eklendi (9 özellik); dökümde "müstahsil makbuzunun yerine geçmez" yazar. **Sık sorulanlar:** büyükler için basit görünüm, çalışanın unuttuğu şifre, eski borçların yüklenmesi. Sahibin kendi şifresini e-postayla yenilemesi, dış kullanıcılara e-posta gönderimi kurulana kadar siteye yazılmaz. Ana sayfa değişmedi. **İletişim adresi:** işletme sahibinin kararıyla site ve KVKK metninde destek@agrovia.com.tr oldu (KVKK metni sürüm 1.3). Bu, Sürüm 4.55'teki "kurulana kadar değiştirilmez" kararının yerine geçer. Bu adrese gelen posta için alan adında posta kaydı (MX) henüz yok; yayından önce veya yayınla birlikte kurulmalı.
+
 - **Özellik sayfaları (şablon):** başlık ve tek cümle fayda → 2–3 ekran görüntüsü → "Neler yapabilirsiniz" maddeleri → "Nasıl hesaplanır" kısa açıklaması (ör. kooperatif bakiyesi formülü, 283 günlük gebelik, 60 gün kuru dönem) → ilgili rehber yazıları → son çağrı. Sayfa yalnız uygulamada gerçekten çalışan özellikleri anlatır; planlananlar "Yakında" etiketiyle ayrı yazılır.
 
 - **Rehber:** bilgi bankası yazıları (src/lib/bilgi.ts; kızgınlık belirtileri, kuruya çıkarma, buzağı bakımı vb.) her biri ayrı sayfa olarak yayınlanır; sonunda "Bunu Agrovia'da nasıl takip edersiniz" bağlantısı. Uygulamadaki "Genel bilgidir; veteriner muayenesinin yerini tutmaz" uyarısı aynen korunur. Bu yazılar Google'dan ziyaretçi getirecek ana kaynaktır.
@@ -4459,9 +4465,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.26 KAPSAM KORUMA KURALI
+# SÜRÜM 5.27 KAPSAM KORUMA KURALI
 
-Sürüm 5.26, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.26 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.27, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.27 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
@@ -4482,6 +4488,8 @@ Sürüm 5.26, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.26 düzeltme ve ta
 - **Çalışan hesapları (Sürüm 3.91):** kooperatif yöneticisi Çalışanlar sekmesinden yönetici veya süt toplayıcı hesabı açar; çalışan, çiftlik personeli gibi kullanıcı adı ve şifreyle girer (e-posta gerekmez). Süt toplayıcı yalnız kendisine atanan üyeleri görür; pasifleştirilen çalışan giremez (Bölüm 43.5.10).
 
 ## 43.2 Kooperatif paneli (1. aşama)
+
+> **Sürüm 5.27 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** **Üye ve bakiye yükleme:** Excel yüklemesi zaten vardı, bulunması zor olduğu için öne çıkarıldı. Üyeler'deki düğmenin adı "Üye ve bakiye yükle" oldu. Üyesi olmayan kooperatifte Özet ve Üyeler sayfaları bu düğmeyi gösterir. Finans'ta "Eski borç ve alacakları Excel'den yükle" bağlantısı vardır; /kooperatif/uyeler?yukle=1 pencereyi doğrudan açar. **Onay listesi:** kaydetmeden önce her üyenin adı, borcu veya alacağı ve sütü tek tek listelenir; yeni üye "yeni", daha önce yazılmış bakiye ve süt "zaten kayıtlı" diye görünür. Yönetici onaylamadan hiçbir şey yazılmaz.
 
 - **Özet:** bu ay toplanan süt (geçen ayın aynı dönemine göre %), dün toplanan (önceki güne göre %), bugün kaç üyenin sütü girildi (dokununca Süt alımı), üye sayısı ve Agrovia'da bağlı üye sayısı; son 30 günün günlük süt grafiği; bu ay en çok süt veren 5 üye.
 
