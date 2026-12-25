@@ -51,5 +51,7 @@ def ciz(h, dz=0, xh=XY_KAFA[0], yb=XY_KAFA[1], inik=True):
     e('ot_kamerasi',kutu(-45,45,-228,-204.5,368,396).union(silz(18,362,368,-28,-216)).union(silz(18,362,368,28,-216)),R['SIY'],kg=.3,tur='satin')
     e('kamera_ayagi',kutu(-50,50,-204.5,-200,364,400),R['GRI'],'alu')
     e('LED_aydinlatma',bir([kutu(-150,150,s*190-8,s*190+8,352,360) for s in (-1,1)]),R['BEY'],kg=.4,tur='satin')
-    p=[kutu(s*293-1.5,s*293+1.5,-204,204,300,398) for s in (-1,1)]+[kutu(-291.5,291.5,min(s*201,s*204),max(s*201,s*204),300,398) for s in (-1,1)]
+    p=[kutu(s*293-1.5,s*293+1.5,-204,204,130,398) for s in (-1,1)]+[kutu(-291.5,291.5,min(s*201,s*204),max(s*201,s*204),300,398) for s in (-1,1)]
+    fir=bir([kutu(-291.5,291.5,min(s*201,s*204),max(s*201,s*204),130,299.5) for s in (-1,1)])
+    e('firca_perde_on_arka',fir,R['SIY'],'plastik',kg=.5,tur='satin')
     e('koruyucu_levhalar',bir(p).cut(kutu(-52,52,-210,-200,355,399)),R['SAY'],'plastik')

@@ -11,7 +11,7 @@ Puanlar ve ağırlıklar: `calculations/on_boyutlandirma_sonuc.md` bölüm 9. **
 
 **Dürüst not:** puanlar mühendislik yargısıdır, ölçüm değildir ve A ile C arasındaki fark küçüktür. "Bitkiye zarar" ağırlığı 10'a inerse A öne geçer. Kararı asıl veren puan değil, şu zorunluluktur: seçilen ürünlerde aracın bitki sırasının **üstünden** geçmesi gerekir; A bunu yapamaz.
 
-**Karar: C, diferansiyel (tank) dönüşle. Sahip onayladı, 25 Aralık 2026.** Yerinde dönüş çapı iz 900'de yaklaşık 1,7 m, iz 1400'de 2,0 m; tarla başında 2,5–3 m boşluk bırakılır. Yerinde dönüş tekerlek başına yaklaşık 72 Nm ister, motorlar bunu verir; ama tarla başında toprağı kazır. Saha testinde sorun olursa B'nin direksiyonu bacak başlığına eklenir.
+**Karar: C, diferansiyel (tank) dönüşle. Sahip onayladı, 25 Aralık 2026.** Yerinde dönüş çapı tamponlarla iz 900'de yaklaşık 2,0 m, iz 1400'de 2,3 m; tarla başında 3 m boşluk bırakılır. Yerinde dönüş tekerlek başına yaklaşık 81 Nm ister, motorlar bunu verir; ama tarla başında toprağı kazır. Saha testinde sorun olursa B'nin direksiyonu bacak başlığına eklenir.
 
 ## Seçilen tasarımın ana fikirleri
 

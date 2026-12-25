@@ -1,6 +1,6 @@
 # AGRO ROVER L1
 
-Yabani otu tanıyan elektrikli tarım roveri. Sürüm 0.2: gereksinimler, üç konsept, ön boyutlandırma, parametrik CAD ve X-Y ünitesi.
+Yabani otu tanıyan elektrikli tarım roveri. Sürüm 0.3: gereksinimler, üç konsept, ön boyutlandırma, parametrik CAD, X-Y ünitesi ve mekanik güvenlik önlemleri.
 
 - Önce okuyun: `documentation/01…04`, sonra `documentation/ARACLAR_VE_DURUM.md` (ne yapıldı, ne yapılmadı).
 - Kurulum: `pip install cadquery`; analiz için `gmsh`, `calculix-ccx`; görüntü için `blender`.

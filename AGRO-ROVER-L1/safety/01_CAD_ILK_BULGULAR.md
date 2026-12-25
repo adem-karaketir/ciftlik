@@ -1,14 +1,16 @@
-# CAD 0.1 güvenlik incelemesi – açık bulgular (25 Aralık 2026)
+# CAD güvenlik bulguları – durum (sürüm 0.3, 25 Aralık 2026)
 
-Yapay zekâ destekli bir ön incelemedir; bir mühendis denetiminin yerine geçmez. **1–6 kapanmadan motorlu sürüş yapılmaz.**
+Yapay zekâ destekli bir ön incelemedir; mühendis denetiminin yerine geçmez. 0.3 değişiklikleri bağımsız olarak yeniden incelenmedi. "Çizildi" denen bir önlem **üretilip denenmeden kapanmış sayılmaz.**
 
-| No | Bulgu | Önerilen değişiklik | Durum |
+| No | Bulgu | 0.3'te yapılan | Kalan iş |
 |---|---|---|---|
-| 1 | Tekerlek, insana tampondan önce ulaşır: tampon x ±280 ve yerden 614 mm'de, lastikler onun dışında ve aynı hizada | Her tekerleğin önüne alçak, donanımsal emniyet kenarı; mesafe yetmezse hız düşürme ve emniyet sınıfı tarayıcı | Açık |
-| 2 | Acil durdurma butonları dönen tekerleğin üstünde; 1400 izde yaklaşık 360 mm uzanmak gerekir, ön ve arkada buton yok | Ön, arka ve yan ortaya taşıma | Açık |
-| 3 | Kızaklarda pim deliği yok; bacak kayıp çıkabilir | Eşleşen delik, kilitli pim, uç stoperi. Delikle güvenlik katsayısı 1,7'den yaklaşık 1,3–1,5'e düşer; kesit de büyütülmeli | Açık |
-| 4 | İz 900'de modül kalkarken motorlara sıfır boşlukla değer (parmak kesme, sıkışma, kablo ezilmesi) | En az 25 mm boşluk, koruyucu, bakım için mekanik kilit | 0.2: X-Y ünitesinde boşluk 25 mm yapıldı; koruyucu ve kilit açık |
-| 5 | Ön salınım pimi düz mil; yerinden çıkabilir | Flanşlı pim ve cıvatalı emniyet | Açık |
-| 6 | Batarya ve kutusu sabitlenmemiş; ana sigorta ve ayırıcı gösterilmemiş | Cıvatalı kutu, kayış, bataryada ana sigorta, ayırıcı, havalandırma | Açık |
-| 8 | (0.2) Gezen X-Y köprüsü parmak sıkıştırabilir | Acil durdurma zincirine bağlama, erişimde duran koruyucu | Açık |
-| 7 | Diğer: modül altı 40 mm açık (lazer takılmaz); kaldırma sapanı plastik gövdeye basar; aks rulmanı ve tekerlek emniyeti yok; lastik–bacak boşluğu 10 mm | 0.2'de ele alınacak | Açık |
+| 1 | Tekerlek insana tampondan önce ulaşıyordu | Her tekerleğin dış ucuna 150 mm derin, yerden 130–270 mm yükseklikte tampon; bacağa bağlı, iz ayarıyla birlikte gider. Otonom hız sınırı 0,4 m/s: hesapla durma 80 mm, ezilme payı 105 mm | Basınca enerjiyi **donanımla** kesen emniyet kenarı seçimi, sertlik ve durma deneyi. Tampon yalnız ileri-geri yönü korur; **yandan yaklaşmayı ve yerinde dönüşü korumaz** |
+| 2 | Acil durdurma butonları tekerleğin üstündeydi | Dört buton: ön, arka, iki yanın ortası | Güvenlik rölesi ve kablo şeması; yaylı frenle durma deneyi |
+| 3 | Kızaklarda pim deliği yoktu | Her kızakta iki M12 pim, 50 mm adımlı delikler, çıkmayı önleyen durdurucu cıvata. Kiriş 60×4, kızak 50×5 S355: en kötü durumda güvenlik 2,4 (elle hesap) | Yorulma ve kaynak denetimi |
+| 4 | Modül motorlara değiyordu; koruyucu ve kilit yoktu | Motor boşluğu 25 mm; iki yaylı bakım kilidi pimi | Bakım kilidi algılaması; pim dayanım hesabı |
+| 5 | Ön salınım pimi çıkabiliyordu | Flanşlı pim, kopilyalı somun | – |
+| 6 | Batarya sabit değildi; sigorta ve şalter yoktu | Cıvatalı kutu ayakları, iki kayış, ana sigorta, dışarıdan erişilen ana şalter, havalandırma tapası | Sigorta değeri ve elektrik şeması; kayış dayanımı |
+| 7 | Aks rulmanı ve tekerlek emniyeti yoktu | İki rulman ve emniyetli tekerlek somunu | Rulman ömür hesabı. Kaldırma sapanı plastik gövdeye basıyor; lastik–bacak boşluğu 10 mm (çamur payı az) |
+| 8 | Gezen X-Y köprüsü parmak sıkıştırabilir | Yan levhalar yerden 130 mm'ye indi, ön ve arkaya fırça perde | Acil durdurma zincirine bağlama. Alt açık: **lazer takılmaz** |
+
+**Motorlu sürüşten önce şart:** donanımsal emniyet kenarı ve acil durdurma zinciri kurulup denenmeli, yandan ve dönüşte koruma çözülmeli, tasarımı yetkili bir makine mühendisi onaylamalı.

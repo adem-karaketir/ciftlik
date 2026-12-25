@@ -24,4 +24,4 @@ Sahibin fikri: 3D yazıcı gibi X ve Y'de gezen kafa; kamera otu bulur, kafa otu
 
 **Denetlenen:** kafanın 9 konumu × alet aşağıda/yukarıda = 18 durum, iz 900 ve 1400, ünite kalkık, dingil ±6°: iç içe geçen parça yok (salınım stoperi hariç). Kalkarken motorlarla boşluk 25 mm.
 
-**Açık:** kayış gerdirme, kablo zinciri, toz körüğü, sınır anahtarları ve cıvatalar çizilmedi; köprü titreşimi hesaplanmadı. Gezen köprü parmak sıkıştırabilir: acil durdurma bunu da kesmeli, elle erişimde durmalı. Döner çapa takılırsa ayrı koruyucu gerekir. Üniteye lazer takılamaz: altı açıktır.
+**Açık:** kayış gerdirme, kablo zinciri, toz körüğü, sınır anahtarları ve cıvatalar çizilmedi; köprü titreşimi hesaplanmadı. Gezen köprü parmak sıkıştırabilir: acil durdurma bunu da kesmeli, elle erişimde durmalı. Döner çapa takılırsa ayrı koruyucu gerekir. 0.3'te yan levhalar yerden 130 mm'ye indirildi, ön ve arkaya bitkilerin geçebileceği fırça perde eklendi. Üniteye lazer takılamaz: altı açıktır.

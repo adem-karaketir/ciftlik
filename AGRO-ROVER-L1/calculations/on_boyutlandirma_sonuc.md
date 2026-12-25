@@ -7,24 +7,24 @@
 | Grup | kg |
 |---|---|
 | Ana şase | 19.0 |
-| Sensör, tampon, acil durdurma, diğer | 6.1 |
-| Teleskopik kiriş ve kızaklar | 26.0 |
-| Salınım yatağı | 2.1 |
-| Bacak kutuları, motor ve redüktörler | 48.6 |
-| Aks, göbek, jant, lastik | 33.3 |
-| Gövde | 7.3 |
+| Sensör, tampon, acil durdurma, diğer | 19.4 |
+| Teleskopik kiriş ve kızaklar | 39.2 |
+| Salınım yatağı | 2.4 |
+| Bacak kutuları, motor ve redüktörler | 52.6 |
+| Aks, göbek, jant, lastik | 34.1 |
+| Gövde | 7.1 |
 | Hızlı bağlantı plakası | 5.4 |
-| Modül yuvası, kaldırma | 17.6 |
-| Batarya ve kutusu | 46.7 |
+| Modül yuvası, kaldırma | 18.0 |
+| Batarya ve kutusu | 50.0 |
 | Elektronik ve kutusu | 12.6 |
 | İşlem modülü payı (hesap güvenli tarafta 40 kg) | 40 |
 | Zincir, dişli, rulman, kablo, cıvata (modellenmedi) | 16 |
-| **Toplam, modüllü** | **281** |
-| Modülsüz | 241 |
+| **Toplam, modüllü** | **316** |
+| Modülsüz | 276 |
 
-Ağırlık merkezi (CAD): orta noktadan 64 mm arkada, yerden 535 mm yüksekte; ünite çalışma konumunda.
+Ağırlık merkezi (CAD): orta noktadan 58 mm arkada, yerden 515 mm yüksekte; ünite çalışma konumunda.
 
-X-Y ünitesinin CAD ağırlığı: 6.5 kg (40 kg payın içinde).
+X-Y ünitesinin CAD ağırlığı: 7.4 kg (40 kg payın içinde).
 
 ## 2. Devrilme (statik)
 
@@ -32,10 +32,10 @@ Formül: θ = atan(yarım iz / ağırlık merkezi yüksekliği). Ön dingil sal�
 
 | İz (mm) | Üç nokta sınırı (°) | Dört tekerlek sınırı (°) |
 |---|---|---|
-| 900 | 40.6 | 40.1 |
-| 1400 | 53.1 | 52.6 |
+| 900 | 42.6 | 41.1 |
+| 1400 | 55.0 | 53.7 |
 
-Yokuş yukarı geriye devrilme: 32.1°. Yokuş aşağı öne devrilme: 40.9°. **İzin verilen çalışma eğimi önerisi: her yönde en çok 10° (%18)**; dinamik etki ve çukur payı bundan ayrılır.
+Yokuş yukarı geriye devrilme: 33.6°. Yokuş aşağı öne devrilme: 41.6°. **İzin verilen çalışma eğimi önerisi: her yönde en çok 10° (%18)**; dinamik etki ve çukur payı bundan ayrılır.
 
 ## 3. Hareket direnci, tork ve motor
 
@@ -43,14 +43,14 @@ F = m·g·(Crr·cosα + sinα); T = F·r/4; P = F·v/η, η = 0,68 (planet 0,90 
 
 | Durum | Crr | F (N) | Tekerlek başı tork (Nm) | P, 0,4 m/s (W) | P, 4 km/sa (W) |
 |---|---|---|---|---|---|
-| Sert toprak, düz | 0.06 | 165 | 10 | 97 | 270 |
-| İşlenmiş tarla, düz | 0.15 | 413 | 26 | 243 | 676 |
-| İşlenmiş tarla, %15 | 0.15 | 818 | 51 | 481 | 1336 |
-| Gevşek kumlu, düz | 0.25 | 689 | 43 | 405 | 1126 |
-| Gevşek kumlu, %20 | 0.25 | 1216 | 76 | 716 | 1988 |
-| İşlenmiş tarla, %30 (sınır) | 0.15 | 1188 | 74 | 699 | 1941 |
+| Sert toprak, düz | 0.06 | 186 | 12 | 109 | 304 |
+| İşlenmiş tarla, düz | 0.15 | 465 | 29 | 274 | 760 |
+| İşlenmiş tarla, %15 | 0.15 | 920 | 57 | 541 | 1503 |
+| Gevşek kumlu, düz | 0.25 | 775 | 48 | 456 | 1266 |
+| Gevşek kumlu, %20 | 0.25 | 1368 | 85 | 805 | 2235 |
+| İşlenmiş tarla, %30 (sınır) | 0.15 | 1336 | 84 | 786 | 2183 |
 
-Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına 95 Nm; yük iki tekerleğe binerse 190 Nm.
+Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına 107 Nm; yük iki tekerleğe binerse 213 Nm.
 
 | Motor (3000 d/dk, 1:50 toplam) | Motor torku (Nm) | Tekerlekte sürekli (Nm) | 2,5 kat tepe (Nm) |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına 95 Nm; yük iki te
 | 400 W | 1.27 | 54 | 136 |
 | 500 W | 1.59 | 68 | 170 |
 
-1:50 oranla en yüksek hız 5.7 km/sa. Yerinde dönüş direnci ≈ μ·W·L/4 = 331 Nm; 900 izde taraf başına 368 N, tekerlek başına 72 Nm.
+1:50 oranla en yüksek hız 5.7 km/sa. Yerinde dönüş direnci ≈ μ·W·L/4 = 372 Nm; 900 izde taraf başına 413 N, tekerlek başına 81 Nm.
 
 **Karar:** 4 × 500 W (başlangıç değeri doğrulandı). Motoru hız değil tork belirler: yerinde dönüş ve gevşek kumda 400 W sürekli torkunu aşar, 500 W yaklaşık karşılar, kalanı kısa süreli tepe torkudur. Ortalama tüketim bundan çok daha düşüktür (bölüm 7). Oran: planet 1:25 × zincir 14/28 = 1:50.
 
@@ -72,26 +72,28 @@ Basitleştirme: Crr ~ (batma/çap)^0,5; batma 25 mm.
 | 500 | 0.22 | 1300 | 42 |
 | 600 | 0.20 | 1400 | 35 |
 
-25 mm batmada temas alanı ≈ 240 cm²; ortalama basınç ≈ 29 kPa. Traktör lastiğinde genellikle 80–160 kPa görülür.
+25 mm batmada temas alanı ≈ 240 cm²; ortalama basınç ≈ 32 kPa. Traktör lastiğinde genellikle 80–160 kPa görülür.
 
 ## 5. Frenleme
 
-5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ 1.34 m; 0,5 m/s çalışmada ≈ 0.33 m. Enerji kesilince de tutması için motorlarda **yaylı park freni** gerekir: %30 yokuşta tekerlek başına 50 Nm (motor milinde 0.99 Nm).
+**Otonom hız en çok 0.4 m/s:** donanımsal tepki 0,1 s ve 2 m/s² ile durma ≈ 80 mm; tekerlek tamponunun ezilme payı 105 mm (150 mm süngerin %70'i). Daha hızlı gidiş yalnız operatör kumandayı basılı tutarken.
+
+5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ 1.34 m; 0,5 m/s çalışmada ≈ 0.33 m. Enerji kesilince de tutması için motorlarda **yaylı park freni** gerekir: %30 yokuşta tekerlek başına 56 Nm (motor milinde 1.11 Nm).
 
 ## 6. En zorlanan bağlantı: teleskopik kızak (iz 1400)
 
-- Dört tekerlek yerde, 2,5 kat dinamik: F = 1723 N, σ = F·380/W = 104 MPa, akmaya güvenlik: S235 2.3, S355 3.4, uç çökmesi 1.2 mm
-- Çapraz iki tekerlek yerde, 2,5 kat dinamik: F = 3446 N, σ = F·380/W = 208 MPa, akmaya güvenlik: S235 1.1, S355 1.7, uç çökmesi 2.4 mm
+- Dört tekerlek yerde, 2,5 kat dinamik: F = 1937 N, σ = F·380/W = 75 MPa, akmaya güvenlik: S235 3.1, S355 4.7, uç çökmesi 0.7 mm
+- Çapraz iki tekerlek yerde, 2,5 kat dinamik: F = 3875 N, σ = F·380/W = 151 MPa, akmaya güvenlik: S235 1.6, S355 2.4, uç çökmesi 1.4 mm
 
-**Karar:** kızak S355 olacak; S235 en kötü durumda yetersiz pay bırakıyor.
+**Karar:** kızak S355 olacak; kesit 50×50×5, pim delikleri düşülerek hesaplandı.
 
-Yorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ 62 MPa; kaynaksız kesit için FAT 100 düzeyinin altındadır, kaynaklı bölgede ayrıca doğrulanmalı. Bağlantı: her kızakta 2 × M10 8.8 pim-cıvata; kesme 30 MPa (izin ≈ 320 MPa).
+Yorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ 45 MPa; kaynaksız kesit için FAT 100 düzeyinin altındadır, kaynaklı bölgede ayrıca doğrulanmalı. Bağlantı: her kızakta 2 × M12 8.8 pim; kol kuvvet çiftiyle pim başına kesme 162 MPa, çift kesim (izin ≈ 320 MPa).
 
 ## 7. Enerji (0,4 m/s çalışma, işlenmiş tarla)
 
 | Yük | W |
 |---|---|
-| Hareket (düz tarla) | 243 |
+| Hareket (düz tarla) | 274 |
 | Sürücü boşta kaybı | 30 |
 | Jetson Orin Nano | 20 |
 | Kamera ve aydınlatma | 70 |
@@ -99,13 +101,13 @@ Yorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ 62 MPa; kaynaksız kesit 
 | STM32, güvenlik kontrolü, kontaktör | 20 |
 | Soğutma fanı | 15 |
 | DC-DC kaybı | 20 |
-| **Modülsüz toplam** | **443** |
+| **Modülsüz toplam** | **474** |
 
 | Batarya | yaklaşık kg | Kullanılır kWh (%80) | Modülsüz (sa) | Mekanik 150 W | Modül 500 W | Modül 1000 W | Modül 2000 W |
 |---|---|---|---|---|---|---|---|
-| 50 Ah | 25 | 2.0 | 4.6 | 3.5 | 2.2 | 1.4 | 0.8 |
-| 100 Ah | 45 | 4.1 | 9.2 | 6.9 | 4.3 | 2.8 | 1.7 |
-| 150 Ah | 68 | 6.1 | 13.9 | 10.4 | 6.5 | 4.3 | 2.5 |
+| 50 Ah | 25 | 2.0 | 4.3 | 3.3 | 2.1 | 1.4 | 0.8 |
+| 100 Ah | 45 | 4.1 | 8.6 | 6.6 | 4.2 | 2.8 | 1.7 |
+| 150 Ah | 68 | 6.1 | 13.0 | 9.8 | 6.3 | 4.2 | 2.5 |
 
 Modül gücü üretici verisi değildir; yalnız duyarlılık senaryosudur. Üst yüzeye 200 W panel, İç Anadolu yazında günde yaklaşık 0,9–1,0 kWh verebilir (5,5 saat tepe güneş × 0,85): modülsüz çalışmaya destek olur, lazer yükünü tek başına taşımaz.
 

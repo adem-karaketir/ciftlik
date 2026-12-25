@@ -10,9 +10,10 @@ BACAK_BOSLUK, BACAK_KAL = 10, 45             # lastik-bacak boslugu, kutu kalinl
 MOTOR_DY, MOTOR_Z = 130, 490                 # motor ekseni: dingilden merkeze dogru, yukseklik
 MOTOR_CAP, MOTOR_BOY = 80, 210               # motor + planet reduktor zarfi
 # --- teleskopik kiris: yan yana iki dis profil, her bacak kendi kizaginda ---
-KIRIS, KIRIS_ET, KIRIS_BOY = 50, 3, 640
-KIZAK, KIZAK_ET = 40, 4
-KIRIS_Z = 480                                # kirisin alti = sase alti aciklik
+KIRIS, KIRIS_ET, KIRIS_BOY = 60, 4, 640
+KIZAK, KIZAK_ET = 50, 5                       # S355; pim delikleri dusulerek hesaplandi
+PIM_CAP, PIM_X = 12, (170, 245)               # her kizakta iki M12 pim (kiris uzerindeki yerleri)
+KIRIS_Z = 470                                # kirisin alti = sase alti aciklik
 SALINIM = 6                                  # on dingil salinimi, +- derece
 # --- ana sase ---
 RAY, RAY_ET, RAY_BOY, RAY_X = 40, 3, 1160, 280
@@ -31,3 +32,6 @@ XY_X, XY_Y = 185, (-107, 133)                # kafanin X siniri (+-) ve koprunun
 XY_KAFA_DY = -48                             # kafa merkezi, kopru ekseninin onunde
 XY_Z_STROK = 77                              # aletin dusey kursu
 XY_KAFA = (70, 10)                           # modelin cizildigi kopru/kafa konumu
+# --- insan guvenligi ---
+TAMPON_BOS, TAMPON_KAL = 40, 150             # lastik-destek boslugu, sunger tampon derinligi
+OTONOM_HIZ = 0.4                             # m/s; tampon bu hizda duracak kadar derin olmali

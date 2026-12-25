@@ -49,22 +49,24 @@ for ad,ys in (('on',-1),('arka',1)):
     b=None
     for d in (-1,1):
         t=profil_x(KIRIS,KIRIS_ET,-KIRIS_BOY/2,KIRIS_BOY/2,ys*yd+d*(KIRIS/2),KIRIS_Z)
-        for x in (-280,-220,220,280): t=t.cut(silz(10.5,KIRIS_Z-1,KIRIS_Z+KIRIS+1,x,ys*yd+d*(KIRIS/2)))
+        for x in PIM_X: t=t.cut(silz(PIM_CAP+.5,KIRIS_Z-1,KIRIS_Z+KIRIS+1,d*x,ys*yd+d*(KIRIS/2)))
+        t=t.cut(sily(10.2,*sorted((ys*yd+d*(KIRIS-KIRIS_ET-1),ys*yd+d*(KIRIS+1))),d*290,KIRIS_Z+KIRIS/2))   # durdurucu civata
         b=t if b is None else b.union(t)
     if ad=='arka': # sabit takoz
         for x in (-RAY_X,RAY_X): b=b.union(kutu(x-20,x+20,ys*yd-45,ys*yd+45,KIRIS_Z+KIRIS,RAY_Z))
     else: # salinim pimi kulaklari (kirise kaynakli): kirisin ustunde merkez
-        b=b.union(sily(38,-yd-50,-yd+50,0,PZ)).union(kutu(-14,14,-yd-50,-yd+50,KIRIS_Z+KIRIS,PZ)).cut(sily(25,-yd-60,-yd+60,0,PZ))
+        b=b.union(sily(38,-yd-60,-yd+60,0,PZ)).union(kutu(-14,14,-yd-60,-yd+60,KIRIS_Z+KIRIS,PZ)).cut(sily(25,-yd-60,-yd+60,0,PZ))
     ekle(f'02_teleskopik_kiris_{ad}',b,GRI)
 # salinim yatagi: sase traversinden asagi iki kulak + pim (Y ekseni); kulaklar kirisin on ve arkasinda
 yat=cq.Workplane('XY')
 kul=[]
-for y0,y1 in ((-yd-62,-yd-52),(-yd+52,-yd+62)):
+for y0,y1 in ((-yd-72,-yd-62),(-yd+62,-yd+72)):
     k=kutu(-45,45,y0,y1,PZ-24,RAY_Z+RAY).cut(sily(25,y0-1,y1+1,0,PZ)); kul.append(k)
 yatak=kul[0].union(kul[1])
-for y0,y1 in ((-yd-52,-yd-20),(-yd+20,-yd+52)): yatak=yatak.union(kutu(-45,45,y0,y1,RAY_Z+RAY-8,RAY_Z+RAY))
+for y0,y1 in ((-yd-62,-yd-20),(-yd+20,-yd+62)): yatak=yatak.union(kutu(-45,45,y0,y1,RAY_Z+RAY-8,RAY_Z+RAY))
 ekle('05_salinim_yatagi',yatak,YES)
-ekle('05_salinim_pimi',sily(25,-yd-72,-yd+72,0,PZ),CEL,kg=.55,tur='satin')
+ekle('05_salinim_pimi',sily(25,-yd-73,-yd+90,0,PZ).union(sily(48,-yd-79,-yd-73,0,PZ)),CEL,tur='uretim')   # flansli pim
+ekle('05_pim_emniyeti',sily(36,-yd+73,-yd+88,0,PZ).cut(sily(25,-yd+70,-yd+92,0,PZ)).union(silz(4,PZ+14,PZ+24,0,-yd+82)),YES,tur='satin')   # kopilyali somun
 # salinim stoperleri
 st=None
 for x in (-200,200):
@@ -86,12 +88,29 @@ def bacak(sx,sy):
     kut=govde_yz(yc,sy).extrude(BACAK_KAL).translate((ic,0,0))
     boslu=govde_yz(yc,sy,-3).extrude(BACAK_KAL-6).translate((ic+3,0,0))
     # kiriş/kızak baglanti basligi
-    bas=kutu(ic,dis,yc-55,yc+55,KIRIS_Z-60,KIRIS_Z+KIRIS+8)
+    bas=kutu(ic,dis,yc-65,yc+65,KIRIS_Z-60,KIRIS_Z+KIRIS+8)
     g=kut.union(bas).cut(boslu)
+    for x0 in (ic,dis-10): g=g.union(silx(52,x0,x0+10,yc,r))
     g=g.cut(silx(40,ic-5,dis+5,yc,r)).cut(silx(60,ic-5,ic+8,yc-sy*MOTOR_DY,MOTOR_Z))
     ekle(f'03_bacak_zincir_kutusu_{n}',ayna(g,sx),ANT)
     L=ic+KIRIS_BOY/2-4-(iz-IZ_MIN)/2                 # kizak boyu sabit kalir
     kz=profil_x(KIZAK,KIZAK_ET,ic-L,ic,dl,KIRIS_Z+(KIRIS-KIZAK)/2)
+    s0=BACAK_IC(IZ_MIN)-PIM_X[1]; adim=IZ_ADIM/2; yo=1 if sx>0 else -1     # delikler her iz adiminda iki pime denk gelir
+    for i in range(int((IZ_MAX-IZ_MIN)/IZ_ADIM+(PIM_X[1]-PIM_X[0])/adim)+1): kz=kz.cut(silz(PIM_CAP+.5,KIRIS_Z,KIRIS_Z+KIRIS,ic-s0-i*adim,dl))
+    ya=sorted((dl+yo*(KIZAK/2-KIZAK_ET-1),dl+yo*(KIZAK/2+1)))               # durdurucu civatanin gezdigi yarik
+    kz=kz.cut(kutu(ic-306,ic-44,*ya,KIRIS_Z+KIRIS/2-5.6,KIRIS_Z+KIRIS/2+5.6))
+    pm=None
+    for x in PIM_X:
+        q=silz(PIM_CAP,KIRIS_Z-1,KIRIS_Z+KIRIS+9,x,dl).union(silz(20,KIRIS_Z-9,KIRIS_Z-.5,x,dl)).union(silz(20,KIRIS_Z+KIRIS+.5,KIRIS_Z+KIRIS+9,x,dl)); pm=q if pm is None else pm.union(q)
+    ekle(f'02_kizak_pimi_{n}',ayna(pm,sx),YES,tur='satin')
+    dc=[dl+yo*(KIZAK/2-KIZAK_ET+1),dl+yo*(KIRIS/2+.5),dl+yo*(KIRIS/2+8)]
+    ekle(f'02_kizak_durdurucu_{n}',ayna(sily(10,*sorted(dc[:2]),290,KIRIS_Z+KIRIS/2).union(sily(17,*sorted(dc[1:]),290,KIRIS_Z+KIRIS/2)),sx),SIY,tur='satin')
+    # alcak tekerlek tamponu: bacaga bagli, iz degisince tekerlekle birlikte gider
+    uc=yc+sy*(TEK_CAP/2+TAMPON_BOS); on=lambda a,b:sorted((a,b))
+    kol=kutu(ic+8,ic+38,*on(yc+sy*50,uc),200,230).cut(kut).cut(boslu)
+    kol=kol.union(kutu(ic+8,hx+75,*on(uc,uc+sy*5),140,260))
+    ekle(f'13_tampon_kolu_{n}',ayna(kol,sx),ANT)
+    ekle(f'13_tekerlek_tamponu_{n}',ayna(kutu(ic+4,hx+79,*on(uc+sy*5,uc+sy*(5+TAMPON_KAL)),130,270).edges('|Z').fillet(20),sx),cq.Color(.95,.75,.1),'lastik',kg=.9,tur='satin')
     ekle(f'02_kizak_{n}',ayna(kz,sx),CEL)
     # motor plakasi + motor
     my=yc-sy*MOTOR_DY
@@ -100,7 +119,9 @@ def bacak(sx,sy):
     ekle(f'03_motor_plakasi_{n}',ayna(mp,sx),YES)
     mo=silx(MOTOR_CAP,ic-8-MOTOR_BOY,ic-8,my,MOTOR_Z).edges().chamfer(3)
     ekle(f'03_motor_reduktor_{n}',ayna(mo,sx),SIY,kg=4.5,tur='satin')
-    # aks + gobek
+    # aks + gobek; bacakta iki rulman, disarida emniyetli somun
+    ekle(f'04_rulman_{n}',ayna(silx(40,ic,ic+10,yc,r).union(silx(40,dis-10,dis,yc,r)).cut(silx(25,ic-1,dis+1,yc,r)),sx),CEL,tur='satin')
+    ekle(f'04_teker_somunu_{n}',ayna(silx(38,hx+20.5,hx+35,yc,r).cut(silx(25,hx+20,hx+36,yc,r)),sx),CEL,tur='satin')
     ekle(f'04_aks_{n}',ayna(silx(25,ic-6,hx+TEK_GEN/2-6,yc,r),sx),CEL,tur='uretim')
     go=silx(70,dis+1,hx+20,yc,r).union(silx(150,hx-6,hx+6,yc,r)).cut(silx(25,dis-1,hx+30,yc,r))
     for a in range(5): go=go.cut(silx(12.5,hx-10,hx+10,yc+55*math.cos(a*2*math.pi/5),r+55*math.sin(a*2*math.pi/5)))
@@ -140,6 +161,8 @@ for x in (-150,150):
     for y in (-190,190):
         d=silz(30,mz1+8,mz1+8+256,x,y); dikme=d if dikme is None else dikme.union(d)
 ekle('18_hizli_baglanti_plakasi',tas,YES)
+KZ=RU+85   # kilit piminin yuksekligi: unite kalkikken mildeki delige girer
+for x,y in ((150,190),(-150,-190)): dikme=dikme.cut(silx(10.4,x-20,x+20,y,KZ-MOD_STROK+dz))
 ekle('11_kilavuz_miller',dikme,CEL,kg=4*.256*2.2,tur='satin')   # ici bos 30x4 mil
 # sasede kilavuz kopru: 4 yatakli levha + ayaklar
 kpz=RU+30
@@ -164,15 +187,35 @@ for p_ in parca:
         for x in (-190,190): s=s.cut(silz(24.4,kpz-2,kpz+8,x,0))
         p_['s']=cq.Compound.makeCompound(s.solids().vals())
 ekle('11_elektrikli_kaldirici',ka,SIY,kg=3.2,tur='satin')
+# bakim kilidi: kopruye bagli yayli pim; unite asagidayken geri cekik cizilir
+kb_=None; kp_=None
+for x,y in ((150,190),(-150,-190)):
+    g=1 if x>0 else -1; a=0 if KALDIR else 40
+    b=kutu(*sorted((x+g*36,x+g*50)),y-12,y+12,kpz+6,KZ+12).cut(silx(10.4,x-60,x+60,y,KZ)); kb_=b if kb_ is None else kb_.union(b)
+    p=silx(10,*sorted((x+g*(a-20),x+g*(a+55))),y,KZ).union(silx(20,*sorted((x+g*(a+55),x+g*(a+63))),y,KZ)); kp_=p if kp_ is None else kp_.union(p)
+ekle('11_bakim_kilidi_yuvasi',kb_,YES); ekle('11_bakim_kilidi_pimi',kp_,cq.Color(.8,.08,.08),tur='satin')
 # 6 BATARYA, 7 ELEKTRONIK --------------------------------------------------------
 by=310; bz=RU
 ekle('06_batarya_kutusu',acik_kutu(-BAT[0]/2,BAT[0]/2,by,by+BAT[1],bz,bz+BAT[2],2,'+Z'),ANT,'alu')
 ekle('06_batarya_48V100Ah',kutu(-235,235,by+15,by+BAT[1]-15,bz+3,bz+3+195).edges('|Z').fillet(6),SIY,kg=43,tur='satin')
 ekle('06_batarya_kapagi',kutu(-BAT[0]/2,BAT[0]/2,by,by+BAT[1],bz+BAT[2],bz+BAT[2]+3).edges('|Z').fillet(18),YES,'alu')
+kay=None
+for y in (by+75,by+195):
+    k=kutu(-239,239,y-15,y+15,bz+2.2,bz+201).cut(kutu(-236,236,y-16,y+16,bz+1,bz+198.5)); kay=k if kay is None else kay.union(k)
+ekle('06_batarya_kayislari',kay,GRI)
+ekle('06_havalandirma_tapasi',silz(22,bz+BAT[2]+3,bz+BAT[2]+10,200,by+40),GRI,'plastik',tur='satin')
+ekle('06_ana_sigorta',kutu(-60,60,by-46,by-.5,bz+30,bz+110).edges('|Z').fillet(5),cq.Color(.85,.45,.1),kg=.5,tur='satin')
+ekle('06_ana_salter',sily(52,by+BAT[1]+1,604.5,0,735).union(sily(24,604,618,0,735)).union(kutu(-8,8,617,640,708,762)),cq.Color(.8,.08,.08),kg=.6,tur='satin')
 ey=-300-ELK[1]
 ekle('07_elektronik_kutusu',acik_kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz,bz+ELK[2],2,'+Z'),ANT,'alu')
 ekle('07_elektronik_icerik',kutu(-240,240,ey+20,ey+ELK[1]-20,bz+3,bz+120),GRI,kg=9.5,tur='satin')
 ekle('07_elektronik_kapagi',kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz+ELK[2],bz+ELK[2]+3).edges('|Z').fillet(18),YES,'alu')
+ayk=None
+for y in (by+40,by+230,ey+35,ey+215):
+    for x in (-1,1):
+        a=kutu(*sorted((x*260.2,x*298)),y-20,y+20,RU,RU+5).union(kutu(*sorted((x*260.2,x*265)),y-20,y+20,RU,RU+45))
+        a=a.union(silz(15,RU+5,RU+11,x*282,y)).union(silx(13,*sorted((x*265,x*271)),y,RU+30)); ayk=a if ayk is None else ayk.union(a)
+ekle('06_07_kutu_ayaklari_civatali',ayk,YES)
 # 14 kablo kanallari (raylarin ustunde, kutular arasinda acik kanal, ray ic yanina)
 kk=None
 for x in (-1,1):
@@ -188,7 +231,9 @@ gv=kab(0).edges('|Y').fillet(10).cut(kab(2.5))
 gv=gv.cut(kutu(-330,330,-700,700,RU-5,RU+4))
 # yan kapak acikligi: orta bolme (kaldirma mekanizmasi) ve ust bakim kapagi
 gv=gv.cut(kutu(-230,230,-220,220,UST-20,UST+20))
-for x in (-1,1): gv=gv.cut(kutu(x*318-10,x*318+10,-200,200,RU+60,UST-55))
+for x in (-1,1):
+    for a,b in ((-200,-60),(60,200)): gv=gv.cut(kutu(x*318-10,x*318+10,a,b,RU+60,UST-55))
+gv=gv.cut(sily(54,590,620,0,735))                                    # ana salter deligi
 gv=gv.cut(sily(60,560,640,-190,RU+120))                               # sarj soketi
 gv=gv.cut(cq.Workplane('XZ').center(0,RU+90).rect(180,70).extrude(60).translate((0,-590,0)))  # on kamera/tarayici penceresi
 ekle('12_govde',gv,ANT,'plastik')
@@ -197,7 +242,8 @@ ust=ust.union(kutu(-60,60,-205,-190,UST+3.5,UST+14))
 ekle('15_ust_bakim_kapagi',ust,YES,'alu')
 yk=None
 for x in (-1,1):
-    c=kutu(318.5 if x>0 else -321.5,321.5 if x>0 else -318.5,-215,215,RU+45,UST-40); yk=c if yk is None else yk.union(c)
+    for a,b in ((-215,-50),(50,215)):
+        c=kutu(318.5 if x>0 else -321.5,321.5 if x>0 else -318.5,a,b,RU+45,UST-40); yk=c if yk is None else yk.union(c)
 ekle('15_yan_bakim_kapaklari',yk,YES,'alu')
 # 8-9-10-13 SENSORLER, ACIL DURDURMA -------------------------------------------------
 kb=kutu(-90,90,-640,-622,RU+55,RU+125).cut(kutu(-78,78,-636,-621,RU+63,RU+117))
@@ -209,11 +255,12 @@ for ad,y in (('ana',480),('yon',-330)):
     a=silz(60,UST,UST+4,230 if ad=='yon' else -200,y).union(silz(22,UST+4,UST+(110),230 if ad=='yon' else -200,y))
     ekle(f'10_rtk_anten_ayagi_{ad}',a,GRI,'alu')
     ekle(f'10_rtk_anten_{ad}',silz(120,UST+110,UST+132,230 if ad=='yon' else -200,y).union(silz(90,UST+132,UST+145,230 if ad=='yon' else -200,y)),BEY,kg=.35,tur='satin')
-ad=None; bt=None
+ad=None; bt=None   # dort buton: yan ortalar (tekerleklerin arasinda), on ve arka uc
 for x in (-1,1):
-    for y in (-300,300):
-        a=kutu(min(x*318.5,x*368),max(x*318.5,x*368),y-35,y+35,UST-95,UST-25).edges('|X').fillet(12); ad=a if ad is None else ad.union(a)
-        b=silx(40,min(x*368,x*392),max(x*368,x*392),y,UST-60); bt=b if bt is None else bt.union(b)
+    a=kutu(*sorted((x*318.2,x*368)),-35,35,UST-110,UST-40).edges('|X').fillet(12); ad=a if ad is None else ad.union(a)
+    b=silx(40,*sorted((x*368,x*392)),0,UST-75); bt=b if bt is None else bt.union(b)
+for x,y0,y1,y2 in ((210,-620.2,-670,-694),(200,604.2,654,678)):
+    ad=ad.union(kutu(x-35,x+35,*sorted((y0,y1)),675,745).edges('|Y').fillet(12)); bt=bt.union(sily(40,*sorted((y1,y2)),x,710))
 ekle('13_acil_durdurma_yuvalari',ad,cq.Color(.95,.75,.1),'plastik'); ekle('13_acil_durdurma_mantari',bt,cq.Color(.8,.08,.08),kg=.4,tur='satin')
 tm=None
 for y0,y1,z0 in ((-650,-622,RU+4),(606,634,RU+4)):

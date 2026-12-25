@@ -52,15 +52,17 @@ A=TEK_GEN*2*math.sqrt(TEK_CAP/2*2*25-625)/1e6
 p(f'25 mm batmada temas alanı ≈ {A*1e4:.0f} cm²; ortalama basınç ≈ {W/4/A/1000:.0f} kPa. Traktör lastiğinde genellikle 80–160 kPa görülür.\n')
 # fren
 p('## 5. Frenleme\n')
-v=5/3.6; p(f'5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ {v*.5+v*v/3:.2f} m; 0,5 m/s çalışmada ≈ {.5*.5+.25/3:.2f} m. Enerji kesilince de tutması için motorlarda **yaylı park freni** gerekir: %30 yokuşta tekerlek başına {W*math.sin(math.atan(.3))*r/4:.0f} Nm (motor milinde {W*math.sin(math.atan(.3))*r/4/oran:.2f} Nm).\n')
+v=5/3.6; sd=OTONOM_HIZ*.1+OTONOM_HIZ**2/4; p(f'**Otonom hız en çok {OTONOM_HIZ:g} m/s:** donanımsal tepki 0,1 s ve 2 m/s² ile durma ≈ {sd*1000:.0f} mm; tekerlek tamponunun ezilme payı {TAMPON_KAL*.7:.0f} mm (150 mm süngerin %70\'i). Daha hızlı gidiş yalnız operatör kumandayı basılı tutarken.\n')
+p(f'5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ {v*.5+v*v/3:.2f} m; 0,5 m/s çalışmada ≈ {.5*.5+.25/3:.2f} m. Enerji kesilince de tutması için motorlarda **yaylı park freni** gerekir: %30 yokuşta tekerlek başına {W*math.sin(math.atan(.3))*r/4:.0f} Nm (motor milinde {W*math.sin(math.atan(.3))*r/4/oran:.2f} Nm).\n')
 # kizak
 p('## 6. En zorlanan bağlantı: teleskopik kızak (iz 1400)\n')
-I=(KIZAK**4-(KIZAK-2*KIZAK_ET)**4)/12; Z=I/(KIZAK/2); kol=IZ_MAX/2-KIRIS_BOY/2
+I=(KIZAK**4-(KIZAK-2*KIZAK_ET)**4)/12-2*(PIM_CAP+.5)*KIZAK_ET*((KIZAK-KIZAK_ET)/2)**2;   # pim delikleri dusuldu
+Z=I/(KIZAK/2); kol=IZ_MAX/2-KIRIS_BOY/2
 for ad,k in (('Dört tekerlek yerde, 2,5 kat dinamik',2.5),('Çapraz iki tekerlek yerde, 2,5 kat dinamik',5)):
     F=W/4*k; s=F*kol/Z; d=F*kol**3/(3*210000*I); p(f'- {ad}: F = {F:.0f} N, σ = F·{kol:.0f}/W = {s:.0f} MPa, akmaya güvenlik: S235 {235/s:.1f}, S355 {355/s:.1f}, uç çökmesi {d:.1f} mm')
 s=(W/4*2.5*kol/Z)
-p('\n**Karar:** kızak S355 olacak; S235 en kötü durumda yetersiz pay bırakıyor.')
-p(f'\nYorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ {s*1.5/2.5:.0f} MPa; kaynaksız kesit için FAT 100 düzeyinin altındadır, kaynaklı bölgede ayrıca doğrulanmalı. Bağlantı: her kızakta 2 × M10 8.8 pim-cıvata; kesme {W/4*5/2/58/1:.0f} MPa (izin ≈ 320 MPa).\n')
+p(f'\n**Karar:** kızak S355 olacak; kesit {KIZAK}×{KIZAK}×{KIZAK_ET}, pim delikleri düşülerek hesaplandı.')
+p(f'\nYorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ {s*1.5/2.5:.0f} MPa; kaynaksız kesit için FAT 100 düzeyinin altındadır, kaynaklı bölgede ayrıca doğrulanmalı. Bağlantı: her kızakta 2 × M12 8.8 pim; kol kuvvet çiftiyle pim başına kesme {W/4*5*(kol+150)/75/2/84.3:.0f} MPa, çift kesim (izin ≈ 320 MPa).\n')
 # enerji
 p('## 7. Enerji (0,4 m/s çalışma, işlenmiş tarla)\n')
 Ph=W*.15*.4/eta; yuk=[('Hareket (düz tarla)',round(Ph)),('Sürücü boşta kaybı',30),('Jetson Orin Nano',20),('Kamera ve aydınlatma',70),('RTK, IMU, LiDAR, 4G/Wi-Fi',25),('STM32, güvenlik kontrolü, kontaktör',20),('Soğutma fanı',15),('DC-DC kaybı',20)]
