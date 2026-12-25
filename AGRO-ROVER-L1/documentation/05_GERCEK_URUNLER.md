@@ -12,7 +12,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 | Şase | Sigma 40×40 hafif, 8 mm kanal | 5,4 m | Standart ölçü; 1,77 kg/m, Ix 9,26 cm⁴ (dosyadan ölçüldü) |
 | X-Y çerçevesi | Sigma 20×40, 6 mm kanal | 1,7 m | Standart ölçü |
 | Lastik | 4.00-8 traktör desenli, 4 kat (EMES T-SBRH 4.00-8x25 4PR el arabası tekeri ile aynı lastik) | 4 | **STEP yok, ölçüden çizildi.** Ø400 × 100 mm; [satıcı](https://www.e-tekerlek.com/bilya-rulmanli-havali-traktor-desenli-havali-tekerlek-cap400-t-sbrh-400-8x25-4pr) (arama sonucundan). Aynı ebatta 220 kg: [Rolko LSK405](https://www.rolko.shop/industry/wheels-and-castors/wheels-with-pneumatic-tyre/lsk405) (sayfadan okundu); EMES'in taşıma değeri bulunamadı |
-| Jant | 8 inç sac jant, cıvatalı orta (çapa makinesi 4.00-8 tipi) | 4 | **STEP yok, ölçüden çizildi.** Delik dairesi 98 mm bir satıcı kaydından; delik sayısı (4) ve orta delik varsayım. Bilyalı el arabası göbeği serbest döndüğü için alınmamalı |
+| Jant | [Knott 401716.001](https://www.knott-trailer-shop.com/rim_2_50ax8.html), 2.50A×8 sac | 4 | **STEP yok, ölçüden çizildi.** 4 delik, 100 mm daire, orta delik 60 mm, kaçıklık 0, 275 kg, 1,43 kg (arama sonucundan). Türkiye'deki çapa jantlarında daire 70, 78 veya 98 mm olabiliyor: alınan janta göre göbek değişir |
 | Ön kamera | Luxonis OAK-D Pro W | 1 | |
 | Ot kamerası | Luxonis OAK-D SR | 1 | Yakın mesafe, aşağı bakar |
 | X-Y rayları | MGN12 ray ve MGN12H araba | 3 + 3 | Standart ölçü |
@@ -62,7 +62,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 | Rulman statik güvenliği | 1,11 | 1,39 |
 | Boşta en yüksek hız | 9,6 km/sa | 7,5 km/sa |
 
-Hazır STEP: Fallshaw, GrabCAD ve 3DfindIT otomatik erişimi reddetti; açık kaynak depolarda bu ebat bulunamadı.
+Hazır STEP: Fallshaw, GrabCAD ve 3DfindIT otomatik erişimi reddetti; GitHub, step.parts ve ROMI tarla robotunun (aynı ebadı kullanan açık proje) dosyalarında bu ebat yok.
 
 ## Tekerlek aralığı ayarı
 

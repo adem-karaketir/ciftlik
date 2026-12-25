@@ -24,3 +24,5 @@
 | STEP, STL, FCStd, 5 parçanın DXF'i | Tamam |
 | Ölçülü PDF resimler, bacak/kiriş analizi, yorulma testi | **Yapılmadı** |
 | Güvenlik devresi ve deneyleri, elektrik şemaları, FMEA, BOM/Excel, yatırım analizi, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
+
+Maliyet tahmini: `06_MALIYET.md` (25 Aralık 2026).
