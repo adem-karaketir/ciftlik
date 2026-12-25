@@ -11,8 +11,8 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 | Park freni | Kendrion INTORQ BFK458-14, 24 V | 4 | [Üretici](https://www.kendrion.com/en/productfinder/group/product/brakes/bfk458-14-1): 5,2 kg, 50 W, Ø169 mm, mil 20/25/30 mm. 60 Nm çalışma, 80 Nm tutma ayarı; tutma ayarı seçildi. STEP üreticinin kendisinden |
 | Şase | Sigma 40×40 hafif, 8 mm kanal | 5,4 m | Standart ölçü; 1,77 kg/m, Ix 9,26 cm⁴ (dosyadan ölçüldü) |
 | X-Y çerçevesi | Sigma 20×40, 6 mm kanal | 1,7 m | Standart ölçü |
-| Lastik | 5.00-10 traktör dişli, 6 kat | 4 | **STEP yok, ölçüden çizildi.** Ø507 × 140 mm, en çok 330 kg: arama sonucundaki satıcı tablosundan (Antstone), sayfadan doğrulanamadı |
-| Jant | 3.00D-10 sac jant, 4 delik, 100 mm daire | 4 | **STEP yok, ölçüden çizildi.** Delik düzeni [10 inç 4×100 jant](https://westerntowing.co.uk/product/wheel-rim-10-inch-4-stud-100mm-pcd/) örneğinden; traktör jantlarında farklı olabilir |
+| Lastik | 4.00-8 traktör desenli, 4 kat (EMES T-SBRH 4.00-8x25 4PR el arabası tekeri ile aynı lastik) | 4 | **STEP yok, ölçüden çizildi.** Ø400 × 100 mm; [satıcı](https://www.e-tekerlek.com/bilya-rulmanli-havali-traktor-desenli-havali-tekerlek-cap400-t-sbrh-400-8x25-4pr) (arama sonucundan). Aynı ebatta 220 kg: [Rolko LSK405](https://www.rolko.shop/industry/wheels-and-castors/wheels-with-pneumatic-tyre/lsk405) (sayfadan okundu); EMES'in taşıma değeri bulunamadı |
+| Jant | 8 inç sac jant, cıvatalı orta (çapa makinesi 4.00-8 tipi) | 4 | **STEP yok, ölçüden çizildi.** Delik dairesi 98 mm bir satıcı kaydından; delik sayısı (4) ve orta delik varsayım. Bilyalı el arabası göbeği serbest döndüğü için alınmamalı |
 | Ön kamera | Luxonis OAK-D Pro W | 1 | |
 | Ot kamerası | Luxonis OAK-D SR | 1 | Yakın mesafe, aşağı bakar |
 | X-Y rayları | MGN12 ray ve MGN12H araba | 3 + 3 | Standart ölçü |
@@ -35,27 +35,34 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 
 ## Açık konular
 
-1. **Fren elektriği:** dört fren açık kalmak için 200 W çeker; 100 Ah bataryayla süre 8,8 saatten 5,9 saate iner. Üretici PWM ile kısılabildiğini yazıyor; değer sorulmalı. Fren en çok IP55'tir, kapak körüğü gerekir.
+1. **Fren elektriği:** dört fren açık kalmak için 200 W çeker; 100 Ah bataryayla süre 8,8 saatten 5,9 saate iner (4.00-8 ile 6,1). Üretici PWM ile kısılabildiğini yazıyor; değer sorulmalı. Fren en çok IP55'tir, kapak körüğü gerekir.
 2. **Batarya gerilimi:** motor sınırı 60 V. 16 hücreli LiFePO4 doluyken 58,4 V olur; 15 hücreli batarya veya fren direnci gerekir.
-3. **Isınma:** yerinde dönüş tekerlekte 90 Nm ister, sürekli değer 76 Nm'dir. Birkaç saniyelik dönüş tepe değerle karşılanır; uzun dönüş ısıtır. Bacağın soğutucu yerine geçtiği doğrulanmadı.
+3. **Isınma:** yerinde dönüş tekerlekte 67 Nm ister, sürekli değer 76 Nm'dir (büyük levhayla; küçük levhayla 66). Birkaç saniyelik dönüş tepe değerle karşılanır; uzun dönüş ısıtır. Bacağın soğutucu yerine geçtiği doğrulanmadı.
 4. **Su ve toz:** motor standart hâliyle IP52; tarla için koruma veya IP67 sipariş gerekir.
 5. Ray ile araba modelleri ayrı kaynaktan geldiği için 0,3 mm iç içe görünür (51 ve 25 mm³); gerçek takımda olmaz.
-6. **Tekerlek rulmanı sınırda:** 140 mm lastik yükü dışarı taşıdı. SKF 6005'in statik güvenliği 2,5 kat yükte 1,11; çapraz iki tekerlekte 5 kat darbede sınır aşılır. Daha büyük rulman (6205/6305) seçilmeli.
-7. **Lastik ve jant alınmadan önce** delik düzeni, göbek deliği ve dış ölçü satıcıdan alınmalı; göbek ona göre işlenir.
+6. **Tekerlek rulmanı:** 4.00-8 ile statik güvenlik 1,11'den 1,39'a çıktı. Çapraz iki tekerlekte 5 kat darbede sınır yine aşılır; sahip büyütülmesini istemedi (25 Aralık 2026), prototipte izlenecek.
+7. **Jant alınmadan önce** delik sayısı, delik dairesi ve orta delik satıcıdan alınmalı; göbek ona göre işlenir.
+8. **Küçük teker** yumuşak toprağa 5.00-10'dan daha çok batar; tarlada denenmeli.
 
 ## 0.5'te değişenler
 
-- Fren tekerlek miline bağlandı: zincir kopsa da tutar. %18 yokuşta güvenlik 2,1 (bir fren bozukken 1,6), %30'da 1,3 (bir fren bozukken 0,99: tutmaz).
+- Fren tekerlek miline bağlandı: zincir kopsa da tutar. %18 yokuşta güvenlik 2,9 (bir fren bozukken 2,2), %30'da 1,8 (bir fren bozukken 1,3).
 - Şase kaynaklı çelik kutudan cıvatalı sigmaya döndü (şase ≈ 18 → 10 kg). Teleskopik kiriş, kızak ve bacaklar çelik kaldı: iç içe kayan ve en zorlanan parçalar sigmadan yapılamaz.
-- Toplam 339 kg (modül payıyla). Artış frenler, geniş lastik, jant ve fren flanşlarından.
-- Altta geçiş: fren iz 900'de sıranın üstüne gelir, yerden 165 mm; X-Y ünitesinin fırçası zaten 130 mm'dedir.
+- Toplam 320 kg (modül payıyla).
+- Altta geçiş: kiriş altı 470 mm değişmedi, bacak uzadı. Fren yerden 112 mm; iz 900'de sıraya yakın durur.
 
-## El arabası tekeri araştırması
+## Neden 4.00-8 (el arabası ölçüsü)
 
-- [Rolko LSK405](https://www.rolko.shop/industry/wheels-and-castors/wheels-with-pneumatic-tyre/lsk405) (sayfadan okundu): 4.00-8, Ø400 × 100 mm, 220 kg, 25 mm bilyalı göbek, göbek boyu 75 mm.
-- Bu teker serbest döner: motor ve fren milden tutamaz. Göbeği değişmeden kullanılamaz. Ayrıca aracı 53 mm alçaltır; frenin altı 165 → yaklaşık 112 mm olur.
-- Mili tahrikli, piyasada bulunan karşılığı **çapa makinesi teker takımıdır** (4.00-8 ve 5.00-10, jantlı ve akslı satılıyor). Modeldeki 5.00-10 bu sınıftandır. Göbek ölçüsü satıcıdan alınmalı.
-- Hazır STEP: Fallshaw, GrabCAD, 3DfindIT otomatik erişimi reddetti; dosya elle indirilirse eklenir.
+| | 5.00-10 (önceki) | 4.00-8 (şimdi) |
+|---|---|---|
+| Çap × genişlik | 507 × 140 mm | 400 × 100 mm |
+| Araç, modüllü | 339 kg | 320 kg |
+| Yerinde dönüş, tekerlek başına | 90 Nm | 67 Nm |
+| %18 yokuşta fren payı | 2,1 | 2,9 |
+| Rulman statik güvenliği | 1,11 | 1,39 |
+| Boşta en yüksek hız | 9,6 km/sa | 7,5 km/sa |
+
+Hazır STEP: Fallshaw, GrabCAD ve 3DfindIT otomatik erişimi reddetti; açık kaynak depolarda bu ebat bulunamadı.
 
 ## Tekerlek aralığı ayarı
 

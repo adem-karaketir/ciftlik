@@ -43,7 +43,7 @@ p(f'Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına {cek:.0f} Nm; 
 Mz=.6*W*L/4; don=(Mz/.9/2+.15*W/4)*r; zk=.95
 tablo(['RobStride 04 (üretici verisi)','Motorda (Nm)','Tekerlekte, zincir 14/28 (Nm)'],[('Sürekli, 345×345 mm soğutucu levhayla',MOTOR_NM,f'{MOTOR_NM*oran*zk:.0f}'),('Sürekli, 220×200 mm levhayla',35,f'{35*oran*zk:.0f}'),('Kısa süreli tepe',MOTOR_TEPE,f'{MOTOR_TEPE*oran*zk:.0f}')])
 vmax=MOTOR_DEV/oran*2*math.pi/60*r*3.6
-p(f'Yüksüz en yüksek hız {vmax:.1f} km/sa ({MOTOR_DEV} d/dk); sürekli tork değeri üreticide 50 d/dk\'da ({50/oran*2*math.pi/60*r*3.6:.1f} km/sa) ölçülmüş. 4 km/sa\'te kalan tork üretici eğrisinden ayrıca okunmalı. Yerinde dönüş direnci ≈ μ·W·L/4 = {Mz:.0f} Nm; 900 izde taraf başına {Mz/.9:.0f} N, tekerlek başına {don:.0f} Nm.\n\n**Karar:** 4 × RobStride 04, zincir 14/28. Yerinde dönüş ({don:.0f} Nm) sürekli değerin çevresinde, tepe değerin çok altındadır: birkaç saniyelik dönüş karşılanır, uzun süre yerinde dönmek motoru ısıtır. Bacağın soğutucu levha yerine geçtiği **doğrulanmadı**; ısınma prototipte ölçülmeli.\n')
+p(f'Yüksüz en yüksek hız {vmax:.1f} km/sa ({MOTOR_DEV} d/dk); sürekli tork değeri üreticide 50 d/dk\'da ({50/oran*2*math.pi/60*r*3.6:.1f} km/sa) ölçülmüş. 4 km/sa\'te kalan tork üretici eğrisinden ayrıca okunmalı. Yerinde dönüş direnci ≈ μ·W·L/4 = {Mz:.0f} Nm; 900 izde taraf başına {Mz/.9:.0f} N, tekerlek başına {don:.0f} Nm.\n\n**Karar:** 4 × RobStride 04, zincir 14/28. Yerinde dönüş ({don:.0f} Nm) büyük soğutucu levhayla ölçülen sürekli değerin (76 Nm) altında, küçük levhanınkinin (66 Nm) biraz üstündedir; tepe değerden çok uzaktır. Bacağın soğutucu levha yerine geçtiği **doğrulanmadı**; ısınma prototipte ölçülmeli.\n')
 p(f'**Gerilim uyarısı:** motorun üst sınırı 60 V. 16 hücreli LiFePO4 batarya dolu iken 58,4 V\'tur; frenlemede geri basılan akım sınırı aşabilir. 15 hücreli batarya (dolu 54,8 V) veya fren direnci gerekir.\n')
 # tekerlek capi
 p('## 4. Tekerlek çapı ve zemin basıncı\n\nBasitleştirme: Crr ~ (batma/çap)^0,5; batma 25 mm.\n')
@@ -57,10 +57,10 @@ p(f'5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ {v*.5+v*v/3:.2f} m; 0,
 tr=lambda e:W*math.sin(math.atan(e))*r/4
 p(f'**Park freni (0.5):** her tekerlek milinde Kendrion INTORQ BFK458-14, 80 Nm tutma freni ayarı (çalışma freni ayarı 60 Nm); enerji kesilince yay ile kapanır, 24 V ile açılır, elle açma kolu vardır. Zincir kopsa da tekerleği tutar.\n')
 tablo(['Yokuş','Gereken, tekerlek başına (Nm)','Fren (Nm)','Güvenlik','Bir fren arızalıysa (3 fren)'],[(f'%{e*100:.0f}',f'{tr(e):.0f}',FREN_NM,f'{FREN_NM/tr(e):.2f}',f'{FREN_NM*3/4/tr(e):.2f}') for e in (.18,.30)])
-p(f'Acil duruşta fren yavaşlatması ≈ {4*FREN_NM/r/M:.1f} m/s² (tutunma yeterliyse); 5 km/sa\'te durma enerjisi {M*v*v/2:.0f} J, tek frenin sınırı 30 000 J. 80 Nm ayarı üreticiye göre daha sık ayar ister. Çalışma sınırı %18\'dir; %30\'da bir fren arızalanırsa tutmaz, takozsuz bırakılmamalı.\n')
+p(f'Acil duruşta fren yavaşlatması ≈ {4*FREN_NM/r/M:.1f} m/s² (tutunma yeterliyse); 5 km/sa\'te durma enerjisi {M*v*v/2:.0f} J, tek frenin sınırı 30 000 J. 80 Nm ayarı üreticiye göre daha sık ayar ister. Çalışma sınırı %18\'dir; %30\'da takozsuz bırakılmamalı.\n')
 # aks ve rulman
 kol=TEK_GEN/2+BACAK_BOSLUK; ar=BACAK_KAL+FREN_FL-12; Fz=W/4*2.5; Wa=math.pi*25**3/32; sg=Fz*(kol+6)/Wa; Rd=Fz*(kol+6+ar)/ar
-p('### Aks ve rulman (5.00-10 lastikle yeniden)\n')
+p('### Aks ve rulman (4.00-8 lastikle)\n')
 p(f'Tekerlek ortası dış rulmandan {kol+6:.0f} mm dışarıda, rulman aralığı {ar} mm. 2,5 kat dinamik yükte ({Fz:.0f} N) aks eğilmesi {sg:.0f} MPa; fren momentiyle eşdeğer {math.sqrt(sg**2+3*(FREN_NM*1000/(2*Wa))**2):.0f} MPa. Dış rulman tepkisi {Rd/1000:.1f} kN; SKF 6005 statik sınırı 6,55 kN (güvenlik {6.55/(Rd/1000):.2f}), normal yükte {Rd/2500:.1f} kN. **Karar:** aks 42CrMo4 ıslah (akma ≥ 650 MPa). Çapraz iki tekerlekte 5 kat yük rulman sınırını aşar ({2*Rd/1000:.1f} kN): sert darbede rulman izlenebilir, prototipte daha büyük rulman (6205/6305) denenmeli.\n')
 # kizak
 p('## 6. En zorlanan bağlantı: teleskopik kızak (iz 1400)\n')

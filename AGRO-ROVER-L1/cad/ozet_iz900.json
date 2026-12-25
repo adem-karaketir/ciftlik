@@ -1,15 +1,15 @@
 {
  "iz": 900,
  "kalkik": false,
- "kutle_kg": 289.9,
+ "kutle_kg": 270.7,
  "agirlik_merkezi": [
   1,
-  53,
-  476
+  57,
+  480
  ],
  "zarf": [
   1058,
-  1733,
+  1626,
   995
  ],
  "gecersiz": [],
@@ -70,7 +70,7 @@
   },
   {
    "ad": "03_bacak_zincir_kutusu_sag_on",
-   "kg": 8.36,
+   "kg": 8.91,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -88,7 +88,7 @@
   },
   {
    "ad": "13_tampon_kolu_sag_on",
-   "kg": 2.55,
+   "kg": 2.01,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -100,7 +100,7 @@
   },
   {
    "ad": "02_kizak_sag_on",
-   "kg": 4.28,
+   "kg": 4.42,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -142,13 +142,13 @@
   },
   {
    "ad": "04_aks_sag_on",
-   "kg": 0.9,
+   "kg": 0.82,
    "tur": "uretim",
    "malzeme": "celik"
   },
   {
    "ad": "04_gobek_sag_on",
-   "kg": 1.09,
+   "kg": 0.96,
    "tur": "uretim",
    "malzeme": "alu"
   },
@@ -160,25 +160,25 @@
   },
   {
    "ad": "04_jant_sag_on",
-   "kg": 3.5,
+   "kg": 2.0,
    "tur": "satin",
    "malzeme": "celik"
   },
   {
    "ad": "04_lastik_sag_on",
-   "kg": 5.5,
+   "kg": 2.4,
    "tur": "satin",
    "malzeme": "lastik"
   },
   {
    "ad": "17_camurluk_sag_on",
-   "kg": 0.27,
+   "kg": 0.14,
    "tur": "uretim",
    "malzeme": "plastik"
   },
   {
    "ad": "03_bacak_zincir_kutusu_sag_arka",
-   "kg": 8.36,
+   "kg": 8.91,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -196,7 +196,7 @@
   },
   {
    "ad": "13_tampon_kolu_sag_arka",
-   "kg": 2.55,
+   "kg": 2.01,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -208,7 +208,7 @@
   },
   {
    "ad": "02_kizak_sag_arka",
-   "kg": 4.28,
+   "kg": 4.42,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -250,13 +250,13 @@
   },
   {
    "ad": "04_aks_sag_arka",
-   "kg": 0.9,
+   "kg": 0.82,
    "tur": "uretim",
    "malzeme": "celik"
   },
   {
    "ad": "04_gobek_sag_arka",
-   "kg": 1.09,
+   "kg": 0.96,
    "tur": "uretim",
    "malzeme": "alu"
   },
@@ -268,25 +268,25 @@
   },
   {
    "ad": "04_jant_sag_arka",
-   "kg": 3.5,
+   "kg": 2.0,
    "tur": "satin",
    "malzeme": "celik"
   },
   {
    "ad": "04_lastik_sag_arka",
-   "kg": 5.5,
+   "kg": 2.4,
    "tur": "satin",
    "malzeme": "lastik"
   },
   {
    "ad": "17_camurluk_sag_arka",
-   "kg": 0.27,
+   "kg": 0.14,
    "tur": "uretim",
    "malzeme": "plastik"
   },
   {
    "ad": "03_bacak_zincir_kutusu_sol_on",
-   "kg": 8.36,
+   "kg": 8.91,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -304,7 +304,7 @@
   },
   {
    "ad": "13_tampon_kolu_sol_on",
-   "kg": 2.55,
+   "kg": 2.01,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -316,7 +316,7 @@
   },
   {
    "ad": "02_kizak_sol_on",
-   "kg": 4.28,
+   "kg": 4.42,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -358,13 +358,13 @@
   },
   {
    "ad": "04_aks_sol_on",
-   "kg": 0.9,
+   "kg": 0.82,
    "tur": "uretim",
    "malzeme": "celik"
   },
   {
    "ad": "04_gobek_sol_on",
-   "kg": 1.09,
+   "kg": 0.96,
    "tur": "uretim",
    "malzeme": "alu"
   },
@@ -376,25 +376,25 @@
   },
   {
    "ad": "04_jant_sol_on",
-   "kg": 3.5,
+   "kg": 2.0,
    "tur": "satin",
    "malzeme": "celik"
   },
   {
    "ad": "04_lastik_sol_on",
-   "kg": 5.5,
+   "kg": 2.4,
    "tur": "satin",
    "malzeme": "lastik"
   },
   {
    "ad": "17_camurluk_sol_on",
-   "kg": 0.27,
+   "kg": 0.14,
    "tur": "uretim",
    "malzeme": "plastik"
   },
   {
    "ad": "03_bacak_zincir_kutusu_sol_arka",
-   "kg": 8.36,
+   "kg": 8.91,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -412,7 +412,7 @@
   },
   {
    "ad": "13_tampon_kolu_sol_arka",
-   "kg": 2.55,
+   "kg": 2.01,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -424,7 +424,7 @@
   },
   {
    "ad": "02_kizak_sol_arka",
-   "kg": 4.28,
+   "kg": 4.42,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -466,13 +466,13 @@
   },
   {
    "ad": "04_aks_sol_arka",
-   "kg": 0.9,
+   "kg": 0.82,
    "tur": "uretim",
    "malzeme": "celik"
   },
   {
    "ad": "04_gobek_sol_arka",
-   "kg": 1.09,
+   "kg": 0.96,
    "tur": "uretim",
    "malzeme": "alu"
   },
@@ -484,19 +484,19 @@
   },
   {
    "ad": "04_jant_sol_arka",
-   "kg": 3.5,
+   "kg": 2.0,
    "tur": "satin",
    "malzeme": "celik"
   },
   {
    "ad": "04_lastik_sol_arka",
-   "kg": 5.5,
+   "kg": 2.4,
    "tur": "satin",
    "malzeme": "lastik"
   },
   {
    "ad": "17_camurluk_sol_arka",
-   "kg": 0.27,
+   "kg": 0.14,
    "tur": "uretim",
    "malzeme": "plastik"
   },
