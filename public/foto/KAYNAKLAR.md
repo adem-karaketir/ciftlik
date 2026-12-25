@@ -55,3 +55,4 @@ Uygulama paketine küçültülmüş WebP olarak gömülüdür (800 ve 1280 px); 
 | tank/tank, tank/sut, tank/akis | Yapay zekâ ile üretildi (ChatGPT, 24 Aralık 2026); gerçek bir ürün veya marka değildir |
 | karsila-koop, karsila-calisan | Tanıtım sitesindeki `dokum` ve `buzagi` fotoğraflarının küçültülmüşü (Sürüm 5.17) |
 | basit-sut, basit-hayvan, basit-bugun, basit-para | Uygulamadaki mevcut fotoğrafların kırpılmışı (Sürüm 5.25) |
+| gorunum-basit, gorunum-ayrintili | Uygulamanın kendi ekran görüntüleri, örnek verilerle (Sürüm 5.26) |

@@ -62,7 +62,8 @@ export function Isaretci({ isaretler, baslik, bitti, kapat }: { isaretler: Isare
       const e = el.current && document.contains(el.current) && gorunur(el.current) ? el.current : isaretBul(I.s);
       if (!e) {
         // yalnız bazı durumlarda çıkan alan (ör. satın alınan hayvanda alış fiyatı): yoksa sessizce atla
-        if (I.varsa && Date.now() - bas > 700) { window.clearInterval(t); if (yon.current < 0 && i > 0) setI(i - 1); else if (son) bitti(); else setI(i + 1); return; }
+        // Bir kez bulunduysa atlanmaz: basılınca kaybolan düğmede sıradakine zaten geçiliyor, iki adım birden atlanırdı (Sürüm 5.26)
+        if (I.varsa && !el.current && Date.now() - bas > 700) { window.clearInterval(t); if (yon.current < 0 && i > 0) setI(i - 1); else if (son) bitti(); else setI(i + 1); return; }
         if (Date.now() - bas > 3500) setYok(true); setKutu(null); return;
       }
       if (e !== el.current) { el.current = e; kaydirildi = false; }

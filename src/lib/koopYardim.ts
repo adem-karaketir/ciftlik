@@ -64,7 +64,7 @@ export const KOOP_REHBER: KoopRehberAdim[] = [
     adimlar: ['Üyeler\'de bir üyeye dokunun.', 'Açılan sayfada davet kodu (ör. K7M-4PX) yazar.', 'Kodu üyeye verin. Üye kendi Agrovia\'sında Ayarlar > Kooperatifim\'e yazınca bağlanır; girdiğiniz süt onun uygulamasında görünür ve tek dokunuşla karnesine aktarılır.'],
     goster: [
       { s: 'css:.koop-uyeler button', m: 'Bir üyeye dokunun.', yol: '/kooperatif/uyeler' },
-      { s: 'css:.koop-kod', m: 'Bu, üyenin davet kodu. Üye bu kodu kendi Agrovia\'sına yazınca bağlanır.', tikla: false },
+      { s: 'css:.sheet.show .koop-kod||css:.sheet.show .koop-detay-ust||css:.koop-detay-ust', m: 'Üyenin davet kodu burada yazar; üye bu kodu kendi Agrovia\'sına yazınca bağlanır. "Agrovia\'da bağlı" yazıyorsa üye zaten bağlanmıştır, kod gerekmez.', tikla: false },
     ] },
 ];
 

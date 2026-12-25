@@ -42,64 +42,50 @@ export const say = (v: Veri): Sayim => ({
   olay: v.hayvanlar.reduce((s, a) => s + (a.olaylar?.length ?? 0) + (a.ureme && a.ureme.d !== 'genc' ? 1 : 0), 0),
 });
 
+/** Sürüm 5.26: her adımda en çok 3 madde; işaretler bütün temalarda bulunacak yerleri gösterir (tests/e2e/rehber.js hepsini tek tek dener) */
 export const REHBER: RehberAdim[] = [
   {
-    id: 'panel', baslik: 'Ana panel', ozet: 'Çiftliğin bugünkü durumu tek ekranda.',
-    adimlar: ['Üstteki yeşil kartta kooperatif bakiyesi, dünkü süt, tank ve hayvan sayısı var.', 'Hızlı işlemler (Süt gir, Yem gir, Fiyat gir, Ekstre) en çok yapılan işlere tek dokunuşla götürür.', 'Sağ alttaki yeşil + düğmesi her yerden hızlı kayıt açar.', 'Zil simgesi bugün yapılacak işleri (hatırlatmaları) gösterir.', 'Süt grafiğini sola kaydırınca yem alım grafiği gelir.'],
-    dene: { to: '/', etiket: 'Ana panele git' },
+    id: 'panel', baslik: 'Ana sayfa', ozet: 'Çiftliğin bugünkü durumu tek ekranda.',
+    adimlar: ['En üstte bugünün durumu, altında yapılacak işler durur.', 'Sağ alttaki + düğmesi her yerden kayıt açar: süt, yem, tohumlama, doğum, hayvan.', 'Takıldığınızda üstteki ? simgesine basın, o sayfanın yardımı açılır.'],
+    dene: { to: '/', etiket: 'Ana sayfaya git' },
     goster: [
-      { yol: '/', s: 'css:.hero', m: 'Bu kartta kooperatif bakiyesi, dünkü süt, tank ve hayvan sayısı var.', tikla: false },
-      { s: 'css:nav.qa', m: 'Hızlı işlemler: en çok yapılan işler tek dokunuşla.', tikla: false },
-      { s: 'css:.fab', m: 'Bu yeşil + düğmesi hızlı menüyü açar (süt, yem, tohumlama, doğum, hayvan).', tikla: false },
+      { yol: '/', s: 'css:.khp-gece||css:.hero||css:main .card', m: 'Önce buraya bakın: çiftliğin bugünkü durumu.', tikla: false },
+      { s: 'css:.fab', m: 'Bu + düğmesi hızlı menüyü açar: süt, yem, tohumlama, doğum, hayvan.', tikla: false },
       { s: 'css:button[aria-label^="Hatırlatmalar"]', m: 'Zil: bugün yapılacak işler. Kırmızı sayı kaç iş olduğunu gösterir.', tikla: false },
-      { s: 'css:button[aria-label="Bu sayfanın yardımı"]', m: 'Takıldığınızda bu ? simgesine basın: bulunduğunuz sayfanın yardımı açılır.', tikla: false },
-      { s: 'css:.grafik-karusel .car-nav', m: 'Süt grafiğinin altındaki oklarla yem grafiğine geçersiniz (parmakla sola kaydırmak da olur).', tikla: false },
+      { s: 'css:button[aria-label="Bu sayfanın yardımı"]', m: 'Takıldığınızda ? simgesine basın, bulunduğunuz sayfanın yardımı açılır.', tikla: false },
     ]
   },
   {
-    id: 'hayvan', baslik: 'Hayvan kaydı', ozet: 'Her şey hayvan kaydıyla başlar: süt, üreme, aşı hep hayvana bağlanır.',
-    adimlar: ['Alttaki "Hayvanlar"a, sonra "Hayvan ekle"ye basın ("Bana göster" yerini gösterir).', 'Küpe numarasını yazın (küpe yoksa "Geçici numara"yı açın).', 'İsim isteğe bağlıdır; doğum tarihini, cinsiyetini ve ırkını seçin.', '"Nereden geldi?" sorusunu cevaplayın (işletmede doğdu / satın alındı).', '"Kaydet"e basın. Hayvan listede görünür; üstüne dokununca ayrıntısı açılır.'],
+    id: 'hayvan', baslik: 'Hayvanlarınızı ekleyin', ozet: 'Süt, doğum ve aşı kayıtları hep hayvana bağlanır. Önce hayvanlar eklenir.',
+    adimlar: ['Hepsini birden eklemek için Hayvanlar > "Hayvan ekle" > "Toplu kayıt": e-Devlet\'teki hayvan listenizi yükleyin.', 'Tek hayvan için küpe numarasını yazıp "e-Devlet\'ten bilgileri getir"e basın; ırkı ve doğum tarihi dolar.', 'Küpesi yoksa "Geçici numara"yı açın.'],
     dene: { to: '/hayvanlar?ekle=1', etiket: 'Hayvan ekle formunu aç' },
     kontrol: (v, b) => v.hayvanlar.length > b.hayvan, tamam: 'Hayvan kaydedildi.',
     goster: [
-      { s: 'css:a.navbtn[href="/hayvanlar"]', m: 'Önce alttaki "Hayvanlar"a basın.' },
+      { s: 'css:a.navbtn[href="/hayvanlar"]', m: 'Önce "Hayvanlar"a basın.' },
       { s: 'dugme:Hayvan ekle', m: 'Şimdi "Hayvan ekle"ye basın.' },
-      { s: 'etiket:Küpe no', m: 'Küpe numarasını yazın (ör. TR34 0001). Bu alan zorunludur.', tikla: false },
-      { s: 'etiket:Geçici numara', m: 'Küpe henüz takılmadıysa bunu açın; geçici bir numara yazıp sonra değiştirebilirsiniz. Küpesi varsa kapalı bırakın.', tikla: false },
-      { s: 'etiket:İsim', m: 'İsim isteğe bağlıdır (ör. Sarıkız). Boş bırakabilirsiniz.', tikla: false },
-      { s: 'etiket:Cinsiyet', m: 'Dişi mi erkek mi, seçin. Zorunludur.', tikla: false },
-      { s: 'etiket:Doğum tarihi', m: 'Doğum tarihini seçin; kategori (buzağı, düve, inek…) buna göre kendiliğinden bulunur. Zorunludur.', tikla: false },
-      { s: 'etiket:Doğum tarihi tahmini', m: 'Satın aldığınız hayvanın tam doğum tarihini bilmiyorsanız yaklaşık tarih yazıp bunu açın.', tikla: false },
-      { s: 'etiket:Irk', m: 'Irkı seçin (Holstein, Simental…). Boş bırakılırsa "Melez" sayılır.', tikla: false },
-      { s: 'etiket:Nereden geldi', m: 'İşletmede mi doğdu, satın mı alındı? Satın alındıysa fiyat ve tarih alanları açılır.', tikla: false },
-      { s: 'etiket:Alış fiyatı', m: 'Alış fiyatını yazarsanız gelir-gidere gider olarak işlenir (isteğe bağlı).', tikla: false, varsa: true },
-      { s: 'etiket:Anne', m: 'Annesi işletmedeyse listeden seçin; soy ağacı ve doğum kayıtları buna bağlanır. Bilmiyorsanız boş bırakın.', tikla: false },
-      { s: 'etiket:Baba', m: 'Babası (boğa veya sperma adı) biliniyorsa seçin ya da yazın. İsteğe bağlıdır.', tikla: false },
-      { s: 'etiket:Amaç', m: 'Hayvanı ne için tutuyorsunuz: süt, besi veya damızlık. Bilmiyorsanız "Belirtilmedi" kalabilir.', tikla: false },
-      { s: 'etiket:Süt durumu', m: 'İnek şu an sağılıyorsa "Sağmal", kuruya ayrıldıysa "Kuru" seçin.', tikla: false, varsa: true },
-      { s: 'etiket:Son doğum tarihini gireyim', m: 'Daha önce doğurmuş inekse bunu açıp son doğum tarihini (yaklaşık) girin; boş gün, laktasyon ve tohumlama zamanı buna göre hesaplanır.', tikla: false, varsa: true },
-      { s: 'etiket:Fotoğraf', m: 'İsterseniz fotoğraf çekin veya seçin; hayvanı tanımak kolaylaşır. Sonra da eklenebilir.', tikla: false },
-      { s: 'etiket:Not', m: 'Hayvanla ilgili hatırlatmak istediğiniz bir şey varsa buraya yazın (isteğe bağlı).', tikla: false },
-      { s: 'css:.sheet.show .form button.primary', m: 'Hepsi tamamsa "Kaydet"e basın.' },
+      { s: 'etiket:Küpe no', m: 'Tek hayvan ekleyecekseniz küpe numarasını buraya yazın.', tikla: false },
+      { s: "dugme:e-Devlet'ten bilgileri getir", m: 'Bu düğme ırkını, cinsiyetini ve doğum tarihini e-Devlet\'ten getirir. Sonra en alttaki "Kaydet"e basarsınız.', tikla: false, varsa: true },
+      { s: 'dugme:Toplu kayıt', m: 'Hayvanlarınız çoksa buraya basın.' },
+      { s: 'css:.sheet.show .edevlet-kutu[aria-label="e-Devlet\'ten sürü yükle"]', m: 'e-Devlet\'ten indirdiğiniz listeyi buradan yükleyin; bütün hayvanlar bir kerede eklenir. "Nasıl yaparım?" adım adım anlatır.', tikla: false, varsa: true },
     ]
   },
   {
-    id: 'sut', baslik: 'Günlük süt girişi', ozet: 'Süt her gün girilirse grafikler, karne ve kâr hesabı doğru çıkar.',
-    adimlar: ['Sağ alttaki + düğmesine basıp "Süt gir"i seçin; "Süt ekle" formu açılır (tarih bugündür).', 'Sabah ve akşam sağılan litreyi yazın.', 'Buzağılara içirilen ve evde kullanılan sütü ayrıca yazın; satılan süt kendiliğinden hesaplanır.', '"Kaydet"e basın. Aynı günü sonra düzeltmek için Süt sayfasında o güne dokunun.', 'İsterseniz Ayarlar > Gelişmiş ayarlar\'dan inek inek (hayvan bazlı) süt girişine geçebilirsiniz.'],
+    id: 'sut', baslik: 'Süt yazma', ozet: 'Süt her gün yazılırsa grafikler, karne ve kâr hesabı doğru çıkar.',
+    adimlar: ['+ düğmesine basın, "Süt gir"i seçin; sabah ve akşam litresini yazın.', 'Buzağıya içirdiğiniz sütü ayrıca yazın; satılan süt kendiliğinden hesaplanır.', 'Yanlış yazarsanız Süt sayfasında o güne dokunup düzeltin.'],
     dene: { to: '/sut?ekle=1', etiket: 'Süt ekle formunu aç' },
     kontrol: (v, b) => Object.values(v.sut).filter(Boolean).length > b.sutGun, tamam: 'Süt kaydedildi.',
     goster: [
-      { s: 'css:.fab', m: 'Sağ alttaki yeşil + düğmesine basın.', yol: '/' },
+      { s: 'css:.fab', m: '+ düğmesine basın.', yol: '/' },
       { s: 'dugme:Süt gir', m: '"Süt gir"i seçin.' },
       { s: 'etiket:Sabah||etiket:Günün toplam sütü||css:.sheet.show .form', m: 'Sabah sağılan litreyi yazın.', tikla: false },
       { s: 'etiket:Akşam||css:.sheet.show .form', m: 'Akşam sağılan litreyi yazın.', tikla: false },
       { s: 'etiket:Buzağılara||css:.sheet.show .form', m: 'Buzağılara içirilen sütü yazın (yoksa boş bırakın).', tikla: false },
-      { s: 'css:.sheet.show .form button.primary', m: '"Kaydet"e basın.' },
+      { s: 'css:.sheet.show .form button.primary||css:.sheet.show button.primary', m: '"Kaydet"e basın.' },
     ]
   },
   {
     id: 'yem', baslik: 'Yem alımı ve stok', ozet: 'Aldığınız yem stoğa eklenir, kooperatiften alınca cariye borç yazılır.',
-    adimlar: ['Diğer > Yem ve rasyon > "Yem alımı"na basın.', 'Yemi seçin (listede yoksa önce Yem sayfasında "Yem ekle" ile tanımlayın).', 'Nereden aldığınızı seçin: Kooperatif seçerseniz tutar kooperatif carisine yazılır.', 'Torba sayısını ve torba fiyatını yazın, "Kaydet"e basın.', 'Yem sayfasında stok, kaç gün yeteceği ve rasyon görünür.'],
+    adimlar: ['Diğer > Yem ve rasyon > "Yem alımı"na basın.', 'Yemi, nereden aldığınızı, torba sayısını ve fiyatını yazıp "Kaydet"e basın.', 'Kooperatiften alındıysa tutar kooperatif hesabınıza borç yazılır. Yem sayfası stokun kaç gün yeteceğini gösterir.'],
     dene: { to: '/yem?ekle=1', etiket: 'Yem alımı formunu aç' },
     kontrol: (v, b) => say(v).alim > b.alim, tamam: 'Yem alımı kaydedildi.',
     roller: ['sahip', 'yonetici'],
@@ -113,7 +99,7 @@ export const REHBER: RehberAdim[] = [
   },
   {
     id: 'ureme', baslik: 'Kızgınlık ve tohumlama', ozet: 'Kayıt girilince gebelik kontrolü, doğum ve kuruya çıkarma günleri kendiliğinden hatırlatılır.',
-    adimlar: ['Sağ alttaki + düğmesine basın, "Kızgınlık / Tohumlama"yı seçin.', 'Listeden ineği seçin.', 'Kızgınlık mı, tohumlama mı olduğunu ve tarihini seçin; suni tohumlamada sperma adını yazın, boğa ile aşımda işletmedeki tosunu listeden seçin (dışarıdan gelen boğa için "Diğer").', '"Kaydet"e basın. 21. gün tekrar kızgınlık, 40. gün gebelik kontrolü hatırlatılır.', 'Üreme ve doğum sayfasında gebe, boş ve tohumlanmış inekleri ayrı ayrı görürsünüz.'],
+    adimlar: ['+ düğmesine basın, "Kızgınlık / Tohumlama"yı seçin, ineğe dokunun.', 'Tarihini ve tohumlamaysa sperma adını veya boğayı seçip "Kaydet"e basın.', '21. gün kızgınlık, 40. gün gebelik kontrolü, sonra kuruya çıkarma ve doğum kendiliğinden hatırlatılır.'],
     dene: { to: '/ureme', etiket: 'Üreme sayfasını aç' },
     kontrol: (v, b) => say(v).olay > b.olay, tamam: 'Üreme kaydı girildi.',
     goster: [
@@ -125,7 +111,7 @@ export const REHBER: RehberAdim[] = [
   },
   {
     id: 'saglik', baslik: 'Aşı ve ilaç', ozet: 'İlaçlı hayvanın sütü bekleme süresi bitene kadar ayrı tutulur; uygulama bunu sizin yerinize hatırlar.',
-    adimlar: ['Diğer > Aşı ve ilaç > "Aşı kaydet"e basın.', 'Aşıyı ve hangi hayvanlara yapıldığını seçin (hepsini birden seçebilirsiniz).', 'Tarihi kontrol edip "Kaydet"e basın; bir sonraki aşı zamanı hatırlatılır.', 'İlaç (tedavi) için hayvanın sayfasına girip "Tedavi / ilaç"a basın; süt ve et bekleme süresini yazın.'],
+    adimlar: ['Diğer > Aşı ve ilaç > "Aşı kaydet"e basın; aşıyı ve hayvanları seçin.', 'İlaç için hayvanın sayfasında "Tedavi / ilaç"a basın, süt ve et bekleme süresini yazın.', 'Sıradaki aşı ve ilaçlı sütün son günü kendiliğinden hatırlatılır.'],
     dene: { to: '/saglik?asi=1', etiket: 'Aşı formunu aç' },
     kontrol: (v, b) => say(v).asi > b.asi || say(v).tedavi > b.tedavi, tamam: 'Sağlık kaydı girildi.',
     goster: [
@@ -137,8 +123,8 @@ export const REHBER: RehberAdim[] = [
     ]
   },
   {
-    id: 'finans', baslik: 'Kooperatif carisi ve gelir-gider', ozet: 'Süt teslimatı alacak, yem alımı borç olarak kendiliğinden işlenir; ay sonunda karne çıkar.',
-    adimlar: ['Finans sayfasında bakiye, aylık karne ve ekstre (tüm hareketler) var.', 'Tahsilat veya ödeme için "Tahsilat / ödeme"ye basın.', '"Gelir-gider" sekmesinde ("Gelir / gider" düğmesiyle) veteriner, elektrik gibi diğer masrafları ve satışları girersiniz.', 'Ay bitince "Ayı kapat" ile o ayın kayıtları kilitlenir.'],
+    id: 'finans', baslik: 'Para ve kooperatif', ozet: 'Süt teslimatı alacak, yem alımı borç olarak kendiliğinden işlenir; ay sonunda karne çıkar.',
+    adimlar: ['Finans sayfasında kooperatifle hesabınızın son durumu ve aylık karne var. Para alınca "Tahsilat / ödeme"ye basın.', 'Veteriner ve elektrik gibi masrafları "Gelir-gider" sekmesine yazın.', 'Kooperatifiniz Agrovia kullanıyorsa size bir davet kodu verir. Ayarlar > Kooperatifim\'e yazınca süt ve yem kayıtlarınız kendiliğinden gelir.'],
     dene: { to: '/finans', etiket: 'Finans sayfasını aç' },
     roller: ['sahip', 'yonetici'],
     goster: [
@@ -146,37 +132,38 @@ export const REHBER: RehberAdim[] = [
       { s: 'css:.hero||css:main .card', m: 'Burada kooperatifle hesabınızın son durumu (bakiye) var.', tikla: false },
       { s: 'dugme:Tahsilat / ödeme', m: 'Kooperatiften para aldığınızda veya ödeme yaptığınızda buraya basın.', tikla: false },
       { s: 'dugme:Gelir-gider||dugme:Gelir / gider', m: 'Veteriner, elektrik gibi diğer masrafları ve satışları "Gelir-gider" sekmesinde girersiniz.', tikla: false },
+      { s: 'css:#ayar-kooperatif', m: 'Kooperatifinizin verdiği davet kodu buraya yazılır. Kodunuz yoksa bu adımı geçin.', tikla: false, yol: '/ayarlar?bolum=kooperatif' },
     ]
   },
   {
-    id: 'gorev', baslik: 'Hatırlatmalar ve görevler', ozet: 'Bugün ne yapılacağını uygulama söyler; isterseniz personele iş verirsiniz.',
-    adimlar: ['Üstteki zil simgesine basın: doğumu yaklaşanlar, gebelik kontrolü, sütten kesme, yem siparişi burada.', 'Bir işe dokununca ilgili hayvan veya sayfa açılır.', 'Görev atama açıksa "Görev ver" ile kişiye veya herkese iş verip "Yapıldı" olarak takip edersiniz.'],
+    id: 'gorev', baslik: 'Hatırlatma ve bildirim', ozet: 'Bugün ne yapılacağını uygulama söyler; isterseniz personele iş verirsiniz.',
+    adimlar: ['Üstteki zile basın: doğumu yaklaşanlar, gebelik kontrolü, yem siparişi burada.', 'Bir işe dokununca ilgili hayvan veya sayfa açılır.', 'Ayarlar > Telefona bildirim\'i açın; her sabah 07:30\'da o günün işleri telefonunuza gelir.'],
     dene: { to: '/gorevler', etiket: 'Hatırlatmaları aç' },
     goster: [
       { s: 'css:button[aria-label^="Hatırlatmalar"]', m: 'Üstteki zile basın.' },
       { s: 'css:main .card||css:main', m: 'Bugün yapılacak işler burada. Bir işe dokununca ilgili hayvan açılır.', tikla: false },
+      { s: 'etiket:Her sabah hatırlatmaları gönder||css:main .card', m: 'Bunu açın, işler her sabah telefonunuza gelsin. Telefon izin isterse "İzin ver"e basın.', tikla: false, yol: '/ayarlar?bolum=bildirim' },
     ]
   },
   {
     id: 'personel', baslik: 'Personel hesabı', ozet: 'Çalışanlarınız kendi kullanıcı adıyla girer; parayla ilgili ekranları görmez.',
-    adimlar: ['Ayarlar sayfasında "Kullanıcılar" kartına gidin.', '"Personel ekle"ye basın; kullanıcı adı ve geçici şifre belirleyin.', 'Kullanıcı adını ve şifreyi çalışanınıza siz verin; ilk girişte kendi şifresini belirler.', 'Kim ne zaman ne yaptı: Diğer > İşlem geçmişi.'],
+    adimlar: ['Ayarlar > Kullanıcılar > "Personel ekle"ye basın.', 'Kullanıcı adı ve geçici şifre belirleyip çalışanınıza verin; ilk girişte kendi şifresini koyar.', 'Kim ne zaman ne yazdı: Diğer > İşlem geçmişi.'],
     dene: { to: '/ayarlar?bolum=kullanicilar', etiket: 'Ayarları aç' },
     roller: ['sahip'],
     goster: [
       { s: 'css:button[aria-label="Ayarlar ve profil"]', m: 'Sağ üstteki kişi simgesine basın.' },
-      { s: 'css:.ayar-menu button:nth-of-type(4)', m: '"Kullanıcılar"a dokunun.' },
+      { s: 'dugme:Kullanıcılar', m: '"Kullanıcılar"a dokunun.', varsa: true },
       { s: 'dugme:Personel ekle', m: '"Kullanıcılar" kartındaki "Personel ekle"ye basın.' },
       { s: 'css:.sheet.show .form', m: 'Kullanıcı adı ve geçici şifre belirleyin; bunları çalışanınıza siz verin.', tikla: false },
     ]
   },
   {
-    id: 'analiz', baslik: 'Grafikler, raporlar ve görünüm', ozet: 'Kayıtlar biriktikçe sürünüzü grafiklerle takip edersiniz.',
-    adimlar: ['Hayvanlar > Analiz sekmesinde "Grafik ekle / çıkar" ile istediğiniz grafikleri açın.', 'Diğer > Raporlar\'da süt, üreme, sağlık, yem ve kârlılık raporları ve Excel çıktısı var.', 'Ayarlar > Görünüm ve tema\'dan tema ve yazı boyutunu kendinize göre seçin.', 'Takıldığınızda üstteki ? simgesine basın: o sayfanın yardımı açılır.'],
-    dene: { to: '/hayvanlar?sekme=analiz', etiket: 'Analiz sekmesini aç' },
+    id: 'gorunum', baslik: 'Size göre bir ekran', ozet: 'Ekran kalabalık geldiyse büyük düğmeli basit görünüme geçebilirsiniz.',
+    adimlar: ['Ayarlar\'ın en üstündeki "Basit görünüme geç"e basın: büyük yazı, dört düğme. İstediğiniz an geri dönersiniz.', 'Yalnız yazıları büyütmek için Ayarlar > Yazı boyutu ve görünüm.', 'Grafikler ve Excel çıktıları Diğer > Raporlar\'da.'],
+    dene: { to: '/ayarlar', etiket: 'Ayarları aç' },
     goster: [
-      { s: 'css:a.navbtn[href="/hayvanlar"]', m: 'Alttaki "Hayvanlar"a basın.' },
-      { s: 'dugme:Analiz', m: '"Analiz" sekmesine basın.' },
-      { s: 'dugme:Grafik ekle / çıkar', m: 'İstediğiniz grafikleri buradan açıp kapatırsınız.' },
+      { s: 'css:button[aria-label="Ayarlar ve profil"]', m: 'Sağ üstteki kişi simgesine basın.' },
+      { s: 'css:.basit-gec', m: 'Ekran kalabalık geliyorsa buradan basit görünüme geçin. Kayıtlarınız aynı kalır.', tikla: false },
     ]
   },
 ];

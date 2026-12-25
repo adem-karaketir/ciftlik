@@ -14,6 +14,7 @@ import { useBuradayim } from '../data/buradayim';
 import { aramaEslesir, kategori, uremeBilgi } from '../domain/hayvan';
 import { demoMode, ornekModu } from '../lib/supabase';
 import { Rehber } from '../components/Rehber';
+import { GorunumSor, useGorunumSorulsun } from '../components/GorunumSor';
 import { HataSiniri } from '../components/HataSiniri';
 import { YardimPaneli } from '../pages/Yardim';
 import { AbonelikSeridi } from '../pages/Abonelik';
@@ -87,6 +88,7 @@ export function AppShell() {
   const demoEtiket = demoMode || veri.hayvanlar.some((a) => a.isDemo);
   const benFoto = veri.uyeler.find((u) => u.id === veri.benId)?.foto;
   useBuradayim();
+  const gorunumSor = useGorunumSorulsun();
   // Kehribar'da + düğmesi alt çubuğun içindedir; hiçbir satırı kapatmadığı için her sayfada durur (Sürüm 5.20)
   const cubukta = skin === 'kehribar';
   /** Kehribar: ana sayfada üst çubuk koyu bölümün parçasıdır; hayvan sayfası telefonda fotoğrafla başlar */
@@ -156,7 +158,7 @@ export function AppShell() {
         </div>
       </BottomSheet>
       <YardimPaneli open={yardim} kapat={() => setYardim(false)} yol={loc.pathname} />
-      <Rehber />
+      {gorunumSor ? <GorunumSor /> : <Rehber />}
       <ToastHost />
       <OnayHost />
       {veri.kaynak !== 'supabase' && <DemoKoopFiyatEsitle />}

@@ -46,7 +46,16 @@
 .vg-on{padding:4px 14px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
 .vg-on p{margin:10px 0 0}
 
-/* Basit görünüme geçiş kutusu: Ayarlar ve kurulumun sonu (Sürüm 5.25) */
+/* Basit görünüme geçiş kutusu: Ayarlar (Sürüm 5.25) */
 .basit-gec{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-bottom:12px}
 .basit-gec p{margin:0}
 .basit-gec p b{display:block;font-size:17px}
+
+/* "Uygulama nasıl görünsün?" sorusu (Sürüm 5.26) */
+.gs-iki{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gs-iki button{display:grid;gap:4px;align-content:start;min-width:0;padding:10px 10px 14px;border:2px solid var(--line-strong);border-radius:18px;background:var(--surface);color:inherit;font:inherit;text-align:center;cursor:pointer}
+.gs-iki button:active{border-color:var(--primary);background:var(--surface-2)}
+.gs-iki img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;display:block}
+.gs-iki b{font-size:21px}
+.gs-iki span{font-size:16px;line-height:1.3;color:var(--text-2)}
+.gs-not{margin:12px 0 0;font-size:16px;text-align:center}

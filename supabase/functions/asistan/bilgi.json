@@ -1489,7 +1489,7 @@
  {
   "id": "rehber-panel",
   "tur": "rehber",
-  "baslik": "Ana panel",
+  "baslik": "Ana sayfa",
   "adres": "/yardim",
   "konu": "Başlangıç rehberi",
   "etiket": [],
@@ -1497,37 +1497,37 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Üstteki yeşil kartta kooperatif bakiyesi, dünkü süt, tank ve hayvan sayısı var.\nHızlı işlemler (Süt gir, Yem gir, Fiyat gir, Ekstre) en çok yapılan işlere tek dokunuşla götürür.\nSağ alttaki yeşil + düğmesi her yerden hızlı kayıt açar.\nZil simgesi bugün yapılacak işleri (hatırlatmaları) gösterir.\nSüt grafiğini sola kaydırınca yem alım grafiği gelir."
+    "metin": "En üstte bugünün durumu, altında yapılacak işler durur.\nSağ alttaki + düğmesi her yerden kayıt açar: süt, yem, tohumlama, doğum, hayvan.\nTakıldığınızda üstteki ? simgesine basın, o sayfanın yardımı açılır."
    }
   ]
  },
  {
   "id": "rehber-hayvan",
   "tur": "rehber",
-  "baslik": "Hayvan kaydı",
+  "baslik": "Hayvanlarınızı ekleyin",
   "adres": "/yardim",
   "konu": "Başlangıç rehberi",
   "etiket": [],
-  "ozet": "Her şey hayvan kaydıyla başlar: süt, üreme, aşı hep hayvana bağlanır.",
+  "ozet": "Süt, doğum ve aşı kayıtları hep hayvana bağlanır. Önce hayvanlar eklenir.",
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Alttaki \"Hayvanlar\"a, sonra \"Hayvan ekle\"ye basın (\"Bana göster\" yerini gösterir).\nKüpe numarasını yazın (küpe yoksa \"Geçici numara\"yı açın).\nİsim isteğe bağlıdır; doğum tarihini, cinsiyetini ve ırkını seçin.\n\"Nereden geldi?\" sorusunu cevaplayın (işletmede doğdu / satın alındı).\n\"Kaydet\"e basın. Hayvan listede görünür; üstüne dokununca ayrıntısı açılır."
+    "metin": "Hepsini birden eklemek için Hayvanlar > \"Hayvan ekle\" > \"Toplu kayıt\": e-Devlet'teki hayvan listenizi yükleyin.\nTek hayvan için küpe numarasını yazıp \"e-Devlet'ten bilgileri getir\"e basın; ırkı ve doğum tarihi dolar.\nKüpesi yoksa \"Geçici numara\"yı açın."
    }
   ]
  },
  {
   "id": "rehber-sut",
   "tur": "rehber",
-  "baslik": "Günlük süt girişi",
+  "baslik": "Süt yazma",
   "adres": "/yardim",
   "konu": "Başlangıç rehberi",
   "etiket": [],
-  "ozet": "Süt her gün girilirse grafikler, karne ve kâr hesabı doğru çıkar.",
+  "ozet": "Süt her gün yazılırsa grafikler, karne ve kâr hesabı doğru çıkar.",
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Sağ alttaki + düğmesine basıp \"Süt gir\"i seçin; \"Süt ekle\" formu açılır (tarih bugündür).\nSabah ve akşam sağılan litreyi yazın.\nBuzağılara içirilen ve evde kullanılan sütü ayrıca yazın; satılan süt kendiliğinden hesaplanır.\n\"Kaydet\"e basın. Aynı günü sonra düzeltmek için Süt sayfasında o güne dokunun.\nİsterseniz Ayarlar > Gelişmiş ayarlar'dan inek inek (hayvan bazlı) süt girişine geçebilirsiniz."
+    "metin": "+ düğmesine basın, \"Süt gir\"i seçin; sabah ve akşam litresini yazın.\nBuzağıya içirdiğiniz sütü ayrıca yazın; satılan süt kendiliğinden hesaplanır.\nYanlış yazarsanız Süt sayfasında o güne dokunup düzeltin."
    }
   ]
  },
@@ -1542,7 +1542,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Diğer > Yem ve rasyon > \"Yem alımı\"na basın.\nYemi seçin (listede yoksa önce Yem sayfasında \"Yem ekle\" ile tanımlayın).\nNereden aldığınızı seçin: Kooperatif seçerseniz tutar kooperatif carisine yazılır.\nTorba sayısını ve torba fiyatını yazın, \"Kaydet\"e basın.\nYem sayfasında stok, kaç gün yeteceği ve rasyon görünür."
+    "metin": "Diğer > Yem ve rasyon > \"Yem alımı\"na basın.\nYemi, nereden aldığınızı, torba sayısını ve fiyatını yazıp \"Kaydet\"e basın.\nKooperatiften alındıysa tutar kooperatif hesabınıza borç yazılır. Yem sayfası stokun kaç gün yeteceğini gösterir."
    }
   ]
  },
@@ -1557,7 +1557,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Sağ alttaki + düğmesine basın, \"Kızgınlık / Tohumlama\"yı seçin.\nListeden ineği seçin.\nKızgınlık mı, tohumlama mı olduğunu ve tarihini seçin; suni tohumlamada sperma adını yazın, boğa ile aşımda işletmedeki tosunu listeden seçin (dışarıdan gelen boğa için \"Diğer\").\n\"Kaydet\"e basın. 21. gün tekrar kızgınlık, 40. gün gebelik kontrolü hatırlatılır.\nÜreme ve doğum sayfasında gebe, boş ve tohumlanmış inekleri ayrı ayrı görürsünüz."
+    "metin": "+ düğmesine basın, \"Kızgınlık / Tohumlama\"yı seçin, ineğe dokunun.\nTarihini ve tohumlamaysa sperma adını veya boğayı seçip \"Kaydet\"e basın.\n21. gün kızgınlık, 40. gün gebelik kontrolü, sonra kuruya çıkarma ve doğum kendiliğinden hatırlatılır."
    }
   ]
  },
@@ -1572,14 +1572,14 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Diğer > Aşı ve ilaç > \"Aşı kaydet\"e basın.\nAşıyı ve hangi hayvanlara yapıldığını seçin (hepsini birden seçebilirsiniz).\nTarihi kontrol edip \"Kaydet\"e basın; bir sonraki aşı zamanı hatırlatılır.\nİlaç (tedavi) için hayvanın sayfasına girip \"Tedavi / ilaç\"a basın; süt ve et bekleme süresini yazın."
+    "metin": "Diğer > Aşı ve ilaç > \"Aşı kaydet\"e basın; aşıyı ve hayvanları seçin.\nİlaç için hayvanın sayfasında \"Tedavi / ilaç\"a basın, süt ve et bekleme süresini yazın.\nSıradaki aşı ve ilaçlı sütün son günü kendiliğinden hatırlatılır."
    }
   ]
  },
  {
   "id": "rehber-finans",
   "tur": "rehber",
-  "baslik": "Kooperatif carisi ve gelir-gider",
+  "baslik": "Para ve kooperatif",
   "adres": "/yardim",
   "konu": "Başlangıç rehberi",
   "etiket": [],
@@ -1587,14 +1587,14 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Finans sayfasında bakiye, aylık karne ve ekstre (tüm hareketler) var.\nTahsilat veya ödeme için \"Tahsilat / ödeme\"ye basın.\n\"Gelir-gider\" sekmesinde (\"Gelir / gider\" düğmesiyle) veteriner, elektrik gibi diğer masrafları ve satışları girersiniz.\nAy bitince \"Ayı kapat\" ile o ayın kayıtları kilitlenir."
+    "metin": "Finans sayfasında kooperatifle hesabınızın son durumu ve aylık karne var. Para alınca \"Tahsilat / ödeme\"ye basın.\nVeteriner ve elektrik gibi masrafları \"Gelir-gider\" sekmesine yazın.\nKooperatifiniz Agrovia kullanıyorsa size bir davet kodu verir. Ayarlar > Kooperatifim'e yazınca süt ve yem kayıtlarınız kendiliğinden gelir."
    }
   ]
  },
  {
   "id": "rehber-gorev",
   "tur": "rehber",
-  "baslik": "Hatırlatmalar ve görevler",
+  "baslik": "Hatırlatma ve bildirim",
   "adres": "/yardim",
   "konu": "Başlangıç rehberi",
   "etiket": [],
@@ -1602,7 +1602,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Üstteki zil simgesine basın: doğumu yaklaşanlar, gebelik kontrolü, sütten kesme, yem siparişi burada.\nBir işe dokununca ilgili hayvan veya sayfa açılır.\nGörev atama açıksa \"Görev ver\" ile kişiye veya herkese iş verip \"Yapıldı\" olarak takip edersiniz."
+    "metin": "Üstteki zile basın: doğumu yaklaşanlar, gebelik kontrolü, yem siparişi burada.\nBir işe dokununca ilgili hayvan veya sayfa açılır.\nAyarlar > Telefona bildirim'i açın; her sabah 07:30'da o günün işleri telefonunuza gelir."
    }
   ]
  },
@@ -1617,22 +1617,22 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Ayarlar sayfasında \"Kullanıcılar\" kartına gidin.\n\"Personel ekle\"ye basın; kullanıcı adı ve geçici şifre belirleyin.\nKullanıcı adını ve şifreyi çalışanınıza siz verin; ilk girişte kendi şifresini belirler.\nKim ne zaman ne yaptı: Diğer > İşlem geçmişi."
+    "metin": "Ayarlar > Kullanıcılar > \"Personel ekle\"ye basın.\nKullanıcı adı ve geçici şifre belirleyip çalışanınıza verin; ilk girişte kendi şifresini koyar.\nKim ne zaman ne yazdı: Diğer > İşlem geçmişi."
    }
   ]
  },
  {
-  "id": "rehber-analiz",
+  "id": "rehber-gorunum",
   "tur": "rehber",
-  "baslik": "Grafikler, raporlar ve görünüm",
+  "baslik": "Size göre bir ekran",
   "adres": "/yardim",
   "konu": "Başlangıç rehberi",
   "etiket": [],
-  "ozet": "Kayıtlar biriktikçe sürünüzü grafiklerle takip edersiniz.",
+  "ozet": "Ekran kalabalık geldiyse büyük düğmeli basit görünüme geçebilirsiniz.",
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Hayvanlar > Analiz sekmesinde \"Grafik ekle / çıkar\" ile istediğiniz grafikleri açın.\nDiğer > Raporlar'da süt, üreme, sağlık, yem ve kârlılık raporları ve Excel çıktısı var.\nAyarlar > Görünüm ve tema'dan tema ve yazı boyutunu kendinize göre seçin.\nTakıldığınızda üstteki ? simgesine basın: o sayfanın yardımı açılır."
+    "metin": "Ayarlar'ın en üstündeki \"Basit görünüme geç\"e basın: büyük yazı, dört düğme. İstediğiniz an geri dönersiniz.\nYalnız yazıları büyütmek için Ayarlar > Yazı boyutu ve görünüm.\nGrafikler ve Excel çıktıları Diğer > Raporlar'da."
    }
   ]
  },

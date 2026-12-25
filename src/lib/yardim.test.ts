@@ -17,6 +17,12 @@ describe('başlangıç rehberi ve yardım', () => {
     expect(p).not.toContain('personel');
     expect(rehberAdimlari('yonetici').map((a) => a.id)).not.toContain('personel');
   });
+  it('rehber kısa: en çok 10 adım, adım başına en çok 3 madde; toplu kayıt, davet kodu, bildirim ve basit görünüm anlatılır (Sürüm 5.26)', () => {
+    expect(REHBER.length).toBeLessThanOrEqual(10);
+    for (const a of REHBER) { expect(a.adimlar.length, a.id).toBeLessThanOrEqual(3); expect(a.goster?.length, a.id).toBeGreaterThan(0); }
+    const m = REHBER.flatMap((a) => a.adimlar).join(' ');
+    for (const k of ['Toplu kayıt', 'davet kodu', 'Telefona bildirim', 'Basit görünüme geç']) expect(m).toContain(k);
+  });
   it('sayfa yoluna göre yardım konusu', () => {
     expect(yardimKonusu('/')?.id).toBe('panel');
     expect(yardimKonusu('/hayvanlar/abc')?.id).toBe('hayvanlar');
