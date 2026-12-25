@@ -22,7 +22,7 @@ const sayfa=async({port=5299,yol='/sut',ek=true,yonetici=false,gen=390,patlat=fa
     if(f==='platform_sorun_guncelle'){y.cevap=r.request().postDataJSON();return js(null)}
     if(f==='koop_sut_toplama')return js('gunluk');if(f)return js(null);return js(tek?null:[])});
   await p.addInitScript(([U])=>{localStorage.setItem('sb-sahte-auth-token',JSON.stringify({access_token:'x.y.z',refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+36000,user:U}));localStorage.setItem('agrovia_rehber_goruldu','1')},[U]);
-  await p.goto(require('./yardimci/adres.cjs')(yol,port));await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:2000}).catch(()=>{});return {p,y}};
+  await p.goto(require('./yardimci/adres.cjs')(yol,port));await p.getByRole('button',{name:'Şimdi değil'}).click({timeout:7000}).catch(()=>{});return {p,y}};
 const yardimAc=async(p)=>{await p.getByRole('button',{name:/yardım/i}).first().click();await p.locator('.sheet.show').waitFor()};
 const hataYok=(y)=>{if(y.er.length)throw new Error(y.er.join('|'))};
 

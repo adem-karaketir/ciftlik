@@ -1512,7 +1512,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Hepsini birden eklemek için Hayvanlar > \"Hayvan ekle\" > \"Toplu kayıt\": e-Devlet'teki hayvan listenizi yükleyin.\nTek hayvan için küpe numarasını yazıp \"e-Devlet'ten bilgileri getir\"e basın; ırkı ve doğum tarihi dolar.\nKüpesi yoksa \"Geçici numara\"yı açın."
+    "metin": "Hepsini birden eklemek için Hayvanlar > \"Hayvan ekle\" > \"Toplu kayıt\": e-Devlet'teki hayvan listenizi yükleyin.\nTek hayvan için küpe numarasını yazıp \"e-Devlet'ten bilgileri getir\"e basın; ırkı ve doğum tarihi kendiliğinden gelir.\nKüpesi yoksa \"Geçici numara\"yı açın."
    }
   ]
  },
@@ -1587,7 +1587,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Finans sayfasında kooperatifle hesabınızın son durumu ve aylık karne var. Para alınca \"Tahsilat / ödeme\"ye basın.\nVeteriner ve elektrik gibi masrafları \"Gelir-gider\" sekmesine yazın.\nKooperatifiniz Agrovia kullanıyorsa size bir davet kodu verir. Ayarlar > Kooperatifim'e yazınca süt ve yem kayıtlarınız kendiliğinden gelir."
+    "metin": "Finans sayfasında kooperatifle hesabınızın son durumu ve aylık karne var. Para alınca \"Tahsilat / ödeme\"ye basın.\nVeteriner ve elektrik gibi masrafları \"Gelir-gider\" sekmesinden ekleyin.\nKooperatifiniz Agrovia kullanıyorsa davet kodunuzu isteyip Ayarlar > Kooperatifim'e girin; süt ve yem kayıtlarınız kendiliğinden gelir."
    }
   ]
  },

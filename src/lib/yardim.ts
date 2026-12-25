@@ -57,7 +57,7 @@ export const REHBER: RehberAdim[] = [
   },
   {
     id: 'hayvan', baslik: 'Hayvanlarınızı ekleyin', ozet: 'Süt, doğum ve aşı kayıtları hep hayvana bağlanır. Önce hayvanlar eklenir.',
-    adimlar: ['Hepsini birden eklemek için Hayvanlar > "Hayvan ekle" > "Toplu kayıt": e-Devlet\'teki hayvan listenizi yükleyin.', 'Tek hayvan için küpe numarasını yazıp "e-Devlet\'ten bilgileri getir"e basın; ırkı ve doğum tarihi dolar.', 'Küpesi yoksa "Geçici numara"yı açın.'],
+    adimlar: ['Hepsini birden eklemek için Hayvanlar > "Hayvan ekle" > "Toplu kayıt": e-Devlet\'teki hayvan listenizi yükleyin.', 'Tek hayvan için küpe numarasını yazıp "e-Devlet\'ten bilgileri getir"e basın; ırkı ve doğum tarihi kendiliğinden gelir.', 'Küpesi yoksa "Geçici numara"yı açın.'],
     dene: { to: '/hayvanlar?ekle=1', etiket: 'Hayvan ekle formunu aç' },
     kontrol: (v, b) => v.hayvanlar.length > b.hayvan, tamam: 'Hayvan kaydedildi.',
     goster: [
@@ -124,7 +124,7 @@ export const REHBER: RehberAdim[] = [
   },
   {
     id: 'finans', baslik: 'Para ve kooperatif', ozet: 'Süt teslimatı alacak, yem alımı borç olarak kendiliğinden işlenir; ay sonunda karne çıkar.',
-    adimlar: ['Finans sayfasında kooperatifle hesabınızın son durumu ve aylık karne var. Para alınca "Tahsilat / ödeme"ye basın.', 'Veteriner ve elektrik gibi masrafları "Gelir-gider" sekmesine yazın.', 'Kooperatifiniz Agrovia kullanıyorsa size bir davet kodu verir. Ayarlar > Kooperatifim\'e yazınca süt ve yem kayıtlarınız kendiliğinden gelir.'],
+    adimlar: ['Finans sayfasında kooperatifle hesabınızın son durumu ve aylık karne var. Para alınca "Tahsilat / ödeme"ye basın.', 'Veteriner ve elektrik gibi masrafları "Gelir-gider" sekmesinden ekleyin.', 'Kooperatifiniz Agrovia kullanıyorsa davet kodunuzu isteyip Ayarlar > Kooperatifim\'e girin; süt ve yem kayıtlarınız kendiliğinden gelir.'],
     dene: { to: '/finans', etiket: 'Finans sayfasını aç' },
     roller: ['sahip', 'yonetici'],
     goster: [
