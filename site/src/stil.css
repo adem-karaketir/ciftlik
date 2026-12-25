@@ -271,5 +271,13 @@ a.iletisim-kart:hover{border-color:var(--primary)}
 .fark-liste dd{margin:6px 0 0;color:var(--text-2)}
 .fark-tablo{font-size:17px}.fark-tablo th,.fark-tablo td{white-space:normal;padding:14px 16px;vertical-align:top}
 .fark-tablo td:last-child{font-weight:600}
-.fark-yok{padding-left:22px;display:grid;gap:10px}
 @media (max-width:640px){.fark-tablo thead{display:none}.fark-tablo tr,.fark-tablo th,.fark-tablo td{display:block}.fark-tablo tbody th{padding-bottom:0;border:0;font-size:18px}.fark-tablo td{border:0;padding:6px 16px}.fark-tablo td:last-child{padding-bottom:14px;border-bottom:1px solid var(--line)}.fark-tablo td::before{content:attr(data-b);display:block;font-size:14px;font-weight:400;color:var(--text-2)}}
+.fark-ara{margin-top:56px}
+.yz{display:grid;gap:32px;align-items:center}
+@media (min-width:900px){.yz{grid-template-columns:1.1fr 1fr;gap:56px}}
+.yz figure{margin:0;display:grid;gap:12px}.yz figure p{margin:0;padding:16px 20px;border-radius:20px;max-width:26em}
+.yz .ben{background:var(--primary);color:#fff;justify-self:end;border-bottom-right-radius:6px}
+.yz .o{background:var(--surface);border:1px solid var(--line-strong);border-bottom-left-radius:6px}
+.yz small{display:block;margin-top:10px;font-size:15px;font-weight:600;color:var(--primary)}
+.yz figcaption{font-size:15px;color:var(--text-2)}
+.yz+.yakinda{margin-top:56px}

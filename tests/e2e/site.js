@@ -103,11 +103,10 @@ await t('Kooperatifler sayfası: menüde, 3 rol, 7 özellik, bilgisayar çerçev
   await p.goto(A+'/sss');await p.getByRole('heading',{name:'Kooperatifler'}).waitFor();
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
-await t('Agrovia\'nın farkı: ana sayfadan açılır; toplu kayıt adımları, defter karşılaştırması ve yapılmayanlar yazar; toplu aktarım artık "Yakında" değil',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');
-  const yz=await p.locator('#yapay-zeka').innerText();if(!/Yakında/.test(yz)||!/Örnek konuşma/.test(yz))throw new Error('yapay zekâ bölümü');
-  await p.getByRole('link',{name:'Nasıl yapıldığını görün'}).click();await p.waitForURL(A+'/farkimiz');if(await p.locator('.fark-adim li').count()!==4||await p.locator('.fark-liste div').count()!==6)throw new Error('madde sayısı');
-  await p.getByText('Kooperatif panelinde müstahsil makbuzu kesilmiyor',{exact:false}).waitFor();if(S)await p.screenshot({path:S+'/site-fark-tel.png',fullPage:true});
-  await p.goto(A+'/ozellikler');await p.locator('#toplu').waitFor();if(/toplu/i.test(await p.locator('.yakinda').innerText()))throw new Error('hâlâ yakında');if(er.length)throw new Error(er.join(' | '));await p.close()});
+await t('Özellikler: toplu kayıt dört adımla, Agrovia\'nın farkı ve defter karşılaştırması görünür; yapay zekâ "Yakında" yazar, toplu aktarım artık yakında listesinde değil',async()=>{const {p,er}=await sayfa();await p.goto(A+'/ozellikler');
+  if(await p.locator('#toplu .fark-adim li').count()!==4||await p.locator('#fark .fark-liste div').count()!==6||await p.locator('#fark tbody tr').count()!==5)throw new Error('madde sayısı');
+  const yz=await p.locator('#yapay-zeka').innerText();if(!/Yakında/.test(yz)||!/Örnek konuşma/.test(yz))throw new Error('yapay zekâ bölümü');if(S)await p.screenshot({path:S+'/site-ozellik-tel.png',fullPage:true});
+  if(/toplu/i.test(await p.locator('.yakinda').innerText()))throw new Error('hâlâ yakında');if(er.length)throw new Error(er.join(' | '));await p.close()});
 
 await t('Rehber: bütün bilgi bankası yazıları listelenir ve açılır; uyarı notu var',async()=>{const {p}=await sayfa();await p.goto(A+'/rehber');
   const n=await p.locator('.rehber-kart').count();if(n<20)throw new Error('yazı sayısı '+n);await p.locator('.rehber-kart').first().click();

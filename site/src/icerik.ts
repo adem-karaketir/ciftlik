@@ -24,7 +24,7 @@ export const OZELLIKLER: Ozellik[] = [
     maddeler: ['Küpe numarasıyla otomatik bilgi doldurma (e-Devlet şifresi istenmez)', 'Küpenin fotoğrafını çekin; numara telefonda okunsun', 'İnek, düve, dana, tosun, buzağı: yaşa göre otomatik kategori', 'Hayvan kartı: süt, üreme, sağlık ve maliyet geçmişi', 'Soy ağacı: anne, baba, yavrular', 'Fotoğraf ve not'] },
   { id: 'toplu', ikon: ClipboardList, baslik: 'Toplu hayvan kaydı', ekran: 'toplu',
     kisa: 'e-Devlet\'ten aldığınız büyükbaş hayvan listesini yükleyin; bütün sürünüz tek seferde eklensin.',
-    maddeler: ['Listeyi e-Devlet\'ten PDF olarak siz alırsınız; Agrovia şifrenizi istemez, sizin adınıza giriş yapmaz', 'Küpe, doğum tarihi, ırk, cinsiyet ve anne küpesi listeden okunur', 'Annesi sürüde olan hayvan annesine kendiliğinden bağlanır', 'Zaten kayıtlı küpe ikinci kez eklenmez', 'Bilgisi eksik satır işaretlenir; eklemeden önce listeyi siz onaylarsınız', 'Beş adımlı resimli anlatım uygulamanın içinde'] },
+    maddeler: ['Agrovia e-Devlet şifrenizi istemez, sizin adınıza giriş yapmaz; e-Devlet ile resmî bir bağı yoktur', 'Annesi sürüde olan hayvan annesine kendiliğinden bağlanır', 'Resimli anlatım uygulamanın içinde'] },
   { id: 'yem', ikon: Wheat, baslik: 'Yem stoku ve maliyet', ekran: 'yem',
     kisa: 'Torba fiyatıyla yem alımı, günlük tüketim ve stok; yem ne zaman biter, sipariş ne zaman verilir, görün.',
     maddeler: ['Torba ve kg ile alım; fiyat listesi', 'Grup ya da hayvan bazlı günlük tüketim, stoktan otomatik düşüm', 'Kaç gün yeteceği ve kritik stok uyarısı', 'Her yemin son 30 günlük stok grafiği: alım, tüketim, sayım ve fire', 'Rasyon planlayıcı: enerji ve proteinin yanında NDF, kalsiyum ve fosfor sınırları', 'Haftalık yem maliyeti, her haftanın kendi yem fiyatıyla'] },
@@ -159,7 +159,7 @@ export const ANA_SAYFA_SSS: Soru[] = [
 export const HESAPLAYICI_IKON = Calculator;
 export const ADIM_IKON = ListChecks;
 
-// ---- "Agrovia'nın farkı" sayfası (Sürüm 5.16). Rakip adı ve "tek", "ilk" gibi doğrulanamayan iddia yazılmaz; yalnız çalışan işler anlatılır.
+// ---- Özellikler sayfasındaki toplu kayıt adımları ve "Agrovia'nın farkı" bölümü (Sürüm 5.16). Rakip adı ve "tek", "ilk" gibi doğrulanamayan iddia yazılmaz; yalnız çalışan işler anlatılır.
 export const TOPLU_ADIM: [string, string][] = [
   ['Listenizi açın', 'Uygulamadaki düğme, e-Devlet\'te üzerinize kayıtlı büyükbaş hayvanlar sayfasını açar. Girişi siz yaparsınız.'],
   ['PDF olarak kaydedin', 'Sayfadaki Yazdır düğmesiyle belgeyi telefonunuza kaydedin.'],
@@ -180,11 +180,4 @@ export const DEFTER_FARK: [string, string, string][] = [
   ['Ay sonu süt', 'Günler toplanır', 'Toplam her gün hazırdır'],
   ['Kooperatif hesabı', 'Fişler karşılaştırılır', 'Süt, yem, kesinti ve ödeme aynı karnede'],
   ['Yem', 'Bitince fark edilir', 'Kaç gün yeteceği yazar, azalınca uyarır'],
-];
-export const HENUZ_YOK: string[] = [
-  'Yapay zekâ yardımcımız Agrovia AI henüz müşterilere açık değil; kendi içimizde deniyoruz.',
-  'Google Play ve App Store\'da uygulamamız henüz yok; Agrovia telefonun tarayıcısından açılır, ana ekrana eklenir.',
-  'Kooperatif panelinde müstahsil makbuzu kesilmiyor; makbuz bugün kullandığınız yolla kesilir.',
-  'Süt toplayıcının ekranı internet ister.',
-  'Tasma ve sensör bağlantısı yok; kızgınlık, girdiğiniz kayıtlardan hesaplanır.',
 ];

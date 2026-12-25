@@ -121,18 +121,6 @@ export function AnaSayfa() {
           </section>
       </div>
 
-      <section className="toplu" id="toplu">
-        <div className="ic">
-          <div>
-            <h2>Elli hayvanı tek tek yazmayın.</h2>
-            <p>e-Devlet’teki büyükbaş listenizi PDF olarak yükleyin. Küpe, doğum tarihi, ırk ve cinsiyet okunur; siz onaylayınca bütün sürü birden eklenir.</p>
-            <p>Listeyi siz alırsınız. Şifreniz istenmez.</p>
-            <a className="bg" href="/farkimiz">Nasıl yapıldığını görün</a>
-          </div>
-          <img src="/ekran/toplu-390.webp" srcSet="/ekran/toplu-390.webp 390w, /ekran/toplu.webp 780w" sizes="(max-width:820px) 72vw, 340px" alt="Agrovia’nın toplu kayıt ekranı: e-Devlet listesinden okunan örnek hayvanlar" width={390} height={844} loading="lazy" />
-        </div>
-      </section>
-
       <section className="karne" id="karne">
         <div className="ic">
           <h2>Ay sonunda ne kaldığını görürsünüz.</h2>
@@ -152,22 +140,6 @@ export function AnaSayfa() {
             <button className="dg sut-b" id="kay">Akşam sütünü kaydet: 231 L</button>
             <p id="net-p" aria-live="polite">Deneyin: önce kaydedin, sonra interneti açın.</p>
           </div>
-        </div>
-      </section>
-
-      {/* Agrovia AI: gerçek servis henüz müşterilere açık değil; açılana kadar "Yakında" yazar. Cevap metni uygulamadaki bilgi bankasındandır (/bilgi/kuruya). */}
-      <section className="yz" id="yapay-zeka">
-        <div className="ic">
-          <div>
-            <h2>Aklınıza takılanı Agrovia’ya sorun.</h2>
-            <p><b>Yakında.</b> Agrovia AI, bakım, yem, süt ve uygulamanın kullanımıyla ilgili sorulara Türkçe cevap verecek. Şu an kendi içimizde deniyoruz.</p>
-            <ul><li>Cevabın hangi yazıdan geldiğini gösterir; yazı yoksa genel bilgi olduğunu söyler.</li><li>Çiftliğinizin kayıtlarını görmez, hiçbir kaydı değiştirmez.</li><li>Teşhis koymaz, ilaç önermez; hasta hayvan için veterinerinize yönlendirir.</li></ul>
-          </div>
-          <figure>
-            <p className="ben">İneği doğumdan kaç gün önce kuruya çıkarmalıyım?</p>
-            <p className="o">Beklenen doğumdan yaklaşık 60 gün önce, en az 45 gün kala sağım kesilir. Kuru dönem meme tedavisi için veterinerinize danışın.<small>Kaynak: Kuruya çıkarma ve kuru dönem</small></p>
-            <figcaption>Örnek konuşma</figcaption>
-          </figure>
         </div>
       </section>
 
