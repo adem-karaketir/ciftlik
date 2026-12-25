@@ -181,6 +181,7 @@ body:has(.tuslu) .toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:aut
 :root[data-tema="kehribar"] .hd-foto,:root[data-tema="kehribar"] .hd-foto .foto-buyut{background:var(--primary)}
 :root[data-tema="kehribar"] .hd-foto img{object-fit:cover;object-position:60% 30%}
 :root[data-tema="kehribar"] .foto-btn.foto-simge,.kh-foto-ust .icon-btn{width:48px;height:48px;border:0;border-radius:14px;background:rgba(16,38,29,.82);color:#fff}
+.kh-foto-ust{position:absolute;z-index:3;left:14px;top:12px;display:flex;gap:8px}
 .kh-ac{border-bottom:1px solid var(--line)}.kh-ac:not(:has(>summary+*)){display:none}
 .kh-ac>summary{display:flex;align-items:center;gap:12px;min-height:62px;font-size:18px;cursor:pointer;list-style:none}.kh-ac>summary::-webkit-details-marker{display:none}
 .kh-ac>summary>span{flex:1}.kh-ac>summary>b{font-size:20px}.kh-ac>summary>svg{width:22px;height:22px;color:#6f7e76}.kh-ac[open]>summary>svg{transform:rotate(90deg)}
@@ -188,15 +189,17 @@ body:has(.tuslu) .toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:aut
 @media (max-width:959px){
   :root[data-tema="kehribar"] .kh-hayvan .topbar{display:none}
   :root[data-tema="kehribar"] .kh-hayvan main{padding-top:0}
-  :root[data-tema="kehribar"] .kh-hayvan .kh-foto-ust{position:absolute;z-index:3;left:14px;top:calc(12px + env(safe-area-inset-top,0px));margin:0}.kh-foto-ust h1{display:none}
+  /* Üstte bildirim şeridi varsa (internet yok, örnek modu) fotoğraf onun altından başlar */
+  :root[data-tema="kehribar"] .kh-hayvan main>:first-child:not(.hd-ust){margin-top:calc(12px + env(safe-area-inset-top,0px))}
+  .kh-foto-ust{top:calc(12px + env(safe-area-inset-top,0px))}
   :root[data-tema="kehribar"] .kh-hayvan .hd-ust{gap:0}
   :root[data-tema="kehribar"] .kh-hayvan .hd-foto{aspect-ratio:auto;height:42dvh;min-height:300px;max-width:none;border-radius:0;margin:0 calc(-1*max(16px,env(safe-area-inset-right,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-top:env(safe-area-inset-top,0px)}
-  :root[data-tema="kehribar"] .kh-hayvan .foto-dugmeler{top:12px;right:14px;bottom:auto}
+  :root[data-tema="kehribar"] .kh-hayvan .foto-dugmeler{top:calc(12px + env(safe-area-inset-top,0px));right:14px;bottom:auto}
   :root[data-tema="kehribar"] .kh-hayvan .hd-sag{display:flex;flex-direction:column;gap:18px;padding:0 4px}
   :root[data-tema="kehribar"] .hd-ust+.kolonlar{padding:0 4px}
 }
 @media (min-width:960px){
-  .kh-foto-ust{position:static}.kulak-kupe{position:relative;left:0;top:0;display:inline-block;margin-bottom:14px;box-shadow:none}.kupeli{padding-top:0}
+  .kulak-kupe{position:relative;left:0;top:0;display:inline-block;margin-bottom:14px;box-shadow:none}.kupeli{padding-top:0}
   :root[data-tema="kehribar"] .hd-ust{border:0;padding:0;gap:32px;grid-template-columns:clamp(280px,34vw,460px) minmax(0,1fr)}
   :root[data-tema="kehribar"] .hd-ust+.kolonlar{gap:48px}
 }

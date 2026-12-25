@@ -141,12 +141,14 @@ export function HayvanDetay() {
       {(veri.isletme.rol !== 'personel' || veri.isletme.ayar.personelCikis) && <button className="btn" onClick={() => setAcik('cikis')}><LogOut aria-hidden />Sürüden çıkar</button>}
     </div>
   );
+  const geri = <button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button>;
+  const duzelt = !aktif && <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button>;
   return (
     <>
-      <div className={'page-title' + (kehribar ? ' kh-foto-ust' : '')}><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{kehribar ? <>&nbsp;</> : a.kupe + (a.isim ? ' • ' + a.isim : '')}</h1>
-        {!aktif && <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button>}</div>
+      {!kehribar && <div className="page-title">{geri}<h1 style={{ flex: 1 }}>{a.kupe + (a.isim ? ' • ' + a.isim : '')}</h1>{duzelt}</div>}
       <div className="hd-ust">
       <div className={'hero-photo hd-foto' + (a.fotoYolu ? ' gercek' : '')}><BuyutulebilirFoto sigdir={!kehribar} src={foto} alt={(hayvanAdi(a)) + ' fotoğrafı'} />
+        {kehribar && <div className="kh-foto-ust">{geri}{duzelt}</div>}
         <div className="foto-dugmeler">
           <FotoDugmesi yalnizSimge sinif="btn sm foto-btn foto-simge" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
             sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />

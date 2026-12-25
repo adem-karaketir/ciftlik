@@ -52,6 +52,9 @@ await t('Hayvan: küpe, durum cümlesi, Kayıt ekle ve süzülen hayat listesi',
   const f=await p.locator('.hd-foto').boundingBox();esit([f.x,f.y,f.width].join('/'),'0/0/390');esit(await p.locator('.topbar').isVisible(),false);if(S)await p.screenshot({path:S+'/kehribar-hayvan.png'});
   esit(await p.locator('.kh-ac[open]').count(),0);await p.getByText('Kimlik bilgileri').click();await p.getByText('Soy ağacında göster').waitFor();await p.getByRole('button',{name:'Sağlık',exact:true}).click();if((await p.locator('.hayat li b').allInnerTexts()).includes('Tahmini doğum'))throw new Error('süzülmedi');
   await p.getByRole('button',{name:'Kayıt ekle'}).click();await p.getByRole('button',{name:'Tedavi / ilaç'}).click();await p.getByRole('dialog').getByText(/İlaç/).first().waitFor();await p.keyboard.press('Escape');esit(await tasma(p),false)});
+await t('İnternet kesilince uyarı şeridi hayvan sayfasındaki geri düğmesinin altında kalmaz',async()=>{
+  await p.context().setOffline(true);const u=p.locator('.cevrimdisi-serit').first();await u.waitFor();const g=p.locator('.kh-foto-ust').getByRole('button',{name:'Geri'});const [x,y]=await Promise.all([u.boundingBox(),g.boundingBox()]);
+  await p.context().setOffline(false);if(y.y<x.y+x.height)throw new Error('üst üste');await g.click();await p.locator('.arow').first().waitFor()});
 await p.context().close();
 
 const k=await ac(360,640);
