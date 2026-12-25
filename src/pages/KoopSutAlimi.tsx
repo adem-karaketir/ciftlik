@@ -141,6 +141,7 @@ export function KoopSutAlimi() {
     if (gg.length) return setSor(gg);
     await yaz();
   };
+  const kayitSozu = () => `${fmtD(tarih)} ${v ? VARDIYA_AD[v].toLocaleLowerCase('tr-TR') + ' sütü' : 'süt alımı'} kaydedildi: ${nf(toplam, 1)} L`;
   /** Toplayıcı: her üyenin sütü önce telefona yazılır, sonra gönderilir. false: telefona yazılamadı, doğrudan gönderilir */
   const siraylaKaydet = async (): Promise<boolean> => {
     if (!kuyruk) return false;
@@ -153,8 +154,7 @@ export function KoopSutAlimi() {
       if (!r) return false;
       const kalan = new Set(r.alinmayan.map(kayitNo));
       setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith(on) || kalan.has(k))));
-      const kg = nf(L.reduce((a, x) => a + x.kg, 0), 1);
-      toast(kalan.size ? `Telefonda yer yok: ${kalan.size} üyenin sütü saklanamadı, kutuda duruyor` : !L.length ? 'Telefondaki kayıt silindi' : r.reddedilen ? `${r.reddedilen} üyenin sütü gönderilemedi. Nedeni sayfanın en üstünde yazıyor` : r.telefonda ? `Telefonda saklandı: ${r.telefonda} üye. İnternet gelince gönderilir` : `${fmtD(tarih)}${v ? ' ' + VARDIYA_AD[v].toLocaleLowerCase('tr-TR') : ''} sütü kaydedildi: ${kg} L`);
+      toast(kalan.size ? `Telefonda yer yok: ${kalan.size} üyenin sütü saklanamadı, kutuda duruyor` : !L.length ? 'Telefondaki kayıt silindi' : r.reddedilen ? `${r.reddedilen} üyenin sütü gönderilemedi. Nedeni sayfanın en üstünde yazıyor` : r.telefonda ? `Telefonda saklandı: ${r.telefonda} üye. İnternet gelince gönderilir` : kayitSozu());
       if (r.yazilan.length) {
         konumSutKaydi(r.yazilan.map((x) => x.uyeId));
         if (rota && bugunMu && !rotaSefer) void seferYaz(koop.id, rota.id, true, demo, benim);
@@ -170,7 +170,7 @@ export function KoopSutAlimi() {
     if (h) return toast(h);
     setSor(null);
     setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith(on))));
-    toast(v ? `${fmtD(tarih)} ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')} sütü kaydedildi: ${nf(toplam, 1)} L` : `${fmtD(tarih)} süt alımı kaydedildi: ${nf(toplam, 1)} L`);
+    toast(kayitSozu());
     // Toplayıcı "Toplamaya başla" demeden rotadan süt girdiyse rota bugün başlamış sayılır
     if (rota && !yonetici && bugunMu && !rotaSefer) void seferYaz(koop.id, rota.id, true, demo, benim);
   };

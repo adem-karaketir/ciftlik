@@ -49,11 +49,11 @@ const kapaliAc=async(o,p)=>{o.d.kapali=true;await o.c.setOffline(false);await p.
 
 // Dört bağımsız bölüm (ayrı telefonlar) aynı anda çalışır
 await Promise.all([(async()=>{const o=await kur();let p;
-await t('İnternet varken Kaydet eskisi gibi çalışır, telefonda bekleyen kalmaz',async()=>{p=await o.ac();await kutu(p,'Mehmet Kaya').fill('31,5');await kaydet(p);await p.getByText(/sütü kaydedildi: 31,5 L/).waitFor();
+await t('İnternet varken Kaydet eskisi gibi çalışır, telefonda bekleyen kalmaz',async()=>{p=await o.ac();await kutu(p,'Mehmet Kaya').fill('31,5');await kaydet(p);await p.getByText(/süt alımı kaydedildi: 31,5 L/).waitFor();
   esit(o.d.istek.map(x=>x.p_satirlar.map(y=>[y.uye_id,y.kg])),[[['u1',31.5]]]);esit(await bekleyen(p),[])});
 await t('Yazılan ama kaydedilmeyen sayı uygulama kapanıp açılınca kutuda durur',async()=>{await kutu(p,'Fatma Şahin').fill('18');await p.reload();await kutu(p,'Fatma Şahin').waitFor();await p.waitForFunction(()=>document.querySelector('[aria-label="Fatma Şahin süt (L)"]').value==='18')});
 await t('İnternet yokken kaydedilir: "Telefonda saklandı" der, "kaydedildi" demez; satırda bekliyor yazar',async()=>{await o.kes(true);await p.locator('.cevrimdisi-serit').waitFor();await kaydet(p);
-  await p.getByText(/Telefonda saklandı: 1 üye/).waitFor();if(await p.getByText(/sütü kaydedildi/).count())throw new Error('kaydedildi dedi');
+  await p.getByText(/Telefonda saklandı: 1 üye/).waitFor();if(await p.getByText(/süt alımı kaydedildi/).count())throw new Error('kaydedildi dedi');
   await p.locator('.koop-telefonda',{hasText:'Telefonda bekliyor'}).waitFor();esit((await bekleyen(p)).length,1);
   const r=await p.locator('.cevrimdisi-serit').first().innerText();if(!/1 kayıt bekliyor/.test(r))throw new Error(r)});
 await t('İnternetsiz "Süt yok" da telefonda saklanır ve geri alınabilir',async()=>{await p.locator('#k_rota').selectOption('r1');const s=p.locator('tr',{hasText:'Ayşe Demir'});const dg=s.getByRole('button',{name:'Süt yok',exact:true});
@@ -87,9 +87,9 @@ await t('Sayfada hata yok (2)',async()=>esit(o.er,[]));await o.c.close()})(),
 await t('Sabah/akşam düzeninde sağımıyla saklanır; düzen değişirse yanlış yere yazılmaz',async()=>{p=await o.ac();await kutu(p,'Mehmet Kaya').waitFor();await p.waitForTimeout(400);await o.kes(true);await kutu(p,'Mehmet Kaya').fill('14');await kaydet(p);await p.getByText(/Telefonda saklandı/).waitFor();const k=(await bekleyen(p))[0][0];if(!/\|(sabah|aksam)\|u1$/.test(k))throw new Error(k);
   await o.kes(false);await bosal(p);esit(o.d.sagim.map(x=>[x.uye_id,x.kg]),[['u1',14]]);
   await o.kes(true);await kutu(p,'Fatma Şahin').fill('7');await kaydet(p);await p.getByText(/Telefonda saklandı/).last().waitFor();o.d.duzen='gunluk';o.d.istek.length=0;await o.kes(false);await p.getByText(/toplama düzeni bu kayıttan sonra değişti/).waitFor({timeout:40000});esit(o.d.istek,[])});
-await t('Gönderilen süt, internet hemen yeniden kesilip uygulama açılınca listede durur (boş görünüp yeniden girilmez)',async()=>{const x=await kur();const q=await x.ac();await kutu(q,'Mehmet Kaya').fill('14');await kaydet(q);await q.getByText(/sütü kaydedildi: 14/).waitFor();await kapaliAc(x,q);await q.locator('.cevrimdisi-serit').waitFor();await q.waitForFunction(()=>{const e=document.querySelector('[aria-label="Mehmet Kaya süt (L)"]');return e&&e.value==='14'&&e.disabled});esit(x.er,[]);await x.c.close()});
+await t('Gönderilen süt, internet hemen yeniden kesilip uygulama açılınca listede durur (boş görünüp yeniden girilmez)',async()=>{const x=await kur();const q=await x.ac();await kutu(q,'Mehmet Kaya').fill('14');await kaydet(q);await q.getByText(/süt alımı kaydedildi: 14/).waitFor();await kapaliAc(x,q);await q.locator('.cevrimdisi-serit').waitFor();await q.waitForFunction(()=>{const e=document.querySelector('[aria-label="Mehmet Kaya süt (L)"]');return e&&e.value==='14'&&e.disabled});esit(x.er,[]);await x.c.close()});
 await t('Telefonda yer yoksa "kaydedildi" demez, sayı kutuda kalır',async()=>{await p.reload();await kutu(p,'Ayşe Demir').waitFor();await o.kes(true);await p.evaluate(()=>{const e=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k.startsWith('agrovia_koopbekleyen_'))throw new DOMException('dolu','QuotaExceededError');return e.call(this,k,v)}});
-  await kutu(p,'Ayşe Demir').fill('6');await kaydet(p);await p.getByText(/Telefonda yer yok/).waitFor();if(await p.getByText(/sütü kaydedildi|Telefonda saklandı/).count())throw new Error('kaydedildi dedi');esit(await kutu(p,'Ayşe Demir').inputValue(),'6')});
+  await kutu(p,'Ayşe Demir').fill('6');await kaydet(p);await p.getByText(/Telefonda yer yok/).waitFor();if(await p.getByText(/süt alımı kaydedildi|Telefonda saklandı/).count())throw new Error('kaydedildi dedi');esit(await kutu(p,'Ayşe Demir').inputValue(),'6')});
 await t('360 genişlikte yana taşma yok',async()=>{const f=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(f>0)throw new Error('taşma '+f);if(S)await p.screenshot({path:S+'/koop-internetsiz-360.png'})});
 await o.c.close()})(),
 
