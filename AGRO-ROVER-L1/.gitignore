@@ -1,3 +1,10 @@
 __pycache__/
 *.FCStd1
 *.FCBak
+cad/step/*_urunlu*.step
+# Lisansi yayina uygun olmayan veya buyuk urun dosyalari; bkz. cad/urunler/KAYNAKLAR.md
+cad/urunler/robstride_04.step
+cad/urunler/skf_6005.step
+cad/urunler/raspberry_pi_5.step
+cad/urunler/mgn12h_araba.step
+cad/urunler/oak_d_sr.step

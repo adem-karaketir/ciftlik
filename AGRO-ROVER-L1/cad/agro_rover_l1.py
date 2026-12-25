@@ -5,6 +5,7 @@ import cadquery as cq
 from cadquery import exporters
 import parametreler as P
 from parametreler import *
+from urunler import yer,wp,BASIT
 K=pathlib.Path(__file__).resolve().parent
 iz=next((int(a) for a in sys.argv[1:] if a.isdigit()),P.IZ)
 assert IZ_MIN<=iz<=IZ_MAX and (iz-IZ_MIN)%IZ_ADIM==0, 'iz 900-1400 arasi, 50 mm adimli olmali'
@@ -90,8 +91,8 @@ def bacak(sx,sy):
     # kiriş/kızak baglanti basligi
     bas=kutu(ic,dis,yc-65,yc+65,KIRIS_Z-60,KIRIS_Z+KIRIS+8)
     g=kut.union(bas).cut(boslu)
-    for x0 in (ic,dis-10): g=g.union(silx(52,x0,x0+10,yc,r))
-    g=g.cut(silx(40,ic-5,dis+5,yc,r)).cut(silx(60,ic-5,ic+8,yc-sy*MOTOR_DY,MOTOR_Z))
+    for x0 in (ic,dis-12): g=g.union(silx(62,x0,x0+12,yc,r))
+    g=g.cut(silx(47,ic-5,dis+5,yc,r)).cut(silx(60,ic-5,ic+8,yc-sy*MOTOR_DY,MOTOR_Z))
     ekle(f'03_bacak_zincir_kutusu_{n}',ayna(g,sx),ANT)
     L=ic+KIRIS_BOY/2-4-(iz-IZ_MIN)/2                 # kizak boyu sabit kalir
     kz=profil_x(KIZAK,KIZAK_ET,ic-L,ic,dl,KIRIS_Z+(KIRIS-KIZAK)/2)
@@ -114,13 +115,12 @@ def bacak(sx,sy):
     ekle(f'02_kizak_{n}',ayna(kz,sx),CEL)
     # motor plakasi + motor
     my=yc-sy*MOTOR_DY
-    mp=silx(110,ic-8,ic,my,MOTOR_Z).cut(silx(60,ic-9,ic+1,my,MOTOR_Z))
-    for a in range(4): mp=mp.cut(silx(6.6,ic-9,ic+1,my+45*math.cos(math.pi/4+a*math.pi/2),MOTOR_Z+45*math.sin(math.pi/4+a*math.pi/2)))
+    mp=silx(130,ic-8,ic,my,MOTOR_Z).cut(silx(60,ic-9,ic+1,my,MOTOR_Z))
+    for a in range(12): mp=mp.cut(silx(5.5,ic-9,ic+1,my+57.56*math.cos(math.radians(15+30*a)),MOTOR_Z+57.56*math.sin(math.radians(15+30*a))))   # RobStride 04 flans delikleri
     ekle(f'03_motor_plakasi_{n}',ayna(mp,sx),YES)
-    mo=silx(MOTOR_CAP,ic-8-MOTOR_BOY,ic-8,my,MOTOR_Z).edges().chamfer(3)
-    ekle(f'03_motor_reduktor_{n}',ayna(mo,sx),SIY,kg=4.5,tur='satin')
+    ekle(f'03_motor_RobStride04_{n}',wp(yer('robstride_04',(sx*(ic-8-25),my,MOTOR_Z),(0,sx,0),(sx,0,0))),SIY,kg=1.42,tur='satin')
     # aks + gobek; bacakta iki rulman, disarida emniyetli somun
-    ekle(f'04_rulman_{n}',ayna(silx(40,ic,ic+10,yc,r).union(silx(40,dis-10,dis,yc,r)).cut(silx(25,ic-1,dis+1,yc,r)),sx),CEL,tur='satin')
+    ekle(f'04_rulman_SKF6005_{n}',wp(*[yer('skf_6005',(x0 if sx>0 else -x0-12,yc,r)) for x0 in (ic,dis-12)]),CEL,kg=.16,tur='satin')
     ekle(f'04_teker_somunu_{n}',ayna(silx(38,hx+20.5,hx+35,yc,r).cut(silx(25,hx+20,hx+36,yc,r)),sx),CEL,tur='satin')
     ekle(f'04_aks_{n}',ayna(silx(25,ic-6,hx+TEK_GEN/2-6,yc,r),sx),CEL,tur='uretim')
     go=silx(70,dis+1,hx+20,yc,r).union(silx(150,hx-6,hx+6,yc,r)).cut(silx(25,dis-1,hx+30,yc,r))
@@ -209,6 +209,11 @@ ekle('06_ana_salter',sily(52,by+BAT[1]+1,604.5,0,735).union(sily(24,604,618,0,73
 ey=-300-ELK[1]
 ekle('07_elektronik_kutusu',acik_kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz,bz+ELK[2],2,'+Z'),ANT,'alu')
 ekle('07_elektronik_icerik',kutu(-240,240,ey+20,ey+ELK[1]-20,bz+3,bz+120),GRI,kg=9.5,tur='satin')
+ekle('07_raspberry_pi_5',wp(yer('raspberry_pi_5',(120,ey+100,bz+124.9),(1,0,0),(0,-1,0))),cq.Color(.05,.4,.15),kg=.05,tur='satin')
+pa=None
+for x in (-39,19):
+    for y in (-24.5,24.5): q=silz(5,bz+120,bz+125,120+x,ey+100+y); pa=q if pa is None else pa.union(q)
+ekle('07_kart_ayaklari',pa,GRI,'plastik',tur='satin')
 ekle('07_elektronik_kapagi',kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz+ELK[2],bz+ELK[2]+3).edges('|Z').fillet(18),YES,'alu')
 ayk=None
 for y in (by+40,by+230,ey+35,ey+215):
@@ -248,20 +253,18 @@ ekle('15_yan_bakim_kapaklari',yk,YES,'alu')
 # 8-9-10-13 SENSORLER, ACIL DURDURMA -------------------------------------------------
 kb=kutu(-90,90,-640,-622,RU+55,RU+125).cut(kutu(-78,78,-636,-621,RU+63,RU+117))
 ekle('08_on_kamera_yuvasi',kb,GRI,'alu')
-ekle('08_on_stereo_kamera',kutu(-65,65,-641+6,-612,RU+72,RU+106),SIY,kg=.3,tur='satin')
+ekle('08_on_kamera_OAK_D_Pro_W',wp(yer('oak_d_pro_w',(0,-611.6,RU+94),(-1,0,0),(0,-1,0))),SIY,kg=.12,tur='satin')
 lm=kutu(-45,45,-505+20,-505+110,UST,UST+4).union(silz(40,UST+4,UST+40,0,-440)).union(silz(80,UST+40,UST+44,0,-440))
 ekle('09_lidar_ayagi',lm,GRI,'alu'); ekle('09_lidar',silz(76,UST+44,UST+90,0,-440).edges().fillet(4),SIY,kg=.4,tur='satin')
 for ad,y in (('ana',480),('yon',-330)): 
     a=silz(60,UST,UST+4,230 if ad=='yon' else -200,y).union(silz(22,UST+4,UST+(110),230 if ad=='yon' else -200,y))
     ekle(f'10_rtk_anten_ayagi_{ad}',a,GRI,'alu')
     ekle(f'10_rtk_anten_{ad}',silz(120,UST+110,UST+132,230 if ad=='yon' else -200,y).union(silz(90,UST+132,UST+145,230 if ad=='yon' else -200,y)),BEY,kg=.35,tur='satin')
-ad=None; bt=None   # dort buton: yan ortalar (tekerleklerin arasinda), on ve arka uc
-for x in (-1,1):
-    a=kutu(*sorted((x*318.2,x*368)),-35,35,UST-110,UST-40).edges('|X').fillet(12); ad=a if ad is None else ad.union(a)
-    b=silx(40,*sorted((x*368,x*392)),0,UST-75); bt=b if bt is None else bt.union(b)
-for x,y0,y1,y2 in ((210,-620.2,-670,-694),(200,604.2,654,678)):
-    ad=ad.union(kutu(x-35,x+35,*sorted((y0,y1)),675,745).edges('|Y').fillet(12)); bt=bt.union(sily(40,*sorted((y1,y2)),x,710))
-ekle('13_acil_durdurma_yuvalari',ad,cq.Color(.95,.75,.1),'plastik'); ekle('13_acil_durdurma_mantari',bt,cq.Color(.8,.08,.08),kg=.4,tur='satin')
+kt=[]; mn=[]   # dort buton (22 mm mantar, 70x70 kutu): yan ortalar, on ve arka uc. Kutunun y ekseni disari bakar
+for o,dx,dz_ in (((318.2,0,UST-75),(0,-1,0),(0,0,1)),((-318.2,0,UST-75),(0,1,0),(0,0,1)),((210,-620.2,710),(-1,0,0),(0,0,1)),((200,604.2,710),(1,0,0),(0,0,1))):
+    m=cq.Vector(*o)-cq.Vector(*dx)*17.5+cq.Vector(*dz_)*13.5; m=m.toTuple()   # kutu ortasi eksene gelir
+    kt.append(yer('acil_stop_kutu',m,dx,dz_)); mn.append(yer('acil_stop_mantar',m,dx,dz_))
+ekle('13_acil_durdurma_kutulari',wp(*kt),cq.Color(.95,.75,.1),kg=.8,tur='satin'); ekle('13_acil_durdurma_mantari',wp(*mn),cq.Color(.8,.08,.08),kg=.4,tur='satin')
 tm=None
 for y0,y1,z0 in ((-650,-622,RU+4),(606,634,RU+4)):
     t=cq.Workplane('XY').box(560,y1-y0,46,centered=(True,False,False)).edges('|Z').fillet(10).translate((0,y0,z0)); tm=t if tm is None else tm.union(t)
@@ -274,7 +277,7 @@ if __name__=='__main__':
     for d in ('step','stl','dxf'): (K/d).mkdir(exist_ok=True)
     asm=cq.Assembly(name='AGRO_ROVER_L1')
     for q in parca: asm.add(q['s'],name=q['ad'],color=q['renk'])
-    ek=f"_iz{iz}"+('_zarf' if ZARF else '')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
+    ek=f"_iz{iz}"+('_zarf' if ZARF else '')+('' if BASIT else '_urunlu')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
     if not EGIM: asm.export(str(K/'step'/f'AGRO_ROVER_L1{ek}.step'))
     M=sum(q['kg'] for q in parca); cg=[sum(q['kg']*getattr(q['s'].Center(),a) for q in parca)/M for a in 'xyz']
     bb=cq.Compound.makeCompound([q['s'] for q in parca]).BoundingBox()

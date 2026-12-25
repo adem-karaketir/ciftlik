@@ -3,12 +3,13 @@ Eksenler: X = genislik, Y = uzunluk (on taraf -Y), Z = yukari, zemin z = 0."""
 # --- iz ve tekerlek ---
 IZ_MIN, IZ_MAX, IZ_ADIM = 900, 1400, 50     # tekerlek merkezleri arasi
 IZ = 900                                     # modelin cizildigi konum
-DINGIL = 800
+DINGIL = 836                                 # 0.4: genis motorla X-Y unitesi arasinda 25 mm kalsin diye 800'den buyutuldu
 TEK_CAP, TEK_GEN, JANT_CAP = 500, 110, 260   # alinacak lastige gore guncellenir
 # --- bacak (kapali zincir kutusu) ---
 BACAK_BOSLUK, BACAK_KAL = 10, 45             # lastik-bacak boslugu, kutu kalinligi
-MOTOR_DY, MOTOR_Z = 130, 490                 # motor ekseni: dingilden merkeze dogru, yukseklik
-MOTOR_CAP, MOTOR_BOY = 80, 210               # motor + planet reduktor zarfi
+MOTOR_DY, MOTOR_Z = 129, 468                 # motor ekseni: dingilden merkeze dogru, yukseklik
+MOTOR_CAP, MOTOR_BOY = 120, 52.2             # RobStride 04 (icinde 9:1 reduktor)
+MOTOR_NM, MOTOR_TEPE, MOTOR_DEV, ZINCIR = 40, 120, 200, 2   # surekli Nm (sogutucu levhayla), tepe Nm, bosta d/dk, zincir orani 14/28
 # --- teleskopik kiris: yan yana iki dis profil, her bacak kendi kizaginda ---
 KIRIS, KIRIS_ET, KIRIS_BOY = 60, 4, 640
 KIZAK, KIZAK_ET = 50, 5                       # S355; pim delikleri dusulerek hesaplandi

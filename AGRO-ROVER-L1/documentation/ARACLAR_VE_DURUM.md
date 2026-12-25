@@ -20,6 +20,7 @@
 | Şase analizi | Çalıştırıldı (statik) |
 | Güvenlik değişiklikleri (`safety/01`) | Çizildi (0.3), denenmedi; 900–1400 izde, kalkık ve ±6° salınımda çakışma yok (stoper hariç) |
 | X-Y ünitesi (belge 04) | İlk ayrıntıda çizildi, 18 kafa konumu denetlendi |
+| Gerçek ürün modelleri (belge 05) | Takıldı (0.4): motor, rulman, kameralar, ray, X-Y motoru, acil stop, kart. Lidar, anten, batarya, şalter, kaldırıcı ve lastik hâlâ yer tutucu |
 | STEP, STL, FCStd, 5 parçanın DXF'i | Tamam |
 | Ölçülü PDF resimler, bacak/kiriş analizi, yorulma testi | **Yapılmadı** |
 | Güvenlik devresi ve deneyleri, elektrik şemaları, FMEA, BOM/Excel, yatırım analizi, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |

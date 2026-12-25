@@ -6,12 +6,12 @@ Sürüm 0.3 · 25 Aralık 2026. "Durum" sütunu: **H** hesapla doğrulandı, **C
 
 | Parametre | Senin hedefin | Karar | Neden | Durum |
 |---|---|---|---|---|
-| Uzunluk | 1200 mm | **1300 mm**, tamponlarla 1690 mm | 800 mm dingil + 500 mm tekerlek + ön ve arkada 195 mm tampon; kısalırsa yokuşta geriye devrilme payı azalır | C |
+| Uzunluk | 1200 mm | **1336 mm**, tamponlarla 1726 mm | 836 mm dingil + 500 mm tekerlek + ön ve arkada 195 mm tampon; kısalırsa yokuşta geriye devrilme payı azalır | C |
 | Genişlik | 900–1400 mm | **İz (tekerlek ortası) 900–1400**, dış genişlik 1058–1558 mm | Sıra aralığını dış ölçü değil iz belirler: 45 cm × 2 = 900, 45 × 3 = 1350, 70 × 2 = 1400 | C |
 | Yükseklik | 850 mm | Gövde **850 mm**, antenlerle 995 mm | RTK anteninin gökyüzünü görmesi gerekir | C |
 | Yerden yükseklik | 350–450 mm | Kiriş altı **470 mm**, motor altı yaklaşık 440 mm; bacaklar 178 mm (yalnız sıra arasında) | Kapalı modül kalkıkken altı 190 mm; X-Y ünitesi için bkz. belge 04 | C |
 | Ağırlık | 100–150 kg | **≈ 275 kg modülsüz, ≈ 315 kg modüllü** (0.3'te güvenlik parçaları ve kalın kızakla arttı) | Yalnız batarya, motor ve tekerlek yaklaşık 87 kg. 100 Ah + 4×4 + ayarlanabilir şase 150 kg'a sığmaz | C + V |
-| Motor | 4 × 500 W | **Aynen kalır**, 1:50 redüksiyon | Yerinde dönüş ve gevşek kum torku belirler | H |
+| Motor | 4 × 500 W | **4 × RobStride 04** (40 Nm sürekli, 120 Nm tepe), zincir 1:2 | Yerinde dönüş ve gevşek kum torku belirler; park freni ayrıca gerekir (belge 05) | H |
 | Batarya | 48 V 100 Ah | **Aynen kalır** (modülsüz ilk prototipte 50 Ah yeter) | Modülsüz yaklaşık 9 saat, 1000 W modülle yaklaşık 2,8 saat | H + V |
 | Çalışma süresi | 3–4 saat | Modül ≤ 650 W ise sağlanır | Modül gücü üretici verisi gelmeden kesinleşmez | V |
 | Transfer hızı | 3–5 km/sa | En çok 5 km/sa (yazılımla sınırlı) | Mekanik üst sınır 5,7 km/sa | H |

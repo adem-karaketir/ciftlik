@@ -6,6 +6,7 @@ Yük: 50 kg batarya, 14 kg elektronik, 60 kg modül ve kaldırma, 16 kg gövde; 
 |---|---|---|---|---|---|---|
 | 14 | 34583 | 3434 / 3434 | 0.18 | 38 (-296, 379, 572) | 19 | 6.2 |
 | 10 (0.3 yeniden) | 61081 | 3434 / 3434 | 0.18 | 54 (299, 376, 573) | 20 | 4.4 |
+| 10 (0.4 yeniden, dingil 836) | 61111 | 3434 / 3434 | 0.21 | 60 (-299, 396, 573) | 22 | 3.9 |
 | 8 | 93127 | 3434 / 3434 | 0.18 | 62 (-299, 377, 572) | 20 | 3.8 |
 
 **Yorum:** tahmini olarak yeterli. En yüksek nokta arka mesnet köşesindedir ve ağ inceldikçe büyüyor (38 → 62 MPa); yani sayısal yığılmadır, kesin değer sayılmaz. Genel gerilme yaklaşık 20 MPa'da sabittir. Şase bu yüke göre fazla sağlam; hafifletmek için pay var.

@@ -33,18 +33,18 @@ tablo(['İz (mm)','Üç nokta sınırı (°)','Dört tekerlek sınırı (°)'],[
 yok=math.degrees(math.atan((DINGIL/2-ycg)/1000/h)); inis=math.degrees(math.atan((DINGIL/2+ycg)/1000/h))
 p(f'Yokuş yukarı geriye devrilme: {yok:.1f}°. Yokuş aşağı öne devrilme: {inis:.1f}°. **İzin verilen çalışma eğimi önerisi: her yönde en çok 10° (%18)**; dinamik etki ve çukur payı bundan ayrılır.\n')
 # yuvarlanma, cekis
-p('## 3. Hareket direnci, tork ve motor\n\nF = m·g·(Crr·cosα + sinα); T = F·r/4; P = F·v/η, η = 0,68 (planet 0,90 × zincir 0,95 × motor-sürücü 0,80).\n')
-eta=.68; oran=50; rows=[]
+p('## 3. Hareket direnci, tork ve motor\n\nF = m·g·(Crr·cosα + sinα); T = F·r/4; P = F·v/η, η = 0,68 (motor içi dişli 0,90 × zincir 0,95 × motor-sürücü 0,80; motor verimi varsayım).\n')
+eta=.68; oran=ZINCIR; rows=[]
 for ad,crr,e in (('Sert toprak, düz',.06,0),('İşlenmiş tarla, düz',.15,0),('İşlenmiş tarla, %15',.15,.15),('Gevşek kumlu, düz',.25,0),('Gevşek kumlu, %20',.25,.20),('İşlenmiş tarla, %30 (sınır)',.15,.30)):
     a=math.atan(e); F=W*(crr*math.cos(a)+math.sin(a)); rows.append((ad,crr,f'{F:.0f}',f'{F*r/4:.0f}',f'{F*.4/eta:.0f}',f'{F*4/3.6/eta:.0f}'))
 tablo(['Durum','Crr','F (N)','Tekerlek başı tork (Nm)','P, 0,4 m/s (W)','P, 4 km/sa (W)'],rows)
-def mot(P): T=P/(3000*math.pi/30); return T,T*oran*.90*.95
 cek=.55*W/4*r
 p(f'Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına {cek:.0f} Nm; yük iki tekerleğe binerse {2*cek:.0f} Nm.\n')
-tablo(['Motor (3000 d/dk, 1:50 toplam)','Motor torku (Nm)','Tekerlekte sürekli (Nm)','2,5 kat tepe (Nm)'],[(f'{P} W',f'{mot(P)[0]:.2f}',f'{mot(P)[1]:.0f}',f'{2.5*mot(P)[1]:.0f}') for P in (250,400,500)])
-vmax=3000/oran*2*math.pi/60*r*3.6
-Mz=.6*W*L/4
-p(f'1:50 oranla en yüksek hız {vmax:.1f} km/sa. Yerinde dönüş direnci ≈ μ·W·L/4 = {Mz:.0f} Nm; 900 izde taraf başına {Mz/.9:.0f} N, tekerlek başına {(Mz/.9/2+.15*W/4)*r:.0f} Nm.\n\n**Karar:** 4 × 500 W (başlangıç değeri doğrulandı). Motoru hız değil tork belirler: yerinde dönüş ve gevşek kumda 400 W sürekli torkunu aşar, 500 W yaklaşık karşılar, kalanı kısa süreli tepe torkudur. Ortalama tüketim bundan çok daha düşüktür (bölüm 7). Oran: planet 1:25 × zincir 14/28 = 1:50.\n')
+Mz=.6*W*L/4; don=(Mz/.9/2+.15*W/4)*r; zk=.95
+tablo(['RobStride 04 (üretici verisi)','Motorda (Nm)','Tekerlekte, zincir 14/28 (Nm)'],[('Sürekli, 345×345 mm soğutucu levhayla',MOTOR_NM,f'{MOTOR_NM*oran*zk:.0f}'),('Sürekli, 220×200 mm levhayla',35,f'{35*oran*zk:.0f}'),('Kısa süreli tepe',MOTOR_TEPE,f'{MOTOR_TEPE*oran*zk:.0f}')])
+vmax=MOTOR_DEV/oran*2*math.pi/60*r*3.6
+p(f'Yüksüz en yüksek hız {vmax:.1f} km/sa ({MOTOR_DEV} d/dk); sürekli tork değeri üreticide 50 d/dk\'da ({50/oran*2*math.pi/60*r*3.6:.1f} km/sa) ölçülmüş. 4 km/sa\'te kalan tork üretici eğrisinden ayrıca okunmalı. Yerinde dönüş direnci ≈ μ·W·L/4 = {Mz:.0f} Nm; 900 izde taraf başına {Mz/.9:.0f} N, tekerlek başına {don:.0f} Nm.\n\n**Karar (0.4):** 4 × RobStride 04, zincir 14/28. Yerinde dönüş ({don:.0f} Nm) sürekli değerin çevresinde, tepe değerin çok altındadır: birkaç saniyelik dönüş karşılanır, uzun süre yerinde dönmek motoru ısıtır. Bacağın soğutucu levha yerine geçtiği **doğrulanmadı**; ısınma prototipte ölçülmeli.\n')
+p(f'**Gerilim uyarısı:** motorun üst sınırı 60 V. 16 hücreli LiFePO4 batarya dolu iken 58,4 V\'tur; frenlemede geri basılan akım sınırı aşabilir. 15 hücreli batarya (dolu 54,8 V) veya fren direnci gerekir.\n')
 # tekerlek capi
 p('## 4. Tekerlek çapı ve zemin basıncı\n\nBasitleştirme: Crr ~ (batma/çap)^0,5; batma 25 mm.\n')
 tablo(['Çap (mm)','Göreli Crr','Araç uzunluğu (mm)','4 km/sa devir (d/dk)'],[(d,f'{(25/d)**.5:.2f}',DINGIL+d,f'{4/3.6/(d/2000)*30/math.pi:.0f}') for d in (400,500,600)])
@@ -53,7 +53,7 @@ p(f'25 mm batmada temas alanı ≈ {A*1e4:.0f} cm²; ortalama basınç ≈ {W/4/
 # fren
 p('## 5. Frenleme\n')
 v=5/3.6; sd=OTONOM_HIZ*.1+OTONOM_HIZ**2/4; p(f'**Otonom hız en çok {OTONOM_HIZ:g} m/s:** donanımsal tepki 0,1 s ve 2 m/s² ile durma ≈ {sd*1000:.0f} mm; tekerlek tamponunun ezilme payı {TAMPON_KAL*.7:.0f} mm (150 mm süngerin %70\'i). Daha hızlı gidiş yalnız operatör kumandayı basılı tutarken.\n')
-p(f'5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ {v*.5+v*v/3:.2f} m; 0,5 m/s çalışmada ≈ {.5*.5+.25/3:.2f} m. Enerji kesilince de tutması için motorlarda **yaylı park freni** gerekir: %30 yokuşta tekerlek başına {W*math.sin(math.atan(.3))*r/4:.0f} Nm (motor milinde {W*math.sin(math.atan(.3))*r/4/oran:.2f} Nm).\n')
+p(f'5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ {v*.5+v*v/3:.2f} m; 0,5 m/s çalışmada ≈ {.5*.5+.25/3:.2f} m. Enerji kesilince de tutması için **yaylı park freni** gerekir: %30 yokuşta tekerlek başına {W*math.sin(math.atan(.3))*r/4:.0f} Nm (motor çıkışında {W*math.sin(math.atan(.3))*r/4/oran:.0f} Nm). **RobStride 04 modelinde park freni yoktur; ayrı fren seçilmeli (açık iş).**\n')
 # kizak
 p('## 6. En zorlanan bağlantı: teleskopik kızak (iz 1400)\n')
 I=(KIZAK**4-(KIZAK-2*KIZAK_ET)**4)/12-2*(PIM_CAP+.5)*KIZAK_ET*((KIZAK-KIZAK_ET)/2)**2;   # pim delikleri dusuldu
