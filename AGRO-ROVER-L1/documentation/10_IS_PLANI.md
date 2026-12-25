@@ -1,0 +1,48 @@
+# 10 – İş planı ve kararlar
+
+Canlı hesap: `business/AGRO_ROVER_L1_is_modeli.xlsx` (sarı hücreleri değiştirin). Aşağıdakiler bugünkü varsayımlarla çıkan sonuçtur, garanti değildir.
+
+## Sonuç: neyi satmalıyız?
+
+| Bir robot, 60 günlük sezon | Sıra arası çapa | Sıra üstü, fide sebze | Sıra üstü, tohumla ekilen soğan |
+|---|---|---|---|
+| Azalan işçilik, dekar başına | 635 TL | 649 TL | **2.470 TL** |
+| Sezonluk tasarruf | 274 bin TL | 117 bin TL | **444 bin TL** |
+| Prototip maliyetiyle geri ödeme | 8,9 yıl | ödemez | **3,2 yıl** |
+| Seri üretim fiyatıyla geri ödeme | 5,9 yıl | ödemez | **2,4 yıl** |
+
+1. **Yalnız sıra arası çapa için bu robot yapılmaz.** 5 yıllık ömürde parasını çıkarmaz; traktörü olan çiftçi bu işi zaten ucuza yapar.
+2. **Para sıra üstünde ve tohumla ekilen, elle ot alması uzun süren üründe:** soğan, havuç, benzerleri. Hollanda verisinde soğanda dekara 17,5 saat, fidede 4,6 saat el emeği var.
+3. X-Y mekanizması doğru fikir. **Eksik olan ucundaki alettir:** bugün yalnız işaret ışığı var. Lazer modülü bulunana kadar mekanik sıra üstü alet (küçük döner çapa veya kesici) tasarlanmalı.
+4. Çapa ünitesi atılmaz: aracı ilk günden işe yarar yapar ve lazerin bakacağı alanı üçte bire indirir.
+
+En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan gün, soğandaki gerçek el emeği. Hızda 1 yerine 0,5 ot/s çıkarsa soğanda bile en yüksek yatırım yaklaşık 500 bin TL'ye iner.
+
+## Yol haritası ve durma noktaları
+
+| Aşama | İş | Harcama (tahmin) | Devam şartı; tutmazsa dur |
+|---|---|---|---|
+| 0. Sahaya sor | 10 soğan ve havuç üreticisiyle görüş; dekara kaç yevmiye? | yol parası | En az 5'i dekara 2.000 TL'den çok ödüyor |
+| 1. Tek bacak | Bir bacak, motor, fren, teker; tezgâhta yük ve ısı | 60–110 bin TL | Motor ısınması ve fren testi geçer |
+| 2. Yürüyen araç | Dört teker, batarya, kumanda; yapay zekâ yok | 350–550 bin TL daha | Tarlada %10 eğim, 3 saat, acil duruş |
+| 3. Çapa | Çapa ünitesi, çekiş ölçümü | 12–25 bin TL | Çekiş 750 N altında |
+| 4. Görme ve sıra üstü | Kamera, X-Y, mekanik uç | 150–300 bin TL | En az 1 ot/s, bitki kaybı %3'ten az |
+| 5. İlk müşteri | Satış yok; hizmet olarak 2–3 çiftçide sezon | – | Çiftçi ikinci sezon için para veriyor |
+
+Büyük para ancak aşama 1 geçince harcanır.
+
+## Destekler
+
+KKYDP kaynaklarında tarım robotları ve akıllı tarım kapsamda, hibe %50–70 görünüyor; 17. etap başvurusu 2026 Nisan–Temmuz'da alınmış, **2027 takvimi açıklanmamış**. Bu hibe çiftçinin makine almasına yarar; bizim geliştirmemiz için TÜBİTAK Ar-Ge programlarına bakılmalı. Tutar ve şartlar resmî tebliğden doğrulanmalı.
+
+## Gönderilmeye hazır sorular (gönderilmedi)
+
+**Kendrion / fren satıcısı:** BFK458-14, 24 V DC, 80 Nm tutma ayarı için 4 adet fiyat ve süre? Açıldıktan sonra 12 V tutma gerilimine izin var mı, titreşimde en düşük değer nedir? Toz körüğü ve IP sınıfı? Elle açma koluyla mı gelir?
+
+**RobStride:** 04 modelinde çıkış flanşının radyal ve devrilme momenti sınırı? 50 V'ta 30 d/dk'da sürekli tork? IP67 seçeneği ve 4/40 adet fiyatı?
+
+**Lazer modülü üreticileri:** Ayrı satılan, muhafazalı ve IEC 60825-1 sınıfı raporlu modülünüz var mı? Ağırlık, güç, soğutma, güvenlik kilidi, toprak yüzeyinde sızıntı ölçümü ve fiyat?
+
+## Kaynaklar
+
+[Yevmiye 2026](https://www.dunya.com/ekonomi/tarim-iscilerinin-yeni-yevmiyesi-belli-oldu-haberi-842065) · [Ankara 2026 çapa ücretleri](https://mansetankara.com/ozel-haber/ankarada-2026-hasat-sezonu-ucretleri-aciklandi-bicerdover-fiyatlari-ve-265603h) · [Sıra üstü el emeği derlemesi](https://onlinelibrary.wiley.com/doi/full/10.1111/j.1365-3180.2008.00629.x) · [KKYDP](https://www.hibeprojeleri.com/post/kkydp-2026-basvuru-tebligi-ve-akilli-tarim) · [Robot bakım oranı](https://robotomated.com/learn/cost/agricultural-robot-cost-guide)

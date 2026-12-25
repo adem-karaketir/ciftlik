@@ -7,7 +7,7 @@ def mat(n,c,m=0,r=.55):
 M=dict(ant=mat('ant',(.035,.04,.043)),yes=mat('yes',(.03,.27,.07),0,.4),gri=mat('gri',(.3,.32,.33),.7,.45),cel=mat('cel',(.6,.62,.64),1,.3),siy=mat('siy',(.012,.012,.012),0,.8),bey=mat('bey',(.75,.76,.74)),kir=mat('kir',(.65,.02,.02)),sar=mat('sar',(.85,.5,.02)),cam=mat('cam',(.7,.85,.9),0,.1),top=mat('top',(.2,.13,.08),0,1))
 M['cam'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.18
 def renk(n):
-    for k,v in (('isaret','sar'),('park_freni','kir'),('fren_flansi','ant'),('bijon','cel'),('sase','cel'),('sigma','cel'),('x_koprusu','yes'),('kafa_pl','yes'),('alet_yuv','yes'),('z_ekseni','ant'),('levha','cam'),('_ray','cel'),('araba','cel'),('kayis','siy'),('LED_ayd','bey'),('mantar','kir'),('durdurma_yuva','sar'),('ZARF','bey'),('anten_ana','bey'),('anten_yon','bey'),('jant','yes'),('motor_plakasi','yes'),('camurluk','yes'),('kapa','yes'),('kulak','yes'),('hizli','yes'),('salinim_yatagi','yes'),('zincir','ant'),('ana_sase','ant'),('kutusu','ant'),('govde','ant'),('kizak','cel'),('aks','cel'),('mil','cel'),('yatak','cel'),('pimi','cel'),('lastik','siy'),('motor','siy'),('tekerlek_tamponu','sar'),('emniyetli_tampon','siy'),('tampon','ant'),('salter','kir'),('sigorta','sar'),('firca','siy'),('kilidi_pimi','kir'),('lidar','siy'),('kamera','siy'),('kaldirici','siy'),('batarya','siy')):
+    for k,v in (('isaret','sar'),('capa_bicak','sar'),('capa_sap','cel'),('capa_kelepce','yes'),('capa_cati','kir'),('disli_1','sar'),('disli_3','sar'),('zincir_08B','siy'),('bacak_kapagi','yes'),('zincir_kutusu','gri'),('kama','kir'),('park_freni','kir'),('fren_flansi','ant'),('bijon','cel'),('sase','cel'),('sigma','cel'),('x_koprusu','yes'),('kafa_pl','yes'),('alet_yuv','yes'),('z_ekseni','ant'),('levha','cam'),('_ray','cel'),('araba','cel'),('kayis','siy'),('LED_ayd','bey'),('mantar','kir'),('durdurma_yuva','sar'),('ZARF','bey'),('anten_ana','bey'),('anten_yon','bey'),('jant','yes'),('motor_plakasi','yes'),('camurluk','yes'),('kapa','yes'),('kulak','yes'),('hizli','yes'),('salinim_yatagi','yes'),('zincir','ant'),('ana_sase','ant'),('kutusu','ant'),('govde','ant'),('kizak','cel'),('aks','cel'),('mil','cel'),('yatak','cel'),('pimi','cel'),('lastik','siy'),('motor','siy'),('tekerlek_tamponu','sar'),('emniyetli_tampon','siy'),('tampon','ant'),('salter','kir'),('sigorta','sar'),('firca','siy'),('kilidi_pimi','kir'),('lidar','siy'),('kamera','siy'),('kaldirici','siy'),('batarya','siy')):
         if k in n and not (n=='09_lidar_ayagi'): return M[v]
     return M['gri']
 for f in sorted(pathlib.Path(d).glob('*.stl')):
@@ -16,11 +16,11 @@ for f in sorted(pathlib.Path(d).glob('*.stl')):
     ob.data.use_auto_smooth=True; ob.data.auto_smooth_angle=.6
     for q in ob.data.polygons: q.use_smooth=True
 bpy.ops.mesh.primitive_plane_add(size=40); bpy.context.object.data.materials.append(M['top'])
-c=mathutils.Vector((0,0,float(a[6]) if len(a)>6 else .47)); A,E=math.radians(az),math.radians(el); R=float(a[5]) if len(a)>5 else 4.4
+c=mathutils.Vector((float(a[7]) if len(a)>7 else 0,float(a[8]) if len(a)>8 else 0,float(a[6]) if len(a)>6 else .47)); A,E=math.radians(az),math.radians(el); R=float(a[5]) if len(a)>5 else 4.4
 pos=c+R*mathutils.Vector((math.cos(E)*math.cos(A),math.cos(E)*math.sin(A),math.sin(E)))
 cam=bpy.data.objects.new('k',bpy.data.cameras.new('k')); bpy.context.collection.objects.link(cam); cam.location=pos; cam.data.lens=72; cam.rotation_euler=(c-pos).to_track_quat('-Z','Y').to_euler(); S=bpy.context.scene; S.camera=cam
 for loc,e,s in (((3,-4,5),420,3),((-4,-2,3),160,4),((0,5,4),220,3)):
-    l=bpy.data.lights.new('l','AREA'); l.energy=e; l.size=s; q=bpy.data.objects.new('l',l); bpy.context.collection.objects.link(q); q.location=loc; q.rotation_euler=(c-mathutils.Vector(loc)).to_track_quat('-Z','Y').to_euler()
+    l=bpy.data.lights.new('l','AREA'); l.energy=e; l.size=s; q=bpy.data.objects.new('l',l); bpy.context.collection.objects.link(q); q.location=loc; q.rotation_euler=(c-(mathutils.Vector(loc))).to_track_quat('-Z','Y').to_euler()
 w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.75,.82,.9,1); w.node_tree.nodes['Background'].inputs[1].default_value=.7
 S.render.engine='CYCLES'; S.cycles.samples=48; S.cycles.use_denoising=False; S.view_settings.view_transform='Filmic'
 S.render.resolution_x,S.render.resolution_y=1200,900; S.render.filepath=o; bpy.ops.render.render(write_still=True)

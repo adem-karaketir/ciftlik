@@ -7,22 +7,22 @@
 | Grup | kg |
 |---|---|
 | Ana şase | 10.2 |
-| Sensör, tampon, acil durdurma, diğer | 17.3 |
-| Teleskopik kiriş ve kızaklar | 39.4 |
+| Sensör, tampon, acil durdurma, diğer | 17.0 |
+| Teleskopik kiriş ve kızaklar | 40.5 |
 | Salınım yatağı | 2.9 |
-| Bacak kutuları, motor ve redüktörler | 74.8 |
-| Aks, göbek, jant, lastik | 26.3 |
+| Bacak kutuları, motor ve redüktörler | 77.7 |
+| Aks, göbek, jant, lastik | 26.4 |
 | Gövde | 6.9 |
-| Hızlı bağlantı plakası | 5.4 |
-| Modül yuvası, kaldırma | 18.0 |
+| Hızlı bağlantı plakası | 1.9 |
+| Modül yuvası, kaldırma | 12.9 |
 | Batarya ve kutusu | 50.0 |
 | Elektronik ve kutusu | 12.7 |
 | İşlem modülü payı (hesap güvenli tarafta 40 kg) | 40 |
-| Zincir, dişli, rulman, kablo, cıvata (modellenmedi) | 16 |
-| **Toplam, modüllü** | **320** |
-| Modülsüz | 280 |
+| Kablo, cıvata, gres, küçük parça (modellenmedi) | 10 |
+| **Toplam, modüllü** | **309** |
+| Modülsüz | 269 |
 
-Ağırlık merkezi (CAD): orta noktadan 57 mm arkada, yerden 480 mm yüksekte; ünite çalışma konumunda.
+Ağırlık merkezi (CAD): orta noktadan 58 mm arkada, yerden 468 mm yüksekte; ünite çalışma konumunda.
 
 X-Y ünitesinin CAD ağırlığı: 7.0 kg (40 kg payın içinde).
 
@@ -32,10 +32,10 @@ Formül: θ = atan(yarım iz / ağırlık merkezi yüksekliği). Ön dingil sal�
 
 | İz (mm) | Üç nokta sınırı (°) | Dört tekerlek sınırı (°) |
 |---|---|---|
-| 900 | 46.5 | 43.2 |
-| 1400 | 58.6 | 55.6 |
+| 900 | 47.9 | 43.9 |
+| 1400 | 59.8 | 56.2 |
 
-Yokuş yukarı geriye devrilme: 36.9°. Yokuş aşağı öne devrilme: 44.7°. **İzin verilen çalışma eğimi önerisi: her yönde en çok 10° (%18)**; dinamik etki ve çukur payı bundan ayrılır.
+Yokuş yukarı geriye devrilme: 37.6°. Yokuş aşağı öne devrilme: 45.5°. **İzin verilen çalışma eğimi önerisi: her yönde en çok 10° (%18)**; dinamik etki ve çukur payı bundan ayrılır.
 
 ## 3. Hareket direnci, tork ve motor
 
@@ -43,24 +43,24 @@ F = m·g·(Crr·cosα + sinα); T = F·r/4; P = F·v/η, η = 0,68 (motor içi d
 
 | Durum | Crr | F (N) | Tekerlek başı tork (Nm) | P, 0,4 m/s (W) | P, 4 km/sa (W) |
 |---|---|---|---|---|---|
-| Sert toprak, düz | 0.06 | 188 | 9 | 111 | 308 |
-| İşlenmiş tarla, düz | 0.15 | 471 | 24 | 277 | 769 |
-| İşlenmiş tarla, %15 | 0.15 | 931 | 47 | 548 | 1522 |
-| Gevşek kumlu, düz | 0.25 | 785 | 39 | 462 | 1282 |
-| Gevşek kumlu, %20 | 0.25 | 1385 | 69 | 815 | 2263 |
-| İşlenmiş tarla, %30 (sınır) | 0.15 | 1353 | 68 | 796 | 2211 |
+| Sert toprak, düz | 0.06 | 182 | 9 | 107 | 297 |
+| İşlenmiş tarla, düz | 0.15 | 455 | 23 | 267 | 743 |
+| İşlenmiş tarla, %15 | 0.15 | 899 | 45 | 529 | 1469 |
+| Gevşek kumlu, düz | 0.25 | 758 | 38 | 446 | 1238 |
+| Gevşek kumlu, %20 | 0.25 | 1338 | 67 | 787 | 2186 |
+| İşlenmiş tarla, %30 (sınır) | 0.15 | 1307 | 65 | 769 | 2135 |
 
-Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına 86 Nm; yük iki tekerleğe binerse 173 Nm.
+Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına 83 Nm; yük iki tekerleğe binerse 167 Nm.
 
-| RobStride 04 (üretici verisi) | Motorda (Nm) | Tekerlekte, zincir 14/28 (Nm) |
+| RobStride 04 (üretici verisi) | Motorda (Nm) | Tekerlekte, zincir 15/30 (Nm) |
 |---|---|---|
 | Sürekli, 345×345 mm soğutucu levhayla | 40 | 76 |
 | Sürekli, 220×200 mm levhayla | 35 | 66 |
 | Kısa süreli tepe | 120 | 228 |
 
-Yüksüz en yüksek hız 7.5 km/sa (200 d/dk); sürekli tork değeri üreticide 50 d/dk'da (1.9 km/sa) ölçülmüş. 4 km/sa'te kalan tork üretici eğrisinden ayrıca okunmalı. Yerinde dönüş direnci ≈ μ·W·L/4 = 394 Nm; 900 izde taraf başına 437 N, tekerlek başına 67 Nm.
+Yüksüz en yüksek hız 7.5 km/sa (200 d/dk); sürekli tork değeri üreticide 50 d/dk'da (1.9 km/sa) ölçülmüş. 4 km/sa'te kalan tork üretici eğrisinden ayrıca okunmalı. Yerinde dönüş direnci ≈ μ·W·L/4 = 380 Nm; 900 izde taraf başına 422 N, tekerlek başına 65 Nm.
 
-**Karar:** 4 × RobStride 04, zincir 14/28. Yerinde dönüş (67 Nm) büyük soğutucu levhayla ölçülen sürekli değerin (76 Nm) altında, küçük levhanınkinin (66 Nm) biraz üstündedir; tepe değerden çok uzaktır. Bacağın soğutucu levha yerine geçtiği **doğrulanmadı**; ısınma prototipte ölçülmeli.
+**Karar:** 4 × RobStride 04, zincir 15/30. Yerinde dönüş (65 Nm) büyük soğutucu levhayla ölçülen sürekli değerin (76 Nm) altında, küçük levhanınkinin (66 Nm) biraz üstündedir; tepe değerden çok uzaktır. Bacağın soğutucu levha yerine geçtiği **doğrulanmadı**; ısınma prototipte ölçülmeli.
 
 **Gerilim uyarısı:** motorun üst sınırı 60 V. 16 hücreli LiFePO4 batarya dolu iken 58,4 V'tur; frenlemede geri basılan akım sınırı aşabilir. 15 hücreli batarya (dolu 54,8 V) veya fren direnci gerekir.
 
@@ -74,7 +74,7 @@ Basitleştirme: Crr ~ (batma/çap)^0,5; batma 25 mm.
 | 500 | 0.22 | 1336 | 42 |
 | 600 | 0.20 | 1436 | 35 |
 
-25 mm batmada temas alanı ≈ 194 cm²; ortalama basınç ≈ 41 kPa. Traktör lastiğinde genellikle 80–160 kPa görülür.
+25 mm batmada temas alanı ≈ 194 cm²; ortalama basınç ≈ 39 kPa. Traktör lastiğinde genellikle 80–160 kPa görülür.
 
 ## 5. Frenleme
 
@@ -86,29 +86,29 @@ Basitleştirme: Crr ~ (batma/çap)^0,5; batma 25 mm.
 
 | Yokuş | Gereken, tekerlek başına (Nm) | Fren (Nm) | Güvenlik | Bir fren arızalıysa (3 fren) |
 |---|---|---|---|---|
-| %18 | 28 | 80 | 2.88 | 2.16 |
-| %30 | 45 | 80 | 1.77 | 1.33 |
+| %18 | 27 | 80 | 2.98 | 2.23 |
+| %30 | 44 | 80 | 1.84 | 1.38 |
 
-Acil duruşta fren yavaşlatması ≈ 5.0 m/s² (tutunma yeterliyse); 5 km/sa'te durma enerjisi 309 J, tek frenin sınırı 30 000 J. 80 Nm ayarı üreticiye göre daha sık ayar ister. Çalışma sınırı %18'dir; %30'da takozsuz bırakılmamalı.
+Acil duruşta fren yavaşlatması ≈ 5.2 m/s² (tutunma yeterliyse); 5 km/sa'te durma enerjisi 298 J, tek frenin sınırı 30 000 J. 80 Nm ayarı üreticiye göre daha sık ayar ister. Çalışma sınırı %18'dir; %30'da takozsuz bırakılmamalı.
 
 ### Aks ve rulman (4.00-8 lastikle)
 
-Tekerlek ortası dış rulmandan 66 mm dışarıda, rulman aralığı 47 mm. 2,5 kat dinamik yükte (1962 N) aks eğilmesi 84 MPa; fren momentiyle eşdeğer 96 MPa. Dış rulman tepkisi 4.7 kN; SKF 6005 statik sınırı 6,55 kN (güvenlik 1.39), normal yükte 1.9 kN. **Karar:** aks 42CrMo4 ıslah (akma ≥ 650 MPa). Çapraz iki tekerlekte 5 kat yük rulman sınırını aşar (9.4 kN): sert darbede rulman izlenebilir, prototipte daha büyük rulman (6205/6305) denenmeli.
+Tekerlek ortası dış rulmandan 66 mm dışarıda, rulman aralığı 47 mm. 2,5 kat dinamik yükte (1895 N) aks eğilmesi 82 MPa; fren momentiyle eşdeğer 93 MPa. Dış rulman tepkisi 4.6 kN; SKF 6005 statik sınırı 6,55 kN (güvenlik 1.44), normal yükte 1.8 kN. **Karar:** aks 42CrMo4 ıslah (akma ≥ 650 MPa). Çapraz iki tekerlekte 5 kat yük rulman sınırını aşar (9.1 kN): sert darbede rulman izlenebilir, prototipte daha büyük rulman (6205/6305) denenmeli.
 
 ## 6. En zorlanan bağlantı: teleskopik kızak (iz 1400)
 
-- Dört tekerlek yerde, 2,5 kat dinamik: F = 1962 N, σ = F·380/W = 76 MPa, akmaya güvenlik: S235 3.1, S355 4.7, uç çökmesi 0.7 mm
-- Çapraz iki tekerlek yerde, 2,5 kat dinamik: F = 3924 N, σ = F·380/W = 153 MPa, akmaya güvenlik: S235 1.5, S355 2.3, uç çökmesi 1.4 mm
+- Dört tekerlek yerde, 2,5 kat dinamik: F = 1895 N, σ = F·380/W = 74 MPa, akmaya güvenlik: S235 3.2, S355 4.8, uç çökmesi 0.7 mm
+- Çapraz iki tekerlek yerde, 2,5 kat dinamik: F = 3789 N, σ = F·380/W = 147 MPa, akmaya güvenlik: S235 1.6, S355 2.4, uç çökmesi 1.4 mm
 
 **Karar:** kızak S355 olacak; kesit 50×50×5, pim delikleri düşülerek hesaplandı.
 
-Yorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ 46 MPa; kaynaksız kesit için FAT 100 düzeyinin altındadır, kaynaklı bölgede ayrıca doğrulanmalı. Bağlantı: her kızakta 2 × M12 8.8 pim; kol kuvvet çiftiyle pim başına kesme 164 MPa, çift kesim (izin ≈ 320 MPa).
+Yorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ 44 MPa; kaynaksız kesit için FAT 100 düzeyinin altındadır, kaynaklı bölgede ayrıca doğrulanmalı. Bağlantı: her kızakta 2 × M12 8.8 pim; kol kuvvet çiftiyle pim başına kesme 159 MPa, çift kesim (izin ≈ 320 MPa).
 
 ## 7. Enerji (0,4 m/s çalışma, işlenmiş tarla)
 
 | Yük | W |
 |---|---|
-| Hareket (düz tarla) | 277 |
+| Hareket (düz tarla) | 267 |
 | Sürücü boşta kaybı | 30 |
 | Jetson Orin Nano | 20 |
 | Kamera ve aydınlatma | 70 |
@@ -117,15 +117,17 @@ Yorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ 46 MPa; kaynaksız kesit 
 | Soğutma fanı | 15 |
 | DC-DC kaybı | 20 |
 | Park frenleri açık tutma (4 × 50 W) | 200 |
-| **Modülsüz toplam** | **677** |
+| **Modülsüz toplam** | **667** |
 
-| Batarya | yaklaşık kg | Kullanılır kWh (%80) | Modülsüz (sa) | Mekanik 150 W | Modül 500 W | Modül 1000 W | Modül 2000 W |
-|---|---|---|---|---|---|---|---|
-| 50 Ah | 25 | 2.0 | 3.0 | 2.5 | 1.7 | 1.2 | 0.8 |
-| 100 Ah | 45 | 4.1 | 6.1 | 5.0 | 3.5 | 2.4 | 1.5 |
-| 150 Ah | 68 | 6.1 | 9.1 | 7.4 | 5.2 | 3.7 | 2.3 |
+| Batarya | yaklaşık kg | Kullanılır kWh (%80) | Aletsiz, fren 200 W (sa) | Çapa, fren 200 W | Aletsiz, fren 50 W | Çapa, fren 50 W | Modül 500 W, fren 50 W | Modül 1000 W, fren 50 W |
+|---|---|---|---|---|---|---|---|---|
+| 50 Ah | 25 | 2.0 | 3.1 | 1.8 | 4.0 | 2.1 | 2.0 | 1.4 |
+| 100 Ah | 45 | 4.1 | 6.1 | 3.7 | 7.9 | 4.3 | 4.0 | 2.7 |
+| 150 Ah | 68 | 6.1 | 9.2 | 5.5 | 11.9 | 6.4 | 6.0 | 4.1 |
 
-Fren gücü üretici değeridir (sürekli tam gerilim). Üretici PWM denetimine izin veriyor; tutma akımı düşürülürse tüketim belirgin azalır, değeri Kendrion ile kesinleştirilmeli.
+**Fren iyileştirmesi (0.6):** fren açıldıktan sonra bobin gerilimi yarıya indirilirse güç dörtte bire düşer (4 × 50 → 4 × 12,5 W). Üretici belgesinde tutma akımı düşürme yöntemi var, ama bulunan sayılar şebeke doğrultucusu içindir; **24 V bobin için değer Kendrion'dan yazılı alınmalı**. O zamana kadar 200 W geçerlidir.
+
+**Çapa çekişi:** 5 ayak × 150 N = 750 N (varsayım; laboratuvar yayınlarında kaz ayağı için 213–263 N geçiyor, derinliği doğrulanmadı). Yuvarlanmayla birlikte 1205 N, tekerlek başına 60 Nm (motor sürekli 76). Tutunma sınırı 1667 N, pay 1.38. Çapa gücü 441 W: süreyi en çok bu belirler.
 
 Modül gücü üretici verisi değildir; yalnız duyarlılık senaryosudur. Üst yüzeye 200 W panel, İç Anadolu yazında günde yaklaşık 0,9–1,0 kWh verebilir (5,5 saat tepe güneş × 0,85): modülsüz çalışmaya destek olur, lazer yükünü tek başına taşımaz.
 
@@ -140,7 +142,18 @@ En yüksek ot sayısı/s = optik güç / ot başına enerji. Araştırma verisi 
 | 480 | 100 | 4.8 | 828 | 828 | 216 |
 | 480 | 300 | 1.6 | 828 | 288 | 72 |
 
-Karşılaştırma: aynı şasede 0,46 m mekanik ünite, 0,5 m/s, %75 verim = 621 m²/sa. İki sıralık geniş takım (0,84 m) = 1134 m²/sa.
+**Düzeltme (0.6):** önceki sürüm mekanik üniteyi 0,5 m/s ile hesaplamıştı; güvenlik sınırı 0.4 m/s olduğu için sayılar düşürüldü.
+
+İki sıralık çapa (45 cm ara, iş genişliği 0,90 m, 0.4 m/s, %75 verim): **972 m²/sa**. Sıra arasının 67%'i işlenir; bitkinin iki yanında 75 mm bırakılır.
+
+**Lazer için sonuç:** önce çapa, sonra lazer çalışırsa lazer yalnız 150 mm'lik sıra üstü şeridine bakar; 450 mm sırada alan üçte bire iner. Aynı lazerle ot sınırı üç kat rahatlar:
+
+| Optik güç (W) | J/ot | ot/m² | Lazer her yere bakarsa (m²/sa) | Önce çapa, lazer yalnız sıra üstü (m²/sa) |
+|---|---|---|---|---|
+| 240 | 100 | 20 | 432 | 486 |
+| 240 | 100 | 80 | 108 | 324 |
+| 240 | 300 | 20 | 144 | 432 |
+| 240 | 300 | 80 | 36 | 108 |
 
 ## 9. Konsept puanlaması (1 kötü – 5 iyi; ağırlık toplamı 100)
 

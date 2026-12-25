@@ -24,8 +24,9 @@
 
 | Kalem | Düşük (TL) | Yüksek (TL) |
 |---|---|---|
-| Çelik parçalar, kesim-büküm-kaynak-boya (yaklaşık 119 kg) | 30.000 | 54.000 |
-| Talaşlı işler: miller, göbekler, flanşlar, alüminyum kutular | 25.000 | 50.000 |
+| Çelik parçalar, kesim-büküm-kaynak-boya (yaklaşık 105 kg) | 30.000 | 54.000 |
+| Talaşlı işler: aks, göbek, motor dişlisi, rulman yuvaları, alüminyum levhalar (0.6: arttı) | 35.000 | 70.000 |
+| Çapa ünitesi: çatı, 5 ayak, bıçak, kelepçe | 12.000 | 25.000 |
 | Zincir, dişli, rulman, cıvata, köşe bağlantısı | 12.000 | 20.000 |
 | Kontaktör, sigorta, şalter, DC-DC, acil stop, kablo | 25.000 | 45.000 |
 | Şarj cihazı | 8.000 | 15.000 |
@@ -33,9 +34,9 @@
 | Gövde, çamurluk, koruyucu levhalar | 8.000 | 20.000 |
 | X-Y motorları, sürücüler, Z ekseni, kontrol kartı, Raspberry Pi, 4G | 22.000 | 40.000 |
 | Montaj ve kablolama işçiliği | 30.000 | 60.000 |
-| **Ara toplam** | **170.000** | **324.000** |
-| Beklenmeyen gider, %15 | 74.900 | 124.400 |
+| **Ara toplam** | **192.000** | **369.000** |
+| Beklenmeyen gider, %15 | 78.200 | 131.200 |
 
-## Toplam: yaklaşık 574.400 – 953.700 TL
+## Toplam: yaklaşık 599.700 – 1.005.500 TL
 
-**Dahil değil:** işlem (lazer) modülü, yazılım geliştirme, mühendis kontrolü, belgelendirme (CE), saha denemesi.
+**Dahil değil:** işlem (lazer) modülü, yazılım geliştirme, mühendis kontrolü, belgelendirme (CE), saha denemesi, ikinci batarya (51–65 bin TL; tam gün çapa için gerekir).

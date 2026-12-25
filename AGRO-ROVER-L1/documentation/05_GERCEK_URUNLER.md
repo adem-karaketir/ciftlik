@@ -29,7 +29,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 ## Tasarımda değişenler
 
 - Motor 120 mm çapında ve kısa: motor plakası RobStride delik düzenine (12 × M5, R57,6) göre yeniden çizildi.
-- Motor ekseni 490 → 468 mm'ye indi. Ön dingil 6° yatınca motor şaseye çarpıyordu; şimdi en az 10,5 mm boşluk var.
+- Motor ekseni 490 → 468 mm'ye indi (0.6'da zincir detayıyla 470 mm). Ön dingil 6° yatınca motor şaseye çarpıyordu; şimdi en az 10,5 mm boşluk var.
 - Dingil açıklığı 800 → 836 mm oldu; X-Y ünitesiyle motor arasındaki 25 mm korundu.
 - CAD ağırlığı 267 → 256 kg; modül payı ve çizilmeyenlerle 305 kg.
 
@@ -48,7 +48,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 
 - Fren tekerlek miline bağlandı: zincir kopsa da tutar. %18 yokuşta güvenlik 2,9 (bir fren bozukken 2,2), %30'da 1,8 (bir fren bozukken 1,3).
 - Şase kaynaklı çelik kutudan cıvatalı sigmaya döndü (şase ≈ 18 → 10 kg). Teleskopik kiriş, kızak ve bacaklar çelik kaldı: iç içe kayan ve en zorlanan parçalar sigmadan yapılamaz.
-- Toplam 320 kg (modül payıyla).
+- Toplam 320 kg (modül payıyla); 0.6'da 309 kg.
 - Altta geçiş: kiriş altı 470 mm değişmedi, bacak uzadı. Fren yerden 112 mm; iz 900'de sıraya yakın durur.
 
 ## Neden 4.00-8 (el arabası ölçüsü)

@@ -9,9 +9,9 @@ BIJON_DAIRE = 100                            # Knott 401716.001 jant (2.50Ax8, 4
 FREN_FL, FREN_NM = 14, 80                    # fren flansi kalinligi; Kendrion INTORQ BFK458-14, tutma freni ayari 80 Nm (calisma freni ayari 60 Nm)
 # --- bacak (kapali zincir kutusu) ---
 BACAK_BOSLUK, BACAK_KAL = 10, 45             # lastik-bacak boslugu, kutu kalinligi
-MOTOR_DY, MOTOR_Z = 129, 468                 # motor ekseni: dingilden merkeze dogru, yukseklik
+MOTOR_DY, MOTOR_Z = 129, 470                 # motor ekseni; 470: 70 baklali 08B zincir tam gelsin (eksen araligi 299,2 mm)
 MOTOR_CAP, MOTOR_BOY = 120, 52.2             # RobStride 04 (icinde 9:1 reduktor)
-MOTOR_NM, MOTOR_TEPE, MOTOR_DEV, ZINCIR = 40, 120, 200, 2   # surekli Nm (sogutucu levhayla), tepe Nm, bosta d/dk, zincir orani 14/28
+MOTOR_NM, MOTOR_TEPE, MOTOR_DEV, ZINCIR = 40, 120, 200, 2   # surekli Nm (sogutucu levhayla), tepe Nm, bosta d/dk, zincir orani 15/30
 # --- teleskopik kiris: yan yana iki dis profil, her bacak kendi kizaginda ---
 KIRIS, KIRIS_ET, KIRIS_BOY = 60, 4, 640
 KIZAK, KIZAK_ET = 50, 5                       # S355; pim delikleri dusulerek hesaplandi
@@ -35,6 +35,11 @@ XY_X, XY_Y = 185, (-107, 133)                # kafanin X siniri (+-) ve koprunun
 XY_KAFA_DY = -48                             # kafa merkezi, kopru ekseninin onunde
 XY_Z_STROK = 77                              # aletin dusey kursu
 XY_KAFA = (70, 10)                           # modelin cizildigi kopru/kafa konumu
+# --- capa unitesi (--capa): iki sira, 45 cm sira arasi; bitki siralari x = +-SIRA/2 ---
+CAPA_SIRA = 450                              # sira arasi
+CAPA_KORUMA = 75                             # bitkinin her yaninda islenmeyen serit
+CAPA_DERIN = 25                              # toprak icindeki derinlik
+CAPA_AYAK = ((-90,130,1),(0,130,-1),(90,130,1),(-365,130,-1),(365,130,-1))   # x, bicak genisligi, on(-1)/arka(1) kiris
 # --- insan guvenligi ---
 TAMPON_BOS, TAMPON_KAL = 40, 150             # lastik-destek boslugu, sunger tampon derinligi
 OTONOM_HIZ = 0.4                             # m/s; tampon bu hizda duracak kadar derin olmali

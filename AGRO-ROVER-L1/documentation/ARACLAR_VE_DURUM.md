@@ -15,14 +15,18 @@
 | Bölüm | Durum |
 |---|---|
 | Gereksinimler, 3 konsept, ön boyutlandırma, varsayımlar | Tamam (0.1) |
-| Parametrik CAD: 18 bileşenin tamamı ilk ayrıntıda | Tamam (0.1); zincir, conta, kablo ve çoğu cıvata yok |
+| Parametrik CAD: 18 bileşenin tamamı ilk ayrıntıda | 0.6: zincir, dişli, kama, rulman, bacak cıvataları eklendi; conta, kablo ve bazı cıvatalar yok |
 | Çakışma: iz 900/1400, modül kalkık (iki izde), salınım ±6° | Çalıştırıldı; iç içe geçen parça yalnız lastik salınım stoperidir (bilerek). 0.2'de X-Y ünitesiyle motorlara boşluk 25 mm; eski kapalı zarf (`--zarf`) kullanılırsa boşluk hâlâ 0 mm |
 | Şase analizi | Çalıştırıldı (statik) |
 | Güvenlik değişiklikleri (`safety/01`) | Çizildi (0.3), denenmedi; 900–1400 izde, kalkık ve ±6° salınımda çakışma yok (stoper hariç) |
 | X-Y ünitesi (belge 04) | İlk ayrıntıda çizildi, 18 kafa konumu denetlendi |
 | Gerçek ürün modelleri (belge 05) | Takıldı (0.5): motor, park freni, sigma profiller, rulman, kameralar, ray, X-Y motoru, acil stop, kart. Lastik ve jant ölçüden çizildi. Lidar, anten, batarya, şalter ve kaldırıcı hâlâ yer tutucu |
-| STEP, STL, FCStd, 5 parçanın DXF'i | Tamam |
-| Ölçülü PDF resimler, bacak/kiriş analizi, yorulma testi | **Yapılmadı** |
-| Güvenlik devresi ve deneyleri, elektrik şemaları, FMEA, BOM/Excel, yatırım analizi, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
+| STEP, STL, FCStd, 7 parçanın DXF'i | Tamam |
+| Bacak detayı, kama-rulman-zincir-cıvata hesabı, bacak analizi (statik) | Tamam (0.6, belge 09) |
+| Çapa ünitesi | Çizildi (0.6); çekiş kuvveti varsayım, denenmedi |
+| Ölçülü PDF resimler | 9 sayfa (0.6); ana şase, kutular ve X-Y parçaları henüz yok |
+| Rakip, malzeme, maliyet, iş modeli Excel'i | Tamam (0.6); fiyatlar doğrulanmadı |
+| Yorulma, titreşim, cıvata-kaynak modeli, bağımsız mühendis kontrolü | **Yapılmadı** |
+| Güvenlik devresi ve deneyleri, elektrik şemaları, FMEA, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
 
 Maliyet tahmini: `06_MALIYET.md` (25 Aralık 2026).

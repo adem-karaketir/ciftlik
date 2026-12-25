@@ -3,7 +3,7 @@ Cikti: cad/step, cad/stl, cad/dxf, cad/parca_listesi.json. Olculer cad/parametre
 import sys, json, math, pathlib
 import cadquery as cq
 from cadquery import exporters
-import functools
+import functools, bacak_detay
 import parametreler as P
 from parametreler import *
 from urunler import yer,wp,sigma,SIGMA_KG,BASIT
@@ -11,6 +11,7 @@ K=pathlib.Path(__file__).resolve().parent
 iz=next((int(a) for a in sys.argv[1:] if a.isdigit()),P.IZ)
 assert IZ_MIN<=iz<=IZ_MAX and (iz-IZ_MIN)%IZ_ADIM==0, 'iz 900-1400 arasi, 50 mm adimli olmali'
 KALDIR='--kaldir' in sys.argv
+CAPA='--capa' in sys.argv      # X-Y unitesi yerine iki sirali capa unitesi
 ZARF='--zarf' in sys.argv      # X-Y unitesi yerine kapali ticari modul zarfi
 EGIM=next((float(a[8:]) for a in sys.argv if a.startswith('--salin=')),0)   # on dingil salinim acisi (derece)
 ANT,YES,GRI,CEL,SIY,BEY=[cq.Color(*c) for c in ((.16,.18,.19),(.18,.55,.25),(.55,.57,.58),(.70,.72,.74),(.07,.07,.07),(.85,.86,.84))]
@@ -89,12 +90,6 @@ for x in (-200,200):
 ekle('05_salinim_stoperi',st,SIY,'lastik',tur='satin')
 # 3-4-17 BACAKLAR --------------------------------------------------------------
 ic=BACAK_IC(iz); dis=ic+BACAK_KAL; hx=iz/2
-def govde_yz(yc,sgn,buyu=0): # hub -> motor eksenli kapali zincir kutusu, YZ duzlemi
-    m=(yc-sgn*MOTOR_DY,MOTOR_Z); h=(yc,r); R1,R2=72+buyu,56+buyu
-    dx,dz=m[0]-h[0],m[1]-h[1]; L=math.hypot(dx,dz); a=math.atan2(dz,dx); b=math.acos((R1-R2)/L)
-    pt=lambda c,R,t:(c[0]+R*math.cos(t),c[1]+R*math.sin(t))
-    A,B,C,D=pt(h,R1,a+b),pt(m,R2,a+b),pt(m,R2,a-b),pt(h,R1,a-b)
-    return cq.Workplane('YZ').moveTo(*A).lineTo(*B).threePointArc(pt(m,R2,a),C).lineTo(*D).threePointArc(pt(h,R1,a+math.pi),A).close()
 def ayna(s,sx): return s if sx>0 else s.mirror('YZ')
 @functools.lru_cache(None)
 def tekerlek():
@@ -117,16 +112,12 @@ def tekerlek():
 def bacak(sx,sy):
     yc=sy*yd; n=('sag' if sx>0 else 'sol')+'_'+('on' if sy<0 else 'arka')
     dl=yc+ (KIRIS/2)*(1 if sx>0 else -1)            # bu bacagin kizak ekseni (sag: +, sol: -)
-    kut=govde_yz(yc,sy).extrude(BACAK_KAL).translate((ic,0,0))
-    boslu=govde_yz(yc,sy,-3).extrude(BACAK_KAL-6).translate((ic+3,0,0))
-    # kiriş/kızak baglanti basligi
-    bas=kutu(ic,dis,yc-65,yc+65,KIRIS_Z-60,KIRIS_Z+KIRIS+8)
-    g=kut.union(bas).cut(boslu)
-    for x0 in (ic,dis-12): g=g.union(silx(62,x0,x0+12,yc,r))
-    g=g.cut(silx(47,ic-5,dis+5,yc,r)).cut(silx(60,ic-5,ic+8,yc-sy*MOTOR_DY,MOTOR_Z))
-    ekle(f'03_bacak_zincir_kutusu_{n}',ayna(g,sx),ANT)
+    for ad,q,mal,tur,kg in bacak_detay.ciz(ic,yc,sy,dl):      # govde, kapak, zincir tahriki, aks: bkz. bacak_detay.py
+        RN=YES if ad in ('03_bacak_kapagi','03_motor_plakasi') else ANT if ad=='03_bacak_zincir_kutusu' else SIY if 'zincir_08B' in ad else CEL
+        ekle(f'{ad}_{n}',ayna(q,sx),RN,mal,kg=kg,tur=tur)
+    kut=bacak_detay.kapsul(*bacak_detay.yerel(yc,sy),bacak_detay.R1,bacak_detay.R2).extrude(BACAK_KAL).translate((ic,0,0)).union(kutu(ic,dis,yc-65,yc+65,KIRIS_Z-60,KIRIS_Z+KIRIS+8))
     L=ic+KIRIS_BOY/2-4-(iz-IZ_MIN)/2                 # kizak boyu sabit kalir
-    kz=profil_x(KIZAK,KIZAK_ET,ic-L,ic,dl,KIRIS_Z+(KIRIS-KIZAK)/2)
+    kz=profil_x(KIZAK,KIZAK_ET,ic-L,dis-bacak_detay.KAPAK,dl,KIRIS_Z+(KIRIS-KIZAK)/2)
     s0=BACAK_IC(IZ_MIN)-PIM_X[1]; adim=IZ_ADIM/2; yo=1 if sx>0 else -1     # delikler her iz adiminda iki pime denk gelir
     for i in range(int((IZ_MAX-IZ_MIN)/IZ_ADIM+(PIM_X[1]-PIM_X[0])/adim)+1): kz=kz.cut(silz(PIM_CAP+.5,KIRIS_Z,KIRIS_Z+KIRIS,ic-s0-i*adim,dl))
     ya=sorted((dl+yo*(KIZAK/2-KIZAK_ET-1),dl+yo*(KIZAK/2+1)))               # durdurucu civatanin gezdigi yarik
@@ -139,16 +130,13 @@ def bacak(sx,sy):
     ekle(f'02_kizak_durdurucu_{n}',ayna(sily(10,*sorted(dc[:2]),290,KIRIS_Z+KIRIS/2).union(sily(17,*sorted(dc[1:]),290,KIRIS_Z+KIRIS/2)),sx),SIY,tur='satin')
     # alcak tekerlek tamponu: bacaga bagli, iz degisince tekerlekle birlikte gider
     uc=yc+sy*(TEK_CAP/2+TAMPON_BOS); on=lambda a,b:sorted((a,b))
-    kol=kutu(ic+8,ic+38,*on(yc+sy*50,uc),200,230).cut(kut).cut(boslu)
+    kol=kutu(ic+8,ic+38,*on(yc+sy*50,uc),200,230).cut(kut)
     kol=kol.union(kutu(ic+8,hx+75,*on(uc,uc+sy*5),140,260))
     ekle(f'13_tampon_kolu_{n}',ayna(kol,sx),ANT)
     ekle(f'13_tekerlek_tamponu_{n}',ayna(kutu(ic+4,hx+79,*on(uc+sy*5,uc+sy*(5+TAMPON_KAL)),130,270).edges('|Z').fillet(20),sx),cq.Color(.95,.75,.1),'lastik',kg=.9,tur='satin')
     ekle(f'02_kizak_{n}',ayna(kz,sx),CEL)
     # motor plakasi + motor
     my=yc-sy*MOTOR_DY
-    mp=silx(130,ic-8,ic,my,MOTOR_Z).cut(silx(60,ic-9,ic+1,my,MOTOR_Z))
-    for a in range(12): mp=mp.cut(silx(5.5,ic-9,ic+1,my+57.56*math.cos(math.radians(15+30*a)),MOTOR_Z+57.56*math.sin(math.radians(15+30*a))))   # RobStride 04 flans delikleri
-    ekle(f'03_motor_plakasi_{n}',ayna(mp,sx),YES)
     ekle(f'03_motor_RobStride04_{n}',wp(yer('robstride_04',(sx*(ic-8-25),my,MOTOR_Z),(0,sx,0),(sx,0,0))),SIY,kg=1.42,tur='satin')
     # fren flansi: bacaga kaynakli, ic rulman bunun icinde (rulman araligi buyur); fren yayla kapanir, dogrudan aksi tutar
     ff=silx(178,ic-FREN_FL,ic,yc,r).cut(silx(47,ic-FREN_FL-1,ic+1,yc,r))
@@ -158,8 +146,7 @@ def bacak(sx,sy):
     # aks + gobek; iki rulman, disarida emniyetli somun
     ekle(f'04_rulman_SKF6005_{n}',wp(*[yer('skf_6005',(x0 if sx>0 else -x0-12,yc,r)) for x0 in (ic-FREN_FL,dis-12)]),CEL,kg=.16,tur='satin')
     ekle(f'04_teker_somunu_{n}',ayna(silx(38,hx+20.5,hx+35,yc,r).cut(silx(25,hx+20,hx+36,yc,r)),sx),CEL,tur='satin')
-    ekle(f'04_aks_{n}',ayna(silx(25,ic-FREN_FL-46,hx+48,yc,r),sx),CEL,tur='uretim')
-    go=silx(60,dis+1,hx+20,yc,r).union(silx(150,hx-14.5,hx-2.5,yc,r)).cut(silx(25,dis-1,hx+30,yc,r))
+    go=silx(60,dis+4,hx+20,yc,r).union(silx(150,hx-14.5,hx-2.5,yc,r)).cut(silx(25,dis-1,hx+30,yc,r)).cut(kutu(ic+56,ic+112,yc-4,yc+4,r,r+15.5))
     so=None   # 4 bijon, 100 mm daire
     for a in range(4):
         P_=(yc+BIJON_DAIRE/2*math.cos(a*math.pi/2+.785),r+BIJON_DAIRE/2*math.sin(a*math.pi/2+.785)); go=go.cut(silx(12.2,hx-20,hx,*P_))
@@ -178,6 +165,9 @@ dz=MOD_STROK if KALDIR else 0
 mz0=MOD_ALT_IS+dz; mz1=mz0+MOD_Z
 mod=kutu(-MOD_X/2,MOD_X/2,-MOD_Y/2,MOD_Y/2,mz0,mz1).edges('|Z').fillet(20).edges('>Z').fillet(8)
 if ZARF: ekle('11_islem_modulu_ZARF_ticari',mod,BEY,kg=40,tur='zarf')
+elif CAPA:
+    import capa_unite
+    capa_unite.ciz(dict(kutu=kutu,silz=silz,sily=sily,ekle=ekle,R=dict(YES=YES,CEL=CEL,GRI=GRI,ANT=ANT)),dz)
 else:
     import xy_unite
     xy_unite.ciz(dict(kutu=kutu,silx=silx,sily=sily,silz=silz,profil_x=profil_x,profil_y=profil_y,ekle=ekle,
@@ -192,38 +182,39 @@ dikme=None
 for x in (-150,150):
     for y in (-190,190):
         d=silz(30,mz1+8,mz1+8+256,x,y); dikme=d if dikme is None else dikme.union(d)
-ekle('18_hizli_baglanti_plakasi',tas,YES)
+ekle('18_hizli_baglanti_plakasi',tas,YES,'alu')
 KZ=RU+85   # kilit piminin yuksekligi: unite kalkikken mildeki delige girer
 for x,y in ((150,190),(-150,-190)): dikme=dikme.cut(silx(10.4,x-20,x+20,y,KZ-MOD_STROK+dz))
 ekle('11_kilavuz_miller',dikme,CEL,kg=4*.256*2.2,tur='satin')   # ici bos 30x4 mil
 # sasede kilavuz kopru: 4 yatakli levha + ayaklar
-kpz=RU+30
-kp=kutu(-300,300,-225,225,kpz,kpz+6).cut(kutu(-110,110,-165,165,kpz-1,kpz+7))
+kpz=RU+30; KPT=10   # 0.6: 6 mm celik yerine 10 mm EN AW-5083 levha
+kp=kutu(-300,300,-225,225,kpz,kpz+KPT).cut(kutu(-110,110,-165,165,kpz-1,kpz+KPT+1))
 for x in (-150,150):
-    for y in (-190,190): kp=kp.cut(silz(48,kpz-1,kpz+7,x,y))
-for x in (-280,280): kp=kp.union(profil_y(40,3,-225,225,x,RU).intersect(kutu(x-20,x+20,-225,225,RU,kpz)))
-ekle('11_modul_yuvasi_koprusu',kp,GRI)
+    for y in (-190,190): kp=kp.cut(silz(48,kpz-1,kpz+KPT+1,x,y))
+ekle('11_modul_yuvasi_koprusu',kp,GRI,'alu'); ay_=None
+for x in (-280,280): q=profil_y(40,3,-225,225,x,RU).intersect(kutu(x-20,x+20,-225,225,RU,kpz)); ay_=q if ay_ is None else ay_.union(q)
+ekle('11_kopru_ayaklari',ay_,GRI,'alu')
 yt=None
 for x in (-150,150):
     for y in (-190,190):
-        b=silz(48,kpz-10,kpz+40,x,y).union(silz(66,kpz+6,kpz+14,x,y)).cut(silz(30.2,kpz-20,kpz+60,x,y)); yt=b if yt is None else yt.union(b)
+        b=silz(48,kpz-10,kpz+40,x,y).union(silz(66,kpz+KPT,kpz+KPT+8,x,y)).cut(silz(30.2,kpz-20,kpz+60,x,y)); yt=b if yt is None else yt.union(b)
 ekle('11_lineer_yataklar',yt,CEL,kg=1.2,tur='satin')
 # iki elektrikli kaldirici (govde kopruye asili, mil plakaya bagli)
 ka=None
 for x in (-190,190):
-    b=silz(18,mz1+8,kpz,x,0).union(silz(44,kpz+6,kpz+140,x,0)).union(silz(24,kpz-.5,kpz+6.5,x,0))
+    b=silz(18,mz1+8,kpz,x,0).union(silz(44,kpz+KPT,kpz+140,x,0)).union(silz(24,kpz-.5,kpz+KPT+.5,x,0))
     ka=b if ka is None else ka.union(b)
 for p_ in parca:
     if p_['ad']=='11_modul_yuvasi_koprusu':
         s=cq.Workplane(obj=p_['s'])
-        for x in (-190,190): s=s.cut(silz(24.4,kpz-2,kpz+8,x,0))
+        for x in (-190,190): s=s.cut(silz(24.4,kpz-2,kpz+KPT+2,x,0))
         p_['s']=cq.Compound.makeCompound(s.solids().vals())
 ekle('11_elektrikli_kaldirici',ka,SIY,kg=3.2,tur='satin')
 # bakim kilidi: kopruye bagli yayli pim; unite asagidayken geri cekik cizilir
 kb_=None; kp_=None
 for x,y in ((150,190),(-150,-190)):
     g=1 if x>0 else -1; a=0 if KALDIR else 40
-    b=kutu(*sorted((x+g*36,x+g*50)),y-12,y+12,kpz+6,KZ+12).cut(silx(10.4,x-60,x+60,y,KZ)); kb_=b if kb_ is None else kb_.union(b)
+    b=kutu(*sorted((x+g*36,x+g*50)),y-12,y+12,kpz+KPT,KZ+12).cut(silx(10.4,x-60,x+60,y,KZ)); kb_=b if kb_ is None else kb_.union(b)
     p=silx(10,*sorted((x+g*(a-20),x+g*(a+55))),y,KZ).union(silx(20,*sorted((x+g*(a+55),x+g*(a+63))),y,KZ)); kp_=p if kp_ is None else kp_.union(p)
 ekle('11_bakim_kilidi_yuvasi',kb_,YES); ekle('11_bakim_kilidi_pimi',kp_,cq.Color(.8,.08,.08),tur='satin')
 # 6 BATARYA, 7 ELEKTRONIK --------------------------------------------------------
@@ -309,7 +300,7 @@ if __name__=='__main__':
     for d in ('step','stl','dxf'): (K/d).mkdir(exist_ok=True)
     asm=cq.Assembly(name='AGRO_ROVER_L1')
     for q in parca: asm.add(q['s'],name=q['ad'],color=q['renk'])
-    ek=f"_iz{iz}"+('_zarf' if ZARF else '')+('' if BASIT else '_urunlu')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
+    ek=f"_iz{iz}"+('_zarf' if ZARF else '_capa' if CAPA else '')+('' if BASIT else '_urunlu')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
     if not EGIM: asm.export(str(K/'step'/f'AGRO_ROVER_L1{ek}.step'))
     M=sum(q['kg'] for q in parca); cg=[sum(q['kg']*getattr(q['s'].Center(),a) for q in parca)/M for a in 'xyz']
     bb=cq.Compound.makeCompound([q['s'] for q in parca]).BoundingBox()
@@ -327,7 +318,7 @@ if __name__=='__main__':
     ozet['cakisma_mm3']=cak
     (K/f'ozet{ek}.json').write_text(json.dumps(ozet,ensure_ascii=False,indent=1))
     print({k:v for k,v in ozet.items() if k!='parcalar'})
-    if iz==P.IZ and not KALDIR and not EGIM and not ZARF:
+    if iz==P.IZ and not KALDIR and not EGIM and not ZARF and not CAPA:
         for ad in ('03_motor_plakasi_sag_on','18_hizli_baglanti_plakasi','15_ust_bakim_kapagi','06_batarya_kapagi','07_elektronik_kapagi'):
             q=cq.Workplane(obj=next(q['s'] for q in parca if q['ad']==ad)); pl='YZ' if 'motor' in ad else 'XY'
             b=q.val().BoundingBox(); m=(b.xmin+b.xmax)/2 if pl=='YZ' else b.zmin+1

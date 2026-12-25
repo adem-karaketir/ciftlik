@@ -14,3 +14,10 @@
 | V9 | Lastik | 400 × 100 mm (4.00-8) | Hız, açıklık | Alınacak lastik ölçülür |
 | V10 | Batarya kullanım oranı | %80 | Süre | Batarya veri sayfası |
 | V11 | Sıra araları (pancar ve patates dışında) | genel bilgi | İz aralığı | Yerinde ölçüm |
+
+## 0.6'da eklenen varsayımlar
+
+- Çapa ayağı çekişi 150 N, beş ayakta 750 N; tarlada ölçülecek.
+- Fren açık tutma gücü dört frende 200 W; 50 W ancak üretici yazılı onay verirse.
+- Otonom saha hızı 0,4 m/s (önceki kapasite hesabındaki 0,5 yanlıştı).
+- İş modelindeki sarı hücreler: özellikle saniyede ot, yılda gün ve soğandaki el emeği ölçülmedi.

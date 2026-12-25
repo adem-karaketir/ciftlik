@@ -16,7 +16,7 @@ for q in oz['parcalar']:
     if q['ad'][:2]=='19': continue
     c[ AD.get(q['ad'][:2],'Sensör, tampon, acil durdurma, diğer')]+=q['kg']
 xy=sum(q['kg'] for q in oz['parcalar'] if q['ad'][:2]=='19'); c['İşlem modülü payı (hesap güvenli tarafta 40 kg)']=40
-EK=16; kutle=[(k,round(v,1)) for k,v in c.items()]+[('Zincir, dişli, rulman, kablo, cıvata (modellenmedi)',EK)]
+EK=10; kutle=[(k,round(v,1)) for k,v in c.items()]+[('Kablo, cıvata, gres, küçük parça (modellenmedi)',EK)]
 M=round(oz['kutle_kg']-xy+40+EK); ycg,zcg=oz['agirlik_merkezi'][1:]; Mb=M-40; W=M*g
 p('# Ön boyutlandırma sonuçları\n\n> `on_boyutlandirma.py` üretir; elle değiştirmeyin. Kütleler ve toprak katsayıları **varsayımdır** (bkz. `documentation/VARSAYIMLAR.md`).\n')
 p('## 1. Kütle bütçesi ve ağırlık merkezi\n')
@@ -41,9 +41,9 @@ tablo(['Durum','Crr','F (N)','Tekerlek başı tork (Nm)','P, 0,4 m/s (W)','P, 4 
 cek=.55*W/4*r
 p(f'Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına {cek:.0f} Nm; yük iki tekerleğe binerse {2*cek:.0f} Nm.\n')
 Mz=.6*W*L/4; don=(Mz/.9/2+.15*W/4)*r; zk=.95
-tablo(['RobStride 04 (üretici verisi)','Motorda (Nm)','Tekerlekte, zincir 14/28 (Nm)'],[('Sürekli, 345×345 mm soğutucu levhayla',MOTOR_NM,f'{MOTOR_NM*oran*zk:.0f}'),('Sürekli, 220×200 mm levhayla',35,f'{35*oran*zk:.0f}'),('Kısa süreli tepe',MOTOR_TEPE,f'{MOTOR_TEPE*oran*zk:.0f}')])
+tablo(['RobStride 04 (üretici verisi)','Motorda (Nm)','Tekerlekte, zincir 15/30 (Nm)'],[('Sürekli, 345×345 mm soğutucu levhayla',MOTOR_NM,f'{MOTOR_NM*oran*zk:.0f}'),('Sürekli, 220×200 mm levhayla',35,f'{35*oran*zk:.0f}'),('Kısa süreli tepe',MOTOR_TEPE,f'{MOTOR_TEPE*oran*zk:.0f}')])
 vmax=MOTOR_DEV/oran*2*math.pi/60*r*3.6
-p(f'Yüksüz en yüksek hız {vmax:.1f} km/sa ({MOTOR_DEV} d/dk); sürekli tork değeri üreticide 50 d/dk\'da ({50/oran*2*math.pi/60*r*3.6:.1f} km/sa) ölçülmüş. 4 km/sa\'te kalan tork üretici eğrisinden ayrıca okunmalı. Yerinde dönüş direnci ≈ μ·W·L/4 = {Mz:.0f} Nm; 900 izde taraf başına {Mz/.9:.0f} N, tekerlek başına {don:.0f} Nm.\n\n**Karar:** 4 × RobStride 04, zincir 14/28. Yerinde dönüş ({don:.0f} Nm) büyük soğutucu levhayla ölçülen sürekli değerin (76 Nm) altında, küçük levhanınkinin (66 Nm) biraz üstündedir; tepe değerden çok uzaktır. Bacağın soğutucu levha yerine geçtiği **doğrulanmadı**; ısınma prototipte ölçülmeli.\n')
+p(f'Yüksüz en yüksek hız {vmax:.1f} km/sa ({MOTOR_DEV} d/dk); sürekli tork değeri üreticide 50 d/dk\'da ({50/oran*2*math.pi/60*r*3.6:.1f} km/sa) ölçülmüş. 4 km/sa\'te kalan tork üretici eğrisinden ayrıca okunmalı. Yerinde dönüş direnci ≈ μ·W·L/4 = {Mz:.0f} Nm; 900 izde taraf başına {Mz/.9:.0f} N, tekerlek başına {don:.0f} Nm.\n\n**Karar:** 4 × RobStride 04, zincir 15/30. Yerinde dönüş ({don:.0f} Nm) büyük soğutucu levhayla ölçülen sürekli değerin (76 Nm) altında, küçük levhanınkinin (66 Nm) biraz üstündedir; tepe değerden çok uzaktır. Bacağın soğutucu levha yerine geçtiği **doğrulanmadı**; ısınma prototipte ölçülmeli.\n')
 p(f'**Gerilim uyarısı:** motorun üst sınırı 60 V. 16 hücreli LiFePO4 batarya dolu iken 58,4 V\'tur; frenlemede geri basılan akım sınırı aşabilir. 15 hücreli batarya (dolu 54,8 V) veya fren direnci gerekir.\n')
 # tekerlek capi
 p('## 4. Tekerlek çapı ve zemin basıncı\n\nBasitleştirme: Crr ~ (batma/çap)^0,5; batma 25 mm.\n')
@@ -75,11 +75,13 @@ p(f'\nYorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ {s*1.5/2.5:.0f} MPa
 p('## 7. Enerji (0,4 m/s çalışma, işlenmiş tarla)\n')
 Ph=W*.15*.4/eta; yuk=[('Hareket (düz tarla)',round(Ph)),('Sürücü boşta kaybı',30),('Jetson Orin Nano',20),('Kamera ve aydınlatma',70),('RTK, IMU, LiDAR, 4G/Wi-Fi',25),('STM32, güvenlik kontrolü, kontaktör',20),('Soğutma fanı',15),('DC-DC kaybı',20),('Park frenleri açık tutma (4 × 50 W)',200)]
 P0=sum(y[1] for y in yuk); tablo(['Yük','W'],yuk+[('**Modülsüz toplam**',f'**{P0}**')])
+CF=150*len(CAPA_AYAK); PC=CF*OTONOM_HIZ/eta; Pf=P0-150     # capa cekis kuvveti VARSAYIM: ayak basina 150 N (25 mm derinlik)
 r_=[]
 for ah,kg in ((50,25),(100,45),(150,68)):
-    E=51.2*ah*.8; r_.append((f'{ah} Ah',kg,f'{E/1000:.1f}')+tuple(f'{E/(P0+m):.1f}' for m in (0,150,500,1000,2000)))
-tablo(['Batarya','yaklaşık kg','Kullanılır kWh (%80)','Modülsüz (sa)','Mekanik 150 W','Modül 500 W','Modül 1000 W','Modül 2000 W'],r_)
-p('Fren gücü üretici değeridir (sürekli tam gerilim). Üretici PWM denetimine izin veriyor; tutma akımı düşürülürse tüketim belirgin azalır, değeri Kendrion ile kesinleştirilmeli.\n')
+    E=51.2*ah*.8; r_.append((f'{ah} Ah',kg,f'{E/1000:.1f}',*(f'{E/x:.1f}' for x in (P0,P0+PC,Pf,Pf+PC,Pf+500,Pf+1000))))
+tablo(['Batarya','yaklaşık kg','Kullanılır kWh (%80)','Aletsiz, fren 200 W (sa)','Çapa, fren 200 W','Aletsiz, fren 50 W','Çapa, fren 50 W','Modül 500 W, fren 50 W','Modül 1000 W, fren 50 W'],r_)
+p(f'**Fren iyileştirmesi (0.6):** fren açıldıktan sonra bobin gerilimi yarıya indirilirse güç dörtte bire düşer (4 × 50 → 4 × 12,5 W). Üretici belgesinde tutma akımı düşürme yöntemi var, ama bulunan sayılar şebeke doğrultucusu içindir; **24 V bobin için değer Kendrion\'dan yazılı alınmalı**. O zamana kadar 200 W geçerlidir.\n')
+Fc=W*.15+CF; p(f'**Çapa çekişi:** {len(CAPA_AYAK)} ayak × 150 N = {CF:.0f} N (varsayım; laboratuvar yayınlarında kaz ayağı için 213–263 N geçiyor, derinliği doğrulanmadı). Yuvarlanmayla birlikte {Fc:.0f} N, tekerlek başına {Fc*r/4:.0f} Nm (motor sürekli 76). Tutunma sınırı {.55*W:.0f} N, pay {.55*W/Fc:.2f}. Çapa gücü {PC:.0f} W: süreyi en çok bu belirler.\n')
 p('Modül gücü üretici verisi değildir; yalnız duyarlılık senaryosudur. Üst yüzeye 200 W panel, İç Anadolu yazında günde yaklaşık 0,9–1,0 kWh verebilir (5,5 saat tepe güneş × 0,85): modülsüz çalışmaya destek olur, lazer yükünü tek başına taşımaz.\n')
 # kapasite
 p('## 8. Saha kapasitesi: neden lazer hızı belirler\n\nEn yüksek ot sayısı/s = optik güç / ot başına enerji. Araştırma verisi < 20 J/mm²; işlenen leke 5–20 mm² ise ot başına 100–400 J. Kayıp yok sayıldı, gerçek değer daha düşüktür. Şerit 0,46 m.\n')
@@ -88,7 +90,11 @@ for P in (240,480):
     for E in (100,300):
         q.append((P,E,f'{P/E:.1f}')+tuple(f'{min(P/E/n,.46*.5)*3600:.0f}' for n in (5,20,80)))
 tablo(['Optik güç (W)','J/ot','Ot/s','m²/sa, 5 ot/m²','m²/sa, 20 ot/m²','m²/sa, 80 ot/m²'],q)
-p(f'Karşılaştırma: aynı şasede 0,46 m mekanik ünite, 0,5 m/s, %75 verim = {.46*.5*.75*3600:.0f} m²/sa. İki sıralık geniş takım (0,84 m) = {.84*.5*.75*3600:.0f} m²/sa.\n')
+p(f'**Düzeltme (0.6):** önceki sürüm mekanik üniteyi 0,5 m/s ile hesaplamıştı; güvenlik sınırı {OTONOM_HIZ} m/s olduğu için sayılar düşürüldü.\n\nİki sıralık çapa (45 cm ara, iş genişliği 0,90 m, {OTONOM_HIZ} m/s, %75 verim): **{.9*OTONOM_HIZ*.75*3600:.0f} m²/sa**. Sıra arasının {2*(CAPA_SIRA-2*CAPA_KORUMA)/2/CAPA_SIRA*100:.0f}%\'i işlenir; bitkinin iki yanında {CAPA_KORUMA} mm bırakılır.\n\n**Lazer için sonuç:** önce çapa, sonra lazer çalışırsa lazer yalnız {2*CAPA_KORUMA} mm\'lik sıra üstü şeridine bakar; {CAPA_SIRA} mm sırada alan üçte bire iner. Aynı lazerle ot sınırı üç kat rahatlar:\n')
+q=[]
+for PW,EJ in ((240,100),(240,300)):
+    for n in (20,80): q.append((PW,EJ,n,f'{min(PW/EJ/n,.45*OTONOM_HIZ*.75)*3600:.0f}',f'{min(PW/EJ/(n/3),.45*OTONOM_HIZ*.75)*3600:.0f}'))
+tablo(['Optik güç (W)','J/ot','ot/m²','Lazer her yere bakarsa (m²/sa)','Önce çapa, lazer yalnız sıra üstü (m²/sa)'],q)
 # konsept puanlari
 p('## 9. Konsept puanlaması (1 kötü – 5 iyi; ağırlık toplamı 100)\n')
 kr=[('Üretim maliyeti',15,5,2,4),('Enerji tüketimi',10,4,4,4),('Toprak sıkıştırma',8,4,3,4),('Manevra kabiliyeti',10,3,5,3),('Bitkiye zarar verme riski',20,2,3,5),('Arazi kabiliyeti',10,3,4,4),('Bakım kolaylığı',9,5,2,4),('Ağırlık',8,5,2,3),('Seri üretilebilirlik',10,5,3,4)]
