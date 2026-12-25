@@ -12,7 +12,7 @@ await f.goto('http://localhost:5199/giris');await f.getByText('Örnek verilerle 
 const go=async(u)=>{await f.evaluate(u=>{history.pushState({},'',u);dispatchEvent(new PopStateEvent('popstate'))},u);await f.waitForTimeout(400)};
 const ac=async()=>{await f.getByRole('button',{name:'Fiyat kutusu görünümünü seç'}).click();await f.locator('.sheet.show .kutu-secim').waitFor()};
 const sec=async(g)=>{await ac();await f.locator('.sheet.show .kutu-secim').getByRole('button',{name:new RegExp('^'+g)}).click();await f.locator('.sheet.show').waitFor({state:'detached'})};
-await t('Varsayılan: yandan fotoğraf; her kutuda ürünün kendi fotoğrafı',async()=>{const r=f.locator('.rakamlar');await r.locator('.tick.tgs-yandan').first().waitFor();
+await t('Yandan fotoğraf: her kutuda ürünün kendi fotoğrafı',async()=>{await f.locator('.rakamlar .tick.tgs-yuvarlak').first().waitFor();await sec('Yandan fotoğraf');const r=f.locator('.rakamlar');await r.locator('.tick.tgs-yandan').first().waitFor();
   const bg=async(ad)=>r.locator('.tick',{hasText:ad}).first().locator('.tg-bg').evaluate(n=>n.style.backgroundImage);
   if(!/urun\/sut\.webp/.test(await bg('Süt')))throw new Error('süt');if(!/urun\/buzyem\.webp/.test(await bg('Buzağı yemi')))throw new Error('buzağı');if(!/urun\/dana\.webp/.test(await bg('Dana bıçak')))throw new Error('dana')});
 await t('Kartın sağ üstündeki düğme: beş seçenek, seçili olan işaretli; Ayarlar\'da artık yok',async()=>{await ac();const k=f.locator('.sheet.show .kutu-secim');

@@ -8,7 +8,7 @@ export type UrunGorsel = 'sut' | 'sutyem' | 'besiyem' | 'buzyem' | 'dana' | 'arp
 /** Ana sayfadaki fiyat kutusu görünümü (kişisel tercih) */
 export type FiyatKutuGorunum = 'sade' | 'ikon' | 'yuvarlak' | 'arkaplan' | 'yandan';
 export const FIYAT_KUTU_GORUNUMLER: readonly FiyatKutuGorunum[] = ['sade', 'ikon', 'yuvarlak', 'arkaplan', 'yandan'];
-export const FIYAT_KUTU_VARSAYILAN: FiyatKutuGorunum = 'yandan';
+export const FIYAT_KUTU_VARSAYILAN: FiyatKutuGorunum = 'yuvarlak';
 export const FIYAT_KUTU_AD: Record<FiyatKutuGorunum, [string, string]> = {
   sade: ['Sade', 'Yalnız rakamlar'],
   ikon: ['Simge', 'Köşede küçük simge'],

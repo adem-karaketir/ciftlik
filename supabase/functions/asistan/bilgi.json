@@ -826,6 +826,23 @@
  {
   "id": "yardim-panel-2",
   "tur": "yardim",
+  "baslik": "Hava kartının ve fiyat kutularının görünümünü nasıl değiştiririm?",
+  "adres": "/yardim?konu=panel",
+  "konu": "Ana panel",
+  "etiket": [
+   "Ana panel"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Hava kartının sağ üst köşesindeki oklu simgeye basın; kart büyür veya küçülür.\nFiyat kutuları için \"Güncel rakamlar\"ın köşesindeki palet simgesine basıp beğendiğiniz görünümü seçin.\nSeçim size özeldir, işletmedeki diğer kişilerin ekranı değişmez."
+   }
+  ]
+ },
+ {
+  "id": "yardim-panel-3",
+  "tur": "yardim",
   "baslik": "Yem grafiğini nasıl görürüm?",
   "adres": "/yardim?konu=panel",
   "konu": "Ana panel",

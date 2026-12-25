@@ -126,6 +126,12 @@ export function uvDuzey(uv: number): { ad: string; ton: 'ok' | 'warn' | 'danger'
 }
 
 /** Yağış uyarısı: şu an yağış varsa veya önümüzdeki 2 günde olasılık ≥ %50 ise */
+/** Küçük hava kartındaki uyarılar: tehlikeli olan önce; şu an/yarın yağışı öneriler arasında yoksa başa eklenir (Sürüm 5.22) */
+export function havaKisaUyarilar(h: Hava): string[] {
+  const L = havaOnerileri(h).filter((o) => o.ton !== 'ok'), y = yagisUyarisi(h);
+  const s = [...L.filter((o) => o.ton === 'danger'), ...L.filter((o) => o.ton !== 'danger')].map((o) => o.metin);
+  return y && !s.some((m) => m.includes('yağış bekleniyor')) ? [y, ...s] : s;
+}
 export function yagisUyarisi(h: Hava): string | null {
   const t = havaAd(h.kod).tur;
   if (h.yagis > 0 || t === 'yagmur' || t === 'kar' || t === 'firtina') return `Şu an ${havaAd(h.kod).ad.toLocaleLowerCase('tr-TR')}${h.yagis > 0 ? ` (${String(h.yagis).replace('.', ',')} mm)` : ''}.`;

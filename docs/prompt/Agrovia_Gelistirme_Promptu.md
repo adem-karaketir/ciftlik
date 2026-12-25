@@ -498,6 +498,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Müstahsil dökümü (Sürüm 5.22, 25 Aralık 2026; yayın onayı bekliyor):** kooperatif Finans › Müstahsil dökümü'nde ayın brüt süt bedeli, stopaj, Bağ-Kur, borsa payı ve neti; kesintiler onayla carilere işlenir, liste Excel'e iner (Bölüm 43.2, 88. dosya).
 
+- **Hava kartı ve fiyat kutuları (Sürüm 5.22; yayın onayı bekliyor):** ana paneldeki hava kartının küçük ve büyük iki görünümü var, kartın köşesindeki simgeyle değişir; telefonda baştan küçük gelir. Fiyat kutularında baştan küçük yuvarlak fotoğraf gösterilir, eski görünümler palet simgesinden seçilir (Bölüm 6).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -1213,6 +1215,8 @@ Ana panelde aktif hayvan sayısı ve iki pasta grafiği özet olarak gösterilsi
 - Hava servisine erişilemezse kart "Hava durumu şu an alınamadı" der; uygulamanın geri kalanı etkilenmez.
 
 > **Sürüm 3.9 – uygulamada yapılan (canlı sitede çalışıyor):** Hava durumu kartı büyük ve fotoğraflı hâle getirildi: arka planda çiftliğin **o anki havasına göre değişen gerçek manzara fotoğrafı** (güneşli, parçalı bulutlu, kapalı, yağmurlu, fırtınalı, karlı, sisli; gece açık/bulutlu havada yıldızlı gece fotoğrafı).
+>
+> **Sürüm 5.22 – hazırlandı, yayın onayı bekliyor (veritabanı değişikliği yok):** **Hava kartının iki görünümü ve sade fiyat kutuları** (25 Aralık 2026; işletme sahibi: "kutuların köşesinde bir ikon olsun, kullanıcı değiştirebilsin, iki seçenek de olsun"). **Büyük:** bugünkü fotoğraflı kart. **Küçük:** derece, en önemli iki uyarı (tehlikeli olan önce; yağış, don, sıcak, rüzgâr) ve 5 günlük tahmin; uyarı ikiden çoksa kalan sayı yazar. Geçiş kartın sağ üstündeki simgeyle yapılır. Seçim kişiye özeldir ve hesaba yazılır (havaGorunum). Seçmemiş kişide telefonda küçük, bilgisayarda (1100 px ve üstü) büyük gelir. **Fiyat kutuları (4.08'deki varsayılan değişti):** seçim yapmamış kişide "Yandan fotoğraf" yerine "Küçük fotoğraf" gelir; beş görünümün hepsi durur, daha önce seçim yapanın görünümü değişmez. **Aydınlatma metni 1.2:** 5. bölüme telefondaki internetsiz kopya eklendi (süt toplayıcının telefonunda üye no, ad, köy, süt ve rota; telefon numarası yazılmaz; en çok 30 gün kullanılır, çıkışta silinir).
 
 - Kartta: konum, büyük anlık sıcaklık, hava adı ve simgesi; **hissedilen sıcaklık**, nem, rüzgâr (km/s ve yön), basınç, **UV indeksi ve düzeyi** (Düşük \<3, Orta 3–5, Yüksek 6–7, Çok yüksek 8–10, Aşırı 11+); 7 günlük tahmin (en yüksek/en düşük, her gün yağış olasılığı, %50 ve üzeri vurgulu).
 

@@ -70,6 +70,7 @@ export function AydinlatmaMetni() {
         <li><b>Hava durumu servisi (Open-Meteo):</b> yalnız il/ilçe/köy adı ve koordinat gönderilir; adınız, e-postanız veya kayıtlarınız gönderilmez. Hava verisi: Open-Meteo.com (CC BY 4.0); hava fotoğrafları: Pexels.</li>
         <li><b>Yetkili kurumlar:</b> yalnız yasal zorunluluk hâlinde.</li>
       </ul>
+      <p><b>İnternetsiz kullanım için telefondaki kopya:</b> uygulama internet yokken de açılabilsin diye işletmenizin kayıtlarının bir kopyası, giriş yaptığınız telefonda veya bilgisayarda tutulur. Kooperatifin süt toplayıcısının telefonunda da süt aldığı üyelerin üye numarası, adı, köyü, süt kayıtları ve toplama rotası bulunur; üyelerin telefon numarası bu kopyaya yazılmaz. Kopya en çok 30 gün kullanılır ve çıkış yapılınca silinir. Henüz gönderilmemiş kayıtlar, gönderilene veya silinene kadar cihazda kalır.</p>
       <p>Verileriniz satılmaz ve reklam amacıyla kullanılmaz.</p>
 
       <h2>6. Ne kadar saklanır?</h2>

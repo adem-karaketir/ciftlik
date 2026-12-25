@@ -199,6 +199,7 @@ export interface YardimKonu { id: string; yol: string; baslik: string; ozet: str
 export const YARDIM: YardimKonu[] = [
   { id: 'panel', yol: '/', baslik: 'Ana panel', ozet: 'Bakiye, süt, hava durumu, grafikler ve günün işleri.', nasil: [
     { soru: 'Panelin düzenini nasıl değiştiririm?', adimlar: ['Panelin sağ üstündeki "Paneli düzenle"ye basın.', 'Kartları ▲ ▼ ile sıralayın (bilgisayarda sürükleyebilir, sola/sağa da taşıyabilirsiniz); istemediğiniz kartı ✕ ile kaldırın.', 'En alttaki "Kart ekle" listesinden istediğiniz kartı (ör. Hava durumu, Hızlı işlem düğmeleri) ekleyin; karşılamanın hemen altına gelir.', '"Kaydet"e basın. Telefon ve bilgisayar düzeni ayrı saklanır.'] },
+    { soru: 'Hava kartının ve fiyat kutularının görünümünü nasıl değiştiririm?', adimlar: ['Hava kartının sağ üst köşesindeki oklu simgeye basın; kart büyür veya küçülür.', 'Fiyat kutuları için "Güncel rakamlar"ın köşesindeki palet simgesine basıp beğendiğiniz görünümü seçin.', 'Seçim size özeldir, işletmedeki diğer kişilerin ekranı değişmez.'] },
     { soru: 'Yem grafiğini nasıl görürüm?', adimlar: ['Süt grafiğini parmağınızla sola kaydırın veya altındaki oka basın.', 'Aylık (haftalık alım) veya Yıllık (12 ay) seçin.'] },
   ] },
   { id: 'sut', yol: '/sut', baslik: 'Süt', ozet: 'Günlük süt, tank ve kooperatife teslimat.', nasil: [

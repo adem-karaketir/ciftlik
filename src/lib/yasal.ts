@@ -2,9 +2,9 @@
  * KVKK aydınlatma metni ve kullanım koşulları (Bölüm 39.2, Sürüm 3.11).
  * Metin değiştiğinde sürüm ve tarih artırılır; kayıt olan kişinin hangi sürümü onayladığı hesabına yazılır.
  */
-export const AYDINLATMA_SURUM = '1.1';
+export const AYDINLATMA_SURUM = '1.2';
 export const KOSUL_SURUM = '1.0';
-export const YASAL_TARIH = '24 Aralık 2026';
+export const YASAL_TARIH = '25 Aralık 2026';
 
 /**
  * Veri sorumlusu (platformu işleten kişi veya şirket). Bilgiler işletme sahibinden alınıp buraya yazılır.
