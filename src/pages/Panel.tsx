@@ -7,9 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { BugunkuIsler } from './Gorevler';
 import { HavaKarti } from '../components/HavaKarti';
 import { BugunKarti } from '../components/BugunKarti';
-import { Activity, ChartPie, FileText, Heart, Milk, Scale, Tag, Wheat, ChevronRight, ChevronLeft, ChevronDown, ChevronUp } from 'lucide-react';
-import { HavaSatiri, Selam, SutOzeti, TankVeKooperatif, type PanelOzet } from '../features/panel/bloklar';
-import { panelDuzeni, type PanelBlok } from '../features/panel/panelDuzeni';
+import { Activity, ChartPie, FileText, Heart, Milk, Scale, Tag, Wheat, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import type { SutGun } from '../domain/types';
 import { addDays, ayAd, cap, fmtD, fmtDs, isoD, nf, today, tlSigned } from '../lib/format';
@@ -25,7 +23,7 @@ import { Card, Segmented } from '../components/ui';
 import { XYChart } from '../components/charts/XYChart';
 import { Donut } from '../components/charts/Donut';
 import { store } from '../lib/storage';
-import { useGorunum } from '../lib/gorunum';
+import { useApp } from '../state/AppContext';
 import { useGenisEkran } from '../lib/genisEkran';
 import { ALIM_GRUPLARI, alimlar, koopAlimlari, yemAlimSerisi, type YemDonem } from '../domain/yemAlim';
 
@@ -86,13 +84,12 @@ function sutSerisi(S: Record<string, SutGun | null>, p: Donem) {
 
 export function Panel() {
   const nav = useNavigate();
-  const gor = useGorunum();
+  const { skin } = useApp();
   const genis = useGenisEkran();
   /** Geniş panel teması (yalnız bilgisayar ekranında): hava sağ üstte, güncel rakamlar en sağda dikey sütun. */
-  const pano = gor.gorunum === 'klasik' && gor.renk === 'panorama' && genis;
+  const pano = skin === 'panorama' && genis;
 
   const T = today();
-  const [digerAcik, setDigerAcik] = useState(() => store.get('panelDigerAcik', false));
   const [donem, setDonem] = useState<Donem>(() => store.get('sutDonem', 'Haftalık'));
   const [gizli, setGizli] = useState<Record<string, boolean>>({});
   const [yDonem, setYDonem] = useState<YemDonem>(() => store.get('yemDonem', 'Aylık'));
@@ -273,29 +270,5 @@ export function Panel() {
     ),
   };
 
-  const v2Duzen = panelDuzeni[gor.gorunum];
-  if (v2Duzen) {
-    // Tasarım v2 (Bölüm 5.2): ilk ekranda yalnız bugünü ilgilendiren bloklar; diğer kartlar kaybolmaz, "Diğer kartlar" altında durur
-    const yedi = Array.from({ length: 7 }, (_, i) => { const d = addDays(T, i - 7); return { etiket: d.toLocaleDateString('tr-TR', { weekday: 'short' }), litre: veri.sut[isoD(d)]?.total ?? null }; });
-    const o: PanelOzet = {
-      selam: h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar', tarih: `${cap(T.toLocaleDateString('tr-TR', { weekday: 'long' }))}, ${fmtD(T)}`,
-      dunSut: dun ? dun.total : null, sutDegisim: sutDeg, yediGun: yedi,
-      tankLitre: veri.tank.litre, tankKapasite: veri.tank.kapasite, kooperatif: finansGorur ? { bakiye: bal } : null,
-    };
-    const blok: Partial<Record<PanelBlok, ReactNode>> = {
-      selam: <Selam o={o} />, sutOzeti: <SutOzeti o={o} />, tankVeKooperatif: <TankVeKooperatif o={o} />,
-      bugun: <BugunKarti enCok={3} />, havaSatiri: <HavaSatiri />,
-    };
-    const digerKartlar = { ...kartlar, karsilama: null, hizli: null, bugun: null, hava: null };
-    return (
-      <div className="pb">
-        {v2Duzen.map((b) => <Fragment key={b}>{blok[b]}</Fragment>)}
-        <button type="button" className="pb-diger" aria-expanded={digerAcik} onClick={() => { setDigerAcik(!digerAcik); store.set('panelDigerAcik', !digerAcik); }}>
-          {digerAcik ? 'Diğer kartları gizle' : 'Diğer kartlar: fiyatlar, grafikler, karne'}{digerAcik ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
-        </button>
-        {digerAcik && <PanelDuzeni kartlar={digerKartlar} tur={genis ? 'masa' : 'tel'} kullanici={veri.kaynak === 'supabase' ? veri.benId : undefined} />}
-      </div>
-    );
-  }
   return <PanelDuzeni kartlar={kartlar} tur={genis ? (pano ? 'pano' : 'masa') : 'tel'} kullanici={veri.kaynak === 'supabase' ? veri.benId : undefined} />;
 }

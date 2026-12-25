@@ -102,7 +102,7 @@ export function Sut() {
           <div>
             <div className="tank-buyuk num">{nf(tankL)} L</div>
             <div className="muted num">Doluluk: %{nf(yuzdeGercek)}</div>
-            <div className="muted" style={{ marginTop: 6 }}>{sonTeslim ? <>Son teslimat: <b>{gunAd(sonTeslim.d).toLocaleLowerCase('tr-TR')}</b>, <span className="num">{nf(sonTeslim.teslimKg)} L</span></> : 'Henüz teslimat kaydı yok'}</div>
+            <div className="muted" style={{ marginTop: 6 }}>{sonTeslim ? <>Son teslimat: <b>{gunAd(sonTeslim.d).toLocaleLowerCase('tr-TR')}</b>, <span className="num">{`${nf(sonTeslim.teslimKg)}\u00A0L`}</span></> : 'Henüz teslimat kaydı yok'}</div>
           </div>
           <SutTanki yuzde={doluluk} tasti={tasti} />
         </div>

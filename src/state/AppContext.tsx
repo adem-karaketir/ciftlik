@@ -5,12 +5,12 @@ import { bildirimBirak, bildirimSurdur } from '../lib/bildirim';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { store } from '../lib/storage';
 import { ornekModu, ornekModundanCik, oturumKaliciAyarla, sifreBaglantisi, supabase } from '../lib/supabase';
-import { tercihKullanici, tercihYaz, useTercih } from '../lib/tercih';
+import { tercihKullanici, tercihYaz, useTercih, useTercihHam } from '../lib/tercih';
 import { davetUnut } from '../lib/karsilama';
 import { uygulamaAdresi, yonetimSitesi } from '../lib/adres';
-import { temaUygula } from '../lib/gorunum';
+import { temaCevir, temaUygula, type Tema } from '../lib/gorunum';
 
-export type Skin = 'sistem' | 'klasik' | 'gece' | 'gunes' | 'dogal' | 'vadi' | 'panorama' | 'cayir' | 'sakin' | 'sakin-gece';
+export type Skin = Tema;
 export type YaziBoyutu = 'normal' | 'buyuk' | 'cokbuyuk';
 export interface AyarDegisikligi { d: Date; alan: string; eski: string; yeni: string }
 
@@ -26,7 +26,6 @@ export { MARKA };
 
 interface Toast { msg: string; undo?: () => void; id: number }
 export interface Oturum { eposta: string; demo: boolean; id?: string }
-const SKIN_LISTE = ['sistem', 'klasik', 'gece', 'gunes', 'dogal', 'vadi', 'panorama', 'cayir', 'sakin', 'sakin-gece'] as const;
 const YAZI_LISTE = ['normal', 'buyuk', 'cokbuyuk'] as const;
 /** Personel hesapları e-postasız açılır; arka plandaki ayrılmış adres kullanıcıya gösterilmez (Sürüm 3.13) */
 export const PERSONEL_EK = '@personel.agrovia.invalid';
@@ -62,7 +61,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Örnek modunda cihazdaki gerçek işletme adı gösterilmez ve değiştirilen ad cihaza yazılmaz (Sürüm 3.93)
   const [isletmeAdi, setI] = useState(() => (ornekModu ? 'Yeşilova Çiftliği' : store.get('farmName', supabase ? '' : 'Yeşilova Çiftliği')));
   // Tema ve yazı boyutu kişiseldir: her kullanıcı kendi seçer (Sürüm 3.38)
-  const skin = useTercih<Skin>('skin', 'vadi', SKIN_LISTE);
+  const skin = temaCevir(useTercihHam('skin'));
   const yazi = useTercih<YaziBoyutu>('yazi', 'normal', YAZI_LISTE);
   const [gecmis, setGecmis] = useState<AyarDegisikligi[]>([]);
   const [oturumHazir, setHazir] = useState(!supabase);
@@ -118,8 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     store.set('farmKim', kisi); store.set('farmName', ''); setI('');
   }, [oturum, oturumHazir]);
 
-  // Tasarım v2: tema öznitelikleri lib/gorunum.ts'de uygulanır. Hesaptaki eski tema tercihi okununca geçiş kuralı bir kez işler.
-  // Tema (Ayarlar › Görünüm ve tema) hesaba kayıtlı tercihtir; seçilen tema <html> görünüm özniteliklerine çevrilir
+  // Tema hesaba kayıtlı tercihtir; lib/gorunum.ts <html> özniteliklerine çevirir
   useEffect(() => { temaUygula(skin); }, [skin]);
   useEffect(() => { document.documentElement.setAttribute('data-yazi', yazi); }, [yazi]);
 

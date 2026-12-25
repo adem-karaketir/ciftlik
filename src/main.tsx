@@ -5,8 +5,6 @@ import './styles/app.css';
 // Tasarım v2: ortak tokenlar ve görünümler (Klasik'in başlık yazı tipi yalnız o görünümde iner: lib/gorunum.ts)
 import './styles/tokens/temel.css';
 import './styles/tokens/klasik.css';
-import './styles/tokens/sakin.css';
-import './styles/tokens/gecis.css';
 import './styles/v2.css';
 import './styles/okunakli.css';
 import './styles/tokens/cayir.css';

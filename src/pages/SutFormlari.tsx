@@ -9,7 +9,6 @@ import { gunHesapla, ilacliMi, sagimAdi, sagimOlcumleri, sagimOzeti, sagmallar, 
 import { cakismaMi, formTekMi, gunOnceki, olcumBirlestir, type SutOnceki } from '../domain/sutBirlestir';
 import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 import { addDays, fmtDs, isoD, L1, nf, r1, today } from '../lib/format';
-import { useGorunum } from '../lib/gorunum';
 import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, MetinAlani, SayacSatiri, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
 import { EmptyState, Note, Segmented } from '../components/ui';
@@ -76,7 +75,6 @@ export function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: ()
   // Sürüm 4.13: kayıttan sonra tank kapasiteyi aşacaksa bir kez onay istenir
   const tankSonra = Math.max(0, veri.tank.litre) + (Number.isFinite(tanka) ? tanka : 0) - (kayit?.sold ?? 0);
   const kapasiteAsar = veri.tank.kapasite > 0 && tankSonra > veri.tank.kapasite + 0.5;
-  const sakin = useGorunum().gorunum !== 'klasik';
   const dunK = veri.sut[isoD(addDays(tarih, -1))];
   /** Kullanıcının bu formda görüp "Benimkini yaz" dediği değişiklikler; sorulan: şu an ekranda sorulanlar */
   const [onay, setOnay] = useState<string[]>([]);
@@ -142,15 +140,11 @@ export function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: ()
           {ayr.ilacli === 0 && <Anahtar etiket="Bu ineklerin sütünü ayrı sağdım, yukarıdaki toplama katmadım" acik={f.onay} onChange={(v) => setF({ ...f, onay: v })} />}
           {hatalar.onay && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.onay}</span>}
         </>}
-        {sakin ? <div className="sut-tanka num" aria-live="polite">
-            <span>Tanka giden</span><b className={toplam > 0 && tanka < 0 ? 'neg' : ''}>{toplam > 0 ? `${L1(tanka)} L` : '—'}</b>
-            {ayrToplam > 0 && <small>{[`${L1(toplam)} toplam`, ayr.buzagi && `${L1(ayr.buzagi)} buzağı`, ayr.harici && `${L1(ayr.harici)} ev`, ayr.dokulen && `${L1(ayr.dokulen)} dökülen`, ayr.ilacli && `${L1(ayr.ilacli)} ilaçlı`].filter(Boolean).join(' − ')}</small>}
-          </div>
-          : <div className="ozet num" aria-live="polite">
+        <div className="ozet num" aria-live="polite">
           <div><span>Toplam süt</span><b>{L1(toplam)} L</b></div>
           {/* Sürüm 4.40: süt girilmeden "−11 L" kırmızı görünmez */}
           <div><span>Tanka giden</span><b className={toplam > 0 && tanka < 0 ? 'neg' : ''}>{toplam > 0 ? `${L1(tanka)} L` : '—'}</b></div>
-        </div>}
+        </div>
         {tuhaf && <Note ton="warn" icon={CircleAlert}>Bu miktar son 7 günün ortalamasından ({nf(ort)} L) çok farklı. Doğru girdiğinizden emin olun.</Note>}
         <MetinAlani etiket="Not (isteğe bağlı)" deger={f.not} onChange={set('not')} cokSatir />
         <KayitHatasi mesaj={hatalar.genel} kaydediliyor={kaydediliyor} goster={() => { setF(ilk()); setBas(basla()); setHatalar({}); setOnay([]); }} benimki={() => void kaydet(true, [...onay, ...sorulan.current])} />

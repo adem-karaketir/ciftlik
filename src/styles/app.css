@@ -377,8 +377,8 @@ td.r{white-space:nowrap}
 .tick-c{font-size:14px;font-weight:800;color:var(--text-2);margin-top:2px}
 .tick-c.up{color:var(--ok)} .tick-c.down{color:var(--danger)}
 @media (min-width:700px){.ticker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.tick{max-width:none;min-width:0}}
-.parite{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:var(--bw) solid var(--line);font-size:15px}
-.parite svg{color:var(--earth)}
+.parite{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:var(--bw) solid var(--line);font-size:15px}
+.parite svg{flex:none;color:var(--earth)}
 .parite .muted{margin-left:auto;font-size:14px}
 .dash-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 @media (min-width:860px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -422,13 +422,7 @@ td.r{white-space:nowrap}
 .bar .ms:last-child span{left:auto;right:-2px;transform:none}
 .bar .ms:first-child span{left:-2px;transform:none}
 main{overflow-x:clip}
-/* ===== Temalar: Klasik Çiftlik (açık), Gece (koyu), Güneş (yüksek kontrast), Doğal (toprak & yeşil). "Sistem" seçiliyken data-skin yoktur ve cihaz/host teması uygulanır. ===== */
-:root[data-skin="klasik"]{
-  --primary:#2E6B3A; --primary-ink:#FFFFFF; --primary-soft:#E2EEE3; --earth:#7A5230; --earth-soft:#F1E6D8;
-  --bg:#F7F3EA; --surface:#FFFFFF; --surface-2:#FBF8F2; --line:#E2D9C7; --line-strong:#CDBFA6; --text:#1B1B1B; --text-2:#4A4A4A;
-  --ok:#2E7D32; --ok-soft:#E3F1E4; --warn:#B45309; --warn-soft:#FCEEDC; --danger:#C62828; --danger-soft:#FBE4E4; --info:#1565C0; --info-soft:#E2ECF8;
-  --s-total:#2E6B3A; --s-sold:#1565C0; --s-calf:#B45309; --s-other:#8A7B66; --c-inek:#2E6B3A; --c-duve:#7FB069; --c-tosun:#7A5230; --c-dana:#C98B4B; --c-buzagi:#E2B33C;
-  --shadow:0 1px 2px rgba(70,50,20,.06),0 6px 18px rgba(70,50,20,.07); --hero-2:#1C4826; --bw:1px; color-scheme:light}
+/* ===== Temalar: vadi = Yayla (varsayılan), gece = Mehtap (koyu), gunes = Gün Işığı (yüksek kontrast); Çayır: tokens/cayir.css ===== */
 :root[data-skin="gece"]{
   --primary:#74C083; --primary-ink:#0E1A10; --primary-soft:#1D3322; --earth:#D6A97E; --earth-soft:#33281D;
   --bg:#13120E; --surface:#1D1B16; --surface-2:#24211A; --line:#37322A; --line-strong:#4C463B; --text:#F3F0E9; --text-2:#CBC5B8;
@@ -441,12 +435,6 @@ main{overflow-x:clip}
   --ok:#145A1E; --ok-soft:#DCEEDC; --warn:#8A3B00; --warn-soft:#FBE7D2; --danger:#A3001B; --danger-soft:#FADADD; --info:#0B3F91; --info-soft:#DCE7F8;
   --s-total:#145A1E; --s-sold:#0B3F91; --s-calf:#8A3B00; --s-other:#3D3D3D; --c-inek:#145A1E; --c-duve:#4C8A1E; --c-tosun:#5A3612; --c-dana:#9A5B12; --c-buzagi:#B07D00;
   --shadow:none; --hero-2:#0B3D13; --bw:2px; color-scheme:light}
-:root[data-skin="dogal"]{
-  --primary:#4E6B2E; --primary-ink:#FFFFFF; --primary-soft:#E4EBD5; --earth:#8B5A2B; --earth-soft:#F0E1CC;
-  --bg:#EFE8DA; --surface:#FBF7EE; --surface-2:#F4EDE0; --line:#DCCFB6; --line-strong:#BFAE8D; --text:#2A2118; --text-2:#54473A;
-  --ok:#3E7B2F; --ok-soft:#E1EDD8; --warn:#A35408; --warn-soft:#F6E5CF; --danger:#B23A2E; --danger-soft:#F6DEDA; --info:#2F5F8A; --info-soft:#DDE7F0;
-  --s-total:#4E6B2E; --s-sold:#2F5F8A; --s-calf:#A35408; --s-other:#8C7B62; --c-inek:#4E6B2E; --c-duve:#94A85A; --c-tosun:#8B5A2B; --c-dana:#C28A4A; --c-buzagi:#D3A73E;
-  --shadow:0 1px 2px rgba(80,55,20,.07),0 6px 18px rgba(80,55,20,.08); --hero-2:#34491E; --bw:1px; color-scheme:light}
 :root[data-skin="vadi"]{
   --primary:#287836; --primary-ink:#FFFFFF; --primary-soft:#E3F2E2; --earth:#8A5A2E; --earth-soft:#F3E7D6;
   --bg:#F1F5F0; --surface:#FFFFFF; --surface-2:#F6F9F5; --line:#E1E9DE; --line-strong:#BFD3B9; --text:#13223A; --text-2:#4B5869;
@@ -454,8 +442,10 @@ main{overflow-x:clip}
   --s-total:#2F8A3E; --s-sold:#1565C0; --s-calf:#B45309; --s-other:#7D8C78; --c-inek:#2F8A3E; --c-duve:#8BC34A; --c-tosun:#8A5A2E; --c-dana:#D39B52; --c-buzagi:#E8B931;
   --shadow:0 2px 6px rgba(20,60,30,.05),0 12px 28px rgba(20,60,30,.08); --hero-2:#1B5A2A; --r-card:20px; --bw:1px;
   --side:#123A22; --side-2:#0C2B18; color-scheme:light}
+/* Gece: karşılama ve bakiye kartı parlak yeşil yerine koyu yeşil (gözü almaz) */
+:root[data-skin="gece"] .hero{background:linear-gradient(140deg,#24573A,#183B27);color:#F3F0E9}
 .skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (min-width:640px){.skins{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:640px){.skins{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .skin{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:48px;position:relative}
 .skin[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 .skin .pv{border-radius:10px;height:70px;padding:8px;display:flex;flex-direction:column;gap:5px;border:1px solid rgba(0,0,0,.12)}

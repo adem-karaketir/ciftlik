@@ -1,17 +1,18 @@
 /**
- * Bileşen vitrini (tasarım v2, Bölüm 6): ortak bileşenler bütün durumlarıyla, üstteki seçiciyle her görünüm,
- * açık/koyu ve Güneş modunda. Yalnız geliştirme ve önizleme ortamında açılır; canlı adreste yoktur.
+ * Bileşen vitrini (tasarım v2, Bölüm 6): ortak bileşenler bütün durumlarıyla, üstteki seçiciyle
+ * dört temada. Yalnız geliştirme ve önizleme ortamında açılır; canlı adreste yoktur.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Baby, Milk, Pill, Plus, Syringe, Tag, Trash2, WifiOff, Wheat } from 'lucide-react';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
 import { DurumNoktasi, Fis, Grup, Iskelet, ListeOgesi, Rozet, UyariKutusu } from '../components/ui/v2';
 import { Anahtar, SayacSatiri, SayiAlani } from '../components/form';
-import { gorunumYaz, SECILEBILIR, useGorunum, type GorunumAdi } from '../lib/gorunum';
-const AD: Record<GorunumAdi, string> = { sakin: 'Sakin Çiftlik', toprak: 'Toprak ve Işık', net: 'Net Kontrol', klasik: 'Klasik' };
+import { temaUygula } from '../lib/gorunum';
+import { SKINS } from '../components/temalar';
 
 export default function Vitrin() {
-  const g = useGorunum();
+  const [tema, setTema] = useState(SKINS[0].k);
+  useEffect(() => { temaUygula(tema); }, [tema]);
   const [seg, setSeg] = useState<'a' | 'b' | 'c'>('a');
   const [cip, setCip] = useState('Tümü');
   const [sabah, setSabah] = useState('191');
@@ -21,9 +22,7 @@ export default function Vitrin() {
     <main className="vitrin">
       <header className="vitrin-ust">
         <h1>Bileşen vitrini</h1>
-        <Segmented big label="Görünüm" value={g.gorunum} onChange={(v: GorunumAdi) => gorunumYaz({ gorunum: v })} options={SECILEBILIR.map((k) => ({ v: k, l: AD[k] }))} />
-        <Segmented big label="Mod" value={g.mod} onChange={(v) => gorunumYaz({ mod: v })} options={[{ v: 'sistem', l: 'Sistem' }, { v: 'acik', l: 'Açık' }, { v: 'koyu', l: 'Koyu' }]} />
-        <Anahtar etiket="Güneş modu" acik={g.gunes} onChange={(v) => gorunumYaz({ gunes: v })} />
+        <Segmented big label="Tema" value={tema} onChange={setTema} options={SKINS.map((k) => ({ v: k.k, l: k.ad }))} />
       </header>
 
       <Card title="Düğmeler">

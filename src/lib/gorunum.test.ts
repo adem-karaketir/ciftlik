@@ -1,42 +1,43 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { eskidenGecis, gorunumDuzelt, klasikSkin, VARSAYILAN } from './gorunum';
+import { SKINS } from '../components/temalar';
+import { TEMALAR, temaCevir, temaOznitelik } from './gorunum';
 
-describe('Görünüm geçiş kuralı (tasarım v2)', () => {
-  it('varsayılan Klasik (Yeşil Vadi); yeni görünümler yalnız seçilince açılır', () => {
-    expect(VARSAYILAN).toEqual({ gorunum: 'klasik', mod: 'acik', gunes: false, renk: 'vadi' });
-    expect(eskidenGecis(undefined)).toEqual(VARSAYILAN);
-    expect(eskidenGecis('sistem')).toEqual({ gorunum: 'klasik', mod: 'sistem', gunes: false, renk: 'klasik' });
+describe('Temalar (Sürüm 5.18)', () => {
+  it('listede dört tema var; hiç seçmemiş olan Yayla ile açılır', () => {
+    expect(SKINS.map((s) => s.ad)).toEqual(['Yayla', 'Çayır', 'Mehtap', 'Gün Işığı']);
+    expect(temaCevir(undefined)).toBe('vadi');
   });
-  it('tema seçmiş kullanıcı Klasik görünümde kendi renginde kalır', () => {
-    expect(eskidenGecis('vadi')).toMatchObject({ gorunum: 'klasik', renk: 'vadi', mod: 'acik', gunes: false });
-    expect(eskidenGecis('dogal')).toMatchObject({ gorunum: 'klasik', renk: 'dogal' });
-    expect(eskidenGecis('panorama')).toMatchObject({ gorunum: 'klasik', renk: 'panorama' });
+  it('duran temalar olduğu gibi kalır (Geniş panel seçimi dahil)', () => {
+    for (const t of TEMALAR) expect(temaCevir(t)).toBe(t);
   });
-  it('Sakin Çiftlik → Sakin açık, Sakin Gece → Sakin koyu', () => {
-    expect(eskidenGecis('sakin')).toMatchObject({ gorunum: 'sakin', mod: 'acik' });
-    expect(eskidenGecis('sakin-gece')).toMatchObject({ gorunum: 'sakin', mod: 'koyu' });
+  it('kaldırılan temadaki kullanıcı en yakın temaya geçer', () => {
+    expect(['sakin', 'sakin-gece', 'sistem', 'klasik', 'dogal'].map(temaCevir)).toEqual(['cayir', 'gece', 'vadi', 'vadi', 'vadi']);
   });
-  it('Gece → Klasik + Koyu, Güneş → Klasik + Güneş modu', () => {
-    expect(eskidenGecis('gece')).toMatchObject({ gorunum: 'klasik', mod: 'koyu', renk: 'klasik' });
-    expect(eskidenGecis('gunes')).toMatchObject({ gorunum: 'klasik', gunes: true });
+  it('bozuk değer Yayla olur', () => {
+    for (const x of [null, 5, {}, '', 'mor', 'toString', '__proto__']) expect(temaCevir(x)).toBe('vadi');
   });
-  it('Klasik görünümde eski tema özniteliği doğru hesaplanır', () => {
-    const g = eskidenGecis('panorama');
-    expect(klasikSkin(g, false)).toBe('vadi');
-    expect(klasikSkin(g, true)).toBe('gece');
-    expect(klasikSkin({ ...g, gunes: true }, true)).toBe('gunes');
+  it('sayfa öznitelikleri', () => {
+    expect(temaOznitelik('cayir')).toEqual({ skin: 'vadi', theme: 'light', tema: 'cayir', duzen: null });
+    expect(temaOznitelik('panorama')).toEqual({ skin: 'vadi', theme: 'light', tema: null, duzen: 'panorama' });
+    expect(temaOznitelik('gece')).toEqual({ skin: 'gece', theme: 'dark', tema: null, duzen: null });
+    expect(temaOznitelik('gunes')).toEqual({ skin: 'gunes', theme: 'light', tema: null, duzen: null });
   });
-  it('Çayır, Yeşil Vadi yerleşiminin üstüne biner', () => {
-    for (const k of ['cayir'] as const) {
-      const g = eskidenGecis(k);
-      expect(g).toEqual({ gorunum: 'klasik', mod: 'acik', gunes: false, renk: k });
-      expect(klasikSkin(g, false)).toBe('vadi');
-      expect(gorunumDuzelt(g)).toEqual(g);
-    }
-  });
-  it('bozuk kayıt reddedilir, eksik alan tamamlanır', () => {
-    expect(gorunumDuzelt(null)).toBeNull();
-    expect(gorunumDuzelt({ gorunum: 'mor' })).toBeNull();
-    expect(gorunumDuzelt({ gorunum: 'sakin', mod: 'x' })).toEqual({ gorunum: 'sakin', mod: 'sistem', gunes: false, renk: 'vadi' });
+
+  // index.html'deki ilk boyama betiği aynı sonucu vermeli
+  const betik = readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)![1];
+  const ilkBoya = (depo: Record<string, unknown>) => {
+    const a: Record<string, string> = {};
+    const belge = { documentElement: { setAttribute: (k: string, v: string) => { a[k] = v; } } };
+    new Function('document', 'localStorage', betik)(belge, { getItem: (k: string) => (k in depo ? JSON.stringify(depo[k]) : null) });
+    return a;
+  };
+  it.each([...TEMALAR, 'sakin', 'sakin-gece', 'sistem', 'klasik', 'dogal', 'mor', 'toString', undefined])('ilk boyama ile aynı: %s', (s) => {
+    const o = temaOznitelik(temaCevir(s));
+    const bekle = { 'data-gorunum': 'klasik', 'data-theme': o.theme, 'data-skin': o.skin, ...(o.tema && { 'data-tema': o.tema }), ...(o.duzen && { 'data-duzen': o.duzen }) };
+    expect(ilkBoya(s ? { agrovia_tercih: { skin: s } } : {})).toEqual(bekle);
+    if (s) expect(ilkBoya({ agrovia_skin: s })).toEqual(bekle);
+    // önceki sürümün bıraktığı nesne biçimindeki kayıt yok sayılır
+    expect(ilkBoya({ agrovia_gorunum: { gorunum: 'sakin', mod: 'acik' }, ...(s && { agrovia_tercih: { skin: s } }) })).toEqual(bekle);
   });
 });

@@ -11,7 +11,7 @@ export const KART_AD: Record<KartId, string> = {
   sut: 'Süt ve yem grafiği', karne: 'Aylık karne', dagilim: 'Hayvan dağılımı', inek: 'İnek durumu',
 };
 
-/** tel: telefon/tablet (tek sütun); masa: bilgisayar; pano: bilgisayar + "Yeşil Vadi – Geniş" teması */
+/** tel: telefon/tablet (tek sütun); masa: bilgisayar; pano: bilgisayar + Yayla temasının "Geniş ana panel" düğmesi */
 export type DuzenTuru = 'tel' | 'masa' | 'pano';
 export interface Duzen { kolonlar: KartId[][]; gizli: KartId[] }
 export type Duzenler = Partial<Record<DuzenTuru, Duzen>>;

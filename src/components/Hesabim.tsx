@@ -5,6 +5,8 @@ import { useApp } from '../state/AppContext';
 import { koopAtla } from '../data/koopKaynak';
 import { baglantiDurumu } from '../lib/baglanti';
 import { SKINS } from './temalar';
+import { Anahtar } from './form';
+import { useGenisEkran } from '../lib/genisEkran';
 import { BottomSheet } from './BottomSheet';
 import { onayla } from './Onay';
 import { Segmented } from './ui';
@@ -34,18 +36,22 @@ export function YaziAyari() {
 
 export function RenkAyari({ basliksiz }: { basliksiz?: boolean }) {
   const { skin, setSkin } = useApp();
+  const genis = useGenisEkran();
+  const secili = skin === 'panorama' ? 'vadi' : skin;
   return (
     <>
-      {!basliksiz && <span className="lbl" style={{ display: 'block', margin: '16px 0 8px' }}>Renkler</span>}
+      {!basliksiz && <span className="lbl" style={{ display: 'block', margin: '16px 0 8px' }}>Tema</span>}
       <div className="skins" role="group" aria-label="Tema seçimi">
         {SKINS.map((s) => (
-          <button key={s.k} className="skin" aria-pressed={skin === s.k} onClick={() => setSkin(s.k)}>
-            {skin === s.k && <span className="ok"><Check aria-hidden /></span>}
+          <button key={s.k} className="skin" aria-pressed={secili === s.k} onClick={() => setSkin(s.k)}>
+            {secili === s.k && <span className="ok"><Check aria-hidden /></span>}
             <span className="pv" style={{ background: s.pv[0] }}><span className="bar1" style={{ background: s.pv[2] }} /><span className="row"><span style={{ background: s.pv[1] }} /><span style={{ background: s.pv[3] }} /></span></span>
             <b>{s.ad}</b><small>{s.d}</small>
           </button>
         ))}
       </div>
+      {/* Sürüm 5.18: "Geniş" ayrı tema değil, bilgisayarda açılıp kapanan düzen */}
+      {genis && secili === 'vadi' && <Anahtar etiket="Geniş ana panel" alt="Hava ortada, fiyatlar sağda sütun olur" acik={skin === 'panorama'} onChange={(v) => setSkin(v ? 'panorama' : 'vadi')} />}
     </>
   );
 }
