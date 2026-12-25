@@ -49,6 +49,10 @@ const Basla = lazy(() => import('./pages/Karsilama').then((m) => ({ default: m.B
 const UrunTanit = lazy(() => import('./pages/Karsilama').then((m) => ({ default: m.UrunTanit })));
 const Davet = lazy(() => import('./pages/Davet'));
 const HubKonsept = lazy(() => import('./pages/HubKonsept'));
+/** Karar ekranları (Sürüm 5.24) */
+const SutMaliyet = lazy(() => import('./pages/SutMaliyet').then((m) => ({ default: m.SutMaliyet })));
+const AzKazandiran = lazy(() => import('./pages/AzKazandiran').then((m) => ({ default: m.AzKazandiran })));
+const UcAy = lazy(() => import('./pages/UcAy').then((m) => ({ default: m.UcAy })));
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
 
 function Korumali({ children }: { children: ReactNode }) {
@@ -170,6 +174,9 @@ export default function App() {
             <Route path="rapor" element={<Rapor />} />
             <Route path="ureme" element={<Ureme />} />
             <Route path="soy" element={<Suspense fallback={<SayfaIskeleti kabuk={false} />}><Soy /></Suspense>} />
+            <Route path="maliyet" element={<Suspense fallback={<SayfaIskeleti kabuk={false} />}><SutMaliyet /></Suspense>} />
+            <Route path="az-kazandiran" element={<Suspense fallback={<SayfaIskeleti kabuk={false} />}><AzKazandiran /></Suspense>} />
+            <Route path="onumuz" element={<Suspense fallback={<SayfaIskeleti kabuk={false} />}><UcAy /></Suspense>} />
             <Route path="saglik" element={<Saglik />} />
             <Route path="besi" element={<Besi />} />
             <Route path="abonelik" element={<Abonelik />} />

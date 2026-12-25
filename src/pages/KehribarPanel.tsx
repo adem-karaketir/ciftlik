@@ -10,6 +10,7 @@ import { useVeri } from '../data/VeriContext';
 import { useApp } from '../state/AppContext';
 import { useBugunSatirlari, type BugunSatiri } from '../components/BugunKarti';
 import { useHava } from '../components/HavaKarti';
+import { ayYazi, useSutMaliyet } from '../components/SutMaliyetKarti';
 import { UrunMenusu } from '../components/UrunMenusu';
 import { bakiye } from '../domain/koop';
 import { fiyatOzet } from '../domain/fiyat';
@@ -74,12 +75,14 @@ export function KehribarPanel({ kartlar }: { kartlar: ReactNode }) {
   const T = today();
   const sut = veri.sut[isoD(T)], dun = veri.sut[isoD(addDays(T, -1))];
   const fark = sut && dun ? Math.round((sut.total - dun.total) * 10) / 10 : null;
+  const { x: sm } = useSutMaliyet();
   const bal = bakiye(veri.koop), tank = Math.max(0, veri.tank.litre), sf = fiyatOzet(veri.fiyatlar.sut, T);
   const durum: { ad: string; alt?: string; deger: string; git: () => void }[] = [
     ...(veri.isletme.rol !== 'personel' ? [{ ad: bal < -0.005 ? 'Kooperatife borcunuz' : 'Kooperatifteki alacağınız', alt: Math.abs(bal) < 0.005 ? 'Hesap denk' : undefined, deger: `₺${nf(Math.abs(bal))}`, git: () => nav('/finans') }] : []),
     { ad: 'Tanktaki süt', alt: veri.tank.kapasite > 0 ? `Tankın %${nf(Math.min(100, (tank / veri.tank.kapasite) * 100))} kadarı dolu` : undefined, deger: `${nf(tank)} L`, git: () => nav('/sut') },
     sf ? { ad: 'Süt fiyatı', alt: Math.abs(sf.degisim) < 0.05 ? undefined : `Öncekine göre %${nf(Math.abs(sf.degisim), 1)} ${sf.degisim > 0 ? 'arttı' : 'azaldı'}`, deger: `₺${nf(sf.fiyat, 2)}`, git: () => nav('/fiyat') }
       : { ad: 'Süt fiyatı', alt: 'Henüz girilmedi', deger: 'Gir', git: () => nav('/fiyat?ekle=') },
+    ...(sm?.durum === 'tamam' ? [{ ad: 'Bir litre sütün maliyeti', alt: sm.kalan == null ? ayYazi(sm) : `${ayYazi(sm)}, litrede ₺${nf(Math.abs(sm.kalan), 2)} ${sm.kalan < 0 ? 'zarar' : 'kalıyor'}`, deger: `₺${nf(sm.maliyet!, 2)}`, git: () => nav('/maliyet') }] : []),
     ...(hava ? [{ ad: havaAd(hava.kod).ad, alt: yagisUyarisi(hava) ?? 'Yağış beklenmiyor', deger: `${Math.round(hava.sicaklik)}°`, git: () => { if (acik) detay.current?.querySelector('.hava-p')?.scrollIntoView({ block: 'center' }); else { havayaGit.current = true; setAcik(true); } } }] : []),
     { ad: 'Sürüdeki hayvan', deger: nf(veri.hayvanlar.filter((a) => a.yasam === 'Aktif').length), git: () => nav('/hayvanlar') },
   ];

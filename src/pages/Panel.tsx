@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { BugunkuIsler } from './Gorevler';
 import { HavaKarti } from '../components/HavaKarti';
 import { BugunKarti } from '../components/BugunKarti';
+import { SutMaliyetKarti } from '../components/SutMaliyetKarti';
 import { KehribarPanel } from './KehribarPanel';
 import { Activity, ChartPie, FileText, Heart, Milk, Scale, Tag, Wheat, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
@@ -238,6 +239,7 @@ export function Panel() {
     isler: <BugunkuIsler />,
     hava: <HavaKarti />,
     rakamlar,
+    maliyet: finansGorur ? <SutMaliyetKarti /> : null,
     sut: <GrafikKarusel slaytlar={[{ ad: 'Süt grafiği', icerik: sutKart }, { ad: 'Yem grafiği', icerik: yemKart }]} />,
     // Sürüm 4.02 (simülasyon): yeni işletmede hep sıfır olan karne ve hayvan kartları gösterilmez (ilk ekran kalabalıklaşmasın)
     karne: finansGorur && [gecen.dev + gecen.acilis, gecen.sut, gecen.yem, gecen.kesinti, gecen.para, gecen.son].some((v) => Math.abs(v) >= 0.005) ? (<Card title={`${cap(gecen.s.toLocaleDateString('tr-TR', { month: 'long' }))} karnesi (geçen ay)`} icon={FileText} right={<button className="btn sm" onClick={() => nav('/finans')}>Ekstre <ChevronRight aria-hidden /></button>}>

@@ -20,7 +20,7 @@ export function BildirimKarti() {
       <BildirimAnahtari deneme={veri.kaynak !== 'supabase'} etiket="Her sabah hatırlatmaları gönder"
         acikAlt={'Açık: her sabah 07:30\'da yeni veya acil hatırlatma varsa (doğum, aşı, kuruya çıkarma, gebelik kontrolü…) bu telefona bildirim gelir. Kooperatif sütünüzü reddederse (antibiyotik testi pozitif) bildirim hemen gelir.'}
         kapaliAlt={'Kapalı. Açınca telefon izin ister; izin verince her sabah 07:30\'da o günün hatırlatmaları gelir.'}
-        not="Her telefon ayrı açılır. Personel yalnız kendi göreceği hatırlatmaları alır." />
+        not="Her telefon ayrı açılır. Personel yalnız kendi göreceği hatırlatmaları alır. Pazartesi sabahları sahip ve yöneticiye geçen haftanın sütü de gelir." />
     </Card>
   );
 }

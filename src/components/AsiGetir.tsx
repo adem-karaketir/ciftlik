@@ -35,12 +35,12 @@ export function AsiDurumu() {
   const bakilan = s.toplam - s.ids.length;
   if (!s.ids.length) {
     const yok = s.yok.map((id) => veri.hayvanlar.find((a) => a.id === id)).filter((a) => !!a);
-    return <div className="asi-durum" role="status"><Syringe aria-hidden />
+    return <div className="asi-gelen" role="status"><Syringe aria-hidden />
       <span><b>{s.asi ? `${s.asi} aşı kaydı e-Devlet'ten eklendi` : "e-Devlet'te aşı kaydı bulunamadı"}</b>
         <small>{s.toplam} hayvana bakıldı.{yok.length > 0 && <> e-Devlet'te bulunamayan: {yok.slice(0, 5).map((a) => kupeKisa(a.kupe)).join(', ')}{yok.length > 5 ? ` ve ${yok.length - 5} hayvan daha` : ''}.</>}</small></span>
       <button type="button" className="btn ghost sm" aria-label="Aşı bilgisini kapat" onClick={() => asiSiraKapat(kim, farm)}><X aria-hidden /></button></div>;
   }
-  return <div className="asi-durum" role="status"><Syringe aria-hidden />
+  return <div className="asi-gelen" role="status"><Syringe aria-hidden />
     <span><b>{s.bekle ? 'Aşılar için bekleniyor' : "Aşılar e-Devlet'ten geliyor"}: <span className="num">{bakilan} / {s.toplam}</span></b>
       <small>{s.bekle ? 'e-Devlet şu an cevap vermedi ya da sorgu sınırı doldu. Kendiliğinden yeniden denenecek.' : 'Beklemeniz gerekmez, uygulama açıkken kendiliğinden sürer.'}</small>
       <progress max={s.toplam} value={bakilan} aria-label="Aşı sorgusu ilerlemesi" /></span>

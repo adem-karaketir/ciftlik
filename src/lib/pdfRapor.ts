@@ -238,17 +238,24 @@ async function logoGetir(): Promise<string | undefined> {
 }
 
 /** PDF baytlarını üretir (pdfmake ve yazı tipi ilk kullanımda yüklenir) */
-export async function pdfUret(R: TamRapor): Promise<Blob> {
-  const [{ default: pdfMake }, normal, kalin, logo] = await Promise.all([
+async function pdfMakeYukle() {
+  const [{ default: pdfMake }, normal, kalin] = await Promise.all([
     import('pdfmake/build/pdfmake'),
     import('pdfmake/build/fonts/Roboto/Roboto-Regular.ttf?url').then((m) => base64(m.default)),
     import('pdfmake/build/fonts/Roboto/Roboto-Medium.ttf?url').then((m) => base64(m.default)),
-    logoGetir(),
   ]);
   pdfMake.addVirtualFileSystem({ 'Roboto-Regular.ttf': normal, 'Roboto-Medium.ttf': kalin });
   pdfMake.setFonts({ Roboto: { normal: 'Roboto-Regular.ttf', bold: 'Roboto-Medium.ttf', italics: 'Roboto-Regular.ttf', bolditalics: 'Roboto-Medium.ttf' } });
   pdfMake.setTableLayouts(TABLOLAR);
+  return pdfMake;
+}
+export async function pdfUret(R: TamRapor): Promise<Blob> {
+  const [pdfMake, logo] = await Promise.all([pdfMakeYukle(), logoGetir()]);
   return pdfMake.createPdf(pdfBelge(R, logo)).getBlob();
+}
+/** Hazır belge tanımından PDF (Sürüm 5.24: veteriner özeti) */
+export async function belgeUret(belge: Record<string, unknown>): Promise<Blob> {
+  return (await pdfMakeYukle()).createPdf(belge).getBlob();
 }
 
 export function blobIndir(dosyaAdi: string, blob: Blob) {

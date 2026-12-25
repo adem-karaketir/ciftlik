@@ -1,0 +1,47 @@
+/* Sürüm 5.24 – süt maliyeti, az kazandıran inekler, önümüzdeki 3 ay, veteriner özeti */
+.sm-ay{margin:-4px 0 10px}
+.sm-uc{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0}
+.sm-uc dt{color:var(--text-2);font-size:15px}
+.sm-uc dd{margin:0;font-size:26px;font-weight:700;line-height:1.25;white-space:nowrap}
+.sm-uc .arti dd{color:var(--ok)}
+.sm-uc .eksi dd{color:var(--danger)}
+.sml-cubuk{height:10px;margin:12px 0;border-radius:10px;overflow:hidden;background:var(--ok)}
+.sml-cubuk i{display:block;height:100%;background:var(--warn);border-right:2px solid var(--surface)}
+.sml-cubuk.zarar i{background:var(--danger);border:0}
+.sm-not{margin:0 0 6px;line-height:1.5}
+.sm-kart .linkbtn{display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.sm-kart .linkbtn svg{width:18px;height:18px}
+.sm-kalem,.ka-liste,.ak-liste,.ak-liste ul,.ua-is{list-style:none;margin:0;padding:0}
+.sm-kalem li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0}
+.sm-kalem small{display:block;color:var(--text-2);font-size:14px}
+.sm-kalem b{font-size:18px}
+.sm-kalem i{grid-column:1/-1;height:6px;border-radius:6px;background:var(--primary)}
+.sm-eksik{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sm-eksik:last-child{border:0}
+.sm-eksik .btn{flex:none}
+.ka-git{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);color:inherit;text-decoration:none}
+.ka-git small{display:block;color:var(--text-2);font-size:14px}
+.ka-git svg{flex:none}
+.ka-nasil summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.ka-nasil p{margin:0 0 10px;line-height:1.55;max-width:68ch}
+.ka-giris,.ka-dip{margin:0;line-height:1.55;max-width:68ch}
+.ak-liste{display:grid;gap:10px}
+.ak-liste>li>a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);color:inherit;text-decoration:none}
+.ak-liste img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--surface-2)}
+.ak-liste b{font-size:18px}
+.ak-liste small{color:var(--text-2);font-size:14px}
+.ak-liste ul{margin:4px 0;display:grid;gap:4px;line-height:1.45}
+.ak-liste>li>a>svg{align-self:center;color:var(--text-2)}
+.ak-gebe{margin:4px 0;color:var(--ok)}
+.ua-hafta{margin:0;line-height:1.55}
+.ua-ay+.ua-ay{margin-top:14px}
+.ua-ay h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline;margin:0;font-size:17px}
+.ua-ay h3 small{color:var(--text-2);font-size:14px;font-weight:400}
+.ua-is a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.ua-is li:last-child a{border:0}
+.ua-is time{font-weight:600}
+.ua-is small{display:block;color:var(--text-2);font-size:14px}
+.ua-is svg{width:20px;height:20px;color:var(--primary)}
+.ua-sut{margin:0 0 10px;line-height:1.5}
+.vg-on{padding:4px 14px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.vg-on p{margin:10px 0 0}

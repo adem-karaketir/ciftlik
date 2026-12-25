@@ -858,6 +858,40 @@
   ]
  },
  {
+  "id": "yardim-panel-4",
+  "tur": "yardim",
+  "baslik": "Bir litre süt bana kaça mal oluyor?",
+  "adres": "/yardim?konu=panel",
+  "konu": "Ana panel",
+  "etiket": [
+   "Ana panel"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Ana paneldeki \"Bir litre sütün maliyeti\" kartına bakın; ayrıntısı Diğer > Süt maliyeti sayfasındadır (yalnız sahip ve yönetici görür).\nHesap için ineklerin rasyonu, yem fiyatı ve günlük süt yazılmış olmalıdır. İşçilik ve elektriği Finans sayfasına gider olarak yazarsanız onlar da katılır.\nHayvan alımı ve kendi emeğiniz maliyete katılmaz. Eksik bir bilgi varsa sayfada yazar."
+   }
+  ]
+ },
+ {
+  "id": "yardim-panel-5",
+  "tur": "yardim",
+  "baslik": "Önümüzdeki aylarda kaç doğum var, süt ne olur?",
+  "adres": "/yardim?konu=panel",
+  "konu": "Ana panel",
+  "etiket": [
+   "Ana panel"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Diğer > Önümüzdeki 3 ay sayfasını açın.\nBeklenen doğumlar, kuruya çıkacak inekler, yaklaşık süt ve bitecek yemler burada görünür. Süt miktarı tahmindir."
+   }
+  ]
+ },
+ {
   "id": "yardim-sut-1",
   "tur": "yardim",
   "baslik": "Günlük sütü nasıl girerim?",
@@ -990,6 +1024,40 @@
    {
     "baslik": "Uygulamada yapılışı",
     "metin": "Hayvanlar > Analiz sekmesine geçin.\n\"Grafik ekle / çıkar\"a basın, istediğiniz grafikleri açın, oklarla sıralayın.\nSeçim yalnız sizin içindir."
+   }
+  ]
+ },
+ {
+  "id": "yardim-hayvanlar-5",
+  "tur": "yardim",
+  "baslik": "Veterinere hayvanın bilgilerini nasıl gönderirim?",
+  "adres": "/yardim?konu=hayvanlar",
+  "konu": "Hayvanlar",
+  "etiket": [
+   "Hayvanlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Hayvanın sayfasında \"Veterinere gönder\"e basın, isterseniz şikâyetini yazın.\n\"PDF olarak gönder\" ile WhatsApp'ı seçin. Aşı, tedavi, gebelik ve süt bilgisi gider; para bilgisi gitmez."
+   }
+  ]
+ },
+ {
+  "id": "yardim-hayvanlar-6",
+  "tur": "yardim",
+  "baslik": "Az kazandıran inekleri nerede görürüm?",
+  "adres": "/yardim?konu=hayvanlar",
+  "konu": "Hayvanlar",
+  "etiket": [
+   "Hayvanlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Diğer > Az kazandıran inekler sayfasını açın (yalnız sahip ve yönetici görür).\nSütü az, uzun süredir boş veya masrafı gelirini geçen inekler nedenleriyle listelenir. Karar sizindir; liste yalnız rakamları gösterir."
    }
   ]
  },
@@ -1262,6 +1330,23 @@
    {
     "baslik": "Uygulamada yapılışı",
     "metin": "Görevler > \"Görev ver\"e basın.\nİşi yazın, kişiyi veya \"Herkes\"i seçin, tarih verin. Personel \"Yapıldı\" deyince size görünür."
+   }
+  ]
+ },
+ {
+  "id": "yardim-gorevler-4",
+  "tur": "yardim",
+  "baslik": "Haftalık özet nasıl gelir?",
+  "adres": "/yardim?konu=gorevler",
+  "konu": "Görevler ve hatırlatmalar",
+  "etiket": [
+   "Görevler ve hatırlatmalar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Ayarlar > Telefona bildirim açıksa pazartesi sabahı 07:30'da geçen haftanın sütü ve bu haftanın doğumları bildirime eklenir (yalnız sahip ve yönetici).\nGeçen haftada 5 günden az süt yazıldıysa toplam söylenmez."
    }
   ]
  },

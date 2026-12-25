@@ -11,6 +11,7 @@ import { benim, filtrele, gecikti, TEKRAR_AD, vadeMetni, type GorevFiltre } from
 import { gorevVerilmis, hatirlatmalar, type Hatirlatma } from '../domain/hatirlatma';
 import { sutDususHatirlatmalari, sutDususPlani } from '../domain/sutDusus';
 import { bildirimPlani } from '../domain/bildirimPlan';
+import { haftalikEkle } from '../domain/haftalikOzet';
 import { isletmePlaniYaz } from '../lib/bildirim';
 import { yemHesap } from './yemOrtak';
 import { addDays, today } from '../lib/format';
@@ -67,7 +68,8 @@ export function useBildirimPlani() {
       // Sürüm 4.52: işletmedeki herkesin planı (bildirimi açık üyeler için) bu telefondan yenilenir
       const plan = (yon: boolean) => bildirimPlani((d) => [...hatirlatmalar(veri.hayvanlar, veri.yemler, gunluk, d), ...sutDususPlani(veri.inekSut, veri.hayvanlar, veri.isletme.ayar, d), ...asiHatirlatmalari(veri.asiTurleri, veri.hayvanlar, veri.asilar, d)]
         .filter((h) => (yon || !h.yonetici) && !gorevVerilmis(h, veri.gorevler)), today());
-      const Y = plan(true), P = plan(false);
+      // Sürüm 5.24: pazartesi sabahı haftalık özet yalnız sahip ve yöneticiye
+      const Y = haftalikEkle(plan(true), veri, today()), P = plan(false);
       void isletmePlaniYaz(veri.isletme.id, Y, P, yonetici ? Y : P);
     }, 3000);
     return () => clearTimeout(t);

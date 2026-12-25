@@ -4,10 +4,10 @@
  * Sürüm 3.71: "Bugün yapılacaklar" kartı; kart ekle / kaldır (gizli kartlar "Kart ekle" listesinde);
  * sade ilk ekran için hızlı işlemler ve eski "Bugünkü işler" kartı varsayılan olarak kapalı.
  */
-export const KARTLAR = ['karsilama', 'bugun', 'hizli', 'isler', 'hava', 'rakamlar', 'sut', 'karne', 'dagilim', 'inek'] as const;
+export const KARTLAR = ['karsilama', 'bugun', 'hizli', 'isler', 'hava', 'rakamlar', 'maliyet', 'sut', 'karne', 'dagilim', 'inek'] as const;
 export type KartId = (typeof KARTLAR)[number];
 export const KART_AD: Record<KartId, string> = {
-  karsilama: 'Karşılama ve ana rakamlar', bugun: 'Bugün yapılacaklar', hizli: 'Hızlı işlem düğmeleri', isler: 'Bugünkü işler / hatırlatmalar', hava: 'Hava durumu', rakamlar: 'Güncel rakamlar',
+  karsilama: 'Karşılama ve ana rakamlar', bugun: 'Bugün yapılacaklar', hizli: 'Hızlı işlem düğmeleri', isler: 'Bugünkü işler / hatırlatmalar', hava: 'Hava durumu', rakamlar: 'Güncel rakamlar', maliyet: 'Bir litre sütün maliyeti',
   sut: 'Süt ve yem grafiği', karne: 'Aylık karne', dagilim: 'Hayvan dağılımı', inek: 'İnek durumu',
 };
 
@@ -18,9 +18,9 @@ export type Duzenler = Partial<Record<DuzenTuru, Duzen>>;
 export const KOLON_AD = ['Sol', 'Orta', 'Sağ (dar)'];
 
 export const VARSAYILAN: Record<DuzenTuru, Duzen> = {
-  tel: { kolonlar: [['karsilama', 'bugun', 'hava', 'rakamlar', 'sut', 'karne', 'dagilim', 'inek', 'hizli', 'isler']], gizli: ['hizli', 'isler'] },
-  masa: { kolonlar: [['karsilama', 'bugun', 'hava', 'sut', 'dagilim', 'hizli', 'isler'], ['rakamlar', 'karne', 'inek'], []], gizli: ['hizli', 'isler'] },
-  pano: { kolonlar: [['karsilama', 'bugun', 'sut', 'dagilim', 'hizli', 'isler'], ['hava', 'karne', 'inek'], ['rakamlar']], gizli: ['hizli', 'isler'] },
+  tel: { kolonlar: [['karsilama', 'bugun', 'hava', 'rakamlar', 'maliyet', 'sut', 'karne', 'dagilim', 'inek', 'hizli', 'isler']], gizli: ['hizli', 'isler'] },
+  masa: { kolonlar: [['karsilama', 'bugun', 'hava', 'sut', 'dagilim', 'hizli', 'isler'], ['rakamlar', 'maliyet', 'karne', 'inek'], []], gizli: ['hizli', 'isler'] },
+  pano: { kolonlar: [['karsilama', 'bugun', 'sut', 'dagilim', 'hizli', 'isler'], ['hava', 'maliyet', 'karne', 'inek'], ['rakamlar']], gizli: ['hizli', 'isler'] },
 };
 const kopya = (d: Duzen): Duzen => ({ kolonlar: d.kolonlar.map((k) => [...k]), gizli: [...d.gizli] });
 

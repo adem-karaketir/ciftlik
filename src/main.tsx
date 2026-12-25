@@ -8,6 +8,7 @@ import './styles/tokens/klasik.css';
 import './styles/v2.css';
 import './styles/okunakli.css';
 import './styles/tamamla.css';
+import './styles/karar.css';
 import './styles/tokens/cayir.css';
 import './styles/tokens/kehribar.css';
 import { uygula } from './lib/gorunum';

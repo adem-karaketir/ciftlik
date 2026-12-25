@@ -104,6 +104,21 @@
       "permanent": false
     },
     {
+      "source": "/maliyet",
+      "destination": "https://app.agrovia.com.tr/maliyet",
+      "permanent": false
+    },
+    {
+      "source": "/az-kazandiran",
+      "destination": "https://app.agrovia.com.tr/az-kazandiran",
+      "permanent": false
+    },
+    {
+      "source": "/onumuz",
+      "destination": "https://app.agrovia.com.tr/onumuz",
+      "permanent": false
+    },
+    {
       "source": "/soy",
       "destination": "https://app.agrovia.com.tr/soy",
       "permanent": false

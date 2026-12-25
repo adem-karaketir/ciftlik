@@ -13,7 +13,7 @@ import { KART_AD, KOLON_AD, VARSAYILAN, ayniMi, duzenNormal, kartEkle, kartKaldi
 const KART_ACIKLAMA: Record<KartId, string> = {
   karsilama: 'Selamlama, dünkü süt, tank ve kooperatif bakiyesi', bugun: 'Süt girişi, acil işler, görevler ve hatırlatmalar tek listede',
   hizli: 'Süt gir, yem gir, fiyat gir, ekstre düğmeleri', isler: 'Görev listesi ve hatırlatma sayısı (eski kart)', hava: 'Bugün ve önümüzdeki günlerin havası',
-  rakamlar: 'Süt, yem ve dana fiyatları', sut: 'Süt ve yem alımı grafikleri', karne: 'Geçen ayın kooperatif karnesi',
+  rakamlar: 'Süt, yem ve dana fiyatları', maliyet: 'Litre başına masraf ve kalan', sut: 'Süt ve yem alımı grafikleri', karne: 'Geçen ayın kooperatif karnesi',
   dagilim: 'İnek, düve, tosun, dana, buzağı sayıları', inek: 'Boş, tohumlu, gebe inekler',
 };
 

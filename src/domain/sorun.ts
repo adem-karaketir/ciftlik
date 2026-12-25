@@ -13,8 +13,8 @@ export interface HataSatiri { ad: string; mesaj: string; yer: string; sayfa: str
 export interface HataOzeti { ad: string; mesaj: string; yer: string }
 
 /** Uygulamanın kendi sayfa adları. Adreste bunlardan başka ne varsa (hayvan numarası, davet kodu, isim) `:id` olur. sorun.test.ts yeni sayfa eklenince uyarır. */
-const SAYFALAR = new Set(('basla davet giris hosgeldiniz hub kayit kooperatif kosullar kurulum kvkk mustahsil sifre-belirle urun yonetim abonelik asistan ayarlar besi bilgi bsks calisanlar '
-  + 'depo diger duyurular finans odeme fiyat gorevler hayvanlar hesap islem-gecmisi isletmeler kalite kooperatifler platform rapor rotalar saglik sorunlar soy sut ureme uyeler yardim yem').split(' '));
+const SAYFALAR = new Set(('basla davet giris hosgeldiniz hub kayit kooperatif kosullar kurulum kvkk mustahsil sifre-belirle urun yonetim abonelik asistan ayarlar az-kazandiran besi bilgi bsks calisanlar '
+  + 'depo diger duyurular finans odeme fiyat gorevler hayvanlar hesap islem-gecmisi isletmeler kalite kooperatifler maliyet onumuz platform rapor rotalar saglik sorunlar soy sut ureme uyeler yardim yem').split(' '));
 /** /hayvanlar/8f3a…?ad=x → /hayvanlar/:id */
 export function sayfaAdi(yol: string): string {
   return '/' + yol.split(/[?#]/)[0].split('/').filter(Boolean).slice(0, 3).map((x) => (SAYFALAR.has(x) ? x : ':id')).join('/');
