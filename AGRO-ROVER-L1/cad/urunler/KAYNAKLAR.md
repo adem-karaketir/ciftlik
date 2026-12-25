@@ -15,3 +15,5 @@ Dosyalar `cad/urun_hazirla.py` ile sadeleştirildi (iç parçalar atıldı, dı�
 | `acil_stop_*` | 22 mm mantar acil stop ve kutusu (genel) | FreeCAD-library `abe9eaf` | CC-BY 3.0 | Var |
 
 CC-BY dosyaları değiştirildi: ray istenen boya uzatılıp kesildi, acil stop iki parçaya ayrıldı. Yazarları FreeCAD-library geçmişindedir.
+
+Not: depodaki toplam STEP ve FCStd dosyalarında ürünler basit kalıptır; yalnız MGN12H arabası step.parts modelinin kendisidir (standart ölçülü genel parça, dosyada ayrı bir hak sahibi belirtilmemiş).
