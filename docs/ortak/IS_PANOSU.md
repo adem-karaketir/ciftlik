@@ -18,6 +18,15 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 | **Pilot öncesi: e-posta servisi (Resend)** | İşletme sahibi + Claude | 24 Aralık 2026: Supabase'de "Enable custom SMTP" kapalı (işletme sahibi baktı). İşletme sahibinin isteğiyle sıraya alındı; **ilk dış çiftçi kayıt olmadan önce** yapılmalı. [Adımlar](eposta_baglama.md) |
 | **Google Drive'a otomatik yedek** | Claude | Henüz başlanmadı. Canlı veritabanının otomatik yedeği yok. Öneri: her gece, şifreli, son 30 gün saklanır, yedek alınamazsa uyarı gelir; işletme sahibi bir kez Drive izni verir. Açık noktalar: [yedek_ve_adres_495.md](yedek_ve_adres_495.md) bölüm 3 |
 
+## Öneriler (işletme sahibi seçince önce örnek ekran hazırlanır; onaysız başlanmaz)
+| Öneri | Not |
+|---|---|
+| **Borç ve taksit takvimi** | 25 Aralık 2026. Banka kredisi, makine taksiti, yemci ve veteriner borcu tek listede; vadesi yaklaşınca haber verir, o güne kadar beklenen süt parasını gösterir. Küçük veritabanı eki gerekir |
+| **"Ne olur?" hesabı** | 25 Aralık 2026. Yem zammı, süt fiyatı, inek sayısı değişince litrede ve ayda ne kalır; süt maliyetinin (5.24) üstüne kurulur, sonuç tahmindir |
+| **Hangi boğa tutuyor** | 25 Aralık 2026. Boğa bazında tohumlama ve gebelik oranı; yeterli kayıt yoksa sonuç gösterilmez |
+| **Buzağı kayıpları** | 25 Aralık 2026. Doğan, ölen, kaçıncı günde ve hangi ayda |
+| **Yılın özeti** | 25 Aralık 2026. Süt, doğum ve öne çıkan ineklerle tek sayfa, WhatsApp'tan paylaşılır; ocak gelmeden anlamlı |
+
 ## Sürüyor
 | İş | Kim | Dal | Başlangıç |
 |---|---|---|---|
