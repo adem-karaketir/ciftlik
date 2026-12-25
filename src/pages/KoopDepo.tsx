@@ -84,7 +84,7 @@ function DepoIcerik() {
       {gorunum === 'stok' ? <>
         <ul className="depo-liste">{L.map((y) => { const k = kalemler.get(y.id) ?? { yemId: y.id, stok: 0, son30Satis: 0, hareket: 0 }; const d = depoDurum(k), g = kacGunYeter(k); return (
           <li key={y.id} className={y.aktif ? '' : 'pasif'}><button type="button" onClick={() => setKalem(y.id)} aria-label={`${y.ad} stok ayrıntısı`}>
-            <span className="ad"><b>{y.ad}</b><small>{y.birim === 'torba' && y.torbaKg ? `${nf(y.torbaKg)} kg torba` : y.birim}{!y.aktif ? ' • satışta değil' : ''}{k.sayimTarih ? ` • sayım ${gun(k.sayimTarih)}` : ''}</small></span>
+            <span className="ad"><b>{y.ad}</b><small>{[y.birim === 'torba' && y.torbaKg ? `${nf(y.torbaKg)} kg torba` : '', y.aktif ? '' : 'satışta değil', k.sayimTarih ? `sayım ${gun(k.sayimTarih)}` : ''].filter(Boolean).join(' • ')}</small></span>
             <span className="stok num"><b className={k.stok < 0 ? 'eksi' : ''}>{nf(k.stok, Number.isInteger(k.stok) ? 0 : 2)}</b><small>{y.birim}</small></span>
             <span className="durum"><Badge ton={DURUM_TON[d]}>{DEPO_DURUM_AD[d]}</Badge>{g != null && <small className="muted">{d === 'kritik' && g > DEPO_RAHAT_GUN ? `belirlediğiniz seviyenin altında; satış hızıyla ~${nf(g)} gün yeter` : `~${nf(g)} gün yeter`}</small>}</span>
           </button></li>); })}</ul>

@@ -70,7 +70,7 @@ export function Yardim() {
     <>
       <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>Yardım ve rehber</h1></div>
 
-      <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz? (ör. tohumlama, ilaçlı süt)" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
+      <label className="search" htmlFor="yq"><Search aria-hidden /><input id="yq" type="search" aria-label="Yardımda ara" placeholder="Ne yapmak istiyorsunuz?" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
 
       {!a && <>
       <Card title="Başlangıç rehberi" icon={GraduationCap}>

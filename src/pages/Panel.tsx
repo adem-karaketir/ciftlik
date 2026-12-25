@@ -168,6 +168,7 @@ export function Panel() {
           const sut = f('sut'), yem = f('sutyem'), dana = f('dana');
           const ykg = torbaKgTarihte(veri.fiyatlar.sutyem, T, 50);
           const parca = [yem && sut ? <>1 torba{ykg !== 50 ? ` (${nf(ykg!)} kg)` : ''} süt yemi = <b className="num">{nf(yem / sut, 1)} litre</b> süt</> : null, dana && sut ? <>1 kg dana karkas = <b className="num">{nf(dana / sut, 1)} litre</b> süt</> : null].filter(Boolean);
+          if (!sut && !finansGorur) return <p className="muted">Süt fiyatını işletme sahibi girince burada görünür.</p>;
           if (!sut) return <button className="btn block" onClick={() => nav('/fiyat')}><Scale aria-hidden />Süt fiyatını girin (fiyat listesi)</button>;
           return parca.length ? <div className="parite"><Scale aria-hidden /><span>{parca.map((x, n) => <Fragment key={n}>{n > 0 && ' • '}{x}</Fragment>)}</span></div> : null;
         })()}

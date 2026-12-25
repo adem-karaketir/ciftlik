@@ -64,3 +64,10 @@
 .koop-basla{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .koop-onizle-kay{max-height:320px;overflow:auto;border-radius:10px}
 .koop-onizle-kay small{font-size:14px}
+
+/* Sürüm 5.27: uygulama baştan sona gezilirken görülen küçük kusurlar */
+.picker .pick{height:auto;flex-shrink:0} /* uzun alt yazı ("doğum 05/01, 11 gün kaldı") kesilmesin */
+.koop-calisanlar button{padding-top:12px;padding-bottom:12px;height:auto}
+.navbtn>.inek-ikon{margin:-1px 0}
+@media (max-width:560px){.koop-sut-ust:has(.koop-fiyat){grid-template-columns:1fr}}
+.bos-iki{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}

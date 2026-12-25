@@ -27,11 +27,11 @@ export const IRKLAR = IRKLAR_LISTE;
 export { OLAY_AD };
 
 /* ---------- Hayvan ekle / düzenle ---------- */
-export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<HayvanGirdi>; kapat: () => void; tamam?: (id: string) => void }) {
+export function HayvanFormu({ a, on, ilkMod = 'tek', kapat, tamam }: { /** yeni kayıtta açılacak sekme (5.27) */ ilkMod?: 'tek' | 'toplu'; a?: Hayvan; on?: Partial<HayvanGirdi>; kapat: () => void; tamam?: (id: string) => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const T = today();
-  const [mod, setMod] = useState<'tek' | 'toplu'>('tek');
+  const [mod, setMod] = useState<'tek' | 'toplu'>(ilkMod);
   /** Toplu kayıttan sonra: eklenen hayvanlar (Sürüm 5.23) */
   const [eklenen, setEklenen] = useState<string[] | null>(null);
   const [f, setF] = useState(() => ({

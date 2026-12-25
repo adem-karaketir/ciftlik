@@ -32,7 +32,7 @@ export function basitIs(h: Hatirlatma, a?: Hayvan, T = today()): BasitIs {
     case 'sutten': return { cumle: 'Sütten kesme zamanı geldi.', islemler: [{ ad: 'Sütten kestim', tur: 'sutten' }] };
     case 'yem': return { cumle: `Yem azaldı: ${h.baslik.split(': ').slice(1).join(': ')}. Sipariş verme zamanı.`, islemler: [GORDUM] };
     case 'sutDusus': return { cumle: h.hayvanId ? 'Sütü azaldı. Bir derdi var mı, bakın.' : 'İneklerin sütü azaldı. Yemlerine ve sularına bakın.', islemler: [GORDUM] };
-    case 'asi': return { cumle: `${h.baslik.replace('geçti/geliyor', 'geldi')}.`, islemler: [GORDUM] };
+    case 'asi': return { cumle: `${h.baslik.replace('geldi veya geçti', 'geldi')}.`, islemler: [GORDUM] };
     default: return { cumle: h.baslik, islemler: [GORDUM] };
   }
 }

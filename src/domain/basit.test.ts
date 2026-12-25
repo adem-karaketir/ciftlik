@@ -19,7 +19,7 @@ describe('Basit görünüm (Sürüm 5.25)', () => {
   });
   it('her hatırlatma türü bir cümle ve en az bir düğme verir; kısaltma ve simge yok', () => {
     for (const tur of ['dogum', 'kuru', 'gebelik', 'kizginlik', 'sorunlu', 'sutten', 'yem', 'asi', 'dogumSonrasi', 'kupe', 'sutDusus'] as const) {
-      const r = basitIs({ anahtar: 'x', tur, baslik: tur === 'asi' ? 'Şap aşısı: 5 hayvanın zamanı geçti/geliyor' : 'Yem siparişi ver: Süt yemi', aciklama: '', vade: T, oncelik: 'normal', hedef: '/' }, inek(), T);
+      const r = basitIs({ anahtar: 'x', tur, baslik: tur === 'asi' ? 'Şap aşısı: 5 hayvanın zamanı geldi veya geçti' : 'Yem siparişi ver: Süt yemi', aciklama: '', vade: T, oncelik: 'normal', hedef: '/' }, inek(), T);
       expect(r.cumle.length).toBeGreaterThan(5);
       expect(r.cumle).not.toMatch(/₺|\bL\b|geçti\/geliyor/);
       expect(r.islemler.length).toBeGreaterThan(0);

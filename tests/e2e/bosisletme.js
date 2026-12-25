@@ -24,6 +24,8 @@ await t('Ana panel boş işletmede açılır; fiyat yoksa "Süt fiyatını girin
 for(const yol of ['/sut','/hayvanlar','/finans','/yem','/fiyat','/gorevler','/islem-gecmisi','/rapor','/ureme','/soy','/saglik','/diger','/ayarlar?bolum=hepsi','/yardim','/bilgi'])
   await t('Boş işletmede açılır: '+yol,async()=>{const n=er.length;await git(yol);if(er.length>n)throw new Error(er.slice(n).join(' | '));
     if(await p.getByText('Bu sayfa açılamadı').count())throw new Error('hata ekranı');if((await p.evaluate(()=>document.body.innerText.trim().length))<40)throw new Error('boş ekran')});
+await t('Hiç hayvan yokken "filtre" denmez; e-Devlet listesi ve tek hayvan düğmeleri formu doğru açar',async()=>{await git('/hayvanlar');await p.getByText('Henüz hayvan eklemediniz').waitFor();if(await p.getByText('Bu filtreye uyan').count())throw new Error('filtre yazısı');
+  await p.getByRole('button',{name:'e-Devlet listesinden ekle'}).click();const d=p.getByRole('dialog');await d.waitFor();if(await d.getByRole('button',{name:'Toplu kayıt'}).getAttribute('aria-pressed')!=='true'&&await d.getByRole('button',{name:'Toplu kayıt'}).getAttribute('aria-selected')!=='true')throw new Error('toplu sekmesi seçili değil');await p.keyboard.press('Escape')});
 await t('Boş işletmede formlar açılır (süt, hayvan, yem alımı, tohumlama, aşı, fiyat, görev)',async()=>{const n=er.length;
   for(const [yol,d] of [['/sut','Süt ekle'],['/hayvanlar','Hayvan ekle'],['/yem','Yem alımı'],['/ureme','Tohumlama gir'],['/saglik','Aşı kaydet'],['/fiyat','Fiyat gir'],['/gorevler','Görev ver']]){
     await git(yol);await p.getByRole('button',{name:d}).first().click();await p.getByRole('dialog').waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)}

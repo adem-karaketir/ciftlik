@@ -79,7 +79,7 @@ export function Finans() {
 
       <section className="hero fin-hero">
         <div className="hero-top"><div><div className="hero-gr">Kooperatif cari bakiye</div><div className="hero-date">{fmtD(T)} itibarıyla</div></div><span className="hero-pill"><Handshake aria-hidden />Kooperatif</span></div>
-        <div className="hero-bal num">{bal >= 0 ? '+' : '−'}₺{nf(Math.abs(bal), 2)}</div>
+        <div className="hero-bal num">{bal > 0 ? '+' : bal < 0 ? '−' : ''}₺{nf(Math.abs(bal), 2)}</div>
         <div className="hero-lbl">{bal > 0 ? 'Kooperatiften alacaklısınız' : bal < 0 ? 'Kooperatife borçlusunuz' : 'Hesap kapalı (sıfır)'}</div>
       </section>
 

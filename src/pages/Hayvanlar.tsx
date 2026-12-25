@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { onayla } from '../components/Onay';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Baby, ChevronRight, Heart, History, LogOut, Milk, Network, Pencil, Plus, RotateCcw, Scale, Search, Share2, SearchX, Syringe, Trash2 } from 'lucide-react';
+import { ArrowLeft, Baby, ChevronRight, ClipboardList, Heart, History, LogOut, Milk, Network, Pencil, Plus, RotateCcw, Scale, Search, Share2, SearchX, Syringe, Trash2 } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
 import { useState as useS } from 'react';
 import { useApp } from '../state/AppContext';
@@ -63,12 +63,12 @@ export function Hayvanlar() {
   const [sira, setSira] = useState<'kupe' | 'isim' | 'yas' | 'sut'>(() => { try { return (sessionStorage.getItem('agrovia_hayvan_sira') as 'kupe') || 'kupe'; } catch { return 'kupe'; } });
   const siraYaz = (v: typeof sira) => { setSira(v); try { sessionStorage.setItem('agrovia_hayvan_sira', v); } catch { /* yok say */ } };
   const sutOrt = useMemo(() => inekOrtalama(veri.inekSut, today(), 7), [veri.inekSut]);
-  const [ekle, setEkle] = useS(false);
+  const [ekle, setEkle] = useS<false | 'tek' | 'toplu'>(false);
   // Sürüm 5.23: toplu kayıttan sonra yazılmamış doğum ve gebelik bilgileri
   const [tamamla, setTamamla] = useS(false);
   const eksikSay = useMemo(() => eksikHayvanlar(tum).length, [tum]);
   // Hızlı menüdeki "Hayvan ekle" formu doğrudan açar
-  useE(() => { if (sp.get('ekle') === '1') { setEkle(true); setSp({}, { replace: true }); } }, [sp, setSp]);
+  useE(() => { if (sp.get('ekle') === '1') { setEkle('tek'); setSp({}, { replace: true }); } }, [sp, setSp]);
   const L = useMemo(() => {
     return filtre(tum.filter((a) => (arsiv === 'aktif') === (a.yasam === 'Aktif')), f)
       .filter((a) => aramaEslesir(q, a.kupe, kupeKisa(a.kupe), a.isim))
@@ -80,8 +80,8 @@ export function Hayvanlar() {
   const aktifSay = tum.filter((a) => a.yasam === 'Aktif').length;
   return (
     <>
-      <SayfaBanner foto="hayvanlar" baslik="Hayvanlar" alt="Sürünüzün kayıtları, üreme ve sağlık durumu"><button className="btn primary sm" onClick={() => setEkle(true)}><InekIkon arti />Hayvan ekle</button></SayfaBanner>
-      {ekle && <HayvanFormu kapat={() => setEkle(false)} tamam={(id) => nav('/hayvanlar/' + id)} />}
+      <SayfaBanner foto="hayvanlar" baslik="Hayvanlar" alt="Sürünüzün kayıtları, üreme ve sağlık durumu"><button className="btn primary sm" onClick={() => setEkle('tek')}><InekIkon arti />Hayvan ekle</button></SayfaBanner>
+      {ekle && <HayvanFormu ilkMod={ekle} kapat={() => setEkle(false)} tamam={(id) => nav('/hayvanlar/' + id)} />}
       {tamamla && <EksikTamamla kapat={() => setTamamla(false)} />}
       <AsiDurumu />
       {eksikSay > 0 && <div className="eksik-serit"><Heart aria-hidden /><span>{eksikSay} hayvanın doğum ve gebelik bilgisi eksik</span><button className="btn sm" onClick={() => setTamamla(true)}>Tamamla</button></div>}
@@ -105,7 +105,8 @@ export function Hayvanlar() {
             </div>
             <span className="chev"><ChevronRight aria-hidden /></span>
           </Link>
-        )) : <EmptyState icon={SearchX} title="Bu filtreye uyan hayvan yok" action={<button className="btn" onClick={() => { setQ(''); setSp({}); }}>Filtreyi temizle</button>} />}
+        )) : !tum.length ? <EmptyState icon={ClipboardList} title="Henüz hayvan eklemediniz" text="e-Devlet'teki hayvan listenizi bir kerede getirebilir ya da tek tek ekleyebilirsiniz."
+          action={<div className="bos-iki"><button className="btn primary" onClick={() => setEkle('toplu')}>e-Devlet listesinden ekle</button><button className="btn" onClick={() => setEkle('tek')}>Tek hayvan ekle</button></div>} /> : <EmptyState icon={SearchX} title="Bu filtreye uyan hayvan yok" action={<button className="btn" onClick={() => { setQ(''); setSp({}); }}>Filtreyi temizle</button>} />}
       </div>
       </>}
     </>
