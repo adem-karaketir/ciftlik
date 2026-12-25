@@ -13,13 +13,15 @@ import json, collections
 oz=json.loads((K.parent/'cad'/'ozet_iz900.json').read_text()); c=collections.defaultdict(float)
 AD={'01':'Ana şase','02':'Teleskopik kiriş ve kızaklar','03':'Bacak kutuları, motor ve redüktörler','04':'Aks, göbek, jant, lastik','05':'Salınım yatağı','06':'Batarya ve kutusu','07':'Elektronik ve kutusu','11':'Modül yuvası, kaldırma','18':'Hızlı bağlantı plakası','12':'Gövde','15':'Gövde','17':'Gövde'}
 for q in oz['parcalar']:
-    c['İşlem modülü (tahsis, hedef)' if 'ZARF' in q['ad'] else AD.get(q['ad'][:2],'Sensör, tampon, acil durdurma, diğer')]+=q['kg']
+    if q['ad'][:2]=='19': continue
+    c[ AD.get(q['ad'][:2],'Sensör, tampon, acil durdurma, diğer')]+=q['kg']
+xy=sum(q['kg'] for q in oz['parcalar'] if q['ad'][:2]=='19'); c['İşlem modülü payı (hesap güvenli tarafta 40 kg)']=40
 EK=16; kutle=[(k,round(v,1)) for k,v in c.items()]+[('Zincir, dişli, rulman, kablo, cıvata (modellenmedi)',EK)]
-M=round(oz['kutle_kg']+EK); ycg,zcg=oz['agirlik_merkezi'][1:]; Mb=M-40; W=M*g
+M=round(oz['kutle_kg']-xy+40+EK); ycg,zcg=oz['agirlik_merkezi'][1:]; Mb=M-40; W=M*g
 p('# Ön boyutlandırma sonuçları\n\n> `on_boyutlandirma.py` üretir; elle değiştirmeyin. Kütleler ve toprak katsayıları **varsayımdır** (bkz. `documentation/VARSAYIMLAR.md`).\n')
 p('## 1. Kütle bütçesi ve ağırlık merkezi\n')
 tablo(['Grup','kg'],kutle+[('**Toplam, modüllü**',f'**{M}**'),('Modülsüz',Mb)])
-p(f'Ağırlık merkezi (CAD): orta noktadan {ycg} mm arkada, yerden {zcg} mm yüksekte; modül çalışma konumunda.\n')
+p(f'Ağırlık merkezi (CAD): orta noktadan {ycg} mm arkada, yerden {zcg} mm yüksekte; ünite çalışma konumunda.\n\nX-Y ünitesinin CAD ağırlığı: {xy:.1f} kg (40 kg payın içinde).\n')
 # devrilme
 r=TEK_CAP/2/1000; h=zcg/1000; L=DINGIL/1000
 def yan(iz): return math.degrees(math.atan(iz/2000/h))

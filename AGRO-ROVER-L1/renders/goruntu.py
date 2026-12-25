@@ -4,9 +4,10 @@ a=sys.argv[sys.argv.index('--')+1:]; d,o=a[0],a[1]; az=float(a[2]) if len(a)>2 e
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def mat(n,c,m=0,r=.55):
     k=bpy.data.materials.new(n); k.use_nodes=True; b=k.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*c,1); b.inputs['Metallic'].default_value=m; b.inputs['Roughness'].default_value=r; return k
-M=dict(ant=mat('ant',(.035,.04,.043)),yes=mat('yes',(.03,.27,.07),0,.4),gri=mat('gri',(.3,.32,.33),.7,.45),cel=mat('cel',(.6,.62,.64),1,.3),siy=mat('siy',(.012,.012,.012),0,.8),bey=mat('bey',(.75,.76,.74)),kir=mat('kir',(.65,.02,.02)),sar=mat('sar',(.85,.5,.02)),top=mat('top',(.2,.13,.08),0,1))
+M=dict(ant=mat('ant',(.035,.04,.043)),yes=mat('yes',(.03,.27,.07),0,.4),gri=mat('gri',(.3,.32,.33),.7,.45),cel=mat('cel',(.6,.62,.64),1,.3),siy=mat('siy',(.012,.012,.012),0,.8),bey=mat('bey',(.75,.76,.74)),kir=mat('kir',(.65,.02,.02)),sar=mat('sar',(.85,.5,.02)),cam=mat('cam',(.7,.85,.9),0,.1),top=mat('top',(.2,.13,.08),0,1))
+M['cam'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.18
 def renk(n):
-    for k,v in (('mantar','kir'),('durdurma_yuva','sar'),('ZARF','bey'),('anten_ana','bey'),('anten_yon','bey'),('jant','yes'),('motor_plakasi','yes'),('camurluk','yes'),('kapa','yes'),('kulak','yes'),('hizli','yes'),('salinim_yatagi','yes'),('zincir','ant'),('ana_sase','ant'),('kutusu','ant'),('govde','ant'),('kizak','cel'),('aks','cel'),('mil','cel'),('yatak','cel'),('pimi','cel'),('lastik','siy'),('motor','siy'),('tampon','siy'),('lidar','siy'),('kamera','siy'),('kaldirici','siy'),('batarya','siy')):
+    for k,v in (('isaret','sar'),('x_koprusu','yes'),('kafa_pl','yes'),('alet_yuv','yes'),('z_ekseni','ant'),('levha','cam'),('_ray','cel'),('araba','cel'),('kayis','siy'),('LED_ayd','bey'),('mantar','kir'),('durdurma_yuva','sar'),('ZARF','bey'),('anten_ana','bey'),('anten_yon','bey'),('jant','yes'),('motor_plakasi','yes'),('camurluk','yes'),('kapa','yes'),('kulak','yes'),('hizli','yes'),('salinim_yatagi','yes'),('zincir','ant'),('ana_sase','ant'),('kutusu','ant'),('govde','ant'),('kizak','cel'),('aks','cel'),('mil','cel'),('yatak','cel'),('pimi','cel'),('lastik','siy'),('motor','siy'),('tampon','siy'),('lidar','siy'),('kamera','siy'),('kaldirici','siy'),('batarya','siy')):
         if k in n and not (n=='09_lidar_ayagi'): return M[v]
     return M['gri']
 for f in sorted(pathlib.Path(d).glob('*.stl')):
@@ -15,7 +16,7 @@ for f in sorted(pathlib.Path(d).glob('*.stl')):
     ob.data.use_auto_smooth=True; ob.data.auto_smooth_angle=.6
     for q in ob.data.polygons: q.use_smooth=True
 bpy.ops.mesh.primitive_plane_add(size=40); bpy.context.object.data.materials.append(M['top'])
-c=mathutils.Vector((0,0,.47)); A,E=math.radians(az),math.radians(el); R=4.4
+c=mathutils.Vector((0,0,float(a[6]) if len(a)>6 else .47)); A,E=math.radians(az),math.radians(el); R=float(a[5]) if len(a)>5 else 4.4
 pos=c+R*mathutils.Vector((math.cos(E)*math.cos(A),math.cos(E)*math.sin(A),math.sin(E)))
 cam=bpy.data.objects.new('k',bpy.data.cameras.new('k')); bpy.context.collection.objects.link(cam); cam.location=pos; cam.data.lens=72; cam.rotation_euler=(c-pos).to_track_quat('-Z','Y').to_euler(); S=bpy.context.scene; S.camera=cam
 for loc,e,s in (((3,-4,5),420,3),((-4,-2,3),160,4),((0,5,4),220,3)):

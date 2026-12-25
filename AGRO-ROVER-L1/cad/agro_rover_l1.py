@@ -9,6 +9,7 @@ K=pathlib.Path(__file__).resolve().parent
 iz=next((int(a) for a in sys.argv[1:] if a.isdigit()),P.IZ)
 assert IZ_MIN<=iz<=IZ_MAX and (iz-IZ_MIN)%IZ_ADIM==0, 'iz 900-1400 arasi, 50 mm adimli olmali'
 KALDIR='--kaldir' in sys.argv
+ZARF='--zarf' in sys.argv      # X-Y unitesi yerine kapali ticari modul zarfi
 EGIM=next((float(a[8:]) for a in sys.argv if a.startswith('--salin=')),0)   # on dingil salinim acisi (derece)
 ANT,YES,GRI,CEL,SIY,BEY=[cq.Color(*c) for c in ((.16,.18,.19),(.18,.55,.25),(.55,.57,.58),(.70,.72,.74),(.07,.07,.07),(.85,.86,.84))]
 ROH={'celik':7.85e-6,'alu':2.70e-6,'lastik':1.1e-6,'plastik':1.05e-6}
@@ -123,12 +124,17 @@ for sx in (1,-1):
 dz=MOD_STROK if KALDIR else 0
 mz0=MOD_ALT_IS+dz; mz1=mz0+MOD_Z
 mod=kutu(-MOD_X/2,MOD_X/2,-MOD_Y/2,MOD_Y/2,mz0,mz1).edges('|Z').fillet(20).edges('>Z').fillet(8)
-ekle('11_islem_modulu_ZARF_ticari',mod,BEY,kg=40,tur='zarf')
+if ZARF: ekle('11_islem_modulu_ZARF_ticari',mod,BEY,kg=40,tur='zarf')
+else:
+    import xy_unite
+    xy_unite.ciz(dict(kutu=kutu,silx=silx,sily=sily,silz=silz,profil_x=profil_x,profil_y=profil_y,ekle=ekle,
+      R=dict(GRI=GRI,CEL=CEL,YES=YES,SIY=SIY,ANT=ANT,BEY=BEY,SAR=cq.Color(.95,.6,.05),SAY=cq.Color(.75,.85,.88,.35))),dz,inik=not KALDIR)
 # tasiyici cerceve: modulun ustune civatalanan levha, iki yanda kizak
-tas=kutu(-215,215,-215,215,mz1,mz1+8).cut(kutu(-150,150,-150,150,mz1-1,mz1+9))
+tas=kutu(-215,215,-205,205,mz1,mz1+8)   # Y +-205: motorlara 25 mm bosluk; ortasi acik
+tas=tas.cut(kutu(-150,150,-150,150,mz1-1,mz1+9))
 for x in (-190,190):
     for y in (-190,0,190): tas=tas.cut(silz(11,mz1-1,mz1+9,x,y))
-for x in (-120,120): tas=tas.union(kutu(x-25,x+25,-215,-150,mz1,mz1+8))
+for x in (-120,120): tas=tas.union(kutu(x-25,x+25,-205,-150,mz1,mz1+8))
 dikme=None
 for x in (-150,150):
     for y in (-190,190):
@@ -221,7 +227,7 @@ if __name__=='__main__':
     for d in ('step','stl','dxf'): (K/d).mkdir(exist_ok=True)
     asm=cq.Assembly(name='AGRO_ROVER_L1')
     for q in parca: asm.add(q['s'],name=q['ad'],color=q['renk'])
-    ek=f"_iz{iz}"+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
+    ek=f"_iz{iz}"+('_zarf' if ZARF else '')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
     if not EGIM: asm.export(str(K/'step'/f'AGRO_ROVER_L1{ek}.step'))
     M=sum(q['kg'] for q in parca); cg=[sum(q['kg']*getattr(q['s'].Center(),a) for q in parca)/M for a in 'xyz']
     bb=cq.Compound.makeCompound([q['s'] for q in parca]).BoundingBox()
@@ -239,7 +245,7 @@ if __name__=='__main__':
     ozet['cakisma_mm3']=cak
     (K/f'ozet{ek}.json').write_text(json.dumps(ozet,ensure_ascii=False,indent=1))
     print({k:v for k,v in ozet.items() if k!='parcalar'})
-    if iz==P.IZ and not KALDIR and not EGIM:
+    if iz==P.IZ and not KALDIR and not EGIM and not ZARF:
         for ad in ('03_motor_plakasi_sag_on','18_hizli_baglanti_plakasi','15_ust_bakim_kapagi','06_batarya_kapagi','07_elektronik_kapagi'):
             q=cq.Workplane(obj=next(q['s'] for q in parca if q['ad']==ad)); pl='YZ' if 'motor' in ad else 'XY'
             b=q.val().BoundingBox(); m=(b.xmin+b.xmax)/2 if pl=='YZ' else b.zmin+1

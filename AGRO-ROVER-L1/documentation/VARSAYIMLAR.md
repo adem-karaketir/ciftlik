@@ -9,6 +9,7 @@
 | V5 | Satın alınan parça ağırlıkları | CAD kodundaki `kg` | Toplam ağırlık | Ürün seçilince güncellenir |
 | V6 | Modellenmeyen parçalar | 16 kg | Toplam ağırlık | Ayrıntılı CAD |
 | V7 | Modül | 500 × 460 × 380 mm, 40 kg, gücü bilinmiyor | Her şey | Üretici verisi |
+| V7b | X-Y ünitesi hızı | 0,5 m/s, 5 m/s² | Saha hızı | Tezgâh denemesi |
 | V8 | Ot başına enerji | 100–400 J | Lazer hızı | Üretici ve saha verisi |
 | V9 | Lastik | 500 × 110 mm | Hız, açıklık | Alınacak lastik ölçülür |
 | V10 | Batarya kullanım oranı | %80 | Süre | Batarya veri sayfası |

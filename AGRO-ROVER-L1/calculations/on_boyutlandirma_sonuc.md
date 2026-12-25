@@ -13,16 +13,18 @@
 | Bacak kutuları, motor ve redüktörler | 48.6 |
 | Aks, göbek, jant, lastik | 33.3 |
 | Gövde | 7.3 |
-| İşlem modülü (tahsis, hedef) | 40.0 |
-| Hızlı bağlantı plakası | 5.9 |
+| Hızlı bağlantı plakası | 5.4 |
 | Modül yuvası, kaldırma | 17.6 |
 | Batarya ve kutusu | 46.7 |
 | Elektronik ve kutusu | 12.6 |
+| İşlem modülü payı (hesap güvenli tarafta 40 kg) | 40 |
 | Zincir, dişli, rulman, kablo, cıvata (modellenmedi) | 16 |
 | **Toplam, modüllü** | **281** |
 | Modülsüz | 241 |
 
-Ağırlık merkezi (CAD): orta noktadan 55 mm arkada, yerden 494 mm yüksekte; modül çalışma konumunda.
+Ağırlık merkezi (CAD): orta noktadan 64 mm arkada, yerden 535 mm yüksekte; ünite çalışma konumunda.
+
+X-Y ünitesinin CAD ağırlığı: 6.5 kg (40 kg payın içinde).
 
 ## 2. Devrilme (statik)
 
@@ -30,10 +32,10 @@ Formül: θ = atan(yarım iz / ağırlık merkezi yüksekliği). Ön dingil sal�
 
 | İz (mm) | Üç nokta sınırı (°) | Dört tekerlek sınırı (°) |
 |---|---|---|
-| 900 | 44.9 | 42.3 |
-| 1400 | 57.1 | 54.8 |
+| 900 | 40.6 | 40.1 |
+| 1400 | 53.1 | 52.6 |
 
-Yokuş yukarı geriye devrilme: 34.9°. Yokuş aşağı öne devrilme: 42.6°. **İzin verilen çalışma eğimi önerisi: her yönde en çok 10° (%18)**; dinamik etki ve çukur payı bundan ayrılır.
+Yokuş yukarı geriye devrilme: 32.1°. Yokuş aşağı öne devrilme: 40.9°. **İzin verilen çalışma eğimi önerisi: her yönde en çok 10° (%18)**; dinamik etki ve çukur payı bundan ayrılır.
 
 ## 3. Hareket direnci, tork ve motor
 

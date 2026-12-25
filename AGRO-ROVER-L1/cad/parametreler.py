@@ -26,3 +26,8 @@ BAT = (520, 270, 215)                        # batarya kutusu dis olcu
 ELK = (520, 250, 170)                        # elektronik kutusu dis olcu
 UST = 850                                    # govde ustu
 BACAK_IC = lambda iz=IZ: iz/2 - TEK_GEN/2 - BACAK_BOSLUK - BACAK_KAL
+# --- X-Y unitesi (kapali modul zarfinin yerine; ucunda LED isaret isigi, lazer yok) ---
+XY_X, XY_Y = 185, (-107, 133)                # kafanin X siniri (+-) ve koprunun Y araligi
+XY_KAFA_DY = -48                             # kafa merkezi, kopru ekseninin onunde
+XY_Z_STROK = 77                              # aletin dusey kursu
+XY_KAFA = (70, 10)                           # modelin cizildigi kopru/kafa konumu

@@ -1,16 +1,16 @@
 {
- "iz": 1400,
- "kalkik": true,
- "kutle_kg": 265.1,
+ "iz": 900,
+ "kalkik": false,
+ "kutle_kg": 231.1,
  "agirlik_merkezi": [
-  0,
-  55,
-  521
+  -3,
+  64,
+  535
  ],
  "zarf": [
-  1526,
+  1069,
   1300,
-  995
+  1044
  ],
  "gecersiz": [],
  "parcalar": [
@@ -273,14 +273,134 @@
    "malzeme": "plastik"
   },
   {
-   "ad": "11_islem_modulu_ZARF_ticari",
-   "kg": 40,
-   "tur": "zarf",
+   "ad": "19_xy_cerceve",
+   "kg": 1.14,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "19_xy_y_raylari",
+   "kg": 0.53,
+   "tur": "uretim",
    "malzeme": "celik"
   },
   {
+   "ad": "19_xy_y_arabalari",
+   "kg": 0.19,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_x_koprusu",
+   "kg": 0.4,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "19_xy_x_rayi",
+   "kg": 0.33,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_y_motorlari",
+   "kg": 0.8,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_kasnaklar",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "19_xy_motor_ayaklari",
+   "kg": 0.1,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "19_xy_y_kayislari",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "19_xy_x_motoru",
+   "kg": 0.4,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_x_kayisi",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "19_xy_x_arabasi",
+   "kg": 0.09,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_kafa_plakasi",
+   "kg": 0.12,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "19_xy_z_ekseni",
+   "kg": 0.7,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_z_mili",
+   "kg": 0.14,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_alet_yuvasi",
+   "kg": 0.06,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "19_xy_isaret_isigi_LED",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_ot_kamerasi",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_kamera_ayagi",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "19_xy_LED_aydinlatma",
+   "kg": 0.4,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "19_xy_koruyucu_levhalar",
+   "kg": 0.6,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
    "ad": "18_hizli_baglanti_plakasi",
-   "kg": 5.92,
+   "kg": 5.38,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -435,5 +555,11 @@
    "malzeme": "lastik"
   }
  ],
- "cakisma_mm3": []
+ "cakisma_mm3": [
+  [
+   "02_teleskopik_kiris_on",
+   "05_salinim_stoperi",
+   569
+  ]
+ ]
 }
