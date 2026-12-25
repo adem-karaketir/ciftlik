@@ -1,0 +1,87 @@
+"""On boyutlandirma. Calistir: python calculations/on_boyutlandirma.py  -> on_boyutlandirma_sonuc.md"""
+import sys, math, pathlib
+K=pathlib.Path(__file__).resolve().parent; sys.path.insert(0,str(K.parent/'cad'))
+from parametreler import *
+g=9.81; out=[]; p=out.append
+def tablo(b,r):
+    p('| '+' | '.join(b)+' |'); p('|'+'---|'*len(b))
+    for s in r: p('| '+' | '.join(map(str,s))+' |')
+    p('')
+# kutle butcesi: ad, kg, y(mm), z(mm). Kg'lar TAHMIN; CAD kutlesiyle guncellenir
+# kutle: CAD ozetinden (hacim x yogunluk; satin alinanlar tahmin) + modellenmeyen parcalar
+import json, collections
+oz=json.loads((K.parent/'cad'/'ozet_iz900.json').read_text()); c=collections.defaultdict(float)
+AD={'01':'Ana şase','02':'Teleskopik kiriş ve kızaklar','03':'Bacak kutuları, motor ve redüktörler','04':'Aks, göbek, jant, lastik','05':'Salınım yatağı','06':'Batarya ve kutusu','07':'Elektronik ve kutusu','11':'Modül yuvası, kaldırma','18':'Hızlı bağlantı plakası','12':'Gövde','15':'Gövde','17':'Gövde'}
+for q in oz['parcalar']:
+    c['İşlem modülü (tahsis, hedef)' if 'ZARF' in q['ad'] else AD.get(q['ad'][:2],'Sensör, tampon, acil durdurma, diğer')]+=q['kg']
+EK=16; kutle=[(k,round(v,1)) for k,v in c.items()]+[('Zincir, dişli, rulman, kablo, cıvata (modellenmedi)',EK)]
+M=round(oz['kutle_kg']+EK); ycg,zcg=oz['agirlik_merkezi'][1:]; Mb=M-40; W=M*g
+p('# Ön boyutlandırma sonuçları\n\n> `on_boyutlandirma.py` üretir; elle değiştirmeyin. Kütleler ve toprak katsayıları **varsayımdır** (bkz. `documentation/VARSAYIMLAR.md`).\n')
+p('## 1. Kütle bütçesi ve ağırlık merkezi\n')
+tablo(['Grup','kg'],kutle+[('**Toplam, modüllü**',f'**{M}**'),('Modülsüz',Mb)])
+p(f'Ağırlık merkezi (CAD): orta noktadan {ycg} mm arkada, yerden {zcg} mm yüksekte; modül çalışma konumunda.\n')
+# devrilme
+r=TEK_CAP/2/1000; h=zcg/1000; L=DINGIL/1000
+def yan(iz): return math.degrees(math.atan(iz/2000/h))
+def ucnokta(iz): # on dingil serbest: destek ucgeni on pim - arka tekerlekler; pim yuksekligi hesaba katilir
+    f=(DINGIL/2+ycg)/DINGIL; pz=(KIRIS_Z+KIRIS+19)/1000*(1-f)
+    return math.degrees(math.atan(iz/2000*f/(h-pz)))
+p('## 2. Devrilme (statik)\n\nFormül: θ = atan(yarım iz / ağırlık merkezi yüksekliği). Ön dingil salınırken destek üçgendir; stoba (±6°) dayandıktan sonra dört tekerlek çalışır.\n')
+tablo(['İz (mm)','Üç nokta sınırı (°)','Dört tekerlek sınırı (°)'],[(i,f'{ucnokta(i):.1f}',f'{yan(i):.1f}') for i in (900,1400)])
+yok=math.degrees(math.atan((DINGIL/2-ycg)/1000/h)); inis=math.degrees(math.atan((DINGIL/2+ycg)/1000/h))
+p(f'Yokuş yukarı geriye devrilme: {yok:.1f}°. Yokuş aşağı öne devrilme: {inis:.1f}°. **İzin verilen çalışma eğimi önerisi: her yönde en çok 10° (%18)**; dinamik etki ve çukur payı bundan ayrılır.\n')
+# yuvarlanma, cekis
+p('## 3. Hareket direnci, tork ve motor\n\nF = m·g·(Crr·cosα + sinα); T = F·r/4; P = F·v/η, η = 0,68 (planet 0,90 × zincir 0,95 × motor-sürücü 0,80).\n')
+eta=.68; oran=50; rows=[]
+for ad,crr,e in (('Sert toprak, düz',.06,0),('İşlenmiş tarla, düz',.15,0),('İşlenmiş tarla, %15',.15,.15),('Gevşek kumlu, düz',.25,0),('Gevşek kumlu, %20',.25,.20),('İşlenmiş tarla, %30 (sınır)',.15,.30)):
+    a=math.atan(e); F=W*(crr*math.cos(a)+math.sin(a)); rows.append((ad,crr,f'{F:.0f}',f'{F*r/4:.0f}',f'{F*.4/eta:.0f}',f'{F*4/3.6/eta:.0f}'))
+tablo(['Durum','Crr','F (N)','Tekerlek başı tork (Nm)','P, 0,4 m/s (W)','P, 4 km/sa (W)'],rows)
+def mot(P): T=P/(3000*math.pi/30); return T,T*oran*.90*.95
+cek=.55*W/4*r
+p(f'Tutunma sınırı (μ = 0,55), eşit yükte tekerlek başına {cek:.0f} Nm; yük iki tekerleğe binerse {2*cek:.0f} Nm.\n')
+tablo(['Motor (3000 d/dk, 1:50 toplam)','Motor torku (Nm)','Tekerlekte sürekli (Nm)','2,5 kat tepe (Nm)'],[(f'{P} W',f'{mot(P)[0]:.2f}',f'{mot(P)[1]:.0f}',f'{2.5*mot(P)[1]:.0f}') for P in (250,400,500)])
+vmax=3000/oran*2*math.pi/60*r*3.6
+Mz=.6*W*L/4
+p(f'1:50 oranla en yüksek hız {vmax:.1f} km/sa. Yerinde dönüş direnci ≈ μ·W·L/4 = {Mz:.0f} Nm; 900 izde taraf başına {Mz/.9:.0f} N, tekerlek başına {(Mz/.9/2+.15*W/4)*r:.0f} Nm.\n\n**Karar:** 4 × 500 W (başlangıç değeri doğrulandı). Motoru hız değil tork belirler: yerinde dönüş ve gevşek kumda 400 W sürekli torkunu aşar, 500 W yaklaşık karşılar, kalanı kısa süreli tepe torkudur. Ortalama tüketim bundan çok daha düşüktür (bölüm 7). Oran: planet 1:25 × zincir 14/28 = 1:50.\n')
+# tekerlek capi
+p('## 4. Tekerlek çapı ve zemin basıncı\n\nBasitleştirme: Crr ~ (batma/çap)^0,5; batma 25 mm.\n')
+tablo(['Çap (mm)','Göreli Crr','Araç uzunluğu (mm)','4 km/sa devir (d/dk)'],[(d,f'{(25/d)**.5:.2f}',DINGIL+d,f'{4/3.6/(d/2000)*30/math.pi:.0f}') for d in (400,500,600)])
+A=TEK_GEN*2*math.sqrt(TEK_CAP/2*2*25-625)/1e6
+p(f'25 mm batmada temas alanı ≈ {A*1e4:.0f} cm²; ortalama basınç ≈ {W/4/A/1000:.0f} kPa. Traktör lastiğinde genellikle 80–160 kPa görülür.\n')
+# fren
+p('## 5. Frenleme\n')
+v=5/3.6; p(f'5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ {v*.5+v*v/3:.2f} m; 0,5 m/s çalışmada ≈ {.5*.5+.25/3:.2f} m. Enerji kesilince de tutması için motorlarda **yaylı park freni** gerekir: %30 yokuşta tekerlek başına {W*math.sin(math.atan(.3))*r/4:.0f} Nm (motor milinde {W*math.sin(math.atan(.3))*r/4/oran:.2f} Nm).\n')
+# kizak
+p('## 6. En zorlanan bağlantı: teleskopik kızak (iz 1400)\n')
+I=(KIZAK**4-(KIZAK-2*KIZAK_ET)**4)/12; Z=I/(KIZAK/2); kol=IZ_MAX/2-KIRIS_BOY/2
+for ad,k in (('Dört tekerlek yerde, 2,5 kat dinamik',2.5),('Çapraz iki tekerlek yerde, 2,5 kat dinamik',5)):
+    F=W/4*k; s=F*kol/Z; d=F*kol**3/(3*210000*I); p(f'- {ad}: F = {F:.0f} N, σ = F·{kol:.0f}/W = {s:.0f} MPa, akmaya güvenlik: S235 {235/s:.1f}, S355 {355/s:.1f}, uç çökmesi {d:.1f} mm')
+s=(W/4*2.5*kol/Z)
+p('\n**Karar:** kızak S355 olacak; S235 en kötü durumda yetersiz pay bırakıyor.')
+p(f'\nYorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ {s*1.5/2.5:.0f} MPa; kaynaksız kesit için FAT 100 düzeyinin altındadır, kaynaklı bölgede ayrıca doğrulanmalı. Bağlantı: her kızakta 2 × M10 8.8 pim-cıvata; kesme {W/4*5/2/58/1:.0f} MPa (izin ≈ 320 MPa).\n')
+# enerji
+p('## 7. Enerji (0,4 m/s çalışma, işlenmiş tarla)\n')
+Ph=W*.15*.4/eta; yuk=[('Hareket (düz tarla)',round(Ph)),('Sürücü boşta kaybı',30),('Jetson Orin Nano',20),('Kamera ve aydınlatma',70),('RTK, IMU, LiDAR, 4G/Wi-Fi',25),('STM32, güvenlik kontrolü, kontaktör',20),('Soğutma fanı',15),('DC-DC kaybı',20)]
+P0=sum(y[1] for y in yuk); tablo(['Yük','W'],yuk+[('**Modülsüz toplam**',f'**{P0}**')])
+r_=[]
+for ah,kg in ((50,25),(100,45),(150,68)):
+    E=51.2*ah*.8; r_.append((f'{ah} Ah',kg,f'{E/1000:.1f}')+tuple(f'{E/(P0+m):.1f}' for m in (0,150,500,1000,2000)))
+tablo(['Batarya','yaklaşık kg','Kullanılır kWh (%80)','Modülsüz (sa)','Mekanik 150 W','Modül 500 W','Modül 1000 W','Modül 2000 W'],r_)
+p('Modül gücü üretici verisi değildir; yalnız duyarlılık senaryosudur. Üst yüzeye 200 W panel, İç Anadolu yazında günde yaklaşık 0,9–1,0 kWh verebilir (5,5 saat tepe güneş × 0,85): modülsüz çalışmaya destek olur, lazer yükünü tek başına taşımaz.\n')
+# kapasite
+p('## 8. Saha kapasitesi: neden lazer hızı belirler\n\nEn yüksek ot sayısı/s = optik güç / ot başına enerji. Araştırma verisi < 20 J/mm²; işlenen leke 5–20 mm² ise ot başına 100–400 J. Kayıp yok sayıldı, gerçek değer daha düşüktür. Şerit 0,46 m.\n')
+q=[]
+for P in (240,480):
+    for E in (100,300):
+        q.append((P,E,f'{P/E:.1f}')+tuple(f'{min(P/E/n,.46*.5)*3600:.0f}' for n in (5,20,80)))
+tablo(['Optik güç (W)','J/ot','Ot/s','m²/sa, 5 ot/m²','m²/sa, 20 ot/m²','m²/sa, 80 ot/m²'],q)
+p(f'Karşılaştırma: aynı şasede 0,46 m mekanik ünite, 0,5 m/s, %75 verim = {.46*.5*.75*3600:.0f} m²/sa. İki sıralık geniş takım (0,84 m) = {.84*.5*.75*3600:.0f} m²/sa.\n')
+# konsept puanlari
+p('## 9. Konsept puanlaması (1 kötü – 5 iyi; ağırlık toplamı 100)\n')
+kr=[('Üretim maliyeti',15,5,2,4),('Enerji tüketimi',10,4,4,4),('Toprak sıkıştırma',8,4,3,4),('Manevra kabiliyeti',10,3,5,3),('Bitkiye zarar verme riski',20,2,3,5),('Arazi kabiliyeti',10,3,4,4),('Bakım kolaylığı',9,5,2,4),('Ağırlık',8,5,2,3),('Seri üretilebilirlik',10,5,3,4)]
+assert sum(k[1] for k in kr)==100
+tot=[sum(k[1]*k[i] for k in kr)/5 for i in (2,3,4)]
+tablo(['Ölçüt','Ağırlık','A: alçak, diferansiyel','B: yönlendirilebilir aks','C: portal'],kr+[('**Toplam / 100**','',*(f'**{t:.0f}**' for t in tot))])
+for f in (10,30):
+    d=[(k[0],k[1] if k[0]!='Bitkiye zarar verme riski' else f,*k[2:]) for k in kr]; s=sum(k[1] for k in d); p(f'- Bitkiye zarar ağırlığı {f} olursa: '+' / '.join(f'{n} {sum(k[1]*k[i] for k in d)/5/s*100:.0f}' for n,i in zip('ABC',(2,3,4))))
+(K/'on_boyutlandirma_sonuc.md').write_text('\n'.join(out)+'\n'); print('\n'.join(out))

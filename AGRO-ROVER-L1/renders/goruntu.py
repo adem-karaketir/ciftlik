@@ -1,0 +1,25 @@
+"""Hizli goruntu (Blender, ekransiz). blender -b -P renders/goruntu.py -- <stl_klasoru> <cikti.png> [azimut] [yukseklik]"""
+import bpy,sys,math,pathlib,mathutils
+a=sys.argv[sys.argv.index('--')+1:]; d,o=a[0],a[1]; az=float(a[2]) if len(a)>2 else -50; el=float(a[3]) if len(a)>3 else 20; gizle=a[4].split(',') if len(a)>4 else []
+bpy.ops.wm.read_factory_settings(use_empty=True)
+def mat(n,c,m=0,r=.55):
+    k=bpy.data.materials.new(n); k.use_nodes=True; b=k.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*c,1); b.inputs['Metallic'].default_value=m; b.inputs['Roughness'].default_value=r; return k
+M=dict(ant=mat('ant',(.035,.04,.043)),yes=mat('yes',(.03,.27,.07),0,.4),gri=mat('gri',(.3,.32,.33),.7,.45),cel=mat('cel',(.6,.62,.64),1,.3),siy=mat('siy',(.012,.012,.012),0,.8),bey=mat('bey',(.75,.76,.74)),kir=mat('kir',(.65,.02,.02)),sar=mat('sar',(.85,.5,.02)),top=mat('top',(.2,.13,.08),0,1))
+def renk(n):
+    for k,v in (('mantar','kir'),('durdurma_yuva','sar'),('ZARF','bey'),('anten_ana','bey'),('anten_yon','bey'),('jant','yes'),('motor_plakasi','yes'),('camurluk','yes'),('kapa','yes'),('kulak','yes'),('hizli','yes'),('salinim_yatagi','yes'),('zincir','ant'),('ana_sase','ant'),('kutusu','ant'),('govde','ant'),('kizak','cel'),('aks','cel'),('mil','cel'),('yatak','cel'),('pimi','cel'),('lastik','siy'),('motor','siy'),('tampon','siy'),('lidar','siy'),('kamera','siy'),('kaldirici','siy'),('batarya','siy')):
+        if k in n and not (n=='09_lidar_ayagi'): return M[v]
+    return M['gri']
+for f in sorted(pathlib.Path(d).glob('*.stl')):
+    if any(g in f.stem for g in gizle): continue
+    bpy.ops.import_mesh.stl(filepath=str(f),global_scale=.001); ob=bpy.context.object; ob.data.materials.append(renk(f.stem))
+    ob.data.use_auto_smooth=True; ob.data.auto_smooth_angle=.6
+    for q in ob.data.polygons: q.use_smooth=True
+bpy.ops.mesh.primitive_plane_add(size=40); bpy.context.object.data.materials.append(M['top'])
+c=mathutils.Vector((0,0,.47)); A,E=math.radians(az),math.radians(el); R=4.4
+pos=c+R*mathutils.Vector((math.cos(E)*math.cos(A),math.cos(E)*math.sin(A),math.sin(E)))
+cam=bpy.data.objects.new('k',bpy.data.cameras.new('k')); bpy.context.collection.objects.link(cam); cam.location=pos; cam.data.lens=72; cam.rotation_euler=(c-pos).to_track_quat('-Z','Y').to_euler(); S=bpy.context.scene; S.camera=cam
+for loc,e,s in (((3,-4,5),420,3),((-4,-2,3),160,4),((0,5,4),220,3)):
+    l=bpy.data.lights.new('l','AREA'); l.energy=e; l.size=s; q=bpy.data.objects.new('l',l); bpy.context.collection.objects.link(q); q.location=loc; q.rotation_euler=(c-mathutils.Vector(loc)).to_track_quat('-Z','Y').to_euler()
+w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.75,.82,.9,1); w.node_tree.nodes['Background'].inputs[1].default_value=.7
+S.render.engine='CYCLES'; S.cycles.samples=48; S.cycles.use_denoising=False; S.view_settings.view_transform='Filmic'
+S.render.resolution_x,S.render.resolution_y=1200,900; S.render.filepath=o; bpy.ops.render.render(write_still=True)

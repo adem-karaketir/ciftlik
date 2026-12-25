@@ -1,0 +1,28 @@
+"""AGRO ROVER L1 - tek parametre kaynagi (mm, kg). Hem hesaplar hem CAD buradan okur.
+Eksenler: X = genislik, Y = uzunluk (on taraf -Y), Z = yukari, zemin z = 0."""
+# --- iz ve tekerlek ---
+IZ_MIN, IZ_MAX, IZ_ADIM = 900, 1400, 50     # tekerlek merkezleri arasi
+IZ = 900                                     # modelin cizildigi konum
+DINGIL = 800
+TEK_CAP, TEK_GEN, JANT_CAP = 500, 110, 260   # alinacak lastige gore guncellenir
+# --- bacak (kapali zincir kutusu) ---
+BACAK_BOSLUK, BACAK_KAL = 10, 45             # lastik-bacak boslugu, kutu kalinligi
+MOTOR_DY, MOTOR_Z = 130, 490                 # motor ekseni: dingilden merkeze dogru, yukseklik
+MOTOR_CAP, MOTOR_BOY = 80, 210               # motor + planet reduktor zarfi
+# --- teleskopik kiris: yan yana iki dis profil, her bacak kendi kizaginda ---
+KIRIS, KIRIS_ET, KIRIS_BOY = 50, 3, 640
+KIZAK, KIZAK_ET = 40, 4
+KIRIS_Z = 480                                # kirisin alti = sase alti aciklik
+SALINIM = 6                                  # on dingil salinimi, +- derece
+# --- ana sase ---
+RAY, RAY_ET, RAY_BOY, RAY_X = 40, 3, 1160, 280
+RAY_Z = 570
+TRAVERS_Y = (-560, -265, 265, 560)
+# --- modul yuvasi ---
+MOD_X, MOD_Y, MOD_Z = 500, 460, 380          # kapali ticari modul zarfi (hedef)
+MOD_ALT_IS, MOD_STROK = 40, 150          # strok 150: kalkinca miller ust kapaga degmez
+# --- kutular ---
+BAT = (520, 270, 215)                        # batarya kutusu dis olcu
+ELK = (520, 250, 170)                        # elektronik kutusu dis olcu
+UST = 850                                    # govde ustu
+BACAK_IC = lambda iz=IZ: iz/2 - TEK_GEN/2 - BACAK_BOSLUK - BACAK_KAL

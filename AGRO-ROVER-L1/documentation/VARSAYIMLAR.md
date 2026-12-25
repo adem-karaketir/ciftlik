@@ -1,0 +1,15 @@
+# Varsayımlar
+
+| No | Varsayım | Değer | Etkisi | Nasıl doğrulanır |
+|---|---|---|---|---|
+| V1 | Yuvarlanma direnci | 0,06 / 0,15 / 0,25 | Motor, enerji | Faz 1'de çekme testi |
+| V2 | Tutunma katsayısı | 0,55 | En çok çekiş | Faz 1 |
+| V3 | Tahrik verimi | 0,68 | Enerji | Akım ölçümü |
+| V4 | Dinamik yük katsayısı | 2,5 | Şase, kızak | İvmeölçerle saha kaydı |
+| V5 | Satın alınan parça ağırlıkları | CAD kodundaki `kg` | Toplam ağırlık | Ürün seçilince güncellenir |
+| V6 | Modellenmeyen parçalar | 16 kg | Toplam ağırlık | Ayrıntılı CAD |
+| V7 | Modül | 500 × 460 × 380 mm, 40 kg, gücü bilinmiyor | Her şey | Üretici verisi |
+| V8 | Ot başına enerji | 100–400 J | Lazer hızı | Üretici ve saha verisi |
+| V9 | Lastik | 500 × 110 mm | Hız, açıklık | Alınacak lastik ölçülür |
+| V10 | Batarya kullanım oranı | %80 | Süre | Batarya veri sayfası |
+| V11 | Sıra araları (pancar ve patates dışında) | genel bilgi | İz aralığı | Yerinde ölçüm |
