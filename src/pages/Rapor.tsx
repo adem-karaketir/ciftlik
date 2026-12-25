@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChartColumn, FileSpreadsheet, FileText, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
+import { ArrowLeft, ChartColumn, FileSpreadsheet, FileText, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
 import { aralikta, ggListesi, ggOzet } from '../domain/gelirGider';
 import { karlilikHesapla } from '../domain/karlilik';
 import { useVeri } from '../data/VeriContext';
@@ -25,20 +25,31 @@ import { BuzagiRaporu } from './RaporBuzagi';
 import { NakitRaporu } from './RaporNakit';
 import { etiket, tabloIndir, type Bicim } from './raporOrtak';
 import { aktifKisi } from '../lib/tercih';
+import { RaporSorulari } from './RaporSorulari';
 
 type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'buzagi' | 'besi' | 'saglik' | 'cari' | 'gelirgider' | 'nakit' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
 const HAZIR_AD: Record<Hazir, string> = { bu_ay: 'Bu ay', gecen_ay: 'Geçen ay', son_3_ay: 'Son 3 ay', bu_yil: 'Bu yıl', son_12_ay: 'Son 12 ay', ozel: 'Tarih seç' };
 const L1 = (n: number) => nf(n, Number.isInteger(n) ? 0 : 1);
 
+/** Sürüm 5.28: /rapor önce soruları gösterir; rapor adresle açılır (?r=…, isteğe bağlı ?d=dönem) */
 export function Rapor() {
+  const { veri } = useVeri();
+  const [sp] = useSearchParams();
+  const finans = veri.isletme.rol !== 'personel';
+  if (sp.get('r')) return <RaporListesi />;
+  const A = hazirAralik('son_3_ay', today());
+  return <RaporSorulari finans={finans}><TamRaporKarti A={A} ad={`${isoD(A.bas)}_${isoD(A.bit)}`} finansYetki={finans} donem="son 3 ay" /></RaporSorulari>;
+}
+
+function RaporListesi() {
   const { veri } = useVeri();
   const T = today();
   const [sp, setSp] = useSearchParams();
   const finans = veri.isletme.rol !== 'personel';
   const turlar: Tur[] = ['tumu', 'sut', 'inek', 'hayvan', 'ureme', 'buzagi', ...(veri.isletme.ayar.besi ? (['besi'] as Tur[]) : []), 'saglik', ...(finans ? (['cari', 'gelirgider', 'nakit', 'karlilik'] as Tur[]) : []), 'yem'];
   const tur = (turlar.includes(sp.get('r') as Tur) ? sp.get('r') : 'sut') as Tur;
-  const [hazir, setHazir] = useState<Hazir>('son_3_ay');
+  const [hazir, setHazir] = useState<Hazir>(() => { const d = sp.get('d') as Hazir; return d in HAZIR_AD && d !== 'ozel' ? d : 'son_3_ay'; });
   const [ozel, setOzel] = useState<Aralik>(() => hazirAralik('bu_ay', T));
   const A: Aralik = hazir === 'ozel' ? ozel : hazirAralik(hazir, T);
   const ad = `${isoD(A.bas)}_${isoD(A.bit)}`;
@@ -47,9 +58,10 @@ export function Rapor() {
   return (
     <>
       <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, buzağı, besi, sağlık, cari, gelir-gider, nakit akışı, kârlılık ve yem raporları" />
+      <Link className="rp-geri" to="/rapor"><ArrowLeft aria-hidden />Sorulara dön</Link>
       <Card title="Rapor ve tarih aralığı" icon={ChartColumn}>
         <div className="rp-sec">
-          <Segmented label="Rapor" value={tur} onChange={(r) => setSp(r === 'sut' ? {} : { r }, { replace: true })}
+          <Segmented label="Rapor" value={tur} onChange={(r) => setSp({ r }, { replace: true })}
             options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', buzagi: 'Buzağı', besi: 'Besi', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', nakit: 'Nakit akışı', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
           <div className="chips sar" role="group" aria-label="Tarih aralığı">
             {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
@@ -217,8 +229,16 @@ function YemRaporu({ A, ad }: { A: Aralik; ad: string }) {
   const { veri } = useVeri();
   const r = useMemo(() => yemRaporu(veri.yemHareket, veri.yemler, A), [veri.yemHareket, veri.yemler, A]);
   const indir = (b: Bicim) => tabloIndir(b, yemTablo(veri, A), ad);
+  // Sürüm 5.28: "Yeme ne harcadım?" – gelir-gider ile aynı kalemler, ay ay (personel görmez)
+  const para = useMemo(() => {
+    if (veri.isletme.rol === 'personel') return null;
+    const m = new Map<string, number>();
+    for (const s of aralikta(ggListesi(veri), A.bas, A.bit)) if (s.tur === 'gider' && s.kategori === 'Yem') { const k = isoD(s.d).slice(0, 7); m.set(k, (m.get(k) ?? 0) + s.tutar); }
+    return { toplam: [...m.values()].reduce((a, b) => a + b, 0), aylar: [...m].sort(([a], [b]) => (a < b ? 1 : -1)) };
+  }, [veri, A]);
   return (
     <Card title="Yem alım, tüketim ve stok" icon={Wheat} right={<Indir onClick={indir} />}>
+      {para && para.toplam > 0 && <Kpi rows={[['Alınan yemin tutarı', tl(para.toplam, 0)], ...(para.aylar.length > 1 ? para.aylar.map(([k, t]) => [ayAd(new Date(k + '-01T00:00:00')), tl(t, 0)] as [string, string]) : [])]} />}
       {r.length ? <div className="rp-tablo"><table className="sut-gecmis num"><thead><tr><th>Yem</th><th>Alım</th><th>Tüketim</th><th>Fire</th><th>Stok</th></tr></thead>
         <tbody>{r.map((x) => <tr key={x.y.id}><td>{x.y.ad}</td><td>{nf(x.alim)}</td><td>{nf(x.tuketim)}</td><td>{nf(x.fire)}</td><td><b>{nf(x.stok)}</b></td></tr>)}</tbody></table></div>
         : <p className="muted" style={{ margin: 0 }}>Yem kaydı yok.</p>}
@@ -283,7 +303,7 @@ function KarlilikRaporu({ A, ad }: { A: Aralik; ad: string }) {
 }
 
 /** Tam rapor (Sürüm 4.31): seçilen aralık için bütün raporlar tek PDF ya da tek Excel dosyasında; finans isteğe bağlı */
-function TamRaporKarti({ A, ad, finansYetki }: { A: Aralik; ad: string; finansYetki: boolean }) {
+function TamRaporKarti({ A, ad, finansYetki, donem }: { A: Aralik; ad: string; finansYetki: boolean; /** aralık seçilmeyen sayfada dönemin adı */ donem?: string }) {
   const { veri } = useVeri();
   const secenek: BolumAd[] = BOLUMLER.filter((b) => (b !== 'Finans' || finansYetki) && (b !== 'Besi' || veri.isletme.ayar.besi));
   const [secili, setSecili] = useState<BolumAd[]>(secenek);
@@ -308,7 +328,7 @@ function TamRaporKarti({ A, ad, finansYetki }: { A: Aralik; ad: string; finansYe
   };
   return (
     <Card title="Tam rapor" icon={FileText}>
-      <p className="muted" style={{ margin: '0 0 10px' }}>Seçilen tarih aralığı için istediğiniz bölümler tek PDF ya da tek Excel dosyasında. Hayvanlarda bütün ayrıntılar bulunur.</p>
+      <p className="muted" style={{ margin: '0 0 10px' }}>{donem ? `Kayıtlarınız (${donem})` : 'Seçilen tarih aralığı için istediğiniz bölümler'} tek PDF ya da tek Excel dosyasında. {donem ? 'Başka tarih için "Bütün raporlar"ı açın.' : 'Hayvanlarda bütün ayrıntılar bulunur.'}</p>
       <div className="chips sar" role="group" aria-label="Rapora girecek bölümler">
         <button type="button" className="chip" aria-pressed={hepsi} onClick={() => setSecili(secenek)}>Tümü</button>
         {secenek.map((b) => <button key={b} type="button" className="chip" aria-pressed={!hepsi && secili.includes(b)} onClick={() => degis(b)}>{b}</button>)}

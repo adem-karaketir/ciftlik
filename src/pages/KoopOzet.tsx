@@ -5,14 +5,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Aciklama, kisaAdet, TumunuGoster } from '../components/Kisalt';
 import { useNavigate } from 'react-router-dom';
-import { BarChart3, Check, CircleAlert, FileSpreadsheet, MessageSquareWarning, Milk, Pencil, Plus, Trophy, Users, Wheat, Trash2 } from 'lucide-react';
+import { BarChart3, Check, CircleAlert, FileSpreadsheet, HandCoins, Map as MapIcon, Milk, Pencil, Plus, Trophy, Users, Wallet, Wheat, Trash2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { ayAd, fmtD, fmtDs, isoD, neZaman, nf, tl as tlB, today } from '../lib/format';
 import { Card, Note, Segmented } from '../components/ui';
 import { Anahtar, MetinAlani, SayiAlani, sayi as sayiOku, yaz as yazSayi } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
 import { XYChart } from '../components/charts/XYChart';
-import { ayAnahtar, gunAnahtar, ITIRAZ_SEBEP, koopOzet, type KoopItiraz, type KoopUye, type KoopYem, type KoopYemTur, YEM_BIRIM_AD, YEM_TUR_AD, yemDegisim, calisanAdi } from '../domain/kooperatif';
+import { ayAnahtar, gunAnahtar, koopOzet, type KoopUye, type KoopYem, type KoopYemTur, YEM_BIRIM_AD, YEM_TUR_AD, yemDegisim, calisanAdi } from '../domain/kooperatif';
 import { simdikiVardiya, VARDIYA_AD, yokUyeler } from '../data/koopSagim';
 import { type YemGirdi, useKoop } from './koopBaglam';
 import { OzetRotaHaritasi } from './KoopRotalar';
@@ -23,6 +23,9 @@ import { useToplamaKalite } from '../components/koopToplamaKaliteKanca';
 import { useRotalar } from '../data/koopRota';
 import { benimRotalarim } from '../domain/rota';
 import { TankKarti } from '../components/KoopTank';
+import { ItirazKarti } from '../components/KoopItirazKarti';
+import { KoopBekleyen } from '../components/KoopBekleyen';
+import { useKoopParaOzet } from '../components/koopParaOzet';
 
 const yuzde = (a: number, b: number) => (b > 0 ? ((a - b) / b) * 100 : null);
 function Degisim({ a, b, metin }: { a: number; b: number; metin: string }) {
@@ -37,7 +40,7 @@ export function KoopOzetSayfa() {
   const { sut, sagim, sutYok } = useMemo(() => { const h = { sut: s0, sagim: g0, sutYok: y0 }; return kuyruk ? kuyruk.kat(h) : h; }, [kuyruk, s0, g0, y0]);
   const nav = useNavigate();
   const T = today();
-  const { veri: rotaVeri, yerler: rotaYerler } = useRotalar(koop.id, demo, !yonetici);
+  const { veri: rotaVeri, yerler: rotaYerler } = useRotalar(koop.id, demo, !yonetici || calisanEki);
   const o = useMemo(() => koopOzet(uyeler, sut, T, devir.filter((d) => uyeler.some((u) => u.id === d.uyeId))), [uyeler, sut, devir]); // eslint-disable-line react-hooks/exhaustive-deps
   // Sürüm 4.02 (simülasyon): sabah-akşam toplamada "Bugün girilen" şimdiki sağıma göre sayılır; sabah bitince "akşam bekliyor" denir
   const vNow = toplamaEki && toplama === 'sabah_aksam' ? simdikiVardiya() : null;
@@ -47,6 +50,8 @@ export function KoopOzetSayfa() {
   const kalan = o.uye - vGiren - yokSay;
   const bugunMetin = (kalan > 0 ? `${kalan} üyenin ${vNow ? VARDIYA_AD[vNow].toLocaleLowerCase('tr-TR') + ' ' : ''}sütü girilmedi →`
     : vNow === 'sabah' ? 'Sabah tamam • akşam bekliyor' : 'Bugünkü alım tamam') + (yokSay ? ` (${yokSay} süt yok)` : '');
+  const paraOzet = useKoopParaOzet(yonetici && uyeler.length > 0);
+  const [harita, setHarita] = useState(false);
   const rotamVar = !yonetici && benimRotalarim(rotaVeri, onizleme?.id ?? koop.calisanId, isoD(T)).length > 0;
   const ad = (onizleme ? calisanAdi(onizleme) : koop.calisanAd)?.split(' ')[0];
   return (
@@ -59,20 +64,27 @@ export function KoopOzetSayfa() {
       {!yonetici && uyeler.length > 0 && !rotamVar && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}
       {!yonetici && <YemGorevKarti />}
       {!yonetici && <BugunkuRotalarim veri={rotaVeri} yerler={rotaYerler} />}
-      {/* Sürüm 4.02 (simülasyon): bu ay süt alınıyor ama kg fiyatı girilmemişse bağlı üyelerin karnesine süt yazılamaz */}
-      {yonetici && o.buAy > 0 && !fiyat[ayAnahtar(T)] && <Note ton="warn" icon={CircleAlert}><b>{ayAd(T)} süt fiyatı girilmedi;</b> bağlı üyelerin karnesine süt yazılamıyor. <button className="linkbtn" onClick={() => nav('/kooperatif/hesap?ay=' + ayAnahtar(T))}>Fiyatı gir →</button></Note>}
-      <ItirazKarti />
+      {/* Sürüm 5.28: yöneticinin bekleyen bütün işleri tek listede; toplayıcının ekranı değişmedi */}
+      {yonetici ? uyeler.length > 0 && <KoopBekleyen kalan={kalan} giren={vGiren} uye={o.uye} yok={yokSay} vardiya={vNow} fiyatYok={o.buAy > 0 && !fiyat[ayAnahtar(T)]} para={paraOzet} />
+        : <ItirazKarti />}
       {yonetici && <OzetKaliteUyarisi />}
       <AyriSutNotu uyeler={uyeler} ayriSut={ayriSut} />
       <div className="yonetim-kutular">
-        <div className="stat"><span className="lbl"><Milk aria-hidden />Bu ay toplanan</span><span className="val num">{nf(o.buAy)} <small>L</small></span><Degisim a={o.buAy} b={o.gecenAyAyniGun} metin="geçen ayın aynı dönemine göre" /></div>
         <div className="stat"><span className="lbl"><Milk aria-hidden />Dün toplanan</span><span className="val num">{nf(o.dun)} <small>L</small></span><Degisim a={o.dun} b={o.onceki} metin="önceki güne göre" /></div>
-        <button className="stat koop-bugun" onClick={() => nav('/kooperatif/sut')}><span className="lbl"><Check aria-hidden />{vNow ? `Bugün ${VARDIYA_AD[vNow].toLocaleLowerCase('tr-TR')}` : 'Bugün girilen'}</span><span className="val num">{vGiren} <small>/ {o.uye} üye</small></span>
-          <span className={kalan > 0 ? 'muted' : 'muted koop-tamam'}>{bugunMetin}</span></button>
-        <div className="stat"><span className="lbl"><Users aria-hidden />{yonetici ? 'Üye' : 'Üyelerim'}</span><span className="val num">{o.uye}</span><span className="muted">{o.bagli} üye Agrovia'da bağlı</span></div>
+        <div className="stat"><span className="lbl"><Milk aria-hidden />Bu ay toplanan</span><span className="val num">{nf(o.buAy)} <small>L</small></span><Degisim a={o.buAy} b={o.gecenAyAyniGun} metin="geçen ayın aynı dönemine göre" /></div>
+        {yonetici && paraOzet.cari ? <>
+          <button className="stat koop-git" onClick={() => nav('/kooperatif/finans')}><span className="lbl"><Wallet aria-hidden />Üyelere ödenecek</span><span className="val num">{tlB(paraOzet.cari.odenecek, 0)}</span><span className="muted">{paraOzet.cari.alacakli} üye alacaklı</span></button>
+          <button className="stat koop-git" onClick={() => nav('/kooperatif/finans')}><span className="lbl"><HandCoins aria-hidden />Üyelerin borcu</span><span className="val num">{tlB(paraOzet.cari.borc, 0)}</span><span className="muted">{paraOzet.cari.borclu} üye borçlu</span></button>
+        </> : <>
+          <button className="stat koop-bugun" onClick={() => nav('/kooperatif/sut')}><span className="lbl"><Check aria-hidden />{vNow ? `Bugün ${VARDIYA_AD[vNow].toLocaleLowerCase('tr-TR')}` : 'Bugün girilen'}</span><span className="val num">{vGiren} <small>/ {o.uye} üye</small></span>
+            <span className={kalan > 0 ? 'muted' : 'muted koop-tamam'}>{bugunMetin}</span></button>
+          <div className="stat"><span className="lbl"><Users aria-hidden />{yonetici ? 'Üye' : 'Üyelerim'}</span><span className="val num">{o.uye}</span><span className="muted">{o.bagli} üye Agrovia'da bağlı</span></div>
+        </>}
       </div>
-      {/* Sürüm 4.41: yönetici bugünkü toplamayı haritada görür (rotalar, yeşil = sütü alındı, yol km) */}
-      {yonetici && calisanEki && <OzetRotaHaritasi />}
+      {/* Sürüm 4.41: yönetici bugünkü toplamayı haritada görür; Sürüm 5.28: harita istenince açılır */}
+      {yonetici && calisanEki && !!rotaVeri?.rotalar.some((r) => r.aktif && r.duraklar.length > 0) && <>
+        <button className="btn block koop-harita-dug" aria-expanded={harita} onClick={() => setHarita(!harita)}><MapIcon aria-hidden />{harita ? 'Haritayı kapat' : 'Rotaları haritada göster'}</button>
+        {harita && <OzetRotaHaritasi />}</>}
       {paraEki !== false && <TankKarti uyeler={uyeler} tanklar={tanklar} yonetici={yonetici} bagliVar={uyeler.some((u) => u.aktif && u.bagli)} />}
       <KoopYemKarti />
       {/* Sürüm 4.02 (simülasyon): yeni kooperatifte süt girilene kadar boş grafik ve boş sıralama gösterilmez */}
@@ -194,41 +206,4 @@ function OzetKaliteUyarisi() {
   const adi = (id: string) => uyeler.find((u) => u.id === id)?.ad ?? 'Üye';
   return <KaliteUyariKarti kayit={kalite.kayit} sinir={kalite.ayar.sinir} adi={adi}
     git={(k) => nav(`/kooperatif/sut?tarih=${k.tarih}&uye=${k.uyeId}${toplamaEki && toplama === 'sabah_aksam' && k.vardiya !== 'gun' ? '&vardiya=' + k.vardiya : ''}`)} />;
-}
-
-/** Özet sayfasında açık itirazlar: "Kayıt doğru" veya "Kaydı düzelt" (Süt alımı'nda o gün ve üye açılır) */
-function ItirazKarti() {
-  const { uyeler, sut, itirazlar, itirazCevapla, yonetici } = useKoop();
-  const { toast } = useApp();
-  const nav = useNavigate();
-  const [cevapla, setCevapla] = useState<KoopItiraz | null>(null);
-  const [not, setNot] = useState('');
-  const [bekle, setBekle] = useState(false);
-  const acik = (itirazlar ?? []).filter((i) => i.durum === 'acik');
-  if (!acik.length) return null;
-  const kg = (i: KoopItiraz) => sut.find((s) => s.uyeId === i.uyeId && s.tarih === i.tarih)?.kg;
-  return (
-    <Card title={`Açık itirazlar (${acik.length})`} icon={MessageSquareWarning} className="koop-itiraz-kart">
-      <ul className="koop-itirazlar">{acik.map((i) => { const u = uyeler.find((x) => x.id === i.uyeId); const k = kg(i); return (
-        <li key={i.id}>
-          <div><b>{u?.ad ?? 'Üye'}</b> <span className="muted">• {fmtD(new Date(i.tarih + 'T00:00:00'))} • {k == null ? 'kayıt silinmiş' : nf(k, 1) + ' L'}</span>
-            <div className="koop-itiraz-sebep">{ITIRAZ_SEBEP[i.sebep]}{i.aciklama ? ': ' + i.aciklama : ''}</div></div>
-          {yonetici && <div className="koop-itiraz-dugmeler">
-            <button className="btn sm" onClick={() => { setNot(''); setCevapla(i); }}><Check aria-hidden />Kayıt doğru</button>
-            <button className="btn sm primary" onClick={() => nav(`/kooperatif/sut?tarih=${i.tarih}&uye=${i.uyeId}${/^akşam sütü/i.test(i.aciklama ?? '') ? '&vardiya=aksam' : /^sabah sütü/i.test(i.aciklama ?? '') ? '&vardiya=sabah' : ''}`)}><Pencil aria-hidden />Kaydı düzelt</button>
-          </div>}
-        </li>); })}</ul>
-      <p className="muted koop-ipucu" style={{ margin: 0 }}>{yonetici ? `"Kaydı düzelt" Süt alımı'nda o günü açar; düzeltip kaydedince itiraz kendiliğinden kapanır ve üyeye görünür.` : 'İtirazları kooperatif yöneticisi cevaplar; kayıt düzeltilirse itiraz kendiliğinden kapanır.'}</p>
-      <BottomSheet open={!!cevapla} title="Kayıt doğru" onClose={() => setCevapla(null)}>
-        {cevapla && <div className="form">
-          <p style={{ margin: 0 }}><b>{uyeler.find((x) => x.id === cevapla.uyeId)?.ad}</b> – {fmtD(new Date(cevapla.tarih + 'T00:00:00'))}. Kaydı değiştirmeden itirazı kapatıyorsunuz; cevabınız üyenin uygulamasında görünür.</p>
-          <MetinAlani etiket="Üyeye not (isteğe bağlı)" deger={not} onChange={setNot} yerTutucu="ör. Tartı fişi kontrol edildi, kayıt doğru." />
-          <button className="btn block primary" disabled={bekle} onClick={async () => {
-            setBekle(true); const h = await itirazCevapla(cevapla.id, not.trim()); setBekle(false);
-            if (h) return toast(h); setCevapla(null); toast('İtiraz cevaplandı: kayıt doğru');
-          }}><Check aria-hidden />{bekle ? 'Gönderiliyor…' : 'Cevabı gönder'}</button>
-        </div>}
-      </BottomSheet>
-    </Card>
-  );
 }

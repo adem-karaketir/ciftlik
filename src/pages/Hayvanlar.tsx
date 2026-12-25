@@ -68,7 +68,7 @@ export function Hayvanlar() {
   const [tamamla, setTamamla] = useS(false);
   const eksikSay = useMemo(() => eksikHayvanlar(tum).length, [tum]);
   // Hızlı menüdeki "Hayvan ekle" formu doğrudan açar
-  useE(() => { if (sp.get('ekle') === '1') { setEkle('tek'); setSp({}, { replace: true }); } }, [sp, setSp]);
+  useE(() => { const e = sp.get('ekle'); if (e === '1' || e === 'toplu') { setEkle(e === '1' ? 'tek' : 'toplu'); setSp({}, { replace: true }); } }, [sp, setSp]);
   const L = useMemo(() => {
     return filtre(tum.filter((a) => (arsiv === 'aktif') === (a.yasam === 'Aktif')), f)
       .filter((a) => aramaEslesir(q, a.kupe, kupeKisa(a.kupe), a.isim))

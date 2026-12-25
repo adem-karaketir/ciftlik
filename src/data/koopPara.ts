@@ -26,6 +26,8 @@ export interface ParaKaynak {
   kritik(yemId: string, kritik: number | null): Promise<void>;
   /** son bir yılın satışları (yeniden eskiye) */
   satislar(): Promise<YemSatis[]>;
+  /** Sürüm 5.28: yalnız götürülecek (bekleyen) gönderiler; Özet'teki iş listesi bütün yılı indirmesin */
+  bekleyenler(): Promise<YemSatis[]>;
   sat(g: SatisGirdi): Promise<void>;
   satisIptal(id: string, gerekce: string): Promise<void>;
   /** Sürüm 4.00: götürülecek yem yazar (bekler; teslimde depodan düşer ve cariye yazılır) */
@@ -153,6 +155,8 @@ export function supabaseParaKaynak(koopId: string, kim = ''): ParaKaynak {
     kritik: async (yemId, kritik) => { await rpc('koop_depo_kritik', { p_yem: yemId, p_kritik: kritik }); },
     satislar: () => tablo(hepsiniAl((a, b) => sb().from('kooperatif_yem_satis').select('*', { count: 'exact' }).eq('kooperatif_id', koopId).gte('tarih', isoD(addDays(today(), -366)))
       .order('tarih', { ascending: false }).order('zaman', { ascending: false }).order('id').range(a, b), 3000), satisCevir),
+    bekleyenler: async () => (await tablo(hepsiniAl((a, b) => sb().from('kooperatif_yem_satis').select('*', { count: 'exact' }).eq('kooperatif_id', koopId).eq('durum', 'bekliyor').order('tarih').order('id').range(a, b)), satisCevir))
+      .filter((s) => s.durum === 'bekliyor'),
     sat: async (g) => {
       await rpc('koop_yem_sat', { p_koop: koopId, p_uye: g.uyeId, p_yem: g.yemId, p_miktar: g.miktar, p_birim_fiyat: g.birimFiyat, p_tarih: g.tarih, p_odeme: g.odeme, p_teslim: g.teslim, p_aciklama: g.aciklama || null });
     },

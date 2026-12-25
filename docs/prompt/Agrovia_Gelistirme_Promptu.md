@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.27 • 25 Aralık 2026
+Sürüm 5.28 • 25 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.27'te değişenler (özet)
+## Sürüm 3 – 5.28'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -513,6 +513,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **İlk açılış sorusu ve yenilenen rehber (Sürüm 5.26, 25 Aralık 2026; yayın onayı bekliyor):** herkese bir kez "Uygulama nasıl görünsün?" sorulur; başlangıç rehberi kısaldı ve güncellendi (Bölüm 4).
 
 - **Üye ve bakiye yükleme öne çıktı, site güncellendi, kusurlar giderildi (Sürüm 5.27, 25 Aralık 2026; yayın onayı bekliyor):** kooperatifte Excel yüklemesi üç yerden açılır, onaydan önce kimin borçlu ya da alacaklı olduğu listelenir (Bölüm 43.2); sitede yapay zekâ "Yakında" etiketiyle üste alındı (Bölüm 42.6); uygulama baştan sona gezilip bulunan kusurlar düzeltildi (Bölüm 41).
+
+- **Yeni çiftlik kartı, kooperatif özetinde tek iş listesi, soruyla rapor (Sürüm 5.28, 25 Aralık 2026; yayın onayı bekliyor):** yeni çiftlik ana sayfada dört adımlık kart görür (Bölüm 5); kooperatif yöneticisinin bekleyen işleri tek listede (Bölüm 43.2); Raporlar altı soruyla açılır (Bölüm 17).
 
 **Sürüm 2'de gelenler:**
 
@@ -1157,6 +1159,8 @@ Sihirbaz atlanabilir ve sonradan Ayarlar bölümünden tamamlanabilmelidir. Kull
 - Veritabanı: farms.isletme_tipi, farm_settings.sut_alici ve yem_tedarik sütunları; işletmeyi yalnız güvenli **isletme_olustur** fonksiyonu kurar (farms tablosuna doğrudan ekleme izni yoktur; bir hesaba ikinci işletme kurdurmaz; aynı anda iki istekte ikinci işletme oluşmaz) (20261209000001_kayit.sql).
 
 - **Henüz yapılmayan (bu bölümün listesinden):** logo, adres/iletişim, başlangıç hayvan sayıları ve grupları, sağım makinesi sayısı, teslimat düzeni, yem türleri ve başlangıç stokları, üreme ayarları, ilk kullanıcılar ve demo veri seçimi sihirbazda sorulmaz; bunlar ilgili sayfalardan girilir. Gerekirse sonraki sürümlerde sihirbaza eklenir.
+
+> **Sürüm 5.28 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** **"Çiftliğinizi kuralım" kartı:** kurulumdan sonra ana sayfanın en üstünde (bütün temalarda) sırayla işletme adı ve konum, hayvan ekleme (e-Devlet listesi formu açılır), bugünün sütü, kooperatife bağlanma. Biten adım işaretlenir, hepsi bitince kart kalkar; "Bu kartı kaldır" yalnız o cihazda gizler. Yalnız gerçek çiftlikte sahip ve yönetici görür; kooperatif adımı yalnız sahibedir ve sütünü başka yere veren çiftliğe sorulmaz, besi işletmesine süt adımı sorulmaz. Hayvanı ve sütü yazılmış, ilk süt kaydının üstünden 14 gün geçmiş çiftlikte çıkmaz. "Önce örnek çiftliğe bak" örnek modunu açar. **Süt sayfası:** ilk süt kaydından önceki günler "Kayıt yok" veya "eksik gün" sayılmaz, yalnız "Yaz" yazar. Karar kodu: src/domain/ilkAdim.ts.
 
 # 6. ANA PANEL
 
@@ -2320,6 +2324,8 @@ Raporlarda tarih aralığı, kategori, hayvan ve kullanıcı filtreleri bulunsun
 > **Sürüm 4.90 – uygulamada yapılan (canlı sitede çalışıyor):** **Besi performansı raporu** (23 Aralık 2026; işletme sahibi sıraya almıştı). Raporlar'da yeni **Besi** seçeneği; yalnız Gelişmiş ayarlardaki "Besi takibi" açıkken görünür, Besi sayfasındaki "Besi raporu" bağlantısıyla da açılır. **Besi performansı:** ölçülen hayvan, ortalama günlük artış, toplam kilo artışı, geride kalan sayısı, 1 kg artışın yemi; aylık grafik ve tablo; hayvanlar en çok kilo alandan aza. **Tartısı eksik olanlar:** nedeniyle (hiç tartılmamış, tek tartım, döneme denk gelen iki tartım yok). **Satılan ve kesilenler:** çıkış ağırlığı (en çok 30 gün önceki kantar tartımı), tutar, canlı kg fiyatı, tahmini net. **Kurallar:** yalnız kantar tartımları sayılır, şerit metre katılmaz; iki tartım arasında her gün eşit kilo alındığı kabul edilir ve yalnız döneme düşen günler alınır (ayların toplamı dönemi tutar); sürü ortalaması toplam kilo ÷ toplam gündür; ortalamanın %70'inin altında kalan veya kilo kaybeden hayvan "geride" yazılır (en az 3 ölçülen hayvan varken; kilo kaybı her zaman). Yem maliyeti kârlılık hesabından (o gün geçerli rasyon × o günkü fiyat), kilo artışıyla aynı günler için alınır; günlerin onda birinden fazlasında rasyon veya fiyat yoksa düşük görünmesin diye yazılmaz. **Yetki:** personel raporu görür, para bilgilerini görmez. Tam rapora (PDF ve Excel) "Besi" bölümü eklendi. Yardıma "Besideki hayvanların kilo artışı" ve "Elime geçen parayı nerede görürüm?" (nakit akışı, 4.78) soruları eklendi. Hesap: src/domain/besiRapor.ts. Yeni veritabanı dosyası gerekmedi. **Henüz yapılmayanlar:** grup bazında karşılaştırma, doğum ağırlığının tartım olarak yazılması (Bölüm 16).
 >
 > **Sürüm 4.73 – uygulamada yapılan (canlı sitede çalışıyor):** **Buzağı raporu** (22 Aralık 2026; işletme sahibinin onayı). Raporlar'da yeni **Buzağı** seçeneği; 3.77'deki Buzağı kayıpları kartı Üreme'den buraya taşındı, Üreme'de bağlantısı var. **Kayıplar:** dönemde işletmede doğan (dişi/erkek), 6 ayda ölen, oran, yaş dilimleri, doğum ayına göre tablo, ölüm nedenleri, ölenler annesiyle; daha önce doğup dönemde ölenler ayrı listelenir ve orana katılmaz; ölü doğumda yavru kartı açılmamışsa ayrıca bildirilir. Alış tarihi boş olsa da "Satın alındı" girişli hayvan sayılmaz. **Sütten kesme:** dönemde kesilenler, ortalama / en erken / en geç yaş (tahmini doğum tarihi ortalamaya katılmaz), ayardaki hedef, bugün zamanı gelenler. **Küpe eksikleri:** 6 aya kadar, 20 günlük süre. **Excel/CSV** ve Tam rapor'da "Buzağılar" sayfası. Üreme dosyasında ölü doğum artık "olu_dogum" değil "Ölü doğum" yazar. Hesap: domain/buzagiRapor.ts; ekran: pages/RaporBuzagi.tsx. Veritabanı değişikliği yok. Testler: 6 yeni birim testi, e2e rapor.js, dogum.js, tamrapor.js.
+>
+> **Sürüm 5.28 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** Raporlar sayfası "Ne öğrenmek istiyorsunuz?" ile açılır: Geçen ay ne kazandım (gelir-gider, geçen ay seçili), Kooperatiften ne alacağım var (cari), Hangi ineğim az kazandırıyor, Yeme ne harcadım (yem raporu), Kimler doğuracak (önümüzdeki 3 ay), Buzağılarım ne durumda (buzağı). Para soruları personelde görünmez. "Bütün raporlar" eski sekmeli sayfayı açar (/rapor?r=sut); raporların hesabı değişmedi. Tam rapor (PDF, Excel) altta durur ve son 3 ayı alır. Yem raporuna alınan yemin tutarı, ay ay, eklendi (gelir-gider ile aynı kalemler; personel görmez). Adres: ?r=rapor, isteğe bağlı ?d=dönem.
 
 # 18. BİLDİRİMLER
 
@@ -3874,7 +3880,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.27 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.28 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4179,6 +4185,8 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 - **ChatGPT ile ortak çalışma (Sürüm 4.67, 21 Aralık 2026; işletme sahibinin isteği: "ikiniz haberleşip işleri paylaşır mısınız").** Claude ile ChatGPT birbirine doğrudan bağlanamaz; haberleşme depo üzerindendir: **docs/ortak/IS_PANOSU.md** (Sürüyor / Kontrol bekliyor / Notlar / Biten) ve çekme istekleri. ChatGPT'nin (Codex) kuralları kök dizindeki **AGENTS.md**'de, Claude'unkiler CLAUDE.md'de; ikisi aynı kuralları paylaşır. İş bölümü: ChatGPT sahibin verdiği işi kendi **codex/\<konu\>** dalında yapar, main'e doğrudan göndermez; Claude kontrol eder, testleri çalıştırır, prompt'a işler ve sahibin onayıyla main'e alır. Çakışmayı önlemek için **veritabanı dosyaları (supabase/migrations) ve Word prompt belgesi yalnız Claude'da**; aynı işi iki yardımcı aynı anda yapmaz (pano). Karar her zaman işletme sahibinindir.
 
 > **Sürüm 5.27 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** Uygulama çiftçi, çalışan, yeni çiftlik ve kooperatif yöneticisi gözüyle gezildi. **Giderilenler:** hiç hayvan yokken "Bu filtreye uyan hayvan yok" yerine "Henüz hayvan eklemediniz" ve e-Devlet listesi düğmesi; doğum seçme listesinde kesilen yazı; kooperatifte telefonda sıkışan süt fiyatı kutusu ve üst üste binen çalışan satırları; fiyat giremeyen çalışana gösterilen "Süt fiyatını girin" düğmesi; sıfır bakiyede artı işareti; "geçti/geliyor" yerine "geldi veya geçti". **Öneri olarak bekleyenler** (iş panosunda, onaysız başlanmaz): kısa ana panel, yeni çiftlik için ilk adımlar kartı, kooperatif özetinde tek iş listesi, soruyla rapor.
+>
+> **Sürüm 5.28 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** Üç ekran işletme sahibinin seçtiği örneklerden yapıldı (Bölüm 5, 17 ve 43.2). Sitedeki kooperatif özeti görüntüsü yenilendi (eskisinde süt birimi kg görünüyordu). Kısa ana panel ve küçük arayüz önerileri seçilmedi, önerilerde durur.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
@@ -4465,9 +4473,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.27 KAPSAM KORUMA KURALI
+# SÜRÜM 5.28 KAPSAM KORUMA KURALI
 
-Sürüm 5.27, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.27 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.28, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.28 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
@@ -4489,6 +4497,8 @@ Sürüm 5.27, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.27 düzeltme ve ta
 
 ## 43.2 Kooperatif paneli (1. aşama)
 
+> **Sürüm 5.28 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** **Özet, yönetici:** en üstte "Bekleyen N iş": ayın süt fiyatı girilmedi, açık itirazlar, sütü girilmeyen üyeler, götürülecek yem. Satır ilgili sayfayı açar; itiraz satırı "Kayıt doğru" ve "Kaydı düzelt" düğmelerini orada açar. İş kalmayınca "Bugün bekleyen iş yok" yazar; yem listesi okunamazsa bunu söylemez. Altında dün ve bu ay toplanan süt, üyelere ödenecek ve üyelerin borcu (Cari hesaplar ile aynı hesap; cari açılmamışsa eski iki kutu kalır). Rota haritası "Rotaları haritada göster" ile açılır. Süt toplayıcının Özet'i değişmedi.
+>
 > **Sürüm 5.27 – hazırlandı, yayın onayı bekliyor (25 Aralık 2026; veritabanı değişikliği yok):** **Üye ve bakiye yükleme:** Excel yüklemesi zaten vardı, bulunması zor olduğu için öne çıkarıldı. Üyeler'deki düğmenin adı "Üye ve bakiye yükle" oldu. Üyesi olmayan kooperatifte Özet ve Üyeler sayfaları bu düğmeyi gösterir. Finans'ta "Eski borç ve alacakları Excel'den yükle" bağlantısı vardır; /kooperatif/uyeler?yukle=1 pencereyi doğrudan açar. **Onay listesi:** kaydetmeden önce her üyenin adı, borcu veya alacağı ve sütü tek tek listelenir; yeni üye "yeni", daha önce yazılmış bakiye ve süt "zaten kayıtlı" diye görünür. Yönetici onaylamadan hiçbir şey yazılmaz.
 
 - **Özet:** bu ay toplanan süt (geçen ayın aynı dönemine göre %), dün toplanan (önceki güne göre %), bugün kaç üyenin sütü girildi (dokununca Süt alımı), üye sayısı ve Agrovia'da bağlı üye sayısı; son 30 günün günlük süt grafiği; bu ay en çok süt veren 5 üye.

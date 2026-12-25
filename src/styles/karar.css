@@ -71,3 +71,27 @@
 .navbtn>.inek-ikon{margin:-1px 0}
 @media (max-width:560px){.koop-sut-ust:has(.koop-fiyat){grid-template-columns:1fr}}
 .bos-iki{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+
+/* Sürüm 5.28: yeni çiftlik kartı, rapor soruları, kooperatifin bekleyen işleri */
+.ilk-adim{padding:18px 16px;margin-bottom:14px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface)}
+.ilk-adim h2{margin:0;font-size:22px}
+.ilk-adim>p{margin:4px 0 0;color:var(--text-2)}
+.ilk-cubuk{height:8px;margin:12px 0 6px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.ilk-cubuk i{display:block;height:100%;border-radius:8px;background:var(--primary)}
+.bg-satir.bitti .bg-ik{background:var(--primary);color:var(--primary-ink)}
+.bg-satir.bitti b{font-weight:500;color:var(--text-2)}
+.ilk-alt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}
+.ilk-alt .linkbtn{min-height:44px}
+a.bg-satir{text-decoration:none}
+.rp-soru .bg-satir{min-height:64px}
+.rp-soru .bg-tx b{font-size:17px}
+.rp-hepsi{margin-bottom:14px}
+.rp-geri{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--primary);font-weight:600;text-decoration:none}
+.rp-geri svg{width:18px;height:18px}
+.koop-git{cursor:pointer;font:inherit;color:inherit;text-align:left}
+.koop-harita-dug{margin-bottom:14px}
+.koop-bekleyen .bg-ok.ters{transform:rotate(180deg)}
+.koop-bekleyen .koop-itiraz-kart{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;box-shadow:none;background:var(--surface-2)}
+.koop-bekleyen .koop-itiraz-kart h2,.koop-bekleyen .koop-itiraz-kart h3{font-size:17px}
+.koop-is-yok{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:17px;font-weight:600}
+.koop-is-yok svg{color:var(--ok);flex:none}

@@ -26,6 +26,7 @@ import { hayvanAdi } from '../domain/kupeOku';
 import { HayvanSutFormu, SutFormu } from './SutFormlari';
 import { SutTanki } from '../components/SutTanki';
 import { SorunluSutler } from '../components/SorunluSutler';
+import { ilkSutGunu } from '../domain/ilkAdim';
 const gunAd = (d: Date) => {
   const n = diffDays(d, today());
   return n === 0 ? 'Bugün' : n === 1 ? 'Dün' : cap(d.toLocaleDateString('tr-TR', { weekday: 'long' }));
@@ -78,9 +79,12 @@ export function Sut() {
   }, [veri.sut]);
   // Sürüm 5.2: ilaçlı sütü inek ölçümlerinden az yazılmış eski günler; düzeltilene kadar fazlası satılabilir sayılmaz
   const farkli = Object.entries(veri.sut).filter(([, g]) => g?.fark).sort(([a], [b]) => (a < b ? 1 : -1));
+  // Sürüm 5.28: ilk süt kaydından önceki günler "eksik" sayılmaz (yeni çiftlik kırmızı satırlarla karşılaşmasın)
+  const ilkGun = useMemo(() => ilkSutGunu(veri.sut), [veri.sut]);
+  const eksikGun = (d: Date) => !veri.sut[isoD(d)] && (isoD(d) === isoD(T) || (ilkGun != null && isoD(d) >= ilkGun));
   const gunler = Array.from({ length: gunSay }, (_, i) => addDays(T, -i));
   // Sürüm 5.13: liste 7 günle açılır; eskiden görünen ilk 14 gündeki eksik kayıt düğmede yazar, gözden kaçmaz
-  const gizliEksik = Array.from({ length: Math.max(0, 14 - gunSay) }, (_, i) => addDays(T, -(gunSay + i))).filter((d) => !veri.sut[isoD(d)]).length;
+  const gizliEksik = Array.from({ length: Math.max(0, 14 - gunSay) }, (_, i) => addDays(T, -(gunSay + i))).filter((d) => eksikGun(d)).length;
 
   return (
     <>
@@ -155,7 +159,7 @@ export function Sut() {
               <button key={isoD(d)} className="grow" onClick={() => setSutTarih(d)} aria-label={`${fmtD(d)} süt kaydı ${g ? 'düzenle' : 'gir'}`}>
                 <span className="g1"><b>{gunAd(d)}</b><small className="num">{fmtDs(d)}</small></span>
                 {g ? <span className="g2 num"><b>{L1(g.total)} L</b><small>tanka {L1(g.sold)} L{g.calf ? ` • buzağı ${nf(g.calf)}` : ''}{g.ilacli ? ` • ilaçlı ${nf(g.ilacli)}` : ''}</small></span>
-                  : <span className="g2 eksik">Kayıt yok • Gir</span>}
+                  : <span className={'g2' + (eksikGun(d) ? ' eksik' : ' muted')}>{eksikGun(d) ? 'Kayıt yok • Gir' : 'Yaz'}</span>}
                 <ChevronRight aria-hidden className="chev" />
               </button>
             );

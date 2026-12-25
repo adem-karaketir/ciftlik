@@ -9,6 +9,7 @@ import { HavaKarti } from '../components/HavaKarti';
 import { BugunKarti } from '../components/BugunKarti';
 import { SutMaliyetKarti } from '../components/SutMaliyetKarti';
 import { KehribarPanel } from './KehribarPanel';
+import { IlkAdimlar } from '../components/IlkAdimlar';
 import { Activity, ChartPie, FileText, Heart, Milk, Scale, Tag, Wheat, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useVeri } from '../data/VeriContext';
 import type { SutGun } from '../domain/types';
@@ -277,5 +278,5 @@ export function Panel() {
   const ke = skin === 'kehribar';
   // Kehribar'da karşılama ve bugün kartının yerini sayfanın kendisi alır; öteki kartlar "Bütün kartlar"da aynı düzenle açılır
   const duzen = <PanelDuzeni urunsuz={ke} kartlar={ke ? { ...kartlar, karsilama: null, bugun: null } : kartlar} tur={genis ? (pano ? 'pano' : 'masa') : 'tel'} kullanici={veri.kaynak === 'supabase' ? veri.benId : undefined} />;
-  return ke ? <KehribarPanel kartlar={duzen} /> : duzen;
+  return <><IlkAdimlar />{ke ? <KehribarPanel kartlar={duzen} /> : duzen}</>;
 }

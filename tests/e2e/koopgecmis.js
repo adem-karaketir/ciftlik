@@ -12,7 +12,7 @@ const trTarih=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocal
 // ---------- A1) Deneme: kooperatif paneli ----------
 {const p=await b.newPage({viewport:{width:1280,height:860},acceptDownloads:true});p.setDefaultTimeout(10000);const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('http://localhost:5199/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.getByRole('heading',{name:'Özet'}).waitFor();
-await t('Deneme koop: Özet\'te açık itiraz kartı görünür',async()=>{const k=p.locator('.koop-itiraz-kart');await k.getByText('Açık itirazlar (1)').waitFor();
+await t('Deneme koop: Özet\'te açık itiraz kartı görünür',async()=>{await p.locator('.koop-bekleyen .bg-satir',{hasText:'1 itiraz'}).click();const k=p.locator('.koop-itiraz-kart');await k.getByText('Açık itirazlar (1)').waitFor();
   await k.getByText('Mustafa Çelik').waitFor();await k.getByText(/Miktar yanlış: O gün 110 L verdim/).waitFor();if(S)await p.screenshot({path:S+'/koopgecmis-itiraz-kart.png'})});
 await t('Deneme koop: düzeltilmiş kaydın yanında ↺ simgesi; geçmişte kim, ne zaman, gerekçe görünür',async()=>{await p.getByRole('link',{name:'Süt alımı'}).click();
   await p.getByLabel('Tarih').fill(gun(3));await p.getByLabel('Ahmet Yılmaz kaydının geçmişi').click();const d=p.getByRole('dialog');
@@ -30,7 +30,7 @@ await t('Deneme koop: bağlı üyenin kaydı değişince gerekçe sorulur; seçm
 await t('Deneme koop: bağlı olmayan üyede gerekçe sorulmaz',async()=>{await p.getByLabel('Ayşe Demir süt (L)').fill('150');await p.getByRole('button',{name:'Kaydet (1)'}).click();
   await p.getByText(/süt alımı kaydedildi/).last().waitFor();if(await p.getByRole('dialog',{name:'Düzeltme gerekçesi'}).isVisible().catch(()=>false))throw new Error('gerekçe soruldu')});
 await t('Deneme koop: "Kaydı düzelt" o günü ve üyeyi açar; düzeltince itiraz kapanır',async()=>{await p.getByRole('link',{name:'Özet'}).click();
-  await p.locator('.koop-itiraz-kart').getByRole('button',{name:'Kaydı düzelt'}).click();await p.waitForURL(/kooperatif\/sut\?tarih=/);
+  await p.locator('.koop-bekleyen .bg-satir',{hasText:'1 itiraz'}).click();await p.locator('.koop-itiraz-kart').getByRole('button',{name:'Kaydı düzelt'}).click();await p.waitForURL(/kooperatif\/sut\?tarih=/);
   if(await p.getByLabel('Tarih').inputValue()!==gun(5))throw new Error('tarih '+await p.getByLabel('Tarih').inputValue());
   if(await p.locator('.koop-tablo tbody tr').count()!==1)throw new Error('üye süzülmedi');
   await p.getByLabel('Mustafa Çelik süt (L)').fill('110');await p.getByRole('button',{name:'Kaydet (1)'}).click();
@@ -38,7 +38,7 @@ await t('Deneme koop: "Kaydı düzelt" o günü ve üyeyi açar; düzeltince iti
   const gd=p.getByRole('dialog',{name:'Düzeltme gerekçesi'});await gd.getByText(/Mustafa Çelik/).waitFor();
   await gd.getByRole('radio',{name:'Diğer'}).click();await gd.getByLabel('Gerekçeyi yazın').fill('Üye itiraz etti, fiş doğru');await gd.getByRole('button',{name:'Gerekçeyle kaydet'}).click();
   await p.getByText(/süt alımı kaydedildi/).waitFor();await p.getByLabel('Mustafa Çelik kaydının geçmişi').click();await p.getByRole('dialog').getByText('İtiraz: Miktar yanlış').waitFor();await p.keyboard.press('Escape');
-  await p.getByRole('link',{name:'Özet'}).click();await p.getByText('Bu ay toplanan').waitFor();if(await p.locator('.koop-itiraz-kart').count())throw new Error('itiraz kartı duruyor')});
+  await p.getByRole('link',{name:'Özet'}).click();await p.getByText('Bu ay toplanan').waitFor();if(await p.locator('.koop-bekleyen .bg-satir',{hasText:'itiraz'}).count())throw new Error('itiraz satırı duruyor')});
 await t('Deneme koop: üye detayında düzeltilen gün açılınca geçmiş görünür',async()=>{await p.getByRole('link',{name:'Üyeler'}).click();await p.locator('.koop-uyeler button',{hasText:'Ahmet Yılmaz'}).click();
   const d=p.getByRole('dialog');await d.getByLabel(new RegExp(trTarih(3)+' kaydının geçmişi')).click();await d.getByText('Gerekçe: Tartı hatası').waitFor();
   if(S)await p.screenshot({path:S+'/koopgecmis-uye-detay.png'});await p.keyboard.press('Escape')});
@@ -69,7 +69,7 @@ await t('Deneme çiftçi: bir güne itiraz edilir; aynı güne ikinci itiraz dü
   if(await d.getByRole('button',{name:'İtiraz et'}).count())throw new Error('ikinci itiraz düğmesi');await p.keyboard.press('Escape');
   await c.locator('.koop-itiraz-rozet').first().waitFor()});
 await t('Deneme: çiftçinin itirazı kooperatif paneline düşer; "Kayıt doğru" cevabı çiftçide görünür',async()=>{await menu('Ayarlar');await p.getByRole('button',{name:'Bütün ayarları göster'}).click();await p.getByRole('button',{name:'Çıkış yap'}).click();
-  await p.getByText('Kooperatif panelini incele (örnek)').click();const k=p.locator('.koop-itiraz-kart');await k.getByText('Açık itirazlar (2)').waitFor();
+  await p.getByText('Kooperatif panelini incele (örnek)').click();await p.locator('.koop-bekleyen .bg-satir',{hasText:'2 itiraz'}).click();const k=p.locator('.koop-itiraz-kart');await k.getByText('Açık itirazlar (2)').waitFor();
   const li=k.locator('li',{hasText:'O gün 330 kg verdim'});await li.getByText('Ahmet Yılmaz').waitFor();await li.getByRole('button',{name:'Kayıt doğru'}).click();
   await p.getByLabel('Üyeye not (isteğe bağlı)').fill('Tartı fişi kontrol edildi');await p.getByRole('button',{name:'Cevabı gönder'}).click();await p.getByText('İtiraz cevaplandı: kayıt doğru').waitFor();
   await k.getByText('Açık itirazlar (1)').waitFor();
@@ -114,12 +114,12 @@ await t('Sahte koop: bağlı üyenin düzeltmesi gerekçeyle koop_sut_kaydet\'e 
   if(s.kayit.upsert.length)throw new Error('eski yol da çağrıldı')});
 await t('Sahte koop: sunucudaki geçmiş simgeyle görünür; itiraz "Kayıt doğru" ile cevaplanır',async()=>{await s.p.getByLabel('Tarih').fill(gun(1));await s.p.getByLabel('Ahmet Yılmaz kaydının geçmişi').click();
   await s.p.getByRole('dialog').getByText(/toplama@koop\.test/).waitFor();await s.p.keyboard.press('Escape');
-  await s.p.getByRole('link',{name:'Özet'}).click();const k=s.p.locator('.koop-itiraz-kart');await k.getByText('Bu kayıt bana ait değil').waitFor();
+  await s.p.getByRole('link',{name:'Özet'}).click();await s.p.locator('.koop-bekleyen .bg-satir',{hasText:'1 itiraz'}).click();const k=s.p.locator('.koop-itiraz-kart');await k.getByText('Bu kayıt bana ait değil').waitFor();
   await k.getByRole('button',{name:'Kayıt doğru'}).click();await s.p.getByLabel('Üyeye not (isteğe bağlı)').fill('Fiş sizde');await s.p.getByRole('button',{name:'Cevabı gönder'}).click();
   await s.p.getByText('İtiraz cevaplandı: kayıt doğru').waitFor();if(JSON.stringify(s.kayit.cevap[0])!==JSON.stringify({p_id:'i1',p_cevap:'Fiş sizde'}))throw new Error(JSON.stringify(s.kayit.cevap))});
 await bitir(s);
 s=await koopSayfa({ek:false});
-await t('Sahte koop: SQL eki yokken gerekçe sorulmaz, eski yolla kaydedilir, itiraz kartı yok',async()=>{await s.p.getByText('Bu ay toplanan').waitFor();if(await s.p.locator('.koop-itiraz-kart').count())throw new Error('kart var');
+await t('Sahte koop: SQL eki yokken gerekçe sorulmaz, eski yolla kaydedilir, itiraz kartı yok',async()=>{await s.p.getByText('Bu ay toplanan').waitFor();if(await s.p.locator('.koop-bekleyen .bg-satir',{hasText:'itiraz'}).count())throw new Error('itiraz satırı var');
   await s.p.getByRole('link',{name:'Süt alımı'}).click();await s.p.getByLabel('Ahmet Yılmaz süt (L)').fill('280');await s.p.getByRole('button',{name:'Kaydet (1)'}).click();
   await s.p.getByText(/süt alımı kaydedildi/).waitFor();if(JSON.stringify(s.kayit.upsert[0])!==JSON.stringify([{kooperatif_id:'k1',uye_id:'u1',tarih:gun(0),kg:280}]))throw new Error(JSON.stringify(s.kayit.upsert))});
 await bitir(s);

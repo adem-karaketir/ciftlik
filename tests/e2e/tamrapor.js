@@ -25,7 +25,7 @@ await t('PDF finanssız: gelir-gider yok',async()=>{await finanssiz();const {f}=
 await t('Yalnız Süt seçilince Excel\'de yalnız süt sayfaları; hiçbiri seçilmezse düğmeler kapalı',async()=>{await chip('Tümü').click();await chip('Süt').click();
   const {f}=await indir('Excel raporu al');const m=fs.readFileSync(f).toString('utf8');if(!m.includes('name="Süt"')||m.includes('name="Hayvanlar"')||m.includes('name="Gelir-gider"'))throw new Error('bölüm seçimi');
   await chip('Süt').click();if(await kart.getByRole('button',{name:'PDF raporu al'}).isEnabled())throw new Error('boşken açık');await kart.getByText('En az bir bölüm seçin.').waitFor();await chip('Tümü').click()});
-await t('Rapor seçiminde Tümü: bütün raporlar alt alta',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Tümü',exact:true}).click();
+await t('Rapor seçiminde Tümü: bütün raporlar alt alta',async()=>{await p.getByRole('link',{name:'Bütün raporlar'}).click();await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Tümü',exact:true}).click();
   for(const h of ['Süt üretimi, kullanım ve teslimat','Hayvan envanteri ve çıkışlar','Üreme raporu','Buzağı kayıpları','Sağlık: aşılar, eksikler, tedaviler','Gelir-gider','Yem alım, tüketim ve stok'])await p.getByRole('heading',{name:h}).waitFor();
   await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Süt',exact:true}).click()});
 await t('Tek tek indirme de çalışıyor (hayvan Excel: yeni ayrıntı sütunları)',async()=>{await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'Hayvan',exact:true}).click();

@@ -1363,7 +1363,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Rapor türünü ve tarih aralığını seçin.\n\"Excel\" veya \"CSV\" ile dosyayı indirin."
+    "metin": "Diğer > Raporlar'da sorunuza dokunun, cevabı açılır.\nBaşka bir rapor için \"Bütün raporlar\"a basın; rapor türünü ve tarih aralığını seçin.\n\"Excel\" veya \"CSV\" ile dosyayı indirin. \"Tam rapor\" kutusu hepsini tek PDF veya Excel yapar."
    }
   ]
  },
@@ -1380,7 +1380,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Diğer > Raporlar > Buzağı'yı seçin, tarih aralığını belirleyin.\nKayıp oranı, ölüm nedenleri, sütten kesme yaşı ve küpesi eksik buzağılar burada görünür."
+    "metin": "Diğer > Raporlar'da \"Buzağılarım ne durumda?\"ya dokunun, tarih aralığını belirleyin.\nKayıp oranı, ölüm nedenleri, sütten kesme yaşı ve küpesi eksik buzağılar burada görünür."
    }
   ]
  },
@@ -1397,7 +1397,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Diğer > Raporlar > Nakit akışı'nı seçin, tarih aralığını belirleyin (yalnız sahip ve yönetici görür).\nGiren, çıkan ve elde kalan para ile kârın neden farklı olduğu burada yazar.\nKooperatiften aldığınız para Finans sayfasına \"Tahsilat\" olarak girilmelidir; girilmezse rapor eksik kalır."
+    "metin": "Diğer > Raporlar > Bütün raporlar'da Nakit akışı'nı seçin, tarih aralığını belirleyin (yalnız sahip ve yönetici görür).\nGiren, çıkan ve elde kalan para ile kârın neden farklı olduğu burada yazar.\nKooperatiften aldığınız para Finans sayfasına \"Tahsilat\" olarak girilmelidir; girilmezse rapor eksik kalır."
    }
   ]
  },
@@ -1414,7 +1414,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Önce Ayarlar > Gelişmiş ayarlar'dan \"Besi takibi\"ni açın ve hayvanları Besi sayfasından en az iki kez kantarla tartın.\nDiğer > Raporlar > Besi'yi seçin, tarih aralığını belirleyin.\nGünlük artış, geride kalan hayvanlar ve tartısı eksik olanlar burada görünür; 1 kg artışın yem maliyetini yalnız sahip ve yönetici görür."
+    "metin": "Önce Ayarlar > Gelişmiş ayarlar'dan \"Besi takibi\"ni açın ve hayvanları Besi sayfasından en az iki kez kantarla tartın.\nDiğer > Raporlar > Bütün raporlar'da Besi'yi seçin, tarih aralığını belirleyin.\nGünlük artış, geride kalan hayvanlar ve tartısı eksik olanlar burada görünür; 1 kg artışın yem maliyetini yalnız sahip ve yönetici görür."
    }
   ]
  },
@@ -2247,7 +2247,7 @@
   "bolumler": [
    {
     "baslik": "Panelde yapılışı",
-    "metin": "Özet'te \"Açık itirazlar\" kartını açın; itiraz yoksa kart görünmez.\nKayıt doğruysa \"Kayıt doğru\"ya basın, isterseniz üyeye not yazın. Yanlışsa \"Kaydı düzelt\" ile Süt alımı'nda o gün ve üye açılır.\nSonuç üyenin kendi uygulamasında görünür."
+    "metin": "Özet'te bekleyen işlerden \"itiraz\" satırına dokunun; itiraz yoksa satır görünmez.\nKayıt doğruysa \"Kayıt doğru\"ya basın, isterseniz üyeye not yazın. Yanlışsa \"Kaydı düzelt\" ile Süt alımı'nda o gün ve üye açılır.\nSonuç üyenin kendi uygulamasında görünür."
    }
   ]
  },

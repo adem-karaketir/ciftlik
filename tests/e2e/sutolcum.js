@@ -28,7 +28,7 @@ await t('Ölçüm günü bugün: Süt ekle inek listesini açar, sayfada "Bugün
   await p.getByLabel('İnek inek ölçüm').selectOption(String(bugun));await p.getByText('Ölçüm günü: '+GUN[bugun]).waitFor();
   await p.getByRole('link',{name:'Süt',exact:true}).click();await p.getByText('Bugün ölçüm günü:').waitFor();
   await p.getByRole('button',{name:'Süt ekle'}).first().click();await d.getByRole('heading',{name:'Süt ekle – hayvan bazlı'}).waitFor();await p.keyboard.press('Escape')});
-await t('İnek başı raporda ₺/gün sütunu, sürü günlük geliri ve doğumdan geçen gün',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Raporlar'}).click();await p.waitForURL('**/rapor');
+await t('İnek başı raporda ₺/gün sütunu, sürü günlük geliri ve doğumdan geçen gün',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Raporlar'}).click();await p.waitForURL('**/rapor');await p.getByRole('link',{name:'Bütün raporlar'}).click();
   await p.getByRole('group',{name:'Rapor',exact:true}).getByRole('button',{name:'İnek başı',exact:true}).click();await p.getByRole('heading',{name:'Hayvan başı süt'}).waitFor();
   await p.locator('.rp-tablo th',{hasText:'₺/gün'}).waitFor();await p.getByText('Sürünün günlük süt geliri').waitFor();await p.getByText(/doğumdan \d+\. gün/).first().waitFor();
   const v=await p.locator('.rp-tablo tbody tr').first().locator('td').nth(3).innerText();if(!/^\d/.test(v.trim()))throw new Error('gelir boş: '+v);

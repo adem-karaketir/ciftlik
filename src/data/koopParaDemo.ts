@@ -177,6 +177,7 @@ export function demoParaKaynak(sutAl: () => KoopSut[]): ParaKaynak {
       kaydet();
     },
     async kritik(yemId, k) { const d = durum(); if (k == null) delete d.kritik[yemId]; else d.kritik[yemId] = r2(k); kaydet(); },
+    async bekleyenler() { return durum().satis.filter((s) => s.durum === 'bekliyor'); },
     async satislar() { return [...durum().satis].sort((a, b) => b.tarih.localeCompare(a.tarih) || b.zaman.localeCompare(a.zaman)); },
     async sat(g) {
       const d = durum(), y = yemBul(g.yemId);

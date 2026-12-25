@@ -6,8 +6,15 @@ let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 const kpi=(ad)=>p.locator('.rp-kpi > div',{hasText:ad}).locator('b');
 await t('Diğer > Raporlar; süt raporu son 3 ay aylık',async()=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:'Raporlar'}).click();await p.waitForURL('**/rapor');
+  await p.getByRole('heading',{name:'Ne öğrenmek istiyorsunuz?'}).waitFor();await p.getByRole('link',{name:'Bütün raporlar'}).click();
   await p.getByRole('heading',{name:'Süt üretimi, kullanım ve teslimat'}).waitFor();if(!/L$/.test(await kpi('Toplam üretim').innerText()))throw new Error('kpi');
   await p.locator('.rp-tablo th',{hasText:'Ay'}).first().waitFor();await p.getByRole('img',{name:'Seçilen aralıkta süt üretimi'}).waitFor();await p.screenshot({path:S+'/rapor-sut.png',fullPage:true})});
+await t('Sorular (Sürüm 5.28): altı soru doğru yeri açar; "geçen ay" dönemi seçili, geri dönülür, taşma yok',async()=>{const soru=p.locator('.rp-soru .bg-satir');
+  for(const [ad,yol,bas] of [['Geçen ay ne kazandım?','r=gelirgider','Gelir-gider'],['Kooperatiften ne alacağım var?','r=cari','Kooperatif cari özeti'],['Hangi ineğim az kazandırıyor?','/az-kazandiran','Az kazandıran inekler'],['Yeme ne harcadım?','r=yem','Yem alım, tüketim ve stok'],['Kimler doğuracak?','/onumuz','Önümüzdeki 3 ay'],['Buzağılarım ne durumda?','r=buzagi','Buzağı kayıpları']]){
+    await p.goto('http://localhost:5199/rapor');await soru.nth(5).waitFor();if(await soru.count()!==6)throw new Error('soru sayısı');await soru.filter({hasText:ad}).click();await p.waitForURL(u=>u.href.includes(yol));await p.getByRole('heading',{name:bas,exact:true}).waitFor();
+    if(yol==='r=gelirgider'){if(await p.getByRole('button',{name:'Geçen ay',exact:true}).getAttribute('aria-pressed')!=='true')throw new Error('geçen ay seçili değil');await p.getByRole('link',{name:'Sorulara dön'}).click();await soru.first().waitFor()}
+    if(yol==='r=yem')await p.getByText('Alınan yemin tutarı').waitFor()}
+  await p.goto('http://localhost:5199/rapor');await p.getByRole('button',{name:'PDF raporu al'}).waitFor();if(await p.evaluate(()=>document.documentElement.scrollWidth)>390)throw new Error('taşma');await p.screenshot({path:S+'/rapor-sorular.png',fullPage:true});await p.getByRole('link',{name:'Bütün raporlar'}).click();await p.getByRole('heading',{name:'Süt üretimi, kullanım ve teslimat'}).waitFor()});
 await t('Bu ay seçilince günlük olur',async()=>{await p.getByRole('button',{name:'Bu ay',exact:true}).click();await p.locator('.rp-tablo th',{hasText:'Tarih'}).waitFor()});
 await t('Süt CSV: Türkçe Excel biçimi',async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'CSV',exact:true}).click()]);
   const f=await dl.path();const m=fs.readFileSync(f,'utf8');if(!dl.suggestedFilename().startsWith('agrovia_sut_'))throw new Error(dl.suggestedFilename());

@@ -29,7 +29,7 @@ await t('H5: "Hangi inek doğurdu?" listesinde gebeler üstte, beklenen doğum y
 // ---------- Kooperatif (örnek) ----------
 await p.close();p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});p.setDefaultTimeout(10000);p.on('pageerror',e=>er.push(e.message));
 await p.goto('http://localhost:5199/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.getByRole('heading',{name:'Özet'}).waitFor();
-await t('H17: örnek itiraz Agrovia\'ya bağlı üyeden (Mustafa Çelik)',async()=>{await p.locator('.koop-itiraz-kart').getByText('Mustafa Çelik').waitFor()});
+await t('H17: örnek itiraz Agrovia\'ya bağlı üyeden (Mustafa Çelik)',async()=>{await p.locator('.koop-bekleyen').getByText('Mustafa Çelik').waitFor()});
 await t('H13: aylık hesapta süt fiyatı "/ L" (kg yok)',async()=>{await p.goto('http://localhost:5199/kooperatif/hesap');await p.getByRole('heading',{name:/Aylık hesap/}).waitFor();
   await p.waitForTimeout(500);const m=await p.locator('main').innerText();if(/\/ kg/.test(m))throw new Error('kg duruyor');});
 await t('H14: depodan cariye satışta üyenin bakiyesi / borçlu uyarısı',async()=>{await p.goto('http://localhost:5199/kooperatif/depo');await p.getByRole('heading',{name:/Depo/}).first().waitFor();

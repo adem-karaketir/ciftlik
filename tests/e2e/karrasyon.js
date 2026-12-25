@@ -10,13 +10,13 @@ await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await 
 const sayi=(s)=>Number(String(s).replace(/[^\d,]/g,'').replace(',','.'));
 const git=async(yol)=>{await p.evaluate((y)=>{history.pushState({},'',y);dispatchEvent(new PopStateEvent('popstate'))},yol);await p.waitForTimeout(300)};
 const menu=async(ad)=>{await p.getByRole('link',{name:'Diğer'}).click();await p.locator('.menu button',{hasText:ad}).first().click()};
-const nazli=async()=>{await menu('Raporlar');await p.waitForURL('**/rapor');await p.getByRole('button',{name:'Kârlılık'}).click();
+const nazli=async()=>{await menu('Raporlar');await p.waitForURL('**/rapor');await p.getByRole('link',{name:'Bütün raporlar'}).click();await p.getByRole('button',{name:'Kârlılık'}).click();
   await p.getByRole('heading',{name:'En çok kazandıran 10 hayvan'}).waitFor();await p.locator('.rp-tablo tbody tr a',{hasText:'Nazlı'}).first().click();
   const k=p.locator('.card',{hasText:'Maliyet ve kârlılık'});await k.locator('.kar-satir',{hasText:'Yem maliyeti'}).waitFor();return k};
 const yemMal=async(k)=>sayi(await k.locator('.kar-satir',{hasText:'Yem maliyeti'}).locator('.g3').innerText());
 await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 let y1=0,gunluk=0;
-await t('Rapor notu ve kart notu: "o gün geçerli olan rasyon × o günkü yem fiyatı"',async()=>{await menu('Raporlar');await p.waitForURL('**/rapor');
+await t('Rapor notu ve kart notu: "o gün geçerli olan rasyon × o günkü yem fiyatı"',async()=>{await menu('Raporlar');await p.waitForURL('**/rapor');await p.getByRole('link',{name:'Bütün raporlar'}).click();
   await p.getByRole('button',{name:'Kârlılık'}).click();await p.getByText(/o gün geçerli olan grup rasyonu .* × o günkü yem fiyatı/).waitFor();
   const k=await nazli();await k.getByText(/grup rasyonu \(o gün geçerli olan\) × o günkü yem fiyatı × gün/).waitFor();y1=await yemMal(k);if(!(y1>0))throw new Error('yem maliyeti '+y1);
   if(S)await k.screenshot({path:S+'/karrasyon-once.png'})});
