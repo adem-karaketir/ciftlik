@@ -24,7 +24,7 @@ export const OZELLIKLER: Ozellik[] = [
     maddeler: ['Küpe numarasıyla otomatik bilgi doldurma (e-Devlet şifresi istenmez)', 'Küpenin fotoğrafını çekin; numara telefonda okunsun', 'İnek, düve, dana, tosun, buzağı: yaşa göre otomatik kategori', 'Hayvan kartı: süt, üreme, sağlık ve maliyet geçmişi', 'Soy ağacı: anne, baba, yavrular', 'Fotoğraf ve not'] },
   { id: 'toplu', ikon: ClipboardList, baslik: 'Toplu hayvan kaydı', ekran: 'toplu',
     kisa: 'e-Devlet\'ten aldığınız büyükbaş hayvan listesini yükleyin; bütün sürünüz tek seferde eklensin.',
-    maddeler: ['Agrovia e-Devlet şifrenizi istemez, sizin adınıza giriş yapmaz; e-Devlet ile resmî bir bağı yoktur', 'Annesi sürüde olan hayvan annesine kendiliğinden bağlanır', 'Resimli anlatım uygulamanın içinde'] },
+    maddeler: ['Agrovia e-Devlet şifrenizi istemez, sizin adınıza giriş yapmaz; e-Devlet ile resmî bir bağı yoktur', 'Annesi sürüde olan hayvan annesine kendiliğinden bağlanır', 'Listeden sonra son doğum, gebelik ve sağmal/kuru bilgisi kısa sorularla tamamlanır', 'e-Devlet\'te görünen aşı kayıtları arka planda gelir, beklemeniz gerekmez', 'Resimli anlatım uygulamanın içinde'] },
   { id: 'yem', ikon: Wheat, baslik: 'Yem stoku ve maliyet', ekran: 'yem',
     kisa: 'Torba fiyatıyla yem alımı, günlük tüketim ve stok; yem ne zaman biter, sipariş ne zaman verilir, görün.',
     maddeler: ['Torba ve kg ile alım; fiyat listesi', 'Grup ya da hayvan bazlı günlük tüketim, stoktan otomatik düşüm', 'Kaç gün yeteceği ve kritik stok uyarısı', 'Her yemin son 30 günlük stok grafiği: alım, tüketim, sayım ve fire', 'Rasyon planlayıcı: enerji ve proteinin yanında NDF, kalsiyum ve fosfor sınırları', 'Haftalık yem maliyeti, her haftanın kendi yem fiyatıyla'] },

@@ -33,11 +33,32 @@ await t('Yapıştırılan liste okunur; kayıtlı ve eksik satırlar seçilemez'
   await d.getByRole('button',{name:'2 hayvanı ekle'}).waitFor();
   if(S)await p.screenshot({path:S+'/edevletsuru-liste.png'})});
 await t('Ekle: iki hayvan sürüye girer, yavrunun annesi bağlanır',async()=>{
-  await d.getByRole('button',{name:'2 hayvanı ekle'}).click();await p.getByText('2 hayvan sürüye eklendi').waitFor();await p.waitForTimeout(400);
+  await d.getByRole('button',{name:'2 hayvanı ekle'}).click();await d.getByText('2 hayvan eklendi').waitFor();
+  // Sürüm 5.23: eksik bilgiler (iki dişi) hemen sorulur; "Sonra yazarım" ile geçilir, Hayvanlar'da satır kalır
+  await d.getByText(/için şimdi yazmak ister misiniz/).waitFor();if(S)await p.screenshot({path:S+'/edevletsuru-sor.png'});
+  await d.getByRole('button',{name:'Sonra yazarım'}).click();await p.waitForTimeout(400);
+  await p.getByText('2 hayvanın doğum ve gebelik bilgisi eksik').waitFor();
   await p.getByPlaceholder('Küpe no veya isim ile ara').fill('0099887702');await p.waitForTimeout(300);
   await p.locator('.arow').first().click();await p.waitForTimeout(600);
   await p.getByText(/99887701/).first().waitFor();
   await p.getByText('İşletmede doğdu').first().waitFor()});
+await t('Eksikleri tamamla: yavrudan son doğum gelir, gebelik ayı ve kuru önerisi, hatalı tarih uyarısı, kayıt',async()=>{await go('/hayvanlar');
+  const gun=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  await p.getByRole('button',{name:'Tamamla',exact:true}).click();await d.getByText('Sürüdeki yavrusunun doğum tarihinden alındı.').waitFor();
+  if(await d.getByLabel('En son ne zaman doğurdu?').inputValue()!=='2023-04-15')throw new Error('yavru tarihi');
+  await d.getByLabel('İsmi').fill('Sarıkızım');await d.getByLabel('En son ne zaman doğurdu?').fill(gun(60));
+  await d.getByRole('button',{name:'Gebe',exact:true}).click();await d.getByRole('button',{name:'8 aylık'}).click();await d.getByText(/son doğumdan önce/).waitFor();
+  if(!(await d.getByRole('button',{name:/^Kaydet/}).isDisabled()))throw new Error('hatayla açık');
+  await d.getByLabel('En son ne zaman doğurdu?').fill(gun(330));await d.getByText(/kuruda olmalı/).waitFor();await d.getByText('Yaklaşık doğum:').waitFor();
+  if(await d.getByRole('button',{name:'Kuruda'}).getAttribute('aria-pressed')!=='true')throw new Error('öneri');
+  if(await p.evaluate(()=>{const e=document.querySelector('.sheet.show');return e.scrollWidth>e.clientWidth}))throw new Error('taşma');
+  if(S)await d.locator('.et-liste>li').first().screenshot({path:S+'/edevletsuru-tamamla.png'});
+  await d.getByRole('button',{name:'Kaydet, sıradaki hayvan'}).click();await d.getByText('Kuru • Gebe, 8 aylık').waitFor();
+  await d.getByRole('button',{name:'Daha hiç doğurmadı'}).click();if(await d.getByRole('group',{name:'Sağılıyor mu?'}).count())throw new Error('düveye sağım soruldu');
+  await d.getByRole('button',{name:'Boş',exact:true}).click();if(S)await p.screenshot({path:S+'/edevletsuru-tamamla2.png'});
+  await d.getByRole('button',{name:'Kaydet ve bitir'}).click();await p.getByText('Bilgiler kaydedildi').waitFor();await p.waitForTimeout(400);
+  if(await p.getByText(/bilgisi eksik/).count())throw new Error('satır kaldı');
+  await p.getByPlaceholder('Küpe no veya isim ile ara').fill('Sarıkızım');await p.waitForTimeout(300);const r=await p.locator('.arow').first().innerText();if(!/İnek/.test(r)||!/Gebe/.test(r))throw new Error(r)});
 await t('Aynı liste yeniden yapıştırılınca hepsi kayıtlı görünür',async()=>{await go('/hayvanlar');
   await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByRole('button',{name:'Toplu kayıt'}).click();
   await d.getByLabel('e-Devlet hayvan listesi').fill('TR 06 0099887701\t01.03.2019\tDişi\nTR 06 0099887702\t15.04.2023\tDişi');

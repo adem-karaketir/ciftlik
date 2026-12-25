@@ -12,6 +12,7 @@ import type { HayvanGirdi } from '../data/yaz';
 import { soyKontrol, tohumlamaBabasi } from '../domain/soy';
 import { IRKLAR_LISTE } from '../domain/irk';
 import { EdevletDoldur } from '../components/EdevletDoldur';
+import { EksikTamamla } from '../components/EksikTamamla';
 import { EdevletSuruIcerik } from '../components/EdevletSuru';
 import { KupeFotoDugmesi } from '../components/KupeFoto';
 import { kupeSorgula } from '../lib/kupeSorgu';
@@ -31,6 +32,8 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   const { toast } = useApp();
   const T = today();
   const [mod, setMod] = useState<'tek' | 'toplu'>('tek');
+  /** Toplu kayıttan sonra: eklenen hayvanlar (Sürüm 5.23) */
+  const [eklenen, setEklenen] = useState<string[] | null>(null);
   const [f, setF] = useState(() => ({
     kupe: a?.kupe ?? on?.kupe ?? '', kupeGecici: a?.kupeGecici ?? on?.kupeGecici ?? false, isim: a?.isim ?? on?.isim ?? '',
     cins: a?.cins ?? on?.cins ?? ('D' as 'D' | 'E'), dob: a?.dob ?? on?.dob ?? T, dogumTahmini: a?.dogumTahmini ?? false,
@@ -152,10 +155,11 @@ export function HayvanFormu({ a, on, kapat, tamam }: { a?: Hayvan; on?: Partial<
   };
 
   const modSec = !a && !on && <Segmented big label="Kayıt şekli" value={mod} onChange={setMod} options={[{ v: 'tek', l: 'Tek hayvan' }, { v: 'toplu', l: 'Toplu kayıt' }]} />;
+  if (eklenen) return <EksikTamamla eklenen={eklenen} kapat={kapat} />;
   if (modSec && mod === 'toplu') return (
     <BottomSheet open title="Hayvan ekle" onClose={kapat}>
       {modSec}
-      <EdevletSuruIcerik bitti={kapat} />
+      <EdevletSuruIcerik bitti={(ids) => { if (ids.length) setEklenen(ids); else kapat(); }} />
     </BottomSheet>
   );
 

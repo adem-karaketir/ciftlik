@@ -34,6 +34,9 @@ import type { Hayvan } from '../domain/types';
 import { olayDetay } from '../domain/hayatCizgisi';
 import { Acilir, HayvanHayati, KupeliBaslik } from '../components/HayvanHayati';
 import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
+import { AsiDurumu } from '../components/AsiGetir';
+import { EksikTamamla } from '../components/EksikTamamla';
+import { eksikHayvanlar } from '../domain/tamamla';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Dinlenmede', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
 
@@ -60,6 +63,9 @@ export function Hayvanlar() {
   const siraYaz = (v: typeof sira) => { setSira(v); try { sessionStorage.setItem('agrovia_hayvan_sira', v); } catch { /* yok say */ } };
   const sutOrt = useMemo(() => inekOrtalama(veri.inekSut, today(), 7), [veri.inekSut]);
   const [ekle, setEkle] = useS(false);
+  // Sürüm 5.23: toplu kayıttan sonra yazılmamış doğum ve gebelik bilgileri
+  const [tamamla, setTamamla] = useS(false);
+  const eksikSay = useMemo(() => eksikHayvanlar(tum).length, [tum]);
   // Hızlı menüdeki "Hayvan ekle" formu doğrudan açar
   useE(() => { if (sp.get('ekle') === '1') { setEkle(true); setSp({}, { replace: true }); } }, [sp, setSp]);
   const L = useMemo(() => {
@@ -75,6 +81,9 @@ export function Hayvanlar() {
     <>
       <SayfaBanner foto="hayvanlar" baslik="Hayvanlar" alt="Sürünüzün kayıtları, üreme ve sağlık durumu"><button className="btn primary sm" onClick={() => setEkle(true)}><InekIkon arti />Hayvan ekle</button></SayfaBanner>
       {ekle && <HayvanFormu kapat={() => setEkle(false)} tamam={(id) => nav('/hayvanlar/' + id)} />}
+      {tamamla && <EksikTamamla kapat={() => setTamamla(false)} />}
+      <AsiDurumu />
+      {eksikSay > 0 && <div className="eksik-serit"><Heart aria-hidden /><span>{eksikSay} hayvanın doğum ve gebelik bilgisi eksik</span><button className="btn sm" onClick={() => setTamamla(true)}>Tamamla</button></div>}
       <Segmented big label="Aktif veya arşiv" value={arsiv} onChange={setArsiv} options={[{ v: 'aktif', l: `Aktif (${aktifSay})` }, { v: 'arsiv', l: `Arşiv (${tum.length - aktifSay})` }, { v: 'analiz', l: 'Analiz' }]} />
       {arsiv === 'analiz' ? <HayvanAnaliz filtrele={(x) => { setArsiv('aktif'); setQ(''); setSp({ f: x }); window.scrollTo({ top: 0 }); }} /> : <>
       <label className="search" htmlFor="hq"><Search aria-hidden /><input id="hq" type="search" placeholder="Küpe no veya isim ile ara" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>

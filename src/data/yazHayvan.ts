@@ -5,6 +5,7 @@ import { hayvanFoto, hayvanTuret } from './kaynak';
 import { isimAnahtar, kupeAnahtar, kupeBuyuk } from '../domain/hayvan';
 import { listeAnahtar } from '../domain/edevletListe';
 import { ozettenOlaylar } from '../domain/ureme';
+import { LISTE_NOTU, dogumHatasi, gebelikHatasi, tamamlaOlaylari, yarimHatasi, type TamamlaGirdi } from '../domain/tamamla';
 import { soyKontrol } from '../domain/soy';
 import { dogumBabasi, dogumKontrol, dogumNotu, geciciKupeler, type DogumGirdi } from '../domain/dogum';
 import type { Asi, AsiTuru } from '../domain/asi';
@@ -68,11 +69,11 @@ export function hayvanYazici(c: YaziciBaglam) {
      * Sürüm 4.16: e-Devlet hayvan listesinden toplu ekleme. Kayıtlı küpeler atlanır. Anne küpesi sürüde (ya da aynı listede) varsa
      * anne bağı kurulur ve hayvan "İşletmede doğdu" sayılır; yoksa annenin küpesi not olarak yazılır ve "Satın alındı" sayılır.
      */
-    async hayvanTopluEkle(L: { kupe: string; dob: Date; cins: Cinsiyet; irk?: string; anneKupe?: string }[]): Promise<{ hata: string | null; eklenen: number }> {
+    async hayvanTopluEkle(L: { kupe: string; dob: Date; cins: Cinsiyet; irk?: string; anneKupe?: string }[]): Promise<{ hata: string | null; eklenen: number; ids: string[] }> {
       const mevcut = new Set(veri.hayvanlar.map((a) => listeAnahtar(a.kupe)));
       const gorulen = new Set<string>();
       const yeni = L.filter((h) => { const k = listeAnahtar(h.kupe); if (mevcut.has(k) || gorulen.has(k)) return false; gorulen.add(k); return true; });
-      if (!yeni.length) return { hata: null, eklenen: 0 };
+      if (!yeni.length) return { hata: null, eklenen: 0, ids: [] };
       const listede = new Map(yeni.map((h) => [listeAnahtar(h.kupe), h]));
       const surude = new Map(veri.hayvanlar.map((a) => [listeAnahtar(a.kupe), a]));
       // Anne dişi ve yavrudan en az 300 gün büyük olmalı (soy kontrolüyle aynı mantık)
@@ -82,7 +83,7 @@ export function hayvanYazici(c: YaziciBaglam) {
         const cins = a?.cins ?? b?.cins, dob = a?.dob ?? b?.dob;
         return cins === 'D' && !!dob && (h.dob.getTime() - dob.getTime()) / 864e5 >= 300;
       };
-      const not = 'e-Devlet listesinden eklendi';
+      const not = LISTE_NOTU;
       const satir = (h: (typeof yeni)[number]) => ({
         kupe: kupeBuyuk(h.kupe.trim()), kupe_gecici: false, isim: null, cinsiyet: h.cins, dogum_tarihi: isoD(h.dob), dogum_tahmini: false,
         irk: h.irk?.trim() || 'Melez', giris: anneUygun(h) ? 'İşletmede doğdu' : 'Satın alındı', anne_id: null, amac: null, laktasyon: null, notlar: not,
@@ -101,13 +102,13 @@ export function hayvanYazici(c: YaziciBaglam) {
             dogumTahmini: false, irk: r.irk, giris: r.giris as HayvanGirdi['giris'], anne, anneMetin: anne ? undefined : h.anneKupe, notlar: not });
         });
         setVeri((v) => ({ ...v, hayvanlar: [...v.hayvanlar, ...hayvanlar] }));
-        return { hata: null, eklenen: yeni.length };
+        return { hata: null, eklenen: yeni.length, ids: eklenen.map((x) => x.id) };
       }
-      let eklenen = 0;
+      let eklenen = 0, ids: string[] = [];
       const hata = await calistir(async () => {
         const r = await sb.from('animals').insert(yeni.map((h) => ({ farm_id: farm, ...satir(h) }))).select('id, kupe');
         if (r.error) return r;
-        eklenen = r.data.length;
+        eklenen = r.data.length; ids = r.data.map((x) => x.id as string);
         const idler = new Map<string, string>([...veri.hayvanlar.map((a) => [listeAnahtar(a.kupe), a.id] as [string, string]), ...r.data.map((x) => [listeAnahtar(x.kupe as string), x.id as string] as [string, string])]);
         const yeniId = new Map(r.data.map((x) => [listeAnahtar(x.kupe as string), x.id as string]));
         for (const h of yeni.filter(anneUygun)) {
@@ -116,7 +117,29 @@ export function hayvanYazici(c: YaziciBaglam) {
         }
         return { error: null };
       });
-      return { hata, eklenen };
+      return { hata, eklenen, ids };
+    },
+
+    /** Sürüm 5.23: toplu eklenen dişinin isim, son doğum, gebelik ve sağmal/kuru bilgisi tek seferde. Boş bırakılan alan değiştirilmez. */
+    async hayvanTamamla(id: string, g: TamamlaGirdi): Promise<string | null> {
+      const a = veri.hayvanlar.find((h) => h.id === id);
+      if (!a) return 'Hayvan bulunamadı. Sayfayı yenileyip tekrar deneyin.';
+      const T = today(), isim = g.isim?.trim();
+      const hata = dogumHatasi(a, g, T) || gebelikHatasi(a, g, T) || yarimHatasi(g, T);
+      if (hata) return hata;
+      if (isim && veri.hayvanlar.some((h) => h.id !== id && h.yasam === 'Aktif' && !!h.isim && isimAnahtar(h.isim) === isimAnahtar(isim))) return 'Bu isimde bir hayvan zaten var. Farklı bir isim verin.';
+      const olaylar = tamamlaOlaylari(g, T);
+      if (!sb) {
+        hayvanDegistir(id, (h) => yenidenTuret({ ...h, isim: isim || h.isim, lakt: g.lakt ?? h.lakt, olaylar: [...(h.olaylar ?? []), ...olaylar.map((o, i) => ({ ...o, id: 't' + Date.now() + id + i }))] }));
+        return null;
+      }
+      const alan = { ...(isim ? { isim } : {}), ...(g.lakt ? { laktasyon: g.lakt } : {}) };
+      return calistir(async () => {
+        // Önce hayvanın alanları: olay kaydı yarıda kalırsa yeniden denemek kaydı çoğaltmaz
+        if (Object.keys(alan).length) { const r = satirDenetle(await sb.from('animals').update(alan).eq('id', id).select('id')); if (r.error) return r; }
+        if (!olaylar.length) return { error: null };
+        return sb.from('breeding_events').insert(olaylar.map((o) => ({ farm_id: farm, animal_id: id, olay: o.olay, tarih: isoD(o.tarih), sonuc: o.sonuc ?? null, notlar: o.notlar ?? null })));
+      });
     },
 
     /** Fotoğraf yükle / değiştir: küçültülür, işletme klasörüne yüklenir, eskisi silinir */
@@ -388,6 +411,19 @@ export function hayvanYazici(c: YaziciBaglam) {
       if (!veri.asiEki) return ASI_EK;
       return calistir(() => sb.from('vaccinations').insert(g.hayvanIds.map((h) => ({ farm_id: farm, animal_id: h, vaccine_type_id: g.turId ?? null, asi_adi: g.ad.trim(), tarih: isoD(g.tarih),
         doz: bos(g.doz), lot: bos(g.lot), uygulayan: bos(g.uygulayan), sonraki_tarih: d(g.sonraki), notlar: bos(g.notlar) }))));
+    },
+    /** Sürüm 5.23: bir hayvanın e-Devlet'teki aşıları tek seferde. Arka planda çalıştığı için bütün veriler yeniden yüklenmez, yalnız yeni aşılar ekrana eklenir. */
+    async asilariEkle(hayvanId: string, L: { turId?: string; ad: string; tarih: Date }[]): Promise<string | null> {
+      const not = 'e-Devlet kaydından';
+      const ekle = (ids: string[]) => setVeri((v) => ({ ...v, asilar: [...L.map((x, i): Asi => ({ id: ids[i], hayvanId, turId: x.turId, ad: x.ad, tarih: x.tarih, notlar: not })), ...v.asilar] }));
+      if (!sb) { ekle(L.map((_, i) => 'ye' + Date.now() + i)); return null; }
+      if (!veri.asiEki) return ASI_EK;
+      try {
+        const r = await sb.from('vaccinations').insert(L.map((x) => ({ farm_id: farm, animal_id: hayvanId, vaccine_type_id: x.turId ?? null, asi_adi: x.ad, tarih: isoD(x.tarih), notlar: not }))).select('id');
+        if (r.error) return hataMesaji(r.error);
+        ekle(r.data.map((x) => x.id as string));
+        return null;
+      } catch (e) { return hataMesaji(e as PgHata); }
     },
     async asiSil(id: string): Promise<string | null> {
       if (!sb) { setVeri((v) => ({ ...v, asilar: v.asilar.filter((x) => x.id !== id) })); return null; }

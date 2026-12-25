@@ -1,6 +1,6 @@
 /**
  * Sürüm 4.16: e-Devlet hayvan listesinden sürüyü tek seferde yükleme (Bölüm 7.2).
- * Agrovia e-Devlet'e kendisi bağlanmaz ve şifre istemez: kullanıcı listeyi kendi telefonunda açar,
+ * Agrovia e-Devlet hesabına girmez ve şifre istemez: kullanıcı listeyi kendi telefonunda açar,
  * belgeyi (PDF) indirip buraya yükler ya da tabloyu kopyalayıp yapıştırır. "Nasıl yaparım?" adımları ekranda durur.
  */
 import { useMemo, useState } from 'react';
@@ -11,10 +11,11 @@ import { EDEVLET_LISTE_URL, edevletListeOku, listeAnahtar, type ListeHayvan } fr
 import { kupeGoster } from '../domain/kupeOku';
 import { fmtD } from '../lib/format';
 import { useVeri } from '../data/VeriContext';
+import { asiSiraEkle } from '../data/asiSira';
 import { useApp } from '../state/AppContext';
 
 /** "Hayvan ekle › Toplu kayıt" sekmesinin içeriği (Sürüm 5.19'dan beri tek giriş yeri). */
-export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
+export function EdevletSuruIcerik({ bitti }: { /** eklenen hayvanların kimlikleri (Sürüm 5.23) */ bitti: (ids: string[]) => void }) {
   const { veri, yaz: y } = useVeri();
   const { toast } = useApp();
   const [metin, setMetin] = useState('');
@@ -75,8 +76,9 @@ export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
     const r = await y.hayvanTopluEkle(L.map((h) => ({ kupe: h.kupe, dob: h.dob!, cins: h.cins!, irk: h.irk, anneKupe: h.anneKupe })));
     setKaydediliyor(false);
     if (r.hata) { setHata('Kaydedilemedi: ' + r.hata); return; }
-    toast(`${r.eklenen} hayvan sürüye eklendi`);
-    bitti();
+    // Sürüm 5.23: hayvanlar kaydoldu; aşıları e-Devlet'ten arka planda gelir, kimse beklemez
+    if (veri.kaynak === 'supabase' && veri.asiEki && veri.benId) asiSiraEkle(veri.benId, veri.isletme.id, r.ids);
+    bitti(r.ids);
   };
 
   const yeniSay = liste?.filter((h) => !kayitli.has(listeAnahtar(h.kupe))).length ?? 0;
@@ -100,7 +102,7 @@ export function EdevletSuruIcerik({ bitti }: { bitti: () => void }) {
         </div>
         <textarea className="inp" rows={3} aria-label="e-Devlet hayvan listesi" placeholder="Ya da kopyaladığınız listeyi bu kutuya yapıştırın" value={metin} onChange={(e) => isle(e.target.value)} />
         {hata && <Note ton="warn" icon={CircleAlert}>{hata}</Note>}
-        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Agrovia e-Devlet'e kendisi bağlanmaz ve e-Devlet şifrenizi istemez; sorgu sizin telefonunuzda yapılır.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Listeyi e-Devlet'ten siz alırsınız; Agrovia e-Devlet şifrenizi istemez. Eklenen hayvanların aşıları, e-Devlet'in şifre istemeyen küpe sorgusundan kendiliğinden getirilir.</p>
       </div>
 
       {liste && <div className="stack" style={{ marginTop: 12 }}>
