@@ -16,7 +16,7 @@ Canlı hesap: `business/AGRO_ROVER_L1_is_modeli.xlsx` (sarı hücreleri değişt
 3. X-Y mekanizması doğru fikir. **Eksik olan ucundaki alettir:** bugün yalnız işaret ışığı var. Lazer modülü bulunana kadar mekanik sıra üstü alet (küçük döner çapa veya kesici) tasarlanmalı.
 4. Çapa ünitesi atılmaz: aracı ilk günden işe yarar yapar ve lazerin bakacağı alanı üçte bire indirir.
 
-En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan gün, soğandaki gerçek el emeği. Hızda 1 yerine 0,5 ot/s çıkarsa soğanda bile en yüksek yatırım yaklaşık 500 bin TL'ye iner.
+En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan gün, soğandaki gerçek el emeği. Benzer bir araştırma robotu metre başına 87 saniye harcıyor (belge 07); bizim varsayımımız 3 saniye, yani **iyimser**. Hızda 1 yerine 0,5 ot/s çıkarsa soğanda bile en yüksek yatırım yaklaşık 500 bin TL'ye iner.
 
 ## Yol haritası ve durma noktaları
 
