@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 
 /** Sürüm 5.9: Kaydet'e basınca uyarı ekranın dışında kalırsa form oraya kayar (yoksa düğme çalışmıyor sanılır) */
 function uyariyaKay(e: MouseEvent<HTMLElement>) {
@@ -15,7 +15,7 @@ function uyariyaKay(e: MouseEvent<HTMLElement>) {
 }
 
 /** Alttan açılan panel (Bölüm 4.4, 4.6). Masaüstünde sağ yan panel olur. */
-export function BottomSheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+export function BottomSheet({ open, title, onClose, children, tam, sag }: { /** telefonda bütün ekranı kaplar, kapatma düğmesi soldaki geri okudur */ tam?: boolean; /** başlığın sağı */ sag?: ReactNode; open: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   // Kapatma fonksiyonu her çizimde yeniden oluşabilir; odak yalnız panel AÇILIRKEN bir kez ayarlanmalı
   // (yoksa yazarken her tuşta odak kapat düğmesine kaçar).
@@ -37,10 +37,10 @@ export function BottomSheet({ open, title, onClose, children }: { open: boolean;
   return createPortal(
     <>
       <div className="scrim show" onClick={onClose} />
-      <div className="sheet show" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+      <div className={'sheet show' + (tam ? ' tam' : '')} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className="inner" onClick={uyariyaKay}>
-          <div className="grab" />
-          <div className="sh"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Kapat"><X aria-hidden /></button></div>
+          {!tam && <div className="grab" />}
+          {tam ? <div className="sh"><button className="icon-btn" onClick={onClose} aria-label="Geri"><ArrowLeft aria-hidden /></button><h2>{title}</h2>{sag}</div> : <div className="sh"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Kapat"><X aria-hidden /></button></div>}
           {children}
         </div>
       </div>

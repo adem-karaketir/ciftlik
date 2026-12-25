@@ -22,11 +22,6 @@ export const VARSAYILAN: Record<DuzenTuru, Duzen> = {
   masa: { kolonlar: [['karsilama', 'bugun', 'hava', 'sut', 'dagilim', 'hizli', 'isler'], ['rakamlar', 'karne', 'inek'], []], gizli: ['hizli', 'isler'] },
   pano: { kolonlar: [['karsilama', 'bugun', 'sut', 'dagilim', 'hizli', 'isler'], ['hava', 'karne', 'inek'], ['rakamlar']], gizli: ['hizli', 'isler'] },
 };
-/** Kehribar teması (Sürüm 5.20): kişi kartlarını kendisi dizmediyse sıradaki iş karşılamadan önce gelir; dizdiyse onun sırası geçerlidir */
-export const bugunOnde = (tur: DuzenTuru): Duzen => {
-  const d = VARSAYILAN[tur];
-  return { gizli: [...d.gizli], kolonlar: d.kolonlar.map((k) => (k.includes('bugun') ? ['bugun', ...k.filter((x) => x !== 'bugun')] : [...k])) };
-};
 const kopya = (d: Duzen): Duzen => ({ kolonlar: d.kolonlar.map((k) => [...k]), gizli: [...d.gizli] });
 
 /** Saklanan düzeni onarır: bilinmeyen kart atılır, tekrar eden tek kalır, yeni eklenen kart varsayılan sütununa eklenir. */

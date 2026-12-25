@@ -24,7 +24,7 @@ import { HizliAi } from '../components/HizliAi';
 import { DemoKoopFiyatEsitle } from '../data/fiyatKilidi';
 import { useBaglanti, type BaglantiDurumu } from '../lib/baglanti';
 import { BaglantiEtiketi } from '../components/BaglantiEtiketi';
-import { fmtDs, isoD } from '../lib/format';
+import { today, fmtDs, isoD } from '../lib/format';
 import { kupeKisa } from '../domain/kupeOku';
 
 const SEKMELER = [
@@ -96,6 +96,8 @@ export function AppShell() {
   }, [veri.kaynak]);
   // Kehribar'da + düğmesi alt çubuğun içindedir; hiçbir satırı kapatmadığı için her sayfada durur (Sürüm 5.20)
   const cubukta = skin === 'kehribar';
+  /** Kehribar: ana sayfada üst çubuk koyu bölümün parçasıdır; hayvan sayfası telefonda fotoğrafla başlar */
+  const khSayfa = !cubukta ? '' : loc.pathname === '/' ? ' kh-bugun' : /^\/hayvanlar\/[^/]+$/.test(loc.pathname) ? ' kh-hayvan' : '';
   const fab = cubukta || ['/', '/sut', '/hayvanlar'].includes(loc.pathname);
   // İşletme sahibi ilk girişte bir kez kurulum sihirbazına yönlendirilir ("Sonra" derse bu oturumda sorulmaz)
   const ertelendi = (() => { try { return sessionStorage.getItem(KURULUM_ERTELE) === '1'; } catch { return false; } })();
@@ -111,16 +113,17 @@ export function AppShell() {
   const uremeIcin = (s: 'tohumlama' | 'dogum' | 'tedavi') => { setHizli(false); setQ(''); setSecim(s); setAra(true); };
 
   const sekmeler = veri.isletme.rol === 'personel' ? SEKMELER.map((x) => (x.to === '/finans' ? PERSONEL_SEKME : x)) : SEKMELER;
+  const sekmeAd = (to: string, ad: string) => (cubukta && to === '/' ? 'Bugün' : ad);
   const digerSecili = !sekmeler.some((x) => x.to !== '/diger' && (x.to === '/' ? loc.pathname === '/' : loc.pathname === x.to || loc.pathname.startsWith(x.to + '/')));
   if (kurulumGerekli) return <Navigate to="/kurulum" replace />;
   return (
-    <div className={`shell${fab ? ' fab-var' : ''}`}>
+    <div className={`shell${fab ? ' fab-var' : ''}${khSayfa}`}>
       <header className="topbar">
         <div className="farm">
           <UrunMenusu simdi="farm" className="farm-logo brand" boyut={40} />
           <div style={{ minWidth: 0 }}>
             <div className="farm-name">{isletmeAdi}</div>
-            <div className="farm-sub"><BaglantiEtiketi d={bag} />{demoEtiket && <span className="demo-tag">{ornekModu ? 'Örnek modu' : demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>
+            <div className="farm-sub">{khSayfa === ' kh-bugun' && <span className="kh-gun">{today().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</span>}<BaglantiEtiketi d={bag} />{demoEtiket && <span className="demo-tag">{ornekModu ? 'Örnek modu' : demoMode ? 'Deneme modu' : 'Örnek veriler'}</span>}</div>
           </div>
         </div>
         <button className="icon-btn" aria-label="Bu sayfanın yardımı" onClick={() => setYardim(true)}><CircleHelp aria-hidden /></button>
@@ -135,7 +138,7 @@ export function AppShell() {
         {sekmeler.map(({ to, ad, I }) => to === '/diger'
           // Sürüm 4.44: Raporlar, Yem, Ayarlar… gibi Diğer'den açılan sayfalarda menüde Diğer seçili görünür
           ? <Link key={to} to={to} className="navbtn" aria-current={digerSecili ? 'page' : undefined}><I aria-hidden /><span>{ad}</span></Link>
-          : <NavLink key={to} to={to} end={to === '/'} className="navbtn"><I aria-hidden /><span>{ad}</span></NavLink>)}
+          : <NavLink key={to} to={to} end={to === '/'} className="navbtn"><I aria-hidden /><span>{sekmeAd(to, ad)}</span></NavLink>)}
       </nav>
       {fab && <button className={`fab${fabGizli && !cubukta ? ' gizli' : ''}`} aria-label="Hızlı işlem ekle" onClick={() => setHizli(true)}><Plus aria-hidden /></button>}
       <BottomSheet open={hizli} title="Hızlı işlem" onClose={() => setHizli(false)}>

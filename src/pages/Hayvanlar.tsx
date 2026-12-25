@@ -32,7 +32,7 @@ import { HayvanRasyonKarti } from '../components/HayvanRasyon';
 import { TartimFormu, TartimKarti } from './Besi';
 import type { Hayvan } from '../domain/types';
 import { olayDetay } from '../domain/hayatCizgisi';
-import { HayvanHayati, KupeliBaslik } from '../components/HayvanHayati';
+import { Acilir, HayvanHayati, KupeliBaslik } from '../components/HayvanHayati';
 import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 
 const CIPLER = ['Tümü', 'Sağmal', 'Gebe', 'Boş', 'Tohumlandı', 'Dinlenmede', 'Sorunlu', 'Buzağı', 'İnek', 'Düve', 'Tosun', 'Dana'];
@@ -125,6 +125,8 @@ export function HayvanDetay() {
   const yavrular = soyYavrular(a.id, veri.hayvanlar);
   const u = uremeBilgi(a);
   const aktif = a.yasam === 'Aktif';
+  // Örnek hayvanların çizimi yerine Kehribar'da gerçek fotoğrafın nasıl duracağı görünsün
+  const foto = kehribar && a.isDemo && a.id === '1' && !a.fotoYolu ? '/foto/hub-farm.webp' : a.foto;
   const k = kategori(a);
   const uremeVar = a.cins === 'D' && (k === 'İnek' || k === 'Düve') || k === 'Buzağı' || k === 'Dana';
   const olaylar = [...(a.olaylar ?? [])].sort((x, z) => z.tarih.getTime() - x.tarih.getTime());
@@ -141,10 +143,10 @@ export function HayvanDetay() {
   );
   return (
     <>
-      <div className="page-title"><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{kehribar ? a.isim || a.kupe : a.kupe + (a.isim ? ' • ' + a.isim : '')}</h1>
+      <div className={'page-title' + (kehribar ? ' kh-foto-ust' : '')}><button className="icon-btn" aria-label="Geri" onClick={() => nav(-1)}><ArrowLeft aria-hidden /></button><h1 style={{ flex: 1 }}>{kehribar ? <>&nbsp;</> : a.kupe + (a.isim ? ' • ' + a.isim : '')}</h1>
         {!aktif && <button className="icon-btn" aria-label="Düzenle" onClick={() => setAcik('duzenle')}><Pencil aria-hidden /></button>}</div>
       <div className="hd-ust">
-      <div className={'hero-photo hd-foto' + (a.fotoYolu ? ' gercek' : '')}><BuyutulebilirFoto sigdir src={a.foto} alt={(hayvanAdi(a)) + ' fotoğrafı'} />
+      <div className={'hero-photo hd-foto' + (a.fotoYolu ? ' gercek' : '')}><BuyutulebilirFoto sigdir={!kehribar} src={foto} alt={(hayvanAdi(a)) + ' fotoğrafı'} />
         <div className="foto-dugmeler">
           <FotoDugmesi yalnizSimge sinif="btn sm foto-btn foto-simge" etiket={fotoIs ? 'Yükleniyor…' : a.fotoYolu ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle'}
             sec={async (f) => { setFotoIs(true); const e = await y.fotoYukle(a.id, f); setFotoIs(false); toast(e ?? 'Fotoğraf kaydedildi'); }} />
@@ -155,7 +157,7 @@ export function HayvanDetay() {
       <div className="hd-sag">
       <div className="hero-info">{kehribar ? <KupeliBaslik a={a} kategori={k} />
         : <><div className="row-between"><span className="k num">{a.kupe}</span><span className="badge b-neutral">{k} • {yasStr(a.dob)}</span></div><HayvanRozetleri a={a} hepsi /></>}
-        {!a.cikis && a.ureme?.d === 'gebe' && <div className="hd-gebe" data-test="gebelik-cubugu"><GebelikCubuguAyrintili tohum={a.ureme.t} baba={a.ureme.baba} kuru={a.lakt === 'Kuru'} /></div>}</div>
+        {!kehribar && !a.cikis && a.ureme?.d === 'gebe' && <div className="hd-gebe" data-test="gebelik-cubugu"><GebelikCubuguAyrintili tohum={a.ureme.t} baba={a.ureme.baba} kuru={a.lakt === 'Kuru'} /></div>}</div>
 
       {aktif ? (
         kehribar ? <button className="btn primary block" onClick={() => setAcik('kayit')}><Plus aria-hidden />Kayıt ekle</button> : islemler
@@ -173,7 +175,8 @@ export function HayvanDetay() {
       <div className="kolonlar">
       <div className="kolon">
       {kehribar && <HayvanHayati a={a} asilar={veri.asilar} />}
-      <Card title="Genel bilgiler">
+      {kehribar && !a.cikis && a.ureme?.d === 'gebe' && <Acilir ac ad="Gebelik takvimi"><div className="hd-gebe" data-test="gebelik-cubugu"><GebelikCubuguAyrintili tohum={a.ureme.t} baba={a.ureme.baba} kuru={a.lakt === 'Kuru'} /></div></Acilir>}
+      <Acilir ac={kehribar} ad="Kimlik bilgileri"><Card title="Genel bilgiler">
         <KV rows={[
           ['Küpe no', <>{a.kupe}{a.kupeGecici ? <span className="muted"> (geçici)</span> : null}</>], ['İsim', a.isim || '—'], ['Kategori', <>{k} <span className="muted">(otomatik)</span></>],
           ['Cinsiyet', a.cins === 'D' ? 'Dişi' : 'Erkek'], ['Doğum tarihi', <>{fmtD(a.dob)}{a.dogumTahmini ? <span className="muted"> (tahmini)</span> : null}</>], ['Irk', a.irk],
@@ -184,11 +187,11 @@ export function HayvanDetay() {
           ...(a.notlar ? [['Not', a.notlar] as [string, string]] : []),
         ]} />
         <Link className="btn" style={{ marginTop: 12 }} to={'/soy?id=' + a.id}><Network aria-hidden />Soy ağacında göster</Link>
-      </Card>
+      </Card></Acilir>
 
-      {yavrular.length > 0 && <Card title="Yavruları">
+      {yavrular.length > 0 && <Acilir ac={kehribar} ad="Yavruları" sag={yavrular.length}><Card title="Yavruları">
         <div className="glist">{yavrular.map((h) => <Link key={h.id} className="grow" to={'/hayvanlar/' + h.id}><span className="g1"><b>{kupeKisa(h.kupe)}</b><small>{h.isim}</small></span><span className="g2"><small>{kategori(h)} • {yasStr(h.dob)}</small></span><ChevronRight aria-hidden className="chev" /></Link>)}</div>
-      </Card>}
+      </Card></Acilir>}
 
       {!kehribar && (uremeVar || olaylar.length > 0) && <Card title="Üreme geçmişi" icon={History}>
         {olaylar.length ? <div className="glist">{olaylar.map((o, i) => (
@@ -198,7 +201,7 @@ export function HayvanDetay() {
 
       </div>
       <div className="kolon">
-      {a.cins === 'D' && k === 'İnek' && <HayvanSut a={a} veri={veri} />}
+      {a.cins === 'D' && k === 'İnek' && <Acilir ac={kehribar} ad="Sütü"><HayvanSut a={a} veri={veri} /></Acilir>}
 
       {!kehribar && <Card title="Tedaviler" icon={Syringe}>
         {a.tedaviler?.length ? <div className="glist">{a.tedaviler.map((t) => (
@@ -207,13 +210,13 @@ export function HayvanDetay() {
         ))}</div> : <p className="muted">{a.bekleme ? `${a.bekleme.ilac}${beklemeAktif(a) ? ` • süt bekleme ${fmtD(a.bekleme.sut)} tarihine kadar` : ''}${etBeklemeAktif(a) ? ` • et bekleme ${fmtD(a.bekleme.et!)} tarihine kadar` : ''}` : 'Tedavi kaydı yok.'}</p>}
       </Card>}
 
-      {a.yasam === 'Aktif' && <HayvanAsilari a={a} />}
+      {a.yasam === 'Aktif' && <Acilir ac={kehribar} ad="Aşıları"><HayvanAsilari a={a} /></Acilir>}
 
-      {veri.isletme.ayar.besi && <TartimKarti a={a} ekle={() => setAcik('tartim')} />}
+      {veri.isletme.ayar.besi && <Acilir ac={kehribar} ad="Tartımları"><TartimKarti a={a} ekle={() => setAcik('tartim')} /></Acilir>}
 
-      <HayvanRasyonKarti a={a} />
+      <Acilir ac={kehribar} ad="Rasyonu"><HayvanRasyonKarti a={a} /></Acilir>
 
-      <KarlilikKarti a={a} />
+      <Acilir ac={kehribar} ad="Maliyet ve kârlılık"><KarlilikKarti a={a} /></Acilir>
 
       </div>
       </div>

@@ -7,7 +7,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, GripVertical,
 import { useApp } from '../state/AppContext';
 import { UrunMenusu } from './UrunMenusu';
 import { usePanelDuzenleri } from '../lib/panelKayit';
-import { KART_AD, KOLON_AD, VARSAYILAN, ayniMi, bugunOnde, duzenNormal, kartEkle, kartKaldir, kaydir, tasi, type Duzen, type DuzenTuru, type KartId } from '../domain/panelDuzen';
+import { KART_AD, KOLON_AD, VARSAYILAN, ayniMi, duzenNormal, kartEkle, kartKaldir, kaydir, tasi, type Duzen, type DuzenTuru, type KartId } from '../domain/panelDuzen';
 
 /** "Kart ekle" listesinde kartın ne gösterdiği (Sürüm 3.71) */
 const KART_ACIKLAMA: Record<KartId, string> = {
@@ -17,10 +17,10 @@ const KART_ACIKLAMA: Record<KartId, string> = {
   dagilim: 'İnek, düve, tosun, dana, buzağı sayıları', inek: 'Boş, tohumlu, gebe inekler',
 };
 
-export function PanelDuzeni({ kartlar, tur, kullanici, isOnde }: { kartlar: Record<KartId, ReactNode>; tur: DuzenTuru; kullanici?: string; /** Kehribar: hazır düzende sıradaki iş en üstte */ isOnde?: boolean }) {
+export function PanelDuzeni({ kartlar, tur, kullanici, urunsuz }: { kartlar: Record<KartId, ReactNode>; tur: DuzenTuru; kullanici?: string; /** Kehribar: ürün geçişi sayfanın kendisindedir */ urunsuz?: boolean }) {
   const { toast } = useApp();
   const { duzenler, kaydet, hesapta } = usePanelDuzenleri(kullanici);
-  const ilk = duzenNormal(tur, isOnde ? bugunOnde(tur) : VARSAYILAN[tur]);
+  const ilk = duzenNormal(tur, VARSAYILAN[tur]);
   const kayitli = duzenler[tur] ? duzenNormal(tur, duzenler[tur]) : ilk;
   const [taslak, setTaslak] = useState<{ tur: DuzenTuru; d: Duzen } | null>(null);
   const [surukle, setSurukle] = useState<KartId | null>(null);
@@ -104,7 +104,7 @@ export function PanelDuzeni({ kartlar, tur, kullanici, isOnde }: { kartlar: Reco
       </span>
     </div>
   ) : (
-    <div className="pd-ac"><UrunMenusu serit simdi="farm" /><button className="btn sm ghost" aria-label="Paneli düzenle" onClick={() => setTaslak({ tur, d: kayitli })}><LayoutGrid aria-hidden /><span>Paneli düzenle</span></button></div>
+    <div className="pd-ac">{!urunsuz && <UrunMenusu serit simdi="farm" />}<button className="btn sm ghost" aria-label="Paneli düzenle" onClick={() => setTaslak({ tur, d: kayitli })}><LayoutGrid aria-hidden /><span>Paneli düzenle</span></button></div>
   );
   const alt = duzenleme ? (
     <section className="pd-ekle" aria-label="Kart ekle">

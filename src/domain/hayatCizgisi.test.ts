@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { durumCumlesi, hayatCizgisi } from './hayatCizgisi';
-import { bugunOnde, VARSAYILAN } from './panelDuzen';
 import type { Hayvan } from './types';
 
 const T = new Date(2026, 11, 25), g = (y: number, a: number, d: number) => new Date(y, a - 1, d);
@@ -38,13 +37,4 @@ describe('Durum cümlesi', () => {
   it('ilaçlı inekte önce sütün tanka katılmayacağı yazar', () => {
     expect(durumCumlesi(inek({ lakt: 'Sağmal', ureme: { d: 'bos', n: 0 }, bekleme: { sut: g(2026, 12, 27), ilac: 'x' } }), T)).toMatch(/^İlaçlı, sütü tanka katılmaz \(2 gün daha\)\. /);
   });
-});
-
-it('Kehribar hazır düzeni: iş önce, kart kaybolmaz', () => {
-  for (const t of ['tel', 'masa', 'pano'] as const) {
-    const d = bugunOnde(t);
-    expect(d.kolonlar[0].slice(0, 2)).toEqual(['bugun', 'karsilama']);
-    expect(d.kolonlar.flat().sort()).toEqual(VARSAYILAN[t].kolonlar.flat().sort());
-  }
-  expect(VARSAYILAN.tel.kolonlar[0][0]).toBe('karsilama');
 });
