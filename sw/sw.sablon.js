@@ -25,6 +25,7 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== self.location.origin || u.pathname.startsWith('/ocr/') || u.pathname === '/sw.js') return;
+  if (u.pathname.startsWith('/seyitogullari')) return; // geçici taslak site (25 Aralık 2026); public/seyitogullari ile birlikte silinir
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r).then((res) => {
       if (res.ok) { const k = res.clone(); void caches.open(ONBELLEK).then((c) => c.put('/', k)); }

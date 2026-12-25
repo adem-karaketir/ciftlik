@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><base href="/seyitogullari/"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seyitoğulları Tohumculuk | Nevşehir’den tohumluk patates</title>
+<meta name="description" content="Nevşehir’de tohumluk, sofralık ve endüstriyel patates. Tarlanız için kaç kilo tohum gerektiğini hesaplayın, WhatsApp’tan teklif isteyin.">
+<meta name="theme-color" content="#0b130f">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="stil.css"></head><body>
+<a class="atla" href="#ana">İçeriğe geç</a>
+<header id="ust"><a class="ad" href="#ana">Seyitoğulları</a>
+<nav aria-label="Ana menü"><a href="#hesap">Tohum hesabı</a><a href="#urunler">Patatesler</a><a href="#depo">Depo</a><a href="#aile">Aile</a></nav>
+<button id="dur" type="button" aria-label="Videoyu durdur">Durdur</button><a class="dugme kucuk" href="#teklif">Teklif iste</a></header>
+<main id="ana">
+<section class="acilis"><div class="sahne">
+ <video muted loop playsinline preload="auto" poster="gorsel/v-gundogumu.webp" data-src="video/gundogumu.mp4" role="img" aria-label="Tarlaların üzerinde gün doğumu, havadan"></video>
+ <div class="giris"><h1><span>Nevşehir’den</span> <span>tohumluk patates</span></h1><div class="alt"><p>Yetiştiriyor, kayaya oyulmuş depomuzda saklıyor, Türkiye’nin her yerine gönderiyoruz.</p><a class="dugme acik" href="#hesap">Tohumumu hesapla</a></div></div>
+ <div class="eller"><img src="gorsel/eller.webp" width="2000" height="1333" alt="Yeni sökülmüş, topraklı patatesleri tutan çiftçi elleri"><div><h2>İyi hasat, iyi tohumla başlar.</h2><p>Patates tohumumuzu kendi tarlamızda yetiştiriyoruz.</p></div></div>
+</div></section>
+
+<section class="hesap" id="hesap"><h2>Tarlanıza kaç kilo tohum gider?</h2>
+ <div class="hesap-ic"><form id="olcu">
+  <label for="alan"><span>Tarla</span><output id="o-alan"></output></label><input id="alan" type="range" min="1" max="100" value="10">
+  <label for="sira"><span>Sıra arası</span><output id="o-sira"></output></label><input id="sira" type="range" min="60" max="90" step="5" value="70">
+  <label for="uzeri"><span>Sıra üzeri</span><output id="o-uzeri"></output></label><input id="uzeri" type="range" min="20" max="45" step="1" value="30">
+  <label for="gram"><span>Bir yumrunun ağırlığı</span><output id="o-gram"></output></label><input id="gram" type="range" min="30" max="90" step="5" value="50">
+ </form>
+ <figure><canvas id="plan" role="img" aria-label="Seçtiğiniz aralıklarla tarladan bir parçanın kuş bakışı görünümü"></canvas><figcaption>Tarlanızdan <span id="parca"></span> bir parça, kuş bakışı. Yumrular gerçek oranında.</figcaption></figure></div>
+ <div class="sonuc"><p aria-live="polite"><strong id="kilo"></strong><span id="adet"></span></p><button class="dugme" id="hesap-iste" type="button">Bu miktar için teklif iste</button></div>
+ <p class="not">Yumrular bütün dikilirse. Fire, kesme tohum ve tarla başı boşlukları hesapta yok; kesin miktarı birlikte belirleriz.</p>
+</section>
+
+<section class="urunler" id="urunler"><h2>Altı patates, altı ayrı iş</h2>
+ <div class="raf" role="group" aria-label="Patates türü"></div>
+ <div class="urun-alt"><p id="urun-metin" aria-live="polite"></p><button class="dugme" id="urun-iste" type="button">Bu patates için teklif iste</button></div>
+ <p class="not">Fotoğraf ve video temsilidir.</p>
+</section>
+
+<section class="depo" id="depo"><div class="sahne">
+ <video class="manzara" muted loop playsinline preload="none" poster="gorsel/v-kapadokya.webp" data-src="video/kapadokya.mp4" role="img" aria-label="Kapadokya’da kayaya oyulmuş evler, uzakta Uçhisar Kalesi"></video>
+ <div class="dis"><h2>Nevşehir’in kayası yumuşaktır, oyulur.</h2></div>
+ <div class="ic"><div class="yigin" aria-hidden="true"></div><div class="depo-yazi"><h2>Depomuz bu kayanın içinde.</h2><p>Tüf kayası patatesi serin ve karanlıkta tutar. Koridorlar geniş, tırlar yüklemek için içeri girer.</p></div></div>
+</div></section>
+
+<section class="yol" aria-label="Tarladan kamyona"><div class="sahne">
+ <article><video muted loop playsinline preload="none" poster="gorsel/v-ekim.webp" data-src="video/ekim.mp4" role="img" aria-label="Tarlada ekim makinesi çeken traktör, yukarıdan"></video><div><h2>Ekim</h2><p>Tohumluk yumrular makineyle sıraya iner.</p></div></article>
+ <article><video muted loop playsinline preload="none" poster="gorsel/v-buyume.webp" data-src="video/buyume.mp4" role="img" aria-label="Yeşil patates sıralarının üstünden uçuş"></video><div><h2>Büyüme</h2><p>Sıralar yeşille kapanır, yumru toprağın altında büyür.</p></div></article>
+ <article><img src="gorsel/a-sokum.webp" alt="Tarlada çalışan patates söküm makinesi"><div><h2>Söküm</h2><p>Makineler patatesi toprağın üstüne çıkarır.</p></div></article>
+ <article><img src="gorsel/toplama.webp" alt="Yeni sökülmüş, üzerinde toprak kalmış patatesler"><div><h2>Toplama</h2><p>Ekip patatesi büyük çuvallara doldurur.</p></div></article>
+ <article><video muted loop playsinline preload="none" poster="gorsel/v-sevkiyat.webp" data-src="video/sevkiyat.mp4" role="img" aria-label="Gün batımında yola çıkan yük kamyonu"></video><div><h2>Sevkiyat</h2><p>Paketler tartılır, yüklenir, Türkiye’nin her yerine gider.</p></div></article>
+</div></section>
+<section class="yer"><p>Nevşehir’in yanında Kayseri, Sivas ve Gaziantep Nurdağı’nda da patates söktük.</p></section>
+
+<section class="aile" id="aile"><p class="buyuk">Seyit Çiftçibaşı ve oğulları 25 yıldır patates yetiştiriyor. 2023’te kendi paketleme hattımızı kurduk. 2024’te kızartmalık ve baby patatese hız verdik.</p>
+ <div class="sozler"><h2>Uğrayanlar ne diyor?</h2><blockquote><p>Samimi insanlar. Çorum’a giderken uğradık. Küçük çiftçiyiz, tohum için teşekkür ederiz.</p><footer>Neslihan Gül</footer></blockquote><blockquote><p>Her şeyiyle çok güzel bir yer. Güler yüzlü, samimi çalışanları ve iş yeri sahipleri var.</p><footer>Ferhat Badak</footer></blockquote></div></section>
+
+<section class="teklif" id="teklif"><div><h2>Teklif isteyin</h2><p>Mesajınız burada hazırlanır, WhatsApp’ta açılır. Göndermeden önce değiştirebilirsiniz.</p>
+ <address><a href="tel:+903842125061">0384 212 50 61</a><a href="tel:+905327740550">0532 774 05 50</a><a href="mailto:info@seyitogullari.com.tr">info@seyitogullari.com.tr</a><a href="https://www.google.com/maps/search/?api=1&query=Seyito%C4%9Fullar%C4%B1+Tohumculuk+Nev%C5%9Fehir" target="_blank" rel="noopener">Gülşehir Yolu 7. km, Nevşehir</a></address></div>
+ <form id="form" novalidate><label for="urun">Patates</label><select id="urun" name="urun"></select>
+ <div class="ikili"><div><label for="miktar">Miktar</label><input id="miktar" name="miktar" type="number" min="0" step="any" inputmode="decimal" aria-describedby="hata"></div><div><label for="birim">Birim</label><select id="birim" name="birim"><option>kg</option><option>ton</option><option>çuval</option></select></div></div>
+ <p id="hata" role="alert"></p>
+ <label for="il">Teslim edilecek il</label><input id="il" name="il" autocomplete="address-level1">
+ <p class="mesaj" id="mesaj"></p><a class="dugme" id="gonder" href="https://wa.me/905327740550" target="_blank" rel="noopener">WhatsApp’ta aç</a></form></section>
+</main>
+<footer class="son"><p>Seyitoğulları Tohumculuk. Fotoğraf ve videolar Pexels’ten, temsilidir.</p><a href="#hesap">Tohum hesabı</a><a href="#urunler">Patatesler</a><a href="#depo">Depo</a><a href="#aile">Aile</a><a href="#ana">Başa dön</a></footer>
+<script src="site.js"></script>
+</body></html>
