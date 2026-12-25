@@ -59,7 +59,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 
 ## Tekerlek aralığı ayarı
 
-90–140 cm, 5 cm adımla, iki yan birlikte veya ayrı. Araç krikoya alınır, her bacakta iki pim çekilir, bacak kaydırılır, pimler takılır. 3D sayfada `tekerlek_araligi` ile gösterilir (bir yanın kayması, 0–250 mm). Görüntü: `renders/png/06_genislik_ayari.png`.
+**Karar: 90–140 cm, 5 cm adımla (sahip onayladı).** İki yan birlikte veya ayrı ayarlanır. Araç krikoya alınır, her bacakta iki pim çekilir, bacak kaydırılır, pimler takılır. 3D sayfada `tekerlek_araligi` ile gösterilir (bir yanın kayması, 0–250 mm). Görüntü: `renders/png/06_genislik_ayari.png`.
 
 ## Denetim
 
