@@ -28,5 +28,15 @@ describe('Kişisel görünüm tercihleri (Sürüm 3.38)', () => {
 
     tercihKullanici(null);
     expect(tercihAl('skin')).toBe('klasik'); // giriş ekranı: bu cihazda en son kaydedilen seçim
+
+    // Basit görünüm kişiye özeldir: aynı telefondaki başkasına ve örnek veriye geçmez (Sürüm 5.25)
+    tercihKullanici('ali');
+    await tercihYaz('mod', 'basit');
+    tercihKullanici('ayse');
+    expect(tercihAl('mod')).toBeUndefined(); // basit görünüm aynı telefondaki başkasına geçmez
+    tercihKullanici('ali');
+    expect(tercihAl('mod')).toBe('basit');
+    tercihKullanici(null);
+    expect(tercihAl('mod')).toBeUndefined();
   });
 });

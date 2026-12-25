@@ -21,7 +21,7 @@ import { SifreGirdisi } from '../components/SifreAlani';
 import { Anahtar, MetinAlani, SayiAlani } from '../components/form';
 import { UREME_ARALIK, UREME_VARSAYILAN, type UremeAyar } from '../domain/hayvan';
 import type { GorevFotoAyar } from '../data/kaynak';
-import { AyarMenusu, useAyarBolum, type AyarBolum } from './AyarMenusu';
+import { BasitGec, AyarMenusu, useAyarBolum, type AyarBolum } from './AyarMenusu';
 import { KullanicilarKarti } from './Kullanicilar';
 import { AsistanAyar } from '../components/AsistanAyar';
 import { BildirimKarti } from '../components/BildirimKarti';
@@ -102,6 +102,7 @@ export function Ayarlar() {
       </div>
       <div className="kolon">
       {goster('gorunum') && <Card title={bolum.baslik === 'Ayarlar' ? 'Yazı boyutu ve görünüm' : undefined} icon={Palette}>
+        <BasitGec />
         <YaziAyari />
         <RenkAyari />
         <div className="field" style={{ marginTop: 14 }}>

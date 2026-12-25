@@ -2,7 +2,7 @@
  * Tanıtım sitesinin metinleri (Bölüm 42.4–42.7). Kural: yalnız uygulamada gerçekten çalışan özellikler "var" diye yazılır;
  * planlananlar "Yakında" ile ayrılır. Uydurma yorum, kullanıcı sayısı veya puan yazılmaz.
  */
-import { BellRing, BookOpen, Calculator, Camera, ClipboardList, CloudSun, FileSpreadsheet, Handshake, Heart, Landmark, ListChecks, MapPinned, Milk, FlaskConical, Network, Route, ScanLine, Syringe, Tag, Users, Wallet, Wheat, type LucideIcon } from 'lucide-react';
+import { Accessibility, BellRing, BookOpen, Calculator, Camera, ClipboardList, CloudSun, FileSpreadsheet, Handshake, Heart, Landmark, ListChecks, MapPinned, Milk, FlaskConical, Network, Route, ScanLine, Syringe, Tag, Users, Wallet, Wheat, type LucideIcon } from 'lucide-react';
 import { DENEME_GUN } from '../../src/domain/abonelik';
 import { UYGULAMA_AD } from './ayar';
 
@@ -55,6 +55,9 @@ export const OZELLIKLER: Ozellik[] = [
   { id: 'soy', ikon: Network, baslik: 'Soy ağacı',
     kisa: 'Anne, baba, büyükanne-büyükbaba ve yavrular; akraba tohumlamasından kaçınmak için.',
     maddeler: ['Doğum kaydından otomatik bağlantı', 'Yavrular ve kardeşler'] },
+  { id: 'basit', ikon: Accessibility, baslik: 'Basit görünüm',
+    kisa: 'Telefona alışkın olmayanlar için büyük yazılı, dört büyük düğmeli ekran. Kayıtlar aynı kalır.',
+    maddeler: ['Süt yazarken her ekranda tek soru', 'Yakınlarınızı veya veterineri tek dokunuşla arama', 'Her kullanıcı kendi görünümünü seçer'] },
 ];
 
 export interface Soru { s: string; c: string }

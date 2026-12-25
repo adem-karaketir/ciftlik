@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CircleAlert, Crosshair, LogOut, MapPin, PartyPopper, Plus, Search, Sprout } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
+import type { Veri } from '../data/kaynak';
+import { useModDegistir } from '../components/BasitParca';
 import type { IsletmeTipi, Konum, SutAlici, YemTedarik } from '../data/kaynak';
 import { ILLER, konumBul } from '../lib/hava';
 import { BottomSheet } from '../components/BottomSheet';
@@ -14,6 +16,11 @@ import { koopBaglan } from '../data/koopCiftci';
 import { bekleyenDavet, davetUnut } from '../lib/karsilama';
 
 export const KURULUM_ERTELE = 'agrovia_kurulum_ertele';
+/** İşletme sahibi ilk girişte bir kez kurulum sihirbazına yönlendirilir ("Sonra" derse bu oturumda sorulmaz) */
+export const kurulumBekliyor = (v: Veri) => {
+  if (v.kaynak !== 'supabase' || v.isletme.rol !== 'sahip' || v.isletme.kurulumTamam) return false;
+  try { return sessionStorage.getItem(KURULUM_ERTELE) !== '1'; } catch { return true; }
+};
 export const konumMetni = (k?: Konum) => (k ? [k.mahalle, k.ilce, k.il].filter(Boolean).join(', ') || k.ulke : '');
 
 /** Ülke / il / ilçe / köy-mahalle alanları ve koordinat bulma (ada göre veya telefonun konumundan) */
@@ -97,6 +104,7 @@ export function Kurulum() {
   const [hata, setHata] = useState('');
   const [kaydediliyor, setKay] = useState(false);
   const [bitti, setBitti] = useState(false);
+  const basitYap = useModDegistir();
   // Sürüm 4.02 (simülasyonda bulundu): kooperatifin verdiği davet kodu kurulumda yazılabilir
   const [davet, setDavet] = useState(() => bekleyenDavet() ?? '');
 
@@ -162,6 +170,8 @@ export function Kurulum() {
           <p className="muted" style={{ margin: 0 }}>Şimdi hayvanlarınızı ekleyerek başlayabilirsiniz. İsterseniz önce ana sayfaya da bakabilirsiniz.</p>
           <button className="btn primary block" onClick={() => nav('/hayvanlar?ekle=1', { replace: true })}><Plus aria-hidden />İlk hayvanı ekle</button>
           <button className="btn block" onClick={() => nav('/', { replace: true })}>Ana sayfaya git</button>
+          <div className="basit-gec"><p><b>Büyük düğmeli, sade bir ekran ister misiniz?</b> Süt yazma, bugünün işleri, hayvanlar ve paranız dört büyük düğmede durur. Sonra değiştirebilirsiniz.</p>
+            <button className="btn block" onClick={() => basitYap(true)}>Basit görünümle başla</button></div>
         </div>
       </div>
     </main>

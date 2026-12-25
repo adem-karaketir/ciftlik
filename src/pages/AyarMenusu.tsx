@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BadgeCheck, BellRing, ChevronRight, GraduationCap, Handshake, IdCard, List, Milk, SlidersHorizontal, Type, UserRound, Users, type LucideIcon } from 'lucide-react';
 
+import { useModDegistir } from '../components/BasitParca';
+
 /**
  * Sürüm 5.9: Ayarlar telefonda uzun tek sayfa yerine kısa bir menüdür; dokunulan bölüm tek başına açılır (/ayarlar?bolum=…).
  * Bilgisayarda bütün bölümler eskisi gibi yan yana durur. ?bolum=hepsi telefonda da hepsini gösterir.
@@ -43,9 +45,17 @@ export function useAyarBolum(gizli: AyarBolum[]) {
   return { menu: !hepsi && !satir, baslik: !hepsi && satir ? satir[1] : 'Ayarlar', goster: (b: AyarBolum) => hepsi || satir?.[0] === b, ac: (b: AyarBolum | 'hepsi') => setSp({ bolum: b }) };
 }
 
+/** Ayarların en üstünde: büyük düğmeli sade görünüme geçiş (Sürüm 5.25) */
+export function BasitGec() {
+  const degistir = useModDegistir();
+  return <div className="basit-gec"><p><b>Basit görünüm</b> Büyük yazı, dört büyük düğme. Yaşlı veya telefona yeni alışan kişiler için. Kayıtlar aynıdır, yalnız sizin ekranınız değişir.</p>
+    <button className="btn primary block" onClick={() => degistir(true)}>Basit görünüme geç</button></div>;
+}
+
 export function AyarMenusu({ gizli, ac }: { gizli: AyarBolum[]; ac: (b: AyarBolum | 'hepsi') => void }) {
   return (
     <>
+      <BasitGec />
       <nav className="menu ayar-menu" aria-label="Ayar bölümleri">
         {AYAR_MENU.filter(([k]) => !gizli.includes(k)).map(([k, ad, alt, I]) => (
           <button key={k} onClick={() => ac(k)}>

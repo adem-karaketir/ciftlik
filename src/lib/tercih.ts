@@ -8,14 +8,16 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 import { store } from './storage';
 
-export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string; /** Başlangıç rehberi durumu (Sürüm 3.44): 'adim:N;yapilanlar', 'bitti', 'atlandi' */ rehber?: string; /** Kooperatif paneli rehberi (Sürüm 3.76), aynı biçim */ koopRehber?: string; /** Ana sayfa fiyat kutularının görünümü (Sürüm 4.08) */ fiyatKutu?: string; /** Ana paneldeki hava kartı (Sürüm 5.22): 'kucuk' | 'buyuk'; seçilmemişse telefonda küçük, bilgisayarda büyük */ havaGorunum?: string }
+export interface Tercihler { skin?: string; yazi?: string; gebelikGorunum?: string; rasyonGorunum?: string; /** Hayvanlar > Analiz: açık grafikler sırasıyla, virgülle (Sürüm 3.43) */ hayvanAnaliz?: string; /** Başlangıç rehberi durumu (Sürüm 3.44): 'adim:N;yapilanlar', 'bitti', 'atlandi' */ rehber?: string; /** Kooperatif paneli rehberi (Sürüm 3.76), aynı biçim */ koopRehber?: string; /** Ana sayfa fiyat kutularının görünümü (Sürüm 4.08) */ fiyatKutu?: string; /** Ana paneldeki hava kartı (Sürüm 5.22): 'kucuk' | 'buyuk'; seçilmemişse telefonda küçük, bilgisayarda büyük */ havaGorunum?: string; /** Sürüm 5.25: 'basit' büyük düğmeli sade görünüm; başka değer ya da boş: ayrıntılı */ mod?: string }
 type Anahtar = keyof Tercihler;
 
 const CIHAZ = 'tercih';
 /** Eski sürümlerde tema ve yazı ayrı anahtarlarda tutuluyordu */
 const cihazVarsayilan = (): Tercihler => ({ skin: store.get<string | undefined>('skin', undefined), yazi: store.get<string | undefined>('yazi', undefined), gebelikGorunum: store.get<string | undefined>('gebelikGorunum', undefined), ...store.get<Tercihler>(CIHAZ, {}) });
 /** Hesaba geçerken cihazdaki görünüm devralınır; rehber ve analiz seçimi kişiye özeldir, devralınmaz */
-const cihazdanKisiye = (): Tercihler => { const c = cihazVarsayilan(); delete c.rehber; delete c.koopRehber; delete c.hayvanAnaliz; return c; };
+const cihazdanKisiye = (): Tercihler => { const c = cihazVarsayilan(); delete c.rehber; delete c.koopRehber; delete c.hayvanAnaliz; delete c.mod; return c; };
+/** Cihazda kalan son görünüm; basit mod kişiye özeldir, aynı telefondaki başkasına veya örnek veriye geçmez */
+const cihazaYaz = (t: Tercihler) => { const c = { ...t }; delete c.mod; store.set(CIHAZ, c); };
 
 let kim = '';
 let T: Tercihler = cihazVarsayilan();
@@ -33,7 +35,7 @@ export const tercihHesapta = () => hesapta;
 export async function tercihYaz<K extends Anahtar>(k: K, v: Tercihler[K]): Promise<'hesap' | 'cihaz'> {
   T = { ...T, [k]: v };
   store.set(kisiAnahtar(), T);
-  if (kim) store.set(CIHAZ, T); // giriş ekranında son kullanılan görünüm
+  if (kim) cihazaYaz(T); // giriş ekranında son kullanılan görünüm
   bildir();
   const sb = supabase;
   if (!sb || !kim || hesapta === false) return 'cihaz';
@@ -58,7 +60,7 @@ export function tercihKullanici(id: string | null) {
     if (error) { hesapta = false; bildir(); return; }
     hesapta = true;
     const g = (data as { gorunum?: Tercihler | null } | null)?.gorunum;
-    if (g && typeof g === 'object') { T = { ...T, ...g }; store.set(kisiAnahtar(), T); store.set(CIHAZ, T); }
+    if (g && typeof g === 'object') { T = { ...T, ...g }; store.set(kisiAnahtar(), T); cihazaYaz(T); }
     bildir();
   });
 }

@@ -1470,6 +1470,23 @@
   ]
  },
  {
+  "id": "yardim-ayarlar-4",
+  "tur": "yardim",
+  "baslik": "Basit görünüm nasıl açılır ve kapatılır?",
+  "adres": "/yardim?konu=ayarlar",
+  "konu": "Ayarlar",
+  "etiket": [
+   "Ayarlar"
+  ],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Uygulamada yapılışı",
+    "metin": "Diğer > Ayarlar'ın en üstündeki \"Basit görünüme geç\" düğmesine basın.\nAna sayfada dört büyük düğme kalır: Süt yaz, Bugün ne var?, Hayvanlarım, Param. Altında \"Yardım iste\" durur.\nKapatmak için basit ana sayfanın en altındaki \"Görünümü değiştir\"e basıp \"Ayrıntılı\"yı seçin.\nSeçim yalnız sizin hesabınız içindir; kayıtlarınız iki görünümde de aynıdır."
+   }
+  ]
+ },
+ {
   "id": "rehber-panel",
   "tur": "rehber",
   "baslik": "Ana panel",

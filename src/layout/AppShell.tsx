@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { SayfaIskeleti } from '../components/SayfaIskeleti';
 import { OnayHost } from '../components/Onay';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { KURULUM_ERTELE } from '../pages/Kurulum';
+import { kurulumBekliyor } from '../pages/Kurulum';
 import { useBildirimPlani, useBugunSayi } from '../pages/Gorevler';
 import { Baby, Bell, CircleHelp, CircleUser, Dna, House, LayoutGrid, Milk, Plus, Search, Syringe, Tag, Wallet, Wheat, WifiOff, CircleAlert } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
@@ -10,8 +10,9 @@ import { MARKA, useApp } from '../state/AppContext';
 import { BottomSheet } from '../components/BottomSheet';
 import { ToastHost } from '../components/Toast';
 import { useVeri } from '../data/VeriContext';
+import { useBuradayim } from '../data/buradayim';
 import { aramaEslesir, kategori, uremeBilgi } from '../domain/hayvan';
-import { demoMode, ornekModu, supabase } from '../lib/supabase';
+import { demoMode, ornekModu } from '../lib/supabase';
 import { Rehber } from '../components/Rehber';
 import { HataSiniri } from '../components/HataSiniri';
 import { YardimPaneli } from '../pages/Yardim';
@@ -85,24 +86,13 @@ export function AppShell() {
   const bag = useBaglanti();
   const demoEtiket = demoMode || veri.hayvanlar.some((a) => a.isDemo);
   const benFoto = veri.uyeler.find((u) => u.id === veri.benId)?.foto;
-  // Çevrimiçi sinyali: uygulama ekrandayken 2 dakikada bir (Sürüm 3.14; SQL eki yoksa sessizce geçilir)
-  useEffect(() => {
-    if (veri.kaynak !== 'supabase' || !supabase) return;
-    const sb = supabase;
-    const sinyal = () => { if (document.visibilityState === 'visible') void sb.rpc('ben_buradayim').then(() => undefined, () => undefined); };
-    sinyal();
-    const t = window.setInterval(sinyal, 120_000);
-    document.addEventListener('visibilitychange', sinyal);
-    return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', sinyal); };
-  }, [veri.kaynak]);
+  useBuradayim();
   // Kehribar'da + düğmesi alt çubuğun içindedir; hiçbir satırı kapatmadığı için her sayfada durur (Sürüm 5.20)
   const cubukta = skin === 'kehribar';
   /** Kehribar: ana sayfada üst çubuk koyu bölümün parçasıdır; hayvan sayfası telefonda fotoğrafla başlar */
   const khSayfa = !cubukta ? '' : loc.pathname === '/' ? ' kh-bugun' : /^\/hayvanlar\/[^/]+$/.test(loc.pathname) ? ' kh-hayvan' : '';
   const fab = cubukta || ['/', '/sut', '/hayvanlar'].includes(loc.pathname);
-  // İşletme sahibi ilk girişte bir kez kurulum sihirbazına yönlendirilir ("Sonra" derse bu oturumda sorulmaz)
-  const ertelendi = (() => { try { return sessionStorage.getItem(KURULUM_ERTELE) === '1'; } catch { return false; } })();
-  const kurulumGerekli = veri.kaynak === 'supabase' && veri.isletme.rol === 'sahip' && !veri.isletme.kurulumTamam && !ertelendi;
+  const kurulumGerekli = kurulumBekliyor(veri);
   // Sürüm 4.48 (dış test raporu 6, H5): "Hangi inek doğurdu?" listesinde gebeler doğum tarihine göre en yakın üstte, beklenen doğum yazılır
   const dogumGunu = (a: (typeof veri.hayvanlar)[number]) => { const u = secim === 'dogum' ? uremeBilgi(a) : null; return u?.durum === 'Gebe' ? u : null; };
   const aday = secim === 'tedavi' ? veri.hayvanlar.filter((a) => a.yasam === 'Aktif').sort((x, z) => x.kupe.localeCompare(z.kupe, 'tr'))

@@ -6,6 +6,7 @@ import { Gorevler } from './pages/Gorevler';
 import { AppProvider, useApp } from './state/AppContext';
 import { VeriProvider } from './data/VeriContext';
 import { AppShell } from './layout/AppShell';
+import { useBasitMi } from './components/BasitParca';
 import { Login } from './pages/Login';
 import { Panel } from './pages/Panel';
 import { Hayvanlar, HayvanDetay } from './pages/Hayvanlar';
@@ -54,6 +55,12 @@ const SutMaliyet = lazy(() => import('./pages/SutMaliyet').then((m) => ({ defaul
 const AzKazandiran = lazy(() => import('./pages/AzKazandiran').then((m) => ({ default: m.AzKazandiran })));
 const UcAy = lazy(() => import('./pages/UcAy').then((m) => ({ default: m.UcAy })));
 const Soy = lazy(() => import('./pages/Soy').then((m) => ({ default: m.Soy })));
+
+/** Basit görünüm (Sürüm 5.25): kişi seçtiyse aynı adreslerde sade ekranlar açılır; yalnız açıldığında yüklenir */
+const BasitKabuk = lazy(() => import('./layout/BasitKabuk'));
+function Kabuk() {
+  return useBasitMi() ? <Suspense fallback={yukleniyor}><BasitKabuk /></Suspense> : <AppShell />;
+}
 
 function Korumali({ children }: { children: ReactNode }) {
   const { oturum, oturumHazir, sifreGerekli } = useApp();
@@ -161,7 +168,7 @@ export default function App() {
           <Route path="/hub/:urun" element={<Suspense fallback={yukleniyor}><HubKonsept /></Suspense>} />
           <Route path="/hub" element={<Suspense fallback={yukleniyor}><Hub /></Suspense>} />
           <Route path="/kurulum" element={<Korumali><Kurulum /></Korumali>} />
-          <Route element={<Korumali><AppShell /></Korumali>}>
+          <Route element={<Korumali><Kabuk /></Korumali>}>
             <Route index element={<Panel />} />
             <Route path="sut" element={<Sut />} />
             <Route path="hayvanlar" element={<Hayvanlar />} />

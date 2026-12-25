@@ -45,3 +45,8 @@
 .ua-sut{margin:0 0 10px;line-height:1.5}
 .vg-on{padding:4px 14px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
 .vg-on p{margin:10px 0 0}
+
+/* Basit görünüme geçiş kutusu: Ayarlar ve kurulumun sonu (Sürüm 5.25) */
+.basit-gec{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-bottom:12px}
+.basit-gec p{margin:0}
+.basit-gec p b{display:block;font-size:17px}

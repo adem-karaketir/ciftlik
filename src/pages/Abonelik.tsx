@@ -18,7 +18,7 @@ const DURUM_TON: Record<AbonelikT['durum'], Ton> = { beta: 'ok', deneme: 'info',
 const KAPAT_ANAHTAR = 'agrovia.abonelikSeridiKapali';
 
 /** Uygulamanın üstündeki abonelik şeridi (bilgi düzeyindekiler bu oturumda kapatılabilir; salt okunur uyarısı kapanmaz) */
-export function AbonelikSeridi() {
+export function AbonelikSeridi({ paketsiz }: { /** basit görünümde abonelik sayfası yoktur */ paketsiz?: boolean }) {
   const { veri } = useVeri();
   const nav = useNavigate();
   const u = abonelikUyarisi(veri.abonelik, veri.isletme.rol === 'sahip');
@@ -30,7 +30,7 @@ export function AbonelikSeridi() {
     <div className={`abone-serit ${u.ton}`} role={u.ton === 'danger' ? 'alert' : 'status'}>
       <CircleAlert aria-hidden />
       <div style={{ flex: 1, minWidth: 0 }}><b>{u.baslik}</b><span>{u.metin}</span></div>
-      {sahip && <button className="btn sm" onClick={() => nav('/abonelik')}>Paketler</button>}
+      {sahip && !paketsiz && <button className="btn sm" onClick={() => nav('/abonelik')}>Paketler</button>}
       {u.ton !== 'danger' && <button className="icon-btn" aria-label="Uyarıyı kapat" onClick={() => { try { sessionStorage.setItem(KAPAT_ANAHTAR, anahtar); } catch { /* yok */ } setKapali(anahtar); }}><X aria-hidden /></button>}
     </div>
   );

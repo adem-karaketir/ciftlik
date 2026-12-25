@@ -255,6 +255,7 @@ export const YARDIM: YardimKonu[] = [
     { soru: 'Personel nasıl eklenir?', adimlar: ['Ayarlar > Kullanıcılar > "Personel ekle" (yalnız sahip).', 'Kullanıcı adı ve geçici şifreyi çalışanınıza verin.'] },
     { soru: 'Başlangıç rehberini tekrar nasıl açarım?', adimlar: ['Ayarlar > Yardım ve rehber > "Rehberi baştan başlat".', 'Rehberde "Tüm adımlar" ile istediğiniz adıma atlayabilirsiniz.'] },
     { soru: 'Yazılar küçük geliyor', adimlar: ['Ayarlar > Yazı boyutu ve görünüm: "Büyük" veya "Çok büyük".'] },
+    { soru: 'Basit görünüm nasıl açılır ve kapatılır?', adimlar: ['Diğer > Ayarlar\'ın en üstündeki "Basit görünüme geç" düğmesine basın.', 'Ana sayfada dört büyük düğme kalır: Süt yaz, Bugün ne var?, Hayvanlarım, Param. Altında "Yardım iste" durur.', 'Kapatmak için basit ana sayfanın en altındaki "Görünümü değiştir"e basıp "Ayrıntılı"yı seçin.', 'Seçim yalnız sizin hesabınız içindir; kayıtlarınız iki görünümde de aynıdır.'] },
   ] },
 ];
 
