@@ -5,7 +5,7 @@
 import { aramaEslesir } from '../domain/hayvan';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Lock, Check, Search, Users, Truck } from 'lucide-react';
+import { Lock, Check, Search, Users, Trash2, Truck } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { addDays, fmtD, isoD, nf, parseTL, sutYaz, today } from '../lib/format';
 import { Card, EmptyState, Segmented } from '../components/ui';
@@ -63,6 +63,9 @@ export function KoopSutAlimi() {
   const [gSec, setGSec] = useState<KoopUye | null>(null);
   const [sor, setSor] = useState<{ uye: KoopUye; eski: number; yeni: number }[] | null>(null);
   const [silOnay, setSilOnay] = useState<KoopUye[] | null>(null);
+  // Sürüm 5.22: yönetici kutuya dokununca o üyenin kaydını silme düğmesi çıkar
+  const [odak, setOdak] = useState('');
+  const [silTek, setSilTek] = useState<{ uye: KoopUye; kg: number; sor: boolean } | null>(null);
   const [eksikler, setEksikler] = useState(false);
   const [bekle, setBekle] = useState(false);
   const t = isoD(tarih), dun = isoD(addDays(tarih, -1));
@@ -162,6 +165,18 @@ export function KoopSutAlimi() {
       return true;
     } finally { setBekle(false); }
   };
+  const tekSil = async (gerekce?: string) => {
+    if (!silTek) return;
+    const m = new Map([[silTek.uye.id, 0]]);
+    if (!gerekce && gecmis && gerekceGerekenler(m, kayitli, uyeler).length) return setSilTek({ ...silTek, sor: true });
+    setBekle(true);
+    const h = v ? await sagimKaydet(t, v, m, gerekce) : await sutKaydet(t, m, gerekce);
+    setBekle(false);
+    if (h) return toast(h);
+    setTaslak((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== on + silTek.uye.id)));
+    toast(`${silTek.uye.ad}: ${sutYaz(silTek.kg)} süt kaydı silindi`);
+    setSilTek(null); setOdak('');
+  };
   const yaz = async (gerekce?: string) => {
     if (await siraylaKaydet()) return;
     setBekle(true);
@@ -237,8 +252,9 @@ export function KoopSutAlimi() {
               <td className="num gizle-dar muted">{dunku.has(u.id) ? nf(dunku.get(u.id)!, 1) : '–'}</td>
               <td><div className="koop-kg-hucre">{duz.has(gunAnahtar(u.id, t)) && <GecmisDugmesi etiket={`${u.ad} kaydının geçmişi`} onClick={() => setGSec(u)} />}{kilit(u.id) && <Lock aria-hidden className="koop-kilit" />}<input className="inp num" inputMode="decimal" aria-label={`${u.ad} süt (L)`} value={redSet.has(u.id) ? '' : deger(u.id)} placeholder={redSet.has(u.id) ? 'Red' : undefined}
                 disabled={kilit(u.id)} title={redSet.has(u.id) ? 'Antibiyotik testi pozitif: süt reddedildi. Girmek için kalite kaydındaki antibiyotik sonucunu değiştirin.' : karisik(u.id) ? (v ? 'Bu günün sütü günlük toplam olarak girilmiş.' : 'Bu günün sütü sabah ve akşam ayrı girilmiş.') : kilit(u.id) ? 'Kaydedildi. Düzeltmeyi kooperatif yöneticisi yapar.' : undefined}
-                onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}
-                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{redSet.has(u.id) && <small className="koop-red" data-test="red-etiket">Reddedildi</small>}{telefonda.has(u.id) && !kayitli.has(u.id) && <small className={'koop-telefonda' + (telefonda.get(u.id)!.neden ? ' ret' : '')}>{telefonda.get(u.id)!.neden ? 'Gönderilemedi' : 'Telefonda bekliyor'}</small>}{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} L</small>}</td>
+                onFocus={() => setOdak(u.id)} onKeyDown={(e) => { if (e.key === 'Enter') { const g = [...document.querySelectorAll<HTMLInputElement>('.koop-tablo input')]; g[g.indexOf(e.currentTarget) + 1]?.focus(); } }}
+                onChange={(e) => setTaslak((x) => ({ ...x, [on + u.id]: e.target.value.replace(/[^\d,.]/g, '') }))} /></div>{redSet.has(u.id) && <small className="koop-red" data-test="red-etiket">Reddedildi</small>}{telefonda.has(u.id) && !kayitli.has(u.id) && <small className={'koop-telefonda' + (telefonda.get(u.id)!.neden ? ' ret' : '')}>{telefonda.get(u.id)!.neden ? 'Gönderilemedi' : 'Telefonda bekliyor'}</small>}{dunku.has(u.id) && <small className="koop-dun muted">{toplama === 'iki_gunde' && !v ? 'Önceki' : 'Dün'}: {nf(dunku.get(u.id)!, 1)} L</small>}
+                {yonetici && odak === u.id && (kayitli.get(u.id) ?? 0) > 0 && !kilit(u.id) && <button type="button" className="linkbtn sut-sil" onMouseDown={(e) => e.preventDefault()} onClick={() => setSilTek({ uye: u, kg: kayitli.get(u.id)!, sor: false })} aria-label={`${u.ad}: kaydı sil`}><Trash2 aria-hidden />Kaydı sil</button>}</td>
             </tr>))}</tbody>
         </table>
       </Card>
@@ -247,7 +263,7 @@ export function KoopSutAlimi() {
         <span><b className="num">{nf(toplam, 1)} L</b> <span className="muted">• {giren} / {aktif.length} üye</span>{v && <small className="muted koop-alt-gun">{VARDIYA_AD[v]} • gün toplamı {nf(gunToplam, 1)} L</small>}</span>
         <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
       </div>
-      {yonetici ? <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Kutuyu boşaltıp kaydederseniz, onay sorulduktan sonra o günün kaydı silinir.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
+      {yonetici ? <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Yanlış girilen sütü silmek için üyenin kutusuna dokunup "Kaydı sil"e basın.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
         : <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. {kuyruk && <>İnternet yoksa yine kaydedin: süt telefonda bekler, internet gelince gönderilir. </>}Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}
       {/* Sürüm 5.13: seyrek değişen ayarlar listenin altında; üstte yalnız tarih, sağım ve arama */}
       {toplamaEki && <p className="koop-toplama-satir muted">Süt toplama: <b>{TOPLAMA_AD[toplama]}</b>{yonetici && <> • <button className="linkbtn" onClick={() => setToplamaAc(true)}>Değiştir</button></>}</p>}
@@ -266,6 +282,13 @@ export function KoopSutAlimi() {
           <button className="btn danger block" onClick={() => void kaydet()} disabled={bekle}><Check aria-hidden />Evet, sil ve kaydet</button>
           <button className="btn ghost block" onClick={() => setSilOnay(null)}>Vazgeç</button>
         </div>}
+      </BottomSheet>
+      <BottomSheet open={!!silTek} title="Kayıt silinsin mi?" onClose={() => setSilTek(null)}>
+        {silTek && (silTek.sor ? <GerekceSor satirlar={[{ uye: silTek.uye, eski: silTek.kg, yeni: 0 }]} bekle={bekle} kaydet={(g) => void tekSil(g)} /> : <div className="form">
+          <p style={{ margin: 0 }}><b>{silTek.uye.ad}</b> – {fmtD(tarih)}{v && ` ${VARDIYA_AD[v].toLocaleLowerCase('tr-TR')}`}: <b className="num">{sutYaz(silTek.kg)}</b> süt kaydı silinecek. Emin misiniz?</p>
+          <button className="btn danger block" onClick={() => void tekSil()} disabled={bekle}><Trash2 aria-hidden />{bekle ? 'Siliniyor…' : 'Evet, sil'}</button>
+          <button className="btn ghost block" onClick={() => setSilTek(null)}>Vazgeç</button>
+        </div>)}
       </BottomSheet>
       <BottomSheet open={!!sor} title="Düzeltme gerekçesi" onClose={() => setSor(null)}>
         {sor && <GerekceSor satirlar={sor} bekle={bekle} kaydet={(g) => void yaz(g)} />}

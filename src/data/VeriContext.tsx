@@ -198,6 +198,12 @@ export function VeriProvider({ children, kurulum }: { children: ReactNode; kurul
         const r = await y.inekSutKaydet(g);
         return r === AG_MESAJI ? sakla({ tur: 'inekSut', g }) : r;
       },
+      // Sürüm 5.22: silme telefonda bekletilmez; bekleyen kayıt silinen günü geri getirmesin
+      async sutSil(tarih: Date, gorulen: number) {
+        if (!baglantiDurumu().cevrimici) return 'Kayıt silmek için internet gerekir. İnternet gelince tekrar deneyin.';
+        if (bekleyenler(kim, veri.isletme.id).some((b) => isoD(b.g.tarih) === isoD(tarih))) return 'Bu günün telefonda bekleyen süt kaydı var. Önce gönderilmesini bekleyin, sonra silin.';
+        return y.sutSil(tarih, gorulen);
+      },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [veri, sunucudan]);

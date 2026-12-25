@@ -5,9 +5,12 @@ import { ayrimBirlestir, azalmaYap, type Cakisma, cakismaMesaji, cakismaMi, caki
 import { hayvanAdi } from '../domain/kupeOku';
 import type { SutGun } from '../domain/types';
 import { hepsiniAl } from './sayfala';
-import { type InekSutGirdi, type PgHata, type SutGirdi, type SutOrtak, type TeslimGirdi, fonksiyonYok, kilitlendiMi, bos, KAYIT_DEGISMEDI, type YaziciBaglam } from './yazOrtak';
+import { type InekSutGirdi, type PgHata, type SutGirdi, type SutOrtak, type TeslimGirdi, ayKapaliMi, fonksiyonYok, kilitlendiMi, bos, KAYIT_DEGISMEDI, type YaziciBaglam } from './yazOrtak';
 
 const AYRIM_FAZLA = 'Ayrılan süt toplamı, günün toplam sütünden fazla olamaz.';
+const SIL_YETKI = 'Süt kaydını yalnız işletme sahibi veya yönetici silebilir.';
+const TESLIM_EDILMIS = 'Bu süt teslim edilmiş görünüyor; silinirse teslimatlar girilen sütten fazla kalır. Önce teslimatı iptal edin ya da bu günün miktarını düzeltin.';
+const SUT_SIL_EK = "Süt kaydını silmek için Supabase'te 20270301000001_sut_gunu_sil.sql (89. dosya) çalıştırılmalı.";
 const ayrilan = (g: SutOnceki) => g.buzagi + g.harici + g.dokulen + g.ilacli;
 const farkli = (a: unknown, b: number | null) => Math.abs(Number(a ?? 0) - (b ?? 0)) > 0.05;
 const gunYap = (g: SutOnceki): SutGun => ({ total: g.toplam, sold: g.toplam - ayrilan(g), calf: g.buzagi, ext: g.harici, dokulen: g.dokulen, ilacli: g.ilacli, sabah: g.sabah, aksam: g.aksam, tek: g.tek, ilacliOnay: g.ilacliOnay, not: g.not });
@@ -168,6 +171,28 @@ export function sutYazici(c: YaziciBaglam) {
           dokulen_l: r.yeni.dokulen, ilacli_l: r.yeni.ilacli, tek_giris: r.yeni.tek, ilacli_ayri_onay: r.yeni.ilacliOnay, notlar: bos(r.yeni.not),
         }, { onConflict: 'farm_id,tarih' });
       }));
+    },
+
+    /** Yanlış girilen günü ve o günün inek ölçümlerini siler (Sürüm 5.22, 89. dosya). `gorulen`: ekranda yazan toplam; bu arada değiştiyse silinmez */
+    async sutSil(tarih: Date, gorulen: number): Promise<string | null> {
+      const t = isoD(tarih), kapali = ayKapaliMi(veri, tarih);
+      if (kapali) return kapali;
+      if (!sb) {
+        const g = veri.sut[t];
+        if (!g) return null;
+        if (veri.isletme.rol === 'personel') return SIL_YETKI;
+        // Deneme tankı tarih sırasıyla hesaplanmaz: o günden sonra teslimat varsa süt verilmiş sayılır
+        if (g.sold > veri.tank.litre + 0.05 || veri.teslimatlar.some((x) => isoD(x.d) >= t)) return TESLIM_EDILMIS;
+        const sut = Object.fromEntries(Object.entries(veri.sut).filter(([k]) => k !== t));
+        setVeri({ ...veri, sut, inekSut: veri.inekSut.filter((x) => x.tarih !== t), tank: { ...veri.tank, litre: veri.tank.litre - g.sold } });
+        return null;
+      }
+      return calistir(async () => {
+        const r = await sb.rpc('gun_sut_sil', { p_farm: farm, p_tarih: t, p_toplam: gorulen });
+        if (fonksiyonYok(r.error)) return { error: { code: 'X', message: SUT_SIL_EK } };
+        if (r.error?.code === 'PT409') { await tazele(true).catch(() => undefined); return { error: { code: 'X', message: r.error.message } }; }
+        return r;
+      });
     },
 
     async teslimEt(t: TeslimGirdi): Promise<string | null> {

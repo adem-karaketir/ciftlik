@@ -2431,3 +2431,9 @@ fieldset.form{border:0;margin:0;padding:0;min-width:0}
 .hava-k-uyari{margin:0;display:flex;gap:8px;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600}.hava-k-uyari svg{width:20px;height:20px;flex:none;margin-top:1px}
 .hava-k-gunler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:15px}
 .hava-k-gunler>div{display:grid;justify-items:center;gap:4px}.hava-k-gunler svg{width:22px;height:22px;color:var(--text-2)}.hava-k-gunler small{font-size:14px;color:var(--text-2)}.hava-k-gunler small.yuksek{font-weight:700;color:var(--info)}
+
+/* Sürüm 5.22: süt kaydını silme */
+.sut-sil { color: var(--danger); min-height: 44px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.sut-sil svg { width: 18px; height: 18px; }
+.sut-sil-onay { border: 1px solid var(--danger); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+.sut-sil-onay p { margin: 0; }

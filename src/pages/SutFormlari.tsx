@@ -9,6 +9,7 @@ import { gunHesapla, ilacliMi, sagimAdi, sagimOlcumleri, sagimOzeti, sagmallar, 
 import { cakismaMi, formTekMi, gunOnceki, olcumBirlestir, type SutOnceki } from '../domain/sutBirlestir';
 import { kupeKisa, hayvanAdi } from '../domain/kupeOku';
 import { addDays, fmtDs, isoD, L1, nf, r1, today } from '../lib/format';
+import { SutGunSil } from '../components/SutGunSil';
 import { LitreKutusu, TusTakimi } from '../components/SutTuslari';
 import { BottomSheet } from '../components/BottomSheet';
 import { Anahtar, MetinAlani, SayacSatiri, SayiAlani, TarihAlani, sayi, yaz } from '../components/form';
@@ -153,6 +154,7 @@ export function SutFormu({ tarih0, kapat, olcumNotu }: { tarih0: Date; kapat: ()
       } : undefined}>
         {!tuslu ? <TarihAlani etiket="Tarih" deger={tarih} onChange={setTarih} hata={hatalar.tarih} ipucu={kayit ? 'Bu günün kaydı var; değişiklikleri kaydedince güncellenir.' : undefined} />
           : hatalar.tarih && <span className="err" role="alert"><CircleAlert aria-hidden />{hatalar.tarih}</span>}
+        <SutGunSil key={tarihKey} tarih={tarih} bitti={kapat} />
         {olcumNotu && <Note icon={Info}>İnek inek ölçüm günü <b>{olcumNotu.gun}</b>. Bugün yalnız günün toplamını girmeniz yeterli.
           <button type="button" className="linkbtn" style={{ display: 'flex', marginTop: 6 }} onClick={olcumNotu.hayvanaGec}>Yine de inek inek gir</button></Note>}
         {veri.inekSut.some((k) => k.tarih === tarihKey && k.litre != null) && <Note ton="warn" icon={Info}>Bu günün hayvan bazlı ölçümleri var. Buradan girilen toplam günün toplamının yerine geçer; ineklerin ölçümleri silinmez.</Note>}
@@ -293,6 +295,7 @@ export function HayvanSutFormu({ tarih0, kapat, topluyaGec, siraAc }: { tarih0: 
     <BottomSheet open title="Süt ekle – hayvan bazlı" onClose={kapat}>
       <div className="form">
         <TarihAlani etiket="Tarih" deger={tarih} onChange={(t) => sec(t, sagim)} hata={hatalar.tarih} />
+        <SutGunSil key={tKey} tarih={tarih} bitti={kapat} />
         {!tekSagim && <Segmented big label="Sağım" value={sagim} onChange={(v) => sec(tarih, v)} options={[{ v: 'sabah', l: 'Sabah' }, { v: 'aksam', l: 'Akşam' }]} />}
         {gt.toplu && <Note ton="warn" icon={Info}>{gt.toplu.ad} kayıtlı miktar <b>{L1(gt.toplu.kayitli)} L</b>. İneklerin ölçümü kaydedilirse yerine <b>{L1(gt.toplu.yeni ?? 0)} L</b> geçer; kaydederken size sorulur.</Note>}
         {gt.ilacliDusen && <Note ton="warn" icon={Syringe}>Bu gün için ayrılmış ilaçlı süt <b>{L1(gt.ilacliDusen.kayitli)} L</b>. İneklerin ölçümü kaydedilirse <b>{L1(gt.ilacliDusen.yeni ?? 0)} L</b> olur, kalanı tanka gider; kaydederken size sorulur.</Note>}

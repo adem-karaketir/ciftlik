@@ -205,7 +205,7 @@ export const YARDIM: YardimKonu[] = [
   { id: 'sut', yol: '/sut', baslik: 'Süt', ozet: 'Günlük süt, tank ve kooperatife teslimat.', nasil: [
     { soru: 'Günlük sütü nasıl girerim?', adimlar: ['+ düğmesine basıp "Süt gir"i seçin.', 'Sabah ve akşam litreyi, buzağılara ve eve ayrılanı yazın.', '"Kaydet"e basın.'] },
     { soru: 'Tanktaki sütü teslim ettim, ne yapmalıyım?', adimlar: ['Süt sayfasında "Teslim et"e basın.', 'Teslim edilen ve kabul edilen litreyi yazın; tutar kooperatif carisine alacak olarak yazılır.', 'Agrovia\'da kooperatifinize bağlıysanız bu düğme kapalıdır: sütü kooperatifin toplayıcısı teslim alınca kaydeder, karnenize kendiliğinden yazılır.'] },
-    { soru: 'Yanlış girdiğim günü nasıl düzeltirim?', adimlar: ['Süt sayfasında "Günlük kayıtlar" listesinde o güne dokunun.', 'Rakamı düzeltip "Kaydet"e basın. Kapatılmış aylar düzeltilemez.'] },
+    { soru: 'Yanlış girdiğim sütü nasıl düzeltirim veya silerim?', adimlar: ['Süt sayfasında "Günlük kayıtlar" listesinde o güne dokunun.', 'Düzeltmek için rakamı değiştirip "Kaydet"e basın.', 'Silmek için tarihin altındaki "Bu kaydı sil"e basıp onaylayın. Yalnız işletme sahibi ve yönetici silebilir.', 'Süt teslim edildiyse önce teslimatı iptal edin. Kapatılmış ayın kaydı silinemez.'] },
     { soru: 'İnek inek süt nasıl girilir?', adimlar: ['Ayarlar > Gelişmiş ayarlar > Süt takibi: "Hayvan bazlı"yı seçin (yalnız sahip/yönetici).', 'Süt ekle formunda inekler sağım sırasıyla listelenir; her birinin litresini yazın.'] },
   ] },
   { id: 'hayvanlar', yol: '/hayvanlar', baslik: 'Hayvanlar', ozet: 'Hayvan listesi, ayrıntı, üreme durumu ve analiz grafikleri.', nasil: [

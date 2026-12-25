@@ -894,7 +894,7 @@
  {
   "id": "yardim-sut-3",
   "tur": "yardim",
-  "baslik": "Yanlış girdiğim günü nasıl düzeltirim?",
+  "baslik": "Yanlış girdiğim sütü nasıl düzeltirim veya silerim?",
   "adres": "/yardim?konu=sut",
   "konu": "Süt",
   "etiket": [
@@ -904,7 +904,7 @@
   "bolumler": [
    {
     "baslik": "Uygulamada yapılışı",
-    "metin": "Süt sayfasında \"Günlük kayıtlar\" listesinde o güne dokunun.\nRakamı düzeltip \"Kaydet\"e basın. Kapatılmış aylar düzeltilemez."
+    "metin": "Süt sayfasında \"Günlük kayıtlar\" listesinde o güne dokunun.\nDüzeltmek için rakamı değiştirip \"Kaydet\"e basın.\nSilmek için tarihin altındaki \"Bu kaydı sil\"e basıp onaylayın. Yalnız işletme sahibi ve yönetici silebilir.\nSüt teslim edildiyse önce teslimatı iptal edin. Kapatılmış ayın kaydı silinemez."
    }
   ]
  },
@@ -1950,7 +1950,7 @@
   "bolumler": [
    {
     "baslik": "Panelde yapılışı",
-    "metin": "Süt alımı'nda o günün tarihini seçin.\nKutudaki miktarı düzeltin; silmek için kutuyu boşaltın.\n\"Kaydet\"e basın.\nSüt toplayıcı kaydettiği sütü değiştiremez; düzeltmeyi kooperatif yöneticisi yapar."
+    "metin": "Süt alımı'nda o günün tarihini seçin.\nDüzeltmek için kutudaki miktarı değiştirip \"Kaydet\"e basın.\nSilmek için üyenin kutusuna dokunun, altında çıkan \"Kaydı sil\"e basıp onaylayın.\nSüt toplayıcı kaydettiği sütü değiştiremez; düzeltmeyi kooperatif yöneticisi yapar."
    }
   ]
  },
