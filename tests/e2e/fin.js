@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const S=process.argv[2];
 const KLASIK=()=>{try{if(!localStorage.getItem("agrovia_gorunum"))localStorage.setItem("agrovia_gorunum",JSON.stringify({gorunum:"klasik",mod:"acik",gunes:false,renk:"vadi"}))}catch(e){}};
 (async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const p=await b.newPage({viewport:{width:390,height:844}});await p.addInitScript(KLASIK);const er=[];p.on('pageerror',e=>er.push(e.message));
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
-await p.goto('http://localhost:5199/');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(500);
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(500);
 const bal=async()=>await p.locator('.fin-hero .hero-bal').innerText();
 await t('Finans açılır',async()=>{await p.goto('http://localhost:5199/finans');await p.getByText('ekstresi').first().waitFor()});
 await p.screenshot({path:S+'/f1.png',fullPage:true});

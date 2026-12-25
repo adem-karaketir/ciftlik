@@ -10,7 +10,7 @@ await p.route('https://geocoding-api.open-meteo.com/**',r=>{const u=new URL(r.re
    'Polatlı':[{name:'Polatlı',latitude:39.58,longitude:32.14,admin1:'Ankara',feature_code:'PPLA2',population:90000}],'Ankara':[{name:'Ankara',latitude:39.92,longitude:32.85,admin1:'Ankara',feature_code:'PPLC'}]};
   r.fulfill({json:{results:db[n]||[]}})});
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
-await p.goto('http://localhost:5199/');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(800);
 await t('Hava kartı',async()=>{await p.locator('.hava-p-derece',{hasText:'6°'}).waitFor();await p.getByText(/Yarın yağış bekleniyor/).waitFor();await p.getByText(/don bekleniyor/).waitFor()});
 await t('Hissedilen, UV, yağış uyarısı',async()=>{const k=p.locator('.hava-p');await k.getByText('3°C').waitFor();await k.getByText('Düşük').waitFor();await k.getByText(/Yarın %80 olasılıkla yağış bekleniyor/).waitFor()});
 await t('Havaya göre fotoğraf yüklendi',async()=>{const f=p.locator('img.hava-p-foto');await p.waitForFunction(()=>{const i=document.querySelector('img.hava-p-foto');return i&&i.complete&&i.naturalWidth>0});const src=await f.getAttribute('src');if(!src.includes('hava-parcali'))throw new Error('yanlış foto '+src)});

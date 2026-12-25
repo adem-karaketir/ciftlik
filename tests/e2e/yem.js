@@ -5,7 +5,7 @@ const S=process.argv[2];
 (async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});await p.addInitScript(KLASIK);
 const hatalar=[];p.on('pageerror',e=>hatalar.push(e.message));p.on('console',m=>{if(m.type()==='error')hatalar.push(m.text())});
 let ok=0,fail=0;const t=async(ad,fn)=>{try{await fn();ok++;console.log('✓',ad)}catch(e){fail++;console.log('✗',ad,e.message.split('\n')[0])}};
-await p.goto('http://localhost:5199/');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
+await p.goto('http://localhost:5199/giris');await p.getByText('Örnek verilerle incele').click();await p.waitForTimeout(600);
 await p.goto('http://localhost:5199/diger');await t('Diğer → Yem',async()=>{await p.getByText('Yem ve rasyon').click();await p.waitForURL(/\/yem/);await p.getByRole('heading',{name:'Yem ve rasyon'}).waitFor()});
 await p.screenshot({path:S+'/y1.png',fullPage:true});
 const stokText=async(ad)=>await p.locator('.grow',{hasText:ad}).first().locator('.g2 b').innerText();
@@ -68,7 +68,7 @@ await t('Panel ticker → fiyat',async()=>{await p.goto('http://localhost:5199/'
 await p.setViewportSize({width:1400,height:900});await p.goto('http://localhost:5199/yem');await p.waitForTimeout(500);await p.screenshot({path:S+'/y6.png'});
 await t('Örnek veride gün geçince yem stoğu rasyona göre azalır; tank son teslimattan beri sağılan süt (Sürüm 3.51)',async()=>{
   const q=await b.newPage({viewport:{width:390,height:844}});await q.addInitScript(KLASIK);await q.clock.setFixedTime(new Date(2026,11,6,9));
-  await q.goto('http://localhost:5199/');await q.getByText('Örnek verilerle incele').click();await q.waitForTimeout(600);
+  await q.goto('http://localhost:5199/giris');await q.getByText('Örnek verilerle incele').click();await q.waitForTimeout(600);
   const tank=await q.evaluate(()=>document.body.innerText);if(/612 L/.test(tank))throw new Error('tank hâlâ sabit 612 L');
   await q.goto('http://localhost:5199/yem');const st=async()=>await q.locator('.grow',{hasText:'Süt yemi 19 HP'}).first().locator('.g2 b').innerText();
   const once=await st();if(!once.includes('1.200'))throw new Error(once);
