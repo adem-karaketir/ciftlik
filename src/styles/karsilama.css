@@ -1,0 +1,57 @@
+/* Karşılama (/hosgeldiniz, Sürüm 5.17): tanıtım sitesinin rengi ve yazı tipi; siteden gelen kişi aynı yerde olduğunu anlasın. Her zaman açık renktir.
+   Yazı tipi /font altındadır (Mona Sans, SIL OFL); yalnız bu sayfada yüklenir. */
+@font-face{font-family:Mona;src:url(/font/mona-tr.woff2) format('woff2');font-weight:200 900;font-stretch:75% 125%;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+0304,U+0308,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Mona;src:url(/font/mona.woff2) format('woff2');font-weight:200 900;font-stretch:75% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+body:has(>#root>.krs){margin:0;background:#f4f5ef}
+.krs{--sut:#f4f5ef;--mur:#101a15;--soluk:#4a574f;--cam:#17663a;--cizgi:#cbd3c8;--dis:cubic-bezier(.23,1,.32,1);
+  /* ortak bileşenler (Secenek, WhatsappDestek) */ --surface:#fff;--line:#cbd3c8;--text:#101a15;--text-2:#4a574f;--font-body:Mona,system-ui,sans-serif;--font-head:Mona,system-ui,sans-serif;
+  color-scheme:light;position:relative;min-height:100dvh;background:var(--sut);color:var(--mur);font:400 1.125rem/1.5 Mona,system-ui,sans-serif;overflow-x:clip}
+.krs *{-webkit-tap-highlight-color:transparent}
+.krs :focus-visible{outline:3px solid #b8690c;outline-offset:3px}
+.krs a,.krs h1,.krs p{color:inherit}
+.krs-ust{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 14px;color:#fff}
+.krs-marka{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-stretch:112%;font-size:1.25rem;letter-spacing:-.02em;text-decoration:none}
+.krs-marka img{padding:3px;border-radius:10px;background:#fff;object-fit:contain}
+.krs-giris{display:flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid #ffffffb0;border-radius:12px;background:#0a1a1499;font-weight:600;text-decoration:none;white-space:nowrap}
+.krs .krs-giris{color:#fff}
+/* Fotoğraf: yeni seçilen alttan açılır, eskisi altta kalır */
+.krs-foto{position:relative;overflow:hidden;height:31svh;min-height:210px;background:#0b0f0d}
+.krs-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.krs-foto .eski{z-index:1;opacity:1}
+.krs-foto .yeni{z-index:2;opacity:1;animation:krs-ac .55s cubic-bezier(.77,0,.175,1)}
+.krs-foto .f-ciftlik{object-position:50% 58%}.krs-foto .f-koop{object-position:50% 62%}.krs-foto .f-davet{object-position:50% 60%}.krs-foto .f-calisan{object-position:50% 26%}
+.krs-foto::after{content:"";position:absolute;inset:0 0 auto;z-index:3;height:120px;background:linear-gradient(#0a1a14b8,#0a1a1400)}
+@keyframes krs-ac{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+.krs main{display:block;width:100%;max-width:620px;margin:0 auto;padding:26px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.krs h1{margin:0;font:640 clamp(1.9rem,7.6vw,3.3rem)/1.05 var(--font-head);font-stretch:112%;letter-spacing:-.028em;text-wrap:balance}
+.krs #krs-soru{margin:10px 0 20px;color:var(--soluk)}
+.krs-sec{border-top:1px solid var(--cizgi)}.krs-sec:last-child{border-bottom:1px solid var(--cizgi)}
+.krs-sec label{display:flex;align-items:center;gap:14px;min-height:62px;margin:0;padding:10px 0;color:inherit;font-weight:620;font-size:1.16rem;line-height:1.25;cursor:pointer;transform-origin:left;transition:transform .16s var(--dis)}
+.krs-sec label:active{transform:scale(.985)}
+.krs-sec input{appearance:none;flex:none;display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0;padding:0;border:2px solid #728077;border-radius:50%;background:#fff;box-shadow:none;cursor:pointer}
+.krs-sec input::after{content:"";width:13px;height:13px;border-radius:50%;background:var(--cam);opacity:0;transform:scale(.6);transition:transform .18s var(--dis),opacity .12s}
+.krs-sec input:checked{border-color:var(--cam)}.krs-sec input:checked::after{opacity:1;transform:none}
+.krs-ac{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .26s var(--dis),visibility 0s .26s}
+.acik>.krs-ac{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.krs-ac>div{overflow:hidden}
+.krs-ac p{max-width:32em;margin:0 0 14px 40px;color:var(--soluk)}
+.krs-is{padding:3px 3px 20px 40px}.krs-is small{display:block;margin-top:9px;color:var(--soluk);font-size:1rem}
+.krs-dugme{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:8px 20px;border:0;border-radius:12px;background:var(--cam);font:620 1.1rem/1.25 var(--font-body);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;transition:transform .16s var(--dis),background-color .2s}
+.krs .krs-dugme{color:#fff}.krs .krs-dugme.cizgi{margin-top:20px;border:1.5px solid var(--mur);background:none;color:var(--mur)}
+.krs-dugme:active,.krs-giris:active{transform:scale(.97)}
+.krs-bag{min-height:44px;padding:10px 0;border:0;background:none;color:inherit;font:600 1.03rem/1.3 var(--font-body);text-align:left;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.krs-is .krs-bag{margin-top:6px}
+.krs-hata{margin:12px 0 0}.krs .krs-hata{color:#a3231b}
+.krs-urun{margin-top:14px;scroll-margin-top:16px}.krs-urun .agv-liste{margin:8px 0 12px}
+.krs footer{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:8px;padding-top:8px;border-top:1px solid var(--cizgi);font-size:1rem}
+.krs footer a{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-underline-offset:.25em}
+@media (hover:hover) and (pointer:fine){.krs-dugme:hover{background:#0f5030}.krs-dugme.cizgi:hover{background:#101a150f!important}.krs-sec label:hover input{border-color:var(--cam)}}
+@media (min-width:900px){
+  .krs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+  .krs-foto{order:2;position:sticky;top:0;height:100dvh}.krs-foto .f-ciftlik{object-position:80% 50%}.krs-foto::after{display:none}
+  .krs-ust{padding:22px clamp(24px,4vw,64px);color:var(--mur)}
+  .krs main{max-width:720px;margin:0;padding:112px clamp(24px,4vw,64px) 32px;align-self:center}
+}
+@media (prefers-reduced-motion:reduce){.krs-foto .yeni{animation:krs-belir .3s ease!important}.krs-ac,.krs-sec label,.krs-sec input::after,.krs-dugme{transition-duration:.01s}.krs-dugme:active,.krs-giris:active,.krs-sec label:active{transform:none}}
+@keyframes krs-belir{from{opacity:0}}
+.krs footer .wa-ince{margin:0;font-size:1rem}

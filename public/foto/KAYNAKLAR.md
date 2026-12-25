@@ -53,3 +53,4 @@ Uygulama paketine küçültülmüş WebP olarak gömülüdür (800 ve 1280 px); 
 | hub-vet | https://www.pexels.com/photo/person-in-blue-denim-jeans-and-blue-denim-jeans-standing-beside-white-and-black-cow-4910779/ |
 | hub-sense | https://www.pexels.com/photo/close-up-of-brown-cow-in-plankenstein-pasture-34467505/ |
 | tank/tank, tank/sut, tank/akis | Yapay zekâ ile üretildi (ChatGPT, 24 Aralık 2026); gerçek bir ürün veya marka değildir |
+| karsila-koop, karsila-calisan | Tanıtım sitesindeki `dokum` ve `buzagi` fotoğraflarının küçültülmüşü (Sürüm 5.17) |

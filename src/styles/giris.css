@@ -17,46 +17,13 @@ body:has(>#root>.agv){margin:0;background:#f6f7f1}
 .agv-dugme{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:8px 22px;border:1px solid transparent;border-radius:26px;background:#114635;font:600 16px/1.25 var(--font-body);text-align:center;text-decoration:none;cursor:pointer}
 .agv .agv-dugme{color:#fff}
 .agv-dugme svg{width:19px;height:19px;flex:none}
-.agv .agv-dugme.acik{background:var(--lime);color:#123927}
-.agv-dugme.cam{border-color:rgba(255,255,255,.65);background:rgba(8,43,34,.45)}
 .agv .agv-dugme.ikinci{background:none;border-color:var(--line-strong);color:var(--text)}
 .agv-dugme.genis{width:100%;margin-top:10px}
 .agv-dugme:disabled{opacity:.6;cursor:default}
-@media (hover:hover){.agv-dugme:hover:not(:disabled){filter:brightness(1.07)}.agv-secenek:hover,.agv-urun:hover{border-color:#5f8d6d}}
-/* Kapak */
-.agv-kahraman{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(430px,62vh,560px);padding:26px 22px;border-radius:24px;background:#0b3329;color:#fff}
-.agv-kahraman>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:66% center}
-.agv-kahraman::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(8,43,34,.95) 12%,rgba(8,43,34,.72) 58%,rgba(8,43,34,.2))}
+@media (hover:hover){.agv-dugme:hover:not(:disabled){filter:brightness(1.07)}.agv-secenek:hover{border-color:#5f8d6d}}
 .agv-etiket{color:var(--lime);font-size:15px;font-weight:600}
-.agv-kahraman h1{margin:8px 0 12px;font:400 clamp(35px,9.4vw,66px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.03em;text-wrap:balance}
-.agv-kahraman em{display:block;color:#e3f7b7}
-.agv-kahraman p{margin:0;max-width:46ch;font-size:17px;line-height:1.5}
-.agv-sira{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.agv-kahraman .agv-beta{margin-top:14px;font-size:15px}
-.agv-gec{display:flex;align-items:center;gap:8px;margin-top:20px;font-variant-numeric:tabular-nums}
-.agv-gec span{margin-right:auto}
-.agv-gec button{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(8,43,34,.45);color:#fff;cursor:pointer}
-.agv-baslik{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:26px 0 12px}
-.agv-baslik h2{margin:0;font-size:24px}
-.agv-baslik a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
-.agv-baslik svg{width:19px;height:19px}
-/* Ürün kartları */
-.agv-urunler{display:grid;gap:12px}
-.agv-urun{display:flex;overflow:hidden;min-height:116px;border:1px solid var(--line);border-radius:18px;background:var(--surface);text-decoration:none}
-.agv-urun-foto{position:relative;flex:none;width:32%}
-.agv-urun-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.agv-urun.u-farm img{object-position:14% 68%}.agv-urun.u-coop img{object-position:58% 85%}.agv-urun.u-milk img{object-position:46% 76%}.agv-urun.u-sense img{object-position:50% 30%}
-.agv-urun-foto .agv-simge{position:absolute;left:9px;bottom:9px;width:36px;height:36px;background:#fff}
-.agv-urun-yazi{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:12px;line-height:1.35}
-.agv-urun-yazi b{font:700 18px var(--font-head)}
-.agv-urun-yazi strong{font-size:15px;font-weight:600}
-.agv-urun-yazi small{color:var(--text-2);font-size:14px}
-.agv-yakinda{align-self:flex-start;margin-top:5px;padding:2px 10px;border-radius:11px;background:#e9f1e3;font-size:14px;font-weight:600}
-.agv-urun-ok{flex:none;width:20px;margin:14px 12px 0 0}
 .agv-simge{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#eaf2e5;color:#1d533c}
 .agv-simge svg{width:22px;height:22px}.agv-simge .inek-ikon{width:27px;height:27px}
-.agv-alt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--text-2);font-size:15px}
-.agv-alt a{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-right:14px}
 /* Fotoğraf + içerik */
 .agv-iki{overflow:hidden;max-width:1060px;margin:2px auto 0;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
 .agv-kapak{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:118px;padding:18px 20px;background:#0b3329;color:#fff}
@@ -86,25 +53,14 @@ body:has(>#root>.agv){margin:0;background:#f6f7f1}
 .agv-tamam{display:flex;gap:9px;align-items:center}
 .agv .err{color:var(--danger)}
 @media (max-width:480px){.agv-ust .agv-marka{font-size:20px;gap:6px}.agv-ust .agv-marka img{width:38px;height:38px}.agv-ust nav{gap:2px}.agv-duz{padding:0 6px;font-size:14px}.agv-duz svg{display:none}.agv-ust .agv-dugme{padding:6px 14px;min-height:44px;font-size:15px}.agv-ust .agv-dugme svg{display:none}
-  .agv-sira .agv-dugme{flex:1 1 auto}
   :root[data-yazi="cokbuyuk"] .agv-ust{flex-wrap:wrap}}
 @media (min-width:760px){
-  .agv-kahraman{min-height:440px;padding:44px 50px}
-  .agv-kahraman::before{background:linear-gradient(90deg,rgba(8,46,37,.96),rgba(9,44,33,.72) 45%,rgba(7,36,27,.05) 88%)}
-  .agv-kahraman>img{object-position:center 58%}
-  .agv-gec{position:absolute;right:34px;bottom:30px}
-  .agv-urunler{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-  .agv-urun{position:relative;flex-direction:column}
-  .agv-urun-foto{width:auto;height:150px}
-  .agv-urun-yazi{justify-content:flex-start;padding:14px}
-  .agv-urun-ok{position:absolute;right:0;top:150px}
-  .agv-urun-yazi b{padding-right:20px}
   .agv-iki{display:grid;grid-template-columns:42% 1fr;min-height:590px}
   .agv-kapak.u-farm>img{object-position:13% 50%}
   .agv-kapak{padding:32px}.agv-kapak-ad{font-size:38px;margin:6px 0 10px!important}.agv-kapak-ne{display:block}
   .agv .agv-ic{padding:26px 52px 36px;justify-content:center}
 }
-@media (min-width:760px) and (max-width:1050px){.agv-urunler{grid-template-columns:repeat(3,minmax(0,1fr))}.agv-iki{grid-template-columns:34% 1fr}.agv .agv-ic{padding-inline:30px}}
+@media (min-width:760px) and (max-width:1050px){.agv-iki{grid-template-columns:34% 1fr}.agv .agv-ic{padding-inline:30px}}
 .agv .giris-beta{margin:0;justify-content:flex-start;text-align:left}
 .agv-soru{margin:10px 0 0;padding:14px 16px;border-radius:12px;background:#eef4ea;line-height:1.5}
 .agv-soru dt{font-weight:700}.agv-soru dd{margin:0 0 10px}.agv-soru dd:last-child{margin:0}

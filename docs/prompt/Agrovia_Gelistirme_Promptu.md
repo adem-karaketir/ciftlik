@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.16 • 25 Aralık 2026
+Sürüm 5.17 • 25 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.16'te değişenler (özet)
+## Sürüm 3 – 5.17'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -486,6 +486,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Tanıtım sitesinin Özellikler sayfasına toplu hayvan kaydı, "Agrovia'nın farkı" ve Agrovia AI (Yakında) bölümleri hazırlandı (Sürüm 5.16, 25 Aralık 2026; canlıda).** e-Müstahsil planı yazıldı; uygulamada müstahsil makbuzu henüz yok.
 
+- **Karşılama sayfası (/hosgeldiniz) yenilendi (Sürüm 5.17, 25 Aralık 2026; yayın onayı bekliyor).** Kişi kendisine uyanı bu sayfada seçer. Uygulama içindeki "Ana sayfa" ürün ekranı (Hub) aynen durur.
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -673,6 +675,8 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 > **Sürüm 4.99 – uygulamada yapılan (canlı sitede çalışıyor; 23 Aralık 2026):** "Ürün değiştir" düğmesi Ana Panel, kooperatif Özet ve süt toplayıcının ilk sayfasında **herkese** görünür (**değişti**; işletme sahibinin canlı denemesi: tek ürünlü hesapta düğme yoktu, amblemin geçiş düğmesi olduğu anlaşılmıyordu). Birden çok ürünü olanda menü açılır; tek ürünü olanda doğrudan ürün seçim ekranı açılır, öbür ürünlerin neden kapalı olduğu orada yazar. Yetkiler değişmedi. Testler: e2e hub.js (16).
 >
 > **Sürüm 5.0 – uygulamada yapılan (23 Aralık 2026):** **Yeni giriş ekranları.** Bu cihazda ilk açılışta karşılama (/hosgeldiniz) görünür; sonraki açılışlarda giriş ekranı gelir. /basla kişinin amacını sorar: çiftliğimi yönetmek (kayıt), kooperatifimi yönetmek (tanıtım ve WhatsApp ile görüşme; kendiliğinden başvuru yoktur), süt verdiğim kooperatife bağlanmak ve kooperatif için süt toplamak (davet kodu). /urun/… ürünü tanıtır; Vet ve Sense "Yakında"dır. **Değişti (4.89 kararı):** tek ürünü olan hesap ürün kartlarını görmeden doğrudan ürününe girer; birden çok ürünü olan, platform yöneticisi ve örnek mod önce ürün seçimini görür. Ürün seçimi "Ürünlerim", "Kooperatif bağlantısı" ve "Diğer ürünler" diye ayrılır. **Davet kodu (/davet):** üretici (6 karakter) ve sütçü (8 karakter) kodu aynı kutuya yazılır, türünü uygulama anlar. Üretici kodu giriş yapılana kadar bu cihazda en çok bir gün bekler; kişi onaylamadan bağlanmaz; bağlanınca ve çıkışta silinir. Sütçü kodu cihaza yazılmaz. Kod bir daveti bulur, şifre değildir; ekrandaki seçim yalnız yönlendirir, yetkiyi veritabanı verir. Testler: karsilama.js (6), hub.js (16), kayit.js (4), karsilama.test.ts.
+>
+> **Sürüm 5.17 – hazırlandı, yayın onayı bekliyor:** **Karşılama sayfası yenilendi** (25 Aralık 2026; işletme sahibi örneği gördü ve onayladı). **Değişti (5.0 kararı):** oklu fotoğraf kapağı ve beş ürün kartı kalktı. Dört seçenek var: Çiftliğim var (seçili gelir; kayıt), Kooperatif yönetiyorum (WhatsApp, örnek kooperatif), Davet kodum var (/davet), Bir çiftlikte çalışıyorum (çalışan girişi). Seçince açıklama, tek ana düğme ve fotoğraf değişir. Çiftlik seçeneğinde Agrovia Farm'daki simental fotoğrafı kullanılır (işletme sahibinin isteği). Ürünler "Bütün Agrovia ürünleri" düğmesiyle açılır; Vet ve Sense "Yakında"dır. Renk ve yazı tipi tanıtım sitesiyle aynıdır (Mona Sans, /font altında; yalnız bu sayfada). **Korunur:** giriş yapmış kişinin ürün seçim ekranı (Hub), /basla ve ürün sayfaları. **Düzeltme:** Agrovia Milk tanıtımındaki "İnternet yokken de kaydedin" cümlesi kaldırıldı; süt toplayıcı ekranı internetsiz çalışmaz, özellik yapılınca geri yazılır. Testler: karsilama.js (7).
 >
 > **Sürüm 5.7 – Sorun bildir (24 Aralık 2026; canlıda, 86. dosya çalıştırıldı):** Yardım penceresi, Yardım sayfası, kooperatif paneli yardımı ve "Bu sayfa açılamadı" ekranında **Sorun bildir** düğmesi: "Sorun var" / "Önerim var", en çok 1000 karakter, günde 10 bildirim; altında **Bildirdiklerim** ve Agrovia'nın cevabı. **Yönetim › Sorunlar:** açık / biten bildirimler, cevap yazma, son 14 günün yazılım hataları. **Kurallar:** (1) bildirime yalnız sayfa adı, sürüm ve cihaz türü eklenir; çiftlik kaydı eklenmez; (2) kendiliğinden hata kaydında kişi, işletme ve hata metninin kendisi tutulmaz; yalnız hata türü, bilinen kalıp ve kod yeri yazılır, aynı hata tek satırda sayılır; (3) örnek modunda ve veritabanı dosyası yokken düğme görünmez; (4) bağlantı kopunca yeniden gönderilen bildirim ikinci kez açılmaz; (5) kapanan bildirim en geç 1 yılda, hata özeti 90 günde her gece kendiliğinden silinir. KVKK metni 1.1 oldu (sorun bildirimi ve saklama süreleri).
 >
@@ -3812,7 +3816,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.16 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.17 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4393,9 +4397,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.16 KAPSAM KORUMA KURALI
+# SÜRÜM 5.17 KAPSAM KORUMA KURALI
 
-Sürüm 5.16, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.16 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.17, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.17 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 

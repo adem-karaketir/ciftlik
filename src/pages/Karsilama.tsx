@@ -2,63 +2,79 @@
  * İlk kez gelen kişinin gördüğü sayfalar: tanıtım (/hosgeldiniz), "ne için kullanacaksınız?" (/basla) ve ürün sayfası (/urun/:id).
  * Buradaki seçim yalnız yönlendirir, yetki vermez. Hazır olmayan üründe (Vet, Sense) hesap açtırılmaz.
  */
-import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Building2, ChevronLeft, ChevronRight, Eye, Handshake, Ticket, Truck, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, Navigate, useParams, useNavigate } from 'react-router-dom';
+import { ArrowRight, Building2, Eye, Handshake, Ticket, Truck, UserRound } from 'lucide-react';
 import { InekIkon } from '../components/InekIkon';
-import { Foto } from '../components/Foto';
-import { GirisCercevesi, GirisUst, Secenek } from '../components/GirisCercevesi';
+import { GirisCercevesi, Secenek } from '../components/GirisCercevesi';
 import { useOrnekAc } from '../components/useOrnekAc';
 import { WhatsappDestek } from '../components/WhatsappDestek';
 import { URUNLER, type UrunId } from '../components/urunler';
-import { useDestek } from '../lib/destek';
+import { useDestek, waBag } from '../lib/destek';
 import { karsilamaIsaretle } from '../lib/karsilama';
+import { MARKA } from '../lib/marka';
 import type { OrnekHedef } from '../lib/supabase';
+import '../styles/karsilama.css';
 
-const KAPAK: { foto: string; tek?: true; etiket: string; a: string; b: string; ne: string; dugme: string; yol: string }[] = [
-  { foto: 'hava-gunes', etiket: 'Agrovia', a: 'Çiftliğiniz ve kooperatifiniz,', b: 'tek bir yerde.', ne: 'Sürünüzü, sütünüzü ve giderlerinizi kaydedin; kooperatifinizle aynı bilgiyi görün.', dugme: 'Hesap aç', yol: '/basla' },
-  { foto: 'giris', etiket: 'Agrovia Farm', a: 'Sürünüzün kaydı,', b: 'her an yanınızda.', ne: 'Sağım, yem, sağlık ve gebelik. Her hayvanın geçmişi tek ekranda.', dugme: 'Çiftliğimi kur', yol: '/kayit' },
-  { foto: 'hub-milk', tek: true, etiket: 'Agrovia Coop ve Milk', a: 'Üreticiden tanka,', b: 'birlikte takip edin.', ne: 'Sütçünün aldığı süt, kooperatifte üyenin hesabında görünür.', dugme: 'Kooperatif için', yol: '/urun/coop' },
+const KOOP_METNI = 'Merhaba, kooperatifimiz için Agrovia hesabı açtırmak istiyorum. Kooperatifin adı: , ili ve ilçesi: , yaklaşık üye sayısı: ';
+type Kim = 'ciftlik' | 'koop' | 'davet' | 'calisan';
+const KIMLER: { id: Kim; ad: string; ne: string; foto: string }[] = [
+  { id: 'ciftlik', ad: 'Çiftliğim var', ne: 'Hesabınızı açar, hayvanlarınızı tek tek ya da e-Devlet listenizle eklersiniz.', foto: 'hub-farm' },
+  { id: 'koop', ad: 'Kooperatif yönetiyorum', ne: 'Kooperatif hesabını biz açarız. Kooperatifin adını ve üye sayısını yazın, sizinle görüşelim.', foto: 'karsila-koop' },
+  { id: 'davet', ad: 'Davet kodum var', ne: 'Kooperatife süt veriyorsanız ya da kooperatif için süt topluyorsanız kodu yöneticiniz verir.', foto: 'hub-milk' },
+  { id: 'calisan', ad: 'Bir çiftlikte çalışıyorum', ne: 'Hesabınızı çiftlik sahibi açar. Size verdiği bilgilerle girersiniz.', foto: 'karsila-calisan' },
 ];
 
+/** Tanıtım (Sürüm 5.17): kişi kendisine uyanı seçer; açıklama, düğme ve fotoğraf seçime göre değişir. Giriş yapmış kişi burayı görmez (App.tsx); onun ürün ekranı Hub'dır. */
 export default function Karsilama() {
-  const [i, setI] = useState(0);
+  const [kim, setKim] = useState<Kim>('ciftlik');
+  const [onceki, setOnceki] = useState<Kim | null>(null);
+  const [hazir, setHazir] = useState(false); // öbür fotoğraflar, ilki açıldıktan sonra yüklenir
+  const nav = useNavigate();
+  const urunRef = useRef<HTMLElement>(null);
+  const [urunler, setUrunler] = useState(() => window.location.hash === '#urunler');
   const { ac, hata } = useOrnekAc();
-  const beta = useDestek().beta === true;
-  useEffect(() => { karsilamaIsaretle(); }, []);
-  const k = KAPAK[i], git = (y: number) => setI((i + y + KAPAK.length) % KAPAK.length);
+  const { beta, whatsapp } = useDestek();
+  useEffect(() => { karsilamaIsaretle(); window.scrollTo(0, 0); }, []);
+  useEffect(() => { if (urunler) urunRef.current?.scrollIntoView({ block: 'start' }); }, [urunler]);
+  // Adrese yazılır ki ürün sayfasından geri dönünce liste açık kalsın
+  const urunAc = () => { nav({ hash: urunler ? '' : 'urunler' }, { replace: true }); setUrunler(!urunler); };
+  const sec = (k: Kim) => { setOnceki(kim); setKim(k); };
+  const dugme: Record<Kim, ReactNode> = {
+    ciftlik: <><Link className="krs-dugme" to="/kayit">Çiftliğimi kur</Link>{beta === true && <small>Deneme döneminde bütün özellikler ücretsiz.</small>}</>,
+    koop: <>{whatsapp ? <a className="krs-dugme" href={waBag(whatsapp, KOOP_METNI)} target="_blank" rel="noopener noreferrer">WhatsApp'tan yazın</a> : <small>Başvuru hattı şu an kapalı.</small>}
+      <button type="button" className="krs-bag" onClick={() => ac('/kooperatif')}>Örnek kooperatifi gez</button></>,
+    davet: <Link className="krs-dugme" to="/davet">Kodumu yaz</Link>,
+    calisan: <Link className="krs-dugme" to="/giris?calisan=ciftlik">Çalışan girişi</Link>,
+  };
   return (
-    <div className="agv">
-      <GirisUst />
+    <div className="krs">
+      <header className="krs-ust">
+        <Link to="/hosgeldiniz" className="krs-marka"><img src={MARKA.amblem} alt="" width={40} height={40} />{MARKA.ad}</Link>
+        <Link to="/giris" className="krs-giris">Giriş yap</Link>
+      </header>
+      <div className="krs-foto" aria-hidden="true">
+        {KIMLER.map((k, i) => (i === 0 || hazir || k.id === kim) && (
+          <img key={k.id} src={`/foto/${k.foto}.webp`} alt="" className={`f-${k.id}${k.id === kim ? ' yeni' : k.id === onceki ? ' eski' : ''}`} onLoad={i === 0 ? () => setHazir(true) : undefined} />))}
+      </div>
       <main id="main">
-        <section className="agv-kahraman" aria-label="Tanıtım">
-          {k.tek ? <img src={`/foto/${k.foto}.webp`} alt="" /> : <Foto key={k.foto} ad={k.foto} oncelikli />}
-          <div aria-live="polite">
-            <span className="agv-etiket">{k.etiket}</span>
-            <h1>{k.a}<em>{k.b}</em></h1>
-            <p>{k.ne}</p>
-          </div>
-          <div className="agv-sira">
-            <Link className="agv-dugme acik" to={k.yol}>{k.dugme}<ArrowRight aria-hidden /></Link>
-            <button type="button" className="agv-dugme cam" onClick={() => ac('/')}><Eye aria-hidden />Örnek verilerle incele</button>
-          </div>
-          {beta && <p className="agv-beta">Deneme döneminde bütün özellikler ücretsiz.</p>}
-          {hata && <p role="alert" className="agv-beta">{hata}</p>}
-          <div className="agv-gec"><span>{i + 1} / {KAPAK.length}</span>
-            <button type="button" aria-label="Önceki tanıtım" onClick={() => git(-1)}><ChevronLeft aria-hidden /></button>
-            <button type="button" aria-label="Sonraki tanıtım" onClick={() => git(1)}><ChevronRight aria-hidden /></button></div>
-        </section>
-        <div className="agv-baslik"><h2>Agrovia ürünleri</h2><Link to="/basla">Hangisi bana uygun?<ChevronRight aria-hidden /></Link></div>
-        <div className="agv-urunler">
-          {URUNLER.map(({ id, ad, alt, ne, I, foto, yakinda }) => (
-            <Link key={id} to={'/urun/' + id} className={`agv-urun u-${id}`}>
-              <span className="agv-urun-foto"><img src={`/foto/${foto}.webp`} alt="" /><span className="agv-simge"><I aria-hidden /></span></span>
-              <span className="agv-urun-yazi"><b>{ad}</b><strong>{alt}</strong><small>{ne}</small>{yakinda && <span className="agv-yakinda">Yakında</span>}</span>
-              <ArrowUpRight aria-hidden className="agv-urun-ok" />
-            </Link>))}
+        <h1>Agrovia'ya hoş geldiniz.</h1>
+        <p id="krs-soru">Size uyanı seçin.</p>
+        <div role="radiogroup" aria-labelledby="krs-soru">
+          {KIMLER.map((k) => (
+            <div key={k.id} className={kim === k.id ? 'krs-sec acik' : 'krs-sec'}>
+              <label><input type="radio" name="kim" value={k.id} checked={kim === k.id} onChange={() => sec(k.id)} />{k.ad}</label>
+              <div className="krs-ac"><div><p>{k.ne}</p><div className="krs-is">{dugme[k.id]}</div></div></div>
+            </div>))}
         </div>
+        <button type="button" className="krs-dugme cizgi" onClick={() => ac('/')}>Hesap açmadan örneği gez</button>
+        {hata && <p role="alert" className="krs-hata">{hata}</p>}
+        <section ref={urunRef} className="krs-urun">
+          <button type="button" className="krs-bag" aria-expanded={urunler} onClick={urunAc}>{urunler ? 'Ürünleri gizle' : 'Bütün Agrovia ürünleri'}</button>
+          {urunler && <div className="agv-liste">{URUNLER.map((u) => <Secenek key={u.id} I={u.I} ad={u.ad} ne={u.yakinda ? `Yakında. ${u.ne}` : u.ne} to={'/urun/' + u.id} />)}</div>}
+        </section>
+        <footer><WhatsappDestek ince metin="Merhaba, Agrovia hakkında bilgi almak istiyorum." /><Link to="/kvkk">Aydınlatma metni</Link><Link to="/kosullar">Kullanım koşulları</Link></footer>
       </main>
-      <footer className="agv-alt"><WhatsappDestek ince metin="Merhaba, Agrovia hakkında bilgi almak istiyorum." /><span><Link to="/kvkk">Aydınlatma Metni</Link> <Link to="/kosullar">Kullanım Koşulları</Link></span></footer>
     </div>
   );
 }
@@ -87,7 +103,7 @@ const TANITIM: Partial<Record<UrunId, { baslik: string; madde: string[]; ornek: 
   coop: { baslik: 'Kooperatifinizi tek ekrandan yönetin', ornek: '/kooperatif', ornekAd: 'Örnek kooperatifi gez',
     madde: ['Üyeleri, süt alımını ve depoyu takip edin.', 'Avans, yem ve ödemeleri üyenin hesabında toplayın.', 'Sütçülerinize ayrı hesap açın; yalnız kendi üyelerini görsünler.'] },
   milk: { baslik: 'Süt toplarken telefondan kaydedin', ornek: '/kooperatif?milk=1', ornekAd: 'Örnek sütçü ekranını gez',
-    madde: ['Günün üyelerini sırayla görün.', 'Aldığınız litreyi yerinde yazın.', 'İnternet yokken de kaydedin; bağlantı gelince gönderilir.'] },
+    madde: ['Günün üyelerini sırayla görün.', 'Aldığınız litreyi yerinde yazın.', 'Sabah ve akşam sütünü ayrı ayrı görün.'] },
 };
 export function UrunTanit() {
   const { id = '' } = useParams();
@@ -100,7 +116,7 @@ export function UrunTanit() {
     <GirisCercevesi urun={u.id}>
       <h1>{u.ad}</h1><p className="agv-acikla">{u.ne}.</p>
       <p className="agv-not"><b>Yakında.</b> Bu ürün henüz kullanıma açık değil ve kayıt alınmıyor.</p>
-      <Link className="agv-dugme genis" to="/hosgeldiniz">Ürünlere dön</Link>
+      <Link className="agv-dugme genis" to="/hosgeldiniz#urunler">Ürünlere dön</Link>
     </GirisCercevesi>);
   return (
     <GirisCercevesi urun={u.id}>
@@ -108,7 +124,7 @@ export function UrunTanit() {
       <ul className="agv-madde">{t.madde.map((m) => <li key={m}>{m}</li>)}</ul>
       {u.id === 'farm' && <Link className="agv-dugme genis" to="/kayit">Çiftliğimi kur<ArrowRight aria-hidden /></Link>}
       {u.id === 'coop' && <><p className="agv-not"><b>Kooperatif hesabını biz açarız.</b> Kooperatifinizin adını, ilini ve yaklaşık üye sayısını yazın; görüştükten sonra yönetici hesabınız açılır.</p>
-        {wa ? <WhatsappDestek metin="Merhaba, kooperatifimiz için Agrovia hesabı açtırmak istiyorum. Kooperatifin adı: , ili ve ilçesi: , yaklaşık üye sayısı: " />
+        {wa ? <WhatsappDestek metin={KOOP_METNI} />
           : <p className="agv-acikla">Başvuru hattı şu an kapalı. Örnek kooperatifi yine de gezebilirsiniz.</p>}</>}
       {u.id === 'milk' && <><p className="agv-not">Hesabınızı kooperatif yöneticinizin verdiği davet koduyla açarsınız. Kodunuz yoksa yöneticinizden isteyin.</p>
         <Link className="agv-dugme genis" to="/davet">Davet kodumu yaz<ArrowRight aria-hidden /></Link>
