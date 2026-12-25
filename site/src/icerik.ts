@@ -13,6 +13,9 @@ export const OZELLIKLER: Ozellik[] = [
   { id: 'sut', ikon: Milk, baslik: 'Süt ve tank takibi', ekran: 'sut',
     kisa: 'Günlük sütü saniyeler içinde girin; tanktaki süt, teslimat ve süt parası kendiliğinden hesaplansın.',
     maddeler: ['Sabah-akşam toplu ya da hayvan hayvan süt girişi', 'Tank, kapasite ve teslimat kaydı; süt her yerde litre', 'Süt fiyat dönemleriyle teslim edilen süt tutarı', 'İlaç bekleme süresindeki hayvanlar için süt uyarısı', 'Günlük, haftalık, aylık ve yıllık süt grafikleri'] },
+  { id: 'basit', ikon: Accessibility, baslik: 'Basit görünüm', ekran: 'basit',
+    kisa: 'Telefona alışkın olmayanlar için büyük yazılı, dört büyük düğmeli ekran. Kayıtlar aynı kalır.',
+    maddeler: ['Dört düğme: süt yaz, bugün ne var, hayvanlarım, param', 'Süt yazarken her ekranda tek soru', 'Yakınlarınızı veya veterineri tek dokunuşla arama', 'Her kullanıcı kendi görünümünü seçer; istediği an geri döner'] },
   { id: 'kooperatif', ikon: Handshake, baslik: 'Kooperatif karnesi', ekran: 'finans',
     kisa: 'Verdiğiniz süt, aldığınız yem, kesintiler ve ödemeler; ay ay devreden bakiyeyle kooperatif hesabınız.',
     maddeler: ['Aylık karne: süt alacağı, yem borcu, kesinti, ödeme ve tahsilat', 'Devreden bakiye zinciri ve açılış bakiyesi', 'Kooperatifin ekstresiyle karşılaştırma', 'Aylık süt–yem kâr/zarar', 'Kooperatifiniz de Agrovia kullanıyorsa: davet koduyla bağlanır, kooperatifin ölçtüğü süt (sabah ve akşam ayrı) karnenize kendiliğinden yazılır; yanlış görürseniz itiraz edersiniz', 'Kooperatiften gelen yem ve bırakıldığı yerin fotoğrafı'] },
@@ -55,9 +58,6 @@ export const OZELLIKLER: Ozellik[] = [
   { id: 'soy', ikon: Network, baslik: 'Soy ağacı',
     kisa: 'Anne, baba, büyükanne-büyükbaba ve yavrular; akraba tohumlamasından kaçınmak için.',
     maddeler: ['Doğum kaydından otomatik bağlantı', 'Yavrular ve kardeşler'] },
-  { id: 'basit', ikon: Accessibility, baslik: 'Basit görünüm',
-    kisa: 'Telefona alışkın olmayanlar için büyük yazılı, dört büyük düğmeli ekran. Kayıtlar aynı kalır.',
-    maddeler: ['Süt yazarken her ekranda tek soru', 'Yakınlarınızı veya veterineri tek dokunuşla arama', 'Her kullanıcı kendi görünümünü seçer'] },
 ];
 
 export interface Soru { s: string; c: string }
@@ -76,6 +76,9 @@ export const ROLLER: Rol[] = [
 ];
 
 export const KOOP_OZELLIKLER: Ozellik[] = [
+  { id: 'excel', ikon: FileSpreadsheet, baslik: 'Üyeleri ve bakiyeleri Excel\'den yükleme', ekran: 'koop-yukle',
+    kisa: 'Hazır Excel dosyasını indirin, üyelerinizi borç ve alacaklarıyla yazın, geri yükleyin. Eski defteri tek tek girmezsiniz.',
+    maddeler: ['Üye no, ad soyad, telefon, köy, borç ve alacak aynı dosyada', 'Ay ortasında başlıyorsanız o ayın sütü de toplam olarak yazılır', 'Kaydetmeden önce kimin ne kadar borçlu veya alacaklı olduğu listelenir; siz onaylarsınız', 'Hatalı satır varsa hiçbir şey kaydedilmez, satır numarası söylenir', 'Aynı dosyayı ikinci kez yüklemek borcu iki kez yazmaz'] },
   { id: 'sut-alimi', ikon: Milk, baslik: 'Günlük süt alımı', ekran: 'koop-sut',
     kisa: 'Bütün üyelerin sütünü tek çizelgede girin. Önceki günün miktarı yanında soluk yazar; girilmeyen üyeler bir dokunuşla süzülür.',
     maddeler: ['Toplama düzeni: günde bir, sabah ve akşam ayrı ya da iki günde bir', 'Sabah ve akşam girilince günün toplamı kendiliğinden hesaplanır', 'Rota ve toplayıcıya göre süzme', 'Sütü olmayan üye için "Süt yok" işareti', 'Her değişiklik kayıt geçmişinde; düzeltme gerekçeyle yapılır'] },
@@ -94,12 +97,16 @@ export const KOOP_OZELLIKLER: Ozellik[] = [
   { id: 'cari', ikon: Landmark, baslik: 'Cari hesap ve aylık hesap', ekran: 'koop-finans',
     kisa: 'Her üyenin süt bedeli, yem borcu, ödeme ve kesintileri; kime ne ödenecek, kimin borcu var, tek ekranda.',
     maddeler: ['Ayın süt fiyatıyla aylık hesap kendiliğinden çıkar', 'Üye ekstresi ve ödeme listesi', 'Excel\'e indirme ve yazdırma', 'Süt fiyatı girilmemişse uyarı'] },
+  { id: 'mustahsil', ikon: ClipboardList, baslik: 'Müstahsil dökümü',
+    kisa: 'Ay sonunda üye üye brüt süt bedeli, stopaj, Bağ-Kur, borsa payı ve net tutar; Excel\'e indirilir.',
+    maddeler: ['Oranları siz yazarsınız; Agrovia oran önermez, mali müşavirinize danışın', 'Bağ-Kur kesilmeyecek üyeyi tek tek seçebilirsiniz', 'Kesintileri onayınızla üyelerin carisine işler', 'Müstahsil makbuzunun yerine geçmez; makbuzu hazırlarken kullanacağınız listedir'] },
   { id: 'baglanti', ikon: Handshake, baslik: 'Çiftçiyle bağlantı ve itiraz',
     kisa: 'Her üyenin bir davet kodu vardır. Agrovia kullanan çiftçi bu kodu yazınca kooperatifin girdiği süt onun karnesine kendiliğinden yazılır.',
     maddeler: ['Davet kodunu WhatsApp ile gönderme', 'Çiftçi kooperatifin ölçümünü sabah ve akşam ayrı görür', 'Çiftçi yanlış kayda itiraz eder; yönetici "Kayıt doğru" ya da "Kaydı düzelt" der', 'Çiftçinin izniyle tank doluluğu yöneticide görünür'] },
 ];
 
 export const KOOP_SSS: Soru[] = [
+  { s: 'Üyelerimizi ve eski borçları tek tek mi gireceğiz?', c: 'Hayır. Üyeler bölümünden hazır Excel dosyasını indirir, üyelerinizi borç ve alacaklarıyla doldurup geri yüklersiniz. Agrovia dosyayı kontrol eder, listeyi size gösterir; siz onaylayınca kaydeder. Hatalı satır varsa hiçbir şey yazılmaz.' },
   { s: 'Kooperatif olarak nasıl başlarız?', c: 'Kooperatif paneli için bizimle iletişime geçin: İletişim sayfasından kooperatifin adını ve yaklaşık üye sayısını yazın; hesabınızı açalım, kurulumda birlikte olalım. Hesap açılınca yönetici kısa bir kurulumda mesai saatlerini ve süt toplama düzenini seçer, üyeleri tek tek ya da Excel\'den ekler. Önce bakmak isterseniz giriş ekranındaki "Kooperatif panelini incele (örnek)" ile hesap açmadan gezebilirsiniz.' },
   { s: 'Yönetici, toplayıcı ve çiftçi ayrı uygulama mı kullanır?', c: 'Hayır. Herkes aynı adresten (' + UYGULAMA_AD + ') ve aynı giriş ekranından girer; kim girdiyse ona ait ekran açılır. Yönetici bütün kooperatifi, toplayıcı yalnız kendi rotasını ve üyelerini, çiftçi yalnız kendi çiftliğini görür.' },
   { s: 'Süt toplayıcının e-postası yoksa?', c: 'Gerekmez. Yönetici Çalışanlar bölümünden toplayıcıya kullanıcı adı ve geçici şifreyle hesap açar; toplayıcı kendi telefonundan bu kullanıcı adıyla girer.' },
@@ -114,6 +121,7 @@ export const KOOP_SSS: Soru[] = [
 export const SSS: { grup: string; sorular: Soru[] }[] = [
   { grup: 'Başlarken', sorular: [
     { s: 'Agrovia nedir, kimler için?', c: 'Büyükbaş, özellikle süt hayvancılığı yapan işletmeler için çevrimiçi çiftlik defteridir. Süt, hayvan, üreme, sağlık, yem, kooperatif ve para kayıtlarını tek yerde tutar ve hesaplar. 5 baştan 300 başa kadar aile işletmeleri düşünülerek yapıldı. Süt toplayan kooperatifler için ayrıca kooperatif paneli vardır.' },
+    { s: 'Babam telefondan pek anlamaz, kullanabilir mi?', c: 'Evet. Basit görünümde yalnız dört büyük düğme ve büyük yazılar vardır; süt yazarken her ekranda tek soru sorulur. Ayarlar\'dan açılır, istediğiniz an geri dönersiniz. Kayıtlar aynı kalır; siz ayrıntılı ekranı kullanırken o basit görünümü kullanabilir.' },
     { s: 'Bilgisayar gerekir mi?', c: 'Hayır. Agrovia telefonda çalışacak şekilde tasarlandı; tablet ve bilgisayardan da aynı hesapla girebilirsiniz.' },
     { s: 'Telefona nasıl yüklerim?', c: 'Şimdilik mağazadan değil, tarayıcıdan kullanılır. Siteyi telefonunuzda açın, tarayıcı menüsünden "Ana ekrana ekle"ye dokunun; Agrovia simgesiyle uygulama gibi açılır. Android uygulaması kendi telefonlarımızda deneniyor; Google Play\'e deneme bitince çıkacak. iPhone uygulaması daha sonra gelecek.' },
     { s: 'Kurulum ne kadar sürer?', c: 'Hesap açmak bir dakika sürer. Ardından kısa bir kurulum sihirbazı işletme adınızı, konumunuzu ve çalışma biçiminizi sorar. Hayvanlarınızı küpe numarasıyla tek tek ya da e-Devlet listenizle toplu ekleyebilirsiniz.' },
@@ -139,6 +147,7 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
   { grup: 'Güvenlik ve KVKK', sorular: [
     { s: 'Verilerimi başkası görebilir mi?', c: 'Hayır. Her işletmenin kayıtları veritabanı düzeyinde ayrıdır; yalnız sizin eklediğiniz kullanıcılar, yetkileri ölçüsünde görür.' },
     { s: 'Personelim parayı görür mü?', c: 'Personel rolündeki kullanıcı yalnız kendisine açılan günlük işleri (süt girişi, yem, tohumlama gibi) yapar; para ve yönetim ekranlarını görmez.' },
+    { s: 'Çalışanım şifresini unuttu, ne yapacağım?', c: 'Çiftliğin sahibi Ayarlar › Kullanıcılar bölümünden ona yeni bir geçici şifre verir. Çalışan bu şifreyle girer ve kendi şifresini koyar.' },
     { s: 'e-Devlet şifremi istiyor musunuz?', c: 'Hayır, asla. Küpe sorgusu için yalnız küpe numarası yeterlidir. e-Devlet şifrenizi kimseyle paylaşmayın.' },
     { s: 'Verilerim nerede saklanıyor?', c: 'Veriler, hizmet sağlayıcımız Supabase\'in sunucularında şifreli bağlantıyla saklanır. Ayrıntılar KVKK aydınlatma metnindedir.' },
   ] },

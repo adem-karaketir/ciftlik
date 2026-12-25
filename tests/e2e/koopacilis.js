@@ -18,7 +18,7 @@ const xlsx=async(p,sayfalar)=>Buffer.from(await p.evaluate(async(L)=>Array.from(
 const UB=['Üye no','Ad soyad','Telefon','Köy','Borcu (TL)','Alacağı (TL)','Bu ayın sütü (L)'];
 const yukle=async(p,ad,sayfalar)=>{await p.locator('.koop-acilis input[type=file]').setInputFiles({name:ad,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:await xlsx(p,sayfalar)});
   await p.locator('.koop-acilis-dosya',{hasText:ad}).waitFor()};
-const ac=async(p)=>{await p.getByRole('button',{name:'Excel ile yükle'}).click();await p.locator('.sheet.show .koop-acilis').waitFor()};
+const ac=async(p)=>{await p.getByRole('button',{name:'Üye ve bakiye yükle'}).click();await p.locator('.sheet.show .koop-acilis').waitFor()};
 const kapat=async(p)=>{await p.locator('.sheet.show').getByRole('button',{name:'Kapat'}).click();await p.locator('.sheet.show').waitFor({state:'detached'}).catch(()=>{});await p.waitForTimeout(300)};
 
 // ---------- A) Deneme ----------
@@ -30,6 +30,7 @@ const sekme=p.getByRole('navigation',{name:'Kooperatif bölümleri'});
 await p.goto('http://localhost:5199/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.getByRole('heading',{name:'Özet'}).waitFor();
 await sekme.getByRole('link',{name:'Üyeler'}).click();await p.getByRole('heading',{name:'Üyeler'}).waitFor();
 
+await t('Finans\'taki bağlantı yükleme penceresini doğrudan açar; kapatınca adres temizlenir',async()=>{await koopGit(sekme,'Finans');await p.getByRole('link',{name:/Eski borç ve alacakları/}).click();await p.locator('.sheet.show .koop-acilis').waitFor();await p.keyboard.press('Escape');await p.locator('.koop-acilis').waitFor({state:'detached'});if(p.url().includes('yukle'))throw new Error(p.url())});
 await t('Deneme: şablon indirilir – 3 sayfa, sistemdeki üyeler hazır yazılı, yem listesi',async()=>{await ac(p);
   const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:/Şablonu indir/}).click()]);
   if(d.suggestedFilename()!=='kooperatif-acilis-sablonu.xlsx')throw new Error(d.suggestedFilename());
@@ -129,6 +130,7 @@ await t('Sahte sunucu: bakiye ve ayın sütü doğru bilgiyle tek istekte gider'
   await p.getByText(/3 üye\s*okundu: 1 yeni, 2 kayıtlı/).waitFor();await p.getByText(/2 üye borçlu \(₺3\.750,50\)/).waitFor();await p.getByText(/1 üye alacaklı \(₺800,00\)/).waitFor();
   if(!ayBirMi)await p.getByText(/Ayın sütü \(1–.*\): 1 üye, toplam 1\.300(,0)? L/).waitFor();
   if(S)await p.locator('.sheet.show').screenshot({path:S+'/koopacilis-ozet.png'});
+  const l=await p.locator('.koop-onizle tbody').innerText();if(!/borçlu/.test(l)||!/alacaklı/.test(l)||!/yeni/.test(l))throw new Error('onay listesi: '+l);if(S)await p.locator('.sheet.show').screenshot({path:S+'/koopacilis-liste.png'});
   await p.getByRole('button',{name:'Kontrol ettim, yükle'}).click();await p.getByText(/Yüklendi: 1 yeni üye, 3 devreden bakiye/).waitFor();
   const g=s.kayit.rpc.koop_acilis_yukle[0];
   const bek={p_koop:'k1',p_veri:{sut_bitis:ayBirMi?null:dun,guncelle:false,uyeler:[{no:'101',ad:'Ahmet Yılmaz',telefon:null,koy:null,bakiye:-2500,sut_kg:null},

@@ -3,7 +3,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Aciklama } from '../components/Kisalt';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Building2, Landmark, MessageCircle, Check, ClipboardPaste, FileSpreadsheet, KeyRound, Link2, RefreshCw, Pencil, Plus, Search, ShieldAlert, Truck, UserPlus, Users } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { addDays, ayAd, fmtD, fmtDs, isoD, nf, parseTL, today } from '../lib/format';
@@ -28,7 +28,10 @@ export function KoopUyeler() {
   const [sec, setSec] = useState<KoopUye | null>(null);
   const [form, setForm] = useState<KoopUye | 'yeni' | null>(null);
   const [toplu, setToplu] = useState(false);
-  const [acilis, setAcilis] = useState(false);
+  // Sürüm 5.27: Özet ve Finans'taki düğmeler yükleme penceresini doğrudan açar (?yukle=1)
+  const [sp, setSp] = useSearchParams();
+  const acilis = yonetici && sp.get('yukle') === '1';
+  const setAcilis = (v: boolean) => setSp(v ? { yukle: '1' } : {}, { replace: true });
   const [pasif, setPasif] = useState(false);
   const { toast } = useApp();
   const ay = useMemo(() => { const m = uyeToplam(sut, isoD(new Date(T.getFullYear(), T.getMonth(), 1)), isoD(T)); for (const d of devir) if (d.ay.startsWith(ayAnahtar(T))) m.set(d.uyeId, (m.get(d.uyeId) ?? 0) + d.kg); return m; }, [sut, devir]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -40,9 +43,10 @@ export function KoopUyeler() {
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>{yonetici ? 'Üyeler' : 'Üyelerim'}</h1>
-        {yonetici && <button className="btn sm" onClick={() => setAcilis(true)}><FileSpreadsheet aria-hidden />Excel ile yükle</button>}
+        {yonetici && <button className="btn sm" onClick={() => setAcilis(true)}><FileSpreadsheet aria-hidden />Üye ve bakiye yükle</button>}
         {yonetici && <button className="btn sm primary" onClick={() => setForm('yeni')}><UserPlus aria-hidden />Üye ekle</button>}</div>
-      {!uyeler.length ? (yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Üyelerinizi tek tek ekleyin ya da Excel ile yükle'ye dokunup şablonu indirin: üyeleri, devreden hesaplarını ve bu ayın sütünü doldurup bir kerede yükleyin." />
+      {!uyeler.length ? (yonetici ? <EmptyState icon={Users} title="Henüz üye yok" text="Hepsini bir kerede eklemek için hazır Excel dosyasını indirin; üyeleri, borç ve alacaklarını yazıp geri yükleyin. Kaydetmeden önce size gösterilir."
+        action={<button className="btn primary" onClick={() => setAcilis(true)}><FileSpreadsheet aria-hidden />Excel'den üye ve bakiye yükle</button>} />
         : <EmptyState icon={Users} title="Size atanmış üye yok" text="Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca burada görünür." />) : <>
         <Note icon={Link2}><b>{aktif.length} üye{bagli ? `, ${bagli} tanesi Agrovia'da bağlı` : ''}.</b> <Aciklama baslik="Üye nasıl bağlanır?">Her üyenin bir davet kodu var (üyeye dokununca görünür). Üye, kendi Agrovia'sında <b>Ayarlar → Kooperatifim</b>'e bu kodu yazınca bağlanır; girdiğiniz süt onun uygulamasında da görünür.{!yonetici && ' Kodu üyeye siz de verebilirsiniz.'}</Aciklama></Note>
         <div className="koop-ara koop-ara-tam"><Search aria-hidden /><input className="inp" aria-label="Üye ara" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ad, üye no veya köy" /></div>
@@ -64,7 +68,7 @@ export function KoopUyeler() {
         {form && <UyeFormu key={form === 'yeni' ? 'yeni' : form.id} u={form === 'yeni' ? null : form} sonNo={Math.max(100, ...uyeler.map((u) => Number(u.no) || 0))} toplayicilar={secenek}
           kaydet={async (g) => { const h = await uyeKaydet(g); if (h) return h; setForm(null); toast(g.id ? `${g.ad} güncellendi` : `${g.ad} eklendi`); return null; }} />}
       </BottomSheet>
-      <BottomSheet open={acilis} title="Excel ile yükle" onClose={() => setAcilis(false)}>
+      <BottomSheet open={acilis} title="Excel'den üye ve bakiye yükle" onClose={() => setAcilis(false)}>
         {acilis && <KoopAcilis kapat={(m) => { setAcilis(false); if (m) toast(m); }} yapistir={() => { setAcilis(false); setToplu(true); }} />}
       </BottomSheet>
       <BottomSheet open={toplu} title="Listeyi yapıştırarak ekle" onClose={() => setToplu(false)}>

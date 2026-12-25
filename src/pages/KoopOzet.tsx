@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Aciklama, kisaAdet, TumunuGoster } from '../components/Kisalt';
 import { useNavigate } from 'react-router-dom';
-import { BarChart3, Check, CircleAlert, MessageSquareWarning, Milk, Pencil, Plus, Trophy, Users, Wheat, Trash2 } from 'lucide-react';
+import { BarChart3, Check, CircleAlert, FileSpreadsheet, MessageSquareWarning, Milk, Pencil, Plus, Trophy, Users, Wheat, Trash2 } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { ayAd, fmtD, fmtDs, isoD, neZaman, nf, tl as tlB, today } from '../lib/format';
 import { Card, Note, Segmented } from '../components/ui';
@@ -52,7 +52,8 @@ export function KoopOzetSayfa() {
   return (
     <>
       <div className="page-title"><h1 style={{ flex: 1 }}>{!yonetici && ad ? `Merhaba ${ad}` : 'Özet'}</h1><span className="muted">{fmtD(T)}</span></div>
-      {!uyeler.length && (yonetici ? <Note icon={Users}><b>Hoş geldiniz!</b> Başlamak için <button className="linkbtn" onClick={() => nav('/kooperatif/uyeler')}>Üyeler</button> bölümünden üyelerinizi ekleyin (tek tek veya Excel'den). Sonra her gün Süt alımı'ndan sütü girin.</Note>
+      {!uyeler.length && (yonetici ? <Note icon={Users}><b>Hoş geldiniz!</b> Önce üyelerinizi, borç ve alacaklarıyla birlikte ekleyin. Sonra her gün Süt alımı'ndan sütü girin.
+        <span className="koop-basla"><button className="btn primary" onClick={() => nav('/kooperatif/uyeler?yukle=1')}><FileSpreadsheet aria-hidden />Excel'den üye ve bakiye yükle</button><button className="btn" onClick={() => nav('/kooperatif/uyeler')}>Tek tek ekle</button></span></Note>
         : kuyruk && !kuyruk.taze ? <Note icon={Users}>{kuyruk.listeYok ? <><b>Üye listeniz bu telefonda yok.</b> Listenin gelmesi için bir kez internete bağlanın; sonra internetsiz de açılır.</> : 'Üye listeniz yükleniyor…'}</Note>
         : <Note icon={Users}><b>Size henüz üye atanmadı.</b> Kooperatif yöneticiniz Çalışanlar bölümünden size üye atayınca sütünü toplayacağınız üyeler burada ve Süt alımı'nda görünür.</Note>)}
       {!yonetici && uyeler.length > 0 && !rotamVar && <Note icon={Milk}>Sütünü topladığınız <b>{o.uye} üye</b> size atanmış. Süt alımı'ndan bugünün ve önceki iki günün sütünü girebilirsiniz; kaydettiğiniz miktar kilitlenir, yanlışsa yöneticinize haber verin.</Note>}

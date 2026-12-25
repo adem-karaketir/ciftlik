@@ -37,6 +37,7 @@ function Ozellikler() {
         <div className="kap">
           <nav className="icindekiler" aria-label="Özellikler">
             {OZELLIKLER.map((o) => <a key={o.id} href={`#${o.id}`}><o.ikon aria-hidden />{o.baslik}</a>)}
+            <a href="#yapay-zeka"><Sparkles aria-hidden />Agrovia AI (yakında)</a>
           </nav>
           {OZELLIKLER.map((o, i) => (
             <article key={o.id} id={o.id} className={`ozellik-satir${o.ekran ? '' : ' ekransiz'}${i % 2 ? ' ters' : ''}`}>
@@ -54,6 +55,28 @@ function Ozellikler() {
         </div>
       </section>
 
+      <section className="bolum">
+        <div className="kap">
+          {/* Gerçek servis müşterilere açılana kadar "Yakında" yazar. Örnek cevap bilgi bankasındandır (/bilgi/kuruya). */}
+          <div className="yz" id="yapay-zeka">
+            <div>
+              <h2>Yakında: Agrovia AI</h2>
+              <p className="giris-metni">Bakım, yem, süt ve uygulamanın kullanımıyla ilgili sorulara Türkçe cevap verecek. Çiftçiye de kooperatife de açılacak; şu an kendi içimizde deniyoruz.</p>
+              <ul className="tik-liste">
+                <li><Clock aria-hidden />Cevabın hangi yazıdan geldiğini gösterir; yazı yoksa genel bilgi olduğunu söyler</li>
+                <li><Clock aria-hidden />Çiftliğinizin kayıtlarını görmez, hiçbir kaydı değiştirmez</li>
+                <li><Clock aria-hidden />Teşhis koymaz, ilaç önermez; hasta hayvan için veterinerinize yönlendirir</li>
+              </ul>
+            </div>
+            <figure>
+              <p className="ben">İneği doğumdan kaç gün önce kuruya çıkarmalıyım?</p>
+              <p className="o">Beklenen doğumdan yaklaşık 60 gün önce, en az 45 gün kala sağım kesilir. Kuru dönem meme tedavisi için veterinerinize danışın.<small>Kaynak: Kuruya çıkarma ve kuru dönem</small></p>
+              <figcaption>Örnek konuşma</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
       <section className="bolum zemin-2" id="fark">
         <div className="kap">
           <h2>Agrovia'nın farkı</h2>
@@ -68,25 +91,8 @@ function Ozellikler() {
 
       <section className="bolum">
         <div className="kap">
-          {/* Gerçek servis müşterilere açılana kadar "Yakında" yazar. Örnek cevap bilgi bankasındandır (/bilgi/kuruya). */}
-          <div className="yz" id="yapay-zeka">
-            <div>
-              <h2>Yakında: Agrovia AI</h2>
-              <p className="giris-metni">Bakım, yem, süt ve uygulamanın kullanımıyla ilgili sorulara Türkçe cevap verecek. Şu an kendi içimizde deniyoruz.</p>
-              <ul className="tik-liste">
-                <li><Clock aria-hidden />Cevabın hangi yazıdan geldiğini gösterir; yazı yoksa genel bilgi olduğunu söyler</li>
-                <li><Clock aria-hidden />Çiftliğinizin kayıtlarını görmez, hiçbir kaydı değiştirmez</li>
-                <li><Clock aria-hidden />Teşhis koymaz, ilaç önermez; hasta hayvan için veterinerinize yönlendirir</li>
-              </ul>
-            </div>
-            <figure>
-              <p className="ben">İneği doğumdan kaç gün önce kuruya çıkarmalıyım?</p>
-              <p className="o">Beklenen doğumdan yaklaşık 60 gün önce, en az 45 gün kala sağım kesilir. Kuru dönem meme tedavisi için veterinerinize danışın.<small>Kaynak: Kuruya çıkarma ve kuru dönem</small></p>
-              <figcaption>Örnek konuşma</figcaption>
-            </figure>
-          </div>
           <div className="yakinda">
-            <h2>Yakında gelecek diğer işler</h2>
+            <h2>Yakında gelecek işler</h2>
             <ul className="tik-liste">
               <li><Clock aria-hidden />Google Play'de Android uygulaması (şu an iç denemede), sonra iPhone uygulaması</li>
               <li><Clock aria-hidden />İnternet yokken süt dışındaki kayıtlar da (tohumlama, tedavi, doğum); süt kaydı bugün internetsiz çalışıyor</li>

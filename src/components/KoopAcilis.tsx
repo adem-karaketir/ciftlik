@@ -11,7 +11,7 @@ import { Anahtar } from './form';
 import { nf, tl, today } from '../lib/format';
 import { xlsxBaytIndir, xlsxKitap } from '../lib/xlsx';
 import { DosyaHatasi, tabloOku, type OkunanSayfa } from '../lib/xlsxOku';
-import { acilisCevapMetni, acilisDenetle, acilisSablonu, acilisVerisi, sutAraligi, type AcilisDurum, type Bulgu } from '../domain/koopAcilis';
+import { acilisCevapMetni, acilisDenetle, acilisSablonu, acilisVerisi, sutAraligi, type AcilisDurum, type AcilisSatir, type Bulgu } from '../domain/koopAcilis';
 import type { FinansVeri } from '../domain/koopPara';
 import { paraHata } from '../data/koopPara';
 import { ACILIS_EK } from '../data/koopAcilis';
@@ -122,12 +122,30 @@ export function KoopAcilis({ kapat, yapistir }: { kapat: (mesaj?: string) => voi
           <summary><Info aria-hidden />Bilgi ({bilgiler.length})</summary>
           {bilgiler.map((b) => <BulguKutusu key={b.kod} b={b} />)}
         </details>}
+        {!sonuc.hataVar && sonuc.satirlar.length > 0 && <YuklenecekListe satirlar={sonuc.satirlar} durum={durum} />}
         {yukHata && <Note ton="danger" icon={ShieldAlert}>{yukHata}</Note>}
         {!sonuc.hataVar && <button className="btn block primary" disabled={bekle || eksikOnay > 0 || yazilacak === 0 || !devirEki} onClick={yukle}>
           <Upload aria-hidden />{bekle ? 'Yükleniyor…' : yazilacak === 0 ? 'Yazılacak yeni bilgi yok' : eksikOnay ? `Önce ${eksikOnay} uyarıyı onaylayın` : 'Kontrol ettim, yükle'}</button>}
       </>}
       <p className="muted" style={{ margin: 0 }}>Sadece üye listesi mi ekleyeceksiniz? <button className="linkbtn" onClick={yapistir}><ClipboardPaste aria-hidden />Listeyi kopyalayıp yapıştırın</button></p>
       <p className="muted koop-ipucu" style={{ margin: 0 }}>{koop.ad} • Bakiye ve süt bu ayın 1'i tarihiyle yazılır. Aynı dosya ikinci kez yüklenirse üyeler, bakiyeler ve süt çoğalmaz.</p>
+    </div>
+  );
+}
+
+/** Sürüm 5.27: kaydetmeden önce kimin ne ile yazılacağı üye üye görünür */
+function YuklenecekListe({ satirlar, durum }: { satirlar: AcilisSatir[]; durum: AcilisDurum }) {
+  const sut = satirlar.some((x) => x.sutKg > 0);
+  return (
+    <div className="koop-acilis-grup koop-onizle">
+      <h3><FileSpreadsheet aria-hidden />Kaydedilecek liste</h3>
+      <div className="koop-onizle-kay" tabIndex={0} role="region" aria-label="Kaydedilecek liste">
+        <table className="sut-gecmis koop-tablo">
+          <thead><tr><th>No</th><th>Üye</th><th>Borç / alacak</th>{sut && <th>Süt</th>}</tr></thead>
+          <tbody>{satirlar.map((x) => <tr key={x.satir}><td className="num">{x.no}</td><td><b>{x.ad}</b>{!x.uye && <small className="muted"> yeni</small>}</td>
+            <td className="num">{x.bakiye && x.uye && durum.acilis.has(x.uye.id) ? <small className="muted">zaten kayıtlı</small> : x.bakiye ? <>{tl(Math.abs(x.bakiye))}<small className="muted"> {x.bakiye < 0 ? 'borçlu' : 'alacaklı'}</small></> : '–'}</td>{sut && <td className="num">{x.sutKg && x.uye && durum.devir?.has(x.uye.id) ? <small className="muted">zaten kayıtlı</small> : x.sutKg ? `${nf(x.sutKg, 1)} L` : '–'}</td>}</tr>)}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

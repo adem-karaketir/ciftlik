@@ -87,10 +87,10 @@ await t('SSS açılır kapanır; JavaScript kapalıyken de içerik ve bağlantı
   await p.getByText('Telefona bildirimi nasıl açarım (iPhone)?').click();await p.getByText(/Paylaş › Ana Ekrana Ekle deyin/).waitFor();
   await p.goto(A+'/');await p.getByText('Çiftliğin hafızası artık cebinizde').waitFor();for(const y of ['14.627 L','3.200 ₺','283. gün','29.100 ₺'])await p.getByText(y).waitFor();if(S)await p.screenshot({path:S+'/site-ana-betiksiz.png',fullPage:true});await p.close()});
 
-await t('Kooperatifler sayfası: menüde, 3 rol, 7 özellik, bilgisayar çerçeveli ekranlar yükleniyor; ana sayfada kooperatif bölümü; SSS\'de Kooperatifler grubu',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
+await t('Kooperatifler sayfası: menüde, 3 rol, 9 özellik, bilgisayar çerçeveli ekranlar yükleniyor; ana sayfada kooperatif bölümü; SSS\'de Kooperatifler grubu',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');
   await hazir(p);await p.locator('#menu').getByRole('link',{name:'Kooperatifler'}).click();await p.waitForURL(A+'/kooperatifler');
   await p.getByRole('heading',{level:1,name:/Süt toplayan kooperatifin/}).waitFor();
-  if(await p.locator('.rol-kart').count()!==3)throw new Error('rol sayısı');if(await p.locator('article.ozellik-satir').count()!==7)throw new Error('özellik sayısı');
+  if(await p.locator('.rol-kart').count()!==3)throw new Error('rol sayısı');if(await p.locator('article.ozellik-satir').count()!==9)throw new Error('özellik sayısı');
   for(const ad of ['Kooperatif yöneticisi','Süt toplayıcı','Çiftçi (üye)'])await p.locator('.rol-kart h3',{hasText:ad}).waitFor();
   await p.getByText(/Kullanıcı adı ve şifreyle girer/).waitFor();
   const m=await p.locator('.hero').getByRole('link',{name:/İletişime geçin/}).getAttribute('href');if(m!=='/iletisim')throw new Error(m);
@@ -105,7 +105,7 @@ await t('Kooperatifler sayfası: menüde, 3 rol, 7 özellik, bilgisayar çerçev
 
 await t('Özellikler: toplu kayıt dört adımla, Agrovia\'nın farkı ve defter karşılaştırması görünür; yapay zekâ "Yakında" yazar, toplu aktarım artık yakında listesinde değil',async()=>{const {p,er}=await sayfa();await p.goto(A+'/ozellikler');
   if(await p.locator('#toplu .fark-adim li').count()!==4||await p.locator('#fark .fark-liste div').count()!==6||await p.locator('#fark tbody tr').count()!==5)throw new Error('madde sayısı');
-  const yz=await p.locator('#yapay-zeka').innerText();if(!/Yakında/.test(yz)||!/Örnek konuşma/.test(yz))throw new Error('yapay zekâ bölümü');if(S)await p.screenshot({path:S+'/site-ozellik-tel.png',fullPage:true});
+  const yz=await p.locator('#yapay-zeka').innerText();if(await p.locator('.icindekiler a',{hasText:'Agrovia AI (yakında)'}).count()!==1||!/Yakında/.test(yz)||!/Örnek konuşma/.test(yz))throw new Error('yapay zekâ bölümü');if(S)await p.screenshot({path:S+'/site-ozellik-tel.png',fullPage:true});
   if(/toplu/i.test(await p.locator('.yakinda').innerText()))throw new Error('hâlâ yakında');if(er.length)throw new Error(er.join(' | '));await p.close()});
 
 await t('Rehber: bütün bilgi bankası yazıları listelenir ve açılır; uyarı notu var',async()=>{const {p}=await sayfa();await p.goto(A+'/rehber');

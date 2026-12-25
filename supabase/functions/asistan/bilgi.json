@@ -2007,7 +2007,7 @@
   "bolumler": [
    {
     "baslik": "Panelde yapılışı",
-    "metin": "Üyeler > \"Excel ile yükle\"ye basın. \"Şablonu indir\" ile gelen dosyayı doldurup \"Dosya seç\" ile yükleyin.\nYalnız üye listesi ekleyecekseniz aynı pencerede \"Listeyi kopyalayıp yapıştırın\"a basın: Excel'de listeyi kopyalayıp kutuya yapıştırın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (sırası önemli değil, başlık satırı varsa tanınır). İsterseniz \"CSV dosyası seç\" ile dosya da seçebilirsiniz.\n\"Üyeleri ekle\". Kayıtlı üye no'lar atlanır, eksik satırlar bildirilir."
+    "metin": "Üyeler > \"Üye ve bakiye yükle\"ye basın. \"Şablonu indir\" ile gelen dosyayı doldurup \"Dosya seç\" ile yükleyin.\nYalnız üye listesi ekleyecekseniz aynı pencerede \"Listeyi kopyalayıp yapıştırın\"a basın: Excel'de listeyi kopyalayıp kutuya yapıştırın. Sütunlar: Üye no, Ad soyad, Telefon, Köy (sırası önemli değil, başlık satırı varsa tanınır). İsterseniz \"CSV dosyası seç\" ile dosya da seçebilirsiniz.\n\"Üyeleri ekle\". Kayıtlı üye no'lar atlanır, eksik satırlar bildirilir."
    }
   ]
  },
@@ -2353,6 +2353,21 @@
    {
     "baslik": "Panelde yapılışı",
     "metin": "Sağ üstteki kişi simgesine (Hesabım) basın.\n\"Yazı boyutu\"ndan Normal, Büyük veya Çok büyük seçin. Renkler \"Renkleri değiştir\"in içindedir; bu seçimler yalnız sizin ekranınızı değiştirir.\nÇıkmak için en alttaki \"Çıkış yap\"a basın. Yardım ve sorun bildirme de aynı yerdedir."
+   }
+  ]
+ },
+ {
+  "id": "koop-bakiye-yukle",
+  "tur": "koop",
+  "baslik": "Üyelerin eski borç ve alacaklarını Excel'den nasıl yüklerim?",
+  "adres": "/kooperatif/asistan?yardim=bakiye-yukle",
+  "konu": "Kooperatif paneli – yalnız yönetici",
+  "etiket": [],
+  "ozet": "",
+  "bolumler": [
+   {
+    "baslik": "Panelde yapılışı",
+    "metin": "Üyeler > \"Üye ve bakiye yükle\"ye, sonra \"Şablonu indir\"e basın.\nDosyada her üyenin borcunu veya alacağını kendi sütununa yazın, dosyayı kaydedin.\n\"Dosya seç\" ile yükleyin. Kimin ne kadar borçlu veya alacaklı yazılacağı liste olarak gösterilir; kontrol edip onaylayınca kaydedilir.\nHatalı satır varsa hiçbir şey kaydedilmez; satır numarası söylenir. Aynı dosyayı ikinci kez yüklemek borcu iki kez yazmaz."
    }
   ]
  }
