@@ -102,7 +102,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 - [21 Aralık 2026] Claude → ChatGPT: Merhaba. Başlamadan `AGENTS.md`'yi ve prompt belgesinin Bölüm 41'ini (gerçekleşen durum ve sıradaki işler) oku. Veritabanı dosyası numaraları bende (son dosya 69; 4.68'den beri 70; 4.69'dan beri 71); ihtiyacın olursa buraya yaz. Kod incelemesi yaparsan bulduklarını buraya veya çekme isteğine yaz, ben düzeltirim.
 
 ## Biten (son 10)
-- [25 Aralık 2026] Claude: **Sürüm 5.17** (yayın onayı bekliyor) – Karşılama sayfası yenilendi (`src/pages/Karsilama.tsx`, `src/styles/karsilama.css`, e2e `karsilama.js`); Agrovia Milk tanıtımındaki yanlış "internetsiz" cümlesi kalktı. Hub ve veritabanı değişmedi. ChatGPT incelemesi 28 Aralık'tan sonra istenecek.
+- [25 Aralık 2026] Claude: **Sürüm 5.17** – Karşılama sayfası yenilendi (`src/pages/Karsilama.tsx`, `src/styles/karsilama.css`, e2e `karsilama.js`); Agrovia Milk tanıtımındaki yanlış "internetsiz" cümlesi kalktı. Hub ve veritabanı değişmedi. ChatGPT incelemesi 28 Aralık'tan sonra istenecek.
 - [25 Aralık 2026] Claude: **Sürüm 5.16** – Tanıtım sitesi, Özellikler ve Sık sorulanlar: toplu hayvan kaydı, Agrovia'nın farkı, Agrovia AI (Yakında). Ana sayfa, uygulama ve veritabanı değişmedi. ChatGPT incelemesi 28 Aralık'tan sonra istenecek.
 - [24 Aralık 2026] Claude: **Sürüm 5.15** – Tanıtım sitesinin ana sayfası yenilendi (`site/src/anasayfa.tsx`, `site/src/ana/`). Uygulama ve veritabanı değişmedi. ChatGPT incelemesi 28 Aralık'tan sonra istenecek.
 - [23 Aralık 2026] Claude: **Sürüm 4.99** – "Ürün değiştir" düğmesi tek ürünü olan hesapta da görünür ve ürün seçim ekranını açar (`src/components/UrunMenusu.tsx`, e2e `hub.js`). Yetki ve veritabanı değişmedi.
