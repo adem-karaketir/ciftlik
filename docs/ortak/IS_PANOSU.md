@@ -10,6 +10,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
+| **Agrovia AI: veteriner kontrolü beklenmeyecek** (karar) | İşletme sahibi | 25 Aralık 2026: işletme sahibi veteriner kontrolünü genel kullanım şartlarından çıkardı. Puanlama, sınırların ve ZDR'nin doğrulanması şartları sürüyor. AI teşhis ve ilaç dozu vermez, "veterinere danışın" uyarısı kalır; hiçbir yerde "veteriner onaylı" denmez. Groq anahtarı işletme sahibince yenilendi. Prompt belgesine sonraki sürümle işlenecek |
 | ~~Excel'den toplu hayvan yükleme~~ | – | 25 Aralık 2026: **yapılmayacak** (işletme sahibi: hayvanlar zaten e-Devlet'te kayıtlı, toplu yükleme için e-Devlet listesi yeter). Uygulamaya hiçbir şey eklenmedi |
 | **Süt toplayıcı ekranı internetsiz: 2. adım** | Claude (öneri) | 1. adım Sürüm 5.21 ile canlıda; [plan](sut_toplayici_internetsiz_plan.md). 2. adım gerçek toplayıcı denemesinden sonra |
 | **e-Müstahsil 2. ve 3. adım** (özel entegratörle makbuz, çiftçi onay kodu) | Claude (öneri) | Başlanmadı; 1. adım (müstahsil dökümü) 5.22 ile canlıda. Oranlar, zorunluluk ve tarih mali müşavirle doğrulanmalı |
