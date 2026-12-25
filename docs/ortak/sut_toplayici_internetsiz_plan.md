@@ -1,6 +1,6 @@
 # Süt toplayıcı ekranı internetsiz çalışsın – plan
 
-25 Aralık 2026, Claude. **1. adım onaylandı ve Sürüm 5.21 olarak hazırlandı; yayın onayı bekliyor. 2. adım öneridir, ayrı onay ister.**
+25 Aralık 2026, Claude. **1. adım onaylandı ve Sürüm 5.21 olarak yayınlandı (25 Aralık 2026). 2. adım öneridir, ayrı onay ister.**
 
 ## Bugün (sahte sunucuyla denendi)
 - İnternet kesikken "Kaydet": "İnternet bağlantısı yok" der, sayı ekranda kalır. Kayıt saklanmaz.
