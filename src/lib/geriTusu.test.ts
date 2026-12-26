@@ -75,6 +75,11 @@ describe('telefonun geri tuşu', () => {
     t.go(-2); await t.bekle(); expect([sor, t.url(), t.gorulen]).toEqual([1, '/sut', []]);
     cik(); await t.geri(); expect([t.url(), t.gorulen]).toEqual(['/', ['/']]);
   });
+  it('önceki sayfada kapanmış panelin örtüsünde durmaz, açık panelin sayfasına döner', async () => {
+    const t = sahte([A]); let sor = 0; const c1 = t.g.katmanEkle(() => undefined); await t.bekle();
+    c1(); t.w.history.pushState({ idx: 1 }, '', '/sut'); t.g.adresDegisti(); t.g.katmanEkle(() => { sor++; }); await t.bekle();
+    t.go(-3); await t.bekle(); expect([sor, t.url(), t.w.history.state, t.gorulen]).toEqual([1, '/sut', { idx: 1, ortu: true }, []]);
+  });
   it('panel açıkken adres replace ile değişirse koruma sürer, fazladan kayıt oluşmaz', async () => {
     const t = sahte([A, B]); let sor = 0; const cik = t.g.katmanEkle(() => { sor++; }); await t.bekle();
     t.w.history.replaceState({ idx: 1 }, '', '/sut?g=2'); t.g.adresDegisti();

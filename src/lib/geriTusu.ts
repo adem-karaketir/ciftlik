@@ -12,9 +12,9 @@ type Durum = { idx?: number; ortu?: boolean } | null;
 export type Pencere = Pick<Window, 'history' | 'location' | 'addEventListener' | 'setTimeout' | 'clearTimeout'>;
 
 /** Tarayıcı bir dönüş isteğini yutarsa bu süre sonunda yinelenir */
-const YINELE_MS = 400;
+const YINELE_MS = 400, EN_COK_YINELE = 5;
 /** Art arda basışta ikinci basış, yeni açılan soruyu görülmeden kapatmasın */
-const ARA_MS = 350;
+const ARA_MS = 500;
 
 export function geriTusuKur(w: Pencere, araMs = ARA_MS) {
   const katmanlar: (() => void)[] = [];
@@ -25,11 +25,14 @@ export function geriTusuKur(w: Pencere, araMs = ARA_MS) {
   let son = oku();
   /** Örtüye dönüş sürüyorsa yineleme sayacı */
   let donus: number | undefined;
-  let sonBasis = -Infinity;
+  /** Dönülecek örtünün yeri: önceki sayfalardan kalmış başka bir örtüde durulmaz */
+  let hedef = 0;
+  let basis = 0, sonKapat = -Infinity;
 
-  const orteDon = () => {
+  const vardi = () => son.ortu && son.yer >= hedef;
+  const orteDon = (deneme = 0) => {
     w.clearTimeout(donus);
-    donus = w.setTimeout(() => { donus = undefined; if (katmanlar.length && !oku().ortu) orteDon(); }, YINELE_MS);
+    donus = w.setTimeout(() => { donus = undefined; if (!vardi() && deneme < EN_COK_YINELE) orteDon(deneme + 1); }, YINELE_MS);
     w.history.go(1);
   };
 
@@ -53,14 +56,13 @@ export function geriTusuKur(w: Pencere, araMs = ARA_MS) {
     const once = son;
     son = oku();
     if (Number.isNaN(son.yer) || Number.isNaN(once.yer)) return;
-    if (katmanlar.length && (donus !== undefined || son.yer < once.yer)) {
+    if (donus !== undefined || (katmanlar.length && son.yer < once.yer)) {
       e.stopImmediatePropagation();
-      if (donus === undefined) { orteDon(); return; }
+      if (donus === undefined) { hedef = once.yer; basis = Date.now(); orteDon(); return; }
       if (son.yer < once.yer) return; // dönüş yoldayken bir kez daha geri basıldı; yoldaki dönüş gelince sürdürülür
-      if (!son.ortu) { orteDon(); return; }
+      if (!vardi()) { orteDon(); return; }
       w.clearTimeout(donus); donus = undefined;
-      const simdi = Date.now();
-      if (simdi - sonBasis >= araMs) { sonBasis = simdi; katmanlar[katmanlar.length - 1](); }
+      if (basis - sonKapat >= araMs) { sonKapat = Date.now(); katmanlar[katmanlar.length - 1]?.(); }
       return;
     }
     if (son.durum?.idx !== once.durum?.idx) return;
