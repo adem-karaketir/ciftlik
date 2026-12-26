@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize2, X } from 'lucide-react';
+import { useGeriTusu } from './useGeriTusu';
 
 /** sigdir: fotoğraf kırpılmadan bütün gösterilir; boş kalan kenarları fotoğrafın bulanık kopyası doldurur (Sürüm 3.83). */
 export function BuyutulebilirFoto({ src, alt, className, imgClass, sigdir }: { src: string; alt: string; className?: string; imgClass?: string; sigdir?: boolean }) {
@@ -24,6 +25,7 @@ export function BuyutulebilirFoto({ src, alt, className, imgClass, sigdir }: { s
 
 export function TamEkranFoto({ src, alt, kapat }: { src: string; alt: string; kapat: () => void }) {
   const kapatDugme = useRef<HTMLButtonElement>(null);
+  useGeriTusu(true, kapat);
   useEffect(() => {
     kapatDugme.current?.focus();
     const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); kapat(); } };

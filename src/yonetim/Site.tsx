@@ -4,6 +4,7 @@
  */
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation, useOutletContext } from 'react-router-dom';
+import { GeriTusuIzle } from '../components/useGeriTusu';
 import { ExternalLink, Headphones, House, LogOut, Megaphone, Settings, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { OnayHost } from '../components/Onay';
 import { ToastHost } from '../components/Toast';
@@ -85,5 +86,5 @@ export function Yollar() {
 }
 
 export default function Site() {
-  return <AppProvider><BrowserRouter useTransitions={false}><Yollar /></BrowserRouter></AppProvider>;
+  return <AppProvider><BrowserRouter useTransitions={false}><GeriTusuIzle /><Yollar /></BrowserRouter></AppProvider>;
 }
