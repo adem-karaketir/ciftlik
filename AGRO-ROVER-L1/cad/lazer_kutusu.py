@@ -43,7 +43,7 @@ def ciz(h):
     # tasiyici: tepsi govde ustunde, yuk alti dikmeyle sigma raylara iner (govde sacina binmez)
     dk=None; tp=kutu(-306,306,-479,-236,UST+.1,UST+TEP).edges('|Z').fillet(10).cut(del_)
     for s in (-1,1):
-        for x0,x1,y0,y1 in ((278,298,-478,-458),(278,298,-400,-380),(268,298,-312,-302)):
+        for x0,x1,y0,y1 in ((278,298,-478,-458),(278,298,-400,-380),(278,298,-312,-302)):
             xx=sorted((s*x0,s*x1)); q=kutu(*xx,y0,y1,RU,UST-2.6)
             if y1-y0==20: q=q.cut(kutu(xx[0]+2,xx[1]-2,y0+2,y1-2,RU+4,UST-7))
             dk=add(dk,q)

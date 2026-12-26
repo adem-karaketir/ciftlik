@@ -23,7 +23,7 @@
 
 | Kalem | Düşük (TL) | Yüksek (TL) |
 |---|---|---|
-| Çelik parçalar, kesim-büküm-kaynak-boya (yaklaşık 101 kg) | 30.000 | 54.000 |
+| Çelik parçalar, kesim-büküm-kaynak-boya (yaklaşık 102 kg) | 30.000 | 54.000 |
 | Talaşlı işler: aks, göbek, motor dişlisi, rulman yuvaları, alüminyum levhalar (0.6: arttı) | 35.000 | 70.000 |
 | Çapa ünitesi: çatı, 5 ayak, bıçak, kelepçe | 12.000 | 25.000 |
 | Zincir, dişli, rulman, cıvata, köşe bağlantısı | 12.000 | 20.000 |
@@ -33,13 +33,14 @@
 | Şarj cihazı | 8.000 | 15.000 |
 | Çarpma tamponları, iki kanallı şerit | 15.000 | 30.000 |
 | Gövde, çamurluk, koruyucu levhalar | 8.000 | 20.000 |
+| Elektronik kutusu kızağı, ön kapı menteşe ve mandalı, filtre, fan (0.15) | 3.000 | 9.000 |
 | X-Y motorları, sürücüler, Z ekseni, kontrol kartı | 17.000 | 32.000 |
 | Raspberry Pi 5 (1 GB – 8 GB), 4G | 6.000 | 18.000 |
 | Montaj ve kablolama işçiliği | 30.000 | 60.000 |
-| **Ara toplam** | **214.000** | **432.000** |
-| Beklenmeyen gider, %15 | 74.000 | 136.400 |
+| **Ara toplam** | **217.000** | **441.000** |
+| Beklenmeyen gider, %15 | 74.500 | 137.800 |
 
-## Toplam: yaklaşık 567.600 – 1.046.000 TL
+## Toplam: yaklaşık 571.100 – 1.056.400 TL
 
 **Dahil değil:** işlem (lazer) modülü, yazılım geliştirme, mühendis kontrolü, belgelendirme (CE), saha denemesi, yedek bataryalar (tam gün çapa için gerekir). Lidar, ön kamera ve 100 Ah batarya 0.7'de çıkarıldı.
 
@@ -47,7 +48,7 @@
 
 | Aşama | Düşük (TL) | Yüksek (TL) |
 |---|---|---|
-| **1. Yürüyen araç** (kablolu el kumandalı) | 448.200 | 865.000 |
+| **1. Yürüyen araç** (kablolu el kumandalı) | 451.700 | 875.300 |
 | 2. Çapa ünitesi | 13.800 | 28.700 |
 | 3. Görme ve X-Y: Jetson, kamera, RTK, X-Y | 105.600 | 152.300 |
 
@@ -68,4 +69,4 @@
 | Su akış anahtarı, duman algılayıcı, ek giriş modülü | 3.000 | 8.000 | tahmin |
 | **%15 payla toplam** | **1.776.100** | **2.496.600** | |
 
-Yürüyen araç + lazer: **2.224.300 – 3.361.600 TL**. Lazer güvenlik uzmanı, sınıflandırma ölçümü ve belgelendirme **dahil değil**, fiyatı bilinmiyor. Modül kendi kamerasını ve bilgisayarını taşıdığından bu yolda bizim Jetson, OAK-D ve X-Y ünitesi gerekmeyebilir. 0.13: güvenlik hattı şemaya göre kalemlere ayrıldı; önceki tahmin (15–40 bin TL) düşüktü.
+Yürüyen araç + lazer: **2.227.800 – 3.371.900 TL**. Lazer güvenlik uzmanı, sınıflandırma ölçümü ve belgelendirme **dahil değil**, fiyatı bilinmiyor. Modül kendi kamerasını ve bilgisayarını taşıdığından bu yolda bizim Jetson, OAK-D ve X-Y ünitesi gerekmeyebilir. 0.13: güvenlik hattı şemaya göre kalemlere ayrıldı; önceki tahmin (15–40 bin TL) düşüktü.

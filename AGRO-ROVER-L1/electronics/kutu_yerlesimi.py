@@ -2,7 +2,7 @@
 Olculer cad/elektronik_kutusu.py'den, tel adlari electronics/sema.py'den gelir."""
 import sys,pathlib,math,textwrap
 K=pathlib.Path(__file__).resolve().parent; sys.path[:0]=[str(K),str(K.parent/'cad')]
-import sema, elektronik_kutusu as E
+import sema, elektronik_kutusu as E, elektronik_cekmece as CK
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle,Circle
@@ -10,7 +10,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 C,G,IC,LEV,LZ=E.C,E.G,E.IC,E.LEV,E.LZ; H=[]; N=[]
 def yaz(ok,t): (N if ok else H).append(t)
 pi=dict(ad='Pi 5',gorev='yardımcı bilgisayar, kayıt',b=(E.PI[0]-44.5,E.PI[0]+46,E.PI[1]-28.1,E.PI[1]+28.1,E.PI[2]-2,E.PI[2]+18),renk=(.05,.4,.15),kg=.05,w=6,day='S',grup='pi'); T=C+[pi]
-ust=lambda d:d['b'][4]>=LZ and d['ad'] not in('M7',) and d['b'][0]>=LEV[0]
+ust=lambda d:d['b'][4]>=LZ and d['b'][0]>=LEV[0]
 # 1 cihazlar birbirine degmiyor, duvar ve kapak payi
 def ara(a,b): return max(max(a[2*i],b[2*i])-min(a[2*i+1],b[2*i+1]) for i in range(3))
 kotu=[(p['ad'],q['ad'],round(ara(p['b'],q['b']),1)) for i,p in enumerate(T) for q in T[i+1:] if ara(p['b'],q['b'])<-.01]
@@ -40,12 +40,29 @@ def carpar(t):
             y=d['b'][2]+(d['b'][3]-d['b'][2])*i/20; r,u=hy-y,d['b'][5]-hz; Y=hy-r*k+u*s; Z=hz+r*s+u*k
             if Y>IC[1]-1 and Z<IC[2]+3: return d['ad']
 aci=next((g for g in range(0,111) if carpar(math.radians(g))),110); yaz(aci>=80,f'Kart levhası {aci}° açılabiliyor (hedef en az 80°); altındaki sigortalara böyle ulaşılır.')
-# 4 isi
-q=sum(d['w'] for d in T); A=2*(.52*.17+.28*.17)+.52*.28*2; dT=q/(5.5*A)
-yaz(True,f'Isı: kutuda yaklaşık {q:.0f} W kayıp, {A:.2f} m² yüzey, 5,5 W/m²K ile iç hava dışarıdan **yaklaşık {dT:.0f} °C** sıcak. 40 °C günde {40+dT:.0f} °C; güneş ve gövde içi ısınma dahil değil.')
+# 4 isi: kutu duvarindan gecen + fanin tasidigi. Fanin filtreyle verdigi hava serbest debisinin yarisi, kirli filtrede dortte biri sayildi (varsayim)
+q=sum(d['w'] for d in T)+CK.FAN_W; A=2*(.52*.17+.28*.17)+.52*.28*2; UA=5.5*A
+ISI=[(n,Q,q/(UA+.33*Q)) for n,Q in (('filtre temiz',CK.FAN_SERBEST/2),('filtre kirli',CK.FAN_SERBEST/4),('fan durmuş',0))]
+yaz(ISI[0][2]<=10,f'Isı: kutuda yaklaşık {q:.0f} W kayıp. İç hava dışarıdan kaç °C sıcak: '+', '.join(f'{n} ({Q:.0f} m³/saat) **{x:.0f} °C**' for n,Q,x in ISI)+f'. 40 °C günde sırasıyla {", ".join(f"{40+x:.0f}" for _,_,x in ISI)} °C. Fan havayı gövdenin dışından alır. Güneş ve sıcak noktalar dahil değil.')
 g=next(d['b'] for d in C if d['ad']=='G1'); on,ar=g[2],min(d['b'][2] for d in C if d['ad']=='K1')-g[3]; sag=min(d['b'][0] for d in C if d['ad']=='SR1')-g[1]
 yaz(on>=20 and sag>=15,f'Çevirici çevresi hava boşluğu: sol {g[0]:.0f}, sağ {sag:.0f}, ön {on:.0f}, arka {ar:.0f} mm. Üretici tam yükte yanlarda 5 (ısı kaynağı varsa 15), bir uçta 40, diğerinde 20 mm önerir; **arka uç {40-ar:.0f} mm eksik** ve çevirici yatık durur. Bu yüzden tam gücünde (480 W) sürekli çalıştırılmaz.')
-hv=q/(.33*40); yaz(True,f'Çözüm önerisi: filtreli 40 m³/saat dış hava fanı farkı yaklaşık {hv:.0f} °C\'ye indirir (hesap; çizilmedi, toz ve su koruması ayrıca çözülmeli).')
+# 4b fan, hava cikisi, cekmece, kablo payi
+fx0,fx1,fz0,fz1=CK.FAN; kotu=[a for a,ma,x,z,d,_ in G if d=='on' and max(fx0-(x+E.RAK[ma][0]/2),(x-E.RAK[ma][0]/2)-fx1,fz0-(z+E.RAK[ma][0]/2),(z-E.RAK[ma][0]/2)-fz1)<1]
+yaz(not kotu,f'Fan ön duvarda, çeviricinin tam önünde; rakorlara çarpmıyor{": "+str(kotu) if kotu else ""}. Hava karşı köşeden, sağ duvardan çıkar.')
+import lazer_kutusu as LK
+def lazere_degen(g):
+    "cekmece disaridayken acilan levhadaki cihaz lazer kutusunun on yuzune geliyor mu"
+    s_,k_=math.sin(math.radians(g)),math.cos(math.radians(g))
+    return [d['ad'] for d in T if ust(d) and E.O[0]+d['b'][1]>LK.X0 and any(E.O[1]-CK.KURS+hy-(hy-y)*k_+(z-hz)*s_>LK.Y0-3 and E.O[2]+hz+(hy-y)*s_+(z-hz)*k_>LK.Z0-3 for y in [d['b'][2]+(d['b'][3]-d['b'][2])*i/20 for i in range(21)] for z in (LZ,d['b'][5]))]
+la=next((g for g in range(0,111) if lazere_degen(g)),110); yaz(la>=80,f'Lazerli araçta, kutu çekiliyken levha {min(la,aci)}° açılır (hedef en az 80°).')
+cy,cb,ch,cz=CK.CIK; ck_=(IC[0]-12,IC[0],cy-cb/2,cy+cb/2,cz-ch/2,cz+ch/2); kotu=[d['ad'] for d in T if ara(ck_,d['b'])<0]; yaz(not kotu,f'Hava çıkışının önü açık{": "+str(kotu) if kotu else ""} (12 mm).')
+KG=sum(d['kg'] for d in C)+.05+3.2+.02*len(G)+.9        # icerik + sac kutu ve kapak + rakorlar + kizak, kulak, fan
+yaz(KG*1.5<CK.KIZAK_KG,f'Çekilen ağırlık yaklaşık {KG:.0f} kg; kızak çifti {CK.KIZAK_KG} kg sınıfı. Yol {CK.KURS} mm: kutu soğutucunun ve lazer kutusunun altından tamamen çıkar.')
+pay=[]
+for a,ma,x,z,d,_ in G:
+    if d=='arka' and a!='P26': w=abs(x-(18 if x>IC[0]/2 else IC[0]-18)); e_=math.hypot(w,CK.KURS)-w; pay.append((a,w,e_,math.sqrt(3*w*e_/8)))      # kablo karsi yana baglanir, cekilince capraz acilir
+sar=max(p[3] for p in pay); yaz(sar<=140,f'Arka kablolar (motor ve batarya) karşı köşeye bağlanır; kutu çekilince çapraz açılır. Kablo başına {min(p[2] for p in pay):.0f}–{max(p[2] for p in pay):.0f} mm pay yeter; kutu içerideyken en çok {sar:.0f} mm yay yapar (yer 170 mm). Arkada 45 mm boşluk var, bu yüzden **dirsekli rakor** gerekir.')
+no=sum(d=='on' and 'kör' not in t_ for *_,d,t_ in G); hc=no*CK.KURS*3.14*3.5**2/1e6; hb=.63*.04*.10*1000; yaz(hc/hb<.3,f'Ön kablolar ({no} adet) için {CK.KURS} mm pay kapının arkasında durur: boşluğun yaklaşık %{hc/hb*100:.0f}\'i.')
 # 5 klemensler
 S=[]
 def ek(cihaz,ad,rk,grup=None):
@@ -67,7 +84,7 @@ M=sum(d['kg'] for d in C)+.05
 # ---------------- cizim
 def sayfa(no,ad):
     f=plt.figure(figsize=(420/25.4,297/25.4)); a=f.add_axes([0,0,1,1]); a.set_xlim(0,420); a.set_ylim(0,297); a.axis('off'); a.add_patch(Rectangle((8,8),404,281,fill=False,lw=1))
-    a.text(14,280,ad,fontsize=14,fontweight='bold',va='center'); a.text(406,280,f'AGRO ROVER L1 · elektronik kutusu 0.11 · ÖN TASARIM · {no}/4',fontsize=7.5,ha='right',va='center'); return f,a
+    a.text(14,280,ad,fontsize=14,fontweight='bold',va='center'); a.text(406,280,f'AGRO ROVER L1 · elektronik kutusu 0.15 · ÖN TASARIM · {no}/4',fontsize=7.5,ha='right',va='center'); return f,a
 def plan(a,L,ox,oy,s,yz=6.2):
     a.add_patch(Rectangle((ox-2*s,oy-2*s),(IC[0]+4)*s,(IC[1]+4)*s,fill=False,lw=2)); a.add_patch(Rectangle((ox,oy),IC[0]*s,IC[1]*s,fc='#f7f7f5',ec='k',lw=.6))
     for d in L:
@@ -84,7 +101,9 @@ if __name__=='__main__':
     for y0,x0,x1 in E.KAN: a.add_patch(Rectangle((ox+x0*s,oy+y0*s),(x1-x0)*s,25*s,fc='#d9dde0',ec='#666',lw=.6,hatch='|||')); a.text(ox+258*s,oy+(y0+12.5)*s,'kablo kanalı 25 × 60',fontsize=6,ha='center',va='center',bbox=dict(fc='w',ec='none',pad=1),zorder=5)
     kx=[d['b'] for d in C if d['ad'][0]=='X']; a.text(ox+(kx[0][0]+kx[-1][1])/2*s,oy+E.Y1*s,'X1–X22  klemensler',fontsize=7,fontweight='bold',ha='center',va='center',zorder=6,bbox=dict(fc='w',ec='none',pad=1))
     a.add_patch(Rectangle((ox+LEV[0]*s,oy+LEV[2]*s),(LEV[1]-LEV[0])*s,(LEV[3]-LEV[2])*s,fill=False,ec='#b02020',lw=1.2,ls=(0,(6,3)),zorder=7)); a.text(ox+LEV[1]*s,oy+(LEV[3]+3.5)*s,'kart levhasının yeri (üstte)',fontsize=6,color='#b02020',ha='right',va='center',zorder=8)
-    rakor_ust(a,ox,oy,s,lambda q:int(q[1:])<=15 or int(q[1:])>=24); olcu(a,(ox,oy-23),(ox+IC[0]*s,oy-23),f'iç {IC[0]} mm'); olcu(a,(ox+IC[0]*s+6,oy),(ox+IC[0]*s+6,oy+IC[1]*s),f'iç {IC[1]} mm',True)
+    a.add_patch(Rectangle((ox+CK.FAN[0]*s,oy-27*s),80*s,25*s,fc='#9fc5e8',ec='k',lw=.7,zorder=.5)); a.text(ox-3*s,oy-14.5*s,'M7 fan\n(P1–P3 altında)',fontsize=5.6,ha='right',va='center'); a.annotate('',(ox+55*s,oy+24*s),(ox+55*s,oy-2*s),arrowprops=dict(arrowstyle='->',color='#1f6fb5',lw=1.6),zorder=9)
+    a.add_patch(Rectangle((ox+(IC[0]+2)*s,oy+(CK.CIK[0]-68)*s),10*s,136*s,fc='#bbb',ec='k',lw=.7)); a.text(ox+(IC[0]+22)*s,oy+CK.CIK[0]*s,'hava çıkışı',fontsize=6,rotation=90,ha='center',va='center')
+    rakor_ust(a,ox,oy,s,lambda q:int(q[1:])<=15 or int(q[1:])>=24); olcu(a,(ox,oy-23),(ox+IC[0]*s,oy-23),f'iç {IC[0]} mm'); olcu(a,(ox+IC[0]*s+27,oy),(ox+IC[0]*s+27,oy+IC[1]*s),f'iç {IC[1]} mm',True)
     a.text(ox,oy-30,'↓ aracın önü',fontsize=8,fontweight='bold',va='center'); a.text(ox,oy-38,'Kesik çizgili cihazların ölçüsü tahmindir; ürün seçilince güncellenir.  Kabloların kutuya girişi önden, batarya ve motor güç kabloları arkadan girer; güç ile sinyal ayrılır.',fontsize=7,va='center')
     f,a=sayfa(2,'ÜST KAT: kart levhası ve ön duvar'); P.append(f); s2=.52; ox,oy=30,118; plan(a,[],ox,oy,s2); a.add_patch(Rectangle((ox+LEV[0]*s2,oy+LEV[2]*s2),(LEV[1]-LEV[0])*s2,(LEV[3]-LEV[2])*s2,fc='#dfe3e6',ec='k',lw=1.2)); 
     for d in T:
@@ -94,12 +113,14 @@ if __name__=='__main__':
     ox3,oy3=30,24; a.add_patch(Rectangle((ox3-1,oy3-1),(IC[0]+4)*s2,ELKz:=(IC[2]+2)*s2,fc='#f7f7f5',ec='k',lw=1.5)); a.text(ox3,oy3+ELKz+3,'Ön duvar, kutunun içinden bakış (arkadan öne)',fontsize=6.5,va='center')
     for ad,m,x,z,d,_ in G:
         if d=='on': a.add_patch(Circle((ox3+x*s2,oy3+z*s2),(m+.5)/2*s2,fc='w',ec='k',lw=.9)); a.text(ox3+x*s2,oy3+(z-(16 if m<25 else 19))*s2,ad,fontsize=5.2,ha='center',va='center')
+    a.add_patch(Circle((ox3+55*s2,oy3+70*s2),38*s2,fc='#cfe2f3',ec='k',lw=.9)); a.text(ox3+55*s2,oy3+70*s2,'fan',fontsize=6,ha='center',va='center')
     a.text(318,262,'Rakor listesi',fontsize=9,fontweight='bold')
     for i,(ad,m,x,z,d,t) in enumerate(G): a.text(318,255-5.9*i,f'{ad}',fontsize=6.6,fontweight='bold'); a.text(330,255-5.9*i,f'M{m}',fontsize=6.6); a.text(341,255-5.9*i,f'{t}   ({x}, {z})',fontsize=6.6)
     a.text(318,255-5.9*len(G)-4,'Parantez: iç sol-alt köşeden x, z (mm).\nDelik çapı: rakor ölçüsü + 0,5 mm.',fontsize=6.5,va='top')
     f,a=sayfa(3,'CİHAZ LİSTESİ'); P.append(f); X=(14,30,140,196,222,250,290); [a.text(x,268,t,fontsize=7.5,fontweight='bold') for x,t in zip(X,('Etiket','Görev','Ölçü G×B×Y (mm)','kg','Isı W','Ölçü dayanağı',''))]; i=0
     DY={'U':'üretici belgesi','S':'satıcı sayfası / arama','S0':'standart ölçü','T':'TAHMİN'}
-    for d in T:
+    fan=dict(ad='M7',gorev='filtre fanı, IP68, ön duvarın dışında',b=(0,80,0,25,0,80),kg=.1,w=CK.FAN_W,day='S')
+    for d in T+[fan]:
         if d['ad'][0]=='X' and d['ad']!='X1': continue
         b=d['b']; ad='X1–X22' if d['ad']=='X1' else d['ad']; y=261-6.6*i; i+=1; o_='{:g} × {:g} × {:g}'.format(*(round(v,1) for v in (b[1]-b[0],b[3]-b[2],b[5]-b[4]))).replace('.',',')
         for x,t in zip(X,(ad,d['gorev'],o_,f"{d['kg']:.2f}".replace('.',','),f"{d['w']:g}".replace('.',','),DY[d['day']])): a.text(x,y,t,fontsize=6.8,color='#b02020' if t=='TAHMİN' else 'k')
@@ -111,6 +132,6 @@ if __name__=='__main__':
         for j,r in enumerate(kl[k*22:(k+1)*22]):
             for o_,t in zip((0,13,31,75,116),r): a.text(x+o_,260-10.4*j,t,fontsize=6.5)
     a.text(14,24,'Tel adları elektrik şemasıyla aynıdır. Boş kalan yerler yedektir. Güvenlik rölesi ve klemens numaraları, ürün kesinleşince üreticinin kılavuzuyla karşılaştırılır.',fontsize=7.5)
-    with PdfPages(K/'AGRO_ROVER_L1_elektronik_kutusu.pdf',metadata={'Title':'AGRO ROVER L1 elektronik kutusu 0.11','CreationDate':None}) as p: [p.savefig(q_) for q_ in P]
-    (K/'kutu_denetim_sonuc.md').write_text('# Elektronik kutusu yerleşim denetimi (0.11)\n\n> `python electronics/kutu_yerlesimi.py` üretir.\n\n'+(f'**HATA: {len(H)}**\n\n'+'\n'.join('- '+t for t in H)+'\n\n' if H else '**Hata yok.**\n\n')+'\n'.join('- '+t for t in N)+f'\n- İçeriğin ağırlığı yaklaşık {M:.1f} kg (0.10\'da 9,5 kg varsayılmıştı).\n\n**Kapsam dışı:** kabloların gerçek yolu ve bükülmesi, titreşim, su ve toz sızdırmazlığı, elektromanyetik uyum, gerçek ısı ölçümü. Ölçüsü tahmin olan cihazlar resimde kesik çizgilidir.\n')
+    with PdfPages(K/'AGRO_ROVER_L1_elektronik_kutusu.pdf',metadata={'Title':'AGRO ROVER L1 elektronik kutusu 0.15','CreationDate':None}) as p: [p.savefig(q_) for q_ in P]
+    (K/'kutu_denetim_sonuc.md').write_text('# Elektronik kutusu yerleşim denetimi (0.15)\n\n> `python electronics/kutu_yerlesimi.py` üretir.\n\n'+(f'**HATA: {len(H)}**\n\n'+'\n'.join('- '+t for t in H)+'\n\n' if H else '**Hata yok.**\n\n')+'\n'.join('- '+t for t in N)+f'\n- İçeriğin ağırlığı yaklaşık {M:.1f} kg (0.10\'da 9,5 kg varsayılmıştı).\n\n**Kapsam dışı:** kabloların gerçek yolu ve bükülmesi, titreşim, su ve toz sızdırmazlığı, elektromanyetik uyum, gerçek ısı ölçümü. Ölçüsü tahmin olan cihazlar resimde kesik çizgilidir.\n')
     print('HATA',H); print('\n'.join(N),M)

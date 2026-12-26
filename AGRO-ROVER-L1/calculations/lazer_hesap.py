@@ -4,7 +4,7 @@ K=pathlib.Path(__file__).resolve().parent; sys.path.insert(0,str(K.parent/'cad')
 from parametreler import *
 oz=json.loads((K.parent/'cad/ozet_iz900_lazer.json').read_text()); M=oz['kutle_kg']+10; W=M*9.81; r=TEK_CAP/2000; eta=.68; v=OTONOM_HIZ
 MOD_W,SOG_W,OPT,EN=48*19,300,235,.3556     # brosur: 48 V 19 A, 235 W, 14 inc. Sogutucunun 300 W'i VARSAYIM
-o=['# Lazerli araç: ön hesap (0.14)','','> `calculations/lazer_hesap.py` üretir. Modül verisi L&A broşüründendir; soğutucu gücü (300 W) ve ot başına enerji varsayımdır.','','## Ağırlık','',
+o=['# Lazerli araç: ön hesap (0.15)','','> `calculations/lazer_hesap.py` üretir. Modül verisi L&A broşüründendir; soğutucu gücü (300 W) ve ot başına enerji varsayımdır.','','## Ağırlık','',
 f'- Araç, lazer modülü, iki batarya ve soğutucuyla yaklaşık **{M:.0f} kg** (çizilen {oz["kutle_kg"]:.0f} + çizilmeyen 10).',f'- Tekerlek başına ortalama yük {W/4:.0f} N. Ağırlık merkezi yerden {oz["agirlik_merkezi"][2]} mm.']
 g=lambda e,rr:W*(e+rr)*r/4
 o+=[f'- %20 yokuş, işlenmiş tarla: tekerlek başına {g(.2,.15):.0f} Nm gerekir, motor sürekli {MOTOR_NM*ZINCIR*.95:.0f} Nm verir.',f'- Park freni: %18 yokuşta {g(.18,0):.0f} Nm gerekir, fren {FREN_NM} Nm ({FREN_NM/g(.18,0):.1f} kat); bir fren arızalıysa {FREN_NM*.75/g(.18,0):.1f} kat.']

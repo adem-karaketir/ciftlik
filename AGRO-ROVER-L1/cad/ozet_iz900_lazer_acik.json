@@ -1,0 +1,1411 @@
+{
+ "iz": 900,
+ "kalkik": false,
+ "kutle_kg": 305.3,
+ "agirlik_merkezi": [
+  -4,
+  12,
+  539
+ ],
+ "zarf": [
+  1087,
+  2012,
+  1150
+ ],
+ "gecersiz": [],
+ "parcalar": [
+  {
+   "ad": "01_ana_sase",
+   "kg": 9.63,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "01_kose_baglantilari",
+   "kg": 0.52,
+   "tur": "satin",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "16_kaldirma_kulaklari",
+   "kg": 0.78,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_teleskopik_kiris_on",
+   "kg": 9.62,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_teleskopik_kiris_arka",
+   "kg": 11.23,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "05_salinim_yatagi",
+   "kg": 2.07,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "05_salinim_pimi",
+   "kg": 0.71,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "05_pim_emniyeti",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "05_salinim_stoperi",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "03_bacak_zincir_kutusu_sag_on",
+   "kg": 5.21,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_kaynak_somunlari_sag_on",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_bacak_kapagi_sag_on",
+   "kg": 2.31,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_rulman_kapagi_sag_on",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_motor_plakasi_sag_on",
+   "kg": 0.96,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_aks_sag_on",
+   "kg": 0.81,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_kamalar_8x7_sag_on",
+   "kg": 0.04,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_ara_halkalari_sag_on",
+   "kg": 0.02,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_30_sag_on",
+   "kg": 0.55,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_15_flansli_sag_on",
+   "kg": 0.42,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_15_civatalari_sag_on",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_dis_destek_yatagi_sag_on",
+   "kg": 0.06,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_rulman_6002_sag_on",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_zincir_08B_sag_on",
+   "kg": 0.62,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_kizak_pimi_sag_on",
+   "kg": 0.19,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_kizak_durdurucu_sag_on",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_tampon_kolu_sag_on",
+   "kg": 1.1,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_tekerlek_tamponu_sag_on",
+   "kg": 0.9,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "02_kizak_sag_on",
+   "kg": 4.7,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_motor_RobStride04_sag_on",
+   "kg": 1.42,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_fren_flansi_sag_on",
+   "kg": 1.74,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_park_freni_BFK458_sag_on",
+   "kg": 3.5,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_rulman_SKF6005_sag_on",
+   "kg": 0.16,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_teker_somunu_sag_on",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_gobek_sag_on",
+   "kg": 0.94,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "04_bijonlar_sag_on",
+   "kg": 0.17,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_jant_sag_on",
+   "kg": 2.0,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_lastik_sag_on",
+   "kg": 2.4,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "17_camurluk_sag_on",
+   "kg": 0.14,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "03_bacak_zincir_kutusu_sag_arka",
+   "kg": 5.21,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_kaynak_somunlari_sag_arka",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_bacak_kapagi_sag_arka",
+   "kg": 2.31,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_rulman_kapagi_sag_arka",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_motor_plakasi_sag_arka",
+   "kg": 0.96,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_aks_sag_arka",
+   "kg": 0.81,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_kamalar_8x7_sag_arka",
+   "kg": 0.04,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_ara_halkalari_sag_arka",
+   "kg": 0.02,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_30_sag_arka",
+   "kg": 0.55,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_15_flansli_sag_arka",
+   "kg": 0.42,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_15_civatalari_sag_arka",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_dis_destek_yatagi_sag_arka",
+   "kg": 0.06,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_rulman_6002_sag_arka",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_zincir_08B_sag_arka",
+   "kg": 0.62,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_kizak_pimi_sag_arka",
+   "kg": 0.19,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_kizak_durdurucu_sag_arka",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_tampon_kolu_sag_arka",
+   "kg": 1.1,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_tekerlek_tamponu_sag_arka",
+   "kg": 0.9,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "02_kizak_sag_arka",
+   "kg": 4.7,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_motor_RobStride04_sag_arka",
+   "kg": 1.42,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_fren_flansi_sag_arka",
+   "kg": 1.74,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_park_freni_BFK458_sag_arka",
+   "kg": 3.5,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_rulman_SKF6005_sag_arka",
+   "kg": 0.16,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_teker_somunu_sag_arka",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_gobek_sag_arka",
+   "kg": 0.94,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "04_bijonlar_sag_arka",
+   "kg": 0.17,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_jant_sag_arka",
+   "kg": 2.0,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_lastik_sag_arka",
+   "kg": 2.4,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "17_camurluk_sag_arka",
+   "kg": 0.14,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "03_bacak_zincir_kutusu_sol_on",
+   "kg": 5.21,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_kaynak_somunlari_sol_on",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_bacak_kapagi_sol_on",
+   "kg": 2.31,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_rulman_kapagi_sol_on",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_motor_plakasi_sol_on",
+   "kg": 0.96,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_aks_sol_on",
+   "kg": 0.81,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_kamalar_8x7_sol_on",
+   "kg": 0.04,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_ara_halkalari_sol_on",
+   "kg": 0.02,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_30_sol_on",
+   "kg": 0.55,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_15_flansli_sol_on",
+   "kg": 0.42,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_15_civatalari_sol_on",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_dis_destek_yatagi_sol_on",
+   "kg": 0.06,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_rulman_6002_sol_on",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_zincir_08B_sol_on",
+   "kg": 0.62,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_kizak_pimi_sol_on",
+   "kg": 0.19,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_kizak_durdurucu_sol_on",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_tampon_kolu_sol_on",
+   "kg": 1.1,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_tekerlek_tamponu_sol_on",
+   "kg": 0.9,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "02_kizak_sol_on",
+   "kg": 4.7,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_motor_RobStride04_sol_on",
+   "kg": 1.42,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_fren_flansi_sol_on",
+   "kg": 1.74,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_park_freni_BFK458_sol_on",
+   "kg": 3.5,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_rulman_SKF6005_sol_on",
+   "kg": 0.16,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_teker_somunu_sol_on",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_gobek_sol_on",
+   "kg": 0.94,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "04_bijonlar_sol_on",
+   "kg": 0.17,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_jant_sol_on",
+   "kg": 2.0,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_lastik_sol_on",
+   "kg": 2.4,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "17_camurluk_sol_on",
+   "kg": 0.14,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "03_bacak_zincir_kutusu_sol_arka",
+   "kg": 5.21,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_kaynak_somunlari_sol_arka",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_bacak_kapagi_sol_arka",
+   "kg": 2.31,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_rulman_kapagi_sol_arka",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_motor_plakasi_sol_arka",
+   "kg": 0.96,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_aks_sol_arka",
+   "kg": 0.81,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_kamalar_8x7_sol_arka",
+   "kg": 0.04,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_ara_halkalari_sol_arka",
+   "kg": 0.02,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_30_sol_arka",
+   "kg": 0.55,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_15_flansli_sol_arka",
+   "kg": 0.42,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_disli_15_civatalari_sol_arka",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_dis_destek_yatagi_sol_arka",
+   "kg": 0.06,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_rulman_6002_sol_arka",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_zincir_08B_sol_arka",
+   "kg": 0.62,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_kizak_pimi_sol_arka",
+   "kg": 0.19,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "02_kizak_durdurucu_sol_arka",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_tampon_kolu_sol_arka",
+   "kg": 1.1,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_tekerlek_tamponu_sol_arka",
+   "kg": 0.9,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "02_kizak_sol_arka",
+   "kg": 4.7,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_motor_RobStride04_sol_arka",
+   "kg": 1.42,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_fren_flansi_sol_arka",
+   "kg": 1.74,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "03_park_freni_BFK458_sol_arka",
+   "kg": 3.5,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_rulman_SKF6005_sol_arka",
+   "kg": 0.16,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_teker_somunu_sol_arka",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_gobek_sol_arka",
+   "kg": 0.94,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "04_bijonlar_sol_arka",
+   "kg": 0.17,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_jant_sol_arka",
+   "kg": 2.0,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "04_lastik_sol_arka",
+   "kg": 2.4,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "17_camurluk_sol_arka",
+   "kg": 0.14,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "21_lazer_modulu_KAPALI_ticari",
+   "kg": 25,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "21_lazer_modul_civatalari",
+   "kg": 0.2,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "21_lazer_modul_fisleri",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "21_lazer_ust_bacasi",
+   "kg": 1.08,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "21_lazer_firca_conta",
+   "kg": 0.14,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "21_lazer_alt_muhafaza",
+   "kg": 3.55,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "21_lazer_kaucuk_etek",
+   "kg": 0.53,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "21_lazer_etek_citasi",
+   "kg": 0.31,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "21_lazer_zemin_anahtarlari",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "21_lazer_LED_aydinlatma",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "21_lazer_sogutucu_YER_TUTUCU",
+   "kg": 12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "21_lazer_sogutucu_ayaklari",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "18_hizli_baglanti_plakasi",
+   "kg": 1.85,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "11_kilavuz_miller",
+   "kg": 2.25,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_modul_yuvasi_koprusu",
+   "kg": 5.12,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "11_kopru_ayaklari",
+   "kg": 0.69,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "11_lineer_yataklar",
+   "kg": 1.2,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_elektrikli_kaldirici",
+   "kg": 2.8,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_mili",
+   "kg": 0.4,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_tasiyici",
+   "kg": 3.11,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_alt_mafsal",
+   "kg": 0.15,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_ust_pimleri",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_alt_pimleri",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_bakim_kilidi_yuvasi",
+   "kg": 0.28,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_bakim_kilidi_pimi",
+   "kg": 0.13,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "06_batarya_kutusu",
+   "kg": 3.15,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "06_batarya_48V50Ah",
+   "kg": 22,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "06_batarya_48V50Ah_2",
+   "kg": 22,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "06_batarya_kapagi",
+   "kg": 1.72,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "06_batarya_kayislari",
+   "kg": 1.1,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "06_havalandirma_tapasi",
+   "kg": 0.0,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "06_ana_sigorta",
+   "kg": 0.5,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "06_ana_salter",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_elektronik_kutusu",
+   "kg": 2.11,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "07_cevirici",
+   "kg": 1.38,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_guvenlik_roleleri",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_roleler",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_fren_kontaktorleri",
+   "kg": 0.58,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_klemensler",
+   "kg": 0.44,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_fren_direnci",
+   "kg": 0.35,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_ana_kontaktorler",
+   "kg": 1.66,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_sigortalar",
+   "kg": 0.51,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_sifir_blogu",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_akim_olcer",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kontrol_karti",
+   "kg": 0.25,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kaldirici_surucusu",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_on_dolum_direnci",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kucuk_moduller",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_din_raylari",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kablo_kanallari",
+   "kg": 0.25,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "07_kart_levhasi",
+   "kg": 0.36,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "07_levha_dayama_ve_mentese",
+   "kg": 0.08,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kart_ayaklari",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "07_raspberry_pi_5",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_rakorlar",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "07_elektronik_kapagi",
+   "kg": 1.18,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "24_cekmece_tasiyicilari",
+   "kg": 1.32,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "24_kizak_sabit",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kizak_hareketli",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kilit_kulaklari",
+   "kg": 0.1,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kilit_topuzlari",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_filtre_fani_80mm",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_hava_cikisi",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "23_filtre_yuvasi",
+   "kg": 0.05,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "23_filtre_keces",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "23_hava_contasi",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "23_panjur",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "23_mentese_kapi",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "24_mentese_govde",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "23_kapi_mandallari",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "06_batarya_kutusu_ayaklari_civatali",
+   "kg": 0.54,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "14_kablo_kanallari",
+   "kg": 0.06,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "15_batarya_ust_kapagi",
+   "kg": 0.58,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "12_govde",
+   "kg": 2.46,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "23_on_kapi",
+   "kg": 0.39,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "15_ust_bakim_kapagi",
+   "kg": 2.02,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "15_yan_bakim_kapaklari",
+   "kg": 0.83,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "13_acil_durdurma_kutulari",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_acil_durdurma_mantari",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_acil_durdurma_kutusu_kapida",
+   "kg": 0.2,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_acil_durdurma_mantari_kapida",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_emniyetli_tampon_kapida",
+   "kg": 0.8,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "13_emniyetli_tampon_arka",
+   "kg": 0.8,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "22_tasiyici_dikmeleri",
+   "kg": 1.89,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_tasiyici_tepsi",
+   "kg": 1.5,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "22_lazer_kutusu",
+   "kg": 1.43,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "22_lazer_kutusu_kapagi",
+   "kg": 0.6,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "22_kutu_ayaklari",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "22_kablo_gecis_contasi",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "22_ic_kontaktorler",
+   "kg": 1.66,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_guvenlik_roleleri",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_sigortalar",
+   "kg": 0.15,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_klemensler",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_sifir_blogu",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_akim_olcer",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_ek_giris",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_din_rayi",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_Q3_lazer_salteri",
+   "kg": 0.4,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_S17_lazer_anahtari",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_S18_lazer_kurma",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_lamba_ayaklari",
+   "kg": 0.18,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "22_H3_H4_uyari_lambasi",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_F15_lazer_ana_sigorta",
+   "kg": 0.5,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_X2_X8_sarj_prizleri",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "22_ortak_sarj_kapagi",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "22_sarj_kapagi_mentesesi",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_S8_kapak_anahtari",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  }
+ ],
+ "cakisma_mm3": []
+}

@@ -35,6 +35,12 @@
 - Kaldırıcı 2 × 24 V, birlikte en çok 10 A; motor sürücülerinin giriş kondansatörü toplam 4,7 mF sayıldı.
 - El kumandası 8–20 bin, fren direnci 3–8 bin, iki kanallı tampon 15–30 bin TL: tahmin, teklif yok.
 
+## 0.15'te eklenenler (çekmece ve fan)
+
+- Fan filtreyle serbest debisinin yarısını, kirli filtreyle dörtte birini verir sayıldı.
+- Kızak kesiti 12,7 × 45,7 mm, sac kutu ve kapağı 3,2 kg sayıldı; ürün seçilmedi.
+- Kızak, menteşe, mandal, filtre ve fan 3–9 bin TL: tahmin.
+
 ## 0.11'de eklenenler (elektronik kutusu)
 
 - Kutu içi ısı 79 W, yüzey ısı geçişi 5,5 W/m²K sayıldı; cihaz kayıplarının çoğu tahmin.

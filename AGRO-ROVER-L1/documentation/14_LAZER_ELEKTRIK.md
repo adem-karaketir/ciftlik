@@ -25,7 +25,7 @@ Lazer devresi ana araç devresiyle birlikte sınandı: 22 güvenlik durdurucusun
 2. **Eteğin ortasındaki çukur.** Köşe anahtarları bunu görmez. Sızıntı ölçülmeden zincir yeterli sayılmaz.
 3. **Modülün güvenlik girişi.** Kaç kanal, hangi gerilim, tepki süresi bilinmiyor. Şemadaki iki kuru kontak varsayımdır.
 4. **Ürün seçimi.** SL, SR1/SR2 kontak çoğaltma, algılayıcılar, kontaktörler ve soğutucu seçilmedi.
-5. **Ön elektronik kutusuna ulaşmak zorlaştı.** Soğutucu ve lazer kutusu onun üstündeki gövdede durur; kapağını açmak için ikisi ve gövdenin ön kısmı sökülmelidir. Soğutucu 0.12'den beri aynı sorunu yaratıyordu. Öneri: tepsiyi menteşeli yapmak veya öne sürülen kart kutusu; karar verilmedi.
+5. **Ön elektronik kutusuna ulaşım: 0.15'te çözüldü.** Ön kapı açılır, kutu öne çekilir; soğutucu ve lazer kutusu yerinde kalır (belge 12).
 6. **Güneş ve ısı.** Kutunun içi hesapta dışarıdan yaklaşık 16 °C sıcak olur; güneş dahil değil. Gölgelik ve ölçüm gerekir.
 
 ## Lazer kutusu (0.14)
@@ -38,7 +38,7 @@ Kaynak `cad/lazer_kutusu.py`; yerleşim şemanın L6 sayfasında, görüntüler 
 - **Kablo:** tabandaki contalı geçitten gövdeye iner. Kabloların yolu çizilmedi.
 - **Şarj:** iki priz sol arka yanda tek kapağın altında; kapak anahtarı (S8) çizildi.
 - **Lazer ana sigortası (F15):** sağ yanda, bataryanın yanında.
-- **Ağırlık:** araç yaklaşık 11 kg arttı, 313 kg.
+- **Ağırlık:** araç yaklaşık 11 kg arttı; 0.15'te 315 kg.
 - **Denetim:** lazerli yedi duruş ve çapalı araç denendi, yeni çakışma yok; yalnız bilinen salınım durdurucusu teması var.
 - **Ölçüler:** kontaktör ve röleler ana kutudaki ürünlerin ölçüsüyle, ötekiler tahminle çizildi. Ürün seçilince kutu yeniden denetlenir.
 

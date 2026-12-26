@@ -2,9 +2,9 @@
 Yerel eksen: kutunun ic on-sol-alt kosesi (0,0,0); x saga, y arkaya, z yukari. Ic olcu 516 x 276 x 168 mm.
 Olcu dayanagi: U uretici belgesinden okundu, S satici sayfasi/arama sonucu, S0 standart, T TAHMIN (urun secilmedi veya olcusu bulunamadi)."""
 import cadquery as cq
-from parametreler import ELK, ELK_Y0, RAY_Z, RAY
+from parametreler import ELK, ELK_Y0, ELK_Z
 from urunler import yer
-IC=(ELK[0]-4,ELK[1]-4,ELK[2]-2); O=(-IC[0]/2,ELK_Y0+2,RAY_Z+RAY+2)
+IC=(ELK[0]-4,ELK[1]-4,ELK[2]-2); O=(-IC[0]/2,ELK_Y0+2,ELK_Z+2)
 R=7.5                       # DIN ray yuksekligi
 Y1,Y2=90.5,228              # iki sira: DIN ray ekseni, arka sira ekseni
 KAN=((1,112,498),(155.5,112,498))   # kablo kanali: y0, x0, x1
@@ -36,10 +36,9 @@ c('R1','ön dolum direnci 22 Ω 100 W',340,65.5,170,47.5,LZ+2,26,SAR,.12,0,'T','
 c('G2','24/5 V çevirici',418,70,180,40,LZ+2,25,GRI,.08,2,'T','kucuk_moduller')
 c('A9','4G modem',415,60,122,35,z,12,SIY,.04,2,'T','kucuk_moduller')
 PI=(455,75,z)
-c('M7','kutu fanı 40 mm',0.5,20,210,40,112,40,SIY,.06,1.5,'S0','kutu_fani')
 # --- kablo rakorlari: ad, cap (metrik), x, z, duvar, ne girer
 G=[]
-for i,t in enumerate(('S1 ön stop','S2 arka stop','S3 sol stop','S4 sağ stop','ön çarpma kenarları','arka çarpma kenarları','S8 şarj fişi','S7, H1, H2','S9, S10 pim anahtarı','kaldırıcı sol')): G.append((f'P{i+1}',16,24+30*i,85,'on',t))
+for i,t in enumerate(('S1 ön stop','S2 arka stop','S3 sol stop','S4 sağ stop','ön çarpma kenarları','arka çarpma kenarları','S8 şarj fişi','S7, H1, H2','S9, S10 pim anahtarı','kaldırıcı sol')): G.append((f'P{i+1}',16,24+30*i,140 if i<4 else 85,'on',t))   # P1-P4 0.15'te yukari cikti: altlarinda fan var
 G.append(('P11',16,324,85,'on','kaldırıcı sağ'))
 for i,t in enumerate(('ön sol','ön sağ','arka sol','arka sağ')): G.append((f'P{12+i}',16,354+30*i,85,'on',f'{t} fren')); G.append((f'P{27+i}',20,336+44*i,91,'arka',f'{t} motor, 2 × 4 mm²')); G.append((f'P{16+i}',16,262+30*i,140,'on',f'{t} CAN ve ısı'))
 G+=[('P20',25,388,140,'on','X5 el kumandası'),('P21',20,424,140,'on','kör tapa, X20'),('P22',20,456,140,'on','kör tapa, X21 ve X22'),('P23',12,488,140,'on','4G anteni'),('P24',25,30,128,'arka','batarya + (16 mm²)'),('P25',25,74+44,128,'arka','batarya − (16 mm²)'),('P26',12,196,130,'arka','basınç dengeleme tapası')]
@@ -61,7 +60,6 @@ def _cihaz(d):
         for fx,fy,fw,fl,fh in ((.08,.15,.16,.12,.9),(.32,.15,.16,.12,.9),(.56,.15,.16,.12,.9),(.8,.15,.16,.12,.9),(.45,.55,.2,.28,.25),(.12,.85,.2,.1,.6),(.45,.88,.3,.1,.6),(.85,.6,.12,.3,1.)):
             X,Y=b[0]+fx*en,b[2]+fy*L; q=q.union(cq.Workplane('XY').box(fw*en,fl*L,fh*(h-2),centered=(True,True,False)).translate((min(max(X,b[0]+fw*en/2+1),b[1]-fw*en/2-1),Y,b[4]+2)))
     if d['ad']=='BA': q=q.cut(_sy(16,(b[0]+b[1])/2,(b[4]+b[5])/2,b[2]-1,b[3]+1))
-    if d['ad']=='M7': q=q.cut(cq.Workplane('YZ').center(ym,(b[4]+b[5])/2).circle(18).circle(8).extrude(30))
     return q
 def govde_delikleri():
     "kutu duvarindan cikarilacak delikler (genel eksende)"

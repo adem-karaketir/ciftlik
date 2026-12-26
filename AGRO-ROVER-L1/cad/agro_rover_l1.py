@@ -260,16 +260,18 @@ ekle('06_havalandirma_tapasi',silz(22,bz+BAT[2]+3,bz+BAT[2]+10,200,by+40),GRI,'p
 ekle('06_ana_sigorta',kutu(-310,-266,380,500,bz+35,bz+115).edges('|Z').fillet(5),cq.Color(.85,.45,.1),kg=.5,tur='satin')   # kutunun yaninda: batarya yukari cikarken engel olmaz
 ekle('06_ana_salter',silx(52,293,315,450,755).union(silx(24,315,329,450,755)).union(kutu(328,351,442,458,728,782)),cq.Color(.8,.08,.08),kg=.6,tur='satin')   # sag yanda, disaridan
 ey=ELK_Y0
+import elektronik_cekmece as EC   # kizak, on kapi, filtreli fan (0.15)
 import elektronik_kutusu as EK      # ic yerlesim (0.11)
-ekle('07_elektronik_kutusu',acik_kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz,bz+ELK[2],2,'+Z').cut(EK.govde_delikleri()),ANT,'alu')
+ekle('07_elektronik_kutusu',acik_kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],ELK_Z,ELK_Z+ELK[2],2,'+Z').cut(EK.govde_delikleri()).cut(EC.kutu_delikleri()),ANT,'alu')
 for a_,s_,r_,kg_,m_,t_ in EK.parcalar(): ekle(a_,s_,cq.Color(*r_),m_,kg=kg_,tur=t_)
-ekle('07_elektronik_kapagi',kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz+ELK[2],bz+ELK[2]+3).edges('|Z').fillet(18),YES,'alu')
+ekle('07_elektronik_kapagi',kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],ELK_Z+ELK[2],ELK_Z+ELK[2]+3).edges('|Z').fillet(18),YES,'alu')
 ayk=None
-for y in (330,550,ey+35,ey+215):
+for y in (330,550):                     # elektronik kutusu 0.15'ten beri kizakta
     for x in (-1,1):
         a=kutu(*sorted((x*260.2,x*298)),y-20,y+20,RU,RU+5).union(kutu(*sorted((x*260.2,x*265)),y-20,y+20,RU,RU+45))
         a=a.union(silz(15,RU+5,RU+11,x*282,y)).union(silx(13,*sorted((x*265,x*271)),y,RU+30)); ayk=a if ayk is None else ayk.union(a)
-ekle('06_07_kutu_ayaklari_civatali',ayk,YES)
+EC.ciz(ekle,dict(YES=YES,CEL=CEL,GRI=GRI,SIY=SIY,BEY=BEY))
+ekle('06_batarya_kutusu_ayaklari_civatali',ayk,YES)
 # 14 kablo kanallari (raylarin ustunde, kutular arasinda acik kanal, ray ic yanina)
 kk=None
 for x in (-1,1):
@@ -295,7 +297,7 @@ if LAZER:
 if TAM: gv=gv.cut(cq.Workplane('XZ').center(0,RU+90).rect(180,70).extrude(60).translate((0,-590,0)))  # on kamera/tarayici penceresi
 ak=lambda o:kutu(-248+o,248-o,242+o,ARKA+40,792+o,UST+20)                    # batarya kapagi: ust duzlem ve arka pah; batarya buradan degisir
 bk=gv.intersect(ak(1)); gv=gv.cut(ak(0)); ekle('15_batarya_ust_kapagi',bk,YES,'plastik')
-ekle('12_govde',gv,ANT,'plastik')
+gv,on_kapi=EC.govdeyi_bol(gv,kab); ekle('12_govde',gv,ANT,'plastik'); ekle('23_on_kapi',on_kapi,ANT,'plastik')
 ust=kutu(-245,245,-235,235,UST+.5,UST+4).edges('|Z').fillet(15)
 ust=ust.union(kutu(-60,60,-205,-190,UST+3.5,UST+14))
 KB=PZ_U+14                                                            # kabartmanin ic yuksekligi (kaldirici ust pimi)
@@ -322,13 +324,18 @@ kt=[]; mn=[]   # dort buton (22 mm mantar, 70x70 kutu): yan ortalar, on ve arka 
 for o,dx,dz_ in (((318.2,0,UST-75),(0,-1,0),(0,0,1)),((-318.2,0,UST-75),(0,1,0),(0,0,1)),((210,-620.2,710),(-1,0,0),(0,0,1)),((200,ARKA+.2,710),(1,0,0),(0,0,1))):
     m=cq.Vector(*o)-cq.Vector(*dx)*17.5+cq.Vector(*dz_)*13.5; m=m.toTuple()   # kutu ortasi eksene gelir
     kt.append(yer('acil_stop_kutu',m,dx,dz_)); mn.append(yer('acil_stop_mantar',m,dx,dz_))
-ekle('13_acil_durdurma_kutulari',wp(*kt),cq.Color(.95,.75,.1),kg=.8,tur='satin'); ekle('13_acil_durdurma_mantari',wp(*mn),cq.Color(.8,.08,.08),kg=.4,tur='satin')
-tm=None
+kt_=kt.pop(2); mn_=mn.pop(2)            # ondeki stop on kapiyla doner
+for a_,k_,m_ in (('kutulari',wp(*kt),wp(*mn)),('kutusu_kapida',wp(kt_),wp(mn_))):
+    n_=1 if 'kapida' in a_ else 3; ekle('13_acil_durdurma_'+a_,k_,cq.Color(.95,.75,.1),kg=.2*n_,tur='satin'); ekle('13_acil_durdurma_mantari'+('_kapida' if n_==1 else ''),m_,cq.Color(.8,.08,.08),kg=.1*n_,tur='satin')
 for y0,y1,z0 in ((-650,-622,RU+4),(ARKA+2,ARKA+30,RU+4)):
-    t=cq.Workplane('XY').box(560,y1-y0,46,centered=(True,False,False)).edges('|Z').fillet(10).translate((0,y0,z0)); tm=t if tm is None else tm.union(t)
+    t=cq.Workplane('XY').box(560,y1-y0,46,centered=(True,False,False)).edges('|Z').fillet(10).translate((0,y0,z0)); ekle('13_emniyetli_tampon_'+('kapida' if y0<0 else 'arka'),t,SIY,'lastik',kg=.8,tur='satin')
 if LAZER: LK.ciz(dict(kutu=kutu,silx=silx,silz=silz,ekle=ekle,R=dict(YES=YES,CEL=CEL,GRI=GRI,ANT=ANT,SIY=SIY,BEY=BEY,SAR=cq.Color(.95,.75,.1)),RU=RU))
-ekle('13_emniyetli_tampon',tm,SIY,'lastik',kg=1.6,tur='satin')
 
+CEK=next((float(a[6:]) for a in sys.argv if a.startswith('--cek=')),0); KAPI=next((float(a[7:]) for a in sys.argv if a.startswith('--kapi=')),0)   # bakim: cekmece yolu (mm), on kapi acisi (derece)
+if CEK or KAPI:
+    for q in parca:
+        l=EC.konum(q['ad'],CEK,KAPI)
+        if l is not None: q['s']=q['s'].moved(l)
 if EGIM:
     for q in parca:
         if q['ad'].endswith('_on') : q['s']=q['s'].rotate(cq.Vector(0,0,PZ),cq.Vector(0,1,PZ),EGIM)
@@ -336,7 +343,7 @@ if __name__=='__main__':
     for d in ('step','stl','dxf'): (K/d).mkdir(exist_ok=True)
     asm=cq.Assembly(name='AGRO_ROVER_L1')
     for q in parca: asm.add(q['s'],name=q['ad'],color=q['renk'])
-    ek=f"_iz{iz}"+('_tam' if TAM else '')+('_zarf' if ZARF else '_lazer' if LAZER else '_capa' if CAPA else '')+('' if BASIT else '_urunlu')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
+    ek=f"_iz{iz}"+('_tam' if TAM else '')+('_zarf' if ZARF else '_lazer' if LAZER else '_capa' if CAPA else '')+('' if BASIT else '_urunlu')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')+('_acik' if CEK or KAPI else '')
     if not EGIM: asm.export(str(K/'step'/f'AGRO_ROVER_L1{ek}.step'))
     M=sum(q['kg'] for q in parca); cg=[sum(q['kg']*getattr(q['s'].Center(),a) for q in parca)/M for a in 'xyz']
     bb=cq.Compound.makeCompound([q['s'] for q in parca]).BoundingBox()
@@ -354,7 +361,7 @@ if __name__=='__main__':
     ozet['cakisma_mm3']=cak
     (K/f'ozet{ek}.json').write_text(json.dumps(ozet,ensure_ascii=False,indent=1))
     print({k:v for k,v in ozet.items() if k!='parcalar'})
-    if iz==P.IZ and not KALDIR and not EGIM and not ZARF and not CAPA and not TAM and not LAZER:
+    if iz==P.IZ and not KALDIR and not EGIM and not ZARF and not CAPA and not TAM and not LAZER and not CEK and not KAPI:
         for ad in ('03_motor_plakasi_sag_on','18_hizli_baglanti_plakasi','15_ust_bakim_kapagi','06_batarya_kapagi','07_elektronik_kapagi'):
             q=cq.Workplane(obj=next(q['s'] for q in parca if q['ad']==ad)); pl='YZ' if 'motor' in ad else 'XY'
             b=q.val().BoundingBox(); m=(b.xmin+b.xmax)/2 if pl=='YZ' else b.zmin+1

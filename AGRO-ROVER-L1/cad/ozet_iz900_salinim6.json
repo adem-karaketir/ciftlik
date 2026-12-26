@@ -1,11 +1,11 @@
 {
  "iz": 900,
  "kalkik": false,
- "kutle_kg": 225.9,
+ "kutle_kg": 228.5,
  "agirlik_merkezi": [
   -7,
-  32,
-  461
+  27,
+  464
  ],
  "zarf": [
   1099,
@@ -886,7 +886,7 @@
   },
   {
    "ad": "07_elektronik_kutusu",
-   "kg": 2.16,
+   "kg": 2.11,
    "tur": "uretim",
    "malzeme": "alu"
   },
@@ -975,12 +975,6 @@
    "malzeme": "celik"
   },
   {
-   "ad": "07_kutu_fani",
-   "kg": 0.06,
-   "tur": "satin",
-   "malzeme": "celik"
-  },
-  {
    "ad": "07_din_raylari",
    "kg": 0.3,
    "tur": "satin",
@@ -1029,8 +1023,92 @@
    "malzeme": "alu"
   },
   {
-   "ad": "06_07_kutu_ayaklari_civatali",
-   "kg": 1.07,
+   "ad": "24_cekmece_tasiyicilari",
+   "kg": 1.32,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "24_kizak_sabit",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kizak_hareketli",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kilit_kulaklari",
+   "kg": 0.1,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kilit_topuzlari",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_filtre_fani_80mm",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_hava_cikisi",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "23_filtre_yuvasi",
+   "kg": 0.05,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "23_filtre_keces",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "23_hava_contasi",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "23_panjur",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "23_mentese_kapi",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "24_mentese_govde",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "23_kapi_mandallari",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "06_batarya_kutusu_ayaklari_civatali",
+   "kg": 0.54,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -1048,7 +1126,13 @@
   },
   {
    "ad": "12_govde",
-   "kg": 2.84,
+   "kg": 2.48,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "23_on_kapi",
+   "kg": 0.39,
    "tur": "uretim",
    "malzeme": "plastik"
   },
@@ -1066,19 +1150,37 @@
   },
   {
    "ad": "13_acil_durdurma_kutulari",
-   "kg": 0.8,
+   "kg": 0.6,
    "tur": "satin",
    "malzeme": "celik"
   },
   {
    "ad": "13_acil_durdurma_mantari",
-   "kg": 0.4,
+   "kg": 0.3,
    "tur": "satin",
    "malzeme": "celik"
   },
   {
-   "ad": "13_emniyetli_tampon",
-   "kg": 1.6,
+   "ad": "13_acil_durdurma_kutusu_kapida",
+   "kg": 0.2,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_acil_durdurma_mantari_kapida",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "13_emniyetli_tampon_kapida",
+   "kg": 0.8,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "13_emniyetli_tampon_arka",
+   "kg": 0.8,
    "tur": "satin",
    "malzeme": "lastik"
   }
