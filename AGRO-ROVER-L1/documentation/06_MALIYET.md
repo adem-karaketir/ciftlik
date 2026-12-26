@@ -66,8 +66,8 @@
 | Kontak çoğaltma, 2 adet | 10.000 | 30.000 | tahmin |
 | 2 kontaktör, şalter, sigortalar, IP65 kutu, kablo | 15.000 | 35.000 | tahmin |
 | Kodlu algılayıcı, kapak anahtarı, anahtarlı şalter, kurma düğmesi, lambalar | 8.000 | 20.000 | tahmin |
-| Lazer kutusu tepsisi ve dikmeleri, lamba ayakları, ortak şarj kapağı | 4.000 | 10.000 | tahmin |
+| Lazer kutusu tepsisi, dikme ve kirişleri (0.17), lamba ayakları, ortak şarj kapağı | 5.000 | 12.000 | tahmin |
 | Su akış anahtarı, duman algılayıcı, ek giriş modülü | 3.000 | 8.000 | tahmin |
-| **%15 payla toplam** | **1.776.100** | **2.496.600** | |
+| **%15 payla toplam** | **1.777.300** | **2.498.900** | |
 
-Yürüyen araç + lazer: **2.230.100 – 3.380.000 TL**. Lazer güvenlik uzmanı, sınıflandırma ölçümü ve belgelendirme **dahil değil**, fiyatı bilinmiyor. Modül kendi kamerasını ve bilgisayarını taşıdığından bu yolda bizim Jetson, OAK-D ve X-Y ünitesi gerekmeyebilir. 0.13: güvenlik hattı şemaya göre kalemlere ayrıldı; önceki tahmin (15–40 bin TL) düşüktü.
+Yürüyen araç + lazer: **2.231.200 – 3.382.300 TL**. Lazer güvenlik uzmanı, sınıflandırma ölçümü ve belgelendirme **dahil değil**, fiyatı bilinmiyor. Modül kendi kamerasını ve bilgisayarını taşıdığından bu yolda bizim Jetson, OAK-D ve X-Y ünitesi gerekmeyebilir. 0.13: güvenlik hattı şemaya göre kalemlere ayrıldı; önceki tahmin (15–40 bin TL) düşüktü.

@@ -1,11 +1,11 @@
 {
  "iz": 900,
  "kalkik": true,
- "kutle_kg": 305.4,
+ "kutle_kg": 307.1,
  "agirlik_merkezi": [
   -1,
-  26,
-  544
+  23,
+  546
  ],
  "zarf": [
   1058,
@@ -1102,7 +1102,7 @@
   },
   {
    "ad": "24_cekmece_tasiyicilari",
-   "kg": 1.32,
+   "kg": 1.31,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -1275,8 +1275,14 @@
    "malzeme": "lastik"
   },
   {
+   "ad": "22_tasiyici_kirisleri",
+   "kg": 1.87,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
    "ad": "22_tasiyici_dikmeleri",
-   "kg": 1.89,
+   "kg": 1.71,
    "tur": "uretim",
    "malzeme": "celik"
   },

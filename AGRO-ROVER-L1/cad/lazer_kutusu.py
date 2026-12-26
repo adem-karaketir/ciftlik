@@ -43,11 +43,16 @@ def ciz(h):
     # tasiyici: tepsi govde ustunde, yuk alti dikmeyle sigma raylara iner (govde sacina binmez)
     dk=None; tp=kutu(-306,306,-479,-236,UST+.1,UST+TEP).edges('|Z').fillet(10).cut(del_)
     for s in (-1,1):
-        for x0,x1,y0,y1 in ((278,298,-478,-458),(278,298,-400,-380),(278,298,-312,-302)):
+        for x0,x1,y0,y1 in ((278,298,-478,-458),(278,298,-400,-380),(278,298,-322,-302)):
             xx=sorted((s*x0,s*x1)); q=kutu(*xx,y0,y1,RU,UST-2.6)
             if y1-y0==20: q=q.cut(kutu(xx[0]+2,xx[1]-2,y0+2,y1-2,RU+4,UST-7))
             dk=add(dk,q)
-    e('tasiyici_dikmeleri',dk,R_['CEL']); e('tasiyici_tepsi',tp,R_['GRI'],'alu')
+    # 0.17: tepsi tek basina yetmiyordu (calculations/tasiyici_hesap.py); govde tavaninin altinda iki enine kiris ve iki yanda bag
+    kr=None; zt=UST-2.6
+    for y0 in (-478,-322): kr=add(kr,kutu(-277.9,277.9,y0,y0+20,zt-30,zt).cut(kutu(-279,279,y0+2,y0+18,zt-28,zt-2)))
+    for s in (-1,1):
+        for y0,y1 in ((-457.9,-400.1),(-379.9,-322.1)): kr=add(kr,kutu(*sorted((s*278,s*298)),y0,y1,zt-20,zt).cut(kutu(*sorted((s*280,s*296)),y0-1,y1+1,zt-18,zt-2)))
+    e('tasiyici_kirisleri',kr,R_['CEL']); e('tasiyici_dikmeleri',dk,R_['CEL']); e('tasiyici_tepsi',tp,R_['GRI'],'alu')
     # kutu
     b=kutu(X0,X0+DIS[0],Y0,Y0+DIS[1],Z0,Z0+DIS[2]).edges('|Z').fillet(10).faces('>Z').shell(-2).cut(del_.translate((0,0,20)))
     for q in PANO: b=b.cut(silx(q[2]+.5,X0+DIS[0]-5,X0+DIS[0]+5,O[1]+q[3],O[2]+q[4]))

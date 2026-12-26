@@ -74,7 +74,7 @@ Fanın serbest debisi 58 m³/saat ([satıcı sayfası](https://uk.rs-online.com/
 - Kart kutunun sıcaklığını ölçer (şema s.7, A8). Hangi sıcaklıkta uyaracağı ve duracağı belirlenmedi.
 - Kablo payı hesaplandı (önde 30 cm, arkada 9–12 cm), kabloların yolu çizilmedi. Arkada yalnız 45 mm yer olduğu için dirsekli rakor gerekir.
 - Filtre toz ve ot altında ne kadar dayanır bilinmiyor; tarlada ölçülmeli. Panjurun su geçirmezliği denenmedi.
-- Kızağın kesiti tahmindir; titreşimde dayanımı ve taşıyıcı sacları hesaplanmadı.
+- Kızağın kesiti tahmindir; titreşimde dayanımı bilinmiyor. Taşıyıcı saclar 0.17'de hesaplandı (en çok 24 MPa). Çekilmiş kutuya yaslanılmaz.
 
 ## 0.16: ön kapı anahtarı (S19)
 

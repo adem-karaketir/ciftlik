@@ -34,7 +34,7 @@ En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan
 | 1. Tek bacak | Bir bacak, motor, fren, teker; tezgâhta yük ve ısı | 60–110 bin TL | Motor ısınması ve fren testi geçer |
 | 2. Yürüyen araç | Dört teker, batarya, kumanda; yapay zekâ yok | 390–750 bin TL daha (0.9'da toplam 448–865 bin) | Tarlada %10 eğim, 3 saat, acil duruş |
 | 3. Çapa | Çapa ünitesi, çekiş ölçümü | 14–29 bin TL | Çekiş 750 N altında |
-| 4a. Lazer yuvası | Muhafaza, zemin anahtarları, güvenlik hattı (belge 14), enerjisiz modül | 72–192 bin TL (0.14) | Etek tarlada kapanıyor, fide zarar görmüyor |
+| 4a. Lazer yuvası | Muhafaza, zemin anahtarları, güvenlik hattı (belge 14), enerjisiz modül | 73–194 bin TL (0.17) | Etek tarlada kapanıyor, fide zarar görmüyor |
 | 4b. Lazer | Gerçek modül, soğutucu, ikinci batarya | 1,7–2,3 milyon TL (0.12) | Sınıf belgesi ve uzman onayı **önceden** elde |
 | 4. (yedek yol) Görme ve sıra üstü | Kamera, X-Y, mekanik uç | 150–300 bin TL | En az 1 ot/s, bitki kaybı %3'ten az |
 | 5. İlk müşteri | Satış yok; hizmet olarak 2–3 çiftçide sezon | – | Çiftçi ikinci sezon için para veriyor |

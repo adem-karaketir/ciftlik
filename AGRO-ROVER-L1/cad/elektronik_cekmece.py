@@ -39,7 +39,7 @@ def ciz(ekle,R):
     for s in (-1,1):
         X=lambda a,c: sorted((s*a,s*c))
         k=kutu(*X(273,276),-548,-302,RU+.05,z1+4).union(kutu(*X(273,298),-548,-302,RU+.05,RU+3))
-        for y0,y1 in ((-481,-455),(-403,-377),(-315,-301)): k=k.cut(kutu(*X(276.05,299),y0,y1,RU-1,RU+4))    # tepsi dikmelerinin yeri
+        for y0,y1 in ((-481,-455),(-403,-377),(-325,-299)): k=k.cut(kutu(*X(276.05,299),y0,y1,RU-1,RU+4))    # tepsi dikmelerinin yeri
         k=k.union(kutu(*X(273,298),-545.9,-542.9,z1+4,z1+36)).union(kutu(*X(273,276),-545.9,-500,z1+3,z1+36)); kn.append((s*287,z1+20))
         for y in (-520,-440,-350): k=k.cut(silz(8.4,RU-1,RU+4,s*287,y))
         sab.append(k.cut(sily(6.6,-560,-540,s*287,z1+20)))

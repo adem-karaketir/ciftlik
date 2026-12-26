@@ -35,6 +35,11 @@
 - Kaldırıcı 2 × 24 V, birlikte en çok 10 A; motor sürücülerinin giriş kondansatörü toplam 4,7 mF sayıldı.
 - El kumandası 8–20 bin, fren direnci 3–8 bin, iki kanallı tampon 15–30 bin TL: tahmin, teklif yok.
 
+## 0.17'de eklenenler (tepsi taşıyıcısı)
+
+- Soğutucu 20 kg, lazer kutusu 12 kg sayıldı (ürün seçilmedi).
+- Darbe: düşey 5 kat, yatay 2 kat ağırlık; tarlada ölçülmedi.
+
 ## 0.15'te eklenenler (çekmece ve fan)
 
 - Fan filtreyle serbest debisinin yarısını, kirli filtreyle dörtte birini verir sayıldı.
