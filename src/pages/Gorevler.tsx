@@ -19,6 +19,8 @@ import { BottomSheet } from '../components/BottomSheet';
 import { Alan, Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { FotoDugmesi } from './HayvanFormlar';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
+import { onayla } from '../components/Onay';
+import { basitIs, type BasitIslem } from '../domain/basit';
 import { kupeKisa } from '../domain/kupeOku';
 
 /** Görevler (iş atama) – Bölüm 14, Sürüm 3.15 */
@@ -85,6 +87,22 @@ const hatirlatmaGorev = (h: Hatirlatma): Partial<GorevGirdi> => ({
 function Hatirlatmalar({ gorevVer }: { gorevVer?: (h: Hatirlatma) => void }) {
   const nav = useNavigate();
   const L = useHatirlatmalar();
+  const { veri, yaz: w } = useVeri();
+  const { toast } = useApp();
+  const [bekle, setBekle] = useState('');
+  // Sürüm 5.29: sonuç buradan da yazılır; işler Basit görünümdekiyle aynı (domain/basit.ts). "Gördüm" yalnız orada vardır
+  const islemler = (h: Hatirlatma) => (h.hayvanId ? basitIs(h, veri.hayvanlar.find((a) => a.id === h.hayvanId)).islemler.filter((i) => i.tur !== 'gordum') : []);
+  const yap = async (h: Hatirlatma, i: BasitIslem) => {
+    const id = h.hayvanId!;
+    if (i.tur === 'git') return nav(`/hayvanlar/${id}?islem=${i.islem}`);
+    const a = veri.hayvanlar.find((x) => x.id === id), ad = a ? a.isim || kupeKisa(a.kupe) : 'Hayvan';
+    if (i.tur !== 'ertele' && !(await onayla(`${ad}: ${i.ad.toLocaleLowerCase('tr-TR')}. Bugünün tarihiyle yazılır.`, 'Evet, yaz', true))) return;
+    setBekle(h.anahtar);
+    const e = i.tur === 'ertele' ? await w.dogumErtele(id, 1)
+      : await w.uremeEkle(id, { tarih: today(), ...(i.tur === 'kuru' ? { olay: 'kuruya_cikarma' as const } : i.tur === 'sutten' ? { olay: 'sutten_kesme' as const } : { olay: 'gebelik_kontrol' as const, sonuc: i.tur as 'gebe' | 'gebe_degil' }) });
+    setBekle('');
+    toast(e ?? (i.tur === 'ertele' ? 'Yarın yeniden hatırlatılacak' : `${ad}: ${i.ad.toLocaleLowerCase('tr-TR')}, yazıldı`));
+  };
   if (!L.length) return null;
   const acil = L.filter((h) => h.oncelik === 'acil').length;
   return (
@@ -97,8 +115,9 @@ function Hatirlatmalar({ gorevVer }: { gorevVer?: (h: Hatirlatma) => void }) {
             <span className="gorev-baslik">{h.oncelik === 'acil' && <Badge ton="danger">Acil</Badge>}{h.baslik}</span>
             <span className="gorev-alt"><span>{h.aciklama}</span></span>
           </button>
-          {gorevVer ? <button className="btn sm" onClick={() => gorevVer(h)} aria-label={`${h.baslik}: görev olarak ver`}><Send aria-hidden />Görev ver</button>
-            : <ChevronRight aria-hidden className="muted" />}
+          {(islemler(h).length > 0 || gorevVer) && <span className="hat-dug">{islemler(h).map((i, n) => <button key={i.ad} className={`btn sm${n ? '' : ' primary'}`} disabled={bekle === h.anahtar} onClick={() => void yap(h, i)} aria-label={`${h.baslik}: ${i.ad}`}>{i.ad}</button>)}
+          {gorevVer && <button className="btn sm" onClick={() => gorevVer(h)} aria-label={`${h.baslik}: görev olarak ver`}><Send aria-hidden />Görev ver</button>}</span>}
+          {!gorevVer && !islemler(h).length && <ChevronRight aria-hidden className="muted" />}
         </li>))}
       </ul>
     </Card>

@@ -33,7 +33,7 @@ await t('Yem sayfası: özel rasyon listesi ve grupta "(+1 özel)"; günlük top
 await t('boş özel rasyon kaydedilmez (uyarı)',async()=>{await git('/hayvanlar/4');const c=p.locator('.card',{has:p.getByRole('heading',{name:'Yem (rasyon)'})});
   await c.getByRole('button',{name:'Düzenle'}).click();const sh=p.locator('.sheet.show');
   for(const ad of ['Süt yemi 19 HP','Mısır silajı','Yonca','Buğday samanı'])await sh.getByLabel(ad).fill('');
-  await sh.getByRole('button',{name:'Rasyonu kaydet'}).click();await sh.getByText(/En az bir yemin miktarını girin/).waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
+  await sh.getByRole('button',{name:'Rasyonu kaydet'}).click();await sh.getByText(/En az bir yemin miktarını girin/).waitFor();await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click();await p.waitForTimeout(300)});
 
 await t('"Grup rasyonuna dön" onayla geri döner',async()=>{const c=p.locator('.card',{has:p.getByRole('heading',{name:'Yem (rasyon)'})});
   await c.getByRole('button',{name:'Grup rasyonuna dön'}).click();await p.getByRole('button',{name:'Evet, gruba dön'}).click();await c.getByText('Grup varsayılanı').waitFor()});

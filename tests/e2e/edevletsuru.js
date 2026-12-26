@@ -63,7 +63,7 @@ await t('Aynı liste yeniden yapıştırılınca hepsi kayıtlı görünür',asy
   await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByRole('button',{name:'Toplu kayıt'}).click();
   await d.getByLabel('e-Devlet hayvan listesi').fill('TR 06 0099887701\t01.03.2019\tDişi\nTR 06 0099887702\t15.04.2023\tDişi');
   await d.getByText(/2\s*tanesi zaten kayıtlı/).waitFor();if(!(await d.getByRole('button',{name:'0 hayvanı ekle'}).isDisabled()))throw new Error('açık')});
-await t('Hayvan ekle › Toplu kayıt sekmesi: adımlar, Yazdır/PDF anlatımı ve işletme no ayıklanır',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(400);if(await d.count()){await d.getByRole('button',{name:'Kapat'}).first().click();await p.waitForTimeout(400)}await go('/hayvanlar');
+await t('Hayvan ekle › Toplu kayıt sekmesi: adımlar, Yazdır/PDF anlatımı ve işletme no ayıklanır',async()=>{await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click();await p.waitForTimeout(400);await go('/hayvanlar');
   await p.getByRole('button',{name:'Hayvan ekle'}).first().click();await d.getByRole('group',{name:'Kayıt şekli'}).waitFor();
   await d.getByRole('button',{name:'Toplu kayıt'}).click();
   const r=d.getByRole('region',{name:'Nasıl yaparım'});await r.waitFor();

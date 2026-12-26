@@ -2,7 +2,7 @@
  * Raporlar (Bölüm 17; Sürüm 3.27): süt, hayvan envanteri, üreme, sağlık, kooperatif cari ve yem.
  * Tarih aralığı seçilir; her rapor Excel (.xlsx, Sürüm 3.34) ya da CSV (Türkçe Excel'in açacağı biçimde) olarak indirilebilir.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ChartColumn, FileSpreadsheet, FileText, Handshake, Heart, Info, Milk, PawPrint, Scale, ShieldCheck, TrendingDown, TrendingUp, Wheat } from 'lucide-react';
 import { aralikta, ggListesi, ggOzet } from '../domain/gelirGider';
@@ -25,7 +25,7 @@ import { BuzagiRaporu } from './RaporBuzagi';
 import { NakitRaporu } from './RaporNakit';
 import { etiket, tabloIndir, type Bicim } from './raporOrtak';
 import { aktifKisi } from '../lib/tercih';
-import { RaporSorulari } from './RaporSorulari';
+import { RaporSorulari, SORU } from './RaporSorulari';
 
 type Tur = 'tumu' | 'sut' | 'inek' | 'hayvan' | 'ureme' | 'buzagi' | 'besi' | 'saglik' | 'cari' | 'gelirgider' | 'nakit' | 'karlilik' | 'yem';
 type Hazir = 'bu_ay' | 'gecen_ay' | 'son_3_ay' | 'bu_yil' | 'son_12_ay' | 'ozel';
@@ -37,7 +37,10 @@ export function Rapor() {
   const { veri } = useVeri();
   const [sp] = useSearchParams();
   const finans = veri.isletme.rol !== 'personel';
-  if (sp.get('r')) return <RaporListesi />;
+  // Sürüm 5.29: soruyla gelince cevap hemen altta; adres değişince (soru → rapor) sayfa baştan başlar
+  const adres = sp.get('r') ?? '';
+  useEffect(() => { window.scrollTo(0, 0); }, [!adres]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (adres) return <RaporListesi />;
   const A = hazirAralik('son_3_ay', today());
   return <RaporSorulari finans={finans}><TamRaporKarti A={A} ad={`${isoD(A.bas)}_${isoD(A.bit)}`} finansYetki={finans} donem="son 3 ay" /></RaporSorulari>;
 }
@@ -55,25 +58,37 @@ function RaporListesi() {
   const ad = `${isoD(A.bas)}_${isoD(A.bit)}`;
   const aralikMetni = `${fmtD(A.bas)} – ${fmtD(A.bit)}`;
 
+  const soru = sp.get('soru') ? SORU.find((x) => x.git.includes(`r=${tur}&`)) : undefined;
+  const donemler = (
+    <div className="chips sar" role="group" aria-label="Tarih aralığı">
+      {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
+    </div>);
+  const ozelTarih = hazir === 'ozel' && (
+    <div className="grid2">
+      <TarihAlani etiket="Başlangıç" deger={ozel.bas} onChange={(d) => setOzel((o) => ({ bas: d, bit: d > o.bit ? d : o.bit }))} />
+      <TarihAlani etiket="Bitiş" deger={ozel.bit} onChange={(d) => setOzel((o) => ({ bas: d < o.bas ? d : o.bas, bit: d }))} />
+    </div>);
+
   return (
     <>
+      {soru ? <div className="rp-cevap">
+        <Link className="rp-geri" to="/rapor"><ArrowLeft aria-hidden />Sorulara dön</Link>
+        <h1>{soru.ad.replace('Geçen ay ne', hazir === 'gecen_ay' ? 'Geçen ay ne' : 'Ne')}</h1>
+        {donemler}{ozelTarih}
+        <small className="muted">{aralikMetni}</small>
+      </div> : <>
       <SayfaBanner foto="finans" baslik="Raporlar" alt="Süt, hayvan, üreme, buzağı, besi, sağlık, cari, gelir-gider, nakit akışı, kârlılık ve yem raporları" />
       <Link className="rp-geri" to="/rapor"><ArrowLeft aria-hidden />Sorulara dön</Link>
       <Card title="Rapor ve tarih aralığı" icon={ChartColumn}>
         <div className="rp-sec">
           <Segmented label="Rapor" value={tur} onChange={(r) => setSp({ r }, { replace: true })}
             options={turlar.map((v) => ({ v, l: { tumu: 'Tümü', sut: 'Süt', inek: 'İnek başı', hayvan: 'Hayvan', ureme: 'Üreme', buzagi: 'Buzağı', besi: 'Besi', saglik: 'Sağlık', cari: 'Cari', gelirgider: 'Gelir-gider', nakit: 'Nakit akışı', karlilik: 'Kârlılık', yem: 'Yem' }[v] }))} />
-          <div className="chips sar" role="group" aria-label="Tarih aralığı">
-            {(Object.keys(HAZIR_AD) as Hazir[]).map((h) => <button key={h} type="button" className="chip" aria-pressed={hazir === h} onClick={() => setHazir(h)}>{HAZIR_AD[h]}</button>)}
-          </div>
-          {hazir === 'ozel' && <div className="grid2">
-            <TarihAlani etiket="Başlangıç" deger={ozel.bas} onChange={(d) => setOzel((o) => ({ bas: d, bit: d > o.bit ? d : o.bit }))} />
-            <TarihAlani etiket="Bitiş" deger={ozel.bit} onChange={(d) => setOzel((o) => ({ bas: d < o.bas ? d : o.bas, bit: d }))} />
-          </div>}
+          {donemler}
+          {ozelTarih}
           <small className="muted">{aralikMetni}</small>
         </div>
       </Card>
-      <TamRaporKarti A={A} ad={ad} finansYetki={finans} />
+      <TamRaporKarti A={A} ad={ad} finansYetki={finans} /></>}
       {(tur === 'sut' || tur === 'tumu') && <SutRaporu A={A} ad={ad} />}
       {(tur === 'inek' || tur === 'tumu') && <InekRaporu A={A} ad={ad} />}
       {(tur === 'hayvan' || tur === 'tumu') && <HayvanRaporu A={A} ad={ad} />}
@@ -86,6 +101,7 @@ function RaporListesi() {
       {(tur === 'nakit' || tur === 'tumu') && finans && <NakitRaporu A={A} ad={ad} />}
       {(tur === 'karlilik' || tur === 'tumu') && finans && <KarlilikRaporu A={A} ad={ad} />}
       {(tur === 'yem' || tur === 'tumu') && <YemRaporu A={A} ad={ad} />}
+      {soru && <Link className="btn block rp-hepsi" to={`/rapor?r=${tur}`}><ChartColumn aria-hidden />Bütün raporlar, PDF ve Excel</Link>}
     </>
   );
 }
@@ -261,7 +277,7 @@ function GelirGiderRaporu({ A, ad }: { A: Aralik; ad: string }) {
   return (
     <Card title="Gelir-gider" icon={Scale} right={<Indir onClick={indir} />}>
       <Kpi rows={[['Gelir', tl(oz.gelir, 0)], ['Gider', tl(oz.gider, 0)], [`Net ${oz.net >= 0 ? 'kâr' : 'zarar'}`, <span style={{ color: oz.net >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{tl(oz.net, 0)}</span>],
-        ['Litre süt başına gider', sutL > 0 ? tl(oz.gider / sutL, 2) : '—'], ['Litre başına yem (alım)', sutL > 0 ? tl(yemGider / sutL, 2) : '—']]} />
+        ['Litre başına bütün giderler', sutL > 0 ? tl(oz.gider / sutL, 2) : '—'], ['Litre başına yem (alım)', sutL > 0 ? tl(yemGider / sutL, 2) : '—']]} />
       {ay.length > 1 && <>
         <XYChart etiket="Aylık gelir, gider ve net" xEtiketleri={ay.map((x) => x.m.toLocaleDateString('tr-TR', { month: 'short' }))} yBicim={(v) => (Math.abs(v) < 0.5 ? '0' : (v < 0 ? '−' : '') + '₺' + nf(Math.abs(v) / 1000) + ' bin')}
           seriler={[{ ad: 'Gelir', renk: '--s-total', veri: ay.map((x) => x.o.gelir), tip: 'sutun' }, { ad: 'Gider', renk: '--s-calf', veri: ay.map((x) => -x.o.gider), tip: 'sutun' }, { ad: 'Net', renk: '--s-sold', veri: ay.map((x) => x.o.net), kalinlik: 3 }]}
@@ -274,7 +290,7 @@ function GelirGiderRaporu({ A, ad }: { A: Aralik; ad: string }) {
           {oz.gelirK.map(([k, v]) => <tr key={'g' + k}><td>{k}</td><td>Gelir</td><td>{nf(v)}</td><td>%{nf(oz.gelir ? (v / oz.gelir) * 100 : 0, 0)}</td></tr>)}
           {oz.giderK.map(([k, v]) => <tr key={'c' + k}><td>{k}</td><td>Gider</td><td>{nf(v)}</td><td>%{nf(oz.gider ? (v / oz.gider) * 100 : 0, 0)}</td></tr>)}
         </tbody></table></div>
-      <small className="muted">Tahakkuk esasına göredir: süt geliri teslimat günü, yem gideri alım günü yazılır (tüketim ayrıca gider sayılmaz). Kooperatif cari bakiyesi kâr değildir. Elinize gerçekten geçen para <Link to="/rapor?r=nakit">Nakit akışı</Link> raporunda. Kayıt eklemek için <Link to="/finans?g=gg">Finans › Gelir-gider</Link>.</small>
+      <small className="muted">"Litre başına bütün giderler" çiftliğin her giderini, alınıp depoda duran yemi ve danaların yemini de süte böler. Sütün kendi maliyeti <Link to="/maliyet">Süt maliyeti</Link> sayfasındadır, bu yüzden daha düşük çıkar. Tahakkuk esasına göredir: süt geliri teslimat günü, yem gideri alım günü yazılır (tüketim ayrıca gider sayılmaz). Kooperatif cari bakiyesi kâr değildir. Elinize gerçekten geçen para <Link to="/rapor?r=nakit">Nakit akışı</Link> raporunda. Kayıt eklemek için <Link to="/finans?g=gg">Finans › Gelir-gider</Link>.</small>
     </Card>
   );
 }

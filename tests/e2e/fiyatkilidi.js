@@ -56,7 +56,7 @@ await t('Deneme: yem alımında kooperatifin belirlediği kalem için "fiyat lis
   const bz=await d.locator('#alim-yem option',{hasText:'Buzağı'}).first().getAttribute('value');await d.locator('#alim-yem').selectOption(bz);
   if(await d.getByLabel('Torba fiyatı').inputValue()!=='1025')throw new Error('öneri '+await d.getByLabel('Torba fiyatı').inputValue());
   await d.getByText("Listede 40 kg'lık ₺820").waitFor();
-  await f.keyboard.press('Escape');await f.waitForTimeout(300)});
+  await f.keyboard.press('Escape');await f.getByRole('button',{name:'Kapat, silinsin'}).click();await f.waitForTimeout(300)});
 await t('Deneme: bağlantı kalkınca fiyatlar yine çiftçide serbest, kooperatif fiyatları geçmişte kalır',async()=>{await go(f,'/ayarlar?bolum=hepsi');const kk=f.locator('.card',{hasText:'Kooperatifim'});
   await kk.getByRole('button',{name:'Kaldır'}).click();await f.locator('.sheet.show').getByRole('button',{name:/Kaldır|kaldır/}).last().click();await f.getByText('Kooperatif bağlantısı kaldırıldı').waitFor();
   await go(f,'/fiyat');await f.waitForTimeout(500);if(await f.locator('.koop-rozet').count()||await f.getByRole('button',{name:'Yeni fiyat'}).count()!==4)throw new Error('kilit kaldı');await kart(f,'Süt yemi').locator('.tank-buyuk',{hasText:'₺815,00'}).waitFor()});

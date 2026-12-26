@@ -319,7 +319,7 @@ export function tamRapor(v: RaporVeri, A: Aralik, finans: boolean, T = today(), 
     const o = ggOzet(aralikta(ggListesi(v), A.bas, A.bit));
     const c = cariRaporu(v.koop, A);
     const sutL = Object.entries(v.sut).filter(([k, g]) => g && k >= isoD(A.bas) && k <= isoD(A.bit)).reduce((t, [, g]) => t + (g?.total ?? 0), 0);
-    ozet.push({ baslik: 'Finans', satirlar: [['Gelir', tl(o.gelir, 0)], ['Gider', tl(o.gider, 0)], [`Net ${o.net >= 0 ? 'kâr' : 'zarar'}`, tl(o.net, 0)], ['Litre süt başına gider', sutL > 0 ? tl(o.gider / sutL, 2) : '—'],
+    ozet.push({ baslik: 'Finans', satirlar: [['Gelir', tl(o.gelir, 0)], ['Gider', tl(o.gider, 0)], [`Net ${o.net >= 0 ? 'kâr' : 'zarar'}`, tl(o.net, 0)], ['Litre başına bütün giderler', sutL > 0 ? tl(o.gider / sutL, 2) : '—'],
       ...(v.koop.length ? [['Kooperatif cari bakiye', tl(c.kapanis, 0)] as [string, string]] : [])] });
   }
   const bolumler: TamRapor['bolumler'] = [

@@ -7,6 +7,8 @@ import { useVeri } from '../data/VeriContext';
 import { ayKapaliMi } from '../data/yaz';
 import { bakiye, devirZinciri, koopAy } from '../domain/koop';
 import { ayAd, cap, fmtD, fmtDs, isoD, nf, tl, tlSigned, today } from '../lib/format';
+import { ciftciSorusu } from '../domain/odemeSorusu';
+import { onayla } from '../components/Onay';
 import { BottomSheet } from '../components/BottomSheet';
 import { MetinAlani, SayiAlani, TarihAlani, sayi } from '../components/form';
 import { Badge, Card, EmptyState, Note, Segmented } from '../components/ui';
@@ -199,6 +201,8 @@ function HareketFormu({ kapat }: { kapat: () => void }) {
     if (kp) h.tarih = kp;
     setHatalar(h);
     if (Object.keys(h).length) return;
+    const soru = ciftciSorusu(tur, bakiye(veri.koop), n);
+    if (soru && !(await onayla(soru, 'Evet, kaydet', true, 'Düzelteyim'))) return;
     setK(true);
     const e = await w.koopEkle({ tur, tarih, tutar: isaret * n, aciklama: ac.trim() || t.ornek });
     setK(false);

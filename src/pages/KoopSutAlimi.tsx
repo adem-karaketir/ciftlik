@@ -11,6 +11,8 @@ import { addDays, fmtD, isoD, nf, parseTL, sutYaz, today } from '../lib/format';
 import { Card, EmptyState, Segmented } from '../components/ui';
 import { Anahtar, MetinAlani, TarihAlani } from '../components/form';
 import { BottomSheet } from '../components/BottomSheet';
+import { sutSapmalari } from '../domain/sutSapma';
+import { onayla } from '../components/Onay';
 import { duzeltilenler, GEREKCELER, gerekceGerekenler, gunAnahtar, type KoopUye, calisanAdi } from '../domain/kooperatif';
 import { GecmisDugmesi, GecmisListesi, SecimListesi } from '../components/KoopGecmis';
 import { ToplamaFormu } from '../components/KoopToplama';
@@ -66,7 +68,7 @@ export function KoopSutAlimi() {
   // Sürüm 5.22: yönetici kutuya dokununca o üyenin kaydını silme düğmesi çıkar
   const [odak, setOdak] = useState('');
   const [silTek, setSilTek] = useState<{ uye: KoopUye; kg: number; sor: boolean } | null>(null);
-  const [eksikler, setEksikler] = useState(false);
+  const [eksikler, setEksikler] = useState(() => sp.get('eksik') === '1');
   const [bekle, setBekle] = useState(false);
   const t = isoD(tarih), dun = isoD(addDays(tarih, -1));
   const v = vardiyali ? vardiya : null;
@@ -139,6 +141,9 @@ export function KoopSutAlimi() {
     const silinecek = [...yeniDegerler()].filter(([id, kg]) => !(kg > 0) && (kayitli.get(id) ?? 0) > 0).map(([id]) => uyeler.find((u) => u.id === id)).filter((u): u is KoopUye => !!u);
     if (silinecek.length && !silOnay) return setSilOnay(silinecek);
     setSilOnay(null);
+    // Sürüm 5.29: fazladan sıfır (157 yerine 1.570) kaydetmeden önce sorulur; toplayıcının kaydı kilitlendiği için sonradan düzeltemez
+    const sap = sutSapmalari([...yeniDegerler()].filter(([id, kg]) => kayitli.get(id) !== kg && telefonda.get(id)?.kg !== kg), v ? sagim.filter((s) => s.vardiya === v) : sut, t);
+    if (sap.length && !(await onayla(sap.map((x) => `${uyeMap.get(x.uyeId)?.ad ?? 'Üye'}: siz ${sutYaz(x.yeni)} yazdınız${x.genelde == null ? '' : `, genelde ${sutYaz(Math.round(x.genelde * 10) / 10)}`}.`).join('\n') + (yonetici ? '' : '\nKaydedince kilitlenir, sonra yalnız yönetici düzeltir.'), 'Evet, doğru', true, 'Düzelteyim'))) return;
     // Agrovia'ya bağlı üyenin kaydı değişiyorsa önce gerekçe sorulur (geçmiş tutuluyorsa)
     const gg = gecmis ? gerekceGerekenler(yeniDegerler(), kayitli, uyeler) : [];
     if (gg.length) return setSor(gg);
@@ -257,11 +262,12 @@ export function KoopSutAlimi() {
                 {yonetici && odak === u.id && (kayitli.get(u.id) ?? 0) > 0 && !kilit(u.id) && <button type="button" className="linkbtn sut-sil" onMouseDown={(e) => e.preventDefault()} onClick={() => setSilTek({ uye: u, kg: kayitli.get(u.id)!, sor: false })} aria-label={`${u.ad}: kaydı sil`}><Trash2 aria-hidden />Kaydı sil</button>}</td>
             </tr>))}</tbody>
         </table>
+        {eksikler && !L.length && !ara && <p className="koop-is-yok koop-eksik-yok"><Check aria-hidden />Sütü girilmeyen üye kalmadı</p>}
       </Card>
       <TeslimOnay g={teslimSec} kapat={() => setTeslimSec(null)} />
       <div className="koop-alt">
         <span><b className="num">{nf(toplam, 1)} L</b> <span className="muted">• {giren} / {aktif.length} üye</span>{v && <small className="muted koop-alt-gun">{VARDIYA_AD[v]} • gün toplamı {nf(gunToplam, 1)} L</small>}</span>
-        <button className="btn primary" onClick={kaydet} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
+        <button className="btn primary" onClick={() => void kaydet()} disabled={!degisen.length || bekle}><Check aria-hidden />{bekle ? 'Kaydediliyor…' : degisen.length ? `Kaydet (${degisen.length})` : 'Kaydedildi'}</button>
       </div>
       {yonetici ? <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. Yanlış girilen sütü silmek için üyenin kutusuna dokunup "Kaydı sil"e basın.{gecmis && <> Agrovia'ya bağlı üyenin kaydını değiştirirken gerekçe sorulur; değişiklik üyenin uygulamasında da görünür. Düzeltilmiş kaydın yanında ↺ simgesi çıkar.</>}</p>
         : <p className="muted koop-ipucu">İpucu: Kutunun altındaki "Dün" yazısı üyenin {oncekiAd}. Enter ile alttaki üyeye geçilir. {kuyruk && <>İnternet yoksa yine kaydedin: süt telefonda bekler, internet gelince gönderilir. </>}Kaydettiğiniz miktar kilitlenir (🔒); yanlış girdiyseniz kooperatif yöneticinize haber verin, o düzeltir. Bugün ve önceki iki günün sütünü girebilirsiniz.</p>}

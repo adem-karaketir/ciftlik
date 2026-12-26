@@ -34,7 +34,7 @@ const kur=async(eksik,d82=true,koop=KOOP(0))=>{const c=await b.newContext({viewp
   await c.route('http://sahte.supabase.test/**',async(r)=>{const u=new URL(r.request().url()),tek=(r.request().headers()['accept']||'').includes('pgrst.object');const js=(x,s=200)=>r.fulfill({status:s,contentType:'application/json',body:JSON.stringify(x)}).catch(()=>{});
     if(u.pathname.startsWith('/auth/v1/user'))return js(U);const fn=u.pathname.split('/rpc/')[1];
     if(fn==='kooperatif_bilgisi')return js({...YON,id:koop});if(fn==='koop_sut_toplama')return js('gunluk');if(fn==='koop_calisanlar')return js([]);
-    if(fn==='koop_finans')return js({baslangic:'2026-01-01',baslangic_ayarli:true,cari:[{uye_id:UYE(koop),tur:'yem',toplam:-780,adet:1,son:'2026-01-02'}],sut:[]});
+    if(fn==='koop_finans')return js({baslangic:'2026-01-01',baslangic_ayarli:true,cari:[{uye_id:UYE(koop),tur:'yem',toplam:-780,adet:1,son:'2026-01-02'},{uye_id:UYE(koop),tur:'acilis',toplam:50000,adet:1,son:'2026-01-01'}],sut:[]});
     if(/^koop_(cari_ekle_tek|cari_ekle_tekil|islem_sonuc)$/.test(fn||''))return js(...await d.rpc(fn,r.request().postDataJSON()));
     if(fn)return js(null);if(u.pathname==='/rest/v1/kooperatif_uyeleri')return js([{id:UYE(koop),uye_no:'101',ad:'Ahmet Yılmaz',telefon:null,koy:'Yeşilova',aktif:true,farm_id:'f1',davet_kodu:'AAA-111',toplayici_id:'c1'}]);
     return js(tek?null:[])});

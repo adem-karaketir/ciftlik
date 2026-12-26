@@ -30,7 +30,7 @@ export function KoopBekleyen({ kalan, giren, uye, yok, vardiya, fiyatYok, para }
   const L: Is[] = [
     ...(fiyatYok ? [{ k: 'fiyat', I: Tag, ton: 'acil' as const, ad: `${ayAd(T)} süt fiyatı girilmedi`, alt: 'Üyelerin hesabına süt yazılamıyor', git: '/kooperatif/hesap?ay=' + ayAnahtar(T) }] : []),
     ...(itiraz.length ? [{ k: 'itiraz', I: MessageSquareWarning, ton: 'acil' as const, ad: `${itiraz.length} itiraz`, alt: itirazAlt() }] : []),
-    ...(kalan > 0 ? [{ k: 'sut', I: Milk, ton: 'normal' as const, ad: `${kalan} üyenin ${v}sütü girilmedi`, alt: `Bugün ${uye} üyeden ${giren} tanesi girildi${yok ? `, ${yok} üyede süt yok` : ''}`, git: '/kooperatif/sut' }] : []),
+    ...(kalan > 0 ? [{ k: 'sut', I: Milk, ton: 'normal' as const, ad: `${kalan} üyenin ${v}sütü girilmedi`, alt: `Bugün ${uye} üyeden ${giren} tanesi girildi${yok ? `, ${yok} üyede süt yok` : ''}`, git: '/kooperatif/sut?eksik=1' }] : []),
     ...(yem.length ? [{ k: 'yem', I: Truck, ton: geciken ? 'dikkat' as const : 'normal' as const, ad: `${yem.length} yem teslimatı`, alt: geciken ? `Götürülecek, ${geciken} tanesi gecikti` : 'Götürülecek', git: '/kooperatif/depo?g=gotur' }] : []),
   ];
   const bekle = para.yem === undefined;

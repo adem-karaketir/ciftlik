@@ -21,7 +21,7 @@ await t('Deneme: süt alımı – kilo girilir, toplam değişir, kaydedilir; bo
 await t('Deneme: üye ekle; aynı üye no ikinci kez eklenemez; düzenle',async()=>{await p.getByRole('link',{name:'Üyeler'}).click();await p.getByRole('button',{name:'Üye ekle'}).click();
   await p.getByLabel('Ad soyad').fill('Deneme Üye');await p.getByRole('button',{name:'Üyeyi ekle'}).click();await p.getByText('Deneme Üye eklendi').waitFor();
   await p.getByRole('button',{name:'Üye ekle'}).click();await p.getByLabel('Üye no').fill('101');await p.getByLabel('Ad soyad').fill('Çift Kayıt');await p.getByRole('button',{name:'Üyeyi ekle'}).click();
-  await p.getByText('Bu üye no zaten kayıtlı').waitFor();await p.keyboard.press('Escape');
+  await p.getByText('Bu üye no zaten kayıtlı').waitFor();await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click();
   await p.locator('.koop-uyeler button',{hasText:'Deneme Üye'}).click();await p.locator('.koop-kod').waitFor();
   // Sürüm 4.33: davet kodu yenilenir (yeni kod, 30 gün geçerli)
   const k0=await p.locator('.koop-kod').innerText();await p.getByRole('button',{name:'Kodu yenile'}).click();await p.getByText(/yeni davet kodu oluşturuldu \(30 gün geçerli\)/).waitFor();

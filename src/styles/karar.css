@@ -95,3 +95,17 @@ a.bg-satir{text-decoration:none}
 .koop-bekleyen .koop-itiraz-kart h2,.koop-bekleyen .koop-itiraz-kart h3{font-size:17px}
 .koop-is-yok{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:17px;font-weight:600}
 .koop-is-yok svg{color:var(--ok);flex:none}
+
+/* Sürüm 5.29 */
+.rp-cevap{display:grid;gap:8px;margin-bottom:12px}
+.rp-cevap h1{margin:0;font-size:24px}
+.rp-cevap .rp-geri{justify-self:start}
+.koop-eksik-yok{padding:16px}
+.gorev .hat-dug{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:899px){.gorev.hatirlatma:has(.hat-dug){flex-wrap:wrap}.gorev.hatirlatma:has(.hat-dug) .gorev-govde{flex:1 1 100%}}
+@media (max-width:899px){.duyuru-serit.ornek-serit{padding:4px 6px 4px 12px}.duyuru-serit.ornek-serit>svg{display:none}.duyuru-serit.ornek-serit .btn{padding:0 12px;flex:none}}
+/* "Kaydedildi" yazısı telefonda üstte çıkar: alttaki Kaydet ve menü kapanmaz */
+@media (max-width:899px){
+  .toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;left:16px;right:16px;margin:0 auto;width:fit-content;max-width:none;transform:translateY(-30px)}
+  .toast.show{transform:none}
+}

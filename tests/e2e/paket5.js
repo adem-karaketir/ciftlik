@@ -19,7 +19,7 @@ await t('Arama: "kara gul" → Kara Gül, "KARAGÜL" → Kara Gül, "tr340004" �
 await t('Satın alınan hayvanda doğum tarihi bugün kalırsa kaydedilmez',async()=>{await p.getByRole('button',{name:/Hayvan ekle/}).first().click();const d=p.locator('.sheet.show');
   await d.getByLabel('Küpe no').fill('TR060000007777');await d.getByRole('button',{name:'Satın alındı'}).click();await d.getByRole('button',{name:/Kaydet/}).last().click();
   await d.getByText(/Satın alınan hayvanın doğum tarihini girin/).waitFor();await d.locator('.tarih-yazi').first().waitFor();if(S)await d.screenshot({path:S+'/p5-satin.png'});
-  await p.keyboard.press('Escape');await p.waitForTimeout(300)});
+  await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click();await p.waitForTimeout(300)});
 await t('+ düğmesi aşağı kaydırınca kenara çekilir, yukarı kaydırınca geri gelir',async()=>{await p.mouse.wheel(0,900);await p.waitForTimeout(400);
   if(!(await p.locator('.fab.gizli').count()))throw new Error('çekilmedi');await p.mouse.wheel(0,-600);await p.waitForTimeout(400);if(await p.locator('.fab.gizli').count())throw new Error('geri gelmedi')});
 await p.evaluate(()=>{history.pushState({},'','/sut');dispatchEvent(new PopStateEvent('popstate'))});
@@ -30,7 +30,7 @@ await t('Süt ekle: boşken "Tanka giden" eksi görünmez; kapasite aşınca ayr
   await d.getByRole('button',{name:'Kaydet',exact:true}).click();
   await d.getByText(/tank kapasiteniz/).waitFor();await d.getByRole('button',{name:'Yine de kaydet'}).waitFor();await d.getByRole('button',{name:'Kaydet',exact:true}).click();await d.getByText(/tank kapasiteniz/).waitFor();
   await d.getByRole('button',{name:'Vazgeç, düzelteyim'}).click();if(await d.getByText(/tank kapasiteniz/).count())throw new Error('uyarı kalmadı değil');
-  if(S)await d.screenshot({path:S+'/p5-sut.png'});await p.keyboard.press('Escape');await p.waitForTimeout(300)});
+  if(S)await d.screenshot({path:S+'/p5-sut.png'});await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click();await p.waitForTimeout(300)});
 await t('Ayarlar: Adımı değiştir ve Şifremi değiştir düğmeleri; ad kaydedilir',async()=>{await p.evaluate(()=>{history.pushState({},'','/ayarlar?bolum=hepsi');dispatchEvent(new PopStateEvent('popstate'))});
   await p.getByRole('button',{name:'Adımı değiştir'}).click();const d=p.locator('.sheet.show');await d.getByLabel('Adınız soyadınız').fill('Ali Veli');await d.getByRole('button',{name:'Kaydet'}).click();
   await p.getByText('Adınız kaydedildi').waitFor();await p.locator('.profil-foto').getByText('Ali Veli').waitFor()});

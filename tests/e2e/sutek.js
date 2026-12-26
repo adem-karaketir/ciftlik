@@ -23,9 +23,9 @@ await t('Tank sayımında ölçüm/tank farkı ve uyarı',async()=>{await p.getB
     await p.getByRole('button',{name:/Tankı say/}).first().click();await d.waitFor();h=parseFloat((await d.locator('.ozet b').first().innerText()).replace(/\./g,'').replace(',','.'));}
   await d.getByLabel('Tankta şu an kaç litre süt var?').fill(String(Math.round(h-40)));
   await d.getByText('Ölçüm/tank farkı').waitFor();await d.locator('.fark.eksi').getByText(/−40/).waitFor();await d.getByText(/Fark hiçbir ineğe dağıtılmaz/).waitFor();
-  await d.screenshot({path:S+'/tank-fark.png'});await p.keyboard.press('Escape')});
+  await d.screenshot({path:S+'/tank-fark.png'});await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click()});
 await t('Teslimatta ölçüm/tank farkı gösterilir',async()=>{await p.getByRole('button',{name:/teslim et/i}).first().click();await d.waitFor();
-  await d.getByText('Ölçüm/tank farkı').waitFor();await d.getByLabel('Teslim edilen').fill('100');await d.locator('.fark.eksi').waitFor();await p.keyboard.press('Escape')});
+  await d.getByText('Ölçüm/tank farkı').waitFor();await d.getByLabel('Teslim edilen').fill('100');await d.locator('.fark.eksi').waitFor();await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click()});
 await t('İnek kartında laktasyon eğrisi ve toplamlar',async()=>{await p.getByRole('link',{name:'Hayvanlar'}).click();await p.getByText('Benekli').first().click();
   const k=p.locator('.card',{has:p.getByRole('heading',{name:'Süt'})});await k.getByText('Bu laktasyon').waitFor();await k.getByText(/Laktasyon eğrisi/).waitFor();
   await k.getByRole('img',{name:/Laktasyon eğrisi/}).waitFor();await k.getByText(/tepe \d+\. hafta/).waitFor();await k.screenshot({path:S+'/laktasyon.png'});

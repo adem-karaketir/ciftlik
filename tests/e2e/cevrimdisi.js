@@ -48,7 +48,7 @@ await t('İnternet gelince bekleyen kayıt kendiliğinden gönderilir (milk_days
   const L=await p.evaluate(()=>Object.keys(localStorage).filter((k)=>k.startsWith('agrovia_bekleyen_')));if(L.length)throw new Error('liste boşalmadı '+L)});
 await t('Diğer kayıtlar (tank sayımı) internet yokken saklanmaz: açıkça "İnternet bağlantısı yok" der',async()=>{d.kapali=true;
   await p.getByRole('button',{name:'Tankı say / düzelt'}).click();const s=p.locator('.sheet.show');await s.getByLabel(/Tankta şu an kaç litre/).fill('40');await s.getByRole('button',{name:'Kaydet'}).click();
-  await s.getByText(/İnternet bağlantısı yok gibi görünüyor/).waitFor();await s.getByRole('button',{name:'Kapat'}).click();
+  await s.getByText(/İnternet bağlantısı yok gibi görünüyor/).waitFor();await s.getByRole('button',{name:'Kapat'}).click();await p.getByRole('button',{name:'Kapat, silinsin'}).click();
   if(await p.locator('.topbar .bag-say').count())throw new Error('bekleyen var')});
 await t('Çıkış yapınca telefondaki veri kopyası silinir',async()=>{d.kapali=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));await ust(p).filter({hasText:/^Çevrimiçi$/}).waitFor({timeout:30000});
   await p.evaluate(()=>{history.pushState({},'','/ayarlar?bolum=hepsi');dispatchEvent(new PopStateEvent('popstate'))});await p.getByRole('button',{name:'Çıkış yap'}).click();await p.waitForTimeout(800);

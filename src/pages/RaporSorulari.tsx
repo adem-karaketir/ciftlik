@@ -6,13 +6,13 @@ import { Card } from '../components/ui';
 import { SayfaBanner } from '../components/Foto';
 
 /** para: personel göremez */
-const SORU: { ad: string; alt: string; git: string; I: LucideIcon; para?: boolean }[] = [
-  { ad: 'Geçen ay ne kazandım?', alt: 'Gelir, gider ve kalan', git: '/rapor?r=gelirgider&d=gecen_ay', I: Coins, para: true },
-  { ad: 'Kooperatiften ne alacağım var?', alt: 'Süt, yem ve ödemeler', git: '/rapor?r=cari', I: Handshake, para: true },
+export const SORU: { ad: string; alt: string; git: string; I: LucideIcon; para?: boolean }[] = [
+  { ad: 'Geçen ay ne kazandım?', alt: 'Gelir, gider ve kalan', git: '/rapor?r=gelirgider&d=gecen_ay&soru=1', I: Coins, para: true },
+  { ad: 'Kooperatiften ne alacağım var?', alt: 'Süt, yem ve ödemeler', git: '/rapor?r=cari&soru=1', I: Handshake, para: true },
   { ad: 'Hangi ineğim az kazandırıyor?', alt: 'Süt ve yem masrafına göre', git: '/az-kazandiran', I: TrendingDown, para: true },
-  { ad: 'Yeme ne harcadım?', alt: 'Alınan yem ve tutarı', git: '/rapor?r=yem', I: Wheat, para: true },
+  { ad: 'Yeme ne harcadım?', alt: 'Alınan yem ve tutarı', git: '/rapor?r=yem&soru=1', I: Wheat, para: true },
   { ad: 'Kimler doğuracak?', alt: 'Önümüzdeki 3 ay', git: '/onumuz', I: CalendarDays },
-  { ad: 'Buzağılarım ne durumda?', alt: 'Doğan, ölen, sütten kesilen', git: '/rapor?r=buzagi', I: Baby },
+  { ad: 'Buzağılarım ne durumda?', alt: 'Doğan, ölen, sütten kesilen', git: '/rapor?r=buzagi&soru=1', I: Baby },
 ];
 
 export function RaporSorulari({ finans, children }: { finans: boolean; children: ReactNode }) {

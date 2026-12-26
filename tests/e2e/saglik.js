@@ -23,7 +23,7 @@ await t('Yeni aşı türü eklenir, hiç yapılmadı görünür; aynı ad redded
   await d.getByLabel('Tekrar aralığı').fill('365');await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Aşı türü eklendi').waitFor();
   await p.locator('.asi-tur',{hasText:'Clostridium'}).getByText(/yapılmadı/).waitFor();
   await p.getByRole('button',{name:'Aşı türü'}).click();await d.getByLabel('Aşının adı').fill('şap');await d.getByRole('button',{name:'Kaydet'}).click();
-  await d.getByText('Bu adla bir aşı zaten var.').waitFor();await p.keyboard.press('Escape')});
+  await d.getByText('Bu adla bir aşı zaten var.').waitFor();await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click()});
 await t('Hayvan kartında Aşılar: bugünkü Şap ve lot',async()=>{await p.locator('.asi-hayvan li',{hasText:'Son: '}).first().locator('a').click();await p.waitForURL('**/hayvanlar/**');
   const k=p.locator('.card',{has:p.getByRole('heading',{name:'Aşılar'})});await k.getByText(/LOT-77/).first().waitFor();await k.screenshot({path:S+'/saglik-kart.png'})});
 await t('Tedavi gir → hayvan seç → tedavi formu',async()=>{await p.goto('http://localhost:5199/saglik');await p.getByRole('button',{name:'Tedavi gir'}).click();

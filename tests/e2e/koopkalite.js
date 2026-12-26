@@ -21,11 +21,13 @@ await t('Prim kuralları kaydedilir; yanlış sınır reddedilir; prim sütunu v
   await shsSinir.fill('500');if(S)await p.screenshot({path:S+'/koopkalite-kural.png'});await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Prim kuralları kaydedildi').waitFor();
   await p.locator('.koop-kalite th',{hasText:'Prim'}).first().waitFor();await p.getByText('Prim − kesinti toplamı').waitFor()});
 await t('Tahlil girişi: bugünün tahlili kaydedilir ve ayın ortalamasına girer',async()=>{
+  // örnekte her ayın 10'unda ve 25'inde tahlil var; sayı günden güne değişir
+  const g=new Date().getDate(),n=1+(g>10)+(g>25);
   await p.getByRole('button',{name:'Tahlil gir'}).click();await d.getByLabel('101 Yağ').waitFor();
   await d.getByLabel('101 Yağ').fill('25');await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText(/yüzde olarak yazın/).waitFor();
   await d.getByLabel('101 Yağ').fill('4,5');await d.getByLabel('101 Somatik hücre').fill('900');if(S)await p.screenshot({path:S+'/koopkalite-giris.png'});
   await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('1 üyenin tahlili kaydedildi').waitFor();
-  await p.locator('.koop-kalite tbody tr',{hasText:'101'}).getByText(/2 tahlil ort\./).waitFor()});
+  await p.locator('.koop-kalite tbody tr',{hasText:'101'}).getByText(`${n} tahlil ort.`).waitFor()});
 await t('Primler cariye onayla işlenir; ikinci kez işlenmez',async()=>{
   const dug=p.getByRole('button',{name:/Primleri cariye işle/});await dug.click();await p.getByRole('dialog').getByRole('button',{name:'Evet, işle'}).click();
   await p.getByText(/üyenin kalite primi cariye işlendi/).waitFor();await p.getByRole('button',{name:'Bu ayın primleri cariye işlendi'}).waitFor();

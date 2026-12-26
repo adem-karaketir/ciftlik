@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.28 • 25 Aralık 2026
+Sürüm 5.29 • 25 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.28'te değişenler (özet)
+## Sürüm 3 – 5.29'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -515,6 +515,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Üye ve bakiye yükleme öne çıktı, site güncellendi, kusurlar giderildi (Sürüm 5.27, 26 Aralık 2026; canlıda):** kooperatifte Excel yüklemesi üç yerden açılır, onaydan önce kimin borçlu ya da alacaklı olduğu listelenir (Bölüm 43.2); sitede yapay zekâ "Yakında" etiketiyle üste alındı (Bölüm 42.6); uygulama baştan sona gezilip bulunan kusurlar düzeltildi (Bölüm 41).
 
 - **Yeni çiftlik kartı, kooperatif özetinde tek iş listesi, soruyla rapor (Sürüm 5.28, 26 Aralık 2026; canlıda):** yeni çiftlik ana sayfada dört adımlık kart görür (Bölüm 5); kooperatif yöneticisinin bekleyen işleri tek listede (Bölüm 43.2); Raporlar altı soruyla açılır (Bölüm 17).
+
+- **Kullanıcı gibi deneyince bulunan dokuz kusur giderildi (Sürüm 5.29, 26 Aralık 2026; yayın onayı bekliyor):** yanlış yazılan litre ve para kaydetmeden önce sorulur, kaydedilmemiş form sormadan kapanmaz (Bölüm 43.2 ve 5), soruyla açılan raporda cevap ilk ekrandadır (Bölüm 17).
 
 **Sürüm 2'de gelenler:**
 
@@ -1161,6 +1163,8 @@ Sihirbaz atlanabilir ve sonradan Ayarlar bölümünden tamamlanabilmelidir. Kull
 - **Henüz yapılmayan (bu bölümün listesinden):** logo, adres/iletişim, başlangıç hayvan sayıları ve grupları, sağım makinesi sayısı, teslimat düzeni, yem türleri ve başlangıç stokları, üreme ayarları, ilk kullanıcılar ve demo veri seçimi sihirbazda sorulmaz; bunlar ilgili sayfalardan girilir. Gerekirse sonraki sürümlerde sihirbaza eklenir.
 
 > **Sürüm 5.28 – canlıda (26 Aralık 2026; veritabanı değişikliği yok):** **"Çiftliğinizi kuralım" kartı:** kurulumdan sonra ana sayfanın en üstünde (bütün temalarda) sırayla işletme adı ve konum, hayvan ekleme (e-Devlet listesi formu açılır), bugünün sütü, kooperatife bağlanma. Biten adım işaretlenir, hepsi bitince kart kalkar; "Bu kartı kaldır" yalnız o cihazda gizler. Yalnız gerçek çiftlikte sahip ve yönetici görür; kooperatif adımı yalnız sahibedir ve sütünü başka yere veren çiftliğe sorulmaz, besi işletmesine süt adımı sorulmaz. Hayvanı ve sütü yazılmış, ilk süt kaydının üstünden 14 gün geçmiş çiftlikte çıkmaz. "Önce örnek çiftliğe bak" örnek modunu açar. **Süt sayfası:** ilk süt kaydından önceki günler "Kayıt yok" veya "eksik gün" sayılmaz, yalnız "Yaz" yazar. Karar kodu: src/domain/ilkAdim.ts.
+>
+> **Sürüm 5.29 – hazırlandı, yayın onayı bekliyor (26 Aralık 2026; veritabanı değişikliği yok):** **Yazılan kaybolmaz:** kaydetme düğmesi olan bütün alttan açılan formlarda, kişinin elle yazdığı ama kaydedilmemiş bir sayı veya yazı varken çarpıya, geri okuna, dışarıya veya Escape'e basılırsa "Yazdıklarınız kaydedilmedi. Kapatırsanız silinir." diye sorulur ("Forma dön" / "Kapat, silinsin"). Hiç yazılmamış ya da eski hâline getirilmiş form sorulmadan kapanır. Telefonun kendi geri tuşu veya geri kaydırması sayfayı değiştirir; orada soru henüz yoktur. **"Kaydedildi" yazısı** telefonda ekranın üstünde çıkar, alttaki Kaydet düğmesini kapatmaz. **Örnek modu şeridi** kısaldı. **Görevler:** otomatik hatırlatmada sonuç da yazılır (Gebe çıktı, Gebe değilmiş, Tohumlandı, Doğurdu, Daha doğurmadı, Sağmayı bıraktım, Sütten kestim); işler Basit görünümdekiyle aynı koddan gelir, tarih yazan işlerde önce sorulur. "Görev ver" yanında durur.
 
 # 6. ANA PANEL
 
@@ -2326,6 +2330,8 @@ Raporlarda tarih aralığı, kategori, hayvan ve kullanıcı filtreleri bulunsun
 > **Sürüm 4.73 – uygulamada yapılan (canlı sitede çalışıyor):** **Buzağı raporu** (22 Aralık 2026; işletme sahibinin onayı). Raporlar'da yeni **Buzağı** seçeneği; 3.77'deki Buzağı kayıpları kartı Üreme'den buraya taşındı, Üreme'de bağlantısı var. **Kayıplar:** dönemde işletmede doğan (dişi/erkek), 6 ayda ölen, oran, yaş dilimleri, doğum ayına göre tablo, ölüm nedenleri, ölenler annesiyle; daha önce doğup dönemde ölenler ayrı listelenir ve orana katılmaz; ölü doğumda yavru kartı açılmamışsa ayrıca bildirilir. Alış tarihi boş olsa da "Satın alındı" girişli hayvan sayılmaz. **Sütten kesme:** dönemde kesilenler, ortalama / en erken / en geç yaş (tahmini doğum tarihi ortalamaya katılmaz), ayardaki hedef, bugün zamanı gelenler. **Küpe eksikleri:** 6 aya kadar, 20 günlük süre. **Excel/CSV** ve Tam rapor'da "Buzağılar" sayfası. Üreme dosyasında ölü doğum artık "olu_dogum" değil "Ölü doğum" yazar. Hesap: domain/buzagiRapor.ts; ekran: pages/RaporBuzagi.tsx. Veritabanı değişikliği yok. Testler: 6 yeni birim testi, e2e rapor.js, dogum.js, tamrapor.js.
 >
 > **Sürüm 5.28 – canlıda (26 Aralık 2026; veritabanı değişikliği yok):** Raporlar sayfası "Ne öğrenmek istiyorsunuz?" ile açılır: Geçen ay ne kazandım (gelir-gider, geçen ay seçili), Kooperatiften ne alacağım var (cari), Hangi ineğim az kazandırıyor, Yeme ne harcadım (yem raporu), Kimler doğuracak (önümüzdeki 3 ay), Buzağılarım ne durumda (buzağı). Para soruları personelde görünmez. "Bütün raporlar" eski sekmeli sayfayı açar (/rapor?r=sut); raporların hesabı değişmedi. Tam rapor (PDF, Excel) altta durur ve son 3 ayı alır. Yem raporuna alınan yemin tutarı, ay ay, eklendi (gelir-gider ile aynı kalemler; personel görmez). Adres: ?r=rapor, isteğe bağlı ?d=dönem.
+>
+> **Sürüm 5.29 – hazırlandı, yayın onayı bekliyor (26 Aralık 2026; veritabanı değişikliği yok):** Sorudan açılan raporda başlık sorunun kendisidir; tarih seçenekleri ve cevap ilk ekrandadır, rapor türü seçimi ve Tam rapor gösterilmez (adreste soru=1). "Bütün raporlar, PDF ve Excel" düğmesi tam sayfayı açar. Sayfa her açılışta en baştan başlar. Gelir-gider raporundaki "Litre süt başına gider" adı **"Litre başına bütün giderler"** oldu (ekran, Excel ve PDF); altında Süt maliyeti sayfasındaki sayıdan neden yüksek olduğu yazar: her gideri, depoda duran yemi ve danaların yemini de süte böler. Hesaplar değişmedi.
 
 # 18. BİLDİRİMLER
 
@@ -3880,7 +3886,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.28 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.29 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4187,6 +4193,8 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 > **Sürüm 5.27 – canlıda (26 Aralık 2026; veritabanı değişikliği yok):** Uygulama çiftçi, çalışan, yeni çiftlik ve kooperatif yöneticisi gözüyle gezildi. **Giderilenler:** hiç hayvan yokken "Bu filtreye uyan hayvan yok" yerine "Henüz hayvan eklemediniz" ve e-Devlet listesi düğmesi; doğum seçme listesinde kesilen yazı; kooperatifte telefonda sıkışan süt fiyatı kutusu ve üst üste binen çalışan satırları; fiyat giremeyen çalışana gösterilen "Süt fiyatını girin" düğmesi; sıfır bakiyede artı işareti; "geçti/geliyor" yerine "geldi veya geçti". **Öneri olarak bekleyenler** (iş panosunda, onaysız başlanmaz): kısa ana panel, yeni çiftlik için ilk adımlar kartı, kooperatif özetinde tek iş listesi, soruyla rapor.
 >
 > **Sürüm 5.28 – canlıda (26 Aralık 2026; veritabanı değişikliği yok):** Üç ekran işletme sahibinin seçtiği örneklerden yapıldı (Bölüm 5, 17 ve 43.2). Sitedeki kooperatif özeti görüntüsü yenilendi (eskisinde süt birimi kg görünüyordu). Kısa ana panel ve küçük arayüz önerileri seçilmedi, önerilerde durur.
+>
+> **Sürüm 5.29 – hazırlandı, yayın onayı bekliyor (26 Aralık 2026; veritabanı değişikliği yok):** Uygulama örnek modda kullanıcı gibi denendi, dokuz kusur bulundu ve giderildi (Bölüm 5, 17 ve 43.2). Kurallar domain/sutSapma.ts ve domain/odemeSorusu.ts dosyalarında, tarayıcı testi tests/e2e/parmak.js.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
@@ -4473,9 +4481,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.28 KAPSAM KORUMA KURALI
+# SÜRÜM 5.29 KAPSAM KORUMA KURALI
 
-Sürüm 5.28, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.28 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.29, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.29 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
@@ -4497,6 +4505,8 @@ Sürüm 5.28, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.28 düzeltme ve ta
 
 ## 43.2 Kooperatif paneli (1. aşama)
 
+> **Sürüm 5.29 – hazırlandı, yayın onayı bekliyor (26 Aralık 2026; veritabanı değişikliği yok):** **Süt alımı, yönetici ve sütçü:** yazılan litre üyenin önceki en çok 7 kaydının (21 gün) ortancasının iki katından çok ya da yarısından azsa ve fark en az 20 L ise kaydetmeden önce sorulur; hiç kaydı olmayan üyede sınır 1.000 L'dir. "Evet, doğru" ile kaydedilir, engellenmez. Sabah ve akşam ayrı karşılaştırılır; internet yokken de sorulur. **Para:** üyenin alacağından çok ödeme, borcundan çok tahsilat önce sorulur. Avans alacağı 50.000 ₺'den çok aşarsa, borcu olmayan üyeden tahsilat 50.000 ₺'yi geçerse sorulur (olağan avans ve elden yem ödemesi sorulmaz). Onaylanan tutar aynı formda ikinci kez sorulmaz. Çiftçinin kendi Finans kaydında da benzer kural vardır; toplu kesintide sorulmaz. **Özet:** "N üyenin sütü girilmedi" satırı Süt alımı'nı yalnız eksik üyelerle açar (eksik=1); hepsi girilince "Sütü girilmeyen üye kalmadı" yazar.
+>
 > **Sürüm 5.28 – canlıda (26 Aralık 2026; veritabanı değişikliği yok):** **Özet, yönetici:** en üstte "Bekleyen N iş": ayın süt fiyatı girilmedi, açık itirazlar, sütü girilmeyen üyeler, götürülecek yem. Satır ilgili sayfayı açar; itiraz satırı "Kayıt doğru" ve "Kaydı düzelt" düğmelerini orada açar. İş kalmayınca "Bugün bekleyen iş yok" yazar; yem listesi okunamazsa bunu söylemez. Altında dün ve bu ay toplanan süt, üyelere ödenecek ve üyelerin borcu (Cari hesaplar ile aynı hesap; cari açılmamışsa eski iki kutu kalır). Rota haritası "Rotaları haritada göster" ile açılır. Süt toplayıcının Özet'i değişmedi.
 >
 > **Sürüm 5.27 – canlıda (26 Aralık 2026; veritabanı değişikliği yok):** **Üye ve bakiye yükleme:** Excel yüklemesi zaten vardı, bulunması zor olduğu için öne çıkarıldı. Üyeler'deki düğmenin adı "Üye ve bakiye yükle" oldu. Üyesi olmayan kooperatifte Özet ve Üyeler sayfaları bu düğmeyi gösterir. Finans'ta "Eski borç ve alacakları Excel'den yükle" bağlantısı vardır; /kooperatif/uyeler?yukle=1 pencereyi doğrudan açar. **Onay listesi:** kaydetmeden önce her üyenin adı, borcu veya alacağı ve sütü tek tek listelenir; yeni üye "yeni", daha önce yazılmış bakiye ve süt "zaten kayıtlı" diye görünür. Yönetici onaylamadan hiçbir şey yazılmaz.

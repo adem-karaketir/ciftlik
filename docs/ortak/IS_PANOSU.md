@@ -123,6 +123,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 
 
 ## Biten (son 10)
+- [26 Aralık 2026] Claude: **Sürüm 5.29 (hazır, yayın onayı bekliyor)** – Kullanıcı gibi deneyince bulunan dokuz kusur: yanlış litre ve para sorulur (`domain/sutSapma.ts`, `domain/odemeSorusu.ts`), kaydedilmemiş form sormadan kapanmaz (`BottomSheet.tsx`), soruyla raporda cevap ilk ekranda, Görevler'de sonuç yazma, eksik üyeler süzgeci, kısa örnek şeridi. `CariFormu` ayrı dosyada (`KoopCariFormu.tsx`). Test: `tests/e2e/parmak.js`. Açık kalan: telefonun geri tuşu formu sormadan kapatır. Veritabanı yok.
 - [26 Aralık 2026] Claude: **Sürüm 5.28 (canlıda, 26 Aralık 2026)** – Yeni çiftlik kartı (`IlkAdimlar.tsx`, `domain/ilkAdim.ts`), kooperatif özetinde bekleyen işler tek listede (`KoopBekleyen.tsx`), Raporlar altı soruyla (`RaporSorulari.tsx`), yem raporunda tutar. Veritabanı yok. `asistan` sunucu işlevi v12, `e31f635`.
 - [26 Aralık 2026] Claude: **Sürüm 5.27 (canlıda, 26 Aralık 2026)** – Kooperatifte Excel'den üye ve bakiye yükleme öne çıktı, onay listesi; tanıtım sitesi (yapay zekâ "Yakında", müstahsil dökümü, basit görünüm); gezerken bulunan kusurlar. **destek@agrovia.com.tr posta almıyor; yönlendirme (MX kaydı) işletme sahibiyle kurulacak.** Veritabanı yok.
 - [26 Aralık 2026] Claude: **Sürüm 5.26 (canlıda, 26 Aralık 2026)** – İlk açılışta "Uygulama nasıl görünsün?" sorusu (`GorunumSor.tsx`), yenilenen rehber (`tests/e2e/rehber.js`). Veritabanı yok.

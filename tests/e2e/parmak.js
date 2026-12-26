@@ -1,0 +1,42 @@
+// Yanlış yazılan rakam ve kaybolan form (Sürüm 5.29): kooperatif sütü, ödeme, çiftçi tahsilatı, form kapatma, soruyla rapor, görevde sonuç yazma.
+// Deneme modu (vite :5199). Kullanım: node tests/e2e/parmak.js <ekran-görüntüsü-klasörü>
+const {chromium}=require('playwright');const S=process.argv[2];let ok=0,bad=0;
+(async()=>{const b=await chromium.launch();require('./yardimci/urunsec.cjs')(b);const U='http://localhost:5199';
+const t=async(ad,f)=>{const c=await b.newContext({viewport:{width:428,height:845},isMobile:true,hasTouch:true});const p=await c.newPage();p.setDefaultTimeout(8000);const h=[];p.on('pageerror',e=>h.push(e.message));
+  try{await f(p);if(h.length)throw new Error('sayfa hatası '+h[0]);ok++;console.log('✓',ad)}catch(e){bad++;console.log('✗',ad,e.message.split('\n')[0]);if(S)await p.screenshot({path:S+'/parmak-hata.png'}).catch(()=>{})}await c.close()};
+const say=(x,m)=>{if(!x)throw new Error(m)};
+const koop=async p=>{await p.goto(U+'/giris');await p.getByText('Kooperatif panelini incele (örnek)').click();await p.locator('.koop-bekleyen .bg-satir').nth(3).waitFor()};
+const cift=async(p,y='/')=>{await p.goto(U+'/giris');await p.getByRole('button',{name:/Örnek verilerle|Deneme/}).first().click().catch(()=>{});await p.locator('.bugun-kart').waitFor();if(y!=='/')await p.goto(U+y)};
+const onay=p=>p.getByRole('dialog',{name:'Emin misiniz?'});
+await t('kooperatif: eksik satırı yalnız girilmeyenleri açar; 1570 sorulur, Vazgeç kaydetmez, "Evet, doğru" kaydeder',async p=>{await koop(p);
+  await p.locator('.koop-bekleyen .bg-satir',{hasText:'girilmedi'}).nth(1).click();await p.locator('.koop-tablo tbody tr').first().waitFor();say(await p.locator('.koop-tablo tbody tr').count()===5,'5 üye görünmeli');
+  await p.getByLabel('Osman Polat süt (L)').fill('1570');await p.getByLabel('Ali Öztürk süt (L)').fill('200');await p.getByRole('button',{name:'Kaydet (2)'}).click();
+  await onay(p).waitFor();const m=await onay(p).innerText();say(/Osman Polat: siz 1\.570/.test(m)&&/genelde/.test(m)&&!/Ali Öztürk/.test(m),'soru: '+m);if(S)await p.screenshot({path:S+'/parmak-sut.png'});
+  await onay(p).getByRole('button',{name:'Düzelteyim'}).click();await p.getByRole('button',{name:'Kaydet (2)'}).waitFor();
+  await p.getByRole('button',{name:'Kaydet (2)'}).click();await onay(p).getByRole('button',{name:'Evet, doğru'}).click();await p.getByText(/süt alımı kaydedildi/).waitFor();say(await p.locator('.koop-tablo tbody tr').count()===3,'kaydedilenler listeden çıkmalı')});
+await t('kooperatif: olağan sütler sorulmadan kaydedilir, hepsi bitince "kalmadı" yazar',async p=>{await koop(p);await p.locator('.koop-bekleyen .bg-satir',{hasText:'girilmedi'}).nth(1).click();
+  for(const[n,v]of[['Ali Öztürk','200'],['Zeynep Aydın','50'],['Osman Polat','150'],['Hasan Erdoğan','95'],['Elif Yıldız','30']])await p.getByLabel(n+' süt (L)').fill(v);
+  await p.getByRole('button',{name:'Kaydet (5)'}).click();await p.getByText('Sütü girilmeyen üye kalmadı').waitFor();say(!await onay(p).isVisible(),'soru çıkmamalı');
+  const k=await p.locator('.toast.show').boundingBox();say(k&&k.y<120,'yazı üstte olmalı '+JSON.stringify(k))});
+await t('sütçü: 49 yerine 490 sorulur ve kilitleneceği söylenir',async p=>{await koop(p);await p.locator('.urun-sec,button',{hasText:'Ürün değiştir'}).first().click();await p.getByText('Agrovia Milk').click();await p.getByText('Toplamaya başla').first().click();
+  await p.getByLabel('Zeynep Aydın süt (L)').fill('490');await p.getByRole('button',{name:'Kaydet (1)'}).click();await onay(p).getByText(/kilitlenir/).waitFor();await onay(p).getByRole('button',{name:'Düzelteyim'}).click();
+  await p.getByLabel('Zeynep Aydın süt (L)').fill('49');await p.getByRole('button',{name:'Kaydet (1)'}).click();await p.getByText(/kaydedildi: 49/).waitFor()});
+await t('kooperatif: alacaktan çok ödeme sorulur, alacağı kadarı sorulmaz',async p=>{await koop(p);await p.goto(U+'/kooperatif/finans?uye=u1');const D=p.getByRole('dialog',{name:'Üyeye ödeme'});
+  await p.getByRole('button',{name:'Ödeme yap'}).click();const i=D.getByLabel('Tutar');const v=await i.inputValue();await i.fill(v+'0');await D.getByRole('button',{name:'Kaydet'}).click();await onay(p).getByText(/borçlu olur/).waitFor();if(S)await p.screenshot({path:S+'/parmak-odeme.png'});
+  await onay(p).getByRole('button',{name:'Düzelteyim'}).click();await i.fill(v);await D.getByRole('button',{name:'Kaydet'}).click();await p.getByText(/ödeme kaydedildi/).waitFor()});
+await t('süt formu: yazıp kapatınca sorulur, vazgeçince yazılan durur; boş form sorulmadan kapanır',async p=>{await cift(p);const ac=()=>p.locator('.bugun-kart .bg-satir',{hasText:'Bugünün sütü'}).click(),D=p.getByRole('dialog',{name:'Süt ekle'});
+  await ac();await D.waitFor();await p.waitForTimeout(200);await D.getByLabel('Kapat').click();await D.waitFor({state:'detached'});
+  await p.locator('main').getByRole('button',{name:'Süt ekle'}).first().click();await D.getByLabel('Sabah',{exact:true}).fill('140');await D.getByLabel('Kapat').click();await onay(p).getByText(/kaydedilmedi/).waitFor();if(S)await p.screenshot({path:S+'/parmak-form.png'});
+  await onay(p).getByRole('button',{name:'Forma dön'}).click();say(await D.getByLabel('Sabah',{exact:true}).inputValue()==='140','yazılan durmalı');
+  await p.keyboard.press('Escape');await onay(p).waitFor();await p.keyboard.press('Escape');await onay(p).waitFor({state:'detached'});say(await D.isVisible(),'form açık kalmalı');
+  await D.getByLabel('Kapat').click();await onay(p).getByRole('button',{name:'Kapat, silinsin'}).click();await D.waitFor({state:'detached'});
+  await p.locator('main').getByRole('button',{name:'Süt ekle'}).first().click();await D.getByLabel('Sabah: 1 L artır').click();await D.getByLabel('Kapat').click();await onay(p).waitFor()});
+await t('çiftçi: alacağından çok tahsilat sorulur',async p=>{await cift(p,'/finans');await p.getByRole('button',{name:/Tahsilat/}).first().click();const D=p.getByRole('dialog',{name:'Cari hareket ekle'});await D.getByLabel('Tutar').fill('900000');await D.getByRole('button',{name:'Kaydet'}).click();await onay(p).getByText(/alacağınız/).waitFor()});
+await t('soruyla rapor: cevap ilk ekranda; bütün raporlara geçilir; aşağıdan açılınca sayfa başa gelir',async p=>{await cift(p,'/rapor');await p.getByText('Geçen ay ne kazandım?').click();const g=p.getByText('Gelir',{exact:true}).first();await g.waitFor();await p.waitForTimeout(400);
+  const y=(await g.boundingBox()).y;say(y<620,'cevap aşağıda: '+y);if(S)await p.screenshot({path:S+'/parmak-rapor.png'});await p.getByText('Litre başına bütün giderler',{exact:true}).waitFor();
+  await p.getByText('Sorulara dön').click();for(const[s,m]of[['Kooperatiften ne alacağım var?','cari'],['Yeme ne harcadım?','yem'],['Buzağılarım ne durumda?','buzagi']]){await p.evaluate(()=>window.scrollTo(0,9999));await p.getByText(s).click();await p.locator('.rp-cevap').waitFor();await p.waitForTimeout(200);say(await p.evaluate(()=>scrollY)===0,m+' sayfa başa gelmedi');if(S)await p.screenshot({path:`${S}/parmak-rapor-${m}.png`});await p.getByText('Sorulara dön').click()}
+  await p.getByText('Yeme ne harcadım?').click();await p.getByText('Bütün raporlar, PDF ve Excel').click();await p.getByRole('button',{name:'PDF raporu al'}).waitFor()});
+await t('görevler: gebelik sonucu hatırlatmadan yazılır, iş listeden düşer',async p=>{await cift(p,'/gorevler');const s=p.locator('.gorev.hatirlatma',{hasText:'Kara Gül'});await s.waitFor();if(S)await s.scrollIntoViewIfNeeded().then(()=>p.screenshot({path:S+'/parmak-gorev.png'}));
+  await s.getByRole('button',{name:/Gebe çıktı/}).click();await onay(p).getByText(/Kara Gül: gebe çıktı/).waitFor();await onay(p).getByRole('button',{name:'Evet, yaz'}).click();await p.getByText(/Kara Gül: gebe çıktı, yazıldı/).waitFor();await s.waitFor({state:'detached'});
+  await p.locator('.gorev.hatirlatma',{hasText:'Nazlı'}).getByRole('button',{name:/Tohumlandı/}).click();await p.getByRole('dialog').waitFor();say(/hayvanlar/.test(p.url()),p.url())});
+console.log(`${ok} geçti, ${bad} kaldı`);await b.close();process.exit(bad?1:0)})();

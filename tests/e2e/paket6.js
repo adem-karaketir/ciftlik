@@ -23,7 +23,7 @@ const sayfa=async({w=390,gecikme=0,oturum=false}={})=>{const p=await b.newPage({
 await t('/ornek: giriş ekranı görünmeden örnek çiftlik açılır, adres / olur; şeritte yenileme notu',async()=>{const {p,er}=await sayfa();
   await p.goto('http://localhost:5299/ornek');await p.locator('.ornek-serit').waitFor();
   if(new URL(p.url()).pathname!=='/')throw new Error('adres '+p.url());
-  await p.locator('.ornek-serit').getByText(/sayfayı yenileyince eklediğiniz kayıtlar silinir/).waitFor();
+  await p.locator('.ornek-serit').getByText(/sayfa yenilenince kayıtlar silinir/).waitFor();
   if(await p.evaluate(()=>sessionStorage.getItem('agrovia_ornek'))!=='1')throw new Error('bayrak yok');
   if(S)await p.screenshot({path:S+'/p6-ornek.png'});
   if(er.length)throw new Error(er.join('|'));await p.close()});

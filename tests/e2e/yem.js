@@ -30,7 +30,7 @@ await t('Saman türü seçilir, balya önerilir',async()=>{await p.locator('.car
   await p.locator('#yem-grup').selectOption('Saman');if(await p.getByRole('button',{name:'Balya'}).getAttribute('aria-pressed')!=='true')throw new Error('balya seçilmedi');
   await p.getByRole('button',{name:'Kaydet'}).click();await p.waitForTimeout(300);await p.locator('.grow',{hasText:'Arpa samanı'}).first().waitFor()});
 await t('Aynı adla yem engellenir',async()=>{await p.locator('.card').getByRole('button',{name:'Yem ekle'}).first().click();await p.getByLabel('Yemin adı').fill('arpa  EZMESİ');await p.getByRole('button',{name:'Kaydet'}).click();
-  await p.getByText('Bu adla bir yem zaten var.').waitFor();await p.keyboard.press('Escape');await p.waitForTimeout(300)});
+  await p.getByText('Bu adla bir yem zaten var.').waitFor();await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click();await p.waitForTimeout(300)});
 await t('En az stok uyarısı (Süt yemi en az 1.500 kg)',async()=>{await p.getByText('En az stoğun altında:',{exact:false}).first().waitFor();
   await p.locator('.stok-liste .min-uyari',{hasText:'eksik'}).first().waitFor()});
 await t('Rasyon: grup toplamı, maliyet ve kaba/kesif',async()=>{await p.getByRole('button',{name:'Bütün besin değerlerini göster'}).click();const r=p.locator('.ras-grow',{hasText:'Sağmal İnek'}).first();const m=await r.innerText();
@@ -98,7 +98,7 @@ await t('En ucuz dengeli rasyon (Sürüm 3.69): enerji hesabından açılır, sa
   await d.getByLabel('Hedef süt (inek başına)').fill('20');await d.getByRole('button',{name:'Hesapla'}).click();await d.locator('.optim').getByText('Baş başına maliyet').waitFor();
   await d.getByRole('button',{name:'Bu rasyonu forma aktar'}).click();await d.getByText(/Forma aktarıldı/).waitFor();
   const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)throw new Error('taşma '+w);
-  await d.getByRole('button',{name:'Kapat'}).click()});
+  await d.getByRole('button',{name:'Kapat'}).click();await p.getByRole('button',{name:'Kapat, silinsin'}).click()});
 await t('1 kg sütün yem maliyeti kartı (Sürüm 3.69): sürü ve sağmal maliyeti, süt fiyatı payı, son haftalar',async()=>{
   const k=p.locator('.card',{hasText:'1 litre sütün yem maliyeti'});await k.waitFor();await k.locator('.sm-buyuk').getByText(/₺/).waitFor();
   await k.getByText('Yalnız sağmal ineklerin yemi').waitFor();await k.getByText(/Süt fiyatının %\d+'i yeme gidiyor/).waitFor();await k.locator('.sm-h').first().waitFor()});

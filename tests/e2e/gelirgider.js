@@ -21,7 +21,7 @@ await t('Mükerrer uyarısı: süt teslimatıyla aynı tutar',async()=>{await p.
   await d.getByText('kendiliğinden yazılır',{exact:false}).waitFor();
   await d.getByLabel('Tutar').fill(tutar);const iso=tarih;
   await d.locator('input[type=date]').fill(iso);await d.getByText('Mükerrer olabilir',{exact:false}).waitFor();await d.getByRole('button',{name:'Kaydet'}).click();
-  await d.getByRole('button',{name:'Yine de kaydet'}).waitFor();await d.screenshot({path:S+'/gg3.png'});await p.keyboard.press('Escape')});
+  await d.getByRole('button',{name:'Yine de kaydet'}).waitFor();await d.screenshot({path:S+'/gg3.png'});await p.keyboard.press('Escape');await p.getByRole('button',{name:'Kapat, silinsin'}).click()});
 await t('Elle kaydı düzenle ve sil',async()=>{await p.getByRole('button',{name:'Bu ay',exact:true}).click();await p.getByRole('button',{name:/Elektrik\/su 1\.234,00 ₺ düzenle|Elektrik\/su .*1\.234.* düzenle/}).click();
   const d=p.getByRole('dialog');await d.getByLabel('Tutar').fill('2000');await d.getByRole('button',{name:'Kaydet'}).click();await p.getByText('Kayıt güncellendi').waitFor();
   await p.getByRole('button',{name:/Elektrik\/su .*2\.000.* düzenle/}).click();await d.getByRole('button',{name:'Kaydı sil'}).click();await d.getByRole('button',{name:'Evet, sil'}).click();

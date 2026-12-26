@@ -46,7 +46,7 @@ await t('Deneme: kooperatif yem ekler ve satıştan kaldırır; çiftçi yalnız
   await f.waitForFunction(()=>![...document.querySelectorAll('.tick-koop')].some(l=>l.textContent.includes('Yonca balyası')));if(!await y.locator('li.pasif',{hasText:'Yonca'}).count())throw new Error('pasif değil')});
 await t('Deneme: aynı yem türü ikinci kez eklenemez; kaldırılan kalem çiftçiden de kalkar',async()=>{const y=k.locator('.card',{hasText:'Yem fiyatları'});
   await y.getByRole('button',{name:'Yem ekle'}).click();const d=k.locator('.sheet.show');await d.getByLabel('Yemin adı').fill('Süt yemi 21');await d.getByLabel(/Fiyat/).fill('900');await d.getByRole('button',{name:'Süt yemi',exact:true}).click();
-  await d.getByRole('button',{name:'Ekle'}).click();await d.getByText('Bu yem türü listede zaten var.').waitFor();await k.keyboard.press('Escape');await k.waitForTimeout(300);
+  await d.getByRole('button',{name:'Ekle'}).click();await d.getByText('Bu yem türü listede zaten var.').waitFor();await k.keyboard.press('Escape');await k.getByRole('button',{name:'Kapat, silinsin'}).click();await k.waitForTimeout(300);
   await y.getByRole('button',{name:'Mısır silajı fiyatını değiştir'}).click();await d.getByRole('button',{name:'Listeden kaldır'}).click();await d.getByRole('button',{name:'Evet, kaldır'}).click();
   await k.getByText('Mısır silajı listeden kaldırıldı').waitFor();await f.waitForFunction(()=>![...document.querySelectorAll('.tick-koop')].some(l=>l.textContent.includes('Mısır silajı')))});
 if(er.length)console.log('HATA',er.join('|'));await c.close();}

@@ -30,7 +30,7 @@ await t('Ayar: antibiyotik seçeneği yalnız kalite açıkken çıkar; açılı
   await p.locator('.sheet.show').getByRole('button',{name:'Kapat'}).click();await p.locator('[data-test=kalite-giris]').waitFor({state:'detached'})});
 
 await t('Yönetici: kayıtlı süt (Ahmet 40 L) pozitif çıkınca silinir, kutu "Reddedildi" ve kilitli, rozet kırmızı',async()=>{
-  await kutu('Ahmet Yılmaz').fill('40');await p.locator('.koop-alt').getByRole('button',{name:/Kaydet/}).click();
+  await kutu('Ahmet Yılmaz').fill('40');await p.locator('.koop-alt').getByRole('button',{name:/Kaydet/}).click();await p.getByRole('button',{name:'Evet, doğru'}).click();
   const g=p.locator('.sheet.show',{hasText:'Düzeltme gerekçesi'});
   if(await g.waitFor({timeout:1500}).then(()=>true,()=>false)){await g.getByRole('radio',{name:'Tartı hatası'}).click();await g.getByRole('button',{name:'Gerekçeyle kaydet'}).click()}
   await p.getByText(/süt alımı kaydedildi/).first().waitFor();

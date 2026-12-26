@@ -8,7 +8,7 @@ export function OrnekSeridi() {
   return (
     <div className="duyuru-serit onemli ornek-serit" role="status">
       <Eye aria-hidden />
-      <div><b>Örnek modu:</b> yaptıklarınız hiçbir yere gönderilmez; sayfayı yenileyince eklediğiniz kayıtlar silinir, örnek veriler baştan gelir.</div>
+      <div><b>Örnek modu:</b> sayfa yenilenince kayıtlar silinir.</div>
       <button type="button" className="btn sm" onClick={() => ornekModundanCik()}>Örnekten çık</button>
     </div>
   );
