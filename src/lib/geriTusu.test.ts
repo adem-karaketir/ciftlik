@@ -80,6 +80,13 @@ describe('telefonun geri tuşu', () => {
     c1(); t.w.history.pushState({ idx: 1 }, '', '/sut'); t.g.adresDegisti(); t.g.katmanEkle(() => { sor++; }); await t.bekle();
     t.go(-3); await t.bekle(); expect([sor, t.url(), t.w.history.state, t.gorulen]).toEqual([1, '/sut', { idx: 1, ortu: true }, []]);
   });
+  it('üstteki panel dönüş sırasında kendiliğinden kapanırsa alttaki forma dokunulmaz', async () => {
+    const t = sahte([A, B]); const s: string[] = [];
+    t.g.katmanEkle(() => { s.push('form'); }); const ust = t.g.katmanEkle(() => { s.push('üst'); }); await t.bekle();
+    t.go(-1); setTimeout(ust, 0); await t.bekle();
+    expect([s, t.url(), t.gorulen]).toEqual([[], '/sut', []]);
+    await t.geri(); expect(s).toEqual(['form']);
+  });
   it('panel açıkken adres replace ile değişirse koruma sürer, fazladan kayıt oluşmaz', async () => {
     const t = sahte([A, B]); let sor = 0; const cik = t.g.katmanEkle(() => { sor++; }); await t.bekle();
     t.w.history.replaceState({ idx: 1 }, '', '/sut?g=2'); t.g.adresDegisti();

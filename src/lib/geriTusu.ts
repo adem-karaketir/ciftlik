@@ -27,6 +27,8 @@ export function geriTusuKur(w: Pencere, araMs = ARA_MS) {
   let donus: number | undefined;
   /** Dönülecek örtünün yeri: önceki sayfalardan kalmış başka bir örtüde durulmaz */
   let hedef = 0;
+  /** Geri basıldığı anda en üstte duran panel: dönüş bitmeden kapanırsa alttakine dokunulmaz */
+  let hedefKatman: (() => void) | undefined;
   let basis = 0, sonKapat = -Infinity;
 
   const vardi = () => son.ortu && son.yer >= hedef;
@@ -58,11 +60,11 @@ export function geriTusuKur(w: Pencere, araMs = ARA_MS) {
     if (Number.isNaN(son.yer) || Number.isNaN(once.yer)) return;
     if (donus !== undefined || (katmanlar.length && son.yer < once.yer)) {
       e.stopImmediatePropagation();
-      if (donus === undefined) { hedef = once.yer; basis = Date.now(); orteDon(); return; }
+      if (donus === undefined) { hedef = once.yer; hedefKatman = katmanlar[katmanlar.length - 1]; basis = Date.now(); orteDon(); return; }
       if (son.yer < once.yer) return; // dönüş yoldayken bir kez daha geri basıldı; yoldaki dönüş gelince sürdürülür
       if (!vardi()) { orteDon(); return; }
       w.clearTimeout(donus); donus = undefined;
-      if (basis - sonKapat >= araMs) { sonKapat = Date.now(); katmanlar[katmanlar.length - 1]?.(); }
+      if (hedefKatman && hedefKatman === katmanlar[katmanlar.length - 1] && basis - sonKapat >= araMs) { sonKapat = Date.now(); hedefKatman(); }
       return;
     }
     if (son.durum?.idx !== once.durum?.idx) return;
