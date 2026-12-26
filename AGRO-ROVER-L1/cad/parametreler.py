@@ -34,7 +34,7 @@ KLD_PIM = 12                                 # alt pimin plaka ustunden yuksekli
 # --- kutular ---
 BAT = (520, 410, 205)                        # batarya kutusu dis olcu: iki batarya ust uste + arkada 38 mm fis boslugu
 BAT_Y0, ARKA = 234, 650                      # kutunun on yuzu; govdenin arka yuzu (0.9'da 604)
-ELK = (520, 250, 170)                        # elektronik kutusu dis olcu
+ELK, ELK_Y0 = (520, 280, 170), -550          # elektronik kutusu dis olcu ve on yuzu (0.10'da derinlik 250)
 UST = 850                                    # govde ustu
 BACAK_IC = lambda iz=IZ: iz/2 - TEK_GEN/2 - BACAK_BOSLUK - BACAK_KAL
 # --- X-Y unitesi (kapali modul zarfinin yerine; ucunda LED isaret isigi, lazer yok) ---

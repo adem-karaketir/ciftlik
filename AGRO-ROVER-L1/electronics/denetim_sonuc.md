@@ -1,4 +1,4 @@
-# Elektrik şeması denetimi (0.8)
+# Elektrik şeması denetimi (0.11)
 
 > `python electronics/sema.py` üretir. Denetim **çizilen devrenin kendisini** okur: her kontağı açıp kapatarak motor hattına, fren bobinine ve kaldırıcıya akım yolu kalıyor mu diye bakar. Gerçek deney değildir; röleler kusursuz kabul edilir, aynı anda tek arıza sınanır. Kablo kısa devresi yalnız kontağın iki ucu arasında sınandı.
 

@@ -252,14 +252,10 @@ ekle('06_batarya_kayislari',kay,GRI)
 ekle('06_havalandirma_tapasi',silz(22,bz+BAT[2]+3,bz+BAT[2]+10,200,by+40),GRI,'plastik',tur='satin')
 ekle('06_ana_sigorta',kutu(-310,-266,380,500,bz+35,bz+115).edges('|Z').fillet(5),cq.Color(.85,.45,.1),kg=.5,tur='satin')   # kutunun yaninda: batarya yukari cikarken engel olmaz
 ekle('06_ana_salter',silx(52,293,315,450,755).union(silx(24,315,329,450,755)).union(kutu(328,351,442,458,728,782)),cq.Color(.8,.08,.08),kg=.6,tur='satin')   # sag yanda, disaridan
-ey=-300-ELK[1]
-ekle('07_elektronik_kutusu',acik_kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz,bz+ELK[2],2,'+Z'),ANT,'alu')
-ekle('07_elektronik_icerik',kutu(-240,240,ey+20,ey+ELK[1]-20,bz+3,bz+120),GRI,kg=9.5,tur='satin')
-ekle('07_raspberry_pi_5',wp(yer('raspberry_pi_5',(120,ey+100,bz+124.9),(1,0,0),(0,-1,0))),cq.Color(.05,.4,.15),kg=.05,tur='satin')
-pa=None
-for x in (-39,19):
-    for y in (-24.5,24.5): q=silz(5,bz+120,bz+125,120+x,ey+100+y); pa=q if pa is None else pa.union(q)
-ekle('07_kart_ayaklari',pa,GRI,'plastik',tur='satin')
+ey=ELK_Y0
+import elektronik_kutusu as EK      # ic yerlesim (0.11)
+ekle('07_elektronik_kutusu',acik_kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz,bz+ELK[2],2,'+Z').cut(EK.govde_delikleri()),ANT,'alu')
+for a_,s_,r_,kg_,m_,t_ in EK.parcalar(): ekle(a_,s_,cq.Color(*r_),m_,kg=kg_,tur=t_)
 ekle('07_elektronik_kapagi',kutu(-ELK[0]/2,ELK[0]/2,ey,ey+ELK[1],bz+ELK[2],bz+ELK[2]+3).edges('|Z').fillet(18),YES,'alu')
 ayk=None
 for y in (330,550,ey+35,ey+215):

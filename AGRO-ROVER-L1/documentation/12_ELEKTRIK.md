@@ -1,4 +1,4 @@
-# 12 – Elektrik şeması (0.8, 26 Aralık 2026)
+# 12 – Elektrik şeması ve elektronik kutusu (0.11, 26 Aralık 2026)
 
 Şema: `electronics/AGRO_ROVER_L1_elektrik_semasi.pdf` (8 sayfa; 1. sayfa herkes için genel bakış). Kaynağı `electronics/sema.py`, denetim sonucu `electronics/denetim_sonuc.md`.
 
@@ -26,6 +26,25 @@ Yürüyen araç %15 pay dahil 401–727 bin TL'den **449–851 bin TL'ye** çık
 - **Akım: açık konu.** Şema BMS için en az 60 A istiyor; Orbus katalogda sürekli 50 A, bir kaynakta 25 A yazıyor. Hesaptaki en yüksek akım 46 A. Satıcı 50 A'yı yazılı onaylarsa kartın sınırı 45 A'ya indirilir; onaylamazsa iki batarya yan yana bağlanır veya başka ürün seçilir.
 - Ana şalter aracın sağ yanına, şarj prizi sol yanına geçti; elektrik bağlantısı değişmedi.
 
+## 0.11: elektronik kutusunun içi
+
+Resim: `electronics/AGRO_ROVER_L1_elektronik_kutusu.pdf` (alt kat, üst kat ve delik planı, cihaz listesi, klemens listesi). Denetim: `electronics/kutu_denetim_sonuc.md`.
+
+- **Şemadaki bütün cihazlar sığıyor**, ama kutunun derinliği 25'ten **28 cm'ye** çıktı. Dış ölçü 520 × 280 × 170 mm.
+- **İki kat:** altta güç ve güvenlik cihazları, üstte menteşeli kart levhası. Levha arkaya 96° açılır; altındaki sigortalara böyle ulaşılır.
+- Sinyal kabloları önden, batarya ve motor güç kabloları arkadan girer.
+- Akım ölçer şönt yerine **halka tip** oldu; 100 A'lik şönte yer kalmıyordu, halka tip ayrıca devreden yalıtılmıştır.
+
+### Çizerken bulunan sorunlar (açık)
+
+1. **Isı.** Kapalı kutunun içi dışarıdan yaklaşık 26 °C sıcak olur; 40 °C'lik günde 66 °C, güneş hariç. Mean Well çeviricinin gücü bu sıcaklıkta düşer (eğrisi 55–60 °C'den sonra iner). Kutudaki küçük fan yalnız havayı karıştırır. Öneri: filtreli dış hava fanı (40 m³/saat ile fark hesapta 6 °C) veya kutu tabanını soğutucu yapmak. **Karar ve deney gerekir.**
+2. **"Basılı tut" rölesi (SR2).** Şema 3 gecikmeli kontak ister; yerleşimde ölçüsü kullanılan Pilz PNOZ s5'te arama sonucuna göre 2 tane var. Ek kontak modülü veya başka model gerekir.
+3. **Çarpma kenarı rölesi (SE).** PNOZ s4'ün emniyet kenarı için uygun olduğu bulunamadı; bu işe özel röle (ör. PNOZ e4.1p) sorulmalı. Ölçüsü tahmindir.
+4. **Ön dolum rölesi (K3).** Finder 7S.14 belgesinde kesme gücü 24 V'ta 6 A, 110 V'ta 0,9 A; 48 V değeri rakamla yazmıyor. K3 akım altındayken açmamalı, üreticiye sorulmalı.
+5. **Ana kontaktör.** Önceki listedeki C100 yerine Schaltbau **C310** (150 A tipi) alındı: bobin 12–24 V, yardımcı kontak ayna özellikli (üreticinin sayfasından okundu). Dış ölçüsü ve 80 V tipi yerine geçişi satıcıdan doğrulanmalı.
+
+Üretici belgesinden okunan ölçüler: çevirici ([Mean Well DDR-480](https://www.meanwell.com/Upload/PDF/DDR-480/DDR-480-SPEC.PDF)), röleler ([Finder 7S](https://cdn.findernet.com/app/uploads/S7SEN.pdf)), fren kontaktörleri ([Siemens](https://docs.rs-online.com/ac0b/A700000015003529.pdf)). Pilz sitesi otomatik erişimi reddetti; Pilz ölçüleri arama sonucudur. Sigorta yuvaları, klemensler, fren direnci, akım ölçer, kontrol kartı ve küçük modüller **tahmini ölçüyle** çizildi (resimde kesik çizgi).
+
 ## Üreticiden alınacak bilgiler
 
 - Kendrion: varistör değeri, kapanma süresi, tutma gücünü düşürme izni.
@@ -35,4 +54,4 @@ Yürüyen araç %15 pay dahil 401–727 bin TL'den **449–851 bin TL'ye** çık
 
 Motor gerilimi ve haberleşme: [RobStride ürün tablosu](https://github.com/RobStride/Product_Information) (15–60 V). CAN 1 Mbit/s: [satıcı sayfası](https://openelab.io/fr/products/robstride04-qdd-120n-m-integrated-joint-motor-module) (arama sonucundan).
 
-**Yapılmadı:** elektronik kutusunun içine yerleşim çizimi (yeni parçaların sığdığı denetlenmedi), kontrol kartının devre kartı, kablo demeti çizimi, yazılım.
+**Yapılmadı:** kutu içindeki kabloların tek tek yolu, ısı deneyi, kontrol kartının devre kartı, kablo demeti çizimi, yazılım.

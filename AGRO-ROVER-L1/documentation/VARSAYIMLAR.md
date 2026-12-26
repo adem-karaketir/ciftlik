@@ -35,6 +35,11 @@
 - Kaldırıcı 2 × 24 V, birlikte en çok 10 A; motor sürücülerinin giriş kondansatörü toplam 4,7 mF sayıldı.
 - El kumandası 8–20 bin, fren direnci 3–8 bin, iki kanallı tampon 15–30 bin TL: tahmin, teklif yok.
 
+## 0.11'de eklenenler (elektronik kutusu)
+
+- Kutu içi ısı 79 W, yüzey ısı geçişi 5,5 W/m²K sayıldı; cihaz kayıplarının çoğu tahmin.
+- Ölçüsü bilinmeyen cihazlar cihaz listesinde "TAHMİN" yazılıdır. Rakor somunları standart ölçüyle alındı, ürün seçilmedi.
+
 ## 0.10'da değişenler
 
 - Batarya artık ürün verisi: 22 kg, 480 × 360 × 90 mm, 48 V (enerji 2,4 kWh), 33.500 TL. Sürekli 50 A ve 54 V şarj kesme doğrulanmadı.

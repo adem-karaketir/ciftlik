@@ -6,7 +6,7 @@
 
 | | Ağırlık | Tahrik ve hız | Enerji | İz / iş genişliği | Ot yöntemi | Fiyat |
 |---|---|---|---|---|---|---|
-| **AGRO ROVER L1 (biz, tasarım)** | 237 kg aletsiz | 4 × 40 Nm motor, zincir; otonom 1,4 km/sa | 2,4 kWh; çapada 2,0 sa, değişir batarya | iz 90–140 cm; 90 cm | çapa; sıra üstü X-Y sonra | yürüyen araç 448–865 bin TL |
+| **AGRO ROVER L1 (biz, tasarım)** | 236 kg aletsiz | 4 × 40 Nm motor, zincir; otonom 1,4 km/sa | 2,4 kWh; çapada 2,0 sa, değişir batarya | iz 90–140 cm; 90 cm | çapa; sıra üstü X-Y sonra | yürüyen araç 448–865 bin TL |
 | farm-ng Amiga (ABD) | 113–150 kg | 4 çeker, 250 W dişli motor (geliştirici sayfasında 500 W), 9,1 km/sa | 2 × 44 V 15 Ah, 3–8 sa | iz 91–229 cm | takım taşıyıcı | 12.990 $ (eski olabilecek ilan) |
 | Naïo Oz (Fransa) | 150 kg (başka kaynaklarda 110–160) | 4 çeker, 1,8 km/sa | 2,6 kWh, 8 saate kadar | 44–62 cm | mekanik | 32–35 bin $ (resmî değil) |
 | Aigen Element (ABD) | bulunamadı | 4 çeker, dolgu lastik, IP65 | 350 W güneş paneli | – | 4 mekanik kol | 50–55 bin $ |

@@ -10,7 +10,7 @@ Sürüm 0.3 · 25 Aralık 2026. "Durum" sütunu: **H** hesapla doğrulandı, **C
 | Genişlik | 900–1400 mm | **İz (tekerlek ortası) 900–1400**, dış genişlik 1058–1558 mm | Sıra aralığını dış ölçü değil iz belirler: 45 cm × 2 = 900, 45 × 3 = 1350, 70 × 2 = 1400 | C |
 | Yükseklik | 850 mm | Gövde **850 mm**, tam donanımda antenlerle 995 mm | RTK anteninin gökyüzünü görmesi gerekir | C |
 | Yerden yükseklik | 350–450 mm | Kiriş altı **470 mm**, motor altı yaklaşık 440 mm; bacaklar 128 mm, fren 112 mm (yalnız sıra arasında) | Kapalı modül kalkıkken altı 190 mm; X-Y ünitesi için bkz. belge 04 | C |
-| Ağırlık | 100–150 kg | **≈ 237 kg modülsüz, ≈ 277 kg modül payıyla** (0.7'de sadeleşti; 0.6'da 309) | Yalnız batarya, motor ve tekerlek yaklaşık 70 kg. Batarya + 4×4 + ayarlanabilir şase 150 kg'a sığmaz | C + V |
+| Ağırlık | 100–150 kg | **≈ 236 kg modülsüz, ≈ 276 kg modül payıyla** (0.7'de sadeleşti; 0.6'da 309) | Yalnız batarya, motor ve tekerlek yaklaşık 70 kg. Batarya + 4×4 + ayarlanabilir şase 150 kg'a sığmaz | C + V |
 | Motor | 4 × 500 W | **4 × RobStride 04** (40 Nm sürekli, 120 Nm tepe), zincir 1:2 | Yerinde dönüş ve gevşek kum torku belirler; park freni ayrı üründür (belge 05) | H |
 | Batarya | 48 V 100 Ah | **İlk araçta 50 Ah, değiştirilebilir** (0.7); kutuya üst üste iki adet 50 Ah sığar (0.10) | Bir batarya: aletsiz 3,8, çapada 2,0 saat | H + V |
 | Çalışma süresi | 3–4 saat | Modül ≤ 650 W ise sağlanır | Modül gücü üretici verisi gelmeden kesinleşmez | V |

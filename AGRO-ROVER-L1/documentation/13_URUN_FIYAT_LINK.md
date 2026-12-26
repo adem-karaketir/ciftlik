@@ -1,4 +1,4 @@
-# 13 – Ürün, fiyat ve bağlantı listesi (0.9, 26 Aralık 2026)
+# 13 – Ürün, fiyat ve bağlantı listesi (0.11, 26 Aralık 2026)
 
 `bom/urun_listesi.py` üretir; Excel hâli `bom/AGRO_ROVER_L1_urun_listesi.xlsx`. **"Sayfadan okundu"**: satıcı sayfası 26 Aralık 2026'da açıldı. Diğer fiyatlar arama sonucudur, doğrulanmadı. Kur: 1 $ = 51,6 TL, 1 € = 55,3 TL. Yurt dışı ürünlerde kargo, gümrük ve KDV hariçtir.
 
@@ -14,9 +14,9 @@
 | [seçenek: Knott 2.50A×8 jant (lastiksiz)](https://www.knott-trailer-shop.com/rim_2_50ax8.html) | seçenek | 17,44 EUR | – | Sayfadan okundu | Yok, ölçüden çizildi | Çizimdeki jant budur; stokta 1 adet |
 | [Sigma profil 40×40 hafif, 8 kanal (metre)](https://www.cnc-marketi.com/urun/sigma-profil-40x40-sigma-profil-8-kanal) | 6 | 785,40 TL | 4.712 | Sayfadan okundu | Gerçek (standart ölçü) | Stokta |
 | [Lineer kaldırıcı 24 V, 150 mm, 1000 N (SLA019)](https://keskinlerelektronik.com/sla019-24v-150mm-1000n-linear-actuator) | 2 | 7.800 TL | 15.600 | Sayfadan okundu | Gerçek, araca takıldı (0.10) | Stokta yok. Kapalı boyu 291 mm (delik arası), iki adet; bağlantısı 0.10 çiziminde |
-| [Güvenlik rölesi, Pilz PNOZ s4 24 V DC](https://tr.farnell.com/pilz/750104/relay-safety-3pst-no-240vac-6a/dp/1704486) | 3 | 288,47 EUR | 47.857 | Arama sonucu, doğrulanmadı | Aranmadı | KDV hariç. Üçünden biri gecikmeli tip olacak, model mühendisle kesinleşir |
+| [Güvenlik rölesi, Pilz PNOZ s4 24 V DC](https://tr.farnell.com/pilz/750104/relay-safety-3pst-no-240vac-6a/dp/1704486) | 3 | 288,47 EUR | 47.857 | Arama sonucu, doğrulanmadı | Aranmadı | KDV hariç. Yalnız biri kesin s4 (SR1). SR2 gecikmeli tip, SE emniyet kenarı rölesi olacak: modeli ve fiyatı ayrı sorulmalı (belge 12) |
 | [DC-DC çevirici 48/24 V 20 A, Mean Well DDR-480C-24](https://www.rapidonline.com/mean-well-ddr-480c-24-dc-dc-converter-24v-20a-480w-1-output-1-pc-05-0306) | 1 | 153,89 GBP | – | Sayfadan okundu | Aranmadı | KDV hariç; gerekenden (15 A) büyük |
-| [Ana kontaktör 100 A / 80 V DC, Schaltbau C100](https://www.schaltbau.com/en/products/contactors/c100/) | 2 | – | – | Fiyat bulunamadı | Aranmadı | Teklif istenmeli; ayna kontak belgesi sorulmalı |
+| [Ana kontaktör 150 A, Schaltbau C310, 12–24 V bobin](https://schaltbau.com/en/product/contactors/c310/) | 2 | – | – | Fiyat bulunamadı | Aranmadı | 0.11: C100 yerine seçildi. Ayna kontak üretici sayfasında yazıyor; tip numarası ve ölçü teklifle doğrulanmalı |
 | [Üç konumlu kumanda düğmesi, IDEC HE1G](https://www.idec.com/en-in/safety-explosion-protection/safety-components/grip-switches/he1g-grip-switch) | 1 | – | – | Fiyat bulunamadı | Aranmadı | Acil stoplu tipi seçilecek |
 | [Raspberry Pi 5, 8 GB](https://www.robolinkmarket.com/raspberry-pi-5-8gb) | 1 | 13.144,50 TL | 13.144 | Sayfadan okundu | Gerçek | Stokta yok. İlk araçta yalnız kayıt tutar: 1 GB yeter |
 | [seçenek: Raspberry Pi 5, 1 GB](https://www.robotistan.com/raspberry-pi-5-1gb-en) | seçenek | 2.586,64 TL | – | Arama sonucu, doğrulanmadı | Aynı kart ölçüsü | Önerilen |

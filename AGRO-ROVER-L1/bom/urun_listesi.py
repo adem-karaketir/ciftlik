@@ -16,9 +16,9 @@ U=[
 (1,'  seçenek: Knott 2.50A×8 jant (lastiksiz)',0,17.44,'EUR',S,'https://www.knott-trailer-shop.com/rim_2_50ax8.html','Yok, ölçüden çizildi','Çizimdeki jant budur; stokta 1 adet'),
 (1,'Sigma profil 40×40 hafif, 8 kanal (metre)',6,785.40,'TL',S,'https://www.cnc-marketi.com/urun/sigma-profil-40x40-sigma-profil-8-kanal','Gerçek (standart ölçü)','Stokta'),
 (1,'Lineer kaldırıcı 24 V, 150 mm, 1000 N (SLA019)',2,7800,'TL',S,'https://keskinlerelektronik.com/sla019-24v-150mm-1000n-linear-actuator','Gerçek, araca takıldı (0.10)','Stokta yok. Kapalı boyu 291 mm (delik arası), iki adet; bağlantısı 0.10 çiziminde'),
-(1,'Güvenlik rölesi, Pilz PNOZ s4 24 V DC',3,288.47,'EUR',A,'https://tr.farnell.com/pilz/750104/relay-safety-3pst-no-240vac-6a/dp/1704486','Aranmadı','KDV hariç. Üçünden biri gecikmeli tip olacak, model mühendisle kesinleşir'),
+(1,'Güvenlik rölesi, Pilz PNOZ s4 24 V DC',3,288.47,'EUR',A,'https://tr.farnell.com/pilz/750104/relay-safety-3pst-no-240vac-6a/dp/1704486','Aranmadı','KDV hariç. Yalnız biri kesin s4 (SR1). SR2 gecikmeli tip, SE emniyet kenarı rölesi olacak: modeli ve fiyatı ayrı sorulmalı (belge 12)'),
 (1,'DC-DC çevirici 48/24 V 20 A, Mean Well DDR-480C-24',1,153.89,'GBP',S,'https://www.rapidonline.com/mean-well-ddr-480c-24-dc-dc-converter-24v-20a-480w-1-output-1-pc-05-0306','Aranmadı','KDV hariç; gerekenden (15 A) büyük'),
-(1,'Ana kontaktör 100 A / 80 V DC, Schaltbau C100',2,None,'','Fiyat bulunamadı','https://www.schaltbau.com/en/products/contactors/c100/','Aranmadı','Teklif istenmeli; ayna kontak belgesi sorulmalı'),
+(1,'Ana kontaktör 150 A, Schaltbau C310, 12–24 V bobin',2,None,'','Fiyat bulunamadı','https://schaltbau.com/en/product/contactors/c310/','Aranmadı','0.11: C100 yerine seçildi. Ayna kontak üretici sayfasında yazıyor; tip numarası ve ölçü teklifle doğrulanmalı'),
 (1,'Üç konumlu kumanda düğmesi, IDEC HE1G',1,None,'','Fiyat bulunamadı','https://www.idec.com/en-in/safety-explosion-protection/safety-components/grip-switches/he1g-grip-switch','Aranmadı','Acil stoplu tipi seçilecek'),
 (1,'Raspberry Pi 5, 8 GB',1,13144.50,'TL',S,'https://www.robolinkmarket.com/raspberry-pi-5-8gb','Gerçek','Stokta yok. İlk araçta yalnız kayıt tutar: 1 GB yeter'),
 (1,'  seçenek: Raspberry Pi 5, 1 GB',0,2586.64,'TL',A,'https://www.robotistan.com/raspberry-pi-5-1gb-en','Aynı kart ölçüsü','Önerilen'),
@@ -34,7 +34,7 @@ U=[
 def tl(f,p): return None if f is None or p=='GBP' else f*{'TL':1,'USD':USD,'EUR':EUR}[p]
 n=lambda x,d=0:f'{x:,.{d}f}'.replace(',','_').replace('.',',').replace('_','.')
 def md():
-    o=['# 13 – Ürün, fiyat ve bağlantı listesi (0.9, 26 Aralık 2026)','','`bom/urun_listesi.py` üretir; Excel hâli `bom/AGRO_ROVER_L1_urun_listesi.xlsx`. **"Sayfadan okundu"**: satıcı sayfası 26 Aralık 2026\'da açıldı. Diğer fiyatlar arama sonucudur, doğrulanmadı. Kur: 1 $ = 51,6 TL, 1 € = 55,3 TL. Yurt dışı ürünlerde kargo, gümrük ve KDV hariçtir.']
+    o=['# 13 – Ürün, fiyat ve bağlantı listesi (0.11, 26 Aralık 2026)','','`bom/urun_listesi.py` üretir; Excel hâli `bom/AGRO_ROVER_L1_urun_listesi.xlsx`. **"Sayfadan okundu"**: satıcı sayfası 26 Aralık 2026\'da açıldı. Diğer fiyatlar arama sonucudur, doğrulanmadı. Kur: 1 $ = 51,6 TL, 1 € = 55,3 TL. Yurt dışı ürünlerde kargo, gümrük ve KDV hariçtir.']
     for a,b in ((1,'İlk (yürüyen) araç'),(3,'Sonraki aşama: görme ve X-Y')):
         o+=['',f'## {b}','','| Ürün | Adet | Birim fiyat | Tutar (TL) | Dayanak | STEP | Not |','|---|---|---|---|---|---|---|']
         for q in U:

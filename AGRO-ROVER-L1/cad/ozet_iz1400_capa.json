@@ -1,11 +1,11 @@
 {
  "iz": 1400,
  "kalkik": false,
- "kutle_kg": 245.1,
+ "kutle_kg": 244.1,
  "agirlik_merkezi": [
-  1,
-  26,
-  448
+  0,
+  29,
+  447
  ],
  "zarf": [
   1558,
@@ -910,15 +910,129 @@
   },
   {
    "ad": "07_elektronik_kutusu",
-   "kg": 2.06,
+   "kg": 2.16,
    "tur": "uretim",
    "malzeme": "alu"
   },
   {
-   "ad": "07_elektronik_icerik",
-   "kg": 9.5,
+   "ad": "07_cevirici",
+   "kg": 1.38,
    "tur": "satin",
    "malzeme": "celik"
+  },
+  {
+   "ad": "07_guvenlik_roleleri",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_roleler",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_fren_kontaktorleri",
+   "kg": 0.58,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_klemensler",
+   "kg": 0.44,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_fren_direnci",
+   "kg": 0.35,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_ana_kontaktorler",
+   "kg": 1.66,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_sigortalar",
+   "kg": 0.51,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_sifir_blogu",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_akim_olcer",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kontrol_karti",
+   "kg": 0.25,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kaldirici_surucusu",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_on_dolum_direnci",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kucuk_moduller",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kutu_fani",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_din_raylari",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kablo_kanallari",
+   "kg": 0.25,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "07_kart_levhasi",
+   "kg": 0.36,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "07_levha_dayama_ve_mentese",
+   "kg": 0.08,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "07_kart_ayaklari",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "plastik"
   },
   {
    "ad": "07_raspberry_pi_5",
@@ -927,14 +1041,14 @@
    "malzeme": "celik"
   },
   {
-   "ad": "07_kart_ayaklari",
-   "kg": 0.0,
+   "ad": "07_rakorlar",
+   "kg": 0.6,
    "tur": "satin",
    "malzeme": "plastik"
   },
   {
    "ad": "07_elektronik_kapagi",
-   "kg": 1.05,
+   "kg": 1.18,
    "tur": "uretim",
    "malzeme": "alu"
   },

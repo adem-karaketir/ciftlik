@@ -22,7 +22,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 | Acil durdurma | 22 mm mantar, kutulu | 4 | Genel model; IP65 ve çift kontak alırken aranmalı |
 | Batarya (0.10) | [Orbus 48 V 50 Ah](https://www.orbus.com.tr/urun/orbus-48v-50ahlityum-aku-modulu) | 1 | **STEP yok, ölçüden çizildi.** 480 × 360 × 90 mm, 22 kg, IP20; şarj kesme 54 V (arama sonucundan) |
 | Kaldırıcı (0.10) | [SLA019, 24 V, 150 mm, 1000 N](https://keskinlerelektronik.com/sla019-24v-150mm-1000n-linear-actuator) | 2 | Satıcının kendi STEP dosyası; delik arası kapalı 291,4 mm. Dosyanın yüzeyleri kapalı katı değil: resimlerde gerçek biçim, denetimde ve 3D sayfada sade kalıp kullanılır |
-| Kart | Raspberry Pi 5 | 1 | Yardımcı kart. Görüntü işleme için düşünülen Jetson Orin Nano kartının uygun modeli bulunamadı, `07_elektronik_icerik` payındadır |
+| Kart | Raspberry Pi 5 | 1 | Yardımcı kart. Görüntü işleme için düşünülen Jetson Orin Nano kartının uygun modeli bulunamadı, ilk araçta yoktur; 0.11 kutu yerleşiminde yeri ayrılmadı |
 
 ## Dosyası bulunamayanlar (çizim hâlâ yer tutucu)
 
@@ -53,7 +53,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 
 - Fren tekerlek miline bağlandı: zincir kopsa da tutar. %18 yokuşta güvenlik 2,9 (bir fren bozukken 2,2), %30'da 1,8 (bir fren bozukken 1,3). *0.7'de küçük frenle değerler belge 11'de.*
 - Şase kaynaklı çelik kutudan cıvatalı sigmaya döndü (şase ≈ 18 → 10 kg). Teleskopik kiriş, kızak ve bacaklar çelik kaldı: iç içe kayan ve en zorlanan parçalar sigmadan yapılamaz.
-- Toplam 320 kg (modül payıyla); 0.6'da 309 kg, 0.7'de 276, 0.10'da 277 kg.
+- Toplam 320 kg (modül payıyla); 0.6'da 309 kg, 0.7'de 276, 0.10'da 277, 0.11'de 276 kg.
 - Altta geçiş: kiriş altı 470 mm değişmedi, bacak uzadı. Fren yerden 112 mm; iz 900'de sıraya yakın durur.
 
 ## Neden 4.00-8 (el arabası ölçüsü)
