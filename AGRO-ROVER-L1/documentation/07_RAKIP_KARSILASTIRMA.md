@@ -6,7 +6,7 @@
 
 | | Ağırlık | Tahrik ve hız | Enerji | İz / iş genişliği | Ot yöntemi | Fiyat |
 |---|---|---|---|---|---|---|
-| **AGRO ROVER L1 (biz, tasarım)** | 236 kg aletsiz | 4 × 40 Nm motor, zincir; otonom 1,4 km/sa | 2,6 kWh; çapada 2,2 sa, değişir batarya | iz 90–140 cm; 90 cm | çapa; sıra üstü X-Y sonra | yürüyen araç 449–851 bin TL |
+| **AGRO ROVER L1 (biz, tasarım)** | 236 kg aletsiz | 4 × 40 Nm motor, zincir; otonom 1,4 km/sa | 2,6 kWh; çapada 2,2 sa, değişir batarya | iz 90–140 cm; 90 cm | çapa; sıra üstü X-Y sonra | yürüyen araç 448–865 bin TL |
 | farm-ng Amiga (ABD) | 113–150 kg | 4 çeker, 250 W dişli motor (geliştirici sayfasında 500 W), 9,1 km/sa | 2 × 44 V 15 Ah, 3–8 sa | iz 91–229 cm | takım taşıyıcı | 12.990 $ (eski olabilecek ilan) |
 | Naïo Oz (Fransa) | 150 kg (başka kaynaklarda 110–160) | 4 çeker, 1,8 km/sa | 2,6 kWh, 8 saate kadar | 44–62 cm | mekanik | 32–35 bin $ (resmî değil) |
 | Aigen Element (ABD) | bulunamadı | 4 çeker, dolgu lastik, IP65 | 350 W güneş paneli | – | 4 mekanik kol | 50–55 bin $ |
@@ -55,7 +55,7 @@ Türkiye'de ayrıca Tanakademi (çapa + ilaçlama, 45.000 TL ilan), Orbiba, Farm
 | Gövde ve çamurluk | – | Kaldı: yağmur ve toz için ucuz koruma | küçük |
 | Salınan ön dingil, iz ayarı, dört motor, kaldırıcı, acil stoplar | Ayarlı iz ve dört çeker rakiplerde de var | **Kalır** | – |
 
-Uygulanan hâliyle %15 pay dahil yürüyen ilk araç **449–851 bin TL** (0.8, elektrik şemasından sonra), çapa 14–29 bin TL, görme ve X-Y aşaması 104–152 bin TL (0.6'nın tamamı 600 bin – 1 milyon TL idi).
+Uygulanan hâliyle %15 pay dahil yürüyen ilk araç **448–865 bin TL** (0.9, sayfadan okunan fiyatlarla), çapa 14–29 bin TL, görme ve X-Y aşaması 106–152 bin TL (0.6'nın tamamı 600 bin – 1 milyon TL idi).
 
 ## Fikrimize en yakın iki proje
 

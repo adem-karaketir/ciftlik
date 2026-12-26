@@ -18,7 +18,7 @@ Program, çizilen devreyi okuyup kontakları tek tek açar ve kapatır. 17 durdu
 
 ## Maliyete etkisi
 
-Yürüyen araç %15 pay dahil 401–727 bin TL'den **449–851 bin TL'ye** çıktı. Sebep: üç güvenlik rölesi (bir sayılmıştı), el kumandası, fren direnci, iki kanallı tampon, daha yüksek gerilimli kontaktör ve **bir sayım hatası** (kaldırıcı iki adet, bir sayılmıştı). Yeni kalemlerin çoğu tahmindir, teklif alınmadı.
+Yürüyen araç %15 pay dahil 401–727 bin TL'den **449–851 bin TL'ye** çıktı (0.9'da satıcı sayfalarından okunan fiyatlarla 448–865 bin). Sebep: üç güvenlik rölesi (bir sayılmıştı), el kumandası, fren direnci, iki kanallı tampon, daha yüksek gerilimli kontaktör ve **bir sayım hatası** (kaldırıcı iki adet, bir sayılmıştı). Yeni kalemlerin çoğu tahmindir, teklif alınmadı.
 
 ## Üreticiden alınacak bilgiler
 

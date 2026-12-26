@@ -26,7 +26,7 @@ Kalanlar: iz ayarı 90–140 cm, dört motor, salınan ön dingil, kaldırıcı,
 | Süre, aletsiz / çapada (bir batarya) | 6,1 / 3,7 saat | **4,1 / 2,2 saat** |
 | Frenle %10 / %18 / %30 yokuşta pay | – / 2,98 / – | **3,4 / 1,9 / 1,2** |
 | Bir fren bozukken %10 / %18 / %30 | – / 2,23 / – | **2,6 / 1,4 / 0,9 (kayar)** |
-| Yürüyen araç, %15 payla | (tek kalem) 600 bin – 1 milyon TL | 401–727 bin TL; **0.8'de 449–851 bin TL** (belge 12) |
+| Yürüyen araç, %15 payla | (tek kalem) 600 bin – 1 milyon TL | 401–727 bin TL; **0.9'da 448–865 bin TL** (belge 12, 13) |
 | Çapa ünitesi | içinde | 14–29 bin TL |
 | Görme ve X-Y aşaması | içinde | 104–152 bin TL |
 

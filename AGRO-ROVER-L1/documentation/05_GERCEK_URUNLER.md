@@ -25,7 +25,9 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 ## Dosyası bulunamayanlar (çizim hâlâ yer tutucu)
 
 - **Lidar:** RPLIDAR S2 düşünülüyor. Üretici sitesinde IGS var ama sunucusu indirmeyi reddetti (403); elle indirilip eklenebilir.
-- RTK anteni, 48 V batarya, ana şalter ve sigorta, elektrikli kaldırıcı.
+- RTK anteni, 48 V batarya, ana şalter ve sigorta.
+- **Elektrikli kaldırıcı (0.9):** satıcının STEP dosyası indirildi (`cad/urunler/KAYNAKLAR.md`), araca takılmadı. Kapalı boyu 291 mm; ünite kalkıkken plaka ile gövde üstü arasında 272 mm var, bağlantı noktaları değişmeli.
+- **Batarya (0.9):** bulunan 48 V 50 Ah ürünler raf tipi (48×36×9 ve 48×45×13 cm); kutumuzun içi yaklaşık 51,6×26,6×21 cm, **sığmıyor**. Ya kutu yeniden çizilir ya da ölçüye uygun batarya bulunur.
 - Kasnaklar kendi çizimimizdir.
 
 ## Tasarımda değişenler
