@@ -270,7 +270,7 @@ for y in (330,550):                     # elektronik kutusu 0.15'ten beri kizakt
     for x in (-1,1):
         a=kutu(*sorted((x*260.2,x*298)),y-20,y+20,RU,RU+5).union(kutu(*sorted((x*260.2,x*265)),y-20,y+20,RU,RU+45))
         a=a.union(silz(15,RU+5,RU+11,x*282,y)).union(silx(13,*sorted((x*265,x*271)),y,RU+30)); ayk=a if ayk is None else ayk.union(a)
-EC.ciz(ekle,dict(YES=YES,CEL=CEL,GRI=GRI,SIY=SIY,BEY=BEY))
+EC.ciz(ekle,dict(YES=YES,CEL=CEL,GRI=GRI,SIY=SIY,BEY=BEY,SAR=cq.Color(.95,.75,.1)))
 ekle('06_batarya_kutusu_ayaklari_civatali',ayk,YES)
 # 14 kablo kanallari (raylarin ustunde, kutular arasinda acik kanal, ray ic yanina)
 kk=None

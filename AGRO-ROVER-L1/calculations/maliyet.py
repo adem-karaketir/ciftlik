@@ -16,7 +16,7 @@ B=[ # ad, dusuk, yuksek, dayanak
 ('3 güvenlik rölesi (SR1, SR2, SE)',3*6955,3*24500,'Pilz ilanları; 0.8 şemasına göre üç adet')]
 T=[('Çelik parçalar, kesim-büküm-kaynak-boya (yaklaşık %d kg)'%CEL+'',30000,54000),('Talaşlı işler: aks, göbek, motor dişlisi, rulman yuvaları, alüminyum levhalar (0.6: arttı)',35000,70000),('Çapa ünitesi: çatı, 5 ayak, bıçak, kelepçe',12000,25000),
 ('Zincir, dişli, rulman, cıvata, köşe bağlantısı',12000,20000),('Kontaktör, sigorta, şalter, DC-DC, acil stop, kablo',30000,60000),('Kablolu el kumandası, üç konumlu düğmeli (0.8)',8000,20000),('Fren direnci modülü (0.8)',3000,8000),
-('Şarj cihazı',8000,15000),('Çarpma tamponları, iki kanallı şerit',15000,30000),('Gövde, çamurluk, koruyucu levhalar',8000,20000),('Elektronik kutusu kızağı, ön kapı menteşe ve mandalı, filtre, fan (0.15)',3000,9000),
+('Şarj cihazı',8000,15000),('Çarpma tamponları, iki kanallı şerit',15000,30000),('Gövde, çamurluk, koruyucu levhalar',8000,20000),('Elektronik kutusu kızağı, ön kapı menteşe ve mandalı, filtre, fan (0.15)',3000,9000),('Ön kapı güvenlik anahtarı, iki kontaklı (0.16)',2000,7000),
 ('X-Y motorları, sürücüler, Z ekseni, kontrol kartı',17000,32000),('Raspberry Pi 5 (1 GB – 8 GB), 4G',6000,18000),('Montaj ve kablolama işçiliği',30000,60000)]
 SONRA=('Görüntü bilgisayarı','Ota bakan','RTK','X-Y rayları','X-Y motorları')   # gorme asamasinda alinir
 CAPA_='Çapa ünitesi'

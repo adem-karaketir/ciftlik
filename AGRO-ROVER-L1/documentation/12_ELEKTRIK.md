@@ -1,4 +1,4 @@
-# 12 – Elektrik şeması ve elektronik kutusu (0.15, 26 Aralık 2026)
+# 12 – Elektrik şeması ve elektronik kutusu (0.16, 26 Aralık 2026)
 
 Şema: `electronics/AGRO_ROVER_L1_elektrik_semasi.pdf` (8 sayfa; 1. sayfa herkes için genel bakış). Kaynağı `electronics/sema.py`, denetim sonucu `electronics/denetim_sonuc.md`.
 
@@ -14,7 +14,7 @@
 
 ## Denetim ne gösterdi?
 
-Program, çizilen devreyi okuyup kontakları tek tek açar ve kapatır. 17 durdurucunun her biri tek başına motoru, frenleri ve kaldırıcıyı kesti. Tek bir kontak yapışık veya kopukken bütün durdurucular yeniden denendi; hepsi kesti. Kapsam dışı kalanlar sonuç dosyasında yazılı. **Bu bir mantık denetimidir; gerçek deney, güvenlik düzeyi (PL) hesabı ve mühendis onayı yerine geçmez.**
+Program, çizilen devreyi okuyup kontakları tek tek açar ve kapatır. 18 durdurucunun her biri tek başına motoru, frenleri ve kaldırıcıyı kesti. Tek bir kontak yapışık veya kopukken bütün durdurucular yeniden denendi; hepsi kesti. Kapsam dışı kalanlar sonuç dosyasında yazılı. **Bu bir mantık denetimidir; gerçek deney, güvenlik düzeyi (PL) hesabı ve mühendis onayı yerine geçmez.**
 
 ## Maliyete etkisi
 
@@ -70,11 +70,24 @@ Fanın serbest debisi 58 m³/saat ([satıcı sayfası](https://uk.rs-online.com/
 
 **Açık kalanlar:**
 
-- **Kapı açıkken ön tampon görev yapmaz.** Araç bu hâlde yürümemeli. Kapıya anahtar koyup güvenlik zincirine bağlamak öneriliyor; şemada yok, mühendisle kararlaştırılmalı.
-- Fan durursa veya filtre tıkanırsa kart, sıcaklık ölçümünden uyarmalı ve aracı durdurmalı; sınır değerleri yazılmadı. Kutunun içinde ayrı bir ısı ölçer gerekir.
+- Kapı anahtarı 0.16'da çizildi (aşağıda).
+- Kart kutunun sıcaklığını ölçer (şema s.7, A8). Hangi sıcaklıkta uyaracağı ve duracağı belirlenmedi.
 - Kablo payı hesaplandı (önde 30 cm, arkada 9–12 cm), kabloların yolu çizilmedi. Arkada yalnız 45 mm yer olduğu için dirsekli rakor gerekir.
 - Filtre toz ve ot altında ne kadar dayanır bilinmiyor; tarlada ölçülmeli. Panjurun su geçirmezliği denenmedi.
 - Kızağın kesiti tahmindir; titreşimde dayanımı ve taşıyıcı sacları hesaplanmadı.
+
+## 0.16: ön kapı anahtarı (S19)
+
+Kapı açılınca ön tampon ve ön stop yerinden ayrılır. Bu yüzden kapıya **S19** anahtarı kondu; stop düğmeleriyle aynı zincirdedir (şema s.4).
+
+- Kapı açılınca motor gücü hemen kesilir, frenler kapanır, lazer de kesilir. Yazılım bunu atlayamaz.
+- Kapı kapanınca araç kendiliğinden çalışmaz; KURMA düğmesine basılır.
+- Anahtar kapının menteşeye uzak yanındadır (`renders/png/21`). İki ayrı kontağı vardır; biri yapışırsa röle farkı görür.
+- Elektronik kutusuna bir kablo girişi (P31) ve bir klemens (X23) eklendi.
+
+**Denetim:** 18 durdurucunun 18'i aracı, 23 güvenlik durdurucusunun 23'ü lazeri kesti; tek kontak arızalıyken de. Gerçek deney yapılmadı.
+
+**Sınırı:** S19 ana gerilimi kesmez. Kutuyu açmadan önce ana şalter yine kapatılır. Bataryadan gelen kablo o zaman da gerilimli olabilir; kutunun hangi uçlarının canlı kaldığını elektrik mühendisi belirlemeli. Ürün seçilmedi; kodlu mıknatıslı, IP67 anahtar ve ölçüsü öneridir.
 
 ## Üreticiden alınacak bilgiler
 

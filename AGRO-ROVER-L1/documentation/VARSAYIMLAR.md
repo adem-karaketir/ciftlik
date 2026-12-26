@@ -39,7 +39,7 @@
 
 - Fan filtreyle serbest debisinin yarısını, kirli filtreyle dörtte birini verir sayıldı.
 - Kızak kesiti 12,7 × 45,7 mm, sac kutu ve kapağı 3,2 kg sayıldı; ürün seçilmedi.
-- Kızak, menteşe, mandal, filtre ve fan 3–9 bin TL: tahmin.
+- Kızak, menteşe, mandal, filtre ve fan 3–9 bin TL; ön kapı anahtarı (0.16) 2–7 bin TL: tahmin.
 
 ## 0.11'de eklenenler (elektronik kutusu)
 

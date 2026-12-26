@@ -17,7 +17,7 @@ Anahtar, uzaktan kesme girişi, elle yeniden kurma, ışık çıkış uyarısı 
 
 ## Denetim
 
-Lazer devresi ana araç devresiyle birlikte sınandı: 22 güvenlik durdurucusunun her biri lazeri tek başına kesti; tek bir kontak yapışık veya kopukken de hepsi kesti. Ana aracın eski sınamaları da yeniden geçti. **Mantık denetimidir; gerçek deney, güvenlik düzeyi (PL) hesabı ve uzman onayı yerine geçmez.**
+Lazer devresi ana araç devresiyle birlikte sınandı: 23 güvenlik durdurucusunun (0.16'da ön kapı eklendi) her biri lazeri tek başına kesti; tek bir kontak yapışık veya kopukken de hepsi kesti. Ana aracın eski sınamaları da yeniden geçti. **Mantık denetimidir; gerçek deney, güvenlik düzeyi (PL) hesabı ve uzman onayı yerine geçmez.**
 
 ## Kapanmayan konular
 

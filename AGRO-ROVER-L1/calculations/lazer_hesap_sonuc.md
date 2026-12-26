@@ -5,7 +5,7 @@
 ## Ağırlık
 
 - Araç, lazer modülü, iki batarya ve soğutucuyla yaklaşık **315 kg** (çizilen 305 + çizilmeyen 10).
-- Tekerlek başına ortalama yük 773 N. Ağırlık merkezi yerden 539 mm.
+- Tekerlek başına ortalama yük 774 N. Ağırlık merkezi yerden 539 mm.
 - %20 yokuş, işlenmiş tarla: tekerlek başına 54 Nm gerekir, motor sürekli 76 Nm verir.
 - Park freni: %18 yokuşta 28 Nm gerekir, fren 46 Nm (1.7 kat); bir fren arızalıysa 1.2 kat.
 

@@ -7,11 +7,11 @@
 | Lazer devresi araç devresine yalnız 24V ve 0V hattından bağlı; araya kuru kontak girer | GEÇTİ | 0V, 24V |
 | Normal çalışma: modül beslenir, iki güvenlik girişi kapalı, uyarı lambası yanar | GEÇTİ |  |
 | Araç çalışırken LAZER KURMA düğmesine basılmadan lazer gelmez | GEÇTİ |  |
-| 22 güvenlik durdurucusunun her biri tek başına hem 48 V beslemeyi hem modülün iki güvenlik girişini keser | GEÇTİ | 22/22 |
+| 23 güvenlik durdurucusunun her biri tek başına hem 48 V beslemeyi hem modülün iki güvenlik girişini keser | GEÇTİ | 23/23 |
 | 6 işlevsel durdurucu (şalterler, 24 V, lazer bataryası, kart izni, soğutma akışı) 48 V beslemeyi keser | GEÇTİ | 6/6 |
-| Sebep ortadan kalkıp araç yeniden kurulunca lazer kendiliğinden gelmez | GEÇTİ | 22/22 |
-| Tek kontak yapışırsa: her güvenlik durdurucusu yine keser | GEÇTİ | 2067/2067; 94 kontaktan 86 tanesinde lazer arızayla çalışabiliyordu |
-| Tek kontak kopuk kalırsa: her güvenlik durdurucusu yine keser | GEÇTİ | 2067/2067; 94 kontaktan 28 tanesinde lazer arızayla çalışabiliyordu |
+| Sebep ortadan kalkıp araç yeniden kurulunca lazer kendiliğinden gelmez | GEÇTİ | 23/23 |
+| Tek kontak yapışırsa: her güvenlik durdurucusu yine keser | GEÇTİ | 2207/2207; 96 kontaktan 88 tanesinde lazer arızayla çalışabiliyordu |
+| Tek kontak kopuk kalırsa: her güvenlik durdurucusu yine keser | GEÇTİ | 2207/2207; 96 kontaktan 28 tanesinde lazer arızayla çalışabiliyordu |
 | Yapışan anahtar kontağı iki kanal farkından yakalanır, lazer yeniden kurulmaz | GEÇTİ | 14/14 |
 | Yapışan lazer kontaktörü bir sonraki kurmada yakalanır | GEÇTİ | 2/2 |
 | LAZER KURMA düğmesi sıkışık kalırsa lazer kendiliğinden gelmez | GEÇTİ |  |

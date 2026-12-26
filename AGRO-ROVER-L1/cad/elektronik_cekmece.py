@@ -69,6 +69,8 @@ def ciz(ekle,R):
     q=[]
     for z in (650,740): q.append(cq.Workplane('YZ').center(-582,z).circle(11).extrude(10).translate((318.05,0,0)).union(kutu(318.05,322,-572,-536,z-7,z+7)))
     ekle('23_kapi_mandallari',birles(q),R['CEL'],kg=.1,tur='satin')
+    # S19 ön kapı anahtarı: algılayıcı gövdede, kodlu mıknatıs kapının dudağında; kapı kapalıyken arada 4 mm (ölçü tahmin)
+    ekle('24_S19_kapi_anahtari',kutu(299.5,312.2,-549,-524,650,686).union(kutu(312.2,315.4,-545,-526,646,690)),R['SAR'],kg=.06,tur='satin'); ekle('23_S19_miknatis',kutu(299.5,312.75,-578,-553,650,686),R['SAR'],kg=.03,tur='satin')
 KAPI=('13_emniyetli_tampon_kapida','13_acil_durdurma_kutusu_kapida','13_acil_durdurma_mantari_kapida','08_on_kamera')
 def konum(ad,cek,aci):
     "parçanın açık konumdaki hareketi (cq.Location) veya None"

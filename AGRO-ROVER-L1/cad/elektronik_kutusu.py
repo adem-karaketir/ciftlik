@@ -18,8 +18,8 @@ for a,g in (('SR1','güvenlik rölesi: stoplar'),('SR2','güvenlik rölesi: bas�
 for a,g in (('K3','ön dolum rölesi'),('K6','bekçi rölesi')): x=c(a,g,x,22.5,Y1,86.2,R,100.3,BEY,.15,1,'U','roleler')
 for a,g in (('K4','fren kontaktörü 1'),('K5','fren kontaktörü 2')): x=c(a,g,x,45,Y1,58,R,73,SIY,.291,3,'U','fren_kontaktorleri')
 KX=x+6
-for i in range(22): x=c(f'X{i+1}','üç katlı klemens',KX+5.2*i,5.2,Y1,72,R,58,BEY if i%2 else GRI,.02,0,'T','klemensler')
-SON1=x+5; c('A2','fren direnci modülü, 57 V',SON1+4,60,Y1,86,3,40,GRI,.35,1,'T','fren_direnci')
+for i in range(23): x=c(f'X{i+1}','üç katlı klemens',KX+5.2*i,5.2,Y1,72,R,58,BEY if i%2 else GRI,.02,0,'T','klemensler')
+SON1=x+3; c('A2','fren direnci modülü, 57 V',SON1+4,60,Y1,86,3,40,GRI,.35,1,'T','fren_direnci')
 # --- arka sira
 x=c('K1','ana kontaktör 1, C310 sınıfı',4,146.2,Y2,81,3,89.7,SIY,.83,5,'S','ana_kontaktorler')
 x=c('K2','ana kontaktör 2, C310 sınıfı',x+10,146.2,Y2,81,3,89.7,SIY,.83,5,'S','ana_kontaktorler')
@@ -41,6 +41,7 @@ G=[]
 for i,t in enumerate(('S1 ön stop','S2 arka stop','S3 sol stop','S4 sağ stop','ön çarpma kenarları','arka çarpma kenarları','S8 şarj fişi','S7, H1, H2','S9, S10 pim anahtarı','kaldırıcı sol')): G.append((f'P{i+1}',16,24+30*i,140 if i<4 else 85,'on',t))   # P1-P4 0.15'te yukari cikti: altlarinda fan var
 G.append(('P11',16,324,85,'on','kaldırıcı sağ'))
 for i,t in enumerate(('ön sol','ön sağ','arka sol','arka sağ')): G.append((f'P{12+i}',16,354+30*i,85,'on',f'{t} fren')); G.append((f'P{27+i}',20,336+44*i,91,'arka',f'{t} motor, 2 × 4 mm²')); G.append((f'P{16+i}',16,262+30*i,140,'on',f'{t} CAN ve ısı'))
+G.append(('P31',16,144,140,'on','S19 ön kapı anahtarı'))
 G+=[('P20',25,388,140,'on','X5 el kumandası'),('P21',20,424,140,'on','kör tapa, X20'),('P22',20,456,140,'on','kör tapa, X21 ve X22'),('P23',12,488,140,'on','4G anteni'),('P24',25,30,128,'arka','batarya + (16 mm²)'),('P25',25,74+44,128,'arka','batarya − (16 mm²)'),('P26',12,196,130,'arka','basınç dengeleme tapası')]
 G.sort(key=lambda q:int(q[0][1:]))
 RAK={12:(17,8),16:(24,10),20:(29,11),25:(36,12)}   # dis kosegen, ic somun payi (standart rakor; T)

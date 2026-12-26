@@ -1,9 +1,9 @@
 {
  "iz": 900,
  "kalkik": false,
- "kutle_kg": 305.3,
+ "kutle_kg": 305.4,
  "agirlik_merkezi": [
-  -2,
+  -1,
   26,
   539
  ],
@@ -994,7 +994,7 @@
   },
   {
    "ad": "07_klemensler",
-   "kg": 0.44,
+   "kg": 0.46,
    "tur": "satin",
    "malzeme": "celik"
   },
@@ -1090,7 +1090,7 @@
   },
   {
    "ad": "07_rakorlar",
-   "kg": 0.6,
+   "kg": 0.62,
    "tur": "satin",
    "malzeme": "plastik"
   },
@@ -1181,6 +1181,18 @@
   {
    "ad": "23_kapi_mandallari",
    "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "24_S19_kapi_anahtari",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "23_S19_miknatis",
+   "kg": 0.03,
    "tur": "satin",
    "malzeme": "celik"
   },

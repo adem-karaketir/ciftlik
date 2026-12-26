@@ -2,7 +2,7 @@
 
 > `detay_hesap.py` üretir. Elle ön hesaptır; üretimden önce makine mühendisi denetlemelidir. Parça sınırları genel tablo değerleridir, üretici kataloğundan doğrulanmalı.
 
-Hesap ağırlığı 278 kg.
+Hesap ağırlığı 279 kg.
 
 ## Tork durumları
 
@@ -27,8 +27,8 @@ Dişlide tek kama yetmezdi (pay 1.1); bu yüzden karşılıklı iki kama var (ik
 
 | Rulman | Yük | Sınır | Sonuç |
 |---|---|---|---|
-| 6005-2RS, dış | normal 1.6 kN | C = 11,9 kN | L10 ≈ 381 milyon devir ≈ 332.081 saat |
-| 6005-2RS, dış | 2,5 kat 4.1 kN | C0 = 6,55 kN | pay 1.60 |
+| 6005-2RS, dış | normal 1.6 kN | C = 11,9 kN | L10 ≈ 380 milyon devir ≈ 331.723 saat |
+| 6005-2RS, dış | 2,5 kat 4.1 kN | C0 = 6,55 kN | pay 1.59 |
 | 6005-2RS, dış | çapraz 5 kat 8.2 kN | C0 = 6,55 kN | pay 0.80 (**aşılır**; sahip büyütmeyi istemedi, izlenecek) |
 | 6002, motor dişlisi dış desteği | motor tepe 2.3 kN | C0 = 2,85 kN | pay 1.25 |
 

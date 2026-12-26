@@ -22,7 +22,7 @@ En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan
 
 ## 0.12: lazer ana hedef
 
-- Lazer aşaması 1,78–2,50 milyon TL; yürüyen araçla birlikte **2,23–3,37 milyon TL** (0.15; 0.14'te güvenlik hattı kalemlere ayrıldı) (uzman ve belgelendirme hariç).
+- Lazer aşaması 1,78–2,50 milyon TL; yürüyen araçla birlikte **2,23–3,38 milyon TL** (0.16; 0.14'te güvenlik hattı kalemlere ayrıldı) (uzman ve belgelendirme hariç).
 - Yukarıdaki soğan tasarrufu (sezonda 402 bin TL) lazerde de tutarsa geri ödeme kabaca **5–8 yıl**. Bu, 1 ot/s varsayımına bağlıdır ve bakım farkı sayılmadı: **tek prototip kâr için değil, kanıt için yapılır.** Çok otlu tarlada lazer yavaş kalır.
 - Bu yüzden modül parası en son harcanır: önce 10 çiftçi görüşmesi, sonra yürüyen araç, sonra üreticinin yazılı güvenlik belgesi.
 

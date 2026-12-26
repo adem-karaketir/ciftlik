@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle,Circle,Polygon
 W,H=420,297; D=[]; SAYFA=[]          # D: (tur, etiket, uc1, uc2, kosul)
 class Sayfa:
-    def __init__(s,no,ad,toplam=8,surum='elektrik şeması 0.11'):
+    def __init__(s,no,ad,toplam=8,surum='elektrik şeması 0.16'):
         s.no=no; s.f=plt.figure(figsize=(W/25.4,H/25.4)); s.a=s.f.add_axes([0,0,1,1]); s.a.set_xlim(0,W); s.a.set_ylim(0,H); s.a.axis('off'); s.tel=[]; s.uc=[]; s.yazi=[]; s.etiket={}
         s.a.add_patch(Rectangle((8,8),W-16,H-16,fill=False,lw=1)); s.a.add_patch(Rectangle((W-158,8),150,20,fill=False,lw=.8)); s.a.plot([W-158,W-8],[18,18],'k',lw=.5)
         s.y(W-155,23,ad,9,b=1); s.y(W-155,13,f'AGRO ROVER L1 · {surum} · ÖN TASARIM',6.5); s.y(W-11,13,f'Sayfa {no}/{toplam}',7,ha='right'); SAYFA.append(s)

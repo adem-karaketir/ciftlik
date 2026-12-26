@@ -72,19 +72,19 @@ for i in range(4): ek(('Ön','Arka','Sol','Sağ')[i]+' stop',f'S{i+1}',f'P{i+1}'
 for g,(i,j),rk in (('Ön çarpma kenarları',(1,3),'P5'),('Arka çarpma kenarları',(4,6),'P6')):
     A_=[(a,b) for t,k,a,b,_ in sema.D if k==f'ST{i}']; B_=[(a,b) for t,k,a,b,_ in sema.D if k==f'ST{j}']
     for k in (0,1): S+=[(g,f'ST{i}–ST{j} kanal {k+1} giriş',A_[k][0],rk),(g,f'ST{i}–ST{j} kanal {k+1} çıkış',B_[k][1],rk)]
-ek('Şarj fişi anahtarı','S8','P7'); ek('Kurma düğmesi','S7','P8'); ek('Uyarı lambası','H1','P8'); ek('Sesli uyarı','H2','P8'); ek('Bakım pimi 1','S9','P9'); ek('Bakım pimi 2','S10','P9')
+ek('Şarj fişi anahtarı','S8','P7'); ek('Ön kapı anahtarı','S19','P31'); ek('Kurma düğmesi','S7','P8'); ek('Uyarı lambası','H1','P8'); ek('Sesli uyarı','H2','P8'); ek('Bakım pimi 1','S9','P9'); ek('Bakım pimi 2','S10','P9')
 ek('Kumanda stopu','S5','P20'); ek('Basılı tut düğmesi','S6','P20')
 for i,t in enumerate(('ön sol','ön sağ','arka sol','arka sağ')): ek(f'Fren, {t}',f'YB{i+1}',f'P{12+i}')
 ek('Kaldırıcı sol','M5','P10'); ek('Kaldırıcı sağ','M6','P11')
 nk=sum(d['ad'].startswith('X') for d in C)*3; yaz(len(S)<=nk*.92,f'Klemens: {len(S)} tel ucu, {nk} yer; {nk-len(S)} yedek. Joystick, CAN, ısı ölçer ve kaldırıcı konum telleri doğrudan kontrol kartına gider.')
-bos=[a for a in ('S1','S2','S3','S4','S5','S6','S7','S8','S9','S10','H1','H2','YB1','YB2','YB3','YB4','M5','M6') if not any(a==x[1].split()[0] for x in S)]; yaz(not bos,'Şemadaki her saha cihazının klemensi var.')
+bos=[a for a in ('S1','S2','S3','S4','S5','S6','S7','S8','S9','S10','S19','H1','H2','YB1','YB2','YB3','YB4','M5','M6') if not any(a==x[1].split()[0] for x in S)]; yaz(not bos,'Şemadaki her saha cihazının klemensi var.')
 # 6 kanal doluluk: on kanal; tel dis alani yaklasik 2 x bakir + yalitim
 dl=sum(3.14*1.4**2 for _ in S)*1.27/(22*57); yaz(dl<.5,f'Kablo kanalı doluluğu, bütün klemens telleri aynı yerden geçse bile yaklaşık %{dl*100:.0f} (sınır %50).')
 M=sum(d['kg'] for d in C)+.05
 # ---------------- cizim
 def sayfa(no,ad):
     f=plt.figure(figsize=(420/25.4,297/25.4)); a=f.add_axes([0,0,1,1]); a.set_xlim(0,420); a.set_ylim(0,297); a.axis('off'); a.add_patch(Rectangle((8,8),404,281,fill=False,lw=1))
-    a.text(14,280,ad,fontsize=14,fontweight='bold',va='center'); a.text(406,280,f'AGRO ROVER L1 · elektronik kutusu 0.15 · ÖN TASARIM · {no}/4',fontsize=7.5,ha='right',va='center'); return f,a
+    a.text(14,280,ad,fontsize=14,fontweight='bold',va='center'); a.text(406,280,f'AGRO ROVER L1 · elektronik kutusu 0.16 · ÖN TASARIM · {no}/4',fontsize=7.5,ha='right',va='center'); return f,a
 def plan(a,L,ox,oy,s,yz=6.2):
     a.add_patch(Rectangle((ox-2*s,oy-2*s),(IC[0]+4)*s,(IC[1]+4)*s,fill=False,lw=2)); a.add_patch(Rectangle((ox,oy),IC[0]*s,IC[1]*s,fc='#f7f7f5',ec='k',lw=.6))
     for d in L:
@@ -99,11 +99,11 @@ if __name__=='__main__':
     P=[]; s=.7
     f,a=sayfa(1,'ALT KAT: güç ve güvenlik (üstten; kart levhası açık)'); ox,oy=30,66; plan(a,[d for d in T if not ust(d)],ox,oy,s); P.append(f)
     for y0,x0,x1 in E.KAN: a.add_patch(Rectangle((ox+x0*s,oy+y0*s),(x1-x0)*s,25*s,fc='#d9dde0',ec='#666',lw=.6,hatch='|||')); a.text(ox+258*s,oy+(y0+12.5)*s,'kablo kanalı 25 × 60',fontsize=6,ha='center',va='center',bbox=dict(fc='w',ec='none',pad=1),zorder=5)
-    kx=[d['b'] for d in C if d['ad'][0]=='X']; a.text(ox+(kx[0][0]+kx[-1][1])/2*s,oy+E.Y1*s,'X1–X22  klemensler',fontsize=7,fontweight='bold',ha='center',va='center',zorder=6,bbox=dict(fc='w',ec='none',pad=1))
+    kx=[d['b'] for d in C if d['ad'][0]=='X']; a.text(ox+(kx[0][0]+kx[-1][1])/2*s,oy+E.Y1*s,'X1–X23  klemensler',fontsize=7,fontweight='bold',ha='center',va='center',zorder=6,bbox=dict(fc='w',ec='none',pad=1))
     a.add_patch(Rectangle((ox+LEV[0]*s,oy+LEV[2]*s),(LEV[1]-LEV[0])*s,(LEV[3]-LEV[2])*s,fill=False,ec='#b02020',lw=1.2,ls=(0,(6,3)),zorder=7)); a.text(ox+LEV[1]*s,oy+(LEV[3]+3.5)*s,'kart levhasının yeri (üstte)',fontsize=6,color='#b02020',ha='right',va='center',zorder=8)
     a.add_patch(Rectangle((ox+CK.FAN[0]*s,oy-27*s),80*s,25*s,fc='#9fc5e8',ec='k',lw=.7,zorder=.5)); a.text(ox-3*s,oy-14.5*s,'M7 fan\n(P1–P3 altında)',fontsize=5.6,ha='right',va='center'); a.annotate('',(ox+55*s,oy+24*s),(ox+55*s,oy-2*s),arrowprops=dict(arrowstyle='->',color='#1f6fb5',lw=1.6),zorder=9)
     a.add_patch(Rectangle((ox+(IC[0]+2)*s,oy+(CK.CIK[0]-68)*s),10*s,136*s,fc='#bbb',ec='k',lw=.7)); a.text(ox+(IC[0]+22)*s,oy+CK.CIK[0]*s,'hava çıkışı',fontsize=6,rotation=90,ha='center',va='center')
-    rakor_ust(a,ox,oy,s,lambda q:int(q[1:])<=15 or int(q[1:])>=24); olcu(a,(ox,oy-23),(ox+IC[0]*s,oy-23),f'iç {IC[0]} mm'); olcu(a,(ox+IC[0]*s+27,oy),(ox+IC[0]*s+27,oy+IC[1]*s),f'iç {IC[1]} mm',True)
+    rakor_ust(a,ox,oy,s,lambda q:int(q[1:])<=15 or 24<=int(q[1:])<=30); olcu(a,(ox,oy-23),(ox+IC[0]*s,oy-23),f'iç {IC[0]} mm'); olcu(a,(ox+IC[0]*s+27,oy),(ox+IC[0]*s+27,oy+IC[1]*s),f'iç {IC[1]} mm',True)
     a.text(ox,oy-30,'↓ aracın önü',fontsize=8,fontweight='bold',va='center'); a.text(ox,oy-38,'Kesik çizgili cihazların ölçüsü tahmindir; ürün seçilince güncellenir.  Kabloların kutuya girişi önden, batarya ve motor güç kabloları arkadan girer; güç ile sinyal ayrılır.',fontsize=7,va='center')
     f,a=sayfa(2,'ÜST KAT: kart levhası ve ön duvar'); P.append(f); s2=.52; ox,oy=30,118; plan(a,[],ox,oy,s2); a.add_patch(Rectangle((ox+LEV[0]*s2,oy+LEV[2]*s2),(LEV[1]-LEV[0])*s2,(LEV[3]-LEV[2])*s2,fc='#dfe3e6',ec='k',lw=1.2)); 
     for d in T:
@@ -122,16 +122,16 @@ if __name__=='__main__':
     fan=dict(ad='M7',gorev='filtre fanı, IP68, ön duvarın dışında',b=(0,80,0,25,0,80),kg=.1,w=CK.FAN_W,day='S')
     for d in T+[fan]:
         if d['ad'][0]=='X' and d['ad']!='X1': continue
-        b=d['b']; ad='X1–X22' if d['ad']=='X1' else d['ad']; y=261-6.6*i; i+=1; o_='{:g} × {:g} × {:g}'.format(*(round(v,1) for v in (b[1]-b[0],b[3]-b[2],b[5]-b[4]))).replace('.',',')
+        b=d['b']; ad='X1–X23' if d['ad']=='X1' else d['ad']; y=261-6.6*i; i+=1; o_='{:g} × {:g} × {:g}'.format(*(round(v,1) for v in (b[1]-b[0],b[3]-b[2],b[5]-b[4]))).replace('.',',')
         for x,t in zip(X,(ad,d['gorev'],o_,f"{d['kg']:.2f}".replace('.',','),f"{d['w']:g}".replace('.',','),DY[d['day']])): a.text(x,y,t,fontsize=6.8,color='#b02020' if t=='TAHMİN' else 'k')
     a.text(300,268,'Denetim sonucu',fontsize=9,fontweight='bold'); a.text(300,262,'\n'.join('\n'.join(textwrap.wrap('• '+t.replace('**',''),62)) for t in H+N),fontsize=6.8,va='top',linespacing=1.45)
-    f,a=sayfa(4,'KLEMENS LİSTESİ (X1–X22, üç kat: a alt, b orta, c üst)'); P.append(f); kl=[]
+    f,a=sayfa(4,'KLEMENS LİSTESİ (X1–X23, üç kat: a alt, b orta, c üst)'); P.append(f); kl=[]
     for i,(ci,uc,net,rk) in enumerate(S): kl.append((f'X{i//3+1}{"abc"[i%3]}',net,uc,ci,rk))
     for k in range(3):
         x=14+134*k; [a.text(x+o_,268,t,fontsize=7,fontweight='bold') for o_,t in zip((0,13,31,75,116),('Klemens','Tel adı','Uç','Cihaz','Rakor'))]
         for j,r in enumerate(kl[k*22:(k+1)*22]):
             for o_,t in zip((0,13,31,75,116),r): a.text(x+o_,260-10.4*j,t,fontsize=6.5)
     a.text(14,24,'Tel adları elektrik şemasıyla aynıdır. Boş kalan yerler yedektir. Güvenlik rölesi ve klemens numaraları, ürün kesinleşince üreticinin kılavuzuyla karşılaştırılır.',fontsize=7.5)
-    with PdfPages(K/'AGRO_ROVER_L1_elektronik_kutusu.pdf',metadata={'Title':'AGRO ROVER L1 elektronik kutusu 0.15','CreationDate':None}) as p: [p.savefig(q_) for q_ in P]
-    (K/'kutu_denetim_sonuc.md').write_text('# Elektronik kutusu yerleşim denetimi (0.15)\n\n> `python electronics/kutu_yerlesimi.py` üretir.\n\n'+(f'**HATA: {len(H)}**\n\n'+'\n'.join('- '+t for t in H)+'\n\n' if H else '**Hata yok.**\n\n')+'\n'.join('- '+t for t in N)+f'\n- İçeriğin ağırlığı yaklaşık {M:.1f} kg (0.10\'da 9,5 kg varsayılmıştı).\n\n**Kapsam dışı:** kabloların gerçek yolu ve bükülmesi, titreşim, su ve toz sızdırmazlığı, elektromanyetik uyum, gerçek ısı ölçümü. Ölçüsü tahmin olan cihazlar resimde kesik çizgilidir.\n')
+    with PdfPages(K/'AGRO_ROVER_L1_elektronik_kutusu.pdf',metadata={'Title':'AGRO ROVER L1 elektronik kutusu 0.16','CreationDate':None}) as p: [p.savefig(q_) for q_ in P]
+    (K/'kutu_denetim_sonuc.md').write_text('# Elektronik kutusu yerleşim denetimi (0.16)\n\n> `python electronics/kutu_yerlesimi.py` üretir.\n\n'+(f'**HATA: {len(H)}**\n\n'+'\n'.join('- '+t for t in H)+'\n\n' if H else '**Hata yok.**\n\n')+'\n'.join('- '+t for t in N)+f'\n- İçeriğin ağırlığı yaklaşık {M:.1f} kg (0.10\'da 9,5 kg varsayılmıştı).\n\n**Kapsam dışı:** kabloların gerçek yolu ve bükülmesi, titreşim, su ve toz sızdırmazlığı, elektromanyetik uyum, gerçek ısı ölçümü. Ölçüsü tahmin olan cihazlar resimde kesik çizgilidir.\n')
     print('HATA',H); print('\n'.join(N),M)
