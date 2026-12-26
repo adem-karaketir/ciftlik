@@ -1,4 +1,4 @@
-# 13 – Ürün, fiyat ve bağlantı listesi (0.11, 26 Aralık 2026)
+# 13 – Ürün, fiyat ve bağlantı listesi (0.12, 26 Aralık 2026)
 
 `bom/urun_listesi.py` üretir; Excel hâli `bom/AGRO_ROVER_L1_urun_listesi.xlsx`. **"Sayfadan okundu"**: satıcı sayfası 26 Aralık 2026'da açıldı. Diğer fiyatlar arama sonucudur, doğrulanmadı. Kur: 1 $ = 51,6 TL, 1 € = 55,3 TL. Yurt dışı ürünlerde kargo, gümrük ve KDV hariçtir.
 
@@ -23,10 +23,13 @@
 | SKF 6005 rulman (25×47×12) | 8 | – | – | Fiyat aranmadı | Gerçek (3. kişi modeli) | Yerel rulmancıdan |
 | 22 mm mantar acil stop ve kutusu | 4 | – | – | Fiyat aranmadı | Genel model | IP65 ve iki NC kontak istenmeli |
 
-## Sonraki aşama: görme ve X-Y
+## Sonraki aşama: lazer, görme ve X-Y
 
 | Ürün | Adet | Birim fiyat | Tutar (TL) | Dayanak | STEP | Not |
 |---|---|---|---|---|---|---|
+| [L&A Rugged L&Aser kapalı lazer modülü (0.12)](https://www.laudando.com/world-s-first-laser-weeder-trimmer) | 1 | 25.000 USD | 1.290.000 | Sayfadan okundu | İstenmeli; dış zarfı çizildi | ABD dışına satılıyor. 48 V 19 A, 25 kg, IP65, 500 W dış soğutma ister. Lazer sınıfı ve muhafaza belgesi YAZMIYOR; belgesiz çalıştırılmaz |
+| [bitki tanıma modeli (bir ürün için)](https://www.laudando.com/world-s-first-laser-weeder-trimmer) | 1 | 2.500 USD | 129.000 | Sayfadan okundu | – | Bir kez ödenir |
+| [seçenek: Opt Lasers Blue Reaper](https://optlasers.com/laser-weeding-systems) | seçenek | – | – | Fiyat bulunamadı | İstenmeli | Robot üreticilerine satılıyor görünüyor (arama sonucu); sayfa otomatik okumaya kapalı |
 | [NVIDIA Jetson Orin Nano Super](https://openzeka.com/urun/nvidia-jetson-orin-nano-developer-kit/) | 1 | 31.736,40 TL | 31.736 | Sayfadan okundu | Bulunamadı | Stokta 39 adet |
 | [Luxonis OAK-D SR kamera](https://shop.luxonis.com/products/oak-d-sr) | 1 | 329 USD | 16.976 | Arama sonucu, doğrulanmadı | Gerçek (üreticinin dosyası) | Eski ilan; kargo ve gümrük hariç |
 | [RTK konum ve yön kiti, ArduSimple](https://www.ardusimple.com/rtk-starter-kits/) | 1 | 414 EUR | 22.894 | Arama sonucu, doğrulanmadı | Yok, yer tutucu | Stokta yok görünüyor |

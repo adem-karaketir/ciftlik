@@ -66,6 +66,10 @@ Almadan önce satıcıya sorulacaklar: bataryanın sürekli 50 A verdiği (bir k
 
 Kutu 3 cm derinleşti, içi tek tek cihazlarla çizildi (belge 12). Çizilen araç aletsiz 225,9 kg (0.10'da 226,9). Çakışma denetimi bütün duruşlarda yinelendi, yeni temas yok.
 
+## 0.12: lazerli araç
+
+Lazer modülü, muhafaza, ikinci batarya ve soğutucuyla çizilen araç 292,1 kg. Ayrıntı belge 03, hesap `calculations/lazer_hesap_sonuc.md`. Sade ilk araç değişmedi: aynı araca lazer sonradan takılır.
+
 ## Denetim
 
 Sade araç: iz 900 ve 1400, aletsiz ve çapayla; çapa kalkıkken; ±6° salınımda. Tam donanım (`--tam`) aşağıda ve kalkık; kapalı modül kalkık; X-Y ünitesinin 18 konumu. Geçersiz katı yok; yalnız bilinen temaslar var (lastik salınım stoperi, ray ile araba modeli farkı). 0.10'da çakışma denetimi 17 duruşta yinelendi, sonuç aynı; bataryanın yukarı çıkış yolu da açık. Denetimde kaldırıcı ürünü saran sade kalıpla temsil edilir, çünkü satıcının dosyasındaki yüzeyler kapalı katı değildir.

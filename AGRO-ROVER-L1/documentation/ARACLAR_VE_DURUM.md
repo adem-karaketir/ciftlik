@@ -30,6 +30,7 @@
 | Yorulma, titreşim, cıvata-kaynak modeli, bağımsız mühendis kontrolü | **Yapılmadı** |
 | Elektrik şeması ve güvenlik zinciri (belge 12) | Çizildi (0.8), mantık denetimi yapıldı; deney, PL hesabı ve mühendis onayı yok |
 | Elektronik kutusunun iç yerleşimi (belge 12) | Çizildi (0.11), sığma ve boşluk denetlendi; ısı ve üç röle seçimi açık, kablo yolları çizilmedi |
+| Lazerli araç (belge 03) | Çizildi (0.12), sekiz duruşta çakışma denetlendi, ön hesap yapıldı. Modülün güvenlik belgesi yok; lazer elektrik hattı, ışık sızıntısı, soğutucu seçimi ve uzman onayı **yapılmadı** |
 | Güvenlik devresi deneyleri, kontrol kartı, FMEA, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
 
-Maliyet tahmini: `06_MALIYET.md` (0.8, 26 Aralık 2026).
+Maliyet tahmini: `06_MALIYET.md` (0.12, 26 Aralık 2026).

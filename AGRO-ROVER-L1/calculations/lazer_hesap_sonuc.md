@@ -1,0 +1,35 @@
+# Lazerli araç: ön hesap (0.12)
+
+> `calculations/lazer_hesap.py` üretir. Modül verisi L&A broşüründendir; soğutucu gücü (300 W) ve ot başına enerji varsayımdır.
+
+## Ağırlık
+
+- Araç, lazer modülü, iki batarya ve soğutucuyla yaklaşık **302 kg** (çizilen 292 + çizilmeyen 10).
+- Tekerlek başına ortalama yük 741 N. Ağırlık merkezi yerden 526 mm.
+- %20 yokuş, işlenmiş tarla: tekerlek başına 52 Nm gerekir, motor sürekli 76 Nm verir.
+- Park freni: %18 yokuşta 27 Nm gerekir, fren 46 Nm (1.7 kat); bir fren arızalıysa 1.3 kat.
+
+## Enerji (iki batarya, 3,8 kWh kullanılır)
+
+| Yük | W |
+|---|---|
+| Yürüyüş, tam hızda | 261 |
+| Aracın elektroniği | 100 |
+| Park frenlerini açık tutma | 160 |
+| Lazer modülü, en çok (48 V × 19 A) | 912 |
+| Soğutucu (varsayım) | 300 |
+| **Toplam, en çok** | **1733** |
+
+- Çalışma süresi yaklaşık **2.2 saat**; fren tutma gücünü düşürme izni alınırsa 2.4 saat.
+- En yüksek akım: araç 46 A + modül 19 A + soğutucu 6 A = 71 A. Tek batarya (50 A) yetmez; **iki batarya yan yana** ve ikisinin de 50 A verdiği yazılı doğrulanmalı.
+
+## Hız
+
+Modülün çalışma eni 356 mm (14 inç), araç en çok 0.4 m/s. Kayıp sayılmadı; gerçek değer daha düşüktür.
+
+| Ot başına enerji | Saniyede ot | 5 ot/m² | 20 ot/m² | 80 ot/m² |
+|---|---|---|---|---|
+| 100 J | 2.4 | 512 m²/saat | 423 m²/saat | 106 m²/saat |
+| 300 J | 0.8 | 512 m²/saat | 141 m²/saat | 35 m²/saat |
+
+Üretici, ot başına 50–800 ms yazıyor; 235 W ile bu 12–188 J eder ve varsayımla aynı mertebededir. **Bir dekar, orta otta (20 ot/m²) yaklaşık 2,4–7 saat sürer.** Hızı araç değil lazer belirler.

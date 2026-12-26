@@ -10,6 +10,7 @@ Sahibin fikri: 3D yazıcı gibi X ve Y'de gezen kafa; kamera otu bulur, kafa otu
 | CAD ağırlığı | 6,5 kg (kablo ve cıvata hariç; hesapta 40 kg pay duruyor) |
 | Tahrik | 3 küçük adım motoru, kayış, ray; Z ekseni ayrı |
 | Kamera | Ünitenin önünde, aşağı bakar; LED aydınlatmalı |
+| 0.12 notu | Lazerli araçta bu ünite kullanılmaz: seçilen modül kendi nişan alıyor (belge 03) |
 | İlk alet | LED işaret ışığı (**lazer değil**) |
 | Alet yuvası | Ø40, ortak; sonra küçük döner çapa |
 

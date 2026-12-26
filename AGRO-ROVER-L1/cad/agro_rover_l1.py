@@ -13,6 +13,7 @@ assert IZ_MIN<=iz<=IZ_MAX and (iz-IZ_MIN)%IZ_ADIM==0, 'iz 900-1400 arasi, 50 mm 
 KALDIR='--kaldir' in sys.argv
 TAM='--tam' in sys.argv        # tam donanim: lidar, on kamera, RTK, 100 Ah, X-Y unitesi. Yoksa sade ilk arac (0.7)
 CAPA='--capa' in sys.argv      # X-Y unitesi yerine iki sirali capa unitesi
+LAZER='--lazer' in sys.argv    # kapali ticari lazer modulu + koruma muhafazasi (0.12)
 ZARF='--zarf' in sys.argv      # X-Y unitesi yerine kapali ticari modul zarfi
 EGIM=next((float(a[8:]) for a in sys.argv if a.startswith('--salin=')),0)   # on dingil salinim acisi (derece)
 ANT,YES,GRI,CEL,SIY,BEY=[cq.Color(*c) for c in ((.16,.18,.19),(.18,.55,.25),(.55,.57,.58),(.70,.72,.74),(.07,.07,.07),(.85,.86,.84))]
@@ -170,6 +171,9 @@ if ZARF: ekle('11_islem_modulu_ZARF_ticari',mod,BEY,kg=40,tur='zarf')
 elif CAPA:
     import capa_unite
     capa_unite.ciz(dict(kutu=kutu,silz=silz,sily=sily,ekle=ekle,R=dict(YES=YES,CEL=CEL,GRI=GRI,ANT=ANT)),dz)
+elif LAZER:
+    import lazer_unite
+    lazer_unite.ciz(dict(kutu=kutu,silx=silx,sily=sily,silz=silz,ekle=ekle,R=dict(YES=YES,CEL=CEL,GRI=GRI,ANT=ANT,SIY=SIY,BEY=BEY,SAR=cq.Color(.95,.75,.1))),dz,RU+40,mz1,UST)
 elif TAM:
     import xy_unite
     xy_unite.ciz(dict(kutu=kutu,silx=silx,sily=sily,silz=silz,profil_x=profil_x,profil_y=profil_y,ekle=ekle,
@@ -193,6 +197,9 @@ kpz=RU+30; KPT=10   # 0.6: 6 mm celik yerine 10 mm EN AW-5083 levha
 kp=kutu(-300,300,-225,225,kpz,kpz+KPT).cut(kutu(-110,110,-165,165,kpz-1,kpz+KPT+1))
 for x in (-150,150):
     for y in (-190,190): kp=kp.cut(silz(48,kpz-1,kpz+KPT+1,x,y))
+if LAZER:
+    for x in (-70,70):
+        for y in (-196,196): kp=kp.cut(silz(11,kpz-1,kpz+KPT+1,x,y))
 ekle('11_modul_yuvasi_koprusu',kp,GRI,'alu'); ay_=None
 for x in (-280,280): q=profil_y(40,3,-225,225,x,RU).intersect(kutu(x-20,x+20,-225,225,RU,kpz)); ay_=q if ay_ is None else ay_.union(q)
 ekle('11_kopru_ayaklari',ay_,GRI,'alu')
@@ -242,10 +249,10 @@ ekle('11_bakim_kilidi_yuvasi',kb_,YES); ekle('11_bakim_kilidi_pimi',kp_,cq.Color
 # 6 BATARYA, 7 ELEKTRONIK --------------------------------------------------------
 by=BAT_Y0; bz=RU; bb0=by+12   # 0.10: batarya yatik, on kenari kutu yuzunden 12 mm; uclar arkada
 ekle('06_batarya_kutusu',acik_kutu(-BAT[0]/2,BAT[0]/2,by,by+BAT[1],bz,bz+BAT[2],2,'+Z'),ANT,'alu')
-for i in range(2 if TAM else 1):
+for i in range(2 if TAM or LAZER else 1):
     ekle(f'06_batarya_48V{BAT_AH}Ah'+('_2' if i else ''),kutu(-BAT_OLCU[0]/2,BAT_OLCU[0]/2,bb0,bb0+BAT_OLCU[1],bz+3+i*94,bz+3+i*94+BAT_OLCU[2]).edges('|Z').fillet(6),SIY,kg=BAT_KG,tur='satin')
 ekle('06_batarya_kapagi',kutu(-BAT[0]/2,BAT[0]/2,by,by+BAT[1],bz+BAT[2],bz+BAT[2]+3).edges('|Z').fillet(18),YES,'alu')
-kay=None; kz=bz+3+(94 if TAM else 0)+BAT_OLCU[2]
+kay=None; kz=bz+3+(94 if TAM or LAZER else 0)+BAT_OLCU[2]
 for y in (bb0+80,bb0+280):
     k=kutu(-244,244,y-15,y+15,bz+2.2,kz+3).cut(kutu(-241,241,y-16,y+16,bz+1,kz+.5)); kay=k if kay is None else kay.union(k)
 ekle('06_batarya_kayislari',kay,GRI)
@@ -290,6 +297,7 @@ ust=kutu(-245,245,-235,235,UST+.5,UST+4).edges('|Z').fillet(15)
 ust=ust.union(kutu(-60,60,-205,-190,UST+3.5,UST+14))
 KB=PZ_U+14                                                            # kabartmanin ic yuksekligi (kaldirici ust pimi)
 ust=ust.cut(kutu(-226,226,-100,100,UST-5,UST+9)).union(kutu(-228,228,-102,102,UST+.5,KB+2).edges('|Z').fillet(12).edges('>Z').fillet(3).cut(kutu(-226,226,-100,100,UST-5,KB).edges('|Z').fillet(10)))
+if LAZER: ust=ust.cut(kutu(-112,112,-205,205,UST-5,UST+14.5)).union(kutu(-114,114,-207,207,UST+.5,KB+2).edges('|Z').fillet(8).cut(kutu(-112,112,-205,205,UST-5,KB))).cut(kutu(-112,112,-103,103,UST-5,KB)).cut(kutu(-226,226,-99,99,UST-5,KB-8))
 ekle('15_ust_bakim_kapagi',ust,YES,'alu')
 yk=None
 for x in (-1,1):
@@ -324,7 +332,7 @@ if __name__=='__main__':
     for d in ('step','stl','dxf'): (K/d).mkdir(exist_ok=True)
     asm=cq.Assembly(name='AGRO_ROVER_L1')
     for q in parca: asm.add(q['s'],name=q['ad'],color=q['renk'])
-    ek=f"_iz{iz}"+('_tam' if TAM else '')+('_zarf' if ZARF else '_capa' if CAPA else '')+('' if BASIT else '_urunlu')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
+    ek=f"_iz{iz}"+('_tam' if TAM else '')+('_zarf' if ZARF else '_lazer' if LAZER else '_capa' if CAPA else '')+('' if BASIT else '_urunlu')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')
     if not EGIM: asm.export(str(K/'step'/f'AGRO_ROVER_L1{ek}.step'))
     M=sum(q['kg'] for q in parca); cg=[sum(q['kg']*getattr(q['s'].Center(),a) for q in parca)/M for a in 'xyz']
     bb=cq.Compound.makeCompound([q['s'] for q in parca]).BoundingBox()
@@ -342,7 +350,7 @@ if __name__=='__main__':
     ozet['cakisma_mm3']=cak
     (K/f'ozet{ek}.json').write_text(json.dumps(ozet,ensure_ascii=False,indent=1))
     print({k:v for k,v in ozet.items() if k!='parcalar'})
-    if iz==P.IZ and not KALDIR and not EGIM and not ZARF and not CAPA and not TAM:
+    if iz==P.IZ and not KALDIR and not EGIM and not ZARF and not CAPA and not TAM and not LAZER:
         for ad in ('03_motor_plakasi_sag_on','18_hizli_baglanti_plakasi','15_ust_bakim_kapagi','06_batarya_kapagi','07_elektronik_kapagi'):
             q=cq.Workplane(obj=next(q['s'] for q in parca if q['ad']==ad)); pl='YZ' if 'motor' in ad else 'XY'
             b=q.val().BoundingBox(); m=(b.xmin+b.xmax)/2 if pl=='YZ' else b.zmin+1

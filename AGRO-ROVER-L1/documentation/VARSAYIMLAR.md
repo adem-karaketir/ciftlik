@@ -44,3 +44,9 @@
 
 - Batarya artık ürün verisi: 22 kg, 480 × 360 × 90 mm, 48 V (enerji 2,4 kWh), 33.500 TL. Sürekli 50 A ve 54 V şarj kesme doğrulanmadı.
 - Kaldırıcı pim hesabı kaldırıcı başına 2 × 1000 N ile yapıldı; darbeli yük ölçülmedi.
+
+## 0.12'de eklenenler (lazer)
+
+- Modül dış ölçüsü 432 × 203 × 229 mm arama sonucudur; flanş delikleri, fişler ve çalışma yönü tahmindir.
+- Soğutucu 380 × 215 × 190 mm, 12 kg, 300 W: yer tutucu, ürün seçilmedi.
+- Muhafaza eteği, fırça conta ve zemin anahtarları yer tutucudur; ışık sızıntısı hesaplanmadı ve ölçülmedi.

@@ -50,3 +50,17 @@
 | **1. Yürüyen araç** (kablolu el kumandalı) | 448.200 | 865.000 |
 | 2. Çapa ünitesi | 13.800 | 28.700 |
 | 3. Görme ve X-Y: Jetson, kamera, RTK, X-Y | 105.600 | 152.300 |
+
+## Lazer aşaması (0.12)
+
+| Kalem | Düşük (TL) | Yüksek (TL) | Dayanak |
+|---|---|---|---|
+| L&A lazer modülü | 1.290.000 | 1.741.500 | 25.000 $, üreticinin sayfasından okundu; Türkiye satışı ve gümrük sorulmalı |
+| Bitki tanıma modeli, bir ürün için | 129.000 | 129.000 | 2.500 $, aynı sayfa |
+| İkinci batarya, 48 V 50 Ah | 33.500 | 42.900 | satıcı sayfaları |
+| Sıvı soğutucu, 500 W | 30.000 | 90.000 | tahmin |
+| Işık muhafazası, etek, fırça conta, zemin anahtarları | 15.000 | 40.000 | tahmin |
+| Lazerin ayrı güvenlik hattı | 15.000 | 40.000 | tahmin, şeması çizilmedi |
+| **%15 payla toplam** | **1.739.400** | **2.396.000** | |
+
+Yürüyen araç + lazer: **2.187.600 – 3.261.000 TL**. Lazer güvenlik uzmanı, sınıflandırma ölçümü ve belgelendirme **dahil değil**, fiyatı bilinmiyor. Modül kendi kamerasını ve bilgisayarını taşıdığından bu yolda bizim Jetson, OAK-D ve X-Y ünitesi gerekmeyebilir.

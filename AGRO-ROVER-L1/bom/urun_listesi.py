@@ -24,6 +24,9 @@ U=[
 (1,'  seçenek: Raspberry Pi 5, 1 GB',0,2586.64,'TL',A,'https://www.robotistan.com/raspberry-pi-5-1gb-en','Aynı kart ölçüsü','Önerilen'),
 (1,'SKF 6005 rulman (25×47×12)',8,None,'','Fiyat aranmadı','','Gerçek (3. kişi modeli)','Yerel rulmancıdan'),
 (1,'22 mm mantar acil stop ve kutusu',4,None,'','Fiyat aranmadı','','Genel model','IP65 ve iki NC kontak istenmeli'),
+(3,'L&A Rugged L&Aser kapalı lazer modülü (0.12)',1,25000,'USD',S,'https://www.laudando.com/world-s-first-laser-weeder-trimmer','İstenmeli; dış zarfı çizildi','ABD dışına satılıyor. 48 V 19 A, 25 kg, IP65, 500 W dış soğutma ister. Lazer sınıfı ve muhafaza belgesi YAZMIYOR; belgesiz çalıştırılmaz'),
+(3,'  bitki tanıma modeli (bir ürün için)',1,2500,'USD',S,'https://www.laudando.com/world-s-first-laser-weeder-trimmer','–','Bir kez ödenir'),
+(3,'  seçenek: Opt Lasers Blue Reaper',0,None,'','Fiyat bulunamadı','https://optlasers.com/laser-weeding-systems','İstenmeli','Robot üreticilerine satılıyor görünüyor (arama sonucu); sayfa otomatik okumaya kapalı'),
 (3,'NVIDIA Jetson Orin Nano Super',1,31736.40,'TL',S,'https://openzeka.com/urun/nvidia-jetson-orin-nano-developer-kit/','Bulunamadı','Stokta 39 adet'),
 (3,'Luxonis OAK-D SR kamera',1,329,'USD',A,'https://shop.luxonis.com/products/oak-d-sr','Gerçek (üreticinin dosyası)','Eski ilan; kargo ve gümrük hariç'),
 (3,'RTK konum ve yön kiti, ArduSimple',1,414,'EUR',A,'https://www.ardusimple.com/rtk-starter-kits/','Yok, yer tutucu','Stokta yok görünüyor'),
@@ -34,8 +37,8 @@ U=[
 def tl(f,p): return None if f is None or p=='GBP' else f*{'TL':1,'USD':USD,'EUR':EUR}[p]
 n=lambda x,d=0:f'{x:,.{d}f}'.replace(',','_').replace('.',',').replace('_','.')
 def md():
-    o=['# 13 – Ürün, fiyat ve bağlantı listesi (0.11, 26 Aralık 2026)','','`bom/urun_listesi.py` üretir; Excel hâli `bom/AGRO_ROVER_L1_urun_listesi.xlsx`. **"Sayfadan okundu"**: satıcı sayfası 26 Aralık 2026\'da açıldı. Diğer fiyatlar arama sonucudur, doğrulanmadı. Kur: 1 $ = 51,6 TL, 1 € = 55,3 TL. Yurt dışı ürünlerde kargo, gümrük ve KDV hariçtir.']
-    for a,b in ((1,'İlk (yürüyen) araç'),(3,'Sonraki aşama: görme ve X-Y')):
+    o=['# 13 – Ürün, fiyat ve bağlantı listesi (0.12, 26 Aralık 2026)','','`bom/urun_listesi.py` üretir; Excel hâli `bom/AGRO_ROVER_L1_urun_listesi.xlsx`. **"Sayfadan okundu"**: satıcı sayfası 26 Aralık 2026\'da açıldı. Diğer fiyatlar arama sonucudur, doğrulanmadı. Kur: 1 $ = 51,6 TL, 1 € = 55,3 TL. Yurt dışı ürünlerde kargo, gümrük ve KDV hariçtir.']
+    for a,b in ((1,'İlk (yürüyen) araç'),(3,'Sonraki aşama: lazer, görme ve X-Y')):
         o+=['',f'## {b}','','| Ürün | Adet | Birim fiyat | Tutar (TL) | Dayanak | STEP | Not |','|---|---|---|---|---|---|---|']
         for q in U:
             if q[0]!=a: continue
@@ -50,7 +53,7 @@ def xl():
     h=7; B=['Aşama','Ürün','Adet','Birim fiyat','Para','Birim (TL)','Tutar (TL)','Fiyat dayanağı','Bağlantı','STEP dosyası','Not']
     for c,x in enumerate(B,1): q=s.cell(h,c,x); q.font=Font(bold=True,color='FFFFFF'); q.fill=PatternFill('solid',fgColor='2F5D3A')
     for r,q in enumerate(U,h+1):
-        for c,x in enumerate(({1:'1 – yürüyen araç',3:'3 – görme, X-Y'}[q[0]],q[1],q[2],q[3],q[4]),1): s.cell(r,c,x)
+        for c,x in enumerate(({1:'1 – yürüyen araç',3:'3 – lazer, görme, X-Y'}[q[0]],q[1],q[2],q[3],q[4]),1): s.cell(r,c,x)
         s.cell(r,6,f'=IF(D{r}="","",IF(E{r}="TL",D{r},IF(E{r}="USD",D{r}*$B$3,IF(E{r}="EUR",D{r}*$B$4,IF($B$5="","",D{r}*$B$5)))))')
         s.cell(r,7,f'=IF(OR(F{r}="",C{r}=0),"",C{r}*F{r})'); s.cell(r,8,q[5])
         if q[6]: s.cell(r,9,q[6]).hyperlink=q[6]; s.cell(r,9).font=Font(color='0563C1',underline='single')

@@ -20,6 +20,12 @@ En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan
 
 > 0.10: gerçek bataryanın gerilimi 48 V olduğundan süre kısaldı; günlük çalışma 7,4 yerine 6,7 saat alındı. Geri ödeme bu yüzden uzadı (0.9'da 10,3 / 6,6 ve 3,5 / 2,7 yıl idi).
 
+## 0.12: lazer ana hedef
+
+- Lazer aşaması 1,74–2,40 milyon TL; yürüyen araçla birlikte **2,19–3,26 milyon TL** (uzman ve belgelendirme hariç).
+- Yukarıdaki soğan tasarrufu (sezonda 402 bin TL) lazerde de tutarsa geri ödeme kabaca **5–8 yıl**. Bu, 1 ot/s varsayımına bağlıdır ve bakım farkı sayılmadı: **tek prototip kâr için değil, kanıt için yapılır.** Çok otlu tarlada lazer yavaş kalır.
+- Bu yüzden modül parası en son harcanır: önce 10 çiftçi görüşmesi, sonra yürüyen araç, sonra üreticinin yazılı güvenlik belgesi.
+
 ## Yol haritası ve durma noktaları
 
 | Aşama | İş | Harcama (tahmin) | Devam şartı; tutmazsa dur |
@@ -28,7 +34,9 @@ En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan
 | 1. Tek bacak | Bir bacak, motor, fren, teker; tezgâhta yük ve ısı | 60–110 bin TL | Motor ısınması ve fren testi geçer |
 | 2. Yürüyen araç | Dört teker, batarya, kumanda; yapay zekâ yok | 390–750 bin TL daha (0.9'da toplam 448–865 bin) | Tarlada %10 eğim, 3 saat, acil duruş |
 | 3. Çapa | Çapa ünitesi, çekiş ölçümü | 14–29 bin TL | Çekiş 750 N altında |
-| 4. Görme ve sıra üstü | Kamera, X-Y, mekanik uç | 150–300 bin TL | En az 1 ot/s, bitki kaybı %3'ten az |
+| 4a. Lazer yuvası | Muhafaza, zemin anahtarları, enerjisiz modül | 35–92 bin TL (0.12) | Etek tarlada kapanıyor, fide zarar görmüyor |
+| 4b. Lazer | Gerçek modül, soğutucu, ikinci batarya | 1,7–2,3 milyon TL (0.12) | Sınıf belgesi ve uzman onayı **önceden** elde |
+| 4. (yedek yol) Görme ve sıra üstü | Kamera, X-Y, mekanik uç | 150–300 bin TL | En az 1 ot/s, bitki kaybı %3'ten az |
 | 5. İlk müşteri | Satış yok; hizmet olarak 2–3 çiftçide sezon | – | Çiftçi ikinci sezon için para veriyor |
 
 Büyük para ancak aşama 1 geçince harcanır.
@@ -42,6 +50,8 @@ KKYDP kaynaklarında tarım robotları ve akıllı tarım kapsamda, hibe %50–7
 **Kendrion / fren satıcısı:** BFK458-12, 24 V DC, 46 Nm tutma freni için 4 adet fiyat ve süre? Açıldıktan sonra 12 V tutma gerilimine izin var mı, titreşimde en düşük değer nedir? Toz körüğü ve IP sınıfı? Elle açma koluyla mı gelir?
 
 **RobStride:** 04 modelinde çıkış flanşının radyal ve devrilme momenti sınırı? 50 V'ta 30 d/dk'da sürekli tork? IP67 seçeneği ve 4/40 adet fiyatı?
+
+**L&A (İngilizce, gönderilmedi):** "We are building a small electric field robot in Türkiye and are interested in one Rugged L&Aser module. Could you please tell us: (1) do you sell and support it in Türkiye, price and lead time; (2) laser class of the module and test report to IEC 60825-1; (3) required enclosure, skirt and interlock conditions; (4) working distance from lens to soil and tolerance; (5) outer dimensions and a STEP file; (6) safety input wiring; (7) coolant temperature and flow; (8) results in onion and carrot; (9) any restriction on sale due to pending legal matters?"
 
 **Lazer modülü üreticileri:** Ayrı satılan, muhafazalı ve IEC 60825-1 sınıfı raporlu modülünüz var mı? Ağırlık, güç, soğutma, güvenlik kilidi, toprak yüzeyinde sızıntı ölçümü ve fiyat?
 
