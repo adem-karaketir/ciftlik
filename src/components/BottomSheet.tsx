@@ -21,7 +21,7 @@ const KUTU = 'textarea,input:not([type=date]):not([type=checkbox]):not([type=rad
 
 /** Bu sözlerden biri düğmede geçiyorsa panel bir kayıt formudur (renk forma göre değişir) */
 const KAYIT = /kaydet|ekle|gönder|öde|oluştur|güncelle/i;
-const HATA = '.err,[role=alert],.note.danger';
+const HATA = '.err,[role=alert],.note.danger,.kapasite-onay';
 const aramaMi = (k: Kutu) => /(^|\s)ara(\s|$|…)/i.test([k.placeholder, k.getAttribute('aria-label'), ...[...(k.labels ?? [])].map((l) => l.textContent)].join(' '));
 
 /** Alttan açılan panel (Bölüm 4.4, 4.6). Masaüstünde sağ yan panel olur. */
@@ -46,13 +46,16 @@ export function BottomSheet({ open, title, onClose, children, tam, sag }: { /** 
     const h = e.target as HTMLElement;
     const k = e.type === 'input' ? (h.matches(KUTU) ? h : null) : h.closest('.sayac-d')?.closest('.sayac')?.querySelector(KUTU);
     if (k) yazilan.current.add(k as Kutu);
-    if (e.type === 'click' && KAYIT.test(h.closest('.btn')?.textContent ?? '')) for (const x of yazilan.current) denenen.current.set(x, x.value);
+    const dugme = e.type === 'click' ? h.closest('.btn,.linkbtn')?.textContent ?? '' : '';
+    if (/vazgeç|düzelt/i.test(dugme)) denenen.current.clear();
+    else if (KAYIT.test(dugme)) for (const x of yazilan.current) denenen.current.set(x, x.value);
   };
   const kapat = async () => {
     if (soruluyor.current) return;
     const kok = ref.current;
     const kaydet = [...(kok?.querySelectorAll('.btn') ?? [])].some((b) => KAYIT.test(b.textContent ?? ''));
-    const hata = !!kok?.querySelector(HATA);
+    // "Yine de kaydet" gibi bir soru duruyorsa kayıt henüz yapılmamıştır
+    const hata = !!kok?.querySelector(HATA) || [...(kok?.querySelectorAll('.btn') ?? [])].some((b) => /yine de/i.test(b.textContent ?? ''));
     if (kaydet && [...ilk.current].some(([k, v]) => yazilan.current.has(k) && !aramaMi(k) && kok!.contains(k) && k.value !== v && (hata || denenen.current.get(k) !== k.value))) {
       soruluyor.current = true;
       const evet = await onayla('Yazdıklarınız kaydedilmedi. Kapatırsanız silinir.', 'Kapat, silinsin', true, 'Forma dön');
