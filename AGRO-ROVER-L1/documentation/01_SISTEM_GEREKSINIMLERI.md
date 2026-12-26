@@ -15,7 +15,7 @@ Sürüm 0.3 · 25 Aralık 2026. "Durum" sütunu: **H** hesapla doğrulandı, **C
 | Batarya | 48 V 100 Ah | **İlk araçta 50 Ah, değiştirilebilir** (0.7); kutuya üst üste iki adet 50 Ah sığar (0.10) | Bir batarya: aletsiz 3,8, çapada 2,0 saat | H + V |
 | Çalışma süresi | 3–4 saat | Modül ≤ 650 W ise sağlanır | Modül gücü üretici verisi gelmeden kesinleşmez | V |
 | Transfer hızı | 3–5 km/sa | En çok 5 km/sa (yazılımla sınırlı) | Mekanik üst sınır 7,5 km/sa (boşta) | H |
-| İşlem aleti | lazer | **Ana hedef lazer (0.12, sahibin kararı);** kapalı ticari modül, belge 03. Çapa isteğe bağlı | Şerit 356 mm, iki batarya, yaklaşık 2,2 saat | H |
+| İşlem aleti | lazer | **Ana hedef lazer (0.12, sahibin kararı);** kapalı ticari modül, belge 03. Çapa isteğe bağlı | Şerit 356 mm, lazere ayrı batarya, en az yaklaşık 1,6 saat (0.13) | H |
 | Çalışma hızı | belirlenecek | Otonom en çok 0,4 m/s (tampon durma mesafesi); lazer **ot yoğunluğuna bağlı**, çoğu durumda çok daha yavaş | Bkz. hesap bölüm 8 | H |
 | Koruma | IP65 | Elektronik ve batarya kutusu IP65; bütün araç için IP54 | Kaldırma açıklığı yüzünden bütün gövde IP65 olamaz | B |
 | Çalışma eğimi | – | Tasarımda 10° (%18), **ilk sahada %10** | Statik sınır en az 33,6°; dinamik pay bırakıldı | H |

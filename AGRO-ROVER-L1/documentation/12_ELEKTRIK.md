@@ -10,7 +10,7 @@
 4. **Fren direnci modülü.** Akım kesilince dönen motorların ürettiği gerilimi ısıya çevirir.
 5. **Çarpma tamponlarında iki şerit.** İlk çizimde tek devre vardı; denetim, bir kontağın bozulmasının fark edilmeyeceğini gösterdi, iki kanala çevrildi.
 6. **Kaldırıcı** yalnız araç dururken ve düğme basılıyken çalışır; bakım pimi takılıyken elektriği kesiktir.
-7. **Bu şemada lazer bağlantısı yoktur.** 0.12'de seçilen modül 48 V 19 A ister; ayrı sigorta, iki ayrı kesme kontağı, anahtar, zemin anahtarları ve ikinci batarya gerekir. Şeması çizilmedi. Raspberry Pi, internet ve bulut yalnız kayıt alır.
+7. **Bu şemada lazer bağlantısı yoktur.** Lazerin ayrı bataryası ve ayrı güvenlik hattı vardır: belge 14 (0.13). Raspberry Pi, internet ve bulut yalnız kayıt alır.
 
 ## Denetim ne gösterdi?
 

@@ -51,7 +51,7 @@
 | 2. Çapa ünitesi | 13.800 | 28.700 |
 | 3. Görme ve X-Y: Jetson, kamera, RTK, X-Y | 105.600 | 152.300 |
 
-## Lazer aşaması (0.12)
+## Lazer aşaması (0.13)
 
 | Kalem | Düşük (TL) | Yüksek (TL) | Dayanak |
 |---|---|---|---|
@@ -60,7 +60,11 @@
 | İkinci batarya, 48 V 50 Ah | 33.500 | 42.900 | satıcı sayfaları |
 | Sıvı soğutucu, 500 W | 30.000 | 90.000 | tahmin |
 | Işık muhafazası, etek, fırça conta, zemin anahtarları | 15.000 | 40.000 | tahmin |
-| Lazerin ayrı güvenlik hattı | 15.000 | 40.000 | tahmin, şeması çizilmedi |
-| **%15 payla toplam** | **1.739.400** | **2.396.000** | |
+| Lazer güvenlik rölesi (SL) | 7.000 | 24.500 | ana araçtaki rölelerin ilan aralığı |
+| Kontak çoğaltma, 2 adet | 10.000 | 30.000 | tahmin |
+| 2 kontaktör, şalter, sigortalar, IP65 kutu, kablo | 15.000 | 35.000 | tahmin |
+| Kodlu algılayıcı, kapak anahtarı, anahtarlı şalter, kurma düğmesi, lambalar | 8.000 | 20.000 | tahmin |
+| Su akış anahtarı, duman algılayıcı, ek giriş modülü | 3.000 | 8.000 | tahmin |
+| **%15 payla toplam** | **1.771.500** | **2.485.100** | |
 
-Yürüyen araç + lazer: **2.187.600 – 3.261.000 TL**. Lazer güvenlik uzmanı, sınıflandırma ölçümü ve belgelendirme **dahil değil**, fiyatı bilinmiyor. Modül kendi kamerasını ve bilgisayarını taşıdığından bu yolda bizim Jetson, OAK-D ve X-Y ünitesi gerekmeyebilir.
+Yürüyen araç + lazer: **2.219.700 – 3.350.100 TL**. Lazer güvenlik uzmanı, sınıflandırma ölçümü ve belgelendirme **dahil değil**, fiyatı bilinmiyor. Modül kendi kamerasını ve bilgisayarını taşıdığından bu yolda bizim Jetson, OAK-D ve X-Y ünitesi gerekmeyebilir. 0.13: güvenlik hattı şemaya göre kalemlere ayrıldı; önceki tahmin (15–40 bin TL) düşüktü.

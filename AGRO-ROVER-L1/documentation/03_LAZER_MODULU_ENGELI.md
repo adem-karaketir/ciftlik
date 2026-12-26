@@ -26,7 +26,7 @@
 
 - Modül gövdenin **içinde**, iki kaldırıcının arasında sabit durur. Modülün içi, optiği ve sürücüsü çizilmedi; satın alınan kapalı kutudur.
 - Altında yere inen **ışık muhafazası** var: sabit baca, dört yanı kapalı kutu, kauçuk etek. Mevcut kaldırıcı onu 150 mm kaldırır.
-- Dört köşede **zemin anahtarı** var. Biri bile yere değmezse modülün güvenlik girişi kabloyla kesilir; yazılıma bağlı değildir. Bu hattın şeması henüz çizilmedi.
+- Dört köşede **zemin anahtarı** var. Biri bile yere değmezse modülün güvenlik girişi kabloyla kesilir; yazılıma bağlı değildir. Hattın şeması: belge 14 (0.13).
 - **X-Y mekanizması neden modülü taşımıyor?** Modül ışığı kendi içinde yönlendiriyor; 25 kg'lık kutuyu gezdirmek gereksiz ve yavaş olur. X-Y çizimi (belge 04) duruyor.
 - Sekiz duruş denetlendi: 90 ve 140 cm, aşağıda ve kalkık, ±6° salınım, ayrıca çapalı araç. Yeni çakışma yok.
 

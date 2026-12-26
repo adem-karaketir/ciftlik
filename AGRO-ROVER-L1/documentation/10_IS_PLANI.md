@@ -22,7 +22,7 @@ En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan
 
 ## 0.12: lazer ana hedef
 
-- Lazer aşaması 1,74–2,40 milyon TL; yürüyen araçla birlikte **2,19–3,26 milyon TL** (uzman ve belgelendirme hariç).
+- Lazer aşaması 1,77–2,49 milyon TL; yürüyen araçla birlikte **2,22–3,35 milyon TL** (0.13'te güvenlik hattı kalemlere ayrıldı) (uzman ve belgelendirme hariç).
 - Yukarıdaki soğan tasarrufu (sezonda 402 bin TL) lazerde de tutarsa geri ödeme kabaca **5–8 yıl**. Bu, 1 ot/s varsayımına bağlıdır ve bakım farkı sayılmadı: **tek prototip kâr için değil, kanıt için yapılır.** Çok otlu tarlada lazer yavaş kalır.
 - Bu yüzden modül parası en son harcanır: önce 10 çiftçi görüşmesi, sonra yürüyen araç, sonra üreticinin yazılı güvenlik belgesi.
 
@@ -34,7 +34,7 @@ En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan
 | 1. Tek bacak | Bir bacak, motor, fren, teker; tezgâhta yük ve ısı | 60–110 bin TL | Motor ısınması ve fren testi geçer |
 | 2. Yürüyen araç | Dört teker, batarya, kumanda; yapay zekâ yok | 390–750 bin TL daha (0.9'da toplam 448–865 bin) | Tarlada %10 eğim, 3 saat, acil duruş |
 | 3. Çapa | Çapa ünitesi, çekiş ölçümü | 14–29 bin TL | Çekiş 750 N altında |
-| 4a. Lazer yuvası | Muhafaza, zemin anahtarları, enerjisiz modül | 35–92 bin TL (0.12) | Etek tarlada kapanıyor, fide zarar görmüyor |
+| 4a. Lazer yuvası | Muhafaza, zemin anahtarları, güvenlik hattı (belge 14), enerjisiz modül | 67–181 bin TL (0.13) | Etek tarlada kapanıyor, fide zarar görmüyor |
 | 4b. Lazer | Gerçek modül, soğutucu, ikinci batarya | 1,7–2,3 milyon TL (0.12) | Sınıf belgesi ve uzman onayı **önceden** elde |
 | 4. (yedek yol) Görme ve sıra üstü | Kamera, X-Y, mekanik uç | 150–300 bin TL | En az 1 ot/s, bitki kaybı %3'ten az |
 | 5. İlk müşteri | Satış yok; hizmet olarak 2–3 çiftçide sezon | – | Çiftçi ikinci sezon için para veriyor |
