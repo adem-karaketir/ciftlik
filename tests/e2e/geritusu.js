@@ -19,6 +19,9 @@ await t('yazılmış formda geri: sorulur; soruda geri forma döndürür; yazıl
   await geri(p);await onay(p).getByRole('button',{name:'Forma dön'}).click();say(await k.inputValue()==='140','forma dön');
   await geri(p);await onay(p).getByRole('button',{name:'Kapat, silinsin'}).click();await sut(p).waitFor({state:'detached'});say(yol(p)==='/sut','sayfada kalmalı '+yol(p));
   await geri(p);say(yol(p)==='/','tek basışta önceki sayfa '+yol(p));say(await p.locator('.bugun-kart').isVisible(),'ana sayfa görünmeli')});
+await t('hızlı üç geri basış yazılmış formu atlayamaz; ana sayfaya düşmez, bir kez sorulur',async p=>{await cift(p);await git(p,'/hayvanlar');await git(p,'/sut');await sutAc(p);const k=sut(p).getByLabel('Sabah',{exact:true});await k.fill('140');
+  await p.evaluate(()=>{history.back();setTimeout(()=>history.back(),1);setTimeout(()=>history.back(),4)});await p.waitForTimeout(900);say(yol(p)==='/sut'&&await onay(p).count()===1,yol(p));await onay(p).getByRole('button',{name:'Forma dön'}).click();say(await k.inputValue()==='140','yazılan durmalı');
+  await p.evaluate(()=>history.go(-2));await p.waitForTimeout(500);await onay(p).getByRole('button',{name:'Kapat, silinsin'}).click();await sut(p).waitFor({state:'detached'});await geri(p);say(yol(p)==='/hayvanlar',yol(p))});
 await t('boş formda geri: sorulmadan kapanır, sayfada kalır; kaydedilen formdan sonra geri önceki sayfaya gider',async p=>{await cift(p);await git(p,'/sut');await sutAc(p);await geri(p);await sut(p).waitFor({state:'detached'});say(!await onay(p).isVisible()&&yol(p)==='/sut',yol(p));
   await sutAc(p);await sut(p).getByLabel('Sabah',{exact:true}).fill('140');await sut(p).getByText('Bu ineklerin sütünü ayrı sağdım').click();await sut(p).getByRole('button',{name:/Kaydet/}).last().click();await p.waitForTimeout(600);if(await onay(p).isVisible()){await onay(p).locator('.grid2 .btn').last().click()}
   await sut(p).waitFor({state:'detached'});await geri(p);say(yol(p)==='/',yol(p))});
