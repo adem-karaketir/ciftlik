@@ -1,4 +1,4 @@
-# Lazer hattı denetimi (0.13)
+# Lazer hattı denetimi (0.14)
 
 > `python electronics/lazer_sema.py` üretir. Çizilen lazer devresi ile ana araç devresini **birlikte** okur; her kontağı açıp kapatarak modüle 48 V gidiyor mu, güvenlik girişleri kapalı mı diye bakar. Gerçek deney değildir; röleler kusursuz kabul edilir, aynı anda tek arıza sınanır.
 
@@ -21,6 +21,8 @@
 | Ana araç devresinin bütün sınamaları (belge 12) lazer eklendikten sonra yeniden çalıştırıldı | GEÇTİ | 11/11 |
 
 Çizim denetimi (bağsız uç, yanlış tele değen uç, kopuk tel, üst üste yazı): temiz.
+
+Kutu yerleşimi: 26 cihaz ikişer ikişer karşılaştırıldı, iç içe geçen veya dışarı taşan yok; 43 tele 45 klemens yeri var; ısı artışı yaklaşık 16 °C (hesap).
 
 ## Bilinen zayıflık (kapanmadı)
 

@@ -1,26 +1,26 @@
-# Lazerli araç: ön hesap (0.13)
+# Lazerli araç: ön hesap (0.14)
 
 > `calculations/lazer_hesap.py` üretir. Modül verisi L&A broşüründendir; soğutucu gücü (300 W) ve ot başına enerji varsayımdır.
 
 ## Ağırlık
 
-- Araç, lazer modülü, iki batarya ve soğutucuyla yaklaşık **302 kg** (çizilen 292 + çizilmeyen 10).
-- Tekerlek başına ortalama yük 741 N. Ağırlık merkezi yerden 526 mm.
-- %20 yokuş, işlenmiş tarla: tekerlek başına 52 Nm gerekir, motor sürekli 76 Nm verir.
-- Park freni: %18 yokuşta 27 Nm gerekir, fren 46 Nm (1.7 kat); bir fren arızalıysa 1.3 kat.
+- Araç, lazer modülü, iki batarya ve soğutucuyla yaklaşık **313 kg** (çizilen 303 + çizilmeyen 10).
+- Tekerlek başına ortalama yük 768 N. Ağırlık merkezi yerden 538 mm.
+- %20 yokuş, işlenmiş tarla: tekerlek başına 54 Nm gerekir, motor sürekli 76 Nm verir.
+- Park freni: %18 yokuşta 28 Nm gerekir, fren 46 Nm (1.7 kat); bir fren arızalıysa 1.2 kat.
 
 ## Enerji (iki ayrı batarya, her birinden 1,9 kWh kullanılır)
 
 | Yük | W |
 |---|---|
-| Yürüyüş, tam hızda | 261 |
+| Yürüyüş, tam hızda | 271 |
 | Aracın elektroniği | 100 |
 | Park frenlerini açık tutma | 160 |
 | Lazer modülü, en çok (48 V × 19 A) | 912 |
 | Soğutucu (varsayım) | 300 |
-| **Toplam, en çok** | **1733** |
+| **Toplam, en çok** | **1743** |
 
-- 0.13 kararı: her bataryanın işi ayrı (belge 14). Lazer bataryası, lazer hep en çok güçte çalışırsa yaklaşık **1.6 saat**; araç bataryası 3.7 saat yeter. Süreyi lazer bataryası belirler.
+- 0.13 kararı: her bataryanın işi ayrı (belge 14). Lazer bataryası, lazer hep en çok güçte çalışırsa yaklaşık **1.6 saat**; araç bataryası 3.6 saat yeter. Süreyi lazer bataryası belirler.
 - İki batarya yan yana bağlansaydı 2.2 saat olurdu. Doluluk farkından doğan denetimsiz akım ve üretici izni belirsiz olduğu için seçilmedi.
 - En yüksek akım: araç bataryasından 46 A (satıcı 50 A'yı yazılı onaylamalı), lazer bataryasından 25 A.
 

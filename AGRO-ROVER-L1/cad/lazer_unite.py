@@ -43,7 +43,8 @@ def ciz(h,dz,zk,zp,ust):
     e('zemin_anahtarlari',bir(za),R['SAR'],kg=.6,tur='satin')
     e('LED_aydinlatma',bir([kutu(*sorted((s*(SX-1.6),s*(SX-18))),-120,120,zp-60,zp-50) for s in (-1,1)]),R['BEY'],kg=.3,tur='satin')
     # sivi sogutucu: brosur 500 W dis sogutma ister; urun secilmedi, yer tutucu
+    ust+=4; dx=-128       # 0.14: tasiyici tepsinin ustunde, sola kaydi; saginda lazer kutusu (lazer_kutusu.py)
     c=kutu(-190,190,-470,-255,ust+12,ust+202).edges('|Z').fillet(12)
     for i in range(9): c=c.cut(kutu(-150,150,-471,-467,ust+35+i*17,ust+43+i*17))
-    e('sogutucu_YER_TUTUCU',c,R['GRI'],kg=12,tur='satin')
-    e('sogutucu_ayaklari',bir([silz(24,ust+.05,ust+11.95,x,y) for x in (-160,160) for y in (-440,-285)]),R['SIY'],'lastik',tur='satin')
+    e('sogutucu_YER_TUTUCU',c.translate((dx,0,0)),R['GRI'],kg=12,tur='satin')
+    e('sogutucu_ayaklari',bir([silz(24,ust+.05,ust+11.95,x+dx,y) for x in (-160,160) for y in (-440,-285)]),R['SIY'],'lastik',tur='satin')

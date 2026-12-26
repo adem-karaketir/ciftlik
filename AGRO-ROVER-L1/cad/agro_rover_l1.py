@@ -289,6 +289,9 @@ for x in (-1,1):
     for a,b in ((-200,-60),(60,200)): gv=gv.cut(kutu(x*318-10,x*318+10,a,b,RU+60,UST-55))
 gv=gv.cut(silx(54,300,330,450,755))                                    # ana salter deligi
 gv=gv.cut(silx(60,-330,-300,560,755))                               # sarj soketi
+if LAZER:
+    import lazer_kutusu as LK
+    gv=gv.cut(LK.govde_deligi()).cut(LK.sarj_delikleri(silx))
 if TAM: gv=gv.cut(cq.Workplane('XZ').center(0,RU+90).rect(180,70).extrude(60).translate((0,-590,0)))  # on kamera/tarayici penceresi
 ak=lambda o:kutu(-248+o,248-o,242+o,ARKA+40,792+o,UST+20)                    # batarya kapagi: ust duzlem ve arka pah; batarya buradan degisir
 bk=gv.intersect(ak(1)); gv=gv.cut(ak(0)); ekle('15_batarya_ust_kapagi',bk,YES,'plastik')
@@ -323,6 +326,7 @@ ekle('13_acil_durdurma_kutulari',wp(*kt),cq.Color(.95,.75,.1),kg=.8,tur='satin')
 tm=None
 for y0,y1,z0 in ((-650,-622,RU+4),(ARKA+2,ARKA+30,RU+4)):
     t=cq.Workplane('XY').box(560,y1-y0,46,centered=(True,False,False)).edges('|Z').fillet(10).translate((0,y0,z0)); tm=t if tm is None else tm.union(t)
+if LAZER: LK.ciz(dict(kutu=kutu,silx=silx,silz=silz,ekle=ekle,R=dict(YES=YES,CEL=CEL,GRI=GRI,ANT=ANT,SIY=SIY,BEY=BEY,SAR=cq.Color(.95,.75,.1)),RU=RU))
 ekle('13_emniyetli_tampon',tm,SIY,'lastik',kg=1.6,tur='satin')
 
 if EGIM:

@@ -31,7 +31,7 @@
 | Elektrik şeması ve güvenlik zinciri (belge 12) | Çizildi (0.8), mantık denetimi yapıldı; deney, PL hesabı ve mühendis onayı yok |
 | Elektronik kutusunun iç yerleşimi (belge 12) | Çizildi (0.11), sığma ve boşluk denetlendi; ısı ve üç röle seçimi açık, kablo yolları çizilmedi |
 | Lazerli araç (belge 03) | Çizildi (0.12), sekiz duruşta çakışma denetlendi, ön hesap yapıldı. Modülün güvenlik belgesi yok; ışık sızıntısı, soğutucu seçimi ve uzman onayı **yapılmadı** |
-| Lazerin elektrik ve güvenlik hattı (belge 14) | Çizildi (0.13), ana devreyle birlikte mantık denetimi yapıldı. Lazer kutusu 3B çizimde yok; ürün seçimi, PL hesabı, deney ve uzman onayı **yapılmadı** |
+| Lazerin elektrik ve güvenlik hattı (belge 14) | Çizildi (0.13), ana devreyle birlikte mantık denetimi yapıldı. Lazer kutusu ve ortak şarj kapağı 3B çizimde (0.14); kablo yolu, dikme dayanımı, ürün seçimi, PL hesabı, deney ve uzman onayı **yapılmadı** |
 | Güvenlik devresi deneyleri, kontrol kartı, FMEA, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
 
-Maliyet tahmini: `06_MALIYET.md` (0.13, 26 Aralık 2026).
+Maliyet tahmini: `06_MALIYET.md` (0.14, 26 Aralık 2026).

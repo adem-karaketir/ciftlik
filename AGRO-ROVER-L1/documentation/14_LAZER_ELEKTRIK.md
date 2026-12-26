@@ -1,6 +1,6 @@
-# 14 – Lazerin elektrik ve güvenlik hattı (0.13, 26 Aralık 2026)
+# 14 – Lazerin elektrik ve güvenlik hattı (0.14, 26 Aralık 2026)
 
-Şema: `electronics/AGRO_ROVER_L1_lazer_semasi.pdf` (5 sayfa; ilk sayfa herkes için genel bakış). Kaynak `electronics/lazer_sema.py`, denetim `electronics/lazer_denetim_sonuc.md`. Lazerin içi tasarlanmaz; satın alınan **kapalı** modülün beslemesi ve kesme hattı çizilir.
+Şema: `electronics/AGRO_ROVER_L1_lazer_semasi.pdf` (6 sayfa; ilk sayfa herkes için genel bakış). Kaynak `electronics/lazer_sema.py`, denetim `electronics/lazer_denetim_sonuc.md`. Lazerin içi tasarlanmaz; satın alınan **kapalı** modülün beslemesi ve kesme hattı çizilir.
 
 **Modülün güvenlik belgesi, lazer güvenlik uzmanı ve elektrik mühendisi onayı olmadan lazere enerji verilmez.**
 
@@ -25,7 +25,21 @@ Lazer devresi ana araç devresiyle birlikte sınandı: 22 güvenlik durdurucusun
 2. **Eteğin ortasındaki çukur.** Köşe anahtarları bunu görmez. Sızıntı ölçülmeden zincir yeterli sayılmaz.
 3. **Modülün güvenlik girişi.** Kaç kanal, hangi gerilim, tepki süresi bilinmiyor. Şemadaki iki kuru kontak varsayımdır.
 4. **Ürün seçimi.** SL, SR1/SR2 kontak çoğaltma, algılayıcılar, kontaktörler ve soğutucu seçilmedi.
-5. **Lazer kutusu.** Bu parçalar ana elektronik kutusuna sığmaz; ayrı IP65 kutu gerekir. Yeri 3B çizimde yok.
-6. **Şarj kapağı.** İki şarj prizi aynı kapağın altına alınmalı ve S8 kapağa bağlanmalı; 3B çizimde şimdi tek priz var.
+5. **Ön elektronik kutusuna ulaşmak zorlaştı.** Soğutucu ve lazer kutusu onun üstündeki gövdede durur; kapağını açmak için ikisi ve gövdenin ön kısmı sökülmelidir. Soğutucu 0.12'den beri aynı sorunu yaratıyordu. Öneri: tepsiyi menteşeli yapmak veya öne sürülen kart kutusu; karar verilmedi.
+6. **Güneş ve ısı.** Kutunun içi hesapta dışarıdan yaklaşık 16 °C sıcak olur; güneş dahil değil. Gölgelik ve ölçüm gerekir.
 
-Güvenlik hattının parçaları yaklaşık 43–118 bin TL (pay hariç, çoğu tahmin; `06_MALIYET.md`). Üreticiye sorulacaklar ve deneme sırası şemanın L5 sayfasındadır.
+## Lazer kutusu (0.14)
+
+Kaynak `cad/lazer_kutusu.py`; yerleşim şemanın L6 sayfasında, görüntüler `renders/png/16`–`18`.
+
+- **Yer:** gövdenin ön üstünde, soğutucunun sağında. Soğutucu 13 cm sola kaydı. Dış ölçü 244 × 308 × 189 mm.
+- **Taşıma:** ikisi 4 mm tepside durur; yük altı dikmeyle şase raylarına iner, plastik gövdeye binmez. Dikmelerin dayanımı hesaplanmadı.
+- **Operatör:** lazer şalteri, anahtar ve LAZER KURMA düğmesi kutunun sağ yanında. İki kırmızı uyarı lambası ayrı ayaklarda; aracın en yüksek noktası artık 115 cm.
+- **Kablo:** tabandaki contalı geçitten gövdeye iner. Kabloların yolu çizilmedi.
+- **Şarj:** iki priz sol arka yanda tek kapağın altında; kapak anahtarı (S8) çizildi.
+- **Lazer ana sigortası (F15):** sağ yanda, bataryanın yanında.
+- **Ağırlık:** araç yaklaşık 11 kg arttı, 313 kg.
+- **Denetim:** lazerli yedi duruş ve çapalı araç denendi, yeni çakışma yok; yalnız bilinen salınım durdurucusu teması var.
+- **Ölçüler:** kontaktör ve röleler ana kutudaki ürünlerin ölçüsüyle, ötekiler tahminle çizildi. Ürün seçilince kutu yeniden denetlenir.
+
+Güvenlik hattının parçaları yaklaşık 47–128 bin TL (0.14, pay hariç, çoğu tahmin; `06_MALIYET.md`). Üreticiye sorulacaklar ve deneme sırası şemanın L5 sayfasındadır.

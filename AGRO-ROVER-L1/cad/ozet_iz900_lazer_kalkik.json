@@ -1,16 +1,16 @@
 {
  "iz": 900,
  "kalkik": true,
- "kutle_kg": 292.1,
+ "kutle_kg": 303.1,
  "agirlik_merkezi": [
-  0,
-  42,
-  531
+  -1,
+  30,
+  543
  ],
  "zarf": [
   1058,
   1626,
-  1052
+  1150
  ],
  "gecersiz": [],
  "parcalar": [
@@ -1126,7 +1126,7 @@
   },
   {
    "ad": "12_govde",
-   "kg": 2.84,
+   "kg": 2.82,
    "tur": "uretim",
    "malzeme": "plastik"
   },
@@ -1151,6 +1151,150 @@
   {
    "ad": "13_acil_durdurma_mantari",
    "kg": 0.4,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_tasiyici_dikmeleri",
+   "kg": 2.26,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_tasiyici_tepsi",
+   "kg": 1.5,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "22_lazer_kutusu",
+   "kg": 1.43,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "22_lazer_kutusu_kapagi",
+   "kg": 0.6,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "22_kutu_ayaklari",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "22_kablo_gecis_contasi",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "lastik"
+  },
+  {
+   "ad": "22_ic_kontaktorler",
+   "kg": 1.66,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_guvenlik_roleleri",
+   "kg": 0.6,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_sigortalar",
+   "kg": 0.15,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_klemensler",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_sifir_blogu",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_akim_olcer",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_ek_giris",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_ic_din_rayi",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_Q3_lazer_salteri",
+   "kg": 0.4,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_S17_lazer_anahtari",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_S18_lazer_kurma",
+   "kg": 0.08,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_lamba_ayaklari",
+   "kg": 0.18,
+   "tur": "uretim",
+   "malzeme": "alu"
+  },
+  {
+   "ad": "22_H3_H4_uyari_lambasi",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_F15_lazer_ana_sigorta",
+   "kg": 0.5,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_X2_X8_sarj_prizleri",
+   "kg": 0.3,
+   "tur": "satin",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "22_ortak_sarj_kapagi",
+   "kg": 0.04,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
+   "ad": "22_sarj_kapagi_mentesesi",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "22_S8_kapak_anahtari",
+   "kg": 0.08,
    "tur": "satin",
    "malzeme": "celik"
   },
