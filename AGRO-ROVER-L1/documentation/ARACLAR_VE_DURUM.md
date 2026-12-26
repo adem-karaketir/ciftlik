@@ -28,6 +28,7 @@
 | Rakip, malzeme, maliyet, iş modeli Excel'i | Tamam (0.6); fiyatlar doğrulanmadı |
 | Sade ilk araç (belge 11) | Tamam (0.7): çizim, hesap, maliyet, resim 107, iş modeli yenilendi |
 | Yorulma, titreşim, cıvata-kaynak modeli, bağımsız mühendis kontrolü | **Yapılmadı** |
-| Güvenlik devresi ve deneyleri, elektrik şemaları, FMEA, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
+| Elektrik şeması ve güvenlik zinciri (belge 12) | Çizildi (0.8), mantık denetimi yapıldı; deney, PL hesabı ve mühendis onayı yok |
+| Güvenlik devresi deneyleri, kontrol kartı, FMEA, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
 
-Maliyet tahmini: `06_MALIYET.md` (0.7, 26 Aralık 2026).
+Maliyet tahmini: `06_MALIYET.md` (0.8, 26 Aralık 2026).

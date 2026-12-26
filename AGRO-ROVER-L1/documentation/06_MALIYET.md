@@ -14,10 +14,10 @@
 | RTK konum, yön ölçen kit | 22.900 | 30.900 | 414 €; ilanda stokta yok |
 | 4 teker, 4.00-8 çapa makinesi takımı | 6.000 | 8.000 | 2 takım; Türkiye ilanları |
 | Sigma profil, 6 m 40×40 + 2 m 20×40 | 5.200 | 6.800 | Türkiye ilanları |
-| Kaldırıcı, 24 V 150 mm | 6.200 | 6.200 | ilanda stokta yok |
+| 2 kaldırıcı, 24 V 150 mm | 12.400 | 12.400 | ilanda stokta yok; 0.8 düzeltme: çizimde iki tane var, önce bir sayılmıştı |
 | X-Y rayları, 3 adet MGN12 | 3.100 | 3.100 | 400 mm ilanı |
-| Güvenlik rölesi | 7.000 | 24.500 | Pilz ilanları |
-| **Ara toplam** | **259.100** | **420.200** | |
+| 3 güvenlik rölesi (SR1, SR2, SE) | 20.900 | 73.500 | Pilz ilanları; 0.8 şemasına göre üç adet |
+| **Ara toplam** | **279.200** | **475.400** | |
 
 ## Fiyatı bulunamayanlar (kaba tahmin, dayanağı yok)
 
@@ -27,17 +27,19 @@
 | Talaşlı işler: aks, göbek, motor dişlisi, rulman yuvaları, alüminyum levhalar (0.6: arttı) | 35.000 | 70.000 |
 | Çapa ünitesi: çatı, 5 ayak, bıçak, kelepçe | 12.000 | 25.000 |
 | Zincir, dişli, rulman, cıvata, köşe bağlantısı | 12.000 | 20.000 |
-| Kontaktör, sigorta, şalter, DC-DC, acil stop, kablo | 25.000 | 45.000 |
+| Kontaktör, sigorta, şalter, DC-DC, acil stop, kablo | 30.000 | 60.000 |
+| Kablolu el kumandası, üç konumlu düğmeli (0.8) | 8.000 | 20.000 |
+| Fren direnci modülü (0.8) | 3.000 | 8.000 |
 | Şarj cihazı | 8.000 | 15.000 |
-| Çarpma tamponları (güvenlik kenarı) | 10.000 | 20.000 |
+| Çarpma tamponları, iki kanallı şerit | 15.000 | 30.000 |
 | Gövde, çamurluk, koruyucu levhalar | 8.000 | 20.000 |
 | X-Y motorları, sürücüler, Z ekseni, kontrol kartı | 17.000 | 32.000 |
-| Raspberry Pi, kumanda ve alıcısı, 4G | 5.000 | 8.000 |
+| Raspberry Pi, 4G | 5.000 | 8.000 |
 | Montaj ve kablolama işçiliği | 30.000 | 60.000 |
-| **Ara toplam** | **192.000** | **369.000** |
-| Beklenmeyen gider, %15 | 67.700 | 118.400 |
+| **Ara toplam** | **213.000** | **422.000** |
+| Beklenmeyen gider, %15 | 73.800 | 134.600 |
 
-## Toplam: yaklaşık 518.800 – 907.500 TL
+## Toplam: yaklaşık 566.100 – 1.032.000 TL
 
 **Dahil değil:** işlem (lazer) modülü, yazılım geliştirme, mühendis kontrolü, belgelendirme (CE), saha denemesi, yedek bataryalar (tam gün çapa için gerekir). Lidar, ön kamera ve 100 Ah batarya 0.7'de çıkarıldı.
 
@@ -45,6 +47,6 @@
 
 | Aşama | Düşük (TL) | Yüksek (TL) |
 |---|---|---|
-| **1. Yürüyen araç** (uzaktan kumandalı) | 401.300 | 726.800 |
+| **1. Yürüyen araç** (kablolu el kumandalı) | 448.600 | 851.300 |
 | 2. Çapa ünitesi | 13.800 | 28.700 |
 | 3. Görme ve X-Y: Jetson, kamera, RTK, X-Y | 103.700 | 152.000 |

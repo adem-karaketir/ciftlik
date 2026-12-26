@@ -16,3 +16,5 @@ Yapay zekâ destekli bir ön incelemedir; mühendis denetiminin yerine geçmez. 
 **Motorlu sürüşten önce şart:** donanımsal emniyet kenarı ve acil durdurma zinciri kurulup denenmeli, yandan ve dönüşte koruma çözülmeli, tasarımı yetkili bir makine mühendisi onaylamalı.
 
 **0.7 (sade araç):** park frenleri küçüldü (46 Nm): %18 yokuşta pay 1,9, bir fren bozukken 1,4; %30'da bir fren bozulursa araç kayar. İlk saha sınırı %10. Emniyet teli incelendi, bitki sırasına değdiği için kullanılmadı; yan koruma açık kaldığından araç yalnız basılı tutulan kumandayla sürülür. X-Y ünitesi ilk araçta olmadığı için 8. bulgu ertelendi.
+
+**0.8 (elektrik şeması):** 1. ve 2. bulgudaki emniyet kenarı ve stop zinciri, 4. bulgudaki bakım kilidi algılaması ve 6. bulgudaki sigorta değerleri çizildi (`documentation/12_ELEKTRIK.md`). Mantık denetimi temiz; **üretilip denenmeden kapanmış sayılmaz.** Yan koruma hâlâ açık.

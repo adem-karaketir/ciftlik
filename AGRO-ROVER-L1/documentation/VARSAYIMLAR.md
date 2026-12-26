@@ -28,3 +28,9 @@
 - Fren tutma torku 46 Nm katalog değeridir (100 d/dk); açık tutma gücü dört frende 160 W, düşürülmüş 40 W üretici onayı ister.
 - Fren fiyatı bir büyük boyun ilanıdır (üst sınır).
 - İş modelinde günde 7,4 saat çalışma için dört adet 50 Ah batarya sayıldı.
+
+## 0.8'de eklenenler (elektrik)
+
+- Toplam akım en çok 46 A (gevşek kumlu %20 yokuş, 4 km/sa); kart 50 A ile sınırlar. Motorların duran hâldeki tepe akımı bilinmiyor.
+- Kaldırıcı 2 × 24 V, birlikte en çok 10 A; motor sürücülerinin giriş kondansatörü toplam 4,7 mF sayıldı.
+- El kumandası 8–20 bin, fren direnci 3–8 bin, iki kanallı tampon 15–30 bin TL: tahmin, teklif yok.

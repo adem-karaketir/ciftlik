@@ -1,8 +1,8 @@
 # AGRO ROVER L1
 
-Yabani otu tanıyan elektrikli tarım roveri. **Sürüm 0.7, sade ilk araç:** lidar, ön kamera, RTK, Jetson ve X-Y ünitesi ilk araçta yok; 50 Ah değiştirilebilir batarya, daha küçük dört park freni. Karar ve sayılar: `documentation/11_SADE_ARAC.md`.
+Yabani otu tanıyan elektrikli tarım roveri. **Sürüm 0.8:** ilk aracın elektrik şeması eklendi (`electronics/`, `documentation/12_ELEKTRIK.md`). **0.7, sade ilk araç:** lidar, ön kamera, RTK, Jetson ve X-Y ünitesi ilk araçta yok; 50 Ah değiştirilebilir batarya, daha küçük dört park freni. Karar ve sayılar: `documentation/11_SADE_ARAC.md`.
 
-- Önce okuyun: `documentation/10_IS_PLANI.md` (sonuç ve kararlar), ardından 01…11 ve `documentation/ARACLAR_VE_DURUM.md` (ne yapıldı, ne yapılmadı).
+- Önce okuyun: `documentation/10_IS_PLANI.md` (sonuç ve kararlar), ardından 01…12 ve `documentation/ARACLAR_VE_DURUM.md` (ne yapıldı, ne yapılmadı).
 - Kurulum: `pip install cadquery`; analiz için `gmsh`, `calculix-ccx`; görüntü için `blender`.
 - İş modeli: `business/AGRO_ROVER_L1_is_modeli.xlsx`. Teknik resimler: `drawings/`. Çizim: `python cad/agro_rover_l1.py` (sade), `--capa` (altında çapa), `--tam` (X-Y ve bütün sensörler).
 - **Bu bir ön tasarımdır.** Üretimden önce yetkili bir makine mühendisi denetlemelidir. Lazer yoktur.

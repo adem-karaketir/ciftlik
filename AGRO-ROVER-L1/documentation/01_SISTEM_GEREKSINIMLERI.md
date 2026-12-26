@@ -27,7 +27,7 @@ Sürüm 0.3 · 25 Aralık 2026. "Durum" sütunu: **H** hesapla doğrulandı, **C
 | G-02 | Ön dingil ±6° salınır; dört tekerlek engebede yerde kalır | CAD çakışma kontrolü |
 | G-03 | Modül 150 mm kalkar, hızlı bağlantı plakasından sökülür | CAD |
 | G-04 | Enerji kesilince araç kendini tutar (yaylı park freni, tekerlekte ≥ 45 Nm; 0.7'de seçilen 46 Nm) | Faz 1 testi |
-| G-05 | Acil durdurma her köşeden erişilir; tahrik ve modül enerjisini yazılımdan bağımsız keser | Buton yerleri çizildi; devre yok (bkz. `safety/01`); Faz 2 testi |
+| G-05 | Acil durdurma her köşeden erişilir; tahrik ve modül enerjisini yazılımdan bağımsız keser | Buton yerleri ve devre çizildi (belge 12); denenmedi; Faz 2 testi |
 | G-06 | İşlem modülü, güvenlik doğrulaması bitmeden enerjilenmez | Faz kapısı |
 | G-07 | Bitki tanıma ilk aşamada yalnız görüntüde işaretler; kararsızsa işlem yapmaz | Faz 3 testi |
 | G-08 | İnternet yokken görev sürer; bulut güvenlik zincirini etkileyemez | Faz 8 testi |

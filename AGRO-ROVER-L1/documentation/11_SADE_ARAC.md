@@ -26,7 +26,7 @@ Kalanlar: iz ayarı 90–140 cm, dört motor, salınan ön dingil, kaldırıcı,
 | Süre, aletsiz / çapada (bir batarya) | 6,1 / 3,7 saat | **4,1 / 2,2 saat** |
 | Frenle %10 / %18 / %30 yokuşta pay | – / 2,98 / – | **3,4 / 1,9 / 1,2** |
 | Bir fren bozukken %10 / %18 / %30 | – / 2,23 / – | **2,6 / 1,4 / 0,9 (kayar)** |
-| Yürüyen araç, %15 payla | (tek kalem) 600 bin – 1 milyon TL | **401–727 bin TL** |
+| Yürüyen araç, %15 payla | (tek kalem) 600 bin – 1 milyon TL | 401–727 bin TL; **0.8'de 449–851 bin TL** (belge 12) |
 | Çapa ünitesi | içinde | 14–29 bin TL |
 | Görme ve X-Y aşaması | içinde | 104–152 bin TL |
 
@@ -34,7 +34,7 @@ Kalanlar: iz ayarı 90–140 cm, dört motor, salınan ön dingil, kaldırıcı,
 
 ## Emniyet teli neden kullanılmadı?
 
-Belge 07'de "tel sistemi incelensin, yanları da korur" denmişti. İncelendi: aracın önüne işe yarar yükseklikte gerilen tel, iki tekerlek arasındaki **bitki sırasına** değer; daha yükseğe alınırsa ayağı korumaz. Bu yüzden dört tekerlek tamponu kaldı, kolları hafifledi. **Yan koruma hâlâ açık.** Bu nedenle ilk araç yalnız operatörün basılı tuttuğu kumandayla sürülür; kendi kendine gitmesi yan koruma çözülmeden açılmaz.
+Belge 07'de "tel sistemi incelensin, yanları da korur" denmişti. İncelendi: aracın önüne işe yarar yükseklikte gerilen tel, iki tekerlek arasındaki **bitki sırasına** değer; daha yükseğe alınırsa ayağı korumaz. Bu yüzden dört tekerlek tamponu kaldı, kolları hafifledi. **Yan koruma hâlâ açık.** Bu nedenle ilk araç yalnız operatörün basılı tuttuğu kablolu kumandayla sürülür (belge 12); kendi kendine gitmesi yan koruma çözülmeden açılmaz.
 
 ## Fren kaynağı ve açık sorular
 
