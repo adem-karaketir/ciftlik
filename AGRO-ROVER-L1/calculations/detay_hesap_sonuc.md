@@ -1,15 +1,15 @@
-# Bacak tahriki ve bağlantı hesapları (0.6)
+# Bacak tahriki ve bağlantı hesapları (0.7)
 
 > `detay_hesap.py` üretir. Elle ön hesaptır; üretimden önce makine mühendisi denetlemelidir. Parça sınırları genel tablo değerleridir, üretici kataloğundan doğrulanmalı.
 
-Hesap ağırlığı 309 kg.
+Hesap ağırlığı 276 kg.
 
 ## Tork durumları
 
 | Durum | Tekerlekte Nm | Zincir kuvveti N | 08B-1 kopma payı (17,8 kN) |
 |---|---|---|---|
 | Sürekli | 76 | 1251 | 14.2 |
-| Tutunma sınırı, yük iki tekerde | 167 | 2743 | 6.5 |
+| Tutunma sınırı, yük iki tekerde | 149 | 2448 | 7.3 |
 | Motor tepe | 228 | 3753 | 4.7 |
 
 Eksen aralığı 299.23 mm; 70 bakla için tam aralık 300.09 mm. Gergi yolu ±5 mm: zincir uzamasını %2.2 karşılar (değişim sınırı genelde %2; sınırda zincir yenilenir).
@@ -27,9 +27,9 @@ Dişlide tek kama yetmezdi (pay 1.1); bu yüzden karşılıklı iki kama var (ik
 
 | Rulman | Yük | Sınır | Sonuç |
 |---|---|---|---|
-| 6005-2RS, dış | normal 1.8 kN | C = 11,9 kN | L10 ≈ 279 milyon devir ≈ 243.487 saat |
-| 6005-2RS, dış | 2,5 kat 4.6 kN | C0 = 6,55 kN | pay 1.44 |
-| 6005-2RS, dış | çapraz 5 kat 9.1 kN | C0 = 6,55 kN | pay 0.72 (**aşılır**; sahip büyütmeyi istemedi, izlenecek) |
+| 6005-2RS, dış | normal 1.6 kN | C = 11,9 kN | L10 ≈ 393 milyon devir ≈ 342.675 saat |
+| 6005-2RS, dış | 2,5 kat 4.1 kN | C0 = 6,55 kN | pay 1.61 |
+| 6005-2RS, dış | çapraz 5 kat 8.1 kN | C0 = 6,55 kN | pay 0.81 (**aşılır**; sahip büyütmeyi istemedi, izlenecek) |
 | 6002, motor dişlisi dış desteği | motor tepe 2.3 kN | C0 = 2,85 kN | pay 1.25 |
 
 Dış destek olmasa zincirin tepe kuvvetinin tamamı (3753 N) motorun kendi yatağına kol yapardı. Destekle motora 1477 N kalır. RobStride radyal yük sınırı **üreticiden sorulmalı**.
@@ -39,7 +39,7 @@ Dış destek olmasa zincirin tepe kuvvetinin tamamı (3753 N) motorun kendi yata
 | Bağlantı | Taşıma | Gereken | Pay |
 |---|---|---|---|
 | 9 × M5 10.9, sürtünme 0,12, ön yük 8 kN | 156 Nm | 120 Nm | 1.30 |
-| Kızak kaynağı, a4 çepeçevre | 30 MPa | çapraz 5 kat yük | 3.4 (izin 100 MPa kabulüyle) |
+| Kızak kaynağı, a4 çepeçevre | 27 MPa | çapraz 5 kat yük | 3.8 (izin 100 MPa kabulüyle) |
 
 Üç adet Ø6 pim, cıvatalar gevşerse torku kesmeyle taşır.
 

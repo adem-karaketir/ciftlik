@@ -6,7 +6,7 @@
 
 | | Ağırlık | Tahrik ve hız | Enerji | İz / iş genişliği | Ot yöntemi | Fiyat |
 |---|---|---|---|---|---|---|
-| **AGRO ROVER L1 (biz, tasarım)** | 309 kg | 4 × 40 Nm motor, zincir; otonom 1,4 km/sa | 5,1 kWh; çapada 3,7 sa | iz 90–140 cm; 90 cm | çapa + sıra üstü X-Y (lazer yuvası boş) | prototip 600 bin – 1 milyon TL parça |
+| **AGRO ROVER L1 (biz, tasarım)** | 236 kg aletsiz | 4 × 40 Nm motor, zincir; otonom 1,4 km/sa | 2,6 kWh; çapada 2,2 sa, değişir batarya | iz 90–140 cm; 90 cm | çapa; sıra üstü X-Y sonra | yürüyen araç 401–727 bin TL |
 | farm-ng Amiga (ABD) | 113–150 kg | 4 çeker, 250 W dişli motor (geliştirici sayfasında 500 W), 9,1 km/sa | 2 × 44 V 15 Ah, 3–8 sa | iz 91–229 cm | takım taşıyıcı | 12.990 $ (eski olabilecek ilan) |
 | Naïo Oz (Fransa) | 150 kg (başka kaynaklarda 110–160) | 4 çeker, 1,8 km/sa | 2,6 kWh, 8 saate kadar | 44–62 cm | mekanik | 32–35 bin $ (resmî değil) |
 | Aigen Element (ABD) | bulunamadı | 4 çeker, dolgu lastik, IP65 | 350 W güneş paneli | – | 4 mekanik kol | 50–55 bin $ |
@@ -39,7 +39,7 @@ Türkiye'de ayrıca Tanakademi (çapa + ilaçlama, 45.000 TL ilan), Orbiba, Farm
 
 ## Gereksiz parça var mı? (parça parça karşılaştırma)
 
-> Arama özetlerine dayanır; rakip siteleri ve makaleler buradan açılamadı. "Kaynakta geçmiyor" ifadesi, rakipte yok demek değildir. CAD henüz değişmedi; bunlar öneridir.
+> Arama özetlerine dayanır; rakip siteleri ve makaleler buradan açılamadı. "Kaynakta geçmiyor" ifadesi, rakipte yok demek değildir. **0.7'de uygulandı** (belge 11); farklar satırlarda yazılı.
 
 | Bizde olan | Rakipte | Karar önerisi | Etki |
 |---|---|---|---|
@@ -49,13 +49,13 @@ Türkiye'de ayrıca Tanakademi (çapa + ilaçlama, 45.000 TL ilan), Orbiba, Farm
 | Jetson + Raspberry Pi | – | İki bilgisayar fazla: ilk araçta Pi, görme aşamasında Jetson | Jetson 30–43 bin TL ertelenir |
 | RTK, iki antenli | FarmDroid'de iki RTK alıcısı | Kalır; kumandayla sürülen ilk araçta gerekmez | 23–31 bin TL ertelenir |
 | X-Y ünitesi | Maverick'te 3 eksenli kol | Kalır, asıl değer burada; yürüyen araçtan sonra | 25–43 bin TL ertelenir |
-| Dört köşede tampon kutusu | FarmDroid'de aracı saran emniyet teli | **Tel sistemi incelensin**: yanları da korur; bizde yan koruma açık | kollar ve kutular 11 kg |
-| Dört park freni, 80 Nm | Bilgi bulunamadı | Kalsın, **küçültülsün**: 32 Nm fren motor miline konursa zincir 1:2 ile tekerde 64 Nm. Yer, zincir kopması ve teklif denetlenmeli | bugün 83–158 bin TL, flanşla 31 kg |
-| Çelik bacak, kızak, kiriş | Amiga 113–150 kg, Oz 110–160 kg | Yük azalınca yeniden inceltilsin | bugün 309 kg |
-| Gövde ve çamurluk | – | İlk araçta takılmasın; elektronik kutuları zaten kapalı | küçük |
+| Dört köşede tampon kutusu | FarmDroid'de aracı saran emniyet teli | Tel incelendi, **uygun değil**: bitki sırasına değer. Tampon kaldı, kolu boru oldu; yan koruma açık | kollar ve kutular 11 kg |
+| Dört park freni, 80 Nm | Bilgi bulunamadı | Kalsın, **küçültüldü**: 46 Nm, tekerlek milinde kaldı (zincir kopsa da tutar) | frenler 20,8 → 14 kg; fiyat teklifi bekleniyor |
+| Çelik bacak, kızak, kiriş | Amiga 113–150 kg, Oz 110–160 kg | Yük azalınca yeniden inceltilsin | 0.7'de 276 kg; bacak aynı |
+| Gövde ve çamurluk | – | Kaldı: yağmur ve toz için ucuz koruma | küçük |
 | Salınan ön dingil, iz ayarı, dört motor, kaldırıcı, acil stoplar | Ayarlı iz ve dört çeker rakiplerde de var | **Kalır** | – |
 
-Lidar, ön kamera ve yarım batarya ilk alımdan yaklaşık **70–98 bin TL** düşer. Jetson, RTK ve X-Y ertelenince **78–117 bin TL** daha. %15 payla birlikte yürüyen ilk araç yaklaşık **430–760 bin TL** olur (tam prototip 600 bin – 1 milyon TL).
+Uygulanan hâliyle %15 pay dahil yürüyen ilk araç **401–727 bin TL**, çapa 14–29 bin TL, görme ve X-Y aşaması 104–152 bin TL (0.6'nın tamamı 600 bin – 1 milyon TL idi).
 
 ## Fikrimize en yakın iki proje
 

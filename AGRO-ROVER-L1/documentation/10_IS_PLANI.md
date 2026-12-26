@@ -8,8 +8,8 @@ Canlı hesap: `business/AGRO_ROVER_L1_is_modeli.xlsx` (sarı hücreleri değişt
 |---|---|---|---|
 | Azalan işçilik, dekar başına | 635 TL | 649 TL | **2.470 TL** |
 | Sezonluk tasarruf | 274 bin TL | 117 bin TL | **444 bin TL** |
-| Prototip maliyetiyle geri ödeme | 8,9 yıl | ödemez | **3,2 yıl** |
-| Seri üretim fiyatıyla geri ödeme | 5,9 yıl | ödemez | **2,4 yıl** |
+| Prototip maliyetiyle geri ödeme | 7,9 yıl | ödemez | **3,0 yıl** |
+| Seri üretim fiyatıyla geri ödeme | 6,6 yıl | ödemez | **2,7 yıl** |
 
 1. **Yalnız sıra arası çapa için bu robot yapılmaz.** 5 yıllık ömürde parasını çıkarmaz; traktörü olan çiftçi bu işi zaten ucuza yapar.
 2. **Para sıra üstünde ve tohumla ekilen, elle ot alması uzun süren üründe:** soğan, havuç, benzerleri. Hollanda verisinde soğanda dekara 17,5 saat, fidede 4,6 saat el emeği var.
@@ -24,8 +24,8 @@ En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan
 |---|---|---|---|
 | 0. Sahaya sor | 10 soğan ve havuç üreticisiyle görüş; dekara kaç yevmiye? | yol parası | En az 5'i dekara 2.000 TL'den çok ödüyor |
 | 1. Tek bacak | Bir bacak, motor, fren, teker; tezgâhta yük ve ısı | 60–110 bin TL | Motor ısınması ve fren testi geçer |
-| 2. Yürüyen araç | Dört teker, batarya, kumanda; yapay zekâ yok | 350–550 bin TL daha | Tarlada %10 eğim, 3 saat, acil duruş |
-| 3. Çapa | Çapa ünitesi, çekiş ölçümü | 12–25 bin TL | Çekiş 750 N altında |
+| 2. Yürüyen araç | Dört teker, batarya, kumanda; yapay zekâ yok | 340–620 bin TL daha (0.7 sade araç, toplam 401–727 bin) | Tarlada %10 eğim, 3 saat, acil duruş |
+| 3. Çapa | Çapa ünitesi, çekiş ölçümü | 14–29 bin TL | Çekiş 750 N altında |
 | 4. Görme ve sıra üstü | Kamera, X-Y, mekanik uç | 150–300 bin TL | En az 1 ot/s, bitki kaybı %3'ten az |
 | 5. İlk müşteri | Satış yok; hizmet olarak 2–3 çiftçide sezon | – | Çiftçi ikinci sezon için para veriyor |
 
@@ -37,7 +37,7 @@ KKYDP kaynaklarında tarım robotları ve akıllı tarım kapsamda, hibe %50–7
 
 ## Gönderilmeye hazır sorular (gönderilmedi)
 
-**Kendrion / fren satıcısı:** BFK458-14, 24 V DC, 80 Nm tutma ayarı için 4 adet fiyat ve süre? Açıldıktan sonra 12 V tutma gerilimine izin var mı, titreşimde en düşük değer nedir? Toz körüğü ve IP sınıfı? Elle açma koluyla mı gelir?
+**Kendrion / fren satıcısı:** BFK458-12, 24 V DC, 46 Nm tutma freni için 4 adet fiyat ve süre? Açıldıktan sonra 12 V tutma gerilimine izin var mı, titreşimde en düşük değer nedir? Toz körüğü ve IP sınıfı? Elle açma koluyla mı gelir?
 
 **RobStride:** 04 modelinde çıkış flanşının radyal ve devrilme momenti sınırı? 50 V'ta 30 d/dk'da sürekli tork? IP67 seçeneği ve 4/40 adet fiyatı?
 

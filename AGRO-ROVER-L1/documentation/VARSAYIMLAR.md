@@ -21,3 +21,10 @@
 - Fren açık tutma gücü dört frende 200 W; 50 W ancak üretici yazılı onay verirse.
 - Otonom saha hızı 0,4 m/s (önceki kapasite hesabındaki 0,5 yanlıştı).
 - İş modelindeki sarı hücreler: özellikle saniyede ot, yılda gün ve soğandaki el emeği ölçülmedi.
+
+## 0.7'de değişenler
+
+- Batarya 50 Ah, 25 kg; fiyatı 100 Ah ilanından türetildi (25.500–45.000 TL), doğrulanmadı.
+- Fren tutma torku 46 Nm katalog değeridir (100 d/dk); açık tutma gücü dört frende 160 W, düşürülmüş 40 W üretici onayı ister.
+- Fren fiyatı bir büyük boyun ilanıdır (üst sınır).
+- İş modelinde günde 7,4 saat çalışma için dört adet 50 Ah batarya sayıldı.

@@ -13,7 +13,7 @@ Dosyalar `cad/urun_hazirla.py` ile sadeleştirildi (iç parçalar atıldı, dı�
 | `mgn12_ray_100mm` | MGN12 ray (standart ölçü, marka değil) | [FreeCAD-library](https://github.com/FreeCAD/FreeCAD-library) `abe9eaf` | CC-BY 3.0 | Var |
 | `nema17_40mm` | NEMA 17, 40 mm motor (standart ölçü) | FreeCAD-library `abe9eaf` | CC-BY 3.0 | Var |
 | `acil_stop_*` | 22 mm mantar acil stop ve kutusu (genel) | FreeCAD-library `abe9eaf` | CC-BY 3.0 | Var |
-| `fren_bfk458_14` | Kendrion INTORQ BFK458-14E fren, flanşlı ve elle açma kollu (üreticinin kendi STEP'i) | [Kendrion ürün sayfası](https://www.kendrion.com/en/productfinder/group/product/brakes/bfk458-14-1) | belirtilmemiş | Yok |
+| `fren_bfk458_12` | Kendrion INTORQ BFK458-12E fren, flanşlı ve elle açma kollu (üreticinin kendi STEP'i) | [Kendrion ürün sayfası](https://www.kendrion.com/en/productfinder/group/product/brakes/bfk458-12) | belirtilmemiş | Yok |
 | `sigma_4040_2000mm` | 40×40 hafif sigma profil, 8 mm kanal (standart ölçü, marka değil) | step.parts `profile_4040l_i_slot8` | kaynağın genel lisansı MIT; parçada ayrı hak sahibi yazmıyor | Var |
 | `sigma_2040_500mm` | 20×40 sigma profil, 6 mm kanal (standart ölçü) | step.parts `profile_2040_b_slot6` | aynı | Var |
 

@@ -5,7 +5,7 @@ from build123d import import_step
 from cad.eng_drawing import Sheet, eng_drawing
 K=Path(__file__).parent/'kaynak'; O=json.loads((K/'olculer.json').read_text()); oku=lambda a:import_step(str(K/f'{a}.step'))
 NOT=['ON TASARIM - URETIMDEN ONCE MAKINE MUHENDISI ONAYLAMALIDIR.','KESKIN KENARLAR KIRILACAK 0,3-0,5 x 45.']
-def S(no,ad,mal,olcek=1,boy='A2',ek=(),**k): return Sheet(boy,scale=olcek,title=ad,part_number=no,material=mal,revision='0.6',general_tolerance='ISO 2768-m',projection='THIRD ANGLE',notes=NOT+list(ek),**k)
+def S(no,ad,mal,olcek=1,boy='A2',ek=(),**k): return Sheet(boy,scale=olcek,title=ad,part_number=no,material=mal,revision='0.7',general_tolerance='ISO 2768-m',projection='THIRD ANGLE',notes=NOT+list(ek),**k)
 def aks():
     s=S('AR-L1-101','TEKERLEK AKSI (4 ADET)','42CrMo4 +QT',1,ek=['RULMAN YERLERI d25 k6, Ra 0,8.','KAMA KANALLARI 8 P9, DERINLIK 4 (+0,2/0).','DISLI YERINDE KARSILIKLI IKI KANAL (180 DERECE).'])
     p=oku('aks'); f=s.view(p,'front',at=(250,290)); t=s.view(p,'top',at=(250,210)); r=s.view(p,'right',at=(405,290))
@@ -33,8 +33,8 @@ def gobek():
     p=oku('gobek'); t=s.view(p,'top',at=(175,280)); f=s.view(p,'front',at=(340,280)); t.overall(); t.hole((0,0,125),25,thru=True,fit='H7',angle=200); a=50*math.sin(math.pi/4); t.hole((-a,a,100),12.2,thru=True,count=4,angle=120)
     f.dim((-30,0,49),(-30,0,125)); f.dim((75,0,90.5),(75,0,102.5)); f.dim((-30,0,49),(30,0,49)); return s
 def fren():
-    s=S('AR-L1-107','FREN FLANSI (4 ADET)','S355',1,ek=['d47 H7 YUVA, BACAGA KAYNAKTAN SONRA ISLENIR.','FREN SURTUNME YUZU DUZLEMSELLIK 0,1, Ra 3,2; BOYANMAZ, YAGSIZ.'])
-    p=oku('fren_flansi'); t=s.view(p,'top',at=(180,280)); f=s.view(p,'front',at=(180,155)); i=s.view(p,'iso',at=(380,305)); t.overall(); t.hole((0,0,0),47,thru=True,fit='H7',angle=30); t.hole((-72.5,0,0),8.5,thru=True,count=3,angle=150); f.dim((89,0,-14),(89,0,0),offset=14); return s
+    s=S('AR-L1-107','FREN FLANSI (4 ADET)','S355',1,ek=['d47 H7 YUVA, BACAGA KAYNAKTAN SONRA ISLENIR.','FREN SURTUNME YUZU DUZLEMSELLIK 0,1, Ra 3,2; BOYANMAZ, YAGSIZ.','3 x M6 DIS, d132 DAIREDE (KENDRION BFK458-12).'])
+    p=oku('fren_flansi'); t=s.view(p,'top',at=(180,280)); f=s.view(p,'front',at=(180,155)); i=s.view(p,'iso',at=(380,305)); t.overall(); t.hole((0,0,0),47,thru=True,fit='H7',angle=30); t.hole((66,0,0),6,thru=True,count=3,angle=30); f.dim((75,0,-14),(75,0,0),offset=14); return s
 def kizak():
     s=S('AR-L1-108','TELESKOPIK KIZAK (4 ADET)','S355 KUTU PROFIL 50x50x5',.4,ek=['PIM DELIKLERI d12,5, ARALIK 25 mm.','YAN YARIK DURDURUCU CIVATA ICINDIR.','SICAK DALDIRMA GALVANIZ, KAYAN YUZ GRESLENIR; IC YUZEYLER DE KAPLANMALI.'])
     p=oku('kizak'); L=O['kizak'][0]; s.view(p,'iso',at=(390,350),scale=.2,label='1:5'); t=s.view(p,'top',at=(255,295)); f=s.view(p,'front',at=(255,230)); t.overall(); f.dim((L,0,-25),(L,0,25)); return s

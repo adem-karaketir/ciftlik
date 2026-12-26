@@ -27,6 +27,8 @@ Lazer ve X-Y ünitesiyle **aynı plakaya** takılır (6 cıvata). İki sıra, 45
 
 ## Fren kararı: dört fren kalıyor
 
+> 0.7: dört fren kaldı, bir boy küçüldü (46 Nm). Aşağıdaki sayılar 0.6'nın 80 Nm freni ve 309 kg içindir; güncel paylar belge 11'de.
+
 | | 4 fren | 2 fren |
 |---|---|---|
 | %18 yokuşta pay | 2,98 | 1,49 |

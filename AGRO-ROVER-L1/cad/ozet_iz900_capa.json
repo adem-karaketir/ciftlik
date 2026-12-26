@@ -1,16 +1,16 @@
 {
  "iz": 900,
  "kalkik": false,
- "kutle_kg": 277.1,
+ "kutle_kg": 243.8,
  "agirlik_merkezi": [
   1,
-  55,
-  459
+  32,
+  450
  ],
  "zarf": [
   1058,
   1626,
-  1020
+  889
  ],
  "gecersiz": [],
  "parcalar": [
@@ -166,7 +166,7 @@
   },
   {
    "ad": "13_tampon_kolu_sag_on",
-   "kg": 1.93,
+   "kg": 1.1,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -190,13 +190,13 @@
   },
   {
    "ad": "03_fren_flansi_sag_on",
-   "kg": 2.53,
+   "kg": 1.74,
    "tur": "uretim",
    "malzeme": "celik"
   },
   {
    "ad": "03_park_freni_BFK458_sag_on",
-   "kg": 5.2,
+   "kg": 3.5,
    "tur": "satin",
    "malzeme": "celik"
   },
@@ -340,7 +340,7 @@
   },
   {
    "ad": "13_tampon_kolu_sag_arka",
-   "kg": 1.93,
+   "kg": 1.1,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -364,13 +364,13 @@
   },
   {
    "ad": "03_fren_flansi_sag_arka",
-   "kg": 2.53,
+   "kg": 1.74,
    "tur": "uretim",
    "malzeme": "celik"
   },
   {
    "ad": "03_park_freni_BFK458_sag_arka",
-   "kg": 5.2,
+   "kg": 3.5,
    "tur": "satin",
    "malzeme": "celik"
   },
@@ -514,7 +514,7 @@
   },
   {
    "ad": "13_tampon_kolu_sol_on",
-   "kg": 1.93,
+   "kg": 1.1,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -538,13 +538,13 @@
   },
   {
    "ad": "03_fren_flansi_sol_on",
-   "kg": 2.53,
+   "kg": 1.74,
    "tur": "uretim",
    "malzeme": "celik"
   },
   {
    "ad": "03_park_freni_BFK458_sol_on",
-   "kg": 5.2,
+   "kg": 3.5,
    "tur": "satin",
    "malzeme": "celik"
   },
@@ -688,7 +688,7 @@
   },
   {
    "ad": "13_tampon_kolu_sol_arka",
-   "kg": 1.93,
+   "kg": 1.1,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -712,13 +712,13 @@
   },
   {
    "ad": "03_fren_flansi_sol_arka",
-   "kg": 2.53,
+   "kg": 1.74,
    "tur": "uretim",
    "malzeme": "celik"
   },
   {
    "ad": "03_park_freni_BFK458_sol_arka",
-   "kg": 5.2,
+   "kg": 3.5,
    "tur": "satin",
    "malzeme": "celik"
   },
@@ -843,8 +843,8 @@
    "malzeme": "alu"
   },
   {
-   "ad": "06_batarya_48V100Ah",
-   "kg": 43,
+   "ad": "06_batarya_48V50Ah",
+   "kg": 25,
    "tur": "satin",
    "malzeme": "celik"
   },
@@ -921,8 +921,14 @@
    "malzeme": "plastik"
   },
   {
+   "ad": "15_batarya_ust_kapagi",
+   "kg": 0.41,
+   "tur": "uretim",
+   "malzeme": "plastik"
+  },
+  {
    "ad": "12_govde",
-   "kg": 3.24,
+   "kg": 2.86,
    "tur": "uretim",
    "malzeme": "plastik"
   },
@@ -937,54 +943,6 @@
    "kg": 0.83,
    "tur": "uretim",
    "malzeme": "alu"
-  },
-  {
-   "ad": "08_on_kamera_yuvasi",
-   "kg": 0.29,
-   "tur": "uretim",
-   "malzeme": "alu"
-  },
-  {
-   "ad": "08_on_kamera_OAK_D_Pro_W",
-   "kg": 0.12,
-   "tur": "satin",
-   "malzeme": "celik"
-  },
-  {
-   "ad": "09_lidar_ayagi",
-   "kg": 0.26,
-   "tur": "uretim",
-   "malzeme": "alu"
-  },
-  {
-   "ad": "09_lidar",
-   "kg": 0.4,
-   "tur": "satin",
-   "malzeme": "celik"
-  },
-  {
-   "ad": "10_rtk_anten_ayagi_ana",
-   "kg": 0.14,
-   "tur": "uretim",
-   "malzeme": "alu"
-  },
-  {
-   "ad": "10_rtk_anten_ana",
-   "kg": 0.35,
-   "tur": "satin",
-   "malzeme": "celik"
-  },
-  {
-   "ad": "10_rtk_anten_ayagi_yon",
-   "kg": 0.14,
-   "tur": "uretim",
-   "malzeme": "alu"
-  },
-  {
-   "ad": "10_rtk_anten_yon",
-   "kg": 0.35,
-   "tur": "satin",
-   "malzeme": "celik"
   },
   {
    "ad": "13_acil_durdurma_kutulari",

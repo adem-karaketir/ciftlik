@@ -1,3 +1,3 @@
 # renders
 
-`goruntu.py` CAD'in STL dosyalarından Blender görüntüsü üretir; görüntüler `png/`. 08: bacağın parçalara ayrılmış hâli, 09: çapa ünitesi. 02–07 önceki sürümden kalmadır.
+`goruntu.py` CAD'in STL dosyalarından Blender görüntüsü üretir; görüntüler `png/`. 08: bacağın parçalara ayrılmış hâli, 09: çapa ünitesi. 01 ve 10 sürüm 0.7'dir (10: batarya kapağı açık). 08 ve 09 0.6'dan, 02–07 daha öncekilerden kalmadır.

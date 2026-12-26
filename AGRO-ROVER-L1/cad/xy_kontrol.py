@@ -1,5 +1,5 @@
 """X-Y unitesinin kendi icinde carpisma denetimi: kose konumlari, alet asagida ve yukarida."""
-import sys; T=next((int(a) for a in sys.argv[1:] if a.isdigit()),None); sys.argv=[sys.argv[0],'--basit']   # T: 0,1,2 verilirse yalniz o X konumu
+import sys; T=next((int(a) for a in sys.argv[1:] if a.isdigit()),None); sys.argv=[sys.argv[0],'--basit','--tam']   # T: 0,1,2 verilirse yalniz o X konumu
 import agro_rover_l1 as m, xy_unite
 from parametreler import *
 h=dict(kutu=m.kutu,silx=m.silx,sily=m.sily,silz=m.silz,profil_x=0,profil_y=0,R=dict.fromkeys(('GRI','CEL','YES','SIY','ANT','BEY','SAR','SAY')))

@@ -1,4 +1,6 @@
-# Gerçek ürünler (0.5)
+# Gerçek ürünler (0.5; fren ve batarya 0.7)
+
+> Ön kamera, ot kamerası, X-Y parçaları, lidar ve RTK 0.7'de ilk araçtan çıktı; `--tam` çiziminde durur.
 
 Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de bulunabilirlik **doğrulanmadı**.
 
@@ -8,7 +10,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 |---|---|---|---|
 | Tekerlek motoru | RobStride 04, 48 V | 4 | Sürekli 40 Nm (345×345 mm soğutucu levhayla), tepe 120 Nm, 1,42 kg; [üretici kılavuzu](https://github.com/RobStride/Product_Information). İçinde 9:1 dişli ve sürücü var |
 | Tekerlek rulmanı | SKF 6005 (25×47×12) | 8 | Eski 25×40×10 ölçüsü standart değildi; yuva 47 mm'ye büyütüldü |
-| Park freni | Kendrion INTORQ BFK458-14, 24 V | 4 | [Üretici](https://www.kendrion.com/en/productfinder/group/product/brakes/bfk458-14-1): 5,2 kg, 50 W, Ø169 mm, mil 20/25/30 mm. 60 Nm çalışma, 80 Nm tutma ayarı; tutma ayarı seçildi. STEP üreticinin kendisinden |
+| Park freni | Kendrion INTORQ BFK458-12, 24 V | 4 | 0.7'de 14 boyundan küçültüldü. [Üretici](https://www.kendrion.com/en/productfinder/group/product/brakes/bfk458-12): 3,5 kg, 40 W, Ø152 mm, mil 20/25 mm; 32 Nm çalışma, 46 Nm tutma ayarı. STEP üreticinin kendisinden |
 | Şase | Sigma 40×40 hafif, 8 mm kanal | 5,4 m | Standart ölçü; 1,77 kg/m, Ix 9,26 cm⁴ (dosyadan ölçüldü) |
 | X-Y çerçevesi | Sigma 20×40, 6 mm kanal | 1,7 m | Standart ölçü |
 | Lastik | 4.00-8 traktör desenli, 4 kat (EMES T-SBRH 4.00-8x25 4PR el arabası tekeri ile aynı lastik) | 4 | **STEP yok, ölçüden çizildi.** Ø400 × 100 mm; [satıcı](https://www.e-tekerlek.com/bilya-rulmanli-havali-traktor-desenli-havali-tekerlek-cap400-t-sbrh-400-8x25-4pr) (arama sonucundan). Aynı ebatta 220 kg: [Rolko LSK405](https://www.rolko.shop/industry/wheels-and-castors/wheels-with-pneumatic-tyre/lsk405) (sayfadan okundu); EMES'in taşıma değeri bulunamadı |
@@ -23,7 +25,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 ## Dosyası bulunamayanlar (çizim hâlâ yer tutucu)
 
 - **Lidar:** RPLIDAR S2 düşünülüyor. Üretici sitesinde IGS var ama sunucusu indirmeyi reddetti (403); elle indirilip eklenebilir.
-- RTK anteni, 48 V 100 Ah batarya, ana şalter ve sigorta, elektrikli kaldırıcı.
+- RTK anteni, 48 V batarya, ana şalter ve sigorta, elektrikli kaldırıcı.
 - Kasnaklar kendi çizimimizdir.
 
 ## Tasarımda değişenler
@@ -35,7 +37,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 
 ## Açık konular
 
-1. **Fren elektriği:** dört fren açık kalmak için 200 W çeker; 100 Ah bataryayla süre 8,8 saatten 5,9 saate iner (4.00-8 ile 6,1). Üretici PWM ile kısılabildiğini yazıyor; değer sorulmalı. Fren en çok IP55'tir, kapak körüğü gerekir.
+1. **Fren elektriği:** dört fren açık kalmak için 160 W çeker (0.7); 50 Ah bataryayla aletsiz süre 4,1 saat, tutma gücü düşürülürse 5,4 saat. Üretici PWM ile kısılabildiğini yazıyor; değer sorulmalı. Fren en çok IP55'tir, kapak körüğü gerekir.
 2. **Batarya gerilimi:** motor sınırı 60 V. 16 hücreli LiFePO4 doluyken 58,4 V olur; 15 hücreli batarya veya fren direnci gerekir.
 3. **Isınma:** yerinde dönüş tekerlekte 67 Nm ister, sürekli değer 76 Nm'dir (büyük levhayla; küçük levhayla 66). Birkaç saniyelik dönüş tepe değerle karşılanır; uzun dönüş ısıtır. Bacağın soğutucu yerine geçtiği doğrulanmadı.
 4. **Su ve toz:** motor standart hâliyle IP52; tarla için koruma veya IP67 sipariş gerekir.
@@ -46,9 +48,9 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 
 ## 0.5'te değişenler
 
-- Fren tekerlek miline bağlandı: zincir kopsa da tutar. %18 yokuşta güvenlik 2,9 (bir fren bozukken 2,2), %30'da 1,8 (bir fren bozukken 1,3).
+- Fren tekerlek miline bağlandı: zincir kopsa da tutar. %18 yokuşta güvenlik 2,9 (bir fren bozukken 2,2), %30'da 1,8 (bir fren bozukken 1,3). *0.7'de küçük frenle değerler belge 11'de.*
 - Şase kaynaklı çelik kutudan cıvatalı sigmaya döndü (şase ≈ 18 → 10 kg). Teleskopik kiriş, kızak ve bacaklar çelik kaldı: iç içe kayan ve en zorlanan parçalar sigmadan yapılamaz.
-- Toplam 320 kg (modül payıyla); 0.6'da 309 kg.
+- Toplam 320 kg (modül payıyla); 0.6'da 309 kg, 0.7'de 276 kg.
 - Altta geçiş: kiriş altı 470 mm değişmedi, bacak uzadı. Fren yerden 112 mm; iz 900'de sıraya yakın durur.
 
 ## Neden 4.00-8 (el arabası ölçüsü)

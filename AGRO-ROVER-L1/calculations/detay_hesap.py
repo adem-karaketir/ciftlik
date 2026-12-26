@@ -3,7 +3,7 @@ import sys,math,pathlib,json
 K=pathlib.Path(__file__).resolve().parent; sys.path.insert(0,str(K.parent/'cad'))
 from parametreler import *; import bacak_detay as B
 oz=json.loads((K.parent/'cad/ozet_iz900.json').read_text()); xy=sum(q['kg'] for q in oz['parcalar'] if q['ad'][:2]=='19'); M=oz['kutle_kg']-xy+50; W=M*9.81
-o=['# Bacak tahriki ve bağlantı hesapları (0.6)','','> `detay_hesap.py` üretir. Elle ön hesaptır; üretimden önce makine mühendisi denetlemelidir. Parça sınırları genel tablo değerleridir, üretici kataloğundan doğrulanmalı.','',f'Hesap ağırlığı {M:.0f} kg.','']
+o=['# Bacak tahriki ve bağlantı hesapları (0.7)','','> `detay_hesap.py` üretir. Elle ön hesaptır; üretimden önce makine mühendisi denetlemelidir. Parça sınırları genel tablo değerleridir, üretici kataloğundan doğrulanmalı.','',f'Hesap ağırlığı {M:.0f} kg.','']
 def t(b,r): o.extend(['| '+' | '.join(b)+' |','|'+'---|'*len(b)]+['| '+' | '.join(map(str,x))+' |' for x in r]+[''])
 Tp=MOTOR_TEPE*ZINCIR*.95; Ts=MOTOR_NM*ZINCIR*.95; Tt=.55*W/2*TEK_CAP/2000; R=B.PD(B.Z2)/2000; n,C=B.bakla_boyu()
 o+=['## Tork durumları','']; t(['Durum','Tekerlekte Nm','Zincir kuvveti N','08B-1 kopma payı (17,8 kN)'],[(a,f'{x:.0f}',f'{x/R:.0f}',f'{17800/(x/R):.1f}') for a,x in (('Sürekli',Ts),('Tutunma sınırı, yük iki tekerde',Tt),('Motor tepe',Tp))])

@@ -55,9 +55,9 @@ p('## 5. Frenleme\n')
 v=5/3.6; sd=OTONOM_HIZ*.1+OTONOM_HIZ**2/4; p(f'**Otonom hız en çok {OTONOM_HIZ:g} m/s:** donanımsal tepki 0,1 s ve 2 m/s² ile durma ≈ {sd*1000:.0f} mm; tekerlek tamponunun ezilme payı {TAMPON_KAL*.7:.0f} mm (150 mm süngerin %70\'i). Daha hızlı gidiş yalnız operatör kumandayı basılı tutarken.\n')
 p(f'5 km/sa, tepki 0,5 s, yavaşlama 1,5 m/s²: durma ≈ {v*.5+v*v/3:.2f} m; 0,5 m/s çalışmada ≈ {.5*.5+.25/3:.2f} m.\n')
 tr=lambda e:W*math.sin(math.atan(e))*r/4
-p(f'**Park freni (0.5):** her tekerlek milinde Kendrion INTORQ BFK458-14, 80 Nm tutma freni ayarı (çalışma freni ayarı 60 Nm); enerji kesilince yay ile kapanır, 24 V ile açılır, elle açma kolu vardır. Zincir kopsa da tekerleği tutar.\n')
-tablo(['Yokuş','Gereken, tekerlek başına (Nm)','Fren (Nm)','Güvenlik','Bir fren arızalıysa (3 fren)'],[(f'%{e*100:.0f}',f'{tr(e):.0f}',FREN_NM,f'{FREN_NM/tr(e):.2f}',f'{FREN_NM*3/4/tr(e):.2f}') for e in (.18,.30)])
-p(f'Acil duruşta fren yavaşlatması ≈ {4*FREN_NM/r/M:.1f} m/s² (tutunma yeterliyse); 5 km/sa\'te durma enerjisi {M*v*v/2:.0f} J, tek frenin sınırı 30 000 J. 80 Nm ayarı üreticiye göre daha sık ayar ister. Çalışma sınırı %18\'dir; %30\'da takozsuz bırakılmamalı.\n')
+p(f'**Park freni (0.7, bir boy küçültüldü):** her tekerlek milinde Kendrion INTORQ BFK458-12, tutma freni torku {FREN_NM} Nm (çalışma freni 32 Nm; değerler 100 d/dk için, durağan tutmada üreticiye sorulmalı); enerji kesilince yay ile kapanır, 24 V ile açılır, elle açma kolu vardır. Zincir kopsa da tekerleği tutar.\n')
+tablo(['Yokuş','Gereken, tekerlek başına (Nm)','Fren (Nm)','Güvenlik','Bir fren arızalıysa (3 fren)'],[(f'%{e*100:.0f}',f'{tr(e):.0f}',FREN_NM,f'{FREN_NM/tr(e):.2f}',f'{FREN_NM*3/4/tr(e):.2f}') for e in (.10,.18,.30)])
+p(f'Acil duruşta fren yavaşlatması ≈ {4*FREN_NM/r/M:.1f} m/s² (tutunma yeterliyse); 5 km/sa\'te durma enerjisi {M*v*v/2:.0f} J, tek frenin sınırı 24 000 J. Tutma freni ayarı üreticiye göre daha sık ayar ister. Tasarım sınırı %18\'dir, **ilk saha sınırı %10**; bundan dik yerde takozsuz bırakılmaz.\n')
 # aks ve rulman
 kol=TEK_GEN/2+BACAK_BOSLUK; ar=BACAK_KAL+FREN_FL-12; Fz=W/4*2.5; Wa=math.pi*25**3/32; sg=Fz*(kol+6)/Wa; Rd=Fz*(kol+6+ar)/ar
 p('### Aks ve rulman (4.00-8 lastikle)\n')
@@ -73,14 +73,16 @@ p(f'\n**Karar:** kızak S355 olacak; kesit {KIZAK}×{KIZAK}×{KIZAK_ET}, pim del
 p(f'\nYorulma ön kontrolü: tekrarlı 1,5 kat yükte σ ≈ {s*1.5/2.5:.0f} MPa; kaynaksız kesit için FAT 100 düzeyinin altındadır, kaynaklı bölgede ayrıca doğrulanmalı. Bağlantı: her kızakta 2 × M12 8.8 pim; kol kuvvet çiftiyle pim başına kesme {W/4*5*(kol+150)/75/2/84.3:.0f} MPa, çift kesim (izin ≈ 320 MPa).\n')
 # enerji
 p('## 7. Enerji (0,4 m/s çalışma, işlenmiş tarla)\n')
-Ph=W*.15*.4/eta; yuk=[('Hareket (düz tarla)',round(Ph)),('Sürücü boşta kaybı',30),('Jetson Orin Nano',20),('Kamera ve aydınlatma',70),('RTK, IMU, LiDAR, 4G/Wi-Fi',25),('STM32, güvenlik kontrolü, kontaktör',20),('Soğutma fanı',15),('DC-DC kaybı',20),('Park frenleri açık tutma (4 × 50 W)',200)]
-P0=sum(y[1] for y in yuk); tablo(['Yük','W'],yuk+[('**Modülsüz toplam**',f'**{P0}**')])
-CF=150*len(CAPA_AYAK); PC=CF*OTONOM_HIZ/eta; Pf=P0-150     # capa cekis kuvveti VARSAYIM: ayak basina 150 N (25 mm derinlik)
+Ph=W*.15*.4/eta; FR=4*FREN_W; FRa=FR/4      # 0.7: sade arac; fren tutma gucu ve onayli dusurulmus hali
+yuk=[('Hareket (düz tarla)',round(Ph)),('Sürücü boşta kaybı',30),('Raspberry Pi, kumanda alıcısı, 4G',15),('STM32, güvenlik kontrolü, kontaktör',20),('Soğutma fanı',15),('DC-DC kaybı',20),(f'Park frenleri açık tutma (4 × {FREN_W} W)',FR)]
+P0=sum(y[1] for y in yuk); tablo(['Yük (sade ilk araç)','W'],yuk+[('**Aletsiz toplam**',f'**{P0}**')])
+p('Görme aşamasında eklenecek yük: Jetson 20 W, kamera ve aydınlatma 70 W, RTK ve haberleşme 15 W.\n')
+CF=150*len(CAPA_AYAK); PC=CF*OTONOM_HIZ/eta; Pf=P0-FR+FRa     # capa cekis kuvveti VARSAYIM: ayak basina 150 N (25 mm derinlik)
 r_=[]
-for ah,kg in ((50,25),(100,45),(150,68)):
+for ah,kg in ((50,25),(100,43)):
     E=51.2*ah*.8; r_.append((f'{ah} Ah',kg,f'{E/1000:.1f}',*(f'{E/x:.1f}' for x in (P0,P0+PC,Pf,Pf+PC,Pf+500,Pf+1000))))
-tablo(['Batarya','yaklaşık kg','Kullanılır kWh (%80)','Aletsiz, fren 200 W (sa)','Çapa, fren 200 W','Aletsiz, fren 50 W','Çapa, fren 50 W','Modül 500 W, fren 50 W','Modül 1000 W, fren 50 W'],r_)
-p(f'**Fren iyileştirmesi (0.6):** fren açıldıktan sonra bobin gerilimi yarıya indirilirse güç dörtte bire düşer (4 × 50 → 4 × 12,5 W). Üretici belgesinde tutma akımı düşürme yöntemi var, ama bulunan sayılar şebeke doğrultucusu içindir; **24 V bobin için değer Kendrion\'dan yazılı alınmalı**. O zamana kadar 200 W geçerlidir.\n')
+tablo(['Batarya','yaklaşık kg','Kullanılır kWh (%80)','Aletsiz, fren 160 W (sa)','Çapa, fren 160 W','Aletsiz, fren 40 W','Çapa, fren 40 W','Modül 500 W, fren 40 W','Modül 1000 W, fren 40 W'],r_)
+p(f'**Fren iyileştirmesi (0.6):** fren açıldıktan sonra bobin gerilimi yarıya indirilirse güç dörtte bire düşer (4 × 40 → 4 × 10 W). Üretici sayfasında bu fren için "PWM ile sürülebilir" yazıyor; en düşük tutma değeri **Kendrion\'dan yazılı alınmalı**. O zamana kadar 160 W geçerlidir.\n')
 Fc=W*.15+CF; p(f'**Çapa çekişi:** {len(CAPA_AYAK)} ayak × 150 N = {CF:.0f} N (varsayım; laboratuvar yayınlarında kaz ayağı için 213–263 N geçiyor, derinliği doğrulanmadı). Yuvarlanmayla birlikte {Fc:.0f} N, tekerlek başına {Fc*r/4:.0f} Nm (motor sürekli 76). Tutunma sınırı {.55*W:.0f} N, pay {.55*W/Fc:.2f}. Çapa gücü {PC:.0f} W: süreyi en çok bu belirler.\n')
 p('Modül gücü üretici verisi değildir; yalnız duyarlılık senaryosudur. Üst yüzeye 200 W panel, İç Anadolu yazında günde yaklaşık 0,9–1,0 kWh verebilir (5,5 saat tepe güneş × 0,85): modülsüz çalışmaya destek olur, lazer yükünü tek başına taşımaz.\n')
 # kapasite
@@ -90,7 +92,7 @@ for P in (240,480):
     for E in (100,300):
         q.append((P,E,f'{P/E:.1f}')+tuple(f'{min(P/E/n,.46*.5)*3600:.0f}' for n in (5,20,80)))
 tablo(['Optik güç (W)','J/ot','Ot/s','m²/sa, 5 ot/m²','m²/sa, 20 ot/m²','m²/sa, 80 ot/m²'],q)
-p(f'**Düzeltme (0.6):** önceki sürüm mekanik üniteyi 0,5 m/s ile hesaplamıştı; güvenlik sınırı {OTONOM_HIZ} m/s olduğu için sayılar düşürüldü.\n\nİki sıralık çapa (45 cm ara, iş genişliği 0,90 m, {OTONOM_HIZ} m/s, %75 verim): **{.9*OTONOM_HIZ*.75*3600:.0f} m²/sa**. Sıra arasının {2*(CAPA_SIRA-2*CAPA_KORUMA)/2/CAPA_SIRA*100:.0f}%\'i işlenir; bitkinin iki yanında {CAPA_KORUMA} mm bırakılır.\n\n**Lazer için sonuç:** önce çapa, sonra lazer çalışırsa lazer yalnız {2*CAPA_KORUMA} mm\'lik sıra üstü şeridine bakar; {CAPA_SIRA} mm sırada alan üçte bire iner. Aynı lazerle ot sınırı üç kat rahatlar:\n')
+p(f'**Düzeltme (0.6):** önceki sürüm mekanik üniteyi 0,5 m/s ile hesaplamıştı; güvenlik sınırı {OTONOM_HIZ} m/s olduğu için sayılar düşürüldü.\n\nİki sıralık çapa (45 cm ara, iş genişliği 0,90 m, {OTONOM_HIZ} m/s, %75 verim): **{.9*OTONOM_HIZ*.75*3600:.0f} m²/sa**. Sıra arasının %{2*(CAPA_SIRA-2*CAPA_KORUMA)/2/CAPA_SIRA*100:.0f}\'si işlenir; bitkinin iki yanında {CAPA_KORUMA} mm bırakılır.\n\n**Lazer için sonuç:** önce çapa, sonra lazer çalışırsa lazer yalnız {2*CAPA_KORUMA} mm\'lik sıra üstü şeridine bakar; {CAPA_SIRA} mm sırada alan üçte bire iner. Aynı lazerle ot sınırı üç kat rahatlar:\n')
 q=[]
 for PW,EJ in ((240,100),(240,300)):
     for n in (20,80): q.append((PW,EJ,n,f'{min(PW/EJ/n,.45*OTONOM_HIZ*.75)*3600:.0f}',f'{min(PW/EJ/(n/3),.45*OTONOM_HIZ*.75)*3600:.0f}'))

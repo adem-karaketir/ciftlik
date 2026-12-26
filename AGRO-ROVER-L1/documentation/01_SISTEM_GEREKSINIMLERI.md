@@ -8,16 +8,16 @@ Sürüm 0.3 · 25 Aralık 2026. "Durum" sütunu: **H** hesapla doğrulandı, **C
 |---|---|---|---|---|
 | Uzunluk | 1200 mm | **1236 mm**, tamponlarla 1626 mm | 836 mm dingil + 400 mm tekerlek + ön ve arkada 195 mm tampon; kısalırsa yokuşta geriye devrilme payı azalır | C |
 | Genişlik | 900–1400 mm | **İz (tekerlek ortası) 900–1400**, dış genişlik 1058–1558 mm | Sıra aralığını dış ölçü değil iz belirler: 45 cm × 2 = 900, 45 × 3 = 1350, 70 × 2 = 1400 | C |
-| Yükseklik | 850 mm | Gövde **850 mm**, antenlerle 995 mm | RTK anteninin gökyüzünü görmesi gerekir | C |
+| Yükseklik | 850 mm | Gövde **850 mm**, tam donanımda antenlerle 995 mm | RTK anteninin gökyüzünü görmesi gerekir | C |
 | Yerden yükseklik | 350–450 mm | Kiriş altı **470 mm**, motor altı yaklaşık 440 mm; bacaklar 128 mm, fren 112 mm (yalnız sıra arasında) | Kapalı modül kalkıkken altı 190 mm; X-Y ünitesi için bkz. belge 04 | C |
-| Ağırlık | 100–150 kg | **≈ 280 kg modülsüz, ≈ 320 kg modüllü** (0.3'te güvenlik parçaları, 0.5'te frenlerle arttı) | Yalnız batarya, motor ve tekerlek yaklaşık 87 kg. 100 Ah + 4×4 + ayarlanabilir şase 150 kg'a sığmaz | C + V |
+| Ağırlık | 100–150 kg | **≈ 236 kg modülsüz, ≈ 276 kg modül payıyla** (0.7'de sadeleşti; 0.6'da 309) | Yalnız batarya, motor ve tekerlek yaklaşık 70 kg. Batarya + 4×4 + ayarlanabilir şase 150 kg'a sığmaz | C + V |
 | Motor | 4 × 500 W | **4 × RobStride 04** (40 Nm sürekli, 120 Nm tepe), zincir 1:2 | Yerinde dönüş ve gevşek kum torku belirler; park freni ayrı üründür (belge 05) | H |
-| Batarya | 48 V 100 Ah | **Aynen kalır** (modülsüz ilk prototipte 50 Ah yeter) | Modülsüz yaklaşık 9 saat, 1000 W modülle yaklaşık 2,8 saat | H + V |
+| Batarya | 48 V 100 Ah | **İlk araçta 50 Ah, değiştirilebilir** (0.7); kutu 100 Ah'e yeter | 50 Ah: aletsiz 4,1, çapada 2,2 saat | H + V |
 | Çalışma süresi | 3–4 saat | Modül ≤ 650 W ise sağlanır | Modül gücü üretici verisi gelmeden kesinleşmez | V |
 | Transfer hızı | 3–5 km/sa | En çok 5 km/sa (yazılımla sınırlı) | Mekanik üst sınır 7,5 km/sa (boşta) | H |
 | Çalışma hızı | belirlenecek | Otonom en çok 0,4 m/s (tampon durma mesafesi); lazer **ot yoğunluğuna bağlı**, çoğu durumda çok daha yavaş | Bkz. hesap bölüm 8 | H |
 | Koruma | IP65 | Elektronik ve batarya kutusu IP65; bütün araç için IP54 | Kaldırma açıklığı yüzünden bütün gövde IP65 olamaz | B |
-| Çalışma eğimi | – | En çok 10° (%18) | Statik sınır en az 33,6°; dinamik pay bırakıldı | H |
+| Çalışma eğimi | – | Tasarımda 10° (%18), **ilk sahada %10** | Statik sınır en az 33,6°; dinamik pay bırakıldı | H |
 
 ## İşlevsel gereksinimler
 
@@ -26,7 +26,7 @@ Sürüm 0.3 · 25 Aralık 2026. "Durum" sütunu: **H** hesapla doğrulandı, **C
 | G-01 | İz 900–1400 mm, 50 mm adımla, aletle ayarlanır | CAD: 900, 1000, 1100, 1200, 1300 ve 1400 konumlarında pimler deliğe oturuyor |
 | G-02 | Ön dingil ±6° salınır; dört tekerlek engebede yerde kalır | CAD çakışma kontrolü |
 | G-03 | Modül 150 mm kalkar, hızlı bağlantı plakasından sökülür | CAD |
-| G-04 | Enerji kesilince araç kendini tutar (yaylı park freni, tekerlekte ≥ 45 Nm; seçilen 80 Nm) | Faz 1 testi |
+| G-04 | Enerji kesilince araç kendini tutar (yaylı park freni, tekerlekte ≥ 45 Nm; 0.7'de seçilen 46 Nm) | Faz 1 testi |
 | G-05 | Acil durdurma her köşeden erişilir; tahrik ve modül enerjisini yazılımdan bağımsız keser | Buton yerleri çizildi; devre yok (bkz. `safety/01`); Faz 2 testi |
 | G-06 | İşlem modülü, güvenlik doğrulaması bitmeden enerjilenmez | Faz kapısı |
 | G-07 | Bitki tanıma ilk aşamada yalnız görüntüde işaretler; kararsızsa işlem yapmaz | Faz 3 testi |

@@ -11,7 +11,7 @@ YEDEK={ # disa oturan olculer, dosyalarin kendi eksenlerinde
  'skf_6005':lambda:cq.Workplane('YZ').circle(23.5).circle(12.5).extrude(12).val(),
  'raspberry_pi_5':lambda:_k(-42.5,42.5,.1,1.5,-28,28).fuse(_k(-36,15.8,-1.95,18,-28,28),_k(22,45.85,-1.95,18,-27,26),_k(-44.3,-30,-1.95,18,-6,6)).clean(),
  'mgn12h_araba':lambda:cq.importers.importStep(str(K/'mgn12h_araba.step')).val() if (K/'mgn12h_araba.step').exists() else _k(-13.5,13.5,3,13,0,45.4).cut(_k(-6.4,6.4,2,8.6,-1,47)),
- 'fren_bfk458_14':lambda:cq.Workplane('YZ').circle(88.5).extrude(84.4).cut(cq.Workplane('YZ').circle(12.5).extrude(90)).union(cq.Workplane('XY').box(71,45,156,centered=(False,False,True)).translate((0,55,0))).union(cq.Workplane('XY').box(25,104,26,centered=(False,False,True)).translate((32.5,90,0))).union(cq.Workplane('YZ').pushPoints([(72.5*__import__('math').cos(a*2.0943951),72.5*__import__('math').sin(a*2.0943951)) for a in range(3)]).circle(4).extrude(-12.2)).val(),
+ 'fren_bfk458_12':lambda:cq.Workplane('YZ').circle(80.5).extrude(70.5).cut(cq.Workplane('YZ').circle(12.5).extrude(90)).union(cq.Workplane('XY').box(9,120,58,centered=(False,False,False)).translate((42,60,-85))).union(cq.Workplane('YZ').pushPoints([(66*__import__('math').cos(a*2.0943951+3.1415927),66*__import__('math').sin(a*2.0943951+3.1415927)) for a in range(3)]).circle(3).extrude(-12.5)).val(),
  'oak_d_pro_w':lambda:_k(-48.5,48.5,-19.5,10,0,22.9),
  'oak_d_sr':lambda:_k(-5.5,50.5,-2.6,33.4,-16.5,8.9),
  'nema17_40mm':lambda:cq.Workplane(obj=_k(-21.2,21.2,-21.2,21.2,0,40.1)).union(cq.Workplane(obj=_k(21,26.9,-9,9,0,14))).union(_s(22.2,40,42.2)).union(_s(5,42,60.1)).val(),

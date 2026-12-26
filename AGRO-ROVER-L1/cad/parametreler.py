@@ -6,7 +6,9 @@ IZ = 900                                     # modelin cizildigi konum
 DINGIL = 836                                 # 0.4: genis motorla X-Y unitesi arasinda 25 mm kalsin diye 800'den buyutuldu
 TEK_CAP, TEK_GEN, JANT_CAP = 400, 100, 203.2   # 4.00-8 traktor desenli el arabasi / capa makinesi tekeri (satici olculeri)
 BIJON_DAIRE = 100                            # Knott 401716.001 jant (2.50Ax8, 4x100, orta delik 60, ET0, 275 kg)
-FREN_FL, FREN_NM = 14, 80                    # fren flansi kalinligi; Kendrion INTORQ BFK458-14, tutma freni ayari 80 Nm (calisma freni ayari 60 Nm)
+FREN_FL, FREN_NM, FREN_W = 14, 46, 40        # 0.7: Kendrion INTORQ BFK458-12, tutma freni 46 Nm (calisma ayari 32 Nm), 40 W, 3,5 kg, mil 25
+FREN_CAP, FREN_DAIRE = 150, 132              # flans capi ve 3 x M6 delik dairesi (katalog)
+BAT_AH, BAT_KG = 50, 25                      # 0.7: tek, degistirilebilir batarya; ayni kutuya sonra 100 Ah (43 kg) da girer
 # --- bacak (kapali zincir kutusu) ---
 BACAK_BOSLUK, BACAK_KAL = 10, 45             # lastik-bacak boslugu, kutu kalinligi
 MOTOR_DY, MOTOR_Z = 129, 470                 # motor ekseni; 470: 70 baklali 08B zincir tam gelsin (eksen araligi 299,2 mm)

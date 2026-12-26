@@ -26,7 +26,8 @@
 | Çapa ünitesi | Çizildi (0.6); çekiş kuvveti varsayım, denenmedi |
 | Ölçülü PDF resimler | 9 sayfa (0.6); ana şase, kutular ve X-Y parçaları henüz yok |
 | Rakip, malzeme, maliyet, iş modeli Excel'i | Tamam (0.6); fiyatlar doğrulanmadı |
+| Sade ilk araç (belge 11) | Tamam (0.7): çizim, hesap, maliyet, resim 107, iş modeli yenilendi |
 | Yorulma, titreşim, cıvata-kaynak modeli, bağımsız mühendis kontrolü | **Yapılmadı** |
 | Güvenlik devresi ve deneyleri, elektrik şemaları, FMEA, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
 
-Maliyet tahmini: `06_MALIYET.md` (25 Aralık 2026).
+Maliyet tahmini: `06_MALIYET.md` (0.7, 26 Aralık 2026).
