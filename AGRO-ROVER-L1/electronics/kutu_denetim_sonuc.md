@@ -1,4 +1,4 @@
-# Elektronik kutusu yerleşim denetimi (0.16)
+# Elektronik kutusu yerleşim denetimi (0.18)
 
 > `python electronics/kutu_yerlesimi.py` üretir.
 
@@ -15,7 +15,7 @@
 - Lazerli araçta, kutu çekiliyken levha 87° açılır (hedef en az 80°).
 - Hava çıkışının önü açık (12 mm).
 - Çekilen ağırlık yaklaşık 11 kg; kızak çifti 45 kg sınıfı. Yol 305 mm: kutu soğutucunun ve lazer kutusunun altından tamamen çıkar.
-- Arka kablolar (motor ve batarya) karşı köşeye bağlanır; kutu çekilince çapraz açılır. Kablo başına 91–123 mm pay yeter; kutu içerideyken en çok 126 mm yay yapar (yer 170 mm). Arkada 45 mm boşluk var, bu yüzden **dirsekli rakor** gerekir.
+- Arka kablolar (motor ve batarya) karşı köşeye bağlanır; kutu çekilince çapraz açılır. Kablo başına 91–127 mm pay yeter; kutu içerideyken en çok 126 mm yay yapar (yer 170 mm). Arkada 45 mm boşluk var, bu yüzden **dirsekli rakor** gerekir.
 - Ön kablolar (22 adet) için 305 mm pay kapının arkasında durur: boşluğun yaklaşık %10'i.
 - Klemens: 62 tel ucu, 69 yer; 7 yedek. Joystick, CAN, ısı ölçer ve kaldırıcı konum telleri doğrudan kontrol kartına gider.
 - Şemadaki her saha cihazının klemensi var.

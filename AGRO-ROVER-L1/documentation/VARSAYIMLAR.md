@@ -35,6 +35,11 @@
 - Kaldırıcı 2 × 24 V, birlikte en çok 10 A; motor sürücülerinin giriş kondansatörü toplam 4,7 mF sayıldı.
 - El kumandası 8–20 bin, fren direnci 3–8 bin, iki kanallı tampon 15–30 bin TL: tahmin, teklif yok.
 
+## 0.18'de eklenenler (kablo yolları)
+
+- Kablo dış çapları tahmindir (16 mm² 10 mm, motor kablosu 11 mm, su hortumu 18 mm); ürün seçilmedi.
+- Kutu içinde her kabloya 35 cm, her uca 8 cm, bacakta %25 sarkma payı eklendi.
+
 ## 0.17'de eklenenler (tepsi taşıyıcısı)
 
 - Soğutucu 20 kg, lazer kutusu 12 kg sayıldı (ürün seçilmedi).

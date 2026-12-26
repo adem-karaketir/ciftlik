@@ -84,7 +84,7 @@ M=sum(d['kg'] for d in C)+.05
 # ---------------- cizim
 def sayfa(no,ad):
     f=plt.figure(figsize=(420/25.4,297/25.4)); a=f.add_axes([0,0,1,1]); a.set_xlim(0,420); a.set_ylim(0,297); a.axis('off'); a.add_patch(Rectangle((8,8),404,281,fill=False,lw=1))
-    a.text(14,280,ad,fontsize=14,fontweight='bold',va='center'); a.text(406,280,f'AGRO ROVER L1 · elektronik kutusu 0.16 · ÖN TASARIM · {no}/4',fontsize=7.5,ha='right',va='center'); return f,a
+    a.text(14,280,ad,fontsize=14,fontweight='bold',va='center'); a.text(406,280,f'AGRO ROVER L1 · elektronik kutusu 0.18 · ÖN TASARIM · {no}/4',fontsize=7.5,ha='right',va='center'); return f,a
 def plan(a,L,ox,oy,s,yz=6.2):
     a.add_patch(Rectangle((ox-2*s,oy-2*s),(IC[0]+4)*s,(IC[1]+4)*s,fill=False,lw=2)); a.add_patch(Rectangle((ox,oy),IC[0]*s,IC[1]*s,fc='#f7f7f5',ec='k',lw=.6))
     for d in L:
@@ -132,6 +132,6 @@ if __name__=='__main__':
         for j,r in enumerate(kl[k*22:(k+1)*22]):
             for o_,t in zip((0,13,31,75,116),r): a.text(x+o_,260-10.4*j,t,fontsize=6.5)
     a.text(14,24,'Tel adları elektrik şemasıyla aynıdır. Boş kalan yerler yedektir. Güvenlik rölesi ve klemens numaraları, ürün kesinleşince üreticinin kılavuzuyla karşılaştırılır.',fontsize=7.5)
-    with PdfPages(K/'AGRO_ROVER_L1_elektronik_kutusu.pdf',metadata={'Title':'AGRO ROVER L1 elektronik kutusu 0.16','CreationDate':None}) as p: [p.savefig(q_) for q_ in P]
-    (K/'kutu_denetim_sonuc.md').write_text('# Elektronik kutusu yerleşim denetimi (0.16)\n\n> `python electronics/kutu_yerlesimi.py` üretir.\n\n'+(f'**HATA: {len(H)}**\n\n'+'\n'.join('- '+t for t in H)+'\n\n' if H else '**Hata yok.**\n\n')+'\n'.join('- '+t for t in N)+f'\n- İçeriğin ağırlığı yaklaşık {M:.1f} kg (0.10\'da 9,5 kg varsayılmıştı).\n\n**Kapsam dışı:** kabloların gerçek yolu ve bükülmesi, titreşim, su ve toz sızdırmazlığı, elektromanyetik uyum, gerçek ısı ölçümü. Ölçüsü tahmin olan cihazlar resimde kesik çizgilidir.\n')
+    with PdfPages(K/'AGRO_ROVER_L1_elektronik_kutusu.pdf',metadata={'Title':'AGRO ROVER L1 elektronik kutusu 0.18','CreationDate':None}) as p: [p.savefig(q_) for q_ in P]
+    (K/'kutu_denetim_sonuc.md').write_text('# Elektronik kutusu yerleşim denetimi (0.18)\n\n> `python electronics/kutu_yerlesimi.py` üretir.\n\n'+(f'**HATA: {len(H)}**\n\n'+'\n'.join('- '+t for t in H)+'\n\n' if H else '**Hata yok.**\n\n')+'\n'.join('- '+t for t in N)+f'\n- İçeriğin ağırlığı yaklaşık {M:.1f} kg (0.10\'da 9,5 kg varsayılmıştı).\n\n**Kapsam dışı:** kabloların gerçek yolu ve bükülmesi, titreşim, su ve toz sızdırmazlığı, elektromanyetik uyum, gerçek ısı ölçümü. Ölçüsü tahmin olan cihazlar resimde kesik çizgilidir.\n')
     print('HATA',H); print('\n'.join(N),M)

@@ -35,10 +35,10 @@ Kaynak `cad/lazer_kutusu.py`; yerleşim şemanın L6 sayfasında, görüntüler 
 - **Yer:** gövdenin ön üstünde, soğutucunun sağında. Soğutucu 13 cm sola kaydı. Dış ölçü 244 × 308 × 189 mm.
 - **Taşıma:** ikisi 4 mm tepside durur; yük altı dikmeyle şase raylarına iner, plastik gövdeye binmez. **0.17:** hesap, tepsinin tek başına yetmediğini gösterdi (dururken 9 mm çökme, sert çukurda kalıcı eğilme). Gövde tavanının altına iki enine çelik kiriş (20 × 30 × 2) ve yan bağlar kondu; hesapta akmaya güvenlik en az 6. Ayrıntı: `calculations/tasiyici_hesap_sonuc.md`. Kaynak, cıvata ve titreşim yorulması hesaplanmadı.
 - **Operatör:** lazer şalteri, anahtar ve LAZER KURMA düğmesi kutunun sağ yanında. İki kırmızı uyarı lambası ayrı ayaklarda; aracın en yüksek noktası artık 115 cm.
-- **Kablo:** tabandaki contalı geçitten gövdeye iner. Kabloların yolu çizilmedi.
+- **Kablo:** tabandaki contalı geçitten gövdeye iner. Kabloların yolu 0.18'de çizildi (belge 15).
 - **Şarj:** iki priz sol arka yanda tek kapağın altında; kapak anahtarı (S8) çizildi.
-- **Lazer ana sigortası (F15):** sağ yanda, bataryanın yanında.
-- **Ağırlık:** araç yaklaşık 11 kg arttı; 0.17'de 317 kg.
+- **Lazer ana sigortası (F15):** 0.18'den beri sol yanda, bataryanın yanında.
+- **Ağırlık:** araç yaklaşık 11 kg arttı; 0.17'de 317, kablolarla (0.18) yaklaşık 321 kg.
 - **Denetim:** lazerli yedi duruş ve çapalı araç denendi, yeni çakışma yok; yalnız bilinen salınım durdurucusu teması var.
 - **Ölçüler:** kontaktör ve röleler ana kutudaki ürünlerin ölçüsüyle, ötekiler tahminle çizildi. Ürün seçilince kutu yeniden denetlenir.
 

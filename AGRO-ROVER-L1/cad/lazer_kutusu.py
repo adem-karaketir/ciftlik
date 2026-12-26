@@ -88,8 +88,8 @@ def ciz(h):
     for s in (-1,1):
         q=kutu(*sorted((s*286,s*302)),-245.5,-238,UST+.1+TEP,1085).union(kutu(*sorted((s*268,s*306)),-245.5,-206,1085,1089)); ls=add(ls,q); la=add(la,silz(48,1089.05,1150,s*286,-230).edges('>Z').fillet(10))
     e('lamba_ayaklari',ls,R_['GRI'],'alu'); e('H3_H4_uyari_lambasi',la,cq.Color(.85,.05,.03),kg=.3,tur='satin')
-    # lazer bataryasinin sigortasi (sag yan) ve iki prizin ortak sarj kapagi (sol yan)
-    e('F15_lazer_ana_sigorta',kutu(266,310,380,500,RU+35,RU+110).edges('|Z').fillet(5),cq.Color(.85,.45,.1),kg=.5,tur='satin')
+    # lazer bataryasinin sigortasi (sol yan, 0.18'de F1 ile yer degisti) ve iki prizin ortak sarj kapagi (sol yan)
+    e('F15_lazer_ana_sigorta',kutu(-310,-266,380,500,RU+35,RU+110).edges('|Z').fillet(5),cq.Color(.85,.45,.1),kg=.5,tur='satin')
     p=None
     for y in (480,560): p=add(p,silx(54,-322,-285,y,755).cut(silx(40,-323,-300,y,755)))
     e('X2_X8_sarj_prizleri',p,R_['SIY'],'plastik',kg=.3,tur='satin')

@@ -17,7 +17,7 @@ LAZER='--lazer' in sys.argv    # kapali ticari lazer modulu + koruma muhafazasi 
 ZARF='--zarf' in sys.argv      # X-Y unitesi yerine kapali ticari modul zarfi
 EGIM=next((float(a[8:]) for a in sys.argv if a.startswith('--salin=')),0)   # on dingil salinim acisi (derece)
 ANT,YES,GRI,CEL,SIY,BEY=[cq.Color(*c) for c in ((.16,.18,.19),(.18,.55,.25),(.55,.57,.58),(.70,.72,.74),(.07,.07,.07),(.85,.86,.84))]
-ROH={'celik':7.85e-6,'alu':2.70e-6,'lastik':1.1e-6,'plastik':1.05e-6}
+ROH={'celik':7.85e-6,'alu':2.70e-6,'lastik':1.1e-6,'plastik':1.05e-6,'kablo':2.5e-6,'su_hortumu':1.1e-6}   # kablo: bakır ve kılıf ortalaması (tahmin)
 parca=[]   # ad, sekil, renk, malzeme, kutle(None: hacimden), tur
 def kutu(x0,x1,y0,y1,z0,z1): return cq.Workplane('XY').box(x1-x0,y1-y0,z1-z0,centered=False).translate((x0,y0,z0))
 def ekle(ad,s,renk,mal='celik',kg=None,tur='uretim'):
@@ -257,7 +257,7 @@ for y in (bb0+80,bb0+280):
     k=kutu(-244,244,y-15,y+15,bz+2.2,kz+3).cut(kutu(-241,241,y-16,y+16,bz+1,kz+.5)); kay=k if kay is None else kay.union(k)
 ekle('06_batarya_kayislari',kay,GRI)
 ekle('06_havalandirma_tapasi',silz(22,bz+BAT[2]+3,bz+BAT[2]+10,200,by+40),GRI,'plastik',tur='satin')
-ekle('06_ana_sigorta',kutu(-310,-266,380,500,bz+35,bz+115).edges('|Z').fillet(5),cq.Color(.85,.45,.1),kg=.5,tur='satin')   # kutunun yaninda: batarya yukari cikarken engel olmaz
+ekle('06_ana_sigorta',kutu(266,310,380,500,bz+35,bz+115).edges('|Z').fillet(5),cq.Color(.85,.45,.1),kg=.5,tur='satin')   # kutunun yaninda: batarya yukari cikarken engel olmaz
 ekle('06_ana_salter',silx(52,293,315,450,755).union(silx(24,315,329,450,755)).union(kutu(328,351,442,458,728,782)),cq.Color(.8,.08,.08),kg=.6,tur='satin')   # sag yanda, disaridan
 ey=ELK_Y0
 import elektronik_cekmece as EC   # kizak, on kapi, filtreli fan (0.15)
@@ -330,6 +330,10 @@ for a_,k_,m_ in (('kutulari',wp(*kt),wp(*mn)),('kutusu_kapida',wp(kt_),wp(mn_)))
 for y0,y1,z0 in ((-650,-622,RU+4),(ARKA+2,ARKA+30,RU+4)):
     t=cq.Workplane('XY').box(560,y1-y0,46,centered=(True,False,False)).edges('|Z').fillet(10).translate((0,y0,z0)); ekle('13_emniyetli_tampon_'+('kapida' if y0<0 else 'arka'),t,SIY,'lastik',kg=.8,tur='satin')
 if LAZER: LK.ciz(dict(kutu=kutu,silx=silx,silz=silz,ekle=ekle,R=dict(YES=YES,CEL=CEL,GRI=GRI,ANT=ANT,SIY=SIY,BEY=BEY,SAR=cq.Color(.95,.75,.1)),RU=RU))
+if LAZER and '--kablosuz' not in sys.argv:   # 0.18: kablo yollari (yalniz kapali cekmece ve kapida)
+    import kablo_yollari as KY
+    if not any(a.startswith(('--cek=','--kapi=')) for a in sys.argv):
+        for ad_,c_,r_,k_ in KY.parcalar(): ekle(ad_,cq.Workplane(obj=c_),cq.Color(*r_),'su_hortumu' if '_su_' in ad_ else 'kablo',tur='satin')
 
 CEK=next((float(a[6:]) for a in sys.argv if a.startswith('--cek=')),0); KAPI=next((float(a[7:]) for a in sys.argv if a.startswith('--kapi=')),0)   # bakim: cekmece yolu (mm), on kapi acisi (derece)
 if CEK or KAPI:
@@ -341,8 +345,8 @@ if EGIM:
         if q['ad'].endswith('_on') : q['s']=q['s'].rotate(cq.Vector(0,0,PZ),cq.Vector(0,1,PZ),EGIM)
 if __name__=='__main__':
     for d in ('step','stl','dxf'): (K/d).mkdir(exist_ok=True)
-    asm=cq.Assembly(name='AGRO_ROVER_L1')
-    for q in parca: asm.add(q['s'],name=q['ad'],color=q['renk'])
+    asm=cq.Assembly(name='AGRO_ROVER_L1')   # kablolar STEP'e yazilmaz (dosyayi cok buyutuyor); 3D sayfada ve kablo_rotalari.json'da
+    for q in (q for q in parca if q['ad'][:3]!='25_'): asm.add(q['s'],name=q['ad'],color=q['renk'])
     ek=f"_iz{iz}"+('_tam' if TAM else '')+('_zarf' if ZARF else '_lazer' if LAZER else '_capa' if CAPA else '')+('' if BASIT else '_urunlu')+('_kalkik' if KALDIR else '')+(f'_salinim{EGIM:g}' if EGIM else '')+('_acik' if CEK or KAPI else '')
     if not EGIM: asm.export(str(K/'step'/f'AGRO_ROVER_L1{ek}.step'))
     M=sum(q['kg'] for q in parca); cg=[sum(q['kg']*getattr(q['s'].Center(),a) for q in parca)/M for a in 'xyz']
@@ -352,8 +356,10 @@ if __name__=='__main__':
     # cakisma: hacimli kesisimler
     cak=[]
     for i,a in enumerate(parca):
+        if a['ad'][:3]=='25_': continue   # kablolar ayrica: kablo_denetim.py
         A=a['s'].BoundingBox()
         for b in parca[i+1:]:
+            if b['ad'][:3]=='25_': continue
             B=b['s'].BoundingBox()
             if A.xmin<B.xmax and B.xmin<A.xmax and A.ymin<B.ymax and B.ymin<A.ymax and A.zmin<B.zmax and B.zmin<A.zmax:
                 v=a['s'].intersect(b['s']).Volume()

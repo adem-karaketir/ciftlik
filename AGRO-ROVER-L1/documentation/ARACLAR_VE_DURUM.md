@@ -29,9 +29,10 @@
 | Sade ilk araç (belge 11) | Tamam (0.7): çizim, hesap, maliyet, resim 107, iş modeli yenilendi |
 | Yorulma, titreşim, cıvata-kaynak modeli, bağımsız mühendis kontrolü | **Yapılmadı** |
 | Elektrik şeması ve güvenlik zinciri (belge 12) | Çizildi (0.8), mantık denetimi yapıldı; deney, PL hesabı ve mühendis onayı yok |
-| Elektronik kutusunun iç yerleşimi (belge 12) | Çizildi (0.11), sığma ve boşluk denetlendi. 0.15: öne çekilen kutu, ön kapı ve filtreli fan çizildi; 0.16: ön kapı anahtarı şemada ve 3B çizimde. Isı deneyi, üç röle seçimi ve kablo yolları açık |
+| Elektronik kutusunun iç yerleşimi (belge 12) | Çizildi (0.11), sığma ve boşluk denetlendi. 0.15: öne çekilen kutu, ön kapı ve filtreli fan çizildi; 0.16: ön kapı anahtarı şemada ve 3B çizimde. Isı deneyi, üç röle seçimi açık |
+| Kablo yolları (belge 15) | Çizildi (0.18): 39 kablo ve 2 su hortumu, çarpma denendi, boylar ve gerilim kaybı hesaplandı. Kelepçe, dirsekli rakor, bacaktaki kılıf ve gerçek döşeme **yapılmadı** |
 | Lazerli araç (belge 03) | Çizildi (0.12), sekiz duruşta çakışma denetlendi, ön hesap yapıldı. Modülün güvenlik belgesi yok; ışık sızıntısı, soğutucu seçimi ve uzman onayı **yapılmadı** |
-| Lazerin elektrik ve güvenlik hattı (belge 14) | Çizildi (0.13), ana devreyle birlikte mantık denetimi yapıldı. Lazer kutusu ve ortak şarj kapağı 3B çizimde (0.14); 0.17: tepsinin taşıyıcısı hesaplandı ve güçlendirildi. Kablo yolu, ürün seçimi, PL hesabı, deney ve uzman onayı **yapılmadı** |
+| Lazerin elektrik ve güvenlik hattı (belge 14) | Çizildi (0.13), ana devreyle birlikte mantık denetimi yapıldı. Lazer kutusu ve ortak şarj kapağı 3B çizimde (0.14); 0.17: tepsinin taşıyıcısı hesaplandı ve güçlendirildi. Ürün seçimi, PL hesabı, deney ve uzman onayı **yapılmadı** |
 | Güvenlik devresi deneyleri, kontrol kartı, FMEA, yapay zekâ, ROS 2/URDF/Gazebo, Agrovia veritabanı tasarımı, sunum, 10 sunum görseli | **Yapılmadı** (sıradaki aşamalar) |
 
 Maliyet tahmini: `06_MALIYET.md` (0.17, 26 Aralık 2026).

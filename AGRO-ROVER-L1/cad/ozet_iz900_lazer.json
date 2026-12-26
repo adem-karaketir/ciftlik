@@ -1,11 +1,11 @@
 {
  "iz": 900,
  "kalkik": false,
- "kutle_kg": 307.1,
+ "kutle_kg": 310.7,
  "agirlik_merkezi": [
   -1,
-  23,
-  541
+  22,
+  544
  ],
  "zarf": [
   1058,
@@ -1423,6 +1423,252 @@
    "kg": 0.08,
    "tur": "satin",
    "malzeme": "celik"
+  },
+  {
+   "ad": "25_kablo_su_gidis",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "su_hortumu"
+  },
+  {
+   "ad": "25_kablo_su_donus",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "su_hortumu"
+  },
+  {
+   "ad": "25_kablo_lazer_modulu_gucu",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_motor_on_sol",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_motor_on_sag",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_motor_arka_sol",
+   "kg": 0.25,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_motor_arka_sag",
+   "kg": 0.21,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_batarya_arti_F1",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_F1_Q1",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_Q1_P24",
+   "kg": 0.22,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_batarya_eksi_P25",
+   "kg": 0.24,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_X6_muhafaza_fisi",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_X2_sarj_F1",
+   "kg": 0.18,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_X8_sarj_F15",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_kaldirici_sol",
+   "kg": 0.11,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_kaldirici_sag",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_batarya_2_arti_F15",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_F15_lazer_kutusu",
+   "kg": 0.17,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_batarya_2_eksi_lazer_kutusu",
+   "kg": 0.18,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_sogutucu_gucu",
+   "kg": 0.04,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_fren_on_sol",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_fren_on_sag",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_fren_arka_sol",
+   "kg": 0.14,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_fren_arka_sag",
+   "kg": 0.1,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_CAN_on_sol",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_CAN_on_sag",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_CAN_arka_sol",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_CAN_arka_sag",
+   "kg": 0.11,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_on_tamponlar",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_arka_tamponlar",
+   "kg": 0.15,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_modul_guvenlik_girisi",
+   "kg": 0.02,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_B10_su_akisi_A12_duman",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "su_hortumu"
+  },
+  {
+   "ad": "25_kablo_S1_on_stop",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_S2_arka_stop",
+   "kg": 0.12,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_S3_sol_stop",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_S4_sag_stop",
+   "kg": 0.07,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_S8_sarj_kapagi",
+   "kg": 0.09,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_S19_on_kapi",
+   "kg": 0.03,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_S16_bakim_kapagi",
+   "kg": 0.01,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_S9_pim",
+   "kg": 0.06,
+   "tur": "satin",
+   "malzeme": "kablo"
+  },
+  {
+   "ad": "25_kablo_S10_pim",
+   "kg": 0.04,
+   "tur": "satin",
+   "malzeme": "kablo"
   }
  ],
  "cakisma_mm3": []
