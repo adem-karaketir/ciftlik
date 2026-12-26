@@ -1,4 +1,4 @@
-# Gerçek ürünler (0.5; fren ve batarya 0.7)
+# Gerçek ürünler (0.5; fren 0.7, batarya ve kaldırıcı 0.10)
 
 > Ön kamera, ot kamerası, X-Y parçaları, lidar ve RTK 0.7'de ilk araçtan çıktı; `--tam` çiziminde durur.
 
@@ -20,14 +20,15 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 | X-Y rayları | MGN12 ray ve MGN12H araba | 3 + 3 | Standart ölçü |
 | X-Y motorları | NEMA 17, 40 mm | 3 | Standart ölçü |
 | Acil durdurma | 22 mm mantar, kutulu | 4 | Genel model; IP65 ve çift kontak alırken aranmalı |
+| Batarya (0.10) | [Orbus 48 V 50 Ah](https://www.orbus.com.tr/urun/orbus-48v-50ahlityum-aku-modulu) | 1 | **STEP yok, ölçüden çizildi.** 480 × 360 × 90 mm, 22 kg, IP20; şarj kesme 54 V (arama sonucundan) |
+| Kaldırıcı (0.10) | [SLA019, 24 V, 150 mm, 1000 N](https://keskinlerelektronik.com/sla019-24v-150mm-1000n-linear-actuator) | 2 | Satıcının kendi STEP dosyası; delik arası kapalı 291,4 mm. Dosyanın yüzeyleri kapalı katı değil: resimlerde gerçek biçim, denetimde ve 3D sayfada sade kalıp kullanılır |
 | Kart | Raspberry Pi 5 | 1 | Yardımcı kart. Görüntü işleme için düşünülen Jetson Orin Nano kartının uygun modeli bulunamadı, `07_elektronik_icerik` payındadır |
 
 ## Dosyası bulunamayanlar (çizim hâlâ yer tutucu)
 
 - **Lidar:** RPLIDAR S2 düşünülüyor. Üretici sitesinde IGS var ama sunucusu indirmeyi reddetti (403); elle indirilip eklenebilir.
-- RTK anteni, 48 V batarya, ana şalter ve sigorta.
-- **Elektrikli kaldırıcı (0.9):** satıcının STEP dosyası indirildi (`cad/urunler/KAYNAKLAR.md`), araca takılmadı. Kapalı boyu 291 mm; ünite kalkıkken plaka ile gövde üstü arasında 272 mm var, bağlantı noktaları değişmeli.
-- **Batarya (0.9):** bulunan 48 V 50 Ah ürünler raf tipi (48×36×9 ve 48×45×13 cm); kutumuzun içi yaklaşık 51,6×26,6×21 cm, **sığmıyor**. Ya kutu yeniden çizilir ya da ölçüye uygun batarya bulunur.
+- RTK anteni, ana şalter ve sigorta.
+- **Batarya:** Orbus'un STEP dosyası yok; 480 × 360 × 90 mm ölçüsünden çizildi (0.10).
 - Kasnaklar kendi çizimimizdir.
 
 ## Tasarımda değişenler
@@ -39,8 +40,8 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 
 ## Açık konular
 
-1. **Fren elektriği:** dört fren açık kalmak için 160 W çeker (0.7); 50 Ah bataryayla aletsiz süre 4,1 saat, tutma gücü düşürülürse 5,4 saat. Üretici PWM ile kısılabildiğini yazıyor; değer sorulmalı. Fren en çok IP55'tir, kapak körüğü gerekir.
-2. **Batarya gerilimi:** motor sınırı 60 V. 16 hücreli LiFePO4 doluyken 58,4 V olur; 15 hücreli batarya veya fren direnci gerekir.
+1. **Fren elektriği:** dört fren açık kalmak için 160 W çeker (0.7); 50 Ah bataryayla aletsiz süre 3,8 saat, tutma gücü düşürülürse 5,1 saat. Üretici PWM ile kısılabildiğini yazıyor; değer sorulmalı. Fren en çok IP55'tir, kapak körüğü gerekir.
+2. **Batarya gerilimi:** motor sınırı 60 V. 16 hücreli LiFePO4 doluyken 58,4 V olur. Orbus'un şarj kesmesi 54 V görünüyor (arama sonucu); satıcıdan yazılı alınmalı.
 3. **Isınma:** yerinde dönüş tekerlekte 67 Nm ister, sürekli değer 76 Nm'dir (büyük levhayla; küçük levhayla 66). Birkaç saniyelik dönüş tepe değerle karşılanır; uzun dönüş ısıtır. Bacağın soğutucu yerine geçtiği doğrulanmadı.
 4. **Su ve toz:** motor standart hâliyle IP52; tarla için koruma veya IP67 sipariş gerekir.
 5. Ray ile araba modelleri ayrı kaynaktan geldiği için 0,3 mm iç içe görünür (51 ve 25 mm³); gerçek takımda olmaz.
@@ -52,7 +53,7 @@ Dosya kaynakları ve lisanslar: `cad/urunler/KAYNAKLAR.md`. Fiyat ve Türkiye'de
 
 - Fren tekerlek miline bağlandı: zincir kopsa da tutar. %18 yokuşta güvenlik 2,9 (bir fren bozukken 2,2), %30'da 1,8 (bir fren bozukken 1,3). *0.7'de küçük frenle değerler belge 11'de.*
 - Şase kaynaklı çelik kutudan cıvatalı sigmaya döndü (şase ≈ 18 → 10 kg). Teleskopik kiriş, kızak ve bacaklar çelik kaldı: iç içe kayan ve en zorlanan parçalar sigmadan yapılamaz.
-- Toplam 320 kg (modül payıyla); 0.6'da 309 kg, 0.7'de 276 kg.
+- Toplam 320 kg (modül payıyla); 0.6'da 309 kg, 0.7'de 276, 0.10'da 277 kg.
 - Altta geçiş: kiriş altı 470 mm değişmedi, bacak uzadı. Fren yerden 112 mm; iz 900'de sıraya yakın durur.
 
 ## Neden 4.00-8 (el arabası ölçüsü)
@@ -74,4 +75,4 @@ Hazır STEP: Fallshaw, GrabCAD ve 3DfindIT otomatik erişimi reddetti; GitHub, s
 
 ## Denetim
 
-Çarpışma denetimi ürünleri saran basit kalıplarla yapıldı (`--basit`; fren kalıbının dışında yalnız cıvata ve kenar uçlarında birkaç mm kalır; kalıplar `cad/kalip_kontrol.py` ile ölçüldü, dışarıda kalan en çok 33 mm³ acil stop kutusunun köşesinde). İz 900–1400, kalkık, ±6° salınım ve 18 kafa konumu: madde 5 ve bilerek ezilen lastik stoper dışında çakışma yok. Sigma şase analizi (eşdeğer kutu kesit, iki ağ): en yüksek 66 MPa, akmaya güvenlik 2,3 (150 MPa kabulü), çökme 0,70 mm. Kanal ağzı ve cıvata yerel gerilmesi bu analizde yok.
+Çarpışma denetimi ürünleri saran basit kalıplarla yapıldı (`--basit`; fren kalıbının dışında yalnız cıvata ve kenar uçlarında birkaç mm kalır; kalıplar `cad/kalip_kontrol.py` ile ölçüldü, dışarıda kalan en çok 33 mm³ acil stop kutusunun köşesinde). İz 900–1400, kalkık, ±6° salınım ve 18 kafa konumu: madde 5 ve bilerek ezilen lastik stoper dışında çakışma yok. Sigma şase analizi (eşdeğer kutu kesit, iki ağ): en yüksek 75 MPa, akmaya güvenlik 2,0 (150 MPa kabulü), çökme 0,74 mm (0.10). Kanal ağzı ve cıvata yerel gerilmesi bu analizde yok.

@@ -8,7 +8,8 @@ TEK_CAP, TEK_GEN, JANT_CAP = 400, 100, 203.2   # 4.00-8 traktor desenli el araba
 BIJON_DAIRE = 100                            # Knott 401716.001 jant (2.50Ax8, 4x100, orta delik 60, ET0, 275 kg)
 FREN_FL, FREN_NM, FREN_W = 14, 46, 40        # 0.7: Kendrion INTORQ BFK458-12, tutma freni 46 Nm (calisma ayari 32 Nm), 40 W, 3,5 kg, mil 25
 FREN_CAP, FREN_DAIRE = 150, 132              # flans capi ve 3 x M6 delik dairesi (katalog)
-BAT_AH, BAT_KG = 50, 25                      # 0.7: tek, degistirilebilir batarya; ayni kutuya sonra 100 Ah (43 kg) da girer
+BAT_AH, BAT_KG = 50, 22                      # 0.10: Orbus 48 V 50 Ah (satici: 480 x 360 x 90 mm, 22 kg); ustune ikincisi konabilir
+BAT_OLCU = (480, 360, 90)                    # yatik durur, uclari arkaya bakar
 # --- bacak (kapali zincir kutusu) ---
 BACAK_BOSLUK, BACAK_KAL = 10, 45             # lastik-bacak boslugu, kutu kalinligi
 MOTOR_DY, MOTOR_Z = 129, 470                 # motor ekseni; 470: 70 baklali 08B zincir tam gelsin (eksen araligi 299,2 mm)
@@ -27,8 +28,12 @@ TRAVERS_Y = (-560, -265, 265, 560)
 # --- modul yuvasi ---
 MOD_X, MOD_Y, MOD_Z = 500, 460, 380          # kapali ticari modul zarfi (hedef)
 MOD_ALT_IS, MOD_STROK = 40, 150          # strok 150: kalkinca miller ust kapaga degmez
+# --- kaldirici: SLA019, 24 V, 150 mm, 1000 N (saticinin STEP'inden) ---
+KLD_BOY, KLD_Y = 291.4, 50                   # kapali delik arasi; iki kaldirici (190,50) ve (-190,-50)
+KLD_PIM = 12                                 # alt pimin plaka ustunden yuksekligi
 # --- kutular ---
-BAT = (520, 270, 215)                        # batarya kutusu dis olcu
+BAT = (520, 410, 205)                        # batarya kutusu dis olcu: iki batarya ust uste + arkada 38 mm fis boslugu
+BAT_Y0, ARKA = 234, 650                      # kutunun on yuzu; govdenin arka yuzu (0.9'da 604)
 ELK = (520, 250, 170)                        # elektronik kutusu dis olcu
 UST = 850                                    # govde ustu
 BACAK_IC = lambda iz=IZ: iz/2 - TEK_GEN/2 - BACAK_BOSLUK - BACAK_KAL

@@ -21,5 +21,7 @@ Kanallı kesit yerine aynı eğilme rijitliğinde kutu (40×40×2,65, E = 70 GPa
 |---|---|---|---|---|---|---|
 | 10 | 61103 | 3434 / 3434 | 0.70 | 66 (-299, 396, 573) | 25 | 2.3 |
 | 8 | 93370 | 3434 / 3434 | 0.71 | 66 (-261, 394, 572) | 25 | 2.3 |
+| 10 (0.10, yeni batarya yeri) | 61103 | 3434 / 3434 | 0.74 | 74 (-299, 396, 573) | 28 | 2.0 |
+| 8 (0.10) | 93370 | 3434 / 3434 | 0.74 | 75 (-261, 394, 572) | 28 | 2.0 |
 
 Modelde yok: kanal ağzı, cıvata kayması, köşe bağlantısı. Ön pim traversi elle: 1717 N ortada, basit mesnet, 48 MPa.

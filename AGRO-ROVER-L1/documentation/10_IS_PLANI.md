@@ -7,16 +7,18 @@ Canlı hesap: `business/AGRO_ROVER_L1_is_modeli.xlsx` (sarı hücreleri değişt
 | Bir robot, 60 günlük sezon | Sıra arası çapa | Sıra üstü, fide sebze | Sıra üstü, tohumla ekilen soğan |
 |---|---|---|---|
 | Azalan işçilik, dekar başına | 635 TL | 649 TL | **2.470 TL** |
-| Sezonluk tasarruf | 274 bin TL | 117 bin TL | **444 bin TL** |
-| Prototip maliyetiyle geri ödeme | 10,3 yıl | ödemez | **3,5 yıl** |
-| Seri üretim fiyatıyla geri ödeme | 6,6 yıl | ödemez | **2,7 yıl** |
+| Sezonluk tasarruf | 248 bin TL | 106 bin TL | **402 bin TL** |
+| Prototip maliyetiyle geri ödeme | 14,3 yıl | ödemez | **4,2 yıl** |
+| Seri üretim fiyatıyla geri ödeme | 8,5 yıl | ödemez | **3,1 yıl** |
 
 1. **Yalnız sıra arası çapa için bu robot yapılmaz.** 5 yıllık ömürde parasını çıkarmaz; traktörü olan çiftçi bu işi zaten ucuza yapar.
 2. **Para sıra üstünde ve tohumla ekilen, elle ot alması uzun süren üründe:** soğan, havuç, benzerleri. Hollanda verisinde soğanda dekara 17,5 saat, fidede 4,6 saat el emeği var.
 3. X-Y mekanizması doğru fikir. **Eksik olan ucundaki alettir:** bugün yalnız işaret ışığı var. Lazer modülü bulunana kadar mekanik sıra üstü alet (küçük döner çapa veya kesici) tasarlanmalı.
 4. Çapa ünitesi atılmaz: aracı ilk günden işe yarar yapar ve lazerin bakacağı alanı üçte bire indirir.
 
-En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan gün, soğandaki gerçek el emeği. Benzer bir araştırma robotu metre başına 87 saniye harcıyor (belge 07); bizim varsayımımız 3 saniye, yani **iyimser**. Hızda 1 yerine 0,5 ot/s çıkarsa soğanda bile en yüksek yatırım yaklaşık 500 bin TL'ye iner.
+En belirsiz üç girdi: ünitenin saniyede temizlediği ot, yılda çalışılan gün, soğandaki gerçek el emeği. Benzer bir araştırma robotu metre başına 87 saniye harcıyor (belge 07); bizim varsayımımız 3 saniye, yani **iyimser**. Hızda 1 yerine 0,5 ot/s çıkarsa soğanda bile en yüksek yatırım yaklaşık 436 bin TL'ye iner.
+
+> 0.10: gerçek bataryanın gerilimi 48 V olduğundan süre kısaldı; günlük çalışma 7,4 yerine 6,7 saat alındı. Geri ödeme bu yüzden uzadı (0.9'da 10,3 / 6,6 ve 3,5 / 2,7 yıl idi).
 
 ## Yol haritası ve durma noktaları
 

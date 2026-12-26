@@ -20,6 +20,12 @@ Program, çizilen devreyi okuyup kontakları tek tek açar ve kapatır. 17 durdu
 
 Yürüyen araç %15 pay dahil 401–727 bin TL'den **449–851 bin TL'ye** çıktı (0.9'da satıcı sayfalarından okunan fiyatlarla 448–865 bin). Sebep: üç güvenlik rölesi (bir sayılmıştı), el kumandası, fren direnci, iki kanallı tampon, daha yüksek gerilimli kontaktör ve **bir sayım hatası** (kaldırıcı iki adet, bir sayılmıştı). Yeni kalemlerin çoğu tahmindir, teklif alınmadı.
 
+## 0.10: seçilen batarya şemaya uyuyor mu?
+
+- **Gerilim:** uyuyor. Orbus'un şarj kesmesi 54 V görünüyor (arama sonucu), motor sınırı 60 V.
+- **Akım: açık konu.** Şema BMS için en az 60 A istiyor; Orbus katalogda sürekli 50 A, bir kaynakta 25 A yazıyor. Hesaptaki en yüksek akım 46 A. Satıcı 50 A'yı yazılı onaylarsa kartın sınırı 45 A'ya indirilir; onaylamazsa iki batarya yan yana bağlanır veya başka ürün seçilir.
+- Ana şalter aracın sağ yanına, şarj prizi sol yanına geçti; elektrik bağlantısı değişmedi.
+
 ## Üreticiden alınacak bilgiler
 
 - Kendrion: varistör değeri, kapanma süresi, tutma gücünü düşürme izni.

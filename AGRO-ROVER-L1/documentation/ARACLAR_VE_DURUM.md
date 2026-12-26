@@ -20,7 +20,7 @@
 | Şase analizi | Çalıştırıldı (statik) |
 | Güvenlik değişiklikleri (`safety/01`) | Çizildi (0.3), denenmedi; 900–1400 izde, kalkık ve ±6° salınımda çakışma yok (stoper hariç) |
 | X-Y ünitesi (belge 04) | İlk ayrıntıda çizildi, 18 kafa konumu denetlendi |
-| Gerçek ürün modelleri (belge 05) | Takıldı (0.5): motor, park freni, sigma profiller, rulman, kameralar, ray, X-Y motoru, acil stop, kart. Lastik ve jant ölçüden çizildi. Lidar, anten, batarya, şalter ve kaldırıcı hâlâ yer tutucu |
+| Gerçek ürün modelleri (belge 05) | Takıldı (0.5): motor, park freni, sigma profiller, rulman, kameralar, ray, X-Y motoru, acil stop, kart. Lastik ve jant ölçüden çizildi. 0.10'da kaldırıcı takıldı, batarya gerçek ölçüsüyle çizildi. Lidar, anten ve şalter hâlâ yer tutucu |
 | STEP, STL, FCStd, 7 parçanın DXF'i | Tamam |
 | Bacak detayı, kama-rulman-zincir-cıvata hesabı, bacak analizi (statik) | Tamam (0.6, belge 09) |
 | Çapa ünitesi | Çizildi (0.6); çekiş kuvveti varsayım, denenmedi |

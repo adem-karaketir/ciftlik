@@ -79,8 +79,8 @@ P0=sum(y[1] for y in yuk); tablo(['Yük (sade ilk araç)','W'],yuk+[('**Aletsiz 
 p('Görme aşamasında eklenecek yük: Jetson 20 W, kamera ve aydınlatma 70 W, RTK ve haberleşme 15 W.\n')
 CF=150*len(CAPA_AYAK); PC=CF*OTONOM_HIZ/eta; Pf=P0-FR+FRa     # capa cekis kuvveti VARSAYIM: ayak basina 150 N (25 mm derinlik)
 r_=[]
-for ah,kg in ((50,25),(100,43)):
-    E=51.2*ah*.8; r_.append((f'{ah} Ah',kg,f'{E/1000:.1f}',*(f'{E/x:.1f}' for x in (P0,P0+PC,Pf,Pf+PC,Pf+500,Pf+1000))))
+for ah,kg in ((50,22),(100,44)):
+    E=48*ah*.8; r_.append((f'{ah} Ah',kg,f'{E/1000:.1f}',*(f'{E/x:.1f}' for x in (P0,P0+PC,Pf,Pf+PC,Pf+500,Pf+1000))))
 tablo(['Batarya','yaklaşık kg','Kullanılır kWh (%80)','Aletsiz, fren 160 W (sa)','Çapa, fren 160 W','Aletsiz, fren 40 W','Çapa, fren 40 W','Modül 500 W, fren 40 W','Modül 1000 W, fren 40 W'],r_)
 p(f'**Fren iyileştirmesi (0.6):** fren açıldıktan sonra bobin gerilimi yarıya indirilirse güç dörtte bire düşer (4 × 40 → 4 × 10 W). Üretici sayfasında bu fren için "PWM ile sürülebilir" yazıyor; en düşük tutma değeri **Kendrion\'dan yazılı alınmalı**. O zamana kadar 160 W geçerlidir.\n')
 Fc=W*.15+CF; p(f'**Çapa çekişi:** {len(CAPA_AYAK)} ayak × 150 N = {CF:.0f} N (varsayım; laboratuvar yayınlarında kaz ayağı için 213–263 N geçiyor, derinliği doğrulanmadı). Yuvarlanmayla birlikte {Fc:.0f} N, tekerlek başına {Fc*r/4:.0f} Nm (motor sürekli 76). Tutunma sınırı {.55*W:.0f} N, pay {.55*W/Fc:.2f}. Çapa gücü {PC:.0f} W: süreyi en çok bu belirler.\n')

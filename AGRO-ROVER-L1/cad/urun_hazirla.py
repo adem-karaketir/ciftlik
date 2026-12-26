@@ -27,3 +27,4 @@ s=oku('bfk12.step'); X=cq.Workplane('XY').circle(300).circle(80).extrude(300,bot
 g=cq.Workplane(obj=s[0]).cut(X).cut(cq.Workplane('XY').box(400,400,50,centered=(True,True,False)).translate((0,0,78.5))); gb=cq.Workplane(obj=s[1]).cut(cq.Workplane('XY').circle(12.5).extrude(200))
 tut=[x if x.isValid() else x.fix() for x in g.solids().vals() if x.Volume()>20]+gb.solids().vals()+[s[2]]
 yaz('fren_bfk458_12',[x.translate(cq.Vector(0,0,-66.2)).rotate(cq.Vector(0,0,0),cq.Vector(0,1,0),-90) for x in tut])
+# 0.10: kaldirici_sla019.step saticidan geldigi gibi durur; yuzeyleri tam kapanmadigi icin kati yapilamadi (bkz. urunler.kaldirici)

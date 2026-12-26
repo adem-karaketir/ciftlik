@@ -1,11 +1,11 @@
 {
  "iz": 900,
  "kalkik": true,
- "kutle_kg": 252.5,
+ "kutle_kg": 258.2,
  "agirlik_merkezi": [
   1,
   61,
-  488
+  493
  ],
  "zarf": [
   1058,
@@ -946,7 +946,37 @@
   },
   {
    "ad": "11_elektrikli_kaldirici",
-   "kg": 3.2,
+   "kg": 2.8,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_mili",
+   "kg": 0.4,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_tasiyici",
+   "kg": 3.11,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_alt_mafsal",
+   "kg": 0.15,
+   "tur": "uretim",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_ust_pimleri",
+   "kg": 0.05,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "11_kaldirici_alt_pimleri",
+   "kg": 0.03,
    "tur": "satin",
    "malzeme": "celik"
   },
@@ -964,25 +994,31 @@
   },
   {
    "ad": "06_batarya_kutusu",
-   "kg": 2.53,
+   "kg": 3.15,
    "tur": "uretim",
    "malzeme": "alu"
   },
   {
-   "ad": "06_batarya_48V100Ah",
-   "kg": 43,
+   "ad": "06_batarya_48V50Ah",
+   "kg": 22,
+   "tur": "satin",
+   "malzeme": "celik"
+  },
+  {
+   "ad": "06_batarya_48V50Ah_2",
+   "kg": 22,
    "tur": "satin",
    "malzeme": "celik"
   },
   {
    "ad": "06_batarya_kapagi",
-   "kg": 1.13,
+   "kg": 1.72,
    "tur": "uretim",
    "malzeme": "alu"
   },
   {
    "ad": "06_batarya_kayislari",
-   "kg": 1.12,
+   "kg": 1.1,
    "tur": "uretim",
    "malzeme": "celik"
   },
@@ -1048,19 +1084,19 @@
   },
   {
    "ad": "15_batarya_ust_kapagi",
-   "kg": 0.41,
+   "kg": 0.58,
    "tur": "uretim",
    "malzeme": "plastik"
   },
   {
    "ad": "12_govde",
-   "kg": 2.83,
+   "kg": 2.81,
    "tur": "uretim",
    "malzeme": "plastik"
   },
   {
    "ad": "15_ust_bakim_kapagi",
-   "kg": 2.22,
+   "kg": 2.15,
    "tur": "uretim",
    "malzeme": "alu"
   },

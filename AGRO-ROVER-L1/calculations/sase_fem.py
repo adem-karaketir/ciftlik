@@ -29,7 +29,7 @@ RU=RAY_Z+RAY; e=.01
 ust=lambda y0,y1:[n for n,(x,y,z) in N.items() if abs(z-RU)<e and y0<=y<=y1 and abs(abs(x)-RAY_X)<=RAY/2+e]
 arka=[n for n,(x,y,z) in N.items() if abs(z-RAY_Z)<e and abs(y-DINGIL/2)<=20+e and abs(abs(x)-RAY_X)<=20+e]
 on=[n for n,(x,y,z) in N.items() if abs(y+DINGIL/2)<=20+e and abs(x)<=45]
-k=2.5*9.81; yuk=[('batarya',50*k,ust(310,580)),('elektronik',14*k,ust(-550,-300)),('modul+kaldirma',60*k,ust(-225,225)),('govde+sensor',16*k,ust(-580,580))]
+k=2.5*9.81; yuk=[('batarya',50*k,ust(BAT_Y0,580)),('elektronik',14*k,ust(-550,-300)),('modul+kaldirma',60*k,ust(-225,225)),('govde+sensor',16*k,ust(-580,580))]
 o=['*NODE,NSET=HEP']+[f'{n},{c[0]:.6g},{c[1]:.6g},{c[2]:.6g}' for n,c in N.items()]+['*ELEMENT,TYPE=C3D10,ELSET=G']+[','.join(map(str,x)) for x in E]
 o+=['*NSET,NSET=MES']+[f'{n},' for n in sorted(set(arka+on))]+['*MATERIAL,NAME=S','*ELASTIC','70000,0.33','*SOLID SECTION,ELSET=G,MATERIAL=S','*BOUNDARY']+[f'{n},1,3' for n in arka]+[f'{n},1' for n in on]+[f'{n},3' for n in on]+['*STEP','*STATIC,SOLVER=SPOOLES','*CLOAD']
 for ad,F,ns in yuk: assert ns,ad; o+=[f'{n},3,{-F/len(ns):.8g}' for n in ns]

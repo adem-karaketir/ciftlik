@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 4 teker motoru, RobStride 04 | 52.600 | 71.100 | üretici fiyatı 255 $; üst sınır gümrüklü |
 | 4 park freni, Kendrion BFK458-12 | 71.400 | 158.500 | alt: 346 $ ABD ilanı, yalnız bobinli gövde (disk ve göbek ayrı); üst: bir boy büyüğünün ilanı |
-| Batarya, 48 V 50 Ah LiFePO4 | 33.500 | 42.900 | iki satıcının sayfasından okundu; raf tipi, bugünkü kutuya sığmıyor (belge 13) |
+| Batarya, 48 V 50 Ah LiFePO4 | 33.500 | 42.900 | iki satıcının sayfasından okundu; kutuya sığıyor (0.10) |
 | Görüntü bilgisayarı, Jetson Orin Nano Super | 31.500 | 43.200 | alt sınır satıcı sayfasından okundu |
 | Ota bakan kamera, OAK-D SR | 17.000 | 22.900 | 329 $, eski ilan |
 | RTK konum, yön ölçen kit | 22.900 | 30.900 | 414 €; ilanda stokta yok |
@@ -23,7 +23,7 @@
 
 | Kalem | Düşük (TL) | Yüksek (TL) |
 |---|---|---|
-| Çelik parçalar, kesim-büküm-kaynak-boya (yaklaşık 98 kg) | 30.000 | 54.000 |
+| Çelik parçalar, kesim-büküm-kaynak-boya (yaklaşık 101 kg) | 30.000 | 54.000 |
 | Talaşlı işler: aks, göbek, motor dişlisi, rulman yuvaları, alüminyum levhalar (0.6: arttı) | 35.000 | 70.000 |
 | Çapa ünitesi: çatı, 5 ayak, bıçak, kelepçe | 12.000 | 25.000 |
 | Zincir, dişli, rulman, cıvata, köşe bağlantısı | 12.000 | 20.000 |

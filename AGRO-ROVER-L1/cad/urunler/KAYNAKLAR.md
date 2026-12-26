@@ -14,7 +14,7 @@ Dosyalar `cad/urun_hazirla.py` ile sadeleştirildi (iç parçalar atıldı, dı�
 | `nema17_40mm` | NEMA 17, 40 mm motor (standart ölçü) | FreeCAD-library `abe9eaf` | CC-BY 3.0 | Var |
 | `acil_stop_*` | 22 mm mantar acil stop ve kutusu (genel) | FreeCAD-library `abe9eaf` | CC-BY 3.0 | Var |
 | `fren_bfk458_12` | Kendrion INTORQ BFK458-12E fren, flanşlı ve elle açma kollu (üreticinin kendi STEP'i) | [Kendrion ürün sayfası](https://www.kendrion.com/en/productfinder/group/product/brakes/bfk458-12) | belirtilmemiş | Yok |
-| `kaldirici_sla019` | SLA019 lineer kaldırıcı, 24 V, 150 mm, 1000 N (satıcının kendi STEP'i; delik arası kapalı 291 mm, 310×79×45 mm). **İndirildi, araca henüz takılmadı** | [Keskinler Elektronik ürün sayfası](https://keskinlerelektronik.com/sla019-24v-150mm-1000n-linear-actuator) | belirtilmemiş | Yok |
+| `kaldirici_sla019` | SLA019 lineer kaldırıcı, 24 V, 150 mm, 1000 N (satıcının kendi STEP'i; delik arası kapalı 291 mm, 310×79×45 mm). **0.10'da araca takıldı** | [Keskinler Elektronik ürün sayfası](https://keskinlerelektronik.com/sla019-24v-150mm-1000n-linear-actuator) | belirtilmemiş | Yok |
 | `sigma_4040_2000mm` | 40×40 hafif sigma profil, 8 mm kanal (standart ölçü, marka değil) | step.parts `profile_4040l_i_slot8` | kaynağın genel lisansı MIT; parçada ayrı hak sahibi yazmıyor | Var |
 | `sigma_2040_500mm` | 20×40 sigma profil, 6 mm kanal (standart ölçü) | step.parts `profile_2040_b_slot6` | aynı | Var |
 

@@ -5,7 +5,7 @@ USD,EUR,ITH=51.6,55.3,1.35   # serbest piyasa kuru; ITH: yurt disi alimda kargo+
 B=[ # ad, dusuk, yuksek, dayanak
 ('4 teker motoru, RobStride 04',4*255*USD,4*255*USD*ITH,'üretici fiyatı 255 $; üst sınır gümrüklü'),
 ('4 park freni, Kendrion BFK458-12',4*346*USD,4*768*USD,'alt: 346 $ ABD ilanı, yalnız bobinli gövde (disk ve göbek ayrı); üst: bir boy büyüğünün ilanı'),
-('Batarya, 48 V 50 Ah LiFePO4',33500,42948,'iki satıcının sayfasından okundu; raf tipi, bugünkü kutuya sığmıyor (belge 13)'),
+('Batarya, 48 V 50 Ah LiFePO4',33500,42948,'iki satıcının sayfasından okundu; kutuya sığıyor (0.10)'),
 ('Görüntü bilgisayarı, Jetson Orin Nano Super',31548,43200,'alt sınır satıcı sayfasından okundu'),
 ('Ota bakan kamera, OAK-D SR',329*USD,329*USD*ITH,'329 $, eski ilan'),
 ('RTK konum, yön ölçen kit',414*EUR,414*EUR*ITH,'414 €; ilanda stokta yok'),
