@@ -12,6 +12,11 @@
 - **Bitirirken:** sahibe "bu değişiklik şunları da etkiledi / şunları kontrol ettim" listesini ver.
 - `npm run denetim` (tsc + eslint + vitest + döngüsel bağımlılık) ve ilgili e2e testleri geçmeden gönderilmez; büyük değişiklikte e2e testlerin tamamı çalıştırılır.
 
+## Az token harcama (sahibin isteği, 26 Aralık 2026)
+
+- Prompt'un `.md` dosyası 875 bin karakterdir; **tamamını okuma**. Önce `node scripts/prompt/bolum.mjs "KONU HARİTASI"`, sonra yalnız ilgili bölümler: `node scripts/prompt/bolum.mjs 7.1 39.2`. Sözcük aramak için `--ara "sözcük"`. Baştan sona okuma yalnız tutarlılık kontrolünde yapılır.
+- Uzun komut çıktısını kısalt (`| tail -40`); test düşerse yalnız düşen testi yeniden çalıştır.
+
 ## Kod mimarisi kuralları (Sürüm 4.47; dosya bölme kuralı 4.59)
 
 - Katmanlar tek yönlü: `pages`/`components` → `data` → `domain` → `lib`. `data` ve `domain` sayfa/bileşen içe aktarmaz (yalnız `import type`). Döngüsel bağımlılık olmaz (`src/lib/mimari.test.ts` ve madge denetler).
