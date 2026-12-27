@@ -132,7 +132,7 @@ function CariHesaplar({ f }: { f: FinansVeri }) {
         </table>
       </div>}
       <p className="muted koop-ipucu">Bakiye artıysa kooperatif üyeye borçlu (üye alacaklı), eksiyse üye kooperatife borçlu. Üyeye dokunun: hesap ekstresi, ödeme, tahsilat, avans ve kesinti.</p>
-      <BottomSheet open={!!uyeSec} title={uyeSec ? `${uyeSec.uye.ad} – hesap` : ''} onClose={() => setSp({})}>
+      <BottomSheet open={!!uyeSec} title={uyeSec ? `${uyeSec.uye.ad} – hesap` : ''} onClose={() => setSp({}, { replace: true })}>
         {uyeSec && <UyeEkstre x={uyeSec} f={f} limitler={limitler} limitDegistir={() => setLimitForm({ uyeId: uyeSec.uye.id })} islem={(tur, oneri) => setForm({ tur, uyeId: uyeSec.uye.id, oneri })} />}
       </BottomSheet>
       <BottomSheet open={!!form} title={form?.tur ? CARI_FORM_BASLIK[form.tur] : 'Cari kayıt ekle'} onClose={() => setForm(null)}>

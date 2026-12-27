@@ -6,6 +6,7 @@ import { Gorevler } from './pages/Gorevler';
 import { AppProvider, useApp } from './state/AppContext';
 import { VeriProvider } from './data/VeriContext';
 import { AppShell } from './layout/AppShell';
+import { GeriTusuIzle } from './components/useGeriTusu';
 import { useBasitMi } from './components/BasitParca';
 import { Login } from './pages/Login';
 import { Panel } from './pages/Panel';
@@ -152,6 +153,7 @@ export default function App() {
           çalışıp yanlış sayfaya yönlendirir (ör. girişten kooperatif paneline geçilemez). Geçişler hemen yapılır. */}
       <BrowserRouter useTransitions={false}>
         <SayfaBasligi />
+        <GeriTusuIzle />
         <Routes>
           {VITRIN && <Route path={VITRIN_YOLU} element={<Suspense fallback={yukleniyor}><Vitrin /></Suspense>} />}
           <Route path="/hosgeldiniz" element={<TanitimSayfasi hedef="/hosgeldiniz"><Karsilama /></TanitimSayfasi>} />
