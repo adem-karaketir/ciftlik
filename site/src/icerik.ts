@@ -115,7 +115,7 @@ export const KOOP_SSS: Soru[] = [
   { s: 'Üyelerimiz Agrovia kullanmıyorsa ne olur?', c: 'Kooperatif paneli yine çalışır: üyelerin sütü, yemi ve carisi kooperatifte tutulur. Agrovia kullanan çiftçi davet koduyla bağlanınca kooperatifin girdiği süt ve yem onun karnesine de yansır.' },
   { s: 'Antibiyotik testi pozitif çıkarsa ne olur?', c: 'Süt reddedilir ve reddedilen miktar kaydedilir; bu süt tanka ve üyenin ödemesine girmez. Üye Agrovia kullanıyorsa kayıt karnesinde görünür ve telefonuna bildirim gider. Antibiyotik testi kooperatif yöneticisinin gelişmiş ayarından açılır.' },
   { s: 'Toplayıcı kaydettiği sütü sonradan reddedebilir mi?', c: 'Hayır. Toplayıcı kaydettiği miktarı değiştiremez; yanlışlık varsa yöneticiye bildirir, düzeltmeyi gerekçe yazarak yönetici yapar.' },
-  { s: 'Kooperatif paneli ücretli mi?', c: `Agrovia şu an beta dönemindedir ve ücretsizdir. Kooperatif ve birlikler için Kurumsal paket, üye ve hayvan sayısına göre teklifle hazırlanır.` },
+  { s: 'Kooperatif paneli ücretli mi?', c: `Agrovia şu an beta dönemindedir ve ücretsizdir. Beta bitince kooperatifler 60 gün ücretsiz dener, sonra günlük süt miktarına göre öder.` },
 ];
 
 export const SSS: { grup: string; sorular: Soru[] }[] = [
@@ -154,9 +154,9 @@ export const SSS: { grup: string; sorular: Soru[] }[] = [
   { grup: 'Kooperatifler', sorular: KOOP_SSS },
   { grup: 'Paketler ve ödeme', sorular: [
     { s: 'Ücretli mi?', c: `Agrovia şu an beta dönemindedir: bütün özellikler ücretsiz, süre ve hayvan sınırı yok, kart bilgisi istenmez. Beta bitince her işletmeye ${DENEME_GUN} gün ücretsiz deneme süresi verilir ve önceden haber verilir; kayıtlarınız silinmez.` },
-    { s: 'Deneme bitince ne olur?', c: 'Kayıtlarınız silinmez. Paket seçmezseniz hesap salt okunur olur: kayıtlarınızı görür ve Excel\'e aktarırsınız, yeni kayıt yapılamaz.' },
-    { s: 'Paketler neye göre değişiyor?', c: 'Bütün özellikler bütün paketlerde vardır. Paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.' },
-    { s: 'Kooperatif veya birlik olarak toplu kullanabilir miyiz?', c: 'Evet. Süt toplayan kooperatif ve birlikler için ayrı bir kooperatif paneli vardır: yönetici, süt toplayıcı ve üye çiftçi aynı uygulamayı kendi yetkisiyle kullanır (Kooperatifler sayfasına bakın). Kurumsal paket teklif ile hazırlanır; İletişim sayfasından bize yazın.' },
+    { s: 'Deneme bitince ne olur?', c: 'Kayıtlarınız silinmez. 20 hayvana kadar Ücretsiz pakette devam edersiniz. Daha büyük sürülerde paket seçmezseniz hesap salt okunur olur: kayıtlarınızı görür ve Excel\'e aktarırsınız, yeni kayıt yapılamaz.' },
+    { s: 'Paketler neye göre değişiyor?', c: 'Bütün özellikler bütün paketlerde vardır. Hayvan sayısı, kullanıcı sayısı ve aylık yapay zekâ sorusu pakete göre değişir; Büyük pakette destek önceliklidir.' },
+    { s: 'Kooperatif veya birlik olarak toplu kullanabilir miyiz?', c: 'Evet. Süt toplayan kooperatif ve birlikler için ayrı bir kooperatif paneli vardır: yönetici, süt toplayıcı ve üye çiftçi aynı uygulamayı kendi yetkisiyle kullanır (Kooperatifler sayfasına bakın). Kooperatifler 60 gün ücretsiz dener, sonra günlük süt miktarına göre öder; günde 10.000 litrenin üstü için teklif hazırlanır.' },
   ] },
 ];
 

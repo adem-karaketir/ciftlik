@@ -5,9 +5,10 @@ import { MARKA } from '../../src/lib/marka';
 import { AYDINLATMA_BASLIK, AydinlatmaMetni, KOSUL_BASLIK, KosullarMetni } from '../../src/pages/Yasal';
 import { AYDINLATMA_SURUM, KOSUL_SURUM, VERI_SORUMLUSU, YASAL_TARIH } from '../../src/lib/yasal';
 import { BILGI, BILGI_KAT, type BilgiMakale } from '../../src/lib/bilgi';
-import { DENEME_GUN, PAKETLER_BASLANGIC } from '../../src/domain/abonelik';
+import { DENEME_GUN } from '../../src/domain/abonelik';
 import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, ornekBag, SITE, UYGULAMA, UYGULAMA_AD } from './ayar';
 import { AnaSayfa } from './anasayfa';
+import { AI_SORULAR, KOOP_DENEME_GUN, KOOP_PAKETLER, PAKETLER } from './fiyat';
 import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
 import { ANA_SAYFA_SSS, DEFTER_FARK, FARKLAR, KOOP_OZELLIKLER, KOOP_SSS, OZELLIKLER, PAKET_SSS, ROLLER, SSS, TOPLU_ADIM, type Soru } from './icerik';
 
@@ -212,47 +213,103 @@ function Kooperatifler() {
 }
 
 // ------------------------------------------------------------------ Paketler
+const tl = (n: number) => n.toLocaleString('tr-TR');
+/** Aylık ve yıllık fiyat birlikte yazılır; hangisinin görüneceğini üstteki seçim belirler (betik gerekmez) */
+const Fiyat = ({ aylik, yillik }: { aylik: number; yillik: number }) => (
+  <p className="fy">
+    <span className="fy-ay"><b>{tl(aylik)} TL</b> ayda</span>
+    <span className="fy-yil"><b>{tl(yillik)} TL</b> yılda</span>
+  </p>
+);
+const AiHakki = ({ soru }: { soru: number }) => <p className="ai-hak"><Sparkles aria-hidden /><span><b>Ayda {tl(soru)} soru</b>Agrovia AI, yakında</span></p>;
+
 function Paketler() {
-  const P = PAKETLER_BASLANGIC.filter((p) => p.satista).sort((a, b) => a.sira - b.sira);
   return (
     <>
-      <SayfaBasi ust="Paketler" baslik="Hayvan sayınıza göre paket" metin={<>Bütün özellikler bütün paketlerde. Paketler yalnız hayvan ve kullanıcı sayısına göre ayrılır.</>} />
-      <section className="bolum">
+      <SayfaBasi ust="Paketler" baslik="Çiftliğinize uygun paketi seçin" metin="20 hayvana kadar ücretsiz. Bütün özellikler her pakette açıktır; hayvan, kullanıcı ve yapay zekâ sorusu sayısı değişir." />
+      <section className="bolum fiyatlar">
         <div className="kap">
-          <div className="not-kutu"><Sparkles aria-hidden /><div><b>{MARKA.ad} şu an beta dönemindedir: ücretsiz.</b> Süre ve hayvan sınırı yok, kart bilgisi istenmez. Beta bitince her işletmeye {DENEME_GUN} gün ücretsiz deneme süresi verilir. Fiyatlar belirlendiğinde bu sayfada yayımlanır ve kullanıcılara önceden haber verilir. Kayıtlarınız her durumda korunur.</div></div>
+          <p className="beta-not"><b>Şu an beta (deneme sürümü): herkese ücretsiz.</b> Bu fiyatlar beta bitince geçerli olacak. Beta bitince her işletme {DENEME_GUN} gün daha ücretsiz dener.</p>
 
-          <form className="hesaplayici" id="hesaplayici" aria-labelledby="hes-baslik">
-            <h2 id="hes-baslik">Hangi paket size uygun?</h2>
+          <form className="hesap-satir" id="hesaplayici">
             <label htmlFor="hayvan-sayisi">Kaç hayvanınız var?</label>
-            <div className="hes-satir">
-              <input id="hayvan-sayisi" name="hayvan" type="number" inputMode="numeric" min={1} max={100000} placeholder="Örn. 25" />
-              <button className="btn btn-ana" type="submit">Göster</button>
-            </div>
+            <input id="hayvan-sayisi" name="hayvan" type="number" inputMode="numeric" min={1} max={100000} placeholder="Örn. 25" />
+            <button className="btn btn-cizgi" type="submit">Paketimi göster</button>
             <p className="hes-sonuc" id="hes-sonuc" aria-live="polite" />
           </form>
 
+          <input className="donem-gir" type="radio" name="donem" id="donem-ay" defaultChecked /><input className="donem-gir" type="radio" name="donem" id="donem-yil" />
+          <div className="donem"><label htmlFor="donem-ay">Aylık</label><label htmlFor="donem-yil">Yıllık <small>2 ay hediye</small></label></div>
+
           <div className="paketler">
-            {P.map((p) => (
-              <article key={p.kod} className="paket" data-limit={p.hayvanLimit ?? ''} data-ad={p.ad}>
-                <h3>{p.ad}</h3>
-                <p className="paket-sinir">{p.hayvanLimit ? <><b>{p.hayvanLimit}</b> hayvana kadar</> : <><b>300+</b> hayvan</>}</p>
-                <p className="paket-fiyat">{p.hayvanLimit ? 'Fiyat yakında' : 'Teklif ile'}</p>
+            {PAKETLER.map((p) => (
+              <article key={p.kod} className={`paket${p.lansman ? ' one' : ''}`} data-limit={p.limit} data-ad={p.ad}>
+                {p.lansman && <p className="lansman">{p.lansman}</p>}
+                <h2>{p.ad}</h2>
+                <p className="paket-sinir">{p.hayvan}</p>
+                {p.aylik ? <Fiyat aylik={p.aylik} yillik={p.yillik} /> : <p className="fy"><span><b>0 TL</b> süresiz</span></p>}
+                <AiHakki soru={p.soru} />
                 <ul className="tik-liste">
-                  <li><Check aria-hidden />{p.kullaniciLimit ? `${p.kullaniciLimit} kullanıcı` : 'Kullanıcı sayısı ihtiyaca göre'}</li>
+                  <li><Check aria-hidden />{p.kullanici} kullanıcı</li>
                   <li><Check aria-hidden />Bütün özellikler</li>
-                  {(p.kod === 'buyuk' || !p.hayvanLimit) && <li><Check aria-hidden />Öncelikli destek</li>}
-                  {!p.hayvanLimit && <li><Check aria-hidden />Birlik ve kooperatifler için</li>}
+                  {p.oncelikli && <li><Check aria-hidden />Öncelikli destek</li>}
                 </ul>
-                {p.hayvanLimit
-                  ? <a className="btn btn-cizgi" href={kayitBag('paket-' + p.kod)} data-olay="ucretsiz-dene">Ücretsiz başla</a>
-                  : <a className="btn btn-cizgi" href="/iletisim">Teklif isteyin</a>}
-                <span className="uygun-rozet">Size uygun</span>
+                <a className={`btn ${p.lansman ? 'btn-ana' : 'btn-cizgi'}`} href={kayitBag('paket-' + p.kod)} data-olay="ucretsiz-dene">Ücretsiz başla</a>
               </article>
             ))}
           </div>
-          <p className="soluk orta">Yıllık ödemede 2 ay hediye planlanmaktadır. Fiyatlara KDV'nin dahil olup olmadığı fiyatlarla birlikte açıkça yazılacaktır.</p>
+          <div className="kurumsal paket" data-limit="" data-ad="Kurumsal"><p><b>300 hayvandan fazlası için</b> sürünüze göre teklif hazırlarız.</p><a className="btn btn-cizgi" href="/iletisim">Teklif isteyin</a></div>
+          <p className="soluk fiyat-not">Fiyatlara KDV dahildir. Süreniz bitince kayıtlarınız silinmez.</p>
+        </div>
+      </section>
 
-          <h2 className="ust-bosluk">Her pakette</h2>
+      {/* Gerçek servis müşterilere açılana kadar "Yakında" yazar. Örnek cevap bilgi bankasındandır (/bilgi/kuruya). */}
+      <section className="bolum zemin-koyu ai-bolum" id="agrovia-ai">
+        <div className="kap ai-ic">
+          <div>
+            <p className="ai-yakinda"><Sparkles aria-hidden />Yakında: henüz kullanıma açık değil</p>
+            <h2>Agrovia AI: sorun, Türkçe cevap alın</h2>
+            <p className="giris-metni">Yapay zekâ yardımcımız bakım, yem, süt ve Agrovia kullanımı hakkındaki sorularınızı Türkçe yanıtlayacak. Paketinizdeki soru hakkı içinde ek ücret yok; hakkınız her ay yenilenir.</p>
+            <ul className="tik-liste">
+              <li><Check aria-hidden />Dayandığı kaynak yazıyı gösterir</li>
+              <li><Check aria-hidden />Çiftliğinizin kayıtlarını görmez</li>
+              <li><Check aria-hidden />Teşhis koymaz, ilaç önermez; hasta hayvan için veterinere yönlendirir</li>
+            </ul>
+            <p className="ai-sor">Şunları sorabileceksiniz</p>
+            <ul className="ai-ornek">{AI_SORULAR.map((q) => <li key={q}>{q}</li>)}</ul>
+          </div>
+          <figure className="ai-tel">
+            <div className="ai-ekran">
+              <p className="ai-ust"><Sparkles aria-hidden /><b>Agrovia AI</b></p>
+              <p className="ben">İneği doğumdan kaç gün önce kuruya çıkarmalıyım?</p>
+              <p className="o">Beklenen doğumdan yaklaşık 60 gün önce, en az 45 gün kala sağım kesilir. Kuru dönem meme tedavisi için veterinerinize danışın.<small>Kaynak: Kuruya çıkarma ve kuru dönem</small></p>
+              <p className="ai-yaz" aria-hidden="true">Sorunuzu yazın</p>
+            </div>
+            <figcaption>Örnek konuşma</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="bolum" id="kooperatif">
+        <div className="kap koop-fiyat">
+          <div>
+            <h2>Kooperatifiniz için {KOOP_DENEME_GUN}&nbsp;gün ücretsiz deneme</h2>
+            <p className="giris-metni">Deneme ilk süt alımıyla başlar. Sonrasında ücret, günlük süt miktarına göre belirlenir. Üye, araç ve süt toplayıcı sayısında sınır yoktur.</p>
+            <p className="soluk">Beta sürerken kooperatif paneli de ücretsizdir. Fiyatlara KDV dahildir.</p>
+            <div className="dugmeler"><a className="btn btn-ana" href="/iletisim">Kooperatif hesabı isteyin</a><a className="btn btn-cizgi" href="/kooperatifler">Paneli inceleyin</a></div>
+          </div>
+          <ul className="koop-liste">
+            {KOOP_PAKETLER.map((k) => (
+              <li key={k.ad}><h3>{k.ad}</h3><p><b>{tl(k.aylik)} TL</b> ayda</p><p>veya yılda {tl(k.yillik)} TL</p><AiHakki soru={k.soru} /></li>
+            ))}
+            <li className="koop-teklif"><h3>Günde 10.000 litreden fazla</h3><p>Teklif hazırlarız.</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="bolum zemin-2">
+        <div className="kap">
+          <h2>Her pakette</h2>
           <ul className="tik-liste sutunlu">
             {OZELLIKLER.map((o) => <li key={o.id}><Check aria-hidden />{o.baslik}</li>)}
           </ul>
