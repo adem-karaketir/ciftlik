@@ -518,7 +518,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Kullanıcı gibi deneyince bulunan dokuz kusur giderildi (Sürüm 5.29, 26 Aralık 2026; canlıda):** yanlış yazılan litre ve para kaydetmeden önce sorulur, kaydedilmemiş form sormadan kapanmaz (Bölüm 43.2 ve 5), soruyla açılan raporda cevap ilk ekrandadır (Bölüm 17).
 
-- **Telefonun geri tuşu formu sormadan kapatmaz (Sürüm 5.30, 27 Aralık 2026; yayın onayı bekliyor):** geri tuşu ve geri kaydırma açık paneli kapatır, yarım form varsa önce sorar (Bölüm 5).
+- **Telefonun geri tuşu formu sormadan kapatmaz (Sürüm 5.30, 27 Aralık 2026; canlıda):** geri tuşu ve geri kaydırma açık paneli kapatır, yarım form varsa önce sorar (Bölüm 5).
 
 **Sürüm 2'de gelenler:**
 
@@ -1168,7 +1168,7 @@ Sihirbaz atlanabilir ve sonradan Ayarlar bölümünden tamamlanabilmelidir. Kull
 >
 > **Sürüm 5.29 – canlıda (26 Aralık 2026; veritabanı değişikliği yok):** **Yazılan kaybolmaz:** kaydetme düğmesi olan bütün alttan açılan formlarda, kişinin elle yazdığı ama kaydedilmemiş bir sayı veya yazı varken çarpıya, geri okuna, dışarıya veya Escape'e basılırsa "Yazdıklarınız kaydedilmedi. Kapatırsanız silinir." diye sorulur ("Forma dön" / "Kapat, silinsin"). Hiç yazılmamış, eski hâline getirilmiş ya da kaydedildikten sonra açık kalan form sorulmadan kapanır; hata veya "Yine de kaydet" sorusu dururken sorulur. Telefonun geri tuşu ve geri kaydırması 5.30 ile aynı korumaya alındı. **"Kaydedildi" yazısı** telefonda ekranın üstünde çıkar, alttaki Kaydet düğmesini kapatmaz. **Örnek modu şeridi** kısaldı. **Görevler:** otomatik hatırlatmada sonuç da yazılır (Gebe çıktı, Gebe değilmiş, Tohumlandı, Doğurdu, Daha doğurmadı, Sağmayı bıraktım, Sütten kestim); işler Basit görünümdekiyle aynı koddan gelir, tarih yazan işlerde önce sorulur. "Görev ver" yanında durur.
 >
-> **Sürüm 5.30 – hazırlandı, yayın onayı bekliyor (27 Aralık 2026; veritabanı değişikliği yok):** Telefonun geri tuşu ve geri kaydırması açık paneli çarpı gibi kapatır, sayfadan çıkmaz. Yazılmış ama kaydedilmemiş bir şey varsa "Yazdıklarınız kaydedilmedi. Kapatırsanız silinir." diye sorulur; soru açıkken geri basmak forma döndürür. Üst üste açık panellerde ve tam ekran fotoğrafta önce en üstteki kapanır. Kapanan panelden sonra geri, tek basışta önceki sayfaya gider; yalnız uygulamanın açıldığı ilk sayfada panel açıp kapattıktan sonra çıkmak için bir basış fazla gerekir. Kendi sayfası olan formlar (kurulum adımları, Basit görünümün adımları) kapsam dışıdır.
+> **Sürüm 5.30 – canlıda (27 Aralık 2026; veritabanı değişikliği yok):** Telefonun geri tuşu ve geri kaydırması açık paneli çarpı gibi kapatır, sayfadan çıkmaz. Yazılmış ama kaydedilmemiş bir şey varsa "Yazdıklarınız kaydedilmedi. Kapatırsanız silinir." diye sorulur; soru açıkken geri basmak forma döndürür. Üst üste açık panellerde ve tam ekran fotoğrafta önce en üstteki kapanır. Kapanan panelden sonra geri, tek basışta önceki sayfaya gider; yalnız uygulamanın açıldığı ilk sayfada panel açıp kapattıktan sonra çıkmak için bir basış fazla gerekir. Kendi sayfası olan formlar (kurulum adımları, Basit görünümün adımları) kapsam dışıdır.
 
 # 6. ANA PANEL
 
@@ -4200,7 +4200,7 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 >
 > **Sürüm 5.29 – canlıda (26 Aralık 2026; veritabanı değişikliği yok):** Uygulama örnek modda kullanıcı gibi denendi, dokuz kusur bulundu ve giderildi (Bölüm 5, 17 ve 43.2). Kurallar domain/sutSapma.ts ve domain/odemeSorusu.ts dosyalarında, tarayıcı testi tests/e2e/parmak.js.
 >
-> **Sürüm 5.30 – hazırlandı, yayın onayı bekliyor (27 Aralık 2026; veritabanı değişikliği yok):** Geri tuşu koruması (Bölüm 5). Kural src/lib/geriTusu.ts dosyasında, panellere bağlantısı src/components/useGeriTusu.ts ile; yeni bir açılır pencere BottomSheet kullanmıyorsa useGeriTusu çağrılır. Kapanınca adresini değiştiren panel bunu replace ile yapar. Testler: src/lib/geriTusu.test.ts ve tests/e2e/geritusu.js.
+> **Sürüm 5.30 – canlıda (27 Aralık 2026; veritabanı değişikliği yok):** Geri tuşu koruması (Bölüm 5). Kural src/lib/geriTusu.ts dosyasında, panellere bağlantısı src/components/useGeriTusu.ts ile; yeni bir açılır pencere BottomSheet kullanmıyorsa useGeriTusu çağrılır. Kapanınca adresini değiştiren panel bunu replace ile yapar. Testler: src/lib/geriTusu.test.ts ve tests/e2e/geritusu.js.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
