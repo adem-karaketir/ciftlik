@@ -37,7 +37,7 @@ await t('Ana sayfa (telefon): hesap açma, örnek ve giriş bağlantıları uygu
   await p.getByLabel('Menüyü aç').click();await p.locator('#menu').getByRole('link',{name:'Paketler'}).click();await p.waitForURL(A+'/paketler');
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
-await t('Ana sayfa (telefon): yalnız açılış geçişi var, sonrası düz sayfa; süt, gebelik, kooperatif haritası, ekranlar, internet ve paket örnekleri çalışır',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');await hazir(p);
+await t('Ana sayfa (telefon): açılış ve bölüm geçişleri; süt, gebelik, kooperatif haritası, ekranlar, internet ve paket örnekleri çalışır',async()=>{const {p,er}=await sayfa();await p.goto(A+'/');await hazir(p);
   if(!await p.evaluate(()=>document.documentElement.classList.contains('sade')&&document.querySelectorAll('#duz>.p').length===4))throw new Error('telefon düzeni değil');
   if(S)await p.screenshot({path:S+'/site-ana-tel.png'});await p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await p.locator('.hayvan.acik').waitFor();
   await git(p,'.sut');await p.waitForFunction(()=>document.querySelector('#s-top').textContent==='14.627 L');await p.locator('#gunsec').fill('10');if(await p.innerText('#s-top')!=='4.842 L')throw new Error('süt toplamı');
@@ -51,18 +51,46 @@ await t('Ana sayfa (telefon): yalnız açılış geçişi var, sonrası düz say
   if(S)await p.screenshot({path:S+'/site-ana-tel-tam.png',fullPage:true});
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
+await t('Dar ekranda dört bölüm de geçişle açılır, hareket tercihi ve yön değişimi izlenir',async()=>{
+  const {p,er}=await sayfa({w:1024,h:1366});await p.goto(A+'/');await hazir(p);
+  for(const ad of ['sut','gebelik','koop','uyg']){
+    const sec='#duz .'+ad+' .m';
+    await git(p,sec);
+    await p.locator(sec+'.bolum-gorunur').waitFor();
+    if(await p.locator(sec).evaluate(e=>getComputedStyle(e).animationName!=='bolum-girisi'))throw new Error(ad+' geçişi yok');
+  }
+  await p.emulateMedia({reducedMotion:'reduce'});
+  if(await p.locator('#duz .uyg .m').evaluate(e=>getComputedStyle(e).animationName!=='none'))throw new Error('Hareket tercihi uygulanmadı');
+  await p.setViewportSize({width:1024,height:768});
+  await p.waitForSelector('#tuval .sut',{state:'attached'});
+  if(er.length)throw new Error(er.join(' | '));await p.close();
+});
+
+await t('4K ekranda süt sahnesi açılır ve efektlerin piksel bütçesi korunur',async()=>{
+  const {p,er}=await sayfa({w:3840,h:2160});await p.goto(A+'/');await hazir(p);
+  await git(p,'#sut');await p.locator('.sut.acik').waitFor();
+  for(const id of ['ms','kz']){
+    if(await p.locator('#'+id).evaluate(e=>e.width*e.height>1920*1080))throw new Error(id+' çizim bütçesi');
+  }
+  if(er.length)throw new Error(er.join(' | '));await p.close();
+});
+
 await t('Ana sayfa (bilgisayar): geçişler kaydırmayla ilerler, içeriden bağlantı doğru bölüme gider; pencere daralınca telefon düzenine döner',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/#kooperatif');await hazir(p);
   await p.locator('.koop.acik').waitFor();if(S)await p.screenshot({path:S+'/site-ana-masa-koop.png'});await p.locator('.koop').getByRole('link',{name:'Kooperatif paneli'}).click();await p.waitForURL(A+'/kooperatifler');
   await p.goto(A+'/');await hazir(p);for(const k of ['hayvan','sut','gebelik','uygulama']){await p.evaluate(k=>document.getElementById(k).scrollIntoView({behavior:'instant'}),k);await p.locator('.'+({uygulama:'uyg'}[k]||k)+'.acik').waitFor()}
   const bozuk=await p.evaluate(()=>[...document.querySelectorAll('#tuval .kat img')].filter(i=>!i.naturalWidth).length);if(bozuk)throw new Error('yüklenmeyen fotoğraf '+bozuk);
-  await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>document.documentElement.classList.contains('sade')&&document.querySelectorAll('#duz>.p').length===4);
+  await p.setViewportSize({width:390,height:844});await p.locator('html.sade #duz>.p').nth(3).waitFor();
+  if(await p.locator('#duz>.p').count()!==4)throw new Error('telefon düzeni eksik');
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
 await t('Ana sayfa: "Hareketi Azalt" açıkken yakınlaşma yok, sayfa düz açılır; ekran kartı çizimi yoksa da açılır',async()=>{
   const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));await p.goto(A+'/');await hazir(p);
   if(await p.getByText(/Geçişleri/).count())throw new Error('geçiş düğmesi kalkmalıydı');await p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await p.locator('.hayvan.acik').waitFor();await c.close();
   const k=await sayfa();await k.p.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}});await k.p.goto(A+'/');await hazir(k.p);
-  await k.p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await k.p.locator('.hayvan.acik').waitFor();if(er.length||k.er.length)throw new Error([...er,...k.er].join(' | '));await k.p.close()});
+  await k.p.evaluate(()=>scrollTo({top:innerHeight*.75,behavior:'instant'}));await k.p.locator('.hayvan.acik').waitFor();
+  await git(k.p,'.uyg');await k.p.waitForSelector('#duz .uyg .m.bolum-gorunur');
+  if(await k.p.locator('#ek .ilk').evaluate(e=>+getComputedStyle(e).opacity===0))throw new Error('uygulama görseli gizli');
+  if(er.length||k.er.length)throw new Error([...er,...k.er].join(' | '));await k.p.close()});
 
 await t('Diğer sayfalarda telefon menüsü açılır, sayfaya gider; dışarı dokununca kapanır',async()=>{const {p}=await sayfa();await p.goto(A+'/sss');await p.locator('.ust').getByRole('link',{name:'Ücretsiz dene'}).waitFor();
   await p.getByLabel('Menüyü aç').click();await p.locator('.menu-dar nav').getByRole('link',{name:'Paketler'}).click();await p.waitForURL(A+'/paketler');

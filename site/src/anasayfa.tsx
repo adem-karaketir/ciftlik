@@ -1,6 +1,6 @@
 /**
  * Ana sayfa (Bölüm 42, Sürüm 5.15). Kendi üst çubuğu, alt bilgisi, stili (ana/stil.css) ve betiği (ana/sayfa.js) vardır; <head> ortak düzenden gelir.
- * Geniş ekranda bölümler geçişlerle akar; telefonda yalnız açılış geçişi vardır, sonrası düz sayfadır. #duz içindeki bölümleri geniş ekranda betik sahneye taşır.
+ * Geniş ekranda bölümler geçişlerle akar; dar ekranda açılıştan sonra normal kaydırma içinde hafif geçişler oynar. #duz içindeki bölümleri geniş ekranda betik sahneye taşır.
  * Örnek sayılar "örnek" diye yazılır; uydurma müşteri, yorum veya kullanıcı sayısı konmaz.
  */
 import { MARKA } from '../../src/lib/marka';
