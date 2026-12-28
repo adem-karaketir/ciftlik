@@ -21,8 +21,10 @@ import { PlatformIsletmeler } from './Platform';
 import { IkiAdimKarti } from './YonetimIkiAdim';
 import type { Baglam } from './YonetimKapi';
 import { DavetMesaji } from './YonetimDavet';
-import { KoopHesapEtiketi, KoopOnayKarari, KoopSureFormu } from './YonetimKoopHesap';
+import { KoopHesapEtiketi, KoopIstekSatiri, KoopOnayKarari, KoopSureFormu } from './YonetimKoopHesap';
 import { platformKoopHesaplari, type KoopHesapSatiri } from '../data/koopOnay';
+import { platformKoopIstekleri } from '../data/koopTeklif';
+import type { KoopIstek } from '../domain/koopTeklif';
 import { uygulamaAdresi } from '../lib/adres';
 import { betaAyarla, destekAyarla, destekGetir, numaraGoster, waBag, type Destek } from '../lib/destek';
 
@@ -192,6 +194,7 @@ export function YonetimKooperatifler() {
   useEffect(() => { if (adres.has('yeni')) setAdres({}, { replace: true }); }, [adres, setAdres]);
   const [davet, setDavet] = useState<KoopSatir | null>(null);
   const [hesap, setHesap] = useState<Map<string, KoopHesapSatiri>>(() => new Map());
+  const [istek, setIstek] = useState<Map<string, KoopIstek>>(() => new Map());
   const [karar, setKarar] = useState<KoopSatir | null>(null);
   const [sure, setSure] = useState<KoopSatir | null>(null);
   const yukle = useCallback(async () => {
@@ -199,13 +202,15 @@ export function YonetimKooperatifler() {
     const { data, error } = await supabase.rpc('platform_kooperatifler');
     if (error) { setHata(koopEkHatasi(error)); setL([]); return; }
     setHata('');
-    setHesap(await platformKoopHesaplari());
+    const [h, i] = await Promise.all([platformKoopHesaplari(), platformKoopIstekleri()]);
+    setHesap(h); setIstek(i);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     setL(((data ?? []) as any[]).map((r) => ({ id: r.id, ad: r.ad, il: r.il ?? '', ilce: r.ilce ?? '', aktif: !!r.aktif, olusturma: new Date(r.olusturma), eposta: r.yonetici_eposta ?? '',
       girdi: !!r.giris_yapti, uye: Number(r.uye ?? 0), bagli: Number(r.bagli ?? 0), sonAlim: r.son_alim ? new Date(r.son_alim) : undefined })));
   }, []);
   useEffect(() => { void yukle(); }, [yukle]);
   const bekleyen = (k: KoopSatir) => hesap.get(k.id)?.onay === 'bekliyor';
+  const sira = (k: KoopSatir) => (bekleyen(k) ? 2 : istek.has(k.id) ? 1 : 0);
   const bitti = (m: string) => { setKarar(null); setSure(null); app.toast(m); void yukle(); };
   return (
     <>
@@ -215,13 +220,13 @@ export function YonetimKooperatifler() {
       {hata && <Note ton="warn" icon={ShieldAlert}>{hata}</Note>}
       {L == null ? <p className="muted">Yükleniyor…</p> : !L.length && !hata ? <EmptyState icon={Building2} title="Henüz kooperatif yok" text="İlk kooperatifi ekleyin; yöneticisi giriş yapınca üyelerini ve süt alımını girmeye başlar." /> : (
         <div className="yonetim-duyurular">
-          {[...L].sort((a, b) => Number(bekleyen(b)) - Number(bekleyen(a))).map((k) => (
+          {[...L].sort((a, b) => sira(b) - sira(a)).map((k) => (
             <div key={k.id} className={`card duyuru-kart${k.aktif ? '' : ' soluk'}`}>
               <div className="duyuru-ust"><b>{k.ad}</b>
                 <Badge ton={!k.aktif ? 'neutral' : k.girdi ? 'ok' : 'warn'}>{!k.aktif ? 'Kapalı' : k.girdi ? 'Yönetici giriş yaptı' : 'Yönetici henüz girmedi'}</Badge></div>
               <div className="muted">{[k.ilce, k.il].filter(Boolean).join(' / ') || '—'} • Yönetici: {k.eposta || '—'}</div>
               <div className="muted">{nf(k.uye)} üye{k.bagli ? ` (${nf(k.bagli)} bağlı)` : ''} • Son süt alımı: {k.sonAlim ? fmtD(k.sonAlim) : 'yok'} • Eklendi: {fmtD(k.olusturma)}</div>
-              <div><KoopHesapEtiketi h={hesap.get(k.id)} /></div>
+              <div><KoopHesapEtiketi h={hesap.get(k.id)} />{istek.has(k.id) && <KoopIstekSatiri i={istek.get(k.id)!} />}</div>
               <div className="hizli-btn" style={{ marginTop: 8 }}>{bekleyen(k) && <button className="btn primary sm" onClick={() => setKarar(k)}><Check aria-hidden />Kontrol et ve onayla</button>}
                 <button className="btn sm" onClick={() => setForm(k)}><Pencil aria-hidden />Düzelt</button>
                 {k.aktif && k.eposta && <button className="btn sm" onClick={() => setDavet(k)}><Send aria-hidden />Davet mesajı</button>}
@@ -237,7 +242,7 @@ export function YonetimKooperatifler() {
         {karar && hesap.get(karar.id) && <KoopOnayKarari id={karar.id} ad={karar.ad} yer={[karar.ilce, karar.il].filter(Boolean).join(' / ')} eposta={karar.eposta} h={hesap.get(karar.id)!} kapat={bitti} />}
       </BottomSheet>
       <BottomSheet open={!!sure} title={sure ? `${sure.ad}: kullanım süresi` : ''} onClose={() => setSure(null)}>
-        {sure && hesap.get(sure.id) && <KoopSureFormu id={sure.id} h={hesap.get(sure.id)!} kapat={bitti} />}
+        {sure && hesap.get(sure.id) && <KoopSureFormu id={sure.id} h={hesap.get(sure.id)!} istek={istek.get(sure.id)} kapat={bitti} />}
       </BottomSheet>
       <BottomSheet open={!!davet} title="Yöneticiye davet mesajı" onClose={() => setDavet(null)}>
         {davet && <KoopDavet k={davet} />}

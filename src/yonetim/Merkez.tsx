@@ -29,6 +29,7 @@ export function Merkez() {
         <Link to="/sayilar">Ayrıntılı sayılar<ChevronRight aria-hidden /></Link>
       </section>
       {!!v?.koopOnay && <Link to="/hesaplar/kooperatifler" className="abone-serit warn ym-onay"><Building2 aria-hidden /><div style={{ flex: 1, minWidth: 0 }}><b>{nf(v.koopOnay)} kooperatif onayınızı bekliyor</b><span>Vergi numarasını kontrol edip onaylayın.</span></div><ChevronRight aria-hidden /></Link>}
+      {!!v?.koopIstek && <Link to="/hesaplar/kooperatifler" className="abone-serit info ym-onay"><CreditCard aria-hidden /><div style={{ flex: 1, minWidth: 0 }}><b>{nf(v.koopIstek)} kooperatif abone olmak istiyor</b><span>Arayıp ödeme bilgisini verin.</span></div><ChevronRight aria-hidden /></Link>}
       {!v ? <p className="muted" role="status">Yükleniyor…</p> : (
         <div className="ym-kutular">{merkezKutulari(v).map((k) => {
           const I = SIMGE[k.id], [yazi, ton, D] = DURUM[k.durum];

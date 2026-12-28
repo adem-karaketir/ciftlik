@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.31 • 28 Aralık 2026
+Sürüm 5.32 • 28 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.31'de değişenler (özet)
+## Sürüm 3 – 5.32'de değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -522,6 +522,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **20 hayvana kadar ücretsiz paket ve kooperatifin kendi kaydı (Sürüm 5.31, 28 Aralık 2026; canlıda):** küçük çiftlik süresiz ücretsizdir, kooperatife 60 gün deneme verilir (Bölüm 2.3); kooperatif hesabını kendisi açar, işlemlere başlamadan önce vergi numarasıyla onay alır (Bölüm 43.1); Paketler sayfası yenilendi (Bölüm 42.5).
 
+- **Kooperatif denemesi biterken abonelik teklifi (Sürüm 5.32, 28 Aralık 2026; yayın onayı bekliyor):** panelde uygun paket, fiyat ve "Abone olmak istiyorum"; kooperatife ve yönetime bildirim (Bölüm 2.3).
+
 **Sürüm 2'de gelenler:**
 
 - Ana panelde yana kaydırılan grafik kartları: Süt grafiği (Haftalık/Aylık/Yıllık) ve Yem grafiği (Aylık/Yıllık).
@@ -726,7 +728,7 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 >
 > **Sürüm 5.11 – Agrovia Yönetim ayrı site (işletme sahibinin kararı, 24 Aralık 2026: "bu ayrı bir site olsun … bütün yönetim işlerine buradan bakalım"; canlıda: yonetim.agrovia.com.tr, Vercel projesi agrovia-yonetim; veritabanı değişikliği yok):** **Kalıcı kurallar:** (1) Müşteri uygulaması ile yönetim sitesi iki ayrı adres, simge ve oturumdur; kaynak, veritabanı ve hesap ortaktır. Yönetim sitesinden çıkmak çiftlik uygulamasını kapatmaz. (2) Asıl kilit veritabanındaki platform yöneticisi denetimidir; site yalnız ekrandır, gizli anahtar içermez. (3) Ana sayfada altı kutu vardır: Yazılım, Veritabanı, Yapay zekâ, Mobil, Abonelik, Destek. Ölçülemeyen bilgi "İyi" gösterilmez, "Bilinmiyor" yazılır; otomatik yedek kurulana kadar Veritabanı kutusu "Dikkat"tir. (4) İşletmelerin süt, para, hayvan ayrıntısı ve yapay zekâ konuşmaları görünmez. (5) Hesap açarken şifreyi kişi kendisi belirler; yönetici şifre vermez ve görmez. (6) Menü beş bölümdür: Ana sayfa, Hesaplar (çiftlikler ve kooperatifler), Destek, Duyurular, Ayarlar. **Geçiş:** (Sürüm 5.12) işletme sahibi yeni siteyi canlıda denedi; uygulamadaki /yonetim paneli ve giriş ekranındaki bağlantı kaldırıldı, eski adresler yeni siteye yönlenir. Yöneticinin Diğer menüsündeki "Agrovia Yönetim" satırı ayrı siteyi açar. Kod: src/yonetim, yonetim/, vite.yonetim.config.ts; ilk yayın adımları yonetim/README.md.
 >
-> **Sürüm 5.31 – canlı sitede (28 Aralık 2026; 90. ve 91. veritabanı dosyaları işletme sahibince çalıştırılacak):** **Ücretsiz paket ve kooperatif denemesi** (işletme sahibinin kararı, 28 Aralık 2026). **Değişti (3.59):** paket sınırları Ücretsiz 20 hayvan 2 kullanıcı, Küçük 50 hayvan 3 kullanıcı, Orta 150 hayvan 5 kullanıcı, Büyük 300 hayvan 10 kullanıcı, Kurumsal teklif ile.
+> **Sürüm 5.31 – canlıda (28 Aralık 2026; 90. ve 91. veritabanı dosyaları aynı gün çalıştırıldı):** **Ücretsiz paket ve kooperatif denemesi** (işletme sahibinin kararı, 28 Aralık 2026). **Değişti (3.59):** paket sınırları Ücretsiz 20 hayvan 2 kullanıcı, Küçük 50 hayvan 3 kullanıcı, Orta 150 hayvan 5 kullanıcı, Büyük 300 hayvan 10 kullanıcı, Kurumsal teklif ile.
 
 - **Ücretsiz paket:** deneme veya ödenmiş dönem (ek süreyle) bitince en çok 20 aktif hayvanı olan işletme salt okunur olmaz, Ücretsiz pakette süresiz devam eder (abonelik_etkin durumu "ucretsiz"). 21. hayvan için paket gerekir. 20’den çok hayvanı olan salt okunur olur; hayvan sayısı 20’ye inince kendiliğinden açılır. Bütün özellikler açıktır. Ücretsiz paket yönetimden elle verilmez.
 
@@ -735,6 +737,14 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 - **Kooperatif sütü karneye her zaman geçer:** çiftçinin aboneliği bitmiş olsa da kooperatifin girdiği süt çiftçinin karnesine yazılır.
 
 - **Fiyat (işletme sahibinin onayı, 28 Aralık 2026; KDV dahil, aylık / yıllık TL):** Küçük 149 / 1.490 (lansmana özel, ilk 100 çiftlik), Orta 399 / 3.990, Büyük 699 / 6.990; kooperatif günde 3.000 litreye kadar 1.250 / 12.500, 10.000 litreye kadar 2.490 / 24.900, üstü teklif. Çiftlik fiyatları 90. dosyayla plans tablosuna yazılır; site ile uygulamanın aynı olduğunu abonelik.test.ts denetler. Aylık yapay zekâ soru sayacı henüz yoktur; bugünkü sınır günlüktür.
+
+> **Sürüm 5.32 – hazırlandı, yayın onayı bekliyor (28 Aralık 2026; 92. veritabanı dosyası canlıda çalıştırılmadı):** **Kooperatif denemesi biterken abonelik teklifi** (işletme sahibinin kararı, 28 Aralık 2026).
+
+- **Panel (yalnız kooperatif yöneticisi):** denemenin son 14 gününde, ek sürede ve süre dolunca uygun paket ve fiyat yazar; "Abone olmak istiyorum" ile aylık veya yıllık seçilip istek gönderilir. Uygun paket, son 30 günde toplanan sütün günlük ortalamasından bulunur (ilk ve son alım arasındaki güne bölünür); günde 10.000 litreden çoğuna "size özel teklif" yazar.
+
+- **Kural:** istek para çekmez ve aboneliği başlatmaz. Platform yöneticisi arar, havaleden sonra süreyi Yönetim › Kooperatifler › Süre ile uzatır; süre uzatılınca istek kapanır.
+
+- **Bildirim (her sabah 09.00):** 14, 3 ve 0 gün kala kooperatif yöneticilerine, 7 gün kala platform yöneticisine; istek gelince hemen platform yöneticisine. İstek göndermiş kooperatife hatırlatılmaz. Telefonunda Agrovia bildirimi açık olana gider. Beta açıkken hiçbiri çıkmaz.
 
 # 3. TEKNİK ALTYAPI VE GÜVENLİK
 
@@ -3902,7 +3912,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.31 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.32 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4112,9 +4122,11 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **89.** 20270301000001_sut_gunu_sil.sql – süt gününü silme (Sürüm 5.22; **canlıda çalıştırıldı, 25 Aralık 2026**): gun_sut_sil(p_farm, p_tarih, p_toplam); yalnız sahip ve yönetici; kapalı ay, değişmiş gün ve teslim edilmiş süt silinmez; günün inek ölçümleri de silinir. Doğrudan silme kapalı kalır. 82. dosyadan sonra. Tekrar çalıştırılabilir.
 
-- **90.** 20270302000001_ucretsiz_paket_koop_deneme.sql – 20 hayvana kadar ücretsiz paket ve kooperatif denemesi (Sürüm 5.31; **canlıda çalıştırılmadı**): plans ucretsiz ve yeni sınırlar, abonelik_etkin "ucretsiz" durumu, kooperatif_abonelik, kooperatif_abonelik_bilgisi, platform_kooperatif_abonelikleri, platform_kooperatif_abonelik_kaydet. Tekrar çalıştırılabilir.
+- **90.** 20270302000001_ucretsiz_paket_koop_deneme.sql – 20 hayvana kadar ücretsiz paket ve kooperatif denemesi (Sürüm 5.31; **canlıda çalıştırıldı, 28 Aralık 2026**): plans ucretsiz ve yeni sınırlar, abonelik_etkin "ucretsiz" durumu, kooperatif_abonelik, kooperatif_abonelik_bilgisi, platform_kooperatif_abonelikleri, platform_kooperatif_abonelik_kaydet. Tekrar çalıştırılabilir.
 
-- **91.** 20270303000001_kooperatif_kendi_kaydi.sql – kooperatifin kendi kaydı ve onayı (Sürüm 5.31; **canlıda çalıştırılmadı**; 90. dosyadan sonra): kooperatifler.onay, kooperatif_onay, kooperatif_olustur, kooperatif_onay_durumu, kooperatif_onaya_gonder, platform_kooperatif_onaylari, platform_kooperatif_onay_sonuc; işlem kilitleri. Var olan kooperatifler onaylı sayılır. Tekrar çalıştırılabilir.
+- **91.** 20270303000001_kooperatif_kendi_kaydi.sql – kooperatifin kendi kaydı ve onayı (Sürüm 5.31; **canlıda çalıştırıldı, 28 Aralık 2026**; 90. dosyadan sonra): kooperatifler.onay, kooperatif_onay, kooperatif_olustur, kooperatif_onay_durumu, kooperatif_onaya_gonder, platform_kooperatif_onaylari, platform_kooperatif_onay_sonuc; işlem kilitleri. Var olan kooperatifler onaylı sayılır. Tekrar çalıştırılabilir.
+
+- **92.** 20270304000001_koop_teklif.sql – kooperatif abonelik teklifi (Sürüm 5.32; **canlıda henüz çalıştırılmadı**; 91. dosyadan sonra): kooperatif_abonelik_istek, kooperatif_teklif, kooperatif_abonelik_iste, platform_kooperatif_istekleri, koop_deneme_hatirlat ve gece işi agrovia-koop-deneme. Tekrar çalıştırılabilir.
 
 - **83–85.** Hesap güvenliği dosyaları 25 Aralık 2026'da canlıda çalıştırıldı (işletme sahibi: "Hepsini yayına al"). Üyelik, personel hesabı ve kooperatif yetkisi işlevlerini yeniler; tablo ve kayıt değişmez. Dosyalar: 20270220000001_hesabim.sql, 20270221000001_uyelik_guvenligi.sql, 20270222000001_koop_kisi_yetkisi.sql (işletme sahibinin isteğiyle depoda). Eski üyelik ve kooperatif çalışanı dosyaları yeniden çalıştırılırsa ardından bunlar da çalıştırılmalıdır.
 
@@ -4218,7 +4230,9 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 >
 > **Sürüm 5.30 – canlıda (27 Aralık 2026; veritabanı değişikliği yok):** Geri tuşu koruması (Bölüm 5). Kural src/lib/geriTusu.ts dosyasında, panellere bağlantısı src/components/useGeriTusu.ts ile; yeni bir açılır pencere BottomSheet kullanmıyorsa useGeriTusu çağrılır. Kapanınca adresini değiştiren panel bunu replace ile yapar. Testler: src/lib/geriTusu.test.ts ve tests/e2e/geritusu.js.
 >
-> **Sürüm 5.31 – canlı sitede (28 Aralık 2026; 90. ve 91. veritabanı dosyaları işletme sahibince çalıştırılacak):** Ücretsiz paket, kooperatif denemesi ve kooperatifin kendi kaydı (Bölüm 2.3, 42.5, 43.1). Kurallar domain/abonelik.ts ve domain/koopOnay.ts; ekranlar pages/KoopOnay.tsx ve pages/YonetimKoopHesap.tsx. Önyüz dosyalar çalıştırılmadan da çalışır: kooperatif kaydı "şu an açık değil" der, şerit görünmez. Testler: veritabanı ucretsiz_paket_testleri.sql ve kooperatif_kendi_kaydi_testleri.sql, tarayıcı tests/e2e/koopkayit.js. **Sıradaki:** 90. ve 91. dosyaların çalıştırılması, e-posta servisi (Resend), aylık yapay zekâ soru sayacı.
+> **Sürüm 5.31 – canlıda (28 Aralık 2026; 90. ve 91. veritabanı dosyaları aynı gün çalıştırıldı):** Ücretsiz paket, kooperatif denemesi ve kooperatifin kendi kaydı (Bölüm 2.3, 42.5, 43.1). Kurallar domain/abonelik.ts ve domain/koopOnay.ts; ekranlar pages/KoopOnay.tsx ve pages/YonetimKoopHesap.tsx. Önyüz dosyalar çalıştırılmadan da çalışır: kooperatif kaydı "şu an açık değil" der, şerit görünmez. Testler: veritabanı ucretsiz_paket_testleri.sql ve kooperatif_kendi_kaydi_testleri.sql, tarayıcı tests/e2e/koopkayit.js. **Sıradaki:** e-posta servisi (Resend), aylık yapay zekâ soru sayacı.
+>
+> **Sürüm 5.32 – hazırlandı, yayın onayı bekliyor (28 Aralık 2026; 92. veritabanı dosyası canlıda çalıştırılmadı):** Kooperatif abonelik teklifi (Bölüm 2.3). Kurallar domain/koopTeklif.ts, ekran pages/KoopTeklif.tsx. Fiyatların tanıtım sitesiyle aynı olduğunu koopTeklif.test.ts denetler. Testler: supabase/tests/koop_teklif_testleri.sql ve tests/e2e/koopkayit.js.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
@@ -4363,7 +4377,7 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - **Paketler sayfası SSS:** Deneme bitince ne olur? (salt okunur, veri silinmez) • Paket değiştirebilir miyim? • Hayvan sayısına buzağılar dahil mi? (işletme sahibinin kararına göre yazılır) • Nasıl öderim? (şimdilik havale/EFT; sonra kart) • Fatura alır mıyım? • İptal edersem ne olur?
 
-> **Sürüm 5.31 – canlı sitede (28 Aralık 2026; 90. ve 91. veritabanı dosyaları işletme sahibince çalıştırılacak):** **Paketler sayfası yenilendi.** Aylık / yıllık seçici, dört çiftlik paketi, Agrovia AI bölümü ("Yakında") ve kooperatif paketleri; "Kooperatif hesabı aç" uygulamadaki kayda, "Örnek kooperatifi gez" örnek panele gider. Fiyatlar site/src/fiyat.ts dosyasındadır. Ana sayfadaki paket örneği aynı sınırları kullanır. Kooperatifler sayfası ve SSS, kooperatifin hesabını kendisinin açtığını yazar. Sitede yer almayacaklar: lansman sonrası fiyat, "12 ay değişmez" sözü, üstü çizili fiyat.
+> **Sürüm 5.31 – canlıda (28 Aralık 2026; 90. ve 91. veritabanı dosyaları aynı gün çalıştırıldı):** **Paketler sayfası yenilendi.** Aylık / yıllık seçici, dört çiftlik paketi, Agrovia AI bölümü ("Yakında") ve kooperatif paketleri; "Kooperatif hesabı aç" uygulamadaki kayda, "Örnek kooperatifi gez" örnek panele gider. Fiyatlar site/src/fiyat.ts dosyasındadır. Ana sayfadaki paket örneği aynı sınırları kullanır. Kooperatifler sayfası ve SSS, kooperatifin hesabını kendisinin açtığını yazar. Sitede yer almayacaklar: lansman sonrası fiyat, "12 ay değişmez" sözü, üstü çizili fiyat.
 
 ## 42.6 Diğer sayfalar
 
@@ -4507,9 +4521,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.31 KAPSAM KORUMA KURALI
+# SÜRÜM 5.32 KAPSAM KORUMA KURALI
 
-Sürüm 5.31, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.31 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.32, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.32 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
@@ -4529,7 +4543,7 @@ Sürüm 5.31, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.31 düzeltme ve ta
 
 - **Çalışan hesapları (Sürüm 3.91):** kooperatif yöneticisi Çalışanlar sekmesinden yönetici veya süt toplayıcı hesabı açar; çalışan, çiftlik personeli gibi kullanıcı adı ve şifreyle girer (e-posta gerekmez). Süt toplayıcı yalnız kendisine atanan üyeleri görür; pasifleştirilen çalışan giremez (Bölüm 43.5.10).
 
-> **Sürüm 5.31 – canlı sitede (28 Aralık 2026; 90. ve 91. veritabanı dosyaları işletme sahibince çalıştırılacak):** **Kooperatif hesabını kendisi açar, işlemlerden önce onay alır** (işletme sahibinin kararı, 28 Aralık 2026). **Değişti (3.75 ve 5.0):** kooperatifi yalnız platform yöneticisi açar kuralı kalktı; yönetici isterse yine açabilir ve o kooperatif onaylı doğar.
+> **Sürüm 5.31 – canlıda (28 Aralık 2026; 90. ve 91. veritabanı dosyaları aynı gün çalıştırıldı):** **Kooperatif hesabını kendisi açar, işlemlerden önce onay alır** (işletme sahibinin kararı, 28 Aralık 2026). **Değişti (3.75 ve 5.0):** kooperatifi yalnız platform yöneticisi açar kuralı kalktı; yönetici isterse yine açabilir ve o kooperatif onaylı doğar.
 
 - **Kayıt:** /kayit?tur=kooperatif veya kurulumda "Kooperatif yönetiyorum"; kooperatifin adı, il, ilçe ve ad soyad yazılınca panel hemen açılır. E-postası onaylanmamış hesap kooperatif açamaz; hesap başka kooperatife bağlıysa açılmaz.
 
