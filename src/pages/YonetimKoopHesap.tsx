@@ -1,6 +1,6 @@
 /** Agrovia Yönetim › Kooperatifler: onay bekleyenin kontrolü ve kullanım süresi (Sürüm 5.31) */
 import { useState } from 'react';
-import { Check, CircleAlert, ExternalLink, X } from 'lucide-react';
+import { Check, CircleAlert, X } from 'lucide-react';
 import { MetinAlani, TarihAlani } from '../components/form';
 import { Badge, KV, Note, Segmented, type Ton } from '../components/ui';
 import { platformKoopSonuc, platformKoopSure, type KoopHesapSatiri } from '../data/koopOnay';
@@ -10,7 +10,6 @@ import { fmtD, today } from '../lib/format';
 
 const ONAY: Record<Exclude<KoopOnay, 'onayli'>, [string, Ton]> = { yok: ['Onay istemedi', 'neutral'], bekliyor: ['Onayınızı bekliyor', 'warn'], reddedildi: ['Düzeltme istendi', 'danger'] };
 const SURE_TON: Record<KoopSureDurum, Ton> = { beta: 'ok', baslamadi: 'neutral', deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
-const VERGI_LEVHASI = 'https://www.turkiye.gov.tr/gelir-idaresi-baskanligi';
 
 /** Listedeki satırın onay ve süre etiketleri (91. dosya yoksa boş) */
 export function KoopHesapEtiketi({ h }: { h?: KoopHesapSatiri }) {
@@ -37,7 +36,7 @@ export function KoopOnayKarari({ id, ad, yer, eposta, h, kapat }: { id: string; 
       <KV rows={[['Kooperatif', ad], ['Yer', yer || '—'], ['Vergi numarası', <b className="num" key="v">{h.vergiNo}</b>], ['Yetkili', h.yetkiliAd ?? '—'],
         ['Telefon', h.telefon ? <a key="t" href={`tel:${h.telefon}`}>{h.telefon}</a> : '—'], ['E-posta', eposta || '—'], ['Gönderildi', h.gonderildi ? fmtD(h.gonderildi) : '—']]} />
       {h.ayniVergi && <Note ton="warn" icon={CircleAlert}>Bu vergi numarasını başka bir kooperatif de yazmış. Onaylamadan önce ikisine de bakın.</Note>}
-      <p className="muted" style={{ margin: 0 }}>Agrovia numaranın yazımını kontrol etti, kime ait olduğunu bilmez. Kooperatiften vergi levhasını isteyip unvanı karşılaştırın; levhadaki onay kodu <a href={VERGI_LEVHASI} target="_blank" rel="noreferrer">e-Devlet'te<ExternalLink aria-hidden size={14} /></a> doğrulanır.</p>
+      <p className="muted" style={{ margin: 0 }}>Agrovia numaranın yazımını kontrol etti, kime ait olduğunu bilmez. Kooperatiften vergi levhasını isteyip unvanı karşılaştırın.</p>
       {ret && <MetinAlani etiket="Ne düzeltilmeli?" deger={neden} onChange={(v) => { setNeden(v); setHata(''); }} cokSatir ipucu="Kooperatif bu yazıyı görür ve yeniden gönderir." otomatikOdak />}
       {hata && <p className="err" role="alert">{hata}</p>}
       {ret ? <><button className="btn block danger" disabled={bekle} onClick={() => void yolla(false)}>{bekle ? 'Gönderiliyor…' : 'Düzeltme iste'}</button><button className="btn block" onClick={() => { setRet(false); setHata(''); }}>Vazgeç</button></>

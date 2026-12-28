@@ -47,7 +47,7 @@ await t('Ana sayfa (telefon): yalnız açılış geçişi var, sonrası düz say
   await p.getByRole('button',{name:'Süt toplayıcı'}).click();if(await p.locator('#rol-t .pr').first().innerText()!=='')throw new Error('toplayıcı para görüyor');if(S)await p.screenshot({path:S+'/site-ana-harita.png'});
   await git(p,'.uyg');await p.getByRole('button',{name:/^Süt/}).last().click();await p.locator('#ek img[src$="/sut.webp"]').waitFor();
   await git(p,'.dnm');await p.getByRole('button',{name:/Akşam sütünü kaydet/}).click();await p.getByText(/Telefona kaydedildi/).waitFor();await p.getByRole('switch').click();await p.getByText(/231 litre gönderildi/).waitFor();
-  for(const [n,k] of [[29,'30 hayvana'],[30,'100 hayvana'],[300,'Daha büyük']]){await p.locator('#suru').fill(String(n));if(!(await p.locator('#pak .sen').innerText()).startsWith(k))throw new Error(n+' paket')}
+  for(const [n,k] of [[20,'20 hayvana'],[21,'50 hayvana'],[150,'150 hayvana'],[300,'300 hayvana'],[301,'Daha büyük']]){await p.locator('#suru').fill(String(n));if(!(await p.locator('#pak .sen').innerText()).startsWith(k))throw new Error(n+' paket')}
   if(S)await p.screenshot({path:S+'/site-ana-tel-tam.png',fullPage:true});
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
