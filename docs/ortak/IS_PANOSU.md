@@ -124,6 +124,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 
 
 ## Biten (son 10)
+- [28 Aralık 2026] Claude: **Sürüm 5.31 (yayında; 90. ve 91. veritabanı dosyaları işletme sahibince çalıştırılacak)** – 20 hayvana kadar süresiz ücretsiz, kooperatife 60 gün deneme, kooperatif hesabını kendisi açar ve işlemlerden önce vergi numarasıyla onay alır, onaylanan fiyatlar, yeni Paketler sayfası (site metni GPT, denetim Gemini). `pages/KoopOnay.tsx`, `pages/YonetimKoopHesap.tsx`, `tests/e2e/koopkayit.js`. Kalan: aylık yapay zekâ soru sayacı, Resend.
 - [27 Aralık 2026] Claude: Prompt'un yalnız istenen bölümünü yazan araç (`scripts/prompt/bolum.mjs`) ve CLAUDE.md'ye az token harcama kuralı. Uygulama değişmedi.
 - [26 Aralık 2026] Claude: **Sürüm 5.29 (canlıda)** – Kullanıcı gibi deneyince bulunan dokuz kusur: yanlış litre ve para sorulur (`domain/sutSapma.ts`, `domain/odemeSorusu.ts`), kaydedilmemiş form sormadan kapanmaz (`BottomSheet.tsx`), soruyla raporda cevap ilk ekranda, Görevler'de sonuç yazma, eksik üyeler süzgeci, kısa örnek şeridi. `CariFormu` ayrı dosyada (`KoopCariFormu.tsx`). Test: `tests/e2e/parmak.js`. Telefonun geri tuşu 5.30 ile tamamlandı. Veritabanı yok.
 - [26 Aralık 2026] Claude: **Sürüm 5.28 (canlıda, 26 Aralık 2026)** – Yeni çiftlik kartı (`IlkAdimlar.tsx`, `domain/ilkAdim.ts`), kooperatif özetinde bekleyen işler tek listede (`KoopBekleyen.tsx`), Raporlar altı soruyla (`RaporSorulari.tsx`), yem raporunda tutar. Veritabanı yok. `asistan` sunucu işlevi v12, `e31f635`.

@@ -143,6 +143,7 @@ reset role;
 delete from public.ai_kullanim;
 update public.ai_ayar set durum = 'acik', kisi_sinir = 10;
 update public.platform_ayarlari set deger = 'hayir' where anahtar = 'beta';
+insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) select 'a1000000-0000-0000-0000-000000000001', 'TR-AIT' || g, 'D', '2022-01-01' from generate_series(1, 21) g; -- 20 hayvana kadar ücretsizdir (5.31)
 insert into public.subscriptions (farm_id, plan_kod, durum, bitis) values ('a1000000-0000-0000-0000-000000000001', 'deneme', 'deneme', now() - interval '1 day')
   on conflict (farm_id) do update set plan_kod = 'deneme', durum = 'deneme', bitis = now() - interval '1 day';
 select pg_temp.olarak('00000000-0000-0000-0000-00000000a102');

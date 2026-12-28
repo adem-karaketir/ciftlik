@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { abonelikCevir, abonelikUyarisi, bitiyorMu, donemSonu, kalanGun, onerilenPaket, saltOkunurKalan, uzatmaBaslangic, type Abonelik, type Paket } from './abonelik';
+import { PAKETLER } from '../../site/src/fiyat';
+import { abonelikCevir, abonelikUyarisi, bitiyorMu, donemSonu, kalanGun, onerilenPaket, PAKETLER_BASLANGIC, saltOkunurKalan, uzatmaBaslangic, type Abonelik, type Paket } from './abonelik';
 
 const simdi = new Date(2026, 11, 6, 10, 0);
 const gun = (n: number, saat = 12) => new Date(2026, 11, 6 + n, saat, 0);
@@ -41,7 +42,7 @@ describe('abonelik', () => {
     expect(abonelikUyarisi(ab({ bitis: gun(30) }), true, simdi)).toBeNull();
     expect(abonelikUyarisi(ab({ bitis: gun(10) }), true, simdi)!.baslik).toBe('Deneme sürenizin bitmesine 10 gün kaldı');
     expect(abonelikUyarisi(ab({ bitis: gun(2) }), true, simdi)!.ton).toBe('warn');
-    expect(abonelikUyarisi(ab({ durum: 'gecikmede', kayitDurum: 'aktif', bitis: gun(-3) }), true, simdi)!.metin).toMatch(/4 gün sonra/);
+    expect(abonelikUyarisi(ab({ durum: 'gecikmede', kayitDurum: 'aktif', bitis: gun(-3), hayvan: 40 }), true, simdi)!.metin).toMatch(/4 gün sonra/);
     expect(abonelikUyarisi(ab({ planKod: 'kurucu', durum: 'aktif' }), true, simdi)).toBeNull();
     expect(abonelikUyarisi(undefined, true, simdi)).toBeNull();
   });
@@ -53,7 +54,20 @@ describe('abonelik', () => {
   });
   it('önerilen paket hayvan sayısına göre', () => {
     expect(onerilenPaket(P, 12)!.kod).toBe('kucuk');
-    expect(onerilenPaket(P, 30)!.kod).toBe('orta');
+    expect(onerilenPaket(P, 30)!.kod).toBe('kucuk');
+    expect(onerilenPaket(P, 31)!.kod).toBe('orta');
+    expect([20, 21, 50, 51, 150, 151, 300, 301].map((n) => onerilenPaket(PAKETLER_BASLANGIC, n)!.kod)).toEqual(['ucretsiz', 'kucuk', 'kucuk', 'orta', 'orta', 'buyuk', 'buyuk', 'kurumsal']);
+  });
+  it('uygulamadaki ve tanıtım sitesindeki sınır ve fiyatlar aynı', () => {
+    const k = (p: { kod: string; aylik?: number; yillik?: number }, h?: number, u?: number) => [p.kod, h, u, p.aylik, p.yillik];
+    expect(PAKETLER_BASLANGIC.filter((p) => p.kod !== 'kurumsal').map((p) => k(p, p.hayvanLimit, p.kullaniciLimit))).toEqual(PAKETLER.map((p) => k(p, p.limit, p.kullanici)));
+  });
+  it('20 hayvana kadar ücretsiz (Sürüm 5.31): durum çevrilir, süre bitimi salt okunur diye korkutmaz, sınır dolunca uyarır', () => {
+    const a = abonelikCevir({ plan_kod: 'ucretsiz', plan_ad: 'Ücretsiz', durum: 'ucretsiz', yazma: true, bitis: null, hayvan_limit: 20, kullanici_limit: 2, hayvan: 12 })!;
+    expect(a.durum).toBe('ucretsiz'); expect(abonelikUyarisi(a, true, simdi)).toBeNull();
+    expect(abonelikUyarisi({ ...a, hayvan: 20 }, true, simdi)!.baslik).toMatch(/sınırı doldu/);
+    expect(abonelikUyarisi(ab({ bitis: gun(3), hayvan: 20 }), true, simdi)!.metin).toMatch(/ücretsiz devam/);
+    expect(abonelikUyarisi(ab({ bitis: gun(3), hayvan: 21 }), true, simdi)!.metin).toMatch(/paket seçin/);
     expect(onerilenPaket(P, 450)!.kod).toBe('kurumsal');
   });
   it('dönem sonu ve uzatma başlangıcı', () => {

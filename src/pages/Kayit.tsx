@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Info, MailCheck, UserPlus } from 'lucide-react';
 import { useApp } from '../state/AppContext';
 import { demoMode } from '../lib/supabase';
@@ -10,6 +10,7 @@ import { SifreGirdisi } from '../components/SifreAlani';
 /** E-postayla kendi kendine kayıt (Bölüm 39.2, Sürüm 3.10). Onaydan sonra ilk girişte kişi kendi işletmesini kurar. */
 export function Kayit() {
   const { kayitOl } = useApp();
+  const koop = useSearchParams()[0].get('tur') === 'kooperatif';
   const [adSoyad, setAd] = useState('');
   const [eposta, setE] = useState('');
   const [s1, setS1] = useState('');
@@ -34,7 +35,7 @@ export function Kayit() {
     setHatalar(h);
     if (Object.keys(h).length) { setTimeout(() => document.querySelector<HTMLElement>('.login-card [aria-invalid="true"]')?.focus(), 0); return; }
     setBekle(true);
-    const hk = await kayitOl(adSoyad, ep, s1);
+    const hk = await kayitOl(adSoyad, ep, s1, koop);
     setBekle(false);
     setS1(''); setS2('');
     if (hk) return setHatalar({ genel: hk });
@@ -49,15 +50,15 @@ export function Kayit() {
         {gonderildi ? (
           <div className="form" role="status">
             <h1 className="kurulum-baslik" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><MailCheck aria-hidden />E-postanızı onaylayın</h1>
-            <p style={{ margin: 0 }}><b>{gonderildi}</b> adresine bir onay bağlantısı gönderdik. Bağlantıya dokununca hesabınız açılır ve işletmenizi kurmaya başlarsınız.</p>
+            <p style={{ margin: 0 }}><b>{gonderildi}</b> adresine bir onay bağlantısı gönderdik. Bağlantıya dokununca hesabınız açılır ve {koop ? 'kooperatif panelinize girersiniz' : 'işletmenizi kurmaya başlarsınız'}.</p>
             <p className="muted" style={{ margin: 0 }}>E-posta birkaç dakikada gelmezse gereksiz (spam) klasörüne bakın. Bu adres zaten kayıtlıysa giriş ekranından girin ya da "Şifremi unuttum"u kullanın.</p>
             <Link className="btn block primary" to="/giris">Giriş ekranına dön</Link>
           </div>
         ) : (
           <form className="form" onSubmit={gonder} noValidate>
-            <h1 className="kurulum-baslik" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><UserPlus aria-hidden />Hesap oluştur</h1>
-            <p className="muted" style={{ margin: 0 }}>İşletme sahibiyseniz kendi hesabınızı açın. Personel hesaplarını işletme sahibi açar.</p>
-            {davet && <p className="agv-not"><b>Davet kodunuz: {davet}.</b> Çiftliğinizi kurarken hazır gelecek.</p>}
+            <h1 className="kurulum-baslik" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><UserPlus aria-hidden />{koop ? 'Kooperatif hesabı oluştur' : 'Hesap oluştur'}</h1>
+            <p className="muted" style={{ margin: 0 }}>{koop ? 'Kooperatif yöneticisiyseniz hesabınızı açın. Süt toplayıcılarınızın hesabını sonra siz açarsınız.' : 'İşletme sahibiyseniz kendi hesabınızı açın. Personel hesaplarını işletme sahibi açar.'}</p>
+            {davet && !koop && <p className="agv-not"><b>Davet kodunuz: {davet}.</b> Çiftliğinizi kurarken hazır gelecek.</p>}
             <div className="field"><label htmlFor="ky_ad">Adınız soyadınız</label><input className="inp" id="ky_ad" autoComplete="name" value={adSoyad} onChange={degis('ad', setAd)} aria-invalid={!!hatalar.ad || undefined} data-autofocus />{hataGoster('ad')}</div>
             <div className="field"><label htmlFor="ky_ep">E-posta</label><input className="inp" id="ky_ep" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="ornek@eposta.com" value={eposta} onChange={degis('eposta', setE)} aria-invalid={!!hatalar.eposta || undefined} />{hataGoster('eposta')}</div>
             <div className="field"><label htmlFor="ky_s1">Şifre</label><SifreGirdisi id="ky_s1" autoComplete="new-password" value={s1} onChange={degis('s1', setS1)} invalid={!!hatalar.s1} /><span className="hint">En az 8 karakter; harf ve rakam içersin.</span>{hataGoster('s1')}</div>

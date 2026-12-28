@@ -47,7 +47,7 @@ await t('Ana sayfa (telefon): yalnız açılış geçişi var, sonrası düz say
   await p.getByRole('button',{name:'Süt toplayıcı'}).click();if(await p.locator('#rol-t .pr').first().innerText()!=='')throw new Error('toplayıcı para görüyor');if(S)await p.screenshot({path:S+'/site-ana-harita.png'});
   await git(p,'.uyg');await p.getByRole('button',{name:/^Süt/}).last().click();await p.locator('#ek img[src$="/sut.webp"]').waitFor();
   await git(p,'.dnm');await p.getByRole('button',{name:/Akşam sütünü kaydet/}).click();await p.getByText(/Telefona kaydedildi/).waitFor();await p.getByRole('switch').click();await p.getByText(/231 litre gönderildi/).waitFor();
-  for(const [n,k] of [[29,'30 hayvana'],[30,'100 hayvana'],[300,'Daha büyük']]){await p.locator('#suru').fill(String(n));if(!(await p.locator('#pak .sen').innerText()).startsWith(k))throw new Error(n+' paket')}
+  for(const [n,k] of [[20,'20 hayvana'],[21,'50 hayvana'],[150,'150 hayvana'],[300,'300 hayvana'],[301,'Daha büyük']]){await p.locator('#suru').fill(String(n));if(!(await p.locator('#pak .sen').innerText()).startsWith(k))throw new Error(n+' paket')}
   if(S)await p.screenshot({path:S+'/site-ana-tel-tam.png',fullPage:true});
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
@@ -69,10 +69,10 @@ await t('Diğer sayfalarda telefon menüsü açılır, sayfaya gider; dışarı 
   await p.getByLabel('Menüyü aç').click();await p.locator('.menu-dar nav').waitFor();await p.mouse.click(30,400);
   if(await p.locator('.menu-dar nav').isVisible())throw new Error('kapanmadı');await p.close()});
 
-await t('Paket hesaplayıcı: 25 hayvan → Küçük, 30 → Orta (uygulamadaki kural), 500 → Kurumsal',async()=>{const {p,er}=await sayfa();await p.goto(A+'/paketler');
-  for(const [n,ad] of [[25,'Küçük'],[30,'Orta'],[500,'Kurumsal']]){await p.getByLabel(/Kaç hayvanınız var/).fill(String(n));await p.getByRole('button',{name:'Göster'}).click();
-    await p.getByText(`${n} hayvan için önerilen paket: ${ad}.`).waitFor();if(await p.locator('.paket.uygun').count()!==1||await p.locator('.paket.uygun h3').innerText()!==ad)throw new Error(ad)}
-  await p.getByText(/şu an beta dönemindedir/).first().waitFor();if(S)await p.screenshot({path:S+'/site-paketler-tel.png',fullPage:true});
+await t('Paket hesaplayıcı: 20 hayvan → Ücretsiz, 50 → Küçük, 51 → Orta, 500 → Kurumsal',async()=>{const {p,er}=await sayfa();await p.goto(A+'/paketler');
+  for(const [n,ad] of [[20,'Ücretsiz'],[50,'Küçük'],[51,'Orta'],[500,'Kurumsal']]){await p.getByLabel(/Kaç hayvanınız var/).fill(String(n));await p.getByRole('button',{name:'Paketimi göster'}).click();
+    await p.getByText(`${n} hayvan için önerilen paket: ${ad}.`).waitFor();if(await p.locator('.paket.uygun').count()!==1||await p.locator('.paket.uygun').getAttribute('data-ad')!==ad)throw new Error(ad)}
+  await p.getByText(/Şu an beta/).first().waitFor();await p.getByText('149 TL').waitFor();await p.locator('label[for=donem-yil]').click();await p.getByText('1.490 TL').waitFor();if(await p.getByText('149 TL').isVisible())throw new Error('aylık fiyat kaldı');if(S)await p.screenshot({path:S+'/site-paketler-tel.png',fullPage:true});
   if(er.length)throw new Error(er.join(' | '));await p.close()});
 
 await t('Masaüstü (1280) ekran görüntüsü; geniş menü görünür; telefon gece modunda da site açık renkte kalır',async()=>{const {p,er}=await sayfa({w:1280,h:800});await p.goto(A+'/');

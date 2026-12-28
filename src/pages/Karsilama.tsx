@@ -16,11 +16,12 @@ import { MARKA } from '../lib/marka';
 import type { OrnekHedef } from '../lib/supabase';
 import '../styles/karsilama.css';
 
-const KOOP_METNI = 'Merhaba, kooperatifimiz için Agrovia hesabı açtırmak istiyorum. Kooperatifin adı: , ili ve ilçesi: , yaklaşık üye sayısı: ';
+const KOOP_METNI = 'Merhaba, kooperatifimiz için Agrovia hakkında bilgi almak istiyorum.';
+const KOOP_KAYIT = '/kayit?tur=kooperatif';
 type Kim = 'ciftlik' | 'koop' | 'davet' | 'calisan';
 const KIMLER: { id: Kim; ad: string; ne: string; foto: string }[] = [
   { id: 'ciftlik', ad: 'Çiftliğim var', ne: 'Hesabınızı açar, hayvanlarınızı tek tek ya da e-Devlet listenizle eklersiniz.', foto: 'hub-farm' },
-  { id: 'koop', ad: 'Kooperatif yönetiyorum', ne: 'Kooperatif hesabını biz açarız. Kooperatifin adını ve üye sayısını yazın, sizinle görüşelim.', foto: 'karsila-koop' },
+  { id: 'koop', ad: 'Kooperatif yönetiyorum', ne: 'Hesabınızı açıp paneli hemen gezersiniz. Süt alımına başlamadan önce vergi numaranızı kontrol ederiz.', foto: 'karsila-koop' },
   { id: 'davet', ad: 'Davet kodum var', ne: 'Kooperatife süt veriyorsanız ya da kooperatif için süt topluyorsanız kodu yöneticiniz verir.', foto: 'hub-milk' },
   { id: 'calisan', ad: 'Bir çiftlikte çalışıyorum', ne: 'Hesabınızı çiftlik sahibi açar. Size verdiği bilgilerle girersiniz.', foto: 'karsila-calisan' },
 ];
@@ -42,7 +43,7 @@ export default function Karsilama() {
   const sec = (k: Kim) => { setOnceki(kim); setKim(k); };
   const dugme: Record<Kim, ReactNode> = {
     ciftlik: <><Link className="krs-dugme" to="/kayit">Çiftliğimi kur</Link>{beta === true && <small>Deneme döneminde bütün özellikler ücretsiz.</small>}</>,
-    koop: <>{whatsapp ? <a className="krs-dugme" href={waBag(whatsapp, KOOP_METNI)} target="_blank" rel="noopener noreferrer">WhatsApp'tan yazın</a> : <small>Başvuru hattı şu an kapalı.</small>}
+    koop: <><Link className="krs-dugme" to={KOOP_KAYIT}>Kooperatifimi kur</Link>{whatsapp && <a className="krs-bag" href={waBag(whatsapp, KOOP_METNI)} target="_blank" rel="noopener noreferrer">WhatsApp'tan sorun</a>}
       <button type="button" className="krs-bag" onClick={() => ac('/kooperatif')}>Örnek kooperatifi gez</button></>,
     davet: <Link className="krs-dugme" to="/davet">Kodumu yaz</Link>,
     calisan: <Link className="krs-dugme" to="/giris?calisan=ciftlik">Çalışan girişi</Link>,
@@ -86,7 +87,7 @@ export function Basla() {
       <p className="agv-acikla">Bir alanla başlayın. Diğerlerini daha sonra ekleyebilirsiniz.</p>
       <div className="agv-liste">
         <Secenek I={InekIkon} ad="Çiftliğimi yönetmek" ne="Kendi hesabınızı açıp çiftliğinizi kurarsınız." to="/kayit" />
-        <Secenek I={Building2} ad="Kooperatifimi yönetmek" ne="Yeni kooperatif için bizimle görüşürsünüz." to="/urun/coop" />
+        <Secenek I={Building2} ad="Kooperatifimi yönetmek" ne="Hesabınızı açar, paneli hemen gezersiniz." to="/urun/coop" />
         <Secenek I={Handshake} ad="Süt verdiğim kooperatife bağlanmak" ne="Kooperatif yöneticinizin verdiği davet kodunu yazarsınız." to="/davet" />
         <Secenek I={Truck} ad="Kooperatif için süt toplamak" ne="Kooperatif yöneticinizin verdiği davet kodunu yazarsınız." to="/davet" />
         <Secenek I={UserRound} ad="Bir çiftlikte çalışmak" ne="Çiftlik sahibinin açtığı hesapla girersiniz." to="/giris?calisan=ciftlik" />
@@ -123,9 +124,9 @@ export function UrunTanit() {
       <h1>{t.baslik}</h1>
       <ul className="agv-madde">{t.madde.map((m) => <li key={m}>{m}</li>)}</ul>
       {u.id === 'farm' && <Link className="agv-dugme genis" to="/kayit">Çiftliğimi kur<ArrowRight aria-hidden /></Link>}
-      {u.id === 'coop' && <><p className="agv-not"><b>Kooperatif hesabını biz açarız.</b> Kooperatifinizin adını, ilini ve yaklaşık üye sayısını yazın; görüştükten sonra yönetici hesabınız açılır.</p>
-        {wa ? <WhatsappDestek metin={KOOP_METNI} />
-          : <p className="agv-acikla">Başvuru hattı şu an kapalı. Örnek kooperatifi yine de gezebilirsiniz.</p>}</>}
+      {u.id === 'coop' && <><p className="agv-not"><b>Paneliniz hemen açılır.</b> Süt alımına başlamadan önce kooperatifin vergi numarasını yazarsınız; kontrol edip onaylarız.</p>
+        <Link className="agv-dugme genis" to={KOOP_KAYIT}>Kooperatifimi kur<ArrowRight aria-hidden /></Link>
+        {wa && <WhatsappDestek metin={KOOP_METNI} />}</>}
       {u.id === 'milk' && <><p className="agv-not">Hesabınızı kooperatif yöneticinizin verdiği davet koduyla açarsınız. Kodunuz yoksa yöneticinizden isteyin.</p>
         <Link className="agv-dugme genis" to="/davet">Davet kodumu yaz<ArrowRight aria-hidden /></Link>
         <Link className="agv-dugme genis ikinci" to="/giris?calisan=kooperatif">Hesabım var, giriş yap</Link></>}

@@ -10,11 +10,11 @@ import { supabase } from '../lib/supabase';
 import { VERI_SORUMLUSU } from '../lib/yasal';
 import { fmtD, nf, tl } from '../lib/format';
 import { Badge, Card, EmptyState, KV, Note } from '../components/ui';
-import { abonelikUyarisi, DONEM_AD, DURUM_AD, kalanGun, onerilenPaket, saltOkunurKalan, type Abonelik as AbonelikT, type Paket } from '../domain/abonelik';
+import { abonelikUyarisi, DONEM_AD, DURUM_AD, kalanGun, onerilenPaket, saltOkunurKalan, UCRETSIZ_HAYVAN, type Abonelik as AbonelikT, type Paket } from '../domain/abonelik';
 import type { Ton } from '../components/ui';
 
 export const ABONELIK_EK = 'Abonelik bilgisi için Supabase\'de 20261226000001_abonelik.sql dosyasının çalıştırılması gerekiyor.';
-const DURUM_TON: Record<AbonelikT['durum'], Ton> = { beta: 'ok', deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
+const DURUM_TON: Record<AbonelikT['durum'], Ton> = { beta: 'ok', deneme: 'info', aktif: 'ok', ucretsiz: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
 const KAPAT_ANAHTAR = 'agrovia.abonelikSeridiKapali';
 
 /** Uygulamanın üstündeki abonelik şeridi (bilgi düzeyindekiler bu oturumda kapatılabilir; salt okunur uyarısı kapanmaz) */
@@ -53,7 +53,7 @@ export function AbonelikOzetKarti() {
   );
 }
 
-const fiyatMetni = (p: Paket) => (p.aylik != null ? `${tl(p.aylik, 0)} / ay` : p.kod === 'kurumsal' ? 'Teklif ile' : 'Fiyat yakında');
+const fiyatMetni = (p: Paket) => (p.aylik === 0 ? 'Süresiz ücretsiz' : p.aylik != null ? `${tl(p.aylik, 0)} / ay` : p.kod === 'kurumsal' ? 'Teklif ile' : 'Fiyat yakında');
 
 function Kullanim({ ad, n, limit }: { ad: string; n: number; limit?: number }) {
   if (limit == null) return <div className="abone-kul"><span>{ad}</span><b className="num">{nf(n)}</b><span className="muted">sınırsız</span></div>;
@@ -112,7 +112,7 @@ export function Abonelik() {
               ...(a.durum === 'beta' ? [['Durum', 'Beta dönemi: ücretsiz, süre ve sınır yok'] as [string, string]] : []),
               ...(!kurucu && a.bitis && a.durum !== 'beta' ? [[a.durum === 'deneme' ? 'Deneme bitişi' : a.kayitDurum === 'iptal' ? 'Sona erme' : 'Yenileme tarihi',
                 <>{fmtD(a.bitis)}{k != null && k >= 0 && <><br /><span className="muted">{k === 0 ? 'bugün' : k + ' gün kaldı'}</span></>}</>] as [string, ReactNode]] : []),
-              ...(a.durum === 'gecikmede' ? [['Ek süre', `${sk === 0 ? 'Bugün' : sk + ' gün sonra'} salt okunur olur`] as [string, string]] : []),
+              ...(a.durum === 'gecikmede' ? [['Ek süre', `${sk === 0 ? 'Bugün' : sk + ' gün sonra'} ${a.hayvan <= UCRETSIZ_HAYVAN ? 'Ücretsiz pakete geçer' : 'salt okunur olur'}`] as [string, string]] : []),
             ]} />
             <Kullanim ad="Hayvan" n={a.hayvan} limit={a.hayvanLimit} />
             <Kullanim ad="Kullanıcı" n={a.kullanici} limit={a.kullaniciLimit} />
@@ -120,7 +120,8 @@ export function Abonelik() {
           </Card>
           {a.durum === 'sona_erdi' && <Note ton="danger" icon={ShieldCheck}>Hesabınız salt okunur. Kayıtlarınız <b>silinmez</b>; görebilir ve Raporlar'dan Excel'e aktarabilirsiniz. Abonelik açılınca kaldığınız yerden devam edersiniz.</Note>}
           {a.durum === 'beta' && <Note icon={CalendarClock}><b>Agrovia beta döneminde.</b> Bütün özellikler ücretsiz; süre ve hayvan sınırı yok. Beta bitince size <b>60 gün</b> ücretsiz deneme süresi başlar ve önceden haber verilir; kayıtlarınız hiçbir durumda silinmez.</Note>}
-          {a.durum === 'deneme' && <Note icon={CalendarClock}>Deneme süresince tüm özellikler açıktır. Süre bitince kayıtlarınız silinmez; paket seçerek devam edersiniz.</Note>}
+          {a.durum === 'deneme' && <Note icon={CalendarClock}>Deneme süresince tüm özellikler açıktır. Süre bitince kayıtlarınız silinmez; {UCRETSIZ_HAYVAN} hayvana kadar ücretsiz devam edersiniz, daha büyük sürüde paket seçersiniz.</Note>}
+          {a.durum === 'ucretsiz' && <Note icon={ShieldCheck}>{UCRETSIZ_HAYVAN} hayvana kadar Agrovia süresiz ücretsizdir. {UCRETSIZ_HAYVAN + 1}. hayvanı eklemek için bir paket seçersiniz.</Note>}
           {sahip && olaylar && olaylar.length > 0 && (
             <Card title="Abonelik geçmişi" icon={History}>
               <ul className="abone-gecmis">
@@ -140,10 +141,10 @@ export function Abonelik() {
                 {satis.map((p) => (
                   <div key={p.kod} className={`paket ${p.kod === a.planKod ? 'secili' : ''}`}>
                     <div className="paket-ust"><b>{p.ad}</b>{p.kod === a.planKod ? <Badge ton="ok">Paketiniz</Badge> : p.kod === oneri?.kod && a.planKod === 'deneme' ? <Badge ton="info">Size uygun</Badge> : null}</div>
-                    <div className="paket-fiyat">{fiyatMetni(p)}{p.yillik != null && <span className="muted"> • yıllık {tl(p.yillik, 0)}</span>}</div>
+                    <div className="paket-fiyat">{fiyatMetni(p)}{!!p.yillik && <span className="muted"> • yıllık {tl(p.yillik, 0)}</span>}</div>
                     <div className="muted">{p.aciklama}</div>
                     {p.hayvanLimit != null && a.hayvan > p.hayvanLimit && <div className="paket-not">Şu an {a.hayvan} hayvanınız var; bu pakete sığmaz.</div>}
-                    {sahip && p.kod !== a.planKod && <a className="btn sm" href={talep(p)}><Mail aria-hidden />Bu pakete geç<ChevronRight aria-hidden /></a>}
+                    {sahip && p.kod !== a.planKod && p.kod !== 'ucretsiz' && <a className="btn sm" href={talep(p)}><Mail aria-hidden />Bu pakete geç<ChevronRight aria-hidden /></a>}
                   </div>
                 ))}
               </div>

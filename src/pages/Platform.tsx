@@ -19,8 +19,8 @@ export interface PlatformIsletme {
   id: string; ad: string; il?: string; olusturma: Date; sahipAd?: string; sahipEposta?: string; hayvan: number; kullanici: number;
   planKod?: string; kayitDurum?: string; durum: AbonelikDurum; bitis?: Date; donem?: Donem; notlar?: string; sonGiris?: Date;
 }
-type Suzgec = 'hepsi' | 'beta' | 'deneme' | 'aktif' | 'bitiyor' | 'sona_erdi';
-const DURUM_TON: Record<AbonelikDurum, Ton> = { beta: 'ok', deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
+type Suzgec = 'hepsi' | 'beta' | 'deneme' | 'aktif' | 'ucretsiz' | 'bitiyor' | 'sona_erdi';
+const DURUM_TON: Record<AbonelikDurum, Ton> = { beta: 'ok', deneme: 'info', aktif: 'ok', ucretsiz: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
 
 
 /** Yönetim paneli > İşletmeler: tüm işletmeler, abonelik durumu, havale ödemesiyle açma/uzatma */
@@ -45,7 +45,7 @@ export function PlatformIsletmeler({ paketler }: { paketler: Paket[] }) {
   const say = useMemo(() => {
     const A = L ?? [];
     return { hepsi: A.length, beta: A.filter((x) => x.durum === 'beta').length, deneme: A.filter((x) => x.durum === 'deneme').length, aktif: A.filter((x) => x.durum === 'aktif').length,
-      bitiyor: A.filter((x) => bitiyorMu(x)).length, sona_erdi: A.filter((x) => x.durum === 'sona_erdi').length };
+      ucretsiz: A.filter((x) => x.durum === 'ucretsiz').length, bitiyor: A.filter((x) => bitiyorMu(x)).length, sona_erdi: A.filter((x) => x.durum === 'sona_erdi').length };
   }, [L]);
   const G = (L ?? []).filter((x) => (s === 'hepsi' || (s === 'bitiyor' ? bitiyorMu(x) : x.durum === s))
     && aramaEslesir(q, x.ad, x.il, x.sahipAd, x.sahipEposta));
@@ -61,7 +61,7 @@ export function PlatformIsletmeler({ paketler }: { paketler: Paket[] }) {
       <div style={{ margin: '10px 0', overflowX: 'auto' }}>
         <Segmented label="Durum süzgeci" value={s} onChange={setS} options={[
           { v: 'hepsi', l: `Tümü (${say.hepsi})` }, ...(say.beta ? [{ v: 'beta' as const, l: `Beta (${say.beta})` }] : []), { v: 'deneme', l: `Deneme (${say.deneme})` }, { v: 'aktif', l: `Aktif (${say.aktif})` },
-          { v: 'bitiyor', l: `Bitiyor (${say.bitiyor})` }, { v: 'sona_erdi', l: `Salt okunur (${say.sona_erdi})` }]} />
+          ...(say.ucretsiz ? [{ v: 'ucretsiz' as const, l: `Ücretsiz (${say.ucretsiz})` }] : []), { v: 'bitiyor', l: `Bitiyor (${say.bitiyor})` }, { v: 'sona_erdi', l: `Salt okunur (${say.sona_erdi})` }]} />
       </div>
       {L == null ? <p className="muted">Yükleniyor…</p> : !G.length ? <EmptyState icon={Store} title="İşletme yok" /> : (
         <div className="card platform-liste">
@@ -116,12 +116,13 @@ function AbonelikFormu({ x, paketler, kapat }: { x: PlatformIsletme; paketler: P
       <div className="field">
         <label htmlFor="pf-plan">Paket</label>
         <select id="pf-plan" className="inp" value={plan} onChange={(e) => setPlan(e.target.value)}>
-          {[...paketler].sort((a, b) => a.sira - b.sira).map((p) => <option key={p.kod} value={p.kod}>{p.ad}{p.hayvanLimit != null ? ` (${p.hayvanLimit} hayvan)` : ''}</option>)}
+          {/* Ücretsiz paket elle verilmez: süresi biten ve 20 hayvanı aşmayan işletme kendiliğinden geçer */}
+          {paketler.filter((p) => p.kod !== 'ucretsiz').sort((a, b) => a.sira - b.sira).map((p) => <option key={p.kod} value={p.kod}>{p.ad}{p.hayvanLimit != null ? ` (${p.hayvanLimit} hayvan)` : ''}</option>)}
         </select>
       </div>
       {!kurucu && <>
         <Segmented label="Durum" value={durum} onChange={setDurum} options={[{ v: 'aktif', l: 'Aktif' }, { v: 'deneme', l: 'Deneme' }, { v: 'iptal', l: 'İptal' }]} />
-        {durum === 'iptal' && <p className="muted">İptal edilen abonelik bitiş tarihine kadar sürer; sonra hesap salt okunur olur.</p>}
+        {durum === 'iptal' && <p className="muted">İptal edilen abonelik bitiş tarihine kadar sürer; sonra 20 hayvana kadar olan işletme ücretsiz sürer, daha büyüğü salt okunur olur.</p>}
         {durum !== 'deneme' && <Segmented label="Dönem" value={donem} onChange={(v) => { setDonem(v); setBitis(donemSonu(bas, v)); }} options={[{ v: 'aylik', l: DONEM_AD.aylik }, { v: 'yillik', l: DONEM_AD.yillik }]} />}
         <TarihAlani etiket="Bitiş tarihi" deger={bitis} onChange={setBitis} max={null} min={today()} ipucu={`Uzatma ${fmtD(bas)} tarihinden başlar`} />
         <div className="hizli-btn">

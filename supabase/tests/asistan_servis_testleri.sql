@@ -191,7 +191,8 @@ do $$ declare a text := 'update public.ai_ayar set '; begin
   perform pg_temp.dene($q$insert into public.ai_isletme (farm_id, kapali) values ('c1000000-0000-0000-0000-000000000002', true) on conflict (farm_id) do update set kapali = true$q$, $q$update public.ai_isletme set kapali = false where farm_id = 'c1000000-0000-0000-0000-000000000002'$q$, 'isletme_kapali');
   perform pg_temp.dene($q$update public.farm_members set aktif = false where farm_id = 'c1000000-0000-0000-0000-000000000002'$q$, $q$update public.farm_members set aktif = true where farm_id = 'c1000000-0000-0000-0000-000000000002'$q$, 'uye_degil');
   perform pg_temp.dene('select 1', '', 'uye_degil', true);
-  -- Üyenin aboneliği soru sürerken bitti
+  -- Üyenin aboneliği soru sürerken bitti (20 hayvana kadar ücretsizdir; 21 hayvanla salt okunur olur)
+  insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) select 'c1000000-0000-0000-0000-000000000002', 'TR-AIS' || g, 'D', '2022-01-01' from generate_series(1, 21) g;
   update public.platform_ayarlari set deger = 'hayir' where anahtar = 'beta';
   insert into public.subscriptions (farm_id, plan_kod, durum, bitis) values ('c1000000-0000-0000-0000-000000000002', 'deneme', 'deneme', now() + interval '1 day') on conflict (farm_id) do update set plan_kod = 'deneme', durum = 'deneme', bitis = now() + interval '1 day';
   perform pg_temp.dene('select 1', '', 'izin');

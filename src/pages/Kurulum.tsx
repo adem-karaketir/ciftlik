@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, CircleAlert, Crosshair, LogOut, MapPin, PartyPopper, Plus, Search, Sprout } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, Check, CircleAlert, Crosshair, LogOut, MapPin, PartyPopper, Plus, Search, Sprout } from 'lucide-react';
 import { MARKA, useApp } from '../state/AppContext';
 import { useVeri } from '../data/VeriContext';
 import type { Veri } from '../data/kaynak';
@@ -12,6 +12,7 @@ import { Note, Segmented } from '../components/ui';
 import { nf } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { koopBaglan } from '../data/koopCiftci';
+import { KoopKur } from './KoopOnay';
 import { bekleyenDavet, davetUnut } from '../lib/karsilama';
 
 export const KURULUM_ERTELE = 'agrovia_kurulum_ertele';
@@ -297,8 +298,9 @@ export function IsletmeKur({ kuruldu }: { kuruldu: () => void }) {
   const [adSoyad, setAdSoyad] = useState('');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
+  const [koop, setKoop] = useState(false);
   useEffect(() => {
-    supabase?.auth.getUser().then(({ data }) => { const a = data.user?.user_metadata?.ad_soyad; if (typeof a === 'string') setAdSoyad(a); });
+    supabase?.auth.getUser().then(({ data }) => { const m = data.user?.user_metadata; if (typeof m?.ad_soyad === 'string') setAdSoyad(m.ad_soyad); if (m?.hesap_turu === 'kooperatif') setKoop(true); });
   }, []);
   const kur = async () => {
     if (ad.trim().length < 2) { setHata('İşletmenizin adını yazın.'); return; }
@@ -318,7 +320,7 @@ export function IsletmeKur({ kuruldu }: { kuruldu: () => void }) {
     <main className="login kurulum">
       <div className="login-card">
         <div className="brand-plate"><img src={MARKA.logo} alt="" width={900} height={579} /></div>
-        <div className="form">
+        <div className="form">{koop ? <KoopKur adSoyad={adSoyad} geri={() => setKoop(false)} /> : <>
           <h1 className="kurulum-baslik" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Sprout aria-hidden />İşletmenizi kurun</h1>
           <p className="muted" style={{ margin: 0 }}>Hesabınız açıldı. Kendi işletmenizi kurun; işletmenin sahibi siz olursunuz. Sonra birkaç adımda ayarlarını yaparız.</p>
           <MetinAlani etiket="İşletmenizin adı" deger={ad} onChange={(v) => { setAd(v); setHata(''); }} otomatikOdak yerTutucu="Ör. Karaketir Çiftliği" />
@@ -326,6 +328,7 @@ export function IsletmeKur({ kuruldu }: { kuruldu: () => void }) {
           {hata && <Note ton="danger" icon={CircleAlert}>{hata}</Note>}
           <button className="btn primary block" onClick={kur} disabled={bekle}><Check aria-hidden />{bekle ? 'Kuruluyor…' : 'İşletmeyi kur'}</button>
           <Note icon={CircleAlert}>Bir işletmede <b>personel</b> olarak çalışacaksanız işletme kurmayın; işletme sahibinin size hesap açmasını bekleyin.</Note>
+          <button className="btn block" onClick={() => setKoop(true)}><Building2 aria-hidden />Kooperatif yönetiyorum</button></>}
           <button className="btn block" onClick={() => app.cikisYap()}><LogOut aria-hidden />Çıkış yap</button>
         </div>
       </div>

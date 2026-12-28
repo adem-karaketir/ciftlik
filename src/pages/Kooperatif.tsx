@@ -17,6 +17,7 @@ import { demoAtamalar, demoAyriSut, demoCalisanEkle, demoCalisanGuncelle, demoCa
 import { useCanli } from '../data/canli';
 import { ornekModu, supabase, toplayiciOturumuSekmeyeTasi } from '../lib/supabase';
 import { OrnekSeridi } from '../components/OrnekSeridi';
+import { KoopHesapSeridi } from './KoopOnay';
 import { UrunMenusu } from '../components/UrunMenusu';
 import { KoopRehber, KoopYardim } from '../components/KoopRehber';
 import { MesaiKurulum } from '../components/KoopMesai';
@@ -501,6 +502,7 @@ function KoopKabuk() {
       <main className="yonetim-icerik" id="main">
         <OrnekSeridi />
         {!hata && /^\/kooperatif\/?$/.test(konum.pathname) && <UrunMenusu serit simdi={personel || onizleme ? 'milk' : 'coop'} once={() => setOnizleme(null)} />}
+        {!hata && !demo && <KoopHesapSeridi koopId={koop.id} yonetici={yonetici} />}
         {!hata && kuyruk && <KoopInternetSeridi kuyruk={kuyruk} sutSayfasi={konum.pathname === '/kooperatif/sut'} />}
         {!hata && personel && !demo && <KonumPaylas koopId={koop.id} koopAd={koop.ad} />}
         {onizleme && <div className="note koop-onizleme"><Eye aria-hidden /><div><b>Önizleme:</b> {calisanAdi(onizleme)} (süt toplayıcı) bu ekranları görür: yalnız kendisine atanan {gorunen.uyeler.length} üye. Süt fiyatı, hesaplar, ödemeler ve çalışanlar görünmez; yem fiyat listesini üyeye söyleyebilsin diye yalnız okur.

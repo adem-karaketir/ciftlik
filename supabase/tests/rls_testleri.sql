@@ -729,22 +729,24 @@ end $$;
 -- 41: paket sınırları ve salt okunur
 reset role;
 update public.subscriptions set plan_kod = 'kucuk', durum = 'aktif', bitis = now() + interval '1 month' where farm_id = '10000000-0000-0000-0000-000000000001';
-insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) select '10000000-0000-0000-0000-000000000001', 'TR-S' || g, 'D', '2022-01-01' from generate_series(1, 29) g;
+insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) select '10000000-0000-0000-0000-000000000001', 'TR-S' || g, 'D', '2022-01-01' from generate_series(1, 49) g;
 insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi, is_demo) values ('10000000-0000-0000-0000-000000000001', 'TR-ORNEK-X', 'D', '2022-01-01', true);
 select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
 do $$ declare e record; begin
-  begin insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) values ('10000000-0000-0000-0000-000000000001', 'TR-S31', 'D', '2022-01-01'); raise exception 'T41 31. hayvan eklendi';
+  begin insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) values ('10000000-0000-0000-0000-000000000001', 'TR-S51', 'D', '2022-01-01'); raise exception 'T41 51. hayvan eklendi';
   exception when raise_exception then if sqlerrm not like '%hayvan sınırı%' then raise; end if; end;
   update public.animals set yasam = 'Satıldı', cikis_tarihi = current_date where kupe = 'TR-S1';
-  insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) values ('10000000-0000-0000-0000-000000000001', 'TR-S31', 'D', '2022-01-01');
+  insert into public.animals (farm_id, kupe, cinsiyet, dogum_tarihi) values ('10000000-0000-0000-0000-000000000001', 'TR-S51', 'D', '2022-01-01');
   begin update public.animals set yasam = 'Aktif', cikis_tarihi = null where kupe = 'TR-S1'; raise exception 'T41 arşivden geri alma sınırı aştı';
   exception when raise_exception then if sqlerrm not like '%hayvan sınırı%' then raise; end if; end;
 end $$;
 reset role;
 do $$ begin
-  begin insert into public.farm_members (farm_id, user_id, rol) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000e1', 'personel'); raise exception 'T41 3. kullanıcı eklendi';
+  insert into public.farm_members (farm_id, user_id, rol) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000e1', 'personel'); -- Küçük: 3 kullanıcı (5.31)
+  begin insert into public.farm_members (farm_id, user_id, rol) values ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'personel'); raise exception 'T41 4. kullanıcı eklendi';
   exception when raise_exception then if sqlerrm not like '%kullanıcı sınırı%' then raise; end if; end;
 end $$;
+delete from public.farm_members where farm_id = '10000000-0000-0000-0000-000000000001' and user_id = '00000000-0000-0000-0000-0000000000e1';
 update public.subscriptions set bitis = now() - interval '3 days' where farm_id = '10000000-0000-0000-0000-000000000001';
 select pg_temp.olarak('00000000-0000-0000-0000-0000000000a1');
 do $$ begin
@@ -769,7 +771,7 @@ reset role;
 insert into public.platform_admins (user_id) values ('00000000-0000-0000-0000-0000000000c1');
 select pg_temp.olarak('00000000-0000-0000-0000-0000000000c1');
 do $$ declare n int; begin
-  select count(*) into n from public.platform_isletmeler() where farm_id = '10000000-0000-0000-0000-000000000001' and durum = 'sona_erdi' and hayvan = 30;
+  select count(*) into n from public.platform_isletmeler() where farm_id = '10000000-0000-0000-0000-000000000001' and durum = 'sona_erdi' and hayvan = 50;
   if n <> 1 then raise exception 'T42 platform listesi yanlış'; end if;
   if exists (select 1 from public.animals where farm_id = '10000000-0000-0000-0000-000000000001') then raise exception 'T42 platform yöneticisi işletme verisini gördü'; end if;
   perform public.platform_abonelik_guncelle('10000000-0000-0000-0000-000000000001', 'orta', 'aktif', now() + interval '1 year', 'yillik', 'Havale', 12000, 'Ödeme alındı');
