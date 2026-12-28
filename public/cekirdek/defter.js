@@ -21,7 +21,7 @@ function ciz(){
  if(!hazir.s||!hazir.u)return;
  $('durum').hidden=true;$('liste').hidden=false;$('yeni').disabled=$('cesit').disabled=false;$('excel').hidden=!S.length;
  const top=(f,g)=>r2(S.filter(f).reduce((a,o)=>a+g(o),0)),kg=o=>o.kalem.reduce((a,k)=>a+k.kg,0),tu=o=>o.tutar||0;
- $('d1').textContent=tl(top(o=>!o.odeme,tu));$('d2').textContent=nf(top(o=>!o.teslim,kg))+' kg';
+ $('d1').textContent=tl(top(o=>!o.odeme,tu));$('d2').textContent=nf(top(o=>!o.teslim,kg))+' kg';$('d5').textContent=nf(top(o=>o.teslim&&o.odeme,kg))+' kg'; // teslim edilmiş ve parası alınmış
  $('d3').textContent=tl(top(o=>o.odeme==='nakit',tu));$('d4').textContent=tl(top(o=>o.odeme==='iban',tu));
  $('adlar').innerHTML=[...new Set(S.map(o=>o.ad))].sort((a,b)=>a.localeCompare(b,'tr')).map(a=>`<option value="${esc(a)}">`).join('');
  const act=document.activeElement?.dataset?.k;
