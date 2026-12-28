@@ -72,7 +72,7 @@ await t('Hızlı menü: "AI\'ye sor" sekizinci düğmedir ve sohbeti açar',asyn
 await t('İlk açılış: bilgilendirme onaylanmadan soru sorulmaz; sonra 6 öneri; bir daha sorulmaz',async()=>{const {p,s,kutu,kapat}=await sayfa({onay:false});
   await p.goto('http://localhost:5299/diger');await p.getByRole('button',{name:'Agrovia AI'}).click();await p.getByText(/Groq yapay zekâ hizmeti ile yürütülür/).waitFor();say(await kutu.count(),0,'kutu');
   if(S)await p.screenshot({path:S+'/ai-1-bilgilendirme.png'});
-  await p.getByRole('button',{name:'Anladım, başla'}).click();await kutu.waitFor();say(await p.locator('.ai-oneri button').count(),6,'öneri');await p.getByText('Bugün 10 soru hakkınız var.').waitFor();
+  await p.getByRole('button',{name:'Anladım, başla'}).click();await kutu.waitFor();say(await p.getByRole('group',{name:'Önerilen sorular'}).getByRole('button').count(),6,'öneri');say(await p.getByRole('group',{name:'Kayıtlarınızla ilgili sorular'}).getByRole('button').count(),4,'kayıt önerisi');await p.getByText('Bugün 10 soru hakkınız var.').waitFor();
   if(S)await p.screenshot({path:S+'/ai-2-ilk.png'});
   await p.reload();await kutu.waitFor();say(s.istek.length,0,'istek');await kapat()});
 
@@ -200,6 +200,19 @@ await t('Örnek mod: sunucusuz çalışır, "örnek" olduğunu yazar',async()=>{
   await p.addInitScript(()=>localStorage.setItem('agrovia_rehber_goruldu','1'));await p.goto('http://localhost:5199/ornek');await p.getByRole('navigation',{name:'Ana gezinme'}).waitFor();await p.getByRole('link',{name:'Diğer'}).click();await p.getByRole('button',{name:'Agrovia AI'}).click();
   await p.getByText(/Örnek mod: cevaplar doğrudan bilgi bankasından/).waitFor();await p.getByRole('button',{name:'İyi silaj nasıl anlaşılır?'}).click();await sonCevap(p).locator('.ai-kaynak').waitFor();say(dis.length,0,'dış istek');
   if(S){await p.waitForTimeout(300);await p.screenshot({path:S+'/ai-8-ornek.png'})}if(er.length)throw new Error(er.join('|'));await p.close()});
+
+await t('Kayıt sorusu: telefonda cevaplanır; sunucuya gitmez, hak düşmez, sonraki soruyla da gönderilmez; tanınmayan soru sunucuya gider',async()=>{const {p,s,sor,kapat}=await sayfa();await p.goto('http://localhost:5299/asistan');
+  await sor('Bu ay kaç litre süt sattım?');await sonCevap(p).getByText('Bu ay için yazılmış süt kaydı yok.').waitFor();await sonCevap(p).getByText(/Yapay zekâya gönderilmedi/).waitFor();say(s.istek.length,0,'istek');say(s.kalan,10,'hak');
+  await sor('Temiz sağım nasıl yapılır?');await sonCevap(p).locator('.ai-kaynak').waitFor();say(s.istek.length,1,'istek');say(s.istek[0].gecmis.length,0,'geçmişte kayıt sorusu');await kapat()});
+await t('Kayıt sorusu: personel para bilgisini göremez, para sorusu önerilmez',async()=>{const {p,s,sor,kapat}=await sayfa({rol:'personel'});await p.goto('http://localhost:5299/asistan');await p.getByRole('button',{name:'Kaç hayvanım var?'}).or(p.getByRole('button',{name:'Hangi ineklerim gebe?'})).first().waitFor();say(await p.getByRole('button',{name:'Geçen ay ne kazandım?'}).count(),0,'para önerisi');
+  await sor('Geçen ay ne kazandım?');await sonCevap(p).getByText(/yalnız işletme sahibi ve yönetici/).waitFor();say(s.istek.length,0,'istek');await kapat()});
+await t('Kayıt sorusu (örnek veriler): cevap, ilgili ekran, "peki geçen ay?" devamı ve hayvan adı; ekran düğmesi açılır',async()=>{for(const [ad,w,h] of [['telefon',390,844],['bilgisayar',1280,900]]){const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:S?2:1});p.setDefaultTimeout(8000);const er=[];p.on('pageerror',e=>er.push(e.message));
+  await p.route('https://api.open-meteo.com/**',r=>r.fulfill({status:503}));await p.addInitScript(()=>localStorage.setItem('agrovia_rehber_goruldu','1'));await p.goto('http://localhost:5199/ornek');await p.getByRole('navigation',{name:'Ana gezinme'}).waitFor();await p.getByRole('link',{name:'Diğer'}).click();await p.getByRole('button',{name:'Agrovia AI'}).click();
+  const kutu=p.getByLabel('Sorunuz'),sor=async x=>{await kutu.fill(x);await p.getByRole('button',{name:'Gönder'}).click();await sonCevap(p).getByText(/Kayıtlarınızdan hesaplandı/).waitFor();await p.waitForTimeout(250)};
+  await p.getByRole('button',{name:'Geçen ay ne kazandım?'}).waitFor();if(S)await p.screenshot({path:S+`/ai-kayit-1-${ad}.png`});
+  await p.getByRole('button',{name:'Bu ay kaç litre süt sattım?'}).click();await sonCevap(p).getByText(/Kayıtlarınızdan hesaplandı/).waitFor();await sor('peki geçen ay?');await sonCevap(p).getByText(/^Geçen ay teslim/).waitFor();if(S)await p.screenshot({path:S+`/ai-kayit-2-${ad}.png`});
+  await sor('Sarıkız ne zaman doğuracak');if(S)await p.screenshot({path:S+`/ai-kayit-3-${ad}.png`});await sor('Yemim kaç gün yeter?');if(S)await p.screenshot({path:S+`/ai-kayit-4-${ad}.png`});await sor('Geçen ay ne kazandım?');if(S)await p.screenshot({path:S+`/ai-kayit-5-${ad}.png`});
+  if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error('taşma '+ad);await p.getByRole('button',{name:'Yem ekranı'}).click();await p.waitForURL('**/yem');if(er.length)throw new Error(er.join('|'));await p.close()}});
 
 await t('Görünüm: dar telefon, çok büyük yazı, gece ve bilgisayarda taşma yok; kutu ekranda ve menünün üstünde',async()=>{
   for(const [ad,o] of [['dar',{w:320,h:568}],['buyuk',{yazi:'cokbuyuk'}],['gece',{tema:'gece'}],['bilgisayar',{w:1280,h:800}]]){const {p,sor,kapat}=await sayfa(o);await p.goto('http://localhost:5299/asistan');await sor('Buzağı ishal olunca ne yapmalıyım?');await sonCevap(p).locator('.ai-kaynak').waitFor();await p.waitForTimeout(300);

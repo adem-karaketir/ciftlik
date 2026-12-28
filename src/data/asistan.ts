@@ -16,7 +16,8 @@ const anahtar = (y: Yer) => (y.koop ? 'k:' : 'c:') + y.id;
 
 export interface AsistanDurum { gorunur: boolean; isletmeKapali: boolean; sebep: string | null; kalan: number; sinir: number }
 export interface Kaynak { baslik: string; adres: string; /** cevabın dayandığı, yazıdan aynen alınmış cümle */ alinti?: string }
-export type CevapTuru = 'cevap' | 'genel' | 'hazir' | 'ilac' | 'teshis' | 'bulunamadi';
+/** `kayit`: yapay zekâdan değil, telefondaki kayıtlardan hesaplandı (domain/kayitCevap.ts; Sürüm 5.33) */
+export type CevapTuru = 'cevap' | 'genel' | 'hazir' | 'ilac' | 'teshis' | 'bulunamadi' | 'kayit';
 export type Olay =
   | { t: 'parca'; m: string }
   | { t: 'degistir'; m: string }
