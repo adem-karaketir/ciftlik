@@ -13,6 +13,7 @@ import { koopBilgisiYenile } from '../data/koopKaynak';
 import { KOOP_KAYIT_KAPALI, koopHesapDurumu, koopOlustur, koopOnayaGonder } from '../data/koopOnay';
 import { koopSureUyarisi, vergiNoHatasi, type KoopOnayBilgi } from '../domain/koopOnay';
 import { useApp } from '../state/AppContext';
+import { KoopTeklifSeridi } from './KoopTeklif';
 
 const DESTEK_METNI = 'Merhaba, Agrovia kooperatif hesabım için yazıyorum.';
 
@@ -91,8 +92,7 @@ export function KoopHesapSeridi({ koopId, yonetici }: { koopId: string; yonetici
           {d.onay.ana && (onay === 'bekliyor' ? <button className="btn sm" onClick={() => void bak()} disabled={bakiyor}><RefreshCw aria-hidden />{bakiyor ? 'Bakılıyor…' : 'Sonuca bak'}</button>
             : <button className="btn primary sm" onClick={() => setForm(true)}>{onay === 'reddedildi' ? 'Düzelt' : 'Onaya gönder'}</button>)}
         </section>)}
-      {sure && <div className={`abone-serit ${sure.ton}`} role={sure.ton === 'danger' ? 'alert' : 'status'}><CircleAlert aria-hidden /><div style={{ flex: 1, minWidth: 0 }}><b>{sure.baslik}</b><span>{sure.metin}</span></div>
-        <WhatsappDestek ince metin={DESTEK_METNI} /></div>}
+      {sure && <KoopTeklifSeridi koopId={koopId} uyari={sure} />}
       <BottomSheet open={form} title="Hesabınızı onaylatın" onClose={() => setForm(false)}>
         {form && d.onay && <OnayFormu koopId={koopId} o={d.onay} bitti={() => { setForm(false); toast('Gönderildi. Kontrol edip onaylayacağız.'); void yukle(); }} />}
       </BottomSheet>

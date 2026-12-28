@@ -10,6 +10,8 @@ export interface MerkezVeri {
   ozet?: { isletme: number; kullanici: number; aktif_7: number; yeni_isletme_30: number; abonelik: Record<string, number> };
   /** Onay bekleyen kooperatif sayısı (Sürüm 5.31) */
   koopOnay?: number;
+  /** Abone olmak isteyen kooperatif sayısı (Sürüm 5.32) */
+  koopIstek?: number;
   sorun?: { acik: number; hata: number };
   ai?: { durum: 'kapali' | 'yalniz_yonetici' | 'secili' | 'acik'; onayli: boolean; soru7: number; hata7: number; servisGun?: number; servisSinir?: number };
 }

@@ -1,12 +1,13 @@
 /** Agrovia Yönetim › Kooperatifler: onay bekleyenin kontrolü ve kullanım süresi (Sürüm 5.31) */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Check, CircleAlert, X } from 'lucide-react';
 import { MetinAlani, TarihAlani } from '../components/form';
 import { Badge, KV, Note, Segmented, type Ton } from '../components/ui';
 import { platformKoopSonuc, platformKoopSure, type KoopHesapSatiri } from '../data/koopOnay';
 import { donemSonu, uzatmaBaslangic } from '../domain/abonelik';
 import { KOOP_SURE_AD, type KoopOnay, type KoopSureDurum } from '../domain/koopOnay';
-import { fmtD, today } from '../lib/format';
+import { koopFiyatMetni, type KoopIstek } from '../domain/koopTeklif';
+import { fmtD, nf, today } from '../lib/format';
 
 const ONAY: Record<Exclude<KoopOnay, 'onayli'>, [string, Ton]> = { yok: ['Onay istemedi', 'neutral'], bekliyor: ['Onayınızı bekliyor', 'warn'], reddedildi: ['Düzeltme istendi', 'danger'] };
 const SURE_TON: Record<KoopSureDurum, Ton> = { beta: 'ok', baslamadi: 'neutral', deneme: 'info', aktif: 'ok', gecikmede: 'warn', sona_erdi: 'danger' };
@@ -45,10 +46,15 @@ export function KoopOnayKarari({ id, ad, yer, eposta, h, kapat }: { id: string; 
   );
 }
 
-export function KoopSureFormu({ id, h, kapat }: { id: string; h: KoopHesapSatiri; kapat: (mesaj: string) => void }) {
+/** Abone olmak isteyen kooperatifin seçtiği paket */
+export function KoopIstekSatiri({ i }: { i: KoopIstek }) {
+  return <p style={{ margin: '6px 0 0' }}><Badge ton="info">Abone olmak istiyor</Badge> {i.paket.ad}, {koopFiyatMetni(i.paket, i.donem).toLocaleLowerCase('tr')} (ortalama {nf(i.litre)} L){i.isteyen && ` • ${i.isteyen}`} • {fmtD(i.zaman)}</p>;
+}
+
+export function KoopSureFormu({ id, h, istek, kapat }: { id: string; h: KoopHesapSatiri; istek?: KoopIstek; kapat: (mesaj: string) => void }) {
   const bas = uzatmaBaslangic(h.sure?.bitis);
   const [durum, setDurum] = useState<'deneme' | 'aktif'>('aktif');
-  const [bitis, setBitis] = useState(() => donemSonu(bas, 'aylik'));
+  const [bitis, setBitis] = useState(() => donemSonu(bas, istek?.donem ?? 'aylik'));
   const [not, setNot] = useState(h.not ?? '');
   const [hata, setHata] = useState('');
   const [bekle, setBekle] = useState(false);
@@ -61,7 +67,8 @@ export function KoopSureFormu({ id, h, kapat }: { id: string; h: KoopHesapSatiri
   };
   return (
     <div className="form">
-      <KV rows={[['Şimdiki durum', h.sure ? KOOP_SURE_AD[h.sure.durum] : '—'], ['Bitiş', h.sure?.bitis ? fmtD(h.sure.bitis) : '—']]} />
+      {istek && <KoopIstekSatiri i={istek} />}
+      <KV rows={[['Şimdiki durum', h.sure ? KOOP_SURE_AD[h.sure.durum] : '—'], ['Bitiş', h.sure?.bitis ? fmtD(h.sure.bitis) : '—'], ...(h.telefon ? [['Telefon', <a key="t" href={`tel:${h.telefon}`}>{h.telefon}</a>] as [string, ReactNode]] : [])]} />
       <Segmented label="Tür" value={durum} onChange={setDurum} options={[{ v: 'aktif', l: 'Ücretli' }, { v: 'deneme', l: 'Ücretsiz deneme' }]} />
       <TarihAlani etiket="Bitiş tarihi" deger={bitis} onChange={setBitis} max={null} min={today()} ipucu={`Uzatma ${fmtD(bas)} tarihinden başlar`} />
       <div className="hizli-btn"><button type="button" className="btn sm" onClick={() => setBitis(donemSonu(bas, 'aylik'))}>+1 ay</button><button type="button" className="btn sm" onClick={() => setBitis(donemSonu(bas, 'yillik'))}>+1 yıl</button></div>
