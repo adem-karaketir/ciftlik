@@ -48,6 +48,7 @@ export const SEBEP: Record<string, [number, string]> = {
   hiz: [429, 'Çok hızlı soru sordunuz. Bir dakika sonra yeniden deneyin.'],
   kota_kisi: [429, 'Bugünkü soru hakkınız bitti. Gece yarısı yenilenir.'],
   kota_isletme: [429, 'İşletmenizin bugünkü soru hakkı bitti. Gece yarısı yenilenir.'],
+  kota_ay: [429, 'İşletmenizin bu ayki soru hakkı bitti. Ayın 1\'inde yenilenir.'],
   kota_genel: [429, 'Agrovia AI bugün çok yoğun, günlük sınır doldu. Yarın yeniden deneyin.'],
 };
 /** Kooperatif panelinde farklı yazılan sebepler */
@@ -55,6 +56,7 @@ export const SEBEP_KOOP: Record<string, string> = {
   uye_degil: 'Bu kooperatif için yetkiniz yok.',
   isletme_kapali: 'Agrovia AI bu kooperatifte kapatılmış. Kooperatif yöneticisi açabilir.',
   kota_isletme: 'Kooperatifinizin bugünkü soru hakkı bitti. Gece yarısı yenilenir.',
+  kota_ay: 'Kooperatifinizin bu ayki soru hakkı bitti. Ayın 1\'inde yenilenir.',
 };
 /** Soru başladıktan sonra yetki veya yayın değiştiyse dönen sebepler */
 const YETKI = ['giris', 'uye_degil', 'kapali', 'isletme_kapali', 'abonelik'];

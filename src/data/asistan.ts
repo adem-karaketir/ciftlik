@@ -1,7 +1,7 @@
 /**
  * Agrovia AI – sunucuyla konuşma (72. dosya: 20270209000001_asistan.sql, kooperatif için 73. dosya: 20270210000001_asistan_kooperatif.sql,
  * servis kotası ve onaylar için 74. dosya: 20270211000001_asistan_servis_kota.sql
- * + "asistan" sunucu işlevi).
+ * aylık soru hakkı için 95. dosya: 20270307000001_asistan_aylik_hak.sql + "asistan" sunucu işlevi).
  * Dosya çalıştırılmadıysa veya AI kapalıysa `gorunur` false olur ve uygulamada hiçbir yerde görünmez.
  */
 import { useEffect, useState } from 'react';
@@ -14,14 +14,14 @@ import { supabase } from '../lib/supabase';
 export interface Yer { id: string; koop?: boolean }
 const anahtar = (y: Yer) => (y.koop ? 'k:' : 'c:') + y.id;
 
-export interface AsistanDurum { gorunur: boolean; isletmeKapali: boolean; sebep: string | null; kalan: number; sinir: number }
+export interface AsistanDurum { gorunur: boolean; isletmeKapali: boolean; sebep: string | null; kalan: number; sinir: number; /** 95. dosya: paketin aylık soru hakkı ve kalanı; aylık sınır yoksa veya dosya çalışmadıysa boş */ ayHak?: number | null; ayKalan?: number | null }
 export interface Kaynak { baslik: string; adres: string; /** cevabın dayandığı, yazıdan aynen alınmış cümle */ alinti?: string }
 /** `kayit`: yapay zekâdan değil, telefondaki kayıtlardan hesaplandı (domain/kayitCevap.ts; Sürüm 5.33) */
 export type CevapTuru = 'cevap' | 'genel' | 'hazir' | 'ilac' | 'teshis' | 'bulunamadi' | 'kayit';
 export type Olay =
   | { t: 'parca'; m: string }
   | { t: 'degistir'; m: string }
-  | { t: 'bitti'; kaynaklar: Kaynak[]; kalan: number | null; /** dolan sınır: kota_kisi, kota_isletme, kota_genel */ dolu?: string | null; tur: CevapTuru; /** gönderilmeden silinen kişisel bilgi sayısı */ silinen?: number }
+  | { t: 'bitti'; kaynaklar: Kaynak[]; kalan: number | null; /** dolan sınır: kota_kisi, kota_isletme, kota_genel, kota_ay */ dolu?: string | null; tur: CevapTuru; /** gönderilmeden silinen kişisel bilgi sayısı */ silinen?: number }
   | { t: 'hata'; kod: string; mesaj: string; kalan?: number; dolu?: string | null };
 
 const KAPALI: AsistanDurum = { gorunur: false, isletmeKapali: false, sebep: 'kapali', kalan: 0, sinir: 0 };
@@ -54,9 +54,9 @@ export function asistanDurumGetir(yer: Yer): Promise<AsistanDurum | null> {
   if (k && !bayat(k)) return k.s;
   const s: Promise<AsistanDurum | null> = Promise.resolve(yer.koop ? supabase.rpc('ai_koop_durum', { p_koop: yer.id }) : supabase.rpc('ai_durum', { p_farm: yer.id })).then(({ data, error, status }) => {
     if (error && !status) return null;
-    const d = data as { gorunur?: boolean; isletme_kapali?: boolean; sebep?: string | null; kalan?: number; sinir?: number } | null;
+    const d = data as { gorunur?: boolean; isletme_kapali?: boolean; sebep?: string | null; kalan?: number; sinir?: number; ay_hak?: number | null; ay_kalan?: number | null } | null;
     if (error || !d || typeof d !== 'object') return KAPALI;
-    return { gorunur: d.gorunur === true, isletmeKapali: d.isletme_kapali === true, sebep: d.sebep ?? null, kalan: d.kalan ?? 0, sinir: d.sinir ?? 0 };
+    return { gorunur: d.gorunur === true, isletmeKapali: d.isletme_kapali === true, sebep: d.sebep ?? null, kalan: d.kalan ?? 0, sinir: d.sinir ?? 0, ayHak: d.ay_hak ?? null, ayKalan: d.ay_kalan ?? null };
   }, () => null);
   yaz(yer, s);
   return s;
