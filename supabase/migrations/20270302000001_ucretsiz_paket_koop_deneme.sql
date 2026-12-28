@@ -14,9 +14,10 @@ insert into public.plans (kod, ad, hayvan_limit, kullanici_limit, aylik_fiyat, y
   ('ucretsiz', 'Ücretsiz', 20, 2, 0, 0, '20 hayvana kadar, 2 kullanıcı, tüm özellikler; süresiz', true, 1)
 on conflict (kod) do update set ad = excluded.ad, hayvan_limit = excluded.hayvan_limit, kullanici_limit = excluded.kullanici_limit,
   aylik_fiyat = excluded.aylik_fiyat, yillik_fiyat = excluded.yillik_fiyat, aciklama = excluded.aciklama, satista = excluded.satista, sira = excluded.sira;
-update public.plans set hayvan_limit = 50, kullanici_limit = 3, aciklama = '50 hayvana kadar, 3 kullanıcı, tüm özellikler', sira = 2 where kod = 'kucuk';
-update public.plans set hayvan_limit = 150, kullanici_limit = 5, aciklama = '150 hayvana kadar, 5 kullanıcı, tüm özellikler', sira = 3 where kod = 'orta';
-update public.plans set sira = 4 where kod = 'buyuk';
+-- Fiyatlar KDV dahil (işletme sahibinin onayı, 28 Aralık 2026)
+update public.plans set hayvan_limit = 50, kullanici_limit = 3, aylik_fiyat = 149, yillik_fiyat = 1490, aciklama = '50 hayvana kadar, 3 kullanıcı, tüm özellikler', sira = 2 where kod = 'kucuk';
+update public.plans set hayvan_limit = 150, kullanici_limit = 5, aylik_fiyat = 399, yillik_fiyat = 3990, aciklama = '150 hayvana kadar, 5 kullanıcı, tüm özellikler', sira = 3 where kod = 'orta';
+update public.plans set aylik_fiyat = 699, yillik_fiyat = 6990, sira = 4 where kod = 'buyuk';
 update public.plans set sira = 5, aciklama = '300''den fazla hayvan; teklif ile' where kod = 'kurumsal';
 
 -- ---------------- 2) Çiftlik: süre bitince 20 hayvana kadar ücretsiz ----------------

@@ -27,12 +27,12 @@ export interface Abonelik {
 }
 export interface Paket { kod: string; ad: string; hayvanLimit?: number; kullaniciLimit?: number; aylik?: number; yillik?: number; aciklama?: string; satista: boolean; sira: number }
 
-/** Satıştaki paketler (veritabanındaki ilk kayıtlarla aynı; fiyatlar henüz belirlenmedi). Deneme modu ve tanıtım sitesi kullanır. */
+/** Satıştaki paketler (veritabanındaki ilk kayıtlarla aynı; fiyatlar KDV dahil, 28 Aralık 2026 kararı; site/src/fiyat.ts ile aynı). Deneme modu ve tanıtım sitesi kullanır. */
 export const PAKETLER_BASLANGIC: Paket[] = [
   { kod: 'ucretsiz', ad: 'Ücretsiz', hayvanLimit: 20, kullaniciLimit: 2, aylik: 0, yillik: 0, aciklama: '20 hayvana kadar, 2 kullanıcı, tüm özellikler; süresiz', satista: true, sira: 1 },
-  { kod: 'kucuk', ad: 'Küçük', hayvanLimit: 50, kullaniciLimit: 3, aciklama: '50 hayvana kadar, 3 kullanıcı, tüm özellikler', satista: true, sira: 2 },
-  { kod: 'orta', ad: 'Orta', hayvanLimit: 150, kullaniciLimit: 5, aciklama: '150 hayvana kadar, 5 kullanıcı, tüm özellikler', satista: true, sira: 3 },
-  { kod: 'buyuk', ad: 'Büyük', hayvanLimit: 300, kullaniciLimit: 10, aciklama: '300 hayvana kadar, 10 kullanıcı, tüm özellikler, öncelikli destek', satista: true, sira: 4 },
+  { kod: 'kucuk', ad: 'Küçük', hayvanLimit: 50, kullaniciLimit: 3, aylik: 149, yillik: 1490, aciklama: '50 hayvana kadar, 3 kullanıcı, tüm özellikler', satista: true, sira: 2 },
+  { kod: 'orta', ad: 'Orta', hayvanLimit: 150, kullaniciLimit: 5, aylik: 399, yillik: 3990, aciklama: '150 hayvana kadar, 5 kullanıcı, tüm özellikler', satista: true, sira: 3 },
+  { kod: 'buyuk', ad: 'Büyük', hayvanLimit: 300, kullaniciLimit: 10, aylik: 699, yillik: 6990, aciklama: '300 hayvana kadar, 10 kullanıcı, tüm özellikler, öncelikli destek', satista: true, sira: 4 },
   { kod: 'kurumsal', ad: 'Kurumsal', aciklama: '300\'den fazla hayvan; teklif ile', satista: true, sira: 5 },
 ];
 

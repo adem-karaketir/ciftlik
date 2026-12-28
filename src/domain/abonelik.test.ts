@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PAKETLER } from '../../site/src/fiyat';
 import { abonelikCevir, abonelikUyarisi, bitiyorMu, donemSonu, kalanGun, onerilenPaket, PAKETLER_BASLANGIC, saltOkunurKalan, uzatmaBaslangic, type Abonelik, type Paket } from './abonelik';
 
 const simdi = new Date(2026, 11, 6, 10, 0);
@@ -56,6 +57,10 @@ describe('abonelik', () => {
     expect(onerilenPaket(P, 30)!.kod).toBe('kucuk');
     expect(onerilenPaket(P, 31)!.kod).toBe('orta');
     expect([20, 21, 50, 51, 150, 151, 300, 301].map((n) => onerilenPaket(PAKETLER_BASLANGIC, n)!.kod)).toEqual(['ucretsiz', 'kucuk', 'kucuk', 'orta', 'orta', 'buyuk', 'buyuk', 'kurumsal']);
+  });
+  it('uygulamadaki ve tanıtım sitesindeki sınır ve fiyatlar aynı', () => {
+    const k = (p: { kod: string; aylik?: number; yillik?: number }, h?: number, u?: number) => [p.kod, h, u, p.aylik, p.yillik];
+    expect(PAKETLER_BASLANGIC.filter((p) => p.kod !== 'kurumsal').map((p) => k(p, p.hayvanLimit, p.kullaniciLimit))).toEqual(PAKETLER.map((p) => k(p, p.limit, p.kullanici)));
   });
   it('20 hayvana kadar ücretsiz (Sürüm 5.31): durum çevrilir, süre bitimi salt okunur diye korkutmaz, sınır dolunca uyarır', () => {
     const a = abonelikCevir({ plan_kod: 'ucretsiz', plan_ad: 'Ücretsiz', durum: 'ucretsiz', yazma: true, bitis: null, hayvan_limit: 20, kullanici_limit: 2, hayvan: 12 })!;
