@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Çekirdek defteri</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc91f">
+<link rel="icon" href="/cekirdek/ikon.svg"><link rel="apple-touch-icon" href="/cekirdek/ikon.png"><link rel="manifest" href="/cekirdek/manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(/cekirdek/yazi.woff2) format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(/cekirdek/yazi-ek.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15130e);--ink:light-dark(#191610,#f6f0e0);--soft:light-dark(#645d4d,#b9b09a);--line:light-dark(#ddd6c6,#3a3528);--panel:light-dark(#f7f3e8,#211e16);--sun:light-dark(#ffc91f,#e3ad0a);--red:light-dark(#b3261e,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:900px;margin:auto;padding-inline:16px}
+header{background:var(--sun);color:#191610;padding-block:22px 20px}
+.top{display:flex;align-items:center;gap:14px}.top svg{width:52px;flex:none}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:0;flex:1}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;margin:20px 0 0}
+dt{font-size:14px}dd{margin:0;font-size:24px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{padding-block:18px 90px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600}
+input{width:100%;border:1px solid var(--soft);background:var(--bg);padding:8px 12px}
+:focus-visible{outline:3px solid light-dark(#1b5fd0,#8db8ff);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plain{border-color:transparent;background:none;padding-inline:8px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.panel{background:var(--panel);border-radius:12px;padding:18px;margin-top:14px}
+.panel h2{margin:0 0 12px;font-size:22px}
+label{display:block;font-weight:600;font-size:15px}label input{margin-top:4px;font-weight:400}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-block:12px}
+.kg{display:grid;grid-template-columns:minmax(0,1fr) 44px 84px 44px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.kg span small{display:block;color:var(--soft);font-size:14px}.kg input{text-align:center}.kg button{padding:0;font-size:20px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+.err{color:var(--red);font-weight:600;margin:10px 0 0}.note{color:var(--soft);margin:6px 0}
+#ara{flex:1 1 200px;width:auto}
+.f{display:flex;gap:6px;overflow-x:auto;padding:4px;margin:12px -4px 4px}.f button{flex:none}
+.f [aria-pressed=true]{background:var(--sun);color:#191610;border-color:var(--sun)}
+ul{list-style:none;margin:0;padding:0}
+li.o{border-bottom:1px solid var(--line);padding:16px 0}
+.h{display:flex;justify-content:space-between;gap:12px}.h b{font-size:20px;line-height:1.25;overflow-wrap:anywhere}.h b+b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.i{margin:2px 0 10px;overflow-wrap:anywhere}.i small{color:var(--soft);font-size:14px;display:block}
+.ev,.ha{flex:1 1 150px;max-width:260px;color:#fff;border:0;min-height:48px}.ev{background:#1b7a3a}.ha{background:#c0251c}.sec{flex:1 1 90px;max-width:130px;min-height:48px}
+.o .plain{font-size:15px}.sp{margin-left:auto}
+.empty{padding:36px 0;text-align:center}.empty b{font-size:22px;display:block}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+#toast button{background:none;color:inherit;border-color:currentColor}
+@media(max-width:600px){dl{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.pr{grid-template-columns:minmax(0,1fr) 100px}.pr button{grid-column:1/-1}}
+#cik{border-color:#191610;background:none;color:#191610}#giris{max-width:420px;margin:28px auto}#giris label{margin-bottom:12px}
+</style></head><body>
+<header><div class="w"><div class="top">
+<svg viewBox="0 0 60 60" aria-hidden="true"><g id="s"><path d="M30 3C43 17 47 34 41 47c-4 9-18 9-22 0C13 34 17 17 30 3Z" fill="#191610"/><path d="M30 9c-3 14-3 28 0 43 3-15 3-29 0-43ZM24 19c-5 11-5 20-1 29 0-10-1-19 1-29ZM36 19c5 11 5 20 1 29 0-10 1-19-1-29Z" fill="#fff"/></g></svg>
+<h1>Çekirdek defteri</h1><button id="cik" hidden>Çıkış</button></div>
+<dl id="ozet" hidden><div><dt>Alacağım</dt><dd id="d1">–</dd></div><div><dt>Teslim edilecek</dt><dd id="d2">–</dd></div><div><dt>Nakit aldığım</dt><dd id="d3">–</dd></div><div><dt>IBAN'a gelen</dt><dd id="d4">–</dd></div></dl></div></header>
+<form class="panel" id="giris" hidden><h2>Giriş yap</h2>
+<label>E-posta<input id="eposta" type="email" autocomplete="username" required></label>
+<label>Şifre<input id="sifre" type="password" autocomplete="current-password" required></label>
+<button class="main">Giriş yap</button><p class="err" id="gerr" role="alert" hidden></p>
+<p class="note">Agrovia'daki e-posta ve şifrenle girersin.</p></form>
+<main class="w" id="ana" hidden>
+<div class="row"><button class="main" id="yeni" disabled>Yeni sipariş</button><button id="cesit" disabled>Çeşitler ve fiyatlar</button><button id="excel" hidden>Excel'e aktar</button></div>
+<p id="durum" class="note" role="status">Kayıtlar yükleniyor…</p>
+
+<form class="panel" id="form" hidden novalidate><h2 id="fb">Yeni sipariş</h2>
+<label>Müşteri adı<input id="ad" list="adlar" autocomplete="off" maxlength="80"></label><datalist id="adlar"></datalist>
+<div style="margin-top:14px"><b>Hangisinden kaç kilo?</b><div id="kgler"></div></div>
+<div class="two"><label>Not (isteğe bağlı)<input id="not" maxlength="200" autocomplete="off"></label><label>Toplam tutar (TL)<input id="tutar" inputmode="decimal" autocomplete="off"></label></div>
+<label style="max-width:220px;margin-bottom:14px">Sipariş tarihi<input id="tarih" type="date"></label>
+<div class="row"><button class="main" id="kaydet">Siparişi kaydet</button><button type="button" id="vazgec">Vazgeç</button></div><p class="err" id="ferr" role="alert" hidden></p></form>
+
+<section class="panel" id="urunler" hidden><h2>Çeşitler ve fiyatlar</h2><div id="ulist"></div>
+<form id="uform" class="pr" novalidate><label>Yeni çeşit<input id="uad" maxlength="50" autocomplete="off" placeholder="Örneğin siyah çekirdek"></label><label>Kilosu (TL)<input id="ufiyat" inputmode="decimal" autocomplete="off"></label><button class="main">Ekle</button></form>
+<p class="note">Fiyat değişince eski siparişlerin tutarı değişmez.</p><p class="err" id="uerr" role="alert" hidden></p><button id="ukapat">Kapat</button></section>
+
+<div id="liste" hidden><div class="row" style="margin-top:18px"><input id="ara" type="search" placeholder="Müşteri ara" aria-label="Müşteri ara"></div>
+<div class="f" id="suz"></div><ul id="ul"></ul></div>
+</main>
+<div id="toast" role="status" hidden><span></span><button>Geri al</button></div>
+<script src="/cekirdek/supabase-2.120.0.js"></script><script src="/cekirdek/veri.js"></script><script src="/cekirdek/defter.js"></script></body></html>
