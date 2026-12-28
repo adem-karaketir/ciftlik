@@ -296,7 +296,7 @@ function Paketler() {
             <h2>Kooperatifiniz için {KOOP_DENEME_GUN}&nbsp;gün ücretsiz deneme</h2>
             <p className="giris-metni">Deneme ilk süt alımıyla başlar. Sonrasında ücret, günlük süt miktarına göre belirlenir. Üye, araç ve süt toplayıcı sayısında sınır yoktur.</p>
             <p className="soluk">Beta sürerken kooperatif paneli de ücretsizdir. Fiyatlara KDV dahildir.</p>
-            <div className="dugmeler"><a className="btn btn-ana" href="/iletisim">Kooperatif hesabı isteyin</a><a className="btn btn-cizgi" href="/kooperatifler">Paneli inceleyin</a></div>
+            <div className="dugmeler"><a className="btn btn-ana" href="/iletisim">Kooperatif hesabı isteyin</a><a className="btn btn-cizgi" href={ornekBag(true)}>Örnek kooperatifi gez</a></div>
           </div>
           <ul className="koop-liste">
             {KOOP_PAKETLER.map((k) => (
