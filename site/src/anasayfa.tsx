@@ -159,9 +159,9 @@ export function AnaSayfa() {
       <section className="ucret" id="ucret">
         <div className="ic">
           <h2>Beta boyunca bütün özellikler ücretsiz.</h2>
-          <p>Kart istenmez. Beta bitince {DENEME_GUN} gün daha ücretsiz kullanırsınız; paketinizi sonra sürünüze göre seçersiniz.</p>
+          <p>Kart istenmez. Beta bitince {DENEME_GUN} gün daha ücretsiz kullanırsınız; 20 hayvana kadar olan çiftlikler sonrasında da ücretsiz kalır.</p>
           <div className="su"><label htmlFor="suru">Kaç hayvanınız var?</label><output id="su-no" htmlFor="suru">24</output><input type="range" id="suru" min={1} max={350} defaultValue={24} /></div>
-          <ul className="pak" id="pak">{PAKETLER_BASLANGIC.map((p) => <li key={p.kod}><b>{p.hayvanLimit ? `${p.hayvanLimit} hayvana kadar` : 'Daha büyük sürü'}</b><span>{p.kullaniciLimit ? `${p.kullaniciLimit} kullanıcı` : 'Teklif alınır'}</span></li>)}</ul>
+          <ul className="pak" id="pak">{PAKETLER_BASLANGIC.map((p) => <li key={p.kod}><b>{p.hayvanLimit ? `${p.hayvanLimit} hayvana kadar` : 'Daha büyük sürü'}</b><span>{p.kullaniciLimit ? `${p.kullaniciLimit} kullanıcı${p.kod === 'ucretsiz' ? ', ücretsiz' : ''}` : 'Teklif alınır'}</span></li>)}</ul>
           <a className="bg" href="/paketler">Paketleri inceleyin</a>
         </div>
       </section>

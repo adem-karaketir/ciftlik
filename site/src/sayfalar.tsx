@@ -6,7 +6,7 @@ import { AYDINLATMA_BASLIK, AydinlatmaMetni, KOSUL_BASLIK, KosullarMetni } from 
 import { AYDINLATMA_SURUM, KOSUL_SURUM, VERI_SORUMLUSU, YASAL_TARIH } from '../../src/lib/yasal';
 import { BILGI, BILGI_KAT, type BilgiMakale } from '../../src/lib/bilgi';
 import { DENEME_GUN } from '../../src/domain/abonelik';
-import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, ornekBag, SITE, UYGULAMA, UYGULAMA_AD } from './ayar';
+import { DESTEK_ANAHTAR, DESTEK_API, girisBag, kayitBag, koopKayitBag, ornekBag, SITE, UYGULAMA, UYGULAMA_AD } from './ayar';
 import { AnaSayfa } from './anasayfa';
 import { AI_SORULAR, KOOP_DENEME_GUN, KOOP_PAKETLER, PAKETLER } from './fiyat';
 import { Kabuk, SayfaBasi, SonCagri, Tarayici, Telefon, type SayfaBilgi } from './duzen';
@@ -182,7 +182,7 @@ function Kooperatifler() {
           <p className="ust-yazi">Nasıl başlanır</p>
           <h2>Dört adımda kooperatif hazır</h2>
           <ol className="adimlar">
-            <li><span className="adim-no">1</span><h3>Bizimle iletişime geçin</h3><p>Kooperatifin adını ve yaklaşık üye sayısını yazın; hesabınızı açalım, kurulumda birlikte olalım.</p></li>
+            <li><span className="adim-no">1</span><h3>Hesabınızı açın</h3><p>Kooperatifin adını yazın, paneliniz hemen açılır. Süt alımına başlamadan önce vergi numaranızı girersiniz; kontrol edip onaylarız.</p></li>
             <li><span className="adim-no">2</span><h3>Kısa kurulum</h3><p>Mesai saatleri ve süt toplama düzeni (günde bir, sabah ve akşam, iki günde bir) seçilir.</p></li>
             <li><span className="adim-no">3</span><h3>Üyeler ve çalışanlar</h3><p>Üyeler tek tek ya da Excel'den eklenir. Süt toplayıcılara kullanıcı adıyla hesap açılır, üyeleri ve rotaları atanır.</p></li>
             <li><span className="adim-no">4</span><h3>Çiftçiler bağlanır</h3><p>Agrovia kullanan üyeye davet kodu gönderilir; kooperatifin girdiği süt onun karnesine kendiliğinden yazılır.</p></li>
@@ -200,10 +200,10 @@ function Kooperatifler() {
 
       <section className="son-cagri">
         <div className="kap">
-          <h2>Kooperatifiniz için konuşalım</h2>
-          <p>Kooperatif paneli için bize ulaşın; üye sayınıza göre hesabınızı açalım, kurulumda birlikte olalım.</p>
+          <h2>Kooperatifinizin panelini açın</h2>
+          <p>Hesabınızı siz açarsınız, paneli hemen gezersiniz. İsterseniz kurulumda birlikte oluruz.</p>
           <div className="dugmeler orta">
-            <a className="btn btn-ters" href="/iletisim">İletişime geçin <ArrowRight aria-hidden /></a>
+            <a className="btn btn-ters" href={koopKayitBag()}>Kooperatif hesabı aç <ArrowRight aria-hidden /></a>
             <a className="btn btn-cizgi-ters" href={ornekBag(true)}>Örnek paneli inceleyin</a>
           </div>
         </div>
@@ -296,7 +296,7 @@ function Paketler() {
             <h2>Kooperatifiniz için {KOOP_DENEME_GUN}&nbsp;gün ücretsiz deneme</h2>
             <p className="giris-metni">Deneme ilk süt alımıyla başlar. Sonrasında ücret, günlük süt miktarına göre belirlenir. Üye, araç ve süt toplayıcı sayısında sınır yoktur.</p>
             <p className="soluk">Beta sürerken kooperatif paneli de ücretsizdir. Fiyatlara KDV dahildir.</p>
-            <div className="dugmeler"><a className="btn btn-ana" href="/iletisim">Kooperatif hesabı isteyin</a><a className="btn btn-cizgi" href={ornekBag(true)}>Örnek kooperatifi gez</a></div>
+            <div className="dugmeler"><a className="btn btn-ana" href={koopKayitBag()}>Kooperatif hesabı aç</a><a className="btn btn-cizgi" href={ornekBag(true)}>Örnek kooperatifi gez</a></div>
           </div>
           <ul className="koop-liste">
             {KOOP_PAKETLER.map((k) => (

@@ -65,7 +65,7 @@ net.addEventListener('click', () => { const a = net.getAttribute('aria-checked')
 $('#kay').addEventListener('click', () => { if (net.getAttribute('aria-checked') === 'true') { kayit = 2; netYaz('231 litre gönderildi. Günün toplamı 479 litre.'); } else { kayit = 1; netYaz('Telefona kaydedildi, bağlantı bekleniyor. Şimdi interneti açın.'); } });
 
 /* ücret */
-const su = $('#suru'), suYaz = () => { const v = +su.value; su.style.setProperty('--p', (v - 1) / 3.49 + '%'); $('#su-no').textContent = v; const k = v < 30 ? 0 : v < 100 ? 1 : v < 300 ? 2 : 3; $$('#pak li').forEach((l, i) => l.classList.toggle('sen', i === k)); };
+const su = $('#suru'), suYaz = () => { const v = +su.value; su.style.setProperty('--p', (v - 1) / 3.49 + '%'); $('#su-no').textContent = v; const k = v <= 20 ? 0 : v <= 50 ? 1 : v <= 150 ? 2 : v <= 300 ? 3 : 4; $$('#pak li').forEach((l, i) => l.classList.toggle('sen', i === k)); };
 su.addEventListener('input', suYaz); suYaz();
 
 /* menü */

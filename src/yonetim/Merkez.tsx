@@ -1,7 +1,7 @@
 /** Agrovia Yönetim ana sayfası: üstte üç sayı, altında altı kutu. Kutunun durumu domain/yonetimDurum.ts'te hesaplanır. */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Brain, ChevronRight, CircleAlert, CircleCheck, CircleHelp, Code2, CreditCard, Database, Headphones, RefreshCw, Smartphone, UserPlus, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Brain, Building2, ChevronRight, CircleAlert, CircleCheck, CircleHelp, Code2, CreditCard, Database, Headphones, RefreshCw, Smartphone, UserPlus, type LucideIcon } from 'lucide-react';
 import { Badge, Card, KV, Note } from '../components/ui';
 import { merkezGetir } from '../data/yonetim';
 import { merkezKutulari, type KutuAdi, type KutuDurum, type MerkezVeri } from '../domain/yonetimDurum';
@@ -28,6 +28,7 @@ export function Merkez() {
         </dl>
         <Link to="/sayilar">Ayrıntılı sayılar<ChevronRight aria-hidden /></Link>
       </section>
+      {!!v?.koopOnay && <Link to="/hesaplar/kooperatifler" className="abone-serit warn ym-onay"><Building2 aria-hidden /><div style={{ flex: 1, minWidth: 0 }}><b>{nf(v.koopOnay)} kooperatif onayınızı bekliyor</b><span>Vergi numarasını kontrol edip onaylayın.</span></div><ChevronRight aria-hidden /></Link>}
       {!v ? <p className="muted" role="status">Yükleniyor…</p> : (
         <div className="ym-kutular">{merkezKutulari(v).map((k) => {
           const I = SIMGE[k.id], [yazi, ton, D] = DURUM[k.durum];

@@ -47,7 +47,7 @@ interface AppState {
   girisYap: (eposta: string, sifre: string, kalici: boolean, secildi?: boolean) => Promise<string | null>;
   sifreSifirla: (eposta: string) => Promise<string | null>;
   /** E-postayla yeni hesap: onay e-postası gönderilir. Dönen: hata metni veya null */
-  kayitOl: (adSoyad: string, eposta: string, sifre: string) => Promise<string | null>;
+  kayitOl: (adSoyad: string, eposta: string, sifre: string, kooperatif?: boolean) => Promise<string | null>;
   sifreBelirle: (sifre: string) => Promise<string | null>;
   demoGiris: () => void; cikisYap: () => void;
   toast: (msg: string, undo?: () => void) => void; aktifToast: Toast | null; toastKapat: () => void;
@@ -167,10 +167,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         : 'E-posta / kullanıcı adı veya şifre hatalı. Tekrar deneyin ya da "Şifremi unuttum"u kullanın.';
       return null;
     },
-    kayitOl: async (adSoyad, eposta, sifre) => {
+    kayitOl: async (adSoyad, eposta, sifre, kooperatif) => {
       if (!supabase) return null;
       const { error } = await supabase.auth.signUp({ email: eposta.trim(), password: sifre,
-        options: { data: { ad_soyad: adSoyad.trim(), aydinlatma_surum: AYDINLATMA_SURUM, kosul_surum: KOSUL_SURUM, onay_zamani: new Date().toISOString() }, emailRedirectTo: window.location.origin + '/' } });
+        options: { data: { ad_soyad: adSoyad.trim(), ...(kooperatif ? { hesap_turu: 'kooperatif' } : {}), aydinlatma_surum: AYDINLATMA_SURUM, kosul_surum: KOSUL_SURUM, onay_zamani: new Date().toISOString() }, emailRedirectTo: window.location.origin + '/' } });
       if (!error) return null; // adres zaten kayıtlıysa da aynı yanıt verilir (kayıtlı olup olmadığı belli edilmez)
       if (/not allowed|disabled/i.test(error.message)) return 'Yeni kayıt şu an kapalı. İşletme sahibiyle görüşün.';
       if (/rate|too many|security purposes/i.test(error.message)) return 'Çok sık deneme yapıldı. Birkaç dakika sonra tekrar deneyin.';

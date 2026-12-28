@@ -8,6 +8,8 @@ export interface MerkezKutu { id: KutuAdi; ad: string; durum: KutuDurum; deger: 
 
 export interface MerkezVeri {
   ozet?: { isletme: number; kullanici: number; aktif_7: number; yeni_isletme_30: number; abonelik: Record<string, number> };
+  /** Onay bekleyen kooperatif sayısı (Sürüm 5.31) */
+  koopOnay?: number;
   sorun?: { acik: number; hata: number };
   ai?: { durum: 'kapali' | 'yalniz_yonetici' | 'secili' | 'acik'; onayli: boolean; soru7: number; hata7: number; servisGun?: number; servisSinir?: number };
 }
@@ -28,7 +30,7 @@ function abonelik(o: MerkezVeri['ozet']): Pick<MerkezKutu, 'durum' | 'deger' | '
   const n = (k: string) => o.abonelik[k] ?? 0;
   const ucretli = n('aktif'), deneme = n('deneme') + n('beta');
   if (n('gecikmede') + n('sona_erdi') > 0) return { durum: 'dikkat', deger: `${n('gecikmede') + n('sona_erdi')} işletme bekliyor`, alt: `${n('gecikmede')} ödemesi gecikmiş, ${n('sona_erdi')} süresi bitmiş` };
-  return { durum: 'iyi', deger: `${ucretli} ücretli`, alt: `${deneme} deneme ya da beta` };
+  return { durum: 'iyi', deger: `${ucretli} ücretli`, alt: `${deneme} deneme ya da beta` + (n('ucretsiz') ? `, ${n('ucretsiz')} ücretsiz` : '') };
 }
 
 export function merkezKutulari(v: MerkezVeri): MerkezKutu[] {
