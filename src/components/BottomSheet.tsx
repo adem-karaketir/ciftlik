@@ -2,6 +2,7 @@ import { useEffect, useRef, type MouseEvent, type ReactNode, type SyntheticEvent
 import { createPortal } from 'react-dom';
 import { ArrowLeft, X } from 'lucide-react';
 import { onayla } from './onaySor';
+import { useGeriTusu } from './useGeriTusu';
 
 /** Sürüm 5.9: Kaydet'e basınca uyarı ekranın dışında kalırsa form oraya kayar (yoksa düğme çalışmıyor sanılır) */
 function uyariyaKay(e: MouseEvent<HTMLElement>) {
@@ -65,6 +66,8 @@ export function BottomSheet({ open, title, onClose, children, tam, sag }: { /** 
     onClose();
   };
   kapatRef.current = () => void kapat();
+  // Sürüm 5.30: telefonun geri tuşu ve geri kaydırma da çarpı gibi davranır
+  useGeriTusu(open, () => void kapat());
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') kapatRef.current(); };
