@@ -522,7 +522,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **20 hayvana kadar ücretsiz paket ve kooperatifin kendi kaydı (Sürüm 5.31, 28 Aralık 2026; canlıda):** küçük çiftlik süresiz ücretsizdir, kooperatife 60 gün deneme verilir (Bölüm 2.3); kooperatif hesabını kendisi açar, işlemlere başlamadan önce vergi numarasıyla onay alır (Bölüm 43.1); Paketler sayfası yenilendi (Bölüm 42.5).
 
-- **Kooperatif denemesi biterken abonelik teklifi (Sürüm 5.32, 28 Aralık 2026; yayın onayı bekliyor):** panelde uygun paket, fiyat ve "Abone olmak istiyorum"; kooperatife ve yönetime bildirim (Bölüm 2.3).
+- **Kooperatif denemesi biterken abonelik teklifi (Sürüm 5.32, 28 Aralık 2026; canlıda):** panelde uygun paket, fiyat ve "Abone olmak istiyorum"; kooperatife ve yönetime bildirim (Bölüm 2.3).
 
 **Sürüm 2'de gelenler:**
 
@@ -738,7 +738,7 @@ Yetkilendirme yalnızca menü gizlemekten ibaret olmamalıdır. Her işlem API/v
 
 - **Fiyat (işletme sahibinin onayı, 28 Aralık 2026; KDV dahil, aylık / yıllık TL):** Küçük 149 / 1.490 (lansmana özel, ilk 100 çiftlik), Orta 399 / 3.990, Büyük 699 / 6.990; kooperatif günde 3.000 litreye kadar 1.250 / 12.500, 10.000 litreye kadar 2.490 / 24.900, üstü teklif. Çiftlik fiyatları 90. dosyayla plans tablosuna yazılır; site ile uygulamanın aynı olduğunu abonelik.test.ts denetler. Aylık yapay zekâ soru sayacı henüz yoktur; bugünkü sınır günlüktür.
 
-> **Sürüm 5.32 – hazırlandı, yayın onayı bekliyor (28 Aralık 2026; 92. veritabanı dosyası canlıda çalıştırılmadı):** **Kooperatif denemesi biterken abonelik teklifi** (işletme sahibinin kararı, 28 Aralık 2026).
+> **Sürüm 5.32 – canlıda (28 Aralık 2026; 92. veritabanı dosyası aynı gün çalıştırıldı):** **Kooperatif denemesi biterken abonelik teklifi** (işletme sahibinin kararı, 28 Aralık 2026).
 
 - **Panel (yalnız kooperatif yöneticisi):** denemenin son 14 gününde, ek sürede ve süre dolunca uygun paket ve fiyat yazar; "Abone olmak istiyorum" ile aylık veya yıllık seçilip istek gönderilir. Uygun paket, son 30 günde toplanan sütün günlük ortalamasından bulunur (ilk ve son alım arasındaki güne bölünür); günde 10.000 litreden çoğuna "size özel teklif" yazar.
 
@@ -4126,7 +4126,7 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 
 - **91.** 20270303000001_kooperatif_kendi_kaydi.sql – kooperatifin kendi kaydı ve onayı (Sürüm 5.31; **canlıda çalıştırıldı, 28 Aralık 2026**; 90. dosyadan sonra): kooperatifler.onay, kooperatif_onay, kooperatif_olustur, kooperatif_onay_durumu, kooperatif_onaya_gonder, platform_kooperatif_onaylari, platform_kooperatif_onay_sonuc; işlem kilitleri. Var olan kooperatifler onaylı sayılır. Tekrar çalıştırılabilir.
 
-- **92.** 20270304000001_koop_teklif.sql – kooperatif abonelik teklifi (Sürüm 5.32; **canlıda henüz çalıştırılmadı**; 91. dosyadan sonra): kooperatif_abonelik_istek, kooperatif_teklif, kooperatif_abonelik_iste, platform_kooperatif_istekleri, koop_deneme_hatirlat ve gece işi agrovia-koop-deneme. Tekrar çalıştırılabilir.
+- **92.** 20270304000001_koop_teklif.sql – kooperatif abonelik teklifi (Sürüm 5.32; **canlıda çalıştırıldı, 28 Aralık 2026**; 91. dosyadan sonra): kooperatif_abonelik_istek, kooperatif_teklif, kooperatif_abonelik_iste, platform_kooperatif_istekleri, koop_deneme_hatirlat ve gece işi agrovia-koop-deneme. Tekrar çalıştırılabilir.
 
 - **83–85.** Hesap güvenliği dosyaları 25 Aralık 2026'da canlıda çalıştırıldı (işletme sahibi: "Hepsini yayına al"). Üyelik, personel hesabı ve kooperatif yetkisi işlevlerini yeniler; tablo ve kayıt değişmez. Dosyalar: 20270220000001_hesabim.sql, 20270221000001_uyelik_guvenligi.sql, 20270222000001_koop_kisi_yetkisi.sql (işletme sahibinin isteğiyle depoda). Eski üyelik ve kooperatif çalışanı dosyaları yeniden çalıştırılırsa ardından bunlar da çalıştırılmalıdır.
 
@@ -4232,7 +4232,7 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 >
 > **Sürüm 5.31 – canlıda (28 Aralık 2026; 90. ve 91. veritabanı dosyaları aynı gün çalıştırıldı):** Ücretsiz paket, kooperatif denemesi ve kooperatifin kendi kaydı (Bölüm 2.3, 42.5, 43.1). Kurallar domain/abonelik.ts ve domain/koopOnay.ts; ekranlar pages/KoopOnay.tsx ve pages/YonetimKoopHesap.tsx. Önyüz dosyalar çalıştırılmadan da çalışır: kooperatif kaydı "şu an açık değil" der, şerit görünmez. Testler: veritabanı ucretsiz_paket_testleri.sql ve kooperatif_kendi_kaydi_testleri.sql, tarayıcı tests/e2e/koopkayit.js. **Sıradaki:** e-posta servisi (Resend), aylık yapay zekâ soru sayacı.
 >
-> **Sürüm 5.32 – hazırlandı, yayın onayı bekliyor (28 Aralık 2026; 92. veritabanı dosyası canlıda çalıştırılmadı):** Kooperatif abonelik teklifi (Bölüm 2.3). Kurallar domain/koopTeklif.ts, ekran pages/KoopTeklif.tsx. Fiyatların tanıtım sitesiyle aynı olduğunu koopTeklif.test.ts denetler. Testler: supabase/tests/koop_teklif_testleri.sql ve tests/e2e/koopkayit.js.
+> **Sürüm 5.32 – canlıda (28 Aralık 2026; 92. veritabanı dosyası aynı gün çalıştırıldı):** Kooperatif abonelik teklifi (Bölüm 2.3). Kurallar domain/koopTeklif.ts, ekran pages/KoopTeklif.tsx. Fiyatların tanıtım sitesiyle aynı olduğunu koopTeklif.test.ts denetler. Testler: supabase/tests/koop_teklif_testleri.sql ve tests/e2e/koopkayit.js.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
