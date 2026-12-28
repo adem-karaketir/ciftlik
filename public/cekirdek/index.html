@@ -48,6 +48,16 @@ li.o{border-bottom:1px solid var(--line);padding:16px 0}
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
 #toast button{background:none;color:inherit;border-color:currentColor}
 @media(max-width:600px){dl{gap:12px}dd{font-size:20px}.two{grid-template-columns:1fr}.pr{grid-template-columns:minmax(0,1fr) 100px}.pr button{grid-column:1/-1}}
+:root{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--p1:var(--c3);--p2:var(--c7);--p3:var(--c8)}
+nav{display:grid;grid-template-columns:1fr 1fr;margin:-18px -16px 18px;border-bottom:1px solid var(--line)}nav a{padding:14px;text-align:center;color:var(--soft);text-decoration:none;font-weight:600;border-bottom:4px solid transparent}nav [aria-current]{color:var(--ink);border-color:var(--sun)}
+#ista h2{font-size:20px;line-height:1.2;margin:0 0 14px}#ista section{border-top:1px solid var(--line);padding:22px 0}.uc{margin:14px 0 22px}
+.iki{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
+.hk{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.hk svg{width:180px;flex:none;margin:auto}.dl{transition:opacity .15s}.o1{font-weight:700;font-size:22px;fill:var(--ink)}.o2{font-size:14px;fill:var(--soft)}
+.hk ul{flex:1 1 190px}.hk li{display:grid;grid-template-columns:14px 1fr auto 44px;gap:8px;align-items:center;padding:6px 0}.hk i{height:14px;border-radius:4px}.hk em{font-style:normal;color:var(--soft);text-align:right}.hk b,.cb b,.bc b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cb{list-style:none;margin:0;padding:0}.cb li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:6px 0}.cb span,.bc span{overflow-wrap:anywhere}.cb u{grid-column:1/-1;text-decoration:none}.cb s{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--c1)}
+.bc button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0}.bc span{font-weight:500}
+.gn{display:flex;align-items:flex-end;gap:4px;text-align:center}.gn div{flex:1}.gn b{font-size:13px;display:block}.gn s{display:block;max-width:28px;margin:2px auto 0;background:var(--c1);border-radius:4px 4px 0 0}.gn span{display:block;border-top:1px solid var(--soft);font-size:13px;color:var(--soft);padding-top:4px}
+@media(max-width:700px){.iki{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.gn div:nth-last-child(even) span{color:transparent}.gn span{white-space:nowrap}}@media(prefers-reduced-motion:reduce){.dl{transition:none}}
 #cik{border-color:#191610;background:none;color:#191610}#giris{max-width:420px;margin:28px auto}#giris label{margin-bottom:12px}
 </style></head><body>
 <header><div class="w"><div class="top">
@@ -60,9 +70,11 @@ li.o{border-bottom:1px solid var(--line);padding:16px 0}
 <button class="main">Giriş yap</button><p class="err" id="gerr" role="alert" hidden></p>
 <p class="note">Agrovia'daki e-posta ve şifrenle girersin.</p></form>
 <main class="w" id="ana" hidden>
-<div class="row"><button class="main" id="yeni" disabled>Yeni sipariş</button><button id="cesit" disabled>Çeşitler ve fiyatlar</button><button id="excel" hidden>Excel'e aktar</button></div>
+<nav aria-label="Sayfalar"><a href="#siparis" id="sk1">Siparişler</a><a href="#istatistik" id="sk2">İstatistik</a></nav>
 <p id="durum" class="note" role="status">Kayıtlar yükleniyor…</p>
-
+<div id="ista" hidden><div class="f" id="iar"></div><div id="ig"></div></div>
+<div id="sip">
+<div class="row"><button class="main" id="yeni" disabled>Yeni sipariş</button><button id="cesit" disabled>Çeşitler ve fiyatlar</button><button id="excel" hidden>Excel'e aktar</button></div>
 <form class="panel" id="form" hidden novalidate><h2 id="fb">Yeni sipariş</h2>
 <label>Müşteri adı<input id="ad" list="adlar" autocomplete="off" maxlength="80"></label><datalist id="adlar"></datalist>
 <div style="margin-top:14px"><b>Hangisinden kaç kilo?</b><div id="kgler"></div></div>
@@ -76,6 +88,6 @@ li.o{border-bottom:1px solid var(--line);padding:16px 0}
 
 <div id="liste" hidden><div class="row" style="margin-top:18px"><input id="ara" type="search" placeholder="Müşteri ara" aria-label="Müşteri ara"></div>
 <div class="f" id="suz"></div><ul id="ul"></ul></div>
-</main>
+</div></main>
 <div id="toast" role="status" hidden><span></span><button>Geri al</button></div>
-<script src="/cekirdek/supabase-2.120.0.js"></script><script src="/cekirdek/veri.js"></script><script src="/cekirdek/defter.js"></script></body></html>
+<script src="/cekirdek/supabase-2.120.0.js"></script><script src="/cekirdek/veri.js"></script><script src="/cekirdek/istatistik.js"></script><script src="/cekirdek/defter.js"></script></body></html>
