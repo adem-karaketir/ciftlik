@@ -111,7 +111,7 @@ function Sohbet({ yer, soran, ac, alt, yerel, kime }: SohbetProps & { kime: stri
         if (o.t === 'parca') yaz((m) => ({ ...m, metin: m.metin + o.m }));
         else if (o.t === 'degistir') yaz((m) => ({ ...m, metin: o.m }));
         else if (o.t === 'bitti') yaz((m) => ({ ...m, durum: 'bitti', kaynaklar: o.kaynaklar, tur: o.tur, silinen: o.silinen }));
-        else yaz((m) => ({ ...m, durum: 'hata', hata: o.mesaj, tekrar: !TEKRARSIZ.has(o.kod) }));
+        else yaz((m) => ({ ...m, durum: 'hata', hata: kota(o.kod) ?? o.mesaj, tekrar: !TEKRARSIZ.has(o.kod) }));
       }
     } finally {
       if (c.signal.aborted) yaz((m) => (m.durum === 'yaziyor' ? { ...m, durum: 'durdu' } : m));

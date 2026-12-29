@@ -8,7 +8,7 @@
 -- * Beta, deneme, kurucu ve kurumsal işletmeler ile beta ve denemedeki kooperatiflerde aylık sınır yoktur; yalnız günlük sınır uygulanır.
 -- * Hak sayısı pakettedir (plans.ai_aylik); sonradan elle değiştirilirse bu dosya yeniden çalıştırılınca bozulmaz.
 -- Tekrar çalıştırılabilir. 92. dosyadan sonra. Uygulama bu dosya çalıştırılmadan da çalışır (aylık sayı görünmez).
--- ÖNCE yeni "asistan" sunucu işlevi yayınlanmalı: eski işlev kota_ay sebebini bilmez ve "şu an kapalı" der.
+-- Uygulama önce yayınlanır: aylık hak bitti mesajını uygulama yazar (eski "asistan" sunucu işlevi kota_ay sebebini bilmez, soruyu yine de durdurur).
 
 do $$ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'plans' and column_name = 'ai_aylik') then

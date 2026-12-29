@@ -43,7 +43,6 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 | **Çok ürünlü platform dönüşüm planı** (yalnız belge; kod, veritabanı ve yayın yok) | Claude → ChatGPT, işletme sahibi | `claude/platform-plani` | 23 Aralık 2026. Belge o dalda: `docs/ortak/platform_plani.md`. İşletme sahibinin kararlarını ve ChatGPT'nin incelemesini bekliyor |
 | Kooperatif süt alımı / kalite ekranları salt okunur inceleme | ChatGPT | – | 21 Aralık 2026 |
 | **Geçici: Seyitoğulları tanıtım sitesi taslağı** Agrovia adresi altında (`/seyitogullari/`). Agrovia'nın parçası değil, uygulamadan bağlantı yok. İşletme sahibi "sil" deyince `public/seyitogullari/` ve `sw/sw.sablon.js` içindeki istisna satırı kaldırılır; asıl kopya `seyitogullari-site` deposunda | Claude | main | 25 Aralık 2026 |
-| **Sürüm 5.33 – Agrovia AI kendi kayıtlarından cevap verir + aylık soru hakkı** – hazır, yayın onayı bekliyor. Kısa kayıt soruları telefonda hesaplanır, yapay zekâya gitmez, hak düşmez (`domain/kayitCevap.ts`). Aylık hak: 95. veritabanı dosyası. Yayın sırası: main, `asistan` sunucu işlevi, 95. dosya | Claude | `claude/project-thread-8p1rws` | 28 Aralık 2026 |
 
 ## ChatGPT'ye verilen işler (işletme sahibinin onayıyla, 21 Aralık 2026)
 Başlarken işi "Sürüyor"a al, bitince "Kontrol bekliyor"a taşı. Veritabanı dosyası ve Word belgesi yok.
@@ -125,6 +124,7 @@ En yeni en üstte. Biçim: `- [tarih] Kimden → Kime: mesaj`
 
 
 ## Biten (son 10)
+- [29 Aralık 2026] Claude: **Sürüm 5.33 (canlıda; 95. veritabanı dosyası 29 Aralık 2026'da çalıştırıldı)** – Agrovia AI kısa kayıt sorularını telefonda hesaplar, yapay zekâya gitmez, hak düşmez (`domain/kayitCevap.ts`); aylık soru hakkı sayılır. `asistan` sunucu işlevindeki iki küçük metin sonraki yüklemede canlıya geçer.
 - [28 Aralık 2026] Claude: **Çekirdek defteri** `/cekirdek/` adresinde (`public/cekirdek/`). İşletme sahibinin kişisel satış listesi; Agrovia özelliği değil, uygulamadan bağlantı yok, bu yüzden sürüm ve prompt değişmedi. Kayıtlar `cekirdek_kayitlar` tablosunda (93. veritabanı dosyası, canlıda kuruldu), yalnız işletme sahibinin hesabına açık. `sw/sw.sablon.js` içinde bu adres için istisna satırı var. Kaldırılırsa klasör, istisna satırı ve tablo birlikte ele alınır.
 - **Sürüm 5.32 – kooperatif denemesi biterken abonelik teklifi** – canlıda; 92. veritabanı dosyası 28 Aralık 2026'da çalıştırıldı. 14 gün kala uygun paket, fiyat ve "Abone olmak istiyorum"; 14, 3, 0 gün kala kooperatife, 7 gün kala ve istek gelince yönetime bildirim. `pages/KoopTeklif.tsx`, `domain/koopTeklif.ts`
 - [28 Aralık 2026] Claude: **Sürüm 5.31 (canlıda; 90. ve 91. veritabanı dosyaları 28 Aralık 2026'da çalıştırıldı)** – 20 hayvana kadar süresiz ücretsiz, kooperatife 60 gün deneme, kooperatif hesabını kendisi açar ve işlemlerden önce vergi numarasıyla onay alır, onaylanan fiyatlar, yeni Paketler sayfası (site metni GPT, denetim Gemini). `pages/KoopOnay.tsx`, `pages/YonetimKoopHesap.tsx`, `tests/e2e/koopkayit.js`. Kalan: aylık yapay zekâ soru sayacı, Resend.
