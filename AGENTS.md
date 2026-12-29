@@ -5,7 +5,7 @@ Bu depoda iki yardımcı çalışır: **Claude** (Claude Code) ve **ChatGPT** (C
 Kuralların tamamı `CLAUDE.md`'dedir; aynen geçerlidir. Ürünün ana belgesi `docs/prompt/Agrovia_Gelistirme_Promptu.md`.
 
 ## Her işe başlarken
-1. `docs/ortak/IS_PANOSU.md`'yi oku: kimin hangi işi yaptığını, sana bırakılan notları gör.
+1. `docs/ortak/IS_PANOSU.md`'nin "Sırada bekleyenler", "Sürüyor", "ChatGPT'ye verilen işler" ve "Kontrol bekliyor" bölümlerini oku; "Notlar / mesajlar"da yalnız sana yazılanları ara. Uzun dosyaları baştan okuma: önce ara, sonra yalnız ilgili satırları aç.
 2. İşi panoda **"Sürüyor"** bölümüne kendi adınla (ChatGPT) yaz. Başkasının sürdürdüğü işe dokunma.
 3. `CLAUDE.md` ve prompt belgesinin ilgili bölümlerini (Konu haritası) oku.
 
