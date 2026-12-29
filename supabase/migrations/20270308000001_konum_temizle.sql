@@ -1,4 +1,4 @@
--- Agrovia 95. veritabanı dosyası (Sürüm 5.33) – toplayıcı konumları her gece kendiliğinden silinir (Bölüm 43.5)
+-- Agrovia 96. veritabanı dosyası (Sürüm 5.34) – toplayıcı konumları her gece kendiliğinden silinir (Bölüm 43.5)
 -- 40. dosyadan SONRA çalıştırılır; tekrar çalıştırılabilir. Tablo, sütun ve yetki değişmez.
 --
 -- Neden: 90 günden eski konumlar yalnız aynı kooperatifte yeni konum gelince siliniyordu (koop_konum_ekle). Toplayıcısı

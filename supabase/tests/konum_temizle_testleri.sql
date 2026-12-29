@@ -1,4 +1,4 @@
--- Agrovia 95. veritabanı dosyası (20270307000001_konum_temizle.sql, Sürüm 5.33) testleri. Tek işlemde çalışır, sonunda geri alınır.
+-- Agrovia 96. veritabanı dosyası (20270308000001_konum_temizle.sql, Sürüm 5.34) testleri. Tek işlemde çalışır, sonunda geri alınır.
 begin;
 create temp table _sonuc (no int, test text, sonuc text);
 grant all on _sonuc to authenticated, anon;

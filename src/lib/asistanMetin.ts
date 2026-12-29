@@ -5,6 +5,8 @@ import type { Soran } from '../../supabase/functions/asistan/kapsam.ts';
 export const AI_AD = 'Agrovia AI';
 /** Bilgi bankasında karşılığı olmayan, yapay zekânın kendi bilgisiyle verdiği cevap (işletme sahibinin kararı, 22 Aralık 2026) */
 export const AI_GENEL = 'Genel bilgidir, Agrovia kaynağı yok.';
+/** Kayıt sorusunun cevabının altında (Sürüm 5.33) */
+export const AI_KAYIT = 'Kayıtlarınızdan hesaplandı. Yapay zekâya gönderilmedi, soru hakkınızdan düşmedi.';
 export const AI_UYARI = 'Yanlış olabilir. Önemli kararda veterinerinize veya uzmanına danışın.';
 /** İşletme sahibinin isteği (22 Aralık 2026): hizmet adıyla yazılır. Yurt dışına aktarımın ayrıntısı KVKK metninde yer alır (açılmadan önce güncellenecek). */
 export const AI_GIZLILIK = 'Sohbet, Groq yapay zekâ hizmeti ile yürütülür. Ad, telefon, adres, küpe numarası gibi bilgileri yazmayın.';

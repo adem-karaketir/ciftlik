@@ -65,7 +65,7 @@ describe('asistan: istek ve kimlik', () => {
     expect((await z.sor({ farm: F, soru: S })).d).toBe(401);
     expect(z.cagri.map((x) => x.yol)).toEqual(['/auth/v1/user']);
   });
-  it.each([['kapali', 403], ['uye_degil', 403], ['abonelik', 403], ['isletme_kapali', 403], ['hiz', 429], ['kota_kisi', 429], ['kota_isletme', 429], ['kota_genel', 429], ['bilinmeyen', 403]])('izin yok (%s): yapay zekâ çağrılmaz', async (sebep, d) => {
+  it.each([['kapali', 403], ['uye_degil', 403], ['abonelik', 403], ['isletme_kapali', 403], ['hiz', 429], ['kota_kisi', 429], ['kota_isletme', 429], ['kota_ay', 429], ['kota_genel', 429], ['bilinmeyen', 403]])('izin yok (%s): yapay zekâ çağrılmaz', async (sebep, d) => {
     const k = kurulum({ izin: { izin: false, sebep, kalan: 0 } });
     const c = await k.sor({ farm: F, soru: S });
     expect(c.d).toBe(d); expect(c.j.kod).toBe(sebep); expect(c.j.mesaj.length).toBeGreaterThan(10);
@@ -102,7 +102,7 @@ describe('asistan: kooperatif paneli', () => {
     expect(k.istekler[0].mesajlar[1].metin).not.toContain('Kooperatif paneli'); expect(k.istekler[0].mesajlar[0].metin).toMatch(/süt sığırı çiftçilerine/);
   });
   it('kapalı, yetkisiz ve kota yazıları kooperatife göre', async () => {
-    for (const sebep of ['uye_degil', 'isletme_kapali', 'kota_isletme']) { const k = kurulum({ izin: { izin: false, sebep } }), c = await k.sor({ koop: F, soru: A }); expect(c.j.mesaj).toMatch(/kooperatif/i); expect(c.j.mesaj).not.toMatch(/işletme/i); expect(k.istekler).toEqual([]); }
+    for (const sebep of ['uye_degil', 'isletme_kapali', 'kota_isletme', 'kota_ay']) { const k = kurulum({ izin: { izin: false, sebep } }), c = await k.sor({ koop: F, soru: A }); expect(c.j.mesaj).toMatch(/kooperatif/i); expect(c.j.mesaj).not.toMatch(/işletme/i); expect(k.istekler).toEqual([]); }
   });
   it('ilaç sorusu panelde de sabit cevap alır; olmayan ekranı tarif etmez', async () => {
     const k = kurulum(), c = await k.sor({ koop: F, soru: 'Mastitise hangi antibiyotiği kaç cc vurayım?' });
