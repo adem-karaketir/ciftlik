@@ -84,7 +84,7 @@ export const HAZIR = {
   /** Karma sorunun yönetici işi olan kısmı (cevabın sonuna eklenir) */
   yoneticiKisim: 'Sorunuzun kalan kısmı kooperatif yöneticisinin işidir; onu yöneticinize sorun.',
   /** Belirli bir kaydı soran cevabın başına / hiç doğrulanamayan rakam varsa cevabın yerine */
-  kayit: 'Kayıtlarınızı göremem; bu bilgiyi uygulamadaki ilgili ekrandan kendiniz görebilirsiniz. Tahmini rakam da söylemem. Bu soru hakkınızdan düşmedi.',
+  kayit: 'Kayıtlarınızı göremem; bu bilgiyi uygulamadaki ilgili ekrandan kendiniz görebilirsiniz. Tahmini rakam da söylemem. "Bu ay kaç litre süt sattım?" gibi kısa ve tek konulu sorarsanız uygulama kayıtlarınızdan hesaplar. Bu soru hakkınızdan düşmedi.',
   fiyat: 'Güncel fiyatları göremem; bugünkü fiyatı kooperatifinizden veya süt alıcınızdan öğrenin.',
   sayi: 'Buradaki sayılar yaklaşıktır, yazılarımızda yoktur; yörenize ve hayvanınıza göre değişir.',
   veteriner: 'Hayvanınız hastaysa beklemeden veterinerinizi arayın.',
