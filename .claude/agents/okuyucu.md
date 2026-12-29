@@ -2,6 +2,7 @@
 name: okuyucu
 description: Ucuz okuma ajanı (Haiku). Büyük dosya, uzun kayıt, çok sayıda dosyada arama veya uzun çıktı okunacaksa buna verilir; yalnız kısa sonucu döndürür. Dosya değiştirmez. Küçük veya yeri belli okumalarda kullanılmaz.
 model: haiku
+effort: low
 tools: Read, Grep, Glob
 ---
 

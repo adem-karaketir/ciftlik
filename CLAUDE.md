@@ -20,6 +20,14 @@
 - **Yalnız ilgili yeri oku** (sahibin isteği, 29 Aralık 2026): eski sohbet kayıtlarını, uzun dosyaları ve belgeleri baştan okuma; önce ara, sonra yalnız ilgili satırları aç. Zaten okuduğunu, değişmediyse yeniden okuma.
 - **Büyük okumayı ucuz ajana ver:** çok dosyada arama, uzun belge veya kayıt okuma gerekiyorsa `okuyucu` ajanını (Haiku, `.claude/agents/okuyucu.md`) kullan; ana sohbete yalnız kısa sonuç gelsin. Sahibin buna izni var, ayrıca sorma. Yeri belli, kısa okumayı kendin yap (ajan başlatmak daha pahalıdır). Para, veritabanı, güvenlik veya silme kararında ajanın bulduğu satırları kendin de doğrula.
 - **Çok büyük okuma ChatGPT'ye de verilebilir** (sahibin isteği, 29 Aralık 2026): yalnız `codex login status` "Logged in" diyorsa ve metin kabaca 50 bin karakteri geçiyorsa. Giriş yoksa sırf okuma için sahipten kod isteme, `okuyucu` ajanını kullan. Metni boş bir klasörden stdin ile ver: `codex exec --sandbox read-only --skip-git-repo-check --ephemeral -o cevap.md - < istem.txt`. Kişisel bilgi (ad, e-posta, telefon, adres), çiftçi kayıtları ve gizli anahtar gönderilmez; önce metinden çıkar. Sonuç taslaktır: karar verilecek maddeleri asıl metinde doğrula.
+- **Model ve seviye işe göre seçilir** (sahibin isteği, 29 Aralık 2026). Açılan yardımcı ajanlarda ve yeni oturumlarda model ile çalışma seviyesini (effort) Claude belirler, ayrıca sormaz:
+  - Arama, uzun metin okuma: Haiku, düşük (`okuyucu`).
+  - Yazı düzeltme, küçük metin, basit kayıt: Sonnet, düşük.
+  - Normal özellik, ekran, hata düzeltme: Opus, orta.
+  - Para ve süt hesabı, veritabanı, güvenlik, yetki, silme: Opus, yüksek; **hiç düşürülmez**.
+  - En yüksek seviyeler (xhigh, max) yalnız sahip isterse.
+  - Kararsız kalınca bir üst seviye seçilir. Kısa iş için ajan açılmaz, ana sohbette yapılır. Bu kural tek başına ajan veya oturum açma gerekçesi değildir.
+  - Açık sohbetin kendi seviyesi buradan değiştirilemez; iş belirgin biçimde daha düşük veya yüksek seviye istiyorsa işin başında sahibe tek cümleyle söylenir.
 - **Yeni konu = yeni sohbet:** sohbet uzadıysa ve sahip yeni bir konu açtıysa, tek cümleyle yeni sohbet önermeyi unutma; kalınan yer panoda yazılı olsun.
 
 ## Kod mimarisi kuralları (Sürüm 4.47; dosya bölme kuralı 4.59)
