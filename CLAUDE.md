@@ -15,6 +15,7 @@
 ## Az token harcama (sahibin isteği, 26 Aralık 2026)
 
 - Prompt'un `.md` dosyası 875 bin karakterdir; **tamamını okuma**. Önce `node scripts/prompt/bolum.mjs "KONU HARİTASI"`, sonra yalnız ilgili bölümler: `node scripts/prompt/bolum.mjs 7.1 39.2`. Sözcük aramak için `--ara "sözcük"`. Baştan sona okuma yalnız tutarlılık kontrolünde yapılır.
+- **Bölüm 41'in tamamını açma:** `41.1` (çalışan modüller), `41.2` (son veritabanı dosyaları), `41.3` (sıradaki işler), `41.4` (kurallar) ayrı ayrı okunur. Eski dökümler belgenin sonundaki **EK A**'dadır, panonun eskileri `docs/ortak/IS_PANOSU_ARSIV.md`'dedir; ikisi de yalnız geçmişe bakmak gerekirse aranır. 41.2'de en çok son 10 dosya, panonun "Biten"inde en çok 10 madde kalır; eskisi silinmez, arşive taşınır.
 - Uzun komut çıktısını kısalt (`| tail -40`); test düşerse yalnız düşen testi yeniden çalıştır.
 - **Yalnız ilgili yeri oku** (sahibin isteği, 29 Aralık 2026): eski sohbet kayıtlarını, uzun dosyaları ve belgeleri baştan okuma; önce ara, sonra yalnız ilgili satırları aç. Zaten okuduğunu, değişmediyse yeniden okuma.
 - **Büyük okumayı ucuz ajana ver:** çok dosyada arama, uzun belge veya kayıt okuma gerekiyorsa `okuyucu` ajanını (Haiku, `.claude/agents/okuyucu.md`) kullan; ana sohbete yalnız kısa sonuç gelsin. Sahibin buna izni var, ayrıca sorma. Yeri belli, kısa okumayı kendin yap (ajan başlatmak daha pahalıdır). Para, veritabanı, güvenlik veya silme kararında ajanın bulduğu satırları kendin de doğrula.
