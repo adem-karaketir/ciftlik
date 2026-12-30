@@ -12,15 +12,16 @@ import { xlsxIndir } from '../lib/xlsx';
 import { type KoopUye, type KoopYem } from '../domain/kooperatif';
 import { cariOzetleri, limitKontrol, limitNotu, type FinansVeri, type KrediLimit } from '../domain/koopPara';
 import { onayla } from '../components/Onay';
-import { satisGecerli, satisTutar, type DepoKalem, type Odeme, type Teslim, type YemSatis } from '../domain/koopPara';
+import { satisAylari, satisGecerli, satisTutar, type DepoKalem, type Odeme, type Teslim, type YemSatis } from '../domain/koopPara';
 import { paraHata } from '../data/koopPara';
 import { useKoop } from './koopBaglam';
 import { TeslimFotosu } from '../components/KoopYemGorev';
 import { gun, mk, ayKey, ayAdi } from './koopDepoOrtak';
 
 export function SatisListesi({ satislar, uyeler, sec }: { satislar: YemSatis[] | null; uyeler: KoopUye[]; sec: (s: YemSatis) => void }) {
-  const aylar = useMemo(() => { const s = new Set((satislar ?? []).map((x) => ayKey(x.tarih))); s.add(isoD(today()).slice(0, 7)); return [...s].sort().reverse(); }, [satislar]);
-  const [ay, setAy] = useState(aylar[0]);
+  const buAy = ayKey(isoD(today()));
+  const aylar = useMemo(() => satisAylari(satislar ?? [], buAy), [satislar, buAy]);
+  const [ay, setAy] = useState(buAy);
   const [ara, setAra] = useState('');
   const U = useMemo(() => new Map(uyeler.map((u) => [u.id, u])), [uyeler]);
   if (satislar == null) return <p className="muted">Yükleniyor…</p>;

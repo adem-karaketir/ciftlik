@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bakiyeSoz, cariEkstre, cariIsaret, cariOzetleri, depoDurum, depoOzetHesapla, depoSeyri, depoStok, kacGunYeter, miktarYaz, odemeListesi, satisTutar,
+  bakiyeSoz, cariEkstre, cariIsaret, cariOzetleri, depoDurum, depoOzetHesapla, depoSeyri, depoStok, kacGunYeter, miktarYaz, odemeListesi, satisAylari, satisTutar,
   tankEski, tankSeviye, tankYuzde, type CariSatir, type DepoHareket, type DepoKalem, type FinansVeri,
 } from './koopPara';
 import type { KoopUye, KoopYem } from './kooperatif';
@@ -221,5 +221,12 @@ describe('kredi limiti (Sürüm 4.56)', () => {
     expect(limitNotu(d)).toBe('Kredi limiti aşıldı – yönetici onayıyla (limit ₺20.000, satıştan sonra borç ₺21.000,50)');
     expect(limitNotu(d, ' araçla ')).toMatch(/\)\. araçla$/);
     expect(limitNotu(d, 'x'.repeat(300)).length).toBe(200);
+  });
+});
+
+describe('satış ayları (5.36)', () => {
+  it('gelecek aya planlanan gönderi listeye ay eklemez; bu ay satış olmasa da vardır', () => {
+    expect(satisAylari([{ durum: 'bekliyor', tarih: '2027-01-01' }, { durum: 'teslim', tarih: '2026-12-30' }, { durum: 'iptal', tarih: '2026-10-05' }], '2026-12')).toEqual(['2026-12', '2026-10']);
+    expect(satisAylari([], '2026-12')).toEqual(['2026-12']);
   });
 });
