@@ -18,12 +18,13 @@ import '../styles/karsilama.css';
 
 const KOOP_METNI = 'Merhaba, kooperatifimiz için Agrovia hakkında bilgi almak istiyorum.';
 const KOOP_KAYIT = '/kayit?tur=kooperatif';
-type Kim = 'ciftlik' | 'koop' | 'davet' | 'calisan';
+type Kim = 'ciftlik' | 'koop' | 'davet' | 'calisan' | 'koopcalisan';
 const KIMLER: { id: Kim; ad: string; ne: string; foto: string }[] = [
   { id: 'ciftlik', ad: 'Çiftliğim var', ne: 'Hesabınızı açar, hayvanlarınızı tek tek ya da e-Devlet listenizle eklersiniz.', foto: 'hub-farm' },
   { id: 'koop', ad: 'Kooperatif yönetiyorum', ne: 'Hesabınızı açıp paneli hemen gezersiniz. Süt alımına başlamadan önce vergi numaranızı kontrol ederiz.', foto: 'karsila-koop' },
   { id: 'davet', ad: 'Davet kodum var', ne: 'Kooperatife süt veriyorsanız ya da kooperatif için süt topluyorsanız kodu yöneticiniz verir.', foto: 'hub-milk' },
   { id: 'calisan', ad: 'Bir çiftlikte çalışıyorum', ne: 'Hesabınızı çiftlik sahibi açar. Size verdiği bilgilerle girersiniz.', foto: 'karsila-calisan' },
+  { id: 'koopcalisan', ad: 'Kooperatifte çalışıyorum', ne: 'Hesabınız yoksa yöneticinizden davet kodu isteyin. Varsa kullanıcı adınız ve şifrenizle girin.', foto: 'hub-coop' },
 ];
 
 /** Tanıtım (Sürüm 5.17): kişi kendisine uyanı seçer; açıklama, düğme ve fotoğraf seçime göre değişir. Giriş yapmış kişi burayı görmez (App.tsx); onun ürün ekranı Hub'dır. */
@@ -47,6 +48,7 @@ export default function Karsilama() {
       <button type="button" className="krs-bag" onClick={() => ac('/kooperatif')}>Örnek kooperatifi gez</button></>,
     davet: <Link className="krs-dugme" to="/davet">Kodumu yaz</Link>,
     calisan: <Link className="krs-dugme" to="/giris?calisan=ciftlik">Çalışan girişi</Link>,
+    koopcalisan: <><Link className="krs-dugme" to="/davet">Kodumu yaz</Link><Link className="krs-dugme cizgi" to="/giris?calisan=kooperatif">Hesabım var, giriş yap</Link></>,
   };
   return (
     <div className="krs">
