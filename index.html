@@ -26,6 +26,43 @@
   </head>
   <body>
     <noscript><div style="padding:16px;font:16px/1.5 system-ui,sans-serif">Bu site JavaScript ile çalışır. Lütfen Chrome veya Safari ile açın.</div></noscript>
+    <!-- Açılış ekranı (Sürüm 5.35): uygulama dosyaları inene kadar beyaz ekran yerine görünür. Fotoğraf derlemede sayfanın içine gömülür (vite.config.ts › acilisEkrani). -->
+    <style>
+      #acilis{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#e4dfde;pointer-events:none;color:#173a2a;font:700 28px/1.1 system-ui,sans-serif;text-align:center}
+      #acilis.kapaniyor{opacity:0;transition:opacity .2s cubic-bezier(.23,1,.32,1)}
+      #acilis img,#acilis video{display:block}
+      #acilis-kare,#acilis-kare>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+      #acilis-kare{top:auto;height:auto;aspect-ratio:9/16;-webkit-mask-image:linear-gradient(transparent,#000 12%);mask-image:linear-gradient(transparent,#000 12%)}
+      #acilis-kare video{opacity:0}#acilis-kare video.oynuyor{opacity:1}
+      #acilis-marka{position:absolute;left:0;right:0;top:11%;mix-blend-mode:multiply}
+      #acilis-marka img{width:112px;height:112px;margin:0 auto -6px}
+      #acilis-yavas{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));margin:0 auto;max-width:340px;padding:12px 16px;border-radius:14px;background:#fff;font-size:16px;line-height:1.4;font-weight:600}
+      #acilis-yavas[hidden]{display:none}
+      @media (min-aspect-ratio:9/16){#acilis-kare{top:0;height:100%;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}}
+      @media (min-aspect-ratio:3/4){
+        #acilis{background:linear-gradient(#dddbdc 0%,#e8dfde 20.0%,#f1e3d6 35.0%,#e4cab1 42.5%,#b6a898 45.0%,#988a7c 55.0%,#766a56 65.0%,#7e7458 70.0%,#817d54 72.0%,#717035 85.0%,#5c602f 100%)}
+        #acilis-kare{left:50%;right:auto;width:56.25vh;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 90%,transparent)}
+      }
+      @media (max-height:520px){#acilis-marka{top:4%}#acilis-marka img{width:64px;height:64px}}
+    </style>
+    <noscript><style>#acilis{display:none}</style></noscript>
+    <div id="acilis" aria-hidden="true">
+      <div id="acilis-kare"><img src="__ACILIS_FOTO__" alt="" /></div>
+      <div id="acilis-marka"><img src="/brand/agrovia-amblem.webp" alt="" />Agrovia</div>
+      <div id="acilis-yavas" hidden>İnternet yavaş görünüyor, yükleniyor…</div>
+    </div>
+    <script>
+      // Açılış ekranı (Sürüm 5.35): video yalnız yeterli internette ve "hareketi azalt" kapalıyken iner; öbürlerinde fotoğraf kalır. Kapatan: src/lib/acilis.ts
+      (function () { var d = document, k = d.getElementById('acilis-kare'), c = navigator.connection || {}, v;
+        setTimeout(function () { var y = d.getElementById('acilis-yavas'); if (y) y.hidden = false; }, 8000);
+        if (c.saveData || /2g|3g/.test(c.effectiveType || '') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        v = d.createElement('video'); v.muted = v.loop = v.autoplay = v.playsInline = true;
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+        [['webm', 'video/webm; codecs="av01.0.04M.08"'], ['mp4', 'video/mp4']].forEach(function (t) { var s = d.createElement('source'); s.src = '/acilis/inek-1.' + t[0]; s.type = t[1]; v.appendChild(s); });
+        v.addEventListener('playing', function () { v.className = 'oynuyor'; });
+        k.appendChild(v);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

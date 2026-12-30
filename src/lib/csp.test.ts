@@ -13,7 +13,7 @@ describe('Güvenlik başlığı (CSP)', () => {
     for (const b of betikler) expect(csp).toContain(`'sha256-${createHash('sha256').update(b).digest('base64')}'`);
   });
   it('temel kurallar: dış betik yok, çerçeveye alınamaz, Supabase ve harita izinli', () => {
-    expect(csp).toMatch(/script-src 'self' 'sha256-[^']+';/);
+    expect(csp).toMatch(/script-src 'self'( 'sha256-[^']+')+;/);
     expect(csp).not.toContain('unsafe-eval');
     for (const s of ["frame-ancestors 'none'", "object-src 'none'", 'wss://*.supabase.co', 'https://tile.openstreetmap.org', 'https://router.project-osrm.org', 'https://api.open-meteo.com'])
       expect(csp).toContain(s);

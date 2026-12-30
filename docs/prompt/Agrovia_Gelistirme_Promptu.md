@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.34 • 29 Aralık 2026
+Sürüm 5.35 • 30 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.34'te değişenler (özet)
+## Sürüm 3 – 5.35'te değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -527,6 +527,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Agrovia AI kendi kayıtlarından cevap verir, aylık soru hakkı (Sürüm 5.33, 29 Aralık 2026; canlıda):** "bu ay kaç litre süt sattım" gibi kısa kayıt sorularını uygulama telefonda hesaplar, yapay zekâya göndermez ve hak düşmez; paketin aylık soru hakkı sayılır (Bölüm 4).
 
 - **Toplayıcı konumları her gece silinir (Sürüm 5.34, 29 Aralık 2026; canlıda):** 90 günü dolan konum, kooperatifte yeni konum gelmese de silinir (Bölüm 43.5).
+
+- **Açılış ekranı (Sürüm 5.35, 30 Aralık 2026; ön sürümde, yayın onayı bekliyor):** uygulama açılırken beyaz ekran yerine gün doğumunda ot çiğneyen inek görünür (Bölüm 4.10).
 
 **Sürüm 2'de gelenler:**
 
@@ -1048,6 +1050,8 @@ Her ekran ve bileşen şu durumların hepsi için tasarlanmalıdır: **yükleniy
 - Liste ekranları sayfalama veya sanal liste kullanır; 1.000 hayvanlık işletmede de akıcı çalışır (mimari hedef 500–1.000 hayvan; Bölüm 25 eki).
 
 > **Sürüm 4.51 – uygulamada yapılan (canlı sitede çalışıyor):** **Güvenlik ve hız – dış test raporu 6, 3. grup** (işletme sahibi "3. grup: güvenlik ve hız" dedi). (1) **Bildirim tetikleme koruması:** telefona bildirim fonksiyonu artık yalnız sabah 07:30 zamanlanmış görevinden gelen çağrıda gönderim yapar. Sunucuda rastgele bir jeton üretilir (sistem_jeton tablosu, yalnız sunucu okur; hiçbir dosyada, depoda veya Vercel'de yok); görev bu jetonu "x-agrovia-cron" başlığıyla yollar, fonksiyon uyuşmayan çağrıyı reddeder. Jeton yokken (65. dosya çalıştırılmadan) eski davranış sürer. (2) **Veritabanı:** \_koop_uye_koru() fonksiyonuna sabit search_path (son açık uyarı; public şemasında search_path'i sabit olmayan fonksiyon kalmadı); push_plan(farm_id) dizini. (3) **e-Devlet küpe sorgusu sınırı:** kullanıcı başına 10 dakikada 20, günde 300 sorgu (kupe_sorgu_izin; sorgular 2 gün sonra silinir, yalnız zaman tutulur, küpe numarası tutulmaz). Sınır aşılınca "birkaç dakika sonra deneyin" / "yarın deneyin; toplu kayıt için e-Devlet hayvan listesi (PDF)" mesajı ve elle yöntem çıkar. (4) **Veri yükleme tavanı uyarısı:** bir kayıt türü okuma üst sınırına ulaşırsa (ör. 20.000 hayvan, 3.000 teslimat) uygulamanın üstünde "kayıt sayısı çok fazla: … en eskileri gösterilmiyor (raporlar ve toplamlar eksik olabilir)" şeridi çıkar; önceden sessizce kesiliyordu. Bağımsız tablolar zaten paralel, büyük tablolar (hayvan süt ölçümü 120 gün, yem tüketimi 35 gün, görevler 60 gün) tarih aralığıyla çekiliyordu; değişmedi. (5) **Daha hızlı ilk açılış:** az kullanılan sayfalar (Finans, Fiyatlar, İşlem geçmişi, Raporlar, Üreme, Ayarlar, Diğer, Bilgi köşesi, kayıt, şifre ve yasal metinler) yalnız açıldığında yüklenir; React, Supabase ve ikon kütüphaneleri ayrı parçalarda (güncellemede yeniden inmez). Ana dosya 1,13 MB'tan 0,72 MB'a indi. İnternetsiz açılış etkilenmez (bütün parçalar telefona önceden alınır; test edildi). Henüz yok: bildirim planının sunucuda üretilmesi (bugün plan uygulama açıldıkça yazılıyor; uygulama 14 gün açılmazsa bildirim kesilir) – hatırlatma kurallarının veritabanına taşınmasını gerektirir, ayrı iş. **65. veritabanı dosyası** 20270202000001_guvenlik_hiz.sql. Canlıda geri alınan denemeyle doğrulandı (jeton üretildi, sabah görevi başlığı taşıyor, 21. sorgu reddedildi, dizin ve search_path yerinde). Sıra: önce bildirim fonksiyonu yeni hâliyle yayınlanır, sonra dosya çalıştırılır. **Etkilenen ve kontrol edilenler:** bildirim fonksiyonu ve sabah görevi, e-Devlet küpe sorgusu, veri yükleme, uygulama kabuğu, sayfa yönlendirme, internetsiz açılış (service worker), güvenlik başlığı (CSP). Testler: tsc, eslint, vitest, madge, e2e tamamı, swcevrimdisi ve csp (derlenmiş sürüm). (Güncelleme, Sürüm 4.54: Sürüm 4.52'de pratik çözümle yapıldı – plan 31 gün, işletmede kim açarsa herkesinki yenilenir, bitmeden uyarı; Bölüm 18.)
+>
+> **Sürüm 5.35 – uygulamada yapılan (30 Aralık 2026; ön sürümde, yayın onayı bekliyor; veritabanı dosyası yok):** **Açılış ekranı.** İşletme sahibi ilk açılıştaki beyaz ekran yerine çok gerçekçi, dikey bir animasyon istedi; inekli videoyu kendisi seçti (Gemini ile üretildi). **Kurallar:** (1) İlk kare sayfanın içine gömülüdür, stil ve kod beklenmeden çizilir. (2) Video (public/acilis, en çok 80 KB webm, 130 KB mp4) yalnız yeterli internette iner; 3G ve altında, veri tasarrufunda ve "hareketi azalt" açıkken yalnız fotoğraf kalır. iPhone bağlantı hızını bildirmediği için orada hız ayrımı yapılamaz. (3) İlk gerçek sayfa çizilince kapanır; yükleniyor iskeleti sayfa sayılmaz, uygulama başladıktan sonra en geç 8 saniyede kapanır. (4) Dosyalar 8 saniyede inmezse "İnternet yavaş görünüyor" yazısı çıkar. (5) Video değişirse dosya adı da değişir (inek-2), çünkü telefonda kalıcı saklanır. Kod: index.html, src/lib/acilis.ts, vite.config.ts (acilisEkrani). Test: tests/e2e/acilis.js.
 
 ## 4.11 Sahada test ölçütleri
 
@@ -3922,7 +3926,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.34 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.35 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4077,6 +4081,8 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 > **Sürüm 5.33 – canlıda (29 Aralık 2026; 95. veritabanı dosyası aynı gün çalıştırıldı):** Agrovia AI kendi kayıtlarından cevap verir ve aylık soru hakkı (Bölüm 4). Yayın sırası: uygulama, 95. dosya. Asistan sunucu işlevindeki iki küçük metin (kota_ay mesajı, kısa kayıt sorusu ipucu) işlevin sonraki yüklemesinde canlıya geçer; aylık hak mesajını uygulama kendisi yazar.
 >
 > **Sürüm 5.34 – canlıda (29 Aralık 2026; 96. veritabanı dosyası aynı gün çalıştırıldı):** Toplayıcı konumlarının gece silinmesi (Bölüm 43.5). Önyüz değişmedi. Test: supabase/tests/konum_temizle_testleri.sql.
+>
+> **Sürüm 5.35 – ön sürümde, yayın onayı bekliyor (30 Aralık 2026; veritabanı dosyası yok):** Açılış ekranı (Bölüm 4.10). Test: tests/e2e/acilis.js.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
@@ -4365,9 +4371,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.34 KAPSAM KORUMA KURALI
+# SÜRÜM 5.35 KAPSAM KORUMA KURALI
 
-Sürüm 5.34, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.34 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.35, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.35 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
