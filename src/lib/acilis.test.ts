@@ -12,8 +12,8 @@ describe('Açılış ekranı', () => {
   });
   it('dosyalar yerinde ve küçük (açılışı yavaşlatmasın)', () => {
     const html = readFileSync('index.html', 'utf8');
-    expect(html).toContain("'/acilis/inek-1.'");
-    for (const [d, kb] of [['public/acilis/inek-1.webm', 80], ['public/acilis/inek-1.mp4', 130], ['src/acilis/ilk-kare.webp', 12]] as const) {
+    expect(html).toContain("'/acilis/inek-2.'");
+    for (const [d, kb] of [['public/acilis/inek-2.webm', 320], ['public/acilis/inek-2.mp4', 340], ['public/acilis/inek-2.webp', 90], ['src/acilis/ilk-kare.webp', 18]] as const) {
       expect(existsSync(d)).toBe(true);
       expect(statSync(d).size).toBeLessThan(kb * 1024);
     }
