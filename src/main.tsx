@@ -14,10 +14,13 @@ import './styles/tokens/kehribar.css';
 import { uygula } from './lib/gorunum';
 import App from './App';
 import { hataDinle } from './data/sorun';
+import { acilisKapat } from './lib/acilis';
 
 uygula();
 hataDinle();
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+const kok = document.getElementById('root')!;
+acilisKapat(kok);
+createRoot(kok).render(<StrictMode><App /></StrictMode>);
 
 // Sürüm 4.09: uygulama internet yokken de açılsın (yalnız yayındaki sürümde; geliştirme sunucusunda kaydedilmez)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

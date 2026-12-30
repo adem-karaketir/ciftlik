@@ -27,6 +27,7 @@ node tests/e2e/toplamakalite.js /tmp/e2e  # Süt toplamada kalite (gelişmiş ay
 node tests/e2e/antibiyotik.js /tmp/e2e     # Toplamada antibiyotik hızlı testi (ayrı gelişmiş ayar): pozitifse süt reddedilir (kayıtlı süt gerekçeyle silinir, kutu "Reddedildi" ve kilitli), reddedilen litre, Özet uyarısı, sonuç kaldırılınca süt girilir, bağlı çiftçi reddedilen sütünü görür (6 test; Sürüm 4.62)
 node tests/e2e/yemstok.js /tmp/e2e         # Yem detayında son 30 gün stok grafiği: en az stok çizgisi, dokununca gün sonu stok, alımdan sonra yükselir, hareketsiz yemde "değişmedi" (6 test; Sürüm 4.63)
 node tests/e2e/geritusu.js /tmp/e2e  # Telefonun geri tuşu: yarım form sorulur, boş panel kapanır, üst üste paneller, ?ekle=1, kapanıştan sonra tek basışta önceki sayfa (5 test; Sürüm 5.30)
+node tests/e2e/acilis.js /tmp/e2e  # Açılış ekranı: dosyalar inmeden fotoğraf ve video, video inmeyen durumlar, yavaş internet yazısı, bilgisayar/yan ekran (5 test; derlenmiş sürüm :5398; Sürüm 5.35)
 node tests/e2e/karrasyon.js /tmp/e2e  # Kârlılıkta tarihli rasyon ve yem fiyatı: rapor ve kart notu, bugün rasyon değişince yalnız bugünün yem maliyeti değişir (Bu yıl / Bu ay / Yaşam boyu) (4 test; Sürüm 4.60)
 # Sahte Supabase ile (VITE_SUPABASE_URL=http://sahte.supabase.test VITE_SUPABASE_ANON_KEY=sahte npx vite --port 5299):
 node tests/e2e/besisb.js /tmp/e2e  # Besi: tartım weighings'e (animal_id,tarih) upsert, karkas_randiman, SQL eki yokken uyarı, besi ayarı eki (5 test)

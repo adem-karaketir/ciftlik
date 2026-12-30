@@ -57,11 +57,33 @@ function servisCalisani(): Plugin {
   }
 }
 
+/**
+ * Sürüm 5.35: açılış ekranı. İlk kare sayfanın içine gömülür (ayrı istek beklenmez) ve stil dosyası açılış ekranının
+ * altına taşınır; yoksa tarayıcı stil inene kadar hiçbir şey çizmez.
+ */
+function acilisEkrani(): Plugin[] {
+  return [
+    {
+      name: 'acilis-foto',
+      transformIndexHtml: { order: 'pre', handler: (h) => h.replaceAll('__ACILIS_FOTO__', 'data:image/webp;base64,' + readFileSync('src/acilis/ilk-kare.webp').toString('base64')) },
+    },
+    {
+      name: 'acilis-stil-sirasi',
+      apply: 'build',
+      transformIndexHtml: { order: 'post', handler(h) {
+        const stiller = h.match(/<link rel="stylesheet"[^>]*>/g) ?? []
+        if (!stiller.length || !h.includes('<div id="root">')) throw new Error('Açılış ekranı: stil dosyası veya #root bulunamadı')
+        return stiller.reduce((x, s) => x.replace(s, ''), h).replace('<div id="root">', stiller.join('') + '<div id="root">')
+      } },
+    },
+  ]
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Sorun bildiriminde görünen sürüm (5.7): yayınlanan kodun kısa numarası
   define: { __UYGULAMA_SURUM__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'yerel').slice(0, 7)) },
-  plugins: [ocrDosyalari(), react(), servisCalisani()],
+  plugins: [ocrDosyalari(), react(), acilisEkrani(), servisCalisani()],
   // Sürüm 4.51: kütüphaneler ayrı parçalarda; uygulama güncellense de telefon bunları yeniden indirmez
   build: {
     rollupOptions: {
