@@ -3,6 +3,7 @@
 Biten işler ve kapanmış yazışmalar (29 Aralık 2026'da panodan taşındı). Baştan okunmaz; gerekirse içinde aranır.
 
 ## Biten
+- [26 Aralık 2026] Claude: **Sürüm 5.27 (canlıda, 26 Aralık 2026)** – Kooperatifte Excel'den üye ve bakiye yükleme öne çıktı, onay listesi; tanıtım sitesi (yapay zekâ "Yakında", müstahsil dökümü, basit görünüm); gezerken bulunan kusurlar. **destek@agrovia.com.tr posta almıyor; yönlendirme (MX kaydı) işletme sahibiyle kurulacak.** Veritabanı yok.
 - [26 Aralık 2026] Claude: **Sürüm 5.26 (canlıda, 26 Aralık 2026)** – İlk açılışta "Uygulama nasıl görünsün?" sorusu (`GorunumSor.tsx`), yenilenen rehber (`tests/e2e/rehber.js`). Veritabanı yok.
 - [25 Aralık 2026] Claude: **Sürüm 5.25 (canlıda, 25 Aralık 2026)** – Basit görünüm: dört büyük düğme, her ekranda tek iş (`BasitKabuk.tsx`, `Basit*.tsx`, `domain/basit.ts`, `tests/e2e/basit.js`); Ayarlar'dan ve kurulumun sonundan açılır. Süt toplayıcıda "kaydedildi" yazısı telefondaki liste yazılınca çıkar. Veritabanı dosyası yok. `asistan` sunucu işlevi yeni yardım metniyle güncellendi. Henüz yok: "Hasta oldu" için anlık bildirim (ayrı onay ister); iPhone denemesi işletme sahibinde
 - [25 Aralık 2026] Claude: **Sürüm 5.24 (canlıda, 25 Aralık 2026)** – Bir litre sütün maliyeti, az kazandıran inekler, önümüzdeki 3 ay, veterinere gönder (PDF), pazartesi haftalık özet; aşı etiketlerinin sıkışması düzeltildi. Veritabanı dosyası yok. `asistan` sunucu işlevi v10. Test: `tests/e2e/karar.js`. ChatGPT incelemesi 28 Aralık'tan sonra.
