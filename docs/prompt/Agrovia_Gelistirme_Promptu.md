@@ -532,7 +532,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 - **Depo › Satışlar ay sonunda boş açılmaz (Sürüm 5.36, 30 Aralık 2026; canlıda):** gelecek aya planlanan teslimat varken de liste bu ayı gösterir (Bölüm 43.5).
 
-- **Açılış ekranı telefonda net (Sürüm 5.37, 30 Aralık 2026; ön sürümde, yayın onayı bekliyor):** fotoğraf 1.080, video 720 piksel; internet yavaşsa yalnız fotoğraf (Bölüm 4.10).
+- **Açılış ekranı telefonda net (Sürüm 5.37, 30 Aralık 2026; canlıda):** fotoğraf 1.080, video 720 piksel; internet yavaşsa yalnız fotoğraf (Bölüm 4.10).
 
 **Sürüm 2'de gelenler:**
 
@@ -1057,7 +1057,7 @@ Her ekran ve bileşen şu durumların hepsi için tasarlanmalıdır: **yükleniy
 >
 > **Sürüm 5.35 – uygulamada yapılan (30 Aralık 2026; canlıda; veritabanı dosyası yok):** **Açılış ekranı.** İşletme sahibi ilk açılıştaki beyaz ekran yerine çok gerçekçi, dikey bir animasyon istedi; inekli videoyu kendisi seçti (Gemini ile üretildi). **Kurallar:** (1) İlk kare sayfanın içine gömülüdür, stil ve kod beklenmeden çizilir. (2) Video (public/acilis, en çok 80 KB webm, 130 KB mp4) yalnız yeterli internette iner; 3G ve altında, veri tasarrufunda ve "hareketi azalt" açıkken yalnız fotoğraf kalır. iPhone bağlantı hızını bildirmediği için orada hız ayrımı yapılamaz. (3) İlk gerçek sayfa çizilince kapanır; yükleniyor iskeleti sayfa sayılmaz, uygulama başladıktan sonra en geç 8 saniyede kapanır. (4) Dosyalar 8 saniyede inmezse "İnternet yavaş görünüyor" yazısı çıkar. (5) Video değişirse dosya adı da değişir (inek-2), çünkü telefonda kalıcı saklanır. Kod: index.html, src/lib/acilis.ts, vite.config.ts (acilisEkrani). Test: tests/e2e/acilis.js.
 >
-> **Sürüm 5.37 – uygulamada yapılan (30 Aralık 2026; ön sürümde, yayın onayı bekliyor; veritabanı dosyası yok):** **Açılış ekranı net.** İşletme sahibi 5.35 görüntüsünü telefonda çok düşük kaliteli buldu: gömülü fotoğraf 306, video 480 pikseldi, iPhone ekranı yaklaşık 1.200 piksel. **Yeni kural (5.35'in 2. kuralının yerine geçer):** (1) Sayfaya gömülü fotoğraf 540 pikseldir (en çok 18 KB), hemen görünür. (2) Üstüne 1.080 piksellik net fotoğraf gelir (inek-2.webp, en çok 90 KB); veri tasarrufunda ve 3G'de inmez. (3) 720 piksellik video (en çok 320 KB webm, 340 KB mp4) yalnız net fotoğraf 0,7 saniyeden kısa sürede indiyse başlar; iPhone bağlantı hızını bildirmediği için hız böyle anlaşılır. "Hareketi azalt" açıkken video inmez. (4) Ölçüm (yavaşlatılmış telefon, yerel derleme): iyi 4G'de açılış uzamadı, orta 4G'de yaklaşık 0,25 saniye, zayıf 4G'de yaklaşık 0,1 saniye uzadı. (5) Dosya değişirse adı da değişir (inek-3).
+> **Sürüm 5.37 – uygulamada yapılan (30 Aralık 2026; canlıda; veritabanı dosyası yok):** **Açılış ekranı net.** İşletme sahibi 5.35 görüntüsünü telefonda çok düşük kaliteli buldu: gömülü fotoğraf 306, video 480 pikseldi, iPhone ekranı yaklaşık 1.200 piksel. **Yeni kural (5.35'in 2. kuralının yerine geçer):** (1) Sayfaya gömülü fotoğraf 540 pikseldir (en çok 18 KB), hemen görünür. (2) Üstüne 1.080 piksellik net fotoğraf gelir (inek-2.webp, en çok 90 KB); veri tasarrufunda ve 3G'de inmez. (3) 720 piksellik video (en çok 320 KB webm, 340 KB mp4) yalnız net fotoğraf 0,7 saniyeden kısa sürede indiyse başlar; iPhone bağlantı hızını bildirmediği için hız böyle anlaşılır. "Hareketi azalt" açıkken video inmez. (4) Ölçüm (yavaşlatılmış telefon, yerel derleme): iyi 4G'de açılış uzamadı, orta 4G'de yaklaşık 0,25 saniye, zayıf 4G'de yaklaşık 0,1 saniye uzadı. (5) Dosya değişirse adı da değişir (inek-3).
 
 ## 4.11 Sahada test ölçütleri
 
@@ -4092,7 +4092,7 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 >
 > **Sürüm 5.36 – canlıda (30 Aralık 2026; veritabanı dosyası yok):** Depo › Satışlar içinde bulunulan ayla açılır (Bölüm 43.5). Test: src/domain/koopPara.test.ts, tests/e2e/kooppara.js.
 >
-> **Sürüm 5.37 – 30 Aralık 2026; ön sürümde, yayın onayı bekliyor (veritabanı dosyası yok):** Açılış ekranı telefonda net (Bölüm 4.10). Test: tests/e2e/acilis.js, src/lib/acilis.test.ts.
+> **Sürüm 5.37 – 30 Aralık 2026; canlıda (veritabanı dosyası yok):** Açılış ekranı telefonda net (Bölüm 4.10). Test: tests/e2e/acilis.js, src/lib/acilis.test.ts.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
