@@ -10,6 +10,7 @@ Kurallar: `AGENTS.md` (ChatGPT) ve `CLAUDE.md` (Claude). Karar her zaman işletm
 ## Sırada bekleyenler
 | İş | Kim | Not |
 |---|---|---|
+| **AI Office** (Agrovia'dan ayrı araç; işletme sahibinin bilgisayarındaki `ai-office` klasörü) | Claude (yeni konuda) | 30 Aralık 2026. Eski "ön analiz" sohbeti okunmaz ve oradan devam edilmez. Eski sohbetin durum satırına göre bitenler: büyük işi uzmanlara bölme ve sonuçları birleştirme, ders defteri, Agrovia bilgi kartı, sabah kontrolü, 3 boyutlu ofis, uzman metinlerinin sınavı. Güncel iş listesi ofisin kendi kaydındadır. Her yeni konuda tek iş yapılır; sıradaki işi işletme sahibi seçer. |
 | **Agrovia AI: veteriner kontrolü beklenmeyecek** (karar) | İşletme sahibi | 25 Aralık 2026: işletme sahibi veteriner kontrolünü genel kullanım şartlarından çıkardı. Puanlama, sınırların ve ZDR'nin doğrulanması şartları sürüyor. AI teşhis ve ilaç dozu vermez, "veterinere danışın" uyarısı kalır; hiçbir yerde "veteriner onaylı" denmez. Groq anahtarı işletme sahibince yenilendi. Prompt belgesine 5.24 ile işlendi |
 | ~~Excel'den toplu hayvan yükleme~~ | – | 25 Aralık 2026: **yapılmayacak** (işletme sahibi: hayvanlar zaten e-Devlet'te kayıtlı, toplu yükleme için e-Devlet listesi yeter). Uygulamaya hiçbir şey eklenmedi |
 | **Süt toplayıcı ekranı internetsiz: 2. adım** | Claude (öneri) | 1. adım Sürüm 5.21 ile canlıda; [plan](sut_toplayici_internetsiz_plan.md). 2. adım gerçek toplayıcı denemesinden sonra |

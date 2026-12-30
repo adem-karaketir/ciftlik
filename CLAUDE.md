@@ -29,6 +29,9 @@
   - Kararsız kalınca bir üst seviye seçilir. Kısa iş için ajan açılmaz, ana sohbette yapılır. Bu kural tek başına ajan veya oturum açma gerekçesi değildir.
   - Açık sohbetin kendi seviyesi buradan değiştirilemez; iş belirgin biçimde daha düşük veya yüksek seviye istiyorsa işin başında sahibe tek cümleyle söylenir.
 - **Yeni konu = yeni sohbet:** sohbet uzadıysa ve sahip yeni bir konu açtıysa, tek cümleyle yeni sohbet önermeyi unutma; kalınan yer panoda yazılı olsun.
+  - Neden (30 Aralık 2026 ölçümü): AI Office'in bütün işleri tek sohbette yapıldı; 80,8 milyon tokenın %98'i eski yazışmayı yeniden okumaya gitti. Bir saatten uzun aradan sonra tek kısa mesaj bile 2–3 $ tuttu.
+  - Bir iş bitince ve sohbet kabaca 150 bin tokenı geçmişse: kalınan yeri panoya en çok 5 satır yaz, sonraki iş için yeni konu öner. Yeni sohbet eskisini okumaz, panodaki özetten devam eder.
+  - **Zamanlanmış görev uzun sohbete bağlanmaz**; her seferinde yeni, kısa sohbet açacak biçimde kurulur (`create_new_session_on_fire`) ve yalnız gereken kaydı okur.
 
 ## Kod mimarisi kuralları (Sürüm 4.47; dosya bölme kuralı 4.59)
 
