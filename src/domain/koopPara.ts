@@ -119,6 +119,12 @@ export interface CiftciYemTeslim {
 }
 /** Teslim edilmiş (veya eski) satış mı: bekleyen gönderi ve iptal satış sayılmaz */
 export const satisGecerli = (s: Pick<YemSatis, 'durum'>) => s.durum === 'teslim' || s.durum === 'itiraz';
+/**
+ * Satışlar listesindeki aylar (yeniden eskiye); içinde bulunulan ay hep vardır. Sürüm 5.36: bekleyen gönderi satış
+ * sayılmaz, planlandığı gelecek ay listeye girmez.
+ */
+export const satisAylari = (satislar: Pick<YemSatis, 'durum' | 'tarih'>[], buAy: string) =>
+  [...new Set([buAy, ...satislar.filter((s) => s.durum !== 'bekliyor').map((s) => s.tarih.slice(0, 7))])].sort().reverse();
 export interface SatisGirdi { uyeId: string; yemId: string; miktar: number; birimFiyat: number; tarih: string; odeme: Odeme; teslim: Teslim; aciklama?: string }
 /** Satış tutarı (veritabanındaki tutar sütunuyla aynı: kuruşa yuvarlanır) */
 export const satisTutar = (miktar: number, birimFiyat: number) => r2(r2(miktar) * r2(birimFiyat));

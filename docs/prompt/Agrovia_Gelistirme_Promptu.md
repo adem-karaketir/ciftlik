@@ -4,7 +4,7 @@
 
 **NİHAİ GELİŞTİRME PROMPTU**
 
-Sürüm 5.35 • 30 Aralık 2026
+Sürüm 5.36 • 30 Aralık 2026
 
 Ticari SaaS mimarisi • Mobil öncelikli • Tamamen Türkçe
 
@@ -38,7 +38,7 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 
 > **Sürüm 4.66 notu (tutarlılık kontrolü):** İşletme sahibinin isteğiyle 4 haftalık ölçüt dolmadan, yalnız iç deneme için **deneme APK** yapıldı (Sürüm 4.65, Bölüm 37 sonundaki kutu). Bu kural Play Store / App Store yayını için geçerliliğini korur.
 
-## Sürüm 3 – 5.35'te değişenler (özet)
+## Sürüm 3 – 5.36'da değişenler (özet)
 
 > Yeşil zeminli kutular Sürüm 2 ve Sürüm 3'te eklenen veya değişen kuralları gösterir.
 
@@ -529,6 +529,8 @@ Geliştirme aracı tüm belgeyi okuyup önce mimari ve uygulama planı çıkarma
 - **Toplayıcı konumları her gece silinir (Sürüm 5.34, 29 Aralık 2026; canlıda):** 90 günü dolan konum, kooperatifte yeni konum gelmese de silinir (Bölüm 43.5).
 
 - **Açılış ekranı (Sürüm 5.35, 30 Aralık 2026; canlıda):** uygulama açılırken beyaz ekran yerine gün doğumunda ot çiğneyen inek görünür (Bölüm 4.10).
+
+- **Depo › Satışlar ay sonunda boş açılmaz (Sürüm 5.36, 30 Aralık 2026; canlıda):** gelecek aya planlanan teslimat varken de liste bu ayı gösterir (Bölüm 43.5).
 
 **Sürüm 2'de gelenler:**
 
@@ -3926,7 +3928,7 @@ Geliştirme ve kontrol süresince tüm ekranlar örnek (demo) verilerle çalış
 
 126. Web sürümü 3G bağlantıda giriş ekranını 3 saniye içinde açmalı; girişten sonra ana panel Bölüm 4.10 hedefini karşılamalıdır.
 
-# 41. SÜRÜM 5.35 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
+# 41. SÜRÜM 5.36 – GERÇEKLEŞEN DURUM, VERİTABANI DOSYALARI VE YOL HARİTASI
 
 **İlgili bölümler:** bütün bölümler; 21, 32 (bkz. Konu haritası).
 
@@ -4083,6 +4085,8 @@ Bu bölüm, 25 Aralık 2026 itibarıyla canlı sitede çalışan özellikleri, v
 > **Sürüm 5.34 – canlıda (29 Aralık 2026; 96. veritabanı dosyası aynı gün çalıştırıldı):** Toplayıcı konumlarının gece silinmesi (Bölüm 43.5). Önyüz değişmedi. Test: supabase/tests/konum_temizle_testleri.sql.
 >
 > **Sürüm 5.35 – canlıda (30 Aralık 2026; veritabanı dosyası yok):** Açılış ekranı (Bölüm 4.10). Test: tests/e2e/acilis.js.
+>
+> **Sürüm 5.36 – canlıda (30 Aralık 2026; veritabanı dosyası yok):** Depo › Satışlar içinde bulunulan ayla açılır (Bölüm 43.5). Test: src/domain/koopPara.test.ts, tests/e2e/kooppara.js.
 
 # 42. TANITIM SİTESİ (www.agrovia.com.tr) VE UYGULAMA ADRESİ (app.agrovia.com.tr)
 
@@ -4371,9 +4375,9 @@ Ana sayfa telefonda yukarıdan aşağı kaydırılarak okunur; her bölüm tek b
 
 - Paketler: bu sayfada şimdilik "deneme sürümü" mü yazacağı, sonra fiyatlar ve şirket/fatura durumu (Bölüm 2.3).
 
-# SÜRÜM 5.35 KAPSAM KORUMA KURALI
+# SÜRÜM 5.36 KAPSAM KORUMA KURALI
 
-Sürüm 5.35, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.35 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
+Sürüm 5.36, Sürüm 3.3 + Sürüm 3.4 eki + Sürüm 3.5–5.36 düzeltme ve tamamlamalarının bütünüdür. Bu dosya bir özet veya sadeleştirilmiş yeniden yazım değildir. Geliştirme aracı belgeyi kısaltamaz; aynı konudaki maddeleri birleştirirken hiçbir benzersiz gereksinimi, alanı, test senaryosunu veya iş kuralını kaybedemez. Herhangi bir gereksinimin uygulanamayacağını düşünüyorsa kaldırmak yerine gerekçesini, etkisini ve alternatifini raporlayıp işletme sahibinin onayını istemelidir.
 
 # 43. KOOPERATİF PANELİ (KOOPERATİF HESABI)
 
@@ -4646,6 +4650,8 @@ Kaynak: işletme sahibinin 12 Aralık 2026'da paylaştığı, başka bir sohbett
 > **Sürüm 3.97 – uygulamada yapılan (canlı sitede çalışıyor):** **Süt toplayıcının konumu mesai saatlerinde; mesai saatleri kurulumda (43.5.13 adım 5 – konum ve harita, Seçenek A).** İşletme sahibinin isteği: "şu konum işini de yapalım; mesai saatlerinde görsün, mesai saatlerini de kurulumu yaparken girdi yapsın." **(1) Mesai saatleri:** kooperatif yöneticisi gerçek hesapta ilk girdiğinde "Kooperatif kurulumu: mesai saatleri" penceresi açılır: mesai günleri (Pzt–Paz, ayrı ayrı seçilir) ve başlangıç–bitiş saati (varsayılan Pazartesi–Cumartesi 06:00–18:00). "Sonra" denirse o oturumda bir daha sorulmaz; başlangıç rehberi kurulumdan sonra önerilir. Mesai Çalışanlar › "Mesai saatleri" kartından her zaman değiştirilir; kartta "Şu an mesai / Mesai dışı" yazar. Saatler Türkiye saatiyle hesaplanır (başlangıç dahil, bitiş hariç); mesai girilmeden hiç konum alınmaz. **(2) Toplayıcının onayı:** süt toplayıcı uygulamayı açınca "Konum paylaşımı" penceresi çıkar (aydınlatma: konum yalnız mesai saatlerinde ve uygulama açıkken birkaç dakikada bir ve süt kaydı anında alınır; mesai dışında ve uygulama kapalıyken alınmaz; yalnız kooperatif yöneticileri görür; 90 gün sonra silinir; onay istendiği zaman geri alınır). "Okudum, onaylıyorum" denmeden konum alınmaz; telefon ayrıca konum izni ister. **(3) Paylaşım:** onaylı toplayıcının ekranının üstünde mesai boyunca "Mesai saatinde konumunuz paylaşılıyor • son 10:42" şeridi durur; mesai dışında "Mesai dışı – konumunuz alınmıyor", onay yoksa "Konum paylaşımı kapalı – Oku ve onayla", izin verilmediyse nasıl açılacağı yazar. Uygulama açıkken konum en sık dakikada bir, ancak 3 dakikadan sonra 30 m'den fazla yer değiştirdiyse ya da 10 dakika geçtiyse gönderilir; uygulama arka plana geçince durur. Süt kaydedilince o anın konumu "süt kaydı" olarak (tek üyeyse üye adıyla) gönderilir. Telefon cepte kilitliyken konum alınmaz (tarayıcı izin vermez; sürekli takip mobil uygulamayla, Seçenek B). **(4) Yöneticinin haritası:** Çalışanlar › "Konumlar" kartında gün seçilir (bugün ve geriye 90 gün); her toplayıcı için renkli nokta, "Son konum 10:42 • 23 nokta • 4 süt kaydı • ~12 km" ya da "Konum onayı vermedi"; haritada her toplayıcının güzergâhı kendi renginde çizgi, süt kaydı noktaları belirgin, son konum adıyla etiketli; noktaya dokununca saat, üye ve doğruluk (±m). Toplayıcıya dokununca yalnız onun güzergâhı görünür. Bugün seçiliyken yeni konum gelince harita kendiliğinden yenilenir. Harita Leaflet ile çizilir, karolar OpenStreetMap'ten gelir ve atıf ("© OpenStreetMap katkıcıları") gösterilir; harita kodu yalnız bu kartta yüklenir (Bölüm 23.10 A istisnası). Yardım'a "Süt toplayıcının nerede olduğunu nasıl görürüm?" eklendi. Deneme modunda örnek kooperatifin iki toplayıcısının o günkü örnek güzergâhı (mesai başından şimdiye) gösterilir; mesai düzenlenebilir. **Veritabanı dosyası 40** (supabase/migrations/20270108000001_kooperatif_konum.sql; 37. dosyadan sonra, 38 ve 39'dan bağımsız): kooperatif_mesai tablosu ve koop_mesai_kaydet (yalnız yönetici); kooperatif_yetkilileri.konum_onay; kooperatif_konum tablosu (yalnız yönetici okur, doğrudan yazılamaz); koop_konum_ben, koop_konum_onay, koop_konum_ekle (yalnız onaylı süt toplayıcı, yalnız mesaide; ara nokta dakikada birden sık ve günde 1500'den fazla alınmaz; 90 günden eski kayıtlar silinir) ve koop_konumlar (yöneticinin günlük haritası). Dosya çalıştırılmadan uygulama çalışır: kurulumda mesai sorulmaz, Çalışanlar'da dosya notu çıkar, toplayıcıda şerit görünmez. Henüz yapılmayan (sıradaki): üyenin toplama noktası ve "uzak kayıt" işareti, vardiya başlat/bitir, durak sırası, mobil uygulamayla sürekli takip, kooperatifin kendi aydınlatma metni. Testler: supabase/tests/kooperatif_10_testleri.sql (7), birim testleri (4 yeni), tests/e2e/konum.js (12; deneme modu ve sahte Supabase: kurulum, harita, onay, ara nokta ve süt kaydı anı, onayın geri alınması, mesai dışı). (Güncelleme, Sürüm 4.54: toplama noktası ve uzak kayıt Sürüm 3.98'de, durak sırası 3.99'da yapıldı.)
 >
 > **Sürüm 5.34 – canlıda (29 Aralık 2026; 96. veritabanı dosyası aynı gün çalıştırıldı):** **Eski konumlar her gece silinir** (işletme sahibinin onayı, 29 Aralık 2026). 3.97'deki silme yalnız aynı kooperatifte yeni konum gelince çalışıyordu; toplamayı bırakan kooperatifte eski konumlar kalıyordu. Artık her gece 04.40'ta (Türkiye) bütün kooperatiflerde 89 günü geçen konum silinir, böylece hiçbiri 90 günü aşmaz. Konum eklenirken yapılan silme sürer. Üyenin toplama noktası konum kaydı değildir, silinmez. Ekrandaki "90 gün sonra kendiliğinden silinir" yazısı değişmedi.
+>
+> **Sürüm 5.36 – uygulamada yapılan (30 Aralık 2026; canlıda; veritabanı dosyası yok):** **Depo › Satışlar içinde bulunulan ayla açılır.** Gelecek aya planlanmış, henüz teslim edilmemiş yem varsa liste o ayı açıyor ve "Bu ay satış yok" yazıyordu. Bekleyen gönderi satış sayılmaz, bu yüzden ay seçimine de girmez. Yalnız görüntüydü: planlanan yem teslim edilene kadar depodan düşmez, cariye yazılmaz; ödeme listesi etkilenmez.
 >
 > **Sürüm 3.98 – uygulamada yapılan (canlı sitede çalışıyor):** **Üyenin toplama noktası ve "uzak kayıt" işareti (43.5.13 adım 5 – konum; 3.97'nin devamı).** İşletme sahibi 3.97'den sonra önerilen bu işi onayladı ("olur devam et"). **(1) Toplama noktası:** süt toplayıcı bir üyenin sütünü ilk kez kaydettiği yer (konum doğruluğu 100 m'den iyiyse), o üyenin toplama noktası olarak **önerilir**. Yönetici Çalışanlar › Konumlar kartının altındaki "Toplama noktaları" bölümünde "Onay bekleyen N toplama noktası" listesinde öneriyi **Onayla** (doğruysa) ya da **Kaldır** (yanlışsa; sonraki süt kaydı yeniden önerir). Haritada toplama noktaları ev işaretiyle, öneriler kesik çizgili ev işaretiyle görünür. Bölüm 43'teki "çiftçi çiftlik konumunu isteğe bağlı paylaşırsa" maddesinin yerine bu yol seçildi: çiftçinin uygulamayı kullanması ve konum paylaşması gerekmez, nokta kooperatifin kendi süt kaydından gelir ve yönetici onaylar (çiftçinin kendi paylaşımı ileride eklenebilir). **(2) Uzak kayıt:** üyenin onaylı toplama noktası varsa, süt kaydının yapıldığı yer bu noktaya sınırdan uzaksa kayıt "uzak kayıt" olarak işaretlenir; konum doğruluğu payı (±m) düşülerek hesaplanır, yanlış alarm olmasın. Bu bir uyarıdır, süt kaydını engellemez. Haritada uzak kayıt kırmızı halkalı görünür ve üyenin noktasına kırmızı kesik çizgiyle bağlanır; toplayıcının satırında "1 uzak kayıt" yazar; "Toplama noktaları" bölümünde "Bugün N süt kaydı üyenin toplama noktasından uzakta yapıldı" başlığıyla üye, saat, toplayıcı ve uzaklık ("noktaya 1,6 km") listelenir. Üye gerçekten başka yerde süt veriyorsa "Noktayı buraya taşı" ile toplama noktası o kaydın yerine alınır. **(3) Sınır:** "Uzak kayıt sınırı" seçimi (500 m, 1 km – varsayılan, 2 km, 5 km); değişince o kooperatifin bütün süt kayıtları yeniden hesaplanır. Mesai girilmeden sınır kaydedilmez. Toplama noktasını, uzak kayıtları ve sınırı yalnız yönetici görür ve değiştirir. Yardım'a "'Uzak kayıt' ne demek, toplama noktası nasıl onaylanır?" eklendi. Deneme modunda örnek üyelerin toplama noktaları süt kaydı duraklarının yanındadır; 108 İbrahim Koç'un kaydı "uzak kayıt" (1,6 km), 109 Hatice Kurt'un noktası onay bekler; onaylama, taşıma ve sınır bu tarayıcıda denenir. **Veritabanı dosyası 41** (supabase/migrations/20270109000001_kooperatif_toplama_noktasi.sql; 40. dosyadan sonra): kooperatif_uyeleri'ne nokta_lat, nokta_lng, nokta_onay, nokta_zaman; kooperatif_mesai'ye uzak_m (100 m – 20 km, varsayılan 1000); kooperatif_konum'a mesafe_m ve uzak; koop_konum_ekle (imza aynı) öneri ve uzak işaretini yazar; yeni koop_uye_nokta (yönetici: onayla, taşı, kaldır; eski kayıtlar yeniden hesaplanır) ve koop_uzak_sinir_kaydet; koop_konumlar uzak kayıtları ve toplama noktalarını da döndürür. Dosya çalıştırılmadan harita eskisi gibi çalışır; "Toplama noktaları" bölümü yerine dosya notu çıkar. Henüz yapılmayan (sıradaki): vardiya başlat/bitir, durak sırası, toplama noktasını haritada elle taşıma, çiftçinin kendi konum paylaşımı, mobil uygulamayla sürekli takip, kooperatifin kendi aydınlatma metni. Testler: supabase/tests/kooperatif_11_testleri.sql (5; kooperatif_10 mesai karşılaştırması yeni alanla uyumlu yapıldı), birim testleri (3 yeni), tests/e2e/konum.js (15; deneme modunda ve sahte Supabase'te uzak kayıt, onaylama, taşıma, sınır; 41. dosya yokken not). (Güncelleme, Sürüm 4.54: durak sırası Sürüm 3.99'da yapıldı.)
 >
