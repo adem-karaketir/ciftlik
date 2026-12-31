@@ -1,3 +1,4 @@
+import { efektOlcegi } from './olcek.js';
 // Fotoğraftaki sütü akıtır. Dış kütüphane yok.
 const ORT=`#version 300 es
 precision highp float;out vec4 o;
@@ -27,4 +28,4 @@ const boyut=(cv,o)=>{const w=innerWidth*o|0,h=cv.clientHeight*o|0;if(cv.width!==
 export function akis(cv,img){const g=cv.getContext('webgl2',{alpha:false,antialias:false});if(!g)return null;const u=kurP(g,AKIS);if(!u)return null;const uS=u('S'),uR=u('R'),uZ=u('Z');let hz=false;
   const yukle=()=>{const m=innerWidth<=820&&g.getParameter(g.MAX_TEXTURE_SIZE)<4096;g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,img);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);hz=true;};
   img.decode().then(yukle).catch(()=>{});
-  return (D,z,o)=>{if(!hz)return false;const k=Math.min(devicePixelRatio||1,1.5)*o;boyut(cv,k);const s=cv.width/innerWidth;g.viewport(0,0,cv.width,cv.height);g.uniform2f(uS,cv.width,cv.height);g.uniform4f(uR,D[0]*s,D[1]*s,D[2]*s,D[3]*s);g.uniform1f(uZ,z);g.drawArrays(g.TRIANGLES,0,3);return true;};}
+  return (D,z,o)=>{if(!hz||g.isContextLost())return false;const k=efektOlcegi(innerWidth,cv.clientHeight,1.5)*o;boyut(cv,k);const s=cv.width/innerWidth;g.viewport(0,0,cv.width,cv.height);g.uniform2f(uS,cv.width,cv.height);g.uniform4f(uR,D[0]*s,D[1]*s,D[2]*s,D[3]*s);g.uniform1f(uZ,z);g.drawArrays(g.TRIANGLES,0,3);return true;};}

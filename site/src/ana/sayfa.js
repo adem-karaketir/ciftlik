@@ -1,4 +1,5 @@
-/* Ana sayfa (Bölüm 42, Sürüm 5.15). Geniş ekranda bölümler arası geçişler, telefonda yalnız açılış geçişi. Sayfa bu dosya olmadan da okunur. */
+import { efektOlcegi } from './olcek.js';
+/* Ana sayfa (Bölüm 42, Sürüm 5.15). Geniş ekranda bölümler arası geçişler, dar ekranda açılış ve bölüm girişleri. Sayfa bu dosya olmadan da okunur. */
 import { akis } from './sut.js';
 import { ahir } from './ahir.js';
 import { tek } from './tek.js';
@@ -10,11 +11,13 @@ const sakinM = matchMedia('(prefers-reduced-motion:reduce)');
 const sinir = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ara = (p, a, b) => sinir((p - a) / (b - a)), kar = (a, b, t) => a + (b - a) * t, yum = (t) => t * t * (3 - 2 * t);
 const say = (n) => n.toLocaleString('tr-TR'), tar = (d, g) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', ...(g && { weekday: 'long' }) });
 const durum = { gun: 139, ay: -1, rol: 0 };
-const mobil = () => innerWidth <= 820 || innerWidth / innerHeight < .9;
+// Stil dosyasıyla aynı sınırlar. Yalnızca yerleşim değişir.
+const darEkran = matchMedia('(max-width:820px), (max-aspect-ratio:9/10)');
+const mobil = () => darEkran.matches;
 let iste = () => {};
 
 /* süt: kaydırınca ay kendiliğinden dolar, çubukla istenen güne gidilir */
-const BIR = AY.reduce((d, [a, b]) => [...d, d.at(-1) + a + b], [0]), gs = $('#gunsec'); let elle = false;
+const BIR = AY.reduce((d, [a, b]) => [...d, d[d.length - 1] + a + b], [0]), gs = $('#gunsec'); let elle = false;
 const sutYaz = (g) => { if (durum.ay === g) return; durum.ay = g; gs.value = g; gs.style.setProperty('--p', (g - 1) / .29 + '%'); $('#s-top').textContent = say(BIR[g]) + ' L'; $('#s-alt').textContent = (g === 1 ? '1 Aralık' : `1–${g} Aralık`) + `, 40 litrelik ${Math.ceil(BIR[g] / 40)} güğüm`; $('#s-gun').textContent = `${g} Aralık: sabah ${AY[g - 1][0]}, akşam ${AY[g - 1][1]} litre`; };
 gs.addEventListener('input', () => { elle = true; sutYaz(+gs.value); iste(); }); sutYaz(30);
 
@@ -35,7 +38,7 @@ const igneYaz = () => { const r = durum.rol; IG.forEach(({ n, e }, i) => { const
 const ROL = [['Bütün çiftçilerin sütünü, hesabını ve ödemesini izler.', [['Örnek 1', 86, 74], ['Örnek 2', 214, 198], ['Örnek 3', 120, 105]]], ['Kapı kapı sütü alır, litreyi yazar. Fiyatı ve parayı görmez.', [['Örnek 1', 86, 74], ['Örnek 2', 214, 198], ['Örnek 3', 120, 105]]], ['Yalnız kendi verdiği sütü ve kendi hesabını görür.', [['Örnek 2', 214, 198]]]];
 const rolYaz = (i) => { durum.rol = i; $$('.rol button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#rol-p').textContent = ROL[i][0]; $('.koop table').classList.toggle('yokpara', i === 1); $$('.koop .pr').forEach(e => e.setAttribute('aria-hidden', i === 1)); const tb = $('#rol-t'); tb.replaceChildren(...[0, 1, 2].map(k => { const s = ROL[i][1][k], r = document.createElement('tr'); (s ? [s[0], s[1] + ' L', s[2] + ' L', i === 1 ? '' : say((s[1] + s[2]) * 20) + ' ₺'] : ['\u00a0', '', '', '']).forEach((t, n) => { const c = document.createElement('td'); c.textContent = t; if (n === 3) c.className = 'pr'; r.append(c); }); return r; })); igneYaz(); iste(); };
 // telefonda sekmeye basınca güzergâh çiftlikten toplayıcıya yeniden çizilir
-const yolCiz = () => { if (!kok.classList.contains('sade')) return; let n = 0; [...$('#yollar').children].forEach((g) => { if (g.classList.contains('kis')) return; const y = g.firstChild, L = y.getTotalLength(), o = { duration: 900, delay: n++ * 160, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' }; y.animate([{ strokeDasharray: `0 ${L}`, opacity: 1 }, { strokeDasharray: `${L} 0`, opacity: 1 }], o); g.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], o); }); };
+const yolCiz = () => { if (sakinM.matches || !kok.classList.contains('sade')) return; let n = 0; [...$('#yollar').children].forEach((g) => { if (g.classList.contains('kis')) return; const y = g.firstChild, L = y.getTotalLength(), o = { duration: 900, delay: n++ * 160, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' }; y.animate([{ strokeDasharray: `0 ${L}`, opacity: 1 }, { strokeDasharray: `${L} 0`, opacity: 1 }], o); g.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], o); }); };
 new IntersectionObserver((e) => $('#harita').classList.toggle('akar', e[0].isIntersecting), { threshold: .2 }).observe($('#harita'));
 $$('.rol button').forEach((b, i) => b.addEventListener('click', () => { rolYaz(i); $('#harita').dataset.rol = i; yolCiz(); })); rolYaz(0);
 
@@ -85,13 +88,23 @@ addEventListener('scroll', () => { if (!kok.classList.contains('gl') || scrollY 
   const sah = $('#sahne'), ak = $('#ak'), tel = $('#tel'), uyg = $('.uyg'), ha = $('#ha'), ilk = $('.ilk'), PN = $$('.p');
   const KT = Object.fromEntries(['saf', 'yuz', 'sut', 'buz', 'hava'].map(k => [k, { e: $('#k-' + k), i: $(`#k-${k}>img`) }]));
   let W = 0, B = 0, mob = false, kisa = false, olcek = 1, D = {}, TR = null;
-  // telefonda yalnız açılış geçişi var; sonraki bölümler sahneden çıkar, düz sayfa olarak akar
+  // Dar görünümde kontroller normal sayfa akışında kalır.
   const DZ = ['sut', 'gebelik', 'koop', 'uyg'].map(k => $('.' + k)), CP = ['sut', 'gebelik', 'kooperatif', 'uygulama'].map(k => $('#' + k)), duz = $('#duz'); let sade = null;
-  const duzen = (a) => { if (a === sade) return; sade = a; kok.classList.toggle('sade', a); if (a) { if (DZ[0].parentNode !== duz) { duz.append(...DZ); DZ.forEach((e, i) => e.prepend(CP[i])); } $('#harita').append($('#yol'), $('#igne')); $('#yol').setAttribute('viewBox', '616 0 1584 1236'); IG.forEach(({ x, y, e }) => { e.style.left = (x - 616) / 15.84 + '%'; e.style.top = y / 12.36 + '%'; e.firstChild.style.marginLeft = ''; }); } else { $('#tuval').append(...DZ); sah.prepend(...CP); $('#k-hava').append($('#yol'), $('#igne')); $('#yol').setAttribute('viewBox', '0 0 2200 1236'); IG.forEach(({ e }) => { e.style.left = e.style.top = ''; }); } igneYaz(); };
+  // Yalnız ekrana giren öğeleri canlandır. Gözlem gecikse bile içerik görünür.
+  const giris = new IntersectionObserver(kayitlar => {
+    for (const { target, isIntersecting } of kayitlar) {
+      target.classList.toggle('bolum-gorunur', isIntersecting);
+    }
+  });
+  for (const bolum of DZ) {
+    bolum.querySelectorAll(':scope > .m, :scope > .foto, :scope > .harita, :scope > .tel')
+      .forEach(e => giris.observe(e));
+  }
+  const duzen = (a) => { if (a === sade) return; sade = a; kok.classList.toggle('sade', a); if (a) { if (ilk.isConnected) ilk.style.opacity = 1; if (DZ[0].parentNode !== duz) { duz.append(...DZ); DZ.forEach((e, i) => e.prepend(CP[i])); } $('#harita').append($('#yol'), $('#igne')); $('#yol').setAttribute('viewBox', '616 0 1584 1236'); IG.forEach(({ x, y, e }) => { e.style.left = (x - 616) / 15.84 + '%'; e.style.top = y / 12.36 + '%'; e.firstChild.style.marginLeft = ''; }); } else { $('#tuval').append(...DZ); sah.prepend(...CP); $('#k-hava').append($('#yol'), $('#igne')); $('#yol').setAttribute('viewBox', '0 0 2200 1236'); IG.forEach(({ e }) => { e.style.left = e.style.top = ''; }); } igneYaz(); };
   new IntersectionObserver((e, o) => { if (!sade || !e[0].isIntersecting) return; o.disconnect(); if (sakinMi() || elle) return; const t1 = performance.now(), f = (z) => { if (elle) return; const q = sinir((z - t1) / 1100); sutYaz(Math.max(1, Math.round(30 * (1 - (1 - q) ** 3)))); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: .8 }).observe($('.sut .top'));
   // fotoğrafların durağan yeri: [sol, üst, en, boy]
   const yerles = () => {
-    W = $('#tuval').clientWidth; mob = mobil(); duzen(mob); B = $('#tuval').clientHeight; U = mob ? $('.hero').offsetHeight : $('#gebelik').offsetTop / 5.75; ustY = sah.offsetTop; kok.classList.toggle('alcak', U <= 720 && W <= 820 && mob); if (mob && !G && !glYok) { G = tek($('#tk'), () => { glYok = true; gl = false; kok.classList.remove('gl'); yerles(); iste(); }, 1); if (G) G.yeni = () => { $('#tk').classList.add('hz'); iste(); }; else glYok = true; } gl = mob && !!G && !glYok; kok.classList.toggle('gl', gl); if (!gl) masa(); else { const o = Math.min(devicePixelRatio || 1, 2), c = $('#ms'); c.width = W * o; c.height = B * o; c.style.visibility = 'hidden'; }  kisa = B < 720; const kap = (o, x, y) => { const w = Math.max(W, B * o), h = w / o; return [(W - w) * x, (B - h) * y, w, h]; };
+    W = $('#tuval').clientWidth; mob = mobil(); duzen(mob); B = $('#tuval').clientHeight; U = mob ? $('.hero').offsetHeight : $('#gebelik').offsetTop / 5.75; ustY = sah.offsetTop; kok.classList.toggle('alcak', U <= 720 && W <= 820 && mob); if (mob && !G && !glYok) { G = tek($('#tk'), () => { glYok = true; gl = false; kok.classList.remove('gl'); yerles(); iste(); }, 1); if (G) G.yeni = () => { $('#tk').classList.add('hz'); iste(); }; else glYok = true; } gl = mob && !!G && !glYok; kok.classList.toggle('gl', gl); if (!gl) masa(); else { const o = efektOlcegi(W, B, 2), c = $('#ms'); c.width = W * o; c.height = B * o; c.style.visibility = 'hidden'; }  kisa = B < 720; const kap = (o, x, y) => { const w = Math.max(W, B * o), h = w / o; return [(W - w) * x, (B - h) * y, w, h]; };
     if (mob) { let h = B * .66, w = h * 1.5; if (w < W) { w = W; h = w / 1.5; } D.saf = [Math.min(0, W * .5 - w * .345), B - h, w, h]; w = Math.max(W * 1.08, B * (kisa ? .43 : .52)); D.yuz = [Math.max(W * .5 - w * .55, W * 1.012 - w), -w * 1.5 * .2, w, w * 1.5]; w = Math.max(W, B * .42); { const q = Math.max(W * 1.3, B * .62); D.sut = [W * .5 - q * .6, -q * .13, q, q]; } D.buz = [(W - w) / 2, -w * .04, w, w * 1.226]; h = B * .56; w = h * 1.781; if (w < W * 1.45) { w = W * 1.45; h = w / 1.781; } D.hava = [W * .5 - w * .645, 0, w, h]; }
     else { D.saf = kap(1.5, .5, 1); let h = B * 1.45, w = h / 1.5; if (w < W * .5) { w = W * .5; h = w * 1.5; } D.yuz = [W - w, B * .52 - h * .6, w, h]; w = Math.max(W * .54, B / 1.226); { const q = Math.max(W, B * 1.25); D.sut = [W - q, B * (.985) - q * .84, q, q]; } D.buz = [0, (B - w * 1.226) * .35, w, w * 1.226]; D.hava = kap(1.781, 0, .6); }
     for (const k of ['saf', 'yuz', 'sut', 'buz', 'hava']) { KT[k].i.style.width = D[k][2] + 'px'; KT[k].i.style.height = D[k][3] + 'px'; }
@@ -144,7 +157,9 @@ addEventListener('scroll', () => { if (!kok.classList.contains('gl') || scrollY 
   };
   function kare(z) {
     raf = 0; const ham = z - son, dt = Math.min(.05, ham / 1000 || .016); son = z; const sakin = sakinMi(), h = hedef(), tut = mob && !sakin && !(window.__agrovia && __agrovia.serbest);
-    P = sakin ? h : tut ? ilerle(h, dt, z) : P + (h - P) * (1 - Math.exp(-dt * (gl ? 12 : 6.5))); if (!tut && Math.abs(h - P) < .0004) P = h;
+    // Masaüstünde düşük kare hızında geçen süreyi hesaba kat. Dokunmatik
+    // geçişin hız hesabı ise küçük zaman adımları gerektiriyor.
+    P = sakin ? h : tut ? ilerle(h, dt, z) : P + (h - P) * (1 - Math.exp(-Math.min(.5, ham / 1000) * 6.5)); if (!tut && Math.abs(h - P) < .0004) P = h;
     const p = sakin ? (P < .7 ? 0 : P < 2.7 ? 1.75 : P < 4.8 ? 4.1 : P < 6.4 ? 5.75 : P < 8 ? 7.25 : 9) : P, t = sakin ? 2 : (z - t0) / 1000; PG = p; if (sakin && sonS >= 0 && p !== sonS) erit(p); sonS = sakin ? p : -1;
     fx += (hx - fx) * (1 - Math.exp(-dt * 3)); fy += (hy - fy) * (1 - Math.exp(-dt * 3)); if (sakin) fx = fy = 0;
     if (gl) { telefon(p, t, dt, ham, sakin); return; }
@@ -171,7 +186,7 @@ addEventListener('scroll', () => { if (!kok.classList.contains('gl') || scrollY 
     const te = p > 7.95, g6 = yum(ara(p, 7.95, 8.62)); tel.classList.toggle('var', te); uyg.classList.toggle('var', te);
     if (te) { const S = Math.max(W / TR.w, B / TR.h) * 1.03, s = Math.exp(kar(Math.log(S), 0, g6)), e = (s - 1) / (S - 1 || 1); tel.style.transform = `translate(${((W / 2 - TR.x) * e).toFixed(2)}px,${((B / 2 - TR.y) * e).toFixed(2)}px) scale(${s.toFixed(4)})`;
       const [l, u, w] = HR, y0 = [(l - W / 2) / S + TR.w / 2, (u - B / 2) / S + TR.h / 2, w / S], w1 = TR.h * 1.781, q = 1 - e; ha.style.width = '100px'; ha.style.transform = `translate(${kar(y0[0], TR.w / 2 - w1 * .6, q).toFixed(2)}px,${kar(y0[1], 0, q).toFixed(2)}px) scale(${(kar(y0[2], w1, q) / 100).toFixed(4)})`; } 
-    ha.style.visibility = p < 8.8 ? 'inherit' : 'hidden'; if (ilk.isConnected) ilk.style.opacity = ara(p, 8.42, 8.68);
+    ha.style.visibility = p < 8.8 ? 'inherit' : 'hidden'; if (ilk.isConnected) ilk.style.opacity = mob ? 1 : ara(p, 8.42, 8.68);
     // sis ve ışık
     const huz = 1 - ara(p, .7, 1.3);
     if (H) H([R[0] / W, R[1] / B, R[2] / W, R[3] / B], sakin ? 0 : huz, 0, 0, t); ak.style.opacity = 0;
@@ -183,8 +198,19 @@ addEventListener('scroll', () => { if (!kok.classList.contains('gl') || scrollY 
   }
   iste = () => { if (!raf && gor) raf = requestAnimationFrame(kare); };
   new IntersectionObserver(e => { gor = e[0].isIntersecting; if (gor) iste(); }).observe(sah);
-  addEventListener('scroll', () => iste(), { passive: true }); let ow = 0; addEventListener('resize', () => { if (innerWidth !== ow || !mob) { ow = innerWidth; yerles(); } iste(); });
-  document.addEventListener('visibilitychange', () => iste()); sakinM.addEventListener('change', () => iste());
+  addEventListener('scroll', () => iste(), { passive: true }); addEventListener('resize', () => {
+    // Adres çubuğu oynarken gereksiz çizim yapma. Yalnız boy değişince de
+    // düzen veya sahne yüksekliği değişmiş olabilir.
+    if (innerWidth !== W || !mob || mobil() !== mob || B !== $('#tuval').clientHeight) {
+      const eski = mob;
+      yerles();
+      if (eski !== mob) {
+        P = hedef(); yer = nerede(P); uc = sonH = P; hiz = 0; yon = 1;
+      }
+    }
+    iste();
+  });
+  document.addEventListener('visibilitychange', () => iste()); if (sakinM.addEventListener) sakinM.addEventListener('change', () => iste()); else sakinM.addListener(() => iste());
   yerles(); P = hedef(); yer = nerede(P); uc = P; iste();
   document.fonts.ready.then(() => { yerles(); if (!mob) P = hedef(); window.__agrovia = { P: () => P, gl: () => gl }; iste(); });
 }

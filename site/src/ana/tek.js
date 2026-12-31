@@ -1,3 +1,4 @@
+import { efektOlcegi } from './olcek.js';
 // Telefon çekimi: bütün sahneler tek bir tuvale, ekran kartında çizilir. Her karede tek geçiş; sayfa yerleşimi hiç hesaplanmaz.
 const ORT = `#version 300 es
 precision highp float;out vec4 o;uniform vec2 S;uniform float O,Z,tx,yt;
@@ -79,7 +80,7 @@ export function tek(cv, bitti, yalniz = 9) {
     await new Promise(requestAnimationFrame); if (olu) return; g.activeTexture(g.TEXTURE0 + YER.indexOf(k)); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); var_.add(k); const w = k === 'tY' || k === 'tB' ? g.MIRRORED_REPEAT : g.CLAMP_TO_EDGE; g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, w); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, w); im.close?.(); hazir++; api.yeni?.(); };
   const ilk = yukle('tA'); ilk.then(async () => { await Promise.all([yukle('tY'), yukle('tM')]); if (yalniz > 2) for (const k of ['tT', 'tS', 'tB', 'tH']) await yukle(k); }).catch(() => { olu = true; bitti(); });
   let W = 0, B = 0, O = 1, kal = 2, D = {}, TR = null, LL = null, Y = [.6, .58, .42, .38]; const TT = new Float32Array(48);
-  const boy = () => { O = Math.min(devicePixelRatio || 1, kal); cv.width = Math.round(W * O); cv.height = Math.round(B * O); g.viewport(0, 0, cv.width, cv.height); };
+  const boy = () => { O = efektOlcegi(W, B, kal); cv.width = Math.round(W * O); cv.height = Math.round(B * O); g.viewport(0, 0, cv.width, cv.height); };
   const alt = (r) => sinir((B - r[1] - r[3]) / (B * .06) + .5); // fotoğrafın altı ekranda görünüyorsa yumuşat
   const api = {
     get hazir() { return hazir; }, D,
